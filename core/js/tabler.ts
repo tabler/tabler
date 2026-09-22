@@ -27,6 +27,7 @@ import './src/number-input'
 import './src/range-slider'
 import './src/rating'
 import './src/select-all'
+import './src/tree'
 
 // Re-export everything from bootstrap.ts (single source of truth)
 export * from './src/bootstrap'
@@ -57,6 +58,7 @@ export { default as SelectAll } from './src/select-all'
 export { default as Strength } from './src/strength'
 export { default as SwitchIcon } from './src/switch-icon'
 export { default as TimeAgo } from './src/time-ago'
+export { default as Tree } from './src/tree'
 
 // Config types of Tabler's own components
 export type { ClipboardConfig, ClipboardConfigInput } from './src/clipboard'
