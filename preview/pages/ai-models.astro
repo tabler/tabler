@@ -24,7 +24,7 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
     </div>
   </div>
   <div class="row row-deck row-cards mb-4">
-    {latest.map((model) => <div class="col-md-6 col-lg-4">
+    {latest.map((model) => <div class="md:col-6 lg:col-4">
       <ModelCard {...model} />
     </div>)}
   </div>
@@ -33,7 +33,7 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
     <div class="col">
       <h2 class="mb-0">All models</h2>
     </div>
-    <div class="col-7 col-sm-5 col-md-4 col-lg-3">
+    <div class="col-7 sm:col-5 md:col-4 lg:col-3">
       <ComboboxToggle id="model-provider" name="provider" aria-label="Provider" />
       <DropdownMenu>
         <DropdownItem selected data-bs-value="all">
@@ -50,7 +50,7 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
     </div>
   </div>
   <div class="row row-deck row-cards" id="model-list">
-    {models.map((model) => <div class="col-md-6 col-lg-4" data-provider={model.brand}>
+    {models.map((model) => <div class="md:col-6 lg:col-4" data-provider={model.brand}>
       <ModelCard {...model} />
     </div>)}
   </div>

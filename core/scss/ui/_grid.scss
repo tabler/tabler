@@ -48,11 +48,11 @@
     }
 
     @each $breakpoint in map.keys($grid-breakpoints) {
-      $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+      $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
       @include media-breakpoint-up($breakpoint) {
         @for $i from 1 through $grid-bento-row-spans {
-          .g-row#{$infix}-#{$i} {
+          .#{$prefix}g-row-#{$i} {
             grid-row: auto / span $i;
           }
         }

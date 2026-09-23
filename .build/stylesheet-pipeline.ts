@@ -24,6 +24,7 @@ import autoprefixer from 'autoprefixer'
 import prefixCustomProperties from 'postcss-prefix-custom-properties'
 import type { Options as CssnanoOptions } from 'cssnano'
 import { addBanner } from '../shared/banner/index.mjs'
+import legacyClasses from './postcss-legacy-classes'
 
 export const cssVarPrefix = 'tblr-'
 
@@ -156,7 +157,12 @@ export async function buildStylesheet(entry: StylesheetEntry, options: Styleshee
   // postcss maps generated positions back to *its own input*, so renaming
   // inside the map-generating pass would leave every mapping — and the
   // embedded sourcesContent — describing css that no longer exists on disk.
-  const { css: prefixed } = prefix ? await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: [...cssVarIgnore] })]).process(input, { from: file, to: file, map: false }) : { css: input }
+  // legacyClasses rides along in this pass rather than its own: it only adds
+  // selectors, so it needs to land before the map-generating pass. It runs on
+  // the prefixed stylesheets only — the shipped Tabler css is what has to stay
+  // backwards compatible, and `--no-prefix` is for a vendor-inlining sheet that
+  // emits no responsive classes of ours.
+  const { css: prefixed } = prefix ? await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: [...cssVarIgnore] }), legacyClasses()]).process(input, { from: file, to: file, map: false }) : { css: input }
   const base = await postcss([autoprefixer({ cascade: false })]).process(prefixed, {
     from: file,
     to: file,

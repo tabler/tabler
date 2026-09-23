@@ -41,11 +41,11 @@ Steps `0` to `6` exist as `m-*`, `p-*`, `g-*`, `gap-*` and `space-y-*` / `space-
 | Breakpoint `lg` | 992px |  |
 | Breakpoint `xl` | 1200px |  |
 | Breakpoint `xxl` | 1400px |  |
-| `.container-sm` max width | 540px |  |
-| `.container-md` max width | 720px |  |
-| `.container-lg` max width | 960px |  |
-| `.container-xl` max width | 1140px |  |
-| `.container-xxl` max width | 1320px |  |
+| `.sm:container` max width | 540px |  |
+| `.md:container` max width | 720px |  |
+| `.lg:container` max width | 960px |  |
+| `.xl:container` max width | 1140px |  |
+| `.xxl:container` max width | 1320px |  |
 | `.container-slim` | 256px (16rem) |  |
 | `.container-tight` | 512px (32rem) |  |
 | `.container-narrow` | 990px (61.875rem) |  |

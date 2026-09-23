@@ -50,7 +50,7 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
 ---
 
 <Section id="color" title="Color" description="Every text role on every surface it is used on, with the contrast measured in the browser. “Low” marks text under 4.5:1.">
-  {surfaces.map((surface) => <Cell title={surface.name} class="col-md-6 col-xl-4">
+  {surfaces.map((surface) => <Cell title={surface.name} class="md:col-6 xl:col-4">
     <div class:list={['border rounded p-3', surface.class]} style={surface.style}>
       {textRoles.map((role) => <div class="d-flex align-items-center gap-2 mb-1">
         <span class:list={['me-auto', role.class]} style={role.style} data-ks-contrast title={role.name}>{role.text}</span>
@@ -60,7 +60,7 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
     </div>
   </Cell>)}
 
-  <Cell title="Surfaces, nested" class="col-lg-6">
+  <Cell title="Surfaces, nested" class="lg:col-6">
     <div class="bg-body border rounded p-3">
       <div class="mb-3" data-ks-background>Page</div>
       <div class="bg-surface border rounded-3">
@@ -73,9 +73,9 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
     </div>
   </Cell>
 
-  <Cell title="Borders" class="col-lg-6">
+  <Cell title="Borders" class="lg:col-6">
     <div class="row g-2">
-      {['bg-body', 'bg-surface', 'bg-surface-secondary'].map((surface) => <div class="col-sm-4">
+      {['bg-body', 'bg-surface', 'bg-surface-secondary'].map((surface) => <div class="sm:col-4">
         <div class:list={['p-3 rounded d-grid gap-2', surface]}>
           {borders.map((border) => <div class="border rounded p-2 small" style={`border-color: var(--tblr-${border}) !important`}>{border}</div>)}
         </div>
@@ -83,7 +83,7 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
     </div>
   </Cell>
 
-  <Cell title="Accent and status, as a fill" class="col-lg-6">
+  <Cell title="Accent and status, as a fill" class="lg:col-6">
     <div class="row g-2">
       {fills.map((fill) =>
         [`bg-${fill.name} text-${fill.name}-fg`, `bg-${fill.name}-lt`].map((className) => <div class="col-6">
@@ -97,7 +97,7 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
     </div>
   </Cell>
 
-  <Cell title="Scales" class="col-lg-6">
+  <Cell title="Scales" class="lg:col-6">
     <div class="row row-cols-6 g-2 mb-3">
       {grays.map(({ step, used }) => <div class="col">
         <div class="border rounded p-3" style={`background-color: var(--tblr-gray-${step})`} data-ks-swatch></div>

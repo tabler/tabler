@@ -24,8 +24,10 @@ classnames:
       desc: Removes the background
   modifier:
     - class: table-responsive
-      desc: Scrolls sideways, or with table-responsive-{breakpoint} only below that width
-    - class: table-mobile-{breakpoint}
+      desc: Scrolls sideways when the table is wider than its container
+    - class: "{breakpoint}:table-responsive"
+      desc: Scrolls sideways only below the breakpoint
+    - class: "{breakpoint}:table-mobile"
       desc: Stacks rows into blocks below the breakpoint, using data-label on each cell
     - class: table-vcenter
       desc: Centers cell content vertically
@@ -117,7 +119,7 @@ The `.table` class adds basic styling to a table:
 
 ## Responsive tables
 
-Use the `.table-responsive` class across each breakpoint for horizontal scrolling tables. If you want to create responsive tables up to a specific breakpoint, use `.table-responsive{-sm|-md|-lg|-xl}`. From that breakpoint and up, the table will behave normally, rather than scroll horizontally.
+Use the `.table-responsive` class across each breakpoint for horizontal scrolling tables. If you want to create responsive tables up to a specific breakpoint, use `.{sm|md|lg|xl}:table-responsive`. From that breakpoint and up, the table will behave normally, rather than scroll horizontally.
 
 When a wide table has no rows, [keep the empty state in the visible area](/ui/components/empty#empty-state-in-a-scrolling-table) instead of centering it across all columns.
 
@@ -370,9 +372,9 @@ If the page has a sticky navbar, set `--tblr-table-sticky-top` on the table to t
 </table>
 ```
 
-`.table-responsive` is a scroll container, so a header inside it can't stick to the page. Either limit the height of the wrapper, or use a breakpoint variant such as `.table-responsive-md`. With the variant, the header sticks to the page from that breakpoint and up.
+`.table-responsive` is a scroll container, so a header inside it can't stick to the page. Either limit the height of the wrapper, or use a breakpoint variant such as `.md:table-responsive`. With the variant, the header sticks to the page from that breakpoint and up.
 
-To turn the sticky header on from a breakpoint only, use `.sticky-md-top` or another [sticky position class](/ui/utilities/position) on the `<thead>` instead.
+To turn the sticky header on from a breakpoint only, use `.md:sticky-top` or another [sticky position class](/ui/utilities/position) on the `<thead>` instead.
 
 ## Sortable headers
 
@@ -538,10 +540,10 @@ table.addEventListener('change.bs.selectAll', (event) => {
 
 ## Stacked table on small screens
 
-A wide table can stack into a list instead of scrolling sideways. Use `.table-mobile-{breakpoint}` (`.table-mobile-md` stacks below `md`) and give every cell a `data-label`, which becomes the label above its value.
+A wide table can stack into a list instead of scrolling sideways. Use `.{breakpoint}:table-mobile` (`.md:table-mobile` stacks below `md`) and give every cell a `data-label`, which becomes the label above its value.
 
 <Example>
-<table class="table table-mobile-md">
+<table class="table md:table-mobile">
   <thead>
     <tr>
       <th>Name</th>

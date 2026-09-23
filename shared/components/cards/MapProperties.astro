@@ -59,7 +59,7 @@ const homesScript = `
     <CardTitle>Homes for sale</CardTitle>
   </CardHeader>
   <div class="row g-0">
-    <div class="col-lg-5 border-end">
+    <div class="lg:col-5 border-end">
       <ListGroup flush scrollable id="homes-list" style="height: 26rem">
         {homes.map((home, index) => <ListGroupItem as="button" type="button" action active={index === 0}>
           <div class="row g-3 align-items-center">
@@ -75,7 +75,7 @@ const homesScript = `
         </ListGroupItem>)}
       </ListGroup>
     </div>
-    <div class="col-lg-7">
+    <div class="lg:col-7">
       <Map mapId="homes" title="Homes for sale" center={[52.515, 13.39]} zoom={11.4} height="26rem" rounded={false} controls>
         {homes.map((home, index) => <span class:list={['map-marker px-2', index === 0 ? 'map-marker-dark' : 'map-marker-primary']} data-bs-lng={home.lng} data-bs-lat={home.lat}>
           {home.price}
