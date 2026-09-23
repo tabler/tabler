@@ -934,6 +934,17 @@ describe('Tooltip', () => {
   })
 
   describe('inside a modal', () => {
+    it('should append the tip to the modal', async () => {
+      fixtureEl.innerHTML = '<dialog class="modal"><a href="#" title="Tooltip">Trigger</a></dialog>'
+      fixtureEl.querySelector('dialog')!.showModal()
+      const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
+
+      await tooltip.show()
+
+      expect(tooltip.tip!.parentElement).toBe(fixtureEl.querySelector('dialog'))
+      tooltip.dispose()
+    })
+
     it('should hide when the modal hides', () => {
       fixtureEl.innerHTML = '<div class="modal"><a href="#" title="Tooltip">Trigger</a></div>'
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })

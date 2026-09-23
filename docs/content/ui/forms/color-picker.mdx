@@ -179,12 +179,12 @@ The swatch follows `.form-control-sm` and `.form-control-lg`, and the field keep
 
 ### In a modal
 
-Inside a modal or an offcanvas the panel is appended to that dialog instead of `<body>`, so it opens above it and stays inside its focus trap. <kbd>Escape</kbd> closes the panel first, and the dialog on the next press.
+Inside a modal or an offcanvas the panel is appended to that dialog instead of `<body>`, so it opens above it and can take focus. <kbd>Escape</kbd> closes the panel first, and the dialog on the next press.
 
 <Example centered>
 <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#colorpicker-modal">Edit label</button>
-<div class="modal" id="colorpicker-modal" tabindex="-1" aria-labelledby="colorpicker-modal-title">
-  <div class="modal-dialog" role="document">
+<dialog class="modal" id="colorpicker-modal" aria-labelledby="colorpicker-modal-title">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="colorpicker-modal-title">Edit label</h5>
@@ -202,7 +202,7 @@ Inside a modal or an offcanvas the panel is appended to that dialog instead of `
       </div>
     </div>
   </div>
-</div>
+</dialog>
 </Example>
 
 Set `data-bs-container` to a selector when the panel has to live somewhere else, for example in a wrapper with its own stacking order.

@@ -328,6 +328,63 @@ describe('Datepicker', () => {
     })
   })
 
+  describe('modal reparenting', () => {
+    it('should move the popup into the dialog when the input is inside a modal', async () => {
+      fixtureEl.innerHTML = '<dialog class="modal"><div class="modal-dialog"><div class="modal-content"><div class="modal-body"><input type="text" data-bs-toggle="datepicker"></div></div></div></dialog>'
+      const dialog = fixtureEl.querySelector('dialog')!
+
+      const instance = new Datepicker(input())
+      await instance.show()
+
+      const mainElement = instance.calendar!.context.mainElement
+      expect(mainElement.parentElement).toBe(dialog)
+    })
+
+    it('should keep the popup at the field in a scrolled modal', async () => {
+      fixtureEl.innerHTML = '<dialog class="modal" style="position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto"><div style="height: 300px"></div><input type="text" style="display: block"><div style="height: 3000px"></div></dialog>'
+      const dialog = fixtureEl.querySelector('dialog')!
+      dialog.showModal()
+      const instance = new Datepicker(input(), { placement: ['bottom', 'left'] })
+      dialog.scrollTop = 200
+
+      await instance.show()
+      const popup = instance.calendar!.context.mainElement
+      popup.style.position = 'absolute'
+      const gap = () => popup.getBoundingClientRect().top - input().getBoundingClientRect().bottom
+
+      expect(Math.abs(gap())).toBeLessThan(20)
+
+      window.dispatchEvent(new Event('resize'))
+      expect(Math.abs(gap())).toBeLessThan(20)
+    })
+
+    it('should cancel Escape only while the popup is open', async () => {
+      fixtureEl.innerHTML = '<dialog class="modal"><input type="text"></dialog>'
+      const instance = new Datepicker(input())
+      const press = () => {
+        const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        input().dispatchEvent(event)
+        return event.defaultPrevented
+      }
+
+      await instance.show()
+      expect(press()).toBe(true)
+
+      await instance.hide()
+      expect(press()).toBe(false)
+    })
+
+    it('should leave the popup on <body> outside a modal', async () => {
+      fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
+
+      const instance = new Datepicker(input())
+      await instance.show()
+
+      const mainElement = instance.calendar!.context.mainElement
+      expect(mainElement.parentElement).toBe(document.body)
+    })
+  })
+
   describe('setSelectedDates', () => {
     it('should update the calendar selection', () => {
       fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
@@ -543,10 +600,10 @@ describe('Datepicker', () => {
       expect(instance._buildCalendarOptions().openOnFocus).toBe(true)
     })
 
-    it('stays open when the focus moves into the popup of a field inside a modal', async () => {
-      fixtureEl.innerHTML = '<div class="modal" tabindex="-1" style="display: block"><button type="button" id="first">First</button><input type="text"></div>'
+    it('stays open when the focus moves into the popup of a field inside an offcanvas', async () => {
+      fixtureEl.innerHTML = '<div class="offcanvas" tabindex="-1" style="display: block"><button type="button" id="first">First</button><input type="text"></div>'
       const first = fixtureEl.querySelector<HTMLElement>('#first')!
-      const trap = new FocusTrap({ trapElement: fixtureEl.querySelector<HTMLElement>('.modal')! })
+      const trap = new FocusTrap({ trapElement: fixtureEl.querySelector<HTMLElement>('.offcanvas')! })
       trap.activate()
 
       try {

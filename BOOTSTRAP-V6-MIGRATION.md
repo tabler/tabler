@@ -484,6 +484,17 @@ Decided:
     soft `.badge.bg-{color}-lt` variant without a role of its own, and `.agents/rules/main.mdc`
     already forbade it. This is a deliberate exception to "every 1.x class stays": upgrade-guide
     line, no replacement class — markup moves to `.badge.bg-{color}-lt`.
+15. Modal on native `<dialog>` (phase 6, decided 2026-09-11): the `.modal-backdrop` DOM element is
+    dropped, not aliased. Its styling (the `--backdrop-*` custom properties, now
+    `--modal-backdrop-*`) moves to the native `::backdrop` of `.modal`, matching upstream's own
+    removal of `util/backdrop.js`. The `focus` option is dropped: `showModal()` always moves focus
+    in. `data-bs-backdrop="false"` still turns off click-to-dismiss, but the backdrop stays and the
+    page behind it is inert. `.modal-open` and the scroll lock stay on `<body>`, through the
+    `ScrollBarHelper` the offcanvas uses too: `scrollbar-gutter: stable` would shift the page when
+    an offcanvas opens. Revisit it with the offcanvas rebuild.
+    Overlays appended to `<body>` are under the top layer while a modal is open, so inside a modal
+    they must stay in its subtree. Tooltips, popovers, the color picker, the datepicker and the
+    shared `Select` do that on their own.
 
 Open:
 

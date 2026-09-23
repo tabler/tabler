@@ -25,6 +25,15 @@ const selector = `#hugerte-${id}`
         content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }',
       }
 
+      // A modal is a <dialog> in the top layer and covers <body>, where the editor
+      // puts its menus. Split mode puts them next to the editor.
+      const modal = document.querySelector(selector).closest('.modal')
+      if (modal) {
+        options.ui_mode = 'split'
+        // Escape in an editor menu closes the menu, not the modal
+        modal.addEventListener('keydown', (event) => event.key === 'Escape' && event.target.closest('.tox-hugerte-aux') && event.preventDefault(), true)
+      }
+
       const theme = document.documentElement.getAttribute('data-bs-theme')
       if (theme === 'dark') {
         options.skin = 'oxide-dark'
