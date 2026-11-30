@@ -110,17 +110,27 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
   @return $selectors;
 }
 
+$btn-shaded-selectors: ();
+
 @each $color in $btn-colors {
   .btn-#{$color},
   .btn-outline-#{$color},
   .btn-ghost-#{$color} {
     --btn-variant: var(--#{$color});
     --btn-variant-fg: var(--#{$color}-fg);
-    @if map.has-key($theme-colors, $color) {
+    @if map.has-key($theme-colors, $color) and not has-runtime-text-shade($color) {
       --btn-variant-text: var(--#{$color}-text);
     }
     --btn-variant-darken: var(--#{$color}-darken);
   }
+
+  @if has-runtime-text-shade($color) {
+    $btn-shaded-selectors: list.join($btn-shaded-selectors, ('.btn-#{$color}', '.btn-outline-#{$color}', '.btn-ghost-#{$color}'), $separator: comma);
+  }
+}
+
+#{$btn-shaded-selectors} {
+  --btn-variant-text: #{text-shade-css(var(--btn-variant))};
 }
 
 #{btn-color-selectors('.btn-{c}')} {

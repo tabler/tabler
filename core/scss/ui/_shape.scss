@@ -32,7 +32,7 @@
 
 @each $name, $color in $colors {
   .shape-#{$name} {
-    color: var(--#{$name});
+    color: var(--#{$name}#{if(sass(map.has-key($theme-colors, $name)): '-text'; else: '')});
     background: var(--#{$name}-lt);
   }
 }

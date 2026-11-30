@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
@@ -83,13 +84,23 @@
   border: var(--border-width) var(--border-style) var(--border-color) !important;
 }
 
+$status-shaded-selectors: ();
+
 @each $name, $color in map.merge($theme-colors, $social-colors) {
   .status-#{$name} {
     --status-color: var(--#{$name});
-    @if map.has-key($theme-colors, $name) {
+    @if map.has-key($theme-colors, $name) and not has-runtime-text-shade($name) {
       --status-text-color: var(--#{$name}-text);
     }
   }
+
+  @if has-runtime-text-shade($name) {
+    $status-shaded-selectors: list.append($status-shaded-selectors, '.status-#{$name}', $separator: comma);
+  }
+}
+
+#{$status-shaded-selectors} {
+  --status-text-color: #{text-shade-css(var(--status-color))};
 }
 
 //

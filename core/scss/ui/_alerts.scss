@@ -1,3 +1,5 @@
+@use 'sass:list';
+
 @use '../config' as *;
 
 .alert {
@@ -119,9 +121,21 @@
   border-color: var(--border-color);
 }
 
+$alert-shaded-selectors: ();
+
 @each $name, $color in $theme-colors {
   .alert-#{$name} {
     --alert-variant-color: var(--#{$name});
-    --alert-variant-text: var(--#{$name}-text);
+    @if not has-runtime-text-shade($name) {
+      --alert-variant-text: var(--#{$name}-text);
+    }
   }
+
+  @if has-runtime-text-shade($name) {
+    $alert-shaded-selectors: list.append($alert-shaded-selectors, '.alert-#{$name}', $separator: comma);
+  }
+}
+
+#{$alert-shaded-selectors} {
+  --alert-variant-text: #{text-shade-css(var(--alert-variant-color))};
 }

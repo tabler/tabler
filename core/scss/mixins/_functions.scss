@@ -192,9 +192,9 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025 0
 }
 
 // Runtime text shade of a color for text on a surface, see `$text-shade-max-lightness`.
-@function text-shade-css($color) {
+@function text-shade-css($color, $color-dark: $color) {
   $chroma: calc(c * #{$text-shade-chroma-scale});
-  @return light-dark(oklch(from #{$color} min(l, #{$text-shade-max-lightness}) #{$chroma} h), oklch(from #{$color} max(l, #{$text-shade-min-lightness-dark}) #{$chroma} h));
+  @return light-dark(oklch(from #{$color} min(l, #{$text-shade-max-lightness}) #{$chroma} h), oklch(from #{$color-dark} max(l, #{$text-shade-min-lightness-dark}) #{$chroma} h));
 }
 
 @function color-contrast($background, $color-contrast-dark: $color-contrast-dark, $color-contrast-light: $color-contrast-light, $min-contrast-ratio: $min-contrast-ratio) {

@@ -186,35 +186,41 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
           [0, 'Fail', 'bg-red-lt'],
         ]
 
-        const summary = {}
+        const measure = () => {
+          const summary = {}
 
-        root.querySelectorAll('[data-contrast-mode]').forEach((cell) => {
-          const sample = cell.querySelector('[data-contrast-sample]')
-          const layers = backgrounds(sample)
-          const background = flatten(layers)
-          const text = flatten([...layers, getComputedStyle(sample).color])
+          root.querySelectorAll('[data-contrast-mode]').forEach((cell) => {
+            const sample = cell.querySelector('[data-contrast-sample]')
+            const layers = backgrounds(sample)
+            const background = flatten(layers)
+            const text = flatten([...layers, getComputedStyle(sample).color])
 
-          const lighter = Math.max(luminance(background), luminance(text))
-          const darker = Math.min(luminance(background), luminance(text))
-          const ratio = Math.floor(((lighter + 0.05) / (darker + 0.05)) * 100) / 100
-          const [, label, className] = levels.find(([min]) => ratio >= min)
+            const lighter = Math.max(luminance(background), luminance(text))
+            const darker = Math.min(luminance(background), luminance(text))
+            const ratio = Math.floor(((lighter + 0.05) / (darker + 0.05)) * 100) / 100
+            const [, label, className] = levels.find(([min]) => ratio >= min)
 
-          cell.querySelector('[data-contrast-ratio]').textContent = ratio.toFixed(2)
-          const badge = cell.querySelector('[data-contrast-level]')
-          badge.textContent = label
-          badge.classList.add(className)
-          sample.title = hex(text) + ' on ' + hex(background)
+            cell.querySelector('[data-contrast-ratio]').textContent = ratio.toFixed(2)
+            const badge = cell.querySelector('[data-contrast-level]')
+            badge.textContent = label
+            badge.classList.remove(...levels.map(([, , name]) => name))
+            badge.classList.add(className)
+            sample.title = hex(text) + ' on ' + hex(background)
 
-          const mode = cell.dataset.contrastMode
-          summary[mode] ??= { pass: 0, total: 0 }
-          summary[mode].total++
-          if (ratio >= 4.5) summary[mode].pass++
-        })
+            const mode = cell.dataset.contrastMode
+            summary[mode] ??= { pass: 0, total: 0 }
+            summary[mode].total++
+            if (ratio >= 4.5) summary[mode].pass++
+          })
 
-        root.querySelectorAll('[data-contrast-summary]').forEach((element) => {
-          const result = summary[element.dataset.contrastSummary]
-          if (result) element.textContent = result.pass + ' / ' + result.total
-        })
+          root.querySelectorAll('[data-contrast-summary]').forEach((element) => {
+            const result = summary[element.dataset.contrastSummary]
+            if (result) element.textContent = result.pass + ' / ' + result.total
+          })
+        }
+
+        measure()
+        new MutationObserver(measure).observe(document.documentElement, { attributes: true })
       }
 
       document.readyState !== 'loading' ? initColorContrast() : document.addEventListener('DOMContentLoaded', initColorContrast, { once: true })
