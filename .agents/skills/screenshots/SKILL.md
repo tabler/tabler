@@ -22,7 +22,7 @@ which is not committed.
 | Layout | Frame | For |
 | --- | --- | --- |
 | `ScreenshotLayout` | 1024×768 card on a gradient, logo at the bottom | one component or card |
-| `ScreenshotAppLayout` | 1708×1068 screen, reduced to a 1280 px picture | whole app screens: sidebar, navbar, theme panel |
+| `ScreenshotAppLayout` | 1708×1281 screen (4:3), reduced to a 1280 px picture | whole app screens: sidebar, navbar, theme panel |
 
 `ScreenshotLayout` props: `title`, `columns` (caps the subject at `columns * 310px`), `zoom`,
 `pageLibs` (third-party libs from `libs.json`, e.g. `['apexcharts']`), `cssPlugins`, `rtl`,
@@ -79,7 +79,7 @@ the server's watchers. Stop the dev servers, or iterate with a throwaway Playwri
 // screenshots/.build/_tmp.mjs — inside the repo, so `playwright` resolves; delete it after
 import { chromium } from 'playwright'
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1708, height: 1068 }, deviceScaleFactor: 2 })
+const page = await browser.newPage({ viewport: { width: 1708, height: 1281 }, deviceScaleFactor: 2 })
 await page.goto('http://localhost:3020/<slug>?theme=light', { waitUntil: 'load' })
 await page.waitForFunction(() => document.documentElement.dataset.screenshotReady === 'true')
 await page.addStyleTag({ content: '[data-screenshot-chrome] { display: none !important; }' })
@@ -94,6 +94,8 @@ Run it with `node screenshots/.build/_tmp.mjs`. A script outside the repo cannot
 
 - Transitions, animations and the caret are off, so nothing is caught mid-frame.
 - Inter is loaded, so the picture shows the face the design was drawn in on every machine.
+- The gray scale is the cool slate one from `layouts/ScreenshotPalette.astro`. A page that sets
+  its own `theme-base` keeps that base.
 - The theme comes from `?theme=`, not from `localStorage`.
 - Anything marked `data-screenshot-chrome` is hidden before the shot.
 - The page signals `data-screenshot-ready` after two animation frames; the capture waits for it.
