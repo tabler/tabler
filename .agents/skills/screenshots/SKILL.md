@@ -94,8 +94,8 @@ Run it with `node screenshots/.build/_tmp.mjs`. A script outside the repo cannot
 
 - Transitions, animations and the caret are off, so nothing is caught mid-frame.
 - Inter is loaded, so the picture shows the face the design was drawn in on every machine.
-- The gray scale is the cool slate one from `layouts/ScreenshotPalette.astro`, the same as in the
-  Tabler Charts pictures. A page that sets its own `theme-base` keeps that base.
+- The gray scale is the cool slate one from `layouts/ScreenshotPalette.astro`. A page that sets
+  its own `theme-base` keeps that base.
 - The theme comes from `?theme=`, not from `localStorage`.
 - Anything marked `data-screenshot-chrome` is hidden before the shot.
 - The page signals `data-screenshot-ready` after two animation frames; the capture waits for it.
