@@ -9,6 +9,7 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import SelectorEngine from './dom/selector-engine'
+import { registerPlugin } from './util/component-functions'
 import { defineJQueryPlugin, getNextActiveElement, isRTL, isVisible } from './util/index'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
 
@@ -42,7 +43,6 @@ const EVENT_SLID = `slid${EVENT_KEY}`
 const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_MOUSEENTER = `mouseenter${EVENT_KEY}`
 const EVENT_MOUSELEAVE = `mouseleave${EVENT_KEY}`
-const EVENT_LOAD_DATA_API = `load${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 
 const CLASS_NAME_CAROUSEL = 'carousel'
@@ -183,6 +183,8 @@ class Carousel extends BaseComponent {
   }
 
   dispose(): void {
+    this._clearInterval()
+
     if (this._observer) {
       this._observer.disconnect()
     }
@@ -289,7 +291,7 @@ class Carousel extends BaseComponent {
     if (this._element.classList.contains(CLASS_NAME_FADE)) {
       activeElement.classList.remove(CLASS_NAME_ACTIVE)
       nextElement.classList.add(CLASS_NAME_ACTIVE)
-      this._queueCallback(() => this._finishSlide(activeElement, nextElement), nextElement, true)
+      void this._queueCallback(() => this._finishSlide(activeElement, nextElement), nextElement, true)
     } else {
       // A jump of more than one item (wrap-around, `to()`) scrolls past the
       // items in between; pin the target so their transient crossings are
@@ -475,13 +477,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_SLIDE, function (t
   carousel._maybeEnableCycle()
 })
 
-EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
-  const carousels = SelectorEngine.find(SELECTOR_DATA_RIDE)
-
-  for (const carousel of carousels) {
-    Carousel.getOrCreateInstance(carousel)
-  }
-})
+registerPlugin(Carousel, { selector: SELECTOR_DATA_RIDE, when: 'load' })
 
 defineJQueryPlugin(Carousel)
 

@@ -781,7 +781,7 @@ $avatar-upload-icon-size: 1.5rem !default;
 $avatar-upload-text-margin-top: 0.25rem !default;
 $avatar-cover-ring-width: 0.25rem !default;
 $avatar-brand-offset: -2px !default;
-$avatar-bg: var(--fill-tertiary) !default;
+$avatar-bg: light-dark(color-transparent(var(--body-color), 0.04, var(--bg-surface)), color-transparent(var(--body-color), 0.06, var(--bg-surface))) !default;
 $avatar-sizes: (
   'xxs': (
     size: 1rem,
@@ -789,6 +789,7 @@ $avatar-sizes: (
     icon-size: 0.5rem,
     status-size: 0.25rem,
     brand-size: 0.5rem,
+    border-radius: $border-radius-xs,
   ),
   'xs': (
     size: 1.25rem,
@@ -860,6 +861,7 @@ $caret-spacing: $caret-width * 0.85 !default;
 $page-padding: var(--spacer-3) !default;
 $page-padding-sm: var(--spacer-2) !default;
 $page-padding-y: var(--spacer-4) !default;
+$floating-gap: 0.5rem !default;
 $container-padding-x: calc(var(--page-padding) * 2) !default;
 $grid-gutter-width: var(--page-padding) !default;
 
@@ -911,6 +913,9 @@ $size-values: map.merge(
     fit-content: fit-content,
   )
 ) !default;
+
+// Multi-line text truncation
+$text-truncate-lines: 2, 3, 4, 5 !default;
 
 // Aspect ratios
 $aspect-ratios: (
@@ -1250,6 +1255,24 @@ $number-input-icon-decrement: url("data:image/svg+xml,<svg xmlns='http://www.w3.
 $number-input-icon-increment: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 5v14M5 12h14'/></svg>") !default;
 // scss-docs-end number-input-variables
 
+// Dropzone
+// scss-docs-start dropzone-variables
+$dropzone-gap: 0.5rem !default;
+$dropzone-padding-y: 2rem !default;
+$dropzone-padding-x: 1rem !default;
+$dropzone-color: var(--secondary) !default;
+$dropzone-bg: transparent !default;
+$dropzone-border-width: var(--border-width) !default;
+$dropzone-border-color: var(--border-color) !default;
+$dropzone-border-radius: var(--border-radius) !default;
+$dropzone-active-color: var(--primary) !default;
+$dropzone-active-bg: color-transparent(var(--primary), 0.04) !default;
+$dropzone-active-border-color: var(--primary) !default;
+$dropzone-item-padding-y: 0.5rem !default;
+$dropzone-item-padding-x: 0.75rem !default;
+$dropzone-item-bg: var(--bg-surface) !default;
+// scss-docs-end dropzone-variables
+
 // Cards
 // scss-docs-start card-variables
 $card-spacer-y: 1.25rem !default;
@@ -1485,6 +1508,9 @@ $dropdown-header-padding-y: $dropdown-padding-y !default;
 
 $dropdown-max-width: 25rem !default;
 $dropdown-scrollable-height: 13rem !default;
+$combobox-menu-max-height: 300px !default;
+$combobox-search-gap: 0.375rem !default;
+$combobox-search-gap-x: 0.5rem !default;
 $dropdown-item-gap: 0.5rem !default;
 $dropdown-header-padding-bottom: 0.25rem !default;
 $dropdown-menu-columns-gap: 0.25rem !default;
@@ -1577,7 +1603,11 @@ $modal-fade-transform: translate(0, -1rem) !default;
 $modal-show-transform: none !default;
 $modal-transition: transform 0.3s ease-out !default;
 $modal-scale-transform: scale(1.02) !default;
+$modal-stacked-transform: scale(0.96) !default;
 $modal-body-title-margin-bottom: 1rem !default;
+
+$dialog-transition-duration: 0.2s !default;
+$dialog-fade-translate: 0 -1rem !default;
 $modal-footer-padding-y: 0.75rem !default;
 
 $modal-status-size: $border-width-wide !default;
@@ -1642,7 +1672,7 @@ $navbar-hover-color: var(--body-color) !default;
 
 $navbar-border-width: var(--border-width) !default;
 $navbar-border-color: var(--border-color) !default;
-$navbar-floating-margin: 0.5rem !default;
+$navbar-floating-margin: var(--floating-gap) !default;
 $navbar-floating-border-radius: var(--border-radius-lg) !default;
 
 $navbar-light-color: var(--body-color) !default;
@@ -1808,6 +1838,17 @@ $hover-gallery-indicator-scrim-bg: linear-gradient(to top, rgba($black, 0.32), r
 $hover-gallery-indicator-inactive-opacity: 0.5 !default;
 // scss-docs-end hover-gallery-variables
 
+// scss-docs-start banner-variables
+$banner-padding-y: 0.5rem !default;
+$banner-padding-x: 1rem !default;
+$banner-font-size: $font-size-base !default;
+$banner-link-font-weight: $font-weight-medium !default;
+$banner-icon-gap: 0.5rem !default;
+$banner-lt-mix: 12% !default;
+$banner-btn-close-opacity: 0.75 !default;
+$banner-btn-close-hover-opacity: 1 !default;
+// scss-docs-end banner-variables
+
 // scss-docs-start signal-variables
 $signal-size: map.get(map.get($avatar-sizes, 'xs'), size) !default;
 $signal-gap-ratio: 0.1 !default;
@@ -1906,6 +1947,31 @@ $mockup-browser-sm-url-font-size: $h6-font-size !default;
 $mockup-browser-sm-url-icon-size: 0.75rem !default;
 // scss-docs-end mockup-browser-variables
 
+// Code block
+// scss-docs-start code-block-variables
+$code-block-bg: $pre-bg !default;
+$code-block-color: $pre-color !default;
+$code-block-border-color: rgba(255, 255, 255, 0.1) !default;
+$code-block-border-radius: var(--border-radius) !default;
+$code-block-header-bg: rgba(255, 255, 255, 0.05) !default;
+$code-block-header-color: rgba(255, 255, 255, 0.6) !default;
+$code-block-header-border-color: $code-block-border-color !default;
+$code-block-header-padding-y: 0.375rem !default;
+$code-block-header-padding-x: 1rem !default;
+$code-block-title-color: $code-block-color !default;
+$code-block-title-font-weight: $font-weight-medium !default;
+$code-block-lang-font-size: $h6-font-size !default;
+$code-block-copy-size: 1.75rem !default;
+$code-block-copy-offset: 0.5rem !default;
+$code-block-copy-hover-bg: rgba(255, 255, 255, 0.1) !default;
+$code-block-line-number-color: rgba(255, 255, 255, 0.35) !default;
+$code-block-line-number-width: 2ch !default;
+$code-block-line-number-gap: 1rem !default;
+$code-block-highlight-bg: rgba(255, 255, 255, 0.08) !default;
+$code-block-highlight-border-color: var(--primary) !default;
+$code-block-max-height: 20rem !default;
+// scss-docs-end code-block-variables
+
 // Steps
 // scss-docs-start steps-variables
 $steps-border-width: 2px !default;
@@ -1974,6 +2040,8 @@ $table-hover-bg-factor: 0.075 !default;
 $table-hover-bg: var(--hover-bg) !default;
 
 $table-caption-color: var(--secondary-color) !default;
+
+$selection-toolbar-gap: 0.5rem !default;
 
 $table-bg-scale: -80% !default;
 
@@ -2372,7 +2440,7 @@ $offcanvas-backdrop-bg: $backdrop-bg !default;
 $offcanvas-backdrop-opacity: $modal-backdrop-opacity !default;
 $offcanvas-backdrop-blur: 0px !default;
 $offcanvas-narrow-width: 20rem !default;
-$offcanvas-margin: 0.5rem !default;
+$offcanvas-margin: var(--floating-gap) !default;
 $offcanvas-border-radius: $modal-content-border-radius !default;
 // scss-docs-end offcanvas-variables
 
