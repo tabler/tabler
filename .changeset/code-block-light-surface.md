@@ -4,4 +4,4 @@
 "@tabler/preview": patch
 ---
 
-Updated `pre` and `.code-block` to a light surface in light mode and removed the `.code-block` border, header fill and bottom margin.
+Updated `pre` and `.code-block` to a light surface in light mode and removed the `.code-block` header fill and bottom margin.
