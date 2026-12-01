@@ -1,0 +1,41 @@
+---
+// The colors after the 1.8 contrast pass: every base color as a solid
+// background with its `-fg` text, as text in its `-text` shade, as a `-lt`
+// background and as an outline button. Yellow is the one color that keeps
+// dark text.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import site from '@data/site.json'
+
+const colors = Object.entries(site.colors as Record<string, { title: string }>)
+const half = Math.ceil(colors.length / 2)
+const columns = [colors.slice(0, half), colors.slice(half)]
+---
+
+<ScreenshotLayout title="Color contrast" columns={3}>
+  <Card>
+    <CardBody>
+      <div class="row g-5">
+        {
+          columns.map((column) => (
+            <div class="col-6">
+              <div class="d-flex flex-column gap-3">
+                {column.map(([name, color]) => (
+                  <div class="d-grid align-items-center gap-3" style="grid-template-columns: 5rem 1fr auto auto;">
+                    <Badge text={color.title} color={name} size="lg" class="justify-content-center" />
+                    <span class={`text-${name} label-md`}>{color.title} text</span>
+                    <Badge text="Light" color={name} light size="lg" />
+                    <Button text="Outline" color={name} variant="outline" size="sm" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

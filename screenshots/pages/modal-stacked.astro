@@ -1,0 +1,70 @@
+---
+// Stacked modals, added in 1.8: a modal with `data-bs-stacked="true"` opens on
+// top of the open one. Both are rendered inline (ModalInline + `show`) so a
+// static capture shows the open state: the Team settings modal below carries
+// `.modal-stacked`, which steps it back, and sits under the backdrop, and the
+// Invite member modal is on top.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import ModalInline from '@shared/components/modals/ModalInline.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+
+const members = [
+  { initials: 'PK', name: 'Paweł Kuna', email: 'pawel@acme.com', role: 'Owner' },
+  { initials: 'JL', name: 'Jeffie Lewzey', email: 'jeffie@acme.com', role: 'Admin' },
+  { initials: 'MH', name: 'Mallory Hulme', email: 'mallory@acme.com', role: 'Member' },
+  { initials: 'DS', name: 'Dunn Slane', email: 'dunn@acme.com', role: 'Member' },
+]
+---
+
+<ScreenshotLayout title="Stacked modals" columns={2}>
+  <div class="position-relative">
+    <ModalInline class="position-relative rounded d-block w-auto h-auto z-0 modal-stacked" modalId="team-settings" show>
+      <div class="position-relative overflow-hidden" style="border-radius: inherit;">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-team-settings-title">Team settings</h5>
+          <button type="button" class="btn-close" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex align-items-center mb-3">
+            <div class="subheader">Members</div>
+            <Button text="Invite member" icon="plus" size="sm" class="ms-auto" />
+          </div>
+          <div class="d-flex flex-column gap-3">
+            {
+              members.map((member) => (
+                <div class="d-flex align-items-center gap-3">
+                  <Avatar size="sm" placeholder={member.initials} />
+                  <div class="flex-fill">
+                    <div class="label-md">{member.name}</div>
+                    <div class="text-secondary">{member.email}</div>
+                  </div>
+                  <Badge text={member.role} />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="modal-footer">
+          <Button text="Close" class="ms-auto" />
+        </div>
+        <div class="modal-backdrop show" style="position: absolute; inset: 0; z-index: 1;"></div>
+      </div>
+    </ModalInline>
+    <ModalInline class="position-absolute top-50 start-50 translate-middle d-block h-auto z-2" style="width: 26rem;" modalId="invite" size="sm" show>
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-invite-title">Invite member</h5>
+        <button type="button" class="btn-close" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="invite-email">Email address</label>
+        <input type="email" class="form-control" id="invite-email" value="olivia@acme.com" />
+      </div>
+      <div class="modal-footer">
+        <Button text="Cancel" class="me-auto" />
+        <Button text="Send invite" color="primary" />
+      </div>
+    </ModalInline>
+  </div>
+</ScreenshotLayout>
