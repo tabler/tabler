@@ -73,7 +73,7 @@ If your CSS builds a transparent color from one of the two triplets, use `color-
 
 This only matters if you compile the `scss/` sources and run Sass color functions on these variables.
 
-The `-100` to `-900` shades of the base colors, `$blue-100` to `$cyan-900`, are `color-mix()` values. `$link-color`, `$link-color-dark`, `$link-hover-color`, `$link-hover-color-dark`, `$component-active-bg`, `$mark-bg` and the form validation colors are built on `var()` references. To Sass all of these are strings, not colors, so a native Sass color function stops with an error:
+The `-100` to `-900` shades of the base colors, `$blue-100` to `$cyan-900`, are `color-mix()` values, and the `-500` shade is a `var()` reference to the color. `$link-color`, `$link-color-dark`, `$link-hover-color`, `$link-hover-color-dark`, `$component-active-bg`, `$mark-bg` and the form validation colors are built on `var()` references. To Sass all of these are strings, not colors, so a native Sass color function stops with an error:
 
 ```text
 Error: $color: color-mix(in oklab, #fff 80%, var(--blue)) is not a color.
@@ -235,8 +235,8 @@ Combobox, Dropzone, Phone input and the native input mask are part of `tabler.js
 
 File|1.7.5|1.8.0
 ---|---|---
-`tabler.min.js`, gzipped|43.7 kB|60.6 kB
-`tabler.min.css`, gzipped|86.1 kB|93.2 kB
+`tabler.min.js`, gzipped|43.7 kB|60.8 kB
+`tabler.min.css`, gzipped|86.1 kB|94.3 kB
 
 ## Visual changes
 
@@ -245,7 +245,8 @@ Nothing in this section needs a change to your markup. A few things are drawn a 
 - **Darker text.** `$dark` and `$body-color` are `$gray-900` instead of `$gray-800`, and the light mode `--tblr-body-color` is `gray-800` instead of `gray-700`.
 - **Darker colors.** `azure`, `pink`, `red`, `orange`, `lime`, `green`, `teal`, `cyan`, `success` and `warning` are darker, and every color except `yellow` carries light text. See [Darker theme colors](#darker-theme-colors) for the values and how to keep a 1.7 shade.
 - **Colored text.** The `text-*` and `link-*` utilities, the text in a `bg-*-lt` element, outline and ghost buttons, alerts and statuses use the `--tblr-{color}-text` shade instead of the color itself, so the text is darker in light mode and lighter in dark mode.
-- **Inline `code`.** It takes the color of the text around it, with a 10% tint of that color as its background. In 1.7 it was gray text on `--tblr-fill-tertiary`, which was hard to read on a button or another colored surface.
+- **Code blocks.** A `pre` has a light surface and dark text in light mode. In 1.7 it was dark in both modes. It's still dark in dark mode.
+- **Inline `code`.** It takes the color of the text around it, with a light tint of that color as its background. In 1.7 it was gray text on `--tblr-fill-tertiary`, which was hard to read on a button or another colored surface.
 - **Neutral backgrounds.** Card headers and footers, table headers, striped rows, the modal footer and input group add-ons use the `--tblr-fill-*` tokens instead of `--tblr-bg-surface-tertiary`.
 - **Checks, radios and switches.** Their marks animate when the state changes. `--tblr-control-transition-duration` sets the speed.
 - **Tooltips and popovers.** A tooltip or a hover popover stays open while the pointer is over the tip, and every tooltip and popover closes on <kbd>Escape</kbd>, also a popover with the `click` or `manual` trigger.
@@ -290,6 +291,12 @@ Variable|1.7|1.8
 `$card-cap-bg`, `$card-header-tabs-bg`, `$modal-footer-bg`, `$table-th-bg`, `$table-striped-bg`, `$input-group-addon-bg`|`var(--bg-surface-tertiary)`|`var(--fill-quaternary)`
 `$pagination-focus-bg`|`var(--secondary-bg)`|`var(--fill-tertiary)`
 `$mockup-browser-toolbar-bg`|`var(--bg-surface-secondary)`|`var(--fill-tertiary)`
+`$pre-bg`|`var(--bg-surface-dark)`|`var(--bg-surface-secondary)`
+`$pre-color`|`var(--light)`|The body color in light mode, `var(--light)` in dark mode
+`$code-color`|`--gray-600` in light mode, `--gray-400` in dark mode|`currentColor`
+`$code-bg`|`var(--fill-tertiary)`|A tint of `currentColor`
+`$active-color`|`var(--primary)`|`var(--primary-text)`
+`$avatar-bg`|`var(--fill-tertiary)`|A tint of the body color on `var(--bg-surface)`
 
 The validation icons in `$form-feedback-icon-valid` and `$form-feedback-icon-invalid` use fixed hex colors, because a `var()` reference doesn't work inside an SVG data URI. If you change `$green` or `$red`, set the two icons as well.
 
