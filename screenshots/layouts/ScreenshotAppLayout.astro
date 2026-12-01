@@ -4,7 +4,7 @@
 // that only exist at layout level — the folded sidebar, the theme settings
 // panel, the navbar dropdowns.
 //
-// The frame is 1708x1068 CSS px — the capture viewport itself, not the
+// The frame is 1708x1281 CSS px — the capture viewport itself, not the
 // 1024x768 card frame of ScreenshotLayout — and the capture scales it down to
 // the 1280 px wide picture it asks for (data-screenshot-width), i.e. by 0.75.
 // That is how the screen fits more of the page than a 1280 px window would:
@@ -134,8 +134,9 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
 
       .screenshot {
         width: 1708px;
-        height: 1068px;
+        height: 1281px;
         overflow: hidden;
+        background: var(--tblr-body-bg);
         /* containing block for the layout's position: fixed elements — see the
            frontmatter note */
         transform: translateZ(0);
@@ -154,6 +155,7 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
   <body>
     <div class="screenshot" id="screenshot" data-screenshot-width="1280">
       <div class="page">
+        <slot name="banner" />
         <Sidebar breakpoint="lg" folded={sidebarMode === 'folded'} foldedHover={sidebarMode === 'folded-hover'} pageMenu={pageMenu} />
 
         <Navbar hideSearch pageMenu={pageMenu} />
