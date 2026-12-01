@@ -2,4 +2,4 @@
 "@tabler/preview": patch
 ---
 
-Updated Tabler Icons to v3.50.0.
+Updated Tabler Icons to v3.55.0.
