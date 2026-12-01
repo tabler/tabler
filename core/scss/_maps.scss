@@ -8,6 +8,13 @@
 //
 // Placed here so that others can override the default Sass maps and see automatic updates to utilities and more.
 
+// True for a theme color whose `--{color}-text` is the runtime shade of
+// `--{color}`, so a component can derive it from its own variant token.
+@function has-runtime-text-shade($name) {
+  $color: map.get($theme-colors, '' + $name);
+  @return $color != null and $color != $light and $color != $dark and $color != $text-secondary;
+}
+
 $theme-colors-text: (
   'primary': $primary-text-emphasis,
   'secondary': $secondary-text-emphasis,
