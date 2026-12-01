@@ -1,0 +1,82 @@
+---
+// The colors after the 1.8 contrast pass: every base color as a solid tile with
+// its `-fg` text and the WCAG contrast ratio of that pairing. The ratios are
+// measured in the browser from the computed colors, the same way the Color
+// contrast demo page does it, so the picture can't drift from the CSS.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import site from '@data/site.json'
+
+const colors = Object.entries(site.colors as Record<string, { title: string }>)
+---
+
+<ScreenshotLayout title="Color contrast" columns={2}>
+  <Card>
+    <CardHeader>
+      <CardTitle>Color contrast</CardTitle>
+      <div class="card-actions">
+        <Badge color="green" light icon="check" data-contrast-summary />
+      </div>
+    </CardHeader>
+    <CardBody>
+      <div class="d-grid gap-3" style="grid-template-columns: repeat(4, 1fr);" id="color-contrast">
+        {
+          colors.map(([name, color]) => (
+            <div class={`bg-${name} text-${name}-fg rounded p-3`} data-contrast-sample>
+              <div class="label-md">{color.title}</div>
+              <div class="d-flex align-items-baseline gap-2 mt-4">
+                <span class="heading-md" data-contrast-ratio />
+                <span class="label-sm ms-auto" data-contrast-level />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </CardBody>
+  </Card>
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+
+      const pixel = (color) => {
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, 1, 1)
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 1, 1)
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3))
+      }
+
+      const luminance = (rgb) => {
+        const [r, g, b] = rgb.map((value) => {
+          const channel = value / 255
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+
+      const samples = [...document.querySelectorAll('[data-contrast-sample]')]
+      let passed = 0
+
+      samples.forEach((sample) => {
+        const style = getComputedStyle(sample)
+        const background = luminance(pixel(style.backgroundColor))
+        const text = luminance(pixel(style.color))
+        const ratio = Math.floor(((Math.max(background, text) + 0.05) / (Math.min(background, text) + 0.05)) * 10) / 10
+        const level = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'Fail'
+        if (ratio >= 4.5) passed++
+
+        sample.querySelector('[data-contrast-ratio]').textContent = ratio.toFixed(1) + ':1'
+        sample.querySelector('[data-contrast-level]').textContent = level
+      })
+
+      const summary = document.querySelector('[data-contrast-summary]')
+      summary.append(passed === samples.length ? 'All ' + samples.length + ' pass AA' : passed + ' of ' + samples.length + ' pass AA')
+    })
+  </script>
+</ScreenshotLayout>
