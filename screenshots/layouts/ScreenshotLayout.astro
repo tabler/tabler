@@ -10,7 +10,6 @@
 // stored/localStorage state.
 import Logo from '@shared/components/navbar/Logo.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
-import ScreenshotPalette from './ScreenshotPalette.astro'
 import libs from '@tabler/core/libs.json'
 
 interface Props {
@@ -83,8 +82,6 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <ScreenshotPalette />
-
     <style is:inline>
       :root {
         --tblr-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -106,7 +103,7 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
       .screenshot {
         width: 1024px;
         height: 768px;
-        background: var(--tblr-body-bg) linear-gradient(to top left, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0));
+        background: var(--tblr-bg-surface-tertiary) linear-gradient(to top left, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0));
         position: relative;
         padding: 0 4rem;
       }
