@@ -1,14 +1,17 @@
 ---
 import { assetRoot } from '@shared/lib/assets'
 import type { Person } from '@shared/lib/people'
+import type { FlagCountry } from '@shared/lib/tokens'
 import Avatar from './Avatar.astro'
+import Badge from './Badge.astro'
+import Flag from './Flag.astro'
 import Icon from './Icon.astro'
 
 // `as` must stay out of the Props body: Astro's frontmatter scanner bails on a member
 // literally named `as` and silently falls back to untyped props.
 type PolymorphicProps = {
   /** root element: `button` renders an action chip (`<button type="button">`); `href` always renders `<a>` */
-  as?: 'span' | 'button'
+  as?: 'span' | 'button' | 'label'
 }
 
 interface Props extends PolymorphicProps {
@@ -17,6 +20,17 @@ interface Props extends PolymorphicProps {
   icon?: string | undefined
   /** person shown before the text: the photo as `.chip-img`, or the initials when the person has no photo */
   person?: Person | undefined
+  /** country flag before the text, as `.chip-flag` */
+  flag?: FlagCountry | undefined
+  /** status dot before the text, in a theme or extended color */
+  status?: string | undefined
+  /** legend square before the text, in a theme or extended color */
+  legend?: string | undefined
+  /** checkbox before the text, as `.chip-check`; the chip renders as a `<label>` */
+  checkbox?: boolean
+  checked?: boolean
+  /** counter after the text, as `.chip-badge` */
+  badge?: string | number | undefined
   /** renders the chip as a link */
   href?: string | undefined
   /** `.active` (core/scss/ui/_chips.scss), the selected state */
@@ -30,10 +44,10 @@ interface Props extends PolymorphicProps {
   [key: string]: unknown
 }
 
-const { as = 'span', text, icon, person, href, active = false, disabled = false, dismissible = false, class: className, ...rest }: Props = Astro.props
+const { as, text, icon, person, flag, status, legend, checkbox = false, checked = false, badge, href, active = false, disabled = false, dismissible = false, class: className, ...rest }: Props = Astro.props
 
-const Element = href ? 'a' : as
-const isStatic = Element === 'span'
+const Element = href ? 'a' : (as ?? (checkbox ? 'label' : 'span'))
+const isStatic = Element === 'span' || Element === 'label'
 
 const stateAttrs: Record<string, unknown> = Element === 'a' ? { href, ...(disabled ? { 'aria-disabled': 'true', 'tabindex': '-1' } : {}) } : Element === 'button' ? { type: 'button', disabled } : {}
 
@@ -49,8 +63,13 @@ const classes = ['chip', active && 'active', disabled && Element !== 'button' &&
       </span>
     )
   }
+  {flag && <Flag flag={flag} size="xxs" class="chip-flag" />}
+  {status && <Badge color={status} class="badge-dot" text="" />}
+  {legend && <span class={`legend-dot bg-${legend}`} />}
+  {checkbox && <input type="checkbox" class="form-check-input chip-check" checked={checked} disabled={disabled} />}
   {text}
   <slot />
+  {badge != null && <Badge class="chip-badge" text={String(badge)} />}
   {
     dismissible && isStatic && (
       <button type="button" class="chip-dismiss" aria-label={text ? `Remove ${text}` : 'Remove'} disabled={disabled}>

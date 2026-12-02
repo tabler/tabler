@@ -13,6 +13,8 @@ export const redirects: Record<string, Redirect> = {
   '/ui/plugins/flags': { status: 301, destination: '/flags/css' },
   // @tabler/icons-eps is no longer maintained; PDF is the vector format to use.
   '/icons/static-files/eps': { status: 301, destination: '/icons/static-files/pdf' },
+  // Tag became an alias of Chip in 1.9.
+  '/ui/components/tag': { status: 301, destination: '/ui/components/chip' },
   // pre-Astro plural slugs, still present in the Google index and backlinks
   ...Object.fromEntries(
     [

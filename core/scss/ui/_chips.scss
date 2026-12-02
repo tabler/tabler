@@ -23,6 +23,8 @@
   --chip-selected-bg: #{$chip-selected-bg};
   --chip-selected-border-color: #{$chip-selected-border-color};
   --chip-selected-hover-opacity: #{$chip-selected-hover-opacity};
+  --chip-addon-margin-start: #{$chip-addon-margin-start};
+  --chip-check-size: #{$chip-check-size};
   // scss-docs-end chip-css-vars
   display: inline-flex;
   gap: var(--chip-gap);
@@ -65,6 +67,10 @@
       background-color: var(--chip-bg);
       opacity: var(--chip-selected-hover-opacity);
     }
+  }
+
+  &:has(.chip-check) {
+    cursor: pointer;
   }
 
   &.disabled,
@@ -136,6 +142,30 @@
     width: var(--chip-dismiss-size);
     height: var(--chip-dismiss-size);
   }
+}
+
+.chip-flag,
+.chip-payment,
+.chip-check {
+  flex-shrink: 0;
+  margin-inline-start: var(--chip-addon-margin-start);
+}
+
+.chip-check {
+  width: var(--chip-check-size);
+  height: var(--chip-check-size);
+  margin-block: 0;
+  background-size: var(--chip-check-size);
+}
+
+.chip-badge {
+  --chip-badge-padding-y: #{$chip-badge-padding-y};
+  --chip-badge-padding-x: #{$chip-badge-padding-x};
+  --chip-badge-margin-end: #{$chip-badge-margin-end};
+  --badge-font-size: #{$h6-font-size};
+  --badge-padding-x: var(--chip-badge-padding-x);
+  --badge-padding-y: var(--chip-badge-padding-y);
+  margin-inline-end: var(--chip-badge-margin-end);
 }
 
 .chip-list {

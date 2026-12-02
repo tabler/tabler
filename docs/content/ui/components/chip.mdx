@@ -1,9 +1,10 @@
 ---
 title: Chip
 summary: Use chips for people, filters and choices that users can select, open or remove.
-description: Build compact pill elements with the chip class, with an avatar, an icon, a dismiss button, and active and disabled states.
+description: Build compact pill elements with the chip class, with an avatar, an icon, a flag, a checkbox, a counter, a dismiss button, and active and disabled states.
 added-in: '1.9.0'
-related: [/ui/components/tag, /ui/components/badge]
+css-plugins: [flags, payments]
+related: [/ui/components/badge, /ui/components/mention]
 source: core/scss/ui/_chips.scss
 css-vars: chip
 classnames:
@@ -15,6 +16,14 @@ classnames:
       desc: Round image at the start of the chip, for example an avatar
     - class: chip-icon
       desc: Wrapper for an icon or a small image inside the chip
+    - class: chip-flag
+      desc: Country flag at the start of the chip
+    - class: chip-payment
+      desc: Payment provider logo at the start of the chip
+    - class: chip-check
+      desc: Checkbox at the start of the chip, for a selectable chip in a form
+    - class: chip-badge
+      desc: Badge with a count at the end of the chip
     - class: chip-dismiss
       desc: Round button that removes the chip
     - class: chip-list
@@ -26,7 +35,9 @@ classnames:
       desc: Fades the chip and turns off pointer events, for links and static chips
 ---
 import Example from '@components/Example.astro';
+import Flag from '@ui/Flag.astro';
 import Icon from '@ui/Icon.astro';
+import Payment from '@ui/Payment.astro';
 
 ## Overview
 
@@ -40,14 +51,13 @@ A chip is a small pill that stands for one thing: a person, a filter, a choice. 
 </div>
 </Example>
 
-### Chip, tag or badge
+### Chip or badge
 
-These three components look similar, but each has its own job.
+These two components look similar, but each has its own job.
 
 | Component | Use it for |
 | --- | --- |
-| Chip | Something the user acts on: a filter to switch on, a person to remove, a shortcut to click. It can be a button or a link and has active and disabled states. |
-| [Tag](/ui/components/tag) | A value attached to an item, such as a keyword or a category. It is built on `.chip` and looks the same, and it can also hold a flag, a checkbox or a counter. |
+| Chip | One thing the user can read or act on: a keyword, a person to remove, a filter to switch on, a shortcut to click. It can be a button or a link and has active and disabled states. |
 | [Badge](/ui/components/badge) | A short status or count next to other content. It is not interactive and comes in every color. |
 
 ## Variants
@@ -73,6 +83,53 @@ Add `.chip-img` to an image at the start of the chip. The image is round and sit
   <span class="chip"><img src="/static/avatars/000m.jpg" class="chip-img" alt="" /> Paweł Kuna</span>
   <span class="chip"><img src="/static/avatars/052f.jpg" class="chip-img" alt="" /> Jeffie Lewzey</span>
   <span class="chip"><img src="/static/avatars/002m.jpg" class="chip-img" alt="" /> Mallory Hulme</span>
+</div>
+</Example>
+
+### With flag or payment
+
+Add `.chip-flag` to a flag or `.chip-payment` to a payment logo at the start of the chip. Both need their own stylesheet, see [Flags](/flags/css) and [Payments](/payments/css).
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip"><Flag flag="us" size="xxs" class="chip-flag" /> United States</span>
+  <span class="chip"><Flag flag="pl" size="xxs" class="chip-flag" /> Poland</span>
+  <span class="chip"><Payment payment="visa" size="xxs" class="chip-payment" /> Visa</span>
+</div>
+</Example>
+
+### With status
+
+Put a `.badge.badge-dot` or a `.legend-dot` before the label to mark the chip with a color.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip"><span class="badge badge-dot bg-green"></span> Active</span>
+  <span class="chip"><span class="badge badge-dot bg-red"></span> Blocked</span>
+  <span class="chip"><span class="legend-dot bg-azure"></span> Azure</span>
+</div>
+</Example>
+
+### With badge
+
+Add `.chip-badge` to a badge at the end of the chip to show a count.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip">Notifications <span class="badge chip-badge">12</span></span>
+  <span class="chip">Messages <span class="badge chip-badge">4</span></span>
+</div>
+</Example>
+
+### With checkbox
+
+Use a `<label>` chip with a `.chip-check` checkbox when the choice is part of a form. A click anywhere on the chip toggles the checkbox. For a filter that acts at once, use a button chip with [`.active`](#active) instead.
+
+<Example centered>
+<div class="chip-list">
+  <label class="chip"><input type="checkbox" class="form-check-input chip-check" checked /> Email</label>
+  <label class="chip"><input type="checkbox" class="form-check-input chip-check" /> SMS</label>
+  <label class="chip"><input type="checkbox" class="form-check-input chip-check" /> Push</label>
 </div>
 </Example>
 
@@ -126,6 +183,23 @@ Add the `disabled` attribute to a button chip. A link or a static chip has no su
   <span class="chip disabled">Static</span>
 </div>
 </Example>
+
+## Migrating from tag
+
+The tag component is now an alias of the chip. The `.tag` classes still work and look like a chip, but they are deprecated and will be removed in 2.0. Rename them when you touch the markup.
+
+| Tag | Chip |
+| --- | --- |
+| `.tag` | `.chip` |
+| `.tag-list` | `.chip-list` |
+| `.tag-avatar` | `.chip-img` |
+| `.tag-icon` on the icon | `.chip-icon` on a wrapper around the icon |
+| `.tag-flag` | `.chip-flag` |
+| `.tag-payment` | `.chip-payment` |
+| `.tag-check` | `.chip-check` |
+| `.tag-badge` | `.chip-badge` |
+| `.btn-close` | `.chip-dismiss` with an icon inside |
+| `--tblr-tag-*` variables | `--tblr-chip-*` variables |
 
 ## Accessibility
 
