@@ -112,7 +112,7 @@ describe('analyticsScript', () => {
   it('is plain JavaScript that starts PostHog on a tracked host', () => {
     const { config, listeners } = run('docs.tabler.io')
 
-    expect(config.api_host).toBe('/eat')
+    expect(config.api_host).toBe('https://t.tabler.io')
     expect(Object.keys(listeners).sort()).toEqual(['auxclick', 'click'])
   })
 

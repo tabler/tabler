@@ -106,7 +106,8 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
   const client = (): PostHogClient => (window as unknown as { posthog: PostHogClient }).posthog
 
   client().init(key, {
-    api_host: '/eat',
+    api_host: 'https://t.tabler.io',
+    ui_host: 'https://eu.posthog.com',
     person_profiles: 'identified_only',
     capture_pageview: true,
     capture_pageleave: true,
