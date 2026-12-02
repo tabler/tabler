@@ -2,4 +2,4 @@
 "@tabler/preview": minor
 ---
 
-Added `products.html` and `product.html` shop pages, a product card and an E-commerce menu group to the preview.
+Added `products.html`, `product.html`, `checkout.html` and `order-confirmation.html` shop pages and an E-commerce menu group.

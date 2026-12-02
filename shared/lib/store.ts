@@ -59,3 +59,53 @@ export function stockLevel(stock: number): StockLevel {
 export function productCategories(items: readonly Pick<Product, 'category'>[]): string[] {
   return [...new Set(items.map((item) => item.category))].sort((a, b) => a.localeCompare(b))
 }
+
+export interface CartLine extends Product {
+  /** the chosen variant, as shown under the product name */
+  variant: string
+  quantity: number
+}
+
+function cartLine(id: number, variant: string, quantity: number): CartLine {
+  const product = productById(id)
+  if (product === undefined) {
+    throw new Error(`Expected a product with id ${id}`)
+  }
+  return { ...product, variant, quantity }
+}
+
+/** The demo cart, shared by the cart, checkout and order pages. Fixed, so the totals never move between builds. */
+export const cartLines: CartLine[] = [cartLine(2, 'Black, one size', 1), cartLine(3, 'Gold, 2-pack', 2), cartLine(6, 'Natural wood', 1), cartLine(9, 'Set of 4', 4)]
+
+export interface OrderTotalsOptions {
+  /** flat discount taken off the subtotal */
+  discount?: number
+  /** standard shipping fee, waived from `freeShippingFrom` */
+  shippingFee?: number
+  freeShippingFrom?: number
+  /** e.g. 0.08 for 8% */
+  taxRate?: number
+}
+
+export interface OrderTotals {
+  subtotal: number
+  discount: number
+  shipping: number
+  tax: number
+  total: number
+}
+
+/** Sums the lines, then applies the discount, shipping and tax in that order. */
+export function orderTotals(lines: readonly Pick<CartLine, 'price' | 'quantity'>[], options: OrderTotalsOptions = {}): OrderTotals {
+  const { discount = 0, shippingFee = 0, freeShippingFrom = Infinity, taxRate = 0 } = options
+  const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
+  const discounted = subtotal - discount
+  const shipping = discounted >= freeShippingFrom ? 0 : shippingFee
+  const tax = discounted * taxRate
+  return { subtotal, discount, shipping, tax, total: discounted + shipping + tax }
+}
+
+/** The pricing rules of the demo shop. */
+export const cartPricing = { discount: 20, promoCode: 'SPRING20', shippingFee: 9, freeShippingFrom: 150, taxRate: 0.08 } as const
+
+export const cartTotals = orderTotals(cartLines, cartPricing)

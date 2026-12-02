@@ -1,0 +1,204 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Button from '@ui/Button.astro'
+import Icon from '@ui/Icon.astro'
+import Payment from '@ui/Payment.astro'
+import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
+import OrderSummary from '@shared/components/cards/OrderSummary.astro'
+import countries from '@shared/data/countries.json'
+import { cartLines, cartPricing, cartTotals, formatPrice } from '@shared/lib/store'
+import type { PaymentProvider } from '@shared/lib/tokens'
+
+const deliveries = [
+  { id: 'standard', title: 'Standard', description: '3–5 business days', price: cartTotals.shipping, checked: true },
+  { id: 'express', title: 'Express', description: 'Tomorrow before noon', price: 14, checked: false },
+  { id: 'pickup', title: 'Pick up in store', description: 'Ready in 2 hours', price: 0, checked: false },
+]
+
+const paymentMethods: { id: string; title: string; description: string; providers: PaymentProvider[]; checked: boolean }[] = [
+  { id: 'card', title: 'Credit or debit card', description: 'Visa, Mastercard, American Express', providers: ['visa', 'mastercard', 'americanexpress'], checked: true },
+  { id: 'paypal', title: 'PayPal', description: 'You will be redirected to PayPal', providers: ['paypal'], checked: false },
+  { id: 'applepay', title: 'Apple Pay', description: 'Pay with Touch ID or Face ID', providers: ['applepay'], checked: false },
+]
+---
+
+<DefaultLayout title="Checkout" pageMenu="ecommerce.checkout" cssPlugins={['payments']} description="A checkout collects the contact, delivery and payment details on one page, next to a summary of the order.">
+  <CheckoutSteps active={2} class="mb-4" />
+
+  <div class="row row-cards">
+    <div class="col-lg-8">
+      <Card as="form">
+        <CardBody>
+          <CardTitle>Contact</CardTitle>
+          <CardSubtitle class="mb-3">We send the order confirmation and delivery updates here.</CardSubtitle>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="checkout-email">Email address</label>
+              <input type="email" class="form-control" id="checkout-email" value="jane.cooper@example.com" autocomplete="email" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="checkout-phone">Phone number</label>
+              <input type="tel" class="form-control" id="checkout-phone" placeholder="+1 555 010 0199" autocomplete="tel" />
+            </div>
+            <div class="col-12">
+              <label class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="newsletter" />
+                <span class="form-check-label">Email me about new products and offers</span>
+              </label>
+            </div>
+          </div>
+        </CardBody>
+
+        <CardBody>
+          <CardTitle>Shipping address</CardTitle>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="checkout-first-name">First name</label>
+              <input type="text" class="form-control" id="checkout-first-name" value="Jane" autocomplete="given-name" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="checkout-last-name">Last name</label>
+              <input type="text" class="form-control" id="checkout-last-name" value="Cooper" autocomplete="family-name" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="checkout-address">Address</label>
+              <input type="text" class="form-control" id="checkout-address" value="2118 Thornridge Circle" autocomplete="address-line1" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="checkout-address-2">
+                Apartment, suite, etc.
+                <span class="form-label-description">Optional</span>
+              </label>
+              <input type="text" class="form-control" id="checkout-address-2" autocomplete="address-line2" />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label" for="checkout-city">City</label>
+              <input type="text" class="form-control" id="checkout-city" value="Syracuse" autocomplete="address-level2" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="checkout-country">Country</label>
+              <select class="form-select" id="checkout-country" autocomplete="country-name">
+                {countries.map((country, index) => <option selected={index === 0}>{country.name}</option>)}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="checkout-postal-code">Postal code</label>
+              <input type="text" class="form-control" id="checkout-postal-code" value="13202" autocomplete="postal-code" />
+            </div>
+            <div class="col-12">
+              <label class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="billing-same" checked />
+                <span class="form-check-label">Use this address for billing</span>
+              </label>
+            </div>
+          </div>
+        </CardBody>
+
+        <CardBody>
+          <fieldset>
+            <legend class="card-title">Delivery method</legend>
+            <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+              {
+                deliveries.map((delivery) => (
+                  <label class="form-selectgroup-item flex-fill">
+                    <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
+                    <div class="form-selectgroup-label d-flex align-items-center p-3">
+                      <div class="me-3">
+                        <span class="form-selectgroup-check" />
+                      </div>
+                      <div class="form-selectgroup-label-content">
+                        <span class="form-selectgroup-title strong">{delivery.title}</span>
+                        <span class="d-block text-secondary">{delivery.description}</span>
+                      </div>
+                      <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : formatPrice(delivery.price)}</div>
+                    </div>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        </CardBody>
+
+        <CardBody>
+          <fieldset>
+            <legend class="card-title">Payment</legend>
+            <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+              {
+                paymentMethods.map((method) => (
+                  <label class="form-selectgroup-item flex-fill">
+                    <input type="radio" name="payment" value={method.id} class="form-selectgroup-input" checked={method.checked} />
+                    <div class="form-selectgroup-label d-flex align-items-center p-3">
+                      <div class="me-3">
+                        <span class="form-selectgroup-check" />
+                      </div>
+                      <div class="form-selectgroup-label-content">
+                        <span class="form-selectgroup-title strong">{method.title}</span>
+                        <span class="d-block text-secondary">{method.description}</span>
+                      </div>
+                      <div class="ms-auto d-flex align-items-center gap-1">
+                        {method.providers.map((provider) => (
+                          <Payment payment={provider} size="sm" />
+                        ))}
+                      </div>
+                    </div>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <div class="row g-3 mt-1">
+            <div class="col-12">
+              <label class="form-label" for="checkout-card-number">Card number</label>
+              <input type="text" class="form-control" id="checkout-card-number" placeholder="1234 5678 9012 3456" inputmode="numeric" autocomplete="cc-number" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="checkout-card-name">Name on card</label>
+              <input type="text" class="form-control" id="checkout-card-name" value="Jane Cooper" autocomplete="cc-name" />
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="checkout-card-expiry">Expiry date</label>
+              <input type="text" class="form-control" id="checkout-card-expiry" placeholder="MM / YY" inputmode="numeric" autocomplete="cc-exp" />
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="checkout-card-cvc">Security code</label>
+              <input type="text" class="form-control" id="checkout-card-cvc" placeholder="CVC" inputmode="numeric" autocomplete="cc-csc" />
+            </div>
+          </div>
+        </CardBody>
+
+        <CardFooter class="d-flex align-items-center">
+          <a href="./cart.html" class="d-inline-flex align-items-center gap-1">
+            <Icon name="arrow-left" size="sm" />
+            Return to cart
+          </a>
+          <Button text={`Pay ${formatPrice(cartTotals.total)}`} href="./order-confirmation.html" color="primary" icon="lock" class="ms-auto" />
+        </CardFooter>
+      </Card>
+    </div>
+
+    <div class="col-lg-4">
+      <Card class="sticky-top">
+        <CardHeader>
+          <div>
+            <CardTitle>Order summary</CardTitle>
+            <CardSubtitle>{cartLines.length} items</CardSubtitle>
+          </div>
+          <div class="card-actions">
+            <a href="./cart.html">Edit cart</a>
+          </div>
+        </CardHeader>
+        <OrderSummary lines={cartLines} totals={cartTotals} taxRate={cartPricing.taxRate} />
+        <CardFooter class="text-secondary d-flex align-items-center gap-1">
+          <Icon name="lock" size="sm" />
+          Secure checkout, 30-day returns
+        </CardFooter>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

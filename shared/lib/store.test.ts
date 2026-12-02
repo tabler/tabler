@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { discountPercent, formatPrice, productById, productCategories, products, stockLevel } from './store'
+import { cartLines, cartTotals, discountPercent, formatPrice, orderTotals, productById, productCategories, products, stockLevel } from './store'
 
 describe('products', () => {
   it('has unique ids and skus', () => {
@@ -64,5 +64,34 @@ describe('stockLevel', () => {
 describe('productCategories', () => {
   it('lists each category once, sorted', () => {
     expect(productCategories([{ category: 'Home' }, { category: 'Accessories' }, { category: 'Home' }])).toEqual(['Accessories', 'Home'])
+  })
+})
+
+describe('orderTotals', () => {
+  const lines = [
+    { price: 50, quantity: 2 },
+    { price: 25, quantity: 1 },
+  ]
+
+  it('sums the lines when there are no options', () => {
+    expect(orderTotals(lines)).toEqual({ subtotal: 125, discount: 0, shipping: 0, tax: 0, total: 125 })
+  })
+
+  it('charges shipping below the free-shipping threshold', () => {
+    expect(orderTotals(lines, { shippingFee: 9, freeShippingFrom: 150 }).shipping).toBe(9)
+    expect(orderTotals(lines, { shippingFee: 9, freeShippingFrom: 100 }).shipping).toBe(0)
+  })
+
+  it('taxes the discounted subtotal', () => {
+    const totals = orderTotals(lines, { discount: 25, taxRate: 0.1 })
+    expect(totals.tax).toBe(10)
+    expect(totals.total).toBe(110)
+  })
+})
+
+describe('cartTotals', () => {
+  it('matches the demo cart', () => {
+    expect(cartLines).toHaveLength(4)
+    expect(formatPrice(cartTotals.total)).toBe('$258.12')
   })
 })
