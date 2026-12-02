@@ -38,31 +38,45 @@ Import Tabler CSS once in your Vue entry file (`src/main.js`):
 import '@tabler/core/dist/css/tabler.min.css'
 ```
 
-For full theme customization, import SCSS sources instead:
+To change Sass variables, compile the SCSS sources instead:
 
 ```scss
 @use '@tabler/core/scss/tabler';
 ```
 
+Sass alone writes custom properties without the `--tblr-` prefix, so you also need a PostCSS step. [Customize with Sass](/ui/getting-started/customize#customize-with-sass) shows how to set it up.
+
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Import it once in `src/main.js`:
+Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Import the package once in `src/main.js`:
 
 ```js
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
-In Vue, initialize DOM-based behavior after the component mounts, not during render. Use `onMounted` in components that need manual initialization:
+With a bundler, `@tabler/core` points to the ES module build (`dist/js/tabler.esm.js`). Import Tabler's JavaScript from this one entry point only. Don't also import `dist/js/tabler.min.js`, because that loads a second copy, and every toggle then reacts twice.
 
-```js
-import { onMounted } from 'vue'
-import { Tooltip } from '@tabler/core'
+The script sets up tooltips, popovers, dropdowns and the Tabler plugins for the markup that exists when it runs. Vue renders its markup later, so call `init()` after a component mounts, and `dispose()` before it unmounts:
 
-onMounted(() => {
-  const elements = document.querySelectorAll('[data-bs-toggle="tooltip"]')
-  elements.forEach((element) => new Tooltip(element))
-})
+```vue
+<script setup>
+import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { init, dispose } from '@tabler/core'
+
+const root = ref(null)
+
+onMounted(() => init(root.value))
+onBeforeUnmount(() => dispose(root.value))
+</script>
+
+<template>
+  <div ref="root">
+    <button class="btn" data-bs-toggle="tooltip" title="Example">Hover me</button>
+  </div>
+</template>
 ```
+
+`init()` only sets up elements that don't have an instance yet, so calling it again is safe. See [Markup added after page load](/ui/getting-started/installation#markup-added-after-page-load) for what it covers.
 
 ### Minimal working example
 
@@ -72,7 +86,7 @@ Create a simple `src/main.js` that loads Tabler assets and mounts the app:
 import { createApp } from 'vue'
 import App from './App.vue'
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 
 createApp(App).mount('#app')
 ```

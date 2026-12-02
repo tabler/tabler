@@ -28,7 +28,7 @@ Use Turbo with Tabler|The built-in integration is gone - see [Turbo](#turbo-inte
 Load `tabler-theme.js`|Pages follow the OS color scheme now - see [Color mode](#color-mode-defaults-to-auto)
 Use payment provider icons|Check the [removed providers](#removed-payment-providers)
 Link files inside `dist/libs`|Check the [moved paths](#smaller-distlibs-folder)
-Load `tabler.rtl.css`|You can drop it - plain `tabler.css` now handles RTL
+Load `tabler.rtl.css`|You can drop it - plain `tabler.css` now handles RTL, except `.text-start` and `.text-end`
 Have `.text-gray-*` classes in your markup|They color the text now - see [Gray text utilities](#gray-text-utilities)
 
 ## Update the package
@@ -202,7 +202,7 @@ const result = await postcss([
   prefixCustomProperties({
     prefix: 'tblr-',
     // Vendor stylesheets read their own variable names - never prefix these
-    ignore: [/^--tblr-/, /^--bs-/, /^--fc-/, /^--gl-/, /^--litepicker-/, /^--plyr-/, /^--ts-/, '--section-bg'],
+    ignore: [/^--tblr-/, /^--apx-/, /^--bs-/, /^--fc-/, /^--gl-/, /^--litepicker-/, /^--plyr-/, /^--ts-/, '--section-bg'],
   }),
 ]).process(css, { from: undefined })
 ```
@@ -312,6 +312,8 @@ The Sass sources use logical properties and a `--tblr-dir` multiplier, so plain 
 - <link rel="stylesheet" href="/dist/css/tabler.rtl.min.css" />
 + <link rel="stylesheet" href="/dist/css/tabler.min.css" />
 ```
+
+One exception: `.text-start` and `.text-end` only flip with the `*.rtl.css` build. If your RTL pages use them, keep the RTL stylesheet or set `text-align: start` / `end` yourself. See [Known gap: text alignment](/ui/getting-started/rtl#known-gap-text-alignment).
 
 The `*.rtl.css` files are still published, so nothing breaks if you keep them. See the [RTL support](/ui/getting-started/rtl) page for the full list of RTL builds and which utilities flip automatically.
 
