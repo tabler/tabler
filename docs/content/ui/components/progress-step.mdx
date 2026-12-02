@@ -12,7 +12,7 @@ classnames:
       desc: Container element
   part:
     - class: progress-steps-item
-      desc: One step; mark the reached ones as active
+      desc: One step segment; add a bg-{color} class to the reached ones
 ---
 import Example from '@components/Example.astro';
 import ProgressSteps from '@ui/ProgressSteps.astro';
@@ -44,7 +44,7 @@ The default structure:
 
 ### Current and completed step
 
-Use color classes to mark completed steps. Set `aria-current="step"` on the current item.
+Add a `bg-*` class, such as `bg-primary`, to the completed items and the current item. Set `aria-current="step"` on the current item.
 
 <Example>
 <ProgressSteps count={4} active={2} ariaLabel="Setup progress" />
@@ -99,7 +99,7 @@ Use utility classes on `.progress-steps` to control width and placement in layou
 
 ## Accessibility
 
-- Say where the user is in text as well - "Step 2 of 4" next to the bar, or in a `visually-hidden` span. The filled shape alone does not carry it.
+- Use an `<ol>` with an `aria-label`, so screen readers announce a list of steps and the number of items.
+- The segments are empty bars. Put the step name in a `visually-hidden` span inside each item, or the list is read as empty items.
 - Mark the current step with `aria-current="step"`.
-- If you use the underlying progress bar to draw the line, give it `role="progressbar"` with the step number as `aria-valuenow` and the total as `aria-valuemax`.
-- Do not rely on the color of a circle to say "done". Add an icon or a word.
+- The colored segments alone do not say where the user is. Show it in text as well, for example "Step 2 of 4" next to the steps.

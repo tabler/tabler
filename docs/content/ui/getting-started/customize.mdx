@@ -131,3 +131,40 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
   }
 </style>
 ```
+
+## Customize with Sass
+
+If CSS variables aren't enough, you can compile Tabler from its Sass sources and change the Sass variables. Install Sass and the PostCSS plugin that adds the `--tblr-` prefix:
+
+```shell
+npm install --save-dev sass postcss postcss-prefix-custom-properties
+```
+
+Set the variables you want to change with `@use … with ()`. Every variable in `scss/_variables.scss` has a `!default` value, so you can override any of them:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $primary: #f11d46,
+  $font-family-sans-serif: ('Inter', sans-serif)
+);
+```
+
+The Sass sources write custom properties without a prefix, such as `--primary`. Tabler adds the `--tblr-` prefix in a PostCSS step after Sass. Without that step, the compiled CSS has `--primary` instead of `--tblr-primary`, and code that reads `--tblr-*` variables stops working.
+
+Add the plugin to your PostCSS config. With Vite, that is a `postcss.config.mjs` file next to `package.json`, which Vite reads on its own. Other tools, such as Next.js or Nuxt, set up PostCSS their own way, so check their docs for where the plugin goes:
+
+```js
+import prefixCustomProperties from 'postcss-prefix-custom-properties'
+
+export default {
+  plugins: [
+    prefixCustomProperties({
+      prefix: 'tblr-',
+      // Third-party stylesheets read their own variable names, so leave them as they are
+      ignore: [/^--tblr-/, /^--apx-/, /^--bs-/, /^--fc-/, /^--gl-/, /^--litepicker-/, /^--plyr-/, /^--ts-/, '--section-bg'],
+    }),
+  ],
+}
+```
+
+If you don't want a Sass or PostCSS step, use the compiled `dist/css/tabler.min.css` and override the CSS variables as shown above.
