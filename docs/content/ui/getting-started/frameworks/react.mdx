@@ -44,7 +44,7 @@ To change Sass variables, compile the SCSS sources instead:
 @use '@tabler/core/scss/tabler';
 ```
 
-Plain Sass output has no `--tblr-` prefix on custom properties, so this also needs a PostCSS step. [Customize with Sass](/ui/getting-started/customize#customize-with-sass) shows the setup.
+Sass alone writes custom properties without the `--tblr-` prefix, so you also need a PostCSS step. [Customize with Sass](/ui/getting-started/customize#customize-with-sass) shows how to set it up.
 
 ### Import and initialize JavaScript
 
@@ -56,7 +56,7 @@ import '@tabler/core'
 
 With a bundler, `@tabler/core` points to the ES module build (`dist/js/tabler.esm.js`). Import Tabler's JavaScript from this one entry point only. Don't also import `dist/js/tabler.min.js`, because that loads a second copy, and every toggle then reacts twice.
 
-The script sets up tooltips, popovers, dropdowns and the Tabler plugins for the markup that exists when it runs. React renders its markup later, so call `init()` after a component mounts, and `dispose()` before it unmounts. Use `useEffect` for both, never the render itself:
+The script sets up tooltips, popovers, dropdowns and the Tabler plugins for the markup that exists when it runs. React renders its markup later, so call `init()` after a component mounts, and `dispose()` before it unmounts. Do both in `useEffect`, not during render:
 
 ```jsx
 import { useEffect, useRef } from 'react'
