@@ -312,6 +312,13 @@ describe('NumberInput', () => {
       return event
     }
 
+    it('should leave a number field to the browser', () => {
+      fixtureEl.innerHTML = markup().replace('type="text"', 'type="number"')
+      new NumberInput(numberInput())
+
+      expect(beforeInput('12 pcs', 'insertFromPaste').defaultPrevented).toBe(false)
+    })
+
     it('should drop a typed letter and keep a digit', () => {
       new NumberInput(numberInput())
       expect(beforeInput('a').defaultPrevented).toBe(true)

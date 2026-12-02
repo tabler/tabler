@@ -422,7 +422,7 @@ class NumberInput extends BaseComponent {
   // keeps only its digits (and the sign or separator when those are allowed).
   _handleBeforeInput(event: InputEvent): void {
     const { data, inputType } = event
-    if (!data || !inputType.startsWith('insert')) {
+    if (!data || !inputType.startsWith('insert') || this._input!.type === 'number') {
       return
     }
 
