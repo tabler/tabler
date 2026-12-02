@@ -375,6 +375,18 @@ describe('OtpInput', () => {
       expect((spy.mock.calls[0][0] as Event & { value: string }).value).toBe('123456')
     })
 
+    it('should trigger complete.bs.otpInput again for a value filled in one step after clear()', () => {
+      const instance = new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      instance.setValue('123456')
+      instance.clear()
+      instance.setValue('654321')
+
+      expect(spy).toHaveBeenCalledTimes(2)
+    })
+
     it('should trigger input.bs.otpInput on every change', () => {
       new OtpInput(otp())
       const spy = vi.fn()
