@@ -265,6 +265,24 @@ describe('CountUp', () => {
       expect(element().textContent).toBe('3:28 hrs')
     })
 
+    it('should keep the sign of a negative time', () => {
+      fixtureEl.innerHTML = '<h1 data-countup=\'{"format":"time"}\'>-1:30</h1>'
+      expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(-90)
+    })
+
+    it('should count to the first number of a text only', () => {
+      for (const [text, value] of [
+        ['24/7', 24],
+        ['3 of 10', 3],
+        ['1 234', 1234],
+        ['$99.5', 99.5],
+        ['-12', -12],
+      ] as const) {
+        fixtureEl.innerHTML = `<h1 data-countup>${text}</h1>`
+        expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(value)
+      }
+    })
+
     it('should read a time behind a prefix and reject one without minutes', () => {
       fixtureEl.innerHTML = '<h1 data-countup=\'{"format":"time"}\'>~12:05</h1>'
       expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(725)

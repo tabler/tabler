@@ -116,8 +116,13 @@ const parseValue = (input: string | number, { format, separator, decimal }: Pick
   if (format === 'time') {
     // Anchored and bounded on purpose: an unanchored `\d+` would scan from
     // every position of a long digit string.
-    const match = /^\D{0,32}(\d{1,4}):(\d{1,2})/.exec(input)
-    return match ? Number(match[1]) * 60 + Number(match[2]) : Number.NaN
+    const match = /^(\D{0,32})(\d{1,4}):(\d{1,2})/.exec(input)
+    if (!match) {
+      return Number.NaN
+    }
+
+    const minutes = Number(match[2]) * 60 + Number(match[3])
+    return match[1].trimEnd().endsWith('-') ? -minutes : minutes
   }
 
   let text = separator ? input.split(separator).join('') : input
@@ -125,7 +130,10 @@ const parseValue = (input: string | number, { format, separator, decimal }: Pick
     text = text.split(decimal).join('.')
   }
 
-  return Number.parseFloat(text.replace(/[^0-9.-]/g, ''))
+  // Only the first number counts: "24/7" is 24, not 247. Spaces inside it are
+  // thousands separators ("1 234").
+  const match = /(-?)[^\d-]*?(\.?\d[\d\s.]*)/.exec(text)
+  return match ? Number.parseFloat(match[1] + match[2].replace(/\s/g, '')) : Number.NaN
 }
 
 // easeOutExpo, the same curve countUp.js used
