@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cartLines, cartTotals, discountPercent, formatOrderDate, formatPrice, orderById, orders, orderTotals, productById, productCategories, products, stockLevel } from './store'
+import charts from '../data/charts.json'
+import { cartLines, cartTotals, customers, customersFrom, discountPercent, formatOrderDate, formatPrice, orderById, orders, orderTotals, productById, productCategories, products, revenueByDay, salesByCountry, salesSummary, stockLevel, topProducts } from './store'
 
 describe('products', () => {
   it('has unique ids and skus', () => {
@@ -122,5 +123,63 @@ describe('orders', () => {
 describe('formatOrderDate', () => {
   it('formats an ISO date', () => {
     expect(formatOrderDate('2026-06-02')).toBe('Jun 2, 2026')
+  })
+})
+
+describe('customers', () => {
+  it('lists every person who ordered once, biggest spender first', () => {
+    expect(new Set(customers.map((customer) => customer.person)).size).toBe(customers.length)
+    expect(customers.reduce((sum, customer) => sum + customer.orders, 0)).toBe(orders.length)
+    expect(customers[0]?.person.full_name).toBe('Ban Rzehor')
+    expect(customers[0]?.orders).toBe(2)
+    expect(customers[0]?.lastOrder).toBe('2026-06-02')
+  })
+
+  it('does not count unpaid or refunded orders as spending', () => {
+    const unpaid = orders.filter((order) => order.payment !== 'paid')
+    expect(customersFrom(unpaid).every((customer) => customer.spent === 0)).toBe(true)
+  })
+})
+
+describe('salesSummary', () => {
+  it('sums the paid orders', () => {
+    const summary = salesSummary(orders)
+    expect(summary.orders).toBe(8)
+    expect(summary.revenue).toBeCloseTo(1555.08)
+    expect(summary.averageOrderValue).toBeCloseTo(194.385)
+  })
+
+  it('returns zeros for an empty list', () => {
+    expect(salesSummary([])).toEqual({ revenue: 0, orders: 0, averageOrderValue: 0 })
+  })
+})
+
+describe('topProducts', () => {
+  it('ranks products by revenue and respects the limit', () => {
+    const top = topProducts(orders, 3)
+    expect(top.map((sales) => sales.product.name)).toEqual(['Dragonfly eyes', 'Binoculars', 'Spy camera'])
+    expect(top[0]?.units).toBe(3)
+  })
+})
+
+describe('salesByCountry', () => {
+  it('groups revenue by country with shares that add up to 100', () => {
+    const countries = salesByCountry(orders)
+    expect(countries[0]).toMatchObject({ country: 'United States', code: 'us', orders: 3 })
+    expect(countries.reduce((sum, country) => sum + country.share, 0)).toBeCloseTo(100)
+  })
+})
+
+describe('revenueByDay', () => {
+  it('covers every day between the oldest and the newest order', () => {
+    const days = revenueByDay(orders)
+    expect(days[0]?.date).toBe('2026-05-26')
+    expect(days).toHaveLength(8)
+    expect(days.reduce((sum, day) => sum + day.revenue, 0)).toBeCloseTo(salesSummary(orders).revenue)
+  })
+
+  it('matches the store-revenue chart in charts.json', () => {
+    const chart = charts['store-revenue']
+    expect(chart.series[0]?.data).toEqual(revenueByDay(orders).map((day) => Math.round(day.revenue * 100) / 100))
   })
 })

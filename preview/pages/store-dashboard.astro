@@ -1,0 +1,12 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import StoreDashboard from '@shared/components/store/StoreDashboard.astro'
+---
+
+<DefaultLayout title="Store dashboard" pageMenu="ecommerce.dashboard" pageLibs={['apexcharts']} cssPlugins={['flags']} description="A store dashboard sums up how the shop is doing: revenue, orders, the best-selling products and where the customers are.">
+  <Button slot="page-header-actions" text="Export report" icon="download" />
+  <Button slot="page-header-actions" text="Add product" icon="plus" color="primary" href="./store-product-edit.html" />
+
+  <StoreDashboard />
+</DefaultLayout>

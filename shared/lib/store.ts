@@ -197,3 +197,106 @@ export function formatOrderDate(date: string): string {
 
 /** Where the demo orders ship to; the checkout form starts with the same values. */
 export const shippingAddress = { street: '2118 Thornridge Circle', city: 'Denver', postalCode: '80202', country: 'United States' } as const
+
+export interface Customer {
+  person: Person
+  /** number of orders placed, whatever their status */
+  orders: number
+  /** total of the orders that count as revenue */
+  spent: number
+  /** ISO date of the newest order */
+  lastOrder: string
+}
+
+/** An order counts as revenue once it is paid and not refunded. */
+const isRevenue = (order: Order): boolean => order.payment === 'paid'
+
+/** One entry per person who ordered, biggest spender first. */
+export function customersFrom(list: readonly Order[]): Customer[] {
+  const byPerson = new Map<Person, Customer>()
+  for (const order of list) {
+    const customer = byPerson.get(order.customer) ?? { person: order.customer, orders: 0, spent: 0, lastOrder: order.date }
+    customer.orders += 1
+    customer.spent += isRevenue(order) ? order.totals.total : 0
+    customer.lastOrder = order.date > customer.lastOrder ? order.date : customer.lastOrder
+    byPerson.set(order.customer, customer)
+  }
+  return [...byPerson.values()].sort((a, b) => b.spent - a.spent)
+}
+
+export const customers = customersFrom(orders)
+
+export interface SalesSummary {
+  revenue: number
+  /** orders that count as revenue */
+  orders: number
+  averageOrderValue: number
+}
+
+export function salesSummary(list: readonly Order[]): SalesSummary {
+  const paid = list.filter(isRevenue)
+  const revenue = paid.reduce((sum, order) => sum + order.totals.total, 0)
+  return { revenue, orders: paid.length, averageOrderValue: paid.length === 0 ? 0 : revenue / paid.length }
+}
+
+export interface ProductSales {
+  product: Product
+  units: number
+  /** units times the list price, before order-level discount, shipping and tax */
+  revenue: number
+}
+
+/** Best-selling products of the paid orders, highest revenue first. */
+export function topProducts(list: readonly Order[], limit = 5): ProductSales[] {
+  const byId = new Map<number, ProductSales>()
+  for (const line of list.filter(isRevenue).flatMap((order) => order.lines)) {
+    const sales = byId.get(line.id) ?? { product: productById(line.id) ?? line, units: 0, revenue: 0 }
+    sales.units += line.quantity
+    sales.revenue += line.price * line.quantity
+    byId.set(line.id, sales)
+  }
+  return [...byId.values()].sort((a, b) => b.revenue - a.revenue).slice(0, limit)
+}
+
+export interface CountrySales {
+  country: string
+  /** lowercase ISO code, as the flag classes use it */
+  code: string
+  orders: number
+  revenue: number
+  /** part of the whole revenue, 0–100 */
+  share: number
+}
+
+/** Revenue of the paid orders grouped by the customer's country, highest first. */
+export function salesByCountry(list: readonly Order[]): CountrySales[] {
+  const paid = list.filter(isRevenue)
+  const total = paid.reduce((sum, order) => sum + order.totals.total, 0)
+  const byCode = new Map<string, CountrySales>()
+  for (const order of paid) {
+    const code = (order.customer.country_code ?? '').toLowerCase()
+    const sales = byCode.get(code) ?? { country: order.customer.country ?? code, code, orders: 0, revenue: 0, share: 0 }
+    sales.orders += 1
+    sales.revenue += order.totals.total
+    byCode.set(code, sales)
+  }
+  return [...byCode.values()].map((sales) => ({ ...sales, share: total === 0 ? 0 : (sales.revenue / total) * 100 })).sort((a, b) => b.revenue - a.revenue)
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+/** Revenue of the paid orders for every day between the oldest and the newest order, oldest first. */
+export function revenueByDay(list: readonly Order[]): { date: string; revenue: number }[] {
+  const dates = list.map((order) => order.date).sort()
+  const first = dates[0]
+  const last = dates[dates.length - 1]
+  if (first === undefined || last === undefined) {
+    return []
+  }
+  const days: { date: string; revenue: number }[] = []
+  for (let time = Date.parse(`${first}T00:00:00Z`); time <= Date.parse(`${last}T00:00:00Z`); time += DAY) {
+    const date = new Date(time).toISOString().slice(0, 10)
+    days.push({ date, revenue: list.filter((order) => order.date === date && isRevenue(order)).reduce((sum, order) => sum + order.totals.total, 0) })
+  }
+  return days
+}

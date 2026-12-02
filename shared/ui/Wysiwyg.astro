@@ -2,13 +2,15 @@
 import CaptureScript from '../components/CaptureScript.astro'
 interface Props {
   id: string
+  /** HTML the editor starts with */
+  content?: string
 }
 
-const { id } = Astro.props
+const { id, content = 'Hello, <b>Tabler</b>!' } = Astro.props
 const selector = `#hugerte-${id}`
 ---
 
-<textarea id={`hugerte-${id}`} set:html={'Hello, <b>Tabler</b>!'} />
+<textarea id={`hugerte-${id}`} set:html={content} />
 <CaptureScript>
   <!-- BEGIN WYSIWYG -->
   <script is:inline define:vars={{ selector }}>
