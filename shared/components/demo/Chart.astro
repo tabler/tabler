@@ -1,6 +1,7 @@
 ---
 import charts from '@data/charts.json';
 import { chartStyle, chartConfig, type ChartData } from '@shared/lib/chart-script';
+import { tablerChartConfig, tablerChartUnsupported, tablerChartAttributes, tablerChartJson } from '@shared/lib/tabler-chart-config';
 import CaptureScript from '../CaptureScript.astro';
 
 interface Props {
@@ -45,10 +46,19 @@ const style = data ? chartStyle({ id, data }) : '';
 const { config, xFormatter, yFormatter } = data ? chartConfig({ id, data, height }) : { config: undefined, xFormatter: undefined, yFormatter: undefined };
 const chartKey = `chart-${id}`;
 const elementId = `chart-${id}`;
+
+const tablerChart = data && !tablerChartUnsupported(data) ? tablerChartConfig({ id, data, height, label }) : undefined;
 ---
 
 {
-	data && (
+	tablerChart && (
+		<div id={elementId} class:list={['position-relative', className]} {...tablerChartAttributes(tablerChart)}>
+			<script is:inline type="application/json" set:html={tablerChartJson(tablerChart.data)} />
+		</div>
+	)
+}
+{
+	data && !tablerChart && (
 		<Fragment>
 			<div id={elementId} class:list={['position-relative', className]} role="img" aria-label={label} />
 			<Fragment set:html={style} />

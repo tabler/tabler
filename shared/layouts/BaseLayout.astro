@@ -26,7 +26,12 @@ interface Props {
   themeSettings?: Partial<Record<ThemeKey, string | undefined>> | undefined
 }
 
-const { title, pageLibs = [], cssPlugins = [], bodyClass, rtl = false, base = '.', description, themeSettings = {} } = Astro.props
+const { title, pageLibs: pageLibsProp = [], cssPlugins = [], bodyClass, rtl = false, base = '.', description, themeSettings = {} } = Astro.props
+const pageLibs = pageLibsProp.includes('apexcharts') ? [...pageLibsProp, 'tabler-charts'] : pageLibsProp
+const chartRegistryScript = `document.addEventListener('tc-render', (event) => {
+  window.tabler_chart ??= {}
+  window.tabler_chart[event.target.id] = window.TablerCharts.getChart(event.target)
+})`
 
 // The page's own layout, in the switcher's vocabulary: rendered before the theme
 // script runs, so a page keeps its variant until the visitor chooses otherwise.
@@ -137,6 +142,7 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
 
     <ThemeSettings />
 
+    {pageLibs.includes('tabler-charts') && <script is:inline set:html={chartRegistryScript} />}
     {
       libJsFiles(false).length > 0 && (
         <Fragment>
