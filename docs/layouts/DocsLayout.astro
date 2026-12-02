@@ -347,7 +347,9 @@ const relatedPages = await Promise.all(
 
 				try {
 					localStorage.setItem('tabler-theme', choice);
-				} catch (e) {}
+				} catch {
+					// ignore: the choice applies to this page only
+				}
 
 				document.documentElement.setAttribute('data-docs-theme', choice);
 				if (resolved === 'dark') {
