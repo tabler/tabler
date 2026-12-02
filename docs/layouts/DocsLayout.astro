@@ -336,6 +336,26 @@ const relatedPages = await Promise.all(
 			// The stored *choice* (light/dark/auto) drives the footer theme switcher's
 			// active segment; tabler-theme.js above only exposes the resolved theme.
 			document.documentElement.setAttribute('data-docs-theme', localStorage.getItem('tabler-theme') || 'auto');
+
+			document.addEventListener('click', function (event) {
+				var link = event.target.closest('.docs-theme-toggle a[href^="?theme="]');
+				if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+
+				var choice = new URLSearchParams(link.getAttribute('href')).get('theme');
+				var resolved = choice === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
+
+				try {
+					localStorage.setItem('tabler-theme', choice);
+				} catch (e) {}
+
+				document.documentElement.setAttribute('data-docs-theme', choice);
+				if (resolved === 'dark') {
+					document.documentElement.setAttribute('data-bs-theme', 'dark');
+				} else {
+					document.documentElement.removeAttribute('data-bs-theme');
+				}
+			});
 		</script>
 		<!-- END GLOBAL THEME SCRIPT -->
 		<!-- BEGIN NAVBAR  -->
