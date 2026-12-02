@@ -410,6 +410,12 @@ body {
       white-space: nowrap;
     }
 
+    // A table whose leading cells are sentences (see the plugin): the text
+    // wraps, the code inside it does not.
+    &.docs-table-prose td:not(:last-child) {
+      white-space: normal;
+    }
+
     // On a phone the box scrolls sideways; without a floor the description
     // column would be the one squeezed into a tall sliver instead.
     th:last-child,
@@ -432,6 +438,10 @@ body {
   > :is(h2, h3, h4, h5, h6) {
     text-wrap: balance;
   }
+}
+
+.docs-table-prose td:not(:last-child) code {
+  white-space: nowrap;
 }
 
 // Table of contents: rail with a scrollspy indicator.
