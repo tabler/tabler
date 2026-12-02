@@ -73,6 +73,31 @@ describe('Combobox', () => {
     })
   })
 
+  describe('data-tblr alias', () => {
+    it('should read data-tblr-toggle, data-tblr-value and data-tblr-display', () => {
+      fixtureEl.innerHTML = markup('data-bs-name="letter"').replaceAll('data-bs-', 'data-tblr-').replace('data-tblr-value="b"', 'data-tblr-value="b" data-tblr-display="B"')
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+      const combobox = new Combobox(toggle)
+
+      expect(fixtureEl.querySelector('[data-tblr-value="a"]')!.getAttribute('role')).toBe('option')
+
+      combobox.show()
+      fixtureEl.querySelector<HTMLElement>('[data-tblr-value="b"]')!.click()
+
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('B')
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
+    })
+
+    it('should open on click of a data-tblr-toggle', () => {
+      fixtureEl.innerHTML = markup().replaceAll('data-bs-', 'data-tblr-')
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+
+      toggle.click()
+
+      expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    })
+  })
+
   describe('show / hide', () => {
     it('should toggle the menu and fire events', () => {
       const { toggle, menu, combobox } = setup()

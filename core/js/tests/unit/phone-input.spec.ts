@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import PhoneInput from '../../src/phone-input'
+import { init } from '../../src/init'
 
 describe('PhoneInput', () => {
   let fixtureEl: HTMLElement
@@ -342,6 +343,17 @@ describe('PhoneInput', () => {
       expect(fixtureEl.querySelector('.phone-input')).toBeNull()
       expect(fixtureEl.querySelector('.combobox-toggle')).toBeNull()
       expect(PhoneInput.getInstance(input)).toBeNull()
+    })
+  })
+
+  describe('data API', () => {
+    it('should create an instance for data-bs-toggle and for the data-tblr-toggle alias', () => {
+      fixtureEl.innerHTML = '<input type="tel" id="bs" class="form-control" data-bs-toggle="phone-input" /><input type="tel" id="tblr" class="form-control" data-tblr-toggle="phone-input" />'
+
+      init(fixtureEl)
+
+      expect(PhoneInput.getInstance(fixtureEl.querySelector<HTMLElement>('#bs')!)).not.toBeNull()
+      expect(PhoneInput.getInstance(fixtureEl.querySelector<HTMLElement>('#tblr')!)).not.toBeNull()
     })
   })
 })

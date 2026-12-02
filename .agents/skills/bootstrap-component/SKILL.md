@@ -78,7 +78,7 @@ In this order:
 
 ## 5. Data API
 
-- Selector in the form `[data-bs-toggle="name"]`. The attribute API stays `data-bs-*`; `data-tblr-*` is a 2.0 change (see `core-js`).
+- Selector in the form `[data-bs-toggle="name"], [data-tblr-toggle="name"]`. Both prefixes work since 1.5; markup and docs keep `data-bs-*`. Every other attribute the component reads needs the alias too (see `core-js`, section 4).
 - Data API handler:
   - check `A/AREA` and `event.preventDefault()`.
   - use `SelectorEngine.getElementFromSelector`.
@@ -220,7 +220,7 @@ export default Toggler
 - [ ] `ComponentConfig` / `ComponentConfigInput` defined; `Default` and `DefaultType` typed
 - [ ] `declare _element` / `declare _config` in the class, explicit return types
 - [ ] `EVENT_*` and `CLASS_NAME_*` constants, `?.defaultPrevented` on cancellable events
-- [ ] Data API on `[data-bs-toggle="name"]` through `eventActionOnPlugin` (or a hand-written handler with the `A/AREA` guard and `getOrCreateInstance`)
+- [ ] Data API on `[data-bs-toggle="name"], [data-tblr-toggle="name"]` through `eventActionOnPlugin` (or a hand-written handler with the `A/AREA` guard and `getOrCreateInstance`)
 - [ ] Public API limited to `show` / `hide` / `toggle` / `dispose`
 - [ ] Exported from `core/js/src/bootstrap.ts`
 - [ ] Spec in `js/tests/unit/`, and the `core-js` checklist (type-check, prettier, bundlewatch)

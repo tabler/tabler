@@ -44,7 +44,7 @@
 }
 
 @each $state, $data in $form-validation-states {
-  $user: if(sass($state == 'valid'): "form[data-bs-validate='valid']"; else: 'form[data-bs-validate]');
+  $user: if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])');
 
   .form-control.is-#{$state}-lite {
     @extend %validation-lite;
@@ -92,7 +92,7 @@
 @if $enable-dark-mode and $enable-validation-icons {
   @include color-mode(dark) {
     @each $state, $icon-dark in ('valid': $form-feedback-icon-valid-dark, 'invalid': $form-feedback-icon-invalid-dark) {
-      $user: if(sass($state == 'valid'): "form[data-bs-validate='valid']"; else: 'form[data-bs-validate]');
+      $user: if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])');
       $single: ":is(:not([multiple]):not([size]), :not([multiple])[size='1'])";
 
       @if $icon-dark and map.has-key($form-validation-states, $state) {
