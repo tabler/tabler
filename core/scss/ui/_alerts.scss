@@ -106,9 +106,9 @@
 
 .alert-important {
   // Set the shared color token so every child that reads it - text, icon,
-  // `.alert-action`, `.alert-link` - flips to white instead of the variant
+  // `.alert-action`, `.alert-link` - flips to the foreground instead of the variant
   // color, which is the background here.
-  --alert-color: var(--white);
+  --alert-color: var(--alert-variant-fg, var(--white));
   background-color: var(--alert-variant-color);
 
   .alert-description {
@@ -126,6 +126,7 @@ $alert-shaded-selectors: ();
 @each $name, $color in $theme-colors {
   .alert-#{$name} {
     --alert-variant-color: var(--#{$name});
+    --alert-variant-fg: var(--#{$name}-fg);
     @if not has-runtime-text-shade($name) {
       --alert-variant-text: var(--#{$name}-text);
     }
