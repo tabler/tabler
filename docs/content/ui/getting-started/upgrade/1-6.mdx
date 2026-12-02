@@ -1,6 +1,6 @@
 ---
 title: Upgrade to 1.6
-summary: Move a project from Tabler 1.5 to 1.6. Nothing breaks. The page lists what is deprecated, with a before and after example for CSS, JavaScript and Sass.
+summary: Move a project from Tabler 1.5 to 1.6 without breaking anything. The page lists what is deprecated, with a before and after example for CSS, JavaScript and Sass.
 description: Upgrade guide from Tabler 1.5 to 1.6 with every deprecated class, color variable, Sass variable and JavaScript helper, and what to use instead.
 added-in: '1.6.0'
 order: 3
@@ -418,7 +418,7 @@ Two pairs of functions are new:
 
 ### Variables that turned into color-mix()
 
-This is the one change in 1.6 that can stop a Sass build. 69 variables that were plain Sass colors are now `color-mix()` expressions on top of a custom property, so that they follow `--tblr-*` overrides in the browser.
+The switch to `color-mix()` is the one change in 1.6 that can stop a Sass build. 69 variables that were plain Sass colors are now `color-mix()` expressions on top of a custom property, so that they follow `--tblr-*` overrides in the browser.
 
 `$primary-bg-subtle`, for example, used to be `tint-color($primary, 80%)`, and is now `mix-color-css(var(--white), var(--primary), 80%)`. The same happened to the `*-bg-subtle`, `*-text-emphasis` and `*-border-subtle` families and their `-dark` twins, `$body-secondary-color`, `$body-tertiary-color`, `$input-focus-border-color`, the dark mode border colors, and a few navbar, dropdown and switch colors. The theme colors such as `$primary`, the grays, `$body-color`, `$body-bg` and `$link-color` are still Sass colors.
 
@@ -463,16 +463,16 @@ None of these break markup, but they change how a page looks or scrolls. Worth a
 
 Besides the changes above, 1.6 adds:
 
-- [Datepicker](/ui/plugins/date-picker), a calendar popup or inline calendar with single, multiple and range selection, see above.
+- [Datepicker](/ui/plugins/date-picker), a calendar popup or inline calendar with single, multiple and range selection, see [Datepicker replaces Litepicker](#datepicker-replaces-litepicker).
 - [Legend](/ui/components/legend), a colored marker plus label for chart series, with an interactive mode that toggles series on click.
 - [Signal](/ui/components/signal), a row of bars that shows a level, such as priority or signal strength.
 - [Sparkline](/ui/components/sparkline), inline SVG line, bar and circle charts rendered from `data-bs-values`, with no chart library.
 - [Password strength](/ui/forms/strength), a segmented meter that scores the password as the user types and fires `change.bs.strength`.
 - [OTP input](/ui/forms/otp-input), grouped single-character slots for one-time codes, with masking and validation states.
-- [Clipboard](/ui/plugins/clipboard), a copy button with a copied state, built on the browser API, see above.
+- [Clipboard](/ui/plugins/clipboard), a copy button with a copied state, built on the browser API, see [Clipboard is built in](#clipboard-is-built-in).
 - [Confetti](/ui/components/confetti), a shower of pieces from any button with `data-bs-toggle="confetti"`.
 - A `switch-icon-loading` state for [Switch icon](/ui/components/switch-icon). Pass a promise to `event.wait()` in `toggle.bs.switch-icon` and the button shows a spinner until it settles.
-- `Autosize`, `CountUp`, `InputMask`, `Sortable` and `SwitchIcon` as real components with instances, methods and events, see above.
+- `Autosize`, `CountUp`, `InputMask`, `Sortable` and `SwitchIcon` as real components with instances, methods and events, see [Plugins are components now](#plugins-are-components-now).
 - `data-tblr-countup` as an alias of `data-countup`.
 - `.navbar-floating` for [navbars](/ui/layout/navbars) and `.offcanvas-floating` for [offcanvas](/ui/components/offcanvas), which detach the element from the edge of the screen. The theme settings `data-bs-navbar-style="floating"` and `data-bs-offcanvas-style="floating"` on `<html>` do the same for the whole page.
 - `.page-section-title` and `.page-section-description` for a section heading inside the page body, between the page header and the cards.

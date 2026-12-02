@@ -59,7 +59,7 @@ Load the theme script right after the opening `<body>` tag, and do not add `defe
 
 The script has to run and set `data-bs-theme` on `<html>` before the browser paints anything. If you defer it, or place it in `<head>`, the page paints with the light theme first and then flips to dark a moment later. That's a visible flash of the wrong theme (FOUC). Loading it inline, first thing in `<body>`, prevents that flash.
 
-This is separate from Tabler's main [`tabler.min.js`](/ui/getting-started/installation) bundle, which still goes at the end of `<body>` as usual.
+The theme script is separate from Tabler's main [`tabler.min.js`](/ui/getting-started/installation) bundle, which still goes at the end of `<body>` as usual.
 
 ## Color mode: light, dark, and auto
 
@@ -113,9 +113,9 @@ Tabler's own demo pages ship two working examples you can copy:
   window.history.pushState({}, '', url)
   ```
 
-  It sets the attribute immediately, saves it to `localStorage`, and pushes it into the URL without a reload, so a shared link reproduces the same look.
+  The script sets the attribute immediately, saves it to `localStorage`, and pushes it into the URL without a reload, so a shared link reproduces the same look.
 
-  Its "Color scheme" tiles are presets. One tile sets `theme` and `navbar-theme` together, and shows as selected only while both keys hold the tile's values. The script knows nothing about presets. They're a convenience of the panel, built on the keys above.
+  The panel's "Color scheme" tiles are presets. One tile sets `theme` and `navbar-theme` together, and shows as selected only while both keys hold the tile's values. The script knows nothing about presets. They're a convenience of the panel, built on the keys above.
 
   Use this as a starting point for your own settings UI. It's meant to be copied and adjusted, not used as-is in production.
 

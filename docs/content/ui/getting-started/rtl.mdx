@@ -47,7 +47,7 @@ Each of these also has a minified `.rtl.min.css` version. If you load an RTL sty
 
 The `.rtl.css` files are not hand-written. Tabler's build compiles each stylesheet as usual, then runs it through rtlcss, which flips physical values like `left`/`right`, `margin-left`/`margin-right`, and text direction to their mirrored equivalent.
 
-This matters if you compile Tabler from source and write your own SCSS. Anything you add to a stylesheet that also runs through the RTL build gets mirrored the same way.
+The rtlcss step matters if you compile Tabler from source and write your own SCSS. Anything you add to a stylesheet that also runs through the RTL build gets mirrored the same way.
 
 When a rule must stay fixed in both directions (an icon, a chevron, a background image position), wrap it in an rtlcss control comment:
 
@@ -92,7 +92,7 @@ Use these instead of a physical direction whenever you can. For example, prefer 
 
 `.text-start` and `.text-end` are the exception. They compile to plain `text-align: left` and `text-align: right`, so they don't flip under plain `tabler.css` with `dir="rtl"`. They only mirror when you load the corresponding `.rtl.css` stylesheet, since that's where rtlcss swaps `left` and `right`.
 
-If your page relies on `.text-start` / `.text-end` for RTL content, load the `*.rtl.css` build described above, or set `text-align` with a logical value (`start` / `end`) yourself.
+If your page relies on `.text-start` / `.text-end` for RTL content, load the [`*.rtl.css` build](#the-rtlcss-files), or set `text-align` with a logical value (`start` / `end`) yourself.
 
 ## Preview
 

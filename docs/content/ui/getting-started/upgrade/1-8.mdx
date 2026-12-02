@@ -1,7 +1,7 @@
 ---
 title: Upgrade to 1.8
-summary: Move a project from Tabler 1.7 to 1.8. Eight base colors and the success and warning colors are darker, and the color shades and link colors are CSS values that Sass color functions can't read. Dropzone.js, the IMask path of the input mask and one button variable are deprecated.
-description: Upgrade guide from Tabler 1.7 to 1.8 with the darker theme colors, the color variables that are no longer Sass colors, the deprecated libraries and variables, the visual changes to check, and what to change in your CSS, Sass and JavaScript.
+summary: Move a project from Tabler 1.7 to 1.8, with eight darker base colors, darker success and warning colors, and color shades and link colors that Sass color functions can't read. Dropzone.js, the IMask path of the input mask and one button variable are deprecated.
+description: Upgrade guide from Tabler 1.7 to 1.8 with darker theme colors, color variables that are no longer Sass colors, and the deprecated Dropzone.js.
 added-in: '1.8.0'
 order: 1
 related: [/ui/getting-started/upgrade/1-7, /ui/getting-started/customize]
@@ -73,7 +73,7 @@ If your CSS builds a transparent color from one of the two triplets, use `color-
 
 ## Color shades and link colors are not Sass colors
 
-This only matters if you compile the `scss/` sources and run Sass color functions on these variables.
+The new color values only matter if you compile the `scss/` sources and run Sass color functions on these variables.
 
 The `-100` to `-900` shades of the base colors, `$blue-100` to `$cyan-900`, are `color-mix()` values, and the `-500` shade is a `var()` reference to the color. `$link-color`, `$link-color-dark`, `$link-hover-color`, `$link-hover-color-dark`, `$component-active-bg`, `$mark-bg` and the form validation colors are built on `var()` references.
 
@@ -83,7 +83,7 @@ To Sass, all of these are strings. A native Sass color function stops with an er
 Error: $color: color-mix(in oklab, #fff 80%, var(--blue)) is not a color.
 ```
 
-That happens with `color.adjust()`, `color.scale()`, `color.change()`, `color.channel()`, `darken()` and `lighten()`.
+The error happens with `color.adjust()`, `color.scale()`, `color.change()`, `color.channel()`, `darken()` and `lighten()`.
 
 The base colors `$blue` to `$cyan` and the theme colors `$primary`, `$success`, `$info`, `$warning` and `$danger` are Sass colors, as in 1.7. Every Sass function works on them.
 
@@ -266,7 +266,7 @@ Nothing in this section needs a change to your markup. A few things are drawn a 
 
 ## Sass changes
 
-This only matters if you compile the `scss/` sources yourself. No variable, mixin or function was removed, so `@use … with (…)` keeps compiling.
+The Sass changes only matter if you compile the `scss/` sources yourself. No variable, mixin or function was removed, so `@use … with (…)` keeps compiling.
 
 ### Deprecated variables
 
