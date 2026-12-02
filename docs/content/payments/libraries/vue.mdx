@@ -66,7 +66,7 @@ Both the named provider components (`PaymentVisa`, `PaymentMastercard`, ...) and
 
 ### `variant`
 
-Every logo ships in two pre-baked color versions, `light` and `dark` - exactly like the CSS plugin's `payment-provider-*` (light) and `payment-provider-*-dark` classes. Pick `variant="dark"` when the logo sits on a dark surface (a dark navbar, a dark card, dark mode), and leave it at the `light` default everywhere else. There's no automatic detection of the surrounding background - you choose explicitly:
+Every logo ships in two color versions, `light` and `dark` - exactly like the CSS plugin's `payment-provider-*` (light) and `payment-provider-*-dark` classes. Pick `variant="dark"` when the logo sits on a dark surface (a dark navbar, a dark card, dark mode), and leave it at the `light` default everywhere else. There's no automatic detection of the surrounding background - you choose explicitly:
 
 ```vue
 <PaymentVisa variant="light" /> <!-- default, for light backgrounds -->
@@ -75,7 +75,7 @@ Every logo ships in two pre-baked color versions, `light` and `dark` - exactly l
 
 ### `size`
 
-Sets the rendered SVG **height**, in pixels. The width is calculated for you from the provider's fixed 5:3 aspect ratio (`width = size * 1.66666`, rounded to 2 decimals), so a logo never looks stretched or squashed no matter what size you pick:
+Sets the rendered SVG **height**, in pixels. The width is calculated for you from the provider's fixed 5:3 aspect ratio (`width = size * 1.66666`, rounded to 2 decimals):
 
 ```vue
 <PaymentVisa :size="24" /> <!-- 24px tall, 40px wide (the default) -->
@@ -96,11 +96,11 @@ Adds an accessible `<title>` element as the first child inside the SVG, which sc
 <PaymentVisa title="Visa" />
 ```
 
-See the [Accessibility](/payments/css#accessibility) section on the CSS plugin page for concrete guidance on when a logo needs this and when it should stay `aria-hidden` instead.
+See the [Accessibility](/payments/css#accessibility) section on the CSS plugin page for guidance on when a logo needs this and when it should stay `aria-hidden` instead.
 
 ### Everything else
 
-Any other attribute you pass - `class`, `stroke-width`, `onClick`, and so on - is forwarded as-is to the root `<svg>` element, exactly like it would be on a plain HTML element. This package keeps attributes **kebab-case** (`stroke-width`, not `strokeWidth`), matching how Vue and the DOM already write them:
+Any other attribute you pass - `class`, `stroke-width`, `onClick`, and so on - is forwarded as-is to the root `<svg>` element. This package keeps attributes **kebab-case** (`stroke-width`, not `strokeWidth`), matching how Vue and the DOM already write them:
 
 ```vue
 <PaymentVisa class="rounded shadow-sm" @click="selectMethod('visa')" data-testid="visa-logo" />

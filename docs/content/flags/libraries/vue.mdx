@@ -37,7 +37,7 @@ This works well when you know exactly which flags you want to show, and you writ
 
 Sometimes the country isn't known ahead of time in your source code - for example, it's a country code coming from an API response, a user profile or a CMS field.
 
-For this case, use the `Flag` component instead: pass the flag's slug or its lowercase ISO code as a `name` prop and it renders the right flag for you. The package also exports `flagsList`, an array of every slug, which is handy for a country select:
+For this case, use the `Flag` component instead: pass the flag's slug or its lowercase ISO code as a `name` prop and it renders the right flag for you. The package also exports `flagsList`, an array of every slug:
 
 ```vue
 <script setup>
@@ -67,7 +67,7 @@ Both the named flag components (`FlagPoland`, `FlagPL`, ...) and the dynamic `Fl
 
 ### `variant`
 
-Every flag ships in four pre-baked visual styles. `rounded` is the default and matches the [CSS plugin](/flags/css): rounded corners and a thin inset border. `plain` is the bare flag, for when you draw your own frame. `gradient` and `shiny` add a soft shading on top of the flag. You choose explicitly; there is no automatic switch between them:
+Every flag ships in four visual styles. `rounded` is the default and matches the [CSS plugin](/flags/css): rounded corners and a thin inset border. `plain` is the bare flag, for when you draw your own frame. `gradient` and `shiny` add a soft shading on top of the flag. You choose explicitly; there is no automatic switch between them:
 
 ```vue
 <FlagPoland variant="rounded" />  <!-- default, like the CSS plugin -->
@@ -78,7 +78,7 @@ Every flag ships in four pre-baked visual styles. `rounded` is the default and m
 
 ### `size`
 
-Sets the rendered SVG **height**, in pixels. The width is calculated for you from the flag's fixed 5:4 aspect ratio (`width = size * 1.25`, rounded to 2 decimals), so a flag never looks stretched or squashed no matter what size you pick:
+Sets the rendered SVG **height**, in pixels. The width is calculated for you from the flag's fixed 5:4 aspect ratio (`width = size * 1.25`, rounded to 2 decimals):
 
 ```vue
 <FlagPoland :size="24" /> <!-- 24px tall, 30px wide (the default) -->
@@ -99,11 +99,11 @@ Adds an accessible `<title>` element as the first child inside the SVG, which sc
 <FlagPoland title="Poland" />
 ```
 
-See the [Accessibility](/flags/css#accessibility) section on the CSS plugin page for concrete guidance on when a flag needs this and when it should stay `aria-hidden` instead.
+See the [Accessibility](/flags/css#accessibility) section on the CSS plugin page for guidance on when a flag needs this and when it should stay `aria-hidden` instead.
 
 ### Everything else
 
-Any other attribute you pass - `class`, `style`, `@click`, `data-*`, `aria-*`, and so on - is forwarded as-is to the root `<svg>` element, exactly like it would be on a plain HTML element. This package keeps attributes **kebab-case**, matching how Vue and the DOM already write them:
+Any other attribute you pass - `class`, `style`, `@click`, `data-*`, `aria-*`, and so on - is forwarded as-is to the root `<svg>` element. This package keeps attributes **kebab-case**, matching how Vue and the DOM already write them:
 
 ```vue
 <FlagPoland class="rounded shadow-sm" @click="selectCountry('pl')" data-testid="flag-pl" />
