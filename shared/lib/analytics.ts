@@ -35,7 +35,7 @@ export function cleanUrl(url: string, hosts: string[]): string {
 
     const kept = new URLSearchParams()
     parsed.searchParams.forEach((value, name) => {
-      if (/^(theme|navbar-|offcanvas-|utm_)|^(layout|sidebar|ref)$/.test(name)) kept.append(name, value)
+      if (/^(theme|navbar-|offcanvas-|utm_)|^(layout|sidebar|navbar|ref)$/.test(name)) kept.append(name, value)
     })
     parsed.search = kept.toString()
 
