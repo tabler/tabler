@@ -11,9 +11,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Django templates render server-side HTML, which makes Tabler a drop-in: add Tabler classes to your markup and serve the compiled CSS and JS through Django's static files system - no Node build step required at runtime.
+Django templates render server-side HTML, so Tabler works with them directly. You add Tabler classes to your markup and serve the compiled CSS and JS through Django's static files system. No Node build step is required at runtime.
 
-You will install `@tabler/core`, copy its compiled assets into your static directory, and render a first template with a Tabler card.
+You'll install `@tabler/core`, copy its compiled assets into your static directory, and render a first template with a Tabler card.
 
 ## Setup
 
@@ -68,7 +68,7 @@ If you use static files, include Tabler JS in your base template:
 <script src="{% static 'js/tabler.min.js' %}"></script>
 ```
 
-Django-specific note: when serving local static assets in production, run `collectstatic` so Tabler files are included in your final static output.
+If you serve local static assets in production, run `collectstatic` so the Tabler files are included in your final static output.
 
 ### Minimal working example
 

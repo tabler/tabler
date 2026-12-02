@@ -11,9 +11,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Next.js renders on the server first, which is great for performance but means browser-only code needs care: Tabler CSS can be imported globally, while `tabler.min.js` must load on the client. This guide shows an App Router pattern that handles both cleanly.
+Next.js renders on the server first. That's good for performance, but browser-only code needs some care. You can import Tabler CSS globally, while `tabler.min.js` must load on the client. This guide shows an App Router pattern that handles both.
 
-You will install `@tabler/core`, add its CSS to your global stylesheet, mount a small client component for Tabler JavaScript, and render a first page with a Tabler card.
+You'll install `@tabler/core`, add its CSS to your global stylesheet, mount a small client component for Tabler JavaScript, and render a first page with a Tabler card.
 
 ## Setup
 
@@ -47,7 +47,7 @@ For full theme customization, import SCSS sources:
 
 Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
 
-Next.js-specific note: `tabler.min.js` accesses `document`, so load it only on the client. If you import it during SSR, Next.js throws `document is not defined`.
+`tabler.min.js` accesses `document`, so load it only on the client. If you import it during SSR, Next.js throws `document is not defined`.
 
 Use a client component and dynamic import (`app/tabler-scripts.jsx`):
 
