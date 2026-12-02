@@ -13,6 +13,7 @@ import './src/tooltip'
 import './src/popover'
 import './src/switch-icon'
 import './src/tab'
+import './src/theme'
 import './src/toast'
 import './src/sortable'
 import './src/otp-input'
@@ -26,6 +27,7 @@ import './src/select-all'
 export * from './src/bootstrap'
 
 export { init, dispose } from './src/init'
+export { getTheme, setTheme } from './src/theme'
 
 // Tabler's own components
 export { default as Autosize } from './src/autosize'

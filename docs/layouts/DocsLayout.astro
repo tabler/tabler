@@ -336,6 +336,9 @@ const relatedPages = await Promise.all(
 			// The stored *choice* (light/dark/auto) drives the footer theme switcher's
 			// active segment; tabler-theme.js above only exposes the resolved theme.
 			document.documentElement.setAttribute('data-docs-theme', localStorage.getItem('tabler-theme') || 'auto');
+			document.addEventListener('tabler:theme-change', function (event) {
+				document.documentElement.setAttribute('data-docs-theme', event.detail.theme);
+			});
 		</script>
 		<!-- END GLOBAL THEME SCRIPT -->
 		<!-- BEGIN NAVBAR  -->
@@ -487,9 +490,9 @@ const relatedPages = await Promise.all(
 
 									<div class="col-12 col-sm d-flex align-items-center justify-content-start justify-content-sm-end gap-4 mt-3 mt-sm-0">
 										<nav class="nav nav-segmented nav-sm docs-theme-toggle" aria-label="Color scheme">
-											<a href="?theme=light" class="nav-link docs-theme-toggle-light" data-bs-toggle="tooltip" data-bs-placement="top" title="Light mode" aria-label="Enable light mode"><Icon name="sun" class="nav-link-icon" /></a>
-											<a href="?theme=auto" class="nav-link docs-theme-toggle-auto" data-bs-toggle="tooltip" data-bs-placement="top" title="System mode" aria-label="Follow the system color scheme"><Icon name="sun-moon" class="nav-link-icon" /></a>
-											<a href="?theme=dark" class="nav-link docs-theme-toggle-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="Dark mode" aria-label="Enable dark mode"><Icon name="moon" class="nav-link-icon" /></a>
+											<a href="?theme=light" data-bs-theme-value="light" class="nav-link docs-theme-toggle-light" data-bs-toggle="tooltip" data-bs-placement="top" title="Light mode" aria-label="Enable light mode"><Icon name="sun" class="nav-link-icon" /></a>
+											<a href="?theme=auto" data-bs-theme-value="auto" class="nav-link docs-theme-toggle-auto" data-bs-toggle="tooltip" data-bs-placement="top" title="System mode" aria-label="Follow the system color scheme"><Icon name="sun-moon" class="nav-link-icon" /></a>
+											<a href="?theme=dark" data-bs-theme-value="dark" class="nav-link docs-theme-toggle-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="Dark mode" aria-label="Enable dark mode"><Icon name="moon" class="nav-link-icon" /></a>
 										</nav>
 										<div class="d-inline-flex align-items-center gap-2">
 											<a href={site.githubUrl} class="link-secondary" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="top" title="Tabler on GitHub" aria-label="Tabler on GitHub"><Icon name="brand-github" /></a>
