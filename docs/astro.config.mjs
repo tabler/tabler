@@ -4,6 +4,7 @@ import vercel from '@astrojs/vercel'
 import mdx from '@astrojs/mdx'
 import { satteri } from '@astrojs/markdown-satteri'
 import { unwrapJsxParagraphs } from './lib/satteri-unwrap-jsx-paragraphs.mjs'
+import { colorSwatches } from './lib/satteri-color-swatches.mjs'
 import { wrapTables } from './lib/satteri-wrap-tables.mjs'
 import { fileURLToPath } from 'node:url'
 import { copyAssets } from '../.build/copy-assets'
@@ -116,7 +117,7 @@ export default defineConfig({
     processor: satteri({
       features: { smartPunctuation: false },
       mdastPlugins: [unwrapJsxParagraphs],
-      hastPlugins: [wrapTables],
+      hastPlugins: [wrapTables, colorSwatches],
     }),
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },
