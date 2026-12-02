@@ -1,14 +1,15 @@
 ---
 title: Code block
-summary: A code block shows a snippet on a dark surface, with an optional header and a copy button.
-description: Show code in a dark block with a title, a language label, a copy button, line numbers, highlighted lines and a max height.
+summary: A code block shows a snippet on a tinted surface, with an optional header and a copy button.
+description: Show code in a block with a title, a language label, a copy button, line numbers, highlighted lines and a max height.
+added-in: '1.8.0'
 related: [/ui/plugins/clipboard, /ui/base/typography]
 source: core/scss/ui/_code-block.scss
 css-vars: code-block
 classnames:
   component:
     - class: code-block
-      desc: The wrapper with the dark surface and rounded corners
+      desc: The wrapper with the tinted surface and rounded corners
   modifier:
     - class: code-block-numbered
       desc: Shows a line number before every `.code-line`
@@ -34,7 +35,7 @@ import Example from '@components/Example.astro';
 
 A `.code-block` wraps a `pre`. The copy button uses the [Clipboard](/ui/plugins/clipboard) plugin: `data-bs-target` points to the element with the code. Without a header, the button sits in the top right corner.
 
-<Example>
+<Example background="primary">
 <div class="code-block">
   <button type="button" class="code-block-copy" data-bs-toggle="clipboard" data-bs-target="#code-block-basic" aria-label="Copy code">
     <svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard-label" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>
@@ -48,7 +49,7 @@ A `.code-block` wraps a `pre`. The copy button uses the [Clipboard](/ui/plugins/
 
 Add a `.code-block-header` with a `.code-block-title` and a `.code-block-lang`. The copy button moves into the header.
 
-<Example>
+<Example background="primary">
 <div class="code-block">
   <div class="code-block-header">
     <span class="code-block-title">tabler.config.js</span>
@@ -69,7 +70,7 @@ Add a `.code-block-header` with a `.code-block-title` and a `.code-block-lang`. 
 
 Add `.code-block-numbered` and put every line in a `.code-line`. Add `.code-line-highlight` to the lines you want to point out. Write every `.code-line` on its own line, with nothing but the line break between the tags.
 
-<Example>
+<Example background="primary">
 <div class="code-block code-block-numbered">
   <div class="code-block-header">
     <span class="code-block-title">share.js</span>
@@ -86,7 +87,7 @@ Add `.code-block-numbered` and put every line in a `.code-line`. Add `.code-line
 
 Add `.code-block-scroll` to scroll long code vertically. Change the height with `--tblr-code-block-max-height`. Long lines always scroll horizontally.
 
-<Example>
+<Example background="primary">
 <div class="code-block code-block-scroll code-block-numbered" style="--tblr-code-block-max-height: 7rem">
   <button type="button" class="code-block-copy" data-bs-toggle="clipboard" data-bs-target="#code-block-scroll" aria-label="Copy code">
     <svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard-label" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>
@@ -100,7 +101,7 @@ Add `.code-block-scroll` to scroll long code vertically. Change the height with 
 
 Leave out the `.code-block-copy` button for a plain block.
 
-<Example>
+<Example background="primary">
 <div class="code-block">
   <pre><code>npm install @tabler/core</code></pre>
 </div>

@@ -1,3 +1,5 @@
+@use 'sass:list';
+
 @use '../config' as *;
 
 @keyframes status-pulsate-main {
@@ -49,6 +51,7 @@ $status-tokens: defaults(
   (
     --status-height: $status-height,
     --status-color: $text-secondary,
+    --status-text-color: var(--status-color),
     --status-padding-y: $status-padding-y,
     --status-padding-x: $status-padding-x,
     --status-gap: $status-gap,
@@ -70,7 +73,7 @@ $status-tokens: defaults(
   font-size: $font-size-base;
   font-weight: var(--font-weight-medium);
   line-height: 1;
-  color: var(--status-color);
+  color: var(--status-text-color);
   text-transform: none;
   letter-spacing: normal;
   background: color-transparent(var(--status-color), 0.1);
@@ -91,10 +94,23 @@ $status-tokens: defaults(
   border: var(--border-width) var(--border-style) var(--border-color) !important;
 }
 
+$status-shaded-selectors: ();
+
 @each $name, $color in $theme-colors {
   .status-#{$name} {
     --status-color: var(--#{$name});
+    @if not has-runtime-text-shade($name) {
+      --status-text-color: var(--#{$name}-text);
+    }
   }
+
+  @if has-runtime-text-shade($name) {
+    $status-shaded-selectors: list.append($status-shaded-selectors, '.status-#{$name}', $separator: comma);
+  }
+}
+
+#{$status-shaded-selectors} {
+  --status-text-color: #{text-shade-css(var(--status-color))};
 }
 
 //

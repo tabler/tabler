@@ -1,3 +1,5 @@
+@use 'sass:list';
+
 @use '../config' as *;
 
 // stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
@@ -7,7 +9,8 @@ $alert-tokens: () !default;
 $alert-tokens: defaults(
   (
     --alert-variant-color: var(--body-color),
-    --alert-color: var(--alert-variant-color),
+    --alert-variant-text: var(--alert-variant-color),
+    --alert-color: var(--alert-variant-text),
     --alert-bg: #{color-transparent(var(--alert-variant-color), 0.16, var(--bg-surface))},
     --alert-padding-x: $alert-padding-x,
     --alert-padding-y: $alert-padding-y,
@@ -129,8 +132,21 @@ $alert-tokens: defaults(
   border-color: var(--border-color);
 }
 
+$alert-shaded-selectors: ();
+
 @each $name, $color in $theme-colors {
   .alert-#{$name} {
     --alert-variant-color: var(--#{$name});
+    @if not has-runtime-text-shade($name) {
+      --alert-variant-text: var(--#{$name}-text);
+    }
   }
+
+  @if has-runtime-text-shade($name) {
+    $alert-shaded-selectors: list.append($alert-shaded-selectors, '.alert-#{$name}', $separator: comma);
+  }
+}
+
+#{$alert-shaded-selectors} {
+  --alert-variant-text: #{text-shade-css(var(--alert-variant-color))};
 }
