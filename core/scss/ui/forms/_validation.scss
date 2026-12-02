@@ -83,3 +83,27 @@
     --otp-slot-border-color: #{map.get($data, 'border-color')};
   }
 }
+
+@if $enable-dark-mode and $enable-validation-icons {
+  @include color-mode(dark) {
+    @each $state, $icon-dark in ('valid': $form-feedback-icon-valid-dark, 'invalid': $form-feedback-icon-invalid-dark) {
+      $user: if(sass($state == 'valid'): "form[data-bs-validate='valid']"; else: 'form[data-bs-validate]');
+      $single: ":is(:not([multiple]):not([size]), :not([multiple])[size='1'])";
+
+      @if $icon-dark and map.has-key($form-validation-states, $state) {
+        .form-control.is-#{$state},
+        .was-validated .form-control:#{$state},
+        #{$user} .form-control:is(:user-#{$state}) {
+          background-image: escape-svg($icon-dark);
+        }
+
+        .form-select.is-#{$state}#{$single},
+        .was-validated .form-select:#{$state}#{$single},
+        #{$user} .form-select:is(:user-#{$state})#{$single},
+        .was-validated .combobox-native:#{$state} + .combobox-toggle {
+          --form-select-bg-icon: #{escape-svg($icon-dark)};
+        }
+      }
+    }
+  }
+}
