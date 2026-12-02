@@ -12,15 +12,11 @@ import Icon from '@ui/Icon.astro'
 import Payment from '@ui/Payment.astro'
 import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
 import OrderSummary from '@shared/components/cards/OrderSummary.astro'
-import { cartLines, cartPricing, cartTotals } from '@shared/lib/store'
+import { requireIndex } from '@shared/lib/array'
+import { cartPricing, deliveryMethods, formatOrderDate, orders, shippingAddress } from '@shared/lib/store'
 
-// Fixed, so the page never changes between builds.
-const order = {
-  number: 'TB-10482',
-  date: 'June 2, 2026',
-  delivery: 'June 5–9, 2026',
-  email: 'jane.cooper@example.com',
-}
+const order = requireIndex(orders, 0)
+const { customer } = order
 ---
 
 <DefaultLayout title="Order confirmation" pageMenu="ecommerce.order-confirmation" cssPlugins={['payments']} description="An order confirmation tells the customer the payment went through, repeats what they bought and says when it arrives.">
@@ -36,12 +32,12 @@ const order = {
           <div>
             <h2 class="h2 mb-1">Thank you, your order is confirmed</h2>
             <div class="text-secondary">
-              We sent the confirmation of order <span class="text-body fw-medium">#{order.number}</span> to {order.email}. You will get another email when it ships.
+              We sent the confirmation of order <span class="text-body fw-medium">#{order.id}</span> to {customer.email}. You will get another email when it ships.
             </div>
           </div>
           <ButtonList class="ms-md-auto flex-nowrap">
             <Button text="Continue shopping" href="./products.html" />
-            <Button text="View order" href="#" color="primary" />
+            <Button text="View order" href="./store-order.html" color="primary" />
           </ButtonList>
         </CardBody>
       </Card>
@@ -50,9 +46,9 @@ const order = {
     <div class="col-lg-8">
       <Card>
         <CardHeader>
-          <CardTitle>Order #{order.number}</CardTitle>
+          <CardTitle>Order #{order.id}</CardTitle>
         </CardHeader>
-        <OrderSummary lines={cartLines} totals={cartTotals} taxRate={cartPricing.taxRate} totalLabel="Total paid" />
+        <OrderSummary lines={order.lines} totals={order.totals} taxRate={cartPricing.taxRate} totalLabel="Total paid" />
       </Card>
     </div>
 
@@ -63,15 +59,15 @@ const order = {
         </CardHeader>
         <CardBody>
           <Datagrid as="dl" columns={1}>
-            <DatagridItem title="Order date" list>{order.date}</DatagridItem>
-            <DatagridItem title="Estimated delivery" list>{order.delivery}</DatagridItem>
-            <DatagridItem title="Delivery method" list>Standard, 3–5 business days</DatagridItem>
+            <DatagridItem title="Order date" list>{formatOrderDate(order.date)}</DatagridItem>
+            <DatagridItem title="Estimated delivery" list>Jun 5–9, 2026</DatagridItem>
+            <DatagridItem title="Delivery method" list>{deliveryMethods[order.delivery].label}</DatagridItem>
             <DatagridItem title="Shipping address" list>
               <address class="mb-0">
-                Jane Cooper<br />
-                2118 Thornridge Circle<br />
-                Syracuse, 13202<br />
-                United States
+                {customer.full_name}<br />
+                {shippingAddress.street}<br />
+                {shippingAddress.city}, {shippingAddress.postalCode}<br />
+                {shippingAddress.country}
               </address>
             </DatagridItem>
             <DatagridItem title="Payment" list>

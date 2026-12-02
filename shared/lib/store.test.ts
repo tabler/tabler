@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cartLines, cartTotals, discountPercent, formatPrice, orderTotals, productById, productCategories, products, stockLevel } from './store'
+import { cartLines, cartTotals, discountPercent, formatOrderDate, formatPrice, orderById, orders, orderTotals, productById, productCategories, products, stockLevel } from './store'
 
 describe('products', () => {
   it('has unique ids and skus', () => {
@@ -93,5 +93,34 @@ describe('cartTotals', () => {
   it('matches the demo cart', () => {
     expect(cartLines).toHaveLength(4)
     expect(formatPrice(cartTotals.total)).toBe('$258.12')
+  })
+})
+
+describe('orders', () => {
+  it('have unique ids', () => {
+    expect(new Set(orders.map((order) => order.id)).size).toBe(orders.length)
+  })
+
+  it('resolve the customer and the lines', () => {
+    for (const order of orders) {
+      expect(order.customer.full_name).toBeTruthy()
+      expect(order.lines.length).toBeGreaterThan(0)
+      expect(order.totals.total).toBeGreaterThan(0)
+    }
+  })
+
+  it('keep the latest order in step with the demo cart', () => {
+    expect(orderById('TB-10482')?.totals).toEqual(cartTotals)
+  })
+
+  it('charge the express fee whatever the subtotal', () => {
+    const express = orders.find((order) => order.delivery === 'express')
+    expect(express?.totals.shipping).toBe(14)
+  })
+})
+
+describe('formatOrderDate', () => {
+  it('formats an ISO date', () => {
+    expect(formatOrderDate('2026-06-02')).toBe('Jun 2, 2026')
   })
 })

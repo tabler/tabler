@@ -12,8 +12,11 @@ import Payment from '@ui/Payment.astro'
 import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
 import OrderSummary from '@shared/components/cards/OrderSummary.astro'
 import countries from '@shared/data/countries.json'
-import { cartLines, cartPricing, cartTotals, formatPrice } from '@shared/lib/store'
+import { requireIndex } from '@shared/lib/array'
+import { cartLines, cartPricing, cartTotals, formatPrice, orders, shippingAddress } from '@shared/lib/store'
 import type { PaymentProvider } from '@shared/lib/tokens'
+
+const { customer } = requireIndex(orders, 0)
 
 const deliveries = [
   { id: 'standard', title: 'Standard', description: '3–5 business days', price: cartTotals.shipping, checked: true },
@@ -40,7 +43,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label" for="checkout-email">Email address</label>
-              <input type="email" class="form-control" id="checkout-email" value="jane.cooper@example.com" autocomplete="email" />
+              <input type="email" class="form-control" id="checkout-email" value={customer.email} autocomplete="email" />
             </div>
             <div class="col-md-6">
               <label class="form-label" for="checkout-phone">Phone number</label>
@@ -60,15 +63,15 @@ const paymentMethods: { id: string; title: string; description: string; provider
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label" for="checkout-first-name">First name</label>
-              <input type="text" class="form-control" id="checkout-first-name" value="Jane" autocomplete="given-name" />
+              <input type="text" class="form-control" id="checkout-first-name" value={customer.first_name} autocomplete="given-name" />
             </div>
             <div class="col-md-6">
               <label class="form-label" for="checkout-last-name">Last name</label>
-              <input type="text" class="form-control" id="checkout-last-name" value="Cooper" autocomplete="family-name" />
+              <input type="text" class="form-control" id="checkout-last-name" value={customer.last_name} autocomplete="family-name" />
             </div>
             <div class="col-12">
               <label class="form-label" for="checkout-address">Address</label>
-              <input type="text" class="form-control" id="checkout-address" value="2118 Thornridge Circle" autocomplete="address-line1" />
+              <input type="text" class="form-control" id="checkout-address" value={shippingAddress.street} autocomplete="address-line1" />
             </div>
             <div class="col-12">
               <label class="form-label" for="checkout-address-2">
@@ -79,7 +82,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
             </div>
             <div class="col-md-5">
               <label class="form-label" for="checkout-city">City</label>
-              <input type="text" class="form-control" id="checkout-city" value="Syracuse" autocomplete="address-level2" />
+              <input type="text" class="form-control" id="checkout-city" value={shippingAddress.city} autocomplete="address-level2" />
             </div>
             <div class="col-md-4">
               <label class="form-label" for="checkout-country">Country</label>
@@ -89,7 +92,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
             </div>
             <div class="col-md-3">
               <label class="form-label" for="checkout-postal-code">Postal code</label>
-              <input type="text" class="form-control" id="checkout-postal-code" value="13202" autocomplete="postal-code" />
+              <input type="text" class="form-control" id="checkout-postal-code" value={shippingAddress.postalCode} autocomplete="postal-code" />
             </div>
             <div class="col-12">
               <label class="form-check mb-0">
@@ -159,7 +162,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
             </div>
             <div class="col-md-6">
               <label class="form-label" for="checkout-card-name">Name on card</label>
-              <input type="text" class="form-control" id="checkout-card-name" value="Jane Cooper" autocomplete="cc-name" />
+              <input type="text" class="form-control" id="checkout-card-name" value={customer.full_name} autocomplete="cc-name" />
             </div>
             <div class="col-6 col-md-3">
               <label class="form-label" for="checkout-card-expiry">Expiry date</label>
