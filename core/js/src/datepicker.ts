@@ -152,7 +152,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   positionElement: '(null|string|element)',
   selectedDates: 'array',
   selectionMode: 'string',
-  placement: 'string',
+  placement: '(string|array)',
   weekNumbers: 'boolean',
   vcpOptions: 'object',
 }
@@ -514,7 +514,7 @@ class Datepicker extends BaseComponent {
 
     const anchor = this._positionElement.getBoundingClientRect()
     const popup = mainElement.getBoundingClientRect()
-    let { placement } = this._config
+    let placement = Array.isArray(this._config.placement) ? this._config.placement[1] : this._config.placement
 
     if (placement === 'auto') {
       placement = anchor.left + popup.width > document.documentElement.clientWidth ? 'right' : 'left'
