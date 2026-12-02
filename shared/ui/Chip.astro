@@ -1,0 +1,61 @@
+---
+import { assetRoot } from '@shared/lib/assets'
+import type { Person } from '@shared/lib/people'
+import Avatar from './Avatar.astro'
+import Icon from './Icon.astro'
+
+// `as` must stay out of the Props body: Astro's frontmatter scanner bails on a member
+// literally named `as` and silently falls back to untyped props.
+type PolymorphicProps = {
+  /** root element: `button` renders an action chip (`<button type="button">`); `href` always renders `<a>` */
+  as?: 'span' | 'button'
+}
+
+interface Props extends PolymorphicProps {
+  text?: string | undefined
+  /** icon name, rendered inside `.chip-icon` before the text */
+  icon?: string | undefined
+  /** person shown before the text: the photo as `.chip-img`, or the initials when the person has no photo */
+  person?: Person | undefined
+  /** renders the chip as a link */
+  href?: string | undefined
+  /** `.active` (core/scss/ui/_chips.scss), the selected state */
+  active?: boolean
+  /** `disabled` attribute on a button, `.disabled` + `aria-disabled` on a link, `.disabled` on a span */
+  disabled?: boolean
+  /** adds the `.chip-dismiss` button; only on a static chip, because a button cannot sit inside a link or another button */
+  dismissible?: boolean
+  class?: string
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { as = 'span', text, icon, person, href, active = false, disabled = false, dismissible = false, class: className, ...rest }: Props = Astro.props
+
+const Element = href ? 'a' : as
+const isStatic = Element === 'span'
+
+const stateAttrs: Record<string, unknown> = Element === 'a' ? { href, ...(disabled ? { 'aria-disabled': 'true', 'tabindex': '-1' } : {}) } : Element === 'button' ? { type: 'button', disabled } : {}
+
+const classes = ['chip', active && 'active', disabled && Element !== 'button' && 'disabled', className]
+---
+
+<Element class:list={classes} {...stateAttrs} {...rest}>
+  {person?.photo ? <img src={`${assetRoot}/${person.photo}`} class="chip-img" alt="" /> : person ? <Avatar person={person} size="xs" class="chip-img" /> : null}
+  {
+    icon && (
+      <span class="chip-icon">
+        <Icon name={icon} />
+      </span>
+    )
+  }
+  {text}
+  <slot />
+  {
+    dismissible && isStatic && (
+      <button type="button" class="chip-dismiss" aria-label={text ? `Remove ${text}` : 'Remove'} disabled={disabled}>
+        <Icon name="x" />
+      </button>
+    )
+  }
+</Element>
