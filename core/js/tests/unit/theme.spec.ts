@@ -90,16 +90,24 @@ describe('theme', () => {
   })
 
   describe('data API', () => {
-    const click = (element: Element, init: MouseEventInit = {}): MouseEvent => {
-      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
-      element.dispatchEvent(event)
-      return event
+    // Returns whether the theme module cancelled the click. The link must not
+    // be followed either way: a navigation would reload the test page.
+    const click = (element: Element, init: MouseEventInit = {}): boolean => {
+      let cancelled = false
+      const guard = (event: Event): void => {
+        cancelled = event.defaultPrevented
+        event.preventDefault()
+      }
+
+      window.addEventListener('click', guard, { once: true })
+      element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }))
+      return cancelled
     }
 
     it('switches the theme on a click inside a toggle and cancels the navigation', () => {
-      const event = click(fixtureEl.querySelector('span')!)
+      const cancelled = click(fixtureEl.querySelector('span')!)
 
-      expect(event.defaultPrevented).toBe(true)
+      expect(cancelled).toBe(true)
       expect(getTheme()).toBe('dark')
       expect(html.getAttribute('data-bs-theme')).toBe('dark')
     })
@@ -113,9 +121,9 @@ describe('theme', () => {
     it('leaves a click with a modifier key to the browser', () => {
       setTheme('light')
 
-      const event = click(fixtureEl.querySelector('[data-bs-theme-value="dark"]')!, { metaKey: true })
+      const cancelled = click(fixtureEl.querySelector('[data-bs-theme-value="dark"]')!, { metaKey: true })
 
-      expect(event.defaultPrevented).toBe(false)
+      expect(cancelled).toBe(false)
       expect(getTheme()).toBe('light')
     })
   })
