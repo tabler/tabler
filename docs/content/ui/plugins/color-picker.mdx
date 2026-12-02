@@ -3,7 +3,7 @@ title: Color picker
 order: 9
 summary: A color picker lets users pick a color from a gradient, a set of swatches or a typed value, for theme settings and tag colors.
 docs-libs: [coloris.js]
-description: Let users pick a color in a form.
+description: Add a color picker to a form input with the Coloris plugin, with color formats, an alpha channel, swatches and custom options.
 related: [/ui/plugins/date-picker]
 ---
 import Example from '@components/Example.astro';
@@ -40,6 +40,8 @@ Tabler restyles the picker to match the rest of the interface. Those styles live
 <CdnImportPlugin plugins={['vendors']} />
 
 ## Usage
+
+The examples in this section attach Coloris to a text input and change its color format, alpha channel and swatches. The section also lists common options and shows how to read the picked color.
 
 ### Basic field
 
@@ -115,7 +117,7 @@ Set `swatchesOnly: true` to hide the gradient. Users can then pick only from you
 
 ### Common options
 
-These are the options you will need most often. Coloris has more, and they are listed in its [documentation](https://github.com/melloware/coloris-npm#configuration).
+The options in this table are the ones you will need most often. Coloris has more, and they are listed in its [documentation](https://github.com/melloware/coloris-npm#configuration).
 
 | Option | What it does |
 | --- | --- |
@@ -158,6 +160,8 @@ Coloris.setInstance('#brand-color', {
 There is one picker for the whole page, and it is set up again every time it opens. Options you leave out of an instance keep the value from the field opened before it. Repeat the options that matter in every instance, as in the example above, so each field always opens the same way.
 
 ## Examples
+
+The example below places the color picker in a form field with a label and a hint.
 
 ### Field with a label
 

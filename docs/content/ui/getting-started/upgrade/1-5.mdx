@@ -139,7 +139,7 @@ If you still show one of them, copy its SVG from the 1.4 package into your proje
 
 `dist/libs` now holds only the runtime files each library needs, instead of a full copy of every package. If you link straight to a file inside `dist/libs`, check that the path still exists after the upgrade.
 
-These are the paths most likely to break:
+The paths most likely to break are:
 
 Removed|Use instead
 ---|---
@@ -176,14 +176,14 @@ The Sass sources now use the module system (`@use` and `@forward`). Setting vari
 ```
 
 <Warning title="`@import` is on its way out">
-  It still compiles, but Dart Sass marks it as deprecated and will remove it in Sass 3.0. Move to `@use` now.
+  `@import` still compiles, but Dart Sass marks it as deprecated and will remove it in Sass 3.0. Move to `@use` now.
 </Warning>
 
 ### Custom property prefix moved to PostCSS
 
 The `$prefix` Sass variable was removed. Custom properties are written without a prefix in the sources, such as `--card-bg`, and the public `--tblr-` prefix is added at build time by PostCSS.
 
-This means plain `sass` output no longer holds `--tblr-*` names:
+Without PostCSS, plain `sass` output no longer holds `--tblr-*` names:
 
 ```css
 /* sass scss/tabler.scss → tabler.css */
@@ -277,7 +277,7 @@ Old|New|Status
 
 ## Visual changes
 
-These changes aren't breaking, but they change how a page looks. Check your screens after the upgrade.
+The visual changes aren't breaking, but they change how a page looks. Check your screens after the upgrade.
 
 - The default fonts are now the system fonts of the device, instead of Inter. To keep your old stack, set `--tblr-font-sans-serif`.
 - The `--tblr-shadow-*` tokens use a new `xs` to `2xl` scale, plus `overlay`, with softer defaults.
