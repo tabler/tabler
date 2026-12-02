@@ -16,7 +16,7 @@ import Payment from '@ui/Payment.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Tag from '@ui/Tag.astro'
 import TagList from '@ui/TagList.astro'
-import products from '@shared/data/products.json'
+import { products } from '@shared/lib/store'
 import { staticPath } from '@shared/lib/assets'
 import { requireIndex } from '@shared/lib/array'
 import type { PaymentProvider } from '@shared/lib/tokens'
@@ -30,12 +30,12 @@ interface CartLine {
   stock: number
 }
 
-// Fixed quantities and prices, so the totals below never move between builds.
+// Fixed quantities, so the totals below never move between builds.
 const lines: CartLine[] = [
-  { ...requireIndex(products, 1), variant: 'Black, one size', price: 49, quantity: 1, stock: 12 },
-  { ...requireIndex(products, 2), variant: 'Gold, 2-pack', price: 12.5, quantity: 2, stock: 40 },
-  { ...requireIndex(products, 5), variant: 'Natural wood', price: 89, quantity: 1, stock: 3 },
-  { ...requireIndex(products, 8), variant: 'Set of 4', price: 24, quantity: 4, stock: 4 },
+  { ...requireIndex(products, 1), variant: 'Black, one size', quantity: 1 },
+  { ...requireIndex(products, 2), variant: 'Gold, 2-pack', quantity: 2 },
+  { ...requireIndex(products, 5), variant: 'Natural wood', quantity: 1 },
+  { ...requireIndex(products, 8), variant: 'Set of 4', quantity: 4 },
 ]
 
 const freeShippingFrom = 150
@@ -55,7 +55,7 @@ const deliveries = [
 ]
 ---
 
-<DefaultLayout title="Shopping cart" pageMenu="extra.cart" description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
+<DefaultLayout title="Shopping cart" pageMenu="ecommerce.cart" description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
   <div class="row row-cards">
     <div class="col-lg-8">
       <Card>
@@ -93,7 +93,7 @@ const deliveries = [
           }
         </ListGroup>
         <CardFooter class="d-flex align-items-center">
-          <a href="./search-results.html" class="d-inline-flex align-items-center gap-1">
+          <a href="./products.html" class="d-inline-flex align-items-center gap-1">
             <Icon name="arrow-left" size="sm" />
             Continue shopping
           </a>

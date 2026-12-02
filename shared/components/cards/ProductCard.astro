@@ -1,0 +1,60 @@
+---
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import Button from '@ui/Button.astro'
+import Icon from '@ui/Icon.astro'
+import ImageLabel from '@ui/ImageLabel.astro'
+import Subheader from '@ui/Subheader.astro'
+import { staticPath } from '@shared/lib/assets'
+import { discountPercent, formatPrice, stockLevel, type Product } from '@shared/lib/store'
+
+// Product tile for a shop catalog: image, category, name, rating, price and an add-to-cart action.
+
+interface Props {
+  product: Product
+  /** where the image and the name link to */
+  href?: string
+}
+
+const { product, href = '#' } = Astro.props
+
+const discount = discountPercent(product)
+const level = stockLevel(product.stock)
+const soldOut = level === 'out-of-stock'
+---
+
+<Card class="h-100">
+  <a href={href} class="img-labeled d-block" tabindex="-1" aria-hidden="true">
+    <img src={staticPath(`products/${product.image}`)} class="card-img-top" alt="" width="1088" height="1088" loading="lazy" />
+    {
+      discount > 0 && !soldOut && (
+        <ImageLabel position="top-start" color="red">
+          −{discount}%
+        </ImageLabel>
+      )
+    }
+    {soldOut && <ImageLabel position="top-start">Sold out</ImageLabel>}
+  </a>
+  <CardBody class="d-flex flex-column">
+    <Subheader>{product.category}</Subheader>
+    <a href={href} class="fw-medium text-reset mt-1">{product.name}</a>
+    <div class="d-flex align-items-center gap-1 text-secondary mt-1">
+      <Icon name="star" filled color="yellow" size="sm" />
+      <span class="text-body">{product.rating.toFixed(1)}</span>
+      <span>({product.reviews})</span>
+      <span class="visually-hidden">rating out of 5, number of reviews</span>
+    </div>
+    <div class="d-flex align-items-baseline gap-2 mt-auto pt-3">
+      <span class="h3 mb-0">{formatPrice(product.price)}</span>
+      {
+        discount > 0 && (
+          <span class="text-secondary text-decoration-line-through">
+            <span class="visually-hidden">Was</span> {formatPrice(product.old_price ?? product.price)}
+          </span>
+        )
+      }
+      {level === 'low-stock' && <span class="text-orange ms-auto">Only {product.stock} left</span>}
+    </div>
+    <Button text={soldOut ? 'Notify me' : 'Add to cart'} icon={soldOut ? 'bell' : 'shopping-cart-plus'} class="w-100 mt-3" />
+  </CardBody>
+</Card>
