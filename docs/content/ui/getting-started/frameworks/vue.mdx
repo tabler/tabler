@@ -11,9 +11,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Vue single-file components render standard HTML templates, so Tabler classes work directly in your markup while `@tabler/core` supplies the styling. JavaScript is only needed for interactive components such as dropdowns, modals, and tooltips.
+Vue single-file components render standard HTML templates, so Tabler classes work directly in your markup and `@tabler/core` supplies the styling. JavaScript is only needed for interactive components such as dropdowns, modals, and tooltips.
 
-This guide uses a standard Vite-based Vue setup. You will install `@tabler/core`, import its CSS and JS in `src/main.js`, and render a first page with a Tabler card.
+This guide uses a standard Vite-based Vue setup. You'll install `@tabler/core`, import its CSS and JS in `src/main.js`, and render a first page with a Tabler card.
 
 ## Setup
 
@@ -51,7 +51,7 @@ Tabler JavaScript is required for interactive components such as dropdowns, moda
 import '@tabler/core/dist/js/tabler.min.js'
 ```
 
-Vue-specific note: initialize DOM-based behavior after mount, not during render. Use `onMounted` in components that need manual initialization:
+In Vue, initialize DOM-based behavior after the component mounts, not during render. Use `onMounted` in components that need manual initialization:
 
 ```js
 import { onMounted } from 'vue'

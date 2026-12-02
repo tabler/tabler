@@ -11,9 +11,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Symfony's Twig templates render server-side HTML, so Tabler components work without any adapters - you add Tabler classes to your markup and let the asset pipeline deliver the CSS and JS.
+Symfony's Twig templates render server-side HTML, so Tabler components work without any adapters. You add Tabler classes to your markup, and the asset pipeline delivers the CSS and JS.
 
-This guide uses Webpack Encore. You will install `@tabler/core`, import its assets in your Encore entries, and render a first Twig template with a Tabler card.
+This guide uses Webpack Encore. You'll install `@tabler/core`, import its assets in your Encore entries, and render a first Twig template with a Tabler card.
 
 ## Setup
 
@@ -53,7 +53,7 @@ If you use Webpack Encore, import Tabler JS in `assets/app.js`:
 import '@tabler/core/dist/js/tabler.min.js'
 ```
 
-Symfony-specific note: include generated Encore assets in your base Twig template: `{{ encore_entry_link_tags("app") }}` and `{{ encore_entry_script_tags("app") }}`.
+In your base Twig template, include the generated Encore assets with `{{ encore_entry_link_tags("app") }}` and `{{ encore_entry_script_tags("app") }}`.
 
 If you use AssetMapper instead of Encore, use CDN links or copy built Tabler files to your public assets.
 

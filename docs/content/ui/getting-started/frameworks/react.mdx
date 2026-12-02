@@ -11,9 +11,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-React components render standard HTML, so Tabler slots in as the styling layer: you write JSX with Tabler classes and `@tabler/core` provides the CSS. JavaScript is only needed for interactive components such as dropdowns, modals, and tooltips.
+React components render standard HTML, so Tabler works as the styling layer. You write JSX with Tabler classes, and `@tabler/core` provides the CSS. JavaScript is only needed for interactive components such as dropdowns, modals, and tooltips.
 
-This guide uses a standard Vite-based React setup. You will install `@tabler/core`, import its CSS and JS in your entry file, and render a first page with a Tabler card.
+This guide uses a standard Vite-based React setup. You'll install `@tabler/core`, import its CSS and JS in your entry file, and render a first page with a Tabler card.
 
 ## Setup
 
@@ -51,7 +51,7 @@ Tabler JavaScript is required for interactive components such as dropdowns, moda
 import '@tabler/core/dist/js/tabler.min.js'
 ```
 
-React-specific note: do not initialize DOM-based behavior during render. Use `useEffect`:
+In React, don't initialize DOM-based behavior during render. Use `useEffect` instead:
 
 ```jsx
 import { useEffect } from 'react'

@@ -11,9 +11,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Nuxt renders on the server by default, so Tabler integrates in two parts: CSS registered globally in `nuxt.config.ts`, and `tabler.min.js` loaded through a client-only plugin so it never runs during server-side rendering.
+Nuxt renders on the server by default, so the Tabler setup has two parts. The CSS is registered globally in `nuxt.config.ts`. The JavaScript (`tabler.min.js`) is loaded through a client-only plugin, so it never runs during server-side rendering.
 
-You will install `@tabler/core`, register the styles, add the client plugin, and render a first page with a Tabler card.
+You'll install `@tabler/core`, register the styles, add the client plugin, and render a first page with a Tabler card.
 
 ## Setup
 
@@ -49,7 +49,7 @@ For full theme customization, import SCSS sources in your app stylesheet:
 
 Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
 
-Nuxt-specific note: `tabler.min.js` accesses `document`, so load it only on the client. If you import it during SSR, Nuxt throws `document is not defined`.
+`tabler.min.js` accesses `document`, so load it only on the client. If you import it during SSR, Nuxt throws `document is not defined`.
 
 Create a client-only plugin in `plugins/tabler.client.ts`:
 
