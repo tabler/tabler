@@ -103,7 +103,10 @@ describe('analyticsScript', () => {
 
     runInNewContext(analyticsScript('phc_test', hosts), { window: Object.assign(window, { self: window, top: window }), document, Element: Object, URL, URLSearchParams })
 
-    return { captured, listeners, config }
+    const loaded: typeof captured = []
+    window.posthog = { ...window.posthog, capture: (event, properties) => loaded.push([event, properties]) }
+
+    return { captured, loaded, listeners, config }
   }
 
   it('is plain JavaScript that starts PostHog on a tracked host', () => {
@@ -127,8 +130,8 @@ describe('analyticsScript', () => {
     expect(listeners).toEqual({})
   })
 
-  it('sends a named event for an outbound link, a copy button and the search', () => {
-    const { captured, listeners } = run('docs.tabler.io')
+  it('sends named events through the client that replaced the loader stub', () => {
+    const { captured, loaded, listeners } = run('docs.tabler.io')
     const element = (matches: Record<string, unknown>, attributes: Record<string, string> = {}) => ({
       closest: (selector: string) => matches[selector] ?? null,
       getAttribute: (name: string) => attributes[name] ?? null,
@@ -145,7 +148,8 @@ describe('analyticsScript', () => {
     listeners.auxclick?.({ type: 'auxclick', button: 2, target: element({ 'a[href]': link }) })
 
     expect(link.href).toBe('https://tabler.io/pricing?ref=tabler-docs-content')
-    expect(captured).toEqual([
+    expect(captured).toEqual([])
+    expect(loaded).toEqual([
       ['cta_click', { site: 'docs', placement: 'content', product: 'bundle', target: 'https://tabler.io/pricing', ref: 'tabler-docs-content', text: 'All Package' }],
       ['code_copy', { kind: 'install' }],
       ['docs_search', { action: 'open' }],

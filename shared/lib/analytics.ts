@@ -103,9 +103,9 @@ export function copyKind(text: string): CopyKind {
 export function analyticsClient(key: string, hosts: string[], clean: typeof cleanUrl, describe: typeof describeLink, kind: typeof copyKind): void {
   if (!hosts.includes(window.location.hostname)) return
 
-  const posthog = (window as unknown as { posthog: PostHogClient }).posthog
+  const client = (): PostHogClient => (window as unknown as { posthog: PostHogClient }).posthog
 
-  posthog.init(key, {
+  client().init(key, {
     api_host: '/eat',
     person_profiles: 'identified_only',
     capture_pageview: true,
@@ -154,13 +154,13 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
     const link = target.closest<HTMLAnchorElement>('a[href]')
     if (link) {
       if (link.closest('.DocSearch-Hit')) {
-        posthog.capture('docs_search', { action: 'result', target: link.pathname, query: searchQuery() })
+        client().capture('docs_search', { action: 'result', target: link.pathname, query: searchQuery() })
         return
       }
       const info = readLink(link)
       if (info) {
         const text = (link.textContent || link.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 80)
-        posthog.capture('cta_click', { ...info.props, text })
+        client().capture('cta_click', { ...info.props, text })
       }
       return
     }
@@ -169,10 +169,10 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
     const copy = target.closest('[data-bs-toggle="clipboard"], [data-docs-copy-markdown-link]')
     if (copy) {
       const markdown = copy.hasAttribute('data-docs-copy-markdown-link')
-      posthog.capture('code_copy', { kind: markdown ? 'markdown' : kind(copy.getAttribute('data-bs-text') ?? '') })
+      client().capture('code_copy', { kind: markdown ? 'markdown' : kind(copy.getAttribute('data-bs-text') ?? '') })
       return
     }
-    if (target.closest('.DocSearch-Button')) posthog.capture('docs_search', { action: 'open' })
+    if (target.closest('.DocSearch-Button')) client().capture('docs_search', { action: 'open' })
   }
 
   if (document.readyState !== 'loading') tagLinks()
