@@ -9,6 +9,7 @@ describe('cleanUrl', () => {
     expect(cleanUrl('https://preview.tabler.io/sign-in.html?email=a%40b.c&password=x&theme=dark', hosts)).toBe('https://preview.tabler.io/sign-in.html?theme=dark')
     expect(cleanUrl('https://preview.tabler.io/?theme-primary=red&navbar-position=top&layout=boxed&name=Jan#x', hosts)).toBe('https://preview.tabler.io/?theme-primary=red&navbar-position=top&layout=boxed#x')
     expect(cleanUrl('https://docs.tabler.io/ui?utm_source=chatgpt.com&q=secret&ref=tabler-preview-navbar', hosts)).toBe('https://docs.tabler.io/ui?utm_source=chatgpt.com&ref=tabler-preview-navbar')
+    expect(cleanUrl('https://preview.tabler.io/?navbar=sticky&q=secret', hosts)).toBe('https://preview.tabler.io/?navbar=sticky')
   })
 
   it('leaves other hosts and values that are not urls alone', () => {
