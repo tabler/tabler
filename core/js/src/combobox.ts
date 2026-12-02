@@ -900,7 +900,7 @@ class Combobox extends BaseComponent {
       return
     }
 
-    const more = Object.assign(document.createElement('span'), { className: `tag ${CLASS_NAME_TAG_MORE}` })
+    const more = Object.assign(document.createElement('span'), { className: `chip ${CLASS_NAME_TAG_MORE}` })
     container.append(more)
 
     let hidden = 0
@@ -914,7 +914,7 @@ class Combobox extends BaseComponent {
   }
 
   _createTag(item: HTMLElement): HTMLElement {
-    const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
+    const tag = Object.assign(document.createElement('span'), { className: 'chip combobox-tag' })
 
     tag.append(...this._labelNodes(item))
     return tag

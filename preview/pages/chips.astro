@@ -1,0 +1,210 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Chip from '@ui/Chip.astro'
+import ChipList from '@ui/ChipList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import { people } from '@shared/lib/people'
+import { range } from '@shared/lib/array'
+import type { FlagCountry } from '@shared/lib/tokens'
+import flags from '@data/flags.json'
+import siteData from '@data/site.json'
+
+const topics = ['Design', 'Development', 'Marketing', 'Sales', 'Support', 'Finance', 'Research', 'Operations']
+
+const amenities = [
+  { text: 'Free Wi-Fi', icon: 'wifi' },
+  { text: 'Parking', icon: 'parking' },
+  { text: 'Pool', icon: 'pool' },
+  { text: 'Gym', icon: 'barbell' },
+  { text: 'Breakfast', icon: 'coffee' },
+  { text: 'Pets allowed', icon: 'paw' },
+  { text: 'Air conditioning', icon: 'snowflake' },
+]
+
+const members = [...people.slice(0, 5), ...people.filter((person) => !person.photo).slice(0, 2)]
+const recipients = people.slice(5, 10)
+
+const countries = flags.slice(0, 9) as { name: string; flag: string }[]
+const colors = Object.values(siteData.colors) as { class: string; title: string }[]
+
+const filters = ['All', 'Unread', 'Mentions', 'Assigned to me', 'Archived']
+const links = ['Getting started', 'Components', 'Utilities', 'Plugins', 'Changelog']
+---
+
+<DefaultLayout title="Chips" pageMenu="base.chips" cssPlugins={['flags']} description="Chips are compact pills for people, filters, and choices that users can select, open, or remove.">
+  <DocsLink slot="page-header-actions" path="/ui/components/chip" />
+
+  <div class="row row-cards row-cols-1 row-cols-md-2 row-cols-lg-3">
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Default chips</CardTitle>
+          <CardSubtitle>The base <code>chip</code>, for a short label.</CardSubtitle>
+          <ChipList>
+            {topics.map((topic) => <Chip text={topic} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Chips with icon</CardTitle>
+          <CardSubtitle>Wrap an icon in <code>chip-icon</code> to show it before the label.</CardSubtitle>
+          <ChipList>
+            {amenities.map((amenity) => <Chip text={amenity.text} icon={amenity.icon} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Chips with avatar</CardTitle>
+          <CardSubtitle>Add a <code>chip-img</code> image to show a person. Without a photo the chip shows initials.</CardSubtitle>
+          <ChipList>
+            {members.map((person) => <Chip text={person.full_name} person={person} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Chips with flag</CardTitle>
+          <CardSubtitle>Add a <code>chip-flag</code> flag to show a country.</CardSubtitle>
+          <ChipList>
+            {countries.map((country) => <Chip text={country.name} flag={country.flag as FlagCountry} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Chips with status</CardTitle>
+          <CardSubtitle>Add a small status dot in any theme or extended color.</CardSubtitle>
+          <ChipList>
+            {colors.map((color) => <Chip text={color.title} status={color.class} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Chips with legend</CardTitle>
+          <CardSubtitle>Add a colored legend square instead of a dot.</CardSubtitle>
+          <ChipList>
+            {colors.map((color) => <Chip text={color.title} legend={color.class} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Chips with badge</CardTitle>
+          <CardSubtitle>Add a <code>chip-badge</code> count to the end of the chip.</CardSubtitle>
+          <ChipList>
+            {range(1, 8).map((i) => <Chip text="Label" badge={i} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Selectable chips</CardTitle>
+          <CardSubtitle>Put a <code>chip-check</code> checkbox in a <code>label</code> chip to let users toggle it in a form.</CardSubtitle>
+          <ChipList>
+            {range(1, 4).map((i) => <Chip text={`Label ${i}`} checkbox />)}
+            {range(5, 8).map((i) => <Chip text={`Label ${i}`} checkbox checked />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Dismissible chips</CardTitle>
+          <CardSubtitle>Add a <code>chip-dismiss</code> button to let users remove the chip.</CardSubtitle>
+          <ChipList>
+            {recipients.map((person) => <Chip text={person.full_name} person={person} dismissible />)}
+            <Chip text="Design" icon="palette" dismissible />
+            <Chip text="Draft" dismissible />
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Action chips</CardTitle>
+          <CardSubtitle>Use a <code>button</code> element for a chip that runs an action. It gets a pointer and a hover state.</CardSubtitle>
+          <ChipList>
+            <Chip as="button" text="Add filter" icon="plus" />
+            <Chip as="button" text="Sort by date" icon="calendar" />
+            <Chip as="button" text="Attach file" icon="paperclip" />
+            <Chip as="button" text="Add location" icon="map-pin" />
+            <Chip as="button" text="Clear all" />
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Link chips</CardTitle>
+          <CardSubtitle>Use an <code>a</code> element for a chip that opens another page.</CardSubtitle>
+          <ChipList>
+            {links.map((link) => <Chip href="#" text={link} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Active chips</CardTitle>
+          <CardSubtitle>Add <code>active</code> to mark the selected chip, for example in a row of filters.</CardSubtitle>
+          <ChipList>
+            {filters.map((filter, index) => <Chip as="button" text={filter} active={index === 1} aria-pressed={index === 1 ? 'true' : 'false'} />)}
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled chips</CardTitle>
+          <CardSubtitle>Add the <code>disabled</code> attribute to a button, or the <code>disabled</code> class to a link or a static chip.</CardSubtitle>
+          <ChipList>
+            <Chip as="button" text="Button" disabled />
+            <Chip href="#" text="Link" disabled />
+            <Chip text="Static" disabled />
+            <Chip as="button" text="With icon" icon="star" disabled />
+            <Chip as="button" text="Active" active disabled />
+            <Chip text="Dismissible" dismissible disabled />
+          </ChipList>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

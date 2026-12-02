@@ -1,0 +1,225 @@
+---
+title: Chip
+summary: Use chips for people, filters and choices that users can select, open or remove.
+description: Build compact pill elements with the chip class, with an avatar, an icon, a flag, a checkbox, a counter, a dismiss button, and active and disabled states.
+added-in: '1.9.0'
+css-plugins: [flags, payments]
+related: [/ui/components/badge, /ui/components/mention]
+source: core/scss/ui/_chips.scss
+css-vars: chip
+classnames:
+  component:
+    - class: chip
+      desc: Container element; a span, a button or a link
+  part:
+    - class: chip-img
+      desc: Round image at the start of the chip, for example an avatar
+    - class: chip-icon
+      desc: Wrapper for an icon or a small image inside the chip
+    - class: chip-flag
+      desc: Country flag at the start of the chip
+    - class: chip-payment
+      desc: Payment provider logo at the start of the chip
+    - class: chip-check
+      desc: Checkbox at the start of the chip, for a selectable chip in a form
+    - class: chip-badge
+      desc: Badge with a count at the end of the chip
+    - class: chip-dismiss
+      desc: Round button that removes the chip
+    - class: chip-list
+      desc: Wrapper that spaces several chips in a row and lets them wrap
+  behavior:
+    - class: active
+      desc: Marks the selected chip with the primary color
+    - class: disabled
+      desc: Fades the chip and turns off pointer events, for links and static chips
+---
+import Example from '@components/Example.astro';
+import Flag from '@ui/Flag.astro';
+import Icon from '@ui/Icon.astro';
+import Payment from '@ui/Payment.astro';
+
+## Overview
+
+A chip is a small pill that stands for one thing: a person, a filter, a choice. Add `.chip` to a `<span>` for a static chip. Put several chips in `.chip-list` to space them and let them wrap.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip">Design</span>
+  <span class="chip">Development</span>
+  <span class="chip">Marketing</span>
+</div>
+</Example>
+
+### Chip or badge
+
+These two components look similar, but each has its own job.
+
+| Component | Use it for |
+| --- | --- |
+| Chip | One thing the user can read or act on: a keyword, a person to remove, a filter to switch on, a shortcut to click. It can be a button or a link and has active and disabled states. |
+| [Badge](/ui/components/badge) | A short status or count next to other content. It is not interactive and comes in every color. |
+
+## Variants
+
+### With icon
+
+Wrap an icon in `.chip-icon` and put it before the label. The wrapper sets the icon size.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip"><span class="chip-icon"><Icon name="wifi" /></span> Free Wi-Fi</span>
+  <span class="chip"><span class="chip-icon"><Icon name="parking" /></span> Parking</span>
+  <span class="chip"><span class="chip-icon"><Icon name="coffee" /></span> Breakfast</span>
+</div>
+</Example>
+
+### With avatar
+
+Add `.chip-img` to an image at the start of the chip. The image is round and sits close to the edge of the chip.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip"><img src="/static/avatars/000m.jpg" class="chip-img" alt="" /> Paweł Kuna</span>
+  <span class="chip"><img src="/static/avatars/052f.jpg" class="chip-img" alt="" /> Jeffie Lewzey</span>
+  <span class="chip"><img src="/static/avatars/002m.jpg" class="chip-img" alt="" /> Mallory Hulme</span>
+</div>
+</Example>
+
+### With flag or payment
+
+Add `.chip-flag` to a flag or `.chip-payment` to a payment logo at the start of the chip. Both need their own stylesheet, see [Flags](/flags/css) and [Payments](/payments/css).
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip"><Flag flag="us" size="xxs" class="chip-flag" /> United States</span>
+  <span class="chip"><Flag flag="pl" size="xxs" class="chip-flag" /> Poland</span>
+  <span class="chip"><Payment payment="visa" size="xxs" class="chip-payment" /> Visa</span>
+</div>
+</Example>
+
+### With status
+
+Put a `.badge.badge-dot` or a `.legend-dot` before the label to mark the chip with a color.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip"><span class="badge badge-dot bg-green"></span> Active</span>
+  <span class="chip"><span class="badge badge-dot bg-red"></span> Blocked</span>
+  <span class="chip"><span class="legend-dot bg-azure"></span> Azure</span>
+</div>
+</Example>
+
+### With badge
+
+Add `.chip-badge` to a badge at the end of the chip to show a count.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip">Notifications <span class="badge chip-badge">12</span></span>
+  <span class="chip">Messages <span class="badge chip-badge">4</span></span>
+</div>
+</Example>
+
+### With checkbox
+
+Use a `<label>` chip with a `.chip-check` checkbox when the choice is part of a form. A click anywhere on the chip toggles the checkbox. For a filter that acts at once, use a button chip with [`.active`](#active) instead.
+
+<Example centered>
+<div class="chip-list">
+  <label class="chip"><input type="checkbox" class="form-check-input chip-check" checked /> Email</label>
+  <label class="chip"><input type="checkbox" class="form-check-input chip-check" /> SMS</label>
+  <label class="chip"><input type="checkbox" class="form-check-input chip-check" /> Push</label>
+</div>
+</Example>
+
+### Dismissible
+
+Add a `.chip-dismiss` button at the end of the chip to let users remove it. With `data-bs-dismiss="chip"` on the button, a click removes the chip from the page.
+
+<Example centered>
+<div class="chip-list">
+  <span class="chip">Draft <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Draft"><Icon name="x" /></button></span>
+  <span class="chip"><span class="chip-icon"><Icon name="palette" /></span> Design <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Design"><Icon name="x" /></button></span>
+  <span class="chip"><img src="/static/avatars/000f.jpg" class="chip-img" alt="" /> Emmy Levet <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Emmy Levet"><Icon name="x" /></button></span>
+</div>
+</Example>
+
+Use the dismiss button only in a static chip. A button cannot sit inside a link or inside another button.
+
+### Action and link chips
+
+Use a `<button>` for a chip that runs an action and an `<a>` for a chip that opens a page. Both get a pointer cursor and a hover background. The same happens for a chip placed inside a link or a button, and for a chip with `role="button"` or `role="link"`.
+
+<Example centered>
+<div class="chip-list">
+  <button type="button" class="chip"><span class="chip-icon"><Icon name="plus" /></span> Add filter</button>
+  <button type="button" class="chip">Clear all</button>
+  <a href="#" class="chip">Link chip</a>
+</div>
+</Example>
+
+### Active
+
+Add `.active` to mark the selected chip. In a row of filter buttons, also set `aria-pressed` so that assistive technology reads the state.
+
+<Example centered>
+<div class="chip-list">
+  <button type="button" class="chip" aria-pressed="false">All</button>
+  <button type="button" class="chip active" aria-pressed="true">Unread</button>
+  <button type="button" class="chip" aria-pressed="false">Mentions</button>
+  <button type="button" class="chip" aria-pressed="false">Archived</button>
+</div>
+</Example>
+
+### Disabled
+
+Add the `disabled` attribute to a button chip. A link or a static chip has no such attribute, so add the `.disabled` class or `aria-disabled="true"`. A disabled chip is faded and does not react to the pointer.
+
+<Example centered>
+<div class="chip-list">
+  <button type="button" class="chip" disabled>Button</button>
+  <a href="#" class="chip disabled" aria-disabled="true" tabindex="-1">Link</a>
+  <span class="chip disabled">Static</span>
+</div>
+</Example>
+
+## JavaScript
+
+The dismiss button is the only part of the chip that needs JavaScript. It works through the `data-bs-dismiss="chip"` attribute, with no setup. To remove a chip from your own code, call `close()`:
+
+```javascript
+const chip = tabler.Chip.getOrCreateInstance(document.querySelector('.chip'))
+chip.close()
+```
+
+| Event | Description |
+| --- | --- |
+| `close.bs.chip` | Fires when `close()` is called. Call `event.preventDefault()` to keep the chip. |
+| `closed.bs.chip` | Fires after the chip is removed from the page. |
+
+## Migrating from tag
+
+The tag component is now an alias of the chip. The `.tag` classes still work and look like a chip, but they are deprecated and will be removed in 2.0. Rename them when you touch the markup.
+
+| Tag | Chip |
+| --- | --- |
+| `.tag` | `.chip` |
+| `.tag-list` | `.chip-list` |
+| `.tag-avatar` | `.chip-img` |
+| `.tag-icon` on the icon | `.chip-icon` on a wrapper around the icon |
+| `.tag-flag` | `.chip-flag` |
+| `.tag-payment` | `.chip-payment` |
+| `.tag-check` | `.chip-check` |
+| `.tag-badge` | `.chip-badge` |
+| `.btn-close` | `.chip-dismiss` with an icon inside |
+| `--tblr-tag-*` variables | `--tblr-chip-*` variables |
+
+## Accessibility
+
+- Use a `<button>` for an action and an `<a href>` for navigation. A `<span>` chip is not reachable with the keyboard.
+- Give every `.chip-dismiss` button an `aria-label` that names what it removes, for example `Remove Draft`.
+- Set `aria-pressed` on chips that work as toggles. The `.active` class changes only the look.
+- On a disabled link, add `aria-disabled="true"` and `tabindex="-1"`. The `.disabled` class stops the pointer, not the keyboard.
+- Use an empty `alt` on a `.chip-img` avatar when the name is in the label next to it.
+- Keep the label short. A chip does not wrap its text.

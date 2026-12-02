@@ -1,0 +1,48 @@
+---
+// Chips where they do the most work: a mail composer. The recipients are
+// dismissible chips with avatars, the labels are filter chips with one of
+// them active, and the last row shows action chips with icons. The cursor
+// rests on the dismiss button of a recipient, the one part that is clickable
+// inside a static chip.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import Chip from '@ui/Chip.astro'
+import ChipList from '@ui/ChipList.astro'
+import { people } from '@shared/lib/people'
+
+const recipients = people.slice(1, 4)
+const labels = ['Work', 'Personal', 'Travel', 'Invoices']
+---
+
+<ScreenshotLayout title="Chip" columns={1.6} zoom={1.25}>
+  <Card>
+    <CardBody>
+      <div class="subheader mb-2">To</div>
+      <ChipList>
+        {
+          recipients.map((person, index) =>
+            index === 1 ? (
+              <span class="position-relative d-inline-flex">
+                <Chip text={person.full_name} person={person} dismissible />
+                <span class="cursor" style="top: 55%; left: 86%" />
+              </span>
+            ) : (
+              <Chip text={person.full_name} person={person} dismissible />
+            ),
+          )
+        }
+      </ChipList>
+      <div class="subheader mt-4 mb-2">Labels</div>
+      <ChipList>
+        {labels.map((label, index) => <Chip as="button" text={label} active={index === 0} />)}
+      </ChipList>
+      <div class="subheader mt-4 mb-2">Add to message</div>
+      <ChipList>
+        <Chip as="button" text="Attach file" icon="paperclip" />
+        <Chip as="button" text="Add event" icon="calendar" />
+        <Chip as="button" text="Add location" icon="map-pin" />
+      </ChipList>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>
