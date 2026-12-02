@@ -135,13 +135,13 @@ Use a `<label>` chip with a `.chip-check` checkbox when the choice is part of a 
 
 ### Dismissible
 
-Add a `.chip-dismiss` button at the end of the chip to let users remove it. The chip has no JavaScript of its own, so remove the element in your own code when the button is clicked.
+Add a `.chip-dismiss` button at the end of the chip to let users remove it. With `data-bs-dismiss="chip"` on the button, a click removes the chip from the page.
 
 <Example centered>
 <div class="chip-list">
-  <span class="chip">Draft <button type="button" class="chip-dismiss" aria-label="Remove Draft"><Icon name="x" /></button></span>
-  <span class="chip"><span class="chip-icon"><Icon name="palette" /></span> Design <button type="button" class="chip-dismiss" aria-label="Remove Design"><Icon name="x" /></button></span>
-  <span class="chip"><img src="/static/avatars/000f.jpg" class="chip-img" alt="" /> Emmy Levet <button type="button" class="chip-dismiss" aria-label="Remove Emmy Levet"><Icon name="x" /></button></span>
+  <span class="chip">Draft <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Draft"><Icon name="x" /></button></span>
+  <span class="chip"><span class="chip-icon"><Icon name="palette" /></span> Design <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Design"><Icon name="x" /></button></span>
+  <span class="chip"><img src="/static/avatars/000f.jpg" class="chip-img" alt="" /> Emmy Levet <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Emmy Levet"><Icon name="x" /></button></span>
 </div>
 </Example>
 
@@ -183,6 +183,20 @@ Add the `disabled` attribute to a button chip. A link or a static chip has no su
   <span class="chip disabled">Static</span>
 </div>
 </Example>
+
+## JavaScript
+
+The dismiss button is the only part of the chip that needs JavaScript. It works through the `data-bs-dismiss="chip"` attribute, with no setup. To remove a chip from your own code, call `close()`:
+
+```javascript
+const chip = tabler.Chip.getOrCreateInstance(document.querySelector('.chip'))
+chip.close()
+```
+
+| Event | Description |
+| --- | --- |
+| `close.bs.chip` | Fires when `close()` is called. Call `event.preventDefault()` to keep the chip. |
+| `closed.bs.chip` | Fires after the chip is removed from the page. |
 
 ## Migrating from tag
 
