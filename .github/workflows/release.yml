@@ -71,7 +71,9 @@ jobs:
       # package (`## @tabler/core@1.5.1`, …), so a changeset that touches several
       # packages shows up several times. Replace that body with the same notes the
       # GitHub release gets: the intro from `.github/release-notes/<version>.md`
-      # and the changes grouped as core / demo / docs, each listed once. The
+      # and the changes grouped as core / demo / docs, each listed once. Only the
+      # packages this pull request bumps are listed, so one that leaves core alone
+      # does not repeat the notes of the last core release. The
       # action rewrites the body on every push to the branch, so this runs right
       # after it. The version branch is `changeset-release/<branch>`.
       - name: Write the release notes into the version pull request
@@ -82,10 +84,13 @@ jobs:
           PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
           BRANCH: ${{ github.ref_name }}
         run: |
+          base_version=$(git show "${GITHUB_SHA}:core/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
           git fetch --depth=1 origin "changeset-release/${BRANCH}"
           git checkout --force --detach "origin/changeset-release/${BRANCH}"
           version=$(node -p "require('./core/package.json').version")
-          if [ "${BRANCH}" = "next" ]; then
+          if [ "${version}" = "${base_version}" ]; then
+            what="updates the versions of the demo and the docs. \`@tabler/core\` stays at \`${version}\` and nothing is published to npm"
+          elif [ "${BRANCH}" = "next" ]; then
             what="publishes \`@tabler/core@${version}\` to npm under the \`next\` tag"
           else
             what="publishes \`@tabler/core@${version}\` to npm and creates the GitHub release"
@@ -93,7 +98,7 @@ jobs:
           {
             echo "Merging this pull request ${what}. It is regenerated on every push to \`${BRANCH}\`."
             echo
-            pnpm run --silent release-notes
+            pnpm run --silent release-notes --changed-since "${GITHUB_SHA}"
           } > "${RUNNER_TEMP}/pr-body.md"
           gh pr edit "${PR_NUMBER}" --body-file "${RUNNER_TEMP}/pr-body.md"
 
