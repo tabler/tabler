@@ -182,6 +182,7 @@ class OtpInput extends BaseComponent {
 
   clear(): void {
     this._input.value = ''
+    this._wasComplete = false
     this._render()
     this._input.focus()
   }

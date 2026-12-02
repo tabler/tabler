@@ -134,6 +134,11 @@ class PhoneInput extends BaseComponent {
   // Public
   // The full number in the international format, e.g. "+48600100200", or an empty string
   getNumber(): string {
+    const international = this._internationalDigits()
+    if (international !== null) {
+      return international ? `+${international}` : ''
+    }
+
     const digits = this._nationalDigits()
     return digits ? `+${this._country.dial}${digits}` : ''
   }
@@ -163,6 +168,12 @@ class PhoneInput extends BaseComponent {
 
   // A quick length check (4 to 15 digits in total), not a full numbering plan check
   isValid(): boolean {
+    const international = this._internationalDigits()
+    if (international !== null) {
+      const { dial } = this._country
+      return international.startsWith(dial) && international.length - dial.length >= MIN_DIGITS && international.length <= MAX_DIGITS
+    }
+
     const digits = this._nationalDigits()
     return digits.length >= MIN_DIGITS && this._country.dial.length + digits.length <= MAX_DIGITS
   }
@@ -266,6 +277,18 @@ class PhoneInput extends BaseComponent {
   _nationalDigits(): string {
     const digits = this._element.value.replace(/\D/g, '')
     return KEEP_ZERO.has(this._country.iso) ? digits : digits.replace(/^0+/, '')
+  }
+
+  // The digits of a number still written with its own dial code, which no country in the list took over
+  _internationalDigits(): string | null {
+    const { value } = this._element
+    const prefix = INTERNATIONAL.exec(value)
+
+    if (!prefix || !(this._config.autoDetect || prefix[1] === '+')) {
+      return null
+    }
+
+    return value.replace(/\D/g, '').slice(prefix[1] === '+' ? 0 : 2)
   }
 
   _pickCountry(dial: string): PhoneCountry | undefined {

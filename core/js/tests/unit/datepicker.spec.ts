@@ -211,6 +211,14 @@ describe('Datepicker', () => {
     })
   })
 
+  describe('placement', () => {
+    it('should accept a vertical and a horizontal side', () => {
+      fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
+
+      expect(() => new Datepicker(input(), { placement: ['top', 'right'] })).not.toThrow()
+    })
+  })
+
   describe('show and hide', () => {
     it('should fire show and shown, then hide and hidden', async () => {
       fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'

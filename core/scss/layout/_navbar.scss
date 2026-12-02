@@ -299,6 +299,19 @@
       inset-inline-start: calc(100% + var(--sidebar-inset) + 0.25rem);
     }
   }
+
+  // A sidebar on the end side opens its flyouts towards the page too.
+  &:is(.navbar-end, .navbar-right) .navbar-collapse {
+    .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: 100%;
+    }
+
+    .nav-item > .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: calc(100% + var(--sidebar-inset) + 0.25rem);
+    }
+  }
 }
 
 // Navbar
@@ -850,6 +863,12 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
                 box-shadow:
                   inset calc(-1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
                   var(--shadow-lg);
+
+                &:is(.navbar-end, .navbar-right) {
+                  box-shadow:
+                    inset calc(1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
+                    var(--shadow-lg);
+                }
               }
             }
           }
