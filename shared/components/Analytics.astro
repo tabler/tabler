@@ -4,9 +4,8 @@
 // deployments), so the dev server, local builds and branch previews ship no
 // tracking code at all. A runtime hostname check is kept as a second guard.
 // The public project token comes from the POSTHOG_KEY env var (Vercel project
-// settings, Production only); without it nothing is emitted. Requests go through
-// the same-origin `/eat/*` proxy (see vercel.json in docs/ and preview/), which
-// rewrites to eu.i.posthog.com.
+// settings, Production only); without it nothing is emitted. Requests go to
+// t.tabler.io, PostHog's managed reverse proxy, so they never pass through Vercel.
 //
 // The loader is PostHog's minified stub; it is assembled as a string because the
 // Astro prettier parser cannot handle it inline. The code that starts PostHog and

@@ -112,8 +112,14 @@ describe('analyticsScript', () => {
   it('is plain JavaScript that starts PostHog on a tracked host', () => {
     const { config, listeners } = run('docs.tabler.io')
 
-    expect(config.api_host).toBe('/eat')
+    expect(config.api_host).toBe('https://t.tabler.io')
     expect(Object.keys(listeners).sort()).toEqual(['auxclick', 'click'])
+  })
+
+  it('turns off the PostHog modules that cost extra requests per page view', () => {
+    const { config } = run('docs.tabler.io')
+
+    expect(config).toMatchObject({ autocapture: false, advanced_disable_flags: true, disable_surveys: true, capture_dead_clicks: false })
   })
 
   it('cleans urls and marks embedding before an event is sent', () => {
