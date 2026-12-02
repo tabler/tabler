@@ -104,6 +104,22 @@ describe('PhoneInput', () => {
       expect(phone.getNumber()).toBe('+390612345678')
     })
 
+    it('should not put the dial code in front of a number that has its own', () => {
+      const { input, phone } = setup('data-bs-country="de"', { onlyCountries: ['de', 'at'] })
+
+      type(input, '+48600100200')
+      expect(phone.getNumber()).toBe('+48600100200')
+      expect(phone.isValid()).toBe(false)
+    })
+
+    it('should read a number typed with the dial code when detection is off', () => {
+      const { input, phone } = setup('data-bs-country="pl"', { autoDetect: false })
+
+      type(input, '+48600100200')
+      expect(phone.getNumber()).toBe('+48600100200')
+      expect(phone.isValid()).toBe(true)
+    })
+
     it('should return an empty string for an empty input', () => {
       expect(setup().phone.getNumber()).toBe('')
     })
