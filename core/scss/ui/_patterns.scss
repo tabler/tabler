@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '../config' as *;
 
 @mixin pattern-base($opacity: $pattern-opacity) {
@@ -165,7 +166,7 @@
 }
 
 // Color variants
-@each $color, $value in $theme-colors {
+@each $color in map.keys($theme-colors) {
   .bg-pattern-#{$color} {
     --pattern-color: var(--#{$color});
   }

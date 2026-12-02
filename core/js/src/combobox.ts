@@ -5,11 +5,12 @@
  * --------------------------------------------------------------------------
  */
 
-import * as Popper from '@popperjs/core'
+import { flip, offset as offsetMiddleware, shift, type Boundary, type Placement } from '@floating-ui/dom'
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { eventActionOnPlugin, registerPlugin } from './bootstrap/util/component-functions'
+import FloatingUi, { type FloatingConfig } from './bootstrap/util/floating-ui'
 import { getElement, getNextActiveElement, isDisabled, isRTL, isVisible } from './bootstrap/util/index'
 import { DefaultAllowlist, DefaultIconAllowlist, sanitizeHtml } from './bootstrap/util/sanitizer'
 import type { DelegatedEvent } from './bootstrap/dom/event-handler'
@@ -17,7 +18,8 @@ import type { AllowList, SanitizeFn } from './bootstrap/types'
 
 type ComponentConfig = {
   allowList: AllowList
-  boundary: Popper.Boundary
+  // A string is Popper's `clippingParents`, kept for v5 markup and mapped to `clippingAncestors`.
+  boundary: Exclude<Boundary, string> | string
   container: string | HTMLElement | null
   maxItems: number | null
   multiple: boolean
@@ -166,7 +168,7 @@ class Combobox extends BaseComponent {
   _list: HTMLElement
   _noResults: HTMLElement | null
   _hiddenInput: HTMLInputElement | null
-  _popper: Popper.Instance | null
+  _floatingUi: FloatingUi
   _optionByItem: Map<HTMLElement, HTMLOptionElement>
   _isSyncing: boolean
   _resizeObserver: ResizeObserver | null
@@ -181,7 +183,7 @@ class Combobox extends BaseComponent {
     this._uid = nextUid()
     this._optionByItem = new Map()
     this._hiddenInput = null
-    this._popper = null
+    this._floatingUi = new FloatingUi()
     this._isSyncing = false
     this._resizeObserver = null
 
@@ -249,7 +251,7 @@ class Combobox extends BaseComponent {
 
     this._menu.style.minWidth = ''
     this._menu.style.minWidth = `${Math.max(Number.parseFloat(getComputedStyle(this._menu).minWidth) || 0, this._toggle.offsetWidth)}px`
-    this._popper = Popper.createPopper(this._toggle, this._menu, this._getPopperConfig())
+    this._floatingUi.calculate(this._toggle, this._menu, this._getFloatingConfig())
 
     this._menu.classList.add(CLASS_NAME_SHOW)
     this._toggle.classList.add(CLASS_NAME_SHOW)
@@ -275,8 +277,7 @@ class Combobox extends BaseComponent {
       return
     }
 
-    this._popper?.destroy()
-    this._popper = null
+    this._floatingUi.stop()
     this._highlight(null)
 
     this._menu.classList.remove(CLASS_NAME_SHOW)
@@ -288,7 +289,7 @@ class Combobox extends BaseComponent {
   }
 
   update(): void {
-    void this._popper?.update()
+    this._floatingUi.update()
   }
 
   // Re-reads the chosen option of the `<select>` without rebuilding the menu.
@@ -307,7 +308,7 @@ class Combobox extends BaseComponent {
   }
 
   dispose(): void {
-    this._popper?.destroy()
+    this._floatingUi.stop()
     this._removeOutsideListeners()
     this._hiddenInput?.remove()
     this._hiddenInput = null
@@ -382,19 +383,14 @@ class Combobox extends BaseComponent {
     return this._select !== null && this._config.multiple
   }
 
-  _getPopperConfig(): Partial<Popper.Options> {
-    const { boundary, container, offset, placement } = this._config
+  _getFloatingConfig(): FloatingConfig {
+    const { container, offset, placement } = this._config
+    const boundary = FloatingUi.getBoundary(this._config.boundary)
 
     return {
-      placement: (placement || (isRTL() ? 'bottom-end' : 'bottom-start')) as Popper.Placement,
+      placement: (placement || (isRTL() ? 'bottom-end' : 'bottom-start')) as Placement,
       strategy: container ? 'fixed' : 'absolute',
-      modifiers: [
-        { name: 'preventOverflow', options: { boundary } },
-        {
-          name: 'offset',
-          options: { offset: typeof offset === 'string' ? offset.split(',').map((value) => Number.parseInt(value, 10)) : offset },
-        },
-      ],
+      middleware: [offsetMiddleware(FloatingUi.parseOffset(offset, this._toggle)), flip({ boundary }), shift({ boundary })],
     }
   }
 
@@ -799,7 +795,7 @@ class Combobox extends BaseComponent {
     }
 
     this._isSyncing = false
-    void this._popper?.update()
+    this._floatingUi.update()
   }
 
   _getItemLabel(item: HTMLElement): string {
@@ -970,7 +966,7 @@ class Combobox extends BaseComponent {
 
     this._noResults?.classList.toggle(CLASS_NAME_HIDDEN, visibleCount > 0)
     this._highlight(normalizedQuery ? (this._getVisibleItems()[0] ?? null) : null)
-    void this._popper?.update()
+    this._floatingUi.update()
   }
 
   // Marks the item that Enter picks while the focus stays in the search field.
