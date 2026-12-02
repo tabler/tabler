@@ -116,6 +116,12 @@ describe('analyticsScript', () => {
     expect(Object.keys(listeners).sort()).toEqual(['auxclick', 'click'])
   })
 
+  it('turns off the PostHog modules that cost extra requests per page view', () => {
+    const { config } = run('docs.tabler.io')
+
+    expect(config).toMatchObject({ autocapture: false, advanced_disable_flags: true, disable_surveys: true, capture_dead_clicks: false })
+  })
+
   it('cleans urls and marks embedding before an event is sent', () => {
     const beforeSend = run('preview.tabler.io').config.before_send as (event: { properties: Record<string, unknown> }) => { properties: Record<string, unknown> }
     const event = beforeSend({ properties: { $current_url: 'https://preview.tabler.io/?password=x&theme=dark' } })

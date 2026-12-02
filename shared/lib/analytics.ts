@@ -110,6 +110,10 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
     person_profiles: 'identified_only',
     capture_pageview: true,
     capture_pageleave: true,
+    autocapture: false,
+    advanced_disable_flags: true,
+    disable_surveys: true,
+    capture_dead_clicks: false,
     before_send(event: PostHogEvent) {
       if (event?.properties) {
         for (const name of ['$current_url', '$referrer']) {
