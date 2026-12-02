@@ -277,10 +277,19 @@ describe('CountUp', () => {
         ['1 234', 1234],
         ['$99.5', 99.5],
         ['-12', -12],
+        ['- .5', -0.5],
       ] as const) {
         fixtureEl.innerHTML = `<h1 data-countup>${text}</h1>`
         expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(value)
       }
+    })
+
+    it('should read a long text without digits in linear time', () => {
+      fixtureEl.innerHTML = `<h1 data-countup>${';'.repeat(100_000)}</h1>`
+
+      const started = performance.now()
+      new CountUp(element(), { autoAnimate: false, duration: 0 })
+      expect(performance.now() - started).toBeLessThan(500)
     })
 
     it('should read a time behind a prefix and reject one without minutes', () => {

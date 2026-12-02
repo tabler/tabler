@@ -105,9 +105,8 @@ const coerceOptions = (options: Record<string, unknown>): Record<string, unknown
   return result
 }
 
-// Strips thousands separators, currency symbols and other non-numeric
-// characters, so formatted targets like "1,234", "1 234" or "$99.5" parse.
-// A `time` value like "3:28" is read as minutes.
+// Reads the first number of a formatted target, so "1,234", "1 234", "$99.5"
+// and "24/7" (24) parse. A `time` value like "3:28" is read as minutes.
 const parseValue = (input: string | number, { format, separator, decimal }: Pick<ComponentConfig, 'format' | 'separator' | 'decimal'>): number => {
   if (typeof input === 'number') {
     return input
@@ -130,10 +129,17 @@ const parseValue = (input: string | number, { format, separator, decimal }: Pick
     text = text.split(decimal).join('.')
   }
 
-  // Only the first number counts: "24/7" is 24, not 247. Spaces inside it are
-  // thousands separators ("1 234").
-  const match = /(-?)[^\d-]*?(\.?\d[\d\s.]*)/.exec(text)
-  return match ? Number.parseFloat(match[1] + match[2].replace(/\s/g, '')) : Number.NaN
+  const digit = text.search(/\d/)
+  if (digit === -1) {
+    return Number.NaN
+  }
+
+  const start = text[digit - 1] === '.' ? digit - 1 : digit
+  const run = /[\d\s.]*/y
+  run.lastIndex = start
+  const number = run.exec(text)![0].replace(/\s/g, '')
+
+  return Number.parseFloat((text.slice(0, start).includes('-') ? '-' : '') + number)
 }
 
 // easeOutExpo, the same curve countUp.js used
