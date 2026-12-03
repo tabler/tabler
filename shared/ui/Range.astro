@@ -1,68 +1,45 @@
 ---
-// With an id → a noUiSlider div + init script; without an id → a native <input type=range>.
-import CaptureScript from '../components/CaptureScript.astro';
+// A single value without `connect`, `tooltip` or `ticks` renders a plain `<input type="range">`.
+// Anything else renders `.range-slider` with `data-bs-toggle="range-slider"` (tabler.js, core/js/src/range-slider.ts).
 interface Props {
-	min?: number;
-	max?: number;
-	/** single handle, or an array for a multi-handle slider */
-	value?: number | number[];
-	id?: string;
-	ariaLabel?: string;
-	connect?: boolean;
-	class?: string;
+  min?: number
+  max?: number
+  step?: number
+  /** single handle, or an array for a range with one handle per value */
+  value?: number | number[]
+  id?: string
+  ariaLabel?: string
+  /** fill the track up to a single handle */
+  connect?: boolean
+  /** data-bs-tooltip: show the value above the handle while dragging, or `always` */
+  tooltip?: boolean | 'always'
+  /** data-bs-ticks: a tick every N values */
+  ticks?: number
+  /** `--tblr-range-slider-thumb-bg`: a theme colour for the handles and the fill */
+  color?: string
+  class?: string
 }
 
-const { min = 0, max = 100, value = 50, id, ariaLabel, connect = false, class: className } = Astro.props;
-const step = 10;
+const { min = 0, max = 100, step = 10, value = 50, id, ariaLabel, connect = false, tooltip, ticks, color, class: className } = Astro.props
 
-const numericValues = Array.isArray(value) ? value : [value];
-const size = numericValues.length;
-const startValue = size > 1 ? numericValues : numericValues[0];
+const values = Array.isArray(value) ? value : [value]
+const enhanced = values.length > 1 || connect || Boolean(tooltip) || ticks !== undefined
 
-// Connect array: alternate false/true for mid segments, then true, false.
-let connectValue;
-if (size > 1 || connect) {
-	const parts: boolean[] = [];
-	for (let i = 2; i <= size; i++) parts.push((i - 2) % 2 !== 0);
-	connectValue = [...parts, true, false];
-}
-
-const rangeId = `range-${id}`;
-const handleLabels = ariaLabel
-	? numericValues.map((_, index) => {
-			if (size === 1) return ariaLabel;
-			if (size === 2) return `${ariaLabel} ${index === 0 ? 'minimum' : 'maximum'}`;
-			return `${ariaLabel} handle ${index + 1}`;
-		})
-	: undefined;
+const handleLabels = values.map((_, index) => {
+  if (!ariaLabel || values.length === 1) return ariaLabel
+  if (values.length === 2) return `${ariaLabel} ${index === 0 ? 'minimum' : 'maximum'}`
+  return `${ariaLabel} handle ${index + 1}`
+})
 ---
 
 {
-	id ? (
-		<div class:list={['form-range mb-2', className]} id={rangeId} />
-	) : (
-		<input type="range" class:list={['form-range mb-2', className]} aria-label={ariaLabel} value={Array.isArray(value) ? value[0] : value} min={min} max={max} step={step} />
-	)
-}
-{
-	id && (
-		<CaptureScript>
-			<!-- BEGIN RANGE -->
-			<script is:inline define:vars={{ rangeId, startValue, connectValue, step, min, max, handleLabels }}>
-				function initRange() {
-					window.noUiSlider &&
-						noUiSlider.create(document.getElementById(rangeId), {
-							start: startValue,
-							...(connectValue ? { connect: connectValue } : {}),
-							step,
-							range: { min, max },
-							...(handleLabels ? { handleAttributes: handleLabels.map((label) => ({ 'aria-label': label })) } : {}),
-						});
-				}
-
-				document.readyState !== 'loading' ? initRange() : document.addEventListener('DOMContentLoaded', initRange, { once: true });
-			</script>
-			<!-- END RANGE -->
-		</CaptureScript>
-	)
+  enhanced ? (
+    <div class:list={['range-slider mb-2', className]} id={id && `range-${id}`} data-bs-toggle="range-slider" data-bs-tooltip={tooltip === undefined ? undefined : String(tooltip)} data-bs-ticks={ticks} style={color && `--tblr-range-slider-thumb-bg: var(--tblr-${color})`}>
+      {values.map((handleValue, index) => (
+        <input type="range" class="form-range" aria-label={handleLabels[index]} value={handleValue} min={min} max={max} step={step} />
+      ))}
+    </div>
+  ) : (
+    <input type="range" class:list={['form-range mb-2', className]} id={id && `range-${id}`} aria-label={ariaLabel} value={values[0]} min={min} max={max} step={step} />
+  )
 }
