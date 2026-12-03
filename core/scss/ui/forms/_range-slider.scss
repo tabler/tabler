@@ -1,0 +1,117 @@
+@use '../../config' as *;
+
+.range-slider {
+  // scss-docs-start range-slider-css-vars
+  --range-slider-thumb-width: #{$form-range-thumb-width};
+  --range-slider-thumb-bg: #{$form-range-thumb-bg};
+  --range-slider-tooltip-bg: #{$range-slider-tooltip-bg};
+  --range-slider-tooltip-color: #{$range-slider-tooltip-color};
+  --range-slider-tooltip-font-size: #{$range-slider-tooltip-font-size};
+  --range-slider-tooltip-padding-y: #{$range-slider-tooltip-padding-y};
+  --range-slider-tooltip-padding-x: #{$range-slider-tooltip-padding-x};
+  --range-slider-tooltip-border-radius: #{$range-slider-tooltip-border-radius};
+  --range-slider-tooltip-offset: #{$range-slider-tooltip-offset};
+  --range-slider-tick-width: #{$range-slider-tick-width};
+  --range-slider-tick-height: #{$range-slider-tick-height};
+  --range-slider-tick-color: #{$range-slider-tick-color};
+  --range-slider-tick-font-size: #{$range-slider-tick-font-size};
+  --range-slider-tick-label-color: #{$range-slider-tick-label-color};
+  // scss-docs-end range-slider-css-vars
+  position: relative;
+  display: grid;
+
+  &:has(> .range-slider-tooltip.show) {
+    margin-top: calc(var(--range-slider-tooltip-font-size) * #{$line-height-sm} + var(--range-slider-tooltip-padding-y) * 2 + var(--range-slider-tooltip-offset));
+  }
+
+  > .form-range {
+    --range-thumb-width: var(--range-slider-thumb-width);
+    --range-thumb-bg: var(--range-slider-thumb-bg);
+    --range-fill-to: calc(var(--range-slider-to, 0) * (100% - var(--range-thumb-width) / 2));
+    grid-area: 1 / 1;
+  }
+
+  > .form-range:not(:only-of-type) {
+    --range-fill-from: calc(var(--range-slider-from, 0) * (100% - var(--range-thumb-width) / 2));
+    pointer-events: none;
+
+    &::-webkit-slider-thumb {
+      pointer-events: auto;
+    }
+
+    &::-moz-range-thumb {
+      pointer-events: auto;
+    }
+  }
+
+  > .form-range ~ .form-range {
+    &::-webkit-slider-runnable-track {
+      background: none;
+      box-shadow: none;
+    }
+
+    &::-moz-range-track {
+      background: none;
+      box-shadow: none;
+    }
+  }
+}
+
+.range-slider-tooltip {
+  --range-slider-center: calc(var(--range-slider-position, 0) * (100% - var(--range-slider-thumb-width)) + var(--range-slider-thumb-width) / 2);
+  position: absolute;
+  inset-inline-start: var(--range-slider-center);
+  bottom: calc(100% + var(--range-slider-tooltip-offset));
+  z-index: 2;
+  padding: var(--range-slider-tooltip-padding-y) var(--range-slider-tooltip-padding-x);
+  font-size: var(--range-slider-tooltip-font-size);
+  line-height: $line-height-sm;
+  color: var(--range-slider-tooltip-color);
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  background: var(--range-slider-tooltip-bg);
+  opacity: 0;
+  @include border-radius(var(--range-slider-tooltip-border-radius));
+  @include transition(opacity 0.15s ease-in-out, visibility 0.15s ease-in-out);
+
+  /* rtl:ignore */
+  transform: translateX(calc(var(--dir) * -50%));
+
+  .range-slider > .form-range:active + &,
+  .range-slider > .form-range:focus-visible + &,
+  &.show {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+.range-slider-ticks {
+  display: grid;
+  font-size: var(--range-slider-tick-font-size);
+  line-height: 1;
+  color: var(--range-slider-tick-label-color);
+  pointer-events: none;
+}
+
+.range-slider-tick {
+  --range-slider-center: calc(var(--range-slider-position, 0) * (100% - var(--range-slider-thumb-width)) + var(--range-slider-thumb-width) / 2);
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  gap: 0.25rem;
+  align-items: center;
+  justify-self: start;
+  margin-inline-start: var(--range-slider-center);
+  white-space: nowrap;
+
+  /* rtl:ignore */
+  transform: translateX(calc(var(--dir) * -50%));
+
+  &::before {
+    width: var(--range-slider-tick-width);
+    height: var(--range-slider-tick-height);
+    content: '';
+    background: var(--range-slider-tick-color);
+  }
+}
