@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
@@ -77,14 +78,16 @@
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
     $infix: breakpoint-infix($next, $grid-breakpoints);
 
-    @include media-breakpoint-up($next) {
-      .banner:has(~ .navbar-vertical.navbar-expand#{$infix}) {
-        margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
-      }
+    @if list.index($navbar-vertical-breakpoints, $next or list.nth(map.keys($grid-breakpoints), 1)) {
+      @include media-breakpoint-up($next) {
+        .banner:has(~ .navbar-vertical.navbar-expand#{$infix}) {
+          margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+        }
 
-      .banner:has(~ .navbar-vertical.navbar-expand#{$infix}:is(.navbar-right, .navbar-end)) {
-        margin-inline-start: 0;
-        margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+        .banner:has(~ .navbar-vertical.navbar-expand#{$infix}:is(.navbar-right, .navbar-end)) {
+          margin-inline-start: 0;
+          margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+        }
       }
     }
   }
