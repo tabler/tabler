@@ -1,6 +1,4 @@
 ---
-import CaptureScript from '../components/CaptureScript.astro'
-
 interface Props {
   id: string
   height?: number
@@ -12,61 +10,7 @@ interface Props {
 const { id, height = 350, class: className = '', title, value }: Props = Astro.props
 
 const chartId = `chart-${id}`
-const fixedTitle = title.toUpperCase()
+const data = JSON.stringify({ name: title.toUpperCase(), value })
 ---
 
-<div id={chartId} class={`position-relative ${className}`} role="img" aria-label={title}></div>
-<CaptureScript>
-  <!-- BEGIN CHART RADIAL -->
-  <script is:inline define:vars={{ chartId, height, value, fixedTitle }}>
-    function initRadialChart() {
-      window.tabler_chart ??= {}
-
-      window.ApexCharts &&
-        (window.tabler_chart[chartId] = new ApexCharts(document.getElementById(chartId), {
-          series: [value],
-          chart: {
-            height,
-            type: 'radialBar',
-          },
-          plotOptions: {
-            radialBar: {
-              startAngle: -120,
-              endAngle: 120,
-              hollow: {
-                margin: 15,
-                size: '70%',
-              },
-              dataLabels: {
-                name: {
-                  show: true,
-                  offsetY: -20,
-                  fontSize: '14px',
-                  fontFamily: 'inherit',
-                  fontWeight: 400,
-                  color: 'var(--tblr-secondary)',
-                },
-                value: {
-                  show: true,
-                  fontSize: '30px',
-                  fontWeight: 700,
-                  fontFamily: 'inherit',
-                  offsetY: 0,
-                  color: 'var(--tblr-body-color)',
-                  formatter: (val) => `${val}%`,
-                },
-              },
-            },
-          },
-          colors: ['var(--tblr-primary)'],
-          stroke: {
-            lineCap: 'round',
-          },
-          labels: [fixedTitle],
-        })).render()
-    }
-
-    document.readyState !== 'loading' ? initRadialChart() : document.addEventListener('DOMContentLoaded', initRadialChart, { once: true })
-  </script>
-  <!-- END CHART RADIAL -->
-</CaptureScript>
+<div id={chartId} class={`position-relative ${className}`} data-tc-chart="gauge" data-tc-height={height} data-tc-start-angle="-120" data-tc-angle="240" data-tc-thickness="16" data-tc-animate="false" data-tc-title={title} data-tc-data={data}></div>

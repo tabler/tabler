@@ -23,6 +23,7 @@ export const cssVarIgnore = [
   /^--gl-/, // star-rating.js
   /^--litepicker-/, // litepicker, deprecated(2.0) with `vendor/_litepicker.scss`
   /^--plyr-/, // plyr
+  /^--tc-/, // @tabler/charts
   /^--ts-/, // tom-select
   '--section-bg', // marketing sections, unprefixed since it was introduced
 ]
