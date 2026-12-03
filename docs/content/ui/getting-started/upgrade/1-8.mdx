@@ -3,7 +3,7 @@ title: Upgrade to 1.8
 summary: Move a project from Tabler 1.7 to 1.8, with eight darker base colors, darker success and warning colors, and color shades and link colors that Sass color functions can't read. Dropzone.js, the IMask path of the input mask and one button variable are deprecated.
 description: Upgrade guide from Tabler 1.7 to 1.8 with darker theme colors, color variables that are no longer Sass colors, and the deprecated Dropzone.js.
 added-in: '1.8.0'
-order: 1
+order: 2
 related: [/ui/getting-started/upgrade/1-7, /ui/getting-started/customize]
 ---
 
@@ -30,7 +30,6 @@ Set `$btn-transition` in your Sass|Nothing now; switch to the three new variable
 Lint with `@typescript-eslint/no-floating-promises`|Mark the calls you don't await with `void`, see [Methods return a Promise](#methods-return-a-promise)
 Use `.link-underline*`, `.link-offset-*`, `.lh-base` or `.placeholder-glow`|Nothing, see [New names for a few classes](#new-names-for-a-few-classes)
 Style text, inline `code`, checks or switches yourself|Check them, see [Visual changes](#visual-changes)
-Use `--tblr-shadow-color` in your own CSS, or set `$alert-shadow` in your Sass|Check it, see [Shadows](#shadows)
 
 ## Update the package
 
@@ -238,40 +237,6 @@ Three more things follow the color at runtime now:
 
 If you set a `-fg` property yourself, your value still wins. When you change a color on an element other than the root, set its `-fg` and `-text` properties there as well.
 
-## Shadows
-
-Shadows have a new scale: softer, with more layers, and the same in every component. No class or variable was removed, so nothing needs a change in your markup.
-
-`--tblr-shadow-color` is now a solid color. In 1.7 its light value was 40% transparent, and every shadow relied on that. The strength has its own variables now, `--tblr-shadow-strength` and `--tblr-shadow-strength-dark`.
-
-Variable|1.7|1.8
----|---|---
-`--tblr-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
-`--tblr-shadow-strength`|None|`1`
-`--tblr-shadow-strength-dark`|None|`2.5`
-
-If you use `--tblr-shadow-color` in your own `box-shadow`, it is darker in light mode than before. Use a variable of the scale, or add the transparency yourself:
-
-```diff
-  .my-panel {
--   box-shadow: 0 4px 12px var(--tblr-shadow-color);
-+   box-shadow: var(--tblr-box-shadow-lg);
-  }
-```
-
-If you set `--tblr-shadow-color` to a transparent color to make shadows lighter, set `--tblr-shadow-strength` instead.
-
-A few components moved to another step of the scale:
-
-Component|1.7|1.8
----|---|---
-Modal, offcanvas|`sm` or the default shadow|`xl`
-Popover|`lg`|Default shadow
-Toast|Its own small shadow from `$alert-shadow`|Default shadow, from `$toast-box-shadow`
-Dropdown, date picker|Its own four layers with a 1px ring|`lg` with the 1px ring
-
-`$alert-shadow` is deprecated and nothing reads it. To change the shadow of a toast, set `$toast-box-shadow` or `--tblr-toast-box-shadow`.
-
 ## Bundle size
 
 Combobox, Dropzone, Phone input and the native input mask are part of `tabler.js`, so the file is bigger. In return, a page no longer has to load Dropzone.js, IMask or Tom Select for these fields.
@@ -308,7 +273,6 @@ The Sass changes only matter if you compile the `scss/` sources yourself. No var
 Variable|Use instead
 ---|---
 `$btn-transition`|`$btn-transition-property`, `$btn-transition-duration`, `$btn-transition-timing`
-`$alert-shadow`|`$toast-box-shadow`
 
 A value you set for `$btn-transition` still replaces the three new ones. It goes away in 2.0.
 
@@ -341,10 +305,6 @@ Variable|1.7|1.8
 `$code-bg`|`var(--fill-tertiary)`|A tint of `currentColor`
 `$active-color`|`var(--primary)`|`var(--primary-text)`
 `$avatar-bg`|`var(--fill-tertiary)`|A tint of the body color on `var(--bg-surface)`
-`$box-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
-`$box-shadow-xs` to `$box-shadow-2xl`, `$box-shadow-overlay`|One or two layers|The new scale, see [Shadows](#shadows)
-`$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl)`
-`$popover-box-shadow`|`var(--shadow-lg)`|`var(--box-shadow)`
 
 The validation icons in `$form-feedback-icon-valid` and `$form-feedback-icon-invalid` use fixed hex colors, because a `var()` reference doesn't work inside an SVG data URI. If you change `$green` or `$red`, set the two icons as well.
 
@@ -369,7 +329,9 @@ Besides the changes above, 1.8 adds:
 - Utilities for CSS grid: [`.grid-cols-*`](/ui/utilities/grid-columns), [`.grid-auto-flow-*`](/ui/utilities/grid-auto-flow), and [`.justify-items-*`, `.place-items-*` and the responsive `.justify-self-*`](/ui/utilities/grid-alignment).
 - Utilities for [sizes](/ui/utilities/sizing): `.min-w-0`, `.min-h-0`, `.w-fit-content` and the dynamic viewport units, such as `.dvh-100`.
 - Utilities for [text](/ui/base/typography#text-truncation): `.text-truncate-2` to `.text-truncate-5`, `.text-balance`, `.text-pretty` and `.underline-thickness-*`.
-- `.d-flow-root` and `.d-contents` in the [display](/ui/utilities/display) utilities, `.contains-inline` and `.contains-size` for [container queries](/ui/utilities/container-queries), `.shadow-xs`, `.shadow-xl`, `.shadow-2xl`, `.shadow-{color}` and `.shadow-opacity-*` in [shadows](/ui/utilities/shadows), [`.border-keyline`](/ui/utilities/borders#keyline) and [`.hover-lift`](/ui/utilities/interactions#hover-lift).
+- `.d-flow-root` and `.d-contents` in the [display](/ui/utilities/display) utilities, `.contains-inline` and `.contains-size` for [container queries](/ui/utilities/container-queries), `.shadow-xs` and `.shadow-xl` in [shadows](/ui/utilities/shadows), [`.border-keyline`](/ui/utilities/borders#keyline) and [`.hover-lift`](/ui/utilities/interactions#hover-lift).
+- [Text colors](/ui/base/colors#text-colors): a `--tblr-{color}-text` shade for every base and theme color, and `-fg` colors that the browser works out from the color.
+- A Color contrast page in the demo, with the WCAG contrast ratio of every color pairing in light and dark mode.
 - CSS variables for cards, tables, modals, dropdowns, list groups, navs, the carousel, the offcanvas, loaders, the timeline, stars, placeholders, button groups, pricing, social icons, flags, payments and nav overflow.
 - A [Tabler Flags](/flags/css) section in the docs.
 
