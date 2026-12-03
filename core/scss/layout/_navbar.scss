@@ -847,7 +847,7 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
             // click, because the clicked link keeps focus.
             // One :is() instead of a selector list — the mixin's rules are long
             // and a list would repeat each of them three times.
-            &:is(.navbar-folded, .navbar-folded-hover:not(:hover):not(:has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover):not(:has(:focus-visible))) {
+            &:is(.navbar-folded, .navbar-folded-hover:not(:hover, :has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover, :has(:focus-visible))) {
               @include navbar-vertical-folded();
             }
 
