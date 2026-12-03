@@ -71,6 +71,20 @@ describe('sidebar folded toggle', () => {
     vi.restoreAllMocks()
   })
 
+  it('closes a sidebar dropdown written with data-tblr-toggle on an outside click when folded', () => {
+    document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
+    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-tblr-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>', '<button type="button" id="outside">Outside</button>'].join('')
+    const hide = vi.fn()
+    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide, toggle: vi.fn() } as never)
+
+    fixtureEl.querySelector<HTMLButtonElement>('#outside')!.click()
+    expect(hide).toHaveBeenCalledTimes(1)
+
+    fixtureEl.querySelector<HTMLElement>('[data-tblr-toggle="dropdown"]')!.click()
+    expect(hide).toHaveBeenCalledTimes(1)
+    vi.restoreAllMocks()
+  })
+
   it('keeps an open sidebar dropdown when clicking inside its menu when folded', () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
     fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"><button type="button" id="inside">Item</button></div></div>', '</aside>'].join('')
@@ -149,5 +163,28 @@ describe('sidebar folded toggle', () => {
       expect(document.documentElement.getAttribute('data-bs-sidebar')).toBe('folded-hover')
       expect(trigger().getAttribute('aria-pressed')).toBe('true')
     })
+  })
+
+  it('ignores the pointer leaving an element that is not the sidebar', () => {
+    document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
+    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>'].join('')
+    const hide = vi.fn()
+    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+
+    fixtureEl.querySelector('.dropdown')!.dispatchEvent(new MouseEvent('mouseleave'))
+
+    expect(hide).not.toHaveBeenCalled()
+    vi.restoreAllMocks()
+  })
+
+  it('closes open submenus when the pointer leaves a sidebar with .navbar-folded-hover', () => {
+    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical navbar-folded-hover">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>'].join('')
+    const hide = vi.fn()
+    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+
+    fixtureEl.querySelector('aside')!.dispatchEvent(new MouseEvent('mouseleave'))
+
+    expect(hide).toHaveBeenCalledTimes(1)
+    vi.restoreAllMocks()
   })
 })

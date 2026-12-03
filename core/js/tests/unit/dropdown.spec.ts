@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import Dropdown from '../../src/bootstrap/dropdown'
 import { clearFixture, getFixture } from '../helpers/fixture'
+import EventHandler from '../../src/bootstrap/dom/event-handler'
 
 vi.mock('@popperjs/core', () => ({
   createPopper: vi.fn(() => ({
@@ -277,6 +278,37 @@ describe('Dropdown', () => {
 
       expect(Dropdown.getInstance(btnDropdown)).toBeNull()
     })
+
+    it('should remove touch listeners when disposed while open', () => {
+      return new Promise<void>((resolve, reject) => {
+        Object.defineProperty(document.documentElement, 'ontouchstart', {
+          value: null,
+          writable: true,
+          configurable: true,
+        })
+
+        fixtureEl.innerHTML = ['<div class="dropdown">', '  <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>', '  <div class="dropdown-menu">', '    <a class="dropdown-item" href="#">Link</a>', '  </div>', '</div>'].join('')
+
+        const btn = fixtureEl.querySelector('[data-bs-toggle="dropdown"]')!
+        const dropdown = new Dropdown(btn)
+
+        btn.addEventListener('shown.bs.dropdown', () => {
+          const spy = vi.spyOn(EventHandler, 'off')
+          try {
+            dropdown.dispose()
+            expect(spy).toHaveBeenCalledWith(fixtureEl, 'mouseover', expect.any(Function))
+            resolve()
+          } catch (error) {
+            reject(error)
+          } finally {
+            spy.mockRestore()
+            delete (document.documentElement as any).ontouchstart
+          }
+        })
+
+        dropdown.show()
+      })
+    })
   })
 
   describe('update', () => {
@@ -528,6 +560,28 @@ describe('Dropdown', () => {
 
       const config = dropdown._getPopperConfig()
       expect(config.modifiers).toBeDefined()
+      expect(config.modifiers!.some((m: any) => m.name === 'applyStyles' && m.enabled === false)).toBe(true)
+    })
+
+    it('should keep popper styles in an expanded navbar', () => {
+      fixtureEl.innerHTML = ['<nav class="navbar navbar-expand">', '  <div class="dropdown">', '    <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>', '    <div class="dropdown-menu" style="position: absolute"></div>', '  </div>', '</nav>'].join('')
+
+      const btn = fixtureEl.querySelector('[data-bs-toggle="dropdown"]')!
+      const dropdown = new Dropdown(btn)
+
+      const config = dropdown._getPopperConfig()
+      expect(config.modifiers!.some((m: any) => m.name === 'applyStyles')).toBe(false)
+      expect(config.modifiers!.some((m: any) => m.name === 'preventOverflow')).toBe(true)
+      expect(dropdown._menu.hasAttribute('data-bs-popper')).toBe(false)
+    })
+
+    it('should set popper static in a vertical navbar flyout', () => {
+      fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical navbar-expand-lg">', '  <div class="dropdown">', '    <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>', '    <div class="dropdown-menu" style="position: absolute"></div>', '  </div>', '</aside>'].join('')
+
+      const btn = fixtureEl.querySelector('[data-bs-toggle="dropdown"]')!
+      const dropdown = new Dropdown(btn)
+
+      const config = dropdown._getPopperConfig()
       expect(config.modifiers!.some((m: any) => m.name === 'applyStyles' && m.enabled === false)).toBe(true)
     })
 

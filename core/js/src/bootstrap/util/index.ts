@@ -188,6 +188,10 @@ const findShadowRoot = (element: Node): ShadowRoot | null => {
 
 const noop = (): void => {}
 
+const resolved = (): Promise<void> => Promise.resolve()
+
+const settle = (promises: Array<Promise<void>>): Promise<void> => Promise.all(promises).then(noop)
+
 /**
  * Trick to restart an element's animation
  *
@@ -209,19 +213,27 @@ const getjQuery = (): JQueryStaticLike | null => {
 
 const DOMContentLoadedCallbacks: Array<() => void> = []
 
+const runDOMContentLoadedCallback = (callback: () => void): void => {
+  try {
+    callback()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
 const onDOMContentLoaded = (callback: () => void): void => {
   if (document.readyState === 'loading') {
     if (!DOMContentLoadedCallbacks.length) {
       document.addEventListener('DOMContentLoaded', () => {
         for (const domCallback of DOMContentLoadedCallbacks) {
-          domCallback()
+          runDOMContentLoadedCallback(domCallback)
         }
       })
     }
 
     DOMContentLoadedCallbacks.push(callback)
   } else {
-    callback()
+    runDOMContentLoadedCallback(callback)
   }
 }
 
@@ -310,7 +322,9 @@ export {
   onDOMContentLoaded,
   parseSelector,
   reflow,
+  resolved,
   restoreFocus,
+  settle,
   triggerTransitionEnd,
   toType,
 }

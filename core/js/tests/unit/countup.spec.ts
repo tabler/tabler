@@ -265,6 +265,33 @@ describe('CountUp', () => {
       expect(element().textContent).toBe('3:28 hrs')
     })
 
+    it('should keep the sign of a negative time', () => {
+      fixtureEl.innerHTML = '<h1 data-countup=\'{"format":"time"}\'>-1:30</h1>'
+      expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(-90)
+    })
+
+    it('should count to the first number of a text only', () => {
+      for (const [text, value] of [
+        ['24/7', 24],
+        ['3 of 10', 3],
+        ['1 234', 1234],
+        ['$99.5', 99.5],
+        ['-12', -12],
+        ['- .5', -0.5],
+      ] as const) {
+        fixtureEl.innerHTML = `<h1 data-countup>${text}</h1>`
+        expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(value)
+      }
+    })
+
+    it('should read a long text without digits in linear time', () => {
+      fixtureEl.innerHTML = `<h1 data-countup>${';'.repeat(100_000)}</h1>`
+
+      const started = performance.now()
+      new CountUp(element(), { autoAnimate: false, duration: 0 })
+      expect(performance.now() - started).toBeLessThan(500)
+    })
+
     it('should read a time behind a prefix and reject one without minutes', () => {
       fixtureEl.innerHTML = '<h1 data-countup=\'{"format":"time"}\'>~12:05</h1>'
       expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(725)
@@ -356,6 +383,32 @@ describe('CountUp', () => {
       await wait(100)
 
       expect(element().textContent).toBe('30,000')
+    })
+
+    it('should leave the end value on dispose in the middle of the animation', async () => {
+      const instance = quick({ duration: 1 })
+      await wait(50)
+      instance.dispose()
+
+      expect(element().textContent).toBe('30,000')
+    })
+
+    it('should keep the end value when the element is initialised again', async () => {
+      new CountUp(element())
+      expect(element().textContent).toBe('0')
+
+      quick()
+      await completed(element())
+
+      expect(element().textContent).toBe('30,000')
+    })
+
+    it('should read a source text written with the configured separators', async () => {
+      fixtureEl.innerHTML = `<h1 data-countup='{"separator":".","decimal":",","decimalPlaces":2}'>1.234,56</h1>`
+      quick()
+      await completed(element())
+
+      expect(element().textContent).toBe('1.234,56')
     })
 
     it('should stop and remove the instance on dispose', async () => {

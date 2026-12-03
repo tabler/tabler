@@ -65,11 +65,15 @@ $markdown-line-height: var(--line-height-lg) !default;
   > p > img,
   > figure > img {
     @include border-radius(var(--border-radius));
-    border: 1px solid var(--border-color);
+    border: var(--border-width) var(--border-style) var(--border-color);
   }
 
   pre {
     max-height: var(--markdown-pre-max-height);
     font-size: $markdown-pre-font-size;
+  }
+
+  > .code-block:not(:last-child) {
+    margin-bottom: 1rem;
   }
 }

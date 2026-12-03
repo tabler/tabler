@@ -7,13 +7,17 @@
 
 import EventHandler from '../dom/event-handler.js'
 import SelectorEngine from '../dom/selector-engine.js'
-import { isDisabled } from './index'
+import { isDisabled, onDOMContentLoaded } from './index'
 
 type ComponentInstance = unknown
 
 interface PluginComponent {
   NAME: string
-  getOrCreateInstance(element: HTMLElement | string | null): ComponentInstance
+  getOrCreateInstance(element: HTMLElement | string | null, config?: object): ComponentInstance
+}
+
+interface RegisteredPlugin extends PluginComponent {
+  getInstance(element: HTMLElement): { dispose(): void } | null
 }
 
 interface EventActionData {
@@ -39,7 +43,7 @@ const callMethod = (instance: ComponentInstance, method: string): void => {
   }
 }
 
-const enableDismissTrigger = (component: DismissibleComponent, method = 'hide'): void => {
+const enableDismissTrigger = (component: DismissibleComponent, method = 'hide', closestSelector = `.${component.NAME}`): void => {
   const clickEvent = `click.dismiss${component.EVENT_KEY}`
   const name = component.NAME
 
@@ -52,7 +56,7 @@ const enableDismissTrigger = (component: DismissibleComponent, method = 'hide'):
       return
     }
 
-    const target = SelectorEngine.getElementFromSelector(this) || this.closest(`.${name}`)
+    const target = SelectorEngine.getElementFromSelector(this) || this.closest(closestSelector)
     callMethod(component.getOrCreateInstance(target), method)
   })
 }
@@ -86,23 +90,142 @@ const eventActionOnPlugin = (Plugin: PluginComponent, onEvent: string, stringSel
   })
 }
 
-/**
- * Creates the component for every element that matches on page load. One
- * element with a broken config must not stop the rest of the bundle, so the
- * error is logged and the loop goes on.
- */
-const initAll = (selector: string, Plugin: PluginComponent, filter: ((element: HTMLElement) => boolean) | null = null): void => {
-  for (const element of SelectorEngine.find(selector)) {
-    if (filter && !filter(element)) {
-      continue
-    }
+type ElementFilter = (element: HTMLElement) => boolean
+type ElementConfig = (element: HTMLElement) => object
+type StartTime = 'import' | 'ready' | 'load' | 'interaction'
 
-    try {
-      Plugin.getOrCreateInstance(element)
-    } catch (error) {
-      console.error(error)
-    }
+interface RegistrationOptions {
+  selector?: string | null
+  filter?: ElementFilter | null
+  config?: ElementConfig | null
+  when?: StartTime
+  events?: readonly string[]
+  onCreate?: ((instance: ComponentInstance, element: HTMLElement) => void) | null
+  onInit?: ((root: ParentNode) => void) | null
+}
+
+interface Registration {
+  Plugin: RegisteredPlugin
+  selector: string | null
+  filter: ElementFilter | null
+  config: ElementConfig | null
+  onCreate?: RegistrationOptions['onCreate']
+  onInit?: RegistrationOptions['onInit']
+}
+
+const REGISTRY_KEY = Symbol.for('tabler.plugins')
+const registry: Registration[] = ((globalThis as unknown as Record<symbol, Registration[]>)[REGISTRY_KEY] ??= [])
+
+const withDescendants = (root: ParentNode, selector = '*'): HTMLElement[] => {
+  const elements = Array.from(root.querySelectorAll<HTMLElement>(selector))
+  if (root instanceof Element && root.matches(selector)) {
+    elements.unshift(root as HTMLElement)
+  }
+
+  return elements
+}
+
+const logErrors = (callback: () => void): void => {
+  try {
+    callback()
+  } catch (error) {
+    console.error(error)
   }
 }
 
-export { enableDismissTrigger, eventAction, eventActionOnPlugin, initAll }
+const createInstance = ({ Plugin, filter, config, onCreate }: Registration, element: HTMLElement): void => {
+  if (filter && !filter(element)) {
+    return
+  }
+
+  logErrors(() => {
+    const isNew = !Plugin.getInstance(element)
+    const instance = Plugin.getOrCreateInstance(element, config?.(element))
+    if (isNew) {
+      onCreate?.(instance, element)
+    }
+  })
+}
+
+/**
+ * Starts one registration for the markup under `root`: creates the plugin on
+ * every matching element and runs `onInit`. One element with a broken config
+ * must not stop the rest, so the error is logged and the loop goes on.
+ */
+const initRegistration = (registration: Registration, root: ParentNode): void => {
+  const { selector, onInit } = registration
+
+  if (selector) {
+    for (const element of withDescendants(root, selector)) {
+      createInstance(registration, element)
+    }
+  }
+
+  if (onInit) {
+    logErrors(() => onInit(root))
+  }
+}
+
+/**
+ * Creates the plugin on the first of `events` that reaches a matching element.
+ * The listeners sit on `window` in the capture phase, so they run before the
+ * Bootstrap data API handlers, which capture on `document`.
+ */
+const startOnInteraction = (registration: Registration, events: readonly string[]): void => {
+  const { Plugin, selector } = registration
+  if (!selector) {
+    return
+  }
+
+  const handler = (event: Event): void => {
+    const element = event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null
+    if (element && !Plugin.getInstance(element)) {
+      createInstance(registration, element)
+    }
+  }
+
+  for (const type of events) {
+    window.addEventListener(type, handler, true)
+  }
+}
+
+/**
+ * Remembers the plugin, so `init()` and `dispose()` cover it, and starts it
+ * for the whole page at the `when` moment. Without a `selector` the plugin
+ * only starts from its triggers, and the registration lets `dispose()` find it.
+ */
+const registerPlugin = (Plugin: RegisteredPlugin, options: RegistrationOptions = {}): void => {
+  const { when = 'import', events = [], ...rest } = options
+  const registration: Registration = { Plugin, selector: null, filter: null, config: null, ...rest }
+  const isRegistered = registry.some((entry) => entry.Plugin === Plugin && entry.selector === registration.selector)
+  if (!isRegistered) {
+    registry.push(registration)
+  }
+
+  if (!registration.selector && !registration.onInit) {
+    return
+  }
+
+  if (when === 'interaction') {
+    if (!isRegistered) {
+      startOnInteraction(registration, events)
+    }
+
+    return
+  }
+
+  const start = (): void => initRegistration(registration, document)
+
+  if (when === 'load') {
+    window.addEventListener('load', start)
+  } else if (when === 'ready') {
+    onDOMContentLoaded(start)
+  } else {
+    start()
+  }
+}
+
+const getRegistry = (): readonly Registration[] => registry
+
+export { enableDismissTrigger, eventAction, eventActionOnPlugin, getRegistry, initRegistration, registerPlugin, withDescendants }
+export type { PluginComponent, RegisteredPlugin, Registration, RegistrationOptions }

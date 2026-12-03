@@ -3,7 +3,7 @@ title: Validation
 seoTitle: Form validation states
 order: 12
 summary: Validation states mark a field as valid or invalid and show a message under it, so the user sees what to fix.
-description: Show valid and invalid states on form fields with feedback messages, so users know exactly what to correct before submitting.
+description: Show valid and invalid states on form fields with feedback messages.
 related: [/ui/forms/elements, /ui/forms/helpers]
 sass-vars: form-validation
 ---
@@ -28,7 +28,7 @@ To apply the validation state to the form control, use the `.is-valid` and `.is-
 
 ## Validation feedback
 
-To provide users with additional information about the validation state, you can use the `.valid-feedback` and `.invalid-feedback` classes. Link the message with `aria-describedby` when you can.
+Add a message under the field with the `.valid-feedback` or `.invalid-feedback` class. Link the message with `aria-describedby` when you can.
 
 <Example column>
 <div>
@@ -38,7 +38,7 @@ To provide users with additional information about the validation state, you can
 </div>
 </Example>
 
-You can also use the `.valid-feedback` to provide users with positive feedback.
+Use `.valid-feedback` to confirm that a value is correct.
 
 <Example column>
 <div>
@@ -47,6 +47,30 @@ You can also use the `.valid-feedback` to provide users with positive feedback.
   <div class="valid-feedback" id="city-valid-feedback">Looks good!</div>
 </div>
 </Example>
+
+## Validate after interaction
+
+To show states without any JavaScript, add `data-bs-validate` to a `<form>`. Fields are styled with the `:user-invalid` pseudo-class, so an error shows only after the user has interacted with the field and left it.
+
+Add `data-bs-validate="valid"` to also show the success styling with `:user-valid`.
+
+<Example column>
+<form data-bs-validate="valid" novalidate>
+  <div class="mb-3">
+    <label class="form-label required" for="user-email">Email</label>
+    <input type="email" id="user-email" class="form-control" required placeholder="name@example.com" />
+    <div class="invalid-feedback">Please provide a valid email.</div>
+    <div class="valid-feedback">Looks good!</div>
+  </div>
+  <div>
+    <label class="form-label required" for="user-city">City</label>
+    <input type="text" id="user-city" class="form-control" required />
+    <div class="invalid-feedback">Please provide a city.</div>
+  </div>
+</form>
+</Example>
+
+The `.was-validated` class on a form and the `.is-valid` / `.is-invalid` classes on a field work as before. Use `.is-*` for server-side validation, and `data-bs-validate` when the browser checks the field.
 
 ## Subtle validation states
 

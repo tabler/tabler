@@ -1,11 +1,15 @@
 @use '../config' as *;
 
 .loader {
+  // scss-docs-start loader-css-vars
+  --loader-size: #{$loader-size};
+  --loader-color: var(--primary);
+  // scss-docs-end loader-css-vars
   position: relative;
   display: block;
-  width: $loader-size;
-  height: $loader-size;
-  color: $blue;
+  width: var(--loader-size);
+  height: var(--loader-size);
+  color: var(--loader-color);
   vertical-align: middle;
 
   &::after {
@@ -15,7 +19,7 @@
     width: 100%;
     height: 100%;
     content: '';
-    border: 1px var(--border-style);
+    border: var(--border-width) var(--border-style);
     border-color: transparent;
     border-inline-start-color: currentColor;
     border-top-color: currentColor;

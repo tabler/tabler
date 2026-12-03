@@ -1,28 +1,16 @@
 import { Tooltip } from './bootstrap'
-import Manipulator from './bootstrap/dom/manipulator'
-
-const SELECTOR_TOGGLE = '[data-bs-toggle="tooltip"], [data-tblr-toggle="tooltip"]'
+import { dataOption } from './data-option'
+import { registerPlugin } from './bootstrap/util/component-functions'
 
 // js-docs-start tooltip-init
-const initTooltip = (event: Event): void => {
-  const tooltipTriggerEl = event.target instanceof Element ? event.target.closest<HTMLElement>(SELECTOR_TOGGLE) : null
-
-  if (!tooltipTriggerEl || Tooltip.getInstance(tooltipTriggerEl)) {
-    return
-  }
-
-  try {
-    const options = {
-      delay: Manipulator.getDataAttribute(tooltipTriggerEl, 'delay') ?? { show: 50, hide: 50 },
-      placement: Manipulator.getDataAttribute(tooltipTriggerEl, 'placement') ?? 'auto',
-    }
-    Tooltip.getOrCreateInstance(tooltipTriggerEl, options)
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-window.addEventListener('mouseover', initTooltip, true)
-window.addEventListener('focusin', initTooltip, true)
-window.addEventListener('click', initTooltip, true)
+// `data-bs-delay` on the element, or `delay` in `data-bs-config`, wins over the shorter default delay.
+registerPlugin(Tooltip, {
+  selector: '[data-bs-toggle="tooltip"], [data-tblr-toggle="tooltip"]',
+  when: 'interaction',
+  events: ['mouseover', 'focusin', 'click'],
+  config: (element) => ({
+    delay: dataOption(element, 'delay') ?? { show: 50, hide: 50 },
+    placement: dataOption(element, 'placement') ?? 'auto',
+  }),
+})
 // js-docs-end tooltip-init

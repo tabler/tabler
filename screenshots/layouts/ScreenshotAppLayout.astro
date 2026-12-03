@@ -4,7 +4,7 @@
 // that only exist at layout level — the folded sidebar, the theme settings
 // panel, the navbar dropdowns.
 //
-// The frame is 1708x1068 CSS px — the capture viewport itself, not the
+// The frame is 1708x1281 CSS px — the capture viewport itself, not the
 // 1024x768 card frame of ScreenshotLayout — and the capture scales it down to
 // the 1280 px wide picture it asks for (data-screenshot-width), i.e. by 0.75.
 // That is how the screen fits more of the page than a 1280 px window would:
@@ -40,7 +40,7 @@ interface Props {
   /** icon-only sidebar rail: folded, or folded until hovered */
   sidebarMode?: 'folded' | 'folded-hover'
   /** where the main menu lives */
-  navbarPosition?: 'horizontal' | 'vertical'
+  navbarPosition?: 'horizontal' | 'vertical' | 'combined'
   /** container width; fluid by default so the page fills the wide frame instead of centering a capped column */
   layout?: 'default' | 'fluid' | 'boxed'
   /** renders the theme settings offcanvas (needed for a capture of the panel) */
@@ -134,8 +134,9 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
 
       .screenshot {
         width: 1708px;
-        height: 1068px;
+        height: 1281px;
         overflow: hidden;
+        background: var(--tblr-body-bg);
         /* containing block for the layout's position: fixed elements — see the
            frontmatter note */
         transform: translateZ(0);
@@ -146,6 +147,20 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
         height: 100%;
         overflow: hidden;
       }
+
+      /* Same as the preview's demo.css: with both navigations on screen the
+         sidebar keeps the brand and the menu, the top navbar the user menu. */
+      html[data-bs-navbar-position='combined'] .page > [class*='navbar-expand']:not(.navbar-vertical) :is(.navbar-brand, .navbar-toggler, .navbar-collapse) {
+        display: none !important;
+      }
+
+      html[data-bs-navbar-position='combined'] .page > .navbar:not(.navbar-vertical) .navbar-nav {
+        margin-inline-start: auto;
+      }
+
+      html[data-bs-navbar-position='combined'] .page > .navbar-vertical .navbar-footer {
+        display: none;
+      }
     </style>
 
     <!-- loaded early, before paint, so ?theme=dark applies before first render -->
@@ -154,6 +169,7 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
   <body>
     <div class="screenshot" id="screenshot" data-screenshot-width="1280">
       <div class="page">
+        <slot name="banner" />
         <Sidebar breakpoint="lg" folded={sidebarMode === 'folded'} foldedHover={sidebarMode === 'folded-hover'} pageMenu={pageMenu} />
 
         <Navbar hideSearch pageMenu={pageMenu} />

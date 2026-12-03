@@ -37,7 +37,8 @@
 }
 
 // A map button with no content gets its icon from its action
-[data-bs-map-action]:empty::before {
+[data-bs-map-action]:empty::before,
+[data-tblr-map-action]:empty::before {
   width: #{$map-control-icon-size};
   height: #{$map-control-icon-size};
   content: '';
@@ -46,7 +47,8 @@
 }
 
 @each $action, $shape in $map-control-icons {
-  [data-bs-map-action='#{$action}'] {
+  [data-bs-map-action='#{$action}'],
+  [data-tblr-map-action='#{$action}'] {
     --map-control-icon: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>#{$shape}</svg>"))};
   }
 }
@@ -94,10 +96,8 @@
 
 // A popup fades in and grows a little as it opens
 .maplibregl-popup-content {
-  animation: map-popup-in 0.2s ease-out;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: map-popup-in 0.2s ease-out;
   }
 }
 
@@ -126,7 +126,8 @@
 
   &:hover {
     color: var(--body-color);
-    background-color: var(--bg-surface-secondary);
+    // deprecated(2.0): `--bg-surface-secondary` is the token this read before `--fill-*`
+    background-color: var(--fill-tertiary, var(--bg-surface-secondary));
   }
 }
 
@@ -218,11 +219,10 @@
   z-index: -2;
   content: '';
   background: var(--map-marker-bg);
-  animation: map-marker-pulse 1.6s ease-out infinite;
   @include border-radius(var(--border-radius-pill));
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: map-marker-pulse 1.6s ease-out infinite;
   }
 }
 

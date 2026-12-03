@@ -7,7 +7,7 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
 
@@ -90,8 +90,7 @@ const EVENT_SELECTED = `selected${EVENT_KEY}`
 const EVENT_POINTERMOVE = `pointermove${EVENT_KEY}`
 const EVENT_POINTERLEAVE = `pointerleave${EVENT_KEY}`
 const EVENT_POINTERDOWN = `pointerdown${EVENT_KEY}`
-const EVENT_POINTERUP = `pointerup${EVENT_KEY}`
-const EVENT_POINTERCANCEL = `pointercancel${EVENT_KEY}`
+const POINTER_END_EVENTS = ['pointerup', 'pointercancel'] as const
 const EVENT_DBLCLICK = `dblclick${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
 
@@ -247,8 +246,23 @@ const toMarkers = (input: unknown): VectorMapMarker[] => {
 
 // A scale needs two colours at least; with one, or none, the map keeps the
 // single colour of `--tblr-vector-map-color`.
+// A color with a percent sign ("oklch(60% 0.2 250)") stops the data attribute
+// from being decoded, so the list can still be a JSON string here.
+const parseList = (input: unknown): unknown => {
+  if (typeof input !== 'string') {
+    return input
+  }
+
+  try {
+    return JSON.parse(input) as unknown
+  } catch {
+    return input
+  }
+}
+
 const toColors = (input: unknown): string[] => {
-  const colors = (Array.isArray(input) ? (input as unknown[]) : []).filter((color): color is string => typeof color === 'string' && color.trim() !== '')
+  const list = parseList(input)
+  const colors = (Array.isArray(list) ? (list as unknown[]) : []).filter((color): color is string => typeof color === 'string' && color.trim() !== '')
   return colors.length < 2 ? [] : colors.slice(0, COLORS_MAX)
 }
 
@@ -318,7 +332,6 @@ class VectorMap extends BaseComponent {
 
     // Kept so that render() can re-read the data attributes on top of it.
     this._userConfig = { ...config }
-    this.render()
 
     EventHandler.on(this._element, EVENT_POINTERMOVE, (event: PointerEvent) => {
       this._onPointerMove(event)
@@ -329,12 +342,6 @@ class VectorMap extends BaseComponent {
     EventHandler.on(this._element, EVENT_POINTERDOWN, (event: PointerEvent) => {
       this._onPointerDown(event)
     })
-    for (const eventName of [EVENT_POINTERUP, EVENT_POINTERCANCEL]) {
-      EventHandler.on(this._element, eventName, (event: PointerEvent) => {
-        this._onPointerUp(event)
-      })
-    }
-
     // `wheel` is not among the native events EventHandler knows, and the
     // listener must not be passive to keep the page from scrolling.
     this._element.addEventListener('wheel', this._onWheel, { passive: false })
@@ -354,6 +361,13 @@ class VectorMap extends BaseComponent {
         this.zoomOut()
       }
     })
+
+    try {
+      this.render()
+    } catch (error) {
+      this.dispose()
+      throw error
+    }
   }
 
   // Getters
@@ -460,6 +474,7 @@ class VectorMap extends BaseComponent {
     this._applyColors()
     this._element.classList.remove(CLASS_NAME_ZOOMABLE, CLASS_NAME_DRAGGING, CLASS_NAME_SELECTABLE)
     this._element.removeEventListener('wheel', this._onWheel)
+    this._removePointerEndListeners()
     super.dispose()
   }
 
@@ -720,12 +735,23 @@ class VectorMap extends BaseComponent {
 
     this._pointers.set(event.pointerId, [event.clientX, event.clientY])
     cancelAnimationFrame(this._frame)
+
+    for (const type of POINTER_END_EVENTS) {
+      document.addEventListener(type, this._onPointerUp)
+    }
   }
 
-  _onPointerUp(event: PointerEvent): void {
+  _onPointerUp = (event: PointerEvent): void => {
     this._pointers.delete(event.pointerId)
     if (this._pointers.size === 0) {
       this._element.classList.remove(CLASS_NAME_DRAGGING)
+      this._removePointerEndListeners()
+    }
+  }
+
+  _removePointerEndListeners(): void {
+    for (const type of POINTER_END_EVENTS) {
+      document.removeEventListener(type, this._onPointerUp)
     }
   }
 
@@ -998,7 +1024,7 @@ class VectorMap extends BaseComponent {
 // harmless, an element keeps its one instance.
 // js-docs-start vector-map-init
 const init = (): void => {
-  initAll(SELECTOR_DATA_TOGGLE, VectorMap)
+  registerPlugin(VectorMap, { selector: SELECTOR_DATA_TOGGLE })
 }
 
 if (document.readyState === 'complete') {
