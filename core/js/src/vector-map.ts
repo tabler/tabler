@@ -246,8 +246,23 @@ const toMarkers = (input: unknown): VectorMapMarker[] => {
 
 // A scale needs two colours at least; with one, or none, the map keeps the
 // single colour of `--tblr-vector-map-color`.
+// A color with a percent sign ("oklch(60% 0.2 250)") stops the data attribute
+// from being decoded, so the list can still be a JSON string here.
+const parseList = (input: unknown): unknown => {
+  if (typeof input !== 'string') {
+    return input
+  }
+
+  try {
+    return JSON.parse(input) as unknown
+  } catch {
+    return input
+  }
+}
+
 const toColors = (input: unknown): string[] => {
-  const colors = (Array.isArray(input) ? (input as unknown[]) : []).filter((color): color is string => typeof color === 'string' && color.trim() !== '')
+  const list = parseList(input)
+  const colors = (Array.isArray(list) ? (list as unknown[]) : []).filter((color): color is string => typeof color === 'string' && color.trim() !== '')
   return colors.length < 2 ? [] : colors.slice(0, COLORS_MAX)
 }
 

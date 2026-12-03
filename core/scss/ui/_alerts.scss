@@ -1,9 +1,12 @@
+@use 'sass:list';
+
 @use '../config' as *;
 
 .alert {
   // scss-docs-start alert-css-vars
   --alert-variant-color: var(--body-color);
-  --alert-color: var(--alert-variant-color);
+  --alert-variant-text: var(--alert-variant-color);
+  --alert-color: var(--alert-variant-text);
   --alert-bg: #{color-transparent(var(--alert-variant-color), 0.16, var(--bg-surface))};
   --alert-padding-x: #{$alert-padding-x};
   --alert-padding-y: #{$alert-padding-y};
@@ -103,9 +106,9 @@
 
 .alert-important {
   // Set the shared color token so every child that reads it - text, icon,
-  // `.alert-action`, `.alert-link` - flips to white instead of the variant
+  // `.alert-action`, `.alert-link` - flips to the foreground instead of the variant
   // color, which is the background here.
-  --alert-color: var(--white);
+  --alert-color: var(--alert-variant-fg, var(--white));
   background-color: var(--alert-variant-color);
 
   .alert-description {
@@ -118,8 +121,22 @@
   border-color: var(--border-color);
 }
 
+$alert-shaded-selectors: ();
+
 @each $name, $color in $theme-colors {
   .alert-#{$name} {
     --alert-variant-color: var(--#{$name});
+    --alert-variant-fg: var(--#{$name}-fg);
+    @if not has-runtime-text-shade($name) {
+      --alert-variant-text: var(--#{$name}-text);
+    }
   }
+
+  @if has-runtime-text-shade($name) {
+    $alert-shaded-selectors: list.append($alert-shaded-selectors, '.alert-#{$name}', $separator: comma);
+  }
+}
+
+#{$alert-shaded-selectors} {
+  --alert-variant-text: #{text-shade-css(var(--alert-variant-color))};
 }
