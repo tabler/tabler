@@ -1,0 +1,85 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Stepper from '@ui/Stepper.astro'
+
+const signup = ['Create account', 'Confirm email', 'Update profile', 'Finish']
+
+const onboarding = ['Create account', 'Verify email address', 'Complete profile setup', 'Add payment method', 'Review and confirm', 'Finish onboarding']
+
+const detailed = [
+  { title: 'Create', description: 'Create an account.' },
+  { title: 'Confirm', description: 'Confirm your email.' },
+  { title: 'Set up', description: 'Configure your profile.' },
+  { title: 'Finish', description: 'Welcome aboard!' },
+]
+---
+
+<DefaultLayout title="Stepper" pageMenu="base.stepper" description="A numbered list of steps for wizards, sign-up flows and checkouts, vertical by default and horizontal from any breakpoint.">
+  <DocsLink slot="page-header-actions" path="/ui/components/stepper" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Vertical</CardTitle>
+          <CardSubtitle>The default stepper stacks the steps in a column. Mark the done and current steps with <code>active</code>.</CardSubtitle>
+          <Stepper steps={signup} active={2} />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With descriptions</CardTitle>
+          <CardSubtitle>Put more content in a step, such as a short description under the title.</CardSubtitle>
+          <Stepper steps={detailed} active={2} style="--tblr-stepper-align-items: start;" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Colors</CardTitle>
+          <CardSubtitle>Add <code>stepper-{'{color}'}</code> to change the color of the active steps.</CardSubtitle>
+          <div class="space-y">
+            <Stepper steps={['Cart', 'Shipping', 'Payment']} active={2} horizontal color="green" class="w-100" />
+            <Stepper steps={['Cart', 'Shipping', 'Payment']} active={2} horizontal color="orange" class="w-100" />
+            <Stepper steps={['Cart', 'Shipping', 'Payment']} active={2} horizontal color="purple" class="w-100" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Horizontal</CardTitle>
+          <CardSubtitle>Add <code>stepper-horizontal</code> to lay the steps out in a row of equal columns.</CardSubtitle>
+          <Stepper steps={signup} active={3} horizontal class="w-100" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Responsive</CardTitle>
+          <CardSubtitle>Add <code>stepper-horizontal-md</code> to keep the steps vertical on small screens and switch to a row from the <code>md</code> breakpoint up.</CardSubtitle>
+          <Stepper steps={signup} active={2} horizontal="md" class="w-100" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Overflow</CardTitle>
+          <CardSubtitle>Wrap a long horizontal stepper in <code>stepper-overflow</code> so it scrolls sideways instead of squeezing the labels.</CardSubtitle>
+          <Stepper steps={onboarding} active={2} horizontal overflow />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
