@@ -107,3 +107,40 @@ jobs:
           exit-code: '0'
 
 
+  sonarqube:
+    name: SonarQube Security and Quality Gate
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set Up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Set Up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Project Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Authenticate with SonarQube Cloud
+        id: auth
+        uses: SonarSource/sonarqube-auth-action@v1.2
+
+      - name: Run SonarQube Security Analysis
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        with:
+          args: >
+            -Dsonar.organization=flyingdutchman-x
+            -Dsonar.projectKey=flyingdutchman-X_devsecops-tabler-lab
+            -Dsonar.qualitygate.wait=true
+
