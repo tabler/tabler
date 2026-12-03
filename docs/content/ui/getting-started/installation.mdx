@@ -93,6 +93,28 @@ import { Modal, Offcanvas } from '@tabler/core'
 
 If you need your own copy of Bootstrap's JavaScript, load only Tabler's CSS and leave `tabler.js` out.
 
+## Import only the components you use
+
+`import '@tabler/core'` loads every component, even the ones your pages never use. With a bundler you can import each component on its own from `@tabler/core/dist/js/esm/`. The components share their common code, so importing several of them doesn't load it twice.
+
+```js
+import Modal from '@tabler/core/dist/js/esm/modal.js'
+import Tooltip from '@tabler/core/dist/js/esm/tooltip.js'
+import { init, dispose } from '@tabler/core/dist/js/esm/init.js'
+```
+
+Each file is named after its component in kebab case, for example `nav-overflow.js`, `input-mask.js` or `range-slider.js`. A component imported this way behaves the same as in the full bundle. Its `data-bs-toggle` triggers work, it starts on the elements that exist when the page loads, and `init()` and `dispose()` cover it.
+
+Some files have no component class:
+
+- `init.js` exports `init()` and `dispose()`.
+- `theme.js` exports `getTheme()` and `setTheme()`, and makes the theme toggles work.
+- `sidebar.js` makes the folded sidebar toggle work.
+
+<Warning title="Pick one way to import">
+  Import either the full package or single components, never both. The two are separate copies of the same code. With both on the page, every toggle gets two handlers.
+</Warning>
+
 ## Markup added after page load
 
 The script sets up the Tabler plugins (autosize, countup, date picker, OTP input, sparklines and the others), and the tooltips, popovers and dropdowns, for the elements that exist when the page loads.

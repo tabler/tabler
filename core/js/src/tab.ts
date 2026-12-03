@@ -1,4 +1,4 @@
-import { Tab } from './bootstrap'
+import Tab from './bootstrap/tab'
 import { onDOMContentLoaded } from './bootstrap/util/index'
 
 // js-docs-start tab-init
