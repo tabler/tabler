@@ -1,5 +1,12 @@
 # @tabler/preview
 
+## 1.8.1
+
+### Patch Changes
+
+- 25bcf43: Fixed the `navbar` theme parameter being removed from page urls sent to analytics.
+- 3d23f40: Fixed the Documentation link in the Help menu and added links on the Tabler Emails and Introduction docs pages.
+
 ## 1.8.0
 
 ### Minor Changes
