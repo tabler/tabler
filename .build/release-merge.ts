@@ -49,10 +49,7 @@ export const commitSriHashes = (script: string, version: string): void => {
   run(tsx, [join('.build', 'generate-sri.ts'), '--wait'])
   run(tsx, [join('.build', 'generate-agent-skills.ts')])
 
-  const changed = git(['status', '--porcelain', '--', sriFile, skillsDir])
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => line.slice(3))
+  const changed = git(['diff', '--name-only', 'HEAD', '--', sriFile, skillsDir]).split('\n').filter(Boolean)
   if (changed.length === 0) {
     console.log(`${script}: ${sriFile} and ${skillsDir}/ are already up to date`)
   } else {
