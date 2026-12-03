@@ -36,3 +36,19 @@ describe('form[data-bs-validate]', () => {
     expect(flat).not.toMatch(/form:is\(\[data-bs-validate[^{]*[^(]:user-(valid|invalid)/)
   })
 })
+
+describe('validation icon tokens', () => {
+  it.each(['valid', 'invalid'])('sets --form-feedback-icon-%s in the light and dark roots', (state) => {
+    const declarations = flat.match(new RegExp(`--form-feedback-icon-${state}: url\\(`, 'g')) ?? []
+    expect(declarations).toHaveLength(2)
+  })
+
+  it.each(['valid', 'invalid'])('reads the %s icon from the token', (state) => {
+    expect(flat).toMatch(new RegExp(`\\.form-control\\.is-${state}[^{]*\\{[^}]*background-image: var\\(--form-feedback-icon-${state}\\)`))
+    expect(flat).toMatch(new RegExp(`\\.form-select\\.is-${state}[^{]*\\{[^}]*--form-select-bg-icon: var\\(--form-feedback-icon-${state}\\)`))
+  })
+
+  it('has no dark-mode copies of the validation rules', () => {
+    expect(flat).not.toMatch(/\[data-bs-theme=["']?dark["']?\] \.form-control\.is-(in)?valid/)
+  })
+})
