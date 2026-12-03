@@ -81,9 +81,9 @@ const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invali
 
 const DISALLOWED_ATTRIBUTES = ['allowList', 'sanitize', 'sanitizeFn'] as const
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="combobox"]'
+const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="combobox"], [data-tblr-toggle="combobox"])'
 const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_ITEM = '.dropdown-item[data-bs-value]'
+const SELECTOR_ITEM = '.dropdown-item:is([data-bs-value], [data-tblr-value])'
 const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled)`
 const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span:first-child'
 const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
@@ -92,6 +92,10 @@ const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
+
+const getItemAttribute = (item: HTMLElement, name: string): string | null => item.getAttribute(`data-tblr-${name}`) ?? item.getAttribute(`data-bs-${name}`)
+
+const getItemValue = (item: HTMLElement): string | undefined => getItemAttribute(item, 'value') ?? undefined
 
 let uidCounter = 0
 
@@ -758,7 +762,7 @@ class Combobox extends BaseComponent {
   }
 
   _removeValue(value: string): void {
-    const item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => element.dataset.bsValue === value)
+    const item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
 
     if (item?.classList.contains(CLASS_NAME_SELECTED)) {
       item.classList.remove(CLASS_NAME_SELECTED)
@@ -772,7 +776,7 @@ class Combobox extends BaseComponent {
     const last = selected[selected.length - 1]
 
     if (last) {
-      this._removeValue(last.dataset.bsValue!)
+      this._removeValue(getItemValue(last)!)
     }
   }
 
@@ -786,11 +790,11 @@ class Combobox extends BaseComponent {
       }
     }
 
-    const selectedValues = this._getSelectedItems().map((element) => element.dataset.bsValue)
+    const selectedValues = this._getSelectedItems().map((element) => getItemValue(element))
 
     this._isSyncing = true
     EventHandler.trigger(this._element, EVENT_CHANGE, {
-      value: this._config.multiple ? selectedValues : item.dataset.bsValue,
+      value: this._config.multiple ? selectedValues : getItemValue(item),
       item,
     })
 
@@ -815,7 +819,7 @@ class Combobox extends BaseComponent {
       nodes.push(indicator.cloneNode(true))
     }
 
-    nodes.push(Object.assign(document.createElement('span'), { className: 'text-truncate', textContent: item.dataset.bsDisplay ?? this._getItemLabel(item) }))
+    nodes.push(Object.assign(document.createElement('span'), { className: 'text-truncate', textContent: getItemAttribute(item, 'display') ?? this._getItemLabel(item) }))
 
     for (const addon of SelectorEngine.children(item, 'kbd, .badge')) {
       nodes.push(addon.cloneNode(true))
@@ -932,7 +936,7 @@ class Combobox extends BaseComponent {
       return
     }
 
-    const values = this._getSelectedItems().map((element) => element.dataset.bsValue)
+    const values = this._getSelectedItems().map((element) => getItemValue(element))
     this._hiddenInput.value = this._config.multiple ? values.join(',') : (values[0] ?? '')
   }
 

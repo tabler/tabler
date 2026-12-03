@@ -7,7 +7,7 @@ const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { css } = compileSass(path.join(scssDir, 'tabler.scss'), { loadPaths: ['node_modules'], style: 'expanded', quietDeps: true, logger: { warn() {}, debug() {} } })
 const flat = css.replace(/\s+/g, ' ')
 
-const scope = { valid: "form[data-bs-validate='valid']", invalid: 'form[data-bs-validate]' }
+const scope = { valid: "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])", invalid: 'form:is([data-bs-validate], [data-tblr-validate])' }
 
 describe('form[data-bs-validate]', () => {
   it.each(['valid', 'invalid'])('styles .form-control with :user-%s', (state) => {
@@ -20,7 +20,7 @@ describe('form[data-bs-validate]', () => {
   })
 
   it('does not use :user-valid for the plain data-bs-validate mode', () => {
-    expect(flat).not.toMatch(/form\[data-bs-validate\](?!=)[^{,]*:user-valid/)
+    expect(flat).not.toMatch(/form:is\(\[data-bs-validate\], \[data-tblr-validate\]\)[^{,]*:user-valid/)
   })
 
   it.each(['valid', 'invalid'])('gives the :user-%s icon the same size as .is-%s', (state) => {
@@ -33,6 +33,6 @@ describe('form[data-bs-validate]', () => {
   })
 
   it('wraps the pseudo-class in :is() so older browsers drop only that rule', () => {
-    expect(flat).not.toMatch(/form\[data-bs-validate[^{]*[^(]:user-(valid|invalid)/)
+    expect(flat).not.toMatch(/form:is\(\[data-bs-validate[^{]*[^(]:user-(valid|invalid)/)
   })
 })

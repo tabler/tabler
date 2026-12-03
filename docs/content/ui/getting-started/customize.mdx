@@ -2,12 +2,13 @@
 title: Customize Tabler
 summary: Change fonts, colors, sizes and other design tokens with CSS variables or Sass to make Tabler match your brand.
 description: Customize Tabler fonts, colors, and styles with CSS variables and Sass to make the framework match your brand.
+related: [/ui/getting-started/color-modes, /ui/base/colors, /ui/plugins/theme-base-colors]
 ---
 import Example from '@components/Example.astro';
 
 ## Custom Google font
 
-To use a custom Google Fonts font in Tabler you must import the font in the `<head>` section of the page. In this example we will use the _Inter_ font:
+To use a custom Google Fonts font in Tabler, import the font in the `<head>` section of the page. This example uses the _Inter_ font:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +19,7 @@ To use a custom Google Fonts font in Tabler you must import the font in the `<he
 />
 ```
 
-Now you just need to tell Tabler to use your favorite font:
+Then tell Tabler to use that font:
 
 ```html
 <style>
@@ -59,7 +60,7 @@ Headings use `--tblr-font-size-h1` … `--tblr-font-size-h6` and `--tblr-line-he
 
 ## Custom primary color
 
-To change the primary color of Tabler you need to set the `--tblr-primary` variable in your CSS. You can use any color format you like (hex, rgb, hsl, etc). In this example we will use a custom red color:
+To change Tabler's primary color, set the `--tblr-primary` variable in your CSS. You can use any color format you like (hex, rgb, hsl, etc). This example uses a custom red:
 
 ```html
 <style>
@@ -69,7 +70,9 @@ To change the primary color of Tabler you need to set the `--tblr-primary` varia
 </style>
 ```
 
-Every tint, shade and transparent variant of the primary color is derived from `--tblr-primary` at runtime with `color-mix()`, so this one variable is enough. Optionally override `--tblr-primary-fg` (text/icon color used on primary backgrounds):
+Every tint, shade and transparent variant of the primary color is derived from `--tblr-primary` at runtime with `color-mix()`, so this one variable is enough.
+
+If you want, you can also override `--tblr-primary-fg`, the text and icon color used on primary backgrounds:
 
 ```html
 <style>
@@ -88,7 +91,9 @@ If you need a transparent version of a Tabler color in your own CSS, use `color-
 }
 ```
 
-The `--tblr-*-rgb` variables (for example `--tblr-primary-rgb: 6, 111, 209`) are deprecated. They are still emitted, but they are static: they don't follow an override of `--tblr-primary`, and they go away in 2.0. Replace `rgba(var(--tblr-primary-rgb), 0.5)` in your own CSS with `color-mix(in oklab, var(--tblr-primary) 50%, transparent)`.
+The `--tblr-*-rgb` variables (for example `--tblr-primary-rgb: 6, 111, 209`) are deprecated. They're still emitted, but they're static. They don't follow an override of `--tblr-primary`, and they go away in 2.0.
+
+Replace `rgba(var(--tblr-primary-rgb), 0.5)` in your own CSS with `color-mix(in oklab, var(--tblr-primary) 50%, transparent)`.
 
 ## Other system colors
 
@@ -126,3 +131,40 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
   }
 </style>
 ```
+
+## Customize with Sass
+
+If CSS variables aren't enough, you can compile Tabler from its Sass sources and change the Sass variables. Install Sass and the PostCSS plugin that adds the `--tblr-` prefix:
+
+```shell
+npm install --save-dev sass postcss postcss-prefix-custom-properties
+```
+
+Set the variables you want to change with `@use … with ()`. Every variable in `scss/_variables.scss` has a `!default` value, so you can override any of them:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $primary: #f11d46,
+  $font-family-sans-serif: ('Inter', sans-serif)
+);
+```
+
+The Sass sources write custom properties without a prefix, such as `--primary`. Tabler adds the `--tblr-` prefix in a PostCSS step after Sass. Without that step, the compiled CSS has `--primary` instead of `--tblr-primary`, and code that reads `--tblr-*` variables stops working.
+
+Add the plugin to your PostCSS config. With Vite, that is a `postcss.config.mjs` file next to `package.json`, which Vite reads on its own. Other tools, such as Next.js or Nuxt, set up PostCSS their own way, so check their docs for where the plugin goes:
+
+```js
+import prefixCustomProperties from 'postcss-prefix-custom-properties'
+
+export default {
+  plugins: [
+    prefixCustomProperties({
+      prefix: 'tblr-',
+      // Third-party stylesheets read their own variable names, so leave them as they are
+      ignore: [/^--tblr-/, /^--apx-/, /^--bs-/, /^--fc-/, /^--gl-/, /^--litepicker-/, /^--plyr-/, /^--ts-/, '--section-bg'],
+    }),
+  ],
+}
+```
+
+If you don't want a Sass or PostCSS step, use the compiled `dist/css/tabler.min.css` and override the CSS variables as shown in [Custom font sizes](#custom-font-sizes) and [Custom primary color](#custom-primary-color).

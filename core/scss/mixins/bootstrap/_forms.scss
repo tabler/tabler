@@ -19,11 +19,11 @@
     }
 
     @if $state == 'valid' {
-      form[data-bs-validate='valid'] #{if(sass(&): "&"; else: "")}:is(:user-valid) {
+      form:is([data-bs-validate='valid'], [data-tblr-validate='valid']) #{if(sass(&): "&"; else: "")}:is(:user-valid) {
         @content;
       }
     } @else {
-      form[data-bs-validate] #{if(sass(&): "&"; else: "")}:is(:user-invalid) {
+      form:is([data-bs-validate], [data-tblr-validate]) #{if(sass(&): "&"; else: "")}:is(:user-invalid) {
         @content;
       }
     }

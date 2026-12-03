@@ -37,7 +37,7 @@ const EVENT_KEY = `.${DATA_KEY}`
 
 const EVENT_COUNTRY_CHANGE = `countrychange${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="phone-input"]'
+const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="phone-input"], [data-tblr-toggle="phone-input"]'
 
 const MAX_DIAL_LENGTH = 4
 const MIN_DIGITS = 4

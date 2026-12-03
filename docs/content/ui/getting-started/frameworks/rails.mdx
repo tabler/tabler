@@ -3,6 +3,7 @@ title: Rails
 order: 9
 summary: Set up Tabler in Rails and build a first working page.
 description: Install Tabler in Rails - load the CSS and JS with the standard bundling gems and render a minimal ERB layout with a Tabler card.
+related: [/ui/getting-started/installation, /ui/getting-started/frameworks/django]
 icon: diamond
 seoDescription: Install `@tabler/core`, load CSS and optional JS in Rails, and render a minimal page layout with a Tabler card.
 ---
@@ -11,9 +12,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Rails renders server-side HTML through ERB templates, so Tabler classes work directly in your views, and the compiled CSS and JS integrate with the standard Rails bundling gems (`cssbundling-rails` and `jsbundling-rails`).
+Rails renders server-side HTML through ERB templates, so Tabler classes work directly in your views. The compiled CSS and JS work with the standard Rails bundling gems (`cssbundling-rails` and `jsbundling-rails`).
 
-You will install `@tabler/core`, import its assets in your application bundles, and render a first view with a Tabler card.
+You'll install `@tabler/core`, import its assets in your application bundles, and render a first view with a Tabler card.
 
 ## Setup
 
@@ -37,11 +38,13 @@ For Rails with `cssbundling-rails`, import Tabler CSS in `app/assets/stylesheets
 @import '@tabler/core/dist/css/tabler.min.css';
 ```
 
-For full theme customization, import SCSS sources instead:
+To change Sass variables, compile the SCSS sources instead:
 
 ```scss
 @use '@tabler/core/scss/tabler';
 ```
+
+Sass alone writes custom properties without the `--tblr-` prefix, so you also need a PostCSS step. [Customize with Sass](/ui/getting-started/customize#customize-with-sass) shows how to set it up.
 
 ### Import and initialize JavaScript
 
@@ -53,7 +56,7 @@ If you use `jsbundling-rails`, import Tabler JS in `app/javascript/application.j
 import '@tabler/core/dist/js/tabler.min.js'
 ```
 
-Rails-specific note: if you use `importmap-rails` without npm bundling, prefer CDN for Tabler JS or add compiled files to your asset pipeline and include them from your layout.
+If you use `importmap-rails` without npm bundling, prefer the CDN for Tabler JS. You can also add the compiled files to your asset pipeline and include them from your layout.
 
 ### Minimal working example
 

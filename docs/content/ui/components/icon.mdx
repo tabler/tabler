@@ -31,12 +31,13 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
+import { site } from '@shared/lib/site';
 
-The [Tabler Icons library](https://tabler.io/icons) has over 5,000 icons under the MIT license, so you can use them in private and commercial projects. If an icon is missing, [request it](/icons/design-guide#request-an-icon), or draw your own with the [icon design guide](/icons/design-guide) so it matches the set.
+The [Tabler Icons library](https://tabler.io/icons) has { site.iconsCount } icons under the MIT license, so you can use them in private and commercial projects. If an icon is missing, [request it](/icons/design-guide#request-an-icon), or draw your own with the [icon design guide](/icons/design-guide) so it matches the set.
 
 ## Base icon
 
-To add an icon to your code copy the SVG code from the Tabler Icons website and paste it into your HTML file. The example below shows a few icons; open its code panel for the markup.
+To add an icon to your code, copy the SVG code from the Tabler Icons website and paste it into your HTML file. To use icons as components in React, Vue, Svelte and other frameworks, see the [icon libraries](/icons/libraries). The example below shows a few icons; open its code panel for the markup.
 
 <Example centered>
 <Icon name="heart" />
@@ -112,4 +113,4 @@ Add `icon-pulse`, `icon-tada` or `icon-rotate` to the SVG to animate it.
 - An icon used on its own is a control with no text, so put an `aria-label` on the element that holds it - the button or the link, not the SVG.
 - Do not rely on an icon to carry a meaning users have to guess. A trash can reads as "delete" to most people; a wrench does not read as "settings" to everyone.
 - Icons scale with the font size, so they follow a user's zoom. Avoid fixed pixel sizes in your own CSS.
-- `icon-pulse`, `icon-tada` and `icon-rotate` run forever. Keep them for a state that is really live, and stop them under `prefers-reduced-motion`.
+- `icon-pulse`, `icon-tada` and `icon-rotate` run forever. Keep them for a state that is live, and stop them under `prefers-reduced-motion`.
