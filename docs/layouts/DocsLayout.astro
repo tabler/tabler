@@ -92,6 +92,9 @@ const {
 const basePlugins = ['themes', 'vendors'];
 const pagePlugins = [...basePlugins, ...cssPlugins.filter((plugin) => !basePlugins.includes(plugin))];
 const environment = process.env.NODE_ENV || 'production';
+const min = environment === 'development' ? '' : '.min';
+const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA ?? site.version).slice(0, 8);
+const asset = (path: string) => `${path}?v=${assetVersion}`;
 // Vercel preview/branch deployments must not be indexed (VERCEL_ENV is unset locally).
 const isVercelPreview = !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
 // The promo top banner loads on Vercel production deploys only, never on branch previews or local builds.
@@ -149,7 +152,7 @@ const libEntries = Object.entries(libs as Record<string, Lib>);
 const libUrl = (lib: Lib, file: string) =>
 	isExternal(file)
 		? file
-		: `/dist/libs/${lib.npm}/${file}`;
+		: asset(`/dist/libs/${lib.npm}/${file}`);
 const docsLibCss = libEntries
 	.filter(([name]) => docsLibs.includes(name))
 	.flatMap(([, lib]) => (lib.css ?? []).map((file) => libUrl(lib, file)));
@@ -297,7 +300,7 @@ const relatedPages = await Promise.all(
 		<!-- END META -->
 
 		<!-- BEGIN GLOBAL MANDATORY STYLES -->
-		<link rel="stylesheet" href="/dist/css/tabler.css" />
+		<link rel="stylesheet" href={asset(`/dist/css/tabler${min}.css`)} />
 		<!-- END GLOBAL MANDATORY STYLES -->
 
 		{
@@ -311,11 +314,11 @@ const relatedPages = await Promise.all(
 		}
 
 		<!-- BEGIN PLUGINS STYLES -->
-		{pagePlugins.map((plugin) => <link href={`/dist/css/tabler-${plugin}.css`} rel="stylesheet" />)}
+		{pagePlugins.map((plugin) => <link href={asset(`/dist/css/tabler-${plugin}${min}.css`)} rel="stylesheet" />)}
 		<!-- END PLUGINS STYLES -->
 
 		<!-- BEGIN DOCS STYLES -->
-		<link rel="stylesheet" href={environment === 'development' ? '/css/docs.css' : '/css/docs.min.css'} />
+		<link rel="stylesheet" href={asset(`/css/docs${min}.css`)} />
 		<!-- END DOCS STYLES -->
 
 		<Analytics />
@@ -331,7 +334,7 @@ const relatedPages = await Promise.all(
 			)
 		}
 		<!-- BEGIN GLOBAL THEME SCRIPT -->
-		<script is:inline src="/dist/js/tabler-theme.js"></script>
+		<script is:inline src={asset(`/dist/js/tabler-theme${min}.js`)}></script>
 		<script is:inline>
 			// The stored *choice* (light/dark/auto) drives the footer theme switcher's
 			// active segment; tabler-theme.js above only exposes the resolved theme.
@@ -528,9 +531,9 @@ const relatedPages = await Promise.all(
 
 
 		<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
-		<script is:inline src="/dist/js/tabler.js" defer></script>
-		{docsLibAddons.map((addon) => <script is:inline src={`/dist/js/${addon}.js`} defer />)}
-		{docsLibMaps.map((map) => <script is:inline src={`/dist/js/maps/${map}.js`} defer />)}
+		<script is:inline src={asset(`/dist/js/tabler${min}.js`)} defer></script>
+		{docsLibAddons.map((addon) => <script is:inline src={asset(`/dist/js/${addon}${min}.js`)} defer />)}
+		{docsLibMaps.map((map) => <script is:inline src={asset(`/dist/js/maps/${map}${min}.js`)} defer />)}
 		<!-- END GLOBAL MANDATORY SCRIPTS -->
 
 		<PageScripts />
