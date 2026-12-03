@@ -5,6 +5,7 @@
   --stars-gap: #{$stars-gap};
   --stars-size: #{$h5-font-size};
   --stars-color: var(--theme-bg, #{$gray-400});
+  --stars-active-color: var(--theme-bg, var(--yellow));
   // scss-docs-end stars-css-vars
 
   display: inline-flex;
@@ -13,5 +14,9 @@
 
   .star:not(:first-child) {
     margin-inline-start: var(--stars-gap);
+  }
+
+  .star.active {
+    color: var(--stars-active-color);
   }
 }

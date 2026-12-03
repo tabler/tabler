@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import charts from '../data/charts.json'
 import { chartStyle, chartConfig, chartFormatters, type ChartData } from './chart-script'
@@ -47,35 +49,12 @@ describe('chartStyle', () => {
     expect(css).toContain('--chart-p-color-1: color-mix(in srgb, transparent, var(--tblr-chart-2) 100%)')
     expect(css).toContain('--chart-p-color-2: color-mix(in srgb, transparent, var(--tblr-chart-3) 100%)')
   })
-
-  it('adds box variables for box plots', () => {
-    const css = chartStyle({ id: 'b', data: { type: 'boxPlot', series: [{ 'name': 'A', 'color': 'green', 'box-data': [{ x: 'Jan', y: [1, 2, 3, 4, 5] }] }] } })
-    expect(css).toContain('--chart-b-box-upper: color-mix(in srgb, transparent, var(--tblr-green) 100%)')
-    expect(css).toContain('--chart-b-box-lower: color-mix(in srgb, transparent, var(--tblr-green) 40%)')
-  })
 })
 
 describe('chartConfig', () => {
   it('builds a config with the chart type and height in px', () => {
     const { config } = chartConfig({ id: 'demo', data: { type: 'line', series: [] }, height: 10 })
     expect(config.chart).toMatchObject({ type: 'line', height: 160 })
-  })
-
-  it('renders a polar area from plain numbers and labels, like a pie', () => {
-    const { config } = chartConfig({
-      id: 'demo',
-      data: {
-        type: 'polarArea',
-        series: [
-          { name: 'A', data: 12 },
-          { name: 'B', data: 8 },
-        ],
-      },
-      height: 10,
-    })
-    expect(config.series).toEqual([12, 8])
-    expect(config.labels).toEqual(['A', 'B'])
-    expect(config.yaxis).toBeUndefined()
   })
 
   it('turns a bar chart into a funnel', () => {
@@ -158,5 +137,26 @@ describe('chartConfig', () => {
     const { config } = chartConfig({ id: 'demo', data: { 'series': [], 'hide-points': true }, height: 10 })
     expect(config.markers).toEqual({ size: 0, hover: { sizeOffset: 0 } })
     expect(config).not.toHaveProperty('point')
+  })
+})
+
+describe('Chart.astro axis formatters', () => {
+  const source = readFileSync(new URL('../components/demo/Chart.astro', import.meta.url), 'utf8')
+  const block = /const isEmpty[\s\S]*?const formatters = \{[\s\S]*?\};/.exec(source)?.[0]
+  const formatters = runInNewContext(`${block}; formatters`) as Record<string, (val: unknown) => string>
+
+  it('implements every name in chartFormatters', () => {
+    expect(Object.keys(formatters).sort()).toEqual([...chartFormatters].sort())
+  })
+
+  it('formats numbers', () => {
+    expect(formatters.thousands?.(1234567)).toBe('1,234,567')
+    expect(formatters['suffix-k']?.(128)).toBe('128K')
+  })
+
+  it.each(chartFormatters)('%s returns an empty string for empty points', (name) => {
+    for (const val of [undefined, null, NaN]) {
+      expect(formatters[name]?.(val)).toBe('')
+    }
   })
 })

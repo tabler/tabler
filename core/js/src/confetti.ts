@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import { isDisabled } from './bootstrap/util/index'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
@@ -84,17 +85,17 @@ const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${N
 // values are the fallback for a page that loads the script without the CSS.
 const PALETTE: [string, string][] = [
   ['blue', '#066fd1'],
-  ['azure', '#4299e1'],
+  ['azure', '#1877bd'],
   ['indigo', '#4263eb'],
   ['purple', '#ae3ec9'],
-  ['pink', '#d6336c'],
-  ['red', '#d63939'],
-  ['orange', '#f76707'],
+  ['pink', '#d3306a'],
+  ['red', '#d33637'],
+  ['orange', '#c14e00'],
   ['yellow', '#f59f00'],
-  ['lime', '#74b816'],
-  ['green', '#2fb344'],
-  ['teal', '#0ca678'],
-  ['cyan', '#17a2b8'],
+  ['lime', '#4d7f00'],
+  ['green', '#008424'],
+  ['teal', '#00825d'],
+  ['cyan', '#017d90'],
 ]
 
 // The physics below is tuned for this viewport height; taller windows get
@@ -436,9 +437,25 @@ class Confetti extends BaseComponent {
     }
 
     // The palette is read at burst time, so a theme switched at runtime is
-    // picked up without re-creating the instance.
-    const style = getComputedStyle(document.documentElement)
-    return PALETTE.map(([name, fallback]) => style.getPropertyValue(`--tblr-${name}`).trim() || fallback)
+    // picked up without re-creating the instance. The custom properties hold
+    // `light-dark()`, which a canvas cannot paint with, so each one goes
+    // through a probe element and comes back as a plain colour.
+    const probe = document.createElement('span')
+    probe.style.display = 'none'
+    document.body.append(probe)
+
+    const style = getComputedStyle(probe)
+    const palette = PALETTE.map(([name, fallback]) => {
+      if (!style.getPropertyValue(`--tblr-${name}`).trim()) {
+        return fallback
+      }
+
+      probe.style.color = `var(--tblr-${name})`
+      return style.color || fallback
+    })
+
+    probe.remove()
+    return palette
   }
 }
 
@@ -471,5 +488,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
 
   instance.burst()
 })
+
+registerPlugin(Confetti)
 
 export default Confetti

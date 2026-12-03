@@ -9,7 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 
 /**
@@ -166,6 +166,14 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   geojson: '(null|object|string)',
   layerColor: 'string',
   mapOptions: 'object',
+}
+
+const isSameOrigin = (url: string): boolean => {
+  try {
+    return new URL(url, window.location.href).origin === window.location.origin
+  } catch {
+    return false
+  }
 }
 
 // The buttons each name in the `controls` option stands for
@@ -401,6 +409,20 @@ class MapView extends BaseComponent {
   }
 
   // Private
+  _mergeConfigObj(config?: Record<string, unknown>, element?: HTMLElement): Record<string, unknown> {
+    const merged = super._mergeConfigObj(config, element)
+    const { library } = merged
+
+    // The module is imported and run, so markup alone must not be able to point
+    // it at another site: a data attribute may only name a same-origin URL.
+    if (typeof library === 'string' && library !== Default.library && config?.library === undefined && !isSameOrigin(library)) {
+      console.warn(`Tabler map: the "library" data attribute was ignored, because "${library}" is on another origin. Pass the URL in the config object instead.`)
+      merged.library = Default.library
+    }
+
+    return merged
+  }
+
   _initMap(library: MapLibrary): void {
     const { center, zoom, controls, globe, mapOptions } = this._config
     // The markers are read before MapLibre takes over the element
@@ -622,7 +644,7 @@ class MapView extends BaseComponent {
  */
 
 // js-docs-start map-init
-initAll(SELECTOR_DATA_TOGGLE, MapView)
+registerPlugin(MapView, { selector: SELECTOR_DATA_TOGGLE })
 
 // A button with `data-bs-map-action` acts on the map it is in, or on the map
 // its `data-bs-target` points at.

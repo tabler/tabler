@@ -92,6 +92,9 @@ const {
 const basePlugins = ['themes', 'vendors'];
 const pagePlugins = [...basePlugins, ...cssPlugins.filter((plugin) => !basePlugins.includes(plugin))];
 const environment = process.env.NODE_ENV || 'production';
+const min = environment === 'development' ? '' : '.min';
+const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA ?? site.version).slice(0, 8);
+const asset = (path: string) => `${path}?v=${assetVersion}`;
 // Vercel preview/branch deployments must not be indexed (VERCEL_ENV is unset locally).
 const isVercelPreview = !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
 // The promo top banner loads on Vercel production deploys only, never on branch previews or local builds.
@@ -149,7 +152,7 @@ const libEntries = Object.entries(libs as Record<string, Lib>);
 const libUrl = (lib: Lib, file: string) =>
 	isExternal(file)
 		? file
-		: `/dist/libs/${lib.npm}/${file}`;
+		: asset(`/dist/libs/${lib.npm}/${file}`);
 const docsLibCss = libEntries
 	.filter(([name]) => docsLibs.includes(name))
 	.flatMap(([, lib]) => (lib.css ?? []).map((file) => libUrl(lib, file)));
@@ -297,7 +300,7 @@ const relatedPages = await Promise.all(
 		<!-- END META -->
 
 		<!-- BEGIN GLOBAL MANDATORY STYLES -->
-		<link rel="stylesheet" href="/dist/css/tabler.css" />
+		<link rel="stylesheet" href={asset(`/dist/css/tabler${min}.css`)} />
 		<!-- END GLOBAL MANDATORY STYLES -->
 
 		{
@@ -311,11 +314,11 @@ const relatedPages = await Promise.all(
 		}
 
 		<!-- BEGIN PLUGINS STYLES -->
-		{pagePlugins.map((plugin) => <link href={`/dist/css/tabler-${plugin}.css`} rel="stylesheet" />)}
+		{pagePlugins.map((plugin) => <link href={asset(`/dist/css/tabler-${plugin}${min}.css`)} rel="stylesheet" />)}
 		<!-- END PLUGINS STYLES -->
 
 		<!-- BEGIN DOCS STYLES -->
-		<link rel="stylesheet" href={environment === 'development' ? '/css/docs.css' : '/css/docs.min.css'} />
+		<link rel="stylesheet" href={asset(`/css/docs${min}.css`)} />
 		<!-- END DOCS STYLES -->
 
 		<Analytics />
@@ -331,11 +334,14 @@ const relatedPages = await Promise.all(
 			)
 		}
 		<!-- BEGIN GLOBAL THEME SCRIPT -->
-		<script is:inline src="/dist/js/tabler-theme.js"></script>
+		<script is:inline src={asset(`/dist/js/tabler-theme${min}.js`)}></script>
 		<script is:inline>
 			// The stored *choice* (light/dark/auto) drives the footer theme switcher's
 			// active segment; tabler-theme.js above only exposes the resolved theme.
 			document.documentElement.setAttribute('data-docs-theme', localStorage.getItem('tabler-theme') || 'auto');
+			document.addEventListener('tabler:theme-change', function (event) {
+				document.documentElement.setAttribute('data-docs-theme', event.detail.theme);
+			});
 		</script>
 		<!-- END GLOBAL THEME SCRIPT -->
 		<!-- BEGIN NAVBAR  -->
@@ -345,7 +351,7 @@ const relatedPages = await Promise.all(
 		<!-- END NAVBAR  -->
 		<!-- BEGIN PAGE BODY -->
 		<main id="content" class="flex-fill">
-			<div class="container-lg">
+			<div class="container-fluid">
 				<div class="row g-0">
 					<!-- BEGIN DOCS MENU -->
 					<div class="col-docs offcanvas-lg offcanvas-start" tabindex="-1" id="docs-menu-offcanvas" aria-labelledby="docs-menu-offcanvas-title">
@@ -371,9 +377,9 @@ const relatedPages = await Promise.all(
 						</div>
 					</div>
 					<!-- END DOCS MENU -->
-					<div class="col d-flex flex-column">
+					<div class="col col-docs-content d-flex flex-column">
 						<div class="docs-article flex-fill">
-							<div class="p-4 py-6 p-lg-6">
+							<div>
 								{
 									(breadcrumbs || markdownUrl) && (
 										<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
@@ -403,7 +409,6 @@ const relatedPages = await Promise.all(
 									data-bs-spy={toc.length > 0 ? 'scroll' : undefined}
 									data-bs-target={toc.length > 0 ? '#toc' : undefined}
 									data-bs-root-margin={toc.length > 0 ? '50px 0px -0%' : undefined}
-									data-bs-smooth-scroll={toc.length > 0 ? 'true' : undefined}
 									tabindex="0"
 								>
 									<div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
@@ -488,9 +493,9 @@ const relatedPages = await Promise.all(
 
 									<div class="col-12 col-sm d-flex align-items-center justify-content-start justify-content-sm-end gap-4 mt-3 mt-sm-0">
 										<nav class="nav nav-segmented nav-sm docs-theme-toggle" aria-label="Color scheme">
-											<a href="?theme=light" class="nav-link docs-theme-toggle-light" data-bs-toggle="tooltip" data-bs-placement="top" title="Light mode" aria-label="Enable light mode"><Icon name="sun" class="nav-link-icon" /></a>
-											<a href="?theme=auto" class="nav-link docs-theme-toggle-auto" data-bs-toggle="tooltip" data-bs-placement="top" title="System mode" aria-label="Follow the system color scheme"><Icon name="sun-moon" class="nav-link-icon" /></a>
-											<a href="?theme=dark" class="nav-link docs-theme-toggle-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="Dark mode" aria-label="Enable dark mode"><Icon name="moon" class="nav-link-icon" /></a>
+											<a href="?theme=light" data-bs-theme-value="light" class="nav-link docs-theme-toggle-light" data-bs-toggle="tooltip" data-bs-placement="top" title="Light mode" aria-label="Enable light mode"><Icon name="sun" class="nav-link-icon" /></a>
+											<a href="?theme=auto" data-bs-theme-value="auto" class="nav-link docs-theme-toggle-auto" data-bs-toggle="tooltip" data-bs-placement="top" title="System mode" aria-label="Follow the system color scheme"><Icon name="sun-moon" class="nav-link-icon" /></a>
+											<a href="?theme=dark" data-bs-theme-value="dark" class="nav-link docs-theme-toggle-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="Dark mode" aria-label="Enable dark mode"><Icon name="moon" class="nav-link-icon" /></a>
 										</nav>
 										<div class="d-inline-flex align-items-center gap-2">
 											<a href={site.githubUrl} class="link-secondary" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="top" title="Tabler on GitHub" aria-label="Tabler on GitHub"><Icon name="brand-github" /></a>
@@ -529,9 +534,9 @@ const relatedPages = await Promise.all(
 
 
 		<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
-		<script is:inline src="/dist/js/tabler.js" defer></script>
-		{docsLibAddons.map((addon) => <script is:inline src={`/dist/js/${addon}.js`} defer />)}
-		{docsLibMaps.map((map) => <script is:inline src={`/dist/js/maps/${map}.js`} defer />)}
+		<script is:inline src={asset(`/dist/js/tabler${min}.js`)} defer></script>
+		{docsLibAddons.map((addon) => <script is:inline src={asset(`/dist/js/${addon}${min}.js`)} defer />)}
+		{docsLibMaps.map((map) => <script is:inline src={asset(`/dist/js/maps/${map}${min}.js`)} defer />)}
 		<!-- END GLOBAL MANDATORY SCRIPTS -->
 
 		<PageScripts />

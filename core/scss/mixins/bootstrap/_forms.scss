@@ -17,6 +17,16 @@
     #{if(sass(&): "&"; else: "")}.is-#{$state} {
       @content;
     }
+
+    @if $state == 'valid' {
+      form:is([data-bs-validate='valid'], [data-tblr-validate='valid']) #{if(sass(&): "&"; else: "")}:is(:user-valid) {
+        @content;
+      }
+    } @else {
+      form:is([data-bs-validate], [data-tblr-validate]) #{if(sass(&): "&"; else: "")}:is(:user-invalid) {
+        @content;
+      }
+    }
   } @else {
     #{if(sass(&): "&"; else: "")}.is-#{$state} {
       @content;

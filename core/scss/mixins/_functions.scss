@@ -43,10 +43,6 @@
   @return oklch(from #{$color} calc(l #{$sign} #{math.abs($delta)}) c h);
 }
 
-// Converts a given value to a percentage string.
-//
-// @param {Number} $value - The value to be converted to a percentage.
-// @return {String} - The percentage representation of the value.
 @function to-percentage($value) {
   @if meta.type-of($value) == number and math.is-unitless($value) {
     @return math.percentage($value);
@@ -54,12 +50,6 @@
   @return $value;
 }
 
-// Generates a transparent version of the given color.
-//
-// @param {Color} $color - The base color to be made transparent.
-// @param {Number} $alpha - The level of transparency, ranging from 0 (fully transparent) to 1 (fully opaque). Default is 1.
-// @return {Color} - The resulting color with the specified transparency.
-//
 // Mixes in `oklab` so tints against an opaque background (e.g. alert backgrounds
 // over `--bg-surface`) stay perceptually even; mixing with `transparent` gives
 // the same result in every color space.
@@ -195,10 +185,16 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025 0
 // (`light-dark()`, `var()`): picks `$light` below the oklch lightness that gives
 // `$min-contrast-ratio` against white, `$dark` above it. Both must be grays.
 @function contrast-color-css($background, $light: $color-contrast-light, $dark: $color-contrast-dark, $min-contrast-ratio: $min-contrast-ratio) {
-  $threshold: math.pow(math.div(1.05, $min-contrast-ratio) - 0.05, math.div(1, 3));
+  $threshold: math.div(math.round(math.pow(math.div(1.05, $min-contrast-ratio) - 0.05, math.div(1, 3)) * 1000), 1000);
   $l-light: math.div(color.channel($light, 'lightness', $space: oklch), 100%);
   $l-dark: math.div(color.channel($dark, 'lightness', $space: oklch), 100%);
   @return oklch(from #{$background} clamp(#{$l-dark}, (#{$threshold} - l) * 1000, #{$l-light}) 0 0);
+}
+
+// Runtime text shade of a color for text on a surface, see `$text-shade-max-lightness`.
+@function text-shade-css($color, $color-dark: $color) {
+  $chroma: calc(c * #{$text-shade-chroma-scale});
+  @return light-dark(oklch(from #{$color} min(l, #{$text-shade-max-lightness}) #{$chroma} h), oklch(from #{$color-dark} max(l, #{$text-shade-min-lightness-dark}) #{$chroma} h));
 }
 
 @function color-contrast($background, $color-contrast-dark: $color-contrast-dark, $color-contrast-light: $color-contrast-light, $min-contrast-ratio: $min-contrast-ratio) {

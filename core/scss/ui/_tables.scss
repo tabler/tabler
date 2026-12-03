@@ -175,9 +175,12 @@
     }
 
     &:has(.table-selectable-check:checked) {
-      > * {
+      // stylelint-disable selector-max-type
+      > td,
+      > th {
         --table-bg-state: var(--table-active-bg);
       }
+      // stylelint-enable selector-max-type
 
       .on-checked {
         display: initial;
@@ -187,5 +190,27 @@
         display: none;
       }
     }
+  }
+}
+
+//
+// Selection toolbar
+//
+.selection-toolbar {
+  --selection-toolbar-gap: #{$selection-toolbar-gap};
+
+  > .on-checked,
+  > .on-unchecked {
+    display: flex;
+    gap: var(--selection-toolbar-gap);
+    align-items: center;
+  }
+
+  &:not(:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked)) .on-checked {
+    display: none;
+  }
+
+  &:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked) .on-unchecked {
+    display: none;
   }
 }

@@ -1,6 +1,9 @@
 @use '../config' as *;
 
-.dropzone {
+// deprecated(2.0): Dropzone.js is replaced by the Dropzone plugin; its styles
+// stay for projects that still load it. `.dropzone-area` marks the new
+// component, which shares the `.dropzone` class.
+.dropzone:not(:has(> .dropzone-area)) {
   padding: 1rem !important;
   color: var(--secondary) !important;
   border: var(--border-width) dashed var(--border-color) !important;
@@ -10,7 +13,7 @@
   // true before --theme-* existed) never actually painted — the base rule
   // always won regardless of selector specificity.
   &.dz-drag-hover {
-    color: var(--theme-bg, var(--primary)) !important;
+    color: var(--theme-fg, var(--primary-text)) !important;
     background: color-transparent(var(--theme-bg, var(--primary)), 0.01) !important;
     border: var(--border-width) dashed var(--theme-bg, var(--primary)) !important;
 

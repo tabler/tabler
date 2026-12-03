@@ -18,7 +18,7 @@ textarea {
   &.required {
     &::after {
       margin-inline-start: var(--form-label-required-gap);
-      color: var(--red);
+      color: var(--red-text);
       content: '*';
     }
   }
@@ -62,7 +62,7 @@ textarea {
 }
 
 .form-control-dark {
-  color: $white;
+  color: var(--white);
   background-color: color-transparent(var(--black), 0.1);
   border-color: transparent;
 
@@ -137,7 +137,7 @@ fieldset:empty {
 
   &:hover,
   &[aria-describedby] {
-    color: $white;
+    color: var(--primary-fg);
     background: var(--primary);
   }
 }
@@ -208,7 +208,8 @@ fieldset:empty {
     $focus-ring-color: map.get($data, 'focus-ring-color');
 
     &:has(.form-control.is-#{$state}),
-    .was-validated &:has(.form-control:#{$state}) {
+    .was-validated &:has(.form-control:#{$state}),
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(.form-control:is(:user-#{$state})) {
       .input-group-text {
         border-color: $border-color;
       }

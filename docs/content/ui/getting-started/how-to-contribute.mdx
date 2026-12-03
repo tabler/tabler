@@ -2,22 +2,23 @@
 title: How to contribute
 summary: "How to contribute to Tabler: set up the repository, make and test a change, add a changeset and open a pull request."
 description: Guide to contributing to Tabler and setting up for development.
+related: [/ui/getting-started/callouts, /ui/getting-started/license]
 ---
 import Example from '@components/Example.astro';
 import Steps from '@components/Steps.astro'
 
 Contributions are welcome, from a typo fix to a new component. If you haven't contributed to open source before, the [how to contribute](https://opensource.guide/how-to-contribute/) guide explains the basics.
 
-Not sure where to start? Look for issues labeled [good first issue](https://github.com/tabler/tabler/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) - they are small and well-scoped.
+Not sure where to start? Look for issues labeled [good first issue](https://github.com/tabler/tabler/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). They're small and well-scoped.
 
 ## Contribution requirements
 
-When contributing to Tabler, please adhere to the following guidelines:
+When contributing to Tabler, please follow these guidelines:
 
 1. By submitting a contribution, you grant a non-exclusive license to the Tabler project to use your contribution in any context deemed appropriate.
 2. If your contribution includes content from other sources, it must be appropriately licensed under an open source license.
 3. Contributions must be submitted via GitHub pull requests.
-4. Ensure your code works in all supported browsers (refer to our [browser support documentation](/ui/getting-started/browser-support)).
+4. Make sure your code works in all supported browsers (refer to our [browser support documentation](/ui/getting-started/browser-support)).
 
 ## Installation
 
@@ -93,7 +94,7 @@ Tabler is a pnpm monorepo. The packages you will work with most often are:
 
 - `core/` - the framework itself: SCSS sources in `core/scss/` and JavaScript in `core/js/`. This is where CSS classes and components are defined.
 - `preview/` - the demo website built with [Astro](https://astro.build). Pages live in `preview/pages/*.astro`.
-- `docs/` - the documentation website, also built with Astro. Pages live in `docs/pages/**/*.mdx`.
+- `docs/` - the documentation website, also built with Astro. Pages live in `docs/content/**/*.mdx`.
 - `shared/` - Astro components, layouts and helpers shared by the preview and docs websites. Import UI with `@ui` (for example `import Button from '@ui/Button.astro'`), other shared pieces with `@shared`. Also holds `data/` (`@data`) and `static/`.
 - `shared/data/` - JSON data used by demo pages. Import it with the `@data` alias.
 
@@ -101,11 +102,11 @@ A few practical rules:
 
 - If you add a new CSS class or component style, change it in `core/scss/` and show it on a preview page.
 - If you add or change a reusable piece of markup, put it in `shared/components/`, not in a single page.
-- If you add a new feature, document it in `docs/pages/`.
+- If you add a new feature, document it in `docs/content/`.
 
 ## Add a changeset
 
-If your change affects any package (new feature, bug fix, new page), add a changeset - a short note used to build the changelog:
+If your change affects any package (new feature, bug fix, new page), add a changeset. A changeset is a short note that's used to build the changelog:
 
 ```bash
 pnpm exec changeset
@@ -115,7 +116,7 @@ Select the affected packages (`@tabler/core`, `@tabler/preview` or `@tabler/docs
 
 ## Compiling for production
 
-Before submitting a pull request, ensure your changes are properly compiled and tested:
+Before you submit a pull request, compile and test your changes:
 
 1. Compile the production files
 
@@ -130,7 +131,7 @@ Before submitting a pull request, ensure your changes are properly compiled and 
 Once your changes are ready, create a pull request (PR) on GitHub:
 
 1. Branch off `dev` and name the branch `<type>/<short-description>`, for example `feat/gh-123-add-stepper-component` or `fix/markdown-table-overflow`. Allowed types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `build`, `ci`, `perf`, `style`, `revert`.
-2. Write the PR in English: a concise title in present tense (max ~72 characters, no trailing period) and a short description that explains why the change is needed.
-3. Keep the scope small - one logical change per pull request makes reviews faster.
+2. Write the PR in English. Give it a concise title in present tense (max ~72 characters, no trailing period) and a short description that explains why the change is needed.
+3. Keep the scope small. One logical change per pull request makes reviews faster.
 
 Thank you for contributing to Tabler!

@@ -56,6 +56,8 @@ Vanilla Calendar Pro 3.4 splits several months, the time picker, week numbers, p
 
 ## Usage
 
+Each example in this section uses `data-bs-toggle="datepicker"` with different options: icons, initial values, date limits, ranges, multiple dates, two months, week settings, placement, date format, a button trigger and an inline calendar.
+
 ### Basic input
 
 Use `type="text"`, not `type="date"`, so the browser's own picker does not open too. Add `autocomplete="off"` so the browser does not cover the calendar with old values.
@@ -191,8 +193,8 @@ To show the date somewhere else, pass the `displayElement` option when you creat
 
 Add `data-bs-inline="true"` to render the calendar in place instead of a popup. Tabler creates inline calendars on page load, so they need no extra JavaScript. An inline calendar has no background or border of its own. Put it in a card to give it a surface.
 
-<Example>
-<div class="card" style="width: fit-content">
+<Example centered>
+<div class="card">
   <div class="card-body">
     <div data-bs-toggle="datepicker" data-bs-inline="true"></div>
   </div>
@@ -229,9 +231,11 @@ A popup field works the same way. Point `data-bs-bound-input` at a hidden input 
 
 ## JavaScript
 
+The date picker integration is part of `tabler.js`. You can start it with data attributes or from JavaScript, and this section also lists its options, methods and events.
+
 ### Via data attributes
 
-Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus, other elements open on click, and inline calendars and fields with a value, `data-bs-selected-dates` or `data-bs-bound-input` render on page load. Every option below can be set as a `data-bs-*` attribute, for example `data-bs-selection-mode="multiple"`.
+Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus, other elements open on click, and inline calendars and fields with a value, `data-bs-selected-dates` or `data-bs-bound-input` render on page load. Every option in [Options](#options) can be set as a `data-bs-*` attribute, for example `data-bs-selection-mode="multiple"`.
 
 <CodeDocs name="datepicker-init" file="core/js/src/datepicker.ts" />
 
@@ -266,7 +270,7 @@ const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
 | `placement` | string | `'left'` | Where the popup lines up with the field: `'left'`, `'center'`, `'right'` or `'auto'`. |
 | `weekNumbers` | boolean | `false` | Show the week number in front of each row. |
 | `datepickerTheme` | string | `null` | Force the popup's theme to `'light'`, `'dark'` or `'auto'`. By default it follows the nearest `[data-bs-theme]`. |
-| `vcpOptions` | object | `{}` | Any [Vanilla Calendar Pro option](https://vanilla-calendar.pro/docs/reference/settings), passed straight through. |
+| `vcpOptions` | object | `{}` | Any [Vanilla Calendar Pro option](https://vanilla-calendar.pro/docs/reference/settings), passed straight through. The options are not checked or sanitized, so only pass values you trust. |
 
 Use `vcpOptions` for everything the plugin can do that Tabler does not expose, for example disabling weekends or adding a time picker:
 
@@ -320,7 +324,7 @@ document.getElementById('my-date').addEventListener('change.bs.datepicker', (eve
 
 ## Migration from Litepicker
 
-Tabler 1.5 and older used [Litepicker](https://github.com/wakirin/Litepicker), which has been archived since 2023. It is deprecated: `dist/libs/litepicker` and its styles in `tabler-vendors.css` stay until 2.0, so existing pages keep working. To move over, load Vanilla Calendar Pro instead and switch the markup as shown below.
+Tabler 1.5 and older used [Litepicker](https://github.com/wakirin/Litepicker), which has been archived since 2023. It is deprecated: `dist/libs/litepicker` and its styles in `tabler-vendors.css` stay until 2.0, so existing pages keep working. To move over, load Vanilla Calendar Pro instead and switch the markup with the mapping in this table:
 
 | Litepicker | Datepicker |
 | --- | --- |

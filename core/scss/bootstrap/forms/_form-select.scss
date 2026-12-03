@@ -65,6 +65,13 @@
   // Start the focus ring's `outline-color` transition from transparent, not `currentcolor`.
   outline-color: transparent;
 
+  @if $form-select-bg-position == (right $form-select-padding-x center) {
+    // rtlcss does not look inside a custom property
+    :where([dir='rtl']) & {
+      --control-select-bg-position: left var(--control-padding-x) center;
+    }
+  }
+
   &:focus {
     border-color: var(--control-focus-border-color);
     --focus-ring-offset: -1px;
