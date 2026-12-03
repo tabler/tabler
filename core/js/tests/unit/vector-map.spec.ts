@@ -203,6 +203,15 @@ describe('VectorMap', () => {
       expect(ratio('BB')).toBe('0.5')
     })
 
+    it('should read colors written with a percent sign', () => {
+      fixtureEl.innerHTML = `<div class="vector-map" data-bs-colors='["oklch(60% 0.2 250)", "hsl(210 50% 40%)"]'></div>`
+
+      new VectorMap(el(), { map: squares, values: { AA: 1, BB: 2 } })
+
+      expect(colorVar(1)).toBe('oklch(60% 0.2 250)')
+      expect(colorVar(2)).toBe('hsl(210 50% 40%)')
+    })
+
     it('should keep the single color with fewer than two colors', () => {
       fixtureEl.innerHTML = '<div class="vector-map"></div>'
 

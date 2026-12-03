@@ -156,6 +156,15 @@ describe('Clipboard', () => {
       expect(Clipboard.getInstance(trigger())).toBeNull()
       expect(hidden(feedback())).toBe(false)
     })
+
+    it('should not touch the element when it is disposed while the text is being written', async () => {
+      const instance = new Clipboard(trigger())
+      const copying = instance.copy()
+      instance.dispose()
+
+      await expect(copying).resolves.toBeUndefined()
+      expect(hidden(feedback())).toBe(true)
+    })
   })
 
   describe('text sources', () => {

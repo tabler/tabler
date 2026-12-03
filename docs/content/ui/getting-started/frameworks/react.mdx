@@ -3,6 +3,7 @@ title: React
 order: 2
 summary: Set up Tabler in React and build a first working page.
 description: Install Tabler in React - import the CSS and JS from the @tabler/core package and render a minimal page layout with a Tabler card.
+related: [/ui/getting-started/frameworks/nextjs, /icons/libraries/react]
 icon: brand-react
 seoDescription: Install `@tabler/core`, import CSS and JS in React, and render a minimal page layout with a Tabler card.
 ---
@@ -11,9 +12,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-React components render standard HTML, so Tabler slots in as the styling layer: you write JSX with Tabler classes and `@tabler/core` provides the CSS. JavaScript is only needed for interactive components such as dropdowns, modals, and tooltips.
+React components render standard HTML, so Tabler works as the styling layer. You write JSX with Tabler classes, and `@tabler/core` provides the CSS. JavaScript is only needed for interactive components such as dropdowns, modals, and tooltips.
 
-This guide uses a standard Vite-based React setup. You will install `@tabler/core`, import its CSS and JS in your entry file, and render a first page with a Tabler card.
+This guide uses a standard Vite-based React setup. You'll install `@tabler/core`, import its CSS and JS in your entry file, and render a first page with a Tabler card.
 
 ## Setup
 
@@ -37,40 +38,50 @@ Import Tabler CSS once in your React entry file (`src/main.jsx`):
 import '@tabler/core/dist/css/tabler.min.css'
 ```
 
-For full theme customization, import SCSS sources instead:
+To change Sass variables, compile the SCSS sources instead:
 
 ```scss
 @use '@tabler/core/scss/tabler';
 ```
 
+Sass alone writes custom properties without the `--tblr-` prefix, so you also need a PostCSS step. [Customize with Sass](/ui/getting-started/customize#customize-with-sass) shows how to set it up.
+
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Import it once in `src/main.jsx`:
+Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Import the package once in `src/main.jsx`:
 
 ```jsx
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
-React-specific note: do not initialize DOM-based behavior during render. Use `useEffect`:
+With a bundler, `@tabler/core` points to the ES module build (`dist/js/tabler.esm.js`). Import Tabler's JavaScript from this one entry point only. Don't also import `dist/js/tabler.min.js`, because that loads a second copy, and every toggle then reacts twice.
+
+The script sets up tooltips, popovers, dropdowns and the Tabler plugins for the markup that exists when it runs. React renders its markup later, so call `init()` after a component mounts, and `dispose()` before it unmounts. Do both in `useEffect`, not during render:
 
 ```jsx
-import { useEffect } from 'react'
-import { Tooltip } from '@tabler/core'
+import { useEffect, useRef } from 'react'
+import { init, dispose } from '@tabler/core'
 
 export function TooltipExample() {
+  const ref = useRef(null)
+
   useEffect(() => {
-    // Run DOM initialization only after the component is mounted.
-    const elements = document.querySelectorAll('[data-bs-toggle="tooltip"]')
-    elements.forEach((element) => new Tooltip(element))
+    const root = ref.current
+    init(root)
+    return () => dispose(root)
   }, [])
 
   return (
-    <button data-bs-toggle="tooltip" title="Example">
-      Hover me
-    </button>
+    <div ref={ref}>
+      <button className="btn" data-bs-toggle="tooltip" title="Example">
+        Hover me
+      </button>
+    </div>
   )
 }
 ```
+
+`init()` only sets up elements that don't have an instance yet, so calling it again is safe. See [Markup added after page load](/ui/getting-started/installation#markup-added-after-page-load) for what it covers.
 
 ### Minimal working example
 
@@ -80,7 +91,7 @@ Create a simple `src/main.jsx` that loads Tabler assets and renders the app:
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 import App from './App.jsx'
 
 ReactDOM.createRoot(document.getElementById('root')).render(

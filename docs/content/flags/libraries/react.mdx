@@ -1,12 +1,13 @@
 ---
 title: React
 description: Add Tabler country flags to React apps with the official tree-shakable package. Render over 300 flags as components in four visual styles.
+related: [/flags/css, /icons/libraries/react, /payments/libraries/react]
 summary: Tabler Flags for React offers country flags as tree-shakable components, so you can use them the same way as any other React component.
 ---
 
 import TabsPackage from '@components/TabsPackage.astro'
 
-This is an alternative to the [CSS flags plugin](/flags/css) for React projects: instead of adding `flag`/`flag-country-*` classes to a `<span>`, you render a real React component. This gives you type-checked props, no separate CSS file to load, and tree-shaking - a page that only uses `FlagPoland` doesn't ship the SVG markup for the other 300 flags.
+`@tabler/flags-react` is an alternative to the [CSS flags plugin](/flags/css) for React projects: instead of adding `flag`/`flag-country-*` classes to a `<span>`, you render a real React component. This gives you type-checked props, no separate CSS file to load, and tree-shaking - a page that only uses `FlagPoland` doesn't ship the SVG markup for the other 300 flags.
 
 This package is pre-1.0: the API may still change before a 1.0 release.
 
@@ -28,13 +29,13 @@ function Language() {
 }
 ```
 
-This works well when you know exactly which flags you want to show, and you write their names directly in your code - for example a fixed list of the languages your app supports.
+Importing components by name works well when you know exactly which flags you want to show, and you write their names directly in your code - for example a fixed list of the languages your app supports.
 
 ### Rendering a flag by name at runtime
 
 Sometimes the country isn't known ahead of time in your source code - for example, it's a country code coming from an API response, a user profile or a CMS field.
 
-For this case, use the `Flag` component instead: pass the flag's slug or its lowercase ISO code as a `name` prop and it renders the right flag for you. The package also exports `flagsList`, an array of every slug, which is handy for a country select:
+For this case, use the `Flag` component instead: pass the flag's slug or its lowercase ISO code as a `name` prop and it renders the right flag for you. The package also exports `flagsList`, an array of every slug:
 
 ```jsx
 import { Flag, flagsList } from '@tabler/flags-react';
@@ -63,7 +64,7 @@ Both the named flag components (`FlagPoland`, `FlagPL`, ...) and the dynamic `Fl
 
 ### `variant`
 
-Every flag ships in four pre-baked visual styles. `rounded` is the default and matches the [CSS plugin](/flags/css): rounded corners and a thin inset border. `plain` is the bare flag, for when you draw your own frame. `gradient` and `shiny` add a soft shading on top of the flag. You choose explicitly; there is no automatic switch between them:
+Every flag ships in four visual styles. `rounded` is the default and matches the [CSS plugin](/flags/css): rounded corners and a thin inset border. `plain` is the bare flag, for when you draw your own frame. `gradient` and `shiny` add a soft shading on top of the flag. You choose explicitly; there is no automatic switch between them:
 
 ```jsx
 <FlagPoland variant="rounded" />  {/* default, like the CSS plugin */}
@@ -74,7 +75,7 @@ Every flag ships in four pre-baked visual styles. `rounded` is the default and m
 
 ### `size`
 
-Sets the rendered SVG **height**, in pixels. The width is calculated for you from the flag's fixed 5:4 aspect ratio (`width = size * 1.25`, rounded to 2 decimals), so a flag never looks stretched or squashed no matter what size you pick:
+Sets the rendered SVG **height**, in pixels. The width is calculated for you from the flag's fixed 5:4 aspect ratio (`width = size * 1.25`, rounded to 2 decimals):
 
 ```jsx
 <FlagPoland size={24} /> {/* 24px tall, 30px wide (the default) */}
@@ -95,11 +96,11 @@ Adds an accessible `<title>` element as the first child inside the SVG, which sc
 <FlagPoland title="Poland" />
 ```
 
-See the [Accessibility](/flags/css#accessibility) section on the CSS plugin page for concrete guidance on when a flag needs this and when it should stay `aria-hidden` instead.
+See the [Accessibility](/flags/css#accessibility) section on the CSS plugin page for guidance on when a flag needs this and when it should stay `aria-hidden` instead.
 
 ### Everything else
 
-Any other prop you pass - `className`, `onClick`, `style`, `data-*`, `aria-*`, and so on - is forwarded as-is to the root `<svg>` element, exactly like it would be on a plain HTML element:
+Any other prop you pass - `className`, `onClick`, `style`, `data-*`, `aria-*`, and so on - is forwarded as-is to the root `<svg>` element:
 
 ```jsx
 <FlagPoland className="rounded shadow-sm" onClick={() => selectCountry('pl')} data-testid="flag-pl" />

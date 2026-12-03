@@ -7,7 +7,7 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
 
@@ -113,6 +113,19 @@ const clampSpan = (min: number, max: number): number => {
   return span === 0 ? 1 : span
 }
 
+// An empty entry is a gap in the data, not a zero.
+const toNumbers = (list: unknown[]): number[] =>
+  list
+    .filter((value) => value !== null && !(typeof value === 'string' && value.trim() === ''))
+    .map(Number)
+    .filter(Number.isFinite)
+
+// As many bars as there are values always fit: a gap is never wider than a bar.
+const barLayout = (width: number, barGap: number, count: number): { barWidth: number; gap: number } => {
+  const gap = count > 1 ? Math.min(barGap, width / (2 * count - 1)) : 0
+  return { barWidth: (width - gap * (count - 1)) / count, gap }
+}
+
 // Accepts "3,4,2" as well as a JSON array literal "[3,4,2]".
 const parseNumberList = (input: unknown): number[] => {
   const raw = typeof input === 'string' ? input.trim() : ''
@@ -123,21 +136,18 @@ const parseNumberList = (input: unknown): number[] => {
   if (raw.startsWith('[')) {
     try {
       const arr = JSON.parse(raw) as unknown
-      return Array.isArray(arr) ? arr.map(Number).filter(Number.isFinite) : []
+      return Array.isArray(arr) ? toNumbers(arr as unknown[]) : []
     } catch {
       return []
     }
   }
 
-  return raw
-    .split(',')
-    .map((value) => Number(value.trim()))
-    .filter(Number.isFinite)
+  return toNumbers(raw.split(','))
 }
 
 const toValues = (input: unknown): number[] => {
   if (Array.isArray(input)) {
-    return input.map(Number).filter(Number.isFinite)
+    return toNumbers(input as unknown[])
   }
 
   if (typeof input === 'number') {
@@ -497,8 +507,7 @@ class Sparkline extends BaseComponent {
     const { min, span } = rangeOf(cfg.values, cfg.min, cfg.max, 0, ...(cfg.threshold === null ? [] : [cfg.threshold]))
     const yOf = (value: number): number => cfg.height - ((value - min) / span) * cfg.height
 
-    const count = cfg.values.length
-    const barWidth = (cfg.width - cfg.barGap * (count - 1)) / count
+    const { barWidth, gap } = barLayout(cfg.width, cfg.barGap, cfg.values.length)
     // Bars grow from the zero line: upwards for positive values, downwards
     // (in the "negative" color) for negative ones. With no negative values the
     // zero line is the bottom edge; otherwise it is drawn as a hairline.
@@ -523,7 +532,7 @@ class Sparkline extends BaseComponent {
       const below = cfg.threshold === null ? value < 0 : value < cfg.threshold
       const bar = svgEl('rect')
       setAttr(bar, {
-        x: i * (barWidth + cfg.barGap),
+        x: i * (barWidth + gap),
         y: top,
         width: barWidth,
         height: bottom - top,
@@ -542,8 +551,7 @@ class Sparkline extends BaseComponent {
     const cfg = this._config
     const svg = this._createSvg()
 
-    const count = cfg.values.length
-    const barWidth = (cfg.width - cfg.barGap * (count - 1)) / count
+    const { barWidth, gap } = barLayout(cfg.width, cfg.barGap, cfg.values.length)
     const zeroY = cfg.height / 2
     const tick = Math.min(2, zeroY)
 
@@ -553,7 +561,7 @@ class Sparkline extends BaseComponent {
       const bar = svgEl('rect')
       const attrs = value > 0 ? { y: 0, height: zeroY, fill: 'stroke' } : value < 0 ? { y: zeroY, height: zeroY, fill: 'negative' } : { y: zeroY - tick / 2, height: tick, fill: 'track' }
       setAttr(bar, {
-        x: i * (barWidth + cfg.barGap),
+        x: i * (barWidth + gap),
         y: attrs.y,
         width: barWidth,
         height: attrs.height,
@@ -613,7 +621,7 @@ class Sparkline extends BaseComponent {
  */
 
 // js-docs-start sparkline-init
-initAll(SELECTOR_DATA_TOGGLE, Sparkline)
+registerPlugin(Sparkline, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end sparkline-init
 
 export default Sparkline

@@ -1,5 +1,47 @@
 # @tabler/preview
 
+## 1.8.1
+
+### Patch Changes
+
+- 25bcf43: Fixed the `navbar` theme parameter being removed from page urls sent to analytics.
+- 3d23f40: Fixed the Documentation link in the Help menu and added links on the Tabler Emails and Introduction docs pages.
+
+## 1.8.0
+
+### Minor Changes
+
+- e1c3e58: Added Banner component: a `.banner` strip above the navbar that stays closed with `data-bs-banner-id`.
+- e1c3e58: Added the shopping cart demo page with a quantity stepper per line and an order summary.
+- e1c3e58: Added Code block component: `.code-block` with a header, copy button, line numbers, highlighted lines and a max height variant.
+- 9adec1e: Added a Color contrast page that shows the WCAG contrast ratio of every color pairing in light and dark mode.
+- e1c3e58: Added Combobox component for `<select>` and markup, with `.combobox-toggle`, tags, search, and a demo page.
+- e1c3e58: Added a delete repository modal with typed confirmation to the modals preview page.
+- e1c3e58: Added a native `Dropzone` plugin (`data-bs-toggle="dropzone"`) with a file list and optional upload, replacing Dropzone.js.
+- e1c3e58: Added File icon component: `.file-icon` draws a sheet with the format from `data-type` on a colored label.
+- e1c3e58: Added `.grid-bento` and `.g-row-*` classes for bento grid layouts, with a demo page and docs.
+- e1c3e58: Added the Inline code demo page with `code` in text colors, links, colored surfaces and alerts.
+- e1c3e58: Added a native `InputMask` with number and date types, `tokens` and `data-mask-ranges`, so IMask is no longer needed.
+- e1c3e58: Added Phone input component: a `type="tel"` field with a country picker built on the Combobox, with flags and dial codes.
+- e1c3e58: Added stacked modals: a modal with `data-bs-stacked="true"` opens on top of the open modal instead of replacing it.
+- e1c3e58: Added the `Toggler` plugin, which toggles a class or an attribute on click with `data-bs-toggle="toggler"`.
+- e1c3e58: Added a weekly metrics comparison card with a change column to the tables preview page.
+
+### Patch Changes
+
+- e1c3e58: Updated the homepage to show a Tabler All Package banner instead of the sponsor card.
+- 65ffe81: Updated `astro` to 7.4.12, `@astrojs/mdx` to 8.1.6 and `@astrojs/vercel` to 11.0.22.
+- e1c3e58: Updated `pre` and `.code-block` to a light surface in light mode and removed the `.code-block` header fill and bottom margin.
+- e1c3e58: Updated card headers, table headers, modal footer and other neutral backgrounds to use the `--tblr-fill-*` tokens.
+- e1c3e58: Fixed the missing switch knob and check mark in the card footer examples on the cards page.
+- e1c3e58: Added a Tabler Flags docs section with `@tabler/flags-*` library pages; `/ui/plugins/flags` now redirects to `/flags/css`.
+- e1c3e58: Updated the navbar notifications dropdown with avatars, timestamps, unread dots, day groups and a scrollable list.
+- 8bc045e: Added `Cache-Control` headers for the static files of the Vercel preview deployment (`/static`, `/dist`, `/preview`).
+- e1c3e58: Removed the All Elements page (`all-elements.html`) and its menu entry from the preview.
+- e1c3e58: Added `SelectAll` plugin for selectable tables and lists, and `.selection-toolbar` for bulk actions on selected rows.
+- d0c2608: Updated Tabler Illustrations to v1.19.0 with 5 new illustrations.
+- e1c3e58: Updated Tabler Icons to v3.55.0.
+
 ## 1.7.5
 
 ### Patch Changes

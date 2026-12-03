@@ -7,7 +7,7 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
 
@@ -105,9 +105,8 @@ const coerceOptions = (options: Record<string, unknown>): Record<string, unknown
   return result
 }
 
-// Strips thousands separators, currency symbols and other non-numeric
-// characters, so formatted targets like "1,234", "1 234" or "$99.5" parse.
-// A `time` value like "3:28" is read as minutes.
+// Reads the first number of a formatted target, so "1,234", "1 234", "$99.5"
+// and "24/7" (24) parse. A `time` value like "3:28" is read as minutes.
 const parseValue = (input: string | number, { format, separator, decimal }: Pick<ComponentConfig, 'format' | 'separator' | 'decimal'>): number => {
   if (typeof input === 'number') {
     return input
@@ -116,8 +115,13 @@ const parseValue = (input: string | number, { format, separator, decimal }: Pick
   if (format === 'time') {
     // Anchored and bounded on purpose: an unanchored `\d+` would scan from
     // every position of a long digit string.
-    const match = /^\D{0,32}(\d{1,4}):(\d{1,2})/.exec(input)
-    return match ? Number(match[1]) * 60 + Number(match[2]) : Number.NaN
+    const match = /^(\D{0,32})(\d{1,4}):(\d{1,2})/.exec(input)
+    if (!match) {
+      return Number.NaN
+    }
+
+    const minutes = Number(match[2]) * 60 + Number(match[3])
+    return match[1].trimEnd().endsWith('-') ? -minutes : minutes
   }
 
   let text = separator ? input.split(separator).join('') : input
@@ -125,7 +129,17 @@ const parseValue = (input: string | number, { format, separator, decimal }: Pick
     text = text.split(decimal).join('.')
   }
 
-  return Number.parseFloat(text.replace(/[^0-9.-]/g, ''))
+  const digit = text.search(/\d/)
+  if (digit === -1) {
+    return Number.NaN
+  }
+
+  const start = text[digit - 1] === '.' ? digit - 1 : digit
+  const run = /[\d\s.]*/y
+  run.lastIndex = start
+  const number = run.exec(text)![0].replace(/\s/g, '')
+
+  return Number.parseFloat((text.slice(0, start).includes('-') ? '-' : '') + number)
 }
 
 // easeOutExpo, the same curve countUp.js used
@@ -361,7 +375,7 @@ class CountUp extends BaseComponent {
  */
 
 // js-docs-start countup-init
-initAll(SELECTOR_DATA_COUNTUP, CountUp)
+registerPlugin(CountUp, { selector: SELECTOR_DATA_COUNTUP })
 // js-docs-end countup-init
 
 export default CountUp

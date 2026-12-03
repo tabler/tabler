@@ -53,8 +53,6 @@ import Example from '@components/Example.astro';
 
 Use the `h1` to `h6` tags for headings. `h1` is the top level and `h6` the lowest, and the size follows the level. `h5` and `h6` share the smallest size, 12px, because a heading below that stops reading as a heading.
 
-Below are examples of headings with different levels:
-
 <Example>
 <h1>H1 Heading</h1>
 <h2>H2 Heading</h2>
@@ -153,8 +151,6 @@ Add the `lead` class to the opening paragraph of a section. In Tabler it does no
 
 HTML has elements for different kinds of inline text: emphasis, deleted or inserted text, abbreviations, code and more. Tabler styles all of them.
 
-Here are examples of semantic text elements:
-
 <Example>
 <div><abbr title="Internationalization">I18N</abbr></div>
 <div><strong>Bold</strong></div>
@@ -221,7 +217,7 @@ Tabler doesn't restrict the character set. Text in Asian, African and Middle Eas
 
 ## Text transform
 
-Transform the content of components with text capitalization classes.
+Change the case of text with the text transform classes.
 
 <Example>
 <p class="text-lowercase">Lowercased text.</p>
@@ -237,6 +233,24 @@ Transform the content of components with text capitalization classes.
 <h3 class="text-balance" style="max-width: 24rem">A heading that wraps onto two lines of almost the same length</h3>
 <p class="text-pretty" style="max-width: 24rem">A paragraph with pretty wrapping avoids leaving a single short word alone on the last line.</p>
 </Example>
+
+## Text truncation
+
+`text-truncate` keeps the text on one line and ends it with an ellipsis. The element has to be `block` or `inline-block`.
+
+`text-truncate-2`, `text-truncate-3`, `text-truncate-4` and `text-truncate-5` let the text wrap and cut it after that many lines. Use them for descriptions in cards and lists, so items of different length keep the same height.
+
+<Example>
+<div style="max-width: 24rem">
+  <p class="text-truncate">One line: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+  <p class="text-truncate-2">Two lines: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+  <p class="text-truncate-3">Three lines: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.</p>
+</div>
+</Example>
+
+The cut text stays in the page, so screen readers and in-page search still find all of it. Give the user a way to read the full text, for example a link to the details page.
+
+Change the list of classes with the `$text-truncate-lines` Sass variable.
 
 ## Letter spacing
 
@@ -285,11 +299,11 @@ The `.link-underline`, `.link-underline-{color}`, `.link-underline-opacity-*` an
 
 Control the font smoothing of an element.
 
-Use the `.antialiased` utility to render text using subpixel antialiasing or use the `.subpixel-antialiased` utility to remove antialiasing.
+`.antialiased` renders text with grayscale antialiasing. `.subpixel-antialiased` switches back to the browser's default subpixel smoothing.
 
 <Example>
-<div class="antialiased">Text with antialiasing</div>
-<div class="subpixel-antialiased">Text without antialiasing</div>
+<div class="antialiased">Text with grayscale antialiasing</div>
+<div class="subpixel-antialiased">Text with subpixel antialiasing</div>
 </Example>
 
 ## Keyboard input

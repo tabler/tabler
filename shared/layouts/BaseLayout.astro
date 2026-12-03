@@ -288,6 +288,8 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
           window.history.pushState({}, '', url)
         })
 
+        document.addEventListener('tabler:theme-change', checkItems)
+
         checkItems()
       })
     </script>

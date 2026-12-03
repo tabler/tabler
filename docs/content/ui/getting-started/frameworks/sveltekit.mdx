@@ -3,6 +3,7 @@ title: SvelteKit
 order: 10
 summary: Set up Tabler in SvelteKit and build a first working page.
 description: Install Tabler in SvelteKit - import the CSS, load the JS on the client, and render a minimal page layout with a Tabler card.
+related: [/ui/getting-started/installation, /icons/libraries/svelte]
 icon: brand-svelte
 seoDescription: Install `@tabler/core`, import CSS and optional JS in SvelteKit, and render a minimal page layout with a Tabler card.
 ---
@@ -11,9 +12,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Svelte components compile to plain HTML and Tabler provides the styling on top. The only SvelteKit-specific step is loading `tabler.min.js` on the client, since pages render on the server first.
+Svelte components compile to plain HTML, and Tabler provides the styling on top. The only SvelteKit-specific step is loading `tabler.min.js` on the client, since pages render on the server first.
 
-You will install `@tabler/core`, import its CSS globally, load the JavaScript from `onMount`, and render a first page with a Tabler card.
+You'll install `@tabler/core`, import its CSS globally, load the JavaScript from `onMount`, and render a first page with a Tabler card.
 
 ## Setup
 
@@ -37,11 +38,13 @@ Import Tabler CSS once in your global stylesheet (`src/app.css`):
 @import '@tabler/core/dist/css/tabler.min.css';
 ```
 
-For full theme customization, import SCSS sources instead:
+To change Sass variables, compile the SCSS sources instead:
 
 ```scss
 @use '@tabler/core/scss/tabler';
 ```
+
+Sass alone writes custom properties without the `--tblr-` prefix, so you also need a PostCSS step. [Customize with Sass](/ui/getting-started/customize#customize-with-sass) shows how to set it up.
 
 ### Import and initialize JavaScript
 
@@ -58,7 +61,7 @@ In SvelteKit, load `tabler.min.js` only on the client. `onMount` runs only in th
 </script>
 ```
 
-SvelteKit-specific note: `tabler.min.js` accesses `document`, so importing it during SSR can cause `document is not defined`.
+`tabler.min.js` accesses `document`, so importing it during SSR can cause `document is not defined`.
 
 ### Minimal working example
 

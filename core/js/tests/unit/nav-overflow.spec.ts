@@ -79,6 +79,13 @@ describe('NavOverflow', () => {
       expect(() => new NavOverflow(wrapper())).toThrowError(TypeError)
     })
 
+    it('should not leave an instance behind when the constructor throws', () => {
+      fixtureEl.innerHTML = '<div class="nav-overflow"></div>'
+
+      expect(() => new NavOverflow(wrapper())).toThrowError(TypeError)
+      expect(NavOverflow.getInstance(wrapper())).toBeNull()
+    })
+
     it('should add the wrapper and initialized classes', () => {
       fixtureEl.innerHTML = nav(1000, links(3)).replace('class="nav-overflow"', '')
 
