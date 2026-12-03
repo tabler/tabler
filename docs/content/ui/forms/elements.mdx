@@ -2,7 +2,6 @@
 title: Elements
 seoTitle: Form elements
 summary: Inputs, selects, textareas, checkboxes, radios and switches, with their sizes, states and the input group add-ons.
-docs-libs: [nouislider]
 description: Styled inputs, selects, checkboxes and radios, with states, sizes and layout options.
 order: 1
 related: [/ui/forms/validation, /ui/forms/helpers, /ui/forms/fieldset, /ui/plugins/date-picker, /ui/plugins/advanced-select]
@@ -357,7 +356,7 @@ Add a [range slider](/ui/plugins/range-slider) to let users set a value or a ran
 The track and the thumb read `--tblr-range-*` custom properties on `.form-range`: `--tblr-range-track-height`, `--tblr-range-track-bg`, `--tblr-range-thumb-width`, `--tblr-range-thumb-bg`, `--tblr-range-thumb-border` and the rest of the `track-*` and `thumb-*` set.
 
 <Example column>
-<div class="mb-3"> <label class="form-label">Range input</label> <input type="range" class="form-range mb-2" value="40" min="0" max="100" step="10" /> <div class="form-range mb-2 text-green" id="range-color"></div> </div> <script is:inline set:html={`document.addEventListener("DOMContentLoaded", function () { window.noUiSlider && noUiSlider.create(document.getElementById("range-color"), { start: 40, connect: [true, false], step: 10, range: { min: 0, max: 100, }, }); });`} />
+<div class="mb-3"> <label class="form-label">Range input</label> <input type="range" class="form-range mb-2" value="40" min="0" max="100" step="10" aria-label="Default range" /> <div class="range-slider" data-bs-toggle="range-slider" style="--tblr-range-slider-thumb-bg: var(--tblr-green)"> <input type="range" class="form-range" value="40" min="0" max="100" step="10" aria-label="Colored range" /> </div> </div>
 </Example>
 
 ## Input group
