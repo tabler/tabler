@@ -41,6 +41,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'autosize': { markup: '<textarea data-bs-toggle="autosize"></textarea>', element: 'textarea' },
   'banner': { markup: '<div class="banner"><button type="button" data-bs-dismiss="banner"></button></div>', element: '.banner' },
   'clipboard': { markup: '<input id="api-key" value="key"><button type="button" data-bs-toggle="clipboard" data-bs-target="#api-key">Copy</button>', element: 'button' },
+  'colorpicker': { markup: '<div class="colorpicker"><input type="text" class="form-control" data-bs-toggle="colorpicker" value="#066fd1"></div>', element: 'input', exercise: call('show') },
   'combobox': {
     markup: '<form><button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox"><span class="combobox-value"></span></button><div class="dropdown-menu"><button class="dropdown-item" type="button" data-bs-value="a">Alpha</button></div></form>',
     element: '[data-bs-toggle="combobox"]',

@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'sass:map';
 @use 'sass:meta';
 @use 'border-radius' as *;
 @use 'box-shadow' as *;
@@ -10,6 +11,13 @@
 @use 'breakpoints' as *;
 // This mixin uses an `if()` technique to be compatible with Dart Sass
 // See https://github.com/sass/sass/issues/1873#issuecomment-152293725 for more details
+
+@function validation-icon($state, $icon) {
+  @if map.has-key($form-validation-states, $state) and map.get($form-validation-states, $state, 'icon') == $icon {
+    @return var(--form-feedback-icon-#{$state});
+  }
+  @return escape-svg($icon);
+}
 
 @mixin form-validation-state-selector($state) {
   @if ($state == 'valid' or $state == 'invalid') {
@@ -72,7 +80,7 @@
 
       @if $enable-validation-icons {
         padding-inline-end: $input-height-inner;
-        background-image: escape-svg($icon);
+        background-image: validation-icon($state, $icon);
         background-repeat: no-repeat;
         background-position: right $input-height-inner-quarter center;
         background-size: $input-height-inner-half $input-height-inner-half;
@@ -104,7 +112,7 @@
       @if $enable-validation-icons {
         &:not([multiple]):not([size]),
         &:not([multiple])[size='1'] {
-          --form-select-bg-icon: #{escape-svg($icon)};
+          --form-select-bg-icon: #{validation-icon($state, $icon)};
           // The icon starts at `--control-select-indicator-padding`, so the default
           // room reserves that, the icon and one padding, for every size modifier.
           // A custom icon position or a keyword icon size keeps the Sass value.
