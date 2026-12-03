@@ -1,7 +1,7 @@
 ---
 title: Status
-summary: A status dot is particularly useful when you want to make an interface element more noticeable in limited space.
-description: Highlight the state of an element with a small status badge. Add colors, dots, and animations to make statuses easy to scan.
+summary: A status is a small colored label that shows the state of an element in limited space.
+description: Show the state of an element with a small status label. Add colors, dots, and animations.
 related: [/ui/components/badge]
 source: core/scss/ui/_status.scss
 css-vars: status
@@ -32,7 +32,7 @@ import Example from '@components/Example.astro';
 
 ## Default markup
 
-Use the default status to notify users about the status of a component or page, helping them avoid confusion. Full list of available colors can be found in the [Colors](/ui/base/colors) section.
+Use the default status to show the state of a component or page. See [Colors](/ui/base/colors) for the full list of colors.
 
 <Example centered>
 <span class="status status-blue">Blue</span>
@@ -52,7 +52,7 @@ Use the default status to notify users about the status of a component or page, 
 
 ## Status with dot
 
-You can add a dot to the status to make it more noticeable. To do this, use the `.status-dot` element inside the `.status` element.
+Put a `.status-dot` element inside the `.status` element to add a dot.
 
 <Example centered>
 <span class="status status-blue"> <span class="status-dot"></span> Blue </span>
@@ -71,7 +71,7 @@ You can add a dot to the status to make it more noticeable. To do this, use the 
 
 ### Animated dot
 
-You can also animate the dot to make it more noticeable. To do this, add a `.status-dot-animated` class to the `.status-dot` element.
+Add the `.status-dot-animated` class to the `.status-dot` element to make the dot pulse.
 
 <Example centered>
 <span class="status status-blue"> <span class="status-dot status-dot-animated"></span> Blue </span>
@@ -90,7 +90,7 @@ You can also animate the dot to make it more noticeable. To do this, add a `.sta
 
 ## Lite status
 
-Use the lite status to make the status less noticeable. To do this, add a `.status-lite` class to the `.status` element.
+Add the `.status-lite` class to the `.status` element for a quieter status with a transparent background.
 
 <Example centered>
 <span class="status status-blue status-lite"> <span class="status-dot"></span> Blue </span>
@@ -109,7 +109,7 @@ Use the lite status to make the status less noticeable. To do this, add a `.stat
 
 ## Status dots
 
-If you need only dot status, you can use the `.status-dot` class.
+Use the `.status-dot` class on its own for a dot without a label.
 
 <Example centered>
 <span class="status-dot status-blue"></span>
@@ -126,7 +126,7 @@ If you need only dot status, you can use the `.status-dot` class.
 <span class="status-dot status-cyan"></span>
 </Example>
 
-The dots can also be animated. To do this, add the `.status-dot-animated` class.
+Add the `.status-dot-animated` class to animate the dot.
 
 ```html
 <span class="status-dot status-dot-animated status-blue"></span>
@@ -151,7 +151,7 @@ The animated status dots can be used in the same way as the regular status dots.
 
 ## Status indicator
 
-Use the status indicator to show the status of a component or page. The status indicator can be animated. To do this, also add the `.status-indicator-animated` class.
+A status indicator is a larger marker that you use on its own. Add the `.status-indicator-animated` class to animate it.
 
 <Example centered>
 <span class="status-indicator status-blue status-indicator-animated">
@@ -220,5 +220,5 @@ Use the status indicator to show the status of a component or page. The status i
 
 - A status dot is decoration. The state has to be in text next to it - a screen reader ignores a colored circle, and so does anyone who cannot tell the colors apart.
 - Do not use red and green alone to separate "down" from "up". Pair the color with a word, an icon, or a shape.
-- An animated dot repeats forever. Keep it for a state that really is live, and respect `prefers-reduced-motion` in your own CSS if you add more motion.
+- An animated dot repeats forever. Keep it for a state that is live, and respect `prefers-reduced-motion` in your own CSS if you add more motion.
 - When a status changes while the page is open, announce it from a live region elsewhere rather than making the dot itself one.

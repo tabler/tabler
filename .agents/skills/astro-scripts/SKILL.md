@@ -103,7 +103,7 @@ window.tabler_rating[ratingKey] = new StarRating(ratingSelector, { … })
 The library itself is not imported — it is a global loaded from `libs.json`:
 
 1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `head`); add an entry if it is missing.
-2. Preview pages declare it on the layout: `pageLibs={['nouislider', 'tom-select']}` on `DefaultLayout` / `BaseLayout`.
+2. Preview pages declare it on the layout: `pageLibs={['vanilla-calendar-pro', 'tom-select']}` on `DefaultLayout` / `BaseLayout`.
 3. Docs pages declare it in front matter: `docs-libs: apexcharts` (and `css-plugins:` for extra `tabler-*.css`).
 
 A component that silently assumes a global is a broken page whenever someone forgets the prop — say which lib it needs in a frontmatter comment and in the docs page.

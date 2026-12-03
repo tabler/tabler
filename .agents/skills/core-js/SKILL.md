@@ -48,16 +48,30 @@ switchesTriggerList.map(function (switchTriggerEl: HTMLElement) {
 // js-docs-end switch-icon-init
 ```
 
-- The attribute API stays `data-bs-*`. Renaming it to `data-tblr-*` is a breaking change held for 2.0 — do not start it here.
+- Every attribute a module reads must also work with the `data-tblr-*` prefix. See section 4.
 - Keep the accessible state in sync with the class (`aria-pressed`, `aria-expanded`), as above.
 - A new module must be imported from `js/tabler.ts`, or it never ships.
 - There is no shared colour helper: demo charts resolve `--tblr-*` colours to hex in `shared/components/demo/Chart.astro`.
 
-## 4. Docs markers
+## 4. `data-bs-*` and the `data-tblr-*` alias
+
+Since 1.5 every attribute a user writes works with both prefixes: `data-bs-toggle="modal"` and `data-tblr-toggle="modal"` do the same. Markup, examples and docs keep `data-bs-*`. Switching the markup and removing `data-bs-*` waits for 2.0, so never drop the `bs` spelling.
+
+Each module carries the alias itself; nothing adds it for you. When you add or change an attribute:
+
+- **Options and config**: read them through `Manipulator.getDataAttribute(s)` or `Config._mergeConfigObj`. They check `tblr` first, then `bs`.
+- **Targets**: use `SelectorEngine.getElementFromSelector`. It reads `data-tblr-target`, then `data-bs-target`.
+- **Selectors**: write both spellings, `'[data-bs-toggle="name"], [data-tblr-toggle="name"]'`. Inside a compound selector use `:is()`: `.dropdown-item:is([data-bs-value], [data-tblr-value])`. This covers `registerPlugin`, `eventActionOnPlugin`, `closest`, `matches` and delegated `EventHandler.on` selectors.
+- **Direct reads**: `getAttribute` and `dataset.bsX` see one prefix only. Read the `tblr` spelling first, then `bs`, the same order as `Manipulator`.
+- **Writes**: attributes the JS sets on its own (`data-bs-popper`, `data-bs-strength`, `data-bs-original-title`, generated buttons) stay `data-bs-*`. The CSS keys on that spelling.
+- **`<html>` settings** (`data-bs-theme`, `-layout`, `-sidebar`, `-navbar-*`) are `data-bs-*` only. Do not add an alias there without a decision.
+- **Test**: add a case that builds the markup with `data-tblr-*` and checks that the instance is created and works (see `data-toggle-init.spec.ts`, `combobox.spec.ts`).
+
+## 5. Docs markers
 
 `js-docs-start <name>` / `js-docs-end <name>` mark the snippet a documentation page shows for that behaviour (`docs/components/CodeDocs.astro`, `docs/lib/llms.ts`). Keep the marked region self-contained and copy-pasteable, and check who references the name before renaming it.
 
-## 5. Tests
+## 6. Tests
 
 Tests run in a **real browser** — vitest browser mode with Playwright Chromium, not jsdom:
 
@@ -71,7 +85,7 @@ pnpm --filter @tabler/core test:js:coverage
 - `js/tests/visual/*.html` — pages for looking at a component by hand.
 - The first run needs Playwright's browser installed; if it fails on a missing binary, install it rather than switching the config to jsdom.
 
-## 6. Build and budget
+## 7. Build and budget
 
 `vite` builds each entry as a library in `es` + `umd` (`BASE_NAME` selects the entry), then terser produces the `.min` variants with source maps. Sizes are enforced:
 
@@ -88,10 +102,10 @@ pnpm run bundlewatch
 
 Prefer a small dependency-free implementation over pulling a package in: every kilobyte here lands on every Tabler page.
 
-## 7. Checklist
+## 8. Checklist
 
 - [ ] New module imported from `js/tabler.ts` (or deliberately kept out of the bundle)
-- [ ] `data-bs-*` attribute API unchanged; accessible state updated with the class
+- [ ] `data-bs-*` attribute API unchanged, and every new selector or attribute read also accepts `data-tblr-*`, with a test; accessible state updated with the class
 - [ ] No export, option or event removed or renamed, and no new throw on input that used to work (`backward-compat`)
 - [ ] Bootstrap-port changes stay close to upstream and come with a `js/tests/unit` spec
 - [ ] `js-docs-*` markers intact and self-contained

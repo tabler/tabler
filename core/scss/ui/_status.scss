@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
@@ -47,6 +48,7 @@
   // scss-docs-start status-css-vars
   --status-height: #{$status-height};
   --status-color: #{$text-secondary};
+  --status-text-color: var(--status-color);
   --status-padding-y: #{$status-padding-y};
   --status-padding-x: #{$status-padding-x};
   --status-gap: #{$status-gap};
@@ -61,7 +63,7 @@
   font-size: $font-size-base;
   font-weight: var(--font-weight-medium);
   line-height: 1;
-  color: var(--status-color);
+  color: var(--status-text-color);
   text-transform: none;
   letter-spacing: normal;
   background: color-transparent(var(--status-color), 0.1);
@@ -82,10 +84,23 @@
   border: var(--border-width) var(--border-style) var(--border-color) !important;
 }
 
+$status-shaded-selectors: ();
+
 @each $name, $color in map.merge($theme-colors, $social-colors) {
   .status-#{$name} {
     --status-color: var(--#{$name});
+    @if map.has-key($theme-colors, $name) and not has-runtime-text-shade($name) {
+      --status-text-color: var(--#{$name}-text);
+    }
   }
+
+  @if has-runtime-text-shade($name) {
+    $status-shaded-selectors: list.append($status-shaded-selectors, '.status-#{$name}', $separator: comma);
+  }
+}
+
+#{$status-shaded-selectors} {
+  --status-text-color: #{text-shade-css(var(--status-color))};
 }
 
 //
@@ -135,7 +150,7 @@
   width: var(--status-circle-size);
   height: var(--status-circle-size);
   margin: calc(var(--status-circle-size) / -2) 0 0 calc(var(--status-circle-size) / -2);
-  background: var(--status-color);
+  background: var(--status-indicator-color);
   @include border-radius(var(--border-radius-pill));
 
   &:nth-child(1) {

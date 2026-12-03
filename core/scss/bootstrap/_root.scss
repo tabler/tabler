@@ -19,7 +19,9 @@
   }
 
   @each $color, $value in $theme-colors {
-    --#{$color}: #{$value};
+    @if not map.has-key($colors, $color) or map.get($colors, $color) != $value {
+      --#{$color}: #{$value};
+    }
   }
 
   // $theme-colors-*-dark maps are only populated when $enable-dark-mode is true (see _maps.scss)
@@ -89,7 +91,7 @@
     --link-hover-decoration: #{$link-hover-decoration};
   }
 
-  // $code-color is itself light-dark(gray-600, gray-400); layout/_root.scss re-declares
+  // $code-color is currentColor; layout/_root.scss re-declares
   // --code-color afterwards and is the one that actually wins in the compiled cascade.
   --code-color: #{$code-color};
   --highlight-color: light-dark(#{$mark-color}, #{$mark-color-dark});
@@ -97,6 +99,7 @@
 
   // scss-docs-start root-border-var
   --border-width: #{$border-width};
+  --border-width-keyline: #{$border-width-keyline};
   --border-style: #{$border-style};
   --border-color: light-dark(#{$border-color}, #{$border-color-dark});
   --border-color-translucent: light-dark(#{$border-color-translucent}, #{$border-color-translucent-dark});
@@ -111,8 +114,10 @@
   // scss-docs-end root-border-var
 
   --box-shadow: #{$box-shadow};
+  --box-shadow-xs: #{$box-shadow-xs};
   --box-shadow-sm: #{$box-shadow-sm};
   --box-shadow-lg: #{$box-shadow-lg};
+  --box-shadow-xl: #{$box-shadow-xl};
   --box-shadow-inset: #{$box-shadow-inset};
 
   // Focus styles

@@ -4,6 +4,7 @@ import vercel from '@astrojs/vercel'
 import mdx from '@astrojs/mdx'
 import { satteri } from '@astrojs/markdown-satteri'
 import { unwrapJsxParagraphs } from './lib/satteri-unwrap-jsx-paragraphs.mjs'
+import { colorSwatches } from './lib/satteri-color-swatches.mjs'
 import { wrapTables } from './lib/satteri-wrap-tables.mjs'
 import { fileURLToPath } from 'node:url'
 import { copyAssets } from '../.build/copy-assets'
@@ -73,8 +74,9 @@ export default defineConfig({
         {
           // docs css built by this package's `css` and `watch:css` scripts
           // (both write here). Source is tmp-assets/
-          // (not public/) because copy-assets wipes public/ on every restart —
-          // anything a watcher writes straight into public/ is lost there.
+          // (not public/) because copy-assets removes from public/ whatever is not
+          // in this manifest on every restart — anything a watcher writes
+          // straight into public/ is lost there.
           from: path('./tmp-assets/css'),
           to: path('./public/css'),
           label: '@tabler/docs',
@@ -115,10 +117,11 @@ export default defineConfig({
     processor: satteri({
       features: { smartPunctuation: false },
       mdastPlugins: [unwrapJsxParagraphs],
-      hastPlugins: [wrapTables],
+      hastPlugins: [wrapTables, colorSwatches],
     }),
     shikiConfig: {
-      theme: 'github-dark',
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: false,
     },
   },
 })

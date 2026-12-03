@@ -8,11 +8,11 @@ related: [/ui/getting-started/customize, /ui/getting-started/color-modes]
 
 import CdnImportPlugin from '@components/CdnImportPlugin.astro';
 
-Every gray you see in Tabler - card backgrounds, borders, muted text, table stripes - is built from a `--tblr-gray-50` … `--tblr-gray-950` scale. By default that scale is the `neutral` palette. The `tabler-themes` stylesheet adds five more takes on the same scale - `slate`, `gray`, `zinc`, `stone`, and `mist` - so you can pick a cooler or warmer neutral without touching a single component's CSS.
+Every gray you see in Tabler - card backgrounds, borders, muted text, table stripes - is built from a `--tblr-gray-50` … `--tblr-gray-950` scale. By default that scale is the `neutral` palette. The `tabler-themes` stylesheet adds five more palettes for the same scale (`slate`, `gray`, `zinc`, `stone`, and `mist`), so you can switch to a cooler or warmer gray without changing component CSS.
 
 ## Installation
 
-This part of Tabler is distributed as a plugin, separate from the core `tabler.css` bundle. To enable it, include `tabler-themes.css` (or `tabler-themes.min.css`) in your page, alongside the core stylesheet:
+Include `tabler-themes.css` (or `tabler-themes.min.css`) after `tabler.css`:
 
 <CdnImportPlugin plugins={['themes']} />
 
@@ -90,4 +90,4 @@ Every selector matches two attributes: `data-bs-theme-base` (Bootstrap's namespa
 
 ## Accessibility
 
-Every built-in palette keeps roughly the same lightness steps as the default `neutral` scale, so switching `theme-base` doesn't break the contrast that Tabler's components already rely on between text, borders, and surfaces. If you build a custom palette instead (see above), check that your `50` and `950` shades still give enough contrast against white and black text - large lightness jumps between adjacent steps can make borders disappear or muted text unreadable.
+Every built-in palette keeps roughly the same lightness steps as the default `neutral` scale, so switching `theme-base` doesn't break the contrast that Tabler's components already rely on between text, borders, and surfaces. If you build a custom palette instead, as in [Customizing further](#customizing-further), check that your `50` and `950` shades still give enough contrast against white and black text - large lightness jumps between adjacent steps can make borders disappear or muted text unreadable.

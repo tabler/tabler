@@ -14,7 +14,6 @@ $enable-shadows: true !default;
 $enable-navbar-vertical: true !default;
 $enable-dark-mode: true !default;
 $enable-negative-margins: true !default;
-// $enable-rfs is declared in `_mixins.scss` (forwarded from rfs with `false !default`)
 $enable-cssgrid: true !default;
 $enable-rounded: true !default;
 $enable-transitions: true !default;
@@ -27,9 +26,6 @@ $enable-validation-icons: true !default;
 $enable-deprecation-messages: true !default;
 $enable-deprecated: true !default;
 $enable-important-utilities: true !default;
-
-// Escaped Characters
-// $escaped-characters moved to `_settings.scss`
 
 // Dark Mode
 $color-mode-type: data !default;
@@ -47,10 +43,8 @@ $gray-800: oklch(26.86% 0 0deg) !default; // #262626
 $gray-900: oklch(20.46% 0 0deg) !default; // #171717
 $gray-950: oklch(14.48% 0 0deg) !default; // #0a0a0a
 
-// $black and $white moved to `_settings.scss`
-
 $light: $gray-50 !default;
-$dark: $gray-800 !default;
+$dark: $gray-900 !default;
 
 $grays: (
   '100': $gray-100,
@@ -65,17 +59,17 @@ $grays: (
 ) !default;
 
 $blue: oklch(54.6% 0.1724 254.2deg) !default; // #066fd1
-$azure: oklch(66.26% 0.1358 246.81deg) !default; // #4299e1
+$azure: oklch(55.4% 0.1358 246.81deg) !default; // #1877bd
 $indigo: oklch(55.66% 0.2082 268.35deg) !default; // #4263eb
 $purple: oklch(57.83% 0.2186 319.15deg) !default; // #ae3ec9
-$pink: oklch(58.81% 0.201 5.25deg) !default; // #d6336c
-$red: oklch(58.29% 0.1941 25.59deg) !default; // #d63939
-$orange: oklch(68.51% 0.1954 44.57deg) !default; // #f76707
+$pink: oklch(58% 0.201 5.25deg) !default; // #d3306a
+$red: oklch(57.5% 0.1941 25.59deg) !default; // #d33637
+$orange: oklch(56.88% 0.1639 44.57deg) !default; // #c14e00
 $yellow: oklch(77.02% 0.1658 71.02deg) !default; // #f59f00
-$lime: oklch(70.99% 0.1897 131.53deg) !default; // #74b816
-$green: oklch(67.38% 0.1885 145.43deg) !default; // #2fb344
-$teal: oklch(64.32% 0.1338 164.7deg) !default; // #0ca678
-$cyan: oklch(65.52% 0.1105 212.17deg) !default; // #17a2b8
+$lime: oklch(54.12% 0.1497 131.53deg) !default; // #4d7f00
+$green: oklch(53.46% 0.1665 145.43deg) !default; // #008424
+$teal: oklch(53.87% 0.1138 164.7deg) !default; // #00825d
+$cyan: oklch(54.29% 0.0945 212.17deg) !default; // #017d90
 
 $colors: (
   'blue': $blue,
@@ -96,111 +90,109 @@ $colors: (
   'gray-dark': $gray-800,
 ) !default;
 
-// $min-contrast-ratio, $color-contrast-dark and $color-contrast-light moved to `_settings.scss`
-
 // Color shade ladders and per-color maps (Bootstrap parity). Nothing in the
 // build consumes them yet, but they are kept as configurable API — hence
 // excluded from the unused-variable lint.
 // fusv-disable
-$blue-100: tint-color($blue, 80%) !default;
-$blue-200: tint-color($blue, 60%) !default;
-$blue-300: tint-color($blue, 40%) !default;
-$blue-400: tint-color($blue, 20%) !default;
-$blue-500: $blue !default;
-$blue-600: shade-color($blue, 20%) !default;
-$blue-700: shade-color($blue, 40%) !default;
-$blue-800: shade-color($blue, 60%) !default;
-$blue-900: shade-color($blue, 80%) !default;
+$blue-100: mix-color-css($white, var(--blue), 80%) !default;
+$blue-200: mix-color-css($white, var(--blue), 60%) !default;
+$blue-300: mix-color-css($white, var(--blue), 40%) !default;
+$blue-400: mix-color-css($white, var(--blue), 20%) !default;
+$blue-500: var(--blue) !default;
+$blue-600: mix-color-css($black, var(--blue), 20%) !default;
+$blue-700: mix-color-css($black, var(--blue), 40%) !default;
+$blue-800: mix-color-css($black, var(--blue), 60%) !default;
+$blue-900: mix-color-css($black, var(--blue), 80%) !default;
 
-$indigo-100: tint-color($indigo, 80%) !default;
-$indigo-200: tint-color($indigo, 60%) !default;
-$indigo-300: tint-color($indigo, 40%) !default;
-$indigo-400: tint-color($indigo, 20%) !default;
-$indigo-500: $indigo !default;
-$indigo-600: shade-color($indigo, 20%) !default;
-$indigo-700: shade-color($indigo, 40%) !default;
-$indigo-800: shade-color($indigo, 60%) !default;
-$indigo-900: shade-color($indigo, 80%) !default;
+$indigo-100: mix-color-css($white, var(--indigo), 80%) !default;
+$indigo-200: mix-color-css($white, var(--indigo), 60%) !default;
+$indigo-300: mix-color-css($white, var(--indigo), 40%) !default;
+$indigo-400: mix-color-css($white, var(--indigo), 20%) !default;
+$indigo-500: var(--indigo) !default;
+$indigo-600: mix-color-css($black, var(--indigo), 20%) !default;
+$indigo-700: mix-color-css($black, var(--indigo), 40%) !default;
+$indigo-800: mix-color-css($black, var(--indigo), 60%) !default;
+$indigo-900: mix-color-css($black, var(--indigo), 80%) !default;
 
-$purple-100: tint-color($purple, 80%) !default;
-$purple-200: tint-color($purple, 60%) !default;
-$purple-300: tint-color($purple, 40%) !default;
-$purple-400: tint-color($purple, 20%) !default;
-$purple-500: $purple !default;
-$purple-600: shade-color($purple, 20%) !default;
-$purple-700: shade-color($purple, 40%) !default;
-$purple-800: shade-color($purple, 60%) !default;
-$purple-900: shade-color($purple, 80%) !default;
+$purple-100: mix-color-css($white, var(--purple), 80%) !default;
+$purple-200: mix-color-css($white, var(--purple), 60%) !default;
+$purple-300: mix-color-css($white, var(--purple), 40%) !default;
+$purple-400: mix-color-css($white, var(--purple), 20%) !default;
+$purple-500: var(--purple) !default;
+$purple-600: mix-color-css($black, var(--purple), 20%) !default;
+$purple-700: mix-color-css($black, var(--purple), 40%) !default;
+$purple-800: mix-color-css($black, var(--purple), 60%) !default;
+$purple-900: mix-color-css($black, var(--purple), 80%) !default;
 
-$pink-100: tint-color($pink, 80%) !default;
-$pink-200: tint-color($pink, 60%) !default;
-$pink-300: tint-color($pink, 40%) !default;
-$pink-400: tint-color($pink, 20%) !default;
-$pink-500: $pink !default;
-$pink-600: shade-color($pink, 20%) !default;
-$pink-700: shade-color($pink, 40%) !default;
-$pink-800: shade-color($pink, 60%) !default;
-$pink-900: shade-color($pink, 80%) !default;
+$pink-100: mix-color-css($white, var(--pink), 80%) !default;
+$pink-200: mix-color-css($white, var(--pink), 60%) !default;
+$pink-300: mix-color-css($white, var(--pink), 40%) !default;
+$pink-400: mix-color-css($white, var(--pink), 20%) !default;
+$pink-500: var(--pink) !default;
+$pink-600: mix-color-css($black, var(--pink), 20%) !default;
+$pink-700: mix-color-css($black, var(--pink), 40%) !default;
+$pink-800: mix-color-css($black, var(--pink), 60%) !default;
+$pink-900: mix-color-css($black, var(--pink), 80%) !default;
 
-$red-100: tint-color($red, 80%) !default;
-$red-200: tint-color($red, 60%) !default;
-$red-300: tint-color($red, 40%) !default;
-$red-400: tint-color($red, 20%) !default;
-$red-500: $red !default;
-$red-600: shade-color($red, 20%) !default;
-$red-700: shade-color($red, 40%) !default;
-$red-800: shade-color($red, 60%) !default;
-$red-900: shade-color($red, 80%) !default;
+$red-100: mix-color-css($white, var(--red), 80%) !default;
+$red-200: mix-color-css($white, var(--red), 60%) !default;
+$red-300: mix-color-css($white, var(--red), 40%) !default;
+$red-400: mix-color-css($white, var(--red), 20%) !default;
+$red-500: var(--red) !default;
+$red-600: mix-color-css($black, var(--red), 20%) !default;
+$red-700: mix-color-css($black, var(--red), 40%) !default;
+$red-800: mix-color-css($black, var(--red), 60%) !default;
+$red-900: mix-color-css($black, var(--red), 80%) !default;
 
-$orange-100: tint-color($orange, 80%) !default;
-$orange-200: tint-color($orange, 60%) !default;
-$orange-300: tint-color($orange, 40%) !default;
-$orange-400: tint-color($orange, 20%) !default;
-$orange-500: $orange !default;
-$orange-600: shade-color($orange, 20%) !default;
-$orange-700: shade-color($orange, 40%) !default;
-$orange-800: shade-color($orange, 60%) !default;
-$orange-900: shade-color($orange, 80%) !default;
+$orange-100: mix-color-css($white, var(--orange), 80%) !default;
+$orange-200: mix-color-css($white, var(--orange), 60%) !default;
+$orange-300: mix-color-css($white, var(--orange), 40%) !default;
+$orange-400: mix-color-css($white, var(--orange), 20%) !default;
+$orange-500: var(--orange) !default;
+$orange-600: mix-color-css($black, var(--orange), 20%) !default;
+$orange-700: mix-color-css($black, var(--orange), 40%) !default;
+$orange-800: mix-color-css($black, var(--orange), 60%) !default;
+$orange-900: mix-color-css($black, var(--orange), 80%) !default;
 
-$yellow-100: tint-color($yellow, 80%) !default;
-$yellow-200: tint-color($yellow, 60%) !default;
-$yellow-300: tint-color($yellow, 40%) !default;
-$yellow-400: tint-color($yellow, 20%) !default;
-$yellow-500: $yellow !default;
-$yellow-600: shade-color($yellow, 20%) !default;
-$yellow-700: shade-color($yellow, 40%) !default;
-$yellow-800: shade-color($yellow, 60%) !default;
-$yellow-900: shade-color($yellow, 80%) !default;
+$yellow-100: mix-color-css($white, var(--yellow), 80%) !default;
+$yellow-200: mix-color-css($white, var(--yellow), 60%) !default;
+$yellow-300: mix-color-css($white, var(--yellow), 40%) !default;
+$yellow-400: mix-color-css($white, var(--yellow), 20%) !default;
+$yellow-500: var(--yellow) !default;
+$yellow-600: mix-color-css($black, var(--yellow), 20%) !default;
+$yellow-700: mix-color-css($black, var(--yellow), 40%) !default;
+$yellow-800: mix-color-css($black, var(--yellow), 60%) !default;
+$yellow-900: mix-color-css($black, var(--yellow), 80%) !default;
 
-$green-100: tint-color($green, 80%) !default;
-$green-200: tint-color($green, 60%) !default;
-$green-300: tint-color($green, 40%) !default;
-$green-400: tint-color($green, 20%) !default;
-$green-500: $green !default;
-$green-600: shade-color($green, 20%) !default;
-$green-700: shade-color($green, 40%) !default;
-$green-800: shade-color($green, 60%) !default;
-$green-900: shade-color($green, 80%) !default;
+$green-100: mix-color-css($white, var(--green), 80%) !default;
+$green-200: mix-color-css($white, var(--green), 60%) !default;
+$green-300: mix-color-css($white, var(--green), 40%) !default;
+$green-400: mix-color-css($white, var(--green), 20%) !default;
+$green-500: var(--green) !default;
+$green-600: mix-color-css($black, var(--green), 20%) !default;
+$green-700: mix-color-css($black, var(--green), 40%) !default;
+$green-800: mix-color-css($black, var(--green), 60%) !default;
+$green-900: mix-color-css($black, var(--green), 80%) !default;
 
-$teal-100: tint-color($teal, 80%) !default;
-$teal-200: tint-color($teal, 60%) !default;
-$teal-300: tint-color($teal, 40%) !default;
-$teal-400: tint-color($teal, 20%) !default;
-$teal-500: $teal !default;
-$teal-600: shade-color($teal, 20%) !default;
-$teal-700: shade-color($teal, 40%) !default;
-$teal-800: shade-color($teal, 60%) !default;
-$teal-900: shade-color($teal, 80%) !default;
+$teal-100: mix-color-css($white, var(--teal), 80%) !default;
+$teal-200: mix-color-css($white, var(--teal), 60%) !default;
+$teal-300: mix-color-css($white, var(--teal), 40%) !default;
+$teal-400: mix-color-css($white, var(--teal), 20%) !default;
+$teal-500: var(--teal) !default;
+$teal-600: mix-color-css($black, var(--teal), 20%) !default;
+$teal-700: mix-color-css($black, var(--teal), 40%) !default;
+$teal-800: mix-color-css($black, var(--teal), 60%) !default;
+$teal-900: mix-color-css($black, var(--teal), 80%) !default;
 
-$cyan-100: tint-color($cyan, 80%) !default;
-$cyan-200: tint-color($cyan, 60%) !default;
-$cyan-300: tint-color($cyan, 40%) !default;
-$cyan-400: tint-color($cyan, 20%) !default;
-$cyan-500: $cyan !default;
-$cyan-600: shade-color($cyan, 20%) !default;
-$cyan-700: shade-color($cyan, 40%) !default;
-$cyan-800: shade-color($cyan, 60%) !default;
-$cyan-900: shade-color($cyan, 80%) !default;
+$cyan-100: mix-color-css($white, var(--cyan), 80%) !default;
+$cyan-200: mix-color-css($white, var(--cyan), 60%) !default;
+$cyan-300: mix-color-css($white, var(--cyan), 40%) !default;
+$cyan-400: mix-color-css($white, var(--cyan), 20%) !default;
+$cyan-500: var(--cyan) !default;
+$cyan-600: mix-color-css($black, var(--cyan), 20%) !default;
+$cyan-700: mix-color-css($black, var(--cyan), 40%) !default;
+$cyan-800: mix-color-css($black, var(--cyan), 60%) !default;
+$cyan-900: mix-color-css($black, var(--cyan), 80%) !default;
 
 $blues: (
   'blue-100': $blue-100,
@@ -367,7 +359,7 @@ $negative-spacers: null !default;
 // reads `--body-text-align` unconditionally, so a null left the declaration
 // invalid.
 $body-text-align: start !default;
-$body-color: $gray-800 !default;
+$body-color: $gray-900 !default;
 $body-bg: $gray-50 !default;
 
 $body-secondary-color: color-transparent(var(--body-color), 0.75) !default;
@@ -519,7 +511,7 @@ $list-inline-padding: 0.5rem !default;
 
 $mark-padding: 0.1875em !default;
 $mark-color: $body-color !default;
-$mark-bg: $yellow-100 !default;
+$mark-bg: mix-color-css(var(--white), var(--yellow), 80%) !default;
 
 // Z-index
 $zindex-dropdown: 1000 !default;
@@ -545,10 +537,6 @@ $text-secondary-opacity: 0.7 !default;
 
 $body-emphasis-color: $gray-700 !default;
 
-// $color-contrast-dark and $color-contrast-light moved to `_settings.scss`.
-// Note: they were already no-ops here — the `!default` definitions earlier
-// in this file always won, so their effective values were $black / $white.
-
 $text-secondary: $gray-500 !default;
 $text-secondary-light: $gray-400 !default;
 $text-secondary-dark: $gray-600 !default;
@@ -570,7 +558,7 @@ $border-active-opacity: 44.8% !default;
 $border-active-color-translucent: color-transparent(var(--gray-800), $border-active-opacity) !default;
 
 $active-bg: light-dark(color-transparent(var(--primary), 0.04), color-transparent(var(--primary), 0.12)) !default;
-$active-color: var(--primary) !default;
+$active-color: var(--primary-text) !default;
 $active-border-color: var(--primary) !default;
 
 $selection-bg: light-dark(color-transparent(var(--primary), 0.1), color-transparent(var(--primary), 0.4)) !default;
@@ -590,18 +578,22 @@ $hover-bg: var(--fill-tertiary) !default;
 $disabled-bg: var(--bg-surface-secondary) !default;
 $disabled-color: color-transparent(var(--body-color), 0.4) !default;
 
+// How much black (light mode) or white (dark mode) is mixed into the
+// `--{color}-text` shade for text on the `.bg-{color}-lt` tint.
+$text-lt-shade-percentage: 6% !default;
+$text-lt-tint-percentage: 9% !default;
+
 $primary: $blue !default;
 $secondary: $text-secondary !default;
 $muted: $text-secondary !default;
 $success: $green !default;
 $info: $azure !default;
-$warning: $yellow !default;
+$warning: oklch(56% 0.15 71.02deg) !default; // #a96100
 $danger: $red !default;
 
-$link-color: $primary !default;
+$link-color: var(--primary) !default;
 $link-shade-percentage: 20% !default;
 $link-hover-color: shift-color($link-color, $link-shade-percentage) !default;
-$link-hover-decoration: null !default;
 
 // Icon links
 
@@ -715,7 +707,9 @@ $gradient: linear-gradient(180deg, color-transparent(var(--white), 0.15), color-
 // Borders
 $border-width: 1px !default;
 $border-width-wide: 2px !default;
+$border-width-keyline: 0.5px !default;
 $border-widths: (
+  keyline: var(--border-width-keyline),
   1: 1px,
   2: 2px,
   3: 3px,
@@ -753,15 +747,15 @@ $border-values: (
 $icon-color: var(--gray-400) !default;
 
 // Code
-$code-color: light-dark(var(--gray-600), var(--gray-400)) !default;
-$code-bg: var(--fill-tertiary) !default;
+$code-color: currentColor !default;
+$code-bg: light-dark(color-transparent(currentColor, 0.06), color-transparent(currentColor, 0.1)) !default;
 $code-font-size: $font-size-reative-sm !default;
 
 $pre-font-size: 0.92857143em !default;
 $pre-padding: 1rem !default;
-$pre-bg: var(--bg-surface-dark) !default;
-$pre-color: var(--light) !default;
-$pre-selection-bg: color-transparent(var(--primary), 0.4) !default;
+$pre-bg: var(--bg-surface-secondary) !default;
+$pre-color: light-dark(var(--body-color), var(--light)) !default;
+$pre-selection-bg: $selection-bg !default;
 
 // scss-docs-start kbd-variables
 $kbd-height: 1.25rem !default;
@@ -787,7 +781,7 @@ $avatar-upload-icon-size: 1.5rem !default;
 $avatar-upload-text-margin-top: 0.25rem !default;
 $avatar-cover-ring-width: 0.25rem !default;
 $avatar-brand-offset: -2px !default;
-$avatar-bg: var(--fill-tertiary) !default;
+$avatar-bg: light-dark(color-transparent(var(--body-color), 0.04, var(--bg-surface)), color-transparent(var(--body-color), 0.06, var(--bg-surface))) !default;
 $avatar-sizes: (
   'xxs': (
     size: 1rem,
@@ -795,6 +789,7 @@ $avatar-sizes: (
     icon-size: 0.5rem,
     status-size: 0.25rem,
     brand-size: 0.5rem,
+    border-radius: $border-radius-xs,
   ),
   'xs': (
     size: 1.25rem,
@@ -866,6 +861,7 @@ $caret-spacing: $caret-width * 0.85 !default;
 $page-padding: var(--spacer-3) !default;
 $page-padding-sm: var(--spacer-2) !default;
 $page-padding-y: var(--spacer-4) !default;
+$floating-gap: 0.5rem !default;
 $container-padding-x: calc(var(--page-padding) * 2) !default;
 $grid-gutter-width: var(--page-padding) !default;
 
@@ -875,9 +871,6 @@ $position-values: (
   50: 50%,
   100: 100%,
 ) !default;
-
-// Grid breakpoints
-// $grid-breakpoints moved to `_settings.scss`
 
 // Grid containers
 $container-max-widths: (
@@ -915,8 +908,14 @@ $size-values: map.merge(
     75: 75%,
     100: 100%,
     auto: auto,
+    min-content: min-content,
+    max-content: max-content,
+    fit-content: fit-content,
   )
 ) !default;
+
+// Multi-line text truncation
+$text-truncate-lines: 2, 3, 4, 5 !default;
 
 // Aspect ratios
 $aspect-ratios: (
@@ -976,6 +975,11 @@ $box-shadow-card: $box-shadow-xs !default;
 $box-shadow-card-hover: $box-shadow-lg !default;
 $box-shadow-dropdown: $box-shadow-overlay !default;
 
+$hover-lift-transform: translateY(-0.25rem) !default;
+$hover-lift-box-shadow: var(--box-shadow-lg) !default;
+$hover-lift-transition-duration: 0.2s !default;
+$hover-lift-transition-timing: ease-out !default;
+
 $box-shadows: (
   null: $box-shadow,
   xs: $box-shadow-xs,
@@ -997,7 +1001,7 @@ $box-shadow-inset: inset 0 1px 2px color-transparent(var(--shadow-color), 0.1875
 
 // Component active
 $component-active-color: $white !default;
-$component-active-bg: $primary !default;
+$component-active-bg: var(--primary) !default;
 
 // Focus
 $focus-ring-width: 2px !default;
@@ -1129,12 +1133,9 @@ $btn-floating-offset: 1rem !default;
 $btn-pill-icon-padding-y: 0.375rem !default;
 $btn-pill-icon-padding-x: 15px !default;
 
-$btn-transition:
-  color 0.15s ease-in-out,
-  background-color 0.15s ease-in-out,
-  border-color 0.15s ease-in-out,
-  $focus-ring-transition,
-  box-shadow 0.15s ease-in-out !default;
+$btn-transition-property: color, background-color, border-color, outline-color, box-shadow !default;
+$btn-transition-duration: 0.15s !default;
+$btn-transition-timing: ease-in-out !default;
 
 $btn-hover-bg-shade-amount: 15% !default;
 $btn-hover-bg-tint-amount: 15% !default;
@@ -1192,7 +1193,7 @@ $input-box-shadow: var(--shadow-input) !default;
 $input-plaintext-color: var(--body-color) !default;
 
 $input-focus-bg: $input-bg !default;
-$input-focus-border-color: mix-color-css(var(--white), var(--primary), 50%) !default;
+$input-focus-border-color: var(--focus-ring-color) !default;
 $input-focus-color: var(--body-color) !default;
 $input-transition:
   border-color 0.15s ease-in-out,
@@ -1255,6 +1256,24 @@ $number-input-icon-decrement: url("data:image/svg+xml,<svg xmlns='http://www.w3.
 $number-input-icon-increment: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 5v14M5 12h14'/></svg>") !default;
 // scss-docs-end number-input-variables
 
+// Dropzone
+// scss-docs-start dropzone-variables
+$dropzone-gap: 0.5rem !default;
+$dropzone-padding-y: 2rem !default;
+$dropzone-padding-x: 1rem !default;
+$dropzone-color: var(--secondary) !default;
+$dropzone-bg: transparent !default;
+$dropzone-border-width: var(--border-width) !default;
+$dropzone-border-color: var(--border-color) !default;
+$dropzone-border-radius: var(--border-radius) !default;
+$dropzone-active-color: var(--primary-text) !default;
+$dropzone-active-bg: color-transparent(var(--primary), 0.04) !default;
+$dropzone-active-border-color: var(--primary) !default;
+$dropzone-item-padding-y: 0.5rem !default;
+$dropzone-item-padding-x: 0.75rem !default;
+$dropzone-item-bg: var(--bg-surface) !default;
+// scss-docs-end dropzone-variables
+
 // Cards
 // scss-docs-start card-variables
 $card-spacer-y: 1.25rem !default;
@@ -1270,7 +1289,7 @@ $card-inner-border-radius: subtract($card-border-radius, $card-border-width) !de
 
 $card-cap-padding-y: $card-spacer-y !default;
 $card-cap-padding-x: $card-spacer-x !default;
-$card-cap-bg: var(--bg-surface-tertiary) !default;
+$card-cap-bg: var(--fill-quaternary) !default;
 $card-cap-color: inherit !default;
 $card-header-bg: transparent !default;
 $card-footer-bg: null !default;
@@ -1291,7 +1310,7 @@ $card-ribbon-border-radius: var(--border-radius) !default;
 $card-ribbon-font-size: $h6-font-size !default;
 $card-ribbon-icon-size: $icon-size !default;
 
-$card-header-tabs-bg: var(--bg-surface-tertiary) !default;
+$card-header-tabs-bg: var(--fill-quaternary) !default;
 
 $cards-grid-gap: var(--page-padding) !default;
 $cards-grid-breakpoint: lg !default;
@@ -1435,8 +1454,6 @@ $btn-close-opacity: 0.4 !default;
 $btn-close-hover-opacity: 0.75 !default;
 $btn-close-focus-opacity: 1 !default;
 $btn-close-disabled-opacity: 0.25 !default;
-$btn-close-filter: null !default;
-$btn-close-white-filter: invert(1) grayscale(100%) brightness(200%) !default; // Deprecated in v5.3.4
 
 // Datagrid
 // scss-docs-start datagrid-variables
@@ -1480,7 +1497,7 @@ $dropdown-box-shadow: var(--shadow-dropdown) !default;
 $dropdown-link-color: inherit !default;
 $dropdown-link-hover-color: inherit !default;
 $dropdown-link-hover-bg: var(--hover-bg) !default;
-$dropdown-link-active-color: var(--primary) !default;
+$dropdown-link-active-color: var(--primary-text) !default;
 $dropdown-link-active-bg: var(--active-bg) !default;
 $dropdown-link-disabled-color: var(--tertiary-color) !default;
 
@@ -1493,6 +1510,9 @@ $dropdown-header-padding-y: $dropdown-padding-y !default;
 
 $dropdown-max-width: 25rem !default;
 $dropdown-scrollable-height: 13rem !default;
+$combobox-menu-max-height: 300px !default;
+$combobox-search-gap: 0.375rem !default;
+$combobox-search-gap-x: 0.5rem !default;
 $dropdown-item-gap: 0.5rem !default;
 $dropdown-header-padding-bottom: 0.25rem !default;
 $dropdown-menu-columns-gap: 0.25rem !default;
@@ -1507,7 +1527,7 @@ $dropdown-dark-color: $gray-300 !default;
 $dropdown-dark-bg: $gray-800 !default;
 $dropdown-dark-border-color: $dropdown-border-color !default;
 $dropdown-dark-divider-bg: $dropdown-divider-bg !default;
-$dropdown-dark-box-shadow: null !default;
+$dropdown-dark-box-shadow: $dropdown-box-shadow !default;
 $dropdown-dark-link-color: $dropdown-dark-color !default;
 $dropdown-dark-link-hover-color: $white !default;
 $dropdown-dark-link-hover-bg: color-transparent(var(--white), 0.15) !default;
@@ -1568,9 +1588,10 @@ $modal-header-padding-y: $modal-inner-padding !default;
 $modal-header-padding-x: $modal-inner-padding !default;
 $modal-header-padding: 1.5rem !default; // Keep this for backwards compatibility
 $modal-header-height: 3.5rem !default;
+$modal-header-padding-y-min: 1rem !default;
 $modal-header-bg: transparent !default;
 
-$modal-footer-bg: var(--bg-surface-tertiary) !default;
+$modal-footer-bg: var(--fill-quaternary) !default;
 $modal-footer-border-color: $modal-header-border-color !default;
 $modal-footer-border-width: var(--border-width) !default;
 
@@ -1583,7 +1604,11 @@ $modal-fade-transform: translate(0, -1rem) !default;
 $modal-show-transform: none !default;
 $modal-transition: transform 0.3s ease-out !default;
 $modal-scale-transform: scale(1.02) !default;
+$modal-stacked-transform: scale(0.96) !default;
 $modal-body-title-margin-bottom: 1rem !default;
+
+$dialog-transition-duration: 0.2s !default;
+$dialog-fade-translate: 0 -1rem !default;
 $modal-footer-padding-y: 0.75rem !default;
 
 $modal-status-size: $border-width-wide !default;
@@ -1609,12 +1634,12 @@ $nav-link-icon-color: color-transparent(var(--nav-link-color), 0.5) !default;
 $nav-link-hover-icon-color: color-transparent(var(--nav-link-color), 0.8) !default;
 
 $nav-pills-border-radius: var(--border-radius) !default;
-$nav-pills-link-active-color: var(--primary) !default;
+$nav-pills-link-active-color: var(--primary-text) !default;
 $nav-pills-link-active-bg: var(--active-bg) !default;
 
 $nav-bordered-border-color: var(--border-color) !default;
 $nav-bordered-border-width: var(--border-width) !default;
-$nav-bordered-link-active-color: var(--primary) !default;
+$nav-bordered-link-active-color: var(--primary-text) !default;
 $nav-bordered-link-active-border-color: var(--primary) !default;
 $nav-bordered-link-active-border-width: 2 * $border-width !default;
 $nav-bordered-margin-x: 1.25rem !default;
@@ -1648,7 +1673,7 @@ $navbar-hover-color: var(--body-color) !default;
 
 $navbar-border-width: var(--border-width) !default;
 $navbar-border-color: var(--border-color) !default;
-$navbar-floating-margin: 0.5rem !default;
+$navbar-floating-margin: var(--floating-gap) !default;
 $navbar-floating-border-radius: var(--border-radius-lg) !default;
 
 $navbar-light-color: var(--body-color) !default;
@@ -1761,7 +1786,7 @@ $pagination-margin-start: calc(-1 * #{$pagination-border-width}) !default; // st
 $pagination-border-color: transparent !default;
 
 $pagination-focus-color: var(--link-hover-color) !default;
-$pagination-focus-bg: var(--secondary-bg) !default;
+$pagination-focus-bg: var(--fill-tertiary) !default;
 
 $pagination-hover-color: var(--link-hover-color) !default;
 $pagination-hover-bg: var(--hover-bg) !default;
@@ -1814,6 +1839,17 @@ $hover-gallery-indicator-scrim-bg: linear-gradient(to top, rgba($black, 0.32), r
 $hover-gallery-indicator-inactive-opacity: 0.5 !default;
 // scss-docs-end hover-gallery-variables
 
+// scss-docs-start banner-variables
+$banner-padding-y: 0.5rem !default;
+$banner-padding-x: 1rem !default;
+$banner-font-size: $font-size-base !default;
+$banner-link-font-weight: $font-weight-medium !default;
+$banner-icon-gap: 0.5rem !default;
+$banner-lt-mix: 12% !default;
+$banner-btn-close-opacity: 0.75 !default;
+$banner-btn-close-hover-opacity: 1 !default;
+// scss-docs-end banner-variables
+
 // scss-docs-start signal-variables
 $signal-size: map.get(map.get($avatar-sizes, 'xs'), size) !default;
 $signal-gap-ratio: 0.1 !default;
@@ -1823,6 +1859,52 @@ $signal-bar-border-radius: 1px !default;
 $signal-bar-inactive-opacity: 0.24 !default;
 $signal-max-bars: 5 !default;
 // scss-docs-end signal-variables
+
+// scss-docs-start file-icon-variables
+$file-icon-size: map.get(map.get($avatar-sizes, 'md'), size) !default;
+$file-icon-size-sm: map.get(map.get($avatar-sizes, 'sm'), size) !default;
+$file-icon-size-lg: map.get(map.get($avatar-sizes, 'lg'), size) !default;
+$file-icon-color: $text-secondary !default;
+$file-icon-outline: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40' preserveAspectRatio='none' fill='none' stroke='#000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M19.5.75H5A4.25 4.25 0 0 0 .75 5v30A4.25 4.25 0 0 0 5 39.25h20A4.25 4.25 0 0 0 29.25 35V10.5zv6.75a3 3 0 0 0 3 3h6.75'/></svg>") !default;
+$file-icon-label-font-weight: $font-weight-bold !default;
+$file-icon-types: (
+  'red': ('pdf'),
+  'blue': (
+    'doc',
+    'docx',
+    'txt',
+    'rtf',
+  ),
+  'green': (
+    'xls',
+    'xlsx',
+    'csv',
+  ),
+  'orange': (
+    'ppt',
+    'pptx',
+  ),
+  'yellow': (
+    'zip',
+    'rar',
+    '7z',
+  ),
+  'purple': (
+    'jpg',
+    'jpeg',
+    'png',
+    'gif',
+    'svg',
+    'webp',
+  ),
+  'pink': (
+    'mp3',
+    'wav',
+    'mp4',
+    'mov',
+  ),
+) !default;
+// scss-docs-end file-icon-variables
 
 // scss-docs-start text-shimmer-variables
 $text-shimmer-duration: 2s !default;
@@ -1848,7 +1930,7 @@ $mockup-browser-toolbar-min-height: 2rem !default;
 $mockup-browser-toolbar-padding-y: 0.5rem !default;
 $mockup-browser-toolbar-padding-x: 12.5% !default;
 $mockup-browser-toolbar-color: var(--secondary) !default;
-$mockup-browser-toolbar-bg: var(--bg-surface-secondary) !default;
+$mockup-browser-toolbar-bg: var(--fill-tertiary) !default;
 $mockup-browser-control-offset: 1rem !default;
 $mockup-browser-control-size: 0.75rem !default;
 $mockup-browser-control-gap: 0.5rem !default;
@@ -1865,6 +1947,31 @@ $mockup-browser-sm-control-gap: 0.25rem !default;
 $mockup-browser-sm-url-font-size: $h6-font-size !default;
 $mockup-browser-sm-url-icon-size: 0.75rem !default;
 // scss-docs-end mockup-browser-variables
+
+// Code block
+// scss-docs-start code-block-variables
+$code-block-bg: $pre-bg !default;
+$code-block-color: $pre-color !default;
+$code-block-border-color: var(--border-color) !default;
+$code-block-border-radius: var(--border-radius) !default;
+$code-block-header-bg: transparent !default;
+$code-block-header-color: var(--secondary) !default;
+$code-block-header-border-color: $code-block-border-color !default;
+$code-block-header-padding-y: 0.375rem !default;
+$code-block-header-padding-x: 1rem !default;
+$code-block-title-color: $code-block-color !default;
+$code-block-title-font-weight: $font-weight-medium !default;
+$code-block-lang-font-size: $h6-font-size !default;
+$code-block-copy-size: 1.75rem !default;
+$code-block-copy-offset: 0.5rem !default;
+$code-block-copy-hover-bg: color-transparent(var(--code-block-color), 0.1) !default;
+$code-block-line-number-color: color-transparent(var(--code-block-color), 0.35) !default;
+$code-block-line-number-width: 2ch !default;
+$code-block-line-number-gap: 1rem !default;
+$code-block-highlight-bg: color-transparent(var(--code-block-color), 0.08) !default;
+$code-block-highlight-border-color: var(--primary) !default;
+$code-block-max-height: 20rem !default;
+// scss-docs-end code-block-variables
 
 // Steps
 // scss-docs-start steps-variables
@@ -1913,12 +2020,12 @@ $table-border-color: var(--border-color-translucent) !default;
 $table-th-padding-x: $table-cell-padding-x !default;
 $table-th-padding-y: 0.5rem !default;
 $table-th-font-weight: null !default;
-$table-th-bg: var(--bg-surface-tertiary) !default;
+$table-th-bg: var(--fill-quaternary) !default;
 
 $table-striped-color: $table-color !default;
 $table-striped-bg-factor: 0.05 !default;
 $table-striped-order: even !default;
-$table-striped-bg: var(--bg-surface-tertiary) !default;
+$table-striped-bg: var(--fill-quaternary) !default;
 $table-striped-columns-order: even !default;
 // Rows and cells matching this selector keep their own background instead of the stripe.
 $table-striped-exclude-selector: '[class^="bg-"], [class*=" bg-"], [class^="table-"], [class*=" table-"], [class^="text-bg-"], [class*=" text-bg-"], [style*="background"]' !default;
@@ -1935,15 +2042,17 @@ $table-hover-bg: var(--hover-bg) !default;
 
 $table-caption-color: var(--secondary-color) !default;
 
+$selection-toolbar-gap: 0.5rem !default;
+
 $table-bg-scale: -80% !default;
 
 $table-variants: (
-  'primary': shift-color($primary, $table-bg-scale),
-  'secondary': shift-color($secondary, $table-bg-scale),
-  'success': shift-color($success, $table-bg-scale),
-  'info': shift-color($info, $table-bg-scale),
-  'warning': shift-color($warning, $table-bg-scale),
-  'danger': shift-color($danger, $table-bg-scale),
+  'primary': mix-color-css(var(--bg-surface), var(--primary), -$table-bg-scale),
+  'secondary': mix-color-css(var(--bg-surface), var(--secondary), -$table-bg-scale),
+  'success': mix-color-css(var(--bg-surface), var(--success), -$table-bg-scale),
+  'info': mix-color-css(var(--bg-surface), var(--info), -$table-bg-scale),
+  'warning': mix-color-css(var(--bg-surface), var(--warning), -$table-bg-scale),
+  'danger': mix-color-css(var(--bg-surface), var(--danger), -$table-bg-scale),
   'light': $light,
   'dark': $dark,
 ) !default;
@@ -2077,7 +2186,6 @@ $list-icon-color: var(--secondary) !default;
 // scss-docs-end list-icon-variables
 
 // Forms
-$input-disabled-bg: var(--bg-forms-disabled) !default;
 $input-border-color: var(--border-color) !default;
 $input-border-color-translucent: var(--border-color-translucent) !default;
 
@@ -2087,10 +2195,8 @@ $input-group-addon-padding-y: $input-padding-y !default;
 $input-group-addon-padding-x: $input-padding-x !default;
 $input-group-addon-font-weight: $input-font-weight !default;
 $input-group-addon-color: var(--secondary-color) !default;
-$input-group-addon-bg: var(--bg-surface-tertiary) !default;
+$input-group-addon-bg: var(--fill-quaternary) !default;
 $input-group-addon-border-color: $input-border-color !default;
-
-$input-border-radius: var(--border-radius) !default;
 
 $form-color-width: 3rem !default;
 
@@ -2098,7 +2204,12 @@ $form-check-margin-bottom: 0.75rem !default;
 $form-check-padding-start: 2rem !default;
 $form-check-label-color: null !default;
 $form-check-label-cursor: null !default;
+$control-transition-duration: 0.15s !default;
+$control-transition-timing: ease-in-out !default;
+$control-transition-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1) !default;
 $form-check-transition: $focus-ring-transition !default;
+$form-check-mark-transition-property: opacity, transform !default;
+$form-check-mark-transition-timing: var(--control-transition-timing), var(--control-transition-overshoot) !default;
 
 $form-check-input-width: 1.25rem !default;
 $form-check-min-height: $font-size-base * $line-height-base !default;
@@ -2170,10 +2281,10 @@ $form-switch-height: 1.25rem !default;
 $form-switch-padding-start: $form-switch-width + 0.5rem !default;
 $form-switch-border-radius: $form-switch-width !default;
 $form-switch-transition:
-  background-color 0.15s ease-in-out,
-  border-color 0.15s ease-in-out,
+  background-color var(--control-transition-duration) var(--control-transition-timing),
+  border-color var(--control-transition-duration) var(--control-transition-timing),
   $focus-ring-transition !default;
-$form-switch-knob-transition: inset-inline-start 0.15s ease-in-out !default;
+$form-switch-knob-transition: inset-inline-start var(--control-transition-duration) var(--control-transition-timing) !default;
 $form-switch-focus-color: var(--white) !default;
 $form-switch-checked-color: var(--white) !default;
 $form-switch-disabled-bg: $input-disabled-bg !default;
@@ -2201,6 +2312,23 @@ $form-range-thumb-transition:
   border-color 0.15s ease-in-out,
   $focus-ring-transition,
   box-shadow 0.15s ease-in-out !default;
+$form-range-fill-bg: var(--range-thumb-bg) !default;
+
+// Range slider
+// scss-docs-start range-slider-variables
+$range-slider-tooltip-bg: $tooltip-bg !default;
+$range-slider-tooltip-color: $tooltip-color !default;
+$range-slider-tooltip-font-size: $font-size-sm !default;
+$range-slider-tooltip-padding-y: 0.125rem !default;
+$range-slider-tooltip-padding-x: var(--spacer-2) !default;
+$range-slider-tooltip-border-radius: var(--border-radius) !default;
+$range-slider-tooltip-offset: 0.5rem !default;
+$range-slider-tick-width: 1px !default;
+$range-slider-tick-height: 0.375rem !default;
+$range-slider-tick-color: light-dark(var(--gray-300), var(--gray-600)) !default;
+$range-slider-tick-font-size: $font-size-sm !default;
+$range-slider-tick-label-color: var(--secondary-color) !default;
+// scss-docs-end range-slider-variables
 
 // Form floating
 $form-floating-height: add(3.5rem, $input-height-border) !default;
@@ -2236,11 +2364,13 @@ $form-label-color: null !default;
 $form-feedback-margin-top: $form-text-margin-top !default;
 $form-feedback-font-size: $form-text-font-size !default;
 $form-feedback-font-style: $form-text-font-style !default;
-$form-feedback-valid-color: $success !default;
-$form-feedback-invalid-color: $danger !default;
+$form-feedback-valid-color: var(--success) !default;
+$form-feedback-invalid-color: var(--danger) !default;
 
-$form-feedback-icon-valid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='" + $green + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>") !default;
-$form-feedback-icon-invalid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='" + $red + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='18' y1='6' x2='6' y2='18'></line><line x1='6' y1='6' x2='18' y2='18'></line></svg>") !default;
+$form-feedback-icon-valid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#008424' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>") !default;
+$form-feedback-icon-invalid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#d33637' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='18' y1='6' x2='6' y2='18'></line><line x1='6' y1='6' x2='18' y2='18'></line></svg>") !default;
+$form-feedback-icon-valid-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#60b566' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>") !default;
+$form-feedback-icon-invalid-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#f37068' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='18' y1='6' x2='6' y2='18'></line><line x1='6' y1='6' x2='18' y2='18'></line></svg>") !default;
 // Form validation states
 // scss-docs-start form-validation-variables
 $form-validation-states: (
@@ -2325,8 +2455,9 @@ $offcanvas-color: var(--body-color) !default;
 $offcanvas-box-shadow: $modal-content-box-shadow-xs !default;
 $offcanvas-backdrop-bg: $backdrop-bg !default;
 $offcanvas-backdrop-opacity: $modal-backdrop-opacity !default;
+$offcanvas-backdrop-blur: 0px !default;
 $offcanvas-narrow-width: 20rem !default;
-$offcanvas-margin: 0.5rem !default;
+$offcanvas-margin: var(--floating-gap) !default;
 $offcanvas-border-radius: $modal-content-border-radius !default;
 // scss-docs-end offcanvas-variables
 
@@ -2361,21 +2492,21 @@ $tag-check-size: 1rem !default;
 
 // Segmented nav
 // scss-docs-start segmented-nav-variables
-$nav-segmented-height: 2.5rem !default;
-$nav-segmented-padding: 2px !default;
-$nav-segmented-radius: 6px !default;
+$nav-segmented-height: $input-height !default;
+$nav-segmented-padding: 4px !default;
+$nav-segmented-radius: 4px !default;
 $nav-segmented-gap: 0.25rem !default;
 $nav-segmented-link-gap: 0.25rem !default;
 $nav-segmented-link-padding-x: 0.75rem !default;
 $nav-segmented-link-icon-size: 1.25rem !default;
 $nav-segmented-icon-margin: -0.25rem !default;
-$nav-segmented-height-sm: 2rem !default;
-$nav-segmented-radius-sm: 4px !default;
+$nav-segmented-height-sm: $input-height-sm !default;
+$nav-segmented-radius-sm: 3px !default;
 $nav-segmented-link-padding-x-sm: 0.5rem !default;
 $nav-segmented-link-gap-sm: 0.25rem !default;
 $nav-segmented-link-icon-size-sm: 1rem !default;
-$nav-segmented-height-lg: 3rem !default;
-$nav-segmented-radius-lg: 8px !default;
+$nav-segmented-height-lg: $input-height-lg !default;
+$nav-segmented-radius-lg: 5px !default;
 $nav-segmented-link-padding-x-lg: 1rem !default;
 $nav-segmented-link-gap-lg: 0.5rem !default;
 $nav-segmented-link-icon-size-lg: 1.5rem !default;
@@ -2500,6 +2631,12 @@ $hr-text-spaceless-margin-y: -0.5rem !default;
 $grid-row-gutter-sm: 0.375rem !default;
 $grid-row-gutter-md: 1.5rem !default;
 $grid-row-gutter-lg: 3rem !default;
+
+// Bento grid
+// scss-docs-start grid-bento-variables
+$grid-bento-row-height: 10rem !default;
+$grid-bento-row-spans: 4 !default;
+// scss-docs-end grid-bento-variables
 
 // Type / callout
 $blockquote-padding: 1rem !default;

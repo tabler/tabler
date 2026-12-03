@@ -1,13 +1,16 @@
 ---
 title: Browser support
 description: Which browsers Tabler supports, and the CSS features that set the minimum versions of Chrome, Firefox, Edge, Safari and Opera.
+related: [/ui/getting-started/installation, /ui/getting-started/faq]
 summary: Which browsers Tabler supports and the CSS features that set the minimum versions.
 ---
 import Example from '@components/Example.astro';
 
 Tabler runs in every current browser: Chrome, Firefox, Edge, Safari, Opera and the Chromium browsers built on them.
 
-The minimum versions below are not a policy, they are what the CSS needs. Tabler's colors and color modes are built on `light-dark()` and `color-mix()`, and the layout uses `:has()` and `@property`. None of them have a fallback, so a browser that misses one drops those declarations and the page renders wrong - usually as missing colors. See [what sets the floor](#what-sets-the-floor) for the exact features.
+The minimum versions below come from what the CSS needs. Tabler's colors and color modes are built on `light-dark()` and `color-mix()`, and the layout uses `:has()` and `@property`.
+
+None of them have a fallback. A browser that misses one drops those declarations, and the page renders wrong, usually with missing colors. See [what sets the floor](#what-sets-the-floor) for the exact features.
 
 ## Supported browsers
 
@@ -47,4 +50,4 @@ Safari 16.4 to 17 follow an older draft of relative colors, where math on the hu
 
 ## Unsupported browsers
 
-Internet Explorer is not supported, and neither is any browser released before the versions above. There is no polyfill to add: the features that set the floor are CSS, so a missing one cannot be patched with JavaScript.
+Internet Explorer is not supported, and neither is any browser released before the versions above. There's no polyfill to add. The features that set the floor are CSS, so a missing one can't be patched with JavaScript.

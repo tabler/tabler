@@ -8,7 +8,7 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 
 type OtpInputType = 'numeric' | 'alphanumeric' | 'alpha'
@@ -120,6 +120,7 @@ class OtpInput extends BaseComponent {
     this._composedValue = this._input.value
   }
   _onBeforeInput = (event: Event): void => this._handleBeforeInput(event as InputEvent)
+  _onPaste = (event: Event): void => this._handlePaste(event as ClipboardEvent)
   _onFocus = (): void => {
     document.addEventListener('selectionchange', this._onSelectionChange)
     this._handleFocus()
@@ -187,6 +188,7 @@ class OtpInput extends BaseComponent {
 
   clear(): void {
     this._input.value = ''
+    this._wasComplete = false
     this._render()
     this._input.focus()
   }
@@ -206,6 +208,7 @@ class OtpInput extends BaseComponent {
 
     this._input.removeEventListener('input', this._onInput)
     this._input.removeEventListener('beforeinput', this._onBeforeInput)
+    this._input.removeEventListener('paste', this._onPaste)
     this._input.removeEventListener('focus', this._onFocus)
     this._input.removeEventListener('blur', this._onBlur)
     this._input.removeEventListener('pointerdown', this._onPointerDown)
@@ -304,6 +307,7 @@ class OtpInput extends BaseComponent {
   _addEventListeners(): void {
     this._input.addEventListener('input', this._onInput)
     this._input.addEventListener('beforeinput', this._onBeforeInput)
+    this._input.addEventListener('paste', this._onPaste)
     this._input.addEventListener('focus', this._onFocus)
     this._input.addEventListener('blur', this._onBlur)
     this._input.addEventListener('pointerdown', this._onPointerDown)
@@ -348,6 +352,31 @@ class OtpInput extends BaseComponent {
       this._selectSlot(this._firstEmptyIndex())
     }
 
+    this._afterValueChange()
+  }
+
+  // The browser cuts a pasted text to `maxlength` before it can be sanitised,
+  // so separators would use up the room of real characters.
+  _handlePaste(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text')
+    if (!text || this._input.readOnly) {
+      return
+    }
+
+    event.preventDefault()
+
+    const clean = [...text.replace(this._type.filter, '')]
+    if (clean.length === 0) {
+      return
+    }
+
+    const start = Math.min(this._input.selectionStart ?? 0, this._length - 1)
+    const end = this._input.selectionEnd ?? start
+    const chars = [...this._input.value]
+    chars.splice(start, Math.max(end - start, clean.length), ...clean)
+    this._input.value = chars.join('').slice(0, this._length)
+
+    this._selectSlot(this._firstEmptyIndex())
     this._afterValueChange()
   }
 
@@ -523,7 +552,7 @@ class OtpInput extends BaseComponent {
  */
 
 // js-docs-start otp-init
-initAll(SELECTOR_DATA_TOGGLE, OtpInput)
+registerPlugin(OtpInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end otp-init
 
 export default OtpInput

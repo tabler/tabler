@@ -9,6 +9,12 @@ classnames:
   component:
     - class: stars
       desc: Container element, holding one icon per star
+  part:
+    - class: star
+      desc: One star icon
+  state:
+    - class: active
+      desc: Colors a star with the active color, set on star
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
@@ -16,43 +22,45 @@ import Icon from '@ui/Icon.astro';
 ## Overview
 
 Use `.stars` as the container and `.star` for each icon.
-This creates an inline star row with spacing and base color.
+Add `.active` to the stars that count toward the score.
 
 <Example centered>
 <div class="stars">
-  <span class="star text-yellow"><Icon name="star" filled /></span>
-  <span class="star text-yellow"><Icon name="star" filled /></span>
-  <span class="star text-yellow"><Icon name="star" filled /></span>
-  <span class="star text-yellow"><Icon name="star" filled /></span>
+  <span class="star active"><Icon name="star" filled /></span>
+  <span class="star active"><Icon name="star" filled /></span>
+  <span class="star active"><Icon name="star" filled /></span>
+  <span class="star active"><Icon name="star" filled /></span>
   <span class="star"><Icon name="star" filled /></span>
 </div>
 </Example>
 
 ## Variants
 
+The variants below cover read-only stars built with `.stars`, the states of the `[data-star-rating]` widget, and custom star colors.
+
 ### Static value rows
 
 Use `.stars` for read-only values in lists and cards.
-Color only the active stars and keep the rest in default color.
+Mark the active stars with `.active` and leave the rest in the default color.
 
 <Example>
 <div class="space-y">
   <div class="d-flex justify-content-between align-items-center">
     <span>Product quality</span>
     <div class="stars">
-      <span class="star text-yellow"><Icon name="star" filled /></span>
-      <span class="star text-yellow"><Icon name="star" filled /></span>
-      <span class="star text-yellow"><Icon name="star" filled /></span>
-      <span class="star text-yellow"><Icon name="star" filled /></span>
-      <span class="star text-yellow"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
     </div>
   </div>
   <div class="d-flex justify-content-between align-items-center">
     <span>Delivery speed</span>
     <div class="stars">
-      <span class="star text-yellow"><Icon name="star" filled /></span>
-      <span class="star text-yellow"><Icon name="star" filled /></span>
-      <span class="star text-yellow"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
+      <span class="star active"><Icon name="star" filled /></span>
       <span class="star"><Icon name="star" filled /></span>
       <span class="star"><Icon name="star" filled /></span>
     </div>
@@ -60,9 +68,23 @@ Color only the active stars and keep the rest in default color.
 </div>
 </Example>
 
+### Custom star colors
+
+Set `--stars-active-color` to change the color of active stars, and `--stars-color` for the inactive ones.
+
+<Example centered>
+<div class="stars" style="--tblr-stars-active-color: var(--tblr-red);">
+  <span class="star active"><Icon name="heart" filled /></span>
+  <span class="star active"><Icon name="heart" filled /></span>
+  <span class="star active"><Icon name="heart" filled /></span>
+  <span class="star"><Icon name="heart" filled /></span>
+  <span class="star"><Icon name="heart" filled /></span>
+</div>
+</Example>
+
 ### Data-star-rating states
 
-The vendor styles also target `[data-star-rating]`.
+The styles for the star-rating.js plugin also target `[data-star-rating]`.
 Use `.gl-active` and `.gl-star-full` to control active and inactive star color.
 
 <Example centered>
@@ -92,6 +114,8 @@ You can set active and inactive colors per instance.
 
 ## Examples
 
+The example below combines stars with text in a larger block.
+
 ### Summary rating block
 
 Combine stars with text to show score and vote count.
@@ -100,10 +124,10 @@ This pattern works for cards, reviews, and product lists.
 <Example centered>
 <div class="d-flex align-items-center gap-2">
   <div class="stars">
-    <span class="star text-yellow"><Icon name="star" filled /></span>
-    <span class="star text-yellow"><Icon name="star" filled /></span>
-    <span class="star text-yellow"><Icon name="star" filled /></span>
-    <span class="star text-yellow"><Icon name="star" filled /></span>
+    <span class="star active"><Icon name="star" filled /></span>
+    <span class="star active"><Icon name="star" filled /></span>
+    <span class="star active"><Icon name="star" filled /></span>
+    <span class="star active"><Icon name="star" filled /></span>
     <span class="star"><Icon name="star" filled /></span>
   </div>
   <span class="text-secondary">4.0 (128 reviews)</span>
@@ -114,5 +138,5 @@ This pattern works for cards, reviews, and product lists.
 
 - Add a text label near stars, for example `4.0 out of 5`.
 - For read-only stars, keep the value visible in text.
-- For interactive ratings, ensure keyboard focus and clear selected state.
+- For interactive ratings, make every star reachable with the keyboard and show which value is selected.
 - Do not rely on color alone; pair color with a numeric value.

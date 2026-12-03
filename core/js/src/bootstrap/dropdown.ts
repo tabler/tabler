@@ -10,7 +10,7 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import SelectorEngine from './dom/selector-engine'
-import { defineJQueryPlugin, execute, getElement, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop } from './util/index'
+import { defineJQueryPlugin, execute, getElement, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop, resolved } from './util/index'
 import type { DelegatedEvent } from './dom/event-handler'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
 
@@ -63,6 +63,7 @@ const SELECTOR_DATA_TOGGLE_SHOWN = SELECTOR_DATA_TOGGLE.split(', ')
   .join(', ')
 const SELECTOR_MENU = '.dropdown-menu'
 const SELECTOR_NAVBAR = '.navbar'
+const SELECTOR_NAVBAR_VERTICAL = '.navbar-vertical'
 const SELECTOR_NAVBAR_NAV = '.navbar-nav'
 const SELECTOR_VISIBLE_ITEMS = '.dropdown-menu .dropdown-item:not(.disabled):not(:disabled)'
 
@@ -122,17 +123,13 @@ class Dropdown extends BaseComponent {
     return NAME
   }
 
-  toggle(): void {
-    if (this._isShown()) {
-      this.hide()
-    } else {
-      this.show()
-    }
+  toggle(): Promise<void> | void {
+    return this._isShown() ? this.hide() : this.show()
   }
 
-  show(): void {
+  show(): Promise<void> | void {
     if (isDisabled(this._element) || this._isShown()) {
-      return
+      return resolved()
     }
 
     const relatedTarget = {
@@ -142,7 +139,7 @@ class Dropdown extends BaseComponent {
     const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, relatedTarget)
 
     if (showEvent?.defaultPrevented) {
-      return
+      return resolved()
     }
 
     this._createPopper()
@@ -159,11 +156,12 @@ class Dropdown extends BaseComponent {
     this._menu.classList.add(CLASS_NAME_SHOW)
     this._element.classList.add(CLASS_NAME_SHOW)
     EventHandler.trigger(this._element, EVENT_SHOWN, relatedTarget)
+    return resolved()
   }
 
-  hide(): void {
+  hide(): Promise<void> | void {
     if (isDisabled(this._element) || !this._isShown()) {
-      return
+      return resolved()
     }
 
     const relatedTarget = {
@@ -171,9 +169,16 @@ class Dropdown extends BaseComponent {
     }
 
     this._completeHide(relatedTarget)
+    return resolved()
   }
 
   dispose(): void {
+    if (this._isShown() && 'ontouchstart' in document.documentElement) {
+      for (const element of Array.from(document.body.children)) {
+        EventHandler.off(element, 'mouseover', noop)
+      }
+    }
+
     if (this._popper) {
       this._popper.destroy()
     }
@@ -186,6 +191,18 @@ class Dropdown extends BaseComponent {
     if (this._popper) {
       void this._popper.update()
     }
+  }
+
+  _isStatic(): boolean {
+    if (this._config.display === 'static') {
+      return true
+    }
+
+    if (!this._inNavbar) {
+      return false
+    }
+
+    return this._element.closest(SELECTOR_NAVBAR_VERTICAL) !== null || getComputedStyle(this._menu).position === 'static'
   }
 
   _completeHide(relatedTarget: RelatedTarget): void {
@@ -309,7 +326,7 @@ class Dropdown extends BaseComponent {
       ],
     }
 
-    if (this._inNavbar || this._config.display === 'static') {
+    if (this._isStatic()) {
       Manipulator.setDataAttribute(this._menu, 'popper', 'static')
       defaultBsPopperConfig.modifiers = [
         {
@@ -383,22 +400,26 @@ class Dropdown extends BaseComponent {
       return
     }
 
-    event.preventDefault()
-
     const getToggleButton = this.matches(SELECTOR_DATA_TOGGLE) ? this : SelectorEngine.prev(this, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(this, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, (event as DelegatedEvent<KeyboardEvent>).delegateTarget.parentNode as Element)
+
+    if (!getToggleButton) {
+      return
+    }
+
+    event.preventDefault()
 
     const instance = Dropdown.getOrCreateInstance(getToggleButton) as Dropdown
 
     if (isUpOrDownEvent) {
       event.stopPropagation()
-      instance.show()
+      void instance.show()
       instance._selectMenuItem(event)
       return
     }
 
     if (instance._isShown()) {
       event.stopPropagation()
-      instance.hide()
+      void instance.hide()
       getToggleButton.focus()
     }
   }
@@ -426,7 +447,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, Dropdown.clearMenus)
 EventHandler.on(document, EVENT_KEYUP_DATA_API, Dropdown.clearMenus)
 EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
   event.preventDefault()
-  ;(Dropdown.getOrCreateInstance(this) as Dropdown).toggle()
+  void (Dropdown.getOrCreateInstance(this) as Dropdown).toggle()
 })
 
 defineJQueryPlugin(Dropdown)
