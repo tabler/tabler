@@ -9,7 +9,7 @@ import * as Popper from '@popperjs/core'
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled, isRTL } from './bootstrap/util/index'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { detectColorFormat, formatColor, hsvaToRgba, parseColor, rgbaToHsva, type ColorFormat, type HSVA, type RGBA } from './util/color'
@@ -967,10 +967,13 @@ EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function
 
 // Render on load what cannot wait for a focus or a click: inline panels, and
 // fields with a value, so the swatch in the field shows it right away.
-initAll(SELECTOR_DATA_TOGGLE, Colorpicker, (element) => {
-  const { dataset } = element
+registerPlugin(Colorpicker, {
+  selector: SELECTOR_DATA_TOGGLE,
+  filter: (element) => {
+    const { dataset } = element
 
-  return dataset.bsInline === 'true' || dataset.tblrInline === 'true' || 'bsValue' in dataset || 'tblrValue' in dataset || Boolean((element as HTMLInputElement).value) || Boolean(SelectorEngine.findOne(SELECTOR_BOUND_INPUT, element))
+    return dataset.bsInline === 'true' || dataset.tblrInline === 'true' || 'bsValue' in dataset || 'tblrValue' in dataset || Boolean((element as HTMLInputElement).value) || Boolean(SelectorEngine.findOne(SELECTOR_BOUND_INPUT, element))
+  },
 })
 // js-docs-end colorpicker-init
 
