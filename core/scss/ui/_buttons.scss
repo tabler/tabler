@@ -17,6 +17,8 @@
   --btn-active-color: #{$active-color};
   --btn-active-bg: #{$btn-active-bg};
   --btn-active-border-color: #{$active-border-color};
+  --btn-active-scale: #{$btn-active-scale};
+  --btn-active-transition-timing: #{$btn-active-transition-timing};
   position: relative;
 
   display: inline-flex;
@@ -55,6 +57,26 @@
 
   .badge {
     top: auto;
+  }
+
+  @if $enable-transitions and list.index($btn-transition-property, scale) and $btn-transition == transition-list($btn-transition-property, $btn-transition-duration, $btn-transition-timing) {
+    $btn-transition-timings: ();
+
+    @each $property in $btn-transition-property {
+      @if $property == scale {
+        $btn-transition-timings: list.append($btn-transition-timings, var(--btn-active-transition-timing), comma);
+      } @else {
+        $btn-transition-timings: list.append($btn-transition-timings, var(--btn-transition-timing), comma);
+      }
+    }
+
+    transition-timing-function: $btn-transition-timings;
+  }
+
+  &:active:not(:disabled, .btn-link) {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: var(--btn-active-scale);
+    }
   }
 
   .btn-check + &:hover {
@@ -250,7 +272,7 @@ $btn-shaded-selectors: ();
 //
 .btn-icon,
 .btn-action {
-  @include focus-ring-transition();
+  @include focus-ring-transition(scale var(--btn-transition-duration, #{$btn-transition-duration}) var(--btn-active-transition-timing, #{$btn-active-transition-timing}));
   min-width: calc(var(--btn-line-height) + (var(--btn-padding-y) * 2) + (var(--btn-border-width) * 2));
   padding-inline-start: 0;
   padding-inline-end: 0;
