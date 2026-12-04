@@ -113,7 +113,7 @@ class Collapse extends BaseComponent {
     if (this._config.parent) {
       activeChildren = this._getFirstLevelChildren(SELECTOR_ACTIVES)
         .filter((element) => element !== this._element)
-        .map((element) => Collapse.getOrCreateInstance(element, { toggle: false }) as Collapse)
+        .map((element) => Collapse.getOrCreateInstance(element, { toggle: false }))
     }
 
     if (activeChildren.length && activeChildren[0]._isTransitioning) {
@@ -272,7 +272,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
   }
 
   for (const element of SelectorEngine.getMultipleElementsFromSelector(this)) {
-    void (Collapse.getOrCreateInstance(element, { toggle: false }) as Collapse).toggle()
+    void Collapse.getOrCreateInstance(element, { toggle: false }).toggle()
   }
 })
 

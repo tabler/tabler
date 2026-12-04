@@ -430,7 +430,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_SLIDE, function (t
 
   event.preventDefault()
 
-  const carousel = Carousel.getOrCreateInstance(target) as Carousel
+  const carousel = Carousel.getOrCreateInstance(target)
   const slideIndex = this.getAttribute('data-bs-slide-to') || this.getAttribute('data-tblr-slide-to')
 
   if (slideIndex) {

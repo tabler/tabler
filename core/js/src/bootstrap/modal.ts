@@ -306,7 +306,7 @@ class Modal extends BaseComponent {
 
         EventHandler.trigger(element, EVENT_HIDDEN)
 
-        if (!(Modal.getInstance(element) as Modal | null)?._isShown) {
+        if (!Modal.getInstance(element)?._isShown) {
           restoreFocus(returnFocusTarget, parent ? parent._element : element)
         }
 
@@ -317,7 +317,7 @@ class Modal extends BaseComponent {
 
   _getParent(): Modal | null {
     const openModals = SelectorEngine.find(OPEN_SELECTOR)
-      .map((element) => Modal.getInstance(element) as Modal | null)
+      .map((element) => Modal.getInstance(element))
       .filter((modal): modal is Modal => Boolean(modal?._isShown) && modal !== this)
 
     return openModals.pop() ?? null
@@ -325,7 +325,7 @@ class Modal extends BaseComponent {
 
   _getChildren(): Modal[] {
     return SelectorEngine.find(OPEN_SELECTOR)
-      .map((element) => Modal.getInstance(element) as Modal | null)
+      .map((element) => Modal.getInstance(element))
       .filter((modal): modal is Modal => modal?._parent === this)
   }
 
@@ -436,11 +436,11 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
     return
   }
 
-  const data = Modal.getOrCreateInstance(target) as Modal
+  const data = Modal.getOrCreateInstance(target)
 
   const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
   if (alreadyOpen && !(data._config.stacked && alreadyOpen !== target)) {
-    void (Modal.getInstance(alreadyOpen) as Modal | null)?.hide()
+    void Modal.getInstance(alreadyOpen)?.hide()
   }
 
   void data.toggle(this)

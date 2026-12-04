@@ -362,7 +362,7 @@ class Dropdown extends BaseComponent {
     const openToggles = SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN)
 
     for (const toggle of openToggles) {
-      const context = Dropdown.getInstance(toggle) as Dropdown | null
+      const context = Dropdown.getInstance(toggle)
       if (!context || context._config.autoClose === false) {
         continue
       }
@@ -408,7 +408,7 @@ class Dropdown extends BaseComponent {
 
     event.preventDefault()
 
-    const instance = Dropdown.getOrCreateInstance(getToggleButton) as Dropdown
+    const instance = Dropdown.getOrCreateInstance(getToggleButton)
 
     if (isUpOrDownEvent) {
       event.stopPropagation()
@@ -447,7 +447,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, Dropdown.clearMenus)
 EventHandler.on(document, EVENT_KEYUP_DATA_API, Dropdown.clearMenus)
 EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
   event.preventDefault()
-  void (Dropdown.getOrCreateInstance(this) as Dropdown).toggle()
+  void Dropdown.getOrCreateInstance(this).toggle()
 })
 
 defineJQueryPlugin(Dropdown)
