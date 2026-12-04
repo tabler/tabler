@@ -260,8 +260,11 @@ class Combobox extends BaseComponent {
         type: 'button',
         className: `dropdown-item combobox-create ${CLASS_NAME_HIDDEN}`,
         id: `${this._uid}-create`,
+        role: 'option',
+        ariaSelected: 'false',
       })
       this._list.after(this._createItem)
+      this._list.setAttribute('aria-owns', this._createItem.id)
     }
 
     if (this._config.clearable) {
@@ -422,6 +425,7 @@ class Combobox extends BaseComponent {
 
     this._clear?.remove()
     this._createItem?.remove()
+    this._list.removeAttribute('aria-owns')
     this._toggle.classList.remove(CLASS_NAME_CLEARABLE)
 
     if (this._select) {
@@ -922,20 +926,30 @@ class Combobox extends BaseComponent {
 
   async _create(text: string): Promise<void> {
     const { create, maxItems, multiple } = this._config
+    const isFull = (): boolean => multiple && maxItems !== null && this._getSelectedItems().length >= maxItems
 
-    if (multiple && maxItems !== null && this._getSelectedItems().length >= maxItems) {
+    if (isFull()) {
       return
     }
 
     const created = typeof create === 'function' ? await create(text) : { value: text }
 
-    if (!created) {
+    if (!created || !this._menu || isFull()) {
       return
     }
 
     const value = String(created.value)
     const label = created.label ?? value
+
+    if (!value) {
+      return
+    }
+
     let item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
+
+    if (item && isDisabled(item)) {
+      return
+    }
 
     if (!item) {
       if (EventHandler.trigger(this._element, EVENT_CREATE, { value, label })?.defaultPrevented) {
@@ -958,6 +972,10 @@ class Combobox extends BaseComponent {
     }
 
     if (this._searchInput) {
+      if (document.activeElement === this._createItem) {
+        this._searchInput.focus()
+      }
+
       this._searchInput.value = ''
       this._filterItems('')
     }

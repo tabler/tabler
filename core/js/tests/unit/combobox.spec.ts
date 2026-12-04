@@ -1133,6 +1133,17 @@ describe('Combobox', () => {
         expect(menu.classList.contains('show')).toBe(true)
       })
 
+      it('should move the focus to the search field when the focused create item is used in a multiple select', async () => {
+        const { select, menu, combobox } = setupSelect('multiple data-bs-create="true"')
+        combobox.show()
+        const input = typeText(menu, 'Fig')
+        createItem(menu).focus()
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(select.options.length).toBe(5))
+        expect(document.activeElement).toBe(input)
+      })
+
       it('should use the create function and its promise', async () => {
         const { select, toggle, menu, combobox } = setupSelect('', '', {
           create: async (text: string) => ({ value: text.toLowerCase(), label: `${text}!` }),
@@ -1170,6 +1181,56 @@ describe('Combobox', () => {
 
         await vi.waitFor(() => expect(select.value).toBe('b'))
         expect(select.options.length).toBe(count)
+      })
+
+      it('should not select a disabled option returned by the create function', async () => {
+        const { select, combobox } = setupSelect('', '', { create: () => ({ value: 'd' }) })
+        await combobox._create('Fig')
+
+        expect(select.value).not.toBe('d')
+      })
+
+      it('should add nothing when the created value is empty', async () => {
+        const { select, combobox } = setupSelect('', '', { create: () => ({ value: '', label: 'Fig' }) })
+        const count = select.options.length
+        await combobox._create('Fig')
+
+        expect(select.options.length).toBe(count)
+        expect(combobox.getValue()).toBeNull()
+      })
+
+      it('should do nothing when disposed while the create function is pending', async () => {
+        let resolve!: (option: { value: string }) => void
+        const { select, combobox } = setupSelect('', '', { create: () => new Promise((done) => (resolve = done)) })
+        const count = select.options.length
+        const pending = combobox._create('Fig')
+        combobox.dispose()
+        resolve({ value: 'fig' })
+
+        await expect(pending).resolves.toBeUndefined()
+        expect(select.options.length).toBe(count)
+      })
+
+      it('should add nothing when maxItems is reached while the create function is pending', async () => {
+        let resolve!: (option: { value: string }) => void
+        const { select, combobox } = setupSelect('multiple', '', { maxItems: 1, create: () => new Promise((done) => (resolve = done)) })
+        const count = select.options.length
+        const pending = combobox._create('Fig')
+        combobox.setValue(['a'])
+        resolve({ value: 'fig' })
+        await pending
+
+        expect(select.options.length).toBe(count)
+        expect(combobox.getValue()).toEqual(['a'])
+      })
+
+      it('should expose the create item as an option owned by the listbox', () => {
+        const { menu } = setupSelect('data-bs-create="true"')
+        const list = menu.querySelector('.combobox-list')!
+
+        expect(createItem(menu).getAttribute('role')).toBe('option')
+        expect(createItem(menu).getAttribute('aria-selected')).toBe('false')
+        expect(list.getAttribute('aria-owns')).toBe(createItem(menu).id)
       })
 
       it('should add nothing when the create event is prevented', async () => {
