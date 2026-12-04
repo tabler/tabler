@@ -36,6 +36,8 @@ type ComponentConfig = {
 
 type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
 
+type ComboboxValue = string | string[] | null
+
 /**
  * Constants
  */
@@ -84,6 +86,7 @@ const DISALLOWED_ATTRIBUTES = ['allowList', 'sanitize', 'sanitizeFn'] as const
 const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="combobox"], [data-tblr-toggle="combobox"])'
 const SELECTOR_MENU = '.dropdown-menu'
 const SELECTOR_ITEM = '.dropdown-item:is([data-bs-value], [data-tblr-value])'
+const SELECTOR_LIST_CHILD = '.dropdown-item, .dropdown-header, .dropdown-divider'
 const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled)`
 const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span:first-child'
 const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
@@ -301,13 +304,50 @@ class Combobox extends BaseComponent {
   }
 
   // Rebuilds the menu from the `<select>` after its options changed, or re-reads its value after it was set from code.
+  // Without a `<select>` it re-reads the items written in the markup.
   refresh(): void {
-    if (!this._select) {
+    if (this._select) {
+      this._buildMenu()
+    } else {
+      this._list.append(...SelectorEngine.children(this._menu, SELECTOR_LIST_CHILD))
+
+      for (const item of SelectorEngine.find(SELECTOR_ITEM, this._menu)) {
+        item.setAttribute('aria-selected', String(item.classList.contains(CLASS_NAME_SELECTED)))
+      }
+
+      this._setAriaAttributes()
+    }
+
+    this._syncInitialSelection()
+
+    if (this._searchInput?.value) {
+      this._filterItems(this._searchInput.value)
+    }
+  }
+
+  getValue(): ComboboxValue {
+    const values = this._getSelectedItems().map((item) => getItemValue(item)!)
+
+    return this._config.multiple ? values : (values[0] ?? null)
+  }
+
+  setValue(value: ComboboxValue, { silent = false }: { silent?: boolean } = {}): void {
+    const { maxItems, multiple } = this._config
+    const values = new Set((value === null ? [] : [value]).flat().map(String))
+    const limit = multiple ? (maxItems ?? Infinity) : 1
+    const items = SelectorEngine.find(SELECTOR_ITEM, this._menu)
+    const selected = items.filter((item) => values.has(getItemValue(item)!)).slice(0, limit)
+
+    if (items.every((item) => item.classList.contains(CLASS_NAME_SELECTED) === selected.includes(item))) {
       return
     }
 
-    this._buildMenu()
-    this._syncInitialSelection()
+    for (const item of items) {
+      item.classList.toggle(CLASS_NAME_SELECTED, selected.includes(item))
+      item.setAttribute('aria-selected', String(selected.includes(item)))
+    }
+
+    this._commit(selected[0] ?? null, silent)
   }
 
   dispose(): void {
@@ -780,21 +820,31 @@ class Combobox extends BaseComponent {
     }
   }
 
-  _commit(item: HTMLElement): void {
+  _commit(item: HTMLElement | null, silent = false): void {
     this._updateToggleText()
     this._updateHiddenInput()
+
+    const selectedValues = this._getSelectedItems().map((element) => getItemValue(element))
 
     if (this._select) {
       for (const [element, option] of this._optionByItem) {
         option.selected = element.classList.contains(CLASS_NAME_SELECTED)
       }
+
+      if (selectedValues.length === 0) {
+        this._select.value = ''
+      }
     }
 
-    const selectedValues = this._getSelectedItems().map((element) => getItemValue(element))
+    void this._popper?.update()
+
+    if (silent) {
+      return
+    }
 
     this._isSyncing = true
     EventHandler.trigger(this._element, EVENT_CHANGE, {
-      value: this._config.multiple ? selectedValues : getItemValue(item),
+      value: this._config.multiple ? selectedValues : item ? getItemValue(item) : null,
       item,
     })
 
@@ -803,7 +853,6 @@ class Combobox extends BaseComponent {
     }
 
     this._isSyncing = false
-    void this._popper?.update()
   }
 
   _getItemLabel(item: HTMLElement): string {
