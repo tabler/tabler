@@ -1,4 +1,4 @@
-import { Dropdown } from './bootstrap'
+import Dropdown from './bootstrap/dropdown'
 import { dataOption } from './data-option'
 import { registerPlugin } from './bootstrap/util/component-functions'
 

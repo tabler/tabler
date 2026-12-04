@@ -1,4 +1,4 @@
-import { Popover } from './bootstrap'
+import Popover from './bootstrap/popover'
 import { dataOption } from './data-option'
 import { registerPlugin } from './bootstrap/util/component-functions'
 
