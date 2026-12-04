@@ -35,7 +35,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `card-md` or `card-lg` on dashboard cards | they are for one focused card or a document | the default `card` |
 | `fs-*`, `small` or `<small>` to fit more content | text size is not a density tool | `table-sm`, fewer columns, `text-truncate` |
 | `rounded-*` on a `.card`, `.btn`, `.form-control`, `.modal-content` | the component sets its radius | remove it |
-| `rounded-pill` on a button | pills are for badges | a default `btn` |
+| `rounded-pill`, `btn-pill` or `btn-square` on a button | pills are for badges; a button has one shape | a default `btn` |
 | `shadow`, `shadow-lg` on a card in the grid | cards are separated by a border | remove it; shadows are for elements that float above the page |
 
 ## Composition
@@ -47,7 +47,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `py-*` or `my-*` on `.page`, `.page-wrapper`, `.page-header`, `.page-body` | the page classes set these distances | remove it |
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
-| an empty `.badge.bg-*` used as a status dot | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text, or `.status-dot` |
+| an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text, or `.status-dot`; an empty badge is right only on an icon in a navbar `nav-link` |
 | a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `text-green d-inline-flex align-items-center lh-1` |
 | a bare `<h2>` or `.subheader` between groups of cards | no shared spacing or size | `h2.page-section-title` in a `col-12` of the same `.row-cards` |
 | `btn-link` for Cancel in a modal footer, or Cancel at the start with `me-auto` | three footers in one project | plain `btn` Cancel, then the primary button, both at the end |
@@ -104,6 +104,33 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | an icon on every button of a page header | the main action no longer stands out | an icon on the primary button only |
 | `nav-tabs` between the page header and the body | they have no spacing of their own | a card with `card-header-tabs` |
 | `me-3` on a search field next to the page action | a margin on a child | the field and the button in one `.btn-list` |
+| a primary button in the navbar | it competes with the action of every page | the action in the page header |
+| eight or more items in a horizontal navbar | the row does not fit next to the brand and the tools | the sidebar, grouped with `nav-section-title` |
+| a third level of menu | a menu inside a menu inside a menu | navigation inside the page: a card split by `.row.g-0`, or `card-header-tabs` |
+| top-level menu items without icons, or with icons on some | the folded sidebar shows nothing for them | `nav-link-icon` and `nav-link-title` on every top-level item |
+| a dark or primary navbar on one page only | the colour of the navigation is a brand decision | `data-bs-navbar-theme` once on `<html>`, or nothing |
+| `btn-outline-*` or `btn-ghost-*` as the second button next to a primary one | a second coloured button competes with the first | plain `btn` |
+| `btn-success`, `btn-green`, `btn-info` or another solid colour for a main action | colour is not the hierarchy | `btn-primary`; `btn-danger` only for the button that deletes |
+| a solid `btn-danger` on a page, for an action that still asks for confirmation | it is louder than the main action | `btn btn-ghost-danger`; `btn-danger` in the confirmation |
+| an icon at the end of a button | icons lead the label | the icon first; `icon-end` only for a direction arrow |
+| an icon-only button for the action of a page or a form | the action has no name | a button with a text |
+| a `btn-icon` without an `aria-label` | a screen reader announces "button" | `aria-label` and `title` |
+| `btn-group` around unrelated actions | it reads as one control with options | `.btn-list` |
+| a spinner and "Saving…" in place of the label | the button grows and moves its neighbour | `btn-loading` and `disabled` |
+| `w-100` on a button in a card of the page grid | a 600px button | a button as wide as its text |
+| "Submit", "OK", "Yes" or "No" as a button label | the label does not say what happens | a verb and a noun: "Send invoice" |
+| Title Case in a button label | labels are sentence case | "Send invoice" |
+| `<a href="#">` for an action, or a `<button>` without a `type` | a link that goes nowhere; a button that submits the form by accident | `<button type="button">`; `<a>` only with a real address |
+| a submit button disabled until the form is valid | it does not say what is missing | an enabled button, errors after the click |
+| `btn-primary` for the pressed state of an on/off button | it turns into the main action | the same `btn` with another text and icon, and `aria-pressed` |
+| a green and a red button for accept and decline | colour is not the hierarchy | one `btn-primary`, one plain `btn` |
+| a count in parentheses in a button label, or `badge-notification` for it | not the form of a count | `badge bg-primary-lt ms-2` inside the button |
+| `btn btn-icon btn-sm` for a small icon action | a bordered box for a secondary action | `btn btn-action`; `btn btn-action btn-sm` in a row |
+| `btn btn-link` inside a sentence | 40px high in a line of text | a plain link |
+| a brand-coloured button on a sign-in page | brand colours belong to marketing | `btn w-100` with the brand icon |
+| a permanent "Actions" menu over a table for bulk actions | it is active with nothing selected | a header that switches to the count and the actions when rows are selected |
+| a button that opens another site with no sign of it | the user leaves the app by surprise | the external-link icon at the end |
+| a toast for "Copied" | it pulls the eye away from the click | the button changes in place |
 | page actions inside the first card | they belong to the page | `.col-auto.ms-auto > .btn-list` in the page header |
 | two or more `btn-primary` in one header or footer | one main action per group | one `btn-primary`, the rest plain `btn` |
 | `d-flex justify-content-between` to build a header row | repeats what the header row pattern does | `.row.g-2.align-items-center` with `.col` and `.col-auto.ms-auto` |

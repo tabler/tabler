@@ -17,8 +17,8 @@ Buttons, inputs and selects share one height ladder, so they line up when they s
 - All fields of one form have the same size. A form does not get denser field by field.
 - A prefix or a unit that is part of the value (a URL prefix, a currency) is an `input-group input-group-flat`, so it sits inside the field. A plain `input-group` is for a button or a select attached to the field.
 - A button with only an icon is `btn btn-icon`; it becomes a square of the same height. Give it an `aria-label`.
-- Controls in a `.card-header` are always small: buttons, selects and search fields. The header keeps its height either way, but a 40px button there competes with the page action.
-- One named action in a table row is `btn btn-sm`. A default `btn` makes every row 20px higher. Several actions per row become one `btn-action` that opens a menu.
+- Controls in a `.card-header` are always small: buttons, selects and search fields. The borderless `btn btn-action` is the exception and keeps its 40px. The header keeps its height either way, but a 40px button there competes with the page action.
+- One named action in a table row is `btn btn-sm`. A default `btn` makes every row 20px higher. Several actions per row become one `btn btn-action btn-sm` that opens a menu.
 - Full-width buttons (`w-100`) belong to narrow containers: an auth card, a modal on a phone, a sidebar. Not to a card in the page grid.
 
 Incorrect:
@@ -26,7 +26,7 @@ Incorrect:
 ```html
 <div class="row g-2">
   <div class="col"><input type="text" class="form-control" /></div>
-  <div class="col-auto"><button class="btn btn-sm btn-primary">Search</button></div>
+  <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary">Search</button></div>
 </div>
 ```
 
@@ -35,7 +35,7 @@ Correct:
 ```html
 <div class="row g-2">
   <div class="col"><input type="text" class="form-control" /></div>
-  <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+  <div class="col-auto"><button type="submit" class="btn btn-primary">Search</button></div>
 </div>
 ```
 
@@ -88,7 +88,7 @@ Match the avatar to the height of the text block beside it: one line of text tak
     <div class="fw-medium text-truncate">Paweł Kuna</div>
     <div class="text-secondary text-truncate">UI Designer</div>
   </div>
-  <div class="col-auto"><a href="#" class="btn btn-sm">Follow</a></div>
+  <div class="col-auto"><button type="button" class="btn btn-sm">Follow</button></div>
 </div>
 ```
 

@@ -28,16 +28,16 @@ A margin on a child breaks as soon as the child is last, wraps to a new line or 
 Incorrect:
 
 ```html
-<a href="#" class="btn me-2">Cancel</a>
-<a href="#" class="btn btn-primary">Save</a>
+<button type="button" class="btn me-2">Cancel</button>
+<button type="submit" class="btn btn-primary">Save</button>
 ```
 
 Correct:
 
 ```html
 <div class="btn-list">
-  <a href="#" class="btn">Cancel</a>
-  <a href="#" class="btn btn-primary">Save</a>
+  <button type="button" class="btn">Cancel</button>
+  <button type="submit" class="btn btn-primary">Save</button>
 </div>
 ```
 

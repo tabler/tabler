@@ -2,6 +2,48 @@
 
 Small pieces that return on every page: a card header, a table, a modal, a card footer, a list. Several of them can be built in two ways that both render. Use the one given here, so every page of a project looks the same. Whole pages are in [layout.md](layout.md).
 
+## Buttons
+
+| Role | Class |
+| --- | --- |
+| The main action of a page, a form or a modal | `btn btn-primary`, one per group |
+| Any other action next to it | plain `btn` |
+| "Skip" or "Back" in a wizard | `btn btn-link`, at the start of the footer |
+| An action that deletes, before the confirmation | `btn btn-ghost-danger` |
+| The button that really deletes, in the confirmation | `btn btn-danger` |
+
+- Solid colour is only `btn-primary` and `btn-danger`. "Approve" and "Upgrade" are main actions: `btn-primary`, not `btn-success` or `btn-green`.
+- No `btn-outline-*` next to a primary button. A third action that is not "Skip" or "Back" goes in a menu.
+- An icon stands at the start of the button. At the end (`icon icon-end`) only an arrow that shows a direction ("Next") and the external-link icon of a button that opens another site in a new tab.
+- A button with only an icon (`btn btn-icon`) is for a toolbar, a table or list row and `.card-actions`, always with an `aria-label` and a `title`. Actions of a page or a form have a text; the "more" menu of a page header is the exception.
+- Separate actions are in a `.btn-list`. `.btn-group` is only for a previous/next pair and a button with an attached menu.
+- A button that is working gets `btn-loading` and `disabled`. It keeps its width; do not swap the text for "Saving…" with a spinner.
+- `w-100` is only for a narrow container: sign in, a `modal-sm`, a pricing card. In a card of the page grid a button is as wide as its text.
+- A button always has the default shape: no `btn-pill`, no `btn-square`.
+
+Labels:
+
+- The main action is a verb and a noun in sentence case: "Send invoice". A verb alone is enough only where the object is obvious: "Save", "Cancel", "Delete" in a confirmation that names the thing. Never "Submit", "OK", "Yes" or "No".
+- The page button that opens a form is "New invoice". The button that saves that form is "Create invoice". "Add" is for attaching an existing thing to another one: "Add member".
+- Of two equal decisions ("Accept", "Decline") the one expected more often is `btn-primary`, the other a plain `btn`. Not a green and a red button.
+
+Markup and states:
+
+- A button that leads to a page is an `<a>`. A button that does something is `<button type="button">`. `type="submit"` is only for the button that saves a form. No `<a href="#">` for an action, and no `<button>` without a `type`.
+- The submit button stays enabled when the form is empty or invalid; the errors show after the click. `disabled` is for a button that is working (with `btn-loading`) and for an action the user has no permission for.
+- An on/off button ("Follow", "Following") stays a plain `btn`: the text and the icon change, and it carries `aria-pressed`. Not `btn-primary` for the pressed state.
+- After a copy, the button itself changes to a check icon and "Copied" for two seconds. No toast.
+- Sign in with an external account is a plain `btn w-100` with the brand icon. Brand-coloured buttons (`btn-github`) are for marketing pages.
+
+Menus, counts and small actions:
+
+- Several related actions are one `btn dropdown-toggle`. A split button is only for the case where one of them is the clear default: "Export CSV" with other formats in the menu.
+- A count on a button ("Filters" with three active) is a `badge bg-primary-lt ms-2` inside the button. `badge-notification` is for notifications.
+- A small icon-only action is `btn btn-action`: no border and no background. In a card header it keeps the default 40px, which is the one exception to small controls there. In a table or list row it is `btn btn-action btn-sm`.
+- An action inside a sentence is a plain link, not a `btn btn-link`.
+- When rows of a table are selected, the card header changes: the title becomes the count ("2 selected") and the filters become the actions, as `btn btn-sm`, with `btn-ghost-danger` for delete. Not a permanent "Actions" menu.
+- On a phone the buttons of the page header stay beside the title and wrap under it when they do not fit. No separate full-width layout.
+
 ## Card title: header or body
 
 - Put the title in a `.card-header` when the content below reaches the card edges (a table, a list group) or the card has actions.
@@ -116,8 +158,8 @@ A confirmation or a result message with no form fields is a `modal-sm` with a `.
     <div class="modal-footer">
       <div class="w-100">
         <div class="row">
-          <div class="col"><a href="#" class="btn w-100">Cancel</a></div>
-          <div class="col"><a href="#" class="btn btn-danger w-100">Delete 84 items</a></div>
+          <div class="col"><button type="button" class="btn w-100" data-bs-dismiss="modal">Cancel</button></div>
+          <div class="col"><button type="button" class="btn btn-danger w-100">Delete 84 items</button></div>
         </div>
       </div>
     </div>
