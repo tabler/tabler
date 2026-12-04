@@ -24,7 +24,7 @@
 
 // A `<label>` around the real file input: a click and the keyboard open the
 // file dialog natively, the script only adds drag and drop and the file list.
-.dropzone-area {
+.dropzone .dropzone-area {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -55,26 +55,26 @@
   }
 }
 
-.dropzone-dragover .dropzone-area {
+.dropzone-dragover.dropzone .dropzone-area {
   color: var(--dropzone-active-color);
   background-color: var(--dropzone-active-bg);
   border-color: var(--dropzone-active-border-color);
 }
 
-.dropzone-input {
+.dropzone .dropzone-input {
   @include visually-hidden();
 }
 
-.dropzone-title {
+.dropzone .dropzone-title {
   font-weight: var(--font-weight-medium);
   color: var(--body-color);
 }
 
-.dropzone-hint {
+.dropzone .dropzone-hint {
   font-size: var(--font-size-h5);
 }
 
-.dropzone-list {
+.dropzone .dropzone-list {
   display: flex;
   flex-direction: column;
   gap: var(--dropzone-gap);
@@ -84,7 +84,7 @@
   }
 }
 
-.dropzone-item {
+.dropzone .dropzone-item {
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -99,7 +99,7 @@
   }
 }
 
-.dropzone-item-body {
+.dropzone .dropzone-item-body {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
@@ -108,27 +108,27 @@
   min-width: 0;
 }
 
-.dropzone-item-name {
+.dropzone .dropzone-item-name {
   flex: 1;
   min-width: 0;
   font-weight: var(--font-weight-medium);
   @include text-truncate();
 }
 
-.dropzone-item-meta {
+.dropzone .dropzone-item-meta {
   flex: none;
   font-size: var(--font-size-h5);
   color: var(--secondary);
 }
 
 // The progress bar is only there while the file is being sent
-.dropzone-item-success,
-.dropzone-item-error {
+.dropzone .dropzone-item-success,
+.dropzone .dropzone-item-error {
   .progress {
     display: none;
   }
 }
 
-.dropzone-item-error .dropzone-item-meta {
+.dropzone .dropzone-item-error .dropzone-item-meta {
   color: var(--danger-text);
 }
