@@ -41,11 +41,13 @@ $pricing-card-width: 22rem;
     margin: 1rem -1px;
 
     &:first-child {
-      @include border-radius(var(--pricing-card-border-radius) 0 0 var(--pricing-card-border-radius));
+      @include border-start-radius(var(--pricing-card-border-radius));
+      @include border-end-radius(0);
     }
 
     &:last-child {
-      @include border-radius(0 var(--pricing-card-border-radius) var(--pricing-card-border-radius) 0);
+      @include border-start-radius(0);
+      @include border-end-radius(var(--pricing-card-border-radius));
     }
   }
 

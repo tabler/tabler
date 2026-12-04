@@ -5,7 +5,7 @@
 
 @property --card-gradient-direction {
   syntax: '<angle>';
-  inherits: true;
+  inherits: false;
   initial-value: 180deg;
 }
 
@@ -94,7 +94,9 @@
   font-size: calc(var(--stamp-size) * 0.75);
   color: var(--card-bg, var(--bg-surface));
   background: var(--secondary);
-  transform: rotate(10deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(10deg));
   @include border-radius(var(--border-radius-pill));
 
   .icon {
@@ -252,12 +254,14 @@
 // Card rotate
 .card-rotate-left,
 .card-rotate-start {
-  transform: rotate(-1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-1.5deg));
 }
 
 .card-rotate-right,
 .card-rotate-end {
-  transform: rotate(1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 // Card link
@@ -273,7 +277,9 @@
 
 .card-link-rotate:hover {
   opacity: 1;
-  transform: rotate(1.5deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 .card-link-pop:hover {

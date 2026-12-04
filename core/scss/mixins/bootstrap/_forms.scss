@@ -82,7 +82,9 @@
         padding-inline-end: $input-height-inner;
         background-image: validation-icon($state, $icon);
         background-repeat: no-repeat;
-        background-position: right $input-height-inner-quarter center;
+
+        /* rtl:ignore */
+        background-position: dir-end($input-height-inner-quarter) center;
         background-size: $input-height-inner-half $input-height-inner-half;
       }
 
@@ -100,7 +102,9 @@
     @include form-validation-state-selector($state) {
       @if $enable-validation-icons {
         padding-inline-end: $input-height-inner;
-        background-position: top $input-height-inner-quarter right $input-height-inner-quarter;
+
+        /* rtl:ignore */
+        background-position: dir-end($input-height-inner-quarter) $input-height-inner-quarter;
       }
     }
   }
@@ -122,12 +126,15 @@
                 );
                 else: $form-select-feedback-icon-padding-end
             )};
+
+          /* rtl:ignore */
           background-position:
             var(--control-select-bg-position),
             #{if(
-                sass($form-select-feedback-icon-padding-end == $form-select-padding-x * 2.5 + $form-select-indicator-padding and $form-select-feedback-icon-position == (center right $form-select-indicator-padding) and meta.type-of(list.nth($form-select-feedback-icon-size, 1)) == number): center
-                  right
-                  var(--control-select-indicator-padding);
+                sass($form-select-feedback-icon-padding-end == $form-select-padding-x * 2.5 + $form-select-indicator-padding and $form-select-feedback-icon-position == (center right $form-select-indicator-padding) and meta.type-of(list.nth($form-select-feedback-icon-size, 1)) == number): dir-end(
+                    var(--control-select-indicator-padding)
+                  )
+                  center;
                   else: $form-select-feedback-icon-position
               )};
           background-size: $form-select-bg-size, $form-select-feedback-icon-size;
