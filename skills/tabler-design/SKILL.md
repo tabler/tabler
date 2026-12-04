@@ -29,7 +29,7 @@ This skill is about distances and sizes. For the markup of a component read its 
 | Label to its control | 8px | built into `.form-label` |
 | Control to its hint | 4px | built into `.form-text` |
 | Card title to its subtitle in a card header | none | stack `.card-title` and `.card-subtitle` in one `<div>` |
-| Icon to the text next to it | 8px | built into `.btn`, `.dropdown-item`, `.nav-link` |
+| Icon to the text next to it | 8px | built into `.btn`, `.dropdown-item`, `.nav-link`; `me-2` on the icon anywhere else |
 | Buttons, badges or tags side by side | 8px | `.btn-list`, `.badge-list`, `.tag-list` |
 | A control and the button that submits it | 8px | `.row.g-2` with `.col` and `.col-auto` |
 | Fields next to each other in a form row | 16px | `.row.g-3` |
@@ -47,7 +47,7 @@ Steps `5` and `6` are rare inside an app page. If you reach for `mb-5` between o
 
 | Element | Default | Smaller | Larger |
 | --- | --- | --- | --- |
-| Button, input, select | 40px, no size class | 32px `btn-sm`, `form-control-sm`, `form-select-sm`: toolbars over a table, filters in a card header | 48px `btn-lg`, `form-control-lg`: one main action on an auth or onboarding screen |
+| Button, input, select | 40px, no size class | 32px `btn-sm`, `form-control-sm`, `form-select-sm`: every control in a card header, a toolbar over a table, an action in a table row | 48px `btn-lg`, `form-control-lg`: one main action on an auth or onboarding screen |
 | Icon | 20px `icon` | 16px `icon-sm`, or `icon-inline` inside a line of text | 40px `icon-md`, 56px `icon-lg`: empty states and feature tiles only |
 | Avatar | 40px `avatar` | 32px `avatar-sm` in dense lists, 20px `avatar-xs` inline with text | 48px `avatar-lg`, 80px `avatar-xl` in a profile header |
 | Card | `card`, 20px padding | `card-sm`, 16px: small repeated tiles | `card-md`: one focused card on a page (sign in, checkout). `card-lg`: a document (FAQ, licence, terms) |
@@ -62,7 +62,7 @@ An icon inside a control takes the size from the control. Do not add a size clas
 | --- | --- |
 | Choosing a margin, gap or gutter; a layout that looks cramped or uneven | [references/spacing.md](references/spacing.md) |
 | Choosing a control, icon, avatar, card or table size; making a view denser | [references/sizing-density.md](references/sizing-density.md) |
-| Building a whole page: dashboard, list, settings form, detail page, sign in | [references/layout.md](references/layout.md) |
+| Building a whole page: dashboard, list, settings form, detail page, sign in; choosing between two ways to build a card header, a modal footer, a status, a list of switches | [references/layout.md](references/layout.md) |
 | Reviewing markup you or another agent wrote | [references/anti-patterns.md](references/anti-patterns.md) |
 | Needing the exact value of a size or spacing | [references/tokens.md](references/tokens.md) |
 

@@ -22,6 +22,116 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 
 Keep one pattern per row. A row of four KPI cards followed by a row of two charts reads as a dashboard; cards of five different widths do not.
 
+## Recurring patterns
+
+Several of these can be built in two ways that both render. Use the one given here, so every page of a project looks the same.
+
+### Card title: header or body
+
+- Put the title in a `.card-header` when the content below reaches the card edges (a table, a list group) or the card has actions.
+- Put the title first in the `.card-body` when the content is text, a form or a chart. No header line is needed there.
+
+### Controls above a table
+
+- Search, filters and the main action of the table go in the `.card-header`, in `.card-actions`, as small controls.
+- A second row is allowed only when the header already holds a title and actions: one `.card-body.border-bottom.py-3` between the header and the table, with small controls. This is the one place where a `py-*` on a card body is the pattern.
+
+```html
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Invoices</h2>
+    <div class="card-actions btn-list">
+      <input type="search" class="form-control form-control-sm" placeholder="Search" aria-label="Search invoices" />
+      <a href="#" class="btn btn-sm btn-primary">New invoice</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <!-- rows; the row action is <a class="btn btn-sm">View</a> -->
+    </table>
+  </div>
+</div>
+```
+
+### A group of cards with a title
+
+When a page has several groups of cards, each group starts with a full-width column inside the same `.row.row-cards`. The classes bring their own margins.
+
+```html
+<div class="row row-cards">
+  <div class="col-12">
+    <h2 class="page-section-title">Revenue</h2>
+    <p class="page-section-description">Money coming in this month.</p>
+  </div>
+  <div class="col-sm-6 col-lg-3">…</div>
+</div>
+```
+
+Do not use a bare `<h2>` or a `.subheader` for this.
+
+### Switching the view inside a card
+
+- The same data in another range or view (day, week, month; chart or table): a `nav nav-segmented nav-sm` in `.card-actions`, next to the card title.
+- Different content per tab (profile, activity, files): `nav nav-tabs card-header-tabs` in the `.card-header`.
+
+### A list of settings with switches
+
+A card of on/off settings is a `.list-group.list-group-flush`: the name and its description on the left, the switch on the right.
+
+```html
+<div class="list-group list-group-flush">
+  <div class="list-group-item">
+    <div class="row align-items-center">
+      <div class="col">
+        <div>Email notifications</div>
+        <div class="text-secondary">Get an email when someone mentions you.</div>
+      </div>
+      <div class="col-auto">
+        <label class="form-check form-switch m-0">
+          <input class="form-check-input" type="checkbox" aria-label="Email notifications" />
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+A single switch among the fields of a form stays a `form-check form-switch` with its label after it.
+
+### Modal footer
+
+- Buttons sit at the end, the primary one last, the same as in a card footer: `<a class="btn">Cancel</a>` then `<a class="btn btn-primary">Save</a>`.
+- Cancel is a plain `btn`, not `btn-link`.
+- Only a destructive action that sits beside the main one (Delete next to Save) goes to the start, with `me-auto`.
+
+### Confirmation
+
+A confirmation or a result message with no form fields is a `modal-sm` with a `.modal-status` bar, a centred body and two buttons that share the width. This is the one exception to the modal footer above.
+
+```html
+<div class="modal-dialog modal-sm modal-dialog-centered">
+  <div class="modal-content">
+    <div class="modal-status bg-danger"></div>
+    <div class="modal-body text-center py-4">
+      <h3>Are you sure?</h3>
+      <div class="text-secondary">This removes 84 files. It cannot be undone.</div>
+    </div>
+    <div class="modal-footer">
+      <div class="w-100">
+        <div class="row">
+          <div class="col"><a href="#" class="btn w-100">Cancel</a></div>
+          <div class="col"><a href="#" class="btn btn-danger w-100">Delete 84 items</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Dropdown menus
+
+Menu items have no icons by default. If one item of a menu has an icon, every item of that menu has one.
+
 ## Dashboard
 
 Demo: `https://preview.tabler.io/index.html`
@@ -63,10 +173,8 @@ Demo: `https://preview.tabler.io/index.html`
       <!-- three more KPI cards with the same columns -->
       <div class="col-lg-8">
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Traffic summary</h2>
-          </div>
           <div class="card-body">
+            <h2 class="card-title">Traffic summary</h2>
             <!-- chart -->
           </div>
         </div>

@@ -26,6 +26,9 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `btn-sm` or `btn-lg` next to a default control | controls in one row must share a height | the same size on every control of the row |
 | `btn-lg` on a page action | large buttons are for auth and marketing screens | a default `btn` |
 | `btn-sm` everywhere "to look compact" | the default is already dense | default buttons; small ones only in table toolbars and rows |
+| a default `btn` as the action of a table row | every row grows by 20px | `btn btn-sm`; one `btn-action` with a menu for several actions |
+| a default-size button, select or input in a `.card-header` | it competes with the page action | `btn-sm`, `form-select-sm`, `form-control-sm` |
+| `.h3` for the value of a stat card | the number is the content of the card | `.h1.mb-0`; `.h3` only in a `card-sm` tile with an icon |
 | `width`, `height` or `font-size` on an `<svg class="icon">` | icon sizes are classes | `icon`, `icon-sm`, `icon-md`, `icon-lg` |
 | a size class on an icon inside a `.btn` | the button sizes its icon | plain `class="icon"` |
 | `style="width: …"` on a column, card or input | widths come from the grid | `col-*`, `w-auto`, `w-100`, a container variant |
@@ -44,6 +47,13 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `py-*` or `my-*` on `.page`, `.page-wrapper`, `.page-header`, `.page-body` | the page classes set these distances | remove it |
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
+| an empty `.badge.bg-*` used as a status dot | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text, or `.status-dot` |
+| a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `text-green d-inline-flex align-items-center lh-1` |
+| a bare `<h2>` or `.subheader` between groups of cards | no shared spacing or size | `h2.page-section-title` in a `col-12` of the same `.row-cards` |
+| `btn-link` for Cancel in a modal footer, or Cancel at the start with `me-auto` | three footers in one project | plain `btn` Cancel, then the primary button, both at the end |
+| a menu where only some items have an icon | the labels no longer line up | icons on every item of the menu, or on none |
+| `nav-tabs` in a card header to switch a period | tabs announce different content | `nav-segmented nav-sm` in `.card-actions` |
+| `me-1` on an icon in front of text | half the distance a button uses | `me-2` |
 | page actions inside the first card | they belong to the page | `.col-auto.ms-auto > .btn-list` in the page header |
 | two or more `btn-primary` in one header or footer | one main action per group | one `btn-primary`, the rest plain `btn` |
 | `d-flex justify-content-between` to build a header row | repeats what the header row pattern does | `.row.g-2.align-items-center` with `.col` and `.col-auto.ms-auto` |

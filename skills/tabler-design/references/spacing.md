@@ -99,6 +99,7 @@ A heading between two groups of cards is a `.page-section-title` placed in its o
 - The last child loses its bottom margin automatically. Do not add `mb-0` to it.
 - `.card-title` already has 16px below it. Do not add a margin to the title or to the element after it.
 - A second section in the same card starts with a `.card-title.mt-4`.
+- An icon in front of text outside a button, menu item or nav link gets `me-2`, the same 8px a button has built in. Not `me-1`.
 - A table, list group or chart that fills the card goes outside `.card-body`, directly in `.card`, so it reaches the card edges: `.table.card-table` in `.table-responsive`, `.list-group.list-group-flush`.
 
 Incorrect:

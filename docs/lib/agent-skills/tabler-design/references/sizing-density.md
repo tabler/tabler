@@ -8,7 +8,7 @@ Buttons, inputs and selects share one height ladder, so they line up when they s
 
 | Size | Height | Classes | Use it for |
 | --- | --- | --- | --- |
-| Small | 32px | `btn-sm`, `form-control-sm`, `form-select-sm` | a toolbar over a table, filters in a card header, an action inside a table row |
+| Small | 32px | `btn-sm`, `form-control-sm`, `form-select-sm` | every control in a card header, a toolbar over a table, an action inside a table row |
 | Default | 40px | none | everything else |
 | Large | 48px | `btn-lg`, `form-control-lg`, `form-select-lg` | the single main action of an auth, onboarding or marketing screen |
 | Extra large | 56px | `btn-xl` | a marketing hero only |
@@ -16,7 +16,8 @@ Buttons, inputs and selects share one height ladder, so they line up when they s
 - All controls in one row have the same size, including the button next to an input.
 - All fields of one form have the same size. A form does not get denser field by field.
 - A button with only an icon is `btn btn-icon`; it becomes a square of the same height. Give it an `aria-label`.
-- Quiet actions in a card header or a table row are `btn btn-action`, not a smaller button.
+- Controls in a `.card-header` are always small: buttons, selects and search fields. The header keeps its height either way, but a 40px button there competes with the page action.
+- One named action in a table row is `btn btn-sm`. A default `btn` makes every row 20px higher. Several actions per row become one `btn-action` that opens a menu.
 - Full-width buttons (`w-100`) belong to narrow containers: an auth card, a modal on a phone, a sidebar. Not to a card in the page grid.
 
 Incorrect:
@@ -75,7 +76,8 @@ Match the avatar to the height of the text block beside it: one line of text tak
 
 - All cards in one `.row-cards` have the same size class.
 - Do not use `card-md` or `card-lg` to make a dashboard card "more spacious". Dashboards use the default.
-- A stat card is a default card: a `.subheader` label, then the value as `.h1.mb-0`, then an optional `text-secondary` line.
+- A stat card is a default card: a `.subheader` label, then the value as `.h1.mb-0`, then an optional `text-secondary` line. Use `.h3.m-0` for the value only in a `card-sm` tile that has an icon or an avatar beside it.
+- A change next to the value is coloured text with an icon, `text-green d-inline-flex align-items-center lh-1`, on the same baseline as the value. Not a badge.
 
 ## Tables and lists
 
@@ -88,13 +90,14 @@ Match the avatar to the height of the text block beside it: one line of text tak
 - A table that fills a card is `table card-table` inside `.table-responsive`, placed directly in `.card`. Its first and last columns align with the card padding.
 - Add `table-vcenter` as soon as a row holds an avatar, a button or a badge.
 - Secondary columns get `text-secondary`. Numbers get `text-end`.
+- A status in a row is a `badge bg-*-lt` with its text. When only a dot fits, use `.status-dot`; an empty `.badge` is not a dot.
 - Do not change the padding of single cells. Choose `table` or `table-sm` for the whole table.
 
 ## Modals and containers
 
 | Class | Width | Use it for |
 | --- | --- | --- |
-| `modal-sm` | 380px | a confirmation, a short message |
+| `modal-sm` | 380px | a confirmation, a short message (see the confirmation pattern in `layout.md`) |
 | none | 540px | a form with one column |
 | `modal-lg` | 720px | a form with two columns |
 | `modal-xl` | 1140px | a table or a preview |
