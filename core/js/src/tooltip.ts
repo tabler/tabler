@@ -6,7 +6,8 @@ import { registerPlugin } from './bootstrap/util/component-functions'
 // `data-bs-delay` on the element, or `delay` in `data-bs-config`, wins over the shorter default delay.
 registerPlugin(Tooltip, {
   selector: '[data-bs-toggle="tooltip"], [data-tblr-toggle="tooltip"]',
-  when: 'ready',
+  when: 'interaction',
+  events: ['mouseover', 'focusin', 'click'],
   config: (element) => ({
     delay: dataOption(element, 'delay') ?? { show: 50, hide: 50 },
     placement: dataOption(element, 'placement') ?? 'auto',
