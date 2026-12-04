@@ -664,4 +664,4 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_ACTION, function (this:
 // js-docs-end map-init
 
 export default MapView
-export type { ComponentConfig as MapConfig, MapInstance, MapLibrary, MapMarkerInstance }
+export type { ComponentConfig as MapConfig, ComponentConfigInput as MapConfigInput, MapInstance, MapLibrary, MapMarkerInstance }

@@ -135,4 +135,4 @@ eventActionOnPlugin(Toggler, EVENT_CLICK, SELECTOR_DATA_TOGGLE, 'toggle')
 defineJQueryPlugin(Toggler)
 
 export default Toggler
-export type { TogglerConfig }
+export type { TogglerConfig, TogglerConfigInput }

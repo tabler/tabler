@@ -324,3 +324,4 @@ enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-m
 defineJQueryPlugin(Offcanvas)
 
 export default Offcanvas
+export type { ComponentConfig as OffcanvasConfig, ComponentConfigInput as OffcanvasConfigInput }

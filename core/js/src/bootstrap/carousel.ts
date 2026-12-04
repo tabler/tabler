@@ -454,3 +454,4 @@ registerPlugin(Carousel, { selector: SELECTOR_DATA_RIDE, when: 'load' })
 defineJQueryPlugin(Carousel)
 
 export default Carousel
+export type { ComponentConfig as CarouselConfig, ComponentConfigInput as CarouselConfigInput }

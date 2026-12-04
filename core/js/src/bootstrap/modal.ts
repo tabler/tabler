@@ -451,3 +451,4 @@ enableDismissTrigger(Modal)
 defineJQueryPlugin(Modal)
 
 export default Modal
+export type { ComponentConfig as ModalConfig, ComponentConfigInput as ModalConfigInput }

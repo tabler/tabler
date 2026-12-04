@@ -492,3 +492,4 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
 registerPlugin(Confetti)
 
 export default Confetti
+export type { ComponentConfig as ConfettiConfig, ComponentConfigInput as ConfettiConfigInput }

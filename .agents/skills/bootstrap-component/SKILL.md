@@ -24,7 +24,7 @@ In this order:
 5. `Default` and `DefaultType` with TS types.
 6. The component class.
 7. "Data API implementation" section (when applicable).
-8. Default export of the class.
+8. Default export of the class, then a type export of its config types.
 
 ## 2. Typing
 
@@ -96,6 +96,7 @@ In this order:
 - If the component has animation state, use `_queueCallback` and `_isAnimated`.
 - Expose `static get NAME`, `static get Default`, `static get DefaultType`.
 - Export the class from `core/js/src/bootstrap.ts` (named export and the `bootstrap` namespace object), otherwise it never ships.
+- Export the config types next to the class as `NameConfig` and `NameConfigInput`, and re-export them from `core/js/src/bootstrap.ts`. Add the class and its config to `core/js/tests/types/consumer.ts`.
 
 ## 7. Style and consistency
 
@@ -213,6 +214,7 @@ class Toggler extends BaseComponent {
 eventActionOnPlugin(Toggler, EVENT_CLICK, SELECTOR_DATA_TOGGLE, 'toggle')
 
 export default Toggler
+export type { ComponentConfig as TogglerConfig, ComponentConfigInput as TogglerConfigInput }
 ```
 
 ## 9. Checklist
@@ -223,5 +225,5 @@ export default Toggler
 - [ ] `EVENT_*` and `CLASS_NAME_*` constants, `?.defaultPrevented` on cancellable events
 - [ ] Data API on `[data-bs-toggle="name"], [data-tblr-toggle="name"]` through `eventActionOnPlugin` (or a hand-written handler with the `A/AREA` guard and `getOrCreateInstance`)
 - [ ] Public API limited to `show` / `hide` / `toggle` / `dispose`
-- [ ] Exported from `core/js/src/bootstrap.ts`
+- [ ] Class and config types exported from `core/js/src/bootstrap.ts`, and covered in `js/tests/types/consumer.ts`
 - [ ] Spec in `js/tests/unit/`, and the `core-js` checklist (type-check, prettier, bundlewatch)

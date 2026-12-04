@@ -279,3 +279,4 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
 defineJQueryPlugin(Collapse)
 
 export default Collapse
+export type { ComponentConfig as CollapseConfig, ComponentConfigInput as CollapseConfigInput }

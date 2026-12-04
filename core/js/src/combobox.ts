@@ -1121,3 +1121,4 @@ registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end combobox-init
 
 export default Combobox
+export type { ComponentConfig as ComboboxConfig, ComponentConfigInput as ComboboxConfigInput }

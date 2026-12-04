@@ -453,3 +453,4 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
 defineJQueryPlugin(Dropdown)
 
 export default Dropdown
+export type { ComponentConfig as DropdownConfig, ComponentConfigInput as DropdownConfigInput }

@@ -963,4 +963,4 @@ registerPlugin(Datepicker, {
 // js-docs-end datepicker-init
 
 export default Datepicker
-export type { ComponentConfig as DatepickerConfig, ChangeEventArgs as DatepickerChangeEventArgs }
+export type { ComponentConfig as DatepickerConfig, ComponentConfigInput as DatepickerConfigInput, ChangeEventArgs as DatepickerChangeEventArgs }

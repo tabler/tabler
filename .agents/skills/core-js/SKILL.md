@@ -111,5 +111,6 @@ Prefer a small dependency-free implementation over pulling a package in: every k
 - [ ] `js-docs-*` markers intact and self-contained
 - [ ] `pnpm --filter @tabler/core test` (js + scss) clean
 - [ ] `pnpm run type-check` and `pnpm run lint:prettier` clean
+- [ ] `pnpm --filter @tabler/core test:types` clean when an export, a config type or a public signature changed
 - [ ] `pnpm run bundlewatch` within budget, or the new limit justified in the PR
 - [ ] Docs page updated and changeset written
