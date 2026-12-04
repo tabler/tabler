@@ -178,6 +178,7 @@
     --form-switch-knob-size: calc(var(--form-switch-height) - var(--form-switch-knob-offset) * 2);
     // The knob is positioned inside the border, the gap is measured from outside it.
     --form-switch-knob-inset: calc(var(--form-switch-knob-offset) - var(--border-width));
+    --form-switch-knob-travel: calc(var(--form-switch-width) - var(--form-switch-knob-size) - var(--form-switch-knob-offset) * 2);
 
     width: var(--form-switch-width);
     margin-inline-start: calc(var(--form-switch-padding-start) * -1);
@@ -215,7 +216,8 @@
       --form-switch-color: var(--form-switch-checked-color);
 
       &::before {
-        inset-inline-start: calc(100% - var(--form-switch-knob-size) - var(--form-switch-knob-inset));
+        /* rtl:ignore */
+        translate: calc(var(--dir) * var(--form-switch-knob-travel)) 0;
       }
     }
   }
