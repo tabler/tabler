@@ -718,13 +718,15 @@ $border-widths: (
 ) !default;
 $border-style: solid !default;
 
-$border-radius-xs: 2px !default;
-$border-radius-sm: 4px !default;
-$border-radius: 6px !default;
-$border-radius-lg: 8px !default;
-$border-radius-xl: 1rem !default;
-$border-radius-xxl: 2rem !default;
-$border-radius-pill: 100rem !default;
+$border-radius-xs: 4px !default;
+$border-radius-sm: 6px !default;
+$border-radius: 8px !default;
+$border-radius-lg: 12px !default;
+$border-radius-xl: 16px !default;
+$border-radius-xxl: 32px !default;
+// deprecated(2.0): `$border-radius-pill` is the old name of `$border-radius-full`
+$border-radius-pill: 9999px !default;
+$border-radius-full: $border-radius-pill !default;
 
 $border-radiuses: (
   0: 0,
@@ -735,6 +737,7 @@ $border-radiuses: (
   xl: $border-radius-xl,
   xxl: $border-radius-xxl,
   pill: $border-radius-pill,
+  full: $border-radius-full,
   null: var(--border-radius-md),
 ) !default;
 
@@ -767,7 +770,7 @@ $kbd-font-size: var(--font-size-h5) !default;
 $kbd-border: 0 !default;
 $kbd-color: var(--secondary-color) !default;
 $kbd-bg: color-transparent(currentColor, 0.12) !default;
-$kbd-border-radius: var(--border-radius-sm) !default;
+$kbd-border-radius: var(--border-radius-xs) !default;
 // scss-docs-end kbd-variables
 $nested-kbd-font-weight: null !default; // Deprecated in v5.2.0, removing in v6
 
@@ -835,7 +838,7 @@ $avatar-sizes: (
     brand-size: 2rem,
   ),
 ) !default;
-$avatar-border-radius: var(--border-radius-pill) !default;
+$avatar-border-radius: var(--border-radius-full) !default;
 $avatar-font-size: $h4-font-size !default;
 $avatar-list-spacing: -0.5;
 // scss-docs-end avatar-variables
@@ -1070,7 +1073,7 @@ $badge-font-size-lg: $font-size-reative-md !default;
 $badge-font-weight: var(--font-weight-medium) !default;
 $badge-padding-y: 0.25em !default;
 $badge-padding-x: 0.5em !default;
-$badge-border-radius: var(--border-radius) !default;
+$badge-border-radius: var(--border-radius-xs) !default;
 $badge-empty-size: 0.5rem !default;
 $badge-color: var(--secondary) !default;
 $badge-bg-color: var(--fill-tertiary) !default;
@@ -1130,8 +1133,8 @@ $btn-link-disabled-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 
 $btn-border-radius: var(--border-radius) !default;
 $btn-border-radius-sm: var(--border-radius-sm) !default;
-$btn-border-radius-lg: var(--border-radius-lg) !default;
-$btn-border-radius-xl: var(--border-radius-lg) !default;
+$btn-border-radius-lg: var(--border-radius) !default;
+$btn-border-radius-xl: var(--border-radius) !default;
 $btn-floating-offset: 1rem !default;
 $btn-pill-icon-padding-y: 0.375rem !default;
 $btn-pill-icon-padding-x: 15px !default;
@@ -1184,7 +1187,7 @@ $input-height-sm: null !default;
 $input-height-lg: null !default;
 $input-border-radius: var(--border-radius) !default;
 $input-border-radius-sm: var(--border-radius-sm) !default;
-$input-border-radius-lg: var(--border-radius-lg) !default;
+$input-border-radius-lg: var(--border-radius) !default;
 $input-padding-y: $input-btn-padding-y !default;
 $input-padding-x: $input-btn-padding-x !default;
 $input-font-family: $input-btn-font-family !default;
@@ -1358,7 +1361,7 @@ $img-label-font-size: $h5-font-size !default;
 $img-label-font-weight: var(--font-weight-medium) !default;
 $img-label-color: $white !default;
 $img-label-bg: rgba($black, 0.6) !default;
-$img-label-border-radius: var(--border-radius-sm) !default;
+$img-label-border-radius: var(--border-radius-xs) !default;
 $img-label-backdrop-filter: blur(4px) !default;
 $img-label-icon-size: 0.75rem !default;
 // scss-docs-end img-label-variables
@@ -1491,7 +1494,7 @@ $dropdown-font-size: $font-size-base !default;
 $dropdown-color: var(--body-color) !default;
 $dropdown-bg: var(--bg-surface) !default;
 $dropdown-border-color: var(--border-color-translucent) !default;
-$dropdown-border-radius: var(--border-radius) !default;
+$dropdown-border-radius: var(--border-radius-lg) !default;
 $dropdown-border-width: var(--border-width) !default;
 $dropdown-inner-border-radius: calc(#{$dropdown-border-radius} - #{$dropdown-border-width}) !default; // stylelint-disable-line function-disallowed-list
 $dropdown-divider-bg: $dropdown-border-color !default;
@@ -1813,7 +1816,7 @@ $pagination-transition:
   box-shadow 0.15s ease-in-out !default;
 
 $pagination-border-radius-sm: var(--border-radius-sm) !default;
-$pagination-border-radius-lg: var(--border-radius-lg) !default;
+$pagination-border-radius-lg: var(--border-radius) !default;
 $pagination-gap: 0.25rem !default;
 $pagination-link-min-width: 2rem !default;
 $page-text-padding-x: 0.5rem !default;
@@ -2133,7 +2136,7 @@ $progress-steps-gap: 0.25rem !default;
 $strength-height: 0.25rem !default;
 $strength-gap: 0.25rem !default;
 $strength-bg: var(--border-color) !default;
-$strength-border-radius: var(--border-radius-pill) !default;
+$strength-border-radius: var(--border-radius-full) !default;
 $strength-text-font-size: $small-font-size !default;
 $strength-margin-top: 0.5rem !default;
 $strength-text-margin-top: 0.25rem !default;
@@ -2221,7 +2224,7 @@ $form-check-min-height: $font-size-base * $line-height-base !default;
 $form-check-input-active-filter: brightness(90%) !default;
 $form-check-input-bg: var(--bg-forms) !default;
 $form-check-input-border: var(--border-width) var(--border-style) $input-border-color !default;
-$form-check-input-border-radius: var(--border-radius) !default;
+$form-check-input-border-radius: var(--border-radius-xs) !default;
 $form-check-radio-border-radius: 50% !default;
 $form-check-input-focus-border: $input-focus-border-color !default;
 $form-check-input-box-shadow: $input-box-shadow !default;
@@ -2424,7 +2427,7 @@ $legend-font-size: 1.5rem !default;
 $legend-font-weight: null !default;
 $legend-bg: var(--border-color) !default;
 $legend-size: 0.5rem !default;
-$legend-border-radius: var(--border-radius-pill) !default;
+$legend-border-radius: var(--border-radius-full) !default;
 $legend-gap: 0.5rem !default;
 $legend-padding-y: 0.375rem !default;
 $legend-padding-x: 0.75rem !default;

@@ -115,7 +115,10 @@
   // Border radiuses
   --border-radius-scale: 1;
   @each $name, $value in $border-radiuses {
-    @if $name {
+    @if $name == full {
+      // deprecated(2.0): reads the old `--border-radius-pill`, so a project that set it keeps its value
+      --border-radius-full: var(--border-radius-pill);
+    } @else if $name {
       --border-radius-#{$name}: calc(#{$value} * var(--border-radius-scale, 1));
     } @else {
       --border-radius: #{$value};
