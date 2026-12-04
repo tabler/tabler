@@ -95,19 +95,36 @@ Menus, counts and small actions:
 
 ## A group of cards with a title
 
-When a page has several groups of cards, each group starts with a full-width column inside the same `.row.row-cards`. The classes bring their own margins.
+When a page has two or more groups of cards, each group starts with a full-width column inside the same `.row.row-cards`. The heading is an `h2.subheader`: small, uppercase and grey, so it stays below the page title and the card titles.
 
 ```html
 <div class="row row-cards">
   <div class="col-12">
-    <h2 class="page-section-title">Revenue</h2>
+    <h2 class="subheader mb-0">Revenue</h2>
     <p class="page-section-description">Money coming in this month.</p>
+  </div>
+  <div class="col-sm-6 col-lg-3">…</div>
+  <div class="col-12">
+    <div class="d-flex align-items-baseline mt-3">
+      <h2 class="subheader mb-0">Users</h2>
+      <div class="ms-auto lh-1"><a href="#">View all</a></div>
+    </div>
   </div>
   <div class="col-sm-6 col-lg-3">…</div>
 </div>
 ```
 
-Do not use a bare `<h2>` or a `.subheader` for this.
+- The first heading has no top margin, so the first group starts 24px under the page header like any page. Every later heading, or its row, has `mt-3`: 32px above it and 16px below.
+- Only a page with two or more groups has section headings. A single group is named by the page title.
+- A group with one card has no section heading. The card title is enough.
+- The description is optional: one sentence in a `.page-section-description`. When one section of a page has it, every section has it.
+- At most one action, a plain link such as "View all" at the end of the row. Buttons stay in the cards and in the page header.
+- A count goes inside the heading as a `badge bg-secondary-lt ms-2`, the same as beside a tab or a card title.
+- No `hr` and no `hr-text` between groups. The distance and the heading separate them.
+- A section heading spans the full width. Inside the columns of a page with a side column, the card titles are enough.
+- The text is a noun in sentence case, at most three words. No icon, no colon and no full sentence.
+- Heading levels: the page title is the `h1`, a section heading an `h2`, a card title under it an `h3`. On a page without sections the card title is the `h2`. The look does not change.
+- Do not use `.page-section-title` here: it has the size and weight of the page title. Do not use a bare `<h2>`.
 
 ## Switching the view inside a card
 
@@ -233,7 +250,7 @@ A table and a list of records are always paginated. "Load more" is only for a st
 - `card-progress` is only for a card that stands for one thing with one progress: a project, a task. The value is also a text in the card ("12 of 32 tasks done").
 - Parts of one total are one `progress progress-separated` with a legend under it. Separate bars are for values that do not add up to a whole.
 - `progressbg` is only for a ranking, where the bars compare the rows (countries, pages), with `bg-primary-lt`. Not for the progress of a task.
-- A finished task shows a `badge bg-green-lt` "Done" in place of the bar, not a full bar with "100%".
+- A finished task shows a `badge bg-success-lt` "Done" in place of the bar, not a full bar with "100%".
 - The `aria-label` of a bar names what it measures ("Storage used"); the value comes from `aria-valuenow`. Do not repeat it in a `visually-hidden` span.
 
 ```html
@@ -265,6 +282,21 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
   <!-- fields -->
 </div>
 ```
+
+## Badges
+
+- A status is a `badge bg-*-lt` with a text. A category or a piece of metadata ("Remote", "Design") is a plain `badge` without a colour. A solid colour is only for notifications.
+- A status uses the names of meanings, and only these five: `bg-success-lt` (done, paid, active), `bg-warning-lt` (waiting), `bg-danger-lt` (failed, overdue), `bg-info-lt` (in progress, sent) and `bg-secondary-lt` (draft, inactive, archived). When there are more statuses, some share a colour and the text tells them apart. Palette names (`bg-azure-lt`) are only for categories.
+- The label is in sentence case and has one or two words: "Paid", "Awaiting payment". No capitals and no all-lowercase.
+- No icon in a badge.
+- A badge always has the default size and shape: no `badge-sm`, `badge-lg`, `badge-pill`, `badge-outline` or `badge-blink`.
+- A badge is a `<span>` and is never a link. Filtering belongs to the controls above the table.
+- A badge is read-only. A `tag` is a value the user added and can remove (an active filter, a label), always with its `btn-close`.
+- A table cell shows at most two badges in a `.badge-list`; the rest is a "+3" in `text-secondary`.
+- A count beside a tab or a title is the number alone in a `badge bg-secondary-lt ms-2`. `bg-primary-lt` is for new or unread items. No word in the badge ("4 new") and no number in brackets.
+- A count of notifications or unread items stops at "99+". A count of records shows the whole number.
+- "New" or "Popular" is a `badge bg-primary-lt ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
+- An empty badge has two uses: unread notifications on a navbar icon, and presence on an avatar, as `<span class="badge bg-success"></span>` inside the `.avatar` (online, away). Nothing else.
 
 ## Empty state in a card
 

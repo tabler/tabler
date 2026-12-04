@@ -91,7 +91,7 @@ To stack several cards inside one column of the grid, nest a second `.row.row-ca
 </div>
 ```
 
-A heading between two groups of cards is a `.page-section-title` placed in its own `.col-12`. It brings its own top margin.
+A heading between two groups of cards is an `h2.subheader.mb-0` placed in its own `.col-12`, with `mt-3` on every heading but the first. See [patterns.md](patterns.md).
 
 ## Inside a card body
 

@@ -47,9 +47,12 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `py-*` or `my-*` on `.page`, `.page-wrapper`, `.page-header`, `.page-body` | the page classes set these distances | remove it |
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
-| an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text, or `.status-dot`; an empty badge is right only on an icon in a navbar `nav-link` |
+| an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text; an empty badge is right only on an icon in a navbar `nav-link` and for presence on an avatar |
 | a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `text-green d-inline-flex align-items-center lh-1` |
-| a bare `<h2>` or `.subheader` between groups of cards | no shared spacing or size | `h2.page-section-title` in a `col-12` of the same `.row-cards` |
+| a bare `<h2>` or `.page-section-title` between groups of cards | as large as the page title, so the page has two titles | `h2.subheader.mb-0` in a `col-12` of the same `.row-cards` |
+| a section heading above the only group of a page, or above a single card | repeats the page title or the card title | no heading |
+| an `hr` or `hr-text` between groups of cards | a line on top of the distance that already separates them | the heading and 32px |
+| a button beside a section heading | a third place for actions | one plain link, or the action in a card |
 | `btn-link` for Cancel in a modal footer, or Cancel at the start with `me-auto` | three footers in one project | plain `btn` Cancel, then the primary button, both at the end |
 | a menu where only some items have an icon | the labels no longer line up | icons on every item of the menu, or on none |
 | `nav-tabs` in a card header to switch a period | tabs announce different content | `nav-segmented nav-sm` in `.card-actions` |
@@ -160,9 +163,19 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | green, yellow and red bars for the progress of tasks | colour without a rule | primary; `bg-yellow` from 90% and `bg-red` at 100% only for a limit |
 | `progress-bar-striped progress-bar-animated` | decoration; the changing width already shows movement | a plain bar, or `progress-bar-indeterminate` |
 | a separate bar for each part of one total | the parts cannot be compared with the whole | one `progress progress-separated` with a legend |
-| a full bar with "100%" for a finished task | looks like a task that still runs | `badge bg-green-lt` "Done" |
+| a full bar with "100%" for a finished task | looks like a task that still runs | `badge bg-success-lt` "Done" |
 | `aria-label="38% Complete"` with the same text in a `visually-hidden` span | read twice, and never says what is measured | `aria-label="Storage used"` and `aria-valuenow` |
 | a progress bar with "Step 2 of 4" in the footer of a wizard | the progress sits next to the buttons, away from the title | `progress-steps` beside the step count, above the title |
+| a solid `badge bg-success` for a status | as loud as a notification | `badge bg-success-lt` |
+| a different palette colour for each status | nobody learns eight colours | the five meanings; statuses share a colour |
+| "PAID" or "paid" in a badge | shouts, or looks unfinished | sentence case: "Paid" |
+| an icon inside a status badge | the colour and the text already say it | the text alone |
+| `badge-pill`, `badge-outline`, `badge-sm` or `badge-lg` in an app page | a second badge style on one page | the default badge |
+| `<a class="badge">` that filters the list | a label that acts like a button | a filter above the table |
+| a `tag` without a `btn-close` as a read-only label | a tag promises it can be removed | `badge` |
+| four or five badges in a table cell | the row wraps and grows | two badges and "+3" in `text-secondary` |
+| "4 new" or "(12)" beside a tab or a title | a sentence inside a counter | the number alone in `badge bg-secondary-lt ms-2` |
+| a `ribbon` on a card of an app page | decoration from a pricing table | `badge bg-primary-lt ms-2` beside the title |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else

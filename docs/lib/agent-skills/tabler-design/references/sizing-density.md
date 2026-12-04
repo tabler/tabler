@@ -122,7 +122,7 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 - The name of a row links to its detail page with `class="text-reset"`, so it reads as text. The link colour is for links that leave the row: an email address, an external URL.
 - An avatar and its name share one cell: `d-flex align-items-center`, the avatar with `me-2`. Do not give the avatar its own column. With one line of text the avatar is `avatar-xs`, so the row keeps the height of a text row.
 - A progress bar in a row is `progress progress-sm`, with the percentage as text beside it. The other rules for bars are in [patterns.md](patterns.md).
-- A status in a row is a `badge bg-*-lt` with its text. When only a dot fits, use `.status-dot`; an empty `.badge` is not a dot.
+- A status in a row is a `badge bg-*-lt` with its text; an empty `.badge` is not a status. The other rules for badges are in [patterns.md](patterns.md).
 - Do not change the padding of single cells. Choose `table` or `table-sm` for the whole table.
 
 ## Modals and containers
@@ -153,7 +153,7 @@ Radius is part of each component. You should almost never write a radius class.
 
 - Inside a rounded surface, a nested element has a smaller radius than the surface, never a larger one.
 - An image at the top or bottom of a card uses `card-img-top` or `card-img-bottom`, which round only the outer corners.
-- `rounded-circle` is for avatars and status dots. `rounded-pill` is for badges that must be pills (`badge-pill`). Neither is for buttons or cards.
+- `rounded-circle` is for avatars. Neither `rounded-circle` nor `rounded-pill` is for buttons, badges or cards.
 - To change the radius of the whole interface set `data-bs-theme-radius` on `<html>`; do not override components one by one.
 
 ## Making a view denser

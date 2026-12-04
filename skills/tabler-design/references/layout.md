@@ -52,7 +52,7 @@ The markup of the navbar and the sidebar is in `https://docs.tabler.io/ui/layout
 - A menu has two levels at most: an item and its submenu. A third level is navigation inside the page: one card split by `.row.g-0`, or `card-header-tabs`.
 - The navigation has the colour of the page. `data-bs-navbar-theme="dark"` or `"primary"` is a brand decision for the whole application, set once on `<html>`, never on one page.
 - No primary button in the navbar: actions belong to the page header. The end of the navbar holds global tools only, in this order: search, notifications, the user menu last.
-- Unread notifications are an empty `<span class="badge bg-red"></span>` inside the `nav-link` of the icon. This is the one place for an empty badge. A badge with a number goes only on a menu item with a text.
+- Unread notifications are an empty `<span class="badge bg-red"></span>` inside the `nav-link` of the icon. The only other place for an empty badge is presence on an avatar. A badge with a number goes only on a menu item with a text.
 - The user block in the sidebar is the `navbar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
 
 The pieces these pages are built from (card headers, tables, modals, card footers, lists) are in [patterns.md](patterns.md).
