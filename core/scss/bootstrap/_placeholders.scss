@@ -50,16 +50,36 @@
 }
 
 .placeholder-wave {
-  mask-image: linear-gradient(130deg, $black 55%, rgba(0, 0, 0, (1 - $placeholder-opacity-min)) 75%, $black 95%);
-  mask-size: 200% 100%;
+  --placeholder-wave-bg: var(--card-bg, var(--bg-surface));
+  position: relative;
+  overflow: clip;
 
-  @media (prefers-reduced-motion: no-preference) {
-    animation: placeholder-wave 2s linear infinite;
+  &::after {
+    position: absolute;
+
+    /* rtl:ignore */
+    inset: 0 auto 0 0;
+    width: 400%;
+    pointer-events: none;
+    content: '';
+
+    /* rtl:ignore */
+    background: linear-gradient(130deg, transparent 55%, color-transparent(var(--placeholder-wave-bg), $placeholder-opacity-min) 75%, transparent 95%) 0 0 / 50% 100% repeat-x;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: placeholder-wave 2s linear infinite;
+    }
   }
 }
 
 @keyframes placeholder-wave {
-  100% {
-    mask-position: -200% 0%;
+  from {
+    /* rtl:ignore */
+    transform: translateX(-50%);
+  }
+
+  to {
+    /* rtl:ignore */
+    transform: translateX(0);
   }
 }
