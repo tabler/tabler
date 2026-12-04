@@ -25,7 +25,7 @@ Anything a user can write in their own project. If it is in the list, it cannot 
 | Data attributes and their options | `data-countup='{…}'`, `data-bs-toggle="…"` | removed, renamed, an option dropped, or a value that used to be accepted now throws |
 | JS exports and globals | `tabler.Modal`, `window.tabler.*`, named exports, published types | removed, renamed, a method signature changed |
 | Events | `change.bs.switch-icon` | renamed, no longer fired, fired at a different moment |
-| Files in the package | `dist/libs/litepicker/…`, `dist/css/tabler.rtl.css` | the path 404s after an update |
+| Files in the package | `dist/libs/litepicker/…`, `dist/css/tabler.rtl.css` | the path 404s after an update, or `exports` in `core/package.json` stops resolving it (`test:exports` checks this) |
 | Dependencies | `dependencies`, `peerDependencies` | a user must install or uninstall something for the update to work |
 | Behaviour defaults | `forceFallback`, the color mode, when a component starts | an untouched project behaves differently in a way the user did not ask for. How it **looks** is a separate rule, see below |
 | Browser support | `.browserslistrc` | the minimum version of any browser goes up |

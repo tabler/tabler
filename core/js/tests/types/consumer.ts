@@ -3,8 +3,9 @@
  * `@tabler/core` uses it. Nothing here runs: the file only has to compile.
  *
  * It is compiled twice. `pnpm run type-check` resolves `@tabler/core` to the
- * sources, and `pnpm run test:types` resolves it to the declarations in
- * `dist/types`, so a declaration that is emitted wrong fails the second run.
+ * sources. `pnpm run test:types` resolves it the way a project does, through
+ * `exports` in `package.json` to the declarations in `dist/types`, so a wrong
+ * declaration or a wrong `exports` entry fails the second run.
  */
 
 import { Combobox, Datepicker, Dropdown, Modal, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
@@ -30,8 +31,8 @@ expectExact<Dropdown>()(bootstrap.Dropdown.getOrCreateInstance(element))
 // @ts-expect-error a Modal is typed as a Modal, not as the base class
 expectExact<{ dispose(): void }>()(Modal.getOrCreateInstance(element))
 
-// @ts-expect-error a Modal is not a Tab
-expectType<Tab>(Modal.getOrCreateInstance(element))
+// @ts-expect-error a Modal is not a Tooltip
+expectType<Tooltip>(Modal.getOrCreateInstance(element))
 
 // Public methods are callable without a cast
 void modal.show()
