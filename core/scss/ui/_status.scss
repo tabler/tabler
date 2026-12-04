@@ -47,8 +47,8 @@
 .status {
   // scss-docs-start status-css-vars
   --status-height: #{$status-height};
-  --status-color: #{$text-secondary};
-  --status-text-color: var(--status-color);
+  --status-color: var(--theme-bg, #{$text-secondary});
+  --status-text-color: var(--theme-fg, var(--status-color));
   --status-padding-y: #{$status-padding-y};
   --status-padding-x: #{$status-padding-x};
   --status-gap: #{$status-gap};
@@ -88,9 +88,9 @@ $status-shaded-selectors: ();
 
 @each $name, $color in map.merge($theme-colors, $social-colors) {
   .status-#{$name} {
-    --status-color: var(--#{$name});
+    --status-color: var(--theme-bg, var(--#{$name}));
     @if map.has-key($theme-colors, $name) and not has-runtime-text-shade($name) {
-      --status-text-color: var(--#{$name}-text);
+      --status-text-color: var(--theme-fg, var(--#{$name}-text));
     }
   }
 
@@ -107,7 +107,7 @@ $status-shaded-selectors: ();
 // Status dot
 //
 .status-dot {
-  --status-dot-color: var(--status-color, #{$text-secondary});
+  --status-dot-color: var(--status-color, var(--theme-bg, #{$text-secondary}));
   --status-size: #{$status-dot-size};
   position: relative;
   display: inline-block;
@@ -135,7 +135,7 @@ $status-shaded-selectors: ();
 //
 .status-indicator {
   --status-indicator-size: #{$status-indicator-size};
-  --status-indicator-color: var(--status-color, #{$text-secondary});
+  --status-indicator-color: var(--status-color, var(--theme-bg, #{$text-secondary}));
   position: relative;
   display: block;
   width: var(--status-indicator-size);
@@ -150,6 +150,7 @@ $status-shaded-selectors: ();
   width: var(--status-circle-size);
   height: var(--status-circle-size);
   margin: calc(var(--status-circle-size) / -2) 0 0 calc(var(--status-circle-size) / -2);
+  // Set on the indicator, so it carries the indicator's own `.status-{color}`.
   background: var(--status-indicator-color);
   @include border-radius(var(--border-radius-pill));
 

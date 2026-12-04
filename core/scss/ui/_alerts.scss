@@ -1,11 +1,13 @@
 @use 'sass:list';
+@use 'sass:map';
 
 @use '../config' as *;
 
 .alert {
   // scss-docs-start alert-css-vars
-  --alert-variant-color: var(--body-color);
-  --alert-variant-text: var(--alert-variant-color);
+  --alert-variant-color: var(--theme-bg, var(--body-color));
+  --alert-variant-fg: var(--theme-fg, var(--white));
+  --alert-variant-text: var(--theme-fg, var(--alert-variant-color));
   --alert-color: var(--alert-variant-text);
   --alert-bg: #{color-transparent(var(--alert-variant-color), 0.16, var(--bg-surface))};
   --alert-padding-x: #{$alert-padding-x};
@@ -125,10 +127,10 @@ $alert-shaded-selectors: ();
 
 @each $name, $color in $theme-colors {
   .alert-#{$name} {
-    --alert-variant-color: var(--#{$name});
-    --alert-variant-fg: var(--#{$name}-fg);
+    --alert-variant-color: var(--theme-bg, var(--#{$name}));
+    --alert-variant-fg: var(--theme-fg, var(--#{$name}-fg));
     @if not has-runtime-text-shade($name) {
-      --alert-variant-text: var(--#{$name}-text);
+      --alert-variant-text: var(--theme-fg, var(--#{$name}-text));
     }
   }
 
