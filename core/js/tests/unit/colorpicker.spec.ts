@@ -179,16 +179,31 @@ describe('Colorpicker', () => {
     })
 
     it('stops following once the panel is hidden', async () => {
-      const cancel = vi.spyOn(window, 'cancelAnimationFrame')
+      const disconnect = vi.spyOn(IntersectionObserver.prototype, 'disconnect')
       const instance = new Colorpicker(field())
 
       await instance.show()
-      const frame = instance._positionFrame
+      expect(instance._stopWatchingPosition).not.toBeNull()
       await instance.hide()
 
-      expect(frame).toBeGreaterThan(0)
-      expect(cancel).toHaveBeenCalled()
-      cancel.mockRestore()
+      expect(instance._stopWatchingPosition).toBeNull()
+      expect(disconnect).toHaveBeenCalled()
+      disconnect.mockRestore()
+    })
+
+    it('does not read the layout once a frame while the panel is open', async () => {
+      const frames = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50))))
+      const input = field()
+      const instance = new Colorpicker(input)
+
+      await instance.show()
+      await frames()
+      const read = vi.spyOn(Element.prototype, 'getBoundingClientRect')
+      await frames()
+
+      expect(read).not.toHaveBeenCalled()
+      read.mockRestore()
+      await instance.hide()
     })
 
     it('opens on focus and toggles on click through the Data API', () => {

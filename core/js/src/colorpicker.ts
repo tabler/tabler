@@ -229,8 +229,7 @@ class Colorpicker extends BaseComponent {
   _valueInput: HTMLInputElement | null = null
   _formatSelect: HTMLSelectElement | null = null
   _popper: Popper.Instance | null = null
-  _positionFrame = 0
-  _positionRect = ''
+  _stopWatchingPosition: (() => void) | null = null
   _themeObserver: MutationObserver | null = null
   _isShown = false
   _isEmpty = true
@@ -328,7 +327,7 @@ class Colorpicker extends BaseComponent {
     const focusWasInside = this._panel?.contains(document.activeElement) ?? false
 
     this._panel?.classList.remove(CLASS_NAME_SHOW)
-    cancelAnimationFrame(this._positionFrame)
+    this._stopWatchingPosition?.()
     this._popper?.destroy()
     this._popper = null
     this._isShown = false
@@ -378,7 +377,7 @@ class Colorpicker extends BaseComponent {
       document.removeEventListener('keydown', this._onDocumentKeydown, true)
     }
 
-    cancelAnimationFrame(this._positionFrame)
+    this._stopWatchingPosition?.()
     this._popper?.destroy()
     this._panel?.remove()
 
@@ -870,26 +869,79 @@ class Colorpicker extends BaseComponent {
 
   // Popper follows scroll and resize only. Content that loads, opens or
   // closes around the field moves it without either, so while the panel is
-  // open the field's box is compared once a frame and the panel follows.
+  // open an IntersectionObserver whose root margin hugs the field reports
+  // when the field leaves that box, and a ResizeObserver when it changes size.
   _watchPosition(reference: HTMLElement): void {
-    const check = (): void => {
-      if (!this._popper) {
+    this._stopWatchingPosition?.()
+
+    if (typeof IntersectionObserver === 'undefined' || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    let intersection: IntersectionObserver | null = null
+    let retry = 0
+
+    const update = (): void => {
+      void this._popper?.update()
+    }
+
+    const observe = (threshold = 1): void => {
+      intersection?.disconnect()
+      clearTimeout(retry)
+
+      const { left, top, width, height } = reference.getBoundingClientRect()
+      if (!width || !height) {
         return
       }
 
-      const { left, top, width, height } = reference.getBoundingClientRect()
-      const rect = `${left},${top},${width},${height}`
-      if (rect !== this._positionRect) {
-        this._positionRect = rect
-        void this._popper.update()
-      }
+      const root = document.documentElement
+      const insets = [top, root.clientWidth - left - width, root.clientHeight - top - height, left]
+      let isFirst = true
 
-      this._positionFrame = requestAnimationFrame(check)
+      intersection = new IntersectionObserver(
+        ([entry]) => {
+          const ratio = entry.intersectionRatio
+          if (ratio !== threshold) {
+            if (!isFirst) {
+              update()
+              observe()
+              return
+            }
+
+            if (ratio) {
+              observe(ratio)
+            } else {
+              retry = window.setTimeout(() => observe(1e-7), 1000)
+            }
+          }
+
+          isFirst = false
+        },
+        { root: document, rootMargin: insets.map((inset) => `${-Math.floor(inset)}px`).join(' '), threshold }
+      )
+      intersection.observe(reference)
     }
 
-    this._positionRect = ''
-    cancelAnimationFrame(this._positionFrame)
-    this._positionFrame = requestAnimationFrame(check)
+    let isFirstResize = true
+    const resize = new ResizeObserver(() => {
+      if (isFirstResize) {
+        isFirstResize = false
+        return
+      }
+
+      update()
+      observe()
+    })
+
+    observe()
+    resize.observe(reference)
+
+    this._stopWatchingPosition = () => {
+      intersection?.disconnect()
+      resize.disconnect()
+      clearTimeout(retry)
+      this._stopWatchingPosition = null
+    }
   }
 
   _getPopperConfig(): Partial<Popper.Options> {
