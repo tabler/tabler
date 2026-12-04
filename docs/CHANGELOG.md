@@ -1,5 +1,25 @@
 # @tabler/docs
 
+## 1.9.0-next.0
+
+### Minor Changes
+
+- 8fa42d8: Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+- d02c880: Added `Colorpicker` plugin (`data-bs-toggle="colorpicker"`) to `tabler.js`, replacing Coloris, with `oklch()` and swatches.
+- 85b3b77: Added `RangeSlider` plugin on native `.form-range` inputs with fill, two handles, tooltips and ticks, replacing noUiSlider.
+
+### Patch Changes
+
+- cce34d2: Added `getValue()` and `setValue()` methods to `Combobox`, and `refresh()` for a combobox written in the markup.
+- 6a14f44: Added `set-container()` and `container-breakpoint-*` Sass mixins for container queries, matching Bootstrap 6.
+- af02c19: Fixed stale CSS and JS on the docs site after a deploy by adding a `?v=` version to the asset links in `DocsLayout`.
+- 25a8daf: Updated the docs layout to load minified Tabler CSS and JS files (`.min.css`, `.min.js`) in production.
+- 6eb10b0: Updated `Tooltip`, `Popover` and `Dropdown` to initialize on first interaction and delegated handlers to use `matches()`.
+- e6b8de9: Added `$navbar-vertical-breakpoints` to generate the vertical sidebar only for the listed `navbar-expand-*` breakpoints.
+- 59d4ff7: Removed the polar area and box plot examples from the charts preview page and the chart docs.
+- 40b629c: Added `tabler.setTheme()`, `tabler.getTheme()` and the `data-bs-theme-value` attribute to switch the color mode without a reload.
+- 6e504aa: Added `--tblr-form-feedback-icon-valid` and `--tblr-form-feedback-icon-invalid` tokens for the form validation icons.
+
 ## 1.8.1
 
 ### Patch Changes
