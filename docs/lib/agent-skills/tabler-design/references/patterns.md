@@ -20,11 +20,17 @@ Small pieces that return on every page: a card header, a table, a modal, a card 
 - A button that is working gets `btn-loading` and `disabled`. It keeps its width; do not swap the text for "Saving…" with a spinner.
 - `w-100` is only for a narrow container: sign in, a `modal-sm`, a pricing card. In a card of the page grid a button is as wide as its text.
 - A button always has the default shape: no `btn-pill`, no `btn-square`.
+- `btn-ghost-*` exists only as `btn-ghost-danger`. A quiet action with a text is a plain `btn`; a quiet action with an icon is `btn btn-action`.
+- A button in a `.card-header` is never `btn-primary`: the main action of the view is in the page header. "New invoice" above a table in a card is a plain `btn btn-sm` with the plus icon.
+- A button in an alert is a plain `btn` at the end of the alert. Not `btn-primary` and not the colour of the alert.
 
 Labels:
 
 - The main action is a verb and a noun in sentence case: "Send invoice". A verb alone is enough only where the object is obvious: "Save", "Cancel", "Delete" in a confirmation that names the thing. Never "Submit", "OK", "Yes" or "No".
 - The page button that opens a form is "New invoice". The button that saves that form is "Create invoice". "Add" is for attaching an existing thing to another one: "Add member".
+- A label has at most three words and never wraps. The details go in the title of the modal or in the text beside the button.
+- "Close" is for a view with nothing to give up: a preview, a message. "Cancel" is for a form or an action that waits for a confirmation.
+- In a wizard the next button is "Continue" with an arrow at the end. The last step names what happens, without an arrow: "Create workspace". Not "Next" and "Finish".
 - Of two equal decisions ("Accept", "Decline") the one expected more often is `btn-primary`, the other a plain `btn`. Not a green and a red button.
 
 Markup and states:
@@ -33,6 +39,8 @@ Markup and states:
 - The submit button stays enabled when the form is empty or invalid; the errors show after the click. `disabled` is for a button that is working (with `btn-loading`) and for an action the user has no permission for.
 - An on/off button ("Follow", "Following") stays a plain `btn`: the text and the icon change, and it carries `aria-pressed`. Not `btn-primary` for the pressed state.
 - After a copy, the button itself changes to a check icon and "Copied" for two seconds. No toast.
+- After a save that worked, show a toast ("Settings saved"). An alert above the form is for an error the user has to fix. No "Saved" text in the footer.
+- A toggle in a toolbar (bold, pin) is a `btn btn-icon` that gets `active` and `aria-pressed="true"` when it is on. Not `btn-primary`.
 - Sign in with an external account is a plain `btn w-100` with the brand icon. Brand-coloured buttons (`btn-github`) are for marketing pages.
 
 Menus, counts and small actions:
@@ -42,6 +50,10 @@ Menus, counts and small actions:
 - A small icon-only action is `btn btn-action`: no border and no background. In a card header it keeps the default 40px, which is the one exception to small controls there. In a table or list row it is `btn btn-action btn-sm`.
 - An action inside a sentence is a plain link, not a `btn btn-link`.
 - When rows of a table are selected, the card header changes: the title becomes the count ("2 selected") and the filters become the actions, as `btn btn-sm`, with `btn-ghost-danger` for delete. Not a permanent "Actions" menu.
+- A button attached to a field (`.input-group`) acts on the value of that field: copy, show the password. A button that sends the form ("Send invite", "Search") stands beside the field in a `.row.g-2` and can be `btn-primary`.
+- A file is uploaded with the native `<input type="file" class="form-control">`. A dropzone is for a view whose main task is uploading: a gallery, an import. Do not build a button with a hidden input.
+- Active filters get a `btn btn-sm` "Clear" next to them, shown only while a filter is set. Not a link and not an icon alone.
+- A destructive action of a settings page ("Delete workspace") has its own card at the end of the page: a title, one sentence about what is lost, and a `btn btn-ghost-danger`. Not in the footer of the form next to "Save".
 - On a phone the buttons of the page header stay beside the title and wrap under it when they do not fit. No separate full-width layout.
 
 ## Card title: header or body
@@ -51,7 +63,7 @@ Menus, counts and small actions:
 
 ## Controls above a table
 
-- Search, filters and the main action of the table go in the `.card-header`, in `.card-actions`, as small controls.
+- Search, filters and the add action of the table go in the `.card-header`, in `.card-actions`, as small controls. The add action is a plain `btn btn-sm`; `btn-primary` stays in the page header.
 - A second row is allowed only when the header already holds a title and actions: one `.card-body.border-bottom.py-3` between the header and the table, with small controls. This is the one place where a `py-*` on a card body is the pattern.
 
 ```html
@@ -60,7 +72,7 @@ Menus, counts and small actions:
     <h2 class="card-title">Invoices</h2>
     <div class="card-actions btn-list">
       <input type="search" class="form-control form-control-sm" placeholder="Search" aria-label="Search invoices" />
-      <a href="#" class="btn btn-sm btn-primary">New invoice</a>
+      <a href="#" class="btn btn-sm">New invoice</a>
     </div>
   </div>
   <div class="table-responsive">
@@ -207,6 +219,53 @@ A footer closes a form (the submit row), a list (pagination, a link to the full 
 
 Under a table the pagination sits in a `.card-footer.d-flex.align-items-center`: the "Showing 1 to 20 of 328 entries" text first, then `ul.pagination.m-0.ms-auto`. Previous and next are arrows only, each with an `aria-label`.
 
+A table and a list of records are always paginated. "Load more" is only for a stream (activity, comments): a `btn w-100` in the `.card-footer`.
+
+## Progress
+
+- A bar is `progress progress-sm` (4px) everywhere in the content of an app. The default 8px is for a bar that is the main content of the view: an upload, an import. No `progress-lg`, no `progress-xl` and no `h-*` on a bar.
+- A bar that stands alone has a row above it: the name at the start, the value in `text-secondary` at the end, `mb-2`. In a table or list row the value stands beside the bar.
+- A limit shows amounts with the unit: "3.8 of 10 GB". The progress of a task shows a percentage.
+- The bar is a plain `progress-bar`, which is already the primary colour. No `bg-primary`.
+- The colour changes only for a limit: `bg-yellow` from 90%, `bg-red` at 100%. The progress of a task is always primary; green does not mean "going well".
+- No `progress-bar-striped` and no `progress-bar-animated`.
+- When the duration is unknown, a block or a page shows a `progress progress-sm` with a `progress-bar-indeterminate`. A button uses `btn-loading`. A spinner with a text is not a pattern.
+- `card-progress` is only for a card that stands for one thing with one progress: a project, a task. The value is also a text in the card ("12 of 32 tasks done").
+- Parts of one total are one `progress progress-separated` with a legend under it. Separate bars are for values that do not add up to a whole.
+- `progressbg` is only for a ranking, where the bars compare the rows (countries, pages), with `bg-primary-lt`. Not for the progress of a task.
+- A finished task shows a `badge bg-green-lt` "Done" in place of the bar, not a full bar with "100%".
+- The `aria-label` of a bar names what it measures ("Storage used"); the value comes from `aria-valuenow`. Do not repeat it in a `visually-hidden` span.
+
+```html
+<div class="d-flex justify-content-between mb-2">
+  <div>Storage</div>
+  <div class="text-secondary">3.8 of 10 GB</div>
+</div>
+<div class="progress progress-sm">
+  <div class="progress-bar" style="width: 38%" role="progressbar" aria-label="Storage used" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+```
+
+The steps of a wizard are a `progress-steps` at the top of the card, in one row with the step count: "Step 2 of 4" in `text-secondary` at the start, the `progress-steps` in a `col-3` at the end, and the title of the step under that row. The steps before the current one and the current one have `bg-primary`. No bar with "Step 2 of 4" in the footer.
+
+```html
+<div class="card-body">
+  <div class="row align-items-center mb-3">
+    <div class="col text-secondary">Step 2 of 4</div>
+    <div class="col-3">
+      <ol class="progress-steps">
+        <li class="progress-steps-item bg-primary"><span class="visually-hidden">Step 1</span></li>
+        <li class="progress-steps-item bg-primary" aria-current="step"><span class="visually-hidden">Step 2</span></li>
+        <li class="progress-steps-item"><span class="visually-hidden">Step 3</span></li>
+        <li class="progress-steps-item"><span class="visually-hidden">Step 4</span></li>
+      </ol>
+    </div>
+  </div>
+  <h2 class="card-title">Name your workspace</h2>
+  <!-- fields -->
+</div>
+```
+
 ## Empty state in a card
 
 A card with nothing to show keeps its header and gets an `.empty` directly in the card: an `.empty-icon`, a title, one line of text and one primary button of the default size. Illustrations (`.empty-img`) are for a whole empty page: an error page, a first run.
@@ -230,3 +289,5 @@ A card with nothing to show keeps its header and gets an `.empty` directly in th
 ## Dropdown menus
 
 Menu items have no icons by default. If one item of a menu has an icon, every item of that menu has one.
+
+A destructive item is `dropdown-item text-danger`, the last one, after a `.dropdown-divider`. A menu with only two items has no divider.

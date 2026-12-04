@@ -143,6 +143,26 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | two cards side by side for a settings menu and its content | that is the layout of filters | one card with `.row.g-0` and `border-end` |
 | columns without a breakpoint (`col-4`, `col-3`) for cards | the cards stay narrow on phones | `col-sm-6 col-lg-3`, `col-md-6 col-lg-4`, `col-lg-6` |
 | every card a different column width | the page loses its rhythm | one column pattern per row |
+| `btn-ghost-secondary` or another ghost colour for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; ghost only as `btn-ghost-danger` |
+| `btn-primary` in a `.card-header` | a second main action beside the one in the page header | `btn btn-sm` |
+| `btn-warning` or `btn-primary` inside an alert | a second accent on top of the alert colour | plain `btn` at the end of the alert |
+| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.dropdown-divider` |
+| "Cancel" on a preview with nothing to cancel | promises an undo that does not exist | "Close" |
+| "Next" and "Finish" in a wizard | says nothing about what happens | "Continue", and the name of the action on the last step |
+| "Load more" under a table | the user cannot jump or link to a page | pagination; "Load more" only in a stream |
+| a button with a hidden file input, or a dropzone for one file in a form | a custom control for what the browser already does | `<input type="file" class="form-control">` |
+| an alert above the form, or "Saved" in the footer, after a save that worked | moves the layout or goes unnoticed | a toast |
+| `btn-primary` for the pressed state of a toolbar toggle | reads as the main action | `active` and `aria-pressed="true"` |
+| a label of four or more words, or one that wraps | the button becomes a sentence | at most three words |
+| "Delete workspace" in the form footer next to "Save" | looks like a part of that form | its own card at the end of the page |
+| `progress h-4`, `progress-lg` or `progress-xl` in an app page | a bar heavier than the text it explains | `progress progress-sm`, or the default for an upload |
+| `progress-bar bg-primary` | repeats the default colour | `progress-bar` |
+| green, yellow and red bars for the progress of tasks | colour without a rule | primary; `bg-yellow` from 90% and `bg-red` at 100% only for a limit |
+| `progress-bar-striped progress-bar-animated` | decoration; the changing width already shows movement | a plain bar, or `progress-bar-indeterminate` |
+| a separate bar for each part of one total | the parts cannot be compared with the whole | one `progress progress-separated` with a legend |
+| a full bar with "100%" for a finished task | looks like a task that still runs | `badge bg-green-lt` "Done" |
+| `aria-label="38% Complete"` with the same text in a `visually-hidden` span | read twice, and never says what is measured | `aria-label="Storage used"` and `aria-valuenow` |
+| a progress bar with "Step 2 of 4" in the footer of a wizard | the progress sits next to the buttons, away from the title | `progress-steps` beside the step count, above the title |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else

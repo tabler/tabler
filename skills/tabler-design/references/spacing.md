@@ -128,7 +128,7 @@ Correct:
 - One field is a wrapper with `.form-label`, the control and an optional `.form-text`. The label and the hint carry their own margins.
 - Stacked fields: `mb-3` on each wrapper.
 - Fields side by side: `.row.g-3`, one field per column. The row replaces the `mb-3` of the fields in it; put `mb-3` on the row when more fields follow. A plain `.row` with `mb-3` on every field leaves 16px too much under the last row.
-- A control with a button on the same line: `.row.g-2` with `.col` and `.col-auto`.
+- A control with a button that sends it ("Send invite", "Search") on the same line: `.row.g-2` with `.col` and `.col-auto`. A button that acts on the value of the field (copy, show the password) is attached with `.input-group`.
 - The submit row of a form in a card is a `.card-footer` with a `.btn-list.justify-content-end`, the primary button last. Add Cancel before it when there is a place to go back to (create, edit from a list); a settings page has Save alone. `.form-footer` with the button at the start is only for a form without a card, such as sign in.
 - The label is above its control. Do not build horizontal forms with `col-form-label`; when a form is too long, use two columns in a `.row.g-3`.
 - A required field has `class="form-label required"` on the label and `required` on the control. When every field is required (sign in, a modal with two or three fields), mark none.
