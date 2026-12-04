@@ -21,6 +21,8 @@ type ComponentConfig = {
   clearable: boolean
   clearLabel: string
   container: string | HTMLElement | null
+  create: boolean | CreateFunction
+  createText: string
   maxItems: number | null
   multiple: boolean
   name: string | null
@@ -40,6 +42,10 @@ type ComponentConfig = {
 type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
 
 type ComboboxValue = string | string[] | null
+
+type CreatedOption = { value: string; label?: string } | null
+
+type CreateFunction = (text: string) => CreatedOption | Promise<CreatedOption>
 
 /**
  * Constants
@@ -62,6 +68,7 @@ const BACKSPACE_KEY = 'Backspace'
 const DELETE_KEY = 'Delete'
 
 const EVENT_CHANGE = `change${EVENT_KEY}`
+const EVENT_CREATE = `create${EVENT_KEY}`
 const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
 const EVENT_HIDE = `hide${EVENT_KEY}`
@@ -95,7 +102,9 @@ const SELECTOR_MENU = '.dropdown-menu'
 const SELECTOR_CLOSE_BUTTON = `.${CLASS_NAME_CLEAR}, .${CLASS_NAME_TAG_REMOVE}`
 const SELECTOR_ITEM = '.dropdown-item:is([data-bs-value], [data-tblr-value])'
 const SELECTOR_LIST_CHILD = '.dropdown-item, .dropdown-header, .dropdown-divider'
-const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled)`
+const SELECTOR_CREATE = '.combobox-create'
+const SELECTOR_ACTION_ITEM = `${SELECTOR_ITEM}, ${SELECTOR_CREATE}`
+const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled), ${SELECTOR_CREATE}`
 const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span:first-child'
 const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
@@ -126,6 +135,8 @@ const Default: ComponentConfig = {
   clearable: false,
   clearLabel: 'Clear',
   container: null,
+  create: false,
+  createText: 'Add "%s"',
   maxItems: null,
   multiple: false,
   name: null,
@@ -148,6 +159,8 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   clearable: 'boolean',
   clearLabel: 'string',
   container: '(string|element|null)',
+  create: '(boolean|function|asyncfunction)',
+  createText: 'string',
   maxItems: '(number|null)',
   multiple: 'boolean',
   name: '(string|null)',
@@ -192,6 +205,7 @@ class Combobox extends BaseComponent {
   _isSyncing: boolean
   _resizeObserver: ResizeObserver | null
   _clear: HTMLElement | null
+  _createItem: HTMLElement | null
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -230,6 +244,16 @@ class Combobox extends BaseComponent {
 
     this._menu.classList.add('combobox-menu')
     this._clear = null
+    this._createItem = null
+
+    if (this._config.create) {
+      this._createItem = Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: `dropdown-item combobox-create ${CLASS_NAME_HIDDEN}`,
+        id: `${this._uid}-create`,
+      })
+      this._list.after(this._createItem)
+    }
 
     if (this._config.clearable) {
       this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
@@ -388,6 +412,7 @@ class Combobox extends BaseComponent {
     this._resizeObserver?.disconnect()
 
     this._clear?.remove()
+    this._createItem?.remove()
     this._toggle.classList.remove(CLASS_NAME_CLEARABLE)
 
     if (this._select) {
@@ -745,7 +770,7 @@ class Combobox extends BaseComponent {
   }
 
   _addEventListeners(): void {
-    EventHandler.on(this._menu, EVENT_CLICK, SELECTOR_ITEM, (event: DelegatedEvent<MouseEvent>) => {
+    EventHandler.on(this._menu, EVENT_CLICK, SELECTOR_ACTION_ITEM, (event: DelegatedEvent<MouseEvent>) => {
       const item = event.delegateTarget
 
       if (isDisabled(item)) {
@@ -822,6 +847,11 @@ class Combobox extends BaseComponent {
   _selectItem(item: HTMLElement): void {
     const { maxItems, multiple } = this._config
 
+    if (item === this._createItem) {
+      void this._create(this._searchInput!.value.trim())
+      return
+    }
+
     if (multiple) {
       const selected = !item.classList.contains(CLASS_NAME_SELECTED)
 
@@ -846,6 +876,53 @@ class Combobox extends BaseComponent {
     if (!multiple) {
       this.hide()
       this._toggle.focus()
+    }
+  }
+
+  async _create(text: string): Promise<void> {
+    const { create, maxItems, multiple } = this._config
+
+    if (multiple && maxItems !== null && this._getSelectedItems().length >= maxItems) {
+      return
+    }
+
+    const created = typeof create === 'function' ? await create(text) : { value: text }
+
+    if (!created) {
+      return
+    }
+
+    const value = String(created.value)
+    const label = created.label ?? value
+    let item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
+
+    if (!item) {
+      if (EventHandler.trigger(this._element, EVENT_CREATE, { value, label })?.defaultPrevented) {
+        return
+      }
+
+      if (this._select) {
+        const option = new Option(label, value)
+
+        this._select.append(option)
+        this._appendOption(option, false)
+        item = this._list.lastElementChild as HTMLElement
+      } else {
+        item = Object.assign(document.createElement('button'), { type: 'button', className: 'dropdown-item', textContent: label })
+        item.dataset.bsValue = value
+        this._list.append(item)
+      }
+
+      this._setAriaAttributes()
+    }
+
+    if (this._searchInput) {
+      this._searchInput.value = ''
+      this._filterItems('')
+    }
+
+    if (!item.classList.contains(CLASS_NAME_SELECTED)) {
+      this._selectItem(item)
     }
   }
 
@@ -1086,6 +1163,15 @@ class Combobox extends BaseComponent {
 
     header?.style.setProperty('display', headerHasMatch ? '' : 'none')
 
+    if (this._createItem) {
+      const text = query.trim()
+      const exists = SelectorEngine.find(SELECTOR_ITEM, this._list).some((item) => this._normalizeText(this._getItemLabel(item).toLowerCase()) === normalizedQuery)
+
+      this._createItem.textContent = this._config.createText.replace('%s', text)
+      this._createItem.classList.toggle(CLASS_NAME_HIDDEN, !text || exists)
+      visibleCount += Number(text && !exists)
+    }
+
     this._noResults?.classList.toggle(CLASS_NAME_HIDDEN, visibleCount > 0)
     this._highlight(normalizedQuery ? (this._getVisibleItems()[0] ?? null) : null)
     void this._popper?.update()
@@ -1221,7 +1307,7 @@ class Combobox extends BaseComponent {
     }
 
     if ((key === ENTER_KEY || key === SPACE_KEY) && !target.matches('input')) {
-      const item = target.closest<HTMLElement>(SELECTOR_ITEM)
+      const item = target.closest<HTMLElement>(SELECTOR_ACTION_ITEM)
 
       if (item && !isDisabled(item)) {
         event.preventDefault()
