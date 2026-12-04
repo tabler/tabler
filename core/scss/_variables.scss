@@ -1016,6 +1016,9 @@ $transition-base: all 0.2s ease-in-out !default;
 $transition-fade: opacity 0.15s linear !default;
 $transition-collapse: height 0.35s ease !default;
 $transition-collapse-width: width 0.35s ease !default;
+$transition-accordion-details:
+  block-size 0.35s ease,
+  content-visibility 0.35s ease allow-discrete !default;
 $transition-time: 0.3s !default;
 
 // Overlay
@@ -1397,6 +1400,7 @@ $accordion-body-padding-y: $accordion-padding-y !default;
 $accordion-body-padding-x: $accordion-padding-x !default;
 
 $accordion-button-padding-y: $accordion-padding-y !default;
+$accordion-button-font-size: $font-size-base !default;
 $accordion-button-line-height: 1.25rem !default;
 $accordion-button-bg: transparent !default;
 $accordion-button-active-color: inherit !default;
@@ -1730,6 +1734,7 @@ $sidebar-nav-indent: 1.5rem !default;
 $sidebar-brand-padding-x: ($sidebar-folded-width - $navbar-brand-image-height) * 0.5 !default;
 $sidebar-section-title-font-size: 0.75rem !default;
 $sidebar-section-title-margin-top: 1rem !default;
+$navbar-vertical-breakpoints: map.keys($grid-breakpoints) !default;
 
 // Page
 $page-title-font-size: var(--font-size-h2) !default;
@@ -2312,6 +2317,23 @@ $form-range-thumb-transition:
   border-color 0.15s ease-in-out,
   $focus-ring-transition,
   box-shadow 0.15s ease-in-out !default;
+$form-range-fill-bg: var(--range-thumb-bg) !default;
+
+// Range slider
+// scss-docs-start range-slider-variables
+$range-slider-tooltip-bg: $tooltip-bg !default;
+$range-slider-tooltip-color: $tooltip-color !default;
+$range-slider-tooltip-font-size: $font-size-sm !default;
+$range-slider-tooltip-padding-y: 0.125rem !default;
+$range-slider-tooltip-padding-x: var(--spacer-2) !default;
+$range-slider-tooltip-border-radius: var(--border-radius) !default;
+$range-slider-tooltip-offset: 0.5rem !default;
+$range-slider-tick-width: 1px !default;
+$range-slider-tick-height: 0.375rem !default;
+$range-slider-tick-color: light-dark(var(--gray-300), var(--gray-600)) !default;
+$range-slider-tick-font-size: $font-size-sm !default;
+$range-slider-tick-label-color: var(--secondary-color) !default;
+// scss-docs-end range-slider-variables
 
 // Form floating
 $form-floating-height: add(3.5rem, $input-height-border) !default;
@@ -2322,7 +2344,7 @@ $form-floating-input-padding-t: 1.625rem !default;
 $form-floating-input-padding-b: 0.625rem !default;
 $form-floating-label-height: 1.5em !default;
 $form-floating-label-opacity: 0.65 !default;
-$form-floating-label-transform: scale(0.85) translateY(-0.5rem) translateX(calc(var(--dir) * 0.15rem)) #{'/*rtl:ignore*/'} !default;
+$form-floating-label-transform: scale(0.85) translateY(-0.5rem) translateX(dir-flip(0.15rem)) #{'/*rtl:ignore*/'} !default;
 $form-floating-label-disabled-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 $form-floating-transition:
   opacity 0.1s ease-in-out,
@@ -2475,21 +2497,21 @@ $tag-check-size: 1rem !default;
 
 // Segmented nav
 // scss-docs-start segmented-nav-variables
-$nav-segmented-height: 2.5rem !default;
-$nav-segmented-padding: 2px !default;
-$nav-segmented-radius: 6px !default;
+$nav-segmented-height: $input-height !default;
+$nav-segmented-padding: 4px !default;
+$nav-segmented-radius: 4px !default;
 $nav-segmented-gap: 0.25rem !default;
 $nav-segmented-link-gap: 0.25rem !default;
 $nav-segmented-link-padding-x: 0.75rem !default;
 $nav-segmented-link-icon-size: 1.25rem !default;
 $nav-segmented-icon-margin: -0.25rem !default;
-$nav-segmented-height-sm: 2rem !default;
-$nav-segmented-radius-sm: 4px !default;
+$nav-segmented-height-sm: $input-height-sm !default;
+$nav-segmented-radius-sm: 3px !default;
 $nav-segmented-link-padding-x-sm: 0.5rem !default;
 $nav-segmented-link-gap-sm: 0.25rem !default;
 $nav-segmented-link-icon-size-sm: 1rem !default;
-$nav-segmented-height-lg: 3rem !default;
-$nav-segmented-radius-lg: 8px !default;
+$nav-segmented-height-lg: $input-height-lg !default;
+$nav-segmented-radius-lg: 5px !default;
 $nav-segmented-link-padding-x-lg: 1rem !default;
 $nav-segmented-link-gap-lg: 0.5rem !default;
 $nav-segmented-link-icon-size-lg: 1.5rem !default;
@@ -2605,6 +2627,25 @@ $datepicker-border-radius: $dropdown-border-radius !default;
 $datepicker-box-shadow: $dropdown-box-shadow !default;
 $datepicker-min-width: 280px !default;
 // scss-docs-end datepicker-variables
+
+// Color picker
+// scss-docs-start colorpicker-variables
+$colorpicker-width: 240px !default;
+$colorpicker-padding: 0.75rem !default;
+$colorpicker-gap: 0.75rem !default;
+$colorpicker-bg: $dropdown-bg !default;
+$colorpicker-border-radius: $dropdown-border-radius !default;
+$colorpicker-box-shadow: $dropdown-box-shadow !default;
+$colorpicker-area-height: 140px !default;
+$colorpicker-marker-size: 1rem !default;
+$colorpicker-swatch-size: 1.5rem !default;
+$colorpicker-swatch-size-sm: 1rem !default;
+$colorpicker-swatch-size-lg: 1.75rem !default;
+$colorpicker-disabled-opacity: 0.5 !default;
+$colorpicker-swatch-border-radius: var(--border-radius) !default;
+$colorpicker-checkerboard: repeating-conic-gradient(var(--border-color) 0 25%, var(--bg-surface) 0 50%) !default;
+$colorpicker-checkerboard-size: 0.5rem !default;
+// scss-docs-end colorpicker-variables
 
 // HR text
 $hr-text-gap: 0.5rem !default;

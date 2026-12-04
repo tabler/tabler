@@ -368,3 +368,27 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025 0
   }
   @return $value;
 }
+
+// scss-docs-start dir-functions
+// Direction-aware values for properties with no logical form. `--dir` is `1`,
+// or `-1` under `[dir=rtl]`. Mark the declaration `/* rtl:ignore */`.
+@function dir-flip($value) {
+  @return calc(var(--dir) * $value);
+}
+
+@function dir-start($offset: 0) {
+  @if $offset == 0 {
+    @return calc(50% - var(--dir) * 50%);
+  }
+
+  @return calc(50% - var(--dir) * (50% - $offset));
+}
+
+@function dir-end($offset: 0) {
+  @if $offset == 0 {
+    @return calc(50% + var(--dir) * 50%);
+  }
+
+  @return calc(50% + var(--dir) * (50% - $offset));
+}
+// scss-docs-end dir-functions
