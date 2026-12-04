@@ -79,11 +79,13 @@
 }
 
 [data-vc-arrow='prev']::before {
-  transform: rotate(90deg);
+  /* rtl:ignore */
+  transform: rotate(calc(var(--dir) * 90deg));
 }
 
 [data-vc-arrow='next']::before {
-  transform: rotate(-90deg);
+  /* rtl:ignore */
+  transform: rotate(calc(var(--dir) * -90deg));
 }
 
 // The controls overlay the header, so they repeat the calendar's own inset to

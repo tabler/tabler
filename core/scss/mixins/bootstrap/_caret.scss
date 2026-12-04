@@ -55,13 +55,17 @@
     }
 
     @if $direction == down {
-      transform: rotate(-45deg);
+      /* rtl:ignore */
+      transform: rotate(calc(var(--dir) * -45deg));
     } @else if $direction == up {
-      transform: rotate(135deg);
+      /* rtl:ignore */
+      transform: rotate(calc(var(--dir) * 135deg));
     } @else if $direction == end {
-      transform: rotate(-135deg);
+      /* rtl:ignore */
+      transform: rotate(calc(var(--dir) * -135deg));
     } @else {
-      transform: rotate(45deg);
+      /* rtl:ignore */
+      transform: rotate(calc(var(--dir) * 45deg));
     }
   }
 

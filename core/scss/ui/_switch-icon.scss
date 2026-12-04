@@ -166,13 +166,17 @@
 
   .switch-icon-b {
     opacity: 1;
-    transform: rotateY(-180deg);
+
+    /* rtl:ignore */
+    transform: rotateY(calc(var(--dir) * -180deg));
   }
 
   &.active {
     .switch-icon-a {
       opacity: 1;
-      transform: rotateY(180deg);
+
+      /* rtl:ignore */
+      transform: rotateY(calc(var(--dir) * 180deg));
     }
 
     .switch-icon-b {

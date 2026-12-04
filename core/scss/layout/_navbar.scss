@@ -466,11 +466,13 @@
 
         @if $vertical {
           &.navbar-vertical {
-            box-shadow: inset calc(-1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
+            /* rtl:ignore */
+            box-shadow: inset calc(var(--dir) * -1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
 
             &.navbar-right,
             &.navbar-end {
-              box-shadow: inset calc(1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
+              /* rtl:ignore */
+              box-shadow: inset calc(var(--dir) * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
             }
           }
 
@@ -871,13 +873,16 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
                 &:hover,
                 &:has(:focus-visible) {
                   width: $sidebar-width;
+
+                  /* rtl:ignore */
                   box-shadow:
-                    inset calc(-1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
+                    inset calc(var(--dir) * -1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
                     var(--shadow-lg);
 
                   &:is(.navbar-end, .navbar-right) {
+                    /* rtl:ignore */
                     box-shadow:
-                      inset calc(1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
+                      inset calc(var(--dir) * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
                       var(--shadow-lg);
                   }
                 }
