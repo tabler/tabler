@@ -148,7 +148,6 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | every card a different column width | the page loses its rhythm | one column pattern per row |
 | `btn-ghost-secondary` or another ghost colour for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; ghost only as `btn-ghost-danger` |
 | `btn-primary` in a `.card-header` | a second main action beside the one in the page header | `btn btn-sm` |
-| `btn-warning` or `btn-primary` inside an alert | a second accent on top of the alert colour | plain `btn` at the end of the alert |
 | a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.dropdown-divider` |
 | "Cancel" on a preview with nothing to cancel | promises an undo that does not exist | "Close" |
 | "Next" and "Finish" in a wizard | says nothing about what happens | "Continue", and the name of the action on the last step |
@@ -176,6 +175,15 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | four or five badges in a table cell | the row wraps and grows | two badges and "+3" in `text-secondary` |
 | "4 new" or "(12)" beside a tab or a title | a sentence inside a counter | the number alone in `badge bg-secondary-lt ms-2` |
 | a `ribbon` on a card of an app page | decoration from a pricing table | `badge bg-primary-lt ms-2` beside the title |
+| a `btn` inside an alert | makes the alert taller and competes with the buttons of the page | one `.alert-action` link |
+| `alert-success` after a save | stays on the page and moves the layout | a toast |
+| an alert without an icon, or in a palette colour (`alert-purple`) | the type is carried by colour alone, or by no rule | `alert-danger`, `alert-warning` or `alert-info` with its icon |
+| a `btn-close` on a danger or warning alert | the problem stays after the alert is gone | no close; the alert goes when the cause does |
+| `alert-important` or `alert-minor` for an ordinary message | a second and third look for the same thing | the default alert |
+| two or three alerts stacked | nobody reads the second | one alert with a `ul.alert-list` |
+| "Error!" or "An error occurred!" | says nothing about what to do | what happened and what to do, with a full stop |
+| an alert that sums up field errors ("Fix 1 error") | repeats what the fields already show | `invalid-feedback` at the field |
+| a full-width alert above a form that sits in a `col-lg-8` | wider than the thing it is about | the alert in the same column |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else

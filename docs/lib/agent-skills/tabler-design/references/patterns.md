@@ -22,7 +22,6 @@ Small pieces that return on every page: a card header, a table, a modal, a card 
 - A button always has the default shape: no `btn-pill`, no `btn-square`.
 - `btn-ghost-*` exists only as `btn-ghost-danger`. A quiet action with a text is a plain `btn`; a quiet action with an icon is `btn btn-action`.
 - A button in a `.card-header` is never `btn-primary`: the main action of the view is in the page header. "New invoice" above a table in a card is a plain `btn btn-sm` with the plus icon.
-- A button in an alert is a plain `btn` at the end of the alert. Not `btn-primary` and not the colour of the alert.
 
 Labels:
 
@@ -39,7 +38,7 @@ Markup and states:
 - The submit button stays enabled when the form is empty or invalid; the errors show after the click. `disabled` is for a button that is working (with `btn-loading`) and for an action the user has no permission for.
 - An on/off button ("Follow", "Following") stays a plain `btn`: the text and the icon change, and it carries `aria-pressed`. Not `btn-primary` for the pressed state.
 - After a copy, the button itself changes to a check icon and "Copied" for two seconds. No toast.
-- After a save that worked, show a toast ("Settings saved"). An alert above the form is for an error the user has to fix. No "Saved" text in the footer.
+- After a save that worked, show a toast ("Settings saved"). An alert above the form is for an error that belongs to no field. No "Saved" text in the footer.
 - A toggle in a toolbar (bold, pin) is a `btn btn-icon` that gets `active` and `aria-pressed="true"` when it is on. Not `btn-primary`.
 - Sign in with an external account is a plain `btn w-100` with the brand icon. Brand-coloured buttons (`btn-github`) are for marketing pages.
 
@@ -280,6 +279,30 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
   </div>
   <h2 class="card-title">Name your workspace</h2>
   <!-- fields -->
+</div>
+```
+
+## Alerts
+
+- There are three types: `alert-danger` (something does not work), `alert-warning` (something will stop working soon) and `alert-info` (worth knowing). No `alert-success`: a success is a toast. No palette colours.
+- An alert always has an `.alert-icon`, fixed for its type: `alert-circle` for danger, `alert-triangle` for warning, `info-circle` for info.
+- By default an alert is one sentence without a title. Add an `.alert-heading` and an `.alert-description` only when a second sentence is needed to say what to do.
+- The text says what happened and what to do, in a sentence with a full stop. No "Error!" title and no exclamation marks.
+- The action is one `.alert-action`: an underlined link after the text. No button in an alert.
+- Only an `alert-info` can be closed (`alert-dismissible` with a `btn-close`). A danger or warning alert stays until its cause is gone.
+- Use the default look. `alert-important` is only for the state of the whole service (an outage, read-only mode), at most one on a page. No `alert-minor`.
+- An alert about the whole page is the first thing in the page body, before the `.row-cards`. Its built-in margin gives the 16px to the cards. Not a banner above the page header and not inside a card.
+- An alert about one card is the first child of its `.card-body`.
+- An alert is as wide as the content it is about. Above a form in a `col-lg-8` it stands in the same column.
+- One alert per page or card. Several reasons are a `ul.alert-list` inside one alert.
+- In a form, an error of a field stands only at the field (`invalid-feedback`). An alert is for an error with no field: the server, a missing permission. No "Fix 1 error" summary.
+- `role="alert"` for danger and warning, `role="status"` for info.
+
+```html
+<div class="alert alert-warning" role="alert">
+  <div class="alert-icon"><!-- alert-triangle icon --></div>
+  Your trial ends in 3 days.
+  <a href="#" class="alert-action">Add payment method</a>
 </div>
 ```
 
