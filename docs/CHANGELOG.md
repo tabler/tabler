@@ -1,5 +1,13 @@
 # @tabler/docs
 
+## 1.8.2
+
+### Patch Changes
+
+- af02c19: Fixed stale CSS and JS on the docs site after a deploy by adding a `?v=` version to the asset links in `DocsLayout`.
+- 25a8daf: Updated the docs layout to load minified Tabler CSS and JS files (`.min.css`, `.min.js`) in production.
+- bc66bef: Fixed code blocks from the `Code` component staying dark in light mode on docs pages.
+
 ## 1.8.1
 
 ### Patch Changes
