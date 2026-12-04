@@ -17,6 +17,8 @@
   --btn-active-color: #{$active-color};
   --btn-active-bg: #{$btn-active-bg};
   --btn-active-border-color: #{$active-border-color};
+  --btn-active-scale: #{$btn-active-scale};
+  --btn-active-transition-timing: #{$btn-active-transition-timing};
   position: relative;
 
   display: inline-flex;
@@ -52,6 +54,13 @@
 
   .badge {
     top: auto;
+  }
+
+  &:active:not(:disabled, .btn-link) {
+    @media (prefers-reduced-motion: no-preference) {
+      transition-timing-function: var(--btn-active-transition-timing);
+      scale: var(--btn-active-scale);
+    }
   }
 
   .btn-check + &:hover {
@@ -247,7 +256,7 @@ $btn-shaded-selectors: ();
 //
 .btn-icon,
 .btn-action {
-  @include focus-ring-transition();
+  @include focus-ring-transition(scale $btn-transition-duration $btn-transition-timing);
   min-width: calc(var(--btn-line-height) + (var(--btn-padding-y) * 2) + (var(--btn-border-width) * 2));
   padding-inline-start: 0;
   padding-inline-end: 0;
