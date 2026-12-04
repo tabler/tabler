@@ -1,5 +1,5 @@
 ---
-"@tabler/core": patch
+"@tabler/core": minor
 ---
 
-Fixed dropdown carets, rotated cards and navbar borders in `tabler.css` with `dir="rtl"` by flipping them with `--tblr-dir`.
+Fixed carets, validation icons and select arrows in `tabler.css` with `dir="rtl"`, added `dir-flip()`, `dir-start()`, `dir-end()`.

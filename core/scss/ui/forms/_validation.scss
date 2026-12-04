@@ -13,7 +13,9 @@
   --form-feedback-icon-size: #{$input-btn-icon-size};
   --form-feedback-icon-inset: #{var-if-default($input-padding-x, $input-btn-padding-x, '--btn-input-padding-x')};
   padding-inline-end: calc(var(--form-feedback-icon-size) + var(--form-feedback-icon-inset) * 2) !important;
-  background-position: right var(--form-feedback-icon-inset) center !important;
+
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-inset)) center !important;
   background-size: var(--form-feedback-icon-size) var(--form-feedback-icon-size) !important;
 }
 
@@ -28,7 +30,8 @@
 }
 
 %validation-icon-size-textarea {
-  background-position: top var(--form-feedback-icon-inset) right var(--form-feedback-icon-inset) !important;
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-inset)) var(--form-feedback-icon-inset) !important;
 }
 
 // `.form-select` layers a second background (the feedback icon) behind its

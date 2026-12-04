@@ -95,9 +95,11 @@
       --form-select-bg-icon: var(--form-feedback-icon-#{$state});
       --form-feedback-icon-size: #{$input-btn-icon-size};
       padding-inline-end: calc(var(--control-select-indicator-padding) + #{list.nth($form-select-feedback-icon-size, 1)} + var(--control-padding-x));
+
+      /* rtl:ignore */
       background-position:
         var(--control-select-bg-position),
-        center right var(--control-select-indicator-padding);
+        dir-end(var(--control-select-indicator-padding)) center;
       background-size:
         #{$form-select-bg-size},
         var(--form-feedback-icon-size) var(--form-feedback-icon-size);
