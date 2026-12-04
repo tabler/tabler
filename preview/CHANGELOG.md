@@ -1,5 +1,20 @@
 # @tabler/preview
 
+## 1.9.0-next.0
+
+### Minor Changes
+
+- 8fa42d8: Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+- 30fd153: Added Web Analytics dashboard page with traffic charts, stat tiles and ranked `TopList` cards.
+- e6ac4ea: Added the Combined layout demo page and a Both option in the theme settings for `data-bs-navbar-position="combined"`.
+- 85b3b77: Added `RangeSlider` plugin on native `.form-range` inputs with fill, two handles, tooltips and ticks, replacing noUiSlider.
+
+### Patch Changes
+
+- d02c880: Added `Colorpicker` plugin (`data-bs-toggle="colorpicker"`) to `tabler.js`, replacing Coloris, with `oklch()` and swatches.
+- 59d4ff7: Removed the polar area and box plot examples from the charts preview page and the chart docs.
+- 40b629c: Added `tabler.setTheme()`, `tabler.getTheme()` and the `data-bs-theme-value` attribute to switch the color mode without a reload.
+
 ## 1.8.1
 
 ### Patch Changes
