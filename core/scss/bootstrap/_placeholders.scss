@@ -1,3 +1,4 @@
+@use 'sass:math';
 @use '../config' as *;
 
 .placeholder {
@@ -63,8 +64,10 @@
     pointer-events: none;
     content: '';
 
+    // At the band's peak the placeholders drop to --placeholder-opacity-min, as in .placeholder-pulse
+
     /* rtl:ignore */
-    background: linear-gradient(130deg, transparent 55%, color-transparent(var(--placeholder-wave-bg), $placeholder-opacity-min) 75%, transparent 95%) 0 0 / 50% 100% repeat-x;
+    background: linear-gradient(130deg, transparent 55%, color-transparent(var(--placeholder-wave-bg), 1 - math.div($placeholder-opacity-min, $placeholder-opacity-max)) 75%, transparent 95%) 0 0 / 50% 100% repeat-x;
 
     @media (prefers-reduced-motion: no-preference) {
       animation: placeholder-wave 2s linear infinite;
