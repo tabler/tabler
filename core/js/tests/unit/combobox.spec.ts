@@ -1133,6 +1133,17 @@ describe('Combobox', () => {
         expect(menu.classList.contains('show')).toBe(true)
       })
 
+      it('should move the focus to the search field when the focused create item is used in a multiple select', async () => {
+        const { select, menu, combobox } = setupSelect('multiple data-bs-create="true"')
+        combobox.show()
+        const input = typeText(menu, 'Fig')
+        createItem(menu).focus()
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(select.options.length).toBe(5))
+        expect(document.activeElement).toBe(input)
+      })
+
       it('should use the create function and its promise', async () => {
         const { select, toggle, menu, combobox } = setupSelect('', '', {
           create: async (text: string) => ({ value: text.toLowerCase(), label: `${text}!` }),

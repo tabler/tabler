@@ -931,6 +931,10 @@ class Combobox extends BaseComponent {
     }
 
     if (this._searchInput) {
+      if (document.activeElement === this._createItem) {
+        this._searchInput.focus()
+      }
+
       this._searchInput.value = ''
       this._filterItems('')
     }
