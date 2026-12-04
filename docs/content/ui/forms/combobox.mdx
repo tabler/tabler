@@ -18,6 +18,14 @@ classnames:
       desc: Holds the selected label or the placeholder
     - class: combobox-placeholder
       desc: Added to `.combobox-value` while nothing is selected
+    - class: combobox-clearable
+      desc: Added to the toggle when `clearable` is on
+    - class: combobox-clear
+      desc: Clear button the script adds to the toggle
+    - class: combobox-tag-remove
+      desc: Remove button the script adds to each tag
+    - class: combobox-create
+      desc: Menu item the script adds for creating an option from the typed text
     - class: combobox-list
       desc: Wrapper the script puts around the items; only the list scrolls, the search field stays above it
     - class: combobox-search
@@ -370,6 +378,60 @@ Put markup in a `data-custom-properties` attribute to show an avatar, flag or ba
 
 This markup is sanitized before it is added to the page. Tags and attributes outside the allow list, such as `<script>` or `onerror`, are removed. Change the list with the `allowList` option, pass your own `sanitizeFn`, or set `sanitize: false` if you trust the markup. These three options work only from JavaScript, not from data attributes.
 
+### Clear button
+
+Add `data-bs-clearable="true"` to show a clear button once a value is selected. In a multiple select, every tag also gets its own remove button.
+
+<Example column overflow="visible">
+<div class="w-100">
+  <div class="mb-3">
+    <select class="form-select" data-bs-toggle="combobox" data-bs-clearable="true" data-placeholder="Select a fruit…">
+      <option value="apple" selected>Apple</option>
+      <option value="banana">Banana</option>
+      <option value="cherry">Cherry</option>
+    </select>
+  </div>
+  <select class="form-select" data-bs-toggle="combobox" data-bs-clearable="true" data-placeholder="Select fruits…" multiple>
+    <option value="apple" selected>Apple</option>
+    <option value="banana" selected>Banana</option>
+    <option value="cherry">Cherry</option>
+  </select>
+</div>
+</Example>
+
+With the keyboard, press `Backspace` or `Delete` on the focused field to clear a single value. In a multiple select, `Backspace` removes the last tag. Change the tooltips of the buttons with `data-bs-clear-label` and `data-bs-remove-label`. From a script, call `clear()`.
+
+### Creating options
+
+Add `data-bs-create="true"` to let people add an option that is not on the list. When the text in the search field matches no option, the menu shows an `Add "…"` item. Pick it with a click or with `Enter`.
+
+<Example column overflow="visible">
+<div class="w-100">
+  <select class="form-select" data-bs-toggle="combobox" data-bs-create="true" data-bs-clearable="true" data-bs-tags-overflow="wrap" data-placeholder="Add labels…" multiple>
+    <option value="bug" selected>Bug</option>
+    <option value="feature">Feature</option>
+    <option value="docs">Docs</option>
+  </select>
+</div>
+</Example>
+
+The new option is added to the `<select>` as a real `<option>` and selected, so the form sends it like any other value. The search field is needed for this, so `create` does nothing with `data-bs-search="false"`.
+
+From JavaScript, `create` can be a function. It gets the typed text and returns the new option, or `null` to reject the text. It can return a promise, for example to save the option on the server first.
+
+```javascript
+new tabler.Combobox(select, {
+  create: async (text) => {
+    const response = await fetch('/api/labels', { method: 'POST', body: JSON.stringify({ name: text }) })
+    const label = await response.json()
+
+    return { value: label.id, label: label.name }
+  },
+})
+```
+
+When the returned value is already on the list, that option is selected and nothing is added. Change the wording of the item with `data-bs-create-text`; `%s` stands for the typed text.
+
 ### Menu container
 
 By default the menu sits right after the toggle. Set `data-bs-container="body"` to append it to the page body, so a card or modal with `overflow: hidden` cannot clip it.
@@ -416,7 +478,8 @@ Values that match no option are skipped, and a multiple combobox takes no more t
 | `onChange` | The native `change` event on the `<select>` |
 | `sync()` | `refresh()` |
 | `getValue()`, `setValue()` | Same methods |
-| `create`, remote `load`, other plugins | Not supported yet |
+| `create` | `data-bs-create="true"`, or a `create` function |
+| Remote `load`, other plugins | Not supported yet |
 
 ## Examples
 
@@ -747,6 +810,11 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `searchNormalize` | boolean | `false` | Ignore accents when searching. |
 | `maxItems` | number \| null | `null` | Most items a multiple select accepts. |
 | `tagsOverflow` | `'count'` \| `'wrap'` | `'count'` | How a multiple `<select>` shows tags that do not fit: a `+N` tag, or extra lines. |
+| `clearable` | boolean | `false` | Show a clear button, and a remove button on every tag of a multiple `<select>`. |
+| `clearLabel` | string | `'Clear'` | Tooltip of the clear button. |
+| `removeLabel` | string | `'Remove'` | Tooltip of the remove button of a tag. |
+| `create` | boolean \| function | `false` | Let people add an option from the text in the search field. A function gets the text and returns `{ value, label }`, a promise of it, or `null`. |
+| `createText` | string | `'Add "%s"'` | Text of the item that adds an option; `%s` is the typed text. |
 | `container` | string \| element | `null` | Where to append the menu, for example `'body'`. |
 | `placement` | string \| null | `null` | Popper placement; `bottom-start` (`bottom-end` in RTL) when empty. |
 | `offset` | array \| string | `[0, 2]` | Offset of the menu from the toggle. |
@@ -765,6 +833,7 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `update()` | Repositions an open menu. |
 | `refresh()` | Rebuilds the menu from the `<select>` and re-reads its value. In markup mode, re-reads the items after you changed them. |
 | `getValue()` | Returns the selected value, or `null`. With `multiple`, an array of values. |
+| `clear()` | Removes the selection. Same as `setValue(null)`. |
 | `setValue(value, options)` | Selects the given value, or array of values. `null` clears the selection. `{ silent: true }` skips the `change` events. |
 | `dispose()` | Removes the instance and the hidden input. |
 | `getInstance(element)` | Static. Returns the instance bound to the element, or `null`. |
@@ -780,6 +849,7 @@ Events fire on the toggle button.
 | `shown.bs.combobox` | Fires once the menu is visible. |
 | `hide.bs.combobox` | Fires when `hide()` is called; can be cancelled. |
 | `hidden.bs.combobox` | Fires once the menu is hidden. |
+| `create.bs.combobox` | Fires before a new option is added. `event.value` and `event.label` hold the option; can be cancelled. |
 | `change.bs.combobox` | Fires when the selection changes. `event.value` holds the value (an array with `multiple`) and `event.item` the clicked item. |
 
 ## Accessibility
