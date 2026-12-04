@@ -67,11 +67,21 @@ Each module carries the alias itself; nothing adds it for you. When you add or c
 - **`<html>` settings** (`data-bs-theme`, `-layout`, `-sidebar`, `-navbar-*`) are `data-bs-*` only. Do not add an alias there without a decision.
 - **Test**: add a case that builds the markup with `data-tblr-*` and checks that the instance is created and works (see `data-toggle-init.spec.ts`, `combobox.spec.ts`).
 
-## 5. Docs markers
+## 5. Published types and entry points
+
+`pnpm run js:types` writes the declarations to `dist/types`, then `.build/strip-private-types.ts` removes every `_underscore` class member from them. So a name that starts with `_` is private for users and free to change, and a member users should call must not start with `_`. The sources keep the members: components still reach each other's internals.
+
+`exports` in `core/package.json` lists the entry points (`.`, `./theme`, `./map`, `./vector-map`, `./maps/*`). The patterns below them keep every path from before the map working, with and without a file extension. Do not remove them, and keep `"./*": "./*"` last.
+
+- A new bundle gets an entry in `exports` with `types`, `module` and `default`, a line in `.build/check-exports.mjs`, and an import in `js/tests/types/published.ts`.
+- `pnpm --filter @tabler/core test:exports` (after a build) resolves the old paths and the entry points with Node. Run it with plain `node`: `tsx` adds file extensions by itself and hides a broken map.
+- `pnpm --filter @tabler/core test:types` compiles `js/tests/types/` against `dist/types` through `exports`.
+
+## 6. Docs markers
 
 `js-docs-start <name>` / `js-docs-end <name>` mark the snippet a documentation page shows for that behaviour (`docs/components/CodeDocs.astro`, `docs/lib/llms.ts`). Keep the marked region self-contained and copy-pasteable, and check who references the name before renaming it.
 
-## 6. Tests
+## 7. Tests
 
 Tests run in a **real browser** — vitest browser mode with Playwright Chromium, not jsdom:
 
@@ -85,7 +95,7 @@ pnpm --filter @tabler/core test:js:coverage
 - `js/tests/visual/*.html` — pages for looking at a component by hand.
 - The first run needs Playwright's browser installed; if it fails on a missing binary, install it rather than switching the config to jsdom.
 
-## 7. Build and budget
+## 8. Build and budget
 
 `vite` builds each entry as a library in `es` + `umd` (`BASE_NAME` selects the entry), then terser produces the `.min` variants with source maps. Sizes are enforced:
 
@@ -102,7 +112,7 @@ pnpm run bundlewatch
 
 Prefer a small dependency-free implementation over pulling a package in: every kilobyte here lands on every Tabler page.
 
-## 8. Checklist
+## 9. Checklist
 
 - [ ] New module imported from `js/tabler.ts` (or deliberately kept out of the bundle)
 - [ ] `data-bs-*` attribute API unchanged, and every new selector or attribute read also accepts `data-tblr-*`, with a test; accessible state updated with the class
@@ -112,5 +122,6 @@ Prefer a small dependency-free implementation over pulling a package in: every k
 - [ ] `pnpm --filter @tabler/core test` (js + scss) clean
 - [ ] `pnpm run type-check` and `pnpm run lint:prettier` clean
 - [ ] `pnpm --filter @tabler/core test:types` clean when an export, a config type or a public signature changed
+- [ ] `pnpm --filter @tabler/core test:exports` clean when `exports`, a bundle or a file under `dist/js` changed
 - [ ] `pnpm run bundlewatch` within budget, or the new limit justified in the PR
 - [ ] Docs page updated and changeset written
