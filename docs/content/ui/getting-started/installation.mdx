@@ -95,7 +95,7 @@ If you need your own copy of Bootstrap's JavaScript, load only Tabler's CSS and 
 
 ## Markup added after page load
 
-The script sets up the Tabler plugins (autosize, countup, date picker, OTP input, sparklines and the others), and the tooltips, popovers and dropdowns, for the elements that exist when the page loads.
+The script sets up the Tabler plugins (autosize, countup, date picker, OTP input, sparklines and the others) for the elements that exist when the page loads.
 
 HTML that arrives later (from an HTMX swap, a fetched fragment or a template you render yourself) needs one call:
 
@@ -107,7 +107,7 @@ tabler.init(fragment)
 
 `init()` also starts what the page does on load. That covers a carousel with `data-bs-ride="carousel"`, a scrollspy, an active tab and an offcanvas that is open in the markup. It also removes a banner the user has already closed.
 
-Modals, offcanvases, collapses and tabs don't need a call. They're created on the first click.
+Tooltips, popovers, dropdowns, modals, offcanvases, collapses and tabs don't need a call. They're created on the first hover, focus or click. `init()` still creates tooltips, popovers and dropdowns under the root right away, so you can get their instances before the first interaction.
 
 Before you remove or replace markup, release the instances on it, so their listeners, observers and timers go with it:
 
