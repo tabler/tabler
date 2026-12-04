@@ -917,7 +917,7 @@ class Colorpicker extends BaseComponent {
 
           isFirst = false
         },
-        { root: document, rootMargin: insets.map((inset) => `${-Math.floor(inset)}px`).join(' '), threshold }
+        { root: document, rootMargin: insets.map((inset) => `${-Math.floor(inset)}px`).join(' '), threshold },
       )
       intersection.observe(reference)
     }
