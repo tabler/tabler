@@ -616,6 +616,15 @@ describe('Combobox', () => {
       expect(combobox.getValue()).toBe('a')
     })
 
+    it('should keep the value on Delete when the toggle is disabled', () => {
+      const { toggle, combobox } = setup('data-bs-clearable="true"')
+      combobox.setValue('a')
+      toggle.classList.add('disabled')
+      key(toggle, 'Delete')
+
+      expect(combobox.getValue()).toBe('a')
+    })
+
     it('should remove the clear button on dispose', () => {
       const { toggle, combobox } = setup('data-bs-clearable="true"')
       combobox.dispose()
@@ -1051,6 +1060,20 @@ describe('Combobox', () => {
       expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['b'])
       expect(toggle.querySelectorAll('.combobox-tag').length).toBe(1)
       expect(menu.classList.contains('show')).toBe(false)
+    })
+
+    it('should remove the tag that was clicked when options share a value', () => {
+      const { toggle, combobox } = setupSelect('multiple data-bs-clearable="true"', '<option value="a">Avocado</option>')
+      combobox.setValue(['a'])
+
+      const remove = toggle.querySelectorAll<HTMLElement>('.combobox-tag-remove')
+      expect(remove.length).toBe(2)
+
+      remove[1].click()
+
+      const tags = toggle.querySelectorAll('.combobox-tag')
+      expect(tags.length).toBe(1)
+      expect(tags[0].textContent).toBe('Avocado')
     })
 
     it('should not add remove buttons to tags by default', () => {

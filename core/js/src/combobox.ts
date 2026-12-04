@@ -192,6 +192,7 @@ class Combobox extends BaseComponent {
   _isSyncing: boolean
   _resizeObserver: ResizeObserver | null
   _clear: HTMLElement | null
+  _itemByRemove = new WeakMap<HTMLElement, HTMLElement>()
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -781,7 +782,7 @@ class Combobox extends BaseComponent {
         event.preventDefault()
 
         if (remove) {
-          this._removeValue(remove.dataset.bsValue!)
+          this._removeItem(this._itemByRemove.get(remove))
         } else {
           this.clear()
         }
@@ -849,9 +850,7 @@ class Combobox extends BaseComponent {
     }
   }
 
-  _removeValue(value: string): void {
-    const item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
-
+  _removeItem(item?: HTMLElement): void {
     if (item?.classList.contains(CLASS_NAME_SELECTED)) {
       item.classList.remove(CLASS_NAME_SELECTED)
       item.setAttribute('aria-selected', 'false')
@@ -863,9 +862,7 @@ class Combobox extends BaseComponent {
     const selected = this._getSelectedItems()
     const last = selected[selected.length - 1]
 
-    if (last) {
-      this._removeValue(getItemValue(last)!)
-    }
+    this._removeItem(last)
   }
 
   _commit(item: HTMLElement | null, silent = false): void {
@@ -1031,7 +1028,7 @@ class Combobox extends BaseComponent {
     if (this._config.clearable) {
       const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, this._config.removeLabel)
 
-      remove.dataset.bsValue = getItemValue(item)
+      this._itemByRemove.set(remove, item)
       tag.append(remove)
     }
 
@@ -1136,7 +1133,7 @@ class Combobox extends BaseComponent {
       return
     }
 
-    if ((key === BACKSPACE_KEY || key === DELETE_KEY) && this._config.clearable && !this._config.multiple) {
+    if ((key === BACKSPACE_KEY || key === DELETE_KEY) && this._config.clearable && !this._config.multiple && !isDisabled(this._toggle)) {
       event.preventDefault()
       this.clear()
       return
