@@ -10,6 +10,12 @@
 
   &.fade {
     @include transition(opacity var(--toast-transition-duration) var(--toast-transition-timing), translate var(--toast-transition-duration) var(--toast-transition-timing));
+
+    @if $enable-transitions {
+      @media (prefers-reduced-motion: reduce) {
+        transition: opacity var(--toast-transition-duration) var(--toast-transition-timing);
+      }
+    }
   }
 
   &.fade.showing {

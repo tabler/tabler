@@ -7,6 +7,12 @@
   }
 }
 
+@keyframes dropdown-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .dropdown-menu {
   --dropdown-item-gap: #{$dropdown-item-gap};
   --dropdown-item-icon-size: #{$icon-size};
@@ -24,8 +30,10 @@
   background-clip: border-box;
 
   &.show[data-popper-placement]:not(.combobox-menu) {
+    animation: dropdown-fade var(--dropdown-enter-duration) var(--dropdown-enter-timing);
+
     @media (prefers-reduced-motion: no-preference) {
-      animation: dropdown-enter var(--dropdown-enter-duration) var(--dropdown-enter-timing);
+      animation-name: dropdown-enter;
     }
   }
 

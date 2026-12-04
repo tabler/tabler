@@ -102,6 +102,8 @@ class Toast extends BaseComponent {
     this._element.classList.remove(CLASS_NAME_HIDE)
     reflow(this._element)
     this._element.classList.add(CLASS_NAME_SHOW, CLASS_NAME_SHOWING)
+    reflow(this._element)
+    this._element.classList.remove(CLASS_NAME_SHOWING)
 
     return this._queueCallback(complete, this._element, this._config.animation)
   }
