@@ -939,7 +939,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
   }
 
   event.preventDefault()
-  void (Datepicker.getOrCreateInstance(this) as Datepicker).toggle()
+  void Datepicker.getOrCreateInstance(this).toggle()
 })
 
 EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement) {
@@ -947,7 +947,7 @@ EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function
     return
   }
 
-  void (Datepicker.getOrCreateInstance(this) as Datepicker).show()
+  void Datepicker.getOrCreateInstance(this).show()
 })
 
 // Render on load what cannot wait for a focus or a click: inline calendars,
@@ -963,4 +963,4 @@ registerPlugin(Datepicker, {
 // js-docs-end datepicker-init
 
 export default Datepicker
-export type { ComponentConfig as DatepickerConfig, ChangeEventArgs as DatepickerChangeEventArgs }
+export type { ComponentConfig as DatepickerConfig, ComponentConfigInput as DatepickerConfigInput, ChangeEventArgs as DatepickerChangeEventArgs }

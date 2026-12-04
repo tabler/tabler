@@ -46,5 +46,20 @@ export { default as SelectAll } from './src/select-all'
 export { default as Strength } from './src/strength'
 export { default as SwitchIcon } from './src/switch-icon'
 
+// Config types of Tabler's own components
+export type { ClipboardConfig, ClipboardConfigInput } from './src/clipboard'
+export type { ComboboxConfig, ComboboxConfigInput } from './src/combobox'
+export type { ConfettiConfig, ConfettiConfigInput } from './src/confetti'
+export type { CountUpConfig, CountUpConfigInput } from './src/countup'
+export type { DatepickerConfig, DatepickerConfigInput } from './src/datepicker'
+export type { DropzoneConfig, DropzoneConfigInput } from './src/dropzone'
+export type { InputMaskConfig, InputMaskConfigInput } from './src/input-mask'
+export type { NumberInputConfig, NumberInputConfigInput } from './src/number-input'
+export type { OtpInputConfig, OtpInputConfigInput } from './src/otp-input'
+export type { PhoneInputConfig, PhoneInputConfigInput } from './src/phone-input'
+export type { SelectAllConfig, SelectAllConfigInput } from './src/select-all'
+export type { SparklineConfig, SparklineConfigInput } from './src/sparkline'
+export type { StrengthConfig, StrengthConfigInput } from './src/strength'
+
 // deprecated(2.0): the `tabler` namespace with `getColor()`, `hexToRgba()` and `prefix`
 export * as tabler from './src/deprecated'

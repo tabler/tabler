@@ -625,3 +625,4 @@ registerPlugin(Sparkline, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end sparkline-init
 
 export default Sparkline
+export type { ComponentConfig as SparklineConfig, ComponentConfigInput as SparklineConfigInput }

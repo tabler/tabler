@@ -219,3 +219,4 @@ enableDismissTrigger(Toast)
 defineJQueryPlugin(Toast)
 
 export default Toast
+export type { ComponentConfig as ToastConfig, ComponentConfigInput as ToastConfigInput }
