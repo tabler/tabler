@@ -1,129 +1,439 @@
 ---
 import BaseLayout from '@shared/layouts/BaseLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
-import ProgressSteps from '@ui/ProgressSteps.astro'
 import Button from '@ui/Button.astro'
-import ButtonList from '@ui/ButtonList.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import PageTitle from '@ui/PageTitle.astro'
+import Icon from '@ui/Icon.astro'
+
+const steps = [
+  { title: 'Your profile', description: 'How teammates will see you' },
+  { title: 'Workspace', description: 'Name and address' },
+  { title: 'Invite your team', description: 'Optional, you can do it later' },
+  { title: 'Starting point', description: 'A template to begin with' },
+]
+
+const roles = ['Product manager', 'Engineering', 'Design', 'Operations', 'Sales', 'Founder or executive']
+const teamSizes = ['Just me', '2–10', '11–50', '51–200', '200+']
+
+const templates = [
+  { value: 'sales', icon: 'chart-arrows-vertical', title: 'Sales pipeline', description: 'Track deals from first call to signed contract.' },
+  { value: 'projects', icon: 'layout-kanban', title: 'Project tracker', description: 'Plan sprints, assign tasks and ship on time.' },
+  { value: 'support', icon: 'lifebuoy', title: 'Support desk', description: 'Answer tickets and keep response times in check.' },
+  { value: 'blank', icon: 'square-plus', title: 'Start blank', description: 'An empty workspace you shape yourself.' },
+]
 ---
 
 <BaseLayout title="Onboarding">
-  <nav class="navbar">
-    <div class="container">
-      <div class="row w-100 align-items-center">
-        <div class="col me-auto">
-          <Logo gray />
-        </div>
-        <div class="col-2">
-          <ProgressSteps count={5} />
-        </div>
-        <div class="col text-end">
-          <a href="." class="btn btn-ghost">Skip<span class="d-none d-md-inline">&nbsp;to dashboard</span></a>
-        </div>
+  <main class="row g-0 min-vh-100" id="content">
+    <aside class="col-lg-4 col-xl-3 d-flex flex-column gap-5 p-4 p-lg-5 bg-surface-secondary border-end">
+      <Logo />
+      <div>
+        <div class="subheader mb-3">Set up your workspace</div>
+        <ul class="steps steps-counter steps-vertical" id="onboarding-steps">
+          {
+            steps.map((step, index) => (
+              <li class:list={['step-item', index === 0 && 'active']}>
+                <a href="#" class="h4 m-0 d-block text-reset text-decoration-none" data-onboarding-goto={index}>
+                  {step.title}
+                </a>
+                <div class="text-secondary d-none d-lg-block">{step.description}</div>
+              </li>
+            ))
+          }
+        </ul>
       </div>
-    </div>
-  </nav>
-
-  <main class="py-5" id="content">
-    <div class="container container-tight">
-      <div class="page-header">
-        <PageTitle>Let's set up your account</PageTitle>
-      </div>
-      <div class="card mt-5">
-        <div class="card-body space-y-4">
-          <FormGroup label="Full name" for="onboarding-full-name" class="">
-            <input type="text" class="form-control" id="onboarding-full-name" placeholder="Enter your full name" />
-          </FormGroup>
-          <FormGroup label="Company name" for="onboarding-company-name" class="">
-            <input type="text" class="form-control" id="onboarding-company-name" placeholder="Enter your company name" />
-          </FormGroup>
-          <FormGroup label="Role" for="onboarding-role" class="">
-            <select class="form-select" id="onboarding-role">
-              <option value="">Select your role</option>
-              <option value="developer">Developer</option>
-              <option value="designer">Designer</option>
-              <option value="manager">Manager</option>
-              <option value="founder">Founder</option>
-              <option value="other">Other</option>
-            </select>
-          </FormGroup>
-          <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label float-none mb-0" style="font-size: inherit;">Team size</legend>
-            <div class="form-selectgroup">
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="1" class="form-selectgroup-input" checked />
-                <span class="form-selectgroup-label">Just me</span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="2-10" class="form-selectgroup-input" />
-                <span class="form-selectgroup-label">2-10 people</span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="11-50" class="form-selectgroup-input" />
-                <span class="form-selectgroup-label">11-50 people</span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="50+" class="form-selectgroup-input" />
-                <span class="form-selectgroup-label">50+ people</span>
-              </label>
-            </div>
-          </fieldset>
-          <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label float-none mb-0" style="font-size: inherit;">What are you planning to use this for?</legend>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="personal" id="use-personal" checked />
-              <label class="form-check-label" for="use-personal"> Personal projects </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="business" id="use-business" />
-              <label class="form-check-label" for="use-business"> Business applications </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="client" id="use-client" />
-              <label class="form-check-label" for="use-client"> Client work </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="learning" id="use-learning" />
-              <label class="form-check-label" for="use-learning"> Learning and experimentation </label>
-            </div>
-          </fieldset>
-          <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label float-none mb-0" style="font-size: inherit;">How did you hear about us?</legend>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="search" id="ref-search" />
-              <label class="form-check-label" for="ref-search"> Search engine </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="social" id="ref-social" />
-              <label class="form-check-label" for="ref-social"> Social media </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="friend" id="ref-friend" />
-              <label class="form-check-label" for="ref-friend"> Friend or colleague </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="blog" id="ref-blog" />
-              <label class="form-check-label" for="ref-blog"> Blog or article </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="other" id="ref-other" />
-              <label class="form-check-label" for="ref-other"> Other </label>
-            </div>
-          </fieldset>
+      <div class="card card-sm mt-auto d-none d-lg-flex">
+        <div class="card-body d-flex gap-3">
+          <Icon name="headset" class="text-secondary" />
           <div>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="notifications" checked />
-              <label class="form-check-label" for="notifications"> Send me product updates and tips via email </label>
-            </div>
+            <div class="fw-medium">Need a hand?</div>
+            <a href="#" class="text-secondary">Book a 15-minute setup call</a>
           </div>
         </div>
       </div>
+    </aside>
 
-      <ButtonList class="justify-content-between mt-4">
-        <Button text="Back" color="link link-secondary" />
-        <Button text="Continue" color="primary" />
-      </ButtonList>
+    <div class="col-lg-8 col-xl-9 py-5 px-4 bg-surface">
+      <form class="container container-tight" id="onboarding" novalidate>
+        <section data-onboarding-step="0">
+          <div class="text-primary fw-medium mb-2">Step 1 of 4</div>
+          <h1 class="mb-2">Tell us about yourself</h1>
+          <p class="text-secondary mb-5">Your name and photo appear on comments, assignments and mentions.</p>
+
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="avatar avatar-lg" id="onboarding-avatar">?</span>
+            <div>
+              <label class="btn btn-sm">
+                <Icon name="upload" />
+                Upload photo
+                <input type="file" accept="image/*" class="visually-hidden" id="onboarding-photo" />
+              </label>
+              <div class="form-hint mt-1">PNG or JPG, at least 256 × 256 px.</div>
+            </div>
+          </div>
+
+          <FormGroup label="Full name" for="onboarding-name" required>
+            <input type="text" class="form-control" id="onboarding-name" placeholder="Maya Chen" autocomplete="name" required />
+            <div class="invalid-feedback">Enter your name so teammates know who you are.</div>
+          </FormGroup>
+          <FormGroup label="Role" for="onboarding-role" class="">
+            <select class="form-select" id="onboarding-role">
+              {roles.map((role) => <option>{role}</option>)}
+            </select>
+          </FormGroup>
+        </section>
+
+        <section data-onboarding-step="1" hidden>
+          <div class="text-primary fw-medium mb-2">Step 2 of 4</div>
+          <h1 class="mb-2">Create your workspace</h1>
+          <p class="text-secondary mb-5">A workspace holds your team's projects, files and settings.</p>
+
+          <FormGroup label="Workspace name" for="onboarding-workspace" required>
+            <input type="text" class="form-control" id="onboarding-workspace" placeholder="Northwind Logistics" autocomplete="organization" required />
+            <div class="invalid-feedback">Give your workspace a name.</div>
+          </FormGroup>
+          <FormGroup label="Workspace URL" for="onboarding-slug" hint="Lowercase letters, numbers and dashes. You can change it later in settings." class="mb-4">
+            <div class="input-group input-group-flat">
+              <input type="text" class="form-control text-end pe-0" id="onboarding-slug" placeholder="northwind-logistics" />
+              <span class="input-group-text">.tabler.app</span>
+            </div>
+          </FormGroup>
+          <div class="form-label">Team size</div>
+          <div class="form-selectgroup">
+            {
+              teamSizes.map((size, index) => (
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="team-size" value={size} class="form-selectgroup-input" checked={index === 1} />
+                  <span class="form-selectgroup-label">{size}</span>
+                </label>
+              ))
+            }
+          </div>
+        </section>
+
+        <section data-onboarding-step="2" hidden>
+          <div class="text-primary fw-medium mb-2">Step 3 of 4</div>
+          <h1 class="mb-2">Invite your team</h1>
+          <p class="text-secondary mb-5">Workspaces work best with the people you already work with. Invites expire in 7 days.</p>
+
+          <label class="form-label" for="onboarding-email">Email address</label>
+          <div class="input-group mb-2">
+            <input type="email" class="form-control" id="onboarding-email" placeholder="daniel.ortiz@northwind.io" autocomplete="off" />
+            <button type="button" class="btn" id="onboarding-add">Add</button>
+          </div>
+          <div class="invalid-feedback mb-2" id="onboarding-email-error">That doesn't look like an email address.</div>
+
+          <div class="list-group" id="onboarding-invites" hidden></div>
+          <div class="text-secondary text-center border rounded p-3" id="onboarding-invites-empty">No one invited yet.</div>
+
+          <div class="card card-sm bg-surface-secondary border-0 mt-4">
+            <div class="card-body d-flex align-items-center gap-3">
+              <Icon name="link" class="text-secondary" />
+              <div class="flex-fill">
+                <div class="fw-medium">Or share an invite link</div>
+                <div class="text-secondary small" id="onboarding-invite-link">tabler.app/join/northwind-7Kq2</div>
+              </div>
+              <Button text="Copy link" size="sm" id="onboarding-copy" />
+            </div>
+          </div>
+        </section>
+
+        <section data-onboarding-step="3" hidden>
+          <div class="text-primary fw-medium mb-2">Step 4 of 4</div>
+          <h1 class="mb-2">Pick a starting point</h1>
+          <p class="text-secondary mb-5">Templates come with sample views and fields. Nothing is locked in.</p>
+
+          <div class="form-selectgroup-boxes row g-3">
+            {
+              templates.map((template, index) => (
+                <label class="form-selectgroup-item col-sm-6">
+                  <input type="radio" name="template" value={template.value} class="form-selectgroup-input" checked={index === 0} />
+                  <span class="form-selectgroup-label d-flex align-items-start h-100 p-3 text-start">
+                    <span class="me-3 mt-1">
+                      <span class="form-selectgroup-check" />
+                    </span>
+                    <span>
+                      <span class="d-flex align-items-center gap-2 fw-medium text-body">
+                        <Icon name={template.icon} class="text-secondary" />
+                        <span data-onboarding-template-title>{template.title}</span>
+                      </span>
+                      <span class="d-block text-secondary mt-1">{template.description}</span>
+                    </span>
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </section>
+
+        <section data-onboarding-step="4" hidden>
+          <span class="avatar avatar-lg rounded-circle bg-success-lt mb-4">
+            <Icon name="check" />
+          </span>
+          <h1 class="mb-2"><span id="onboarding-out-workspace">Your workspace</span> is ready</h1>
+          <p class="text-secondary mb-5">Here's what we set up. You can change any of it in workspace settings.</p>
+          <div class="list-group mb-5">
+            <div class="list-group-item d-flex justify-content-between">
+              <span class="text-secondary">Address</span>
+              <span class="fw-medium" id="onboarding-out-url"></span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between">
+              <span class="text-secondary">Invites sent</span>
+              <span class="fw-medium" id="onboarding-out-invites"></span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between">
+              <span class="text-secondary">Template</span>
+              <span class="fw-medium" id="onboarding-out-template"></span>
+            </div>
+          </div>
+          <div class="btn-list">
+            <Button text="Open dashboard" href="." color="primary" />
+            <Button text="Start over" variant="ghost" id="onboarding-restart" />
+          </div>
+        </section>
+
+        <div class="d-flex justify-content-between mt-5 pt-4 border-top" id="onboarding-footer">
+          <Button text="Back" icon="arrow-left" variant="ghost" id="onboarding-back" class="invisible" />
+          <div class="btn-list">
+            <Button text="Skip for now" variant="ghost" id="onboarding-skip" class="d-none" />
+            <Button text="Continue" type="submit" color="primary" id="onboarding-next" />
+          </div>
+        </div>
+      </form>
     </div>
   </main>
+
+  <CaptureScript>
+    <!-- BEGIN SCRIPT OF ONBOARDING -->
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('onboarding')
+        if (!form) return
+
+        const panels = [...form.querySelectorAll('[data-onboarding-step]')]
+        const stepItems = [...document.querySelectorAll('#onboarding-steps .step-item')]
+        const back = document.getElementById('onboarding-back')
+        const next = document.getElementById('onboarding-next')
+        const skip = document.getElementById('onboarding-skip')
+        const footer = document.getElementById('onboarding-footer')
+        const name = document.getElementById('onboarding-name')
+        const avatar = document.getElementById('onboarding-avatar')
+        const workspace = document.getElementById('onboarding-workspace')
+        const slug = document.getElementById('onboarding-slug')
+        const email = document.getElementById('onboarding-email')
+        const emailError = document.getElementById('onboarding-email-error')
+        const invites = document.getElementById('onboarding-invites')
+        const invitesEmpty = document.getElementById('onboarding-invites-empty')
+        const copy = document.getElementById('onboarding-copy')
+        const last = panels.length - 1
+        const invited = []
+        let step = 0
+        let reached = 0
+        let slugEdited = false
+        let photoUrl = null
+
+        const slugify = (value) =>
+          value
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[̀-ͯ]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 40)
+
+        const initials = (value) =>
+          value
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((word) => word[0] || '')
+            .join('')
+            .toUpperCase() || '?'
+
+        const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+
+        const render = () => {
+          panels.forEach((panel, index) => (panel.hidden = index !== step))
+          stepItems.forEach((item, index) => {
+            item.classList.toggle('active', index === step)
+            const link = item.querySelector('[data-onboarding-goto]')
+            const reachable = index <= reached && step !== last
+            link.classList.toggle('pe-none', !reachable)
+            link.setAttribute('aria-disabled', String(!reachable))
+            if (index === step) link.setAttribute('aria-current', 'step')
+            else link.removeAttribute('aria-current')
+          })
+          footer.classList.toggle('d-none', step === last)
+          back.classList.toggle('invisible', step === 0)
+          skip.classList.toggle('d-none', step !== 2 || invited.length > 0)
+          next.textContent = step === last - 1 ? 'Create workspace' : 'Continue'
+          if (step === last) fillSummary()
+          const field = panels[step].querySelector('input.form-control, select')
+          if (field) field.focus({ preventScroll: true })
+        }
+
+        const validate = () => {
+          let valid = true
+          panels[step].querySelectorAll('[required]').forEach((input) => {
+            const filled = input.value.trim() !== ''
+            input.classList.toggle('is-invalid', !filled)
+            if (!filled && valid) {
+              input.focus()
+              valid = false
+            }
+          })
+          return valid
+        }
+
+        const go = (target) => {
+          if (target === step || target < 0 || target > last) return
+          if (target > step && !validate()) return
+          step = target
+          reached = Math.max(reached, Math.min(step, last - 1))
+          render()
+        }
+
+        const fillSummary = () => {
+          const template = form.querySelector('input[name="template"]:checked')
+          document.getElementById('onboarding-out-workspace').textContent = workspace.value.trim()
+          document.getElementById('onboarding-out-url').textContent = `${slug.value || slugify(workspace.value)}.tabler.app`
+          document.getElementById('onboarding-out-invites').textContent = invited.length ? `${invited.length} ${invited.length === 1 ? 'person' : 'people'}` : 'None yet'
+          document.getElementById('onboarding-out-template').textContent = template.closest('label').querySelector('[data-onboarding-template-title]').textContent
+        }
+
+        const renderInvites = () => {
+          invites.replaceChildren(
+            ...invited.map((address, index) => {
+              const item = document.createElement('div')
+              item.className = 'list-group-item d-flex align-items-center gap-3 py-2'
+
+              const badge = document.createElement('span')
+              badge.className = 'avatar avatar-sm'
+              badge.textContent = address[0].toUpperCase()
+
+              const label = document.createElement('span')
+              label.className = 'flex-fill text-truncate'
+              label.textContent = address
+
+              const role = document.createElement('select')
+              role.className = 'form-select form-select-sm w-auto'
+              role.setAttribute('aria-label', `Role for ${address}`)
+              role.append(...['Member', 'Admin', 'Guest'].map((text) => new Option(text)))
+
+              const remove = document.createElement('button')
+              remove.type = 'button'
+              remove.className = 'btn btn-ghost btn-icon btn-sm'
+              remove.setAttribute('aria-label', `Remove ${address}`)
+              remove.dataset.remove = String(index)
+              remove.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>'
+
+              item.append(badge, label, role, remove)
+              return item
+            }),
+          )
+          invites.hidden = invited.length === 0
+          invitesEmpty.classList.toggle('d-none', invited.length > 0)
+          skip.classList.toggle('d-none', step !== 2 || invited.length > 0)
+        }
+
+        const setEmailError = (show) => {
+          email.classList.toggle('is-invalid', show)
+          emailError.classList.toggle('d-block', show)
+        }
+
+        const addInvite = () => {
+          const address = email.value.trim().toLowerCase()
+          if (!address) return
+          if (!isEmail(address)) {
+            setEmailError(true)
+            return
+          }
+          if (!invited.includes(address)) invited.push(address)
+          email.value = ''
+          setEmailError(false)
+          renderInvites()
+        }
+
+        name.addEventListener('input', () => {
+          name.classList.remove('is-invalid')
+          if (!photoUrl) avatar.textContent = initials(name.value)
+        })
+
+        document.getElementById('onboarding-photo').addEventListener('change', (event) => {
+          const file = event.target.files[0]
+          if (!file) return
+          if (photoUrl) URL.revokeObjectURL(photoUrl)
+          photoUrl = URL.createObjectURL(file)
+          avatar.textContent = ''
+          avatar.style.backgroundImage = `url(${photoUrl})`
+        })
+
+        workspace.addEventListener('input', () => {
+          workspace.classList.remove('is-invalid')
+          if (!slugEdited) slug.value = slugify(workspace.value)
+        })
+
+        slug.addEventListener('input', () => {
+          slugEdited = slug.value !== ''
+          slug.value = slug.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
+        })
+
+        email.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            addInvite()
+          }
+        })
+        email.addEventListener('input', () => setEmailError(false))
+        document.getElementById('onboarding-add').addEventListener('click', addInvite)
+
+        invites.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-remove]')
+          if (!button) return
+          invited.splice(Number(button.dataset.remove), 1)
+          renderInvites()
+        })
+
+        let copyTimer
+        copy.addEventListener('click', () => {
+          navigator.clipboard?.writeText(`https://${document.getElementById('onboarding-invite-link').textContent}`).catch(() => {})
+          copy.textContent = 'Copied'
+          clearTimeout(copyTimer)
+          copyTimer = setTimeout(() => (copy.textContent = 'Copy link'), 1600)
+        })
+
+        document.querySelectorAll('[data-onboarding-goto]').forEach((link) =>
+          link.addEventListener('click', (event) => {
+            event.preventDefault()
+            go(Number(link.dataset.onboardingGoto))
+          }),
+        )
+
+        back.addEventListener('click', () => go(step - 1))
+        skip.addEventListener('click', () => go(step + 1))
+        form.addEventListener('submit', (event) => {
+          event.preventDefault()
+          go(step + 1)
+        })
+
+        document.getElementById('onboarding-restart').addEventListener('click', () => {
+          form.reset()
+          invited.length = 0
+          renderInvites()
+          if (photoUrl) URL.revokeObjectURL(photoUrl)
+          photoUrl = null
+          avatar.textContent = '?'
+          avatar.style.backgroundImage = ''
+          slugEdited = false
+          step = 0
+          reached = 0
+          render()
+        })
+
+        render()
+      })
+    </script>
+    <!-- END SCRIPT OF ONBOARDING -->
+  </CaptureScript>
 </BaseLayout>
