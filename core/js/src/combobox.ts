@@ -18,6 +18,8 @@ import type { AllowList, SanitizeFn } from './bootstrap/types'
 type ComponentConfig = {
   allowList: AllowList
   boundary: Popper.Boundary
+  clearable: boolean
+  clearLabel: string
   container: string | HTMLElement | null
   maxItems: number | null
   multiple: boolean
@@ -26,6 +28,7 @@ type ComponentConfig = {
   offset: number[] | string
   placeholder: string
   placement: string | null
+  removeLabel: string
   sanitize: boolean
   sanitizeFn: SanitizeFn | null
   search: boolean | null
@@ -56,6 +59,7 @@ const END_KEY = 'End'
 const ENTER_KEY = 'Enter'
 const SPACE_KEY = ' '
 const BACKSPACE_KEY = 'Backspace'
+const DELETE_KEY = 'Delete'
 
 const EVENT_CHANGE = `change${EVENT_KEY}`
 const EVENT_SHOW = `show${EVENT_KEY}`
@@ -78,6 +82,11 @@ const CLASS_NAME_HAS_TAGS = 'combobox-has-tags'
 const CLASS_NAME_HAS_INDICATOR = 'combobox-has-indicator'
 const CLASS_NAME_TAGS_WRAP = 'combobox-tags-wrap'
 const CLASS_NAME_TAG_MORE = 'combobox-tag-more'
+const CLASS_NAME_TAG_REMOVE = 'combobox-tag-remove'
+const CLASS_NAME_CLEAR = 'combobox-clear'
+const CLASS_NAME_CLEARABLE = 'combobox-clearable'
+const CLASS_NAME_CONTROL = 'combobox-control'
+const CLASS_NAME_ACTIONS = 'combobox-actions'
 const CLASS_NAME_HIDDEN = 'd-none'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
@@ -115,6 +124,8 @@ const nextUid = (): string => {
 const Default: ComponentConfig = {
   allowList: { ...DefaultIconAllowlist, ...DefaultAllowlist, span: ['style'] },
   boundary: 'clippingParents',
+  clearable: false,
+  clearLabel: 'Clear',
   container: null,
   maxItems: null,
   multiple: false,
@@ -123,6 +134,7 @@ const Default: ComponentConfig = {
   offset: [0, 2],
   placeholder: '',
   placement: null,
+  removeLabel: 'Remove',
   sanitize: true,
   sanitizeFn: null,
   search: null,
@@ -134,6 +146,8 @@ const Default: ComponentConfig = {
 const DefaultType: Record<keyof ComponentConfig, string> = {
   allowList: 'object',
   boundary: '(string|element)',
+  clearable: 'boolean',
+  clearLabel: 'string',
   container: '(string|element|null)',
   maxItems: '(number|null)',
   multiple: 'boolean',
@@ -142,6 +156,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   offset: '(array|string)',
   placeholder: 'string',
   placement: '(string|null)',
+  removeLabel: 'string',
   sanitize: 'boolean',
   sanitizeFn: '(null|function)',
   search: '(boolean|null)',
@@ -177,6 +192,10 @@ class Combobox extends BaseComponent {
   _optionByItem: Map<HTMLElement, HTMLOptionElement>
   _isSyncing: boolean
   _resizeObserver: ResizeObserver | null
+  _clear: HTMLElement | null
+  _control: HTMLElement | null
+  _summary: HTMLElement | null
+  _itemByRemove = new WeakMap<HTMLElement, HTMLElement>()
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -214,6 +233,13 @@ class Combobox extends BaseComponent {
     }
 
     this._menu.classList.add('combobox-menu')
+    this._clear = null
+    this._control = null
+    this._summary = null
+
+    if (this._config.clearable) {
+      this._createControl()
+    }
 
     const container = this._config.container ? getElement(this._config.container) : null
     container?.append(this._menu)
@@ -325,6 +351,10 @@ class Combobox extends BaseComponent {
     }
   }
 
+  clear(): void {
+    this.setValue(null)
+  }
+
   getValue(): ComboboxValue {
     const values = this._getSelectedItems().map((item) => getItemValue(item)!)
 
@@ -360,6 +390,9 @@ class Combobox extends BaseComponent {
     EventHandler.off(this._toggle, EVENT_KEY)
     this._searchInput?.removeEventListener('input', this._onSearchInput)
     this._resizeObserver?.disconnect()
+
+    this._toggle.classList.remove(CLASS_NAME_CLEARABLE)
+    this._control?.replaceWith(this._toggle)
 
     if (this._select) {
       this._select.removeEventListener('change', this._onNativeChange)
@@ -742,15 +775,53 @@ class Combobox extends BaseComponent {
       this._select.addEventListener('change', this._onNativeChange)
       this._select.addEventListener('focus', this._onNativeFocus)
       this._form?.addEventListener('reset', this._onFormReset)
+    }
 
+    if (this._select) {
       EventHandler.on(this._toggle, EVENT_CLICK, () => this.toggle())
     }
+  }
+
+  _createControl(): void {
+    const toggle = this._toggle
+    const control = Object.assign(document.createElement('div'), { className: CLASS_NAME_CONTROL })
+    const sizes = Array.from(toggle.classList).filter((name) => name.startsWith('form-select'))
+    const actions = Object.assign(document.createElement('div'), { className: [CLASS_NAME_ACTIONS, ...sizes].join(' ') })
+
+    this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
+    this._control = control
+    toggle.classList.add(CLASS_NAME_CLEARABLE)
+    toggle.before(control)
+    control.append(toggle, actions)
+
+    if (this._isMultipleTags()) {
+      this._summary = Object.assign(document.createElement('span'), { className: 'visually-hidden' })
+      toggle.append(this._summary)
+      actions.append(this._valueDisplay)
+    }
+
+    actions.append(this._clear)
+    actions.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest('button')
+
+      if (!button) {
+        return
+      }
+
+      if (button === this._clear) {
+        this.clear()
+      } else {
+        this._removeItem(this._itemByRemove.get(button))
+      }
+
+      this._toggle.focus()
+    })
   }
 
   _onOutsideClick = (event: MouseEvent): void => {
     const path = event.composedPath()
 
-    if (!path.includes(this._toggle) && !path.includes(this._menu)) {
+    if (!path.includes(this._control ?? this._toggle) && !path.includes(this._menu)) {
       this.hide()
     }
   }
@@ -801,9 +872,7 @@ class Combobox extends BaseComponent {
     }
   }
 
-  _removeValue(value: string): void {
-    const item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
-
+  _removeItem(item?: HTMLElement): void {
     if (item?.classList.contains(CLASS_NAME_SELECTED)) {
       item.classList.remove(CLASS_NAME_SELECTED)
       item.setAttribute('aria-selected', 'false')
@@ -815,9 +884,7 @@ class Combobox extends BaseComponent {
     const selected = this._getSelectedItems()
     const last = selected[selected.length - 1]
 
-    if (last) {
-      this._removeValue(getItemValue(last)!)
-    }
+    this._removeItem(last)
   }
 
   _commit(item: HTMLElement | null, silent = false): void {
@@ -877,8 +944,18 @@ class Combobox extends BaseComponent {
     return nodes
   }
 
+  _createCloseButton(className: string, label: string): HTMLElement {
+    return Object.assign(document.createElement('button'), { type: 'button', className: `btn-close ${className}`, title: label, ariaLabel: label })
+  }
+
   _updateToggleText(): void {
     const selectedItems = this._getSelectedItems()
+
+    this._clear?.classList.toggle(CLASS_NAME_HIDDEN, selectedItems.length === 0)
+
+    if (this._summary) {
+      this._summary.textContent = selectedItems.map((item) => this._getItemLabel(item)).join(', ') || this._config.placeholder
+    }
 
     if (selectedItems.length === 0) {
       this._showPlaceholder()
@@ -970,6 +1047,14 @@ class Combobox extends BaseComponent {
     const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
 
     tag.append(...this._labelNodes(item))
+
+    if (this._config.clearable) {
+      const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, `${this._config.removeLabel} ${this._getItemLabel(item)}`)
+
+      this._itemByRemove.set(remove, item)
+      tag.append(remove)
+    }
+
     return tag
   }
 
@@ -1068,6 +1153,12 @@ class Combobox extends BaseComponent {
     if (key === BACKSPACE_KEY && this._isMultipleTags()) {
       event.preventDefault()
       this._removeLastValue()
+      return
+    }
+
+    if ((key === BACKSPACE_KEY || key === DELETE_KEY) && this._config.clearable && !this._config.multiple && !isDisabled(this._toggle)) {
+      event.preventDefault()
+      this.clear()
       return
     }
 

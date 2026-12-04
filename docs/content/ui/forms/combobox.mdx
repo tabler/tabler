@@ -18,6 +18,16 @@ classnames:
       desc: Holds the selected label or the placeholder
     - class: combobox-placeholder
       desc: Added to `.combobox-value` while nothing is selected
+    - class: combobox-clearable
+      desc: Added to the toggle when `clearable` is on
+    - class: combobox-control
+      desc: Wrapper the script puts around the toggle when `clearable` is on
+    - class: combobox-actions
+      desc: Layer over the toggle that holds the clear button and, in a multiple select, the tags
+    - class: combobox-clear
+      desc: Clear button the script adds next to the toggle
+    - class: combobox-tag-remove
+      desc: Remove button the script adds to each tag
     - class: combobox-list
       desc: Wrapper the script puts around the items; only the list scrolls, the search field stays above it
     - class: combobox-search
@@ -369,6 +379,31 @@ Put markup in a `data-custom-properties` attribute to show an avatar, flag or ba
 </Example>
 
 This markup is sanitized before it is added to the page. Tags and attributes outside the allow list, such as `<script>` or `onerror`, are removed. Change the list with the `allowList` option, pass your own `sanitizeFn`, or set `sanitize: false` if you trust the markup. These three options work only from JavaScript, not from data attributes.
+
+### Clear button
+
+Add `data-bs-clearable="true"` to show a clear button once a value is selected. In a multiple select, every tag also gets its own remove button.
+
+<Example column overflow="visible">
+<div class="w-100">
+  <div class="mb-3">
+    <select class="form-select" data-bs-toggle="combobox" data-bs-clearable="true" data-placeholder="Select a fruit…">
+      <option value="apple" selected>Apple</option>
+      <option value="banana">Banana</option>
+      <option value="cherry">Cherry</option>
+    </select>
+  </div>
+  <select class="form-select" data-bs-toggle="combobox" data-bs-clearable="true" data-placeholder="Select fruits…" multiple>
+    <option value="apple" selected>Apple</option>
+    <option value="banana" selected>Banana</option>
+    <option value="cherry">Cherry</option>
+  </select>
+</div>
+</Example>
+
+With the keyboard, press `Backspace` or `Delete` on the focused field to clear a single value. In a multiple select, `Backspace` removes the last tag. The clear and remove buttons are real buttons: you can reach them with <kbd>Tab</kbd> and screen readers announce them. Change their labels with `data-bs-clear-label` and `data-bs-remove-label`. From a script, call `clear()`.
+
+The script wraps the toggle in a `.combobox-control` element when `clearable` is on. Keep this in mind if your styles select the toggle as a direct child or sibling.
 
 ### Menu container
 
@@ -747,6 +782,9 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `searchNormalize` | boolean | `false` | Ignore accents when searching. |
 | `maxItems` | number \| null | `null` | Most items a multiple select accepts. |
 | `tagsOverflow` | `'count'` \| `'wrap'` | `'count'` | How a multiple `<select>` shows tags that do not fit: a `+N` tag, or extra lines. |
+| `clearable` | boolean | `false` | Show a clear button, and a remove button on every tag of a multiple `<select>`. |
+| `clearLabel` | string | `'Clear'` | Label of the clear button. |
+| `removeLabel` | string | `'Remove'` | Label of the remove button of a tag. The option label is added after it. |
 | `container` | string \| element | `null` | Where to append the menu, for example `'body'`. |
 | `placement` | string \| null | `null` | Popper placement; `bottom-start` (`bottom-end` in RTL) when empty. |
 | `offset` | array \| string | `[0, 2]` | Offset of the menu from the toggle. |
@@ -765,6 +803,7 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `update()` | Repositions an open menu. |
 | `refresh()` | Rebuilds the menu from the `<select>` and re-reads its value. In markup mode, re-reads the items after you changed them. |
 | `getValue()` | Returns the selected value, or `null`. With `multiple`, an array of values. |
+| `clear()` | Removes the selection. Same as `setValue(null)`. |
 | `setValue(value, options)` | Selects the given value, or array of values. `null` clears the selection. `{ silent: true }` skips the `change` events. |
 | `dispose()` | Removes the instance and the hidden input. |
 | `getInstance(element)` | Static. Returns the instance bound to the element, or `null`. |
