@@ -5,8 +5,17 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 ## Rules for every page
 
 - `.page-header` holds one `.container-xl` with one `.row.g-2.align-items-center`: the title in `.col`, the actions in `.col-auto.ms-auto` inside a `.btn-list`.
-- The title is an `h1.page-title`. An optional `.page-pretitle` goes above it, an optional description below it as `div.text-secondary.mt-1`.
+- The title is an `h1.page-title`. An optional description goes below it as `div.text-secondary.mt-1`.
+- No `.page-pretitle` by default. Use one only when the page is one of several views of the same thing and the pretitle names that thing: the project name above "Settings".
 - One primary button per page header. Other actions are plain `btn`.
+- The primary button is one element with an icon and a text at every width. Do not add a second, icon-only copy for phones (`d-sm-none btn-icon` next to `d-none d-sm-inline-block`).
+- Only the primary button has an icon. A plain `btn` next to it is text only.
+- At most two buttons with a text. Further actions go in a menu under a `btn btn-icon` with an `aria-label`, placed first in the `.btn-list`.
+- Several facts under the title (client, date, amount) are a `ul.list-inline.list-inline-dots.text-secondary.mt-1.mb-0`. One sentence of description stays a `div.text-secondary.mt-1`.
+- The status of the thing the page is about is a `badge bg-*-lt ms-2` inside the `h1.page-title`, right after the name.
+- A detail page has a breadcrumb above the title, in a `div.mb-1` before the row. Top-level pages have none: the navigation shows where the user is. Do not put a breadcrumb in the actions column, and do not use a "back" link instead.
+- A search over the whole page, when the page is a grid of cards and not one card, goes in the `.btn-list` of the page header, before the primary button: a default-size `.input-icon`. When the page is one card with a table, the search is in the card header.
+- The page header has no tabs. Views of the same thing are a card with `card-header-tabs` in the page body.
 - `.page-body` holds one `.container-xl`, and in it one `.row.row-cards`, or a single card.
 - Do not add margins or padding to `.page-header`, `.page-body` or the containers. The distances between navbar, header and body are built in.
 
@@ -22,115 +31,7 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 
 Keep one pattern per row. A row of four KPI cards followed by a row of two charts reads as a dashboard; cards of five different widths do not.
 
-## Recurring patterns
-
-Several of these can be built in two ways that both render. Use the one given here, so every page of a project looks the same.
-
-### Card title: header or body
-
-- Put the title in a `.card-header` when the content below reaches the card edges (a table, a list group) or the card has actions.
-- Put the title first in the `.card-body` when the content is text, a form or a chart. No header line is needed there.
-
-### Controls above a table
-
-- Search, filters and the main action of the table go in the `.card-header`, in `.card-actions`, as small controls.
-- A second row is allowed only when the header already holds a title and actions: one `.card-body.border-bottom.py-3` between the header and the table, with small controls. This is the one place where a `py-*` on a card body is the pattern.
-
-```html
-<div class="card">
-  <div class="card-header">
-    <h2 class="card-title">Invoices</h2>
-    <div class="card-actions btn-list">
-      <input type="search" class="form-control form-control-sm" placeholder="Search" aria-label="Search invoices" />
-      <a href="#" class="btn btn-sm btn-primary">New invoice</a>
-    </div>
-  </div>
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter">
-      <!-- rows; the row action is <a class="btn btn-sm">View</a> -->
-    </table>
-  </div>
-</div>
-```
-
-### A group of cards with a title
-
-When a page has several groups of cards, each group starts with a full-width column inside the same `.row.row-cards`. The classes bring their own margins.
-
-```html
-<div class="row row-cards">
-  <div class="col-12">
-    <h2 class="page-section-title">Revenue</h2>
-    <p class="page-section-description">Money coming in this month.</p>
-  </div>
-  <div class="col-sm-6 col-lg-3">…</div>
-</div>
-```
-
-Do not use a bare `<h2>` or a `.subheader` for this.
-
-### Switching the view inside a card
-
-- The same data in another range or view (day, week, month; chart or table): a `nav nav-segmented nav-sm` in `.card-actions`, next to the card title.
-- Different content per tab (profile, activity, files): `nav nav-tabs card-header-tabs` in the `.card-header`.
-
-### A list of settings with switches
-
-A card of on/off settings is a `.list-group.list-group-flush`: the name and its description on the left, the switch on the right.
-
-```html
-<div class="list-group list-group-flush">
-  <div class="list-group-item">
-    <div class="row align-items-center">
-      <div class="col">
-        <div>Email notifications</div>
-        <div class="text-secondary">Get an email when someone mentions you.</div>
-      </div>
-      <div class="col-auto">
-        <label class="form-check form-switch m-0">
-          <input class="form-check-input" type="checkbox" aria-label="Email notifications" />
-        </label>
-      </div>
-    </div>
-  </div>
-</div>
-```
-
-A single switch among the fields of a form stays a `form-check form-switch` with its label after it.
-
-### Modal footer
-
-- Buttons sit at the end, the primary one last, the same as in a card footer: `<a class="btn">Cancel</a>` then `<a class="btn btn-primary">Save</a>`.
-- Cancel is a plain `btn`, not `btn-link`.
-- Only a destructive action that sits beside the main one (Delete next to Save) goes to the start, with `me-auto`.
-
-### Confirmation
-
-A confirmation or a result message with no form fields is a `modal-sm` with a `.modal-status` bar, a centred body and two buttons that share the width. This is the one exception to the modal footer above.
-
-```html
-<div class="modal-dialog modal-sm modal-dialog-centered">
-  <div class="modal-content">
-    <div class="modal-status bg-danger"></div>
-    <div class="modal-body text-center py-4">
-      <h3>Are you sure?</h3>
-      <div class="text-secondary">This removes 84 files. It cannot be undone.</div>
-    </div>
-    <div class="modal-footer">
-      <div class="w-100">
-        <div class="row">
-          <div class="col"><a href="#" class="btn w-100">Cancel</a></div>
-          <div class="col"><a href="#" class="btn btn-danger w-100">Delete 84 items</a></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-```
-
-### Dropdown menus
-
-Menu items have no icons by default. If one item of a menu has an icon, every item of that menu has one.
+The pieces these pages are built from (card headers, tables, modals, card footers, lists) are in [patterns.md](patterns.md).
 
 ## Dashboard
 
@@ -141,7 +42,6 @@ Demo: `https://preview.tabler.io/index.html`
   <div class="container-xl">
     <div class="row g-2 align-items-center">
       <div class="col">
-        <div class="page-pretitle">Overview</div>
         <h1 class="page-title">Dashboard</h1>
       </div>
       <div class="col-auto ms-auto d-print-none">
@@ -249,13 +149,13 @@ Demo: `https://preview.tabler.io/tables.html`
               <th>Client</th>
               <th>Status</th>
               <th class="text-end">Amount</th>
-              <th class="w-1"></th>
+              <th class="w-1"><span class="visually-hidden">Actions</span></th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="text-secondary">001401</td>
-              <td>Design Works</td>
+              <td class="text-nowrap"><a href="#" class="text-reset">INV-001401</a></td>
+              <td class="text-secondary">Design Works</td>
               <td><span class="badge bg-success-lt">Paid</span></td>
               <td class="text-end">$887</td>
               <td><a href="#" class="btn btn-sm">View</a></td>
@@ -330,9 +230,8 @@ Demo: `https://preview.tabler.io/settings.html`
               </div>
             </div>
           </div>
-          <div class="card-footer bg-transparent mt-auto">
+          <div class="card-footer">
             <div class="btn-list justify-content-end">
-              <button type="button" class="btn">Cancel</button>
               <button type="submit" class="btn btn-primary">Save</button>
             </div>
           </div>
@@ -345,7 +244,7 @@ Demo: `https://preview.tabler.io/settings.html`
 
 - The whole settings area is one card split by `.row.g-0` and `border-end`, not two cards side by side.
 - Each section starts with a `.card-title`; from the second one on it gets `mt-4`. No `hr` between sections.
-- The actions are in `.card-footer`, aligned to the end, with the primary button last.
+- The actions are in `.card-footer`, aligned to the end, with the primary button last. A settings page has Save alone; add Cancel before it only when the form was opened from another view.
 
 ## Detail page
 
@@ -360,7 +259,10 @@ Demo: `https://preview.tabler.io/profile.html`
       </div>
       <div class="col">
         <h1 class="page-title">Dunn Slane</h1>
-        <div class="text-secondary mt-1">Product designer, Warsaw</div>
+        <ul class="list-inline list-inline-dots text-secondary mt-1 mb-0">
+          <li class="list-inline-item">Product designer</li>
+          <li class="list-inline-item">Warsaw</li>
+        </ul>
       </div>
       <div class="col-auto ms-auto">
         <div class="btn-list">
@@ -381,12 +283,10 @@ Demo: `https://preview.tabler.io/profile.html`
           </div>
           <div class="list-group list-group-flush">
             <div class="list-group-item">
-              <div class="row align-items-center">
-                <div class="col-auto"><span class="avatar">JL</span></div>
-                <div class="col">
-                  <div>Jeffie Lewzey commented on your post</div>
-                  <div class="text-secondary">2 days ago</div>
-                </div>
+              <div class="list-group-item-media"><span class="avatar">JL</span></div>
+              <div class="list-group-item-content">
+                <div class="list-group-item-title fw-medium">Jeffie Lewzey commented on your post</div>
+                <div class="list-group-item-description">2 days ago</div>
               </div>
             </div>
           </div>

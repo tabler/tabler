@@ -62,7 +62,8 @@ An icon inside a control takes the size from the control. Do not add a size clas
 | --- | --- |
 | Choosing a margin, gap or gutter; a layout that looks cramped or uneven | [references/spacing.md](references/spacing.md) |
 | Choosing a control, icon, avatar, card or table size; making a view denser | [references/sizing-density.md](references/sizing-density.md) |
-| Building a whole page: dashboard, list, settings form, detail page, sign in; choosing between two ways to build a card header, a modal footer, a status, a list of switches | [references/layout.md](references/layout.md) |
+| Building a whole page: dashboard, list, settings form, detail page, sign in | [references/layout.md](references/layout.md) |
+| Building a piece of a page: a card header or footer, a table, a modal, a list, an empty state, a pagination; choosing between two ways that both render | [references/patterns.md](references/patterns.md) |
 | Reviewing markup you or another agent wrote | [references/anti-patterns.md](references/anti-patterns.md) |
 | Needing the exact value of a size or spacing | [references/tokens.md](references/tokens.md) |
 

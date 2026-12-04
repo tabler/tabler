@@ -15,6 +15,7 @@ Buttons, inputs and selects share one height ladder, so they line up when they s
 
 - All controls in one row have the same size, including the button next to an input.
 - All fields of one form have the same size. A form does not get denser field by field.
+- A prefix or a unit that is part of the value (a URL prefix, a currency) is an `input-group input-group-flat`, so it sits inside the field. A plain `input-group` is for a button or a select attached to the field.
 - A button with only an icon is `btn btn-icon`; it becomes a square of the same height. Give it an `aria-label`.
 - Controls in a `.card-header` are always small: buttons, selects and search fields. The header keeps its height either way, but a 40px button there competes with the page action.
 - One named action in a table row is `btn btn-sm`. A default `btn` makes every row 20px higher. Several actions per row become one `btn-action` that opens a menu.
@@ -65,6 +66,34 @@ Correct:
 
 Match the avatar to the height of the text block beside it: one line of text takes `avatar-xs` or `avatar-sm`, two lines take the default.
 
+### Avatar with text
+
+| Text beside the avatar | Avatar | Gap | Vertical alignment |
+| --- | --- | --- | --- |
+| one line, in a table row | `avatar-xs` | 8px, `me-2` | centre |
+| one line, in a list or a comment | `avatar-sm` | 8px | centre |
+| a name and a description | `avatar` | 16px | centre |
+| three lines or more, or text that wraps | `avatar` | 16px | top: no `align-items-*` |
+| a name and a role, stacked and centred in a card | `avatar-xl` with `mb-3` | | |
+
+- In a `.list-group` the pair is built from the item slots (see [patterns.md](patterns.md)): the avatar in `list-group-item-media`, the text in `list-group-item-content`. Outside a list group it is a `.row` with the avatar in `.col-auto` and the text in `.col`. Use `d-flex` with a margin on the avatar only inside a table cell or a sentence.
+- The name is `fw-medium` when a description follows it, and plain when it stands alone. The description is `text-secondary` at the same size: no `small`, no `mt-n1`. Two lines are then exactly as high as the default avatar.
+- Long text beside an avatar is cut, not wrapped. The list item slots do it themselves; in a `.row` put `text-truncate` on the text column and on each line. Wrap only text that has to be read in full, such as a comment: `align-items-start` on the item and `text-wrap` on the description.
+- A person presented in a card: `card-body text-center`, `avatar avatar-xl mb-3`, the name as a heading with `m-0 mb-1`, the role as `text-secondary`.
+
+```html
+<div class="row align-items-center">
+  <div class="col-auto"><span class="avatar">PK</span></div>
+  <div class="col text-truncate">
+    <div class="fw-medium text-truncate">Paweł Kuna</div>
+    <div class="text-secondary text-truncate">UI Designer</div>
+  </div>
+  <div class="col-auto"><a href="#" class="btn btn-sm">Follow</a></div>
+</div>
+```
+
+A person without a photo gets initials in the avatar. An icon in an avatar stands for something that is not a person: a file, a company without a logo, a stat tile.
+
 ## Cards
 
 | Class | Body padding | Use it for |
@@ -90,6 +119,9 @@ Match the avatar to the height of the text block beside it: one line of text tak
 - A table that fills a card is `table card-table` inside `.table-responsive`, placed directly in `.card`. Its first and last columns align with the card padding.
 - Add `table-vcenter` as soon as a row holds an avatar, a button or a badge.
 - Secondary columns get `text-secondary`. Numbers get `text-end`.
+- The name of a row links to its detail page with `class="text-reset"`, so it reads as text. The link colour is for links that leave the row: an email address, an external URL.
+- An avatar and its name share one cell: `d-flex align-items-center`, the avatar with `me-2`. Do not give the avatar its own column. With one line of text the avatar is `avatar-xs`, so the row keeps the height of a text row.
+- A progress bar in a row is `progress progress-sm`, with the percentage as text beside it.
 - A status in a row is a `badge bg-*-lt` with its text. When only a dot fits, use `.status-dot`; an empty `.badge` is not a dot.
 - Do not change the padding of single cells. Choose `table` or `table-sm` for the whole table.
 
@@ -97,7 +129,7 @@ Match the avatar to the height of the text block beside it: one line of text tak
 
 | Class | Width | Use it for |
 | --- | --- | --- |
-| `modal-sm` | 380px | a confirmation, a short message (see the confirmation pattern in `layout.md`) |
+| `modal-sm` | 380px | a confirmation, a short message (see the confirmation pattern in [patterns.md](patterns.md)) |
 | none | 540px | a form with one column |
 | `modal-lg` | 720px | a form with two columns |
 | `modal-xl` | 1140px | a table or a preview |

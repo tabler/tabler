@@ -1,0 +1,190 @@
+# Recurring patterns
+
+Small pieces that return on every page: a card header, a table, a modal, a card footer, a list. Several of them can be built in two ways that both render. Use the one given here, so every page of a project looks the same. Whole pages are in [layout.md](layout.md).
+
+## Card title: header or body
+
+- Put the title in a `.card-header` when the content below reaches the card edges (a table, a list group) or the card has actions.
+- Put the title first in the `.card-body` when the content is text, a form or a chart. No header line is needed there.
+
+## Controls above a table
+
+- Search, filters and the main action of the table go in the `.card-header`, in `.card-actions`, as small controls.
+- A second row is allowed only when the header already holds a title and actions: one `.card-body.border-bottom.py-3` between the header and the table, with small controls. This is the one place where a `py-*` on a card body is the pattern.
+
+```html
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Invoices</h2>
+    <div class="card-actions btn-list">
+      <input type="search" class="form-control form-control-sm" placeholder="Search" aria-label="Search invoices" />
+      <a href="#" class="btn btn-sm btn-primary">New invoice</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <!-- rows; the row action is <a class="btn btn-sm">View</a> -->
+    </table>
+  </div>
+</div>
+```
+
+## A table in a card
+
+- The classes are always `table card-table table-vcenter`, in a `.table-responsive` directly in the card. `card-table` lines the first and the last column up with the card title.
+- The first column names the row and stays in the text colour, together with numbers and statuses. Descriptive columns (client, date, email) are `text-secondary`.
+- Amounts, counts and percentages get `text-end` on the `td` and on the `th`.
+- Dates, numbers of documents and amounts get `text-nowrap`. Descriptive text wraps. `text-nowrap` on the whole table is only for a wide data table that scrolls anyway.
+- The actions column has a `th.w-1` with the label in a `visually-hidden` span, not a visible "Actions" header.
+- Rows are separated by lines. `table-striped` is only for a wide table of numbers, and never together with `table-selectable`.
+- A missing value is a dash: `<span class="text-secondary">—</span>`. Do not leave the cell empty.
+
+## A group of cards with a title
+
+When a page has several groups of cards, each group starts with a full-width column inside the same `.row.row-cards`. The classes bring their own margins.
+
+```html
+<div class="row row-cards">
+  <div class="col-12">
+    <h2 class="page-section-title">Revenue</h2>
+    <p class="page-section-description">Money coming in this month.</p>
+  </div>
+  <div class="col-sm-6 col-lg-3">…</div>
+</div>
+```
+
+Do not use a bare `<h2>` or a `.subheader` for this.
+
+## Switching the view inside a card
+
+- The same data in another range or view (day, week, month; chart or table): a `nav nav-segmented nav-sm` in `.card-actions`, next to the card title.
+- Different content per tab (profile, activity, files): `nav nav-tabs card-header-tabs` in the `.card-header`.
+
+## A list of settings with switches
+
+A card of on/off settings is a `.list-group.list-group-flush`: the name and its description in the content slot, the switch in the actions slot.
+
+```html
+<div class="list-group list-group-flush">
+  <div class="list-group-item">
+    <div class="list-group-item-content">
+      <div class="list-group-item-title fw-medium">Email notifications</div>
+      <div class="list-group-item-description">Get an email when someone mentions you.</div>
+    </div>
+    <div class="list-group-item-actions">
+      <label class="form-check form-switch m-0">
+        <input class="form-check-input" type="checkbox" aria-label="Email notifications" />
+      </label>
+    </div>
+  </div>
+</div>
+```
+
+A single switch among the fields of a form stays a `form-check form-switch` with its label after it.
+
+## Modal frame
+
+- Every modal is `modal modal-blur fade` with a `modal-dialog modal-dialog-centered`.
+- The header holds the title and the close button, nothing else. A sentence that explains the modal is the first paragraph of the body, as `text-secondary`.
+- Every modal has a `.btn-close`. Without a header it is the first element of `.modal-content`, where it sits in the corner.
+
+## A form in a modal
+
+- All fields go in one `.modal-body`, 16px apart (`mb-3`), the same as in a card. Not `mb-4`.
+- Up to six fields: one column in a default modal. Seven or more: `modal-lg` with two columns in a `.row.g-3`.
+- The submit button is in the `.modal-footer`, next to Cancel. A full-width button inside the body is for a `modal-sm` only.
+- A second `.modal-body` (it draws a line) is for content of another kind than fields: a summary, a list of attachments. Not for the second half of the form.
+
+## Modal footer
+
+- Buttons sit at the end, the primary one last, the same as in a card footer: `<a class="btn">Cancel</a>` then `<a class="btn btn-primary">Save</a>`.
+- Cancel is a plain `btn`, not `btn-link`.
+- Only a destructive action that sits beside the main one (Delete next to Save) goes to the start, with `me-auto`.
+
+## Confirmation
+
+A confirmation or a result message with no form fields is a `modal-sm` with a `.modal-status` bar, a centred body and two buttons that share the width. This is the one exception to the modal footer above. A confirmation that has a field, such as typing the name of the thing to delete, is a form: a default modal with a header, the field in the body and a `btn-danger` in the footer.
+
+```html
+<div class="modal-dialog modal-sm modal-dialog-centered">
+  <div class="modal-content">
+    <div class="modal-status bg-danger"></div>
+    <div class="modal-body text-center py-4">
+      <h3>Are you sure?</h3>
+      <div class="text-secondary">This removes 84 files. It cannot be undone.</div>
+    </div>
+    <div class="modal-footer">
+      <div class="w-100">
+        <div class="row">
+          <div class="col"><a href="#" class="btn w-100">Cancel</a></div>
+          <div class="col"><a href="#" class="btn btn-danger w-100">Delete 84 items</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Card footer
+
+A footer closes a form (the submit row), a list (pagination, a link to the full list) or tells something about the data (when it was updated). It is always the plain `.card-footer`: no `bg-transparent`, no `card-footer-transparent`, no `mt-auto`. The card body stretches, so the footer is at the bottom of equal-height cards without help.
+
+- A link to the full list: a plain link, at the start. `<div class="card-footer"><a href="#">View all invoices</a></div>`. Not centred, and not in the card header.
+- A text about the data: `card-footer text-secondary`, at the normal text size.
+- A text and an action: `card-footer d-flex align-items-center`, the text first, `ms-auto` on the action.
+- Buttons have the default size, in a `.btn-list.justify-content-end`.
+- The one button of a card with content (not a form) goes in the `.card-body`, under the text, not in a footer. A `w-100` button in a footer is only for a narrow pricing card.
+
+## Lists
+
+- A list that fills a card is a `.list-group.list-group-flush` directly in the card, so the lines reach the card edges. `.divide-y` is for a list that is one of several blocks inside a `.card-body`.
+- A row is built from the item slots, not from a `.row` with columns: `list-group-item-media` (avatar, icon, checkbox), `list-group-item-content` with `list-group-item-title` and `list-group-item-description`, `list-group-item-meta` (a time, a count), `list-group-item-actions` (buttons, a switch). Only the content slot is required. The slots bring the 16px gap, the grey description and the ellipsis.
+- The title gets `fw-medium` when a description follows it.
+- A row that leads to a page and has no other control is a link: `a.list-group-item.list-group-item-action`. A row with a button or a switch stays a `div`, with a `text-reset` link on the title.
+- Actions are always visible. `list-group-hoverable` hides the actions slot until the pointer is over the row, so use it only on a list without that slot, or put `show` on the slot.
+- A time or a count at the end is plain text in the meta slot. A badge there is only for a status (`badge bg-*-lt` with a text) or a number of unread items.
+- Groups inside one list (letters, dates) are `div.list-group-header` between the items. Use separate cards only when each group has its own actions.
+- A list to pick from: each item is a `label.list-group-item` with a `form-check-input m-0` in the media slot, so the whole row is the target.
+- A static list is `ul.list-group` with `li` items. A list of links or buttons is a `div.list-group`.
+- A long list in a dashboard card shows five items and a "View all" link in the card footer. A fixed height with `overflow-auto` is only for a side panel that works as navigation: an inbox, a map.
+
+```html
+<div class="list-group list-group-flush">
+  <a href="#" class="list-group-item list-group-item-action">
+    <div class="list-group-item-media"><span class="avatar">PK</span></div>
+    <div class="list-group-item-content">
+      <div class="list-group-item-title fw-medium">Paweł Kuna</div>
+      <div class="list-group-item-description">UI designer</div>
+    </div>
+    <div class="list-group-item-meta">2h</div>
+  </a>
+</div>
+```
+
+## Pagination
+
+Under a table the pagination sits in a `.card-footer.d-flex.align-items-center`: the "Showing 1 to 20 of 328 entries" text first, then `ul.pagination.m-0.ms-auto`. Previous and next are arrows only, each with an `aria-label`.
+
+## Empty state in a card
+
+A card with nothing to show keeps its header and gets an `.empty` directly in the card: an `.empty-icon`, a title, one line of text and one primary button of the default size. Illustrations (`.empty-img`) are for a whole empty page: an error page, a first run.
+
+```html
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Invoices</h2>
+  </div>
+  <div class="empty">
+    <div class="empty-icon"><!-- icon --></div>
+    <p class="empty-title">No invoices yet</p>
+    <p class="empty-subtitle text-secondary">Create your first invoice to see it here.</p>
+    <div class="empty-action">
+      <a href="#" class="btn btn-primary">New invoice</a>
+    </div>
+  </div>
+</div>
+```
+
+## Dropdown menus
+
+Menu items have no icons by default. If one item of a menu has an icon, every item of that menu has one.

@@ -99,6 +99,7 @@ A heading between two groups of cards is a `.page-section-title` placed in its o
 - The last child loses its bottom margin automatically. Do not add `mb-0` to it.
 - `.card-title` already has 16px below it. Do not add a margin to the title or to the element after it.
 - A second section in the same card starts with a `.card-title.mt-4`.
+- An avatar and the text beside it are 8px apart up to `avatar-sm` and 16px apart from the default avatar up. A row of a `.list-group` gets its 16px from the item slots. Outside a list group, a default avatar with text is a plain `row align-items-center`: the default gutter is the 16px.
 - An icon in front of text outside a button, menu item or nav link gets `me-2`, the same 8px a button has built in. Not `me-1`.
 - A table, list group or chart that fills the card goes outside `.card-body`, directly in `.card`, so it reaches the card edges: `.table.card-table` in `.table-responsive`, `.list-group.list-group-flush`.
 
@@ -126,10 +127,18 @@ Correct:
 
 - One field is a wrapper with `.form-label`, the control and an optional `.form-text`. The label and the hint carry their own margins.
 - Stacked fields: `mb-3` on each wrapper.
-- Fields side by side: `.row.g-3`, one field per column. The row replaces the `mb-3` of the fields in it; put `mb-3` on the row when more fields follow.
+- Fields side by side: `.row.g-3`, one field per column. The row replaces the `mb-3` of the fields in it; put `mb-3` on the row when more fields follow. A plain `.row` with `mb-3` on every field leaves 16px too much under the last row.
 - A control with a button on the same line: `.row.g-2` with `.col` and `.col-auto`.
-- The submit row: `.form-footer` after the last field, or a `.card-footer` with a `.btn-list.justify-content-end` when the form fills a card.
+- The submit row of a form in a card is a `.card-footer` with a `.btn-list.justify-content-end`, the primary button last. Add Cancel before it when there is a place to go back to (create, edit from a list); a settings page has Save alone. `.form-footer` with the button at the start is only for a form without a card, such as sign in.
+- The label is above its control. Do not build horizontal forms with `col-form-label`; when a form is too long, use two columns in a `.row.g-3`.
+- A required field has `class="form-label required"` on the label and `required` on the control. When every field is required (sign in, a modal with two or three fields), mark none.
+- A hint is a `.form-text` under the control. `.form-label-description` is only for short metadata of the label: a counter, a "Forgot password" link.
+- No placeholder by default. Use one only as an example of a format that is not obvious (`https://example.com`), and in a field without a visible label, such as a search, which then has an `aria-label`. A placeholder never repeats the label and never carries an instruction.
+- A short value (postal code, year, CVC) shares a `.row.g-3` with a related field: `col-4` and `col-8`. Without a related field it stays full width. Do not leave a narrow field alone in its line.
+- A decorative icon goes inside the field with `.input-icon`. `.input-group-flat` is for a prefix or a unit, a plain `.input-group` for an attached button.
+- A validation message is an `.invalid-feedback` right after the control. The `.form-text` stays, after the message.
 - Checkboxes and radios in a group keep their built-in distance. Do not wrap each in `mb-3`.
+- A group of checkboxes or radios is stacked. Use `form-check-inline` only for two or three one-word options (Yes / No).
 - A label keeps its 8px to the control below it. Do not put `mb-0` or `mb-1` on a `.form-label` above a control. A label beside its control, on the same line, is the one case for `mb-0`.
 - A group of controls (radios, checkboxes, a select group, image checks) is one field: a `<fieldset class="mb-3">` with the group label as `<legend class="form-label">`. The legend needs nothing else: no `float-none`, no `mb-0`, no inline `font-size`. It then has the same size and the same 8px as every other label of the form.
 

@@ -54,6 +54,56 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a menu where only some items have an icon | the labels no longer line up | icons on every item of the menu, or on none |
 | `nav-tabs` in a card header to switch a period | tabs announce different content | `nav-segmented nav-sm` in `.card-actions` |
 | `me-1` on an icon in front of text | half the distance a button uses | `me-2` |
+| two copies of the page action, a full one from `sm` and an icon-only one for phones | duplicated markup, and a screen reader meets the action twice | one button with an icon and a text |
+| an avatar in its own table column | 24px to the name, and an empty column header | one cell: `d-flex align-items-center`, avatar with `me-2` |
+| a row name in the link colour | every row shouts | `class="text-reset"` on the link |
+| `form-check-inline` for a group of long or many options | the options wrap unevenly | stacked checks |
+| a submit button with `w-100` at the end of a `.modal-body`, and no footer | the modal has no Cancel and no fixed place for actions | `.modal-footer` with Cancel and the primary button |
+| `mb-4` between the fields of a modal | a modal has the same field rhythm as a card | `mb-3` |
+| a `modal-dialog` without `modal-dialog-centered` | modals open at two heights in one project | add `modal-dialog-centered` |
+| a headerless modal without a `.btn-close` | no visible way out besides the buttons | `.btn-close` as the first element of `.modal-content` |
+| a form in a modal split over several `.modal-body` | the line cuts one form in two | one `.modal-body` |
+| `.row` with `mb-3` on every field in it | 16px too much under the last row | `.row.g-3`, fields without a margin |
+| a `.table` in a card without `card-table` | the first column starts 8px before the card title | `table card-table table-vcenter` |
+| a visible "Actions" header over the buttons of a row | a label for something that needs none | `th.w-1` with the label in a `visually-hidden` span |
+| `text-end` on the cells of a numeric column but not on its header | the header stands at the other end of the column | `text-end` on the `th` too |
+| a date, document number or amount that breaks in two lines | it no longer reads as one value | `text-nowrap` on that cell |
+| `text-nowrap` on a whole table with descriptive text | long names force a horizontal scroll | `text-nowrap` only on the short cells |
+| `table-striped` on an ordinary table | lines already separate the rows | no stripes |
+| every column in the text colour, or every column `text-secondary` | nothing leads the eye in a row | the row name, numbers and statuses in the text colour, descriptive columns `text-secondary` |
+| an empty cell for a missing value | it looks like a loading error | `<span class="text-secondary">—</span>` |
+| a placeholder that repeats the label, or holds the hint | it disappears when the user types | no placeholder; the hint in a `.form-text` |
+| a placeholder used instead of a label | the field has no name once it is filled | a `.form-label`; an `aria-label` for a search field |
+| a hint inside the label, in `.form-label-description` | that place is for a counter or a link | `.form-text` under the control |
+| a row with `col-form-label` beside the control | a second form layout in the project | the label above the control |
+| a narrow field alone in its line | the right edge of the form breaks | full width, or one `.row.g-3` with a related field |
+| an icon in an `.input-group-text` | a box for one decorative icon | `.input-icon` |
+| the `.form-text` removed when the field is invalid | the user loses the rule they just broke | `.invalid-feedback` after the control, then the `.form-text` |
+| a `.card-footer.text-end` with a bare button, or the submit button at the start of a card | three footers in one project | `.card-footer > .btn-list.justify-content-end`, primary last |
+| `bg-transparent`, `card-footer-transparent` or `mt-auto` on a `.card-footer` | a second kind of footer; the footer is at the bottom already | the plain `.card-footer` |
+| a "View all" link centred in the footer, or in the card header | it leaves the line of the title and the first column | a plain link at the start of the `.card-footer` |
+| `small` on the text of a card footer | text size is not a density tool | `card-footer text-secondary` |
+| a `.row` with `.col` and `.col-auto` inside a `.card-footer` | an extra level for one line | `card-footer d-flex align-items-center`, `ms-auto` on the action |
+| `btn-sm` in a `.card-footer` | the footer closes a form with 40px fields | default buttons |
+| a footer that holds the only button of a content card | a footer is for forms, lists and data notes | the button in the `.card-body`, under the text |
+| a `.row` with columns inside a `.list-group-item` | the item has slots that bring the gap and the ellipsis | `list-group-item-media`, `-content`, `-meta`, `-actions` |
+| `list-group-hoverable` on a list with row actions | the actions are invisible on a touch screen | no `list-group-hoverable`, or `show` on the actions slot |
+| a badge for a plain count or a time at the end of a list row | a badge is a label | text in `list-group-item-meta` |
+| a checkbox list where only the checkbox reacts | a 16px target in a 73px row | `label.list-group-item` with the checkbox in the media slot |
+| a fixed height with `overflow-auto` on a list in a dashboard card | a scroll inside a scrolling page | five items and a "View all" link in the card footer |
+| `.divide-y` in a `.card-body` for a list that fills the card | the lines stop at the padding | `.list-group.list-group-flush` directly in the card |
+| `small` or `mt-n1` on the description under a name | the two lines no longer match the avatar height | plain `text-secondary` |
+| `me-2` or `g-2` next to a default (40px) avatar, `me-3` next to `avatar-xs` | the gap follows the avatar size | 8px up to `avatar-sm`, 16px from the default avatar up |
+| `align-items-center` on an avatar next to a comment or other long text | the avatar floats in the middle of the paragraph | no `align-items-*`, the avatar stays at the top |
+| a user icon in the avatar of a person | every person looks the same | initials |
+| "prev" and "next" texts in a pagination | they widen the footer | arrows with an `aria-label` |
+| a `.page-pretitle` that repeats the section or says "Overview" | it adds a line without information | no pretitle |
+| a breadcrumb in the actions column of the page header, or a "back" link above the title | the right side is for actions; two patterns for one job | a breadcrumb in a `div.mb-1` above the title, on detail pages only |
+| the status of the page's subject as a badge among the buttons or on its own line | it is part of the name, not an action | `badge bg-*-lt ms-2` inside the `h1.page-title` |
+| three or more text buttons in a page header | the row wraps on a narrow screen | two buttons, the rest in a menu under a `btn btn-icon` |
+| an icon on every button of a page header | the main action no longer stands out | an icon on the primary button only |
+| `nav-tabs` between the page header and the body | they have no spacing of their own | a card with `card-header-tabs` |
+| `me-3` on a search field next to the page action | a margin on a child | the field and the button in one `.btn-list` |
 | page actions inside the first card | they belong to the page | `.col-auto.ms-auto > .btn-list` in the page header |
 | two or more `btn-primary` in one header or footer | one main action per group | one `btn-primary`, the rest plain `btn` |
 | `d-flex justify-content-between` to build a header row | repeats what the header row pattern does | `.row.g-2.align-items-center` with `.col` and `.col-auto.ms-auto` |
