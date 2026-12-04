@@ -13,6 +13,8 @@ export const redirects: Record<string, Redirect> = {
   '/ui/plugins/flags': { status: 301, destination: '/flags/css' },
   // @tabler/icons-eps is no longer maintained; PDF is the vector format to use.
   '/icons/static-files/eps': { status: 301, destination: '/icons/static-files/pdf' },
+  // The page covers skills as well as llms.txt, so it took the broader name.
+  '/ui/getting-started/llms': { status: 301, destination: '/ui/getting-started/ai' },
   // pre-Astro plural slugs, still present in the Google index and backlinks
   ...Object.fromEntries(
     [
