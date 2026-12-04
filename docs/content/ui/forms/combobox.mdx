@@ -20,8 +20,12 @@ classnames:
       desc: Added to `.combobox-value` while nothing is selected
     - class: combobox-clearable
       desc: Added to the toggle when `clearable` is on
+    - class: combobox-control
+      desc: Wrapper the script puts around the toggle when `clearable` is on
+    - class: combobox-actions
+      desc: Layer over the toggle that holds the clear button and, in a multiple select, the tags
     - class: combobox-clear
-      desc: Clear button the script adds to the toggle
+      desc: Clear button the script adds next to the toggle
     - class: combobox-tag-remove
       desc: Remove button the script adds to each tag
     - class: combobox-list
@@ -397,7 +401,9 @@ Add `data-bs-clearable="true"` to show a clear button once a value is selected. 
 </div>
 </Example>
 
-With the keyboard, press `Backspace` or `Delete` on the focused field to clear a single value. In a multiple select, `Backspace` removes the last tag. Change the tooltips of the buttons with `data-bs-clear-label` and `data-bs-remove-label`. From a script, call `clear()`.
+With the keyboard, press `Backspace` or `Delete` on the focused field to clear a single value. In a multiple select, `Backspace` removes the last tag. The clear and remove buttons are real buttons: you can reach them with <kbd>Tab</kbd> and screen readers announce them. Change their labels with `data-bs-clear-label` and `data-bs-remove-label`. From a script, call `clear()`.
+
+The script wraps the toggle in a `.combobox-control` element when `clearable` is on. Keep this in mind if your styles select the toggle as a direct child or sibling.
 
 ### Menu container
 
@@ -777,8 +783,8 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `maxItems` | number \| null | `null` | Most items a multiple select accepts. |
 | `tagsOverflow` | `'count'` \| `'wrap'` | `'count'` | How a multiple `<select>` shows tags that do not fit: a `+N` tag, or extra lines. |
 | `clearable` | boolean | `false` | Show a clear button, and a remove button on every tag of a multiple `<select>`. |
-| `clearLabel` | string | `'Clear'` | Tooltip of the clear button. |
-| `removeLabel` | string | `'Remove'` | Tooltip of the remove button of a tag. |
+| `clearLabel` | string | `'Clear'` | Label of the clear button. |
+| `removeLabel` | string | `'Remove'` | Label of the remove button of a tag. The option label is added after it. |
 | `container` | string \| element | `null` | Where to append the menu, for example `'body'`. |
 | `placement` | string \| null | `null` | Popper placement; `bottom-start` (`bottom-end` in RTL) when empty. |
 | `offset` | array \| string | `[0, 2]` | Offset of the menu from the toggle. |
