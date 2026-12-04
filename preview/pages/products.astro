@@ -1,0 +1,154 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Button from '@ui/Button.astro'
+import Icon from '@ui/Icon.astro'
+import Pagination from '@ui/Pagination.astro'
+import ProductCard from '@shared/components/cards/ProductCard.astro'
+import { productCategories, products } from '@shared/lib/store'
+
+const catalog = products.filter((product) => product.status === 'active')
+const categories = productCategories(catalog)
+
+// The demo shows the first page of a longer catalog.
+const totalProducts = 36
+const pages = Math.ceil(totalProducts / catalog.length)
+
+const colors = [
+  { value: 'dark', label: 'Black' },
+  { value: 'red', label: 'Red' },
+  { value: 'orange', label: 'Orange' },
+  { value: 'yellow', label: 'Yellow' },
+  { value: 'green', label: 'Green' },
+  { value: 'azure', label: 'Azure' },
+  { value: 'blue', label: 'Blue' },
+  { value: 'pink', label: 'Pink' },
+]
+
+const ratings = [
+  { value: '4', label: '4 stars and up', checked: true },
+  { value: '3', label: '3 stars and up', checked: false },
+  { value: 'any', label: 'Any rating', checked: false },
+]
+
+const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: high to low', 'Best rated']
+---
+
+<DefaultLayout title="Products" pageMenu="ecommerce.products" description="A product catalog shows what the shop sells as a grid of cards, with filters to narrow the list and a way to sort it.">
+  <Button slot="page-header-actions" href="./cart.html" icon="shopping-cart" text="Cart (4)" />
+
+  <div class="row row-cards">
+    <div class="col-lg-3">
+      <button type="button" class="btn w-100 d-lg-none mb-3" data-bs-toggle="collapse" data-bs-target="#product-filters" aria-expanded="false" aria-controls="product-filters">
+        <Icon name="adjustments-horizontal" />
+        Filters
+      </button>
+      <div class="collapse d-lg-block" id="product-filters">
+        <Card as="form">
+          <CardHeader>
+            <CardTitle>Filters</CardTitle>
+          </CardHeader>
+          <CardBody>
+            <fieldset>
+              <legend class="form-label">Category</legend>
+              {
+                categories.map((category, index) => (
+                  <label class="form-check">
+                    <input class="form-check-input" type="checkbox" name="category" value={category} checked={index === 0} />
+                    <span class="form-check-label">{category}</span>
+                  </label>
+                ))
+              }
+            </fieldset>
+          </CardBody>
+          <CardBody>
+            <fieldset>
+              <legend class="form-label">Price</legend>
+              <div class="row g-2 align-items-center">
+                <div class="col">
+                  <input type="number" class="form-control" name="price-min" value="10" min="0" placeholder="Min" aria-label="Minimum price in dollars" />
+                </div>
+                <div class="col-auto text-secondary">to</div>
+                <div class="col">
+                  <input type="number" class="form-control" name="price-max" value="250" min="0" placeholder="Max" aria-label="Maximum price in dollars" />
+                </div>
+              </div>
+            </fieldset>
+          </CardBody>
+          <CardBody>
+            <fieldset>
+              <legend class="form-label">Color</legend>
+              <div class="row g-2">
+                {
+                  colors.map((color, index) => (
+                    <div class="col-auto">
+                      <label class="form-colorinput">
+                        <input type="checkbox" name="color" value={color.value} class="form-colorinput-input" checked={index === 0} aria-label={color.label} />
+                        <span class={`form-colorinput-color bg-${color.value}`} />
+                      </label>
+                    </div>
+                  ))
+                }
+              </div>
+            </fieldset>
+          </CardBody>
+          <CardBody>
+            <fieldset>
+              <legend class="form-label">Rating</legend>
+              {
+                ratings.map((rating) => (
+                  <label class="form-check">
+                    <input class="form-check-input" type="radio" name="rating" value={rating.value} checked={rating.checked} />
+                    <span class="form-check-label">{rating.label}</span>
+                  </label>
+                ))
+              }
+            </fieldset>
+          </CardBody>
+          <CardBody>
+            <label class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" name="in-stock" checked />
+              <span class="form-check-label">In stock only</span>
+            </label>
+          </CardBody>
+          <CardFooter class="d-flex gap-2">
+            <Button text="Reset" type="reset" variant="ghost" />
+            <Button text="Apply filters" color="primary" class="ms-auto" />
+          </CardFooter>
+        </Card>
+      </div>
+    </div>
+
+    <div class="col-lg-9">
+      <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 mb-3">
+        <div class="text-secondary">
+          Showing <span class="text-body fw-medium">1–{catalog.length}</span> of <span class="text-body fw-medium">{totalProducts}</span> products
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-sm-auto">
+          <label for="product-sort" class="text-secondary text-nowrap">Sort by</label>
+          <select class="form-select" id="product-sort">
+            {sortOptions.map((option, index) => <option selected={index === 0}>{option}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div class="row row-cards">
+        {
+          catalog.map((product) => (
+            <div class="col-sm-6 col-xl-4">
+              <ProductCard product={product} href="./product.html" />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="d-flex mt-4">
+        <Pagination count={pages} class="m-0 ms-auto" ariaLabel="Product pages" />
+      </div>
+    </div>
+  </div>
+</DefaultLayout>

@@ -1,0 +1,291 @@
+---
+// The product page body, shared by the preview page and its screenshot page.
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import Carousel from '@ui/Carousel.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import Icon from '@ui/Icon.astro'
+import NumberInput from '@ui/NumberInput.astro'
+import Payment from '@ui/Payment.astro'
+import StatusDot from '@ui/StatusDot.astro'
+import ProductCard from '@shared/components/cards/ProductCard.astro'
+import { range, requireIndex } from '@shared/lib/array'
+import { staticPath } from '@shared/lib/assets'
+import { personById } from '@shared/lib/people'
+import { discountPercent, formatPrice, products } from '@shared/lib/store'
+import type { PaymentProvider } from '@shared/lib/tokens'
+
+const product = requireIndex(products, 12)
+const discount = discountPercent(product)
+
+// The gallery reuses the photos of the two color variants.
+const gallery = [product, requireIndex(products, 3), product].map((item, index) => ({
+  src: staticPath(`products/${item.image}`),
+  alt: `${product.name}, photo ${index + 1}`,
+}))
+
+const colorNames: Record<string, string> = { azure: 'Sky blue', dark: 'Black' }
+
+const perks = [
+  { icon: 'truck-delivery', text: 'Free standard delivery on orders over $150' },
+  { icon: 'refresh', text: '30-day returns, no questions asked' },
+  { icon: 'shield-check', text: '2-year warranty' },
+]
+
+const providers: PaymentProvider[] = ['visa', 'mastercard', 'americanexpress', 'paypal', 'applepay']
+
+const specifications = [
+  { title: 'SKU', value: product.sku },
+  { title: 'Material', value: '100% silk' },
+  { title: 'Pattern', value: 'Polka dot' },
+  { title: 'Closure', value: 'Adjustable hook' },
+  { title: 'Width', value: '12 cm' },
+  { title: 'Neck size', value: '28–50 cm' },
+  { title: 'Care', value: 'Dry clean only' },
+  { title: 'Made in', value: 'Italy' },
+]
+
+const reviews = [
+  { person: personById(4), rating: 5, date: 'May 12, 2026', title: 'Looks better than in the photos', text: 'The silk has a nice weight and the knot keeps its shape all evening. It arrived in two days, in a box good enough to give as a gift.' },
+  { person: personById(11), rating: 4, date: 'April 28, 2026', title: 'Great quality, hook is a bit small', text: 'Very happy with the fabric and the color. The hook takes a moment to close, but it stays in place once it is on.' },
+  { person: personById(23), rating: 5, date: 'April 3, 2026', title: 'Bought a second one', text: 'I ordered the black one after wearing the blue to a wedding. Both are well made and easy to adjust.' },
+]
+
+const ratingBreakdown = [
+  { stars: 5, share: 68 },
+  { stars: 4, share: 21 },
+  { stars: 3, share: 7 },
+  { stars: 2, share: 3 },
+  { stars: 1, share: 1 },
+]
+
+const related = products.filter((item) => item.category === product.category && item.id !== product.id && item.status === 'active').slice(0, 4)
+
+const tabs = [
+  { id: 'description', title: 'Description' },
+  { id: 'specifications', title: 'Specifications' },
+  { id: 'reviews', title: `Reviews (${product.reviews})` },
+]
+---
+
+<div class="row row-cards">
+  <div class="col-lg-6">
+    <Card>
+      <CardBody>
+        <Carousel id="product-gallery" class="carousel-fade" data-bs-ride="false" aria-roledescription="carousel" aria-label={`Photos of ${product.name}`}>
+          <div slot="controls" class="carousel-indicators carousel-indicators-thumb">
+            {gallery.map((image, index) => <button type="button" data-bs-target="#product-gallery" data-bs-slide-to={index} class:list={['ratio ratio-1x1', index === 0 && 'active']} style={`background-image: url(${image.src})`} aria-label={`Photo ${index + 1}`} aria-current={index === 0 ? 'true' : undefined} />)}
+          </div>
+          {
+            gallery.map((image, index) => (
+              <div class:list={['carousel-item', index === 0 && 'active']}>
+                <img class="d-block w-100 rounded" src={image.src} alt={image.alt} width="1088" height="1088" />
+              </div>
+            ))
+          }
+        </Carousel>
+      </CardBody>
+    </Card>
+  </div>
+
+  <div class="col-lg-6">
+    <Card as="form">
+      <CardBody>
+        <div class="d-flex align-items-center gap-2">
+          <span class="d-inline-flex" role="img" aria-label={`Rated ${product.rating.toFixed(1)} out of 5`}>
+            {range(1, 5).map((star) => <Icon name="star" filled color={star <= Math.round(product.rating) ? 'yellow' : 'secondary'} />)}
+          </span>
+          <span class="fw-medium">{product.rating.toFixed(1)}</span>
+          <a href="#product-reviews" class="text-secondary">{product.reviews} reviews</a>
+        </div>
+
+        <div class="d-flex align-items-baseline gap-2 mt-3">
+          <span class="h1 mb-0">{formatPrice(product.price)}</span>
+          {
+            discount > 0 && (
+              <>
+                <span class="text-secondary text-decoration-line-through">
+                  <span class="visually-hidden">Was</span> {formatPrice(product.old_price ?? product.price)}
+                </span>
+                <Badge text={`−${discount}%`} color="red" light />
+              </>
+            )
+          }
+        </div>
+        <div class="text-secondary mt-1">Tax included. Shipping is calculated at checkout.</div>
+
+        <p class="mt-3 mb-0">A hand-finished silk bow tie with a polka dot pattern. It comes pre-tied, with a hook that adjusts to any collar.</p>
+      </CardBody>
+
+      <CardBody>
+        <fieldset class="mb-3">
+          <legend class="form-label">Color</legend>
+          <div class="row g-2">
+            {
+              product.colors.map((color, index) => (
+                <div class="col-auto">
+                  <label class="form-colorinput">
+                    <input type="radio" name="color" value={color} class="form-colorinput-input" checked={index === 0} aria-label={colorNames[color] ?? color} />
+                    <span class={`form-colorinput-color bg-${color} rounded-circle`} />
+                  </label>
+                </div>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
+          <legend class="form-label">Size</legend>
+          <div class="form-selectgroup">
+            {
+              (product.sizes ?? []).map((size, index) => (
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="size" value={size} class="form-selectgroup-input" checked={index === 1} />
+                  <span class="form-selectgroup-label">{size}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <label class="form-label" for="product-quantity">Quantity</label>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <NumberInput id="product-quantity" name="quantity" value={1} min={1} max={product.stock} />
+          <Button text="Add to cart" icon="shopping-cart-plus" color="primary" class="flex-fill" />
+          <button type="button" class="btn btn-icon" aria-label="Add to wishlist">
+            <Icon name="heart" />
+          </button>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <StatusDot color="green" />
+          <span>In stock, ships within 24 hours</span>
+        </div>
+      </CardBody>
+
+      <CardBody>
+        <ul class="list-unstyled d-flex flex-column gap-2 mb-3">
+          {
+            perks.map((perk) => (
+              <li class="d-flex align-items-center gap-2">
+                <Icon name={perk.icon} color="secondary" />
+                {perk.text}
+              </li>
+            ))
+          }
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          {providers.map((provider) => <Payment payment={provider} size="sm" />)}
+        </div>
+      </CardBody>
+    </Card>
+  </div>
+
+  <div class="col-12">
+    <Card id="product-reviews">
+      <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+          {
+            tabs.map((tab, index) => (
+              <li class="nav-item" role="presentation">
+                <a href={`#product-tab-${tab.id}`} id={`product-tab-${tab.id}-link`} class:list={['nav-link', index === 0 && 'active']} data-bs-toggle="tab" data-bs-target={`#product-tab-${tab.id}`} role="tab" aria-controls={`product-tab-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'}>
+                  {tab.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <CardBody>
+        <div class="tab-content">
+          <div class="tab-pane active show" id="product-tab-description" role="tabpanel" aria-labelledby="product-tab-description-link" tabindex="0">
+            <p>Each bow tie is cut from a single piece of woven silk and finished by hand. The pattern is woven into the fabric, not printed, so it keeps its color after years of wear.</p>
+            <p>The band adjusts from 28 to 50 cm and closes with a metal hook. It fits standard and wing collars, and it comes in a gift box.</p>
+            <ul class="mb-0">
+              <li>Pre-tied, with an adjustable band</li>
+              <li>Woven polka dot pattern</li>
+              <li>Gift box included</li>
+            </ul>
+          </div>
+          <div class="tab-pane" id="product-tab-specifications" role="tabpanel" aria-labelledby="product-tab-specifications-link" tabindex="0">
+            <Datagrid as="dl">
+              {
+                specifications.map((item) => (
+                  <DatagridItem title={item.title} list>
+                    {item.value}
+                  </DatagridItem>
+                ))
+              }
+            </Datagrid>
+          </div>
+          <div class="tab-pane" id="product-tab-reviews" role="tabpanel" aria-labelledby="product-tab-reviews-link" tabindex="0">
+            <div class="row g-4">
+              <div class="col-md-4">
+                <div class="d-flex align-items-baseline gap-2">
+                  <span class="h1 mb-0">{product.rating.toFixed(1)}</span>
+                  <span class="text-secondary">out of 5, {product.reviews} reviews</span>
+                </div>
+                <div class="d-flex flex-column gap-2 mt-3">
+                  {
+                    ratingBreakdown.map((row) => (
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="text-secondary text-nowrap">{row.stars} stars</span>
+                        <div class="progress progress-sm flex-fill">
+                          <div class="progress-bar bg-yellow" style={`width: ${row.share}%`} role="progressbar" aria-valuenow={row.share} aria-valuemin="0" aria-valuemax="100" aria-label={`${row.stars} stars: ${row.share}%`} />
+                        </div>
+                        <span class="text-secondary text-end w-6">{row.share}%</span>
+                      </div>
+                    ))
+                  }
+                </div>
+                <Button text="Write a review" class="w-100 mt-4" />
+              </div>
+              <div class="col-md-8">
+                <div class="divide-y">
+                  {
+                    reviews.map((review) => (
+                      <div>
+                        <div class="row g-3">
+                          <div class="col-auto">
+                            <Avatar person={review.person} />
+                          </div>
+                          <div class="col">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                              <span class="fw-medium">{review.person?.full_name}</span>
+                              <span class="d-inline-flex" role="img" aria-label={`Rated ${review.rating} out of 5`}>
+                                {range(1, 5).map((star) => (
+                                  <Icon name="star" filled size="sm" color={star <= review.rating ? 'yellow' : 'secondary'} />
+                                ))}
+                              </span>
+                              <span class="text-secondary ms-auto">{review.date}</span>
+                            </div>
+                            <div class="fw-medium mt-2">{review.title}</div>
+                            <div class="text-secondary">{review.text}</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardBody>
+    </Card>
+  </div>
+</div>
+
+<h2 class="mt-5 mb-3">Related products</h2>
+<div class="row row-cards">
+  {
+    related.map((item) => (
+      <div class="col-sm-6 col-lg-3">
+        <ProductCard product={item} href="./product.html" />
+      </div>
+    ))
+  }
+</div>

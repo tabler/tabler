@@ -1,0 +1,180 @@
+---
+// The store dashboard body, shared by the preview page and its screenshot page.
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Flag from '@ui/Flag.astro'
+import Progress from '@ui/Progress.astro'
+import Chart from '@shared/components/demo/Chart.astro'
+import CrmStats from '@shared/components/cards/CrmStats.astro'
+import { staticPath } from '@shared/lib/assets'
+import { formatOrderDate, formatPrice, orders, orderStatuses, salesByCountry, salesSummary, topProducts } from '@shared/lib/store'
+import type { FlagCountry } from '@shared/lib/tokens'
+
+const summary = salesSummary(orders)
+
+// Revenue, orders and the average come from store-orders.json; the trends and the conversion rate are fixed.
+const stats = [
+  { title: 'Revenue', value: formatPrice(summary.revenue), icon: 'currency-dollar', color: 'primary', change: '+12.4' },
+  { title: 'Orders', value: String(orders.length), icon: 'shopping-bag', color: 'azure', change: '+8' },
+  { title: 'Average order value', value: formatPrice(summary.averageOrderValue), icon: 'receipt', color: 'green', change: '+3.1' },
+  { title: 'Conversion rate', value: '3.2%', icon: 'percentage', color: 'purple', change: '-0.4' },
+]
+
+const countries = salesByCountry(orders)
+const bestSellers = topProducts(orders, 5)
+const recentOrders = orders.slice(0, 6)
+---
+
+<div class="row row-cards">
+  {
+    stats.map((stat) => (
+      <div class="col-sm-6 col-xl-3">
+        <CrmStats color={stat.color} icon={stat.icon} lt title={stat.title} description={stat.value} changeValue={stat.change} />
+      </div>
+    ))
+  }
+
+  <div class="col-lg-8">
+    <Card class="h-100">
+      <CardHeader>
+        <div>
+          <CardTitle>Revenue</CardTitle>
+          <CardSubtitle>Paid orders per day, May 26 – Jun 2, 2026</CardSubtitle>
+        </div>
+        <div class="card-actions">
+          <select class="form-select form-select-sm" aria-label="Period">
+            <option selected>Last 8 days</option>
+            <option>Last 30 days</option>
+            <option>This year</option>
+          </select>
+        </div>
+      </CardHeader>
+      <CardBody>
+        <Chart chartId="store-revenue" height={18} label="Revenue per day" />
+      </CardBody>
+    </Card>
+  </div>
+
+  <div class="col-lg-4">
+    <Card class="h-100">
+      <CardHeader>
+        <CardTitle>Sales by country</CardTitle>
+      </CardHeader>
+      <CardBody>
+        <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+          {
+            countries.map((country) => (
+              <li>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <Flag flag={country.code as FlagCountry} size="xs" />
+                  <span class="fw-medium">{country.country}</span>
+                  <span class="text-secondary">
+                    {country.orders} {country.orders === 1 ? 'order' : 'orders'}
+                  </span>
+                  <span class="ms-auto fw-medium">{formatPrice(country.revenue)}</span>
+                </div>
+                <Progress value={Math.round(country.share)} size="sm" />
+              </li>
+            ))
+          }
+        </ul>
+      </CardBody>
+    </Card>
+  </div>
+
+  <div class="col-lg-5">
+    <Card class="h-100">
+      <CardHeader>
+        <CardTitle>Top products</CardTitle>
+        <div class="card-actions">
+          <a href="./store-products.html">View all</a>
+        </div>
+      </CardHeader>
+      <div class="table-responsive" tabindex="0">
+        <table class="table card-table table-vcenter text-nowrap">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="text-end">Sold</th>
+              <th class="text-end">Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              bestSellers.map(({ product, units, revenue }) => (
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
+                      <div>
+                        <a href="./store-product-edit.html" class="fw-medium text-reset">
+                          {product.name}
+                        </a>
+                        <div class="text-secondary">{product.category}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-end text-secondary">{units}</td>
+                  <td class="text-end fw-medium">{formatPrice(revenue)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  </div>
+
+  <div class="col-lg-7">
+    <Card class="h-100">
+      <CardHeader>
+        <CardTitle>Recent orders</CardTitle>
+        <div class="card-actions">
+          <a href="./store-orders.html">View all</a>
+        </div>
+      </CardHeader>
+      <div class="table-responsive" tabindex="0">
+        <table class="table card-table table-vcenter text-nowrap">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              recentOrders.map((order) => (
+                <tr>
+                  <td>
+                    <a href="./store-order.html" class="fw-medium text-reset">
+                      #{order.id}
+                    </a>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <Avatar person={order.customer} size="xs" />
+                      {order.customer.full_name}
+                    </div>
+                  </td>
+                  <td class="text-secondary">{formatOrderDate(order.date)}</td>
+                  <td>
+                    <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
+                  </td>
+                  <td class="text-end fw-medium">{formatPrice(order.totals.total)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  </div>
+</div>

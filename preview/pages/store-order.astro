@@ -1,0 +1,17 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import OrderDetails from '@shared/components/store/OrderDetails.astro'
+import { requireIndex } from '@shared/lib/array'
+import { orders } from '@shared/lib/store'
+
+const order = requireIndex(orders, 0)
+---
+
+<DefaultLayout title={`Order #${order.id}`} pretitle="Orders" pageMenu="ecommerce.order" cssPlugins={['payments']} description="An order page gathers everything about one order: the items, the customer, the payment and how far the delivery has got.">
+  <Button slot="page-header-actions" text="Print" icon="printer" />
+  <Button slot="page-header-actions" text="Refund" icon="receipt-refund" />
+  <Button slot="page-header-actions" text="Mark as shipped" icon="truck" color="primary" />
+
+  <OrderDetails />
+</DefaultLayout>

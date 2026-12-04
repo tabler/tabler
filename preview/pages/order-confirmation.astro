@@ -1,0 +1,84 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import Icon from '@ui/Icon.astro'
+import Payment from '@ui/Payment.astro'
+import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
+import OrderSummary from '@shared/components/cards/OrderSummary.astro'
+import { requireIndex } from '@shared/lib/array'
+import { cartPricing, deliveryMethods, formatOrderDate, orders, shippingAddress } from '@shared/lib/store'
+
+const order = requireIndex(orders, 0)
+const { customer } = order
+---
+
+<DefaultLayout title="Order confirmation" pageMenu="ecommerce.order-confirmation" cssPlugins={['payments']} description="An order confirmation tells the customer the payment went through, repeats what they bought and says when it arrives.">
+  <CheckoutSteps active={3} class="mb-4" />
+
+  <div class="row row-cards">
+    <div class="col-12">
+      <Card>
+        <CardBody class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+          <span class="avatar avatar-lg rounded-circle bg-green-lt">
+            <Icon name="check" />
+          </span>
+          <div>
+            <h2 class="h2 mb-1">Thank you, your order is confirmed</h2>
+            <div class="text-secondary">
+              We sent the confirmation of order <span class="text-body fw-medium">#{order.id}</span> to {customer.email}. You will get another email when it ships.
+            </div>
+          </div>
+          <ButtonList class="ms-md-auto flex-nowrap">
+            <Button text="Continue shopping" href="./products.html" />
+            <Button text="View order" href="./store-order.html" color="primary" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-8">
+      <Card>
+        <CardHeader>
+          <CardTitle>Order #{order.id}</CardTitle>
+        </CardHeader>
+        <OrderSummary lines={order.lines} totals={order.totals} taxRate={cartPricing.taxRate} totalLabel="Total paid" />
+      </Card>
+    </div>
+
+    <div class="col-lg-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Delivery details</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <Datagrid as="dl" columns={1}>
+            <DatagridItem title="Order date" list>{formatOrderDate(order.date)}</DatagridItem>
+            <DatagridItem title="Estimated delivery" list>Jun 5–9, 2026</DatagridItem>
+            <DatagridItem title="Delivery method" list>{deliveryMethods[order.delivery].label}</DatagridItem>
+            <DatagridItem title="Shipping address" list>
+              <address class="mb-0">
+                {customer.full_name}<br />
+                {shippingAddress.street}<br />
+                {shippingAddress.city}, {shippingAddress.postalCode}<br />
+                {shippingAddress.country}
+              </address>
+            </DatagridItem>
+            <DatagridItem title="Payment" list>
+              <div class="d-flex align-items-center gap-2">
+                <Payment payment="visa" size="sm" />
+                Visa ending in 4242
+              </div>
+            </DatagridItem>
+          </Datagrid>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

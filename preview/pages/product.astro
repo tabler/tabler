@@ -1,0 +1,16 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import ProductDetails from '@shared/components/store/ProductDetails.astro'
+import { requireIndex } from '@shared/lib/array'
+import { products } from '@shared/lib/store'
+
+const product = requireIndex(products, 12)
+---
+
+<DefaultLayout title={product.name} pretitle={product.category} pageMenu="ecommerce.product" cssPlugins={['payments']} description="A product page shows one item in detail: photos, price, the variants to choose from and what other customers think of it.">
+  <Button slot="page-header-actions" href="./products.html" icon="arrow-left" text="All products" variant="ghost" />
+  <Button slot="page-header-actions" href="./cart.html" icon="shopping-cart" text="Cart (4)" />
+
+  <ProductDetails />
+</DefaultLayout>

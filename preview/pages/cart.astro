@@ -16,36 +16,13 @@ import Payment from '@ui/Payment.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Tag from '@ui/Tag.astro'
 import TagList from '@ui/TagList.astro'
-import products from '@shared/data/products.json'
+import { cartLines as lines, cartPricing, cartTotals, formatPrice as money } from '@shared/lib/store'
 import { staticPath } from '@shared/lib/assets'
-import { requireIndex } from '@shared/lib/array'
 import type { PaymentProvider } from '@shared/lib/tokens'
+import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
 
-interface CartLine {
-  name: string
-  image: string
-  variant: string
-  price: number
-  quantity: number
-  stock: number
-}
-
-// Fixed quantities and prices, so the totals below never move between builds.
-const lines: CartLine[] = [
-  { ...requireIndex(products, 1), variant: 'Black, one size', price: 49, quantity: 1, stock: 12 },
-  { ...requireIndex(products, 2), variant: 'Gold, 2-pack', price: 12.5, quantity: 2, stock: 40 },
-  { ...requireIndex(products, 5), variant: 'Natural wood', price: 89, quantity: 1, stock: 3 },
-  { ...requireIndex(products, 8), variant: 'Set of 4', price: 24, quantity: 4, stock: 4 },
-]
-
-const freeShippingFrom = 150
-const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
-const discount = 20
-const shipping = subtotal - discount >= freeShippingFrom ? 0 : 9
-const tax = (subtotal - discount) * 0.08
-const total = subtotal - discount + shipping + tax
-
-const money = (value: number): string => `$${value.toFixed(2)}`
+const { subtotal, discount, shipping, tax, total } = cartTotals
+const { freeShippingFrom } = cartPricing
 
 const providers: PaymentProvider[] = ['visa', 'mastercard', 'americanexpress', 'paypal', 'applepay']
 
@@ -55,7 +32,9 @@ const deliveries = [
 ]
 ---
 
-<DefaultLayout title="Shopping cart" pageMenu="extra.cart" description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
+<DefaultLayout title="Shopping cart" pageMenu="ecommerce.cart" cssPlugins={['payments']} description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
+  <CheckoutSteps active={1} class="mb-4" />
+
   <div class="row row-cards">
     <div class="col-lg-8">
       <Card>
@@ -93,7 +72,7 @@ const deliveries = [
           }
         </ListGroup>
         <CardFooter class="d-flex align-items-center">
-          <a href="./search-results.html" class="d-inline-flex align-items-center gap-1">
+          <a href="./products.html" class="d-inline-flex align-items-center gap-1">
             <Icon name="arrow-left" size="sm" />
             Continue shopping
           </a>
@@ -161,7 +140,7 @@ const deliveries = [
           <div class="text-secondary mt-1">Includes {money(tax)} tax. Standard delivery is free on orders over {money(freeShippingFrom)}.</div>
         </CardBody>
         <CardBody>
-          <Button text="Proceed to checkout" color="primary" class="w-100 mb-3" />
+          <Button text="Proceed to checkout" href="./checkout.html" color="primary" class="w-100 mb-3" />
           <div class="d-flex align-items-center justify-content-center gap-2">
             {providers.map((provider) => <Payment payment={provider} size="sm" />)}
           </div>

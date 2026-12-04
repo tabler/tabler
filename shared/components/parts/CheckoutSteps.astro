@@ -1,0 +1,30 @@
+---
+// The three checkout pages as a step indicator: cart, checkout, confirmation.
+
+interface Props {
+  /** 1-based index of the current step */
+  active: 1 | 2 | 3
+  class?: string
+}
+
+const { active, class: className } = Astro.props
+
+const steps = [
+  { title: 'Cart', href: './cart.html' },
+  { title: 'Checkout', href: './checkout.html' },
+  { title: 'Confirmation', href: './order-confirmation.html' },
+]
+---
+
+<ol class:list={['steps steps-counter', className]} aria-label="Checkout progress">
+  {
+    steps.map((step, index) => {
+      const position = index + 1
+      return (
+        <li class:list={['step-item', position === active && 'active']} aria-current={position === active ? 'step' : undefined}>
+          {position < active ? <a href={step.href}>{step.title}</a> : step.title}
+        </li>
+      )
+    })
+  }
+</ol>
