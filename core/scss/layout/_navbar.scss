@@ -559,12 +559,13 @@
   background: currentColor;
   mask-image: none; // the bars below replace the masked hamburger from bootstrap/_navbar
   @include border-radius(var(--border-radius-pill));
-  @include transition(top $navbar-toggler-animation-time $navbar-toggler-animation-time, bottom $navbar-toggler-animation-time $navbar-toggler-animation-time, transform $navbar-toggler-animation-time, opacity 0s $navbar-toggler-animation-time);
+  @include transition(translate $navbar-toggler-animation-time $navbar-toggler-animation-time, transform $navbar-toggler-animation-time, opacity 0s $navbar-toggler-animation-time);
 
   &::before,
   &::after {
     position: absolute;
     inset-inline-start: 0;
+    top: 0;
     display: block;
     width: inherit;
     height: inherit;
@@ -575,25 +576,27 @@
   }
 
   &::before {
-    top: -0.45em;
+    translate: 0 -0.45em;
+    translate: 0 round(-0.45em, 1px);
   }
 
   &::after {
-    bottom: -0.45em;
+    translate: 0 0.45em;
+    translate: 0 round(0.45em, 1px);
   }
 
   .navbar-toggler[aria-expanded='true'] & {
     transform: rotate(45deg);
-    @include transition(top $transition-time, bottom $transition-time, transform $transition-time $transition-time, opacity 0s $transition-time);
+    @include transition(translate $transition-time, transform $transition-time $transition-time, opacity 0s $transition-time);
 
     &::before {
-      top: 0;
       transform: rotate(-90deg);
+      translate: none;
     }
 
     &::after {
-      bottom: 0;
       opacity: 0;
+      translate: none;
     }
   }
 }
