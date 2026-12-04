@@ -26,10 +26,21 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 | Four KPI cards | `col-sm-6 col-lg-3` each |
 | Three equal cards | `col-md-6 col-lg-4` each |
 | Two equal cards | `col-lg-6` each |
-| Main content and a side column | `col-lg-8` and `col-lg-4` |
+| Main content and a summary or context column | `col-lg-8`, then `col-lg-4` |
+| Filters or navigation and the results | `col-lg-3`, then `col-lg-9` |
+| A page with one form of four to eight fields | one `col-lg-8`, at the start |
 | A full-width table or chart | `col-12` |
 
 Keep one pattern per row. A row of four KPI cards followed by a row of two charts reads as a dashboard; cards of five different widths do not.
+
+## The side column
+
+- What controls the content comes before it: filters and navigation are on the left. What sums it up comes after it: a summary, totals, details of the owner are on the right.
+- The split starts at `lg`. Below it the columns stack in source order: filters above the results, the summary below the content. Do not reorder them with `order-*` and do not hide the side column with `d-none`.
+- The side column scrolls with the page. Do not add `sticky-top`: it has no offset, so the card sticks to the very edge of the viewport.
+- Cards that stand side by side as equals (KPIs, charts, lists) are in a `row row-deck row-cards`, so they share one height. A main column next to a side column is two stacks: no `row-deck` there.
+- Navigation between the sections of one area (settings, an inbox, a chat) is not a side column. It is one card split by `.row.g-0`, with the menu in a column with `border-end`.
+- A page with one form does not stretch it over the whole container. Put the card in a `col-lg-8` at the start of the row, so the page title stays where it is on every other page. `container-narrow` is for pages to read, `container-tight` for sign in.
 
 The pieces these pages are built from (card headers, tables, modals, card footers, lists) are in [patterns.md](patterns.md).
 
@@ -96,7 +107,7 @@ Demo: `${site.previewUrl}/index.html`
 </div>
 ```
 
-- `row-deck` makes the cards of one row equally high. Use it on dashboards, not on pages where cards have very different lengths.
+- `row-deck` makes the cards of one row equally high. Use it wherever cards stand side by side as equals, not for a main column next to a side column.
 - Inside a KPI card the value and its change share one baseline; the `me-2` between them is the one place where a margin on a child is the documented pattern.
 
 ## List with a table

@@ -57,7 +57,7 @@ Use `.btn-list.justify-content-end` to push a group of actions to the right, not
 
 ## Between cards
 
-`.row-cards` sets both the horizontal and the vertical gutter to 16px. Add `.row-deck` when cards in one row must have the same height.
+`.row-cards` sets both the horizontal and the vertical gutter to 16px. Add `.row-deck` whenever cards stand side by side as equals, so they share one height.
 
 Incorrect:
 

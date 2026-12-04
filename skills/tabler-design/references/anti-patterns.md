@@ -107,6 +107,13 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | page actions inside the first card | they belong to the page | `.col-auto.ms-auto > .btn-list` in the page header |
 | two or more `btn-primary` in one header or footer | one main action per group | one `btn-primary`, the rest plain `btn` |
 | `d-flex justify-content-between` to build a header row | repeats what the header row pattern does | `.row.g-2.align-items-center` with `.col` and `.col-auto.ms-auto` |
+| a row of equal cards with different heights | the row has a ragged bottom edge | `row row-deck row-cards` |
+| `order-*` or `d-none d-lg-block` on a side column | the visual order leaves the focus order, or a function disappears on phones | source order |
+| `sticky-top` on a side column | it has no offset and sticks to the edge of the viewport | a column that scrolls with the page |
+| filters on the right, or a summary on the left | controls come before the content, a summary after it | filters in a `col-lg-3` first, a summary in a `col-lg-4` last |
+| a side column from `md` (`col-md-3`) | too narrow for a field on a tablet | `col-lg-3` or `col-lg-4` |
+| one form stretched over the whole `container-xl`, or moved to `container-narrow` | fields over 1200px wide, or a page title that jumps between pages | the card in a `col-lg-8` at the start |
+| two cards side by side for a settings menu and its content | that is the layout of filters | one card with `.row.g-0` and `border-end` |
 | columns without a breakpoint (`col-4`, `col-3`) for cards | the cards stay narrow on phones | `col-sm-6 col-lg-3`, `col-md-6 col-lg-4`, `col-lg-6` |
 | every card a different column width | the page loses its rhythm | one column pattern per row |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |

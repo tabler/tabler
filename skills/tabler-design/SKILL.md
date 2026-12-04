@@ -52,7 +52,7 @@ Steps `5` and `6` are rare inside an app page. If you reach for `mb-5` between o
 | Avatar | 40px `avatar` | 32px `avatar-sm` in dense lists, 20px `avatar-xs` inline with text | 48px `avatar-lg`, 80px `avatar-xl` in a profile header |
 | Card | `card`, 20px padding | `card-sm`, 16px: small repeated tiles | `card-md`: one focused card on a page (sign in, checkout). `card-lg`: a document (FAQ, licence, terms) |
 | Modal | 540px | `modal-sm` 380px: a confirmation | `modal-lg` 720px, `modal-xl` 1140px: a form with columns, a table |
-| Page width | `container-xl` | `container-tight` 512px: auth and single-form pages. `container-narrow` 990px: a reading page | `container-fluid`: full-width tools |
+| Page width | `container-xl` | `container-tight` 512px: sign in and other auth pages. `container-narrow` 990px: a reading page | `container-fluid`: full-width tools |
 
 An icon inside a control takes the size from the control. Do not add a size class to an icon in a button.
 

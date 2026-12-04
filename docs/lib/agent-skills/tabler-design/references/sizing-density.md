@@ -136,7 +136,7 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 
 | Class | Width | Use it for |
 | --- | --- | --- |
-| `container-tight` | 512px | sign in, sign up, a single short form |
+| `container-tight` | 512px | sign in, sign up, reset password |
 | `container-narrow` | 990px | a reading page: terms, an article |
 | `container-xl` | 1140px or 1320px | every app page |
 | `container-fluid` | full | a tool that needs the whole screen: a map, a board, a wide table |
