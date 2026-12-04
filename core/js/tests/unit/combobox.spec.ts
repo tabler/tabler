@@ -1201,6 +1201,90 @@ describe('Combobox', () => {
       })
     })
 
+    describe('render', () => {
+      it('should render options with a function and keep the check mark', () => {
+        const option = vi.fn((data: { value: string; label: string }) => `<strong class="custom">${data.label}</strong>`)
+        const { menu } = setupSelect('', '', { render: { option } })
+        const banana = menu.querySelector<HTMLElement>('[data-bs-value="b"]')!
+
+        expect(banana.querySelector('.custom')!.textContent).toBe('Banana')
+        expect(banana.querySelector('.dropdown-item-label')).toBeNull()
+        expect(banana.querySelector('.avatar')).toBeNull()
+        expect(banana.querySelector('.dropdown-item-check')).not.toBeNull()
+        expect(option).toHaveBeenCalledTimes(4)
+      })
+
+      it('should pass the value, label, hint, disabled state and dataset', () => {
+        const option = vi.fn(() => '')
+        setupSelect('', '<option value="x" data-hint="Hint" data-color="red" disabled>Extra</option>', { render: { option } })
+
+        expect(option.mock.calls[0][0]).toMatchObject({ value: 'x', label: 'Extra', hint: 'Hint', disabled: true })
+        expect((option.mock.calls[0][0] as { dataset: DOMStringMap }).dataset.color).toBe('red')
+      })
+
+      it('should sanitize a returned string and keep a returned element as it is', () => {
+        const { menu } = setupSelect('', '', {
+          render: {
+            option: (data: { value: string; label: string }) => {
+              if (data.value === 'a') {
+                return `<img src="x" onerror="alert(1)"><script>alert(1)</script>${data.label}`
+              }
+
+              const element = document.createElement('em')
+              element.setAttribute('onclick', 'void 0')
+              element.textContent = data.label
+              return element
+            },
+          },
+        })
+        const apple = menu.querySelector<HTMLElement>('[data-bs-value="a"]')!
+
+        expect(apple.querySelector('script')).toBeNull()
+        expect(apple.querySelector('img')!.hasAttribute('onerror')).toBe(false)
+        expect(menu.querySelector('[data-bs-value="b"] em')!.hasAttribute('onclick')).toBe(true)
+      })
+
+      it('should search by the plain label, not by the rendered markup', () => {
+        const { menu, combobox } = setupSelect('', '', { render: { option: (data: { label: string }) => `<span>zzz ${data.label}</span>` } })
+        combobox.show()
+        const input = menu.querySelector<HTMLInputElement>('.combobox-search-input')!
+
+        input.value = 'zzz'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.style.display).toBe('none')
+
+        input.value = 'app'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.style.display).toBe('')
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="b"]')!.style.display).toBe('none')
+      })
+
+      it('should render the selected value with a function', () => {
+        const { toggle, combobox } = setupSelect('', '', { render: { value: (data: { label: string }) => `<b>${data.label}!</b>` } })
+        combobox.setValue('b')
+
+        expect(toggle.querySelector('.combobox-value')!.innerHTML).toBe('<b>Banana!</b>')
+        expect(toggle.querySelector('.avatar')).toBeNull()
+      })
+
+      it('should render tags with a function', () => {
+        const { toggle, combobox } = setupSelect('multiple', '', { clearable: true, render: { tag: (data: { value: string }) => `<i>${data.value}</i>` } })
+        combobox.setValue(['a', 'b'])
+        const tags = toggle.querySelectorAll('.combobox-tag')
+
+        expect(tags.length).toBe(2)
+        expect(tags[1].querySelector('i')!.textContent).toBe('b')
+        expect(tags[1].querySelector('.combobox-tag-remove')).not.toBeNull()
+      })
+
+      it('should not read render from a data attribute', () => {
+        const { toggle, combobox } = setupSelect('data-bs-render="{}"')
+        combobox.setValue('a')
+
+        expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Apple')
+      })
+    })
+
     it('should restore the select on dispose', () => {
       const { select, combobox } = setupSelect()
       combobox.dispose()
