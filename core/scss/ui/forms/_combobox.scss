@@ -149,6 +149,31 @@
   color: var(--secondary);
 }
 
+.combobox-clearable {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  .combobox-value {
+    flex: 1;
+  }
+}
+
+.combobox-clear {
+  --btn-close-size: #{$tag-close-size};
+  flex-shrink: 0;
+  padding: 0;
+
+  :disabled > &,
+  .disabled > & {
+    display: none;
+  }
+}
+
+:disabled > .combobox-value .combobox-tag-remove {
+  display: none;
+}
+
 .combobox-placeholder {
   color: var(--combobox-placeholder-color);
 }

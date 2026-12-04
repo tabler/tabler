@@ -552,6 +552,79 @@ describe('Combobox', () => {
     })
   })
 
+  describe('clearable', () => {
+    it('should not add a clear button by default', () => {
+      const { toggle, combobox } = setup()
+      combobox.setValue('a')
+
+      expect(toggle.querySelector('.combobox-clear')).toBeNull()
+    })
+
+    it('should show the clear button only when a value is selected', () => {
+      const { toggle, combobox } = setup('data-bs-clearable="true" data-bs-clear-label="Reset"')
+      const clear = toggle.querySelector<HTMLElement>('.combobox-clear')!
+
+      expect(toggle.classList.contains('combobox-clearable')).toBe(true)
+      expect(clear.title).toBe('Reset')
+      expect(clear.classList.contains('d-none')).toBe(true)
+
+      combobox.setValue('a')
+
+      expect(clear.classList.contains('d-none')).toBe(false)
+    })
+
+    it('should clear the value on click without opening the menu', () => {
+      const { toggle, menu, combobox } = setup('data-bs-clearable="true" data-bs-name="letter"')
+      const listener = vi.fn()
+      combobox.setValue('a')
+      toggle.addEventListener('change.bs.combobox', listener)
+
+      toggle.querySelector<HTMLElement>('.combobox-clear')!.click()
+
+      expect(combobox.getValue()).toBeNull()
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('')
+      expect(menu.classList.contains('show')).toBe(false)
+      expect(listener).toHaveBeenCalledTimes(1)
+    })
+
+    it('should clear the value with clear()', () => {
+      const { combobox } = setup('data-bs-multiple="true"')
+      combobox.setValue(['a', 'b'])
+      combobox.clear()
+
+      expect(combobox.getValue()).toEqual([])
+    })
+
+    it('should clear a single value on Delete and Backspace', () => {
+      const { toggle, combobox } = setup('data-bs-clearable="true"')
+
+      combobox.setValue('a')
+      key(toggle, 'Delete')
+      expect(combobox.getValue()).toBeNull()
+
+      combobox.setValue('b')
+      key(toggle, 'Backspace')
+      expect(combobox.getValue()).toBeNull()
+    })
+
+    it('should keep the value on Delete when not clearable', () => {
+      const { toggle, combobox } = setup()
+      combobox.setValue('a')
+      key(toggle, 'Delete')
+
+      expect(combobox.getValue()).toBe('a')
+    })
+
+    it('should remove the clear button on dispose', () => {
+      const { toggle, combobox } = setup('data-bs-clearable="true"')
+      combobox.dispose()
+
+      expect(toggle.querySelector('.combobox-clear')).toBeNull()
+      expect(toggle.classList.contains('combobox-clearable')).toBe(false)
+    })
+  })
+
   describe('native select', () => {
     const selectMarkup = (attributes = '', extra = ''): string => `
       <form>
@@ -963,6 +1036,39 @@ describe('Combobox', () => {
       combobox.setValue([])
 
       expect(select.selectedOptions.length).toBe(0)
+    })
+
+    it('should remove one tag with its remove button', () => {
+      const { select, toggle, menu, combobox } = setupSelect('multiple data-bs-clearable="true" data-bs-remove-label="Delete"')
+      combobox.setValue(['a', 'b'])
+
+      const remove = toggle.querySelectorAll<HTMLElement>('.combobox-tag-remove')
+      expect(remove.length).toBe(2)
+      expect(remove[0].title).toBe('Delete')
+
+      remove[0].click()
+
+      expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['b'])
+      expect(toggle.querySelectorAll('.combobox-tag').length).toBe(1)
+      expect(menu.classList.contains('show')).toBe(false)
+    })
+
+    it('should not add remove buttons to tags by default', () => {
+      const { toggle, combobox } = setupSelect('multiple')
+      combobox.setValue(['a', 'b'])
+
+      expect(toggle.querySelector('.combobox-tag-remove')).toBeNull()
+    })
+
+    it('should clear a clearable select with the clear button', () => {
+      const { select, toggle, menu, combobox } = setupSelect('data-bs-clearable="true"')
+      combobox.setValue('b')
+
+      toggle.querySelector<HTMLElement>('.combobox-clear')!.click()
+
+      expect(select.selectedOptions.length).toBe(0)
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
+      expect(menu.classList.contains('show')).toBe(false)
     })
 
     it('should restore the select on dispose', () => {

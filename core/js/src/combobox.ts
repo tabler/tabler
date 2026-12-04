@@ -9,7 +9,7 @@ import * as Popper from '@popperjs/core'
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { eventActionOnPlugin, registerPlugin } from './bootstrap/util/component-functions'
+import { eventAction, registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, getNextActiveElement, isDisabled, isRTL, isVisible } from './bootstrap/util/index'
 import { DefaultAllowlist, DefaultIconAllowlist, sanitizeHtml } from './bootstrap/util/sanitizer'
 import type { DelegatedEvent } from './bootstrap/dom/event-handler'
@@ -18,6 +18,8 @@ import type { AllowList, SanitizeFn } from './bootstrap/types'
 type ComponentConfig = {
   allowList: AllowList
   boundary: Popper.Boundary
+  clearable: boolean
+  clearLabel: string
   container: string | HTMLElement | null
   maxItems: number | null
   multiple: boolean
@@ -26,6 +28,7 @@ type ComponentConfig = {
   offset: number[] | string
   placeholder: string
   placement: string | null
+  removeLabel: string
   sanitize: boolean
   sanitizeFn: SanitizeFn | null
   search: boolean | null
@@ -56,6 +59,7 @@ const END_KEY = 'End'
 const ENTER_KEY = 'Enter'
 const SPACE_KEY = ' '
 const BACKSPACE_KEY = 'Backspace'
+const DELETE_KEY = 'Delete'
 
 const EVENT_CHANGE = `change${EVENT_KEY}`
 const EVENT_SHOW = `show${EVENT_KEY}`
@@ -78,6 +82,9 @@ const CLASS_NAME_HAS_TAGS = 'combobox-has-tags'
 const CLASS_NAME_HAS_INDICATOR = 'combobox-has-indicator'
 const CLASS_NAME_TAGS_WRAP = 'combobox-tags-wrap'
 const CLASS_NAME_TAG_MORE = 'combobox-tag-more'
+const CLASS_NAME_TAG_REMOVE = 'combobox-tag-remove'
+const CLASS_NAME_CLEAR = 'combobox-clear'
+const CLASS_NAME_CLEARABLE = 'combobox-clearable'
 const CLASS_NAME_HIDDEN = 'd-none'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
@@ -85,6 +92,7 @@ const DISALLOWED_ATTRIBUTES = ['allowList', 'sanitize', 'sanitizeFn'] as const
 
 const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="combobox"], [data-tblr-toggle="combobox"])'
 const SELECTOR_MENU = '.dropdown-menu'
+const SELECTOR_CLOSE_BUTTON = `.${CLASS_NAME_CLEAR}, .${CLASS_NAME_TAG_REMOVE}`
 const SELECTOR_ITEM = '.dropdown-item:is([data-bs-value], [data-tblr-value])'
 const SELECTOR_LIST_CHILD = '.dropdown-item, .dropdown-header, .dropdown-divider'
 const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled)`
@@ -115,6 +123,8 @@ const nextUid = (): string => {
 const Default: ComponentConfig = {
   allowList: { ...DefaultIconAllowlist, ...DefaultAllowlist, span: ['style'] },
   boundary: 'clippingParents',
+  clearable: false,
+  clearLabel: 'Clear',
   container: null,
   maxItems: null,
   multiple: false,
@@ -123,6 +133,7 @@ const Default: ComponentConfig = {
   offset: [0, 2],
   placeholder: '',
   placement: null,
+  removeLabel: 'Remove',
   sanitize: true,
   sanitizeFn: null,
   search: null,
@@ -134,6 +145,8 @@ const Default: ComponentConfig = {
 const DefaultType: Record<keyof ComponentConfig, string> = {
   allowList: 'object',
   boundary: '(string|element)',
+  clearable: 'boolean',
+  clearLabel: 'string',
   container: '(string|element|null)',
   maxItems: '(number|null)',
   multiple: 'boolean',
@@ -142,6 +155,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   offset: '(array|string)',
   placeholder: 'string',
   placement: '(string|null)',
+  removeLabel: 'string',
   sanitize: 'boolean',
   sanitizeFn: '(null|function)',
   search: '(boolean|null)',
@@ -177,6 +191,7 @@ class Combobox extends BaseComponent {
   _optionByItem: Map<HTMLElement, HTMLOptionElement>
   _isSyncing: boolean
   _resizeObserver: ResizeObserver | null
+  _clear: HTMLElement | null
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -214,6 +229,13 @@ class Combobox extends BaseComponent {
     }
 
     this._menu.classList.add('combobox-menu')
+    this._clear = null
+
+    if (this._config.clearable) {
+      this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
+      this._toggle.classList.add(CLASS_NAME_CLEARABLE)
+      this._toggle.append(this._clear)
+    }
 
     const container = this._config.container ? getElement(this._config.container) : null
     container?.append(this._menu)
@@ -325,6 +347,10 @@ class Combobox extends BaseComponent {
     }
   }
 
+  clear(): void {
+    this.setValue(null)
+  }
+
   getValue(): ComboboxValue {
     const values = this._getSelectedItems().map((item) => getItemValue(item)!)
 
@@ -360,6 +386,9 @@ class Combobox extends BaseComponent {
     EventHandler.off(this._toggle, EVENT_KEY)
     this._searchInput?.removeEventListener('input', this._onSearchInput)
     this._resizeObserver?.disconnect()
+
+    this._clear?.remove()
+    this._toggle.classList.remove(CLASS_NAME_CLEARABLE)
 
     if (this._select) {
       this._select.removeEventListener('change', this._onNativeChange)
@@ -742,9 +771,28 @@ class Combobox extends BaseComponent {
       this._select.addEventListener('change', this._onNativeChange)
       this._select.addEventListener('focus', this._onNativeFocus)
       this._form?.addEventListener('reset', this._onFormReset)
-
-      EventHandler.on(this._toggle, EVENT_CLICK, () => this.toggle())
     }
+
+    EventHandler.on(this._toggle, EVENT_CLICK, (event: MouseEvent) => {
+      const target = event.target as HTMLElement
+      const remove = target.closest<HTMLElement>(`.${CLASS_NAME_TAG_REMOVE}`)
+
+      if (target.closest(SELECTOR_CLOSE_BUTTON)) {
+        event.preventDefault()
+
+        if (remove) {
+          this._removeValue(remove.dataset.bsValue!)
+        } else {
+          this.clear()
+        }
+
+        return
+      }
+
+      if (this._select) {
+        this.toggle()
+      }
+    })
   }
 
   _onOutsideClick = (event: MouseEvent): void => {
@@ -877,8 +925,17 @@ class Combobox extends BaseComponent {
     return nodes
   }
 
+  _createCloseButton(className: string, title: string): HTMLElement {
+    const button = Object.assign(document.createElement('span'), { className: `btn-close ${className}`, title })
+
+    button.setAttribute('aria-hidden', 'true')
+    return button
+  }
+
   _updateToggleText(): void {
     const selectedItems = this._getSelectedItems()
+
+    this._clear?.classList.toggle(CLASS_NAME_HIDDEN, selectedItems.length === 0)
 
     if (selectedItems.length === 0) {
       this._showPlaceholder()
@@ -970,6 +1027,14 @@ class Combobox extends BaseComponent {
     const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
 
     tag.append(...this._labelNodes(item))
+
+    if (this._config.clearable) {
+      const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, this._config.removeLabel)
+
+      remove.dataset.bsValue = getItemValue(item)
+      tag.append(remove)
+    }
+
     return tag
   }
 
@@ -1071,6 +1136,12 @@ class Combobox extends BaseComponent {
       return
     }
 
+    if ((key === BACKSPACE_KEY || key === DELETE_KEY) && this._config.clearable && !this._config.multiple) {
+      event.preventDefault()
+      this.clear()
+      return
+    }
+
     if (this._searchInput && key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !this._isShown()) {
       event.preventDefault()
       this.show()
@@ -1165,7 +1236,15 @@ class Combobox extends BaseComponent {
  */
 
 // js-docs-start combobox-init
-eventActionOnPlugin(Combobox, EVENT_CLICK_DATA_API, `${SELECTOR_DATA_TOGGLE}:not(select)`, 'toggle')
+eventAction(`${EVENT_CLICK_DATA_API}.${NAME}`, `${SELECTOR_DATA_TOGGLE}:not(select)`, ({ targets, event }) => {
+  if ((event.target as Element).closest(SELECTOR_CLOSE_BUTTON)) {
+    return
+  }
+
+  for (const target of targets) {
+    ;(Combobox.getOrCreateInstance(target) as Combobox).toggle()
+  }
+})
 registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end combobox-init
 
