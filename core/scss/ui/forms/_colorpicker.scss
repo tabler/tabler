@@ -79,7 +79,8 @@ Color picker
 // keeps its height and needs no spacing utility
 .btn .colorpicker-preview {
   --colorpicker-swatch-size: var(--btn-icon-size);
-  margin: 0 calc(var(--btn-padding-x) / 2) 0 calc(var(--btn-padding-x) / -4);
+  margin-block: 0;
+  margin-inline: calc(var(--btn-padding-x) / -4) calc(var(--btn-padding-x) / 2);
   vertical-align: bottom;
 }
 
@@ -141,7 +142,9 @@ Color picker
   height: var(--colorpicker-area-height);
   touch-action: none;
   cursor: crosshair;
-  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(calc(var(--colorpicker-hue) * 1deg) 100% 50%);
+
+  /* rtl:ignore */
+  background: linear-gradient(to top, #000, transparent), linear-gradient(dir-flip(90deg), #fff, transparent), hsl(calc(var(--colorpicker-hue) * 1deg) 100% 50%);
   @include border-radius(var(--colorpicker-swatch-border-radius));
 }
 
@@ -157,7 +160,7 @@ Color picker
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
 
   /* rtl:ignore */
-  translate: calc(var(--dir) * -50%) -50%;
+  translate: dir-flip(-50%) -50%;
   @include focus-ring-transition();
 
   &:focus-visible {
