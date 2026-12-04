@@ -117,11 +117,11 @@
 }
 .carousel-control-prev {
   inset-inline-start: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(90deg, color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
+  background-image: if(sass($enable-gradients): linear-gradient(dir-flip(90deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)) #{'/*rtl:ignore*/'}; else: null);
 }
 .carousel-control-next {
   inset-inline-end: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(270deg, color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
+  background-image: if(sass($enable-gradients): linear-gradient(dir-flip(270deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)) #{'/*rtl:ignore*/'}; else: null);
 }
 
 // Icons for within
@@ -132,13 +132,16 @@
   height: $carousel-control-icon-width;
   background-color: currentColor;
   @include mask-icon($size: 100% 100%, $position: 50%);
+
+  /* rtl:ignore */
+  scale: var(--dir) 1;
 }
 
 .carousel-control-prev-icon {
-  mask-image: escape-svg($carousel-control-prev-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-next-icon-bg) + '*/'};
+  mask-image: escape-svg($carousel-control-prev-icon-bg);
 }
 .carousel-control-next-icon {
-  mask-image: escape-svg($carousel-control-next-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-prev-icon-bg) + '*/'};
+  mask-image: escape-svg($carousel-control-next-icon-bg);
 }
 
 // Optional indicator pips/controls
