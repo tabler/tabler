@@ -18,7 +18,7 @@ const cardId = `system-status-${id}`
   <div class="card-header">
     <h3 class="card-title">System status</h3>
     <div class="card-actions">
-      <span class="status status-green" data-status>
+      <span class="badge badge-pill badge-lg bg-green-lt" data-status>
         <span class="status-dot status-dot-animated"></span>
         <span data-status-label>All systems operational</span>
       </span>
@@ -103,7 +103,7 @@ const cardId = `system-status-${id}`
       })
 
       if (!allOperational) {
-        card.querySelector('[data-status]').classList.replace('status-green', 'status-yellow')
+        card.querySelector('[data-status]').classList.replace('bg-green-lt', 'bg-yellow-lt')
         card.querySelector('[data-status-label]').textContent = 'Some systems affected'
       }
     }

@@ -7,6 +7,7 @@
 // with `@extend`, which only reaches modules upstream of this one.
 //
 // Removed in 2.0, together with this file and `_deprecated-props.scss`.
+@use 'sass:list';
 @use 'sass:map';
 @use 'sass:meta';
 @use 'config' as *;
@@ -101,10 +102,70 @@
     padding: 0;
   }
 
-  // deprecated(2.0): `--tblr-status-color-rgb`, use `--tblr-status-color`
+  // The `.status` label is deprecated, use `.badge.badge-pill.badge-lg` with a
+  // `.bg-{color}-lt` color instead, and `.status-lite` is deprecated, use
+  // `.badge-lite` (from `ui/_status.scss`). `.status-dot`, `.status-indicator`
+  // and the `.status-{color}` colors are not deprecated.
   .status {
+    --status-height: #{$status-height};
+    // `--status-color` is not set here: this rule loads after `.status-{color}`
+    // and would override it, so the default goes into each `var()` instead.
+    --status-text-color: var(--status-color, #{$text-secondary});
+    --status-padding-y: #{$status-padding-y};
+    --status-padding-x: #{$status-padding-x};
+    --status-gap: #{$status-gap};
+    // deprecated(2.0): `--tblr-status-color-rgb`, use `--tblr-status-color`
     --status-color-rgb: #{deprecated-rgb-triplet($text-secondary)};
+
+    display: inline-flex;
+    gap: var(--status-gap);
+    align-items: center;
+    height: var(--status-height);
+    padding: var(--status-padding-y) var(--status-padding-x);
+    margin: 0;
+    font-size: $font-size-base;
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+    color: var(--status-text-color);
+    text-transform: none;
+    letter-spacing: normal;
+    background: color-transparent(var(--status-color, #{$text-secondary}), 0.1);
+    @include border-radius(var(--border-radius-pill));
+
+    .status-dot {
+      background: var(--status-color, #{$text-secondary});
+    }
+
+    .icon {
+      font-size: $status-icon-size;
+    }
   }
+
+  .status-lite {
+    color: var(--body-color) !important;
+    background: transparent !important;
+    border: var(--border-width) var(--border-style) var(--border-color) !important;
+  }
+
+  $status-label-shaded-selectors: ();
+
+  @each $name, $color in map.merge($theme-colors, $social-colors) {
+    @if map.has-key($theme-colors, $name) and not has-runtime-text-shade($name) {
+      .status.status-#{$name} {
+        --status-text-color: var(--#{$name}-text);
+      }
+    }
+
+    @if has-runtime-text-shade($name) {
+      $status-label-shaded-selectors: list.append($status-label-shaded-selectors, '.status.status-#{$name}', $separator: comma);
+    }
+  }
+
+  #{$status-label-shaded-selectors} {
+    --status-text-color: #{text-shade-css(var(--status-color))};
+  }
+
+  // deprecated(2.0): `--tblr-status-color-rgb`, use `--tblr-status-color`
 
   @each $name, $color in map.merge($theme-colors, $social-colors) {
     @if meta.type-of($color) == 'color' {

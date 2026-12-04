@@ -42,56 +42,17 @@
 }
 
 //
-// Status
+// Status colors, read by `.status-dot` and `.status-indicator`.
+// The `.status` label itself is deprecated, use a badge instead
+// (see `_deprecated.scss`).
 //
-.status {
-  // scss-docs-start status-css-vars
-  --status-height: #{$status-height};
-  --status-color: #{$text-secondary};
-  --status-text-color: var(--status-color);
-  --status-padding-y: #{$status-padding-y};
-  --status-padding-x: #{$status-padding-x};
-  --status-gap: #{$status-gap};
-  // scss-docs-end status-css-vars
-
-  display: inline-flex;
-  gap: var(--status-gap);
-  align-items: center;
-  height: var(--status-height);
-  padding: var(--status-padding-y) var(--status-padding-x);
-  margin: 0;
-  font-size: $font-size-base;
-  font-weight: var(--font-weight-medium);
-  line-height: 1;
-  color: var(--status-text-color);
-  text-transform: none;
-  letter-spacing: normal;
-  background: color-transparent(var(--status-color), 0.1);
-  @include border-radius(var(--border-radius-pill));
-
-  .status-dot {
-    background: var(--status-color);
-  }
-
-  .icon {
-    font-size: $status-icon-size;
-  }
-}
-
-.status-lite {
-  color: var(--body-color) !important;
-  background: transparent !important;
-  border: var(--border-width) var(--border-style) var(--border-color) !important;
-}
-
+// deprecated(2.0): `$status-shaded-selectors` listed the `.status-{color}`
+// classes whose label text is shaded at runtime. Nothing reads it any more.
 $status-shaded-selectors: ();
 
 @each $name, $color in map.merge($theme-colors, $social-colors) {
   .status-#{$name} {
     --status-color: var(--#{$name});
-    @if map.has-key($theme-colors, $name) and not has-runtime-text-shade($name) {
-      --status-text-color: var(--#{$name}-text);
-    }
   }
 
   @if has-runtime-text-shade($name) {
@@ -99,16 +60,14 @@ $status-shaded-selectors: ();
   }
 }
 
-#{$status-shaded-selectors} {
-  --status-text-color: #{text-shade-css(var(--status-color))};
-}
-
 //
 // Status dot
 //
 .status-dot {
+  // scss-docs-start status-dot-css-vars
   --status-dot-color: var(--status-color, #{$text-secondary});
   --status-size: #{$status-dot-size};
+  // scss-docs-end status-dot-css-vars
   position: relative;
   display: inline-block;
   width: var(--status-size);

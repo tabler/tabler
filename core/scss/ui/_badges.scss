@@ -42,6 +42,11 @@
     font-size: var(--badge-icon-size);
     stroke-width: 2;
   }
+
+  // A status dot takes the badge's text color, unless it has a color of its own
+  .status-dot {
+    --status-dot-color: var(--status-color, currentColor);
+  }
 }
 
 .badge:empty,
@@ -62,6 +67,15 @@
 .badge-outline {
   background-color: transparent;
   border: var(--border-width) var(--border-style) currentColor;
+}
+
+//
+// Lite badge, a neutral label with a border, usually holding a colored status dot
+//
+.badge-lite {
+  color: var(--body-color);
+  background-color: transparent;
+  border-color: var(--border-color);
 }
 
 //
