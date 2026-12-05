@@ -48,7 +48,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
 | an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text; an empty badge is right only on an icon in a navbar `nav-link` and for presence on an avatar |
-| a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `text-green d-inline-flex align-items-center lh-1` |
+| a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `text-success d-inline-flex align-items-center lh-1` |
 | a bare `<h2>` or `.page-section-title` between groups of cards | as large as the page title, so the page has two titles | `h2.subheader.mb-0` in a `col-12` of the same `.row-cards` |
 | a section heading above the only group of a page, or above a single card | repeats the page title or the card title | no heading |
 | an `hr` or `hr-text` between groups of cards | a line on top of the distance that already separates them | the heading and 32px |
@@ -180,6 +180,15 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | green, yellow and red bars for the progress of tasks | colour without a rule | primary; `bg-yellow` from 90% and `bg-red` at 100% only for a limit |
 | `progress-bar-striped progress-bar-animated` | decoration; the changing width already shows movement | a plain bar, or `progress-bar-indeterminate` |
 | a separate bar for each part of one total | the parts cannot be compared with the whole | one `progress progress-separated` with a legend |
+| a KPI trend inside the `card-body`, or a chart with axes in a small KPI card | the trend floats in padding; axes do not fit 40px | the trend outside the body with `chart-sm`; axes in their own card |
+| the legend of the chart library | another font and another layout than the page | `legend-list mb-3` above the chart |
+| a legend for a single series | it repeats the card title | no legend |
+| a legend under the chart or pushed to the end | the series are named after they are read | `legend-list mb-3` under the title, at the start |
+| a donut with six or more parts | thin slices cannot be compared | horizontal bars sorted from the largest |
+| green and red for series without meaning | they read as good and bad | `primary`, `gray-400` for the previous period, the palette for categories |
+| `text-green`, `text-red` or `text-muted` for a trend | palette names instead of meaning | `text-success`, `text-danger`, `text-secondary` |
+| an `aria-label` on a chart that only names it | a screen reader learns nothing from the chart | the name and the conclusion |
+| empty axes when a period has no data | it looks like a chart of zeros | "No data for this period" in the chart area |
 | a full bar with "100%" for a finished task | looks like a task that still runs | `badge bg-success-lt` "Done" |
 | `aria-label="38% Complete"` with the same text in a `visually-hidden` span | read twice, and never says what is measured | `aria-label="Storage used"` and `aria-valuenow` |
 | a progress bar with "Step 2 of 4" in the footer of a wizard | the progress sits next to the buttons, away from the title | `progress-steps` beside the step count, above the title |

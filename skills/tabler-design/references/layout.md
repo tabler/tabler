@@ -87,7 +87,7 @@ Demo: `https://preview.tabler.io/index.html`
             <div class="d-flex align-items-baseline">
               <div class="h1 mb-0 me-2">75,782</div>
               <div class="me-auto">
-                <span class="text-green d-inline-flex align-items-center lh-1">2%</span>
+                <span class="text-success d-inline-flex align-items-center lh-1"><span class="visually-hidden">Increased by </span>2%</span>
               </div>
             </div>
             <div class="text-secondary mt-2">24,635 more than last month</div>

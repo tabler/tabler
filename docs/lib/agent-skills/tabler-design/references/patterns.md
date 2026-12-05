@@ -284,6 +284,32 @@ A footer closes a form (the submit row), a list (pagination, a link to the full 
 - Two equal actions of a tile in a grid (a person, a contact: "Email" and "Profile") are `card-btn` links in a `d-flex` after the body. Everywhere else the footer holds a `.btn-list`.
 - The one button of a card with content (not a form) goes in the `.card-body`, under the text, not in a footer. A `w-100` button in a footer is only for a narrow pricing card.
 
+## Charts in a card
+
+```html
+<div class="card">
+  <div class="card-body">
+    <h3 class="card-title">Revenue</h3>
+    <div class="legend-list mb-3">
+      <span class="legend legend-primary"><span class="legend-dot"></span>Revenue</span>
+      <span class="legend legend-secondary"><span class="legend-dot"></span>Last year</span>
+    </div>
+    <div id="chart-revenue" class="chart-lg" role="img" aria-label="Revenue, up 8% on last year"></div>
+  </div>
+</div>
+```
+
+- A trend under the value of a KPI card has no axes. It stands outside the `card-body`, as the last child of the card, edge to edge, with `chart-sm`. A chart with axes needs its own card; it does not go into a small KPI card.
+- A chart with axes stands in the `card-body` after the `card-title`.
+- The legend is the Tabler `legend-list` in HTML, under the title and above the chart, aligned to the start: `legend-list mb-3`. Turn off the legend of the chart library.
+- A chart with one series has no legend: the card title names it.
+- A chart of parts of a whole is a donut in a `row align-items-center`: the donut in a `col-auto`, a `legend-list legend-list-vertical` with a `legend-value` per part in a `col`.
+- A donut shows two to five parts. Six or more are a list of horizontal bars, sorted from the largest.
+- One series is `primary`. The same series for the previous period is `gray-400`. Categories take the palette colours in a fixed order. Green and red only when they mean good and bad.
+- The period of a small KPI card is a text `dropdown-toggle text-secondary` at the end of the `subheader` row, with an `aria-label`. A chart card with a header uses a `nav-segmented nav-sm` in `.card-actions`.
+- Every chart has `role="img"` and an `aria-label` with its name and its conclusion ("Revenue, up 8% in the last 7 days"). The key number also stands as text in the card.
+- A period without data shows "No data for this period" in `text-secondary`, centred in the area of the chart and at its height, with no legend. No empty axes and no full empty state.
+
 ## Card variants
 
 A card is the plain `card` with its border and the surface background. The modifiers below are the only ones an app page uses.
