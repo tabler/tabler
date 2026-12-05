@@ -125,10 +125,34 @@ When a page has two or more groups of cards, each group starts with a full-width
 - Heading levels: the page title is the `h1`, a section heading an `h2`, a card title under it an `h3`. On a page without sections the card title is the `h2`. The look does not change.
 - Do not use `.page-section-title` here: it has the size and weight of the page title. Do not use a bare `<h2>`.
 
-## Switching the view inside a card
+## Tabs and segmented controls
 
-- The same data in another range or view (day, week, month; chart or table): a `nav nav-segmented nav-sm` in `.card-actions`, next to the card title.
-- Different content per tab (profile, activity, files): `nav nav-tabs card-header-tabs` in the `.card-header`.
+Four controls let the user pick one of a few things. Choose by what the choice changes:
+
+| The choice changes | Control |
+| --- | --- |
+| The content: profile, activity, files | `nav nav-tabs card-header-tabs` in the `.card-header` |
+| How the same data is shown: day, week, month; chart or table | `nav nav-segmented nav-sm` in `.card-actions`, next to the card title |
+| A value of a form | `form-selectgroup` |
+
+`btn-group` is never a control for a choice.
+
+Tabs:
+
+- One style: `nav nav-tabs card-header-tabs`. No `nav-pills` and no `nav-underline` in a card.
+- The tabs replace the card title: the header holds only the tabs.
+- Two to five tabs. More means a side menu inside the card, as in the settings layout.
+- A tab is text only: a noun in sentence case, one or two words. No icon.
+- Tabs always belong to one card and stand at its top. They never switch the whole page: separate views of a page are separate pages in the navigation. No `nav-tabs-bottom`.
+- A header with tabs has no `.card-actions` and no tab pushed to the end with `ms-auto`. An action stands in the content of the tab it belongs to.
+- Do not show a tab the user cannot open. No `disabled` tab.
+- A table in a tab stands in the `.tab-pane` outside `.card-body`, edge to edge, the same as in any card: `.table-responsive` with a `.table.card-table`.
+
+Segmented controls:
+
+- Two to four options, one word each. More options are a `form-select form-select-sm`.
+- `nav-sm` in a card header, the default size in the content. `w-100` only in a narrow container.
+- Options with only an icon are for a view switch (list, grid), each with an `aria-label` and a `title`. Everything else has a text.
 
 ## A list of settings with switches
 
@@ -282,6 +306,42 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 </div>
 ```
 
+## Offcanvas
+
+- An offcanvas is for content beside which the page should stay visible: filters, the preview of a row. A decision or a short form is a modal. A long form gets its own page.
+- Content of the page opens from the end: `offcanvas-end`. `offcanvas-start` is only for navigation. No `offcanvas-top` and no `offcanvas-bottom` in an app.
+- Every panel is floating: `offcanvas offcanvas-end offcanvas-floating`. It stands off the edges and has rounded corners.
+- Two widths: the default 400px, and `offcanvas-narrow` (320px) for a panel that holds only controls, such as filters. No `w-50` and no custom width.
+- A panel always has an `.offcanvas-header` with an `h2.offcanvas-title` that names the thing ("INV-001401", "Filters") and a `btn-close`.
+- Buttons are in an `.offcanvas-footer`, in a `.btn-list.justify-content-end`, the primary one last, the same as in a modal. Not full width and not at the end of the body.
+- Fields stand directly in the `.offcanvas-body`. A section starts with an `h3.subheader.mb-3`, and every section after the first adds `mt-4`. No cards in a panel.
+- A panel keeps its backdrop. No `data-bs-backdrop="false"`.
+- Filters in a panel apply on "Apply": "Clear" and "Apply" are in the footer and the panel closes after applying. Filters in a card header still apply at once.
+- The preview of a row shows facts only: a `datagrid` in one column, and one action in the footer that leads to the full page ("Open invoice"). Editing happens on the page or in a modal.
+- Above a panel only a confirmation modal may open. No second panel, and no form in a modal over a panel.
+- Below `lg` a column of filters becomes a panel: `offcanvas-lg offcanvas-end offcanvas-floating`, opened by a "Filters" button in the page header.
+
+```html
+<div class="offcanvas offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" role="dialog" id="filters" aria-labelledby="filters-title">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title" id="filters-title">Filters</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="mb-3">
+      <label class="form-label" for="filter-status">Status</label>
+      <select class="form-select" id="filter-status">…</select>
+    </div>
+  </div>
+  <div class="offcanvas-footer">
+    <div class="btn-list justify-content-end">
+      <button type="button" class="btn">Clear</button>
+      <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+  </div>
+</div>
+```
+
 ## Alerts
 
 - There are three types: `alert-danger` (something does not work), `alert-warning` (something will stop working soon) and `alert-info` (worth knowing). No `alert-success`: a success is a toast. No palette colours.
@@ -303,6 +363,31 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
   <div class="alert-icon"><!-- alert-triangle icon --></div>
   Your trial ends in 3 days.
   <a href="#" class="alert-action">Add payment method</a>
+</div>
+```
+
+## Toasts
+
+- A toast confirms an action whose result is not visible on the screen: settings saved, an invoice sent, an export started. A new row in a table, a changed badge or a flipped switch needs no toast.
+- A toast never carries an error. It disappears, and an error has to stay: use an alert or the `invalid-feedback` of the field.
+- A toast is a `.toast-body` with one phrase and a `btn-close`, in one `d-flex` row. No `.toast-header`.
+- The text is the thing and what happened to it, at most four words, without a full stop: "Invoice sent", "Settings saved". No "successfully".
+- A toast is neutral: no `toast-success` or another colour class, and no icon.
+- Toasts stand in a `.toast-container.position-fixed.bottom-0.end-0.p-3`. At most three at a time, the newest at the bottom.
+- A toast hides by itself after the default 5 seconds and always has a `btn-close` too. No `data-bs-autohide="false"`.
+- At most one action, a plain link after the text: "Undo" after an action that can be reversed (archive, move). Deleting still goes through a confirmation.
+- A toast keeps the default width. No `w-auto` and no custom width.
+- A toast with a `.toast-header` (avatar, name, time) is only for a live event from a person: a new message, a mention. It may stay until it is closed. The lasting record is in the notifications menu.
+- `role="status" aria-live="polite" aria-atomic="true"`. Never `role="alert"`.
+
+```html
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div class="toast" role="status" aria-live="polite" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">Invoice archived <a href="#" class="ms-2">Undo</a></div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
 </div>
 ```
 

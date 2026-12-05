@@ -184,6 +184,29 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | "Error!" or "An error occurred!" | says nothing about what to do | what happened and what to do, with a full stop |
 | an alert that sums up field errors ("Fix 1 error") | repeats what the fields already show | `invalid-feedback` at the field |
 | a full-width alert above a form that sits in a `col-lg-8` | wider than the thing it is about | the alert in the same column |
+| a toast for an error | it is gone before the user can act on it | an alert, or `invalid-feedback` at the field |
+| a toast after every action ("Notifications turned on") | repeats what the screen already shows | no toast when the result is visible |
+| `toast-success`, or a coloured icon in a toast | a toast is always good news, so the colour says nothing | a neutral toast |
+| a `.toast-header` with the app name above "Settings saved" | two rows for three words | a `.toast-body` alone |
+| "Your invoice has been successfully sent to the client." | too long to read in five seconds | "Invoice sent" |
+| `data-bs-autohide="false"` on a confirmation | the user has to close what needs no answer | the default 5 seconds |
+| five toasts stacked | they cover the page | at most three |
+| an offcanvas without `offcanvas-floating` | two panel styles in one app | `offcanvas offcanvas-end offcanvas-floating` |
+| `offcanvas-start` for filters or details, or `offcanvas-bottom` in an app | the start side belongs to navigation | `offcanvas-end` |
+| a panel without a header, with a `btn-close` floating over the content | nothing names what is open | `.offcanvas-header` with a title and the `btn-close` |
+| buttons at the end of the `.offcanvas-body`, or full-width buttons in a panel | they scroll away, or look like a phone sheet | `.offcanvas-footer` with a `.btn-list.justify-content-end` |
+| cards inside an offcanvas | a frame inside a frame | fields in the body, sections with `h3.subheader` |
+| a form for editing in the preview panel of a row | the preview turns into a second page | facts in a `datagrid` and a link to the page |
+| a panel that opens another panel | the user loses track of the layers | one panel; only a confirmation modal above it |
+| a column of filters above the table on a phone | the table starts below the fold | `offcanvas-lg`, opened by a "Filters" button |
+| a `btn-group` of three buttons as a view switch | buttons do things; a switch shows a state | `nav nav-segmented` |
+| `nav-pills` or `nav-underline` for the tabs of a card | a second tab style | `nav nav-tabs card-header-tabs` |
+| a card title above the tabs | two header rows for one card | the tabs alone |
+| six or more tabs | they wrap into two rows | a side menu inside the card |
+| icons in tabs | the tabs get wider and no clearer | text |
+| a button or an `ms-auto` tab at the end of the tab row | reads as one more tab | the action inside the tab content |
+| a `disabled` tab | a door that does not open | leave the tab out |
+| a `nav-segmented` with seven options | does not fit in a card header | `form-select form-select-sm` |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else

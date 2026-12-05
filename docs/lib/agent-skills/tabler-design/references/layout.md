@@ -36,7 +36,7 @@ Keep one pattern per row. A row of four KPI cards followed by a row of two chart
 ## The side column
 
 - What controls the content comes before it: filters and navigation are on the left. What sums it up comes after it: a summary, totals, details of the owner are on the right.
-- The split starts at `lg`. Below it the columns stack in source order: filters above the results, the summary below the content. Do not reorder them with `order-*` and do not hide the side column with `d-none`.
+- The split starts at `lg`. Below it a summary column stacks under the content, in source order. A column of filters becomes an offcanvas below `lg` (`offcanvas-lg`, see [patterns.md](patterns.md)), so the results stay at the top. Do not reorder columns with `order-*` and do not hide a side column with `d-none`.
 - The side column scrolls with the page. Do not add `sticky-top`: it has no offset, so the card sticks to the very edge of the viewport.
 - Cards that stand side by side as equals (KPIs, charts, lists) are in a `row row-deck row-cards`, so they share one height. A main column next to a side column is two stacks: no `row-deck` there.
 - Navigation between the sections of one area (settings, an inbox, a chat) is not a side column. It is one card split by `.row.g-0`, with the menu in a column with `border-end`.
