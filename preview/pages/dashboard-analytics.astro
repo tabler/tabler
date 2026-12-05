@@ -179,7 +179,7 @@ const lists: Record<string, TopListItem[]> = {
 ---
 
 <DefaultLayout title="Web Analytics" description="Traffic, caching and performance of your sites over the last 24 hours." pageMenu="dashboards.analytics" pageLibs={['apexcharts']}>
-  <div class="row row-cards">
+  <div class="row row-deck row-cards">
     {
       stats.map((stat) => (
         <div class="col-sm-6 col-lg-4 col-xl-2">
@@ -198,7 +198,7 @@ const lists: Record<string, TopListItem[]> = {
     }
 
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Requests over time">
           <div class="card-actions d-flex align-items-center gap-2">
             <label for="requests-group-by" class="form-label mb-0 text-secondary">Group by</label>
@@ -216,7 +216,7 @@ const lists: Record<string, TopListItem[]> = {
       </Card>
     </div>
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Data transfer">
           <div class="card-actions d-flex align-items-center gap-2">
             <label for="transfer-group-by" class="form-label mb-0 text-secondary">Group by</label>
@@ -235,7 +235,7 @@ const lists: Record<string, TopListItem[]> = {
     </div>
 
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Requests by status code" />
         <CardBody>
           <LegendList class="mb-3">
@@ -246,7 +246,7 @@ const lists: Record<string, TopListItem[]> = {
       </Card>
     </div>
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Requests by cache status" />
         <CardBody>
           <LegendList class="mb-3">
@@ -258,7 +258,7 @@ const lists: Record<string, TopListItem[]> = {
     </div>
 
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Edge TTFB percentiles" />
         <CardBody>
           <LegendList class="mb-3">
@@ -269,7 +269,7 @@ const lists: Record<string, TopListItem[]> = {
       </Card>
     </div>
     <div class="col-lg-6">
-      <TopList title="Top paths" items={lists['Top paths'] ?? []} class="h-100" />
+      <TopList title="Top paths" items={lists['Top paths'] ?? []} />
     </div>
 
     {
@@ -277,7 +277,7 @@ const lists: Record<string, TopListItem[]> = {
         .filter(([title]) => title !== 'Top paths')
         .map(([title, items]) => (
           <div class="col-lg-6">
-            <TopList title={title} items={items} class="h-100" />
+            <TopList title={title} items={items} />
           </div>
         ))
     }
