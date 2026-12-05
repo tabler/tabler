@@ -224,13 +224,6 @@ jobs:
               $new + {id: $old.id, changed: ($old.body != $new.body)}]
           ' result.json > inline.json
 
-          jq --arg sha "$HEAD_SHA" '{
-            commit_id: $sha,
-            event: "COMMENT",
-            body: "Claude quality check: see the comments on the changed lines.",
-            comments: [.[] | select(.id == null) | {path, line, side, body}]
-          }' inline.json > review.json
-
           jq -c '.[] | select(.id != null and .changed)' inline.json > updates.jsonl
           while read -r update; do
             jq '{body}' <<< "$update" |
@@ -238,13 +231,18 @@ jobs:
               echo "::warning::Could not update an inline comment"
           done < updates.jsonl
 
-          if [ "$(jq '.comments | length' review.json)" -gt 0 ]; then
-            if ! gh api --method POST "repos/$REPO/pulls/$PR_NUMBER/reviews" --input review.json --silent; then
-              echo "::warning::Could not post inline comments, adding all findings to the summary"
-              jq '.findings |= map(.inline = false)' result.json > fallback.json
-              mv fallback.json result.json
+          jq -c --arg sha "$HEAD_SHA" '.[] | select(.id == null) | {commit_id: $sha, path, line, side, body}' inline.json > new.jsonl
+          : > failed.jsonl
+          while read -r comment; do
+            if ! gh api --method POST "repos/$REPO/pulls/$PR_NUMBER/comments" --input - --silent <<< "$comment"; then
+              echo "::warning::Could not post an inline comment, adding it to the summary"
+              printf '%s\n' "$comment" >> failed.jsonl
             fi
-          fi
+          done < new.jsonl
+          jq --slurpfile failed failed.jsonl '
+            .findings |= map(. as $f | if any($failed[]; .path == $f.file and .line == $f.line) then .inline = false else . end)
+          ' result.json > fallback.json
+          mv fallback.json result.json
 
           if [ "$(jq '.complete' result.json)" = "true" ]; then
             jq -r --slurpfile current inline.json --slurpfile all comments.json '
