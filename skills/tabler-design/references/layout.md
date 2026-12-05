@@ -14,6 +14,19 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 - Several facts under the title (client, date, amount) are a `ul.list-inline.list-inline-dots.text-secondary.mt-1.mb-0`. One sentence of description stays a `div.text-secondary.mt-1`.
 - The status of the thing the page is about is a `badge bg-*-lt ms-2` inside the `h1.page-title`, right after the name.
 - A detail page has a breadcrumb above the title, in a `div.mb-1` before the row. Top-level pages have none: the navigation shows where the user is. Do not put a breadcrumb in the actions column, and do not use a "back" link instead.
+- The breadcrumb lists only the parents of the page, starting at the section in the navigation: no "Home", no app name, no item for the current page, which is the title under it. At most three items. It is a `nav aria-label="Breadcrumb"` with an `ol.breadcrumb.breadcrumb-muted` and the default "/" divider: no `breadcrumb-arrows`, `breadcrumb-dots` or `breadcrumb-bullets`.
+
+```html
+<div class="mb-1">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb breadcrumb-muted">
+      <li class="breadcrumb-item"><a href="/billing">Billing</a></li>
+      <li class="breadcrumb-item"><a href="/billing/invoices">Invoices</a></li>
+    </ol>
+  </nav>
+</div>
+```
+
 - A search over the whole page, when the page is a grid of cards and not one card, goes in the `.btn-list` of the page header, before the primary button: a default-size `.input-icon`. When the page is one card with a table, the search is in the card header.
 - The page header has no tabs. Views of the same thing are a card with `card-header-tabs` in the page body.
 - `.page-body` holds one `.container-xl`, and in it one `.row.row-cards`, or a single card.

@@ -398,6 +398,35 @@ A card is the plain `card` with its border and the surface background. The modif
 </div>
 ```
 
+## Accordions
+
+- An accordion is for content that is read one piece at a time and can be skipped: an FAQ, help, rarely used "Advanced options". Not for the main content of a page, and not for fields that have to be filled in.
+- In a card it is an `accordion-flush` placed directly in `.card`, outside `.card-body`, like a `list-group-flush`. Outside a card it is the default `accordion`. No `accordion-tabs` and no `accordion-inverted`.
+- The toggle is the default chevron at the end of the row. No `accordion-button-toggle-plus`, and no `accordion-button-icon` before the title: text only, as in tabs.
+- Items open independently: no `data-bs-parent`. The reader can compare two answers, and the page does not jump when an item above closes.
+- All items start closed. Only the item a link points to (an anchor) starts open.
+- `accordion-header` is a heading at the level of the outline (`h3` in a card with an `h2` title) with a `button` that has `aria-expanded` and `aria-controls`. Not `details` and `summary`: a summary is not a heading, so screen reader users cannot jump between the questions.
+- An FAQ page is a `row-cards` with one card per group of questions: the group name in the `card-header`, an `accordion-flush` under it. No numbered sections.
+
+```html
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Billing</h2></div>
+  <div class="accordion accordion-flush" id="faq-billing">
+    <div class="accordion-item">
+      <h3 class="accordion-header">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-billing-1" aria-expanded="false" aria-controls="faq-billing-1">
+          How do I change my plan?
+          <span class="accordion-button-toggle"><!-- chevron-down icon --></span>
+        </button>
+      </h3>
+      <div id="faq-billing-1" class="accordion-collapse collapse">
+        <div class="accordion-body">Open Billing, choose a plan and confirm.</div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
 ## Pagination
 
 Under a table the pagination sits in a `.card-footer.d-flex.align-items-center`: the "Showing 1 to 20 of 328 entries" text first, then `ul.pagination.m-0.ms-auto`. Previous and next are arrows only, each with an `aria-label`.
