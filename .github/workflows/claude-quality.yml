@@ -18,6 +18,9 @@ on:
 permissions:
   contents: read
 
+env:
+  MAX_BUDGET_USD: '0.20'
+
 concurrency:
   group: claude-quality-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -37,6 +40,7 @@ jobs:
       pull-requests: read
     outputs:
       result: ${{ steps.claude.outputs.structured_output }}
+      over_budget: ${{ steps.budget.outputs.over_budget }}
     steps:
       - name: Clone repository
         uses: actions/checkout@v7
@@ -109,12 +113,24 @@ jobs:
           claude_args: |
             --model claude-haiku-5-5
             --max-turns 40
+            --max-budget-usd ${{ env.MAX_BUDGET_USD }}
             --allowedTools "Read,Grep,Glob,Bash(gh pr view ${{ github.event.pull_request.number }}:*),Bash(gh pr diff ${{ github.event.pull_request.number }}:*)"
             --json-schema '{"type":"object","properties":{"complete":{"type":"boolean"},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["high","medium","low"]},"confidence":{"type":"string","enum":["high","medium","low"]},"evidence":{"type":"string"},"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"},"suggestion":{"type":"string"}},"required":["severity","confidence","file","problem","evidence","suggestion"]}}},"required":["complete","summary","findings"]}'
+
+      - name: Check the cost limit
+        id: budget
+        if: always()
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          if [ -f "$EXECUTION_FILE" ] && jq -e 'any(.[]; .type == "result" and .subtype == "error_max_budget_usd")' "$EXECUTION_FILE" > /dev/null; then
+            echo "over_budget=true" >> "$GITHUB_OUTPUT"
+          fi
 
   comment:
     name: Post the result
     needs: review
+    if: ${{ !cancelled() && needs.review.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -127,16 +143,35 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           RESULT: ${{ needs.review.outputs.result }}
+          OVER_BUDGET: ${{ needs.review.outputs.over_budget }}
         run: |
           set -euo pipefail
 
+          marker='<!-- claude-quality-check -->'
+          inline_marker='<!-- claude-quality-finding -->'
+
+          upsert_summary() {
+            comment_id=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+              --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+
+            if [ -n "$comment_id" ]; then
+              gh api --method PATCH "repos/$REPO/issues/comments/$comment_id" -F body=@comment.md --silent
+            else
+              gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@comment.md --silent
+            fi
+          }
+
           if [ -z "$RESULT" ]; then
+            if [ "$OVER_BUDGET" = "true" ]; then
+              printf '%s\n' "$marker" "## Claude quality check" "" \
+                "⚠️ The review was stopped because the scope of this pull request is too large. It was not checked." "" \
+                "<sub>Commit ${HEAD_SHA:0:7}. Split a large pull request or review it by hand.</sub>" > comment.md
+              upsert_summary
+              exit 0
+            fi
             echo "::error::Claude returned no result"
             exit 1
           fi
-
-          marker='<!-- claude-quality-check -->'
-          inline_marker='<!-- claude-quality-finding -->'
 
           cat > defs.jq <<'JQ'
           def safe: gsub("@(?=[A-Za-z0-9])"; "@\u200b");
@@ -241,11 +276,4 @@ jobs:
             "<sub>Checked commit \($sha). This is an automated review that only reads the code: it does not run code or tests, and it can be wrong.</sub>"
           ' result.json > comment.md
 
-          comment_id=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
-            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
-
-          if [ -n "$comment_id" ]; then
-            gh api --method PATCH "repos/$REPO/issues/comments/$comment_id" -F body=@comment.md --silent
-          else
-            gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@comment.md --silent
-          fi
+          upsert_summary
