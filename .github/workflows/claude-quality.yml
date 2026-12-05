@@ -150,6 +150,14 @@ jobs:
               elif ($l | startswith("-")) or ($l | startswith("\\")) then .
               else .out += [.n] | .n += 1
               end) | .out;
+          def inline_comments($marker):
+            [.findings[] | select(.inline)] | group_by([.file, .line]) |
+            map({
+              path: .[0].file,
+              line: .[0].line,
+              side: "RIGHT",
+              body: ([$marker, (.[] | "**\(.severity | ascii_upcase)**", "", details, "")] | join("\n"))
+            });
           JQ
 
           gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --slurp | jq 'add' > files.json
@@ -167,17 +175,27 @@ jobs:
           ' <<< "$RESULT" > result.json
 
           gh api "repos/$REPO/pulls/$PR_NUMBER/comments" --paginate --slurp |
-            jq --arg marker "$inline_marker" 'add | map(select(.user.login == "github-actions[bot]" and (.body | startswith($marker)) and .line != null) | "\(.path):\(.line)")' > posted.json
+            jq --arg marker "$inline_marker" 'add | map(select(.user.login == "github-actions[bot]" and (.body | startswith($marker)) and .line != null) | {id, path, line, body})' > posted.json
 
-          jq -L . --arg marker "$inline_marker" --arg sha "$HEAD_SHA" --slurpfile posted posted.json 'include "defs";
-            {
-              commit_id: $sha,
-              event: "COMMENT",
-              body: "Claude quality check: see the comments on the changed lines.",
-              comments: [.findings[] | select(.inline) | select("\(.file):\(.line)" as $key | $posted[0] | any(. == $key) | not) |
-                {path: .file, line: .line, side: "RIGHT", body: ([$marker, "**\(.severity | ascii_upcase)**", "", details] | join("\n"))}]
-            }
-          ' result.json > review.json
+          jq -L . --arg marker "$inline_marker" --slurpfile posted posted.json 'include "defs";
+            [inline_comments($marker)[] | . as $new |
+              ([$posted[0][] | select(.path == $new.path and .line == $new.line)] | first) as $old |
+              $new + {id: $old.id, changed: ($old.body != $new.body)}]
+          ' result.json > inline.json
+
+          jq --arg sha "$HEAD_SHA" '{
+            commit_id: $sha,
+            event: "COMMENT",
+            body: "Claude quality check: see the comments on the changed lines.",
+            comments: [.[] | select(.id == null) | {path, line, side, body}]
+          }' inline.json > review.json
+
+          jq -c '.[] | select(.id != null and .changed)' inline.json > updates.jsonl
+          while read -r update; do
+            jq '{body}' <<< "$update" |
+              gh api --method PATCH "repos/$REPO/pulls/comments/$(jq -r '.id' <<< "$update")" --input - --silent ||
+              echo "::warning::Could not update an inline comment"
+          done < updates.jsonl
 
           if [ "$(jq '.comments | length' review.json)" -gt 0 ]; then
             if ! gh api --method POST "repos/$REPO/pulls/$PR_NUMBER/reviews" --input review.json --silent; then
