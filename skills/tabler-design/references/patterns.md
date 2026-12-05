@@ -227,7 +227,35 @@ A footer closes a form (the submit row), a list (pagination, a link to the full 
 - A text about the data: `card-footer text-secondary`, at the normal text size.
 - A text and an action: `card-footer d-flex align-items-center`, the text first, `ms-auto` on the action.
 - Buttons have the default size, in a `.btn-list.justify-content-end`.
+- Two equal actions of a tile in a grid (a person, a contact: "Email" and "Profile") are `card-btn` links in a `d-flex` after the body. Everywhere else the footer holds a `.btn-list`.
 - The one button of a card with content (not a form) goes in the `.card-body`, under the text, not in a footer. A `w-100` button in a footer is only for a narrow pricing card.
+
+## Card variants
+
+A card is the plain `card` with its border and the surface background. The modifiers below are the only ones an app page uses.
+
+```html
+<div class="row row-deck row-cards">
+  <div class="col-md-6 col-lg-3">
+    <a class="card card-link" href="#">
+      <div class="card-body">
+        <div class="fw-medium">Website redesign</div>
+        <div class="text-secondary">12 tasks · due Dec 20</div>
+      </div>
+    </a>
+  </div>
+</div>
+```
+
+- A card that leads to one place and holds no other control is an `a.card.card-link`. A card with buttons or several links inside has the link on its title only.
+- `card-link` alone: its hover is a shadow. No `card-link-pop` and no `card-link-rotate`.
+- Cards in one row share their height through `row-deck` on the row. No `h-100` on the card.
+- A status is a `badge bg-*-lt` with a text. A `card-status-top` strip may add the colour on a task board, never instead of the text. No `card-status-start` or `card-status-bottom`.
+- The chosen card of a set (the current plan) is `card-active`; one that cannot be chosen is `card-inactive`. Do not build either from `border-primary`, `bg-primary-lt` or `opacity-*`.
+- The card background is always the surface. No `card-gradient`, `bg-primary`, `bg-*-lt` or `bg-surface-secondary` on a card of an app page; colour comes from a badge or an icon. Gradients are for marketing pages.
+- The frame is always the plain one. No `card-borderless`, `card-dashed` or `card-transparent`. An action that adds an item is a button in the page header, not an empty tile at the end of the grid.
+- `card-stamp` is only for one `card-md` banner on a page. No `card-stacked` and no `card-rotate-*`.
+- An image is a `card-img-top` in a fixed ratio shared by the whole grid, for example `ratio ratio-4x3`, so the images in a row have one height.
 
 ## Lists
 

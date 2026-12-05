@@ -93,7 +93,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `list-group-hoverable` on a list with row actions | the actions are invisible on a touch screen | no `list-group-hoverable`, or `show` on the actions slot |
 | a badge for a plain count or a time at the end of a list row | a badge is a label | text in `list-group-item-meta` |
 | a checkbox list where only the checkbox reacts | a 16px target in a 73px row | `label.list-group-item` with the checkbox in the media slot |
-| a fixed height with `overflow-auto` on a list in a dashboard card | a scroll inside a scrolling page | five items and a "View all" link in the card footer |
+| a fixed height with `overflow-auto` or `card-body-scrollable` on a list in a dashboard card | a scroll inside a scrolling page | five items and a "View all" link in the card footer |
 | `.divide-y` in a `.card-body` for a list that fills the card | the lines stop at the padding | `.list-group.list-group-flush` directly in the card |
 | `small` or `mt-n1` on the description under a name | the two lines no longer match the avatar height | plain `text-secondary` |
 | `me-2` or `g-2` next to a default (40px) avatar, `me-3` next to `avatar-xs` | the gap follows the avatar size | 8px up to `avatar-sm`, 16px from the default avatar up |
@@ -138,6 +138,15 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | two or more `btn-primary` in one header or footer | one main action per group | one `btn-primary`, the rest plain `btn` |
 | `d-flex justify-content-between` to build a header row | repeats what the header row pattern does | `.row.g-2.align-items-center` with `.col` and `.col-auto.ms-auto` |
 | a row of equal cards with different heights | the row has a ragged bottom edge | `row row-deck row-cards` |
+| `h-100` on cards in a row | every card needs the class, and nested rows break it | `row-deck` on the row |
+| `card-link-pop` or `card-link-rotate` | movement on hover pulls attention from the content | `card-link` alone |
+| a card with only a `card-status-*` strip for its status | colour alone carries the meaning | a `badge bg-*-lt` with the text; the strip only in addition |
+| a selected card built from `border-primary bg-primary-lt` | a second selected state next to `card-active` | `card-active`; `card-inactive` for an unavailable one |
+| `card-gradient`, `bg-primary` or `bg-*-lt` on a card of an app page | the card competes with the data and with the primary button | the plain card; colour in a badge or an icon |
+| `card-borderless`, `card-dashed` or `card-transparent` | a card without its frame looks broken or empty | the plain card |
+| an empty dashed tile that adds an item | a second add action, far from the page header | a button in the page header |
+| `card-stacked` or `card-rotate-*` | decoration that looks like a different object | the plain card |
+| `card-img-top` at the natural height of each photo | the cards of a row get ragged images | a fixed ratio such as `ratio ratio-4x3` |
 | `order-*` or `d-none d-lg-block` on a side column | the visual order leaves the focus order, or a function disappears on phones | source order |
 | `sticky-top` on a side column | it has no offset and sticks to the edge of the viewport | a column that scrolls with the page |
 | filters on the right, or a summary on the left | controls come before the content, a summary after it | filters in a `col-lg-3` first, a summary in a `col-lg-4` last |
