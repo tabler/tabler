@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import { init } from '../../src/init'
+import Tooltip from '../../src/bootstrap/tooltip'
 import TimeAgo, { getRelativeTime } from '../../src/time-ago'
 
 // Local time on purpose: day boundaries are the browser's calendar days.
@@ -205,27 +206,51 @@ describe('TimeAgo', () => {
     })
   })
 
-  describe('title', () => {
-    it('should put the full date in the title', () => {
+  describe('tooltip', () => {
+    // The tooltip is created on the first hover, like every Tabler tooltip.
+    const hover = (element: HTMLElement): Tooltip => {
+      const label = element.querySelector('span')!
+      label.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      return Tooltip.getInstance(label)!
+    }
+
+    it('should show the full date in a Tabler tooltip, not a native title', () => {
       const date = ago(5 * MINUTE)
       const element = mount(date)
       new TimeAgo(element)
 
-      expect(element.getAttribute('title')).toBe(new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(date))
+      expect(element.hasAttribute('title')).toBe(false)
+      expect(hover(element)._getTitle()).toBe(new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(date))
     })
 
-    it('should keep a title the markup brought', () => {
+    it('should write the full date in the page language', () => {
+      const date = ago(5 * MINUTE)
+      const element = mount(date, '', 'pl')
+      new TimeAgo(element)
+
+      expect(hover(element)._getTitle()).toBe(new Intl.DateTimeFormat('pl', { dateStyle: 'medium', timeStyle: 'short' }).format(date))
+    })
+
+    it('should show a title the markup brought instead', () => {
       const element = mount(ago(5 * MINUTE), 'title="Published"')
       new TimeAgo(element)
+
+      expect(element.hasAttribute('title')).toBe(false)
+      expect(hover(element)._getTitle()).toBe('Published')
+    })
+
+    it('should bring the markup title back on dispose', () => {
+      const element = mount(ago(5 * MINUTE), 'title="Published"')
+      new TimeAgo(element).dispose()
 
       expect(element.getAttribute('title')).toBe('Published')
     })
 
-    it('should not set a title over an empty one', () => {
+    it('should show no tooltip for an empty title', () => {
       const element = mount(ago(5 * MINUTE), 'title=""')
       new TimeAgo(element)
 
-      expect(element.getAttribute('title')).toBe('')
+      expect(hover(element)._isWithContent()).toBe(false)
     })
   })
 
@@ -271,15 +296,27 @@ describe('TimeAgo', () => {
   })
 
   describe('dispose', () => {
-    it('should bring back the server text and drop its title', () => {
+    it('should bring back the server text', () => {
       const element = mount(ago(5 * MINUTE))
       const instance = new TimeAgo(element)
 
       instance.dispose()
 
       expect(element.textContent).toBe('Server date')
-      expect(element.hasAttribute('title')).toBe(false)
       expect(TimeAgo.getInstance(element)).toBeNull()
+    })
+
+    it('should dispose the tooltip', () => {
+      const element = mount(ago(5 * MINUTE))
+      const instance = new TimeAgo(element)
+      const label = element.querySelector('span')!
+      label.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      expect(Tooltip.getInstance(label)).not.toBeNull()
+
+      instance.dispose()
+
+      expect(Tooltip.getInstance(label)).toBeNull()
+      expect(element.querySelector('span')).toBeNull()
     })
 
     it('should stop the timer', () => {

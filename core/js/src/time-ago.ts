@@ -6,6 +6,7 @@
  */
 
 import BaseComponent from './bootstrap/base-component'
+import Tooltip from './bootstrap/tooltip'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 
@@ -179,13 +180,17 @@ class TimeAgo extends BaseComponent {
   // the markup's own text and title, brought back by dispose()
   declare _text: string | null
   declare _title: string | null
+  // holds the text and the tooltip, since one element takes one component
+  _label: HTMLElement | null = null
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
     super(element, config)
 
     if (this._element) {
       this._text = this._element.textContent
+      // The title goes into the Tabler tooltip instead of the native one.
       this._title = this._element.getAttribute('title')
+      this._element.removeAttribute('title')
       this._date = parseDate(this._element.getAttribute('datetime'))
       this.refresh()
     }
@@ -221,15 +226,29 @@ class TimeAgo extends BaseComponent {
     watch(this, false)
 
     // The absolute date stays true; a relative one goes stale without the timer.
+    if (this._label) {
+      Tooltip.getInstance(this._label)?.dispose()
+    }
+
     this._element.textContent = this._text
-    if (this._title === null) {
-      this._element.removeAttribute('title')
+    if (this._title !== null) {
+      this._element.setAttribute('title', this._title)
     }
 
     super.dispose()
   }
 
+  /** The markup's title, else the full date and time; empty means no tooltip. */
+  _tooltip(): string {
+    return this._title ?? (this._date ? getFormatter(Intl.DateTimeFormat, this._locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(this._date) : '')
+  }
+
   // Private
+  _locale(): string | undefined {
+    // The option, then the closest `lang`, then the browser's language
+    return this._config.locale || this._element.closest<HTMLElement>('[lang]')?.lang || undefined
+  }
+
   _render(): void {
     const date = this._date
     if (!date) {
@@ -237,8 +256,7 @@ class TimeAgo extends BaseComponent {
       return
     }
 
-    // The option, then the closest `lang`, then the browser's language
-    const locale = this._config.locale || this._element.closest<HTMLElement>('[lang]')?.lang || undefined
+    const locale = this._locale()
     const { style, numeric, threshold, dateFormat, formatter } = this._config
     const now = new Date()
     let text: string
@@ -256,14 +274,13 @@ class TimeAgo extends BaseComponent {
       }
     }
 
-    if (this._element.textContent !== text) {
-      this._element.textContent = text
+    if (!this._label) {
+      this._label = document.createElement('span')
+      this._element.replaceChildren(this._label)
     }
 
-    // A title the markup brought is the author's, so it stays; `title=""`
-    // turns the full-date tooltip off.
-    if (this._title === null) {
-      this._element.title = getFormatter(Intl.DateTimeFormat, locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    if (this._label.textContent !== text) {
+      this._label.textContent = text
     }
   }
 }
@@ -274,6 +291,19 @@ class TimeAgo extends BaseComponent {
 
 // js-docs-start time-ago-init
 registerPlugin(TimeAgo, { selector: SELECTOR_DATA_TOGGLE })
+
+// The full date shows in a Tabler tooltip on the inner <span>, created on the
+// first hover like tooltip.ts does. A `title` in the markup is shown instead;
+// `title=""` means no tooltip.
+registerPlugin(Tooltip, {
+  selector: `:is(${SELECTOR_DATA_TOGGLE}) > span`,
+  when: 'interaction',
+  events: ['mouseover', 'focusin'],
+  config: (element) => ({
+    title: () => (TimeAgo.getInstance(element.parentElement!) as TimeAgo | null)?._tooltip() ?? '',
+    delay: { show: 50, hide: 50 },
+  }),
+})
 // js-docs-end time-ago-init
 
 export { getRelativeTime }

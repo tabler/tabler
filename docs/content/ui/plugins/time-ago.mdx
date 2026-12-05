@@ -72,7 +72,9 @@ Relative time is easy to read for recent dates, but "14 months ago" is less usef
 
 ### Tooltip
 
-The plugin puts the full date and time in the `title` attribute, so hovering shows the exact moment. A `title` already in the markup is kept. Set `title=""` to turn the tooltip off.
+Hovering the text shows the full date and time in a [tooltip](/ui/components/tooltip). A `title` in the markup is shown in that tooltip instead of the date. Set `title=""` to turn the tooltip off.
+
+The plugin writes the text into a `<span>` inside the `<time>` and puts the tooltip on it, because the `<time>` itself already carries `data-bs-toggle="time-ago"`.
 
 <Example vertical separated>
 <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 Dec 2026, 08:30</time> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="Edited after review">1 Dec 2026, 08:30</time> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="">1 Dec 2026, 08:30</time>
@@ -158,7 +160,7 @@ const timeAgo = new tabler.TimeAgo(document.getElementById('posted-at'), { style
 | --- | --- |
 | `update(date)` | Shows another date, for example after the record was edited. Takes a `Date`, a timestamp or a date string. The `datetime` attribute is not changed. |
 | `refresh()` | Writes the text again, for example after the page language changed. |
-| `dispose()` | Stops the updates, puts back the original text and `title`, and removes the component from the element. |
+| `dispose()` | Stops the updates, removes the tooltip, puts back the original text and `title`, and removes the component from the element. |
 | `getInstance(element)` | Static. Returns the component for the element, or `null`. |
 | `getOrCreateInstance(element, config)` | Static. Returns the component for the element and creates it when needed. |
 
@@ -187,4 +189,4 @@ Set `data-bs-live="false"` for a date that should be written once, for example i
 - Use a `<time>` element with a `datetime` attribute. Assistive technology and search engines can read the exact date from it, whatever the visible text says.
 - Write the absolute date as the text in the HTML. Readers without JavaScript, and screen readers that reach the element before the plugin runs, get a true date.
 - Do not put relative time inside an `aria-live` region. The live updates would be announced every time the text changes.
-- The `title` tooltip is not shown on touch screens or to keyboard users. When the exact date matters, show it next to the relative time as well.
+- The tooltip is not shown on touch screens or to keyboard users, since the `<time>` element does not take focus. When the exact date matters, show it next to the relative time as well.
