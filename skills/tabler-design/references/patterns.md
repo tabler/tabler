@@ -449,6 +449,64 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 </div>
 ```
 
+## Steps and timelines
+
+### Steps
+
+- `steps` show a process with named stages (an order, a ticket, a deployment) when what is still left matters. When only the current stage matters, a `badge` with its name is enough.
+- Horizontal in a wide card: up to five stages, each named in one or two words. Vertical, `steps-vertical`, in a narrow column, or when each stage has a date or a description.
+- The default colour. No `steps-green` or other colour classes: the colour adds nothing to the state of a step.
+- Dots, `steps`. Not `steps-counter`: the names already give the order.
+- The list is an `ol.steps` with an `aria-label`. The current step has `active` and `aria-current="step"`.
+- A checkout or another flow of several screens is a wizard: `progress-steps` with "Step 2 of 3" (see Progress), the name of the stage as the card title. Not `steps-counter`, not `breadcrumb-arrows`.
+
+```html
+<ol class="steps" aria-label="Order status">
+  <li class="step-item">Placed</li>
+  <li class="step-item">Packed</li>
+  <li class="step-item active" aria-current="step">Shipped</li>
+  <li class="step-item">Delivered</li>
+</ol>
+```
+
+### Timelines
+
+- An activity feed ("who did what", across many records) is a list in a card: a `list-group list-group-flush` with avatars, see Lists. A `timeline` is only for the history of one record (an invoice, an order), when its events have a description.
+- The timeline sits in one card with a title. Each event is a plain `div.timeline-event-card`, not a `card` of its own.
+- The icon is grey by default. `bg-success-lt` or `bg-danger-lt` on `timeline-event-icon` only for an event that means something (a payment received, a payment failed). No solid colours, no brand colours.
+- The event title and its time share one `d-flex`: the title `fw-medium`, the time `ms-auto text-secondary text-nowrap ps-2`. The description is `text-secondary` under it. No heading and no `float-end`.
+- Time is relative up to seven days ("2 hours ago", "Yesterday"), then a date ("Dec 1", with the year when it is not the current one). It is always a `<time datetime="…">`.
+
+```html
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Invoice history</h2></div>
+  <div class="card-body">
+    <ul class="timeline">
+      <li class="timeline-event">
+        <div class="timeline-event-icon bg-success-lt"><!-- icon --></div>
+        <div class="timeline-event-card">
+          <div class="d-flex">
+            <div class="fw-medium">Payment received</div>
+            <time class="ms-auto text-secondary text-nowrap ps-2" datetime="2026-12-05T10:12">2 hours ago</time>
+          </div>
+          <div class="text-secondary">$8,400.00 by bank transfer.</div>
+        </div>
+      </li>
+      <li class="timeline-event">
+        <div class="timeline-event-icon"><!-- icon --></div>
+        <div class="timeline-event-card">
+          <div class="d-flex">
+            <div class="fw-medium">Reminder sent</div>
+            <time class="ms-auto text-secondary text-nowrap ps-2" datetime="2026-12-03">Dec 3</time>
+          </div>
+          <div class="text-secondary">Sent to billing@skyline.example.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+```
+
 ## Loading
 
 - Content whose shape is known (a list, a table, a card) loads as a skeleton built from `.placeholder`. The indeterminate progress bar is for an operation (generating, importing) and for the start of the app. No spinner in the middle of a card.
