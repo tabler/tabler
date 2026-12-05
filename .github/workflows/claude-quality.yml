@@ -74,8 +74,12 @@ jobs:
             - missing tests or docs where the project rules ask for them
             - duplicated code, dead code and needless complexity
 
+            You can only read files and the pull request. You cannot run code, tests, linters or
+            builds. Never say or imply that you ran something or that something passes.
+
             Go through the changed files rule by rule against the files you read in step 2.
-            Report every broken rule and quote the rule in `evidence`.
+            Report every broken rule. In `evidence`, quote the rule word for word and name its file.
+            If you cannot quote it word for word, do not say that a project rule requires something.
             Do not report a missing changeset. The workflow checks it separately.
 
             Set `severity` by this scale:
@@ -222,7 +226,7 @@ jobs:
             (if .dropped > 0 then "", "Left out \(.dropped) uncertain finding(s)." else empty end),
             (if (.complete | not) and (.findings | length) > 0 then "", "⚠️ The check is incomplete: not the whole diff was read." else empty end),
             "",
-            "<sub>Checked commit \($sha). This is an automated review and can be wrong.</sub>"
+            "<sub>Checked commit \($sha). This is an automated review that only reads the code: it does not run code or tests, and it can be wrong.</sub>"
           ' result.json > comment.md
 
           comment_id=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
