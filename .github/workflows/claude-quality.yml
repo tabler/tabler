@@ -67,8 +67,17 @@ jobs:
             - duplicated code, dead code and needless complexity
 
             Report only problems that this pull request adds or makes worse.
-            Check each finding against the code before you report it. Leave out guesses,
-            style preferences and anything the linters already check.
+            Leave out guesses, style preferences and anything the linters already check.
+
+            Verify every finding before you report it:
+            - open the code and try to prove the finding wrong
+            - in `evidence`, quote the lines that prove it and name the input or state that triggers it
+            - state how a language, browser or library API behaves only when you are certain
+            - set `confidence` to `high` only when the code proves the problem, to `medium` when it
+              depends on an assumption that you name, and to `low` otherwise
+
+            Set `file` to the path from the repository root and `line` to a line number in the new
+            version of the file, on a line that the diff shows.
             Set `complete` to false if you could not read the whole diff.
             Write in simple English.
 
@@ -78,7 +87,7 @@ jobs:
             --model claude-sonnet-5-5
             --max-turns 40
             --allowedTools "Read,Grep,Glob,Bash(gh pr view ${{ github.event.pull_request.number }}:*),Bash(gh pr diff ${{ github.event.pull_request.number }}:*)"
-            --json-schema '{"type":"object","properties":{"complete":{"type":"boolean"},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["high","medium","low"]},"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"},"suggestion":{"type":"string"}},"required":["severity","file","problem","suggestion"]}}},"required":["complete","summary","findings"]}'
+            --json-schema '{"type":"object","properties":{"complete":{"type":"boolean"},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["high","medium","low"]},"confidence":{"type":"string","enum":["high","medium","low"]},"evidence":{"type":"string"},"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"},"suggestion":{"type":"string"}},"required":["severity","confidence","file","problem","evidence","suggestion"]}}},"required":["complete","summary","findings"]}'
 
   comment:
     name: Post the result
@@ -88,7 +97,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - name: Create or update the comment
+      - name: Post inline comments and the summary
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -104,10 +113,58 @@ jobs:
           fi
 
           marker='<!-- claude-quality-check -->'
+          inline_marker='<!-- claude-quality-finding -->'
 
-          jq -r --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" '
-            def safe: gsub("@(?=[A-Za-z0-9])"; "@​");
+          cat > defs.jq <<'JQ'
+          def safe: gsub("@(?=[A-Za-z0-9])"; "@\u200b");
+          def location: "`\(.file)\(if .line then ":\(.line)" else "" end)`";
+          def details:
+            "\(.problem | safe)",
+            "",
+            "**Evidence:** \(.evidence | safe)",
+            "",
+            "**Suggestion:** \(.suggestion | safe)",
+            (if .confidence == "medium" then "", "_Confidence: medium._" else empty end);
+          def diff_lines:
+            reduce split("\n")[] as $l ({n: 0, out: []};
+              if ($l | startswith("@@")) then .n = ($l | capture("\\+(?<start>[0-9]+)").start | tonumber)
+              elif ($l | startswith("-")) or ($l | startswith("\\")) then .
+              else .out += [.n] | .n += 1
+              end) | .out;
+          JQ
+
+          gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --slurp |
+            jq -L . 'include "defs"; add | map({key: .filename, value: ((.patch // "") | diff_lines)}) | from_entries' > lines.json
+
+          jq -L . --slurpfile lines lines.json 'include "defs";
             def rank: {high: 0, medium: 1, low: 2}[.severity];
+            .dropped = ([.findings[] | select(.confidence == "low")] | length) |
+            .findings = ([.findings[] | select(.confidence != "low")] | sort_by(rank) |
+              map(. + {inline: (. as $f | $lines[0][$f.file] // [] | any(. == $f.line))}))
+          ' <<< "$RESULT" > result.json
+
+          gh api "repos/$REPO/pulls/$PR_NUMBER/comments" --paginate --slurp |
+            jq --arg marker "$inline_marker" 'add | map(select(.user.login == "github-actions[bot]" and (.body | startswith($marker)) and .line != null) | "\(.path):\(.line)")' > posted.json
+
+          jq -L . --arg marker "$inline_marker" --arg sha "$HEAD_SHA" --slurpfile posted posted.json 'include "defs";
+            {
+              commit_id: $sha,
+              event: "COMMENT",
+              body: "Claude quality check: see the comments on the changed lines.",
+              comments: [.findings[] | select(.inline) | select("\(.file):\(.line)" as $key | $posted[0] | any(. == $key) | not) |
+                {path: .file, line: .line, side: "RIGHT", body: ([$marker, "**\(.severity | ascii_upcase)**", "", details] | join("\n"))}]
+            }
+          ' result.json > review.json
+
+          if [ "$(jq '.comments | length' review.json)" -gt 0 ]; then
+            if ! gh api --method POST "repos/$REPO/pulls/$PR_NUMBER/reviews" --input review.json --silent; then
+              echo "::warning::Could not post inline comments, adding all findings to the summary"
+              jq '.findings |= map(.inline = false)' result.json > fallback.json
+              mv fallback.json result.json
+            fi
+          fi
+
+          jq -r -L . --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" 'include "defs";
             $marker,
             "## Claude quality check",
             "",
@@ -117,17 +174,14 @@ jobs:
              end),
             "",
             (.summary | safe),
-            (.findings | sort_by(rank)[] |
-              "",
-              "### \(.severity | ascii_upcase): `\(.file)\(if .line then ":\(.line)" else "" end)`",
-              "",
-              (.problem | safe),
-              "",
-              "**Suggestion:** \(.suggestion | safe)"),
+            (if any(.findings[]; .inline) then "", "### Commented on the changed lines", "" else empty end),
+            (.findings[] | select(.inline) | "- **\(.severity | ascii_upcase)** \(location): \(.problem | safe | gsub("\\s*\n\\s*"; " "))"),
+            (.findings[] | select(.inline | not) | "", "### \(.severity | ascii_upcase): \(location)", "", details),
+            (if .dropped > 0 then "", "Left out \(.dropped) uncertain finding(s)." else empty end),
             (if (.complete | not) and (.findings | length) > 0 then "", "⚠️ The check is incomplete: not the whole diff was read." else empty end),
             "",
             "<sub>Checked commit \($sha). This is an automated review and can be wrong.</sub>"
-          ' <<< "$RESULT" > comment.md
+          ' result.json > comment.md
 
           comment_id=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
             --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
