@@ -55,7 +55,15 @@ jobs:
             Check the code quality of this pull request.
 
             1. Read it with `gh pr view ${{ github.event.pull_request.number }}` and `gh pr diff ${{ github.event.pull_request.number }}`.
-            2. Read `.agents/rules/main.mdc` and the skills in `.agents/skills/` that cover the changed areas.
+            2. Read `.agents/rules/main.mdc`. Then read `SKILL.md` in `.agents/skills/<name>/` for every
+               changed area:
+               - `core/` : `backward-compat`
+               - `core/scss/` : `core-scss`
+               - `core/js/` : `core-js`
+               - `shared/ui/`, `shared/components/` : `ui-component`
+               - `shared/lib/` : `shared-lib`
+               - `preview/pages/` : `demo-pages`
+               - `docs/content/` : `write-docs`
             3. Open the changed files and the code that calls or uses them.
 
             Look for:
@@ -63,8 +71,19 @@ jobs:
             - security holes, such as unsafe HTML injection or unsafe workflow permissions
             - oversights: a case, variant, RTL, dark mode or accessibility path that the change misses
             - breaking changes to the public API of `@tabler/core`, unless the base branch is `v2-dev`
-            - missing tests, docs or changeset where the project rules ask for them
+            - missing tests or docs where the project rules ask for them
             - duplicated code, dead code and needless complexity
+
+            Go through the changed files rule by rule against the files you read in step 2.
+            Report every broken rule and quote the rule in `evidence`.
+            Do not report a missing changeset. The workflow checks it separately.
+
+            Set `severity` by this scale:
+            - `high`: a security vulnerability, even when nothing calls the code yet, data loss,
+              a broken build or a breaking change to the public API
+            - `medium`: a crash or a wrong result for an input that the code accepts, an accessibility
+              failure, or a missing test that the project rules require
+            - `low`: dead code, duplication, needless complexity, missing docs or a naming rule
 
             Report only problems that this pull request adds or makes worse.
             Leave out guesses, style preferences and anything the linters already check.
@@ -133,8 +152,12 @@ jobs:
               end) | .out;
           JQ
 
-          gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --slurp |
-            jq -L . 'include "defs"; add | map({key: .filename, value: ((.patch // "") | diff_lines)}) | from_entries' > lines.json
+          gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --slurp | jq 'add' > files.json
+          jq -L . 'include "defs"; map({key: .filename, value: ((.patch // "") | diff_lines)}) | from_entries' files.json > lines.json
+          missing_changeset=$(jq '
+            any(.[]; .filename | test("^(core|preview|docs)/")) and
+            (any(.[]; .status == "added" and (.filename | test("^\\.changeset/.+\\.md$"))) | not)
+          ' files.json)
 
           jq -L . --slurpfile lines lines.json 'include "defs";
             def rank: {high: 0, medium: 1, low: 2}[.severity];
@@ -164,7 +187,7 @@ jobs:
             fi
           fi
 
-          jq -r -L . --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" 'include "defs";
+          jq -r -L . --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --argjson missing_changeset "$missing_changeset" 'include "defs";
             $marker,
             "## Claude quality check",
             "",
@@ -174,6 +197,7 @@ jobs:
              end),
             "",
             (.summary | safe),
+            (if $missing_changeset then "", "📝 **Missing changeset:** this pull request changes `core/`, `preview/` or `docs/` but adds no file in `.changeset/`." else empty end),
             (if any(.findings[]; .inline) then "", "### Commented on the changed lines", "" else empty end),
             (.findings[] | select(.inline) | "- **\(.severity | ascii_upcase)** \(location): \(.problem | safe | gsub("\\s*\n\\s*"; " "))"),
             (.findings[] | select(.inline | not) | "", "### \(.severity | ascii_upcase): \(location)", "", details),
