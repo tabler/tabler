@@ -129,10 +129,10 @@ const parseDate = (value: unknown): Date | null => {
 
 /**
  * Live updates
- *
- * One interval serves every instance on the page, and runs only while one of
- * them is live. Browsers slow it down in a hidden tab on their own.
  */
+
+// One interval serves every instance on the page, and runs only while one of
+// them is live. Browsers slow it down in a hidden tab on their own.
 
 const liveInstances = new Set<TimeAgo>()
 let timer = 0
@@ -166,12 +166,12 @@ const watch = (instance: TimeAgo, live: boolean): void => {
 
 /**
  * Class definition
- *
- * Writes how long ago, or how far ahead, a date is: "5 minutes ago",
- * "yesterday", "in 3 hours". The words come from `Intl.RelativeTimeFormat`,
- * in the language of the closest `lang` attribute. The markup keeps the
- * absolute date as its text, which comes back on dispose().
  */
+
+// Writes how long ago, or how far ahead, a date is: "5 minutes ago",
+// "yesterday", "in 3 hours". The words come from `Intl.RelativeTimeFormat`,
+// in the language of the closest `lang` attribute. The markup keeps the
+// absolute date as its text, which comes back on dispose().
 
 class TimeAgo extends BaseComponent {
   declare _element: HTMLElement
