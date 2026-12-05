@@ -269,7 +269,7 @@ A table and a list of records are always paginated. "Load more" is only for a st
 - The bar is a plain `progress-bar`, which is already the primary colour. No `bg-primary`.
 - The colour changes only for a limit: `bg-yellow` from 90%, `bg-red` at 100%. The progress of a task is always primary; green does not mean "going well".
 - No `progress-bar-striped` and no `progress-bar-animated`.
-- When the duration is unknown, a block or a page shows a `progress progress-sm` with a `progress-bar-indeterminate`. A button uses `btn-loading`. A spinner with a text is not a pattern.
+- When the duration of an operation is unknown (generating a report, importing a file), show a `progress progress-sm` with a `progress-bar-indeterminate`. Content that loads is a skeleton, see Loading. A button uses `btn-loading`. A spinner with a text is not a pattern.
 - `card-progress` is only for a card that stands for one thing with one progress: a project, a task. The value is also a text in the card ("12 of 32 tasks done").
 - Parts of one total are one `progress progress-separated` with a legend under it. Separate bars are for values that do not add up to a whole.
 - `progressbg` is only for a ranking, where the bars compare the rows (countries, pages), with `bg-primary-lt`. Not for the progress of a task.
@@ -303,6 +303,41 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
   </div>
   <h2 class="card-title">Name your workspace</h2>
   <!-- fields -->
+</div>
+```
+
+## Loading
+
+- Content whose shape is known (a list, a table, a card) loads as a skeleton built from `.placeholder`. The indeterminate progress bar is for an operation (generating, importing) and for the start of the app. No spinner in the middle of a card.
+- The container of a skeleton has `placeholder-glow`. No `placeholder-wave`.
+- A skeleton follows the weight of the text: a `placeholder` for a title, a `placeholder placeholder-xs` for a description. Widths come from `col-*` and differ from row to row. Not equal full-width bars.
+- What is known is real from the start: the card title, the actions, the head of a table, the label of a stat. The skeleton stands only where the data will be. No `btn … placeholder`.
+- A table that loads for the first time keeps its real `thead` and shows rows with a `placeholder` in each cell. A row of the skeleton has the height of a real row.
+- Three to five rows of skeleton, whatever the page size.
+- A stat card keeps its label and has a `placeholder` inside the `.h1` of the value, so the line keeps its height.
+- A skeleton of an image or an avatar has the size of the real one: `avatar placeholder`, `ratio ratio-21x9 card-img-top placeholder`.
+- When a table that already shows rows loads again (another page, a sort, a filter), the old rows stay and are dimmed: `dimmer active` with a `.loader`, the table in the `.dimmer-content`. A skeleton is only for the first load.
+- A field that loads suggestions shows a `spinner-border spinner-border-sm text-secondary` in its `.input-icon-addon`. This is the only place for a spinner.
+- `text-shimmer` and `animated-dots` are for content that is being made right now: an answer of an assistant, someone typing. Not for loading data.
+- A page loader (logo, a line of text, the indeterminate bar) is only for the start of the app. Going from page to page shows the real page header and skeletons of the cards.
+- When loading fails, the place of the content shows an `.empty` with a title, one sentence and a plain `btn` "Try again", without an icon. An alert is for an error where the content is still on the screen.
+- The skeleton has `aria-hidden="true"` and its card has `aria-busy="true"` until the data is there.
+
+```html
+<div class="card" aria-busy="true">
+  <div class="card-header">
+    <h2 class="card-title">Team</h2>
+  </div>
+  <div class="list-group list-group-flush placeholder-glow" aria-hidden="true">
+    <div class="list-group-item">
+      <div class="list-group-item-media"><span class="avatar placeholder"></span></div>
+      <div class="list-group-item-content">
+        <div class="placeholder col-7"></div>
+        <div class="placeholder placeholder-xs col-8"></div>
+      </div>
+    </div>
+    <!-- two to four more rows, with other widths -->
+  </div>
 </div>
 ```
 
@@ -405,6 +440,60 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - A count of notifications or unread items stops at "99+". A count of records shows the whole number.
 - "New" or "Popular" is a `badge bg-primary-lt ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
 - An empty badge has two uses: unread notifications on a navbar icon, and presence on an avatar, as `<span class="badge bg-success"></span>` inside the `.avatar` (online, away). Nothing else.
+
+## Facts in a datagrid
+
+Label and value pairs of one record (an invoice, a customer, a server) are a `datagrid`.
+
+```html
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Invoice</h3>
+    <div class="card-actions">
+      <button type="button" class="btn btn-sm">Edit</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <dl class="datagrid">
+      <div class="datagrid-item">
+        <dt class="datagrid-title">Customer</dt>
+        <dd class="datagrid-content"><a href="#">Skyline Retail</a></dd>
+      </div>
+      <div class="datagrid-item">
+        <dt class="datagrid-title">Status</dt>
+        <dd class="datagrid-content"><span class="badge bg-green-lt">Paid</span></dd>
+      </div>
+      <div class="datagrid-item">
+        <dt class="datagrid-title">Owner</dt>
+        <dd class="datagrid-content">
+          <div class="d-flex align-items-center">
+            <span class="avatar avatar-xs me-2" style="background-image: url(...)"></span>
+            Paweł Kuna
+          </div>
+        </dd>
+      </div>
+      <div class="datagrid-item">
+        <dt class="datagrid-title">Paid on</dt>
+        <dd class="datagrid-content"><span class="text-secondary">—</span></dd>
+      </div>
+    </dl>
+  </div>
+</div>
+```
+
+- The markup is a `dl.datagrid`. Each pair is a `div.datagrid-item` with a `dt.datagrid-title` and a `dd.datagrid-content`, so a screen reader announces the pairs.
+- The label stands above the value: a plain `datagrid`. `datagrid-horizontal` is only for one column of long values (an address, a description) in a card at least half the page wide.
+- A plain `datagrid` fits as many columns of at least 240px as the card allows, and becomes one column in a side card or on a phone. Do not add `datagrid-cols-2`, `-3` or `-4`: they have no breakpoints and squeeze the columns on a small screen. `datagrid-cols-1` is for facts that must stay in one column in a wide card.
+- Keep the built-in 24px between the items. Do not change `--tblr-datagrid-padding` or another datagrid variable in a `style` attribute.
+- A value is read-only: text, a link, a badge, a person. No switch, checkbox, input or progress bar; write the state as text ("Enabled", "68%").
+- A person is an `avatar avatar-xs me-2` and the name in a `d-flex align-items-center`. A larger avatar makes the item higher than its neighbours.
+- A missing value keeps its item and shows `<span class="text-secondary">—</span>`, the same as an empty table cell. Do not hide the item: the grid would change from record to record.
+- A value that people copy (a key, an ID, a URL) is a `code.text-truncate` and a `btn btn-sm btn-icon btn-action` with `data-bs-toggle="clipboard"` and an `aria-label`, in a `d-flex align-items-center gap-2`. Other values have no button.
+- A long value wraps. Do not put `text-truncate` on a fact: the datagrid is the one place that shows it in full. A string with no place to break (a hash, a token) gets `text-break`.
+- All values have the same weight. No `strong` on one of them; a number that must stand out belongs to the page header or to a stat card.
+- A label is a noun of one to three words, written in sentence case ("Payment method"), with no colon and no question. The component turns it into small capitals, so a long label is hard to read.
+- Up to eight pairs are one datagrid. More are split into groups in the same card: each group has a `card-title`, the second and later ones a `card-title mt-4`.
+- Editing is one "Edit" as `btn btn-sm` in `.card-actions`, which opens a modal or the edit page. No pencil beside each value and no edit button in the footer.
 
 ## Empty state in a card
 

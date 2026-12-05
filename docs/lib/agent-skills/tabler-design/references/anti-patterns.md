@@ -197,6 +197,12 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | buttons at the end of the `.offcanvas-body`, or full-width buttons in a panel | they scroll away, or look like a phone sheet | `.offcanvas-footer` with a `.btn-list.justify-content-end` |
 | cards inside an offcanvas | a frame inside a frame | fields in the body, sections with `h3.subheader` |
 | a form for editing in the preview panel of a row | the preview turns into a second page | facts in a `datagrid` and a link to the page |
+| `datagrid-cols-3` on a group of facts | the fixed columns have no breakpoints and are squeezed on a phone | a plain `datagrid` |
+| `style="--tblr-datagrid-padding: 1rem"` on a datagrid | every card gets its own rhythm | the built-in 24px |
+| a switch, an input or a progress bar as a datagrid value | facts turn into a form without a submit | text ("Enabled", "68%"); "Edit" in `.card-actions` |
+| `text-truncate` on a datagrid value | the fact cannot be read anywhere else | let it wrap; `text-break` for a hash or a token |
+| a datagrid item left out when the value is missing | the grid changes from record to record | `<span class="text-secondary">—</span>` |
+| a pencil button beside each fact | every item grows and the card fills with icons | one "Edit" as `btn btn-sm` in `.card-actions` |
 | a panel that opens another panel | the user loses track of the layers | one panel; only a confirmation modal above it |
 | a column of filters above the table on a phone | the table starts below the fold | `offcanvas-lg`, opened by a "Filters" button |
 | a `btn-group` of three buttons as a view switch | buttons do things; a switch shows a state | `nav nav-segmented` |
@@ -207,6 +213,14 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a button or an `ms-auto` tab at the end of the tab row | reads as one more tab | the action inside the tab content |
 | a `disabled` tab | a door that does not open | leave the tab out |
 | a `nav-segmented` with seven options | does not fit in a card header | `form-select form-select-sm` |
+| a spinner in the middle of an empty card | says nothing about what is coming, and the card jumps when it arrives | a skeleton of `.placeholder` rows |
+| an indeterminate bar for a list or a table that loads | the bar is for an operation, not for content | a skeleton |
+| equal full-width `placeholder` bars | reads as a striped box, not as text | a title line and a `placeholder-xs` line with different `col-*` widths |
+| a skeleton of the card title and of the buttons | hides what is already known | real title and actions, skeleton only for the data |
+| twenty skeleton rows for a page of twenty | a wall of grey | three to five rows |
+| rows that turn into a skeleton again on every sort or page change | the table flashes | `dimmer active` over the old rows |
+| `text-shimmer` "Loading invoices" in a card | shimmer is for content being written | a skeleton |
+| a page loader on every navigation | the layout disappears and comes back | the real page header and skeleton cards |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else

@@ -322,12 +322,12 @@ Demo: `${site.previewUrl}/profile.html`
             <div class="card">
               <div class="card-body">
                 <h2 class="card-title">Basic info</h2>
-                <div class="datagrid">
+                <dl class="datagrid">
                   <div class="datagrid-item">
-                    <div class="datagrid-title">Location</div>
-                    <div class="datagrid-content">Warsaw, Poland</div>
+                    <dt class="datagrid-title">Location</dt>
+                    <dd class="datagrid-content">Warsaw, Poland</dd>
                   </div>
-                </div>
+                </dl>
               </div>
             </div>
           </div>
@@ -341,7 +341,7 @@ Demo: `${site.previewUrl}/profile.html`
 
 - The wide column holds the main content, the narrow one holds facts. On small screens they stack in source order, so put the main column first.
 - Side cards are stacked with a nested `.row.row-cards`, which keeps the 16px between them.
-- Label and value pairs are a `.datagrid`, not a table and not a list of paragraphs.
+- Label and value pairs are a `.datagrid`, not a table and not a list of paragraphs. See [patterns.md](patterns.md).
 
 ## Sign in
 
