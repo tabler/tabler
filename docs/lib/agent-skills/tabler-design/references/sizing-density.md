@@ -105,7 +105,7 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 
 - All cards in one `.row-cards` have the same size class.
 - Do not use `card-md` or `card-lg` to make a dashboard card "more spacious". Dashboards use the default.
-- A stat card is a default card: a `.subheader` label, then the value as `.h1.mb-0`, then an optional `text-secondary` line. Use `.h3.m-0` for the value only in a `card-sm` tile that has an icon or an avatar beside it.
+- A stat card is a default card: a `.subheader` label, then the value as `.h1.mb-0`, then an optional `text-secondary` line. Use `.h3.m-0` for the value only in a `card-sm` tile that has an icon or an avatar beside it. The rules for both are in [patterns.md](patterns.md).
 - A change next to the value is coloured text with an icon, `text-success d-inline-flex align-items-center lh-1`, on the same baseline as the value, with a `visually-hidden` "Increased by" before it. A fall is `text-danger`, no change `text-secondary`. Not a badge, and not the palette names `text-green`, `text-red` or `text-muted`.
 
 ## Tables and lists

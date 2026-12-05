@@ -284,6 +284,41 @@ A footer closes a form (the submit row), a list (pagination, a link to the full 
 - Two equal actions of a tile in a grid (a person, a contact: "Email" and "Profile") are `card-btn` links in a `d-flex` after the body. Everywhere else the footer holds a `.btn-list`.
 - The one button of a card with content (not a form) goes in the `.card-body`, under the text, not in a footer. A `w-100` button in a footer is only for a narrow pricing card.
 
+## KPI cards
+
+A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the change beside it, and an optional `text-secondary` line (see [sizing-density.md](sizing-density.md)). A row of compact counters, each about a different object, may use tiles with an icon instead.
+
+```html
+<div class="card card-sm">
+  <div class="card-body">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <span class="bg-primary-lt avatar avatar-square"><!-- icon --></span>
+      </div>
+      <div class="col">
+        <div class="subheader">Customers</div>
+        <div class="h3 m-0">1,284</div>
+      </div>
+      <div class="col-auto">
+        <span class="text-success d-inline-flex align-items-center lh-1"><span class="visually-hidden">Increased by </span>12%<!-- icon --></span>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+- The stat card is the default. Tiles with an icon are only a compact row of counters above the rest of the page, each about a different object. One row holds one kind.
+- The icon of a tile is a `bg-*-lt avatar avatar-square`. Not a solid `bg-*` with `text-white`.
+- A tile separates the label and the value: `subheader`, then `h3 m-0`, the change in a `col-auto` at the end. Not the number written into the label ("132 Sales").
+- At most four KPIs in a row, each with an `h1`. Six are two rows of three (`col-lg-4`), or the less important ones move to a table. Do not shrink the value to `h2` to fit more cards.
+- A number is written in full with thousands separators up to 999,999. From a million it is abbreviated with one decimal, a capital letter and no space: "$2.4M", "1.9M".
+- A short unit is part of the value, at the same size: "$4,300", "68%", "182 ms". A unit that is a word goes into the label: "Storage, GB".
+- The comparison period is said once, short, in the `text-secondary` line under the value: "vs last month".
+- The colour of a change follows its meaning, the arrow its direction. Fewer errors is `text-success` with a downward arrow; more churn is `text-danger` with an upward one.
+- A KPI with a target shows the value, then the target in `text-secondary` ("75% of $10,000 goal") and a `progress progress-sm mt-2` with an `aria-label`.
+- The label is a noun of one to three words, in sentence case, without "Total": "Users", "Active users". An abbreviation only when the product uses it everywhere (MRR).
+- The label is a `div.subheader`, not a heading: it names a value, not a section of the page.
+
 ## Charts in a card
 
 ```html

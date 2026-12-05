@@ -49,6 +49,15 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
 | an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text; an empty badge is right only on an icon in a navbar `nav-link` and for presence on an avatar |
 | a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `text-success d-inline-flex align-items-center lh-1` |
+| a solid `bg-*` with `text-white` as the icon of a KPI tile | four loud squares compete with the numbers | `bg-*-lt avatar avatar-square` |
+| the number written into the label of a tile ("132 Sales") | label and value cannot be scanned apart | `subheader` and `h3 m-0` |
+| six KPI cards in a row with the value shrunk to `h2` | the numbers lose their weight | at most four per row; two rows of three |
+| "82.40K" or "1.88M" for numbers under a million, or two decimals | precision that nobody reads, and mixed formats | the full number up to 999,999; "1.9M" from a million |
+| a smaller grey unit beside the value | two sizes in one number | the unit at the value size; a word unit in the label |
+| a coloured line "+12% this week" under the value | the change and the period are mixed into one line | the change beside the value, "vs last week" in `text-secondary` |
+| green for every rise and red for every fall | more errors would look good | the colour by meaning, the arrow by direction |
+| "Total" in a KPI label, or Title Case | words that add nothing; the subheader is uppercase anyway | "Users", "Active users" |
+| `h2.subheader` as the label of a KPI | every card becomes a heading in the outline of the page | `div.subheader` |
 | a bare `<h2>` or `.page-section-title` between groups of cards | as large as the page title, so the page has two titles | `h2.subheader.mb-0` in a `col-12` of the same `.row-cards` |
 | a section heading above the only group of a page, or above a single card | repeats the page title or the card title | no heading |
 | an `hr` or `hr-text` between groups of cards | a line on top of the distance that already separates them | the heading and 32px |
