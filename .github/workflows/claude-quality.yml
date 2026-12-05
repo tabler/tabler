@@ -103,8 +103,10 @@ jobs:
             - set `confidence` to `high` only when the code proves the problem, to `medium` when it
               depends on an assumption that you name, and to `low` otherwise
 
-            Set `file` to the path from the repository root and `line` to a line number in the new
-            version of the file, on a line that the diff shows.
+            Every finding needs `file`, the path from the repository root, and `line`, a line number
+            in the new version of that file, on a line that the diff shows. Never leave `line` out.
+            For a finding about a whole file, such as a missing test or docs page, use the first
+            line of that file that the diff shows.
             Set `complete` to false if you could not read the whole diff.
             Write in simple English.
 
@@ -115,7 +117,7 @@ jobs:
             --max-turns 40
             --max-budget-usd ${{ env.MAX_BUDGET_USD }}
             --allowedTools "Read,Grep,Glob,Bash(gh pr view ${{ github.event.pull_request.number }}:*),Bash(gh pr diff ${{ github.event.pull_request.number }}:*)"
-            --json-schema '{"type":"object","properties":{"complete":{"type":"boolean"},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["high","medium","low"]},"confidence":{"type":"string","enum":["high","medium","low"]},"evidence":{"type":"string"},"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"},"suggestion":{"type":"string"}},"required":["severity","confidence","file","problem","evidence","suggestion"]}}},"required":["complete","summary","findings"]}'
+            --json-schema '{"type":"object","properties":{"complete":{"type":"boolean"},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["high","medium","low"]},"confidence":{"type":"string","enum":["high","medium","low"]},"evidence":{"type":"string"},"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"},"suggestion":{"type":"string"}},"required":["severity","confidence","file","line","problem","evidence","suggestion"]}}},"required":["complete","summary","findings"]}'
 
       - name: Check the cost limit
         id: budget
