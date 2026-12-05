@@ -178,8 +178,8 @@ jobs:
               map(. + {inline: (. as $f | $lines[0][$f.file] // [] | any(. == $f.line))}))
           ' <<< "$RESULT" > result.json
 
-          gh api "repos/$REPO/pulls/$PR_NUMBER/comments" --paginate --slurp |
-            jq --arg marker "$inline_marker" 'add | map(select(.user.login == "github-actions[bot]" and (.body | startswith($marker)) and .line != null) | {id, path, line, body})' > posted.json
+          gh api "repos/$REPO/pulls/$PR_NUMBER/comments" --paginate --slurp | jq 'add' > comments.json
+          jq --arg marker "$inline_marker" 'map(select(.user.login == "github-actions[bot]" and (.body | startswith($marker))) | {id, path, line, body})' comments.json > posted.json
 
           jq -L . --arg marker "$inline_marker" --slurpfile posted posted.json 'include "defs";
             [inline_comments($marker)[] | . as $new |
@@ -207,6 +207,18 @@ jobs:
               jq '.findings |= map(.inline = false)' result.json > fallback.json
               mv fallback.json result.json
             fi
+          fi
+
+          if [ "$(jq '.complete' result.json)" = "true" ]; then
+            jq -r --slurpfile current inline.json --slurpfile all comments.json '
+              ($current[0] | map(.id)) as $kept |
+              ($all[0] | map(.in_reply_to_id)) as $answered |
+              .[] | .id | select(. as $id | ($kept + $answered) | any(. == $id) | not)
+            ' posted.json > stale.txt
+            while read -r stale_id; do
+              gh api --method DELETE "repos/$REPO/pulls/comments/$stale_id" --silent ||
+                echo "::warning::Could not delete an outdated inline comment"
+            done < stale.txt
           fi
 
           jq -r -L . --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --argjson missing_changeset "$missing_changeset" 'include "defs";
