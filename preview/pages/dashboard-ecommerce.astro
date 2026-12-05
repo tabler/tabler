@@ -1,0 +1,294 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Subheader from '@ui/Subheader.astro'
+import Icon from '@ui/Icon.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Flag from '@ui/Flag.astro'
+import Legend from '@ui/Legend.astro'
+import LegendList from '@ui/LegendList.astro'
+import NavSegmented from '@ui/NavSegmented.astro'
+import ProgressBg from '@ui/ProgressBg.astro'
+import Chart from '@shared/components/demo/Chart.astro'
+import { personById } from '@shared/lib/people'
+import { staticPath } from '@shared/lib/assets'
+import type { FlagCountry } from '@shared/lib/tokens'
+import dashboard from '@data/ecommerce-dashboard.json'
+
+interface Kpi {
+  id: string
+  label: string
+  value: string
+  change: number
+  good: boolean
+  note: string
+}
+
+interface Country {
+  flag: FlagCountry
+  name: string
+  orders: string
+  revenue: string
+  share: number
+}
+
+const kpis = dashboard.kpis as Kpi[]
+const countries = dashboard.countries as Country[]
+const { channels, orders, products, stock } = dashboard
+const periods = ['Today', 'Last 7 days', 'Last 30 days', 'Last 90 days', 'This year']
+---
+
+<DefaultLayout title="E-commerce Dashboard" description="Sales, orders and stock for the last 30 days." pageMenu="dashboards.ecommerce" pageLibs={['apexcharts']}>
+  <ButtonList slot="page-header-actions">
+    <div class="dropdown">
+      <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Last 30 days</button>
+      <div class="dropdown-menu dropdown-menu-end">
+        {
+          periods.map((period) => (
+            <a class:list={['dropdown-item', period === 'Last 30 days' && 'active']} href="#" aria-current={period === 'Last 30 days' ? 'true' : undefined}>
+              {period}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+    <a href="#" class="btn btn-primary">
+      <Icon name="plus" />
+      New product
+    </a>
+  </ButtonList>
+
+  <div class="row row-deck row-cards">
+    {
+      kpis.map((kpi) => (
+        <div class="col-sm-6 col-lg-3">
+          <Card>
+            <CardBody>
+              <Subheader>{kpi.label}</Subheader>
+              <div class="d-flex align-items-baseline">
+                <div class="h1 mb-0 me-2">{kpi.value}</div>
+                <div class="me-auto">
+                  <span class:list={[kpi.good ? 'text-success' : 'text-danger', 'd-inline-flex align-items-center lh-1']}>
+                    <span class="visually-hidden">{kpi.change > 0 ? 'Increased by' : 'Decreased by'} </span>
+                    {Math.abs(kpi.change)}%
+                    <Icon name={kpi.change > 0 ? 'arrow-up' : 'arrow-down'} inline class="ms-1" />
+                  </span>
+                </div>
+              </div>
+              <div class="text-secondary mt-2">{kpi.note}</div>
+            </CardBody>
+            <Chart chartId={`ecommerce-kpi-${kpi.id}`} size="sm" label={`${kpi.label} in the last 30 days`} />
+          </Card>
+        </div>
+      ))
+    }
+
+    <div class="col-lg-8">
+      <Card>
+        <CardHeader title="Revenue">
+          <CardActions>
+            <NavSegmented items={['Day', 'Week', 'Month']} size="sm" name="revenue-interval" />
+          </CardActions>
+        </CardHeader>
+        <CardBody>
+          <LegendList class="mb-3">
+            <Legend color="primary" text="Last 30 days" value="$194,450" />
+            <Legend color="secondary" text="Previous 30 days" value="$172,910" />
+          </LegendList>
+          <Chart chartId="ecommerce-revenue" label="Revenue, up 12% on the previous 30 days" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Sales by channel</CardTitle>
+          <div class="row g-3 align-items-center">
+            <div class="col-sm-6 col-lg-12">
+              <Chart chartId="ecommerce-channels" height={10} label="Sales by channel, half of the revenue comes from the online store" />
+            </div>
+            <div class="col-sm-6 col-lg-12">
+              <LegendList vertical divided>
+                {channels.map((channel) => <Legend color={channel.color} text={`${channel.name}, ${channel.share}%`} value={channel.value} />)}
+              </LegendList>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-8">
+      <Card>
+        <CardHeader title="Recent orders" />
+        <div class="table-responsive">
+          <table class="table card-table table-vcenter">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th class="text-end">Total</th>
+                <th class="w-1"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                orders.map((order) => {
+                  const person = personById(order.person)
+                  return (
+                    <tr>
+                      <td class="text-nowrap">
+                        <a href="#" class="text-reset">
+                          #{order.number}
+                        </a>
+                      </td>
+                      <td class="text-secondary text-nowrap">
+                        <div class="d-flex align-items-center">
+                          <Avatar person={person} size="sm" class="me-2" />
+                          {person?.full_name}
+                        </div>
+                      </td>
+                      <td class="text-secondary text-nowrap">{order.date}</td>
+                      <td>
+                        <Badge color={order.color} light text={order.status} />
+                      </td>
+                      <td class="text-end text-nowrap">{order.total}</td>
+                      <td>
+                        <a href="#" class="btn btn-sm">
+                          View
+                        </a>
+                      </td>
+                    </tr>
+                  )
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+        <CardFooter>
+          <a href="#">View all orders</a>
+        </CardFooter>
+      </Card>
+    </div>
+
+    <div class="col-lg-4">
+      <Card>
+        <CardHeader title="Top products" />
+        <div class="list-group list-group-flush">
+          {
+            products.map((product) => (
+              <a href="#" class="list-group-item list-group-item-action">
+                <div class="list-group-item-media">
+                  <Avatar src={staticPath(`products/${product.image}`)} size="sm" shape="square" />
+                </div>
+                <div class="list-group-item-content">
+                  <div class="list-group-item-title fw-medium">{product.name}</div>
+                  <div class="list-group-item-description">
+                    {product.category} · {product.sold} sold
+                  </div>
+                </div>
+                <div class="list-group-item-meta">{product.revenue}</div>
+              </a>
+            ))
+          }
+        </div>
+        <CardFooter>
+          <a href="#">View all products</a>
+        </CardFooter>
+      </Card>
+    </div>
+
+    <div class="col-lg-7">
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            Low stock<span class="badge bg-secondary-lt ms-2">{stock.length}</span>
+          </CardTitle>
+        </CardHeader>
+        <div class="table-responsive">
+          <table class="table card-table table-vcenter">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th class="text-end">In stock</th>
+                <th>Status</th>
+                <th class="w-1"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                stock.map((item) => (
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <Avatar src={staticPath(`products/${item.image}`)} size="sm" shape="square" class="me-2" />
+                        {item.name}
+                      </div>
+                    </td>
+                    <td class="text-secondary text-nowrap">{item.sku}</td>
+                    <td class="text-end">{item.stock}</td>
+                    <td>
+                      <Badge color={item.color} light text={item.status} />
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-sm">
+                        Restock
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <CardFooter>
+          <a href="#">View inventory</a>
+        </CardFooter>
+      </Card>
+    </div>
+
+    <div class="col-lg-5">
+      <Card>
+        <CardHeader title="Sales by country" />
+        <div class="table-responsive">
+          <table class="table card-table table-vcenter">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th class="text-end">Orders</th>
+                <th class="text-end">Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                countries.map((country) => (
+                  <tr>
+                    <td class="w-50">
+                      <div class="d-flex align-items-center">
+                        <Flag flag={country.flag} size="xs" class="me-2" />
+                        <ProgressBg value={country.share} text={country.name} class="flex-fill" />
+                      </div>
+                    </td>
+                    <td class="text-end">{country.orders}</td>
+                    <td class="text-end text-nowrap">{country.revenue}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <CardFooter class="text-secondary">Bars show the share of revenue in the last 30 days.</CardFooter>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
