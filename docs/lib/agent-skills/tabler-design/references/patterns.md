@@ -475,7 +475,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - The timeline sits in one card with a title. Each event is a plain `div.timeline-event-card`, not a `card` of its own.
 - The icon is grey by default. `bg-success-lt` or `bg-danger-lt` on `timeline-event-icon` only for an event that means something (a payment received, a payment failed). No solid colours, no brand colours.
 - The event title and its time share one `d-flex`: the title `fw-medium`, the time `ms-auto text-secondary text-nowrap ps-2`. The description is `text-secondary` under it. No heading and no `float-end`.
-- Time is relative up to seven days ("2 hours ago", "Yesterday"), then a date ("Dec 1", with the year when it is not the current one). It is always a `<time datetime="…">`.
+- Time is relative up to seven days ("2 hours ago", "Yesterday"), then a date ("Dec 1", with the year when it is not the current one). It is always a `<time datetime="…">`, with a tooltip that gives the full date (see Dates, times and numbers).
 
 ```html
 <div class="card">
@@ -721,6 +721,34 @@ Label and value pairs of one record (an invoice, a customer, a server) are a `da
 - A label is a noun of one to three words, written in sentence case ("Payment method"), with no colon and no question. The component turns it into small capitals, so a long label is hard to read.
 - Up to eight pairs are one datagrid. More are split into groups in the same card: each group has a `card-title`, the second and later ones a `card-title mt-4`.
 - Editing is one "Edit" as `btn btn-sm` in `.card-actions`, which opens a modal or the edit page. No pencil beside each value and no edit button in the footer.
+
+## Dates, times and numbers
+
+Write every value the way `Intl` formats it for `en-US`, so examples and real data look the same. The rules apply to tables, datagrids, cards and charts alike.
+
+### Dates and times
+
+- A date is "Jan 1, 2024": a short month, the day without a leading zero, the year (`dateStyle: "medium"`). Not "January 01, 2024", "1 Jan 2024", "2024-01-01" or "01/01/2024".
+- A table and a datagrid always show the year. The year is left out only in an activity feed, a timeline and a notification, and only for a date in the current year: "Dec 1".
+- A table and a datagrid show a date. An activity feed, a timeline, "Last seen" and a notification show a relative time.
+- A relative time is in full words: "Just now", "5 minutes ago", "2 hours ago", "Yesterday", "3 days ago". After seven days it becomes a date. Not "2 hrs ago", "5 mins ago" or "2h".
+- A relative time is a `<time datetime="…">` with a Tabler tooltip that gives the full date and time.
+- A time is "9:30 AM"; with a date, "Jan 1, 2024, 9:30 AM". A 24-hour time with seconds is only for logs and other technical data.
+- A range has an en dash with spaces, and writes the shared part once: "Jan 1 – 31, 2026", "Nov 24 – Dec 6, 2026", "Dec 28, 2025 – Jan 11, 2026".
+- A date field is the Tabler datepicker in an `.input-icon` with a calendar icon, and no placeholder. It shows the date in the format of the browser language. Set `data-bs-date-format` only when the app needs one format for everyone.
+
+```html
+<time class="text-secondary" datetime="2026-12-05T09:30" data-bs-toggle="tooltip" title="Dec 5, 2026, 9:30 AM">2 hours ago</time>
+```
+
+### Numbers and money
+
+- A number from 1,000 up has a comma every three digits; the decimal mark is a dot: "1,284", "$1,200.00". Not "1200", and never "$1.800,00".
+- An amount that is paid or to be paid (an invoice, a payment, a price in a cart) always has two decimals: "$49.00". A summary in a KPI or a chart has none: "$48,920".
+- Every value in one column has the same number of decimals.
+- "K" and "M" only in a KPI and on a chart axis, as `notation: "compact"` writes them: a capital letter, at most one decimal, no ".0": "339K", "46.2K", "1.9M". A table shows the full number.
+- A percentage has no space before "%" and no decimals. Use one decimal only when the values differ by less than one point, such as a conversion rate: "2.4%".
+- A missing value is `<span class="text-secondary">—</span>`, in a table as in a datagrid. Not "N/A", "None", "-" or an empty cell.
 
 ## Empty state in a card
 

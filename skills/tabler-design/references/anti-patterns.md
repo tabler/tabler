@@ -276,6 +276,14 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a solid or brand colour on a timeline icon | every event shouts | grey; `bg-success-lt` or `bg-danger-lt` for events that mean something |
 | an `h2.h4` title and a `float-end` time in an event | headings for a log line; the float breaks on wrap | `d-flex` with `fw-medium` and `ms-auto text-secondary` |
 | "10 hrs ago" for an event from last month | the reader has to count | a date after seven days, in `<time datetime>` |
+| "January 01, 2024", "2024-01-01" or "01/01/2024" as a displayed date | a wide column, or a date read two ways | "Jan 1, 2024" |
+| a relative time ("3 weeks ago") in a table | dates cannot be compared or sorted by eye | a date; relative time only in a feed |
+| "2 hrs ago", "5 mins ago", "2h" | abbreviations the reader has to decode | "2 hours ago", "5 minutes ago" |
+| "$1200" next to "$48,920", or "$1.800,00" | two number formats on one page | "$1,200.00", a comma for thousands and a dot for decimals |
+| "$49" in an invoice, "$887.50" in the same column | amounts do not line up | two decimals for every amount paid or to be paid |
+| "339.0k", "46.23k" | lower case, too many decimals | "339K", "46.2K"; the full number in a table |
+| a date field with placeholder "DD/MM/YYYY" or "Select a date" | the placeholder is an instruction | the datepicker in the browser format, no placeholder |
+| "N/A", "None" or an empty cell | each missing value looks different | `<span class="text-secondary">—</span>` |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else
