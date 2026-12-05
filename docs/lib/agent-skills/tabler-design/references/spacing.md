@@ -138,7 +138,7 @@ Correct:
 - A decorative icon goes inside the field with `.input-icon`. `.input-group-flat` is for a prefix or a unit, a plain `.input-group` for an attached button.
 - A validation message is an `.invalid-feedback` right after the control. The `.form-text` stays, after the message.
 - Checkboxes and radios in a group keep their built-in distance. Do not wrap each in `mb-3`.
-- A group of checkboxes or radios is stacked. Use `form-check-inline` only for two or three one-word options (Yes / No).
+- A group of checkboxes or radios is stacked. Use `form-check-inline` only for two or three one-word options (Yes / No). Which control fits a choice is in [patterns.md](patterns.md).
 - A label keeps its 8px to the control below it. Do not put `mb-0` or `mb-1` on a `.form-label` above a control. A label beside its control, on the same line, is the one case for `mb-0`.
 - A group of controls (radios, checkboxes, a select group, image checks) is one field: a `<fieldset class="mb-3">` with the group label as `<legend class="form-label">`. The legend needs nothing else: no `float-none`, no `mb-0`, no inline `font-size`. It then has the same size and the same 8px as every other label of the form.
 

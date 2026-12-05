@@ -61,6 +61,15 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | an avatar in its own table column | 24px to the name, and an empty column header | one cell: `d-flex align-items-center`, avatar with `me-2` |
 | a row name in the link colour | every row shouts | `class="text-reset"` on the link |
 | `form-check-inline` for a group of long or many options | the options wrap unevenly | stacked checks |
+| `div.form-check` with `id` and `label for` | more markup for the same result | `label.form-check` around the input |
+| `btn-check` in a `btn-group` for a value of a form | buttons do things; a value needs a select group | `form-selectgroup` |
+| a `form-select` for three or four short options | the options are hidden behind a click | `form-selectgroup` |
+| a `form-selectgroup` with six or more options | the group wraps into ragged lines | stacked radios; `form-select` from eight |
+| a switch in a form that is sent with Save | a switch promises an effect at once | a checkbox |
+| `form-switch-lg` or `form-check-label-on` / `-off` | a second size and a label that repeats the state | the default switch with one label |
+| a checkbox label with a negation or a period | users have to work out what checking means | a positive statement in sentence case |
+| `input type="date"` | its look and format differ per browser | the Tabler datepicker in an `input-icon` |
+| a radio group with nothing checked by default | an extra click, and an empty value to validate | the most common or safest option checked |
 | a submit button with `w-100` at the end of a `.modal-body`, and no footer | the modal has no Cancel and no fixed place for actions | `.modal-footer` with Cancel and the primary button |
 | `mb-4` between the fields of a modal | a modal has the same field rhythm as a card | `mb-3` |
 | a `modal-dialog` without `modal-dialog-centered` | modals open at two heights in one project | add `modal-dialog-centered` |

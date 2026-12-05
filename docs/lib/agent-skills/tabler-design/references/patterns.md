@@ -125,6 +125,60 @@ When a page has two or more groups of cards, each group starts with a full-width
 - Heading levels: the page title is the `h1`, a section heading an `h2`, a card title under it an `h3`. On a page without sections the card title is the `h2`. The look does not change.
 - Do not use `.page-section-title` here: it has the size and weight of the page title. Do not use a bare `<h2>`.
 
+## Choice controls in a form
+
+How many options there are, and whether they need a description, decides the control.
+
+| Choice | Control |
+| --- | --- |
+| One of two to four short options | `form-selectgroup` with radios |
+| One of several options that need a description (shipping, a plan, a payment method) | `form-selectgroup form-selectgroup-boxes` with a `form-selectgroup-check` |
+| One of five to seven options | radios stacked in a `fieldset` |
+| One of eight or more | `form-select` |
+| Several of up to seven | checkboxes stacked in a `fieldset` |
+| Several of eight or more | `select multiple` with Tom Select |
+| A colour from a fixed palette | `form-colorinput` in a `row g-2` |
+| A date | the Tabler datepicker in an `input-icon` |
+| A setting that takes effect at once | `form-check form-switch` |
+
+```html
+<fieldset class="mb-3">
+  <legend class="form-label">Shipping</legend>
+  <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+    <label class="form-selectgroup-item flex-fill">
+      <input type="radio" name="shipping" value="standard" class="form-selectgroup-input" checked />
+      <div class="form-selectgroup-label d-flex align-items-center p-3">
+        <div class="me-3"><span class="form-selectgroup-check"></span></div>
+        <div class="text-start">
+          <div class="fw-medium">Standard</div>
+          <div class="text-secondary">3–5 business days · Free</div>
+        </div>
+      </div>
+    </label>
+  </div>
+</fieldset>
+
+<label class="form-check">
+  <input class="form-check-input" type="checkbox" />
+  <span class="form-check-label">Send me product updates</span>
+</label>
+
+<label class="form-label" for="due">Due date</label>
+<div class="input-icon">
+  <input type="text" class="form-control" id="due" data-bs-toggle="datepicker" />
+  <span class="input-icon-addon"><!-- calendar icon --></span>
+</div>
+```
+
+- A checkbox, a radio or a switch is a `label.form-check` around the `input` and a `span.form-check-label`. No `id` and `for` are needed.
+- A group of radios always has one option checked from the start: the most common or the safest. Leave it empty only when the choice must be made on purpose; the field is then `required`.
+- No `btn-check` in a `btn-group` for a value: buttons do things, a select group holds a value. No cards with `card-active` as options of a form.
+- A switch acts at once: a list of settings without a Save button. A field of a form that is sent with a button, and an agreement ("I agree to the terms"), is a checkbox.
+- A switch has the default size and one label that names the setting. No `form-switch-lg` and no `form-check-label-on` / `-off` pair: the switch itself shows the state.
+- The label of a checkbox states what checking it turns on ("Send me product updates"), in sentence case, with no period. No negation ("Don't send…") and no instruction ("Check this box…").
+- A free colour picker only where the product needs any colour (a theme, a brand colour).
+- A date field has no placeholder. No `input type="date"`: it looks and formats differently in every browser.
+
 ## Tabs and segmented controls
 
 Four controls let the user pick one of a few things. Choose by what the choice changes:
