@@ -3,7 +3,8 @@
 // Polish. The plugin writes text relative to the viewer's clock, which would
 // change the picture every day, so the relative text is written into the
 // markup by hand, in the exact words Intl.RelativeTimeFormat produces, and the
-// elements carry no data-bs-toggle.
+// elements carry no data-bs-toggle. One row shows the tooltip with the full
+// date that the plugin opens on hover, drawn in place under the cursor.
 import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -18,7 +19,7 @@ const feeds = [
     items: [
       { text: 'Invoice #1042 was paid', date: '2026-12-05T11:59:40Z', ago: 'now' },
       { text: 'New comment on the roadmap', date: '2026-12-05T11:55:00Z', ago: '5 minutes ago' },
-      { text: 'Deploy to production', date: '2026-12-05T09:00:00Z', ago: '3 hours ago' },
+      { text: 'Deploy to production', date: '2026-12-05T09:00:00Z', ago: '3 hours ago', tooltip: 'Dec 5, 2026, 9:00 AM' },
       { text: 'Project created', date: '2026-12-04T12:00:00Z', ago: 'yesterday' },
       { text: 'Maintenance window', date: '2026-12-06T12:00:00Z', ago: 'tomorrow' },
     ],
@@ -48,8 +49,17 @@ const feeds = [
               {feed.items.map((item) => (
                 <div class="d-flex align-items-baseline gap-3">
                   <div class="text-truncate">{item.text}</div>
-                  <time class="ms-auto text-secondary text-nowrap" datetime={item.date}>
+                  <time class="ms-auto text-secondary text-nowrap position-relative" datetime={item.date}>
                     {item.ago}
+                    {'tooltip' in item && (
+                      <>
+                        <span class="tooltip bs-tooltip-top show position-absolute bottom-100 end-0 text-nowrap" role="tooltip">
+                          <span class="tooltip-arrow position-absolute" style="right: 2rem" />
+                          <span class="tooltip-inner d-block">{item.tooltip}</span>
+                        </span>
+                        <span class="cursor" style="top: 60%; left: 50%" />
+                      </>
+                    )}
                   </time>
                 </div>
               ))}
