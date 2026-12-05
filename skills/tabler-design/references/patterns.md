@@ -664,12 +664,42 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - No icon in a badge.
 - A badge always has the default size and shape: no `badge-sm`, `badge-lg`, `badge-pill`, `badge-outline` or `badge-blink`.
 - A badge is a `<span>` and is never a link. Filtering belongs to the controls above the table.
-- A badge is read-only. A `tag` is a value the user added and can remove (an active filter, a label), always with its `btn-close`.
+- A badge is read-only. A `tag` is a value the user added and can remove (an active filter, a label), always with its `btn-close` (see Tags).
 - A table cell shows at most two badges in a `.badge-list`; the rest is a "+3" in `text-secondary`.
 - A count beside a tab or a title is the number alone in a `badge bg-secondary-lt ms-2`. `bg-primary-lt` is for new or unread items. No word in the badge ("4 new") and no number in brackets.
 - A count of notifications or unread items stops at "99+". A count of records shows the whole number.
 - "New" or "Popular" is a `badge bg-primary-lt ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
 - An empty badge has two uses: unread notifications on a navbar icon, and presence on an avatar, as `<span class="badge bg-success"></span>` inside the `.avatar` (online, away). Nothing else.
+
+## Tags
+
+- A tag is a value the user can remove in place: an active filter, an applied code, a label on a record. Anything read-only is a `badge`.
+- Picking several values from a list is a combobox with `multiple`; it draws the tags itself. Do not build a text field with a hand-made `tag-list` for values from a list.
+- The combobox keeps the default `data-bs-tags-overflow="count"`, which shows "+3" and keeps the field one line high. Use `wrap` only in a form where every chosen value has to be visible and there are only a few.
+- A value the user types (keywords, custom labels) is a field and an "Add" button in a `.row.g-2`, with the added values in a `tag-list mt-2` under it. No tags inside the text field.
+- A tag is text only. An avatar is allowed for a person and a flag for a country (`tag-avatar`, `tag-flag`). No colour dots, no icons, no `tag-badge`.
+- A filter that is switched on and off is not a tag: it is a `form-selectgroup form-selectgroup-pills`, with checkboxes when several can be on and radios when only one can. No `tag-check`.
+- Active filters above a table are a row under the card header: a `tag-list` of "Name: value" tags ("Status: Paid") and a `btn btn-link btn-sm` "Clear all" at the end. The row is not there when no filter is active.
+- A tag is never dragged. Items whose order changes are a `list-group` with a handle.
+- The markup is a `span.tag` in a `div.tag-list`: the text, then a `button.btn-close` with `aria-label="Remove {value}"`. A click removes the value at once, without a confirmation. The whole tag is never a link or a button.
+
+```html
+<div class="card-body border-bottom py-2">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="tag-list">
+      <span class="tag">
+        Status: Paid
+        <button type="button" class="btn-close" aria-label="Remove Status: Paid"></button>
+      </span>
+      <span class="tag">
+        Customer: Skyline Retail
+        <button type="button" class="btn-close" aria-label="Remove Customer: Skyline Retail"></button>
+      </span>
+    </div>
+    <button type="button" class="btn btn-link btn-sm">Clear all</button>
+  </div>
+</div>
+```
 
 ## Tooltips and popovers
 

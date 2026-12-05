@@ -293,6 +293,14 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | "Home" or the current page in a breadcrumb | repeats the navigation and the title | only the parents, at most three |
 | `breadcrumb-arrows`, `breadcrumb-dots` | a second divider style | the default "/" |
 | a breadcrumb in the link colour | competes with the title and the primary button | `breadcrumb-muted` |
+| a text field with a hand-made `tag-list` for values from a list | a second multi-select | a combobox with `multiple` |
+| tags with `tag-check` for quick filters | a tag promises it can be removed, not toggled | `form-selectgroup-pills` |
+| active filters as bare values ("Paid") with no way to clear them | the reader cannot tell which filter a value belongs to | "Status: Paid" tags and "Clear all" |
+| colour dots, icons or a `tag-badge` in a tag | decoration that says nothing | text; an avatar for a person, a flag for a country |
+| `data-bs-tags-overflow="wrap"` in a toolbar | the field grows with every value | the default `count` |
+| tags inside a text field | a custom control with no keyboard model | a field, an "Add" button and a `tag-list` under it |
+| draggable tags (`cursor-move`) | a tag is not a list item | a `list-group` with a handle |
+| a whole tag as a link or a button | one click target for two meanings | `span.tag` with a `btn-close` |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else
