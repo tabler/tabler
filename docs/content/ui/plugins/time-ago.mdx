@@ -1,0 +1,190 @@
+---
+title: Time ago
+summary: Time ago turns a date from the server into relative text such as "5 minutes ago" or "in 3 hours", in the language of the page.
+description: "Show dates as relative time with the Tabler time ago plugin: built on Intl.RelativeTimeFormat, translated by the lang attribute, and kept current while the page is open."
+added-in: '1.9.0'
+related: [/ui/plugins/countup, /ui/components/timeline]
+---
+import Example from '@components/Example.astro';
+import CodeDocs from '@components/CodeDocs.astro';
+
+## Overview
+
+Time ago shows how long ago, or how far ahead, a date is: "5 minutes ago", "yesterday", "in 3 hours". Use it in activity feeds, comments, notifications and "last updated" labels, where the distance to now matters more than the exact date.
+
+The server writes the absolute date into a `<time>` element. Tabler replaces the text with relative time, puts the full date in a tooltip, and updates the text while the page is open. Without JavaScript the reader still sees the absolute date.
+
+<Example centered>
+<p class="mb-0">Last updated <time datetime="2026-12-03T10:00:00Z" data-bs-toggle="time-ago">3 Dec 2026, 10:00</time></p>
+</Example>
+
+The examples on this page use fixed dates, so the text you see depends on today's date.
+
+## Installation
+
+Time ago is part of `tabler.js` and has no dependency. The words come from `Intl.RelativeTimeFormat`, which every current browser ships, so there is no translation file to load.
+
+## Usage
+
+Add `data-bs-toggle="time-ago"` to a `<time>` element and put the date in its `datetime` attribute. `data-tblr-toggle="time-ago"` works the same way.
+
+```html
+<time datetime="2026-12-03T10:00:00Z" data-bs-toggle="time-ago">3 Dec 2026, 10:00</time>
+```
+
+- The date comes only from `datetime`. Write it in ISO 8601 with a time zone, for example `2026-12-03T10:00:00Z` or `2026-12-03T11:00:00+01:00`. A date without a time zone is read in the reader's local time.
+- Write the absolute date as the text. It shows until the plugin runs, it is what search engines index, and it comes back when the plugin is removed.
+- Days count calendar days, so "yesterday" is always the day before today, not just "24 hours ago".
+
+### Past and future dates
+
+Dates in the past read as "… ago", dates ahead read as "in …". Under 45 seconds either way is "now", so a date a few seconds ahead of the reader's clock does not read as "in 10 seconds".
+
+<Example vertical separated>
+<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 Dec 2026, 08:30</time> <time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago">15 Jun 2025, 12:00</time> <time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago">1 Jan 2030, 00:00</time>
+</Example>
+
+### Style
+
+`data-bs-style` sets the length of the words: `long` (the default, "3 hours ago"), `short` ("3 hr. ago") or `narrow` ("3h ago"). The exact short forms depend on the language.
+
+<Example vertical separated>
+<time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago">1 Jan 2030</time> <time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago" data-bs-style="short">1 Jan 2030</time> <time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago" data-bs-style="narrow">1 Jan 2030</time>
+</Example>
+
+### Numeric
+
+By default the plugin uses words where the language has them: "yesterday", "tomorrow", "last year". Set `data-bs-numeric="always"` to always write a number: "1 day ago", "in 1 day", "1 year ago".
+
+<Example vertical separated>
+<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago">15 Jun 2025</time> <time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-numeric="always">15 Jun 2025</time>
+</Example>
+
+### Threshold
+
+Relative time is easy to read for recent dates, but "14 months ago" is less useful than a date. Set `data-bs-threshold` in seconds: a date further away than that is shown as an absolute date instead. `604800` is one week.
+
+<Example vertical separated>
+<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-threshold="604800">15 Jun 2025, 12:00</time> <time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-threshold="604800" data-bs-date-format='{"dateStyle":"full"}'>15 Jun 2025, 12:00</time>
+</Example>
+
+`data-bs-date-format` sets how that date looks. It takes [`Intl.DateTimeFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options) as JSON. The default is `{"dateStyle":"medium"}`.
+
+### Tooltip
+
+The plugin puts the full date and time in the `title` attribute, so hovering shows the exact moment. A `title` already in the markup is kept. Set `title=""` to turn the tooltip off.
+
+<Example vertical separated>
+<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 Dec 2026, 08:30</time> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="Edited after review">1 Dec 2026, 08:30</time> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="">1 Dec 2026, 08:30</time>
+</Example>
+
+## Language and translations
+
+The words come from the browser through `Intl.RelativeTimeFormat`, so every language the browser knows works without a translation file. The plugin picks the language in this order:
+
+1. The `locale` option (`data-bs-locale`).
+2. The `lang` attribute of the closest element that has one, usually `<html lang="…">`.
+3. The browser's language.
+
+Set `lang` on the page, or on any part of it, and the text follows:
+
+<Example vertical separated>
+<div lang="pl"><time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 grudnia 2026</time></div> <div lang="de"><time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1. Dezember 2026</time></div> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" data-bs-locale="fr">1 décembre 2026</time>
+</Example>
+
+A tag the browser cannot read, such as `pl_PL` instead of `pl-PL`, falls back to English instead of breaking the page.
+
+The plugin reads the language each time it writes the text. After you change `lang` on the page, call `refresh()` on each instance to write the text in the new language right away; otherwise it changes at the next live update.
+
+### Custom wording
+
+For wording that `Intl.RelativeTimeFormat` does not produce, pass a `formatter` function in the JavaScript config. It gets an object with:
+
+| Key | Description |
+| --- | --- |
+| `value` | The signed amount: negative in the past, positive in the future, `0` for "now". |
+| `unit` | `second`, `minute`, `hour`, `day`, `week`, `month` or `year`. |
+| `locale` | The language the text was written in, for example `pl` or `en-US`. |
+| `text` | The text `Intl.RelativeTimeFormat` produced. |
+| `date` | The date as a `Date`. |
+
+It returns the text to show. This writes "just now" instead of "now", and leaves every other text as it is:
+
+```js
+new tabler.TimeAgo(document.getElementById('saved-at'), {
+  formatter: ({ unit, text }) => (unit === 'second' ? 'just now' : text),
+});
+```
+
+The formatter also lets you translate a single phrase for one language:
+
+```js
+const justNow = { en: 'just now', pl: 'przed chwilą', de: 'gerade eben' };
+
+new tabler.TimeAgo(element, {
+  formatter: ({ unit, locale, text }) => (unit === 'second' ? justNow[locale.split('-')[0]] ?? text : text),
+});
+```
+
+The formatter is not called past the `threshold`, where the absolute date is shown.
+
+## Options
+
+Set options as `data-bs-*` attributes, or in the config object when you create the plugin from JavaScript. The object wins.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `locale` | none | A language tag such as `pl` or `en-GB`. Without it, the closest `lang` attribute, then the browser's language. |
+| `style` | `long` | `long`, `short` or `narrow`. |
+| `numeric` | `auto` | `auto` writes "yesterday" and "now"; `always` writes "1 day ago". |
+| `threshold` | none | Seconds. A date further away than this is shown as an absolute date. |
+| `dateFormat` | `{"dateStyle":"medium"}` | `Intl.DateTimeFormat` options for the absolute date past `threshold`. JSON in the attribute. |
+| `live` | `true` | Keep the text current while the page is open. |
+| `formatter` | none | A function that returns the text to show. Config object only. |
+
+## JavaScript
+
+Tabler ships a `TimeAgo` component that works like the Bootstrap components: it is created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="time-ago"`. This is the code that runs:
+
+<CodeDocs name="time-ago-init" file="core/js/src/time-ago.ts" />
+
+Create the component yourself when you need a `formatter`, or for an element without the data attribute:
+
+```js
+const timeAgo = new tabler.TimeAgo(document.getElementById('posted-at'), { style: 'short' });
+```
+
+| Method | Description |
+| --- | --- |
+| `update(date)` | Shows another date, for example after the record was edited. Takes a `Date`, a timestamp or a date string. The `datetime` attribute is not changed. |
+| `refresh()` | Writes the text again, for example after the page language changed. |
+| `dispose()` | Stops the updates, puts back the original text and `title`, and removes the component from the element. |
+| `getInstance(element)` | Static. Returns the component for the element, or `null`. |
+| `getOrCreateInstance(element, config)` | Static. Returns the component for the element and creates it when needed. |
+
+```js
+const timeAgo = tabler.TimeAgo.getOrCreateInstance(document.getElementById('saved-at'));
+timeAgo.update(new Date());
+```
+
+### Markup added after page load
+
+Tabler creates the component on page load only. For markup added later, such as an HTMX swap or a fetched fragment, call `tabler.init()` on the new markup, and `tabler.dispose()` before you remove it. See [markup added after page load](/ui/getting-started/installation#markup-added-after-page-load).
+
+```js
+document.body.addEventListener('htmx:load', (event) => tabler.init(event.detail.elt));
+document.body.addEventListener('htmx:beforeSwap', (event) => tabler.dispose(event.detail.target));
+```
+
+### Live updates
+
+While the page is open, the text is updated every 15 seconds, so "now" becomes "1 minute ago" and then "2 minutes ago". One timer serves every element on the page, and it stops when no element needs it. Browsers slow it down in a background tab on their own.
+
+Set `data-bs-live="false"` for a date that should be written once, for example in a printed report. An element removed from the page without `dispose()` drops out of the updates by itself.
+
+## Accessibility
+
+- Use a `<time>` element with a `datetime` attribute. Assistive technology and search engines can read the exact date from it, whatever the visible text says.
+- Write the absolute date as the text in the HTML. Readers without JavaScript, and screen readers that reach the element before the plugin runs, get a true date.
+- Do not put relative time inside an `aria-live` region. The live updates would be announced every time the text changes.
+- The `title` tooltip is not shown on touch screens or to keyboard users. When the exact date matters, show it next to the relative time as well.
