@@ -15,7 +15,7 @@ Small pieces that return on every page: a card header, a table, a modal, a card 
 - Solid colour is only `btn-primary` and `btn-danger`. "Approve" and "Upgrade" are main actions: `btn-primary`, not `btn-success` or `btn-green`.
 - No `btn-outline-*` next to a primary button. A third action that is not "Skip" or "Back" goes in a menu.
 - An icon stands at the start of the button. At the end (`icon icon-end`) only an arrow that shows a direction ("Next") and the external-link icon of a button that opens another site in a new tab.
-- A button with only an icon (`btn btn-icon`) is for a toolbar, a table or list row and `.card-actions`, always with an `aria-label` and a `title`. Actions of a page or a form have a text; the "more" menu of a page header is the exception.
+- A button with only an icon (`btn btn-icon`) is for a toolbar, a table or list row and `.card-actions`, always with an `aria-label` and a tooltip with the same text (see "Tooltips and popovers"). Actions of a page or a form have a text; the "more" menu of a page header is the exception.
 - Separate actions are in a `.btn-list`. `.btn-group` is only for a previous/next pair and a button with an attached menu.
 - A button that is working gets `btn-loading` and `disabled`. It keeps its width; do not swap the text for "Saving…" with a spinner.
 - `w-100` is only for a narrow container: sign in, a `modal-sm`, a pricing card. In a card of the page grid a button is as wide as its text.
@@ -152,7 +152,7 @@ Segmented controls:
 
 - Two to four options, one word each. More options are a `form-select form-select-sm`.
 - `nav-sm` in a card header, the default size in the content. `w-100` only in a narrow container.
-- Options with only an icon are for a view switch (list, grid), each with an `aria-label` and a `title`. Everything else has a text.
+- Options with only an icon are for a view switch (list, grid), each with an `aria-label` and a tooltip. Everything else has a text.
 
 ## A list of settings with switches
 
@@ -440,6 +440,32 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - A count of notifications or unread items stops at "99+". A count of records shows the whole number.
 - "New" or "Popular" is a `badge bg-primary-lt ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
 - An empty badge has two uses: unread notifications on a navbar icon, and presence on an avatar, as `<span class="badge bg-success"></span>` inside the `.avatar` (online, away). Nothing else.
+
+## Tooltips and popovers
+
+A tooltip names a thing that shows no name. A popover explains, on click, something that does not fit next to a field.
+
+```html
+<button type="button" class="btn btn-action" aria-label="Copy link" data-bs-toggle="tooltip" title="Copy link">
+  <!-- icon -->
+</button>
+
+<label class="form-label" for="zip">
+  ZIP code
+  <button type="button" class="form-help ms-1" aria-label="More about ZIP codes" data-bs-toggle="popover" data-bs-html="true"
+    data-bs-content="<p>Use the US or Canadian format. A ZIP+4 code finds the address more precisely.</p><p class='mb-0'><a href='#'>Look up a ZIP code</a></p>">?</button>
+</label>
+```
+
+- A control with only an icon has an `aria-label` and a tooltip with the same text: `data-bs-toggle="tooltip"` and `title`. A plain `title` without the tooltip is not enough: it appears late, only under the mouse and never on keyboard focus.
+- A tooltip goes only where no name is visible: an icon-only control, an avatar in an `avatar-list`, an abbreviation in `abbr`, a data mark. Not on a button with a text and not on plain text.
+- The text of a tooltip is one to four words with no period, a verb for an action ("Copy link"), and the same as the `aria-label`. Plain text only: no `data-bs-html`.
+- No `data-bs-placement`. The tooltip stands above the element and moves below it near the top edge of the window, in a navbar too.
+- A data mark (a tracking block, a chart point, a stacked avatar) may have a tooltip without being focusable, when the same information stands next to it as text ("99.7% uptime, 1 incident in 30 days"). Do not give each mark a `tabindex`.
+- A disabled action shows its reason as visible text next to it, for example a `text-secondary` line at the start of the card footer. Only an icon-only button in a toolbar gets a tooltip, on a `span.d-inline-block` with `tabindex="0"` around the disabled button.
+- The hint of a field is a `.form-text` under it. A `.form-help` with a popover is only for extra detail that the user does not need to fill the field in: two sentences or more, or a link.
+- A popover opens on click: no `data-bs-trigger`. Its content is a `popover-body` only, with one or two short paragraphs and at most one link at the end; no title.
+- A popover only explains. A menu of actions is a `dropdown`, a form is a modal.
 
 ## Facts in a datagrid
 

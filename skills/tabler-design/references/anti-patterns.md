@@ -117,7 +117,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a solid `btn-danger` on a page, for an action that still asks for confirmation | it is louder than the main action | `btn btn-ghost-danger`; `btn-danger` in the confirmation |
 | an icon at the end of a button | icons lead the label | the icon first; `icon-end` only for a direction arrow |
 | an icon-only button for the action of a page or a form | the action has no name | a button with a text |
-| a `btn-icon` without an `aria-label` | a screen reader announces "button" | `aria-label` and `title` |
+| a `btn-icon` without an `aria-label` | a screen reader announces "button" | `aria-label` and a tooltip with the same text |
 | `btn-group` around unrelated actions | it reads as one control with options | `.btn-list` |
 | a spinner and "Saving…" in place of the label | the button grows and moves its neighbour | `btn-loading` and `disabled` |
 | `w-100` on a button in a card of the page grid | a 600px button | a button as wide as its text |
@@ -197,6 +197,16 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | buttons at the end of the `.offcanvas-body`, or full-width buttons in a panel | they scroll away, or look like a phone sheet | `.offcanvas-footer` with a `.btn-list.justify-content-end` |
 | cards inside an offcanvas | a frame inside a frame | fields in the body, sections with `h3.subheader` |
 | a form for editing in the preview panel of a row | the preview turns into a second page | facts in a `datagrid` and a link to the page |
+| a plain `title` as the name of an icon button | it appears late, only under the mouse, never on keyboard focus | `data-bs-toggle="tooltip"` with the `title` |
+| a tooltip on a button with a text | it repeats the label or hides what the button should say | a clearer button text |
+| a tooltip with a sentence, a period or `data-bs-html` | a tooltip is a name, not a help text | one to four words; a `.form-text` or a popover for more |
+| `data-bs-placement` on a tooltip | the tooltip already flips at the edge of the window | no placement |
+| a tooltip on an info icon next to a label | the hint is hidden and cannot be reached from the keyboard | `.form-text` under the field |
+| the only hint of a field in a `form-help` popover | users have to click to fill the field in | `.form-text`; the popover only for extra detail |
+| `data-bs-trigger="hover"` or `"focus"` on a popover | hover locks out the keyboard, focus closes it before a link works | the default click |
+| a form or a menu of actions in a popover | a popover has no focus handling for either | a modal; a `dropdown` |
+| a disabled button with its reason only in a tooltip | the reason is hidden, and a disabled button fires no events | the reason as text next to the action |
+| `tabindex="0"` on every tracking block or chart point | dozens of tab stops for one fact | a text summary next to the marks |
 | `datagrid-cols-3` on a group of facts | the fixed columns have no breakpoints and are squeezed on a phone | a plain `datagrid` |
 | `style="--tblr-datagrid-padding: 1rem"` on a datagrid | every card gets its own rhythm | the built-in 24px |
 | a switch, an input or a progress bar as a datagrid value | facts turn into a form without a submit | text ("Enabled", "68%"); "Edit" in `.card-actions` |
