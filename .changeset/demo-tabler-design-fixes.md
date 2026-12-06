@@ -1,5 +1,6 @@
 ---
 "@tabler/preview": patch
+"@tabler/docs": patch
 ---
 
-Updated demo pages to the `tabler-design` rules: `row-deck` rows, `subheader` section titles, modal footers and status colours.
+Updated demo pages and `Trending` to the `tabler-design` rules: `row-deck` rows, `subheader` titles, modal footers and status colours.
