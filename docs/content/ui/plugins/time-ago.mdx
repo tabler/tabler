@@ -40,33 +40,40 @@ Add `data-bs-toggle="time-ago"` to a `<time>` element and put the date in its `d
 
 Dates in the past read as "… ago", dates ahead read as "in …". Under 45 seconds either way is "now", so a date a few seconds ahead of the reader's clock does not read as "in 10 seconds".
 
-<Example vertical separated>
-<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 Dec 2026, 08:30</time> <time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago">15 Jun 2025, 12:00</time> <time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago">1 Jan 2030, 00:00</time>
+<Example centered>
+<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 Dec 2026, 08:30</time>
+<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago">15 Jun 2025, 12:00</time>
+<time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago">1 Jan 2030, 00:00</time>
 </Example>
 
 ### Style
 
 `data-bs-style` sets the length of the words: `long` (the default, "3 hours ago"), `short` ("3 hr. ago") or `narrow` ("3h ago"). The exact short forms depend on the language.
 
-<Example vertical separated>
-<time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago">1 Jan 2030</time> <time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago" data-bs-style="short">1 Jan 2030</time> <time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago" data-bs-style="narrow">1 Jan 2030</time>
+<Example centered>
+<time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago">1 Jan 2030</time>
+<time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago" data-bs-style="short">1 Jan 2030</time>
+<time datetime="2030-01-01T00:00:00Z" data-bs-toggle="time-ago" data-bs-style="narrow">1 Jan 2030</time>
 </Example>
 
 ### Numeric
 
 By default the plugin uses words where the language has them: "yesterday", "tomorrow", "last year". Set `data-bs-numeric="always"` to always write a number: "1 day ago", "in 1 day", "1 year ago".
 
-<Example vertical separated>
-<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago">15 Jun 2025</time> <time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-numeric="always">15 Jun 2025</time>
+<Example centered>
+<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago">15 Jun 2025</time>
+<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-numeric="always">15 Jun 2025</time>
 </Example>
 
 ### Threshold
 
 Relative time is easy to read for recent dates, but "14 months ago" is less useful than a date. Set `data-bs-threshold` in seconds: a date further away than that is shown as an absolute date instead. `604800` is one week.
 
-<Example vertical separated>
-<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-threshold="604800">15 Jun 2025, 12:00</time> <time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-threshold="604800" data-bs-date-format='{"dateStyle":"full"}'>15 Jun 2025, 12:00</time>
-</Example>
+<Example
+  centered
+  html={`<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-threshold="604800">15 Jun 2025, 12:00</time>
+<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-threshold="604800" data-bs-date-format='{"dateStyle":"full"}'>15 Jun 2025, 12:00</time>`}
+/>
 
 `data-bs-date-format` sets how that date looks. It takes [`Intl.DateTimeFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options) as JSON. The default is `{"dateStyle":"medium"}`.
 
@@ -76,9 +83,12 @@ Hovering the text shows the full date and time in a [tooltip](/ui/components/too
 
 The plugin writes the text into a `<span>` inside the `<time>` and puts the tooltip on it, because the `<time>` itself already carries `data-bs-toggle="time-ago"`.
 
-<Example vertical separated>
-<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 Dec 2026, 08:30</time> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="Edited after review">1 Dec 2026, 08:30</time> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="">1 Dec 2026, 08:30</time>
-</Example>
+<Example
+  centered
+  html={`<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 Dec 2026, 08:30</time>
+<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="Edited after review">1 Dec 2026, 08:30</time>
+<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" title="">1 Dec 2026, 08:30</time>`}
+/>
 
 ## Language and translations
 
@@ -90,8 +100,10 @@ The words come from the browser through `Intl.RelativeTimeFormat`, so every lang
 
 Set `lang` on the page, or on any part of it, and the text follows:
 
-<Example vertical separated>
-<div lang="pl"><time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 grudnia 2026</time></div> <div lang="de"><time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1. Dezember 2026</time></div> <time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" data-bs-locale="fr">1 décembre 2026</time>
+<Example centered>
+<div lang="pl"><time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1 grudnia 2026</time></div>
+<div lang="de"><time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago">1. Dezember 2026</time></div>
+<time datetime="2026-12-01T08:30:00Z" data-bs-toggle="time-ago" data-bs-locale="fr">1 décembre 2026</time>
 </Example>
 
 A tag the browser cannot read, such as `pl_PL` instead of `pl-PL`, falls back to English instead of breaking the page.
