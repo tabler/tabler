@@ -811,7 +811,7 @@ Write every value the way `Intl` formats it for `en-US`, so examples and real da
 
 ## Empty state in a card
 
-A card with nothing to show keeps its header and gets an `.empty` directly in the card: an `.empty-icon`, a title, one line of text and one primary button of the default size. Illustrations (`.empty-img`) are for a whole empty page: an error page, a first run.
+A card with nothing to show keeps its header and gets an `.empty` directly in the card: an `.empty-icon`, a title, one line of text and one primary button of the default size. Illustrations (`.empty-img`) are for a whole empty page: an error page (see [layout.md](layout.md)), a first run.
 
 ```html
 <div class="card">

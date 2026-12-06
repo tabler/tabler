@@ -393,6 +393,43 @@ Demo: `${site.previewUrl}/sign-in.html`
 </main>
 ```
 
-- This is the one page type without `.page-header` and `.page-body`: `.page.page-center` centres a `.container-tight`, and `py-4` is part of the pattern.
+- This page and the standalone error page are the only page types without `.page-header` and `.page-body`: `.page.page-center` centres a `.container-tight`, and `py-4` is part of the pattern.
 - The card is `card-md`; the heading inside it and the logo above it both get `mb-4`.
 - The submit button is full width because the container is narrow.
+
+## Error page
+
+Where an error stands depends on whether the app can still be shown.
+
+- A 404 or a 403 inside a signed-in app stays in the frame of the app: the navigation stays, and an `.empty` goes straight into the `.page-body` container, with no card and no page header.
+- A standalone page is only for an error where the app cannot be shown: 500, 503, maintenance, and a 404 before sign in. It is built like the sign in page.
+
+```html
+<main class="page page-center" id="content">
+  <div class="container-tight py-4">
+    <div class="text-center mb-4">
+      <a href="/"><!-- logo --></a>
+    </div>
+    <div class="empty">
+      <div class="empty-img"><!-- illustration --></div>
+      <h1 class="empty-title">Something went wrong</h1>
+      <p class="empty-subtitle text-secondary">We could not load this page. Try again in a moment.</p>
+      <div class="empty-action">
+        <div class="btn-list justify-content-center">
+          <a href="" class="btn btn-primary">Try again</a>
+          <a href="/" class="btn">Go to dashboard</a>
+        </div>
+      </div>
+      <p class="text-secondary small mt-3 mb-0">Error ID: <code>7f3a9c2e</code></p>
+    </div>
+  </div>
+</main>
+```
+
+- The standalone page has no card. The logo above it is the same as on the sign in page: a link to the start page in `div.text-center.mb-4`. No `border-top-wide` on the `body`.
+- The picture is an illustration (`.empty-img`) when Tabler has one for the error: `not-found`, `403`, `500`, `computer-fix` for maintenance. Otherwise the code of the error goes in `.empty-header`. Never both. The illustration is 128px high in the frame of the app and 256px on a standalone page.
+- The title says what happened: "Page not found", "You don't have access to this page", "Something went wrong", "Down for maintenance". It is the `h1.empty-title` of a standalone page, and the `<title>` of the document is the same text ("Page not found · Acme"). The subtitle is one sentence about what the user can do. No "Oops", no "We are sorry", and never a hint that the user did something wrong.
+- 404 and 403 have one `btn-primary` "Go to" with the name of the start page, without an icon. 500 and 503 have a `btn-primary` "Try again" that reloads the page and a plain `btn` "Go to dashboard", in a `btn-list justify-content-center`. Maintenance has no button.
+- The maintenance page says when the app is back, if that is known: "We'll be back by 2:00 PM UTC." with the time in a `<time datetime>`. A link to a status page goes below it as a plain link, only if such a page exists.
+- No exception message and no stack trace. When the server returns an id for the error, it goes below the buttons as `p.text-secondary.small` "Error ID: `<code>…</code>`", so the user can give it to support.
+- The page returns the real HTTP status: 404, 403, 500 or 503.

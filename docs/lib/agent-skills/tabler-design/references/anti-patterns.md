@@ -301,6 +301,15 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | tags inside a text field | a custom control with no keyboard model | a field, an "Add" button and a `tag-list` under it |
 | draggable tags (`cursor-move`) | a tag is not a list item | a `list-group` with a handle |
 | a whole tag as a link or a button | one click target for two meanings | `span.tag` with a `btn-close` |
+| a standalone error page for a 404 or a 403 inside a signed-in app | the user loses the navigation and the way back | the frame of the app with an `.empty` in the `.page-body` |
+| the same "Oops… You just found an error page" title on every error | the title says nothing about what happened | a title that names the error: "Page not found", "Something went wrong" |
+| "Take me home" with an arrow on every error page | the arrow means "back", and on maintenance the button leads to the same page | "Go to" the start page for 404 and 403, "Try again" for 500 and 503, no button for maintenance |
+| an illustration and the error code in `.empty-header` together | two pictures for one message | the illustration when Tabler has one, otherwise the code |
+| an `.empty` of an error page inside a `card` | a frame around a whole page | the `.empty` straight in the `.container-tight` |
+| `border-top-wide border-primary` on the `body` of an error page | a frame no other page has | the logo above the `.empty`, as on the sign in page |
+| an exception message or a stack trace on an error page | means nothing to the user and shows the internals | "Error ID: `<code>…</code>`" in `p.text-secondary.small` |
+| "We'll be back shortly" on the maintenance page when the time is known | the user cannot plan around it | "We'll be back by 2:00 PM UTC." with a `<time datetime>` |
+| an error page that returns HTTP 200 | search engines and monitoring see a normal page | the real status: 404, 403, 500 or 503 |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |
 
 ## When the design really needs something else
