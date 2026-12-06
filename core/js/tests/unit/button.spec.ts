@@ -125,6 +125,30 @@ describe('Button', () => {
     })
   })
 
+  describe('jQueryInterface', () => {
+    const collectionOf = (element: Element) => ({ each: (callback: (this: HTMLElement) => void) => callback.call(element as HTMLElement) })
+
+    it('should create a button without toggling it', () => {
+      fixtureEl.innerHTML = '<button class="btn" data-bs-toggle="button"></button>'
+
+      const btnEl = fixtureEl.querySelector('.btn')!
+      Button.jQueryInterface.call(collectionOf(btnEl) as never)
+
+      expect(Button.getInstance(btnEl)).toBeInstanceOf(Button)
+      expect(btnEl.classList.contains('active')).toBe(false)
+    })
+
+    it('should toggle a button', () => {
+      fixtureEl.innerHTML = '<button class="btn" data-bs-toggle="button"></button>'
+
+      const btnEl = fixtureEl.querySelector('.btn')!
+      Button.jQueryInterface.call(collectionOf(btnEl) as never, 'toggle')
+
+      expect(btnEl.classList.contains('active')).toBe(true)
+      expect(btnEl.getAttribute('aria-pressed')).toBe('true')
+    })
+  })
+
   describe('data-api edge cases', () => {
     it('should do nothing when closest returns null', () => {
       fixtureEl.innerHTML = '<div id="wrapper"><span data-bs-toggle="button"></span></div>'
