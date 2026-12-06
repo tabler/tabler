@@ -41,6 +41,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'autosize': { markup: '<textarea data-bs-toggle="autosize"></textarea>', element: 'textarea' },
   'banner': { markup: '<div class="banner"><button type="button" data-bs-dismiss="banner"></button></div>', element: '.banner' },
   'clipboard': { markup: '<input id="api-key" value="key"><button type="button" data-bs-toggle="clipboard" data-bs-target="#api-key">Copy</button>', element: 'button' },
+  'colorpicker': { markup: '<div class="colorpicker"><input type="text" class="form-control" data-bs-toggle="colorpicker" value="#066fd1"></div>', element: 'input', exercise: call('show') },
   'combobox': {
     markup: '<form><button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox"><span class="combobox-value"></span></button><div class="dropdown-menu"><button class="dropdown-item" type="button" data-bs-value="a">Alpha</button></div></form>',
     element: '[data-bs-toggle="combobox"]',
@@ -58,6 +59,10 @@ const SCENARIOS: Record<string, Scenario> = {
   'numberInput': {
     markup: '<div class="number-input" data-bs-toggle="number-input"><button type="button" data-bs-number-input-action="decrement">-</button><input type="text" value="1"><button type="button" data-bs-number-input-action="increment">+</button></div>',
     element: '.number-input',
+  },
+  'rangeSlider': {
+    markup: '<div class="range-slider" data-bs-toggle="range-slider" data-bs-tooltip="true"><input type="range" value="20"><input type="range" value="70"></div>',
+    element: '.range-slider',
   },
   'selectAll': {
     markup: '<div data-bs-toggle="select-all"><table class="table-selectable"><thead><tr><th><input type="checkbox" class="table-selectable-check" data-bs-select-all-check></th></tr></thead><tbody><tr><td><input type="checkbox" class="table-selectable-check"></td></tr></tbody></table></div>',

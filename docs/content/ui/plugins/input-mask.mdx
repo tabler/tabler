@@ -1,8 +1,8 @@
 ---
 title: Input mask
 order: 11
-summary: An input mask formats what the user types to a pattern, such as a phone number or a date, which makes the expected format clear and cuts validation errors.
-description: Format user input automatically with input masks for dates, phone numbers, and other patterns to reduce validation errors.
+summary: An input mask formats what the user types to a pattern, such as a phone number or a date.
+description: Format user input automatically with input masks for dates, phone numbers, and other patterns.
 related: [/ui/forms/elements]
 ---
 
@@ -107,11 +107,11 @@ For amounts and other numbers, use `data-mask-type="number"` instead of a patter
 
 | Option | Attribute | Default | Description |
 | --- | --- | --- | --- |
-| `type` | `data-mask-type="number"` | | Turns the mask into a number mask. |
+| `type` | `data-mask-type="number"` | None | Turns the mask into a number mask. |
 | `scale` | `data-mask-scale` | `2` | Digits after the radix. Use `0` for whole numbers. |
 | `radix` | `data-mask-radix` | `.` | The fractional separator. |
 | `thousandsSeparator` | `data-mask-thousands-separator` | none | The character that groups thousands. |
-| `mapToRadix` | | `,` for `.`, `.` for `,` | Other characters that the user can type as the radix. |
+| `mapToRadix` | None | `,` for `.`, `.` for `,` | Other characters that the user can type as the radix. |
 | `min`, `max` | `data-mask-min`, `data-mask-max` | none | The range. A `min` of `0` or more also removes the minus sign. |
 | `prefix`, `suffix` | `data-mask-prefix`, `data-mask-suffix` | none | Text around the number, such as a currency symbol. |
 | `padFractionalZeros` | `data-mask-pad-fractional-zeros` | `false` | Adds zeros up to `scale` when the field loses focus. |
@@ -125,10 +125,10 @@ For amounts and other numbers, use `data-mask-type="number"` instead of a patter
 | `mask` | `data-mask` | `''` | The pattern, or a function that gets the unmasked value and returns the pattern. |
 | `lazy` | `data-mask-visible="true"` | `true` | With `data-mask-visible` the whole pattern shows before the user types. |
 | `placeholderChar` | `data-mask-placeholder-char` | `_` | The character for an empty slot when the pattern is visible. |
-| `type` | `data-mask-type` | | `date` or `number`, instead of a pattern. `pattern` keeps a pattern native when IMask is loaded. |
+| `type` | `data-mask-type` | None | `date` or `number`, instead of a pattern. `pattern` keeps a pattern native when IMask is loaded. |
 | `format` | `data-mask-format` | `DD/MM/YYYY` | The date format, for `type: 'date'`. |
 | `ranges` | `data-mask-ranges` | none | The range of every group of digits in the pattern. |
-| `tokens` | | `{}` | Extra pattern characters, each with the RegExp one character has to match. |
+| `tokens` | None | `{}` | Extra pattern characters, each with the RegExp one character has to match. |
 
 ## JavaScript
 

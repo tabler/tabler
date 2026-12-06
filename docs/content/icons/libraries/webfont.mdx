@@ -1,11 +1,12 @@
 ---
 title: Webfont
 description: Use Tabler Icons as a webfont and add any of the icons with a CSS class.
+related: [/icons/static-files/svg, /ui/components/icon]
 summary: The Tabler Icons webfont adds icons with a CSS class, with no build step and no inline SVG.
 ---
 
 import TabsPackage from '@components/TabsPackage.astro'
-import { Code } from 'astro:components'
+import Code from '@components/Code.astro'
 import { site } from '@shared/lib/site.ts'
 
 ![Tabler Icons webfont](/img/icons/package-webfont.png)
@@ -15,7 +16,7 @@ import { site } from '@shared/lib/site.ts'
 
 <TabsPackage name="@tabler/icons-webfont" />
 
-or just [download from Github](https://github.com/tabler/tabler-icons/releases).
+Or [download it from GitHub](https://github.com/tabler/tabler-icons/releases).
 
 ### CDN
 
@@ -30,6 +31,8 @@ Swap the version for `latest` to always pull the newest icons, or keep it pinned
 
 ## Usage
 
+You can show an icon from HTML, CSS or SCSS.
+
 ### HTML
 
 Add an icon with an `<i>` element. Use the `ti` base class together with a `ti-` class that names the icon:
@@ -43,7 +46,7 @@ Add an icon with an `<i>` element. Use the `ti` base class together with a `ti-`
 Set the icon's character code in the `content` property of a pseudo-element to show an icon from CSS:
 
 ```css
-content: 'ec8f';
+content: '\ec8f';
 ```
 
 

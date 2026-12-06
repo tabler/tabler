@@ -11,11 +11,11 @@ classnames:
       desc: Container element
   part:
     - class: accordion-item
-      desc: One collapsible section
+      desc: One collapsible section, a div or a details element
     - class: accordion-header
       desc: Heading that holds the toggle button
     - class: accordion-button
-      desc: The toggle itself
+      desc: The toggle itself, a button or a summary element
     - class: accordion-body
       desc: Panel revealed when the section opens
   style:
@@ -72,6 +72,8 @@ This preview shows the base structure with one expanded section.
 </Example>
 
 ## Variants
+
+Each variant below adds one class to the default accordion markup. The classes change the toggle icon, add a leading icon, or remove the outer borders.
 
 ### Plus toggle icon
 
@@ -137,9 +139,11 @@ Use `.accordion-flush` to remove side borders and border radius. The first and l
 
 ## Examples
 
+The examples below change the layout of the whole accordion with a modifier class on the `.accordion` element.
+
 ### Tab-like spacing
 
-Use `.accordion-tabs` to add a gap between items and keep full borders around each item. This style works well for settings pages.
+Use `.accordion-tabs` to add a gap between items and keep full borders around each item.
 
 <Example>
 <div class="accordion accordion-tabs" id="accordion-tabs">
@@ -164,7 +168,7 @@ Use `.accordion-tabs` to add a gap between items and keep full borders around ea
 
 ### Inverted toggle position
 
-Use `.accordion-inverted` to move the toggle to the start of the button row. This helps layouts where controls should appear before text.
+Use `.accordion-inverted` to move the toggle to the start of the button row.
 
 <Example>
 <div class="accordion accordion-inverted" id="accordion-inverted">
@@ -179,6 +183,33 @@ Use `.accordion-inverted` to move the toggle to the start of the button row. Thi
 </div>
 </Example>
 
+## Native details
+
+Build the items on `<details>` and `<summary>` to get an accordion that works without JavaScript. Use `<details class="accordion-item">` for each item and `<summary class="accordion-button">` for its header. Put `.accordion-body` right after the summary.
+
+Give every item the same `name` to keep one panel open at a time. Add `open` to the item that should start open. The panel height animates in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
+
+<Example>
+<div class="accordion">
+  <details class="accordion-item bg-surface" name="accordion-details" open>
+    <summary class="accordion-button"> Account details <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
+    <div class="accordion-body">Update profile fields, contact details, and team role settings in this section.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-details">
+    <summary class="accordion-button"> Security settings <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
+    <div class="accordion-body">Configure password policy, two-factor requirements, and active device sessions.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-details">
+    <summary class="accordion-button"> Notification preferences <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
+    <div class="accordion-body">Choose which updates to receive by email, browser push, and weekly digest.</div>
+  </details>
+</div>
+</Example>
+
+The modifiers `.accordion-flush`, `.accordion-tabs` and `.accordion-inverted`, and the plus toggle, work the same way. `data-bs-toggle`, `data-bs-parent` and the Collapse events do not apply here. Listen for the `toggle` event of `<details>` instead.
+
+Set `$transition-accordion-details` to change the animation, or to `null` to turn it off.
+
 ## JavaScript
 
 `show()`, `hide()` and `toggle()` of `tabler.Collapse` return a Promise that resolves after the height transition ends, right after `shown.bs.collapse` or `hidden.bs.collapse` fires. Use it to run code after the item has finished opening or closing:
@@ -189,11 +220,11 @@ await item.show();
 el.scrollIntoView({ block: 'nearest' });
 ```
 
-The Promise never rejects. It also resolves, without doing anything, when the call has no effect: the item is already open or closed, it or a sibling in the same `data-bs-parent` group is still moving, or a listener called `preventDefault()` on `show.bs.collapse` or `hide.bs.collapse`. To act only when the item really changed state, listen for `shown.bs.collapse` or `hidden.bs.collapse` instead.
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect: the item is already open or closed, it or a sibling in the same `data-bs-parent` group is still moving, or a listener called `preventDefault()` on `show.bs.collapse` or `hide.bs.collapse`. To act only when the item has changed state, listen for `shown.bs.collapse` or `hidden.bs.collapse` instead.
 
 ## Accessibility
 
-- Use a real `<button>` element for `.accordion-button`.
+- Use a real `<button>` element for `.accordion-button`, or a `<summary>` in a `<details>` item.
 - Keep heading structure with `.accordion-header` so sections are easy to scan.
 - Use `aria-expanded` and `aria-controls` on toggle buttons when wiring interactive behavior.
 - Keep `data-bs-target` and panel `id` values in sync for every toggle.

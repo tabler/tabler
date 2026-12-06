@@ -104,7 +104,7 @@ $steps-tokens: defaults(
     content: '';
 
     /* rtl:ignore */
-    transform: translateX(calc(var(--dir) * -50%));
+    transform: translateX(dir-flip(-50%));
     @include border-radius(var(--border-radius-pill));
   }
 
@@ -116,7 +116,7 @@ $steps-tokens: defaults(
     }
 
     ~ .step-item {
-      color: var(--disabled-color);
+      color: var(--secondary-color);
 
       &::after,
       &::before {
@@ -124,7 +124,7 @@ $steps-tokens: defaults(
       }
 
       &::before {
-        color: var(--disabled-color);
+        color: var(--body-color);
       }
     }
   }
@@ -182,7 +182,7 @@ $steps-tokens: defaults(
         content: '';
 
         /* rtl:ignore */
-        transform: translateX(calc(var(--dir) * -50%));
+        transform: translateX(dir-flip(-50%));
       }
     }
   }

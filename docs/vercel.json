@@ -1,4 +1,12 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "changeset-release/**": false,
+      "changesets-ghcommit-temp/**": false,
+      "dependabot/**": false
+    }
+  },
+  "ignoreCommand": "bash ../.build/vercel-ignore.sh ../preview",
   "trailingSlash": false,
   "headers": [
     {
@@ -38,9 +46,5 @@
         { "key": "Vary", "value": "Accept" }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/eat/static/:path(.*)", "destination": "https://eu-assets.i.posthog.com/static/:path*" },
-    { "source": "/eat/:path(.*)", "destination": "https://eu.i.posthog.com/:path*" }
   ]
 }

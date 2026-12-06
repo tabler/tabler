@@ -267,7 +267,8 @@
     }
   }
 
-  #{btn-color-selectors($colors, '.btn-outline-{c}', '.btn-outline.btn-{c}')} {
+  #{btn-color-selectors($colors, '.btn-outline-{c}')},
+  .btn-outline:is(#{btn-color-selectors($colors, '.btn-{c}')}) {
     --btn-color: var(--btn-variant-text, var(--btn-variant));
     --btn-bg: transparent;
     --btn-border-color: var(--btn-variant);
@@ -283,7 +284,8 @@
     --btn-box-shadow: none;
   }
 
-  #{btn-color-selectors($colors, '.btn-ghost-{c}', '.btn-ghost.btn-{c}')} {
+  #{btn-color-selectors($colors, '.btn-ghost-{c}')},
+  .btn-ghost:is(#{btn-color-selectors($colors, '.btn-{c}')}) {
     --btn-color: var(--btn-variant-text, var(--btn-variant));
     --btn-bg: transparent;
     --btn-border-color: transparent;

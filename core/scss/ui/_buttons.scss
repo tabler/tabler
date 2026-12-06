@@ -46,7 +46,8 @@ $btn-tokens: defaults(
     width: var(--btn-icon-size);
     min-width: var(--btn-icon-size);
     height: var(--btn-icon-size);
-    margin: 0 calc(var(--btn-padding-x) / 2) 0 calc(var(--btn-padding-x) / -4);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / -4) calc(var(--btn-padding-x) / 2);
     font-size: var(--btn-icon-size);
     color: var(--btn-icon-color);
     vertical-align: bottom;
@@ -55,12 +56,14 @@ $btn-tokens: defaults(
   .avatar {
     width: var(--btn-icon-size);
     height: var(--btn-icon-size);
-    margin: 0 calc(var(--btn-padding-x) / 2) 0 calc(var(--btn-padding-x) / -4);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / -4) calc(var(--btn-padding-x) / 2);
   }
 
   .icon-right,
   .icon-end {
-    margin: 0 calc(var(--btn-padding-x) / -4) 0 calc(var(--btn-padding-x) / 2);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / 2) calc(var(--btn-padding-x) / -4);
   }
 
   .badge {
@@ -288,7 +291,7 @@ $btn-tokens: defaults(
   &:focus-visible {
     .icon {
       /* rtl:ignore */
-      transform: translateX(calc(var(--dir) * 4px));
+      transform: translateX(dir-flip(4px));
     }
   }
 
@@ -296,7 +299,8 @@ $btn-tokens: defaults(
     &:hover,
     &:focus-visible {
       .icon {
-        transform: rotate(90deg);
+        /* rtl:ignore */
+        transform: rotate(dir-flip(90deg));
       }
     }
   }
@@ -306,7 +310,7 @@ $btn-tokens: defaults(
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: translateX(calc(var(--dir) * -4px));
+        transform: translateX(dir-flip(-4px));
       }
     }
   }

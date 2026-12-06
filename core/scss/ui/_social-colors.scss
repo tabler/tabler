@@ -17,8 +17,7 @@
 
 @each $color, $value in $social-colors {
   .bg-#{'' + $color} {
-    --bg-opacity: 1;
-    background-color: color-transparent(var(--#{$color}), calc(var(--bg-opacity) * 100%)) !important;
+    background-color: color-transparent(var(--#{$color}), calc(var(--bg-opacity, 1) * 100%)) !important;
   }
 
   .text-#{'' + $color}-fg {

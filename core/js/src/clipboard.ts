@@ -159,7 +159,14 @@ class Clipboard extends BaseComponent {
     try {
       await navigator.clipboard.writeText(text)
     } catch {
-      EventHandler.trigger(this._element, EVENT_ERROR)
+      if (this._element) {
+        EventHandler.trigger(this._element, EVENT_ERROR)
+      }
+
+      return
+    }
+
+    if (!this._element) {
       return
     }
 

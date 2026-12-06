@@ -79,20 +79,21 @@
 }
 
 [data-vc-arrow='prev']::before {
-  transform: rotate(90deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(90deg));
 }
 
 [data-vc-arrow='next']::before {
-  transform: rotate(-90deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-90deg));
 }
 
 // The controls overlay the header, so they repeat the calendar's own inset to
 // keep the arrows aligned with the content below.
 [data-vc='controls'] {
   position: absolute;
+  inset-inline: 0;
   top: 0;
-  right: 0;
-  left: 0;
   z-index: 20;
   display: flex;
   align-items: center;
@@ -467,7 +468,7 @@ button[data-vc-week-day] {
 }
 
 [data-vc-position='top'] {
-  margin-block-end: -0.25rem;
+  margin-block-start: -0.25rem;
 }
 
 // stylelint-enable selector-max-attribute, selector-no-qualifying-type
