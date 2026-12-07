@@ -40,6 +40,7 @@ const call = (method: string) => (instance: Instance) => (instance[method] as ()
 const SCENARIOS: Record<string, Scenario> = {
   'autosize': { markup: '<textarea data-bs-toggle="autosize"></textarea>', element: 'textarea' },
   'banner': { markup: '<div class="banner"><button type="button" data-bs-dismiss="banner"></button></div>', element: '.banner' },
+  'card-fullscreen': { markup: '<div class="card"><button type="button" data-bs-toggle="card-fullscreen"></button></div>', element: 'button', exercise: call('show') },
   'chip': { markup: '<span class="chip"><button type="button" data-bs-dismiss="chip"></button></span>', element: '.chip' },
   'clipboard': { markup: '<input id="api-key" value="key"><button type="button" data-bs-toggle="clipboard" data-bs-target="#api-key">Copy</button>', element: 'button' },
   'colorpicker': { markup: '<div class="colorpicker"><input type="text" class="form-control" data-bs-toggle="colorpicker" value="#066fd1"></div>', element: 'input', exercise: call('show') },
