@@ -20,6 +20,8 @@ const path = (p) => fileURLToPath(new URL(p, import.meta.url))
  * After build, format page HTML with prettier (users copy it 1:1).
  * The formatting itself happens in .build/prettify-html-worker.mjs — see there
  * for why it is worth spreading over threads.
+ *
+ * Skipped on Vercel branch previews (see skipPrettify below).
  * @returns {import('astro').AstroIntegration}
  */
 function prettifyHtml() {
@@ -91,6 +93,12 @@ function dropPlaygrounds() {
     },
   }
 }
+
+// Formatting ~160 pages is about a third of the build, and it only matters where
+// the HTML is the product: the release package and the production site. A Vercel
+// branch preview is there to be looked at in a browser, so it skips the pass.
+// VERCEL_ENV is unset locally and in CI, where the pages are formatted as before.
+const skipPrettify = process.env.VERCEL_ENV === 'preview'
 
 // https://astro.build/config
 export default defineConfig({
@@ -166,7 +174,7 @@ export default defineConfig({
     }),
     mdx(),
     dropPlaygrounds(),
-    prettifyHtml(),
+    ...(skipPrettify ? [] : [prettifyHtml()]),
   ],
   markdown: {
     // No typographic quote rewriting.

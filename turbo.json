@@ -8,14 +8,19 @@
       "outputs": ["dist/**"],
       "cache": true
     },
+    "@tabler/preview#assets": {
+      "inputs": ["scss/**", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/shared/banner/**"],
+      "outputs": ["tmp-assets/**"],
+      "cache": true
+    },
     "@tabler/preview#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "@tabler/preview#assets"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
-      "outputs": ["dist/**", "tmp-assets/**"],
+      "outputs": ["dist/**"],
       "cache": true
     },
     "@tabler/docs#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["@tabler/core#build", "@tabler/preview#assets"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
       "outputs": ["dist/**", "tmp-assets/**", ".vercel/output/**"],
       "cache": true
