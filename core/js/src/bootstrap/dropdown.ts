@@ -323,6 +323,12 @@ class Dropdown extends BaseComponent {
             offset: this._getOffset(),
           },
         },
+        {
+          name: 'computeStyles',
+          options: {
+            gpuAcceleration: false,
+          },
+        },
       ],
     }
 

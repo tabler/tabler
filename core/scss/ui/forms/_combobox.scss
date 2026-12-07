@@ -68,7 +68,8 @@
   border-top: var(--border-width) var(--border-style) #{$dropdown-divider-bg};
 }
 
-.combobox-list .dropdown-item.focus {
+.combobox-list .dropdown-item.focus,
+.combobox-create.focus {
   color: var(--dropdown-link-hover-color);
   background-color: var(--dropdown-link-hover-bg);
 }
@@ -149,6 +150,31 @@
 
 .combobox-tag-more {
   color: var(--secondary);
+}
+
+.combobox-clearable {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  .combobox-value {
+    flex: 1;
+  }
+}
+
+.combobox-clear {
+  --btn-close-size: #{$tag-close-size};
+  flex-shrink: 0;
+  padding: 0;
+
+  :disabled > &,
+  .disabled > & {
+    display: none;
+  }
+}
+
+:disabled > .combobox-value .combobox-tag-remove {
+  display: none;
 }
 
 .combobox-placeholder {
