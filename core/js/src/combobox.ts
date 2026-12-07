@@ -42,6 +42,7 @@ type ComponentConfig = {
   search: boolean | null
   searchNormalize: boolean
   searchPlaceholder: string
+  sortable: boolean
   tagsOverflow: 'count' | 'wrap'
 }
 
@@ -78,6 +79,8 @@ const ESCAPE_KEY = 'Escape'
 const TAB_KEY = 'Tab'
 const ARROW_UP_KEY = 'ArrowUp'
 const ARROW_DOWN_KEY = 'ArrowDown'
+const ARROW_LEFT_KEY = 'ArrowLeft'
+const ARROW_RIGHT_KEY = 'ArrowRight'
 const HOME_KEY = 'Home'
 const END_KEY = 'End'
 const ENTER_KEY = 'Enter'
@@ -88,6 +91,8 @@ const DELETE_KEY = 'Delete'
 const EVENT_CHANGE = `change${EVENT_KEY}`
 const EVENT_CREATE = `create${EVENT_KEY}`
 const EVENT_SHOW = `show${EVENT_KEY}`
+const EVENT_SORT = `sort${EVENT_KEY}`
+const EVENT_POINTERDOWN = `pointerdown${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
 const EVENT_HIDE = `hide${EVENT_KEY}`
 const EVENT_HIDDEN = `hidden${EVENT_KEY}`
@@ -114,6 +119,8 @@ const CLASS_NAME_CLEAR = 'combobox-clear'
 const CLASS_NAME_CLEARABLE = 'combobox-clearable'
 const CLASS_NAME_CONTROL = 'combobox-control'
 const CLASS_NAME_ACTIONS = 'combobox-actions'
+const CLASS_NAME_SORTABLE = 'combobox-sortable'
+const CLASS_NAME_DRAGGING = 'combobox-tag-dragging'
 const CLASS_NAME_HIDDEN = 'd-none'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
@@ -129,6 +136,7 @@ const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled), 
 const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span:first-child'
 const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
+const SELECTOR_TAG = '.combobox-tag'
 const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
@@ -177,6 +185,7 @@ const Default: ComponentConfig = {
   search: null,
   searchNormalize: false,
   searchPlaceholder: 'Search…',
+  sortable: false,
   tagsOverflow: 'count',
 }
 
@@ -207,6 +216,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   search: '(boolean|null)',
   searchNormalize: 'boolean',
   searchPlaceholder: 'string',
+  sortable: 'boolean',
   tagsOverflow: 'string',
 }
 
@@ -240,7 +250,10 @@ class Combobox extends BaseComponent {
   _clear: HTMLElement | null
   _control: HTMLElement | null
   _summary: HTMLElement | null
+  _live: HTMLElement | null
+  _order: HTMLElement[] = []
   _itemByRemove = new WeakMap<HTMLElement, HTMLElement>()
+  _itemByTag = new WeakMap<HTMLElement, HTMLElement>()
   _createItem: HTMLElement | null
   _status: HTMLElement | null
   _loadController: AbortController | null
@@ -290,6 +303,7 @@ class Combobox extends BaseComponent {
     this._clear = null
     this._control = null
     this._summary = null
+    this._live = null
     this._createItem = null
 
     if (this._config.create) {
@@ -317,7 +331,7 @@ class Combobox extends BaseComponent {
       this._list.addEventListener('scroll', this._loadMore)
     }
 
-    if (this._config.clearable) {
+    if (this._config.clearable || this._isSortable()) {
       this._createControl()
     }
 
@@ -451,10 +465,15 @@ class Combobox extends BaseComponent {
     const limit = multiple ? (maxItems ?? Infinity) : 1
     const items = SelectorEngine.find(SELECTOR_ITEM, this._menu)
     const selected = items.filter((item) => values.has(getItemValue(item)!)).slice(0, limit)
+    const list = [...values]
+    const order = [...selected].sort((a, b) => list.indexOf(getItemValue(a)!) - list.indexOf(getItemValue(b)!))
+    const current = this._getSelectedItems()
 
-    if (items.every((item) => item.classList.contains(CLASS_NAME_SELECTED) === selected.includes(item))) {
+    if (items.every((item) => item.classList.contains(CLASS_NAME_SELECTED) === selected.includes(item)) && (!this._isSortable() || order.every((item, index) => item === current[index]))) {
       return
     }
+
+    this._order = order
 
     for (const item of items) {
       item.classList.toggle(CLASS_NAME_SELECTED, selected.includes(item))
@@ -1017,6 +1036,10 @@ class Combobox extends BaseComponent {
     if (this._getSelectedItems().length === 0) {
       this._select.value = ''
     }
+
+    if (this._isSortable()) {
+      this._orderOptions()
+    }
   }
 
   _addEventListeners(): void {
@@ -1059,9 +1082,7 @@ class Combobox extends BaseComponent {
     const sizes = Array.from(toggle.classList).filter((name) => name.startsWith('form-select'))
     const actions = Object.assign(document.createElement('div'), { className: [CLASS_NAME_ACTIONS, ...sizes].join(' ') })
 
-    this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
     this._control = control
-    toggle.classList.add(CLASS_NAME_CLEARABLE)
     toggle.before(control)
     control.append(toggle, actions)
 
@@ -1071,7 +1092,21 @@ class Combobox extends BaseComponent {
       actions.append(this._valueDisplay)
     }
 
-    actions.append(this._clear)
+    if (this._config.clearable) {
+      this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
+      toggle.classList.add(CLASS_NAME_CLEARABLE)
+      actions.append(this._clear)
+    }
+
+    if (this._isSortable()) {
+      this._live = Object.assign(document.createElement('span'), { className: 'visually-hidden', ariaLive: 'polite' })
+      control.classList.add(CLASS_NAME_SORTABLE)
+      control.append(this._live)
+      this._valueDisplay.setAttribute('role', 'list')
+      EventHandler.on(actions, EVENT_KEYDOWN, SELECTOR_TAG, (event: DelegatedEvent<KeyboardEvent>) => this._handleTagKeydown(event))
+      EventHandler.on(actions, EVENT_POINTERDOWN, SELECTOR_TAG, (event: DelegatedEvent<PointerEvent>) => this._handleTagPointerdown(event))
+    }
+
     actions.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest('button')
 
@@ -1087,6 +1122,126 @@ class Combobox extends BaseComponent {
 
       this._toggle.focus()
     })
+  }
+
+  _isSortable(): boolean {
+    return this._config.sortable && this._isMultipleTags() && this._config.tagsOverflow === 'wrap'
+  }
+
+  _handleTagKeydown(event: DelegatedEvent<KeyboardEvent>): void {
+    const { key } = event
+    const horizontal = key === ARROW_LEFT_KEY || key === ARROW_RIGHT_KEY
+
+    if (!event.altKey || !(horizontal || key === ARROW_UP_KEY || key === ARROW_DOWN_KEY) || isDisabled(this._toggle)) {
+      return
+    }
+
+    event.preventDefault()
+
+    const item = this._itemByTag.get(event.delegateTarget)!
+    const forward = horizontal ? (key === ARROW_RIGHT_KEY) !== isRTL() : key === ARROW_DOWN_KEY
+    const order = this._getSelectedItems()
+    const from = order.indexOf(item)
+    const to = Math.max(0, Math.min(order.length - 1, from + (forward ? 1 : -1)))
+
+    if (from === to) {
+      return
+    }
+
+    order.splice(to, 0, ...order.splice(from, 1))
+    this._setOrder(order)
+    this._live!.textContent = `${this._getItemLabel(item)}, position ${to + 1} of ${order.length}`
+    SelectorEngine.find(SELECTOR_TAG, this._valueDisplay)[to].focus()
+  }
+
+  // The dragged tag is moved in the DOM while the pointer travels; the order is read back from the tags on release.
+  _handleTagPointerdown(event: DelegatedEvent<PointerEvent>): void {
+    const tag = event.delegateTarget
+    const { clientX, clientY } = event
+    let dragging = false
+
+    if (event.button !== 0 || (event.target as HTMLElement).closest('button') || isDisabled(this._toggle)) {
+      return
+    }
+
+    const move = (moveEvent: PointerEvent): void => {
+      if (!dragging && Math.hypot(moveEvent.clientX - clientX, moveEvent.clientY - clientY) < 4) {
+        return
+      }
+
+      dragging = true
+      tag.classList.add(CLASS_NAME_DRAGGING)
+
+      const target = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY)?.closest<HTMLElement>(SELECTOR_TAG)
+
+      if (!target || target === tag || target.parentElement !== tag.parentElement) {
+        return
+      }
+
+      const rect = target.getBoundingClientRect()
+      const after = moveEvent.clientX > rect.left + rect.width / 2 !== isRTL()
+
+      if ((after ? target.nextElementSibling : target.previousElementSibling) !== tag) {
+        target[after ? 'after' : 'before'](tag)
+      }
+    }
+
+    const end = (endEvent: PointerEvent): void => {
+      document.removeEventListener('pointermove', move)
+      document.removeEventListener('pointerup', end)
+      document.removeEventListener('pointercancel', end)
+
+      if (!this._menu) {
+        return
+      }
+
+      if (!dragging) {
+        if (endEvent.type === 'pointerup') {
+          this.toggle()
+        }
+
+        return
+      }
+
+      const order = SelectorEngine.find(SELECTOR_TAG, this._valueDisplay).map((element) => this._itemByTag.get(element)!)
+
+      if (endEvent.type === 'pointerup' && order.some((item, index) => item !== this._order[index])) {
+        this._setOrder(order)
+      } else {
+        this._updateToggleText()
+      }
+    }
+
+    document.addEventListener('pointermove', move)
+    document.addEventListener('pointerup', end)
+    document.addEventListener('pointercancel', end)
+  }
+
+  _setOrder(order: HTMLElement[]): void {
+    this._order = order
+    this._commit(null)
+    EventHandler.trigger(this._element, EVENT_SORT, { value: order.map((item) => getItemValue(item)) })
+  }
+
+  // Puts the chosen `<option>`s in the order of the tags, in the places they already take, so the form sends the values in that order.
+  _orderOptions(): void {
+    const options = this._getSelectedItems().map((item) => this._optionByItem.get(item)!)
+    const slots = [...options].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+
+    if (slots.every((option, index) => option === options[index])) {
+      return
+    }
+
+    const markers = slots.map((option) => {
+      const marker = document.createComment('')
+
+      option.replaceWith(marker)
+      return marker
+    })
+
+    for (const [index, marker] of markers.entries()) {
+      marker.replaceWith(options[index])
+    }
   }
 
   _onOutsideClick = (event: MouseEvent): void => {
@@ -1375,6 +1530,13 @@ class Combobox extends BaseComponent {
     const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
 
     tag.append(...(this._render('tag', item) ?? this._labelNodes(item)))
+    this._itemByTag.set(tag, item)
+
+    if (this._isSortable()) {
+      tag.tabIndex = 0
+      tag.setAttribute('role', 'listitem')
+      tag.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight')
+    }
 
     if (this._config.clearable) {
       const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, `${this._config.removeLabel} ${this._getItemLabel(item)}`)
@@ -1403,7 +1565,14 @@ class Combobox extends BaseComponent {
   }
 
   _getSelectedItems(): HTMLElement[] {
-    return SelectorEngine.find(`${SELECTOR_ITEM}.${CLASS_NAME_SELECTED}`, this._menu)
+    const items = SelectorEngine.find(`${SELECTOR_ITEM}.${CLASS_NAME_SELECTED}`, this._menu)
+
+    if (!this._isSortable()) {
+      return items
+    }
+
+    this._order = [...this._order.filter((item) => items.includes(item)), ...items.filter((item) => !this._order.includes(item))]
+    return [...this._order]
   }
 
   _getVisibleItems(): HTMLElement[] {
