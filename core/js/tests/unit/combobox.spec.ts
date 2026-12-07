@@ -1135,6 +1135,281 @@ describe('Combobox', () => {
       expect(menu.classList.contains('show')).toBe(false)
     })
 
+    describe('create', () => {
+      const typeText = (menu: HTMLElement, text: string): HTMLInputElement => {
+        const input = menu.querySelector<HTMLInputElement>('.combobox-search-input')!
+        input.value = text
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        return input
+      }
+
+      const createItem = (menu: HTMLElement): HTMLElement => menu.querySelector<HTMLElement>('.combobox-create')!
+
+      it('should not add a create item by default', () => {
+        const { menu } = setupSelect()
+
+        expect(createItem(menu)).toBeNull()
+      })
+
+      it('should offer to add text that matches no option', () => {
+        const { menu, combobox } = setupSelect('data-bs-create="true"')
+        combobox.show()
+
+        expect(createItem(menu).classList.contains('d-none')).toBe(true)
+
+        typeText(menu, 'Fig')
+
+        expect(createItem(menu).classList.contains('d-none')).toBe(false)
+        expect(createItem(menu).textContent).toBe('Add "Fig"')
+        expect(menu.querySelector('.combobox-no-results')!.classList.contains('d-none')).toBe(true)
+
+        typeText(menu, 'apple')
+
+        expect(createItem(menu).classList.contains('d-none')).toBe(true)
+      })
+
+      it('should add the option to the select and choose it on Enter', async () => {
+        const { select, toggle, menu, combobox } = setupSelect('data-bs-create="true"')
+        const listener = vi.fn()
+        toggle.previousElementSibling!.addEventListener('create.bs.combobox', listener)
+        combobox.show()
+
+        key(typeText(menu, 'Fig'), 'Enter')
+
+        await vi.waitFor(() => expect(select.value).toBe('Fig'))
+        expect(select.options[select.options.length - 1].textContent).toBe('Fig')
+        expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Fig')
+        expect(menu.querySelector('[data-bs-value="Fig"]')!.getAttribute('role')).toBe('option')
+        expect(listener).toHaveBeenCalledTimes(1)
+        expect((listener.mock.calls[0][0] as Event & { value: string; label: string }).label).toBe('Fig')
+      })
+
+      it('should add a tag in a multiple select and keep the menu open', async () => {
+        const { select, menu, combobox } = setupSelect('multiple data-bs-create="true"')
+        combobox.show()
+        const input = typeText(menu, 'Fig')
+
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['Fig']))
+        expect(input.value).toBe('')
+        expect(createItem(menu).classList.contains('d-none')).toBe(true)
+        expect(menu.classList.contains('show')).toBe(true)
+      })
+
+      it('should move the focus to the search field when the focused create item is used in a multiple select', async () => {
+        const { select, menu, combobox } = setupSelect('multiple data-bs-create="true"')
+        combobox.show()
+        const input = typeText(menu, 'Fig')
+        createItem(menu).focus()
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(select.options.length).toBe(5))
+        expect(document.activeElement).toBe(input)
+      })
+
+      it('should use the create function and its promise', async () => {
+        const { select, toggle, menu, combobox } = setupSelect('', '', {
+          create: async (text: string) => ({ value: text.toLowerCase(), label: `${text}!` }),
+          createText: 'New: %s',
+        })
+        combobox.show()
+        typeText(menu, 'Fig')
+
+        expect(createItem(menu).textContent).toBe('New: Fig')
+
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(select.value).toBe('fig'))
+        expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Fig!')
+      })
+
+      it('should add nothing when the create function returns null', async () => {
+        const create = vi.fn(() => null)
+        const { select, menu, combobox } = setupSelect('', '', { create })
+        const count = select.options.length
+        combobox.show()
+        typeText(menu, 'Fig')
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(create).toHaveBeenCalledWith('Fig'))
+        expect(select.options.length).toBe(count)
+      })
+
+      it('should select the existing option when the created value is taken', async () => {
+        const { select, menu, combobox } = setupSelect('', '', { create: () => ({ value: 'b' }) })
+        const count = select.options.length
+        combobox.show()
+        typeText(menu, 'Fig')
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(select.value).toBe('b'))
+        expect(select.options.length).toBe(count)
+      })
+
+      it('should not select a disabled option returned by the create function', async () => {
+        const { select, combobox } = setupSelect('', '', { create: () => ({ value: 'd' }) })
+        await combobox._create('Fig')
+
+        expect(select.value).not.toBe('d')
+      })
+
+      it('should add nothing when the created value is empty', async () => {
+        const { select, combobox } = setupSelect('', '', { create: () => ({ value: '', label: 'Fig' }) })
+        const count = select.options.length
+        await combobox._create('Fig')
+
+        expect(select.options.length).toBe(count)
+        expect(combobox.getValue()).toBeNull()
+      })
+
+      it('should do nothing when disposed while the create function is pending', async () => {
+        let resolve!: (option: { value: string }) => void
+        const { select, combobox } = setupSelect('', '', { create: () => new Promise((done) => (resolve = done)) })
+        const count = select.options.length
+        const pending = combobox._create('Fig')
+        combobox.dispose()
+        resolve({ value: 'fig' })
+
+        await expect(pending).resolves.toBeUndefined()
+        expect(select.options.length).toBe(count)
+      })
+
+      it('should add nothing when maxItems is reached while the create function is pending', async () => {
+        let resolve!: (option: { value: string }) => void
+        const { select, combobox } = setupSelect('multiple', '', { maxItems: 1, create: () => new Promise((done) => (resolve = done)) })
+        const count = select.options.length
+        const pending = combobox._create('Fig')
+        combobox.setValue(['a'])
+        resolve({ value: 'fig' })
+        await pending
+
+        expect(select.options.length).toBe(count)
+        expect(combobox.getValue()).toEqual(['a'])
+      })
+
+      it('should expose the create item as an option owned by the listbox', () => {
+        const { menu } = setupSelect('data-bs-create="true"')
+        const list = menu.querySelector('.combobox-list')!
+
+        expect(createItem(menu).getAttribute('role')).toBe('option')
+        expect(createItem(menu).getAttribute('aria-selected')).toBe('false')
+        expect(list.getAttribute('aria-owns')).toBe(createItem(menu).id)
+      })
+
+      it('should add nothing when the create event is prevented', async () => {
+        const { select, menu, combobox } = setupSelect('data-bs-create="true"')
+        const listener = vi.fn((event: Event) => event.preventDefault())
+        select.addEventListener('create.bs.combobox', listener)
+        const count = select.options.length
+        combobox.show()
+        typeText(menu, 'Fig')
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(listener).toHaveBeenCalled())
+        expect(select.options.length).toBe(count)
+      })
+
+      it('should add an item to a combobox written in the markup', async () => {
+        const { menu, combobox } = setup('data-bs-create="true" data-bs-name="letter"', '<input class="combobox-search-input" type="text">')
+        combobox.show()
+        typeText(menu, 'Delta')
+        createItem(menu).click()
+
+        await vi.waitFor(() => expect(combobox.getValue()).toBe('Delta'))
+        expect(item('Delta').parentElement).toBe(menu.querySelector('.combobox-list'))
+        expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('Delta')
+
+        combobox.dispose()
+
+        expect(createItem(menu)).toBeNull()
+      })
+    })
+
+    describe('render', () => {
+      it('should render options with a function and keep the check mark', () => {
+        const option = vi.fn((data: { value: string; label: string }) => `<strong class="custom">${data.label}</strong>`)
+        const { menu } = setupSelect('', '', { render: { option } })
+        const banana = menu.querySelector<HTMLElement>('[data-bs-value="b"]')!
+
+        expect(banana.querySelector('.custom')!.textContent).toBe('Banana')
+        expect(banana.querySelector('.dropdown-item-label')).toBeNull()
+        expect(banana.querySelector('.avatar')).toBeNull()
+        expect(banana.querySelector('.dropdown-item-check')).not.toBeNull()
+        expect(option).toHaveBeenCalledTimes(4)
+      })
+
+      it('should pass the value, label, hint, disabled state and dataset', () => {
+        const option = vi.fn(() => '')
+        setupSelect('', '<option value="x" data-hint="Hint" data-color="red" disabled>Extra</option>', { render: { option } })
+
+        expect(option.mock.calls[0][0]).toMatchObject({ value: 'x', label: 'Extra', hint: 'Hint', disabled: true })
+        expect((option.mock.calls[0][0] as { dataset: DOMStringMap }).dataset.color).toBe('red')
+      })
+
+      it('should sanitize a returned string and keep a returned element as it is', () => {
+        const { menu } = setupSelect('', '', {
+          render: {
+            option: (data: { value: string; label: string }) => {
+              if (data.value === 'a') {
+                return `<img src="x" onerror="alert(1)"><script>alert(1)</script>${data.label}`
+              }
+
+              const element = document.createElement('em')
+              element.setAttribute('onclick', 'void 0')
+              element.textContent = data.label
+              return element
+            },
+          },
+        })
+        const apple = menu.querySelector<HTMLElement>('[data-bs-value="a"]')!
+
+        expect(apple.querySelector('script')).toBeNull()
+        expect(apple.querySelector('img')!.hasAttribute('onerror')).toBe(false)
+        expect(menu.querySelector('[data-bs-value="b"] em')!.hasAttribute('onclick')).toBe(true)
+      })
+
+      it('should search by the plain label, not by the rendered markup', () => {
+        const { menu, combobox } = setupSelect('', '', { render: { option: (data: { label: string }) => `<span>zzz ${data.label}</span>` } })
+        combobox.show()
+        const input = menu.querySelector<HTMLInputElement>('.combobox-search-input')!
+
+        input.value = 'zzz'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.style.display).toBe('none')
+
+        input.value = 'app'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.style.display).toBe('')
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="b"]')!.style.display).toBe('none')
+      })
+
+      it('should render the selected value with a function', () => {
+        const { toggle, combobox } = setupSelect('', '', { render: { value: (data: { label: string }) => `<b>${data.label}!</b>` } })
+        combobox.setValue('b')
+
+        expect(toggle.querySelector('.combobox-value')!.innerHTML).toBe('<b>Banana!</b>')
+        expect(toggle.querySelector('.avatar')).toBeNull()
+      })
+
+      it('should render tags with a function', () => {
+        const { combobox } = setupSelect('multiple', '', { clearable: true, render: { tag: (data: { value: string }) => `<i>${data.value}</i>` } })
+        combobox.setValue(['a', 'b'])
+        const tags = fixtureEl.querySelectorAll('.combobox-tag')
+
+        expect(tags.length).toBe(2)
+        expect(tags[1].querySelector('i')!.textContent).toBe('b')
+        expect(tags[1].querySelector('.combobox-tag-remove')).not.toBeNull()
+      })
+
+      it('should not read render from a data attribute', () => {
+        const { toggle, combobox } = setupSelect('data-bs-render="{}"')
+        combobox.setValue('a')
+
+        expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Apple')
+      })
+    })
+
     it('should restore the select on dispose', () => {
       const { select, combobox } = setupSelect()
       combobox.dispose()
