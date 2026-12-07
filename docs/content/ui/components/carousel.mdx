@@ -23,6 +23,16 @@ classnames:
       desc: Previous control; use a button so it can take focus
     - class: carousel-control-next
       desc: Next control
+    - class: carousel-control-play-pause
+      desc: Button that pauses and resumes autoplay
+    - class: carousel-control-prev-icon
+      desc: Arrow inside the previous control
+    - class: carousel-control-next-icon
+      desc: Arrow inside the next control
+    - class: carousel-control-pause-icon
+      desc: Icon shown while the carousel plays
+    - class: carousel-control-play-icon
+      desc: Icon shown while the carousel is paused
   style:
     - class: carousel-caption-background
       desc: Adds a scrim behind the caption
@@ -270,10 +280,42 @@ The captions in this example have the `d-none` class, so they are hidden below t
 </div>
 </Example>
 
+## Autoplay and play/pause button
+
+Add `data-bs-autoplay="true"` to start the carousel on page load. It does the same as `data-bs-ride="carousel"`.
+
+Add a `.carousel-control-play-pause` button to let users pause and resume the slides. A carousel paused with this button stays paused until the user presses it again, also after hovering or using the arrows.
+
+<Example>
+<div id="carousel-play-pause" class="carousel slide" data-bs-autoplay="true">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img class="d-block w-100" alt="" src="/static/photos/man-looking-out-to-sea.jpg" />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src="/static/photos/book-on-the-grass.jpg" />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src="/static/photos/cup-of-coffee-and-an-open-book.jpg" />
+    </div>
+  </div>
+  <button class="carousel-control-play-pause" type="button" data-bs-target="#carousel-play-pause" aria-label="Pause">
+    <span class="carousel-control-pause-icon" aria-hidden="true"></span>
+    <span class="carousel-control-play-icon" aria-hidden="true"></span>
+  </button>
+</div>
+</Example>
+
+The button's `aria-label` is `Pause` or `Play`. Change the texts with `data-bs-pause-label` and `data-bs-play-label` on the button. If the carousel does not start on its own, add the `paused` class and `aria-label="Play"` to the button.
+
+## First and last slide
+
+Set `data-bs-ends="stop"` to stop at the first and the last slide, or `data-bs-ends="wrap"` (the default behavior) to jump from one end to the other. The `ends` option replaces `wrap: false` and `wrap: true`; when both are set, `ends` wins.
+
 ## Accessibility
 
 - Use `button` for the previous and next controls. An `a` without `href` cannot take focus, so the carousel becomes mouse-only.
 - Give every indicator an `aria-label` such as `Slide 3`, and mark the current one with `aria-current="true"`. Without a label a screen reader announces only "button".
-- A carousel that plays on its own moves content out from under the reader. Set `data-bs-ride="false"` or give users a pause control. Bootstrap already pauses on hover and on focus.
+- A carousel that plays on its own moves content out from under the reader. Set `data-bs-ride="false"` or add a `.carousel-control-play-pause` button. Pausing on hover alone does not meet WCAG 2.2.2.
 - Keep the slide images meaningful in `alt` text, or leave `alt=""` when the caption already says the same thing.
 - Bootstrap does not move focus when a slide changes, so anything focusable inside a hidden slide is still reachable by keyboard. Keep interactive content out of carousel slides.

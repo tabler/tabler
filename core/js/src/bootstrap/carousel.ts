@@ -15,6 +15,8 @@ import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } fro
 import Swipe from './util/swipe'
 
 type ComponentConfig = {
+  autoplay: boolean
+  ends: 'wrap' | 'stop' | null
   interval: number | boolean
   keyboard: boolean
   pause: 'hover' | boolean
@@ -55,6 +57,10 @@ const CLASS_NAME_END = 'carousel-item-end'
 const CLASS_NAME_START = 'carousel-item-start'
 const CLASS_NAME_NEXT = 'carousel-item-next'
 const CLASS_NAME_PREV = 'carousel-item-prev'
+const CLASS_NAME_PAUSED = 'paused'
+
+const ENDS_WRAP = 'wrap'
+const ENDS_STOP = 'stop'
 
 const SELECTOR_ACTIVE = '.active'
 const SELECTOR_ITEM = '.carousel-item'
@@ -62,7 +68,8 @@ const SELECTOR_ACTIVE_ITEM = SELECTOR_ACTIVE + SELECTOR_ITEM
 const SELECTOR_ITEM_IMG = '.carousel-item img'
 const SELECTOR_INDICATORS = '.carousel-indicators'
 const SELECTOR_DATA_SLIDE = '[data-bs-slide], [data-bs-slide-to], [data-tblr-slide], [data-tblr-slide-to]'
-const SELECTOR_DATA_RIDE = '[data-bs-ride="carousel"], [data-tblr-ride="carousel"]'
+const SELECTOR_DATA_RIDE = '[data-bs-ride="carousel"], [data-tblr-ride="carousel"], .carousel[data-bs-autoplay="true"], .carousel[data-tblr-autoplay="true"]'
+const SELECTOR_PLAY_PAUSE = '.carousel-control-play-pause'
 
 const KEY_TO_DIRECTION: Record<string, string> = {
   [ARROW_LEFT_KEY]: DIRECTION_RIGHT,
@@ -70,6 +77,8 @@ const KEY_TO_DIRECTION: Record<string, string> = {
 }
 
 const Default: ComponentConfig = {
+  autoplay: false,
+  ends: null,
   interval: 5000,
   keyboard: true,
   pause: 'hover',
@@ -79,6 +88,8 @@ const Default: ComponentConfig = {
 }
 
 const DefaultType: Record<Exclude<keyof ComponentConfig, 'defaultInterval'>, string> = {
+  autoplay: 'boolean',
+  ends: '(null|string)',
   interval: '(number|boolean)',
   keyboard: 'boolean',
   pause: '(string|boolean)',
@@ -93,6 +104,8 @@ class Carousel extends BaseComponent {
   _interval: ReturnType<typeof setInterval> | null
   _activeElement: HTMLElement | null
   _isSliding: boolean
+  _isPlaying: boolean
+  _userChoice: 'play' | 'pause' | null
   touchTimeout: ReturnType<typeof setTimeout> | null
   _swipeHelper: Swipe | null
   _indicatorsElement: HTMLElement | null
@@ -105,12 +118,16 @@ class Carousel extends BaseComponent {
     this._isSliding = false
     this.touchTimeout = null
     this._swipeHelper = null
+    this._isPlaying = false
+    this._userChoice = null
 
     this._indicatorsElement = SelectorEngine.findOne(SELECTOR_INDICATORS, this._element)
     this._addEventListeners()
 
     if (this._config.ride === CLASS_NAME_CAROUSEL) {
       this.cycle()
+    } else {
+      this._setPlaying(false)
     }
   }
 
@@ -153,15 +170,25 @@ class Carousel extends BaseComponent {
     this._updateInterval()
 
     this._interval = setInterval(() => this.nextWhenVisible(), this._config.interval as number)
+
+    if (this._userChoice === 'pause') {
+      this._userChoice = null
+    }
+
+    this._setPlaying(true)
   }
 
   _maybeEnableCycle(): void {
-    if (!this._config.ride) {
+    if (this._userChoice === 'pause' || (!this._config.ride && this._userChoice !== 'play')) {
       return
     }
 
     if (this._isSliding) {
-      EventHandler.one(this._element, EVENT_SLID, () => this.cycle())
+      EventHandler.one(this._element, EVENT_SLID, () => {
+        if (this._userChoice !== 'pause') {
+          this.cycle()
+        }
+      })
       return
     }
 
@@ -205,6 +232,19 @@ class Carousel extends BaseComponent {
 
   _configAfterMerge(config: ComponentConfig): ComponentConfig {
     config.defaultInterval = config.interval
+
+    if (config.autoplay) {
+      config.ride = CLASS_NAME_CAROUSEL
+    }
+
+    if (config.ends !== null) {
+      if (config.ends !== ENDS_WRAP && config.ends !== ENDS_STOP) {
+        throw new TypeError(`${NAME.toUpperCase()}: Option "ends" must be "${ENDS_WRAP}" or "${ENDS_STOP}".`)
+      }
+
+      config.wrap = config.ends === ENDS_WRAP
+    }
+
     return config
   }
 
@@ -259,6 +299,36 @@ class Carousel extends BaseComponent {
     if (direction) {
       event.preventDefault()
       this._slide(this._directionToOrder(direction))
+    }
+  }
+
+  _togglePlayPause(): void {
+    if (this._isPlaying) {
+      this._userChoice = 'pause'
+      this.pause()
+      this._setPlaying(false)
+      return
+    }
+
+    this._userChoice = 'play'
+    this.cycle()
+  }
+
+  _setPlaying(isPlaying: boolean): void {
+    this._isPlaying = isPlaying
+
+    for (const button of SelectorEngine.find(SELECTOR_PLAY_PAUSE)) {
+      const target = SelectorEngine.getElementFromSelector(button) || button.closest(`.${CLASS_NAME_CAROUSEL}`)
+
+      if (target !== this._element) {
+        continue
+      }
+
+      const state = isPlaying ? 'pause' : 'play'
+      const label = button.getAttribute(`data-bs-${state}-label`) || button.getAttribute(`data-tblr-${state}-label`) || (isPlaying ? 'Pause' : 'Play')
+
+      button.classList.toggle(CLASS_NAME_PAUSED, !isPlaying)
+      button.setAttribute('aria-label', label)
     }
   }
 
@@ -447,6 +517,18 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_SLIDE, function (t
 
   carousel.prev()
   carousel._maybeEnableCycle()
+})
+
+EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_PLAY_PAUSE, function (this: HTMLElement, event: Event) {
+  const target = SelectorEngine.getElementFromSelector(this) || this.closest<HTMLElement>(`.${CLASS_NAME_CAROUSEL}`)
+
+  if (!target || !target.classList.contains(CLASS_NAME_CAROUSEL)) {
+    return
+  }
+
+  event.preventDefault()
+
+  Carousel.getOrCreateInstance(target)._togglePlayPause()
 })
 
 registerPlugin(Carousel, { selector: SELECTOR_DATA_RIDE, when: 'load' })
