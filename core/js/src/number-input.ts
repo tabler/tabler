@@ -585,3 +585,4 @@ registerPlugin(NumberInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end number-input-init
 
 export default NumberInput
+export type { ComponentConfig as NumberInputConfig, ComponentConfigInput as NumberInputConfigInput }
