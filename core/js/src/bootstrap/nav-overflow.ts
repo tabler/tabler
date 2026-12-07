@@ -664,3 +664,4 @@ registerPlugin(NavOverflow, { selector: SELECTOR_DATA_TOGGLE, when: 'ready' })
 defineJQueryPlugin(NavOverflow)
 
 export default NavOverflow
+export type { ComponentConfig as NavOverflowConfig, ComponentConfigInput as NavOverflowConfigInput }

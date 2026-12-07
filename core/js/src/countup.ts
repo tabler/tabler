@@ -379,3 +379,4 @@ registerPlugin(CountUp, { selector: SELECTOR_DATA_COUNTUP })
 // js-docs-end countup-init
 
 export default CountUp
+export type { ComponentConfig as CountUpConfig, ComponentConfigInput as CountUpConfigInput }

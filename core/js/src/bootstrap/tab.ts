@@ -159,7 +159,7 @@ class Tab extends BaseComponent {
 
     if (nextActiveElement) {
       nextActiveElement.focus({ preventScroll: true })
-      void (Tab.getOrCreateInstance(nextActiveElement) as Tab).show()
+      void Tab.getOrCreateInstance(nextActiveElement).show()
     }
   }
 
@@ -275,7 +275,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
     return
   }
 
-  void (Tab.getOrCreateInstance(this) as Tab).show()
+  void Tab.getOrCreateInstance(this).show()
 })
 
 registerPlugin(Tab, { selector: SELECTOR_DATA_TOGGLE_ACTIVE, when: 'load' })

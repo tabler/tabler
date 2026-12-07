@@ -407,3 +407,4 @@ registerPlugin(PhoneInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end phone-input-init
 
 export default PhoneInput
+export type { ComponentConfig as PhoneInputConfig, ComponentConfigInput as PhoneInputConfigInput }

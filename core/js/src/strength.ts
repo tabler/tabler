@@ -288,3 +288,4 @@ registerPlugin(Strength, { selector: SELECTOR_DATA_STRENGTH })
 // js-docs-end strength-init
 
 export default Strength
+export type { ComponentConfig as StrengthConfig, ComponentConfigInput as StrengthConfigInput }

@@ -226,3 +226,4 @@ registerPlugin(Clipboard, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end clipboard-init
 
 export default Clipboard
+export type { ComponentConfig as ClipboardConfig, ComponentConfigInput as ClipboardConfigInput }

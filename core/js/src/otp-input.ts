@@ -556,3 +556,4 @@ registerPlugin(OtpInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end otp-init
 
 export default OtpInput
+export type { ComponentConfig as OtpInputConfig, ComponentConfigInput as OtpInputConfigInput }
