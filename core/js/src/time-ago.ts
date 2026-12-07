@@ -300,7 +300,7 @@ registerPlugin(Tooltip, {
   when: 'interaction',
   events: ['mouseover', 'focusin'],
   config: (element) => ({
-    title: () => (TimeAgo.getInstance(element.parentElement!) as TimeAgo | null)?._tooltip() ?? '',
+    title: () => TimeAgo.getInstance(element.parentElement!)?._tooltip() ?? '',
     delay: { show: 50, hide: 50 },
   }),
 })
