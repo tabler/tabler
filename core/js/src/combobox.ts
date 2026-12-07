@@ -9,7 +9,7 @@ import * as Popper from '@popperjs/core'
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { eventActionOnPlugin, registerPlugin } from './bootstrap/util/component-functions'
+import { eventAction, registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, getNextActiveElement, isDisabled, isRTL, isVisible } from './bootstrap/util/index'
 import { DefaultAllowlist, DefaultIconAllowlist, sanitizeHtml } from './bootstrap/util/sanitizer'
 import type { DelegatedEvent } from './bootstrap/dom/event-handler'
@@ -18,7 +18,11 @@ import type { AllowList, SanitizeFn } from './bootstrap/types'
 type ComponentConfig = {
   allowList: AllowList
   boundary: Popper.Boundary
+  clearable: boolean
+  clearLabel: string
   container: string | HTMLElement | null
+  create: boolean | CreateFunction
+  createText: string
   maxItems: number | null
   multiple: boolean
   name: string | null
@@ -26,6 +30,8 @@ type ComponentConfig = {
   offset: number[] | string
   placeholder: string
   placement: string | null
+  removeLabel: string
+  render: Partial<Record<RenderName, RenderFunction>> | null
   sanitize: boolean
   sanitizeFn: SanitizeFn | null
   search: boolean | null
@@ -35,6 +41,18 @@ type ComponentConfig = {
 }
 
 type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
+
+type ComboboxValue = string | string[] | null
+
+type CreatedOption = { value: string; label?: string } | null
+
+type RenderData = { value: string; label: string; hint: string | null; disabled: boolean; dataset: DOMStringMap }
+
+type RenderFunction = (data: RenderData) => string | Node
+
+type RenderName = 'option' | 'tag' | 'value'
+
+type CreateFunction = (text: string) => CreatedOption | Promise<CreatedOption>
 
 /**
  * Constants
@@ -54,8 +72,10 @@ const END_KEY = 'End'
 const ENTER_KEY = 'Enter'
 const SPACE_KEY = ' '
 const BACKSPACE_KEY = 'Backspace'
+const DELETE_KEY = 'Delete'
 
 const EVENT_CHANGE = `change${EVENT_KEY}`
+const EVENT_CREATE = `create${EVENT_KEY}`
 const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
 const EVENT_HIDE = `hide${EVENT_KEY}`
@@ -76,15 +96,22 @@ const CLASS_NAME_HAS_TAGS = 'combobox-has-tags'
 const CLASS_NAME_HAS_INDICATOR = 'combobox-has-indicator'
 const CLASS_NAME_TAGS_WRAP = 'combobox-tags-wrap'
 const CLASS_NAME_TAG_MORE = 'combobox-tag-more'
+const CLASS_NAME_TAG_REMOVE = 'combobox-tag-remove'
+const CLASS_NAME_CLEAR = 'combobox-clear'
+const CLASS_NAME_CLEARABLE = 'combobox-clearable'
 const CLASS_NAME_HIDDEN = 'd-none'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
-const DISALLOWED_ATTRIBUTES = ['allowList', 'sanitize', 'sanitizeFn'] as const
+const DISALLOWED_ATTRIBUTES = ['allowList', 'render', 'sanitize', 'sanitizeFn'] as const
 
 const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="combobox"], [data-tblr-toggle="combobox"])'
 const SELECTOR_MENU = '.dropdown-menu'
+const SELECTOR_CLOSE_BUTTON = `.${CLASS_NAME_CLEAR}, .${CLASS_NAME_TAG_REMOVE}`
 const SELECTOR_ITEM = '.dropdown-item:is([data-bs-value], [data-tblr-value])'
-const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled)`
+const SELECTOR_LIST_CHILD = '.dropdown-item, .dropdown-header, .dropdown-divider'
+const SELECTOR_CREATE = '.combobox-create'
+const SELECTOR_ACTION_ITEM = `${SELECTOR_ITEM}, ${SELECTOR_CREATE}`
+const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled), ${SELECTOR_CREATE}`
 const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span:first-child'
 const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
@@ -112,7 +139,11 @@ const nextUid = (): string => {
 const Default: ComponentConfig = {
   allowList: { ...DefaultIconAllowlist, ...DefaultAllowlist, span: ['style'] },
   boundary: 'clippingParents',
+  clearable: false,
+  clearLabel: 'Clear',
   container: null,
+  create: false,
+  createText: 'Add "%s"',
   maxItems: null,
   multiple: false,
   name: null,
@@ -120,6 +151,8 @@ const Default: ComponentConfig = {
   offset: [0, 2],
   placeholder: '',
   placement: null,
+  removeLabel: 'Remove',
+  render: null,
   sanitize: true,
   sanitizeFn: null,
   search: null,
@@ -131,7 +164,11 @@ const Default: ComponentConfig = {
 const DefaultType: Record<keyof ComponentConfig, string> = {
   allowList: 'object',
   boundary: '(string|element)',
+  clearable: 'boolean',
+  clearLabel: 'string',
   container: '(string|element|null)',
+  create: '(boolean|function|asyncfunction)',
+  createText: 'string',
   maxItems: '(number|null)',
   multiple: 'boolean',
   name: '(string|null)',
@@ -139,6 +176,8 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   offset: '(array|string)',
   placeholder: 'string',
   placement: '(string|null)',
+  removeLabel: 'string',
+  render: '(object|null)',
   sanitize: 'boolean',
   sanitizeFn: '(null|function)',
   search: '(boolean|null)',
@@ -174,6 +213,8 @@ class Combobox extends BaseComponent {
   _optionByItem: Map<HTMLElement, HTMLOptionElement>
   _isSyncing: boolean
   _resizeObserver: ResizeObserver | null
+  _clear: HTMLElement | null
+  _createItem: HTMLElement | null
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -211,6 +252,26 @@ class Combobox extends BaseComponent {
     }
 
     this._menu.classList.add('combobox-menu')
+    this._clear = null
+    this._createItem = null
+
+    if (this._config.create) {
+      this._createItem = Object.assign(document.createElement('button'), {
+        type: 'button',
+        className: `dropdown-item combobox-create ${CLASS_NAME_HIDDEN}`,
+        id: `${this._uid}-create`,
+        role: 'option',
+        ariaSelected: 'false',
+      })
+      this._list.after(this._createItem)
+      this._list.setAttribute('aria-owns', this._createItem.id)
+    }
+
+    if (this._config.clearable) {
+      this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
+      this._toggle.classList.add(CLASS_NAME_CLEARABLE)
+      this._toggle.append(this._clear)
+    }
 
     const container = this._config.container ? getElement(this._config.container) : null
     container?.append(this._menu)
@@ -301,13 +362,54 @@ class Combobox extends BaseComponent {
   }
 
   // Rebuilds the menu from the `<select>` after its options changed, or re-reads its value after it was set from code.
+  // Without a `<select>` it re-reads the items written in the markup.
   refresh(): void {
-    if (!this._select) {
+    if (this._select) {
+      this._buildMenu()
+    } else {
+      this._list.append(...SelectorEngine.children(this._menu, SELECTOR_LIST_CHILD))
+
+      for (const item of SelectorEngine.find(SELECTOR_ITEM, this._menu)) {
+        item.setAttribute('aria-selected', String(item.classList.contains(CLASS_NAME_SELECTED)))
+      }
+
+      this._setAriaAttributes()
+    }
+
+    this._syncInitialSelection()
+
+    if (this._searchInput?.value) {
+      this._filterItems(this._searchInput.value)
+    }
+  }
+
+  clear(): void {
+    this.setValue(null)
+  }
+
+  getValue(): ComboboxValue {
+    const values = this._getSelectedItems().map((item) => getItemValue(item)!)
+
+    return this._config.multiple ? values : (values[0] ?? null)
+  }
+
+  setValue(value: ComboboxValue, { silent = false }: { silent?: boolean } = {}): void {
+    const { maxItems, multiple } = this._config
+    const values = new Set((value === null ? [] : [value]).flat().map(String))
+    const limit = multiple ? (maxItems ?? Infinity) : 1
+    const items = SelectorEngine.find(SELECTOR_ITEM, this._menu)
+    const selected = items.filter((item) => values.has(getItemValue(item)!)).slice(0, limit)
+
+    if (items.every((item) => item.classList.contains(CLASS_NAME_SELECTED) === selected.includes(item))) {
       return
     }
 
-    this._buildMenu()
-    this._syncInitialSelection()
+    for (const item of items) {
+      item.classList.toggle(CLASS_NAME_SELECTED, selected.includes(item))
+      item.setAttribute('aria-selected', String(selected.includes(item)))
+    }
+
+    this._commit(selected[0] ?? null, silent)
   }
 
   dispose(): void {
@@ -320,6 +422,11 @@ class Combobox extends BaseComponent {
     EventHandler.off(this._toggle, EVENT_KEY)
     this._searchInput?.removeEventListener('input', this._onSearchInput)
     this._resizeObserver?.disconnect()
+
+    this._clear?.remove()
+    this._createItem?.remove()
+    this._list.removeAttribute('aria-owns')
+    this._toggle.classList.remove(CLASS_NAME_CLEARABLE)
 
     if (this._select) {
       this._select.removeEventListener('change', this._onNativeChange)
@@ -491,30 +598,62 @@ class Combobox extends BaseComponent {
     item.className = 'dropdown-item'
     item.dataset.bsValue = option.value
     item.disabled = option.disabled || groupDisabled
-
-    const custom = option.dataset.customProperties
-
-    if (custom) {
-      const indicator = document.createElement('span')
-      indicator.className = 'dropdown-item-indicator'
-      indicator.innerHTML = this._sanitize(custom)
-      item.append(indicator)
-    }
+    this._optionByItem.set(item, option)
 
     if (option.dataset.display) {
       item.dataset.bsDisplay = option.dataset.display
     }
 
-    item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-label', textContent: option.textContent }))
+    const rendered = this._render('option', item)
 
-    if (option.dataset.hint) {
-      item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-hint', textContent: option.dataset.hint }))
+    if (rendered) {
+      item.append(...rendered)
+    } else {
+      const custom = option.dataset.customProperties
+
+      if (custom) {
+        const indicator = document.createElement('span')
+        indicator.className = 'dropdown-item-indicator'
+        indicator.innerHTML = this._sanitize(custom)
+        item.append(indicator)
+      }
+
+      item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-label', textContent: option.textContent }))
+
+      if (option.dataset.hint) {
+        item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-hint', textContent: option.dataset.hint }))
+      }
     }
 
     item.insertAdjacentHTML('beforeend', CHECK_ICON)
 
     this._list.append(item)
-    this._optionByItem.set(item, option)
+  }
+
+  _render(name: RenderName, item: HTMLElement): Node[] | null {
+    const render = this._config.render?.[name]
+
+    if (!render) {
+      return null
+    }
+
+    const option = this._optionByItem.get(item)
+    const rendered = render({
+      value: getItemValue(item)!,
+      label: this._getItemLabel(item),
+      hint: option ? (option.dataset.hint ?? null) : (SelectorEngine.findOne('.dropdown-item-hint', item)?.textContent ?? null),
+      disabled: isDisabled(item),
+      dataset: (option ?? item).dataset,
+    })
+
+    if (typeof rendered !== 'string') {
+      return [rendered]
+    }
+
+    const template = document.createElement('template')
+
+    template.innerHTML = this._sanitize(rendered)
+    return Array.from(template.content.childNodes)
   }
 
   _sanitize(html: string): string {
@@ -676,7 +815,7 @@ class Combobox extends BaseComponent {
   }
 
   _addEventListeners(): void {
-    EventHandler.on(this._menu, EVENT_CLICK, SELECTOR_ITEM, (event: DelegatedEvent<MouseEvent>) => {
+    EventHandler.on(this._menu, EVENT_CLICK, SELECTOR_ACTION_ITEM, (event: DelegatedEvent<MouseEvent>) => {
       const item = event.delegateTarget
 
       if (isDisabled(item)) {
@@ -702,9 +841,28 @@ class Combobox extends BaseComponent {
       this._select.addEventListener('change', this._onNativeChange)
       this._select.addEventListener('focus', this._onNativeFocus)
       this._form?.addEventListener('reset', this._onFormReset)
-
-      EventHandler.on(this._toggle, EVENT_CLICK, () => this.toggle())
     }
+
+    EventHandler.on(this._toggle, EVENT_CLICK, (event: MouseEvent) => {
+      const target = event.target as HTMLElement
+      const remove = target.closest<HTMLElement>(`.${CLASS_NAME_TAG_REMOVE}`)
+
+      if (target.closest(SELECTOR_CLOSE_BUTTON)) {
+        event.preventDefault()
+
+        if (remove) {
+          this._removeValue(remove.dataset.bsValue!)
+        } else {
+          this.clear()
+        }
+
+        return
+      }
+
+      if (this._select) {
+        this.toggle()
+      }
+    })
   }
 
   _onOutsideClick = (event: MouseEvent): void => {
@@ -734,6 +892,11 @@ class Combobox extends BaseComponent {
   _selectItem(item: HTMLElement): void {
     const { maxItems, multiple } = this._config
 
+    if (item === this._createItem) {
+      void this._create(this._searchInput!.value.trim())
+      return
+    }
+
     if (multiple) {
       const selected = !item.classList.contains(CLASS_NAME_SELECTED)
 
@@ -761,6 +924,67 @@ class Combobox extends BaseComponent {
     }
   }
 
+  async _create(text: string): Promise<void> {
+    const { create, maxItems, multiple } = this._config
+    const isFull = (): boolean => multiple && maxItems !== null && this._getSelectedItems().length >= maxItems
+
+    if (isFull()) {
+      return
+    }
+
+    const created = typeof create === 'function' ? await create(text) : { value: text }
+
+    if (!created || !this._menu || isFull()) {
+      return
+    }
+
+    const value = String(created.value)
+    const label = created.label ?? value
+
+    if (!value) {
+      return
+    }
+
+    let item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
+
+    if (item && isDisabled(item)) {
+      return
+    }
+
+    if (!item) {
+      if (EventHandler.trigger(this._element, EVENT_CREATE, { value, label })?.defaultPrevented) {
+        return
+      }
+
+      if (this._select) {
+        const option = new Option(label, value)
+
+        this._select.append(option)
+        this._appendOption(option, false)
+        item = this._list.lastElementChild as HTMLElement
+      } else {
+        item = Object.assign(document.createElement('button'), { type: 'button', className: 'dropdown-item', textContent: label })
+        item.dataset.bsValue = value
+        this._list.append(item)
+      }
+
+      this._setAriaAttributes()
+    }
+
+    if (this._searchInput) {
+      if (document.activeElement === this._createItem) {
+        this._searchInput.focus()
+      }
+
+      this._searchInput.value = ''
+      this._filterItems('')
+    }
+
+    if (!item.classList.contains(CLASS_NAME_SELECTED)) {
+      this._selectItem(item)
+    }
+  }
+
   _removeValue(value: string): void {
     const item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
 
@@ -780,21 +1004,31 @@ class Combobox extends BaseComponent {
     }
   }
 
-  _commit(item: HTMLElement): void {
+  _commit(item: HTMLElement | null, silent = false): void {
     this._updateToggleText()
     this._updateHiddenInput()
+
+    const selectedValues = this._getSelectedItems().map((element) => getItemValue(element))
 
     if (this._select) {
       for (const [element, option] of this._optionByItem) {
         option.selected = element.classList.contains(CLASS_NAME_SELECTED)
       }
+
+      if (selectedValues.length === 0) {
+        this._select.value = ''
+      }
     }
 
-    const selectedValues = this._getSelectedItems().map((element) => getItemValue(element))
+    void this._popper?.update()
+
+    if (silent) {
+      return
+    }
 
     this._isSyncing = true
     EventHandler.trigger(this._element, EVENT_CHANGE, {
-      value: this._config.multiple ? selectedValues : getItemValue(item),
+      value: this._config.multiple ? selectedValues : item ? getItemValue(item) : null,
       item,
     })
 
@@ -803,11 +1037,10 @@ class Combobox extends BaseComponent {
     }
 
     this._isSyncing = false
-    void this._popper?.update()
   }
 
   _getItemLabel(item: HTMLElement): string {
-    const label = SelectorEngine.findOne(SELECTOR_ITEM_LABEL, item)
+    const label = this._optionByItem.get(item) ?? SelectorEngine.findOne(SELECTOR_ITEM_LABEL, item)
     return (label ?? item).textContent.trim()
   }
 
@@ -828,8 +1061,17 @@ class Combobox extends BaseComponent {
     return nodes
   }
 
+  _createCloseButton(className: string, title: string): HTMLElement {
+    const button = Object.assign(document.createElement('span'), { className: `btn-close ${className}`, title })
+
+    button.setAttribute('aria-hidden', 'true')
+    return button
+  }
+
   _updateToggleText(): void {
     const selectedItems = this._getSelectedItems()
+
+    this._clear?.classList.toggle(CLASS_NAME_HIDDEN, selectedItems.length === 0)
 
     if (selectedItems.length === 0) {
       this._showPlaceholder()
@@ -849,7 +1091,7 @@ class Combobox extends BaseComponent {
       this._valueDisplay.replaceChildren(Object.assign(document.createElement('span'), { className: 'text-truncate' }))
       this._layoutList(selectedItems.map((item) => this._getItemLabel(item)))
     } else {
-      this._valueDisplay.replaceChildren(...this._labelNodes(selectedItems[0]))
+      this._valueDisplay.replaceChildren(...(this._render('value', selectedItems[0]) ?? this._labelNodes(selectedItems[0])))
       this._toggle.classList.toggle(CLASS_NAME_HAS_INDICATOR, this._valueDisplay.querySelector(SELECTOR_ITEM_INDICATOR) !== null)
     }
   }
@@ -920,7 +1162,15 @@ class Combobox extends BaseComponent {
   _createTag(item: HTMLElement): HTMLElement {
     const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
 
-    tag.append(...this._labelNodes(item))
+    tag.append(...(this._render('tag', item) ?? this._labelNodes(item)))
+
+    if (this._config.clearable) {
+      const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, this._config.removeLabel)
+
+      remove.dataset.bsValue = getItemValue(item)
+      tag.append(remove)
+    }
+
     return tag
   }
 
@@ -960,7 +1210,8 @@ class Combobox extends BaseComponent {
         header = element
         headerHasMatch = false
       } else if (element.matches(SELECTOR_ITEM)) {
-        const matches = !normalizedQuery || this._normalizeText(element.textContent.toLowerCase().trim()).includes(normalizedQuery)
+        const text = this._config.render?.option ? this._getItemLabel(element) : element.textContent.trim()
+        const matches = !normalizedQuery || this._normalizeText(text.toLowerCase()).includes(normalizedQuery)
         element.style.display = matches ? '' : 'none'
 
         if (matches) {
@@ -971,6 +1222,15 @@ class Combobox extends BaseComponent {
     }
 
     header?.style.setProperty('display', headerHasMatch ? '' : 'none')
+
+    if (this._createItem) {
+      const text = query.trim()
+      const exists = SelectorEngine.find(SELECTOR_ITEM, this._list).some((item) => this._normalizeText(this._getItemLabel(item).toLowerCase()) === normalizedQuery)
+
+      this._createItem.textContent = this._config.createText.replace('%s', text)
+      this._createItem.classList.toggle(CLASS_NAME_HIDDEN, !text || exists)
+      visibleCount += Number(text && !exists)
+    }
 
     this._noResults?.classList.toggle(CLASS_NAME_HIDDEN, visibleCount > 0)
     this._highlight(normalizedQuery ? (this._getVisibleItems()[0] ?? null) : null)
@@ -1019,6 +1279,12 @@ class Combobox extends BaseComponent {
     if (key === BACKSPACE_KEY && this._isMultipleTags()) {
       event.preventDefault()
       this._removeLastValue()
+      return
+    }
+
+    if ((key === BACKSPACE_KEY || key === DELETE_KEY) && this._config.clearable && !this._config.multiple) {
+      event.preventDefault()
+      this.clear()
       return
     }
 
@@ -1101,7 +1367,7 @@ class Combobox extends BaseComponent {
     }
 
     if ((key === ENTER_KEY || key === SPACE_KEY) && !target.matches('input')) {
-      const item = target.closest<HTMLElement>(SELECTOR_ITEM)
+      const item = target.closest<HTMLElement>(SELECTOR_ACTION_ITEM)
 
       if (item && !isDisabled(item)) {
         event.preventDefault()
@@ -1116,7 +1382,15 @@ class Combobox extends BaseComponent {
  */
 
 // js-docs-start combobox-init
-eventActionOnPlugin(Combobox, EVENT_CLICK_DATA_API, `${SELECTOR_DATA_TOGGLE}:not(select)`, 'toggle')
+eventAction(`${EVENT_CLICK_DATA_API}.${NAME}`, `${SELECTOR_DATA_TOGGLE}:not(select)`, ({ targets, event }) => {
+  if ((event.target as Element).closest(SELECTOR_CLOSE_BUTTON)) {
+    return
+  }
+
+  for (const target of targets) {
+    ;(Combobox.getOrCreateInstance(target) as Combobox).toggle()
+  }
+})
 registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end combobox-init
 

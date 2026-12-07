@@ -89,7 +89,7 @@
     content: '';
 
     /* rtl:ignore */
-    transform: translateX(calc(var(--dir) * -50%));
+    transform: translateX(dir-flip(-50%));
     @include border-radius(var(--border-radius-pill));
   }
 
@@ -101,7 +101,7 @@
     }
 
     ~ .step-item {
-      color: var(--disabled-color);
+      color: var(--secondary-color);
 
       &::after,
       &::before {
@@ -109,7 +109,7 @@
       }
 
       &::before {
-        color: var(--disabled-color);
+        color: var(--body-color);
       }
     }
   }
@@ -171,7 +171,7 @@
         content: '';
 
         /* rtl:ignore */
-        transform: translateX(calc(var(--dir) * -50%));
+        transform: translateX(dir-flip(-50%));
       }
     }
   }

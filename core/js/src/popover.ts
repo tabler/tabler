@@ -5,7 +5,8 @@ import { registerPlugin } from './bootstrap/util/component-functions'
 // js-docs-start popover-init
 registerPlugin(Popover, {
   selector: '[data-bs-toggle="popover"], [data-tblr-toggle="popover"]',
-  when: 'ready',
+  when: 'interaction',
+  events: ['mouseover', 'focusin', 'click'],
   config: (element) => ({
     delay: dataOption(element, 'delay') ?? { show: 50, hide: 50 },
     placement: dataOption(element, 'placement') ?? 'auto',
