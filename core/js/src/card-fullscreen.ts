@@ -189,7 +189,7 @@ class CardFullscreen extends BaseComponent {
    */
   static triggersFor(card: HTMLElement): CardFullscreen[] {
     return SelectorEngine.find(SELECTOR_DATA_TOGGLE)
-      .map((element) => CardFullscreen.getInstance(element) as CardFullscreen | null)
+      .map((element) => CardFullscreen.getInstance(element))
       .filter((instance): instance is CardFullscreen => Boolean(instance && instance.#card === card))
   }
 

@@ -1388,7 +1388,7 @@ eventAction(`${EVENT_CLICK_DATA_API}.${NAME}`, `${SELECTOR_DATA_TOGGLE}:not(sele
   }
 
   for (const target of targets) {
-    ;(Combobox.getOrCreateInstance(target) as Combobox).toggle()
+    Combobox.getOrCreateInstance(target).toggle()
   }
 })
 registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
