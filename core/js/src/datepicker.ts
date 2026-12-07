@@ -152,7 +152,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   positionElement: '(null|string|element)',
   selectedDates: 'array',
   selectionMode: 'string',
-  placement: 'string',
+  placement: '(string|array)',
   weekNumbers: 'boolean',
   vcpOptions: 'object',
 }
@@ -514,7 +514,7 @@ class Datepicker extends BaseComponent {
 
     const anchor = this._positionElement.getBoundingClientRect()
     const popup = mainElement.getBoundingClientRect()
-    let { placement } = this._config
+    let placement = Array.isArray(this._config.placement) ? this._config.placement[1] : this._config.placement
 
     if (placement === 'auto') {
       placement = anchor.left + popup.width > document.documentElement.clientWidth ? 'right' : 'left'
@@ -594,8 +594,6 @@ class Datepicker extends BaseComponent {
 
       void this.hide()
     }
-
-    EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
   }
 
   _silently(callback: () => void): void {
@@ -631,6 +629,10 @@ class Datepicker extends BaseComponent {
     this._alignToPositionElement()
     window.removeEventListener('resize', this._onResize)
     window.addEventListener('resize', this._onResize)
+    if (this._onFocusIn) {
+      EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
+      EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
+    }
 
     if (!wasShown) {
       EventHandler.trigger(this._element, EVENT_SHOWN)
@@ -654,6 +656,9 @@ class Datepicker extends BaseComponent {
 
     this._isShown = false
     window.removeEventListener('resize', this._onResize)
+    if (this._onFocusIn) {
+      EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
+    }
     EventHandler.trigger(this._element, EVENT_HIDDEN)
   }
 

@@ -438,8 +438,9 @@ class Dropzone extends BaseComponent {
   }
 
   _destroyItem(item: DropzoneItem): void {
-    item.xhr?.abort()
+    const { xhr } = item
     item.xhr = null
+    xhr?.abort()
 
     item.element.remove()
   }
@@ -513,7 +514,13 @@ class Dropzone extends BaseComponent {
       }
     })
     xhr.addEventListener('load', () => finish(xhr.status >= 200 && xhr.status < 300))
-    xhr.addEventListener('error', () => finish(false))
+    for (const type of ['error', 'timeout', 'abort']) {
+      xhr.addEventListener(type, () => {
+        if (item.xhr === xhr) {
+          finish(false)
+        }
+      })
+    }
 
     item.xhr = xhr
     item.meta.textContent = formatSize(file.size)

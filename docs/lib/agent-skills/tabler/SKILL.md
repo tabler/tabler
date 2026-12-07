@@ -96,7 +96,7 @@ Dropdowns, modals, offcanvas, tooltips, popovers, toasts, tabs and collapse use 
 ## Rules of thumb
 
 - Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `text-secondary`, `fw-bold`).
-- Wrap groups of buttons, badges, avatars or tags in `.btn-list`, `.badge-list`, `.avatar-list` or `.tag-list` instead of adding margins by hand.
+- Wrap groups of buttons, badges, avatars or chips in `.btn-list`, `.badge-list`, `.avatar-list` or `.chip-list` instead of adding margins by hand.
 - Forms use `.form-label`, `.form-control`, `.form-select`, `.form-check` and `.form-hint`, the same as Bootstrap.
 - Tables use `.table` inside `.table-responsive`, often with `.card-table` when they fill a card.
 - Keep markup accessible: real `<button>` elements, labels on inputs, `aria-label` on icon-only buttons.

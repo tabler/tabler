@@ -375,6 +375,18 @@ describe('OtpInput', () => {
       expect((spy.mock.calls[0][0] as Event & { value: string }).value).toBe('123456')
     })
 
+    it('should trigger complete.bs.otpInput again for a value filled in one step after clear()', () => {
+      const instance = new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      instance.setValue('123456')
+      instance.clear()
+      instance.setValue('654321')
+
+      expect(spy).toHaveBeenCalledTimes(2)
+    })
+
     it('should trigger input.bs.otpInput on every change', () => {
       new OtpInput(otp())
       const spy = vi.fn()
@@ -394,6 +406,39 @@ describe('OtpInput', () => {
       instance.setValue('123456')
 
       expect(spy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('selectionchange', () => {
+    it('should listen on document when the input is focused before construction', () => {
+      input().focus()
+      const add = vi.spyOn(document, 'addEventListener')
+      const instance = new OtpInput(otp())
+
+      expect(add.mock.calls.filter(([type]) => type === 'selectionchange')).toHaveLength(1)
+
+      instance.dispose()
+      add.mockRestore()
+    })
+
+    it('should listen on document only while the input is focused', () => {
+      const add = vi.spyOn(document, 'addEventListener')
+      const remove = vi.spyOn(document, 'removeEventListener')
+      const instance = new OtpInput(otp())
+      const added = (): number => add.mock.calls.filter(([type]) => type === 'selectionchange').length
+      const removed = (): number => remove.mock.calls.filter(([type]) => type === 'selectionchange').length
+
+      expect(added()).toBe(0)
+
+      input().focus()
+      expect(added()).toBe(1)
+
+      input().blur()
+      expect(removed()).toBe(1)
+
+      instance.dispose()
+      add.mockRestore()
+      remove.mockRestore()
     })
   })
 

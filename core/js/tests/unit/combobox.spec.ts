@@ -73,6 +73,31 @@ describe('Combobox', () => {
     })
   })
 
+  describe('data-tblr alias', () => {
+    it('should read data-tblr-toggle, data-tblr-value and data-tblr-display', () => {
+      fixtureEl.innerHTML = markup('data-bs-name="letter"').replaceAll('data-bs-', 'data-tblr-').replace('data-tblr-value="b"', 'data-tblr-value="b" data-tblr-display="B"')
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+      const combobox = new Combobox(toggle)
+
+      expect(fixtureEl.querySelector('[data-tblr-value="a"]')!.getAttribute('role')).toBe('option')
+
+      combobox.show()
+      fixtureEl.querySelector<HTMLElement>('[data-tblr-value="b"]')!.click()
+
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('B')
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
+    })
+
+    it('should open on click of a data-tblr-toggle', () => {
+      fixtureEl.innerHTML = markup().replaceAll('data-bs-', 'data-tblr-')
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+
+      toggle.click()
+
+      expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    })
+  })
+
   describe('show / hide', () => {
     it('should toggle the menu and fire events', () => {
       const { toggle, menu, combobox } = setup()
@@ -436,6 +461,97 @@ describe('Combobox', () => {
       expect(Combobox.getInstance(toggle)).toBeNull()
     })
   })
+  describe('getValue / setValue', () => {
+    it('should return null or an empty array when nothing is selected', () => {
+      expect(setup().combobox.getValue()).toBeNull()
+      expect(setup('data-bs-multiple="true"').combobox.getValue()).toEqual([])
+    })
+
+    it('should set a single value and fire change', () => {
+      const { toggle, combobox } = setup('data-bs-name="letter"')
+      const listener = vi.fn()
+      toggle.addEventListener('change.bs.combobox', listener)
+
+      combobox.setValue('b')
+
+      expect(combobox.getValue()).toBe('b')
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Bravo')
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
+      expect(item('b').getAttribute('aria-selected')).toBe('true')
+      expect(listener).toHaveBeenCalledTimes(1)
+      expect((listener.mock.calls[0][0] as Event & { value: string }).value).toBe('b')
+
+      combobox.setValue('a')
+
+      expect(item('b').classList.contains('selected')).toBe(false)
+      expect(item('b').getAttribute('aria-selected')).toBe('false')
+      expect(combobox.getValue()).toBe('a')
+    })
+
+    it('should not fire change when silent or when the value stays the same', () => {
+      const { toggle, combobox } = setup()
+      const listener = vi.fn()
+      toggle.addEventListener('change.bs.combobox', listener)
+
+      combobox.setValue('a', { silent: true })
+      combobox.setValue('a')
+
+      expect(combobox.getValue()).toBe('a')
+      expect(listener).not.toHaveBeenCalled()
+    })
+
+    it('should clear the value with null', () => {
+      const { toggle, combobox } = setup('data-bs-name="letter"')
+      const listener = vi.fn()
+      combobox.setValue('a')
+      toggle.addEventListener('change.bs.combobox', listener)
+
+      combobox.setValue(null)
+
+      expect(combobox.getValue()).toBeNull()
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('')
+      expect((listener.mock.calls[0][0] as Event & { value: null }).value).toBeNull()
+    })
+
+    it('should set several values, skip unknown ones and respect maxItems', () => {
+      const { combobox } = setup('data-bs-multiple="true" data-bs-name="letters"')
+
+      combobox.setValue(['b', 'x', 'a'])
+
+      expect(combobox.getValue()).toEqual(['a', 'b'])
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letters"]')!.value).toBe('a,b')
+
+      const limited = setup('data-bs-multiple="true" data-bs-max-items="1"').combobox
+      limited.setValue(['a', 'b'])
+
+      expect(limited.getValue()).toEqual(['a'])
+    })
+
+    it('should keep only the first value in a single combobox', () => {
+      const { combobox } = setup()
+      combobox.setValue(['b', 'a'])
+
+      expect(combobox.getValue()).toBe('a')
+    })
+
+    it('should re-read items changed in the markup on refresh', () => {
+      const { menu, combobox } = setup()
+      menu.insertAdjacentHTML('beforeend', '<button class="dropdown-item selected" type="button" data-bs-value="d">Delta</button>')
+
+      combobox.refresh()
+
+      expect(item('d').parentElement).toBe(menu.querySelector('.combobox-list'))
+      expect(item('d').getAttribute('role')).toBe('option')
+      expect(item('d').getAttribute('aria-selected')).toBe('true')
+      expect(combobox.getValue()).toBe('d')
+
+      combobox.setValue('a')
+
+      expect(combobox.getValue()).toBe('a')
+    })
+  })
+
   describe('native select', () => {
     const selectMarkup = (attributes = '', extra = ''): string => `
       <form>
@@ -811,6 +927,42 @@ describe('Combobox', () => {
       key(menu.querySelector('.combobox-search-input')!, 'Backspace')
 
       expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['a'])
+    })
+
+    it('should set the value of the select from code', () => {
+      const { select, toggle, combobox } = setupSelect()
+      const listener = vi.fn()
+      select.addEventListener('change', listener)
+
+      combobox.setValue('b')
+
+      expect(select.value).toBe('b')
+      expect(combobox.getValue()).toBe('b')
+      expect(toggle.querySelector('.combobox-value')!.textContent).toContain('Banana')
+      expect(listener).toHaveBeenCalledTimes(1)
+
+      combobox.setValue('a', { silent: true })
+
+      expect(select.value).toBe('a')
+      expect(listener).toHaveBeenCalledTimes(1)
+
+      combobox.setValue(null)
+
+      expect(select.selectedOptions.length).toBe(0)
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
+    })
+
+    it('should set several values of a multiple select from code', () => {
+      const { select, combobox } = setupSelect('multiple')
+
+      combobox.setValue(['a', 'b'])
+
+      expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['a', 'b'])
+      expect(combobox.getValue()).toEqual(['a', 'b'])
+
+      combobox.setValue([])
+
+      expect(select.selectedOptions.length).toBe(0)
     })
 
     it('should restore the select on dispose', () => {

@@ -166,13 +166,17 @@
 
   .switch-icon-b {
     opacity: 1;
-    transform: rotateY(-180deg);
+
+    /* rtl:ignore */
+    transform: rotateY(dir-flip(-180deg));
   }
 
   &.active {
     .switch-icon-a {
       opacity: 1;
-      transform: rotateY(180deg);
+
+      /* rtl:ignore */
+      transform: rotateY(dir-flip(180deg));
     }
 
     .switch-icon-b {
@@ -223,13 +227,13 @@
 
   .switch-icon-b {
     /* rtl:ignore */
-    transform: translateX(calc(var(--dir) * 100%));
+    transform: translateX(dir-flip(100%));
   }
 
   &.active {
     .switch-icon-a {
       /* rtl:ignore */
-      transform: translateX(calc(var(--dir) * -100%));
+      transform: translateX(dir-flip(-100%));
     }
 
     .switch-icon-b {
@@ -246,13 +250,13 @@
 
   .switch-icon-b {
     /* rtl:ignore */
-    transform: translateX(calc(var(--dir) * -100%));
+    transform: translateX(dir-flip(-100%));
   }
 
   &.active {
     .switch-icon-a {
       /* rtl:ignore */
-      transform: translateX(calc(var(--dir) * 100%));
+      transform: translateX(dir-flip(100%));
     }
 
     .switch-icon-b {

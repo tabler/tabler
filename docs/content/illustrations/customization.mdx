@@ -2,6 +2,7 @@
 title: Customization
 order: 3
 description: "Customize Tabler Illustrations with CSS variables: the colors, the dark variant and auto dark mode."
+related: [/illustrations/contents, /ui/getting-started/color-modes]
 summary: Change the colors of Tabler Illustrations with CSS variables, use the dark variant or the version that follows the color mode on its own.
 ---
 import Example from '@components/Example.astro';
@@ -313,7 +314,7 @@ Each illustration has a dark variant. Copy the SVG code of the dark version from
 
 ## Autodark mode
 
-The `svg-css-autodark` folder holds a version that switches its colors on its own. It follows the system color scheme, the `data-bs-theme` attribute or the `theme` class, so one file covers both modes.
+The `svg-css-autodark` folder holds a version that switches its colors on its own. It turns on the dark colors when the system color scheme is dark, or when a parent element has the `data-bs-theme="dark"` attribute or the `theme-dark` class, so one file covers both modes. The attribute and the class only work when the SVG code is pasted inline - an SVG loaded with `<img>` follows the system color scheme only.
 
 ```html
 <html data-bs-theme="dark">

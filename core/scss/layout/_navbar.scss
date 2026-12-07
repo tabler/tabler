@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
@@ -187,7 +188,8 @@
 
   // The pin button lives on the expanded sidebar only; the folded rail
   // unfolds by hovering (folded-hover) or via an outside control.
-  [data-bs-toggle='sidebar-folded'] {
+  [data-bs-toggle='sidebar-folded'],
+  [data-tblr-toggle='sidebar-folded'] {
     display: none;
   }
 
@@ -299,6 +301,19 @@
       inset-inline-start: calc(100% + var(--sidebar-inset) + 0.25rem);
     }
   }
+
+  // A sidebar on the end side opens its flyouts towards the page too.
+  &:is(.navbar-end, .navbar-right) .navbar-collapse {
+    .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: 100%;
+    }
+
+    .nav-item > .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: calc(100% + var(--sidebar-inset) + 0.25rem);
+    }
+  }
 }
 
 // Navbar
@@ -364,7 +379,7 @@
           margin-inline-start: 0;
 
           /* rtl:ignore */
-          transform: translate(calc(var(--dir) * 50%), -50%);
+          transform: translate(dir-flip(50%), -50%);
         }
       }
     }
@@ -385,6 +400,7 @@
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
     $infix: breakpoint-infix($next, $grid-breakpoints);
+    $vertical: list.index($navbar-vertical-breakpoints, $next or list.nth(map.keys($grid-breakpoints), 1));
 
     &#{$infix} {
       @if $next {
@@ -395,14 +411,16 @@
           // brand, and whatever trails them (a user block, or nothing). Auto
           // margins keep the brand centered either way — space-between alone
           // would push it to the far edge when nothing follows it.
-          &.navbar-vertical .navbar-brand {
-            margin-inline: auto;
-          }
+          @if $vertical {
+            &.navbar-vertical .navbar-brand {
+              margin-inline: auto;
+            }
 
-          // In the stacked mobile menu nothing pins the trailing group to the
-          // bottom, so a small gap marks it as a separate part of the menu.
-          &.navbar-vertical .navbar-side {
-            margin-top: $sidebar-inset;
+            // In the stacked mobile menu nothing pins the trailing group to the
+            // bottom, so a small gap marks it as a separate part of the menu.
+            &.navbar-vertical .navbar-side {
+              margin-top: $sidebar-inset;
+            }
           }
 
           // Below the breakpoint the navbar-footer sits in the top bar row:
@@ -446,36 +464,40 @@
           }
         }
 
-        &.navbar-vertical {
-          box-shadow: inset calc(-1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
+        @if $vertical {
+          &.navbar-vertical {
+            /* rtl:ignore */
+            box-shadow: inset calc(var(--dir) * -1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
 
-          &.navbar-right,
-          &.navbar-end {
-            box-shadow: inset calc(1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
+            &.navbar-right,
+            &.navbar-end {
+              /* rtl:ignore */
+              box-shadow: inset dir-flip(var(--navbar-border-width)) 0 0 0 var(--navbar-border-color);
+            }
           }
-        }
 
-        // ~ .navbar covers the horizontal navbar's own header row; the
-        // two-row navbar's menu row is a sibling wrapper that carries
-        // navbar-expand-* but not .navbar itself (the .navbar it wraps is
-        // nested, not a direct sibling), so it needs its own clause — only
-        // reachable together with .navbar-vertical since the position rules
-        // above otherwise keep the two navbars mutually exclusive.
-        &.navbar-vertical {
-          ~ .navbar,
-          ~ [class*='navbar-expand']:not(.navbar-vertical),
-          ~ .page-wrapper {
-            margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+          // ~ .navbar covers the horizontal navbar's own header row; the
+          // two-row navbar's menu row is a sibling wrapper that carries
+          // navbar-expand-* but not .navbar itself (the .navbar it wraps is
+          // nested, not a direct sibling), so it needs its own clause — only
+          // reachable together with .navbar-vertical since the position rules
+          // above otherwise keep the two navbars mutually exclusive.
+          &.navbar-vertical {
+            ~ .navbar,
+            ~ [class*='navbar-expand']:not(.navbar-vertical),
+            ~ .page-wrapper {
+              margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+            }
           }
-        }
 
-        &.navbar-vertical.navbar-right,
-        &.navbar-vertical.navbar-end {
-          ~ .navbar,
-          ~ [class*='navbar-expand']:not(.navbar-vertical),
-          ~ .page-wrapper {
-            margin-inline-start: 0;
-            margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+          &.navbar-vertical.navbar-right,
+          &.navbar-vertical.navbar-end {
+            ~ .navbar,
+            ~ [class*='navbar-expand']:not(.navbar-vertical),
+            ~ .page-wrapper {
+              margin-inline-start: 0;
+              margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+            }
           }
         }
       }
@@ -537,12 +559,13 @@
   background: currentColor;
   mask-image: none; // the bars below replace the masked hamburger from bootstrap/_navbar
   @include border-radius(var(--border-radius-pill));
-  @include transition(top $navbar-toggler-animation-time $navbar-toggler-animation-time, bottom $navbar-toggler-animation-time $navbar-toggler-animation-time, transform $navbar-toggler-animation-time, opacity 0s $navbar-toggler-animation-time);
+  @include transition(translate $navbar-toggler-animation-time $navbar-toggler-animation-time, transform $navbar-toggler-animation-time, opacity 0s $navbar-toggler-animation-time);
 
   &::before,
   &::after {
     position: absolute;
     inset-inline-start: 0;
+    top: 0;
     display: block;
     width: inherit;
     height: inherit;
@@ -553,25 +576,27 @@
   }
 
   &::before {
-    top: -0.45em;
+    translate: 0 -0.45em;
+    translate: 0 round(-0.45em, 1px);
   }
 
   &::after {
-    bottom: -0.45em;
+    translate: 0 0.45em;
+    translate: 0 round(0.45em, 1px);
   }
 
   .navbar-toggler[aria-expanded='true'] & {
     transform: rotate(45deg);
-    @include transition(top $transition-time, bottom $transition-time, transform $transition-time $transition-time, opacity 0s $transition-time);
+    @include transition(translate $transition-time, transform $transition-time $transition-time, opacity 0s $transition-time);
 
     &::before {
-      top: 0;
       transform: rotate(-90deg);
+      translate: none;
     }
 
     &::after {
-      bottom: 0;
       opacity: 0;
+      translate: none;
     }
   }
 }
@@ -718,138 +743,152 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
         $infix: breakpoint-infix($next, $grid-breakpoints);
 
         &#{$infix} {
-          @include media-breakpoint-up($next) {
-            position: fixed;
-            inset-inline-start: 0;
-            top: 0;
-            bottom: 0;
-            z-index: $zindex-fixed;
-            align-items: start;
-            width: var(--sidebar-width);
-            padding: 0;
-            @include transition(transform $transition-time);
-
-            &.navbar-right,
-            &.navbar-end {
-              inset-inline-start: auto;
-              inset-inline-end: 0;
-            }
-
-            // Logo on the start side, room for an action (e.g. the pin
-            // toggle) on the end side. The inline padding centers the logo
-            // mark in the folded rail and is identical in both states, so the
-            // logo mark and the nav icons share one center axis and nothing
-            // moves when the sidebar folds.
-            .navbar-brand {
-              --sidebar-brand-padding-x: #{$sidebar-brand-padding-x};
-              justify-content: space-between;
-              padding: (($navbar-height - $navbar-brand-image-height) * 0.5) var(--sidebar-brand-padding-x);
-              margin-inline-end: 0;
-            }
-
-            // The fold toggle keeps its layout slot (no jumping) but only
-            // becomes visible while the sidebar is hovered or focused.
-            [data-bs-toggle='sidebar-folded'] {
-              opacity: 0;
-              @include transition(opacity $transition-time);
-            }
-
-            &:hover [data-bs-toggle='sidebar-folded'],
-            &:has(:focus-visible) [data-bs-toggle='sidebar-folded'] {
-              opacity: 1;
-            }
-
-            // The nav is the sidebar's scroll area — the brand above and the
-            // footer below stay pinned.
-            .navbar-collapse {
-              align-items: stretch;
-              min-height: 0;
-              overflow-y: auto;
-            }
-
-            .navbar-nav {
-              flex-grow: 1;
-              flex-direction: column;
-              min-height: auto;
-            }
-
-            // Bottom-pinned footer area, e.g. a user block. Sits after the
-            // growing nav, separated with the navbar border.
-            .navbar-footer {
-              // In the markup the footer sits before the collapse (so it
-              // stays in the mobile top bar row); order moves it to the
-              // bottom of the desktop column.
-              order: 1;
-              padding-block: $sidebar-inset;
-              margin-top: auto;
-              border-top: var(--navbar-border-width) var(--border-style) var(--navbar-border-color);
-
-              // Tighter link padding than the menu — the avatar brings its
-              // own bulk. Overrides the variables the nav-link padding reads,
-              // so it wins regardless of rule order.
-              .navbar-nav {
-                --sidebar-nav-padding-y: 0.5rem;
-                --sidebar-nav-padding-x: 0.5rem;
-                flex-grow: 0;
-              }
-
-              .nav-link .avatar {
-                // Never squeezed by the appearing title during the hover
-                // unfold animation.
-                flex-shrink: 0;
-                margin-inline-end: var(--nav-link-icon-margin-end);
-              }
-            }
-
-            > [class^='container'] {
-              flex-direction: column;
-              align-items: stretch;
-              justify-content: start;
-              height: 100%;
+          @if list.index($navbar-vertical-breakpoints, $next or list.nth(map.keys($grid-breakpoints), 1)) {
+            @include media-breakpoint-up($next) {
+              position: fixed;
+              inset-inline-start: 0;
+              top: 0;
+              bottom: 0;
+              z-index: $zindex-fixed;
+              align-items: start;
+              width: var(--sidebar-width);
               padding: 0;
-            }
+              @include transition(transform $transition-time);
 
-            ~ .page {
-              padding-inline-start: var(--sidebar-width);
-
-              [class^='container'] {
-                padding-inline-start: 1.5rem;
-                padding-inline-end: 1.5rem;
+              &.navbar-right,
+              &.navbar-end {
+                inset-inline-start: auto;
+                inset-inline-end: 0;
               }
-            }
 
-            &.navbar-right ~ .page,
-            &.navbar-end ~ .page {
-              padding-inline-start: 0;
-              padding-inline-end: var(--sidebar-width);
-            }
+              // Logo on the start side, room for an action (e.g. the pin
+              // toggle) on the end side. The inline padding centers the logo
+              // mark in the folded rail and is identical in both states, so the
+              // logo mark and the nav icons share one center axis and nothing
+              // moves when the sidebar folds.
+              .navbar-brand {
+                --sidebar-brand-padding-x: #{$sidebar-brand-padding-x};
+                justify-content: space-between;
+                padding: (($navbar-height - $navbar-brand-image-height) * 0.5) var(--sidebar-brand-padding-x);
+                margin-inline-end: 0;
+              }
 
-            // Folded state, both routes; the hover variant folds only while
-            // not hovered and not holding visible keyboard focus. Plain
-            // :focus-within would keep the sidebar stuck open after a mouse
-            // click, because the clicked link keeps focus.
-            // One :is() instead of a selector list — the mixin's rules are long
-            // and a list would repeat each of them three times.
-            &:is(.navbar-folded, .navbar-folded-hover:not(:hover):not(:has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover):not(:has(:focus-visible))) {
-              @include navbar-vertical-folded();
-            }
-
-            &.navbar-folded-hover,
-            :where([data-bs-sidebar='folded-hover']) & {
-              @include transition(transform $transition-time, width $transition-time);
-
-              .nav-link-title {
+              // The fold toggle keeps its layout slot (no jumping) but only
+              // becomes visible while the sidebar is hovered or focused.
+              [data-bs-toggle='sidebar-folded'],
+              [data-tblr-toggle='sidebar-folded'] {
+                opacity: 0;
                 @include transition(opacity $transition-time);
               }
 
-              // Temporarily unfolds as an overlay: siblings keep the folded
-              // --sidebar-width, so page content does not reflow.
-              &:hover,
-              &:has(:focus-visible) {
-                width: $sidebar-width;
-                box-shadow:
-                  inset calc(-1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
-                  var(--shadow-lg);
+              &:hover [data-bs-toggle='sidebar-folded'],
+              &:hover [data-tblr-toggle='sidebar-folded'],
+              &:has(:focus-visible) [data-bs-toggle='sidebar-folded'],
+              &:has(:focus-visible) [data-tblr-toggle='sidebar-folded'] {
+                opacity: 1;
+              }
+
+              // The nav is the sidebar's scroll area — the brand above and the
+              // footer below stay pinned.
+              .navbar-collapse {
+                align-items: stretch;
+                min-height: 0;
+                overflow-y: auto;
+              }
+
+              .navbar-nav {
+                flex-grow: 1;
+                flex-direction: column;
+                min-height: auto;
+              }
+
+              // Bottom-pinned footer area, e.g. a user block. Sits after the
+              // growing nav, separated with the navbar border.
+              .navbar-footer {
+                // In the markup the footer sits before the collapse (so it
+                // stays in the mobile top bar row); order moves it to the
+                // bottom of the desktop column.
+                order: 1;
+                padding-block: $sidebar-inset;
+                margin-top: auto;
+                border-top: var(--navbar-border-width) var(--border-style) var(--navbar-border-color);
+
+                // Tighter link padding than the menu — the avatar brings its
+                // own bulk. Overrides the variables the nav-link padding reads,
+                // so it wins regardless of rule order.
+                .navbar-nav {
+                  --sidebar-nav-padding-y: 0.5rem;
+                  --sidebar-nav-padding-x: 0.5rem;
+                  flex-grow: 0;
+                }
+
+                .nav-link .avatar {
+                  // Never squeezed by the appearing title during the hover
+                  // unfold animation.
+                  flex-shrink: 0;
+                  margin-inline-end: var(--nav-link-icon-margin-end);
+                }
+              }
+
+              > [class^='container'] {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: start;
+                height: 100%;
+                padding: 0;
+              }
+
+              ~ .page {
+                padding-inline-start: var(--sidebar-width);
+
+                [class^='container'] {
+                  padding-inline-start: 1.5rem;
+                  padding-inline-end: 1.5rem;
+                }
+              }
+
+              &.navbar-right ~ .page,
+              &.navbar-end ~ .page {
+                padding-inline-start: 0;
+                padding-inline-end: var(--sidebar-width);
+              }
+
+              // Folded state, both routes; the hover variant folds only while
+              // not hovered and not holding visible keyboard focus. Plain
+              // :focus-within would keep the sidebar stuck open after a mouse
+              // click, because the clicked link keeps focus.
+              // One :is() instead of a selector list — the mixin's rules are long
+              // and a list would repeat each of them three times.
+              &:is(.navbar-folded, .navbar-folded-hover:not(:hover, :has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover, :has(:focus-visible))) {
+                @include navbar-vertical-folded();
+              }
+
+              &.navbar-folded-hover,
+              :where([data-bs-sidebar='folded-hover']) & {
+                @include transition(transform $transition-time, width $transition-time);
+
+                .nav-link-title {
+                  @include transition(opacity $transition-time);
+                }
+
+                // Temporarily unfolds as an overlay: siblings keep the folded
+                // --sidebar-width, so page content does not reflow.
+                &:hover,
+                &:has(:focus-visible) {
+                  width: $sidebar-width;
+
+                  /* rtl:ignore */
+                  box-shadow:
+                    inset calc(var(--dir) * -1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
+                    var(--shadow-lg);
+
+                  &:is(.navbar-end, .navbar-right) {
+                    /* rtl:ignore */
+                    box-shadow:
+                      inset dir-flip(var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
+                      var(--shadow-lg);
+                  }
+                }
               }
             }
           }

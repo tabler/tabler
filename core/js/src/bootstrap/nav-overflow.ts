@@ -125,7 +125,9 @@ class NavOverflow extends BaseComponent {
     const nav = SelectorEngine.findOne(SELECTOR_NAV, this._element)
 
     if (!nav) {
-      throw new TypeError(`${this._element.outerHTML} has no child ${SELECTOR_NAV} to collapse`)
+      const message = `${this._element.outerHTML} has no child ${SELECTOR_NAV} to collapse`
+      super.dispose()
+      throw new TypeError(message)
     }
 
     this._nav = nav

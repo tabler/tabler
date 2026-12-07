@@ -1,6 +1,6 @@
 ---
 title: Background patterns
-summary: Use background pattern utilities to add subtle textures to elements. Combine pattern type, color, and size modifiers for different visual effects.
+summary: Background pattern utilities draw a repeating texture behind an element. Add color, size and opacity modifiers to change it.
 description: Add decorative background patterns with utility classes.
 added-in: '1.5.0'
 related: [/ui/utilities/gradients]
@@ -14,7 +14,7 @@ export const colors = Object.entries(site.colors)
 
 ## Overview
 
-Background pattern utilities let you apply decorative, repeatable textures to elements like cards, sections, and placeholders. Start with a pattern type class, then optionally combine it with color and size modifiers.
+Add a `.bg-pattern-*` class to draw a repeating texture behind an element, such as a card, a section or a placeholder. Add a color or a size modifier to change it.
 
 ```html
 <div class="bg-pattern-diagonal"></div>
@@ -24,7 +24,7 @@ Background pattern utilities let you apply decorative, repeatable textures to el
 
 ## Pattern types
 
-Use one of the available pattern classes to define the shape and direction of the texture:
+The pattern class sets the shape and direction of the texture:
 
 <ul>
   {patterns.map((pattern) => (
@@ -33,8 +33,6 @@ Use one of the available pattern classes to define the shape and direction of th
     </li>
   ))}
 </ul>
-
-Here are the available pattern types:
 
 <Example hideCode>
 
@@ -92,8 +90,6 @@ Use size utilities to control pattern density:
 - `.bg-pattern-md`
 - `.bg-pattern-lg`
 - `.bg-pattern-xl`
-
-Look at the following examples to see how the pattern sizes work:
 
 <Example hideCode>
   <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
@@ -160,11 +156,11 @@ Use opacity utilities to control how strong the texture is:
 
 ## Examples
 
-Look at the following examples to see how background patterns can be used in real layouts.
+The example below places a card on a background pattern.
 
 ### Card on a background pattern
 
-Placing a card on a patterned background adds a decorative touch to the surrounding area while keeping the card itself clean. Wrap the card in an element with a `.bg-pattern-*` class so the pattern shows around the card without affecting the readability of its content.
+Wrap the card in an element with a `.bg-pattern-*` class. The pattern shows around the card, and the card's own background stays plain.
 
 <Example hideCode class="bg-pattern-diagonal">
   <div class="card">
@@ -179,14 +175,10 @@ Placing a card on a patterned background adds a decorative touch to the surround
 
 ## Accessibility
 
-Background patterns are decorative and should never reduce content readability:
-
-- Keep sufficient contrast between text and background.
-- Prefer placing patterns on containers around text-heavy content, not directly behind long paragraphs.
-- For callouts and alerts, test color and pattern combinations in both light and dark contexts.
+- Put patterns on containers around text-heavy content, not directly behind long paragraphs.
+- Check the contrast of text on a pattern in both light and dark mode.
 
 ## Best practices
 
 - Start with `.bg-pattern-sm` for dense UIs and increase size only when needed.
-- Avoid stacking multiple decorative backgrounds in the same section.
 - Use strong pattern colors on small surfaces (headers, badges, callouts), and subtler combinations on large sections.
