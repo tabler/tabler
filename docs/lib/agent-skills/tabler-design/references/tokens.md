@@ -97,7 +97,7 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 
 | What | Value | Notes |
 | --- | --- | --- |
-| Gap in `.btn-list`, `.badge-list`, `.tag-list` | 8px (0.5rem) |  |
+| Gap in `.btn-list`, `.badge-list`, `.chip-list` | 8px (0.5rem) |  |
 | Table cell padding | 12px (0.75rem) |  |
 | Table header cell vertical padding | 8px (0.5rem) |  |
 | `.table-sm` cell padding | 4px (0.25rem) |  |
