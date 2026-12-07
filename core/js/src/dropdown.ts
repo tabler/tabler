@@ -5,7 +5,8 @@ import { registerPlugin } from './bootstrap/util/component-functions'
 // js-docs-start dropdown-init
 registerPlugin(Dropdown, {
   selector: '[data-bs-toggle="dropdown"], [data-tblr-toggle="dropdown"]',
-  when: 'ready',
+  when: 'interaction',
+  events: ['click', 'keydown'],
   config: (element) => ({
     boundary: dataOption(element, 'boundary') === 'viewport' ? document.documentElement : ('clippingParents' as const),
   }),

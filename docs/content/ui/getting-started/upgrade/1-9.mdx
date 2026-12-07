@@ -1,0 +1,108 @@
+---
+title: Upgrade to 1.9
+summary: Move a project from Tabler 1.8 to 1.9. Shadows have a new scale with one color and one strength, the shadow color is solid now, and one Sass variable is deprecated.
+description: Upgrade guide from Tabler 1.8 to 1.9 with the new shadow scale, the solid shadow color, the deprecated Sass variable, the visual changes to check, and what to change in your CSS and Sass.
+added-in: '1.9.0'
+order: 1
+related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
+---
+
+For most projects the upgrade to Tabler 1.9 is a version bump. Every class, custom property, data attribute and JavaScript export from 1.8 is still there, and a page that loads the compiled CSS and JS needs no change to its markup.
+
+One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. One Sass variable, `$alert-shadow`, is deprecated and stays until 2.0. Then have a look at [Visual changes](#visual-changes).
+
+If you're coming from 1.7 or older, do the [1.8 upgrade](/ui/getting-started/upgrade/1-8) first.
+
+## Overview
+
+If you…|You need to…
+---|---
+Load the compiled CSS and JS, and write no CSS with `--tblr-shadow-color`|Nothing
+Use `--tblr-shadow-color` in your own CSS|Check it, see [Shadows](#shadows)
+Set `$alert-shadow` in your Sass|Switch to `$toast-box-shadow` before 2.0, see [Sass changes](#sass-changes)
+Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see [Visual changes](#visual-changes)
+
+## Update the package
+
+Install the new version:
+
+```sh
+npm install --save @tabler/core@1.9.0
+```
+
+Or update the CDN links:
+
+```html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@tabler/core@1.9.0/dist/css/tabler.min.css"
+/>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.9.0/dist/js/tabler.min.js"></script>
+```
+
+## Shadows
+
+Shadows have a new scale: softer, with more layers, and the same in every component. No class or variable was removed, so nothing needs a change in your markup.
+
+`--tblr-shadow-color` is now a solid color. In 1.8 its light value was 40% transparent, and every shadow relied on that. The strength has its own variables now, `--tblr-shadow-strength` and `--tblr-shadow-strength-dark`.
+
+Variable|1.8|1.9
+---|---|---
+`--tblr-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
+`--tblr-shadow-strength`|None|`1`
+`--tblr-shadow-strength-dark`|None|`2.5`
+
+If you use `--tblr-shadow-color` in your own `box-shadow`, it is darker in light mode than before. Use a variable of the scale, or add the transparency yourself:
+
+```diff
+  .my-panel {
+-   box-shadow: 0 4px 12px var(--tblr-shadow-color);
++   box-shadow: var(--tblr-box-shadow-lg);
+  }
+```
+
+If you set `--tblr-shadow-color` to a transparent color to make shadows lighter, set `--tblr-shadow-strength` instead.
+
+## Visual changes
+
+Nothing here breaks a page, but it looks different:
+
+- **Every shadow.** The steps `xs` to `xl` have new values with one to four soft layers, so cards, dropdowns and hover states look a little different.
+- **Dark mode.** Shadows are 2.5 times stronger on a dark surface, also inside a single `data-bs-theme="dark"` block. This includes the inset shadow of an active button and the shadow of a map marker.
+- **Components on another step of the scale:**
+
+Component|1.8|1.9
+---|---|---
+Modal, offcanvas|`sm` or the default shadow|`xl`
+Popover|`lg`|Default shadow
+Toast|Its own small shadow from `$alert-shadow`|Default shadow, from `$toast-box-shadow`
+Dropdown, date picker|Its own four layers with a 1px ring|`lg` with the 1px ring
+
+## Sass changes
+
+This only matters if you compile the `scss/` sources yourself. No variable, mixin or function was removed.
+
+### Deprecated variables
+
+Variable|Use instead
+---|---
+`$alert-shadow`|`$toast-box-shadow`
+
+`$alert-shadow` still exists, but nothing reads it. To change the shadow of a toast, set `$toast-box-shadow` or `--tblr-toast-box-shadow`. The variable goes away in 2.0.
+
+### Changed defaults
+
+Variable|1.8|1.9
+---|---|---
+`$box-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
+`$box-shadow-xs` to `$box-shadow-xl`, `$box-shadow-overlay`|One or two layers|The new scale, see [Shadows](#shadows)
+`$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl)`
+`$popover-box-shadow`|`var(--shadow-lg)`|`var(--box-shadow)`
+
+## What is new in 1.9
+
+- Two more steps in the [shadow](/ui/utilities/shadows) scale: `.shadow-md`, the same as `.shadow`, and `.shadow-2xl`, with `--tblr-box-shadow-md` and `--tblr-box-shadow-2xl`.
+- [`.shadow-{color}`](/ui/utilities/shadows#color) to tint a shadow and [`.shadow-opacity-*`](/ui/utilities/shadows#opacity) to make one shadow lighter or stronger.
+- A Shadows page in the demo.
+
+See the [changelog](https://github.com/tabler/tabler/releases) for the full list.
