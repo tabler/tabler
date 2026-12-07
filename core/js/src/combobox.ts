@@ -31,6 +31,7 @@ type ComponentConfig = {
   placeholder: string
   placement: string | null
   removeLabel: string
+  render: Partial<Record<RenderName, RenderFunction>> | null
   sanitize: boolean
   sanitizeFn: SanitizeFn | null
   search: boolean | null
@@ -44,6 +45,12 @@ type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
 type ComboboxValue = string | string[] | null
 
 type CreatedOption = { value: string; label?: string } | null
+
+type RenderData = { value: string; label: string; hint: string | null; disabled: boolean; dataset: DOMStringMap }
+
+type RenderFunction = (data: RenderData) => string | Node
+
+type RenderName = 'option' | 'tag' | 'value'
 
 type CreateFunction = (text: string) => CreatedOption | Promise<CreatedOption>
 
@@ -95,7 +102,7 @@ const CLASS_NAME_CLEARABLE = 'combobox-clearable'
 const CLASS_NAME_HIDDEN = 'd-none'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
-const DISALLOWED_ATTRIBUTES = ['allowList', 'sanitize', 'sanitizeFn'] as const
+const DISALLOWED_ATTRIBUTES = ['allowList', 'render', 'sanitize', 'sanitizeFn'] as const
 
 const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="combobox"], [data-tblr-toggle="combobox"])'
 const SELECTOR_MENU = '.dropdown-menu'
@@ -145,6 +152,7 @@ const Default: ComponentConfig = {
   placeholder: '',
   placement: null,
   removeLabel: 'Remove',
+  render: null,
   sanitize: true,
   sanitizeFn: null,
   search: null,
@@ -169,6 +177,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   placeholder: 'string',
   placement: '(string|null)',
   removeLabel: 'string',
+  render: '(object|null)',
   sanitize: 'boolean',
   sanitizeFn: '(null|function)',
   search: '(boolean|null)',
@@ -589,30 +598,62 @@ class Combobox extends BaseComponent {
     item.className = 'dropdown-item'
     item.dataset.bsValue = option.value
     item.disabled = option.disabled || groupDisabled
-
-    const custom = option.dataset.customProperties
-
-    if (custom) {
-      const indicator = document.createElement('span')
-      indicator.className = 'dropdown-item-indicator'
-      indicator.innerHTML = this._sanitize(custom)
-      item.append(indicator)
-    }
+    this._optionByItem.set(item, option)
 
     if (option.dataset.display) {
       item.dataset.bsDisplay = option.dataset.display
     }
 
-    item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-label', textContent: option.textContent }))
+    const rendered = this._render('option', item)
 
-    if (option.dataset.hint) {
-      item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-hint', textContent: option.dataset.hint }))
+    if (rendered) {
+      item.append(...rendered)
+    } else {
+      const custom = option.dataset.customProperties
+
+      if (custom) {
+        const indicator = document.createElement('span')
+        indicator.className = 'dropdown-item-indicator'
+        indicator.innerHTML = this._sanitize(custom)
+        item.append(indicator)
+      }
+
+      item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-label', textContent: option.textContent }))
+
+      if (option.dataset.hint) {
+        item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-hint', textContent: option.dataset.hint }))
+      }
     }
 
     item.insertAdjacentHTML('beforeend', CHECK_ICON)
 
     this._list.append(item)
-    this._optionByItem.set(item, option)
+  }
+
+  _render(name: RenderName, item: HTMLElement): Node[] | null {
+    const render = this._config.render?.[name]
+
+    if (!render) {
+      return null
+    }
+
+    const option = this._optionByItem.get(item)
+    const rendered = render({
+      value: getItemValue(item)!,
+      label: this._getItemLabel(item),
+      hint: option ? (option.dataset.hint ?? null) : (SelectorEngine.findOne('.dropdown-item-hint', item)?.textContent ?? null),
+      disabled: isDisabled(item),
+      dataset: (option ?? item).dataset,
+    })
+
+    if (typeof rendered !== 'string') {
+      return [rendered]
+    }
+
+    const template = document.createElement('template')
+
+    template.innerHTML = this._sanitize(rendered)
+    return Array.from(template.content.childNodes)
   }
 
   _sanitize(html: string): string {
@@ -999,7 +1040,7 @@ class Combobox extends BaseComponent {
   }
 
   _getItemLabel(item: HTMLElement): string {
-    const label = SelectorEngine.findOne(SELECTOR_ITEM_LABEL, item)
+    const label = this._optionByItem.get(item) ?? SelectorEngine.findOne(SELECTOR_ITEM_LABEL, item)
     return (label ?? item).textContent.trim()
   }
 
@@ -1050,7 +1091,7 @@ class Combobox extends BaseComponent {
       this._valueDisplay.replaceChildren(Object.assign(document.createElement('span'), { className: 'text-truncate' }))
       this._layoutList(selectedItems.map((item) => this._getItemLabel(item)))
     } else {
-      this._valueDisplay.replaceChildren(...this._labelNodes(selectedItems[0]))
+      this._valueDisplay.replaceChildren(...(this._render('value', selectedItems[0]) ?? this._labelNodes(selectedItems[0])))
       this._toggle.classList.toggle(CLASS_NAME_HAS_INDICATOR, this._valueDisplay.querySelector(SELECTOR_ITEM_INDICATOR) !== null)
     }
   }
@@ -1121,7 +1162,7 @@ class Combobox extends BaseComponent {
   _createTag(item: HTMLElement): HTMLElement {
     const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
 
-    tag.append(...this._labelNodes(item))
+    tag.append(...(this._render('tag', item) ?? this._labelNodes(item)))
 
     if (this._config.clearable) {
       const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, this._config.removeLabel)
@@ -1169,7 +1210,8 @@ class Combobox extends BaseComponent {
         header = element
         headerHasMatch = false
       } else if (element.matches(SELECTOR_ITEM)) {
-        const matches = !normalizedQuery || this._normalizeText(element.textContent.toLowerCase().trim()).includes(normalizedQuery)
+        const text = this._config.render?.option ? this._getItemLabel(element) : element.textContent.trim()
+        const matches = !normalizedQuery || this._normalizeText(text.toLowerCase()).includes(normalizedQuery)
         element.style.display = matches ? '' : 'none'
 
         if (matches) {

@@ -432,6 +432,35 @@ new tabler.Combobox(select, {
 
 When the returned value is already on the list, that option is selected and nothing is added. Change the wording of the item with `data-bs-create-text`; `%s` stands for the typed text.
 
+### Render functions
+
+For full control over the markup, pass `render` functions from JavaScript. Use them when an attribute on the `<option>` is not enough, or when the options do not come from your HTML.
+
+```javascript
+new tabler.Combobox(select, {
+  render: {
+    option: (data) => `
+      <span class="avatar avatar-xs" style="background-image: url(${data.dataset.avatar})"></span>
+      <span class="dropdown-item-content">
+        <span>${data.label}</span>
+        <span class="dropdown-item-description">${data.dataset.email}</span>
+      </span>`,
+    value: (data) => `<span class="text-truncate">${data.label}</span>`,
+    tag: (data) => data.label,
+  },
+})
+```
+
+| Function | Renders |
+| --- | --- |
+| `option` | An item in the menu. The check mark is added after your markup. |
+| `value` | The selected value in the toggle of a single combobox. |
+| `tag` | A tag in the toggle of a multiple `<select>`. |
+
+Each function gets one object with the `value`, the `label`, the `hint`, the `disabled` state and the `dataset` of the `<option>`. It returns an HTML string or an element. A string goes through the same sanitizer as `data-custom-properties`; an element is used as it is. A function you leave out keeps the default markup.
+
+With `render.option`, the search matches the label of the option, not the text of your markup. `render` works only from JavaScript, and `render.option` and `render.tag` only on a `<select>`.
+
 ### Menu container
 
 By default the menu sits right after the toggle. Set `data-bs-container="body"` to append it to the page body, so a card or modal with `overflow: hidden` cannot clip it.
@@ -475,6 +504,7 @@ Values that match no option are skipped, and a multiple combobox takes no more t
 | `maxItems` | `data-bs-max-items` |
 | `data-placeholder` | Same attribute |
 | `render.option` with `data-custom-properties` | `data-custom-properties`, no render function needed |
+| `render.option`, `render.item` | `render.option`, and `render.value` or `render.tag` |
 | `onChange` | The native `change` event on the `<select>` |
 | `sync()` | `refresh()` |
 | `getValue()`, `setValue()` | Same methods |
@@ -819,6 +849,7 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `placement` | string \| null | `null` | Popper placement; `bottom-start` (`bottom-end` in RTL) when empty. |
 | `offset` | array \| string | `[0, 2]` | Offset of the menu from the toggle. |
 | `boundary` | string \| element | `'clippingParents'` | Overflow boundary of the menu. |
+| `render` | object \| null | `null` | Functions `option`, `value` and `tag` that return the markup of an item, the selected value and a tag. JavaScript only. |
 | `sanitize` | boolean | `true` | Sanitize the markup from `data-custom-properties`. |
 | `allowList` | object | Tooltip allow list, plus SVG icons and `style` on `<span>` | Tags and attributes kept by the sanitizer. |
 | `sanitizeFn` | function \| null | `null` | Your own sanitize function, used in place of the built-in one. |
