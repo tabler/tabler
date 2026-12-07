@@ -239,3 +239,4 @@ registerPlugin(SelectAll, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end select-all-init
 
 export default SelectAll
+export type { ComponentConfig as SelectAllConfig, ComponentConfigInput as SelectAllConfigInput }

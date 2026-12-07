@@ -37,6 +37,7 @@
     "watch:js": "nodemon --watch js/ --ext ts,js --exec \"pnpm run js:build\"",
     "bundlewatch": "bundlewatch",
     "type-check": "tsc --noEmit",
+    "test:types": "pnpm run js:types && tsc -p tsconfig.types-test.json",
     "test": "concurrently \"pnpm run test:js\" \"pnpm run test:scss\"",
     "test:js": "vitest run",
     "test:scss": "vitest run --config vitest.scss.config.mjs",

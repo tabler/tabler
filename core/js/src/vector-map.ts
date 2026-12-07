@@ -1036,3 +1036,4 @@ if (document.readyState === 'complete') {
 // js-docs-end vector-map-init
 
 export default VectorMap
+export type { ComponentConfig as VectorMapConfig, ComponentConfigInput as VectorMapConfigInput }

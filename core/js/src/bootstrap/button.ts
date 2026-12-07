@@ -32,7 +32,7 @@ class Button extends BaseComponent {
 
   static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
     return this.each(function (this: HTMLElement) {
-      const data = Button.getOrCreateInstance(this) as Button
+      const data = Button.getOrCreateInstance(this)
 
       if (config === 'toggle') {
         data.toggle()
@@ -49,7 +49,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, (event: Ev
     return
   }
 
-  const data = Button.getOrCreateInstance(target) as Button
+  const data = Button.getOrCreateInstance(target)
   data.toggle()
 })
 
