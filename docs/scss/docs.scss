@@ -131,14 +131,16 @@
   position: absolute !important;
 }
 
-// Highlighted code. Shiki writes the theme's own background and foreground
-// into a style attribute — `.shiki` comes from the docs components, and
-// `.astro-code` from markdown fences. Both follow Tabler's surface instead,
-// so only the token colors come from the shiki theme.
+// Highlighted code. Shiki writes a light and a dark color for every token as
+// `--shiki-light` / `--shiki-dark` — `.shiki` comes from the docs components,
+// and `.astro-code` from markdown fences. The surface is Tabler's own `pre`.
 .shiki,
 .astro-code {
-  background: var(--tblr-bg-surface-dark) !important;
-  color: var(--tblr-gray-300) !important;
+  border: 1px solid var(--tblr-border-color);
+
+  span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
 }
 
 code {
@@ -147,12 +149,24 @@ code {
   }
 }
 
+// The color-swatches hast plugin (lib/satteri-color-swatches.mjs) puts this in
+// front of inline code that is a color value.
+.docs-color-swatch {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: 0.375em;
+  vertical-align: -0.0625em;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
+}
+
 // -----------------------------------------------------------------------------
-// Docs layout: muted page canvas, elevated article panel, compact sidebar
-// navigation, "On this page" rail and joined example/code groups.
+// Docs layout: flat surface-colored page, bordered compact sidebar
+// navigation, "On this page" rail and example/code groups.
 // -----------------------------------------------------------------------------
 
-// Top navbar reads as a distinct bar on the muted canvas. Tabler's navbar
+// Top navbar. Tabler's navbar
 // already draws its edge with an inset box-shadow, so an explicit border
 // would double the line.
 header > .navbar {
@@ -172,22 +186,23 @@ header > .navbar {
   }
 }
 
-// Article panel: elevated surface holding the page content.
-.docs-article {
+// Flat page: the article sits straight on a surface-colored canvas.
+body {
   background-color: var(--tblr-bg-surface);
-  border: 1px solid var(--tblr-border-color);
-  border-radius: var(--tblr-border-radius-lg);
-  box-shadow: var(--tblr-shadow-xs);
-  margin-block: 1rem;
+}
+
+.docs-article {
+  margin: 1.5rem 0.5rem;
 
   @media (min-width: 992px) {
-    margin: 1.5rem;
+    margin: 2rem 1.5rem;
   }
 }
 
 // Page footer below the article panel, aligned with the panel content.
 .docs-footer {
   margin-block-start: 2rem;
+  margin-inline: 0.5rem;
   padding: 0.5rem 0 2rem;
 
   @media (min-width: 992px) {
@@ -211,6 +226,22 @@ header > .navbar {
 // Sidebar navigation: compact rounded links.
 .col-docs {
   width: 15rem;
+
+  // The menu sticks below the header and scrolls on its own, like the table of
+  // contents. Below `lg` it is an offcanvas, which scrolls by itself.
+  @media (min-width: 992px) {
+    position: sticky;
+    top: var(--docs-header-height);
+    align-self: flex-start;
+    height: calc(100vh - var(--docs-header-height));
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--tblr-border-color);
+
+    // Room for the focus ring of the links, which the scroll box would clip.
+    width: 16.25rem;
+    padding-inline: 0.25rem 1rem;
+    margin-inline-start: -0.25rem;
+  }
 
   // Section subheaders line up with the link text, not the pill edge.
   .subheader {
@@ -393,6 +424,12 @@ header > .navbar {
       white-space: nowrap;
     }
 
+    // A table whose leading cells are sentences (see the plugin): the text
+    // wraps, the code inside it does not.
+    &.docs-table-prose td:not(:last-child) {
+      white-space: normal;
+    }
+
     // On a phone the box scrolls sideways; without a floor the description
     // column would be the one squeezed into a tall sliver instead.
     th:last-child,
@@ -415,6 +452,10 @@ header > .navbar {
   > :is(h2, h3, h4, h5, h6) {
     text-wrap: balance;
   }
+}
+
+.docs-table-prose td:not(:last-child) code {
+  white-space: nowrap;
 }
 
 // Table of contents: rail with a scrollspy indicator.
@@ -487,24 +528,13 @@ header > .navbar {
   }
 }
 
-// All Package promo card under the table of contents (.card-gradient-rainbow):
-// on hover the rainbow border starts rotating, reusing core's gradient-animation.
-.docs-promo-card:hover,
-.docs-promo-card:focus-visible {
-  animation: gradient-animation 6s linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 // Previous/next page navigation: a pair of cards on the page canvas below the
 // article panel, aligned with it and with the footer.
 .docs-pagination {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
-  margin-block-end: 1.5rem;
+  margin: 0 0.5rem 1.5rem;
 
   @media (min-width: 992px) {
     margin-inline: 1.5rem;
@@ -599,7 +629,7 @@ header > .navbar {
   }
 }
 
-// Example blocks: the demo and its code panel form one rounded group.
+// Example blocks: the demo and its code panel are two rounded boxes with a gap.
 .docs-example .example {
   margin: 0;
 }
@@ -609,9 +639,8 @@ header > .navbar {
   border-radius: var(--tblr-border-radius);
 }
 
-.docs-example-code-attached .shiki {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
+.docs-example-code-attached {
+  margin-top: 0.5rem;
 }
 
 // -----------------------------------------------------------------------------
@@ -695,6 +724,12 @@ html {
   scroll-padding-top: var(--docs-header-height);
 }
 
+// Content column: capped and centered between the menu and the table of contents.
+.col-docs-content {
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
 // Table of contents rail: a fixed width, so the content column takes the rest.
 .col-docs-toc {
   flex: 0 0 auto;
@@ -713,7 +748,10 @@ html {
 // The copy button on a code block turns green while `.copied` is on it
 // (core/js/src/clipboard.ts). The hover and active variants are set too: the
 // pointer is still over the button right after a click.
-.btn-dark.copied {
+.btn.copied {
+  --tblr-btn-color: var(--tblr-success-fg);
+  --tblr-btn-hover-color: var(--tblr-success-fg);
+  --tblr-btn-active-color: var(--tblr-success-fg);
   --tblr-btn-bg: var(--tblr-success);
   --tblr-btn-hover-bg: var(--tblr-success);
   --tblr-btn-active-bg: var(--tblr-success);

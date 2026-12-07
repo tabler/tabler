@@ -13,7 +13,9 @@
   --form-feedback-icon-size: #{$input-btn-icon-size};
   --form-feedback-icon-inset: #{var-if-default($input-padding-x, $input-btn-padding-x, '--btn-input-padding-x')};
   padding-inline-end: calc(var(--form-feedback-icon-size) + var(--form-feedback-icon-inset) * 2) !important;
-  background-position: right var(--form-feedback-icon-inset) center !important;
+
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-inset)) center !important;
   background-size: var(--form-feedback-icon-size) var(--form-feedback-icon-size) !important;
 }
 
@@ -28,7 +30,8 @@
 }
 
 %validation-icon-size-textarea {
-  background-position: top var(--form-feedback-icon-inset) right var(--form-feedback-icon-inset) !important;
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-inset)) var(--form-feedback-icon-inset) !important;
 }
 
 // `.form-select` layers a second background (the feedback icon) behind its
@@ -44,7 +47,7 @@
 }
 
 @each $state, $data in $form-validation-states {
-  $user: if(sass($state == 'valid'): "form[data-bs-validate='valid']"; else: 'form[data-bs-validate]');
+  $user: if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])');
 
   .form-control.is-#{$state}-lite {
     @extend %validation-lite;
@@ -55,26 +58,31 @@
   }
 
   .form-control.is-#{$state},
+  .was-validated .form-control:#{$state},
   #{$user} .form-control:is(:user-#{$state}) {
     @extend %validation-icon-size;
   }
 
   .form-select.is-#{$state},
+  .was-validated .form-select:#{$state},
   #{$user} .form-select:is(:user-#{$state}) {
     @extend %validation-icon-size-select;
   }
 
   .form-control-sm.is-#{$state},
+  .was-validated .form-control-sm:#{$state},
   #{$user} .form-control-sm:is(:user-#{$state}) {
     @extend %validation-icon-size-sm;
   }
 
   .form-control-lg.is-#{$state},
+  .was-validated .form-control-lg:#{$state},
   #{$user} .form-control-lg:is(:user-#{$state}) {
     @extend %validation-icon-size-lg;
   }
 
   textarea.form-control.is-#{$state},
+  .was-validated textarea.form-control:#{$state},
   #{$user} textarea.form-control:is(:user-#{$state}) {
     @extend %validation-icon-size-textarea;
   }

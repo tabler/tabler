@@ -1,12 +1,18 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "changeset-release/**": false,
+      "changesets-ghcommit-temp/**": false,
+      "dependabot/**": false
+    }
+  },
+  "ignoreCommand": "bash ../.build/vercel-ignore.sh",
   "routes": [
     {
       "src": "/marketing",
       "status": 308,
       "headers": { "Location": "/marketing.html" }
     },
-    { "src": "/eat/static/(.*)", "dest": "https://eu-assets.i.posthog.com/static/$1" },
-    { "src": "/eat/(.*)", "dest": "https://eu.i.posthog.com/$1" },
     {
       "src": "/(static/.*|favicon\\.ico)",
       "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },

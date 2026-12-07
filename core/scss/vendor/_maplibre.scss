@@ -37,7 +37,8 @@
 }
 
 // A map button with no content gets its icon from its action
-[data-bs-map-action]:empty::before {
+[data-bs-map-action]:empty::before,
+[data-tblr-map-action]:empty::before {
   width: #{$map-control-icon-size};
   height: #{$map-control-icon-size};
   content: '';
@@ -46,7 +47,8 @@
 }
 
 @each $action, $shape in $map-control-icons {
-  [data-bs-map-action='#{$action}'] {
+  [data-bs-map-action='#{$action}'],
+  [data-tblr-map-action='#{$action}'] {
     --map-control-icon: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>#{$shape}</svg>"))};
   }
 }
@@ -82,9 +84,7 @@
   padding: 0.75rem;
   color: var(--body-color);
   background: var(--bg-surface);
-  box-shadow:
-    0 0 0 var(--border-width) var(--border-color),
-    #{$box-shadow-md};
+  box-shadow: var(--shadow-border), var(--box-shadow-md);
   @include border-radius(var(--border-radius));
 }
 
@@ -135,7 +135,7 @@
   color: var(--text-inverted);
   pointer-events: none;
   background: var(--bg-surface-inverted);
-  box-shadow: #{$box-shadow-md};
+  box-shadow: var(--box-shadow-md);
 }
 
 // Popup that holds a card-like block: an image on top, padded content below

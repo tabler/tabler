@@ -280,6 +280,18 @@ describe('Dropzone', () => {
       expect(uploaded).toHaveBeenCalledTimes(1)
     })
 
+    it.each(['timeout', 'abort'])('should mark an upload as failed on %s', (type) => {
+      const instance = new Dropzone(dropzone(), { url: '/upload' })
+      const failed = vi.fn()
+      dropzone().addEventListener('failed.bs.dropzone', failed)
+
+      instance.addFiles([createFile('a.txt')])
+      FakeXhr.instances[0].dispatchEvent(new Event(type))
+
+      expect(items()[0].classList.contains('dropzone-item-error')).toBe(true)
+      expect(failed).toHaveBeenCalledTimes(1)
+    })
+
     it('should mark a failed upload and send it again on upload()', () => {
       const instance = new Dropzone(dropzone(), { url: '/upload' })
       const failed = vi.fn()

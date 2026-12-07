@@ -14,6 +14,7 @@
   --accordion-btn-toggle-width: #{$accordion-btn-toggle-width};
   --accordion-btn-padding-x: var(--accordion-padding-x);
   --accordion-btn-padding-y: #{$accordion-button-padding-y};
+  --accordion-btn-font-size: #{$accordion-button-font-size};
   --accordion-btn-font-weight: var(--font-weight-medium);
   --accordion-btn-line-height: #{$accordion-button-line-height};
   --accordion-body-padding-x: var(--accordion-padding-x);
@@ -34,7 +35,7 @@
   align-items: center;
   width: 100%;
   padding: var(--accordion-btn-padding-y) var(--accordion-btn-padding-x);
-  font-size: inherit;
+  font-size: var(--accordion-btn-font-size);
   font-weight: var(--accordion-btn-font-weight);
   line-height: var(--accordion-btn-line-height);
   color: inherit;
@@ -110,7 +111,8 @@
   &:first-of-type {
     @include border-top-radius(var(--accordion-border-radius));
 
-    > .accordion-header {
+    > .accordion-header,
+    > summary.accordion-button {
       @include border-top-radius(var(--accordion-inner-border-radius));
     }
   }
@@ -122,13 +124,48 @@
   &:last-of-type {
     @include border-bottom-radius(var(--accordion-border-radius));
 
-    > .accordion-header:has(> .accordion-button.collapsed) {
+    > .accordion-header:has(> .accordion-button.collapsed),
+    &:not([open]) > summary.accordion-button {
       @include border-bottom-radius(var(--accordion-inner-border-radius));
     }
 
     > .accordion-collapse {
       @include border-bottom-radius(var(--accordion-border-radius));
     }
+  }
+}
+
+summary.accordion-button {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+details.accordion-item {
+  &:not([open]) > .accordion-button {
+    color: inherit;
+
+    .accordion-button-toggle {
+      color: var(--secondary);
+      transform: none;
+    }
+  }
+
+  &::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    @include transition($transition-accordion-details);
+  }
+
+  &[open]::details-content {
+    block-size: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    interpolate-size: allow-keywords;
   }
 }
 
@@ -151,7 +188,8 @@
     }
 
     > .accordion-collapse,
-    > .accordion-header .accordion-button {
+    > .accordion-header .accordion-button,
+    > summary.accordion-button {
       @include border-radius(0);
     }
   }

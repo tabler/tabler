@@ -18,7 +18,7 @@ textarea {
   &.required {
     &::after {
       margin-inline-start: var(--form-label-required-gap);
-      color: var(--red);
+      color: var(--red-text);
       content: '*';
     }
   }
@@ -209,7 +209,7 @@ fieldset:empty {
 
     &:has(.form-control.is-#{$state}),
     .was-validated &:has(.form-control:#{$state}),
-    #{if(sass($state == 'valid'): "form[data-bs-validate='valid']"; else: 'form[data-bs-validate]')} &:has(.form-control:is(:user-#{$state})) {
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(.form-control:is(:user-#{$state})) {
       .input-group-text {
         border-color: $border-color;
       }

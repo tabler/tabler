@@ -39,7 +39,7 @@ Before editing, list the pages that render what you are about to change:
 grep -rl "Steps.astro" preview/pages docs/content
 ```
 
-Green on everything is not the only result worth checking — knowing that `all-elements.html` **must** stay identical while `steps.html` is allowed to differ is what turns the run into a proof.
+Green on everything is not the only result worth checking — knowing that `cards.html` **must** stay identical while `steps.html` is allowed to differ is what turns the run into a proof.
 
 Snapshots land in `.cache/html-diff/` (one HTML file per page) and the directory is wiped on every baseline run. The dev server must be reachable at `http://localhost:3000`; override with `HTML_DIFF_BASE` if you run it elsewhere.
 

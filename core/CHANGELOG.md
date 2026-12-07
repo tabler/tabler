@@ -1,5 +1,115 @@
 # @tabler/core
 
+## 1.8.1
+
+### Patch Changes
+
+- d7da14a: Fixed `.alert-important` using white text on light variants like `.alert-light`.
+- 141fd24: Fixed an unhandled error when a clipboard button is disposed while `copy()` is still writing the text.
+- 22c1e7e: Fixed the countup reading every digit of a text as one number, and losing the sign of a negative `time` value.
+- a5eec59: Fixed `delay`, `placement` and `boundary` set in `data-bs-config` being ignored by tooltips, popovers and dropdowns.
+- d198ad5: Fixed the `data-tblr-*` alias not working in `Combobox`, `PhoneInput` and the carousel, map, sidebar, toast and form validation styles.
+- 0aacb64: Fixed the datepicker rejecting an array `placement`, and the missing gap when the popup opens above the input.
+- 9081c42: Fixed a keyboard-focused active or checked `.btn` losing its active shadow.
+- 9480824: Fixed `.dropdown-menu-dark` having no shadow and no edge.
+- 70cce6e: Fixed dropzone files staying in the uploading state when the request times out or is aborted.
+- e887e15: Fixed the flyout menus of a folded sidebar opening off the screen when the sidebar is on the end side.
+- cf07689: Fixed the `.form-select` and combobox arrow staying on the right side in RTL.
+- 2ef3c54: Fixed a lighter input border flashing on blur in dark mode, by matching `$input-focus-border-color` to the focus ring color.
+- 331cfbb: Fixed `tabler.dispose()` throwing after a `NavOverflow` element without a `.nav` child failed to start.
+- 23755f6: Fixed an error in the number input when text is pasted into an `<input type="number">`.
+- 7256607: Fixed `.text-opacity-*` and `.bg-opacity-*` having no effect on `.text-{color}`, `.bg-gray-*`, social and `.bg-inverted` classes.
+- 6431897: Fixed `complete.bs.otpInput` not firing for a code pasted or autofilled after `clear()` in the OTP input.
+- 60c076b: Fixed `getNumber()` of the phone input adding the dial code to a number that already has its own.
+- c5ac058: Fixed `.loader`, `.icon-rotate` and other `rotate-360` animations spinning backwards in RTL.
+- 62dee17: Fixed empty entries in sparkline values being drawn as `0`, and bar charts going blank with many values.
+- 14fd0b2: Fixed `.status-indicator` being invisible without a `.status-{color}` class.
+- 577f9f9: Fixed the border, feedback text and icon of validation states using mixed color shades in dark mode.
+- 88640a3: Fixed `data-bs-colors` of the vector map being ignored when a color has a percent sign, like `oklch(60% 0.2 250)`.
+- a20c1f9: Fixed the oversized validation icon on fields inside a `.was-validated` form.
+- 4b1f64c: Fixed brown stars in `.stars` with a `--tblr-stars-active-color` variable and a `.star.active` state.
+
+## 1.8.0
+
+### Minor Changes
+
+- e1c3e58: Added `accent-color` in the primary color to the root element, so native checkboxes, radios and range inputs use it.
+- e1c3e58: Added animated check, radio and switch marks, tuned with the `--tblr-control-transition-*` CSS variables.
+- e1c3e58: Added Banner component: a `.banner` strip above the navbar that stays closed with `data-bs-banner-id`.
+- e1c3e58: Added `.border-keyline`, a `0.5px` border width backed by the `--tblr-border-width-keyline` custom property.
+- e1c3e58: Added `--tblr-btn-transition-property`, `-duration` and `-timing` tokens for buttons and deprecated `$btn-transition`.
+- e1c3e58: Added a default `aria-pressed` to `[data-bs-toggle="button"]` buttons on load, based on `.active`.
+- e1c3e58: Added `--tblr-card-header-tabs-bg` and `--tblr-card-stamp-opacity` CSS variables to the card component.
+- e1c3e58: Added `.card-gradient-animated-hover` to animate a gradient card only on hover or keyboard focus.
+- e1c3e58: Added `--tblr-carousel-indicator-*` CSS variables for indicator size, spacing, hit area, dot and thumb styles.
+- e1c3e58: Updated `pre` and `.code-block` to a light surface in light mode and removed the `.code-block` header fill and bottom margin.
+- e1c3e58: Added Code block component: `.code-block` with a header, copy button, line numbers, highlighted lines and a max height variant.
+- e1c3e58: Added `.color-scheme-light`, `.color-scheme-dark` and `.color-scheme-auto` utilities that set `color-scheme` on one element.
+- e1c3e58: Added Combobox component for `<select>` and markup, with `.combobox-toggle`, tags, search, and a demo page.
+- e1c3e58: Added CSS variables to loaders, timeline, stars, placeholder, button group, pricing, social, flags, payments and nav-overflow.
+- e1c3e58: Added `.contains-inline` and `.contains-size` utilities that set `container-type` for container queries.
+- 9adec1e: Updated eight base colors, `$success` and `$warning` to darker shades, so every color except `yellow` carries light text.
+- e1c3e58: Added `flow-root` and `contents` to the display utilities, as `.d-flow-root` and `.d-contents` with responsive variants.
+- e1c3e58: Added `--tblr-dropdown-max-width` and `--tblr-dropdown-scrollable-height` CSS variables to dropdowns.
+- e1c3e58: Added a native `Dropzone` plugin (`data-bs-toggle="dropzone"`) with a file list and optional upload, replacing Dropzone.js.
+- e1c3e58: Added `.dvh-100`, `.min-dvh-100`, `.dvw-100` and `.min-dvw-100` utilities based on dynamic viewport units.
+- e1c3e58: Added File icon component: `.file-icon` draws a sheet with the format from `data-type` on a colored label.
+- e1c3e58: Added the `--tblr-floating-gap` variable to set the gap of the floating navbar, sidebar and offcanvas in one place.
+- e1c3e58: Updated `.form-control` to show the focus ring on `:focus-within`, so wrappers with a nested input get it too.
+- e1c3e58: Added opt-in `form[data-bs-validate]` mode that styles fields with `:user-invalid` and `:user-valid`.
+- e1c3e58: Added `.grid-auto-flow-row`, `.grid-auto-flow-column` and `.grid-auto-flow-dense` utilities with responsive variants.
+- e1c3e58: Added `.grid-bento` and `.g-row-*` classes for bento grid layouts, with a demo page and docs.
+- e1c3e58: Added `.grid-cols-*` utilities (`1`–`4`, `6`, `subgrid`) and `.grid-cols-fill` with responsive variants.
+- e1c3e58: Added responsive `.justify-self-start`, `.justify-self-end`, and `.justify-self-center` utilities.
+- e1c3e58: Added `.hover-lift` helper that raises an element and deepens its shadow on `:hover` and `:focus-visible`.
+- e1c3e58: Added hoverable tips: tooltips and hover popovers stay open over the tip, and every tooltip and popover closes on Escape.
+- e1c3e58: Added `min-content`, `max-content` and `fit-content` to the `.w-*` and `.h-*` utilities, e.g. `.w-fit-content`.
+- e1c3e58: Added `tabler.init(root)` and `tabler.dispose(root)` to start and release every plugin on markup added after page load.
+- e1c3e58: Added `.lh-md` as an alias of `.lh-base`.
+- e1c3e58: Added `--tblr-list-group-header-color` and `--tblr-list-group-header-bg` CSS variables to the list group header.
+- e1c3e58: Added `.min-w-0`, `.min-w-100`, `.min-h-0` and `.min-h-100` utilities for `min-width` and `min-height`.
+- e1c3e58: Added `--tblr-modal-header-height`, `--tblr-modal-header-bg`, `--tblr-modal-status-size` and `--tblr-modal-backdrop-blur`.
+- e1c3e58: Added open and close animations to the native `<dialog>` and its backdrop.
+- e1c3e58: Added a native `InputMask` with number and date types, `tokens` and `data-mask-ranges`, so IMask is no longer needed.
+- e1c3e58: Added `--tblr-nav-bordered-*` CSS variables for border, gap and active link styles to `.nav-bordered`.
+- e1c3e58: Added `--tblr-offcanvas-border-radius` and used the offcanvas padding variables in `.offcanvas-footer`.
+- e1c3e58: Added swipe to dismiss, `.offcanvas-inset` and `--tblr-offcanvas-backdrop-blur` to Offcanvas.
+- e1c3e58: Added Phone input component: a `type="tel"` field with a country picker built on the Combobox, with flags and dial codes.
+- e1c3e58: Added `.justify-items-*` and `.place-items-*` utilities (`start`, `end`, `center`, `baseline`, `stretch`) with responsive variants.
+- e1c3e58: Added `.placeholder-pulse` as an alias of `.placeholder-glow` for the placeholder opacity animation.
+- e1c3e58: Updated the `transition` mixin and animated components to emit motion only inside `prefers-reduced-motion: no-preference`.
+- e1c3e58: Added `.shadow-xs` and `.shadow-xl` utilities with the `--tblr-box-shadow-xs` and `--tblr-box-shadow-xl` tokens.
+- e1c3e58: Added stacked modals: a modal with `data-bs-stacked="true"` opens on top of the open modal instead of replacing it.
+- 9adec1e: Added `--tblr-{color}-text` shades, used by outline and ghost buttons, alerts and statuses, and runtime `-fg` colors.
+- e1c3e58: Added `--tblr-table-*` CSS variables for cell padding, border width and header styles to the table component.
+- e1c3e58: Added `SelectAll` plugin for selectable tables and lists, and `.selection-toolbar` for bulk actions on selected rows.
+- e1c3e58: Added `.text-truncate-2` to `.text-truncate-5` utilities that cut text after a set number of lines.
+- e1c3e58: Added `.text-balance` and `.text-pretty` utilities for `text-wrap`.
+- e1c3e58: Added the `Toggler` plugin, which toggles a class or an attribute on click with `data-bs-toggle="toggler"`.
+- e1c3e58: Added `.transition-none` and `.animation-none` utilities to switch off transitions and animations on one element.
+- e1c3e58: Added Promise return values to `show()`, `hide()`, `toggle()` and `close()` that resolve when the transition ends.
+- e1c3e58: Added `.underline-thickness-1` to `.underline-thickness-5` utilities for `text-decoration-thickness`.
+- e1c3e58: Added `.underline`, `.underline-{color}`, `.underline-{0…100}` and `.underline-offset-{1-3}` as new names for `.link-underline*`.
+
+### Patch Changes
+
+- e1c3e58: Updated `$dark` and `$body-color` to `$gray-900` and the light mode `--tblr-body-color` to `gray-800` for darker text.
+- f86c952: Fixed `@starting-style` and `@scope` rules being dropped from the `.min.css` files by switching the minifier to `cssnano`.
+- 50bd9cc: Fixed `Datepicker` theme changes before the first popup opens.
+- e1c3e58: Updated card headers, table headers, modal footer and other neutral backgrounds to use the `--tblr-fill-*` tokens.
+- 59c60d7: Fixed `Carousel` so images inside `.carousel-item` cannot be dragged on touch devices.
+- c799164: Fixed `dispose()` leaving a cycling Carousel interval running and touch `mouseover` listeners after an open Dropdown or Tooltip.
+- e1c3e58: Fixed the menu row of the floating two-row navbar being narrower than the header row.
+- 69b05e9: Fixed `OtpInput` keeping old characters when a shorter text is pasted over a selection.
+- 63770c4: Fixed the plus and empty avatars in `.avatar-list-stacked` showing the avatar behind through a transparent `$avatar-bg`.
+- 5029252: Fixed `border-radius` of `.flag-xxs` and square `.avatar-xxs` to match the `xs` size.
+- 95ebf0f: Added `font-optical-sizing: auto` to the `html` element.
+- d0fac39: Updated `.icon-pulse`, `.icon-tada` and `.icon-rotate` to transition only `transform` instead of `all`.
+- 46bd1d7: Fixed inline `code` contrast on colored surfaces: it now uses the surrounding text color with a 10% tint as background.
+- e1c3e58: Fixed Offcanvas panels that are not `position: fixed` opening on page load and locking page scroll.
+- e1c3e58: Removed obsolete `::-moz-focus-inner` and `button`/`select` `text-transform: none` rules from reboot.
+- 68c81fc: Fixed Chrome recalculating the style of the whole page on each DOM change because of the `.steps` `:last-child` rule.
+
 ## 1.7.5
 
 ### Patch Changes

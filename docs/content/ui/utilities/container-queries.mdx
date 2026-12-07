@@ -3,6 +3,7 @@ title: Container queries
 summary: Container type utilities turn an element into a query container, so its children can change layout based on the space it gets.
 description: Make an element a CSS query container with one class, so components respond to their own width instead of the viewport.
 related: [/ui/utilities/sizing]
+added-in: '1.8.0'
 ---
 
 ## Container type
@@ -32,6 +33,54 @@ Add `.contains-inline` or `.contains-size` to an element to make it a query cont
   }
 }
 ```
+
+## Sass mixins
+
+If you compile Tabler from Sass, use the container mixins. They use the same breakpoints as the grid (`$grid-breakpoints`), but they check the width of the container, not the viewport. The API matches Bootstrap 6.
+
+Use `set-container()` to make an element a query container. It sets `container-type: inline-size` by default. Pass a name as the second argument to create a named container.
+
+```scss
+@use '@tabler/core/scss/tabler' as tabler;
+
+.widget-area {
+  @include tabler.set-container(); // container-type: inline-size
+}
+
+.sidebar {
+  @include tabler.set-container(inline-size, sidebar); // container: sidebar / inline-size
+}
+```
+
+Then use the breakpoint mixins in the children:
+
+```scss
+.product {
+  display: grid;
+  gap: 1rem;
+
+  // The nearest container is at least `md` wide
+  @include tabler.container-breakpoint-up(md) {
+    grid-template-columns: 8rem 1fr;
+  }
+
+  // Only inside the container named `sidebar`
+  @include tabler.container-breakpoint-down(sm, sidebar) {
+    gap: .5rem;
+  }
+}
+```
+
+| Mixin | Output for `md` (`sm` to `lg` for `between`) |
+| --- | --- |
+| `container-breakpoint-up($name, $container-name: null)` | `@container (width >= 768px)` |
+| `container-breakpoint-down($name, $container-name: null)` | `@container (width < 768px)` |
+| `container-breakpoint-between($lower, $upper, $container-name: null)` | `@container (width >= 576px) and (width < 992px)` |
+| `container-breakpoint-only($name, $container-name: null)` | `@container (width >= 768px) and (width < 992px)` |
+
+- The upper bound is exclusive. It is the breakpoint value itself, with no `0.02px` offset like `media-breakpoint-down()`.
+- `container-breakpoint-up(xs)` and `container-breakpoint-down(xs)` have no query, so the content is output as it is.
+- Each mixin also takes a `$breakpoints` map as the last argument, the same way as the `media-breakpoint-*` mixins.
 
 ## Notes
 

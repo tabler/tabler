@@ -4,6 +4,7 @@ seoTitle: Combobox select
 order: 14
 summary: A select-like field built from a toggle button and a dropdown menu, with custom item content, live search and multiple selection.
 description: Add a customizable combobox (select replacement) with search, multiple selection, rich items, form submission and full keyboard support.
+added-in: '1.8.0'
 related: [/ui/forms/elements, /ui/components/dropdown, /ui/forms/validation]
 source: core/scss/ui/forms/_combobox.scss
 css-vars: combobox
@@ -56,6 +57,8 @@ Add `data-bs-toggle="combobox"` to a `<button class="form-select combobox-toggle
 </Example>
 
 ## Usage
+
+The examples in this section build on the basic combobox. They show a pre-selected value, a labeled form field, descriptions, search, groups, multiple selection, sizes and the disabled state.
 
 ### Pre-selected value
 
@@ -373,12 +376,33 @@ By default the menu sits right after the toggle. Set `data-bs-container="body"` 
 
 ### Changing options from code
 
-After you change the `<option>`s, `select.value`, `select.disabled` or a class such as `.is-invalid` in a script, call `refresh()` so the combobox reads them again.
+After you change the `<option>`s, `select.disabled` or a class such as `.is-invalid` in a script, call `refresh()` so the combobox reads them again. It also works after you add or remove `.dropdown-item`s of a combobox written in the markup.
 
 ```javascript
 select.append(new Option('Fig', 'fig'))
 tabler.Combobox.getInstance(select).refresh()
 ```
+
+### Setting the value from code
+
+Use `getValue()` to read the selection and `setValue()` to change it. Both work on a `<select>` and on a combobox written in the markup.
+
+```javascript
+const combobox = tabler.Combobox.getInstance(element)
+
+combobox.getValue() // 'apple', or null when nothing is selected
+combobox.setValue('fig')
+combobox.setValue(null) // clears the selection
+```
+
+A multiple combobox returns an array and takes one:
+
+```javascript
+combobox.getValue() // ['apple', 'fig']
+combobox.setValue(['apple', 'cherry'])
+```
+
+Values that match no option are skipped, and a multiple combobox takes no more than `maxItems` values. `setValue()` fires the same `change` events as a click. Pass `{ silent: true }` to change the value without them.
 
 ### Moving from Tom Select
 
@@ -391,6 +415,7 @@ tabler.Combobox.getInstance(select).refresh()
 | `render.option` with `data-custom-properties` | `data-custom-properties`, no render function needed |
 | `onChange` | The native `change` event on the `<select>` |
 | `sync()` | `refresh()` |
+| `getValue()`, `setValue()` | Same methods |
 | `create`, remote `load`, other plugins | Not supported yet |
 
 ## Examples
@@ -692,6 +717,8 @@ When `data-bs-name` is set, a hidden `<input>` with that name is inserted before
 
 ## JavaScript
 
+The combobox is part of `tabler.js`. This section covers initialization, data attributes, options, methods and events.
+
 ### Initialization
 
 The combobox initializes itself on every `[data-bs-toggle="combobox"]` on page load.
@@ -736,7 +763,9 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `show()` | Opens the menu. |
 | `hide()` | Closes the menu. |
 | `update()` | Repositions an open menu. |
-| `refresh()` | Rebuilds the menu from the `<select>` and re-reads its value. |
+| `refresh()` | Rebuilds the menu from the `<select>` and re-reads its value. In markup mode, re-reads the items after you changed them. |
+| `getValue()` | Returns the selected value, or `null`. With `multiple`, an array of values. |
+| `setValue(value, options)` | Selects the given value, or array of values. `null` clears the selection. `{ silent: true }` skips the `change` events. |
 | `dispose()` | Removes the instance and the hidden input. |
 | `getInstance(element)` | Static. Returns the instance bound to the element, or `null`. |
 | `getOrCreateInstance(element, config)` | Static. Returns the existing instance, or creates one. |

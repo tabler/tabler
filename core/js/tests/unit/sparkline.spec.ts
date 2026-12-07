@@ -48,6 +48,24 @@ describe('Sparkline', () => {
       expect(spot.getAttribute('cy')).toBe('2')
     })
 
+    it('should skip empty entries instead of reading them as zero', () => {
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-values="3,,4,"></span>'
+      expect(new Sparkline(el())._config.values).toEqual([3, 4])
+
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-values="[3, null, 4]"></span>'
+      expect(new Sparkline(el())._config.values).toEqual([3, 4])
+    })
+
+    it('should keep the bars visible when there are more of them than the gaps leave room for', () => {
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-type="bar"></span>'
+      new Sparkline(el(), { values: Array.from({ length: 60 }, (_, i) => i + 1) })
+
+      const bars = [...el().querySelectorAll('rect')]
+      expect(bars).toHaveLength(60)
+      expect(Number(bars[0].getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(bars[59].getAttribute('x')) + Number(bars[59].getAttribute('width'))).toBeCloseTo(80)
+    })
+
     it('should render one rect per value for bars', () => {
       fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-type="bar" data-bs-values="[1, 2, 3]"></span>'
 

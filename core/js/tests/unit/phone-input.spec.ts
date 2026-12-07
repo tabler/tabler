@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import PhoneInput from '../../src/phone-input'
+import { init } from '../../src/init'
 
 describe('PhoneInput', () => {
   let fixtureEl: HTMLElement
@@ -102,6 +103,22 @@ describe('PhoneInput', () => {
       type(input, '+39 06 1234 5678')
       expect(phone.getCountry()).toBe('it')
       expect(phone.getNumber()).toBe('+390612345678')
+    })
+
+    it('should not put the dial code in front of a number that has its own', () => {
+      const { input, phone } = setup('data-bs-country="de"', { onlyCountries: ['de', 'at'] })
+
+      type(input, '+48600100200')
+      expect(phone.getNumber()).toBe('+48600100200')
+      expect(phone.isValid()).toBe(false)
+    })
+
+    it('should read a number typed with the dial code when detection is off', () => {
+      const { input, phone } = setup('data-bs-country="pl"', { autoDetect: false })
+
+      type(input, '+48600100200')
+      expect(phone.getNumber()).toBe('+48600100200')
+      expect(phone.isValid()).toBe(true)
     })
 
     it('should return an empty string for an empty input', () => {
@@ -326,6 +343,17 @@ describe('PhoneInput', () => {
       expect(fixtureEl.querySelector('.phone-input')).toBeNull()
       expect(fixtureEl.querySelector('.combobox-toggle')).toBeNull()
       expect(PhoneInput.getInstance(input)).toBeNull()
+    })
+  })
+
+  describe('data API', () => {
+    it('should create an instance for data-bs-toggle and for the data-tblr-toggle alias', () => {
+      fixtureEl.innerHTML = '<input type="tel" id="bs" class="form-control" data-bs-toggle="phone-input" /><input type="tel" id="tblr" class="form-control" data-tblr-toggle="phone-input" />'
+
+      init(fixtureEl)
+
+      expect(PhoneInput.getInstance(fixtureEl.querySelector<HTMLElement>('#bs')!)).not.toBeNull()
+      expect(PhoneInput.getInstance(fixtureEl.querySelector<HTMLElement>('#tblr')!)).not.toBeNull()
     })
   })
 })

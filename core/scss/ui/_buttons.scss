@@ -33,7 +33,8 @@
     width: var(--btn-icon-size);
     min-width: var(--btn-icon-size);
     height: var(--btn-icon-size);
-    margin: 0 calc(var(--btn-padding-x) / 2) 0 calc(var(--btn-padding-x) / -4);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / -4) calc(var(--btn-padding-x) / 2);
     font-size: var(--btn-icon-size);
     color: var(--btn-icon-color);
     vertical-align: bottom;
@@ -42,12 +43,14 @@
   .avatar {
     width: var(--btn-icon-size);
     height: var(--btn-icon-size);
-    margin: 0 calc(var(--btn-padding-x) / 2) 0 calc(var(--btn-padding-x) / -4);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / -4) calc(var(--btn-padding-x) / 2);
   }
 
   .icon-right,
   .icon-end {
-    margin: 0 calc(var(--btn-padding-x) / -4) 0 calc(var(--btn-padding-x) / 2);
+    margin-block: 0;
+    margin-inline: calc(var(--btn-padding-x) / 2) calc(var(--btn-padding-x) / -4);
   }
 
   .badge {
@@ -67,7 +70,7 @@
   // here would leave a disabled link button with the default surface and border.
   --btn-bg: transparent;
   --btn-border-color: transparent;
-  color: #{adjust-lightness-css(var(--primary), 5%)};
+  color: #{$btn-link-color};
   background-color: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -110,14 +113,27 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
   @return $selectors;
 }
 
+$btn-shaded-selectors: ();
+
 @each $color in $btn-colors {
   .btn-#{$color},
   .btn-outline-#{$color},
   .btn-ghost-#{$color} {
     --btn-variant: var(--#{$color});
     --btn-variant-fg: var(--#{$color}-fg);
+    @if map.has-key($theme-colors, $color) and not has-runtime-text-shade($color) {
+      --btn-variant-text: var(--#{$color}-text);
+    }
     --btn-variant-darken: var(--#{$color}-darken);
   }
+
+  @if has-runtime-text-shade($color) {
+    $btn-shaded-selectors: list.join($btn-shaded-selectors, ('.btn-#{$color}', '.btn-outline-#{$color}', '.btn-ghost-#{$color}'), $separator: comma);
+  }
+}
+
+#{$btn-shaded-selectors} {
+  --btn-variant-text: #{text-shade-css(var(--btn-variant))};
 }
 
 #{btn-color-selectors('.btn-{c}')} {
@@ -148,8 +164,9 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
   }
 }
 
-#{btn-color-selectors('.btn-outline-{c}', '.btn-outline.btn-{c}')} {
-  --btn-color: var(--btn-variant);
+#{btn-color-selectors('.btn-outline-{c}')},
+.btn-outline:is(#{btn-color-selectors('.btn-{c}')}) {
+  --btn-color: var(--btn-variant-text, var(--btn-variant));
   --btn-bg: transparent;
   --btn-border-color: var(--btn-variant);
   --btn-hover-color: var(--btn-variant-fg);
@@ -158,14 +175,15 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
   --btn-active-color: var(--btn-variant-fg);
   --btn-active-bg: var(--btn-variant);
   --btn-active-border-color: var(--btn-variant);
-  --btn-disabled-color: var(--btn-variant);
+  --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
   --btn-disabled-border-color: var(--btn-variant);
   --btn-gradient: none;
   --btn-box-shadow: none;
 }
 
-#{btn-color-selectors('.btn-ghost-{c}', '.btn-ghost.btn-{c}')} {
-  --btn-color: var(--btn-variant);
+#{btn-color-selectors('.btn-ghost-{c}')},
+.btn-ghost:is(#{btn-color-selectors('.btn-{c}')}) {
+  --btn-color: var(--btn-variant-text, var(--btn-variant));
   --btn-bg: transparent;
   --btn-border-color: transparent;
   --btn-hover-color: var(--btn-variant-fg);
@@ -175,7 +193,7 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
   --btn-active-bg: var(--btn-variant);
   --btn-active-border-color: transparent;
   --btn-active-shadow: #{$btn-active-box-shadow};
-  --btn-disabled-color: var(--btn-variant);
+  --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
   --btn-disabled-bg: transparent;
   --btn-disabled-border-color: transparent;
   --gradient: none;
@@ -335,7 +353,7 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
   }
 
   &.show {
-    color: var(--primary);
+    color: var(--primary-text);
     background: var(--active-bg);
   }
 
@@ -361,7 +379,7 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
   &:focus-visible {
     .icon {
       /* rtl:ignore */
-      transform: translateX(calc(var(--dir) * 4px));
+      transform: translateX(dir-flip(4px));
     }
   }
 
@@ -369,7 +387,8 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
     &:hover,
     &:focus-visible {
       .icon {
-        transform: rotate(90deg);
+        /* rtl:ignore */
+        transform: rotate(dir-flip(90deg));
       }
     }
   }
@@ -379,7 +398,7 @@ $btn-colors: map.keys(map.merge($theme-colors, $social-colors));
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: translateX(calc(var(--dir) * -4px));
+        transform: translateX(dir-flip(-4px));
       }
     }
   }
