@@ -8,8 +8,8 @@
  * declaration or a wrong `exports` entry fails the second run.
  */
 
-import { Combobox, Datepicker, Dropdown, Modal, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
-import type { BootstrapEvent, CarouselConfigInput, ComboboxConfigInput, DatepickerConfig, ModalConfig, ModalConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
+import { Colorpicker, Combobox, Datepicker, Dropdown, Modal, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
+import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, ModalConfig, ModalConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 const expectType = <Expected>(value: Expected): Expected => value
@@ -26,6 +26,7 @@ const element = document.createElement('div')
 const modal = expectExact<Modal>()(Modal.getOrCreateInstance(element))
 expectExact<Tab | null>()(Tab.getInstance(element))
 expectExact<Combobox>()(Combobox.getOrCreateInstance(element))
+expectExact<Colorpicker>()(Colorpicker.getOrCreateInstance(element))
 expectExact<Dropdown>()(bootstrap.Dropdown.getOrCreateInstance(element))
 
 // @ts-expect-error a Modal is typed as a Modal, not as the base class
@@ -48,6 +49,7 @@ new Modal('#modal')
 new Toast(element, { delay: 1000 } satisfies ToastConfigInput)
 new Tooltip(element, { title: 'Hello', placement: 'top' } satisfies TooltipConfigInput)
 new Combobox(element, {} satisfies ComboboxConfigInput)
+new Colorpicker(element, {} satisfies ColorpickerConfigInput)
 new Datepicker(element)
 
 // @ts-expect-error `keyboard` is a boolean
@@ -58,6 +60,7 @@ assert<Equal<ModalConfig['keyboard'], boolean>>()
 assert<Equal<Required<CarouselConfigInput>['wrap'], boolean>>()
 expectType<keyof TooltipConfig>('placement')
 expectType<keyof DatepickerConfig>('dateMin')
+expectType<keyof ColorpickerConfig>('swatches')
 
 // Static members
 expectType<string>(Modal.NAME)
