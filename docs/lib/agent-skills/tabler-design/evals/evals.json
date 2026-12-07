@@ -1,0 +1,66 @@
+{
+  "skill": "tabler-design",
+  "notes": "Run each prompt once with the skill and once without, in an empty project, and compare the result by eye with the demo page. Not part of any automated check and not published with the skill.",
+  "evals": [
+    {
+      "id": "dashboard",
+      "prompt": "Build a single HTML page with Tabler from the CDN: an analytics dashboard with four KPI cards, a traffic chart placeholder and a table of the top ten pages.",
+      "demo": "index.html",
+      "expectations": [
+        "All cards are columns of one `.row.row-cards` (with `.row-deck`); no card has a margin class.",
+        "The four KPI cards use `col-sm-6 col-lg-3`, the default `card` size, a `.subheader` label and the value as `.h1.mb-0`.",
+        "The table is `.table.card-table` in `.table-responsive`, a direct child of `.card`.",
+        "The page header is one `.row.g-2.align-items-center` with the actions in a `.btn-list`.",
+        "No `style` attribute sets a margin, padding, width, height or font size."
+      ]
+    },
+    {
+      "id": "list-with-filters",
+      "prompt": "Build a single HTML page with Tabler from the CDN: a list of invoices with a search field, a status filter, a table with status badges and row actions, and pagination.",
+      "demo": "tables.html",
+      "expectations": [
+        "The search field and the filter share one size and sit in a `.row.g-2`.",
+        "Page actions are in the page header; filters are in the card header.",
+        "The pagination is in a `.card-footer.d-flex.align-items-center` with `ms-auto`.",
+        "Secondary columns use `text-secondary`, amounts use `text-end`, the table has `table-vcenter`.",
+        "There is exactly one `btn-primary` in the page header."
+      ]
+    },
+    {
+      "id": "settings-form",
+      "prompt": "Build a single HTML page with Tabler from the CDN: account settings with a section menu on the left and sections for profile details, email, password and notifications.",
+      "demo": "settings.html",
+      "expectations": [
+        "The menu and the form are one card split with `.row.g-0`, not two cards.",
+        "Sections start with `.card-title`; from the second one on with `mt-4`; no `hr` between them.",
+        "Fields side by side use `.row.g-3`; a field with its button uses `.row.g-2`.",
+        "The actions are in a `.card-footer` inside a `.btn-list.justify-content-end`, primary button last.",
+        "No spacing class above step 4 inside the card."
+      ]
+    },
+    {
+      "id": "detail-page",
+      "prompt": "Build a single HTML page with Tabler from the CDN: a customer profile with a header (avatar, name, actions), an activity list and a side column with contact details and tags.",
+      "demo": "profile.html",
+      "expectations": [
+        "The layout is `col-lg-8` and `col-lg-4` in one `.row.row-cards`; the side cards are a nested `.row.row-cards` with `col-12`.",
+        "Contact details are a `.datagrid`; tags are in a `.tag-list` or `.badge-list`.",
+        "The activity list is a `.list-group.list-group-flush` directly in the card.",
+        "Avatars use size classes that match the text beside them; none has an inline size.",
+        "No `.card` is nested inside a `.card-body`."
+      ]
+    },
+    {
+      "id": "sign-in",
+      "prompt": "Build a single HTML page with Tabler from the CDN: a sign-in page with email, password, a remember-me checkbox and a link to sign up.",
+      "demo": "sign-in.html",
+      "expectations": [
+        "The page is `.page.page-center` with a `.container.container-tight.py-4`; no page header or page body.",
+        "The card is `card card-md`.",
+        "Fields are wrappers with `mb-3`; the label uses `.form-label`.",
+        "The submit button is in a `.form-footer` and is `btn btn-primary w-100` with no size class.",
+        "The text under the card is `text-secondary` and separated with `mt-3`."
+      ]
+    }
+  ]
+}

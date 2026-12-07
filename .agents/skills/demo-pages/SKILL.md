@@ -75,6 +75,8 @@ Anything to the right of the title goes in the `page-header-actions` slot, as a 
 
 ## 5. Spacing between inline elements
 
+Which spacing step, control size and card size to use is defined once, in the public `tabler-design` skill (`docs/lib/agent-skills/tabler-design/`). Read its `SKILL.md` before laying out a page; the rules here only add what is specific to the Astro components.
+
 Use the list wrappers instead of margin utilities on each child:
 
 | Wrapper | For |
