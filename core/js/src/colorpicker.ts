@@ -1006,7 +1006,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
   }
 
   event.preventDefault()
-  void (Colorpicker.getOrCreateInstance(this) as Colorpicker).toggle()
+  void Colorpicker.getOrCreateInstance(this).toggle()
 })
 
 EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement) {
@@ -1014,7 +1014,7 @@ EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function
     return
   }
 
-  void (Colorpicker.getOrCreateInstance(this) as Colorpicker).show()
+  void Colorpicker.getOrCreateInstance(this).show()
 })
 
 // Render on load what cannot wait for a focus or a click: inline panels, and

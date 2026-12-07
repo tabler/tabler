@@ -175,7 +175,7 @@ class Offcanvas extends BaseComponent {
 
       EventHandler.trigger(element, EVENT_HIDDEN)
 
-      if (!(Offcanvas.getInstance(element) as Offcanvas | null)?._isShown) {
+      if (!Offcanvas.getInstance(element)?._isShown) {
         restoreFocus(returnFocusTarget, element)
       }
     }
@@ -297,10 +297,10 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
 
   const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
   if (alreadyOpen && alreadyOpen !== target) {
-    void (Offcanvas.getInstance(alreadyOpen) as Offcanvas).hide()
+    void Offcanvas.getInstance(alreadyOpen)!.hide()
   }
 
-  const data = Offcanvas.getOrCreateInstance(target) as Offcanvas
+  const data = Offcanvas.getOrCreateInstance(target)
   void data.toggle(this)
 })
 
@@ -314,7 +314,7 @@ registerPlugin(Offcanvas, {
 EventHandler.on(window, EVENT_RESIZE, () => {
   for (const element of SelectorEngine.find('[aria-modal][class*=show][class*=offcanvas-]')) {
     if (getComputedStyle(element).position !== 'fixed') {
-      void (Offcanvas.getOrCreateInstance(element) as Offcanvas).hide()
+      void Offcanvas.getOrCreateInstance(element).hide()
     }
   }
 })
@@ -324,3 +324,4 @@ enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-m
 defineJQueryPlugin(Offcanvas)
 
 export default Offcanvas
+export type { ComponentConfig as OffcanvasConfig, ComponentConfigInput as OffcanvasConfigInput }

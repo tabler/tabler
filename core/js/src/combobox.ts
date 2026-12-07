@@ -23,7 +23,12 @@ type ComponentConfig = {
   container: string | HTMLElement | null
   create: boolean | CreateFunction
   createText: string
+  errorText: string
+  load: LoadFunction | null
+  loadDelay: number
+  loadingText: string
   maxItems: number | null
+  minLength: number
   multiple: boolean
   name: string | null
   noResultsText: string
@@ -54,6 +59,12 @@ type RenderName = 'option' | 'tag' | 'value'
 
 type CreateFunction = (text: string) => CreatedOption | Promise<CreatedOption>
 
+type LoadedOption = { value: string; label?: string; hint?: string; display?: string; customProperties?: string; disabled?: boolean }
+
+type LoadResult = LoadedOption[] | { items: LoadedOption[]; hasMore?: boolean }
+
+type LoadFunction = (query: string, context: { page: number; signal: AbortSignal }) => LoadResult | Promise<LoadResult>
+
 /**
  * Constants
  */
@@ -80,6 +91,8 @@ const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
 const EVENT_HIDE = `hide${EVENT_KEY}`
 const EVENT_HIDDEN = `hidden${EVENT_KEY}`
+const EVENT_LOAD = `load${EVENT_KEY}`
+const EVENT_LOADED = `loaded${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
 const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_FOCUSIN = `focusin${EVENT_KEY}`
@@ -104,7 +117,7 @@ const CLASS_NAME_ACTIONS = 'combobox-actions'
 const CLASS_NAME_HIDDEN = 'd-none'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
-const DISALLOWED_ATTRIBUTES = ['allowList', 'render', 'sanitize', 'sanitizeFn'] as const
+const DISALLOWED_ATTRIBUTES = ['allowList', 'load', 'render', 'sanitize', 'sanitizeFn'] as const
 
 const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="combobox"], [data-tblr-toggle="combobox"])'
 const SELECTOR_MENU = '.dropdown-menu'
@@ -145,7 +158,12 @@ const Default: ComponentConfig = {
   container: null,
   create: false,
   createText: 'Add "%s"',
+  errorText: 'Could not load the results',
+  load: null,
+  loadDelay: 300,
+  loadingText: 'Loading…',
   maxItems: null,
+  minLength: 0,
   multiple: false,
   name: null,
   noResultsText: 'No results found',
@@ -170,7 +188,12 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   container: '(string|element|null)',
   create: '(boolean|function|asyncfunction)',
   createText: 'string',
+  errorText: 'string',
+  load: '(null|function|asyncfunction)',
+  loadDelay: 'number',
+  loadingText: 'string',
   maxItems: '(number|null)',
+  minLength: 'number',
   multiple: 'boolean',
   name: '(string|null)',
   noResultsText: 'string',
@@ -219,6 +242,13 @@ class Combobox extends BaseComponent {
   _summary: HTMLElement | null
   _itemByRemove = new WeakMap<HTMLElement, HTMLElement>()
   _createItem: HTMLElement | null
+  _status: HTMLElement | null
+  _loadController: AbortController | null
+  _loadTimer: ReturnType<typeof setTimeout> | undefined
+  _loadQuery: string
+  _loadPage: number
+  _hasMore: boolean
+  _nextId: number
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -233,6 +263,7 @@ class Combobox extends BaseComponent {
     this._popper = null
     this._isSyncing = false
     this._resizeObserver = null
+    this._nextId = 0
 
     if (this._select) {
       this._toggle = this._createToggle(this._select)
@@ -271,6 +302,19 @@ class Combobox extends BaseComponent {
       })
       this._list.after(this._createItem)
       this._list.setAttribute('aria-owns', this._createItem.id)
+    }
+
+    this._status = null
+    this._loadController = null
+    this._loadTimer = undefined
+    this._loadQuery = ''
+    this._loadPage = 0
+    this._hasMore = false
+
+    if (this._config.load) {
+      this._status = Object.assign(document.createElement('div'), { className: `combobox-status ${CLASS_NAME_HIDDEN}`, role: 'status' })
+      this._menu.append(this._status)
+      this._list.addEventListener('scroll', this._loadMore)
     }
 
     if (this._config.clearable) {
@@ -326,10 +370,13 @@ class Combobox extends BaseComponent {
 
     if (this._searchInput) {
       this._searchInput.value = ''
-      this._filterItems('')
-      this._searchInput.focus()
     }
 
+    if (this._searchInput || this._config.load) {
+      this._search('')
+    }
+
+    this._searchInput?.focus()
     this._scrollToSelected()
     this._addOutsideListeners()
     EventHandler.trigger(this._element, EVENT_SHOWN)
@@ -347,6 +394,7 @@ class Combobox extends BaseComponent {
     this._popper?.destroy()
     this._popper = null
     this._highlight(null)
+    this._cancelLoad()
 
     this._menu.classList.remove(CLASS_NAME_SHOW)
     this._toggle.classList.remove(CLASS_NAME_SHOW)
@@ -418,6 +466,9 @@ class Combobox extends BaseComponent {
 
   dispose(): void {
     this._popper?.destroy()
+    this._cancelLoad()
+    this._list.removeEventListener('scroll', this._loadMore)
+    this._status?.remove()
     this._removeOutsideListeners()
     this._hiddenInput?.remove()
     this._hiddenInput = null
@@ -728,15 +779,15 @@ class Combobox extends BaseComponent {
 
     let header: HTMLElement | null = null
 
-    for (const [index, element] of SelectorEngine.find(`.dropdown-header, ${SELECTOR_ITEM}`, list).entries()) {
+    for (const element of SelectorEngine.find(`.dropdown-header, ${SELECTOR_ITEM}`, list)) {
       if (element.matches('.dropdown-header')) {
-        element.id ||= `${this._uid}-group-${index}`
+        element.id ||= `${this._uid}-group-${this._nextId++}`
         element.setAttribute('role', 'presentation')
         header = element
         continue
       }
 
-      element.id ||= `${this._uid}-option-${index}`
+      element.id ||= `${this._uid}-option-${this._nextId++}`
       element.setAttribute('role', 'option')
 
       if (!element.hasAttribute('aria-selected')) {
@@ -815,7 +866,157 @@ class Combobox extends BaseComponent {
   }
 
   _onSearchInput = (): void => {
-    this._filterItems(this._searchInput!.value)
+    this._search(this._searchInput!.value, this._config.loadDelay)
+  }
+
+  _search(query: string, delay = 0): void {
+    if (!this._config.load) {
+      this._filterItems(query)
+      return
+    }
+
+    this._cancelLoad()
+    this._loadTimer = setTimeout(() => void this._load(query.trim()), delay)
+  }
+
+  _cancelLoad(): void {
+    clearTimeout(this._loadTimer)
+    this._loadController?.abort()
+    this._loadController = null
+    this._setStatus(null)
+  }
+
+  _setStatus(text: string | null): void {
+    if (this._status) {
+      this._status.textContent = text
+      this._status.classList.toggle(CLASS_NAME_HIDDEN, text === null)
+    }
+  }
+
+  async _load(query: string, page = 1): Promise<void> {
+    const { load, minLength } = this._config
+    const controller = new AbortController()
+
+    this._cancelLoad()
+    this._loadQuery = query
+
+    if (query.length < minLength) {
+      this._hasMore = false
+      this._setLoadedItems([], true)
+      this._filterItems(query)
+      return
+    }
+
+    if (EventHandler.trigger(this._element, EVENT_LOAD, { query, page })?.defaultPrevented) {
+      return
+    }
+
+    this._loadController = controller
+    this._noResults?.classList.add(CLASS_NAME_HIDDEN)
+    this._setStatus(this._config.loadingText)
+
+    let result: LoadResult
+
+    try {
+      result = await load!(query, { page, signal: controller.signal })
+    } catch {
+      if (this._loadController === controller) {
+        this._loadController = null
+        this._setStatus(this._config.errorText)
+      }
+
+      return
+    }
+
+    if (this._loadController !== controller) {
+      return
+    }
+
+    const items = Array.isArray(result) ? result : result.items
+
+    this._loadController = null
+    this._loadPage = page
+    this._hasMore = !Array.isArray(result) && result.hasMore === true
+    this._setStatus(null)
+    this._setLoadedItems(items, page === 1)
+    this._filterItems(query)
+    EventHandler.trigger(this._element, EVENT_LOADED, { query, page, items })
+    this._loadMore()
+  }
+
+  _loadMore = (): void => {
+    const list = this._list
+
+    if (this._hasMore && !this._loadController && this._isShown() && list.scrollTop + list.clientHeight >= list.scrollHeight - 32) {
+      void this._load(this._loadQuery, this._loadPage + 1)
+    }
+  }
+
+  // Chosen items that are not in the new results stay in the menu, hidden, so the value and the tags keep them.
+  _setLoadedItems(options: LoadedOption[], replace: boolean): void {
+    const items = new Map(SelectorEngine.find(SELECTOR_ITEM, this._list).map((item) => [getItemValue(item), item]))
+
+    if (replace) {
+      for (const header of SelectorEngine.find('.dropdown-header', this._list)) {
+        header.remove()
+      }
+
+      for (const item of items.values()) {
+        if (item.classList.contains(CLASS_NAME_SELECTED)) {
+          item.classList.add(CLASS_NAME_HIDDEN)
+        } else {
+          this._optionByItem.get(item)?.remove()
+          this._optionByItem.delete(item)
+          item.remove()
+        }
+      }
+    }
+
+    for (const data of options) {
+      const value = String(data.value)
+      const existing = items.get(value)
+
+      if (existing?.isConnected) {
+        existing.classList.remove(CLASS_NAME_HIDDEN)
+        this._list.append(existing)
+        continue
+      }
+
+      if (!value) {
+        continue
+      }
+
+      const option = new Option(data.label ?? value, value)
+
+      option.disabled = data.disabled === true
+
+      for (const name of ['hint', 'display', 'customProperties'] as const) {
+        if (data[name]) {
+          option.dataset[name] = data[name]
+        }
+      }
+
+      this._select?.append(option)
+      this._appendOption(option, false)
+      items.set(value, this._list.lastElementChild as HTMLElement)
+    }
+
+    this._syncOptions()
+    this._setAriaAttributes()
+  }
+
+  _syncOptions(): void {
+    if (!this._select) {
+      return
+    }
+
+    for (const [element, option] of this._optionByItem) {
+      option.selected = element.classList.contains(CLASS_NAME_SELECTED)
+    }
+
+    if (this._getSelectedItems().length === 0) {
+      this._select.value = ''
+    }
   }
 
   _addEventListeners(): void {
@@ -1000,7 +1201,7 @@ class Combobox extends BaseComponent {
       }
 
       this._searchInput.value = ''
-      this._filterItems('')
+      this._search('')
     }
 
     if (!item.classList.contains(CLASS_NAME_SELECTED)) {
@@ -1029,16 +1230,7 @@ class Combobox extends BaseComponent {
 
     const selectedValues = this._getSelectedItems().map((element) => getItemValue(element))
 
-    if (this._select) {
-      for (const [element, option] of this._optionByItem) {
-        option.selected = element.classList.contains(CLASS_NAME_SELECTED)
-      }
-
-      if (selectedValues.length === 0) {
-        this._select.value = ''
-      }
-    }
-
+    this._syncOptions()
     void this._popper?.update()
 
     if (silent) {
@@ -1231,7 +1423,7 @@ class Combobox extends BaseComponent {
         headerHasMatch = false
       } else if (element.matches(SELECTOR_ITEM)) {
         const text = this._config.render?.option ? this._getItemLabel(element) : element.textContent.trim()
-        const matches = !normalizedQuery || this._normalizeText(text.toLowerCase()).includes(normalizedQuery)
+        const matches = this._config.load ? !element.classList.contains(CLASS_NAME_HIDDEN) : !normalizedQuery || this._normalizeText(text.toLowerCase()).includes(normalizedQuery)
         element.style.display = matches ? '' : 'none'
 
         if (matches) {
@@ -1252,7 +1444,7 @@ class Combobox extends BaseComponent {
       visibleCount += Number(text && !exists)
     }
 
-    this._noResults?.classList.toggle(CLASS_NAME_HIDDEN, visibleCount > 0)
+    this._noResults?.classList.toggle(CLASS_NAME_HIDDEN, visibleCount > 0 || (this._config.load !== null && query.trim().length < this._config.minLength))
     this._highlight(normalizedQuery ? (this._getVisibleItems()[0] ?? null) : null)
     void this._popper?.update()
   }
@@ -1312,7 +1504,7 @@ class Combobox extends BaseComponent {
       event.preventDefault()
       this.show()
       this._searchInput.value = key
-      this._filterItems(key)
+      this._search(key, this._config.loadDelay)
     }
   }
 
@@ -1407,3 +1599,4 @@ registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end combobox-init
 
 export default Combobox
+export type { ComponentConfig as ComboboxConfig, ComponentConfigInput as ComboboxConfigInput }

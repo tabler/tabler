@@ -276,3 +276,4 @@ registerPlugin(ScrollSpy, { selector: SELECTOR_DATA_SPY, when: 'load' })
 defineJQueryPlugin(ScrollSpy)
 
 export default ScrollSpy
+export type { ComponentConfig as ScrollSpyConfig, ComponentConfigInput as ScrollSpyConfigInput }

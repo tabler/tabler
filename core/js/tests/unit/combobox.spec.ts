@@ -1410,6 +1410,218 @@ describe('Combobox', () => {
       })
     })
 
+    describe('load', () => {
+      type Loaded = { value: string; label?: string; hint?: string; disabled?: boolean }
+
+      const fruits: Loaded[] = [
+        { value: 'fig', label: 'Fig', hint: 'Sweet' },
+        { value: 'kiwi', label: 'Kiwi' },
+        { value: 'lime', label: 'Lime', disabled: true },
+      ]
+
+      const values = (menu: HTMLElement): string[] => Array.from(menu.querySelectorAll<HTMLElement>('.dropdown-item[data-bs-value]:not(.d-none)')).map((item) => item.dataset.bsValue!)
+
+      const typeText = (menu: HTMLElement, text: string): void => {
+        const input = menu.querySelector<HTMLInputElement>('.combobox-search-input')!
+        input.value = text
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+
+      it('should load the options when the menu opens', async () => {
+        const load = vi.fn((_query: string, _context: { page: number; signal: AbortSignal }) => fruits)
+        const { select, menu, combobox } = setupSelect('', '', { load })
+        const loaded = vi.fn()
+        select.addEventListener('loaded.bs.combobox', loaded)
+        combobox.show()
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+        expect(load.mock.calls[0][0]).toBe('')
+        expect(load.mock.calls[0][1].page).toBe(1)
+        expect(Array.from(select.options).map((option) => option.value)).toEqual(['fig', 'kiwi', 'lime'])
+        expect(menu.querySelector('[data-bs-value="fig"] .dropdown-item-hint')!.textContent).toBe('Sweet')
+        expect(menu.querySelector<HTMLButtonElement>('[data-bs-value="lime"]')!.disabled).toBe(true)
+        expect(select.value).toBe('')
+        expect(loaded).toHaveBeenCalledTimes(1)
+      })
+
+      it('should pass the typed text and not filter the results itself', async () => {
+        const load = vi.fn(() => fruits)
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0 })
+        combobox.show()
+        typeText(menu, ' zzz ')
+
+        await vi.waitFor(() => expect(load).toHaveBeenCalledWith('zzz', expect.anything()))
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="fig"]')!.style.display).toBe('')
+      })
+
+      it('should wait for loadDelay before it asks for the typed text', async () => {
+        const load = vi.fn((_query: string) => fruits)
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 40 })
+        combobox.show()
+        await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1))
+
+        typeText(menu, 'f')
+        typeText(menu, 'fi')
+
+        await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+        expect(load.mock.calls[1][0]).toBe('fi')
+      })
+
+      it('should drop a slow response when a newer one was asked for', async () => {
+        const signals: AbortSignal[] = []
+        const load = (query: string, { signal }: { signal: AbortSignal }): Promise<Loaded[]> => {
+          signals.push(signal)
+          return new Promise((resolve) => {
+            setTimeout(() => resolve([{ value: query || 'empty' }]), query === 'slow' ? 60 : 0)
+          })
+        }
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0 })
+        combobox.show()
+        await vi.waitFor(() => expect(values(menu)).toEqual(['empty']))
+
+        typeText(menu, 'slow')
+        await vi.waitFor(() => expect(signals.length).toBe(2))
+        typeText(menu, 'fast')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fast']))
+        expect(signals[1].aborted).toBe(true)
+        await new Promise((resolve) => {
+          setTimeout(resolve, 80)
+        })
+        expect(values(menu)).toEqual(['fast'])
+      })
+
+      it('should keep a chosen option that is not in the new results', async () => {
+        const load = (query: string): Loaded[] => (query ? [{ value: 'kiwi', label: 'Kiwi' }] : fruits)
+        const { select, menu, combobox } = setupSelect('multiple', '', { load, loadDelay: 0 })
+        combobox.show()
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+
+        menu.querySelector<HTMLElement>('[data-bs-value="fig"]')!.click()
+        typeText(menu, 'ki')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['kiwi']))
+        expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['fig'])
+        expect(Array.from(select.options).map((option) => option.value)).toEqual(['fig', 'kiwi'])
+        expect(fixtureEl.querySelector('.combobox-tag')!.textContent).toBe('Fig')
+
+        typeText(menu, '')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+        expect(menu.querySelector('[data-bs-value="fig"]')!.classList.contains('selected')).toBe(true)
+      })
+
+      it('should load the next page when the list is scrolled to the end', async () => {
+        const load = vi.fn((_query: string, { page }: { page: number }) => ({
+          items: Array.from({ length: 10 }, (_item, index) => ({ value: `${page}-${index}` })),
+          hasMore: page < 3,
+        }))
+        const { menu, combobox } = setupSelect('', '', { load })
+        const list = menu.querySelector<HTMLElement>('.combobox-list')!
+        Object.assign(list.style, { maxHeight: '100px', overflowY: 'auto' })
+        const rule = document.createElement('style')
+        rule.textContent = '.combobox-list .dropdown-item { display: block; height: 30px; }'
+        fixtureEl.append(rule)
+        combobox.show()
+
+        await vi.waitFor(() => expect(values(menu).length).toBe(10))
+        expect(load).toHaveBeenCalledTimes(1)
+
+        list.scrollTop = list.scrollHeight
+        list.dispatchEvent(new Event('scroll'))
+
+        await vi.waitFor(() => expect(values(menu).length).toBe(20))
+        expect(load.mock.calls[1][1].page).toBe(2)
+        expect(values(menu)[10]).toBe('2-0')
+      })
+
+      it('should show the loading, empty and error states', async () => {
+        let finish: (items: Loaded[]) => void = () => {}
+        let fail: (error: Error) => void = () => {}
+        const load = (): Promise<Loaded[]> =>
+          new Promise((resolve, reject) => {
+            finish = resolve
+            fail = reject
+          })
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0, loadingText: 'Wait', errorText: 'Oops' })
+        const status = menu.querySelector<HTMLElement>('.combobox-status')!
+        const empty = menu.querySelector<HTMLElement>('.combobox-no-results')!
+        combobox.show()
+
+        await vi.waitFor(() => expect(status.textContent).toBe('Wait'))
+        expect(status.getAttribute('role')).toBe('status')
+        expect(empty.classList.contains('d-none')).toBe(true)
+
+        finish([])
+
+        await vi.waitFor(() => expect(status.classList.contains('d-none')).toBe(true))
+        expect(empty.classList.contains('d-none')).toBe(false)
+
+        typeText(menu, 'x')
+        await vi.waitFor(() => expect(status.textContent).toBe('Wait'))
+        fail(new Error('down'))
+
+        await vi.waitFor(() => expect(status.textContent).toBe('Oops'))
+        expect(empty.classList.contains('d-none')).toBe(true)
+      })
+
+      it('should not load text shorter than minLength', async () => {
+        const load = vi.fn(() => fruits)
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0, minLength: 2 })
+        combobox.show()
+        typeText(menu, 'f')
+        await new Promise((resolve) => {
+          setTimeout(resolve, 20)
+        })
+
+        expect(load).not.toHaveBeenCalled()
+        expect(menu.querySelector('.combobox-no-results')!.classList.contains('d-none')).toBe(true)
+
+        typeText(menu, 'fi')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+      })
+
+      it('should not load when the load event is prevented', async () => {
+        const load = vi.fn(() => fruits)
+        const { select, combobox } = setupSelect('', '', { load })
+        select.addEventListener('load.bs.combobox', (event) => event.preventDefault())
+        combobox.show()
+        await new Promise((resolve) => {
+          setTimeout(resolve, 20)
+        })
+
+        expect(load).not.toHaveBeenCalled()
+      })
+
+      it('should abort the request on hide and on dispose', async () => {
+        const signals: AbortSignal[] = []
+        const load = (_query: string, { signal }: { signal: AbortSignal }): Promise<Loaded[]> => {
+          signals.push(signal)
+          return new Promise(() => {})
+        }
+        const { combobox } = setupSelect('', '', { load })
+        combobox.show()
+        await vi.waitFor(() => expect(signals.length).toBe(1))
+        combobox.hide()
+
+        expect(signals[0].aborted).toBe(true)
+
+        combobox.show()
+        await vi.waitFor(() => expect(signals.length).toBe(2))
+        combobox.dispose()
+
+        expect(signals[1].aborted).toBe(true)
+      })
+
+      it('should not read load from a data attribute', () => {
+        const { menu } = setupSelect('data-bs-load="x"')
+
+        expect(menu.querySelector('.combobox-status')).toBeNull()
+      })
+    })
+
     it('should restore the select on dispose', () => {
       const { select, combobox } = setupSelect()
       combobox.dispose()
