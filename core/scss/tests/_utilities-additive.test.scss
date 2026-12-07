@@ -127,32 +127,32 @@
     }
   }
 
-  @include it('shadow scale gains xs / md / xl / 2xl reading the --shadow-* tokens') {
+  @include it('shadow scale gains xs / md / xl / 2xl, inlined so --sc and --so apply per element') {
     @include assert() {
       @include output() {
         @include generate-utility(map.get($utilities, 'shadow'));
       }
       @include expect() {
         .shadow {
-          box-shadow: var(--box-shadow) !important;
+          box-shadow: $box-shadow !important;
         }
         .shadow-xs {
-          box-shadow: var(--shadow-xs) !important;
+          box-shadow: $box-shadow-xs !important;
         }
         .shadow-sm {
-          box-shadow: var(--box-shadow-sm) !important;
+          box-shadow: $box-shadow-sm !important;
         }
         .shadow-md {
-          box-shadow: var(--shadow-md) !important;
+          box-shadow: $box-shadow-md !important;
         }
         .shadow-lg {
-          box-shadow: var(--box-shadow-lg) !important;
+          box-shadow: $box-shadow-lg !important;
         }
         .shadow-xl {
-          box-shadow: var(--shadow-xl) !important;
+          box-shadow: $box-shadow-xl !important;
         }
         .shadow-2xl {
-          box-shadow: var(--shadow-2xl) !important;
+          box-shadow: $box-shadow-2xl !important;
         }
         .shadow-none {
           box-shadow: none !important;

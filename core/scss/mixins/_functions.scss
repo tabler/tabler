@@ -60,6 +60,15 @@
   @return color-mix(in oklab, #{$color} #{to-percentage($alpha)}, $background);
 }
 
+// Colour of one shadow layer at `$alpha`. The alpha is multiplied by the global
+// strength, which has its own value for dark mode, and by the local `--so`;
+// `--sc` swaps the colour on one element.
+@function shadow-color($alpha) {
+  $color: var(--sc, var(--shadow-color));
+  $percent: math.percentage($alpha);
+  @return light-dark(color-mix(in oklab, #{$color} calc(#{$percent} * var(--shadow-strength) * var(--so, 1)), transparent), color-mix(in oklab, #{$color} calc(#{$percent} * var(--shadow-strength-dark) * var(--so, 1)), transparent));
+}
+
 // Focus ring colour of `$color`, as in Bootstrap v6: mixed with the page background
 // instead of made transparent, so the ring is opaque and looks the same on any
 // surface, and stronger in dark mode, where a 50% mix is too faint.
