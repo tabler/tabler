@@ -64,6 +64,10 @@ const SCENARIOS: Record<string, Scenario> = {
     markup: '<div class="range-slider" data-bs-toggle="range-slider" data-bs-tooltip="true"><input type="range" value="20"><input type="range" value="70"></div>',
     element: '.range-slider',
   },
+  'rating': {
+    markup: '<div class="rating" data-bs-toggle="rating"><input type="hidden" value="3"></div>',
+    element: '.rating',
+  },
   'selectAll': {
     markup: '<div data-bs-toggle="select-all"><table class="table-selectable"><thead><tr><th><input type="checkbox" class="table-selectable-check" data-bs-select-all-check></th></tr></thead><tbody><tr><td><input type="checkbox" class="table-selectable-check"></td></tr></tbody></table></div>',
     element: '[data-bs-toggle="select-all"]',
