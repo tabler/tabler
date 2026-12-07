@@ -194,7 +194,7 @@ Add `dropdown-menu-dark` to the menu for a dark menu on a light page.
 <Example height="220px">
 <div class="dropdown">
   <a href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Open dropdown</a>
-  <div class="dropdown-menu dropdown-menu-arrow bg-dark text-white">
+  <div class="dropdown-menu dropdown-menu-dark dropdown-menu-arrow">
     <span class="dropdown-header">Dropdown header</span>
     <a class="dropdown-item" href="#">
       <svg xmlns="http://www.w3.org/2000/svg" class="icon dropdown-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /> <circle cx="12" cy="12" r="3" /> </svg> Action
@@ -293,6 +293,8 @@ Tabler automatically initializes all elements with `data-bs-toggle="dropdown"` o
 
 <CodeDocs name="dropdown-init" file="core/js/src/dropdown.ts" />
 
+Options can also be set together as JSON in `data-bs-config`, for example `data-bs-config='{"boundary": "viewport"}'`. A separate `data-bs-*` attribute wins over the same key in it.
+
 To use your own options, create the instance yourself. It replaces the one Tabler created, so only your options apply:
 
 ```js
@@ -317,7 +319,7 @@ The Promise never rejects. It also resolves, without doing anything, when the ca
 ## Accessibility
 
 - The trigger must be a `button`, or an `a` with an `href`. Bootstrap toggles `aria-expanded` on it for you, so do not set it by hand.
-- Bootstrap moves focus into the menu and supports the arrow keys, <kbd>Home</kbd>, <kbd>End</kbd> and <kbd>Escape</kbd>. That only works while the items are `.dropdown-item` elements inside `.dropdown-menu`.
+- Focus stays on the trigger when the menu opens. <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> move through the items, and <kbd>Escape</kbd> closes the menu and returns focus to the trigger. That only works while the items are `.dropdown-item` elements inside `.dropdown-menu`.
 - An icon-only trigger needs an `aria-label`. The caret is decorative and carries no name.
 - A dropdown used as a menu of actions should hold `button` items; one used for navigation should hold links. Mixing them makes the keyboard behavior inconsistent.
 - Use `.dropdown-header` for a group title and `.dropdown-divider` for a separator, rather than styling a plain item to look like one.
