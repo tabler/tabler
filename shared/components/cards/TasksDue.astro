@@ -9,15 +9,15 @@ import CardTitle from '@ui/CardTitle.astro'
 const tasks = crmDashboard.tasks_due
 ---
 
-<div class="card h-100">
+<div class="card">
   <div class="card-header">
-    <div class="d-flex align-items-center gap-2">
-      <CardTitle class="mb-0">{tasks.title}</CardTitle>
-      <span class="badge bg-red text-white">{tasks.badge}</span>
-    </div>
+    <CardTitle>
+      {tasks.title}
+      <span class="badge bg-secondary-lt ms-2">{tasks.items.length}</span>
+    </CardTitle>
     <CardActions>
-      <button type="button" class="btn btn-primary btn-sm">
-        <Icon name="plus" class="me-1" />
+      <button type="button" class="btn btn-sm">
+        <Icon name="plus" />
         {tasks.button_text}
       </button>
     </CardActions>
@@ -34,9 +34,9 @@ const tasks = crmDashboard.tasks_due
             <div class="col">
               <label for={`task-due-${index}`}>{item.text}</label>
             </div>
-            <div class="col-auto d-flex align-items-center gap-2">
-              <span class={`legend-dot bg-${item.color}`} />
-              <span class="small text-secondary">{item.due}</span>
+            <div class="col-auto">
+              <span class={`legend-dot bg-${item.color} me-2`} />
+              <span class="text-secondary">{item.due}</span>
             </div>
           </div>
         </ListGroupItem>

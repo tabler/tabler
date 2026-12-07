@@ -12,23 +12,27 @@ const deals = crmDashboard.top_deals
 <div class="card">
   <div class="card-header">
     <CardTitle>Top deals</CardTitle>
-    <CardActions class="d-flex gap-2">
+    <CardActions class="btn-list">
       <button type="button" class="btn btn-sm">
-        <Icon name="filter" class="me-1" />
+        <Icon name="filter" />
         Filter
       </button>
-      <button type="button" class="btn btn-primary btn-sm">
-        <Icon name="plus" class="me-1" />
-        Add deal
+      <button type="button" class="btn btn-sm">
+        <Icon name="plus" />
+        New deal
       </button>
     </CardActions>
   </div>
 
   <div class="table-responsive" tabindex="0">
-    <table class="table table-vcenter card-table text-nowrap">
+    <table class="table card-table table-vcenter">
       <thead>
         <tr>
-          {deals.columns.map((column) => <th>{column}</th>)}
+          <th>Company</th>
+          <th>Stage</th>
+          <th class="text-end">Value</th>
+          <th>Probability</th>
+          <th>Owner</th>
           <th class="w-1"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
@@ -38,25 +42,25 @@ const deals = crmDashboard.top_deals
             <tr>
               <td>
                 <div class="fw-medium">{item.company}</div>
-                <div class="small text-secondary">{item.contact}</div>
+                <div class="text-secondary">{item.contact}</div>
               </td>
               <td>
-                <span class={`badge bg-${item.stage_color}-lt text-${item.stage_color}`}>{item.stage}</span>
+                <span class={`badge bg-${item.stage_color}-lt`}>{item.stage}</span>
               </td>
-              <td class="fw-semibold">{item.value}</td>
+              <td class="text-end text-nowrap">{item.value}</td>
               <td>
-                <div class="d-flex align-items-center gap-2">
-                  <div class="w-100">
-                    <Progress size="sm" value={item.probability} color={item.probability_color} />
+                <div class="row g-2 align-items-center">
+                  <div class="col">
+                    <Progress size="sm" value={item.probability} aria-label={`${item.company} win probability`} />
                   </div>
-                  <span class="small text-secondary">{item.probability}%</span>
+                  <div class="col-auto text-secondary">{item.probability}%</div>
                 </div>
               </td>
               <td>
                 <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
               </td>
               <td>
-                <button type="button" class="btn btn-icon btn-sm" aria-label="Deal actions">
+                <button type="button" class="btn btn-action btn-sm" aria-label="Deal actions" data-bs-toggle="tooltip" title="Deal actions">
                   <Icon name="dots" />
                 </button>
               </td>
