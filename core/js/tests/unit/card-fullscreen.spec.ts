@@ -289,6 +289,86 @@ describe('CardFullscreen', () => {
     })
   })
 
+  describe('review fixes', () => {
+    it('should leave Escape to an open data-tblr-toggle dropdown', async () => {
+      cardEl().querySelector('.card-body')!.innerHTML = '<div class="dropdown"><button type="button" data-tblr-toggle="dropdown" aria-expanded="true"></button></div>'
+      await instance().show()
+
+      escape(cardEl().querySelector('[data-tblr-toggle="dropdown"]')!)
+
+      expect(isExpanded()).toBe(true)
+    })
+
+    it('should sync every trigger of a card and release Escape when another trigger collapses it', async () => {
+      fixtureEl.insertAdjacentHTML('beforeend', '<button type="button" id="outside" data-bs-toggle="card-fullscreen" data-bs-target="#one" aria-label="Expand"></button>')
+      init(fixtureEl)
+      const outside = fixtureEl.querySelector<HTMLButtonElement>('#outside')!
+      const spy = vi.spyOn(window, 'removeEventListener')
+
+      button().click()
+      expect(outside.getAttribute('aria-pressed')).toBe('true')
+
+      outside.click()
+
+      expect(isExpanded()).toBe(false)
+      expect(button().getAttribute('aria-pressed')).toBe('false')
+      expect(outside.getAttribute('aria-pressed')).toBe('false')
+      expect(spy.mock.calls.some(([type]) => type === 'keydown')).toBe(true)
+      spy.mockRestore()
+
+      outside.click()
+      escape(outside)
+      expect(isExpanded()).toBe(false)
+    })
+
+    it('should move focus into the card from an external opener and give it back on collapse', async () => {
+      fixtureEl.insertAdjacentHTML('beforeend', '<button type="button" id="outside" data-bs-toggle="card-fullscreen" data-bs-target="#one"></button><button type="button" id="after">After</button>')
+      init(fixtureEl)
+      const outside = fixtureEl.querySelector<HTMLButtonElement>('#outside')!
+
+      outside.focus()
+      outside.click()
+      expect(cardEl().contains(document.activeElement)).toBe(true)
+
+      fixtureEl.querySelector<HTMLButtonElement>('#after')!.focus()
+      expect(cardEl().contains(document.activeElement)).toBe(true)
+
+      escape()
+      expect(document.activeElement).toBe(outside)
+      expect(cardEl().hasAttribute('tabindex')).toBe(false)
+    })
+
+    it('should let focus reach an overlay outside the card', async () => {
+      fixtureEl.insertAdjacentHTML('beforeend', '<div class="dropdown-menu show"><a class="dropdown-item" href="#">Item</a></div>')
+      await instance().show()
+
+      const item = fixtureEl.querySelector<HTMLElement>('.dropdown-item')!
+      item.focus()
+
+      expect(document.activeElement).toBe(item)
+    })
+
+    it('should move the card out of a containing block and put it back', async () => {
+      fixtureEl.innerHTML = `<div class="page" style="contain: layout" data-bs-theme="dark">${card('one')}</div>`
+      init(fixtureEl)
+      const element = cardEl()
+      const page = fixtureEl.querySelector('.page')!
+
+      button().focus()
+      button().click()
+
+      expect(element.parentElement).toBe(document.body)
+      expect(element.getAttribute('data-bs-theme')).toBe('dark')
+      expect(document.activeElement).toBe(element.querySelector('button'))
+
+      element.querySelector('button')!.click()
+
+      expect(element.parentElement).toBe(page)
+      expect(element.hasAttribute('data-bs-theme')).toBe(false)
+      expect(document.activeElement).toBe(element.querySelector('button'))
+    })
+  })
+
   describe('dispose', () => {
     it('should restore the page when disposed while expanded', async () => {
       await instance().show()

@@ -696,6 +696,8 @@ The expanded card gets the `card-fullscreen` class. It is fixed over the page, a
 
 After every change Tabler fires `resize` on `window`, so charts, maps and sparklines inside the card redraw at the new size.
 
+If an ancestor of the card has `contain`, `transform` or `filter` (the boxed layout's `.page`, for example), a fixed card would stay inside that ancestor. In that case Tabler moves the card to the end of `<body>` while it is expanded and puts it back when it collapses. The card keeps the `data-bs-theme` of its old ancestor while it is moved.
+
 ### Data attributes
 
 | Attribute | Default | Description |
@@ -745,5 +747,5 @@ A card is a container, so it has no role of its own. What matters is the content
 - Keep one heading per card and match its level to the page outline. `card-title` only sets the look, so use a real `h2`-`h4` element.
 - For a clickable card, wrap the card in a single `a` element (`card-link`) rather than putting a link only on the title. That way the whole card is one tab stop with one accessible name.
 - `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning - repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
-- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync, and focus stays on the button when the card expands. `Escape` closes the card, but an open dropdown, modal or offcanvas gets the key first.
+- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for dropdowns, popovers, modals and offcanvas opened from it. `Escape` closes the card, but an open dropdown, modal or offcanvas gets the key first.
 - Give an image inside a card a real `alt` when it carries information, or an empty `alt=""` when it is decorative.
