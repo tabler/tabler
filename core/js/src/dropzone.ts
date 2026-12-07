@@ -539,3 +539,4 @@ registerPlugin(Dropzone, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end dropzone-init
 
 export default Dropzone
+export type { ComponentConfig as DropzoneConfig, ComponentConfigInput as DropzoneConfigInput }

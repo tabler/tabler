@@ -113,7 +113,7 @@ class Toggler extends BaseComponent {
   // Static
   static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
     return this.each(function (this: HTMLElement) {
-      const data = Toggler.getOrCreateInstance(this) as Toggler
+      const data = Toggler.getOrCreateInstance(this)
 
       if (config === 'toggle') {
         data.toggle()
@@ -135,4 +135,4 @@ eventActionOnPlugin(Toggler, EVENT_CLICK, SELECTOR_DATA_TOGGLE, 'toggle')
 defineJQueryPlugin(Toggler)
 
 export default Toggler
-export type { TogglerConfig }
+export type { TogglerConfig, TogglerConfigInput }

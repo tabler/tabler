@@ -650,7 +650,7 @@ registerPlugin(MapView, { selector: SELECTOR_DATA_TOGGLE })
 // its `data-bs-target` points at.
 EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_ACTION, function (this: HTMLElement) {
   const element = SelectorEngine.getElementFromSelector(this) ?? this.closest<HTMLElement>(SELECTOR_DATA_TOGGLE)
-  const view = element && (MapView.getInstance(element) as MapView | null)
+  const view = element && MapView.getInstance(element)
   const actions: Record<string, () => void> = {
     'zoom-in': () => view?.zoomIn(),
     'zoom-out': () => view?.zoomOut(),
@@ -664,4 +664,4 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_ACTION, function (this:
 // js-docs-end map-init
 
 export default MapView
-export type { ComponentConfig as MapConfig, MapInstance, MapLibrary, MapMarkerInstance }
+export type { ComponentConfig as MapConfig, ComponentConfigInput as MapConfigInput, MapInstance, MapLibrary, MapMarkerInstance }

@@ -24,7 +24,7 @@ In this order:
 5. `Default` and `DefaultType` with TS types.
 6. The component class.
 7. "Data API implementation" section (when applicable).
-8. Default export of the class.
+8. Default export of the class, then a type export of its config types.
 
 ## 2. Typing
 
@@ -46,7 +46,8 @@ In this order:
   - `declare _config: ComponentConfig`.
   - `declare _isTransitioning: boolean` (when needed).
 - Type method signatures explicitly (`show(): void`, `hide(): void`).
-- `EventHandler.trigger(...)` can return `null` — use `?.defaultPrevented`.
+- `EventHandler.trigger(...)` returns a `BootstrapEvent` that carries the payload keys, so `event.relatedTarget` needs no cast. The type is nullable only when the target is. Keep `?.defaultPrevented` on `this._element` anyway: `dispose()` sets it to `null`, and a late call must not throw.
+- `Name.getInstance(...)` and `Name.getOrCreateInstance(...)` return `Name`, so do not cast the result.
 - Use `Event` for handlers, and cast when you need specifics (`const keyboardEvent = event as KeyboardEvent`). `EventHandler.on` is generic, so `(event: KeyboardEvent) => …` type-checks without a cast; for `event.delegateTarget` cast to `DelegatedEvent` from `./dom/event-handler`.
 - `core/tsconfig.json` is `strict` and `core/js/src` has no `any` at all, so a missing null check or an implicit `any` fails `pnpm run type-check`. Reach for `unknown` plus a type guard, or a small named type, instead of `any`, `[key: string]: any` or `as any`.
 - Prefer modern syntax like `#private` class fields over the `private` keyword.
@@ -95,6 +96,7 @@ In this order:
 - If the component has animation state, use `_queueCallback` and `_isAnimated`.
 - Expose `static get NAME`, `static get Default`, `static get DefaultType`.
 - Export the class from `core/js/src/bootstrap.ts` (named export and the `bootstrap` namespace object), otherwise it never ships.
+- Export the config types next to the class as `NameConfig` and `NameConfigInput`, and re-export them from `core/js/src/bootstrap.ts`. Add the class and its config to `core/js/tests/types/consumer.ts`.
 
 ## 7. Style and consistency
 
@@ -212,6 +214,7 @@ class Toggler extends BaseComponent {
 eventActionOnPlugin(Toggler, EVENT_CLICK, SELECTOR_DATA_TOGGLE, 'toggle')
 
 export default Toggler
+export type { ComponentConfig as TogglerConfig, ComponentConfigInput as TogglerConfigInput }
 ```
 
 ## 9. Checklist
@@ -222,5 +225,5 @@ export default Toggler
 - [ ] `EVENT_*` and `CLASS_NAME_*` constants, `?.defaultPrevented` on cancellable events
 - [ ] Data API on `[data-bs-toggle="name"], [data-tblr-toggle="name"]` through `eventActionOnPlugin` (or a hand-written handler with the `A/AREA` guard and `getOrCreateInstance`)
 - [ ] Public API limited to `show` / `hide` / `toggle` / `dispose`
-- [ ] Exported from `core/js/src/bootstrap.ts`
+- [ ] Class and config types exported from `core/js/src/bootstrap.ts`, and covered in `js/tests/types/consumer.ts`
 - [ ] Spec in `js/tests/unit/`, and the `core-js` checklist (type-check, prettier, bundlewatch)
