@@ -239,7 +239,7 @@ class Carousel extends BaseComponent {
 
     if (config.ends !== null) {
       if (config.ends !== ENDS_WRAP && config.ends !== ENDS_STOP) {
-        throw new TypeError(`${NAME.toUpperCase()}: Option "ends" must be "${ENDS_WRAP}" or "${ENDS_STOP}".`)
+        throw new TypeError(`${NAME.toUpperCase()}: Option "ends" must be "wrap" or "stop".`)
       }
 
       config.wrap = config.ends === ENDS_WRAP
