@@ -153,9 +153,18 @@ async function minify(files: string[]): Promise<void> {
       map: mapOptions,
     })
     for (const warning of result.warnings()) console.warn(`build-css: ${warning.toString()}`)
-    writeFileSync(minFile, result.css)
-    writeFileSync(`${minFile}.map`, result.map.toString())
-    console.log(`build-css: ${minFile}`)
+    // Same rule as queueWrite: an unchanged file is left alone. Another build
+    // may be copying it right now (docs copies preview's tmp-assets while the
+    // preview build re-runs this script).
+    const outputs = [
+      { file: minFile, content: result.css },
+      { file: `${minFile}.map`, content: result.map.toString() },
+    ]
+    for (const { file, content } of outputs) {
+      if (existsSync(file) && readFileSync(file, 'utf8') === content) continue
+      writeFileSync(file, content)
+      console.log(`build-css: ${file}`)
+    }
   }
 }
 
