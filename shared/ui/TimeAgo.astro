@@ -1,0 +1,45 @@
+---
+// TimeAgo: a <time> element that core/js/src/time-ago.ts turns into relative
+// text ("5 minutes ago"). The markup carries the absolute date, so the page
+// still says something true without JavaScript.
+import { formatUtcTimestamp } from '../lib/date-format'
+
+interface Props {
+  /** the date, written to the `datetime` attribute as ISO 8601 */
+  date: string | Date
+  /** text shown before the plugin runs; defaults to the date in UTC, e.g. "2026-12-03 10:00 +0000" */
+  text?: string | undefined
+  /** data-bs-locale: a BCP 47 tag; without it the closest `lang` attribute */
+  locale?: string | undefined
+  /** data-bs-style */
+  style?: 'long' | 'short' | 'narrow' | undefined
+  /** data-bs-numeric: `always` writes "1 day ago" instead of "yesterday" */
+  numeric?: 'auto' | 'always' | undefined
+  /** data-bs-threshold: seconds; a date further away is shown as an absolute date */
+  threshold?: number | undefined
+  /** data-bs-date-format: `Intl.DateTimeFormat` options for the absolute date past `threshold` */
+  dateFormat?: Intl.DateTimeFormatOptions | undefined
+  /** data-bs-live: `false` writes the text once and never updates it */
+  live?: boolean | undefined
+  class?: string
+  /** remaining attributes (id, title, data-*, …) are forwarded to the <time> element */
+  [key: string]: unknown
+}
+
+const { date, text, locale, style, numeric, threshold, dateFormat, live, class: className, ...rest } = Astro.props
+
+const value = new Date(date)
+---
+
+<time
+  class={className}
+  datetime={value.toISOString()}
+  data-bs-toggle="time-ago"
+  data-bs-locale={locale}
+  data-bs-style={style}
+  data-bs-numeric={numeric}
+  data-bs-threshold={threshold}
+  data-bs-date-format={dateFormat ? JSON.stringify(dateFormat) : undefined}
+  data-bs-live={live === undefined ? undefined : String(live)}
+  {...rest}>{text ?? formatUtcTimestamp(value)}</time
+>
