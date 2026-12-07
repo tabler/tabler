@@ -155,6 +155,27 @@
   color: var(--secondary);
 }
 
+.combobox-sortable .combobox-tag {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+
+  &:focus-visible {
+    @include focus-ring();
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+}
+
+.combobox-sortable :is(:disabled, .disabled) + .combobox-actions .combobox-tag {
+  pointer-events: none;
+}
+
+.combobox-sortable .combobox-tag-dragging {
+  cursor: grabbing;
+  opacity: 0.5;
+}
+
 .combobox-control {
   position: relative;
   display: grid;

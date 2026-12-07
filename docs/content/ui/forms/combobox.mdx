@@ -26,6 +26,10 @@ classnames:
       desc: Layer over the toggle that holds the clear button and, in a multiple select, the tags
     - class: combobox-clear
       desc: Clear button the script adds next to the toggle
+    - class: combobox-sortable
+      desc: Added to `.combobox-control` when the tags can be reordered
+    - class: combobox-tag-dragging
+      desc: Added to a tag while it is dragged
     - class: combobox-tag-remove
       desc: Remove button the script adds to each tag
     - class: combobox-create
@@ -407,6 +411,36 @@ With the keyboard, press `Backspace` or `Delete` on the focused field to clear a
 
 The script wraps the toggle in a `.combobox-control` element when `clearable` is on. Keep this in mind if your styles select the toggle as a direct child or sibling.
 
+### Sortable tags
+
+Add `data-bs-sortable="true"` when the order of the values has a meaning, for example priorities or table columns. The tags then stay in the order they were chosen, and people can change that order. It needs `data-bs-tags-overflow="wrap"`, so that every tag is visible.
+
+<Example column overflow="visible">
+<div class="w-100">
+  <select class="form-select" data-bs-toggle="combobox" data-bs-sortable="true" data-bs-clearable="true" data-bs-tags-overflow="wrap" data-placeholder="Choose columns…" multiple>
+    <option value="name" selected>Name</option>
+    <option value="email" selected>Email</option>
+    <option value="role" selected>Role</option>
+    <option value="created">Created</option>
+    <option value="status">Status</option>
+  </select>
+</div>
+</Example>
+
+Drag a tag to move it. With the keyboard, focus a tag with <kbd>Tab</kbd> and press <kbd>Alt</kbd> + <kbd>←</kbd> or <kbd>Alt</kbd> + <kbd>→</kbd>. The new position is announced to screen readers.
+
+The chosen `<option>`s in the `<select>` are put in the same order, so the form sends the values as they are shown. `getValue()` returns them in that order, and `setValue()` keeps the order of the array you pass. The items in the menu do not move.
+
+Each change of the order fires `sort.bs.combobox` with the new values, and the usual `change` events:
+
+```javascript
+select.addEventListener('sort.bs.combobox', (event) => {
+  console.log(event.value) // ['email', 'name', 'role']
+})
+```
+
+Like the clear button, this option wraps the toggle in a `.combobox-control` element.
+
 ### Creating options
 
 Add `data-bs-create="true"` to let people add an option that is not on the list. When the text in the search field matches no option, the menu shows an `Add "…"` item. Pick it with a click or with `Enter`.
@@ -515,6 +549,7 @@ Values that match no option are skipped, and a multiple combobox takes no more t
 | `sync()` | `refresh()` |
 | `getValue()`, `setValue()` | Same methods |
 | `create` | `data-bs-create="true"`, or a `create` function |
+| `drag_drop` plugin | `data-bs-sortable="true"` with `data-bs-tags-overflow="wrap"` |
 | Remote `load`, other plugins | Not supported yet |
 
 ## Examples
@@ -846,6 +881,7 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `searchNormalize` | boolean | `false` | Ignore accents when searching. |
 | `maxItems` | number \| null | `null` | Most items a multiple select accepts. |
 | `tagsOverflow` | `'count'` \| `'wrap'` | `'count'` | How a multiple `<select>` shows tags that do not fit: a `+N` tag, or extra lines. |
+| `sortable` | boolean | `false` | Keep the tags of a multiple `<select>` in the order they were chosen and let people reorder them. Needs `tagsOverflow: 'wrap'`. |
 | `clearable` | boolean | `false` | Show a clear button, and a remove button on every tag of a multiple `<select>`. |
 | `clearLabel` | string | `'Clear'` | Label of the clear button. |
 | `removeLabel` | string | `'Remove'` | Label of the remove button of a tag. The option label is added after it. |
@@ -887,6 +923,7 @@ Events fire on the toggle button.
 | `hide.bs.combobox` | Fires when `hide()` is called; can be cancelled. |
 | `hidden.bs.combobox` | Fires once the menu is hidden. |
 | `create.bs.combobox` | Fires before a new option is added. `event.value` and `event.label` hold the option; can be cancelled. |
+| `sort.bs.combobox` | Fires after the tags were reordered. `event.value` holds the values in the new order. |
 | `change.bs.combobox` | Fires when the selection changes. `event.value` holds the value (an array with `multiple`) and `event.item` the clicked item. |
 
 ## Accessibility
@@ -894,6 +931,7 @@ Events fire on the toggle button.
 - The toggle gets `role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls`, so a screen reader announces the label and the chosen value. The list of items gets `role="listbox"` and each item `role="option"` with `aria-selected`.
 - A group header is tied to its items with `aria-describedby`.
 - The search field points at the highlighted item with `aria-activedescendant`, and the empty message is a `role="status"` region.
+- With `sortable`, the tags are a `role="list"` that can be reached with <kbd>Tab</kbd>. <kbd>Alt</kbd> + arrow keys move the focused tag, and a live region announces its new position.
 - On a `<select>`, `required` and `.is-invalid` are passed to the toggle as `aria-required` and `aria-invalid`.
 - Keyboard: <kbd>↓</kbd> / <kbd>↑</kbd> open the menu and move between items, <kbd>Home</kbd> / <kbd>End</kbd> jump to the first or last item, <kbd>Enter</kbd> / <kbd>Space</kbd> select, <kbd>Esc</kbd> closes and returns focus to the toggle, <kbd>Tab</kbd> closes. With a search field: the first match is highlighted and <kbd>Enter</kbd> selects it, typing on an item continues the search, and <kbd>↑</kbd> on the first item returns to the search field.
 - Label the field with a visible `<label>` or `aria-label`, and give the search input an `aria-label`.

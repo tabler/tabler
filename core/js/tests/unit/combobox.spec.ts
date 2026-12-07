@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Combobox from '../../src/combobox'
 import '../../src/bootstrap/dropdown'
@@ -1407,6 +1407,184 @@ describe('Combobox', () => {
         combobox.setValue('a')
 
         expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Apple')
+      })
+    })
+
+    describe('sortable', () => {
+      const sortable = 'multiple data-bs-sortable="true" data-bs-tags-overflow="wrap"'
+
+      const tags = (): HTMLElement[] => Array.from(fixtureEl.querySelectorAll<HTMLElement>('.combobox-tag'))
+
+      // `document.elementFromPoint()` finds nothing in the off-screen fixture.
+      beforeEach(() => {
+        Object.assign(fixtureEl.style, { position: 'fixed', top: '0', left: '0' })
+      })
+
+      afterEach(() => {
+        Object.assign(fixtureEl.style, { position: 'absolute', top: '-10000px', left: '-10000px' })
+      })
+
+      const labels = (): string[] => tags().map((tag) => tag.querySelector('.text-truncate')!.textContent)
+
+      const altKey = (target: Element, name: string): void => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key: name, altKey: true, bubbles: true, cancelable: true }))
+      }
+
+      const pointer = (target: EventTarget, type: string, at: Element): void => {
+        const rect = at.getBoundingClientRect()
+
+        target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: rect.right - 2, clientY: rect.top + rect.height / 2 }))
+      }
+
+      it('should keep the order of the options by default', () => {
+        const { menu, combobox } = setupSelect('multiple data-bs-tags-overflow="wrap"')
+        menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
+        menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
+
+        expect(combobox.getValue()).toEqual(['a', 'c'])
+        expect(tags()[0].hasAttribute('tabindex')).toBe(false)
+        expect(fixtureEl.querySelector('.combobox-control')).toBeNull()
+      })
+
+      it('should stay off when tags are counted', () => {
+        const { menu, combobox } = setupSelect('multiple data-bs-sortable="true"')
+        menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
+        menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
+
+        expect(combobox.getValue()).toEqual(['a', 'c'])
+        expect(fixtureEl.querySelector('.combobox-sortable')).toBeNull()
+      })
+
+      it('should keep the tags and the options in the order they were chosen', () => {
+        const { select, menu, combobox } = setupSelect(sortable)
+        select.name = 'fruit'
+        menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
+        menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
+
+        expect(labels()).toEqual(['Cherry', 'Apple'])
+        expect(combobox.getValue()).toEqual(['c', 'a'])
+        expect(Array.from(select.options).map((option) => option.value)).toEqual(['c', 'b', 'a', 'd'])
+        expect(new FormData(select.form!).getAll('fruit')).toEqual(['c', 'a'])
+        expect(Array.from(menu.querySelectorAll<HTMLElement>('.dropdown-item')).map((item) => item.dataset.bsValue)).toEqual(['a', 'b', 'c', 'd'])
+      })
+
+      it('should render focusable tags outside the toggle without a clear button', () => {
+        const { toggle, combobox } = setupSelect(sortable)
+        combobox.setValue(['a', 'b'])
+
+        expect(toggle.parentElement!.classList.contains('combobox-sortable')).toBe(true)
+        expect(toggle.contains(tags()[0])).toBe(false)
+        expect(tags()[0].tabIndex).toBe(0)
+        expect(tags()[0].getAttribute('role')).toBe('listitem')
+        expect(fixtureEl.querySelector('.combobox-clear')).toBeNull()
+        expect(toggle.classList.contains('combobox-clearable')).toBe(false)
+      })
+
+      it('should use the order given to setValue()', () => {
+        const { combobox } = setupSelect(sortable)
+        combobox.setValue(['c', 'a'])
+
+        expect(combobox.getValue()).toEqual(['c', 'a'])
+
+        combobox.setValue(['a', 'c'])
+
+        expect(labels()).toEqual(['Apple', 'Cherry'])
+      })
+
+      it('should move the focused tag with Alt and the arrow keys', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        const change = vi.fn()
+        combobox.setValue(['a', 'b', 'c'])
+        select.addEventListener('sort.bs.combobox', sort)
+        select.addEventListener('change', change)
+
+        tags()[0].focus()
+        altKey(tags()[0], 'ArrowRight')
+
+        expect(labels()).toEqual(['Banana', 'Apple', 'Cherry'])
+        expect(document.activeElement).toBe(tags()[1])
+        expect((sort.mock.calls[0][0] as Event & { value: string[] }).value).toEqual(['b', 'a', 'c'])
+        expect(change).toHaveBeenCalledTimes(1)
+        expect(fixtureEl.querySelector('[aria-live]')!.textContent).toBe('Apple, position 2 of 3')
+
+        altKey(tags()[1], 'ArrowUp')
+
+        expect(combobox.getValue()).toEqual(['a', 'b', 'c'])
+      })
+
+      it('should not move a tag past the ends or without Alt', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        combobox.setValue(['a', 'b'])
+        select.addEventListener('sort.bs.combobox', sort)
+
+        altKey(tags()[0], 'ArrowLeft')
+        altKey(tags()[1], 'ArrowRight')
+        key(tags()[0], 'ArrowRight')
+
+        expect(combobox.getValue()).toEqual(['a', 'b'])
+        expect(sort).not.toHaveBeenCalled()
+      })
+
+      it('should reorder the tags by dragging', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        combobox.setValue(['a', 'b', 'c'])
+        select.addEventListener('sort.bs.combobox', sort)
+        const [first, , last] = tags()
+
+        pointer(first, 'pointerdown', first)
+        pointer(document, 'pointermove', last)
+
+        expect(first.classList.contains('combobox-tag-dragging')).toBe(true)
+
+        pointer(document, 'pointerup', last)
+
+        expect(combobox.getValue()).toEqual(['b', 'c', 'a'])
+        expect(labels()).toEqual(['Banana', 'Cherry', 'Apple'])
+        expect(sort).toHaveBeenCalledTimes(1)
+        expect(fixtureEl.querySelector('.combobox-tag-dragging')).toBeNull()
+      })
+
+      it('should restore the tags when the drag is cancelled', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        combobox.setValue(['a', 'b', 'c'])
+        select.addEventListener('sort.bs.combobox', sort)
+        const [first, , last] = tags()
+
+        pointer(first, 'pointerdown', first)
+        pointer(document, 'pointermove', last)
+        pointer(document, 'pointercancel', last)
+
+        expect(labels()).toEqual(['Apple', 'Banana', 'Cherry'])
+        expect(sort).not.toHaveBeenCalled()
+      })
+
+      it('should open the menu when a tag is clicked without dragging', () => {
+        const { menu, combobox } = setupSelect(sortable)
+        combobox.setValue(['a', 'b'])
+        const [first] = tags()
+
+        pointer(first, 'pointerdown', first)
+        pointer(document, 'pointerup', first)
+
+        expect(menu.classList.contains('show')).toBe(true)
+        expect(combobox.getValue()).toEqual(['a', 'b'])
+      })
+
+      it('should not start a drag on the remove button', () => {
+        const { menu, combobox } = setupSelect(`${sortable} data-bs-clearable="true"`)
+        combobox.setValue(['a', 'b'])
+        const remove = fixtureEl.querySelector<HTMLElement>('.combobox-tag-remove')!
+
+        pointer(remove, 'pointerdown', remove)
+        pointer(document, 'pointerup', remove)
+        remove.click()
+
+        expect(menu.classList.contains('show')).toBe(false)
+        expect(combobox.getValue()).toEqual(['b'])
       })
     })
 
