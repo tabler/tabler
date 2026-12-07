@@ -20,8 +20,12 @@ classnames:
       desc: Added to `.combobox-value` while nothing is selected
     - class: combobox-clearable
       desc: Added to the toggle when `clearable` is on
+    - class: combobox-control
+      desc: Wrapper the script puts around the toggle when `clearable` is on
+    - class: combobox-actions
+      desc: Layer over the toggle that holds the clear button and, in a multiple select, the tags
     - class: combobox-clear
-      desc: Clear button the script adds to the toggle
+      desc: Clear button the script adds next to the toggle
     - class: combobox-tag-remove
       desc: Remove button the script adds to each tag
     - class: combobox-create
@@ -34,6 +38,8 @@ classnames:
       desc: The search field
     - class: combobox-no-results
       desc: Message shown when the search finds nothing
+    - class: combobox-status
+      desc: Message the script adds for the loading and error states of `load`
     - class: dropdown-item-content
       desc: Column layout for an item with a description
     - class: dropdown-item-description
@@ -399,7 +405,9 @@ Add `data-bs-clearable="true"` to show a clear button once a value is selected. 
 </div>
 </Example>
 
-With the keyboard, press `Backspace` or `Delete` on the focused field to clear a single value. In a multiple select, `Backspace` removes the last tag. Change the tooltips of the buttons with `data-bs-clear-label` and `data-bs-remove-label`. From a script, call `clear()`.
+With the keyboard, press `Backspace` or `Delete` on the focused field to clear a single value. In a multiple select, `Backspace` removes the last tag. The clear and remove buttons are real buttons: you can reach them with <kbd>Tab</kbd> and screen readers announce them. Change their labels with `data-bs-clear-label` and `data-bs-remove-label`. From a script, call `clear()`.
+
+The script wraps the toggle in a `.combobox-control` element when `clearable` is on. Keep this in mind if your styles select the toggle as a direct child or sibling.
 
 ### Creating options
 
@@ -461,6 +469,45 @@ Each function gets one object with the `value`, the `label`, the `hint`, the `di
 
 With `render.option`, the search matches the label of the option, not the text of your markup. `render` works only from JavaScript, and `render.option` and `render.tag` only on a `<select>`.
 
+### Remote data
+
+Pass a `load` function to get the options from a server while people type. It gets the text from the search field and returns the options. The combobox then stops filtering on its own and shows what the function returns.
+
+```javascript
+new tabler.Combobox(select, {
+  load: async (query, { page, signal }) => {
+    const response = await fetch(`/api/users?q=${encodeURIComponent(query)}&page=${page}`, { signal })
+    const { items, hasMore } = await response.json()
+
+    return { items, hasMore }
+  },
+})
+```
+
+Return an array of options, or an object with `items` and `hasMore`. Each option is an object:
+
+| Key | Description |
+| --- | --- |
+| `value` | Value of the option. Required. |
+| `label` | Text of the option. The value is used when you leave it out. |
+| `hint`, `display`, `customProperties` | Same as the `data-hint`, `data-display` and `data-custom-properties` attributes of an `<option>`. |
+| `disabled` | `true` makes the option disabled. |
+
+The function runs when the menu opens, with an empty text, and again after each change in the search field. Two options control how often it runs:
+
+- `loadDelay` is the time in milliseconds the combobox waits after the last key press. The default is `300`.
+- `minLength` is the shortest text that is sent. With `minLength: 2`, the menu stays empty until two characters are typed.
+
+When `hasMore` is `true`, the combobox calls `load` again with the next `page` as soon as the list is scrolled to the end, and adds the new options below the old ones.
+
+Each call gets its own `signal`. Pass it to `fetch()`: when a newer call starts or the menu closes, the old request is aborted. A late response never replaces a newer one, with or without the signal.
+
+The menu shows `loadingText` while a request runs, `noResultsText` when it returns nothing, and `errorText` when the function throws or its promise is rejected.
+
+Chosen options stay in the `<select>` and in the tags when a later search no longer returns them. To start with a value, put it in the markup as `<option selected>`: the menu is empty until the first load, but the field shows the value.
+
+`load` works only from JavaScript.
+
 ### Menu container
 
 By default the menu sits right after the toggle. Set `data-bs-container="body"` to append it to the page body, so a card or modal with `overflow: hidden` cannot clip it.
@@ -509,7 +556,10 @@ Values that match no option are skipped, and a multiple combobox takes no more t
 | `sync()` | `refresh()` |
 | `getValue()`, `setValue()` | Same methods |
 | `create` | `data-bs-create="true"`, or a `create` function |
-| Remote `load`, other plugins | Not supported yet |
+| `load` | A `load` function; see [Remote data](#remote-data) |
+| `loadThrottle` | `loadDelay` |
+| `shouldLoad` | `minLength` |
+| Other plugins | Not supported yet |
 
 ## Examples
 
@@ -841,10 +891,15 @@ Pass options as `data-bs-*` attributes on the toggle, or as an object when creat
 | `maxItems` | number \| null | `null` | Most items a multiple select accepts. |
 | `tagsOverflow` | `'count'` \| `'wrap'` | `'count'` | How a multiple `<select>` shows tags that do not fit: a `+N` tag, or extra lines. |
 | `clearable` | boolean | `false` | Show a clear button, and a remove button on every tag of a multiple `<select>`. |
-| `clearLabel` | string | `'Clear'` | Tooltip of the clear button. |
-| `removeLabel` | string | `'Remove'` | Tooltip of the remove button of a tag. |
+| `clearLabel` | string | `'Clear'` | Label of the clear button. |
+| `removeLabel` | string | `'Remove'` | Label of the remove button of a tag. The option label is added after it. |
 | `create` | boolean \| function | `false` | Let people add an option from the text in the search field. A function gets the text and returns `{ value, label }`, a promise of it, or `null`. |
 | `createText` | string | `'Add "%s"'` | Text of the item that adds an option; `%s` is the typed text. |
+| `load` | function \| null | `null` | Loads the options from a server. Gets the typed text and `{ page, signal }`; returns an array of options, `{ items, hasMore }`, or a promise of one. JavaScript only. |
+| `loadDelay` | number | `300` | Time in milliseconds to wait after the last key press before `load` runs. |
+| `minLength` | number | `0` | Shortest text that `load` is called with. |
+| `loadingText` | string | `'Loading…'` | Text shown while `load` runs. |
+| `errorText` | string | `'Could not load the results'` | Text shown when `load` fails. |
 | `container` | string \| element | `null` | Where to append the menu, for example `'body'`. |
 | `placement` | string \| null | `null` | Popper placement; `bottom-start` (`bottom-end` in RTL) when empty. |
 | `offset` | array \| string | `[0, 2]` | Offset of the menu from the toggle. |
@@ -881,13 +936,15 @@ Events fire on the toggle button.
 | `hide.bs.combobox` | Fires when `hide()` is called; can be cancelled. |
 | `hidden.bs.combobox` | Fires once the menu is hidden. |
 | `create.bs.combobox` | Fires before a new option is added. `event.value` and `event.label` hold the option; can be cancelled. |
+| `load.bs.combobox` | Fires before `load` is called. `event.query` and `event.page` hold its arguments; can be cancelled. |
+| `loaded.bs.combobox` | Fires once the loaded options are in the menu. `event.query`, `event.page` and `event.items` describe the result. |
 | `change.bs.combobox` | Fires when the selection changes. `event.value` holds the value (an array with `multiple`) and `event.item` the clicked item. |
 
 ## Accessibility
 
 - The toggle gets `role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls`, so a screen reader announces the label and the chosen value. The list of items gets `role="listbox"` and each item `role="option"` with `aria-selected`.
 - A group header is tied to its items with `aria-describedby`.
-- The search field points at the highlighted item with `aria-activedescendant`, and the empty message is a `role="status"` region.
+- The search field points at the highlighted item with `aria-activedescendant`, and the empty message is a `role="status"` region. So is the loading and error message of `load`.
 - On a `<select>`, `required` and `.is-invalid` are passed to the toggle as `aria-required` and `aria-invalid`.
 - Keyboard: <kbd>↓</kbd> / <kbd>↑</kbd> open the menu and move between items, <kbd>Home</kbd> / <kbd>End</kbd> jump to the first or last item, <kbd>Enter</kbd> / <kbd>Space</kbd> select, <kbd>Esc</kbd> closes and returns focus to the toggle, <kbd>Tab</kbd> closes. With a search field: the first match is highlighted and <kbd>Enter</kbd> selects it, typing on an item continues the search, and <kbd>↑</kbd> on the first item returns to the search field.
 - Label the field with a visible `<label>` or `aria-label`, and give the search input an `aria-label`.
