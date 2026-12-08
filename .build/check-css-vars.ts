@@ -9,8 +9,9 @@
 //
 // A `var()` with a fallback cannot break, so those references are not checked.
 //
-// The scan compiles the same scss entry points the build does, so it needs no
-// dist/ and sees what actually ships. Names that stay unprefixed belong to
+// The scan runs the stylesheet pipeline on the same scss entry points the build
+// does, so it needs no dist/ and sees what actually ships. Names that stay
+// unprefixed belong to
 // third-party stylesheets that declare them themselves (see cssVarIgnore), so
 // only `--tblr-` names are checked.
 //
@@ -19,13 +20,9 @@
 // keeps the file from going stale — delete the line when you fix one.
 //
 // Usage: tsx .build/check-css-vars.ts
-/// <reference path="./modules.d.ts" />
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { compile as compileSass } from 'sass'
-import postcss from 'postcss'
-import prefixCustomProperties from 'postcss-prefix-custom-properties'
-import { cssVarIgnore, cssVarPrefix, inlineValueComments } from './css-var-prefix'
+import { buildStylesheet, cssVarPrefix, isEntry } from './stylesheet-pipeline'
 
 const scssDir = 'core/scss'
 const baselineFile = '.build/css-vars-baseline.txt'
@@ -39,8 +36,7 @@ const defined = new Set<string>()
 const referenced = new Map<string, Set<string>>()
 
 async function scan(entry: string) {
-  const compiled = compileSass(join(scssDir, entry), { loadPaths: ['node_modules'], style: 'expanded' })
-  const { css } = await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: cssVarIgnore })]).process(compiled.css, { from: undefined, map: false })
+  const { css } = (await buildStylesheet(join(scssDir, entry))).ltr
   const file = entry.replace('.scss', '.css')
 
   for (const [, name] of css.matchAll(definition)) defined.add(name)
@@ -55,7 +51,7 @@ async function scan(entry: string) {
 }
 
 async function main() {
-  const entries = readdirSync(scssDir).filter((file) => file.endsWith('.scss') && !file.startsWith('_'))
+  const entries = readdirSync(scssDir).filter(isEntry)
   for (const entry of entries) await scan(entry)
 
   const dangling = new Map([...referenced].filter(([name]) => !defined.has(name)).sort())

@@ -27,3 +27,13 @@ _Avoid_: re-init, refresh
 **Root dispose**:
 Releasing every Plugin instance on the elements under one root before that markup is removed or replaced.
 _Avoid_: destroy, teardown
+
+## Stylesheet build
+
+**Entry**:
+An `.scss` file whose name does not start with an underscore. Each Entry becomes one stylesheet, such as `tabler.scss` and `tabler.css`.
+_Avoid_: bundle (in CSS), source file
+
+**Stylesheet pipeline**:
+The steps that turn an Entry into the CSS that ships: Sass, the `--tblr-` prefix, vendor prefixes, the right-to-left variant and the minified variant. The build, the checks and the tests all get their CSS from it.
+_Avoid_: CSS build, compile step

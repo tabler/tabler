@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { compile as compileSass } from 'sass'
+import { buildStylesheet, isEntry } from '../../../.build/stylesheet-pipeline.ts'
 import postcss from 'postcss'
 
 // A `:has()` selector that ends in a part matching any element is expensive in
 // Chrome: with `.steps:not(:has(> .step-item)) > :last-child` in the stylesheet,
 // each DOM change in the page from #3453 recalculated the style of the whole page.
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const entries = readdirSync(scssDir).filter((file) => /^tabler.*\.scss$/.test(file))
+const entries = readdirSync(scssDir).filter(isEntry)
 
 /** Splits on `separator` characters that are outside parentheses and brackets. */
 function splitTopLevel(selector, separator) {
@@ -56,8 +56,8 @@ function universalHasSelectors(css) {
 }
 
 describe(':has() selectors', () => {
-  it.each(entries)('%s ends every :has() selector in a part with a tag, class, id or attribute', (entry) => {
-    const { css } = compileSass(path.join(scssDir, entry), { loadPaths: ['node_modules'], style: 'expanded' })
+  it.each(entries)('%s ends every :has() selector in a part with a tag, class, id or attribute', async (entry) => {
+    const { css } = (await buildStylesheet(path.join(scssDir, entry))).ltr
     expect(universalHasSelectors(css)).toEqual([])
   })
 })
