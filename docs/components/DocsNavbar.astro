@@ -23,13 +23,9 @@ const changelogUrl = 'https://tabler.io/changelog'
       <span class="badge d-none d-sm-inline-block">v{site.version}</span>
       <div class="ms-auto d-flex align-items-center gap-2">
         <nav class="d-none d-md-flex align-items-center me-1" aria-label="Tabler sites">
-          {
-            productLinks.map((link) => (
-              <a href={link.url} class="nav-link docs-navbar-link" target="_blank" rel="noopener noreferrer">
-                {link.title}
-              </a>
-            ))
-          }
+          {productLinks.map((link) => <a href={link.url} class="nav-link docs-navbar-link" target="_blank" rel="noopener noreferrer">
+            {link.title}
+          </a>)}
           <a href={changelogUrl} class="nav-link docs-navbar-link" target="_blank" rel="noopener noreferrer">Changelog</a>
         </nav>
         <a href={site.githubUrl} class="btn btn-icon btn-ghost-secondary" target="_blank" rel="noopener noreferrer" aria-label="Tabler on GitHub">

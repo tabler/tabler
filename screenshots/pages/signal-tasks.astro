@@ -32,19 +32,13 @@ const tasks = [
           </tr>
         </thead>
         <tbody>
-          {
-            tasks.map((task) => (
-              <tr>
-                <td>{task.name}</td>
-                <td class="text-nowrap">
-                  <Signal value={task.value} color={task.color} class="me-1" /> {task.priority}
-                </td>
-                <td>
-                  <Avatar size="xs" person={personById(task.person)} />
-                </td>
-              </tr>
-            ))
-          }
+          {tasks.map((task) => <tr>
+            <td>{task.name}</td>
+            <td class="text-nowrap"><Signal value={task.value} color={task.color} class="me-1" /> {task.priority}</td>
+            <td>
+              <Avatar size="xs" person={personById(task.person)} />
+            </td>
+          </tr>)}
         </tbody>
       </table>
     </div>

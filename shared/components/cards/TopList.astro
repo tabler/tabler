@@ -1,7 +1,7 @@
 ---
 // Ranked list card: each row shows a label, a bar relative to the largest value and the value itself.
 import CardHeader from '@ui/CardHeader.astro'
-import { formatCompact } from '@shared/lib/string-format'
+import { formatNumber } from '@shared/lib/string-format'
 
 interface TopListItem {
   label: string
@@ -23,9 +23,11 @@ const max = Math.max(...items.map((item) => item.value), 1)
 
 <div class:list={['card', className]}>
   <CardHeader title={title} />
-  <div class="card-table table-responsive">
-    <table class="table table-vcenter">
-      <caption class="visually-hidden">{title}</caption>
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter">
+      <caption class="visually-hidden">
+        {title}
+      </caption>
       <thead class="visually-hidden">
         <tr>
           <th>Name</th>
@@ -34,21 +36,17 @@ const max = Math.max(...items.map((item) => item.value), 1)
         </tr>
       </thead>
       <tbody>
-        {
-          items.map((item) => (
-            <tr>
-              <td class="w-50 text-truncate" style="max-width: 0" title={item.label}>
-                {item.label}
-              </td>
-              <td>
-                <div class="progress progress-sm">
-                  <div class:list={['progress-bar', `bg-${color}`]} style={`width: ${(item.value / max) * 100}%`} role="progressbar" aria-valuenow={item.value} aria-valuemin="0" aria-valuemax={max} aria-label={item.label} />
-                </div>
-              </td>
-              <td class="text-end text-secondary w-1 text-nowrap">{formatCompact(item.value)}</td>
-            </tr>
-          ))
-        }
+        {items.map((item) => <tr>
+          <td class="w-50 text-truncate" style="max-width: 0" title={item.label}>
+            {item.label}
+          </td>
+          <td>
+            <div class="progress progress-sm">
+              <div class:list={['progress-bar', color !== 'primary' && `bg-${color}`]} style={`width: ${(item.value / max) * 100}%`} role="progressbar" aria-valuenow={item.value} aria-valuemin="0" aria-valuemax={max} aria-label={item.label} />
+            </div>
+          </td>
+          <td class="text-end w-1 text-nowrap">{formatNumber(item.value)}</td>
+        </tr>)}
       </tbody>
     </table>
   </div>

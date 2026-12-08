@@ -37,6 +37,8 @@ An Astro integration, configured per package in `astro.config.mjs`:
 - In dev it watches `syncDirs` and copies changed files into `public/`, then sends one coalesced `full-reload` (250 ms window, `.map` files ride along with their source file).
 - `allowDestinationFallback` keeps the existing copy when the source vanishes mid-copy — `@tabler/core` cleaning `dist/` while `turbo dev` starts the dependents.
 
+The sync itself is the exported `syncPublicDir({ publicDir, copies }, logger)`: it returns the copied, removed and unchanged counts and needs no Astro. Change its rules together with a case in `.build/tests/copy-assets.test.ts`, which runs it against a temporary directory.
+
 **Rule for watchers:** `copy-assets` is the only writer of `public/`. It removes every file it does not know at startup, and that cleanup can race a watcher that writes there directly — that was the `ENOENT` in #3006. Every watcher (preview's and docs' `watch:css`) writes into `tmp-assets/css`, and `copy-assets` syncs it into `public/` via `syncDirs`. Do the same for anything new.
 
 ## 3. Ordering
@@ -77,6 +79,7 @@ Read the dev server's own log first: `copy-assets` logs `public/ synced from wor
 ## 7. Checklist
 
 - [ ] Nothing writes into `public/` except `copy-assets`
+- [ ] `pnpm run test:build` passes after a change to `.build/baseline.ts`, `.build/compat-surface.ts` or `syncPublicDir`
 - [ ] New generated output lands in `tmp-assets/`, and is listed in the package's `copies` (and `syncDirs` when it changes during dev)
 - [ ] Cross-package ordering added to `turbo.json` if a new dependency appeared
 - [ ] Dev and clean build both verified, build run twice with stable output size

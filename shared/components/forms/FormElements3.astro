@@ -18,21 +18,17 @@ const blueHex = (site as { colors: { blue: { hex: string } } }).colors.blue.hex
   <fieldset>
     <legend class="visually-hidden">Image Check</legend>
     <div class="row g-2">
-      {
-        imageChecks.map((photo, i) => {
-          const index = i + 1
-          return (
-            <div class="col-6 col-sm-4">
-              <label class="form-imagecheck mb-2">
-                <input name="form-imagecheck" type="checkbox" value={index} class="form-imagecheck-input" checked={index === 2 || index === 4 || index === 7} />
-                <span class="form-imagecheck-figure">
-                  <img src={staticPath(`photos/${photo.file}`)} alt={photo.title} class="form-imagecheck-image" />
-                </span>
-              </label>
-            </div>
-          )
-        })
-      }
+      {imageChecks.map((photo, i) => {
+        const index = i + 1
+        return <div class="col-6 col-sm-4">
+          <label class="form-imagecheck mb-2">
+            <input name="form-imagecheck" type="checkbox" value={index} class="form-imagecheck-input" checked={index === 2 || index === 4 || index === 7} />
+            <span class="form-imagecheck-figure">
+              <img src={staticPath(`photos/${photo.file}`)} alt={photo.title} class="form-imagecheck-image" />
+            </span>
+          </label>
+        </div>
+      })}
     </div>
   </fieldset>
 </FormGroup>
@@ -41,21 +37,17 @@ const blueHex = (site as { colors: { blue: { hex: string } } }).colors.blue.hex
   <fieldset>
     <legend class="visually-hidden">Image Check Radio</legend>
     <div class="row g-2">
-      {
-        imageRadios.map((photo, i) => {
-          const index = i + 1
-          return (
-            <div class="col-6 col-sm-4">
-              <label class="form-imagecheck mb-2">
-                <input name="form-imagecheck-radio" type="radio" value={index} class="form-imagecheck-input" checked={index === 2} />
-                <span class="form-imagecheck-figure">
-                  <img src={staticPath(`photos/${photo.file}`)} alt={photo.title} class="form-imagecheck-image" />
-                </span>
-              </label>
-            </div>
-          )
-        })
-      }
+      {imageRadios.map((photo, i) => {
+        const index = i + 1
+        return <div class="col-6 col-sm-4">
+          <label class="form-imagecheck mb-2">
+            <input name="form-imagecheck-radio" type="radio" value={index} class="form-imagecheck-input" checked={index === 2} />
+            <span class="form-imagecheck-figure">
+              <img src={staticPath(`photos/${photo.file}`)} alt={photo.title} class="form-imagecheck-image" />
+            </span>
+          </label>
+        </div>
+      })}
     </div>
   </fieldset>
 </FormGroup>
@@ -67,19 +59,11 @@ const blueHex = (site as { colors: { blue: { hex: string } } }).colors.blue.hex
   <input type="color" id="fe3-color-picker" class="form-control form-control-color" value={blueHex} title="Choose your color" />
 </FormGroup>
 
-{
-  [false, true].map((lite) => (
-    <FormGroup label={`Validation States${lite ? ' (lite)' : ''}`} associate={false}>
-      <input type="text" class:list={['form-control is-valid', lite && 'is-valid-lite', 'mb-2']} placeholder="Valid State.." aria-invalid="false" />
-      <input type="text" class:list={['form-control is-invalid', lite && 'is-invalid-lite']} placeholder="Invalid State.." aria-label="Invalid state" aria-invalid="true" aria-describedby={!lite ? 'validation-invalid-feedback' : undefined} />
-      {!lite && (
-        <div class="invalid-feedback" id="validation-invalid-feedback">
-          Invalid feedback
-        </div>
-      )}
-    </FormGroup>
-  ))
-}
+{[false, true].map((lite) => <FormGroup label={`Validation States${lite ? ' (lite)' : ''}`} associate={false}>
+  <input type="text" class:list={['form-control is-valid', lite && 'is-valid-lite', 'mb-2']} placeholder="Valid State.." aria-invalid="false" />
+  <input type="text" class:list={['form-control is-invalid', lite && 'is-invalid-lite']} placeholder="Invalid State.." aria-label="Invalid state" aria-invalid="true" aria-describedby={!lite ? 'validation-invalid-feedback' : undefined} />
+  {!lite && <div class="invalid-feedback" id="validation-invalid-feedback">Invalid feedback</div>}
+</FormGroup>)}
 
 <label class="form-label">Form fieldset</label>
 <fieldset class="form-fieldset">
