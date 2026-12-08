@@ -12,8 +12,12 @@ _Avoid_: component (in JS), widget, module
 The record that tells Tabler which elements a Plugin belongs to and how it starts on them. Every Plugin has one, even a Plugin that only starts from a trigger.
 _Avoid_: entry, descriptor
 
+**Attribute alias**:
+The rule that every data attribute a user writes works as `data-bs-*` and as `data-tblr-*`, and that `data-tblr-*` wins when an element has both.
+_Avoid_: prefix fallback, dual attribute
+
 **Trigger**:
-An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="modal"`.
+An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="modal"`. A Plugin declares its Triggers with its Registration; it does not listen on the document itself.
 _Avoid_: toggle, handler
 
 **Page start**:

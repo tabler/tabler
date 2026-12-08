@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import Tooltip from './bootstrap/tooltip'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type TimeAgoUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
 
@@ -50,7 +51,7 @@ type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
 
 const NAME = 'time-ago'
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 const MINUTE = 60_000
 const DAY = 86_400_000

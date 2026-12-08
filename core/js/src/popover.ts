@@ -1,10 +1,11 @@
 import { Popover } from './bootstrap'
 import { dataOption } from './data-option'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import Manipulator from './bootstrap/dom/manipulator'
 
 // js-docs-start popover-init
 registerPlugin(Popover, {
-  selector: '[data-bs-toggle="popover"], [data-tblr-toggle="popover"]',
+  selector: Manipulator.dataSelector('toggle', 'popover'),
   when: 'interaction',
   events: ['mouseover', 'focusin', 'click'],
   config: (element) => ({
