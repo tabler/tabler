@@ -13,11 +13,12 @@ interface Props {
   indicatorsVertical?: boolean
   controls?: boolean
   captions?: boolean
+  playPause?: boolean
   offset?: number
   fade?: boolean
 }
 
-const { id: idProp, title = 'Carousel', indicators, indicatorsThumb, indicatorsThumbRatio, indicatorsDot, indicatorsVertical, controls, captions, offset = 0, fade } = Astro.props
+const { id: idProp, title = 'Carousel', indicators, indicatorsThumb, indicatorsThumbRatio, indicatorsDot, indicatorsVertical, controls, captions, playPause, offset = 0, fade } = Astro.props
 
 const limit = 5
 const carouselId = idProp ?? 'carousel'
@@ -69,6 +70,11 @@ const slides = filteredPhotos.slice(offset, offset + limit)
           <span class="visually-hidden">Next</span>
         </button>
       </Fragment>}
+
+      {playPause && <button type="button" class="carousel-control-play-pause" data-bs-target={`#carousel-${carouselId}`} aria-label="Pause">
+        <span class="carousel-control-pause-icon" aria-hidden="true" />
+        <span class="carousel-control-play-icon" aria-hidden="true" />
+      </button>}
     </div>
   </div>
 </div>
