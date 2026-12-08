@@ -40,7 +40,12 @@ jobs:
       - name: Review the pull request
         uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Workload identity federation: the rule matches only pull_request runs
+          # in tabler/tabler. These are identifiers, not secrets.
+          anthropic_organization_id: 2a8ad898-a9d7-48df-a519-5288c9c6d084
+          anthropic_federation_rule_id: fdrl_01AGxmAiqEVeGQBnrK6NUqCq
+          anthropic_service_account_id: svac_01KPDxehmcyTJQH4GHyZUnnA
+          anthropic_workspace_id: wrkspc_01UBPfFjiKKQfqMak1yCAfdY
           prompt: |
             Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
 
