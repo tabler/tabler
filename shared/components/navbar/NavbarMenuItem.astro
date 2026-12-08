@@ -1,24 +1,14 @@
 ---
 // Dropdown menu item, optionally with a nested dropend.
+import type { PreviewMenuEntry } from '@shared/lib/preview-menu'
 import { isExternal } from '@shared/lib/url'
 import Icon from '@ui/Icon.astro'
-
-export interface Level3 {
-  title: string
-  url?: string
-  badge?: string
-}
-
-export interface Level2 extends Level3 {
-  icon?: string
-  color?: string
-  children?: Record<string, Level3>
-}
 
 interface Props {
   level1Key: string
   itemKey: string
-  item: Level2
+  item: PreviewMenuEntry
+  /** keys from the top-level item down to the active entry (previewMenu().activePath) */
   currentPage: string[]
   keepOpen?: boolean
 }

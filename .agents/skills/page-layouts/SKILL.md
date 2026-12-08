@@ -39,7 +39,7 @@ Docs pages do not choose a layout — `docs/pages/[...slug].astro` renders the c
 | `pageHeader` | header title when it differs from `title`; `pageHeader={false}` removes the header |
 | `pretitle` | small line above the title (`page-pretitle`) |
 | `description` | line under the title *and* `<meta name="description">` |
-| `pageMenu` | menu entry to highlight, e.g. `base.badges` — must match a key in `shared/data/menu.json` |
+| `pageMenu` | override for the highlighted menu entry, e.g. `extra.settings`. Leave it out: the entry with the page's url in `shared/data/menu.json` is highlighted by itself |
 | `pageLibs` | third-party libs to load, keyed into `core/libs.json` (`['apexcharts']`) |
 | `pageHeaderFile` | swaps the title block for a prebuilt header (`"profile"`, `"uptime"`) |
 
@@ -92,7 +92,7 @@ If a page contains `<div class="page-header">`, `<h2 class="page-title">`, `page
 ## 7. Checklist
 
 - [ ] Layout chosen from the table, not `BaseLayout` plus hand-written chrome
-- [ ] `title`, `description`, `pageMenu` set; no `pageHeader` repeating `title`
+- [ ] `title`, `description` set; no `pageHeader` repeating `title`; the page is in `shared/data/menu.json`
 - [ ] Chrome via named flags, `bodyClass` only for `layout-boxed` / `layout-fluid`
 - [ ] Header extras in the `page-header-actions` slot
 - [ ] `pageLibs` listed for every plugin the page initialises

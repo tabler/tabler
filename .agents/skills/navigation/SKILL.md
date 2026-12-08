@@ -5,8 +5,8 @@ description: >-
   menu in `shared/data/menu.json`, the docs menu in `shared/data/docs.json`,
   and the redirects in `docs/lib/redirects.ts`. Use whenever a page is added,
   renamed, moved or removed in `preview/pages/` or `docs/content/`, whenever a
-  `pageMenu` key does not highlight the right entry, and whenever a docs URL
-  changes. Covers both menu formats, the `pageMenu` key rules and the link
+  preview page does not highlight the right menu entry, and whenever a docs URL
+  changes. Covers both menu formats, how the active entry is found and the link
   gate.
 metadata:
   internal: true
@@ -41,7 +41,11 @@ An object of top-level groups, each with nested `children`:
 | `active`, `disabled`, `right` | force highlight, grey out, push to the right side |
 | `children` | nested entries (a third level is allowed) |
 
-**The `pageMenu` prop is the path of keys, dot-separated**: `base.badges` matches the `badges` child of the `base` group. `NavbarMenu.astro` splits on `.` and highlights by key, so a mismatch between the page prop and the JSON key silently highlights nothing. `menu-sample.json` is a separate, smaller menu used by sample layouts — leave it alone unless the task is about those.
+**The active entry follows from the page's address.** The entry whose `url` is the page (`badges.html` for `preview/pages/badges.astro`) is highlighted; the page says nothing about the menu. `previewMenu()` in `shared/lib/preview-menu.ts` does the lookup for `NavbarMenu.astro`, and throws when two entries share a url.
+
+`pageMenu` is an override for a page the menu does not list under its own address: `pageMenu="extra.settings"` highlights that entry instead. The value is the path of keys, dot-separated. A key the menu does not have fails the render with an error that names the page. The screenshots app uses it on every page, because its pages stand in for preview pages.
+
+`menu-sample.json` is a separate, smaller menu used by sample layouts — leave it alone unless the task is about those.
 
 ## 2. Docs menu — `shared/data/docs.json`
 
@@ -79,13 +83,12 @@ pnpm run check:docs-links
 
 It resolves, from source and without a build: markdown links and `related:` in `docs/content/**/*.mdx`, menu and link URLs in `shared/data/docs.json`, redirect sources and destinations from `docs/lib/redirects.ts`, `href` literals in docs components, `<DocsLink path="…">` and `getDocsUrl('…')` in the demo site, plus asset paths that really render. Anchors are checked against real heading slugs.
 
-It does **not** check `menu.json`: a wrong preview URL or a `pageMenu` key that matches nothing shows up only in the browser. Open the page and confirm the menu entry is highlighted (`astro-dev` skill).
+It does **not** check `menu.json`. That is covered by `shared/lib/preview-menu.test.ts` (`pnpm --dir shared run test`): every url of the preview menu has to be a page under `preview/pages`.
 
 ## 5. Checklist
 
-- [ ] New preview page added to `menu.json` with a `.html` url, and its `pageMenu` prop equals the dot-path of the keys
+- [ ] New preview page added to `menu.json` with a `.html` url; no `pageMenu` on the page
 - [ ] New docs page added to `docs.json` at the right depth, url absolute and extension-free
 - [ ] Renamed or removed docs URL has a 301 in `docs/lib/redirects.ts`
 - [ ] `related:` entries and `<DocsLink path="…">` updated to the new path
 - [ ] `pnpm run check:docs-links` clean
-- [ ] Menu highlighting checked in the browser

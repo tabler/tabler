@@ -50,6 +50,10 @@ _Avoid_: allowlist, ignore list, snapshot
 
 ## Pages
 
+**Preview menu**:
+The navigation of the preview site, from `shared/data/menu.json`. The entry whose url is the page being shown is the active one; a page does not name its own entry.
+_Avoid_: navbar menu, sidebar menu (both render the same Preview menu), nav
+
 **Page library**:
 A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
 _Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
