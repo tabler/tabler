@@ -38,6 +38,16 @@ _Avoid_: bundle (in CSS), source file
 The steps that turn an Entry into the CSS that ships: Sass, the `--tblr-` prefix, vendor prefixes, the right-to-left variant and the minified variant. The build, the checks and the tests all get their CSS from it.
 _Avoid_: CSS build, compile step
 
+## Gates
+
+**Gate**:
+A check that fails the build when it finds a kind of problem nothing else reports, such as a dangling custom property or a name the last release shipped and the build dropped.
+_Avoid_: linter (a Gate reads built output or the whole tree, not one file's style), validator
+
+**Baseline**:
+The list of findings a Gate already knows about, kept in a text file next to it. A finding that is not listed fails the Gate, and so does a listed entry that is no longer found.
+_Avoid_: allowlist, ignore list, snapshot
+
 ## Pages
 
 **Page library**:
