@@ -20,22 +20,18 @@ const stages = [
 
 <ScreenshotLayout title="Segmented circle sparkline in stat cards" columns={2}>
   <div class="row g-3">
-    {
-      stages.map((stage) => (
-        <div class="col-6">
-          <Card>
-            <CardBody>
-              <div class="d-flex align-items-center gap-3">
-                <Sparkline type="circle" values={[stage.value]} max={4} segments={4} color={stage.color} size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel={`${stage.name}, ${stage.value} of 4`} />
-                <div>
-                  <Subheader>{stage.name}</Subheader>
-                  <div class="h1 mb-0">{stage.tasks} tasks</div>
-                </div>
-              </div>
-            </CardBody>
-          </Card>
-        </div>
-      ))
-    }
+    {stages.map((stage) => <div class="col-6">
+      <Card>
+        <CardBody>
+          <div class="d-flex align-items-center gap-3">
+            <Sparkline type="circle" values={[stage.value]} max={4} segments={4} color={stage.color} size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel={`${stage.name}, ${stage.value} of 4`} />
+            <div>
+              <Subheader>{stage.name}</Subheader>
+              <div class="h1 mb-0">{stage.tasks} tasks</div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
   </div>
 </ScreenshotLayout>

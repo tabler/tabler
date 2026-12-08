@@ -296,19 +296,15 @@ const cardsStackColors = ['red', 'green', 'blue']
                 </div>
                 <div class="card-body">
                   <div class="row row-cards">
-                    {
-                      cardsStack.map((name, i) => (
-                        <div class="col-md">
-                          <div class="card">
-                            <div class={`card-status-top bg-${cardsStackColors[i]}`} />
-                            <div class="card-header">
-                              <CardTitle>{name} card</CardTitle>
-                            </div>
-                            <BodyPlaceholder />
-                          </div>
+                    {cardsStack.map((name, i) => <div class="col-md">
+                      <div class="card">
+                        <div class={`card-status-top bg-${cardsStackColors[i]}`} />
+                        <div class="card-header">
+                          <CardTitle>{name} card</CardTitle>
                         </div>
-                      ))
-                    }
+                        <BodyPlaceholder />
+                      </div>
+                    </div>)}
                   </div>
                 </div>
               </div>
@@ -316,16 +312,12 @@ const cardsStackColors = ['red', 'green', 'blue']
 
             <div class="col-12">
               <div class="card-group">
-                {
-                  cardsStack.map((name) => (
-                    <div class="card">
-                      <div class="card-header">
-                        <CardTitle>{name} card</CardTitle>
-                      </div>
-                      <BodyPlaceholder />
-                    </div>
-                  ))
-                }
+                {cardsStack.map((name) => <div class="card">
+                  <div class="card-header">
+                    <CardTitle>{name} card</CardTitle>
+                  </div>
+                  <BodyPlaceholder />
+                </div>)}
               </div>
             </div>
 

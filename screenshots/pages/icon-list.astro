@@ -38,17 +38,15 @@ const checklist = [
             <div class="text-secondary">/ month</div>
           </div>
           <IconList class="mb-4" style="--tblr-list-icon-row-gap: 0.75rem">
-            {
-              plan.map((row) =>
-                row.included ? (
-                  <IconListItem color="green">{row.text}</IconListItem>
-                ) : (
-                  <IconListItem icon="x" class="text-secondary">
-                    {row.text}
-                  </IconListItem>
-                ),
-              )
-            }
+            {plan.map((row) =>
+              row.included ? (
+                <IconListItem color="green">{row.text}</IconListItem>
+              ) : (
+                <IconListItem icon="x" class="text-secondary">
+                  {row.text}
+                </IconListItem>
+              ),
+            )}
           </IconList>
           <a href="#" class="btn btn-primary w-100">Choose Pro</a>
         </CardBody>
@@ -59,16 +57,12 @@ const checklist = [
         <CardBody>
           <CardTitle>Getting started</CardTitle>
           <IconList style="--tblr-list-icon-row-gap: 1.25rem; --tblr-list-icon-size: 1.25rem">
-            {
-              checklist.map((step) => (
-                <IconListItem icon={step.icon} color={step.color}>
-                  <span>
-                    <strong class="d-block">{step.title}</strong>
-                    <span class="d-block text-secondary">{step.text}</span>
-                  </span>
-                </IconListItem>
-              ))
-            }
+            {checklist.map((step) => <IconListItem icon={step.icon} color={step.color}>
+              <span>
+                <strong class="d-block">{step.title}</strong>
+                <span class="d-block text-secondary">{step.text}</span>
+              </span>
+            </IconListItem>)}
           </IconList>
         </CardBody>
       </Card>

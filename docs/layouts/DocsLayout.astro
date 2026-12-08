@@ -6,6 +6,7 @@ import { site } from '@shared/lib/site';
 import Analytics from '@shared/components/Analytics.astro';
 import { resolvePageLibs } from '@shared/lib/page-libs';
 import docs from '@data/docs.json';
+import { docsMenu } from '@shared/lib/docs-menu';
 import Icon from '@ui/Icon.astro';
 import DocsNavbar from '@components/DocsNavbar.astro';
 import DocsMenu from '@components/DocsMenu.astro';
@@ -169,15 +170,7 @@ const sectionNames: Record<string, string> = {
 	'/payments': 'Tabler Payments',
 	'/flags': 'Tabler Flags',
 };
-type MenuNode = { title?: string; url?: string; children?: MenuNode[] };
-const menuTitleByUrl = new Map<string, string>();
-const collectTitles = (nodes: MenuNode[]) => {
-	for (const node of nodes) {
-		if (node.url?.startsWith('/') && node.title) menuTitleByUrl.set(node.url, node.title);
-		if (node.children) collectTitles(node.children);
-	}
-};
-collectTitles(docs.menu as MenuNode[]);
+const menu = docsMenu();
 
 // WebSite schema on the homepage only — lets Google pick the right site name.
 // No SearchAction: docs search is a modal, there is no /search?q= results URL.
@@ -202,7 +195,7 @@ const breadcrumbs = (() => {
 	segments.forEach((segment, index) => {
 		path += `/${segment}`;
 		const isLast = index === segments.length - 1;
-		const name = isLast ? title : (sectionNames[path] ?? menuTitleByUrl.get(path) ?? segment);
+		const name = isLast ? title : (sectionNames[path] ?? menu.titleOf(path) ?? segment);
 		items.push({ name, path });
 	});
 	return items;
@@ -229,7 +222,7 @@ const docsLinks = docs.links as DocsLink[];
 const relatedPages = await Promise.all(
 	related.map(
 		async (url) =>
-			(await getDocsPage(url)) ?? { url, title: menuTitleByUrl.get(url) ?? url, description: '', order: 0 },
+			(await getDocsPage(url)) ?? { url, title: menu.titleOf(url) ?? url, description: '', order: 0 },
 	),
 );
 ---

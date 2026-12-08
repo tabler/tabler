@@ -45,26 +45,20 @@ const rows = people.slice(offset, offset + limit).map((person, idx) => {
     <CardTitle>{title}</CardTitle>
   </div>
   <ListGroup flush hoverable={hoverable} selectable={checkbox}>
-    {
-      rows.map((row) => (
-        <ListGroupItem active={!checkbox && row.checked} showActions={row.checked}>
-          <Fragment slot="media">
-            {checkbox ? <input type="checkbox" class="form-check-input list-group-selectable-check m-0" checked={row.checked} aria-label={`Select ${row.person.full_name}`} /> : <span class={`badge${row.color !== 'x' ? ` bg-${row.color}` : ''}`} />}
-            <a href="#" class="ms-3" tabindex="-1" aria-hidden="true">
-              <Avatar person={row.person} />
-            </a>
-          </Fragment>
-          <a href="#" class="list-group-item-title">
-            {row.person.full_name}
-          </a>
-          <div class="list-group-item-description">{row.description}</div>
-          {hoverable && (
-            <a href="#" slot="actions" aria-label={row.checked ? 'Remove from favorites' : 'Add to favorites'}>
-              <Icon name="star" class={row.starColor} />
-            </a>
-          )}
-        </ListGroupItem>
-      ))
-    }
+    {rows.map((row) => <ListGroupItem active={!checkbox && row.checked} showActions={row.checked}>
+      <Fragment slot="media">
+        {checkbox ? <input type="checkbox" class="form-check-input list-group-selectable-check m-0" checked={row.checked} aria-label={`Select ${row.person.full_name}`} /> : <span class={`badge${row.color !== 'x' ? ` bg-${row.color}` : ''}`} />}
+        <a href="#" class="ms-3" tabindex="-1" aria-hidden="true">
+          <Avatar person={row.person} />
+        </a>
+      </Fragment>
+      <a href="#" class="list-group-item-title">
+        {row.person.full_name}
+      </a>
+      <div class="list-group-item-description">{row.description}</div>
+      {hoverable && <a href="#" slot="actions" aria-label={row.checked ? 'Remove from favorites' : 'Add to favorites'}>
+        <Icon name="star" class={row.starColor} />
+      </a>}
+    </ListGroupItem>)}
   </ListGroup>
 </div>
