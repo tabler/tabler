@@ -1,22 +1,17 @@
 ---
 title: Status
-summary: A status is a small colored label that shows the state of an element in limited space.
-description: Show the state of an element with a small status label. Add colors, dots, and animations.
+summary: A status dot or indicator is a small colored marker that shows the state of an element in limited space.
+description: Show the state of an element with a colored status dot or indicator. Add colors and animations, or put a dot in a badge for a status label.
 related: [/ui/components/badge]
 source: core/scss/ui/_status.scss
-css-vars: status
+css-vars: status-dot
 classnames:
   component:
-    - class: status
-      desc: Container element, a label with a marker
-  part:
     - class: status-dot
-      desc: Small dot marker
+      desc: Small dot marker, on its own or inside a badge
     - class: status-indicator
       desc: Larger marker, usually on its own
-  style:
-    - class: status-lite
-      desc: Transparent background, keeps only the marker and the text
+  part:
     - class: status-indicator-circle
       desc: Solid circle inside the indicator
   behavior:
@@ -26,86 +21,26 @@ classnames:
       desc: Pulsing indicator
   color:
     - class: status-{color}
-      desc: Any base color, for example status-green or status-danger
+      desc: Any base color for a dot or an indicator, for example status-green or status-danger
 ---
 import Example from '@components/Example.astro';
 
-## Default markup
+## Status label
 
-Use the default status to show the state of a component or page. See [Colors](/ui/base/colors) for the full list of colors.
-
-<Example centered>
-<span class="status status-blue">Blue</span>
-<span class="status status-azure">Azure</span>
-<span class="status status-indigo">Indigo</span>
-<span class="status status-purple">Purple</span>
-<span class="status status-pink">Pink</span>
-<span class="status status-red">Red</span>
-<span class="status status-orange">Orange</span>
-<span class="status status-yellow">Yellow</span>
-<span class="status status-lime">Lime</span>
-<span class="status status-green">Green</span>
-<span class="status status-teal">Teal</span>
-<span class="status status-cyan">Cyan</span>
-</Example>
-
-
-## Status with dot
-
-Put a `.status-dot` element inside the `.status` element to add a dot.
+A status label is a pill [badge](/ui/components/badge#status-badges) with a status dot inside. The `.status` and `.status-lite` classes are deprecated: they still work, but new markup should use the badge classes.
 
 <Example centered>
-<span class="status status-blue"> <span class="status-dot"></span> Blue </span>
-<span class="status status-azure"> <span class="status-dot"></span> Azure </span>
-<span class="status status-indigo"> <span class="status-dot"></span> Indigo </span>
-<span class="status status-purple"> <span class="status-dot"></span> Purple </span>
-<span class="status status-pink"> <span class="status-dot"></span> Pink </span>
-<span class="status status-red"> <span class="status-dot"></span> Red </span>
-<span class="status status-orange"> <span class="status-dot"></span> Orange </span>
-<span class="status status-yellow"> <span class="status-dot"></span> Yellow </span>
-<span class="status status-lime"> <span class="status-dot"></span> Lime </span>
-<span class="status status-green"> <span class="status-dot"></span> Green </span>
-<span class="status status-teal"> <span class="status-dot"></span> Teal </span>
-<span class="status status-cyan"> <span class="status-dot"></span> Cyan </span>
+<div class="badge-list">
+<span class="badge badge-pill badge-lg bg-green-lt"><span class="status-dot"></span>Active</span>
+<span class="badge badge-pill badge-lg bg-yellow-lt"><span class="status-dot status-dot-animated"></span>Pending</span>
+<span class="badge badge-pill badge-lg badge-lite"><span class="status-dot status-red"></span>Offline</span>
+</div>
 </Example>
 
-### Animated dot
-
-Add the `.status-dot-animated` class to the `.status-dot` element to make the dot pulse.
-
-<Example centered>
-<span class="status status-blue"> <span class="status-dot status-dot-animated"></span> Blue </span>
-<span class="status status-azure"> <span class="status-dot status-dot-animated"></span> Azure </span>
-<span class="status status-indigo"> <span class="status-dot status-dot-animated"></span> Indigo </span>
-<span class="status status-purple"> <span class="status-dot status-dot-animated"></span> Purple </span>
-<span class="status status-pink"> <span class="status-dot status-dot-animated"></span> Pink </span>
-<span class="status status-red"> <span class="status-dot status-dot-animated"></span> Red </span>
-<span class="status status-orange"> <span class="status-dot status-dot-animated"></span> Orange </span>
-<span class="status status-yellow"> <span class="status-dot status-dot-animated"></span> Yellow </span>
-<span class="status status-lime"> <span class="status-dot status-dot-animated"></span> Lime </span>
-<span class="status status-green"> <span class="status-dot status-dot-animated"></span> Green </span>
-<span class="status status-teal"> <span class="status-dot status-dot-animated"></span> Teal </span>
-<span class="status status-cyan"> <span class="status-dot status-dot-animated"></span> Cyan </span>
-</Example>
-
-## Lite status
-
-Add the `.status-lite` class to the `.status` element for a quieter status with a transparent background.
-
-<Example centered>
-<span class="status status-blue status-lite"> <span class="status-dot"></span> Blue </span>
-<span class="status status-azure status-lite"> <span class="status-dot"></span> Azure </span>
-<span class="status status-indigo status-lite"> <span class="status-dot"></span> Indigo </span>
-<span class="status status-purple status-lite"> <span class="status-dot"></span> Purple </span>
-<span class="status status-pink status-lite"> <span class="status-dot"></span> Pink </span>
-<span class="status status-red status-lite"> <span class="status-dot"></span> Red </span>
-<span class="status status-orange status-lite"> <span class="status-dot"></span> Orange </span>
-<span class="status status-yellow status-lite"> <span class="status-dot"></span> Yellow </span>
-<span class="status status-lime status-lite"> <span class="status-dot"></span> Lime </span>
-<span class="status status-green status-lite"> <span class="status-dot"></span> Green </span>
-<span class="status status-teal status-lite"> <span class="status-dot"></span> Teal </span>
-<span class="status status-cyan status-lite"> <span class="status-dot"></span> Cyan </span>
-</Example>
+| Old markup | New markup |
+| --- | --- |
+| `<span class="status status-green">` | `<span class="badge badge-pill badge-lg bg-green-lt">` |
+| `<span class="status status-green status-lite">` | `<span class="badge badge-pill badge-lg badge-lite">` with `.status-green` on the dot |
 
 ## Status dots
 

@@ -21,6 +21,8 @@ classnames:
   style:
     - class: badge-outline
       desc: Transparent fill with a colored border
+    - class: badge-lite
+      desc: Transparent fill with a neutral border and body text color, for a label with a colored status dot
   modifier:
     - class: badge-pill
       desc: Fully rounded ends
@@ -198,6 +200,40 @@ Use `.badge-outline` for a badge with a border and no fill. Add a `text-*` class
 <BadgeList>
   {colors.map(([name]) => (
   <span class={`badge badge-outline text-${name}`}>{name}</span>
+  ))}
+</BadgeList>
+</Example>
+
+## Status badges
+
+Put a [status dot](/ui/components/status) inside a pill badge to show the state of an item, for example in a table or a card header. The dot takes the badge's text color. Use `.badge-lg` to match the size of the old `.status` label.
+
+<Example centered>
+<BadgeList>
+  {colors.map(([key, val]) => (
+  <span class={`badge badge-pill badge-lg bg-${key}-lt`}><span class="status-dot"></span>{val.title}</span>
+  ))}
+</BadgeList>
+</Example>
+
+Add `.status-dot-animated` to the dot to make it pulse, for a live state.
+
+<Example centered>
+<BadgeList>
+  {colors.map(([key, val]) => (
+  <span class={`badge badge-pill badge-lg bg-${key}-lt`}><span class="status-dot status-dot-animated"></span>{val.title}</span>
+  ))}
+</BadgeList>
+</Example>
+
+### Lite status badges
+
+For a quieter label, use `.badge-lite` and give only the dot a color with a `.status-{color}` class.
+
+<Example centered>
+<BadgeList>
+  {colors.map(([key, val]) => (
+  <span class="badge badge-pill badge-lg badge-lite"><span class={`status-dot status-${key}`}></span>{val.title}</span>
   ))}
 </BadgeList>
 </Example>
