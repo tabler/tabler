@@ -42,6 +42,16 @@ _Avoid_: bundle (in CSS), source file
 The steps that turn an Entry into the CSS that ships: Sass, the `--tblr-` prefix, vendor prefixes, the right-to-left variant and the minified variant. The build, the checks and the tests all get their CSS from it.
 _Avoid_: CSS build, compile step
 
+## JavaScript build
+
+**Bundle**:
+A JavaScript file `@tabler/core` ships in `dist/js`, built from one entry file under `core/js`. Each Bundle comes in four variants: UMD and ES module, each also minified.
+_Avoid_: bundle for a stylesheet (that is an Entry), package, chunk
+
+**Bundle manifest**:
+The list of Bundles and Entries the package ships, in `core/bundles.json`. The build, the size budget, the SRI hashes and the CDN tags in the docs all read it.
+_Avoid_: bundle list, build config
+
 ## Gates
 
 **Gate**:
@@ -53,6 +63,10 @@ The list of findings a Gate already knows about, kept in a text file next to it.
 _Avoid_: allowlist, ignore list, snapshot
 
 ## Pages
+
+**Class reference**:
+The list of classes a component ships, written by hand in the `classnames` front matter of its docs page and shown as a table at the end of the page. A Gate compares it with the stylesheets.
+_Avoid_: class list, class table, API reference
 
 **Page library**:
 A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.

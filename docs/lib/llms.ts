@@ -24,7 +24,7 @@ import { callouts } from '@components/callouts/index.ts'
 import { docsMenu } from '@shared/lib/docs-menu'
 import packageManagers from '@data/package-managers.json'
 import payments from '@data/payments.json'
-import { cdnCssTag, cdnJsTag, cdnPackageSnippet, cdnPluginSnippet, cdnThemeJsTag } from './cdn-snippets.ts'
+import { cdnCssTag, cdnJsTag, cdnPackageSnippet, cdnPluginSnippet, cdnThemeJsTag } from '@shared/lib/cdn-snippets.ts'
 
 // Lazy raw imports, same as CodeDocs.astro — node:fs paths break once this is
 // bundled into dist/.prerender.
