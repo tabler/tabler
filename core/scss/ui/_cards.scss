@@ -540,7 +540,7 @@
   }
 
   .card-body + & {
-    border-top: var(--border-width) var(--border-style) var(--table-border-color);
+    border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
   }
 }
 
@@ -603,7 +603,7 @@ Card chart
   --card-avatar-ring-width: #{$card-avatar-ring-width};
   margin-inline-start: auto;
   margin-inline-end: auto;
-  margin-top: calc(-1 * calc(var(--avatar-size) * 0.5));
+  margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
   box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
 }
 
