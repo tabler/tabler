@@ -4,8 +4,7 @@
 // Development uses the unminified assets; production additionally emits the SEO metadata.
 import { site } from '@shared/lib/site';
 import Analytics from '@shared/components/Analytics.astro';
-import { isExternal } from '@shared/lib/url';
-import libs from '@tabler/core/libs.json';
+import { resolvePageLibs } from '@shared/lib/page-libs';
 import docs from '@data/docs.json';
 import Icon from '@ui/Icon.astro';
 import DocsNavbar from '@components/DocsNavbar.astro';
@@ -86,11 +85,6 @@ const {
 	markdownUrl,
 } = Astro.props;
 
-// Always-on plugin styles. Heavy demo-only sheets (flags, payments, socials)
-// are opt-in per page via the `css-plugins` frontmatter key; marketing is not
-// used by any docs page.
-const basePlugins = ['themes', 'vendors'];
-const pagePlugins = [...basePlugins, ...cssPlugins.filter((plugin) => !basePlugins.includes(plugin))];
 const environment = process.env.NODE_ENV || 'production';
 const min = environment === 'development' ? '' : '.min';
 const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA ?? site.version).slice(0, 8);
@@ -145,25 +139,18 @@ const relative = depth === 0 ? '.' : '../'.repeat(depth).slice(0, -1);
 const editFilePath =
 	editPath ?? (docsUrl === '/' ? 'docs/content/index.mdx' : `docs/content${docsUrl.replace(/\/$/, '')}.mdx`);
 
-// docs-libs for this page. In dev, file names stay unchanged
-// (e.g. dist/plyr.min.js keeps .min).
-type Lib = { npm?: string; js?: string[]; css?: string[]; module?: { file: string; global: string }; addon?: string; maps?: string[] };
-const libEntries = Object.entries(libs as Record<string, Lib>);
-const libUrl = (lib: Lib, file: string) =>
-	isExternal(file)
-		? file
-		: asset(`/dist/libs/${lib.npm}/${file}`);
-const docsLibCss = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.css ?? []).map((file) => libUrl(lib, file)));
-const docsLibAddons = libEntries.filter(([name]) => docsLibs.includes(name)).flatMap(([, lib]) => (lib.addon ? [lib.addon] : []));
-const docsLibModules = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libUrl(lib, lib.module.file)}'; window.${lib.module.global} = lib`] : []));
-const docsLibMaps = libEntries.filter(([name]) => docsLibs.includes(name)).flatMap(([, lib]) => lib.maps ?? []);
-const docsLibJs = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.js ?? []).map((file) => libUrl(lib, file)));
+// docs-libs for this page. Library file names stay unchanged in dev
+// (e.g. dist/plyr.min.js keeps .min). `themes` and `vendors` load on every
+// page; the heavy demo-only sheets (flags, payments, socials) are opt-in per
+// page via the `css-plugins` frontmatter key.
+const pageLibs = resolvePageLibs({
+	layout: 'DocsLayout',
+	libs: docsLibs,
+	cssPlugins,
+	alwaysCssPlugins: ['themes', 'vendors'],
+	minified: min !== '',
+	url: (path) => asset(`/${path}`),
+});
 
 const opencollectiveUrl = 'https://opencollective.com/tabler';
 const xUrl = 'https://x.com/tabler_io';
@@ -304,17 +291,17 @@ const relatedPages = await Promise.all(
 		<!-- END GLOBAL MANDATORY STYLES -->
 
 		{
-			docsLibCss.length > 0 && (
+			pageLibs.libCss.length > 0 && (
 				<Fragment>
 					<Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
-					{docsLibCss.map((href) => <link href={href} rel="stylesheet" />)}
+					{pageLibs.libCss.map((href) => <link href={href} rel="stylesheet" />)}
 					<Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
 				</Fragment>
 			)
 		}
 
 		<!-- BEGIN PLUGINS STYLES -->
-		{pagePlugins.map((plugin) => <link href={asset(`/dist/css/tabler-${plugin}${min}.css`)} rel="stylesheet" />)}
+		{pageLibs.pluginCss.map((href) => <link href={href} rel="stylesheet" />)}
 		<!-- END PLUGINS STYLES -->
 
 		<!-- BEGIN DOCS STYLES -->
@@ -522,21 +509,21 @@ const relatedPages = await Promise.all(
 		<!-- END PAGE BODY -->
 
 		{
-			docsLibJs.length > 0 && (
+			pageLibs.libJs.length > 0 && (
 				<Fragment>
 					<Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-					{docsLibJs.map((src) => <script is:inline src={src} />)}
+					{pageLibs.libJs.map((src) => <script is:inline src={src} />)}
 					<Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
 				</Fragment>
 			)
 		}
-		{docsLibModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
+		{pageLibs.libModules.map((lib) => <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />)}
 
 
 		<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
 		<script is:inline src={asset(`/dist/js/tabler${min}.js`)} defer></script>
-		{docsLibAddons.map((addon) => <script is:inline src={asset(`/dist/js/${addon}${min}.js`)} defer />)}
-		{docsLibMaps.map((map) => <script is:inline src={asset(`/dist/js/maps/${map}${min}.js`)} defer />)}
+		{pageLibs.addons.map((src) => <script is:inline src={src} defer />)}
+		{pageLibs.maps.map((src) => <script is:inline src={src} defer />)}
 		<!-- END GLOBAL MANDATORY SCRIPTS -->
 
 		<PageScripts />

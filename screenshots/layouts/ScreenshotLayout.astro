@@ -10,7 +10,7 @@
 // stored/localStorage state.
 import Logo from '@shared/components/navbar/Logo.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
-import libs from '@tabler/core/libs.json'
+import { resolvePageLibs } from '@shared/lib/page-libs'
 
 interface Props {
   title: string
@@ -32,11 +32,6 @@ interface Props {
 
 const { title, rtl = false, showLogo = true, columns, zoom = 1, pageLibs = [], cssPlugins = [], class: className } = Astro.props
 
-// tabler-vendors.css carries the third-party styling (the ApexCharts tokens
-// among them, which is what themes a chart's labels, grid and legend for the
-// color mode). A page that pulls a lib in needs it, so it is added rather than
-// left to every page to remember — the preview loads it on every page.
-const stylePlugins = [...new Set([...(pageLibs.length > 0 ? ['vendors'] : []), ...cssPlugins])]
 const targetStyle = [columns && `max-width: ${columns * 310}px`, `zoom: ${zoom}`].filter(Boolean).join('; ')
 const rtlSuffix = rtl ? '.rtl' : ''
 // core/dist only has .min. files after a full `pnpm build`; `astro dev` (this
@@ -45,15 +40,15 @@ const rtlSuffix = rtl ? '.rtl' : ''
 // build instead of hardcoding one variant.
 const min = import.meta.env.DEV ? '' : '.min'
 
-type Lib = { npm?: string; js?: string[]; css?: string[]; module?: { file: string; global: string }; addon?: string; maps?: string[] }
-const pageLibEntries = Object.entries(libs as Record<string, Lib>).filter(([name]) => pageLibs.includes(name))
-const libHref = (lib: Lib, file: string) => `/dist/libs/${lib.npm}/${file}`
-const libCssFiles = pageLibEntries.flatMap(([, lib]) => (lib.css ?? []).map((file) => libHref(lib, file)))
-const libMaps = pageLibEntries.flatMap(([, lib]) => lib.maps ?? [])
-const libJsFiles = pageLibEntries.flatMap(([, lib]) => (lib.js ?? []).map((file) => libHref(lib, file)))
-// ES-module-only libraries: imported in a module script and exposed as a global (see BaseLayout)
-const libAddons = pageLibEntries.flatMap(([, lib]) => (lib.addon ? [lib.addon] : []))
-const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libHref(lib, lib.module.file)}'; window.${lib.module.global} = lib`] : []))
+const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
+  layout: 'ScreenshotLayout',
+  libs: pageLibs,
+  cssPlugins,
+  alwaysCssPlugins: [],
+  minified: min !== '',
+  rtl,
+  url: (path) => `/${path}`,
+})
 ---
 
 <!doctype html>
@@ -67,11 +62,11 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
     <link rel="icon" href="./favicon-dev.ico" type="image/x-icon" />
 
     {/* Library styles first, so the Tabler overrides in tabler-vendors.css win (same order as BaseLayout) */}
-    {libCssFiles.map((href) => <link href={href} rel="stylesheet" />)}
+    {libCss.map((href) => <link href={href} rel="stylesheet" />)}
 
     <link href={`./dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
 
-    {stylePlugins.map((plugin) => <link href={`./dist/css/tabler-${plugin}${rtlSuffix}${min}.css`} rel="stylesheet" />)}
+    {pluginCss.map((href) => <link href={href} rel="stylesheet" />)}
 
     <!-- Inter for the captures: Tabler ships system font stacks (no web font),
     and the body's cv03/cv04/cv11 feature settings were tuned for Inter, so the
@@ -182,11 +177,11 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
       </nav>
     </div>
 
-    {libJsFiles.map((src) => <script is:inline src={src} defer />)}
-    {libModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
+    {libJs.map((src) => <script is:inline src={src} defer />)}
+    {libModules.map((lib) => <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />)}
     <script is:inline src={`/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => <script is:inline src={`/dist/js/${addon}${min}.js`} defer />)}
-    {libMaps.map((map) => <script is:inline src={`/dist/js/maps/${map}.js`} defer />)}
+    {addons.map((src) => <script is:inline src={src} defer />)}
+    {maps.map((src) => <script is:inline src={src} defer />)}
 
     <!-- components that render via CaptureScript (e.g. Chart) queue their init script
     into shared/lib/page-scripts instead of inlining it where used; this drains it. -->

@@ -37,3 +37,9 @@ _Avoid_: bundle (in CSS), source file
 **Stylesheet pipeline**:
 The steps that turn an Entry into the CSS that ships: Sass, the `--tblr-` prefix, vendor prefixes, the right-to-left variant and the minified variant. The build, the checks and the tests all get their CSS from it.
 _Avoid_: CSS build, compile step
+
+## Pages
+
+**Page library**:
+A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
+_Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
