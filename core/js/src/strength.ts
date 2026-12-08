@@ -11,6 +11,7 @@ import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement } from './bootstrap/util/index'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type StrengthLevel = 'weak' | 'fair' | 'good' | 'strong'
 
@@ -40,7 +41,7 @@ const EVENT_CHANGE = `change${EVENT_KEY}`
 
 const CLASS_NAME_ACTIVE = 'active'
 
-const SELECTOR_DATA_STRENGTH = `[data-bs-${NAME}], [data-tblr-${NAME}]`
+const SELECTOR_DATA_STRENGTH = Manipulator.dataSelector(NAME)
 const SELECTOR_SEGMENT = `.${NAME}-segment`
 const SELECTOR_TEXT = `.${NAME}-text`
 const SELECTOR_PASSWORD = 'input[type="password"]'

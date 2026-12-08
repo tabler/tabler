@@ -11,6 +11,7 @@ import { registerPlugin } from './bootstrap/util/component-functions'
 import Combobox from './combobox'
 import { countryOfDial, formatNumber, formatOfCountry, KEEP_ZERO, PHONE_COUNTRIES, TRUNK_ZERO } from './phone-countries'
 import type { PhoneCountry } from './phone-countries'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   autoDetect: boolean
@@ -37,7 +38,7 @@ const EVENT_KEY = `.${DATA_KEY}`
 
 const EVENT_COUNTRY_CHANGE = `countrychange${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="phone-input"], [data-tblr-toggle="phone-input"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'phone-input')
 
 const MAX_DIAL_LENGTH = 4
 const MIN_DIGITS = 4

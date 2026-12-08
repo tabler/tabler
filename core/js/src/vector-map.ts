@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
+import Manipulator from './bootstrap/dom/manipulator'
 
 export type VectorMapRegion = {
   name: string
@@ -153,7 +154,7 @@ const ICON_ZOOM_OUT = 'M5 12h14'
 const LINE_CURVE = 0.2
 const RADIANS = Math.PI / 180
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 // Declared on `.vector-map-region` in scss/ui/_vector-map.scss, where it gets
 // the `--tblr-` prefix at build time.

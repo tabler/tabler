@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type SparklineType = 'line' | 'bar' | 'circle' | 'tristate'
 type SparklineFill = 'none' | 'auto'
@@ -53,7 +54,7 @@ const EVENT_UPDATED = `updated${EVENT_KEY}`
 const CLASS_NAME_SVG = 'sparkline-svg'
 const CLASS_NAME_LABEL = 'sparkline-label'
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 // Custom properties are declared on `.sparkline` in scss/ui/_sparkline.scss and
 // get the `--tblr-` prefix at build time.
@@ -264,8 +265,7 @@ class Sparkline extends BaseComponent {
   // Public
   update(values: SparklineValuesInput): void {
     const serialized = Array.isArray(values) ? values.join(',') : String(values)
-    const attribute = this._element.hasAttribute('data-tblr-values') ? 'data-tblr-values' : 'data-bs-values'
-    this._element.setAttribute(attribute, serialized)
+    Manipulator.setDataAttribute(this._element, 'values', serialized)
 
     // The attribute is now the source of truth for the values.
     delete this._userConfig.values
