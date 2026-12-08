@@ -1027,4 +1027,4 @@ registerPlugin(Colorpicker, {
 // js-docs-end colorpicker-init
 
 export default Colorpicker
-export type { ComponentConfig as ColorpickerConfig, ChangeEventArgs as ColorpickerChangeEventArgs, Labels as ColorpickerLabels }
+export type { ComponentConfig as ColorpickerConfig, ComponentConfigInput as ColorpickerConfigInput, ChangeEventArgs as ColorpickerChangeEventArgs, Labels as ColorpickerLabels }

@@ -3,12 +3,13 @@
  * `@tabler/core` uses it. Nothing here runs: the file only has to compile.
  *
  * It is compiled twice. `pnpm run type-check` resolves `@tabler/core` to the
- * sources, and `pnpm run test:types` resolves it to the declarations in
- * `dist/types`, so a declaration that is emitted wrong fails the second run.
+ * sources. `pnpm run test:types` resolves it the way a project does, through
+ * `exports` in `package.json` to the declarations in `dist/types`, so a wrong
+ * declaration or a wrong `exports` entry fails the second run.
  */
 
-import { Combobox, Datepicker, Dropdown, Modal, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
-import type { BootstrapEvent, CarouselConfigInput, ComboboxConfigInput, DatepickerConfig, ModalConfig, ModalConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
+import { Colorpicker, Combobox, Datepicker, Dropdown, Modal, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
+import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, ModalConfig, ModalConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 const expectType = <Expected>(value: Expected): Expected => value
@@ -25,13 +26,14 @@ const element = document.createElement('div')
 const modal = expectExact<Modal>()(Modal.getOrCreateInstance(element))
 expectExact<Tab | null>()(Tab.getInstance(element))
 expectExact<Combobox>()(Combobox.getOrCreateInstance(element))
+expectExact<Colorpicker>()(Colorpicker.getOrCreateInstance(element))
 expectExact<Dropdown>()(bootstrap.Dropdown.getOrCreateInstance(element))
 
 // @ts-expect-error a Modal is typed as a Modal, not as the base class
 expectExact<{ dispose(): void }>()(Modal.getOrCreateInstance(element))
 
-// @ts-expect-error a Modal is not a Tab
-expectType<Tab>(Modal.getOrCreateInstance(element))
+// @ts-expect-error a Modal is not a Tooltip
+expectType<Tooltip>(Modal.getOrCreateInstance(element))
 
 // Public methods are callable without a cast
 void modal.show()
@@ -47,6 +49,7 @@ new Modal('#modal')
 new Toast(element, { delay: 1000 } satisfies ToastConfigInput)
 new Tooltip(element, { title: 'Hello', placement: 'top' } satisfies TooltipConfigInput)
 new Combobox(element, {} satisfies ComboboxConfigInput)
+new Colorpicker(element, {} satisfies ColorpickerConfigInput)
 new Datepicker(element)
 
 // @ts-expect-error `keyboard` is a boolean
@@ -57,6 +60,7 @@ assert<Equal<ModalConfig['keyboard'], boolean>>()
 assert<Equal<Required<CarouselConfigInput>['wrap'], boolean>>()
 expectType<keyof TooltipConfig>('placement')
 expectType<keyof DatepickerConfig>('dateMin')
+expectType<keyof ColorpickerConfig>('swatches')
 
 // Static members
 expectType<string>(Modal.NAME)
