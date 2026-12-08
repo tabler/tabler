@@ -652,7 +652,6 @@ registerPlugin(MapView, {
       // map its `data-bs-target` points at.
       event: EVENT_CLICK_DATA_API,
       selector: SELECTOR_ACTION,
-      preventDefault: 'never',
       targets: (trigger) => SelectorEngine.getElementFromSelector(trigger) ?? trigger.closest<HTMLElement>(SELECTOR_DATA_TOGGLE),
       action: ({ trigger, target }) => {
         const view = target && MapView.getInstance(target)

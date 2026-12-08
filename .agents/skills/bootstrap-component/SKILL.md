@@ -88,7 +88,6 @@ In this order:
       {
         event: EVENT_CLICK_DATA_API,
         selector: SELECTOR_DATA_TOGGLE,
-        skipDisabled: true,
         targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
         action: ({ trigger, target }) => void Name.getOrCreateInstance(target!).toggle(trigger),
       },
@@ -96,9 +95,9 @@ In this order:
   })
   ```
 
-  `registerTrigger` in `./util/component-functions` adds the delegated listener on `document` and runs the same steps for every Trigger, in this order: `when` (a false stops everything and keeps the default action), `preventDefault` (`link` by default: only for `A/AREA`), `skipDisabled`, `targets` (a function; without it the Trigger acts on itself, and a `null` from it stops everything), `action`. The component writes only the `action`: `getOrCreateInstance` with whatever config it reads from the trigger, then the method.
+  `registerTrigger` in `./util/component-functions` adds the delegated listener on `document` and runs the same steps for every Trigger, in this order: `when` (a false stops everything and keeps the default action), `preventDefault` (`link` by default: only for `A/AREA`; `always` where a `<button>` in a form must not submit), the disabled guard (a disabled Trigger does nothing, for every Trigger), `targets` (a function; without it the Trigger acts on itself, and a `null` from it stops everything), `action`. The component writes only the `action`: `getOrCreateInstance` with whatever config it reads from the trigger, then the method.
 - Two shorthands declare a Trigger through the same path:
-  - `eventActionOnPlugin(Component, 'click', SELECTOR_DATA_TOGGLE, 'toggle')` for a `data-bs-toggle` — resolves the targets (`data-bs-target` / `href`, or the trigger itself), skips `.disabled` / `:disabled`, prevents the default on `A/AREA`, and calls the method on `getOrCreateInstance` of every target. An optional
+  - `eventActionOnPlugin(Component, 'click', SELECTOR_DATA_TOGGLE, 'toggle')` for a `data-bs-toggle` — resolves the targets (`data-bs-target` / `href`, or the trigger itself), prevents the default on `A/AREA`, and calls the method on `getOrCreateInstance` of every target. An optional
     fifth argument receives `{ targets, event, instances }`.
   - `enableDismissTrigger(Component, 'close')` for a `data-bs-dismiss`.
 - Do not write `EventHandler.on(document, ...)` or `document.addEventListener` for a Trigger. `triggers.spec.ts` walks `getTriggers()` and checks every declared Trigger (both attribute spellings, the link guard, the disabled guard); a hand-wired one is invisible to it.

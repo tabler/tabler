@@ -274,7 +274,6 @@ registerPlugin(Tab, {
     {
       event: EVENT_CLICK_DATA_API,
       selector: SELECTOR_DATA_TOGGLE,
-      skipDisabled: true,
       action: ({ trigger }) => void Tab.getOrCreateInstance(trigger).show(),
     },
   ],

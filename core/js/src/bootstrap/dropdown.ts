@@ -456,7 +456,8 @@ registerPlugin(Dropdown, {
   triggers: [
     {
       event: EVENT_CLICK_DATA_API,
-      selector: SELECTOR_DATA_TOGGLE,
+      // Without the `:not(.disabled)` of SELECTOR_DATA_TOGGLE: a disabled link must not navigate either.
+      selector: Manipulator.dataSelector('toggle', 'dropdown'),
       preventDefault: 'always',
       action: ({ trigger }) => void Dropdown.getOrCreateInstance(trigger).toggle(),
     },

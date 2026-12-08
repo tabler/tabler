@@ -87,23 +87,22 @@ describe('Triggers', () => {
     expect(context.target).toBe(context.targets[0] ?? null)
   })
 
-  const preventing = triggers.filter((trigger) => typeof trigger.preventDefault !== 'function' && !trigger.event.startsWith('focusin'))
-  it.each(preventing.map((trigger) => [label(trigger), trigger] as const))('%s keeps a link from navigating, unless it says `never`', (_, trigger) => {
+  const clicked = triggers.filter((trigger) => !trigger.event.startsWith('focusin'))
+  it.each(clicked.map((trigger) => [label(trigger), trigger] as const))('%s keeps a link from navigating', (_, trigger) => {
     spyOnAction(trigger)
     const event = fire(trigger, sample(trigger))
 
-    expect(event.defaultPrevented).toBe((trigger.preventDefault ?? 'link') !== 'never')
+    expect(event.defaultPrevented).toBe(true)
   })
 
-  it.each(triggers.map((trigger) => [label(trigger), trigger] as const))('%s does nothing when disabled, if it says `skipDisabled`', (_, trigger) => {
+  it.each(clicked.map((trigger) => [label(trigger), trigger] as const))('%s does nothing when disabled, and the link still does not navigate', (_, trigger) => {
     const action = spyOnAction(trigger)
     const element = sample(trigger)
     element.classList.add('disabled')
-    // Some selectors leave a disabled element out themselves.
-    const reached = element.matches(trigger.selector)
-    fire(trigger, element)
+    const event = fire(trigger, element)
 
-    expect(action).toHaveBeenCalledTimes(reached && !trigger.skipDisabled ? 1 : 0)
+    expect(action).not.toHaveBeenCalled()
+    expect(event.defaultPrevented).toBe(true)
   })
 
   const pointing = triggers.filter((trigger) => trigger.targets && !trigger.when)

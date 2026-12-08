@@ -59,10 +59,10 @@ type TriggerTargets = (trigger: HTMLElement) => HTMLElement | null | HTMLElement
 
 /**
  * - `link`: when the trigger is an `<a>` or `<area>`, so it does not navigate
- * - `always`, `never`
+ * - `always`: also for a `<button>` in a form, so it does not submit
  * - a function, for anything else
  */
-type TriggerPreventDefault = 'link' | 'always' | 'never' | ((trigger: HTMLElement, event: Event) => boolean)
+type TriggerPreventDefault = 'link' | 'always' | ((trigger: HTMLElement, event: Event) => boolean)
 
 interface TriggerOptions {
   /** The event, with its namespace: `click.bs.modal.data-api` */
@@ -73,8 +73,6 @@ interface TriggerOptions {
   when?: (trigger: HTMLElement, event: Event) => boolean
   /** Default `link`. */
   preventDefault?: TriggerPreventDefault
-  /** Do nothing for a trigger that is disabled. The default action is still prevented. Default false. */
-  skipDisabled?: boolean
   targets?: TriggerTargets
   /** What the trigger does. Creating the instance is up to the plugin. */
   action: (context: TriggerContext) => void
@@ -93,15 +91,16 @@ const isLink = (element: HTMLElement): boolean => ['A', 'AREA'].includes(element
  * Declares a trigger of a plugin: an element whose event creates or drives an
  * instance somewhere. One delegated listener on `document` serves every
  * trigger on the page, also those added later. The steps are the same for all
- * of them and happen here, in this order: `when`, `preventDefault`,
- * `skipDisabled`, `targets`, `action`.
+ * of them and happen here, in this order: `when`, `preventDefault`, the
+ * disabled guard, `targets`, `action`. A disabled trigger does nothing, but
+ * its default action is still prevented.
  */
 const registerTrigger = (Plugin: PluginComponent, options: TriggerOptions): void => {
   const trigger: Trigger = { Plugin, ...options }
   triggers.push(trigger)
 
   EventHandler.on(document, trigger.event, trigger.selector, function (this: HTMLElement, event: Event) {
-    const { when, preventDefault = 'link', skipDisabled = false } = trigger
+    const { when, preventDefault = 'link' } = trigger
 
     if (when && !when(this, event)) {
       return
@@ -111,7 +110,7 @@ const registerTrigger = (Plugin: PluginComponent, options: TriggerOptions): void
       event.preventDefault()
     }
 
-    if (skipDisabled && isDisabled(this)) {
+    if (isDisabled(this)) {
       return
     }
 
@@ -132,7 +131,6 @@ const enableDismissTrigger = (component: DismissibleComponent, method = 'hide', 
   registerTrigger(component, {
     event: `click.dismiss${component.EVENT_KEY}`,
     selector: Manipulator.dataSelector('dismiss', component.NAME),
-    skipDisabled: true,
     targets: (trigger) => SelectorEngine.getElementFromSelector(trigger) || trigger.closest<HTMLElement>(closestSelector),
     action: ({ target }) => callMethod(component.getOrCreateInstance(target), method),
   })
@@ -142,7 +140,7 @@ const enableDismissTrigger = (component: DismissibleComponent, method = 'hide', 
 const eventActionOnPlugin = (Plugin: PluginComponent, onEvent: string, stringSelector: string, method: string, callback: ((data: PluginEventActionData) => void) | null = null): void => {
   registerTrigger(Plugin, {
     event: `${onEvent}.${Plugin.NAME}`,
-    selector: `${stringSelector}:not(.disabled):not(:disabled)`,
+    selector: stringSelector,
     targets: (trigger) => (SelectorEngine.getSelectorFromElement(trigger) ? SelectorEngine.getMultipleElementsFromSelector(trigger) : [trigger]),
     action: ({ targets, event }) => {
       const instances = targets.map((element) => Plugin.getOrCreateInstance(element))
