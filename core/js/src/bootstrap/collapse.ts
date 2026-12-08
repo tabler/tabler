@@ -8,8 +8,8 @@
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
+import { registerPlugin } from './util/component-functions'
 import { defineJQueryPlugin, getElement, reflow, resolved } from './util/index'
-import type { DelegatedEvent } from './dom/event-handler'
 import type { ComponentConfig as BaseComponentConfig, ElementSelector, JQueryCollectionLike } from './types'
 import Manipulator from './dom/manipulator'
 
@@ -266,15 +266,21 @@ class Collapse extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  const { delegateTarget } = event as DelegatedEvent
-  if ((event.target as HTMLElement).tagName === 'A' || (delegateTarget && delegateTarget.tagName === 'A')) {
-    event.preventDefault()
-  }
-
-  for (const element of SelectorEngine.getMultipleElementsFromSelector(this)) {
-    void Collapse.getOrCreateInstance(element, { toggle: false }).toggle()
-  }
+registerPlugin(Collapse, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      // also for a link inside a trigger that is not one itself
+      preventDefault: (trigger, event) => (event.target as HTMLElement).tagName === 'A' || trigger.tagName === 'A',
+      targets: 'selectors',
+      action: ({ targets }) => {
+        for (const element of targets) {
+          void Collapse.getOrCreateInstance(element, { toggle: false }).toggle()
+        }
+      },
+    },
+  ],
 })
 
 defineJQueryPlugin(Collapse)

@@ -1000,24 +1000,6 @@ class Colorpicker extends BaseComponent {
  */
 
 // js-docs-start colorpicker-init
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  // Inputs open on focus, and inline panels are always visible
-  if (this.tagName === 'INPUT' || Manipulator.getAttribute(this, 'inline') === 'true') {
-    return
-  }
-
-  event.preventDefault()
-  void Colorpicker.getOrCreateInstance(this).toggle()
-})
-
-EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement) {
-  if (this.tagName !== 'INPUT') {
-    return
-  }
-
-  void Colorpicker.getOrCreateInstance(this).show()
-})
-
 // Render on load what cannot wait for a focus or a click: inline panels, and
 // fields with a value, so the swatch in the field shows it right away.
 registerPlugin(Colorpicker, {
@@ -1025,6 +1007,23 @@ registerPlugin(Colorpicker, {
   filter: (element) => {
     return Manipulator.getAttribute(element, 'inline') === 'true' || Manipulator.hasAttribute(element, 'value') || Boolean((element as HTMLInputElement).value) || Boolean(SelectorEngine.findOne(SELECTOR_BOUND_INPUT, element))
   },
+  triggers: [
+    {
+      // Inputs open on focus, and inline ones are always visible
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName !== 'INPUT' && Manipulator.getAttribute(trigger, 'inline') !== 'true',
+      preventDefault: 'always',
+      action: ({ trigger }) => void Colorpicker.getOrCreateInstance(trigger).toggle(),
+    },
+    {
+      event: EVENT_FOCUSIN_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName === 'INPUT',
+      preventDefault: 'never',
+      action: ({ trigger }) => void Colorpicker.getOrCreateInstance(trigger).show(),
+    },
+  ],
 })
 // js-docs-end colorpicker-init
 

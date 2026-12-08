@@ -17,7 +17,7 @@ The rule that every data attribute a user writes works as `data-bs-*` and as `da
 _Avoid_: prefix fallback, dual attribute
 
 **Trigger**:
-An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="modal"`.
+An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="modal"`. A Plugin declares its Triggers with its Registration; it does not listen on the document itself.
 _Avoid_: toggle, handler
 
 **Page start**:

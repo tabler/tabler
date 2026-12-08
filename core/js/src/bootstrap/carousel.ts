@@ -421,35 +421,34 @@ class Carousel extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_SLIDE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
+registerPlugin(Carousel, {
+  selector: SELECTOR_DATA_RIDE,
+  when: 'load',
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_SLIDE,
+      // A control that points at something else than a carousel keeps its default action.
+      when: (trigger) => Boolean(SelectorEngine.getElementFromSelector(trigger)?.classList.contains(CLASS_NAME_CAROUSEL)),
+      preventDefault: 'always',
+      targets: 'selector',
+      action: ({ trigger, target }) => {
+        const carousel = Carousel.getOrCreateInstance(target!)
+        const slideIndex = Manipulator.getAttribute(trigger, 'slide-to')
 
-  if (!target || !target.classList.contains(CLASS_NAME_CAROUSEL)) {
-    return
-  }
+        if (slideIndex) {
+          carousel.to(Number(slideIndex))
+        } else if (Manipulator.getDataAttribute(trigger, 'slide') === 'next') {
+          carousel.next()
+        } else {
+          carousel.prev()
+        }
 
-  event.preventDefault()
-
-  const carousel = Carousel.getOrCreateInstance(target)
-  const slideIndex = Manipulator.getAttribute(this, 'slide-to')
-
-  if (slideIndex) {
-    carousel.to(Number(slideIndex))
-    carousel._maybeEnableCycle()
-    return
-  }
-
-  if (Manipulator.getDataAttribute(this, 'slide') === 'next') {
-    carousel.next()
-    carousel._maybeEnableCycle()
-    return
-  }
-
-  carousel.prev()
-  carousel._maybeEnableCycle()
+        carousel._maybeEnableCycle()
+      },
+    },
+  ],
 })
-
-registerPlugin(Carousel, { selector: SELECTOR_DATA_RIDE, when: 'load' })
 
 defineJQueryPlugin(Carousel)
 

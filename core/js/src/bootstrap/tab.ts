@@ -267,19 +267,18 @@ class Tab extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
-
-  if (isDisabled(this)) {
-    return
-  }
-
-  void Tab.getOrCreateInstance(this).show()
+registerPlugin(Tab, {
+  selector: SELECTOR_DATA_TOGGLE_ACTIVE,
+  when: 'load',
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      skipDisabled: true,
+      action: ({ trigger }) => void Tab.getOrCreateInstance(trigger).show(),
+    },
+  ],
 })
-
-registerPlugin(Tab, { selector: SELECTOR_DATA_TOGGLE_ACTIVE, when: 'load' })
 
 defineJQueryPlugin(Tab)
 

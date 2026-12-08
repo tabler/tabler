@@ -938,24 +938,6 @@ class Datepicker extends BaseComponent {
  */
 
 // js-docs-start datepicker-init
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  // Inputs open on focus, and inline calendars are always visible
-  if (this.tagName === 'INPUT' || Manipulator.getAttribute(this, 'inline') === 'true') {
-    return
-  }
-
-  event.preventDefault()
-  void Datepicker.getOrCreateInstance(this).toggle()
-})
-
-EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement) {
-  if (this.tagName !== 'INPUT') {
-    return
-  }
-
-  void Datepicker.getOrCreateInstance(this).show()
-})
-
 // Render on load what cannot wait for a focus or a click: inline calendars,
 // and fields with preselected dates or a value, so they show it right away.
 registerPlugin(Datepicker, {
@@ -963,6 +945,23 @@ registerPlugin(Datepicker, {
   filter: (element) => {
     return Manipulator.getAttribute(element, 'inline') === 'true' || Manipulator.hasAttribute(element, 'selected-dates') || Manipulator.hasAttribute(element, 'bound-input') || Boolean((element as HTMLInputElement).value)
   },
+  triggers: [
+    {
+      // Inputs open on focus, and inline ones are always visible
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName !== 'INPUT' && Manipulator.getAttribute(trigger, 'inline') !== 'true',
+      preventDefault: 'always',
+      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).toggle(),
+    },
+    {
+      event: EVENT_FOCUSIN_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName === 'INPUT',
+      preventDefault: 'never',
+      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).show(),
+    },
+  ],
 })
 // js-docs-end datepicker-init
 
