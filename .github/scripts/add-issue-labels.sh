@@ -4,7 +4,7 @@ set -euo pipefail
 allowed=(
   "bug" "feature request" "support request"
   "core" "docs" "preview" "shared" "icons" "scss" "javascript"
-  "accessibility" "documentation"
+  "accessibility"
 )
 
 if [[ ! "${ISSUE_NUMBER:-}" =~ ^[0-9]+$ ]]; then
