@@ -99,7 +99,7 @@ const TABLES: Table[] = [
   {
     title: 'Lists, tables and overlays',
     rows: [
-      { label: 'Gap in `.btn-list`, `.badge-list`, `.tag-list`', value: LIST_GAP },
+      { label: 'Gap in `.btn-list`, `.badge-list`, `.chip-list`', value: LIST_GAP },
       { label: 'Table cell padding', value: 'v.$table-cell-padding-y' },
       { label: 'Table header cell vertical padding', value: 'v.$table-th-padding-y' },
       { label: '`.table-sm` cell padding', value: 'v.$table-cell-padding-y-sm' },

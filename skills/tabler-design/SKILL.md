@@ -11,7 +11,7 @@ This skill is about distances and sizes. For the markup of a component read its 
 
 ## Rules that always apply
 
-1. **The parent sets the spacing.** Use `.row` with a gutter class, `.row-cards`, `.btn-list`, `.badge-list`, `.avatar-list`, `.tag-list` or `.space-y-*` on the parent. Do not put `me-*`, `ms-*` or `mb-*` on each sibling.
+1. **The parent sets the spacing.** Use `.row` with a gutter class, `.row-cards`, `.btn-list`, `.badge-list`, `.avatar-list`, `.chip-list` or `.space-y-*` on the parent. Do not put `me-*`, `ms-*` or `mb-*` on each sibling.
 2. **Only steps of the scale.** `1` = 4px, `2` = 8px, `3` = 16px, `4` = 24px, `5` = 32px, `6` = 40px. No `style="margin: 10px"`, no custom spacing CSS, no arbitrary pixel values.
 3. **Closer means related.** Pick the step by the relationship, from the table below. When two distances compete, the one inside a group is smaller than the one between groups.
 4. **Do not pad what is already padded.** `.card-body`, `.card-header`, `.modal-body`, `.list-group-item`, table cells, `.page-header` and `.page-body` have their padding. Never add `p-*` to them to "give it more air".
@@ -30,7 +30,7 @@ This skill is about distances and sizes. For the markup of a component read its 
 | Control to its hint | 4px | built into `.form-text` |
 | Card title to its subtitle in a card header | none | stack `.card-title` and `.card-subtitle` in one `<div>` |
 | Icon to the text next to it | 8px | built into `.btn`, `.dropdown-item`, `.nav-link`; `me-2` on the icon anywhere else |
-| Buttons, badges or tags side by side | 8px | `.btn-list`, `.badge-list`, `.tag-list` |
+| Buttons, badges or chips side by side | 8px | `.btn-list`, `.badge-list`, `.chip-list` |
 | A control and the button that submits it | 8px | `.row.g-2` with `.col` and `.col-auto` |
 | Fields next to each other in a form row | 16px | `.row.g-3` |
 | Fields stacked in a form | 16px | `.mb-3` on each field wrapper |
@@ -63,14 +63,14 @@ An icon inside a control takes the size from the control. Do not add a size clas
 | Choosing a margin, gap or gutter; a layout that looks cramped or uneven | [references/spacing.md](references/spacing.md) |
 | Choosing a control, icon, avatar, card or table size; making a view denser | [references/sizing-density.md](references/sizing-density.md) |
 | Building a whole page: dashboard, list, settings form, detail page, sign in; choosing between a navbar and a sidebar; splitting a page into columns; a page header or a breadcrumb; an error page (404, 403, 500, maintenance) | [references/layout.md](references/layout.md) |
-| Building a piece of a page: buttons, a card header or footer, a card variant, a table, a modal, a list, an empty state, a pagination, a progress bar, a badge, an alert, a toast, an offcanvas, tabs, a tooltip or popover, a loading state, a KPI card, a chart in a card, a datagrid of facts, a choice control in a form, steps or a timeline, an accordion, a tag or a filter chip, the format of a date, time, number or amount; choosing between two ways that both render | [references/patterns.md](references/patterns.md) |
+| Building a piece of a page: buttons, a card header or footer, a card variant, a table, a modal, a list, an empty state, a pagination, a progress bar, a badge, an alert, a toast, an offcanvas, tabs, a tooltip or popover, a loading state, a KPI card, a chart in a card, a datagrid of facts, a choice control in a form, steps or a timeline, an accordion, a chip or a quick filter, the format of a date, time, number or amount; choosing between two ways that both render | [references/patterns.md](references/patterns.md) |
 | Reviewing markup you or another agent wrote | [references/anti-patterns.md](references/anti-patterns.md) |
 | Needing the exact value of a size or spacing | [references/tokens.md](references/tokens.md) |
 
 ## Before you finish
 
 - No `style` attribute sets a margin, padding, gap, width, height, font size or radius.
-- Every group of buttons, badges, tags or avatars has its list wrapper.
+- Every group of buttons, badges, chips or avatars has its list wrapper.
 - Every card is a direct child of a column in a `.row.row-cards`, or the only card in its container.
 - No spacing utility above step `4` inside a card.
 - Controls in one line share one size.
