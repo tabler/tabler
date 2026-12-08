@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Combobox from '../../src/combobox'
 import '../../src/bootstrap/dropdown'
@@ -42,8 +42,8 @@ describe('Combobox', () => {
     it('should show the placeholder and set ARIA attributes', () => {
       const { toggle, menu } = setup()
 
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
-      expect(toggle.querySelector('.combobox-value')!.classList.contains('combobox-placeholder')).toBe(true)
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(fixtureEl.querySelector('.combobox-value')!.classList.contains('combobox-placeholder')).toBe(true)
       expect(toggle.getAttribute('aria-haspopup')).toBe('listbox')
       expect(toggle.getAttribute('aria-expanded')).toBe('false')
       expect(item('a').getAttribute('role')).toBe('option')
@@ -68,7 +68,7 @@ describe('Combobox', () => {
       const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
       new Combobox(toggle)
 
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Bravo')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Bravo')
       expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
     })
   })
@@ -84,7 +84,7 @@ describe('Combobox', () => {
       combobox.show()
       fixtureEl.querySelector<HTMLElement>('[data-tblr-value="b"]')!.click()
 
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('B')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('B')
       expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
     })
 
@@ -182,7 +182,7 @@ describe('Combobox', () => {
       combobox.show()
       item('b').click()
 
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Bravo')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Bravo')
       expect(item('b').classList.contains('selected')).toBe(true)
       expect(item('b').getAttribute('aria-selected')).toBe('true')
       expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
@@ -203,12 +203,12 @@ describe('Combobox', () => {
     })
 
     it('should ignore disabled items', () => {
-      const { toggle, combobox } = setup()
+      const { combobox } = setup()
       combobox.show()
       item('c').click()
 
       expect(item('c').classList.contains('selected')).toBe(false)
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick one')
     })
 
     it('should select with Enter on a focused item', () => {
@@ -219,8 +219,8 @@ describe('Combobox', () => {
     })
 
     it('should end the list with "and N more" when it does not fit', () => {
-      const { toggle, menu, combobox } = setup('data-bs-multiple="true"')
-      const value = toggle.querySelector<HTMLElement>('.combobox-value')!
+      const { menu, combobox } = setup('data-bs-multiple="true"')
+      const value = fixtureEl.querySelector<HTMLElement>('.combobox-value')!
       Object.assign(value.style, { display: 'flex', width: '110px', overflow: 'hidden' })
       combobox.show()
       menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
@@ -243,14 +243,14 @@ describe('Combobox', () => {
     })
 
     it('should support multiple selection and keep the menu open', () => {
-      const { toggle, menu, combobox } = setup('data-bs-multiple="true" data-bs-name="letters"')
+      const { menu, combobox } = setup('data-bs-multiple="true" data-bs-name="letters"')
 
       combobox.show()
       item('a').click()
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Alpha')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Alpha')
       item('b').click()
 
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Alpha, Bravo')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Alpha, Bravo')
       expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letters"]')!.value).toBe('a,b')
       expect(menu.classList.contains('show')).toBe(true)
 
@@ -475,7 +475,7 @@ describe('Combobox', () => {
       combobox.setValue('b')
 
       expect(combobox.getValue()).toBe('b')
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Bravo')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Bravo')
       expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
       expect(item('b').getAttribute('aria-selected')).toBe('true')
       expect(listener).toHaveBeenCalledTimes(1)
@@ -509,7 +509,7 @@ describe('Combobox', () => {
       combobox.setValue(null)
 
       expect(combobox.getValue()).toBeNull()
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick one')
       expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('')
       expect((listener.mock.calls[0][0] as Event & { value: null }).value).toBeNull()
     })
@@ -554,15 +554,15 @@ describe('Combobox', () => {
 
   describe('clearable', () => {
     it('should not add a clear button by default', () => {
-      const { toggle, combobox } = setup()
+      const { combobox } = setup()
       combobox.setValue('a')
 
-      expect(toggle.querySelector('.combobox-clear')).toBeNull()
+      expect(fixtureEl.querySelector('.combobox-clear')).toBeNull()
     })
 
     it('should show the clear button only when a value is selected', () => {
       const { toggle, combobox } = setup('data-bs-clearable="true" data-bs-clear-label="Reset"')
-      const clear = toggle.querySelector<HTMLElement>('.combobox-clear')!
+      const clear = fixtureEl.querySelector<HTMLElement>('.combobox-clear')!
 
       expect(toggle.classList.contains('combobox-clearable')).toBe(true)
       expect(clear.title).toBe('Reset')
@@ -579,10 +579,10 @@ describe('Combobox', () => {
       combobox.setValue('a')
       toggle.addEventListener('change.bs.combobox', listener)
 
-      toggle.querySelector<HTMLElement>('.combobox-clear')!.click()
+      fixtureEl.querySelector<HTMLElement>('.combobox-clear')!.click()
 
       expect(combobox.getValue()).toBeNull()
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick one')
       expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('')
       expect(menu.classList.contains('show')).toBe(false)
       expect(listener).toHaveBeenCalledTimes(1)
@@ -616,12 +616,42 @@ describe('Combobox', () => {
       expect(combobox.getValue()).toBe('a')
     })
 
+    it('should keep the value on Delete when the toggle is disabled', () => {
+      const { toggle, combobox } = setup('data-bs-clearable="true"')
+      combobox.setValue('a')
+      toggle.classList.add('disabled')
+      key(toggle, 'Delete')
+
+      expect(combobox.getValue()).toBe('a')
+    })
+
+    it('should render the clear button as a named button next to the toggle', () => {
+      const { toggle } = setup('data-bs-clearable="true" data-bs-clear-label="Reset"')
+      const clear = fixtureEl.querySelector<HTMLElement>('.combobox-clear')!
+
+      expect(clear.tagName).toBe('BUTTON')
+      expect(clear.getAttribute('aria-label')).toBe('Reset')
+      expect(toggle.contains(clear)).toBe(false)
+      expect(toggle.parentElement!.classList.contains('combobox-control')).toBe(true)
+      expect(toggle.querySelector('button')).toBeNull()
+    })
+
+    it('should move the focus to the toggle after clearing', () => {
+      const { toggle, combobox } = setup('data-bs-clearable="true"')
+      combobox.setValue('a')
+      fixtureEl.querySelector<HTMLElement>('.combobox-clear')!.click()
+
+      expect(document.activeElement).toBe(toggle)
+    })
+
     it('should remove the clear button on dispose', () => {
       const { toggle, combobox } = setup('data-bs-clearable="true"')
       combobox.dispose()
 
-      expect(toggle.querySelector('.combobox-clear')).toBeNull()
+      expect(fixtureEl.querySelector('.combobox-clear')).toBeNull()
       expect(toggle.classList.contains('combobox-clearable')).toBe(false)
+      expect(fixtureEl.querySelector('.combobox-control')).toBeNull()
+      expect(fixtureEl.contains(toggle)).toBe(true)
     })
   })
 
@@ -644,7 +674,7 @@ describe('Combobox', () => {
       fixtureEl.innerHTML = selectMarkup(attributes, extra)
       const select = fixtureEl.querySelector('select')!
       const combobox = new Combobox(select, config)
-      return { select, toggle: select.nextElementSibling as HTMLElement, menu: fixtureEl.querySelector<HTMLElement>('.dropdown-menu')!, combobox }
+      return { select, toggle: fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, menu: fixtureEl.querySelector<HTMLElement>('.dropdown-menu')!, combobox }
     }
 
     it('should open a long menu at the chosen item', () => {
@@ -679,7 +709,7 @@ describe('Combobox', () => {
       expect(toggle.classList.contains('combobox-toggle')).toBe(true)
       expect(toggle.classList.contains('is-invalid')).toBe(true)
       expect(toggle.getAttribute('aria-labelledby')).toBe('fruit-label')
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
       expect(menu.querySelectorAll('.dropdown-item')).toHaveLength(4)
       expect(menu.querySelector('.dropdown-header')!.textContent).toBe('Citrus')
       expect(menu.querySelector<HTMLButtonElement>('[data-bs-value="d"]')!.disabled).toBe(true)
@@ -697,7 +727,7 @@ describe('Combobox', () => {
     })
 
     it('should write the selection to the select and fire a native change', () => {
-      const { select, toggle, menu, combobox } = setupSelect()
+      const { select, menu, combobox } = setupSelect()
       const change = vi.fn()
       select.addEventListener('change', change)
 
@@ -705,7 +735,7 @@ describe('Combobox', () => {
       menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
 
       expect(select.value).toBe('c')
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Cherry')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Cherry')
       expect(change).toHaveBeenCalled()
       expect(menu.classList.contains('show')).toBe(false)
     })
@@ -731,11 +761,11 @@ describe('Combobox', () => {
     })
 
     it('should pick up a value set from code after refresh', () => {
-      const { select, toggle, combobox } = setupSelect()
+      const { select, combobox } = setupSelect()
       select.value = 'a'
       combobox.refresh()
 
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Apple')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Apple')
     })
 
     it('should sync when the select fires change', () => {
@@ -753,7 +783,7 @@ describe('Combobox', () => {
       menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
 
       expect([...select.selectedOptions].map((option) => option.value)).toEqual(['a', 'c'])
-      expect(toggle.querySelectorAll('.combobox-tag')).toHaveLength(2)
+      expect(fixtureEl.querySelectorAll('.combobox-tag')).toHaveLength(2)
       expect(menu.classList.contains('show')).toBe(true)
 
       expect(toggle.querySelector('.btn-close')).toBeNull()
@@ -774,7 +804,7 @@ describe('Combobox', () => {
 
     it('should collapse tags that do not fit into a +N tag', () => {
       const { toggle, menu, combobox } = setupSelect('multiple')
-      const value = toggle.querySelector<HTMLElement>('.combobox-value')!
+      const value = fixtureEl.querySelector<HTMLElement>('.combobox-value')!
       Object.assign(value.style, { display: 'flex', width: '90px', overflow: 'hidden' })
       combobox.show()
 
@@ -782,7 +812,7 @@ describe('Combobox', () => {
         menu.querySelector<HTMLElement>(`[data-bs-value="${option}"]`)!.click()
       }
 
-      for (const tag of toggle.querySelectorAll<HTMLElement>('.combobox-tag')) {
+      for (const tag of fixtureEl.querySelectorAll<HTMLElement>('.combobox-tag')) {
         tag.style.flexShrink = '0'
       }
 
@@ -1003,7 +1033,7 @@ describe('Combobox', () => {
     })
 
     it('should set the value of the select from code', () => {
-      const { select, toggle, combobox } = setupSelect()
+      const { select, combobox } = setupSelect()
       const listener = vi.fn()
       select.addEventListener('change', listener)
 
@@ -1011,7 +1041,7 @@ describe('Combobox', () => {
 
       expect(select.value).toBe('b')
       expect(combobox.getValue()).toBe('b')
-      expect(toggle.querySelector('.combobox-value')!.textContent).toContain('Banana')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toContain('Banana')
       expect(listener).toHaveBeenCalledTimes(1)
 
       combobox.setValue('a', { silent: true })
@@ -1022,7 +1052,7 @@ describe('Combobox', () => {
       combobox.setValue(null)
 
       expect(select.selectedOptions.length).toBe(0)
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
     })
 
     it('should set several values of a multiple select from code', () => {
@@ -1039,35 +1069,69 @@ describe('Combobox', () => {
     })
 
     it('should remove one tag with its remove button', () => {
-      const { select, toggle, menu, combobox } = setupSelect('multiple data-bs-clearable="true" data-bs-remove-label="Delete"')
+      const { select, menu, combobox } = setupSelect('multiple data-bs-clearable="true" data-bs-remove-label="Delete"')
       combobox.setValue(['a', 'b'])
 
-      const remove = toggle.querySelectorAll<HTMLElement>('.combobox-tag-remove')
+      const remove = fixtureEl.querySelectorAll<HTMLElement>('.combobox-tag-remove')
       expect(remove.length).toBe(2)
-      expect(remove[0].title).toBe('Delete')
+      expect(remove[0].title).toBe('Delete Apple')
 
       remove[0].click()
 
       expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['b'])
-      expect(toggle.querySelectorAll('.combobox-tag').length).toBe(1)
+      expect(fixtureEl.querySelectorAll('.combobox-tag').length).toBe(1)
       expect(menu.classList.contains('show')).toBe(false)
     })
 
-    it('should not add remove buttons to tags by default', () => {
-      const { toggle, combobox } = setupSelect('multiple')
+    it('should remove the tag that was clicked when options share a value', () => {
+      const { combobox } = setupSelect('multiple data-bs-clearable="true"', '<option value="a">Avocado</option>')
+      combobox.setValue(['a'])
+
+      const remove = fixtureEl.querySelectorAll<HTMLElement>('.combobox-tag-remove')
+      expect(remove.length).toBe(2)
+
+      remove[1].click()
+
+      const tags = fixtureEl.querySelectorAll('.combobox-tag')
+      expect(tags.length).toBe(1)
+      expect(tags[0].textContent).toBe('Avocado')
+    })
+
+    it('should render tag remove buttons as named buttons outside the toggle', () => {
+      const { toggle, combobox } = setupSelect('multiple data-bs-clearable="true"')
       combobox.setValue(['a', 'b'])
 
-      expect(toggle.querySelector('.combobox-tag-remove')).toBeNull()
+      const remove = fixtureEl.querySelector<HTMLElement>('.combobox-tag-remove')!
+
+      expect(remove.tagName).toBe('BUTTON')
+      expect(remove.getAttribute('aria-label')).toBe('Remove Apple')
+      expect(toggle.querySelector('button')).toBeNull()
+      expect(toggle.textContent).toBe('Apple, Banana')
+    })
+
+    it('should remove the control wrapper of a select on dispose', () => {
+      const { combobox } = setupSelect('data-bs-clearable="true"')
+      combobox.dispose()
+
+      expect(fixtureEl.querySelector('.combobox-control')).toBeNull()
+      expect(fixtureEl.querySelector('.combobox-toggle')).toBeNull()
+    })
+
+    it('should not add remove buttons to tags by default', () => {
+      const { combobox } = setupSelect('multiple')
+      combobox.setValue(['a', 'b'])
+
+      expect(fixtureEl.querySelector('.combobox-tag-remove')).toBeNull()
     })
 
     it('should clear a clearable select with the clear button', () => {
-      const { select, toggle, menu, combobox } = setupSelect('data-bs-clearable="true"')
+      const { select, menu, combobox } = setupSelect('data-bs-clearable="true"')
       combobox.setValue('b')
 
-      toggle.querySelector<HTMLElement>('.combobox-clear')!.click()
+      fixtureEl.querySelector<HTMLElement>('.combobox-clear')!.click()
 
       expect(select.selectedOptions.length).toBe(0)
-      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
+      expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
       expect(menu.classList.contains('show')).toBe(false)
     })
 
@@ -1329,9 +1393,9 @@ describe('Combobox', () => {
       })
 
       it('should render tags with a function', () => {
-        const { toggle, combobox } = setupSelect('multiple', '', { clearable: true, render: { tag: (data: { value: string }) => `<i>${data.value}</i>` } })
+        const { combobox } = setupSelect('multiple', '', { clearable: true, render: { tag: (data: { value: string }) => `<i>${data.value}</i>` } })
         combobox.setValue(['a', 'b'])
-        const tags = toggle.querySelectorAll('.combobox-tag')
+        const tags = fixtureEl.querySelectorAll('.combobox-tag')
 
         expect(tags.length).toBe(2)
         expect(tags[1].querySelector('i')!.textContent).toBe('b')
@@ -1343,6 +1407,396 @@ describe('Combobox', () => {
         combobox.setValue('a')
 
         expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Apple')
+      })
+    })
+
+    describe('sortable', () => {
+      const sortable = 'multiple data-bs-sortable="true" data-bs-tags-overflow="wrap"'
+
+      const tags = (): HTMLElement[] => Array.from(fixtureEl.querySelectorAll<HTMLElement>('.combobox-tag'))
+
+      // `document.elementFromPoint()` finds nothing in the off-screen fixture.
+      beforeEach(() => {
+        Object.assign(fixtureEl.style, { position: 'fixed', top: '0', left: '0' })
+      })
+
+      afterEach(() => {
+        Object.assign(fixtureEl.style, { position: 'absolute', top: '-10000px', left: '-10000px' })
+      })
+
+      const labels = (): string[] => tags().map((tag) => tag.querySelector('.text-truncate')!.textContent)
+
+      const altKey = (target: Element, name: string): void => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key: name, altKey: true, bubbles: true, cancelable: true }))
+      }
+
+      const pointer = (target: EventTarget, type: string, at: Element): void => {
+        const rect = at.getBoundingClientRect()
+
+        target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: rect.right - 2, clientY: rect.top + rect.height / 2 }))
+      }
+
+      it('should keep the order of the options by default', () => {
+        const { menu, combobox } = setupSelect('multiple data-bs-tags-overflow="wrap"')
+        menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
+        menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
+
+        expect(combobox.getValue()).toEqual(['a', 'c'])
+        expect(tags()[0].hasAttribute('tabindex')).toBe(false)
+        expect(fixtureEl.querySelector('.combobox-control')).toBeNull()
+      })
+
+      it('should stay off when tags are counted', () => {
+        const { menu, combobox } = setupSelect('multiple data-bs-sortable="true"')
+        menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
+        menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
+
+        expect(combobox.getValue()).toEqual(['a', 'c'])
+        expect(fixtureEl.querySelector('.combobox-sortable')).toBeNull()
+      })
+
+      it('should keep the tags and the options in the order they were chosen', () => {
+        const { select, menu, combobox } = setupSelect(sortable)
+        select.name = 'fruit'
+        menu.querySelector<HTMLElement>('[data-bs-value="c"]')!.click()
+        menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
+
+        expect(labels()).toEqual(['Cherry', 'Apple'])
+        expect(combobox.getValue()).toEqual(['c', 'a'])
+        expect(Array.from(select.options).map((option) => option.value)).toEqual(['c', 'b', 'a', 'd'])
+        expect(new FormData(select.form!).getAll('fruit')).toEqual(['c', 'a'])
+        expect(Array.from(menu.querySelectorAll<HTMLElement>('.dropdown-item')).map((item) => item.dataset.bsValue)).toEqual(['a', 'b', 'c', 'd'])
+      })
+
+      it('should render focusable tags outside the toggle without a clear button', () => {
+        const { toggle, combobox } = setupSelect(sortable)
+        combobox.setValue(['a', 'b'])
+
+        expect(toggle.parentElement!.classList.contains('combobox-sortable')).toBe(true)
+        expect(toggle.contains(tags()[0])).toBe(false)
+        expect(tags()[0].tabIndex).toBe(0)
+        expect(tags()[0].getAttribute('role')).toBe('listitem')
+        expect(fixtureEl.querySelector('.combobox-clear')).toBeNull()
+        expect(toggle.classList.contains('combobox-clearable')).toBe(false)
+      })
+
+      it('should use the order given to setValue()', () => {
+        const { combobox } = setupSelect(sortable)
+        combobox.setValue(['c', 'a'])
+
+        expect(combobox.getValue()).toEqual(['c', 'a'])
+
+        combobox.setValue(['a', 'c'])
+
+        expect(labels()).toEqual(['Apple', 'Cherry'])
+      })
+
+      it('should move the focused tag with Alt and the arrow keys', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        const change = vi.fn()
+        combobox.setValue(['a', 'b', 'c'])
+        select.addEventListener('sort.bs.combobox', sort)
+        select.addEventListener('change', change)
+
+        tags()[0].focus()
+        altKey(tags()[0], 'ArrowRight')
+
+        expect(labels()).toEqual(['Banana', 'Apple', 'Cherry'])
+        expect(document.activeElement).toBe(tags()[1])
+        expect((sort.mock.calls[0][0] as Event & { value: string[] }).value).toEqual(['b', 'a', 'c'])
+        expect(change).toHaveBeenCalledTimes(1)
+        expect(fixtureEl.querySelector('[aria-live]')!.textContent).toBe('Apple, position 2 of 3')
+
+        altKey(tags()[1], 'ArrowUp')
+
+        expect(combobox.getValue()).toEqual(['a', 'b', 'c'])
+      })
+
+      it('should not move a tag past the ends or without Alt', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        combobox.setValue(['a', 'b'])
+        select.addEventListener('sort.bs.combobox', sort)
+
+        altKey(tags()[0], 'ArrowLeft')
+        altKey(tags()[1], 'ArrowRight')
+        key(tags()[0], 'ArrowRight')
+
+        expect(combobox.getValue()).toEqual(['a', 'b'])
+        expect(sort).not.toHaveBeenCalled()
+      })
+
+      it('should reorder the tags by dragging', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        combobox.setValue(['a', 'b', 'c'])
+        select.addEventListener('sort.bs.combobox', sort)
+        const [first, , last] = tags()
+
+        pointer(first, 'pointerdown', first)
+        pointer(document, 'pointermove', last)
+
+        expect(first.classList.contains('combobox-tag-dragging')).toBe(true)
+
+        pointer(document, 'pointerup', last)
+
+        expect(combobox.getValue()).toEqual(['b', 'c', 'a'])
+        expect(labels()).toEqual(['Banana', 'Cherry', 'Apple'])
+        expect(sort).toHaveBeenCalledTimes(1)
+        expect(fixtureEl.querySelector('.combobox-tag-dragging')).toBeNull()
+      })
+
+      it('should restore the tags when the drag is cancelled', () => {
+        const { select, combobox } = setupSelect(sortable)
+        const sort = vi.fn()
+        combobox.setValue(['a', 'b', 'c'])
+        select.addEventListener('sort.bs.combobox', sort)
+        const [first, , last] = tags()
+
+        pointer(first, 'pointerdown', first)
+        pointer(document, 'pointermove', last)
+        pointer(document, 'pointercancel', last)
+
+        expect(labels()).toEqual(['Apple', 'Banana', 'Cherry'])
+        expect(sort).not.toHaveBeenCalled()
+      })
+
+      it('should open the menu when a tag is clicked without dragging', () => {
+        const { menu, combobox } = setupSelect(sortable)
+        combobox.setValue(['a', 'b'])
+        const [first] = tags()
+
+        pointer(first, 'pointerdown', first)
+        pointer(document, 'pointerup', first)
+
+        expect(menu.classList.contains('show')).toBe(true)
+        expect(combobox.getValue()).toEqual(['a', 'b'])
+      })
+
+      it('should not start a drag on the remove button', () => {
+        const { menu, combobox } = setupSelect(`${sortable} data-bs-clearable="true"`)
+        combobox.setValue(['a', 'b'])
+        const remove = fixtureEl.querySelector<HTMLElement>('.combobox-tag-remove')!
+
+        pointer(remove, 'pointerdown', remove)
+        pointer(document, 'pointerup', remove)
+        remove.click()
+
+        expect(menu.classList.contains('show')).toBe(false)
+        expect(combobox.getValue()).toEqual(['b'])
+      })
+    })
+
+    describe('load', () => {
+      type Loaded = { value: string; label?: string; hint?: string; disabled?: boolean }
+
+      const fruits: Loaded[] = [
+        { value: 'fig', label: 'Fig', hint: 'Sweet' },
+        { value: 'kiwi', label: 'Kiwi' },
+        { value: 'lime', label: 'Lime', disabled: true },
+      ]
+
+      const values = (menu: HTMLElement): string[] => Array.from(menu.querySelectorAll<HTMLElement>('.dropdown-item[data-bs-value]:not(.d-none)')).map((item) => item.dataset.bsValue!)
+
+      const typeText = (menu: HTMLElement, text: string): void => {
+        const input = menu.querySelector<HTMLInputElement>('.combobox-search-input')!
+        input.value = text
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+
+      it('should load the options when the menu opens', async () => {
+        const load = vi.fn((_query: string, _context: { page: number; signal: AbortSignal }) => fruits)
+        const { select, menu, combobox } = setupSelect('', '', { load })
+        const loaded = vi.fn()
+        select.addEventListener('loaded.bs.combobox', loaded)
+        combobox.show()
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+        expect(load.mock.calls[0][0]).toBe('')
+        expect(load.mock.calls[0][1].page).toBe(1)
+        expect(Array.from(select.options).map((option) => option.value)).toEqual(['fig', 'kiwi', 'lime'])
+        expect(menu.querySelector('[data-bs-value="fig"] .dropdown-item-hint')!.textContent).toBe('Sweet')
+        expect(menu.querySelector<HTMLButtonElement>('[data-bs-value="lime"]')!.disabled).toBe(true)
+        expect(select.value).toBe('')
+        expect(loaded).toHaveBeenCalledTimes(1)
+      })
+
+      it('should pass the typed text and not filter the results itself', async () => {
+        const load = vi.fn(() => fruits)
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0 })
+        combobox.show()
+        typeText(menu, ' zzz ')
+
+        await vi.waitFor(() => expect(load).toHaveBeenCalledWith('zzz', expect.anything()))
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+        expect(menu.querySelector<HTMLElement>('[data-bs-value="fig"]')!.style.display).toBe('')
+      })
+
+      it('should wait for loadDelay before it asks for the typed text', async () => {
+        const load = vi.fn((_query: string) => fruits)
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 40 })
+        combobox.show()
+        await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1))
+
+        typeText(menu, 'f')
+        typeText(menu, 'fi')
+
+        await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+        expect(load.mock.calls[1][0]).toBe('fi')
+      })
+
+      it('should drop a slow response when a newer one was asked for', async () => {
+        const signals: AbortSignal[] = []
+        const load = (query: string, { signal }: { signal: AbortSignal }): Promise<Loaded[]> => {
+          signals.push(signal)
+          return new Promise((resolve) => {
+            setTimeout(() => resolve([{ value: query || 'empty' }]), query === 'slow' ? 60 : 0)
+          })
+        }
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0 })
+        combobox.show()
+        await vi.waitFor(() => expect(values(menu)).toEqual(['empty']))
+
+        typeText(menu, 'slow')
+        await vi.waitFor(() => expect(signals.length).toBe(2))
+        typeText(menu, 'fast')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fast']))
+        expect(signals[1].aborted).toBe(true)
+        await new Promise((resolve) => {
+          setTimeout(resolve, 80)
+        })
+        expect(values(menu)).toEqual(['fast'])
+      })
+
+      it('should keep a chosen option that is not in the new results', async () => {
+        const load = (query: string): Loaded[] => (query ? [{ value: 'kiwi', label: 'Kiwi' }] : fruits)
+        const { select, menu, combobox } = setupSelect('multiple', '', { load, loadDelay: 0 })
+        combobox.show()
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+
+        menu.querySelector<HTMLElement>('[data-bs-value="fig"]')!.click()
+        typeText(menu, 'ki')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['kiwi']))
+        expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['fig'])
+        expect(Array.from(select.options).map((option) => option.value)).toEqual(['fig', 'kiwi'])
+        expect(fixtureEl.querySelector('.combobox-tag')!.textContent).toBe('Fig')
+
+        typeText(menu, '')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+        expect(menu.querySelector('[data-bs-value="fig"]')!.classList.contains('selected')).toBe(true)
+      })
+
+      it('should load the next page when the list is scrolled to the end', async () => {
+        const load = vi.fn((_query: string, { page }: { page: number }) => ({
+          items: Array.from({ length: 10 }, (_item, index) => ({ value: `${page}-${index}` })),
+          hasMore: page < 3,
+        }))
+        const { menu, combobox } = setupSelect('', '', { load })
+        const list = menu.querySelector<HTMLElement>('.combobox-list')!
+        Object.assign(list.style, { maxHeight: '100px', overflowY: 'auto' })
+        const rule = document.createElement('style')
+        rule.textContent = '.combobox-list .dropdown-item { display: block; height: 30px; }'
+        fixtureEl.append(rule)
+        combobox.show()
+
+        await vi.waitFor(() => expect(values(menu).length).toBe(10))
+        expect(load).toHaveBeenCalledTimes(1)
+
+        list.scrollTop = list.scrollHeight
+        list.dispatchEvent(new Event('scroll'))
+
+        await vi.waitFor(() => expect(values(menu).length).toBe(20))
+        expect(load.mock.calls[1][1].page).toBe(2)
+        expect(values(menu)[10]).toBe('2-0')
+      })
+
+      it('should show the loading, empty and error states', async () => {
+        let finish: (items: Loaded[]) => void = () => {}
+        let fail: (error: Error) => void = () => {}
+        const load = (): Promise<Loaded[]> =>
+          new Promise((resolve, reject) => {
+            finish = resolve
+            fail = reject
+          })
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0, loadingText: 'Wait', errorText: 'Oops' })
+        const status = menu.querySelector<HTMLElement>('.combobox-status')!
+        const empty = menu.querySelector<HTMLElement>('.combobox-no-results')!
+        combobox.show()
+
+        await vi.waitFor(() => expect(status.textContent).toBe('Wait'))
+        expect(status.getAttribute('role')).toBe('status')
+        expect(empty.classList.contains('d-none')).toBe(true)
+
+        finish([])
+
+        await vi.waitFor(() => expect(status.classList.contains('d-none')).toBe(true))
+        expect(empty.classList.contains('d-none')).toBe(false)
+
+        typeText(menu, 'x')
+        await vi.waitFor(() => expect(status.textContent).toBe('Wait'))
+        fail(new Error('down'))
+
+        await vi.waitFor(() => expect(status.textContent).toBe('Oops'))
+        expect(empty.classList.contains('d-none')).toBe(true)
+      })
+
+      it('should not load text shorter than minLength', async () => {
+        const load = vi.fn(() => fruits)
+        const { menu, combobox } = setupSelect('', '', { load, loadDelay: 0, minLength: 2 })
+        combobox.show()
+        typeText(menu, 'f')
+        await new Promise((resolve) => {
+          setTimeout(resolve, 20)
+        })
+
+        expect(load).not.toHaveBeenCalled()
+        expect(menu.querySelector('.combobox-no-results')!.classList.contains('d-none')).toBe(true)
+
+        typeText(menu, 'fi')
+
+        await vi.waitFor(() => expect(values(menu)).toEqual(['fig', 'kiwi', 'lime']))
+      })
+
+      it('should not load when the load event is prevented', async () => {
+        const load = vi.fn(() => fruits)
+        const { select, combobox } = setupSelect('', '', { load })
+        select.addEventListener('load.bs.combobox', (event) => event.preventDefault())
+        combobox.show()
+        await new Promise((resolve) => {
+          setTimeout(resolve, 20)
+        })
+
+        expect(load).not.toHaveBeenCalled()
+      })
+
+      it('should abort the request on hide and on dispose', async () => {
+        const signals: AbortSignal[] = []
+        const load = (_query: string, { signal }: { signal: AbortSignal }): Promise<Loaded[]> => {
+          signals.push(signal)
+          return new Promise(() => {})
+        }
+        const { combobox } = setupSelect('', '', { load })
+        combobox.show()
+        await vi.waitFor(() => expect(signals.length).toBe(1))
+        combobox.hide()
+
+        expect(signals[0].aborted).toBe(true)
+
+        combobox.show()
+        await vi.waitFor(() => expect(signals.length).toBe(2))
+        combobox.dispose()
+
+        expect(signals[1].aborted).toBe(true)
+      })
+
+      it('should not read load from a data attribute', () => {
+        const { menu } = setupSelect('data-bs-load="x"')
+
+        expect(menu.querySelector('.combobox-status')).toBeNull()
       })
     })
 
