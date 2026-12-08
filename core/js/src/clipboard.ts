@@ -11,6 +11,7 @@ import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement } from './bootstrap/util/index'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   /** selector of the element to read the text from */
@@ -36,11 +37,9 @@ const EVENT_ERROR = `error${EVENT_KEY}`
 
 const CLASS_NAME_COPIED = 'copied'
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_LABEL = `.${NAME}-label`
 const SELECTOR_FEEDBACK = `.${NAME}-feedback`
-const ATTRIBUTE_TEXT = 'data-bs-text'
-const ATTRIBUTE_TEXT_ALIAS = 'data-tblr-text'
 
 const Default: ComponentConfig = {
   target: null,
@@ -189,7 +188,7 @@ class Clipboard extends BaseComponent {
   _mergeConfigObj(config?: Record<string, unknown>, element?: HTMLElement): Record<string, unknown> {
     // The text is copied as written: `data-bs-text="007"` or `"true"` must not
     // be read as a number or a boolean the way other data attributes are.
-    const raw = element?.getAttribute(ATTRIBUTE_TEXT) ?? element?.getAttribute(ATTRIBUTE_TEXT_ALIAS)
+    const raw = element ? Manipulator.getAttribute(element, 'text') : null
     const dataOptions: Record<string, unknown> = raw === null || raw === undefined ? {} : { text: raw }
 
     return super._mergeConfigObj({ ...dataOptions, ...config }, element)

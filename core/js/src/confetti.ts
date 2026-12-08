@@ -79,7 +79,7 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}.data-api`
 
 const CLASS_NAME_CANVAS = `${NAME}-canvas`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 // Palette names looked up as `--tblr-<name>` on the root element; the hex
 // values are the fallback for a page that loads the script without the CSS.

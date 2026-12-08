@@ -57,15 +57,15 @@ switchesTriggerList.map(function (switchTriggerEl: HTMLElement) {
 
 Since 1.5 every attribute a user writes works with both prefixes: `data-bs-toggle="modal"` and `data-tblr-toggle="modal"` do the same. Markup, examples and docs keep `data-bs-*`. Switching the markup and removing `data-bs-*` waits for 2.0, so never drop the `bs` spelling.
 
-Each module carries the alias itself; nothing adds it for you. When you add or change an attribute:
+`Manipulator` (`bootstrap/dom/manipulator.ts`) is the only module that knows the two prefixes, and `tblr` wins when an element has both. Never write `data-tblr-` yourself; `data-attribute-alias.spec.ts` fails when a module does. When you add or change an attribute:
 
-- **Options and config**: read them through `Manipulator.getDataAttribute(s)` or `Config._mergeConfigObj`. They check `tblr` first, then `bs`.
-- **Targets**: use `SelectorEngine.getElementFromSelector`. It reads `data-tblr-target`, then `data-bs-target`.
-- **Selectors**: write both spellings, `'[data-bs-toggle="name"], [data-tblr-toggle="name"]'`. Inside a compound selector use `:is()`: `.dropdown-item:is([data-bs-value], [data-tblr-value])`. This covers `registerPlugin`, `eventActionOnPlugin`, `closest`, `matches` and delegated `EventHandler.on` selectors.
-- **Direct reads**: `getAttribute` and `dataset.bsX` see one prefix only. Read the `tblr` spelling first, then `bs`, the same order as `Manipulator`.
-- **Writes**: attributes the JS sets on its own (`data-bs-popper`, `data-bs-strength`, `data-bs-original-title`, generated buttons) stay `data-bs-*`. The CSS keys on that spelling.
+- **Selectors**: `Manipulator.dataSelector('toggle', 'name')`, or `Manipulator.dataSelector('value')` for any value. It returns one `:is(...)` compound, so join it with other parts: `` `.dropdown-item${Manipulator.dataSelector('value')}:not(.disabled)` ``. This covers `registerPlugin`, `eventActionOnPlugin`, `closest`, `matches` and delegated `EventHandler.on` selectors.
+- **Options and config**: `Manipulator.getDataAttribute(s)` or `Config._mergeConfigObj`. They convert types (`"true"` becomes `true`).
+- **Direct reads**: `Manipulator.getAttribute(element, 'key')` for the value as written, `Manipulator.hasAttribute(element, 'key')` for presence. Do not use `getAttribute('data-bs-…')` or `dataset.bsX`: they see one prefix only.
+- **Targets**: `SelectorEngine.getElementFromSelector`.
+- **Writes**: `Manipulator.setDataAttribute`. It writes `data-bs-*`, which the CSS keys on (`data-bs-popper`, `data-bs-strength`), unless the element already carries the `tblr` spelling. A literal `setAttribute('data-bs-…')` on an element the JS creates itself is fine.
 - **`<html>` settings** (`data-bs-theme`, `-layout`, `-sidebar`, `-navbar-*`) are `data-bs-*` only. Do not add an alias there without a decision.
-- **Test**: add a case that builds the markup with `data-tblr-*` and checks that the instance is created and works (see `data-toggle-init.spec.ts`, `combobox.spec.ts`).
+- **Test**: add a case that builds the markup with `data-tblr-*` and checks that the instance is created and works (see `data-toggle-init.spec.ts`, `combobox.spec.ts`). `data-attribute-alias.spec.ts` already checks that every Registration selector has both prefixes.
 
 ## 5. Docs markers
 

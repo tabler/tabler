@@ -9,6 +9,7 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler.js'
 import { defineJQueryPlugin, onDOMContentLoaded } from './util/index.js'
 import type { JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 const NAME = 'button'
 const DATA_KEY = 'bs.button'
@@ -16,7 +17,7 @@ const EVENT_KEY = `.${DATA_KEY}`
 const DATA_API_KEY = '.data-api'
 
 const CLASS_NAME_ACTIVE = 'active'
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="button"], [data-tblr-toggle="button"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'button')
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 
 class Button extends BaseComponent {

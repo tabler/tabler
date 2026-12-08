@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type CountUpFormat = 'number' | 'time'
 
@@ -46,9 +47,7 @@ const DATA_ATTRIBUTE = `data-${NAME}`
 const EVENT_START = `start${EVENT_KEY}`
 const EVENT_COMPLETE = `complete${EVENT_KEY}`
 
-const DATA_ATTRIBUTE_ALIAS = `data-tblr-${NAME}`
-
-const SELECTOR_DATA_COUNTUP = `[${DATA_ATTRIBUTE}], [${DATA_ATTRIBUTE_ALIAS}]`
+const SELECTOR_DATA_COUNTUP = `[${DATA_ATTRIBUTE}], ${Manipulator.dataSelector(NAME)}`
 
 const Default: ComponentConfig = {
   autoAnimate: true,
@@ -261,7 +260,7 @@ class CountUp extends BaseComponent {
     // `data-countup='{"duration":4}'` carries the options as JSON; a bare
     // `data-countup` or invalid JSON means defaults.
     let dataOptions: Record<string, unknown> = {}
-    const raw = element?.getAttribute(DATA_ATTRIBUTE) ?? element?.getAttribute(DATA_ATTRIBUTE_ALIAS)
+    const raw = element ? (element.getAttribute(DATA_ATTRIBUTE) ?? Manipulator.getAttribute(element, NAME)) : null
 
     if (raw) {
       try {

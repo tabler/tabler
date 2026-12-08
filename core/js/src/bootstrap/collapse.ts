@@ -11,6 +11,7 @@ import SelectorEngine from './dom/selector-engine'
 import { defineJQueryPlugin, getElement, reflow, resolved } from './util/index'
 import type { DelegatedEvent } from './dom/event-handler'
 import type { ComponentConfig as BaseComponentConfig, ElementSelector, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 type ComponentConfig = {
   parent: HTMLElement | null
@@ -41,7 +42,7 @@ const WIDTH = 'width'
 const HEIGHT = 'height'
 
 const SELECTOR_ACTIVES = '.collapse.show, .collapse.collapsing'
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="collapse"], [data-tblr-toggle="collapse"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'collapse')
 
 const Default: ComponentConfig = {
   parent: null,

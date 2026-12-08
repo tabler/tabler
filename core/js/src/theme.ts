@@ -7,11 +7,12 @@
 
 import { onDOMContentLoaded } from './bootstrap/util/index'
 import { themeDefaults } from './theme-config'
+import Manipulator from './bootstrap/dom/manipulator'
 
 const STORAGE_KEY = 'tabler-theme'
 const ATTRIBUTE = 'data-bs-theme'
 const EVENT_CHANGE = 'tabler:theme-change'
-const SELECTOR_VALUE = '[data-bs-theme-value], [data-tblr-theme-value]'
+const SELECTOR_VALUE = Manipulator.dataSelector('theme-value')
 const VALUE_PATTERN = /^[a-z0-9-]{1,32}$/
 
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)')
@@ -28,7 +29,7 @@ const readStorage = (): string | null => {
 
 const resolveTheme = (theme: string): string => (theme === 'auto' ? (prefersDark.matches ? 'dark' : 'light') : theme)
 
-const toggleValue = (toggle: Element): string | null => toggle.getAttribute('data-bs-theme-value') ?? toggle.getAttribute('data-tblr-theme-value')
+const toggleValue = (toggle: Element): string | null => Manipulator.getAttribute(toggle, 'theme-value')
 
 const syncToggles = (theme: string): void => {
   for (const toggle of document.querySelectorAll(SELECTOR_VALUE)) {
