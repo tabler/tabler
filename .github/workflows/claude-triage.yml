@@ -35,11 +35,11 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Install the Claude Agent SDK
-        working-directory: .github/scripts/triage
+        working-directory: .github/scripts/claude
         run: npm ci --no-audit --no-fund --ignore-scripts
 
       - name: Label the issue
-        working-directory: .github/scripts/triage
+        working-directory: .github/scripts/claude
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
