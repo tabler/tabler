@@ -1652,7 +1652,9 @@ $nav-tabs-border-radius: var(--border-radius) !default;
 $nav-tabs-link-hover-border-color: $nav-tabs-border-color $nav-tabs-border-color $nav-tabs-border-color !default;
 $nav-tabs-link-active-color: var(--body-color) !default;
 $nav-tabs-link-active-bg: var(--body-bg) !default;
-$nav-tabs-link-active-border-color: $nav-tabs-link-hover-border-color !default;
+// The bottom edge takes the tab background, so the active tab opens into the
+// content below instead of drawing a closed box over the nav's bottom border.
+$nav-tabs-link-active-border-color: $nav-tabs-border-color $nav-tabs-border-color $nav-tabs-link-active-bg !default;
 
 $nav-underline-gap: 1rem !default;
 $nav-underline-border-width: 0.125rem !default;
