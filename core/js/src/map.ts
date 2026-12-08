@@ -644,22 +644,29 @@ class MapView extends BaseComponent {
  */
 
 // js-docs-start map-init
-registerPlugin(MapView, { selector: SELECTOR_DATA_TOGGLE })
+registerPlugin(MapView, {
+  selector: SELECTOR_DATA_TOGGLE,
+  triggers: [
+    {
+      // A button with `data-bs-map-action` acts on the map it is in, or on the
+      // map its `data-bs-target` points at.
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_ACTION,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger) ?? trigger.closest<HTMLElement>(SELECTOR_DATA_TOGGLE),
+      action: ({ trigger, target }) => {
+        const view = target && MapView.getInstance(target)
+        const actions: Record<string, () => void> = {
+          'zoom-in': () => view?.zoomIn(),
+          'zoom-out': () => view?.zoomOut(),
+          'north': () => view?.resetNorth(),
+          'locate': () => view?.locate(),
+          'fullscreen': () => view?.toggleFullscreen(),
+        }
 
-// A button with `data-bs-map-action` acts on the map it is in, or on the map
-// its `data-bs-target` points at.
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_ACTION, function (this: HTMLElement) {
-  const element = SelectorEngine.getElementFromSelector(this) ?? this.closest<HTMLElement>(SELECTOR_DATA_TOGGLE)
-  const view = element && MapView.getInstance(element)
-  const actions: Record<string, () => void> = {
-    'zoom-in': () => view?.zoomIn(),
-    'zoom-out': () => view?.zoomOut(),
-    'north': () => view?.resetNorth(),
-    'locate': () => view?.locate(),
-    'fullscreen': () => view?.toggleFullscreen(),
-  }
-
-  actions[Manipulator.getAttribute(this, 'map-action') ?? '']?.()
+        actions[Manipulator.getAttribute(trigger, 'map-action') ?? '']?.()
+      },
+    },
+  ],
 })
 // js-docs-end map-init
 

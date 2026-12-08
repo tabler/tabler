@@ -63,6 +63,7 @@ Since 1.5 every attribute a user writes works with both prefixes: `data-bs-toggl
 - **Options and config**: `Manipulator.getDataAttribute(s)` or `Config._mergeConfigObj`. They convert types (`"true"` becomes `true`).
 - **Direct reads**: `Manipulator.getAttribute(element, 'key')` for the value as written, `Manipulator.hasAttribute(element, 'key')` for presence. Do not use `getAttribute('data-bs-…')` or `dataset.bsX`: they see one prefix only.
 - **Targets**: `SelectorEngine.getElementFromSelector`.
+- **Triggers**: declare them in the `triggers` of the Plugin's Registration (`bootstrap-component`, section 5). `triggers.spec.ts` then checks both spellings for you.
 - **Writes**: `Manipulator.setDataAttribute`. It writes `data-bs-*`, which the CSS keys on (`data-bs-popper`, `data-bs-strength`), unless the element already carries the `tblr` spelling. A literal `setAttribute('data-bs-…')` on an element the JS creates itself is fine.
 - **`<html>` settings** (`data-bs-theme`, `-layout`, `-sidebar`, `-navbar-*`) are `data-bs-*` only. Do not add an alias there without a decision.
 - **Test**: add a case that builds the markup with `data-tblr-*` and checks that the instance is created and works (see `data-toggle-init.spec.ts`, `combobox.spec.ts`). `data-attribute-alias.spec.ts` already checks that every Registration selector has both prefixes.

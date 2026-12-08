@@ -6,8 +6,8 @@
  */
 
 import BaseComponent from './base-component'
-import EventHandler from './dom/event-handler.js'
-import { defineJQueryPlugin, onDOMContentLoaded } from './util/index.js'
+import { registerPlugin, withDescendants } from './util/component-functions'
+import { defineJQueryPlugin } from './util/index.js'
 import type { JQueryCollectionLike } from './types'
 import Manipulator from './dom/manipulator'
 
@@ -42,27 +42,30 @@ class Button extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, (event: Event) => {
-  event.preventDefault()
-
-  const target = (event.target as HTMLElement)?.closest<HTMLElement>(SELECTOR_DATA_TOGGLE)
-  if (!target) {
-    return
-  }
-
-  const data = Button.getOrCreateInstance(target)
-  data.toggle()
-})
-
-export const initPressedState = (): void => {
-  for (const element of document.querySelectorAll<HTMLElement>(SELECTOR_DATA_TOGGLE)) {
+/**
+ * A toggle button says whether it is pressed before the first click. Runs for
+ * the page on load and for every root given to `init()`.
+ */
+export const initPressedState = (root: ParentNode = document): void => {
+  for (const element of withDescendants(root, SELECTOR_DATA_TOGGLE)) {
     if (!element.hasAttribute('aria-pressed')) {
       element.setAttribute('aria-pressed', String(element.classList.contains(CLASS_NAME_ACTIVE)))
     }
   }
 }
 
-onDOMContentLoaded(initPressedState)
+registerPlugin(Button, {
+  when: 'ready',
+  onInit: initPressedState,
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      preventDefault: 'always',
+      action: ({ trigger }) => Button.getOrCreateInstance(trigger).toggle(),
+    },
+  ],
+})
 
 defineJQueryPlugin(Button)
 

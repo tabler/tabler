@@ -9,7 +9,7 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import Backdrop from './util/backdrop'
-import { enableDismissTrigger } from './util/component-functions'
+import { enableDismissTrigger, registerPlugin } from './util/component-functions'
 import FocusTrap from './util/focustrap'
 import { defineJQueryPlugin, getFocusReturnTarget, isRTL, reflow, resolved, restoreFocus } from './util/index'
 import ScrollBarHelper from './util/scrollbar'
@@ -426,25 +426,24 @@ class Modal extends BaseComponent {
  * Data API implementation
  */
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
+registerPlugin(Modal, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ trigger, target }) => {
+        const data = Modal.getOrCreateInstance(target!)
 
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
+        const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
+        if (alreadyOpen && !(data._config.stacked && alreadyOpen !== target)) {
+          void Modal.getInstance(alreadyOpen)?.hide()
+        }
 
-  if (!target) {
-    return
-  }
-
-  const data = Modal.getOrCreateInstance(target)
-
-  const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
-  if (alreadyOpen && !(data._config.stacked && alreadyOpen !== target)) {
-    void Modal.getInstance(alreadyOpen)?.hide()
-  }
-
-  void data.toggle(this)
+        void data.toggle(trigger)
+      },
+    },
+  ],
 })
 
 enableDismissTrigger(Modal)
