@@ -54,6 +54,10 @@ _Avoid_: allowlist, ignore list, snapshot
 
 ## Pages
 
+**Class reference**:
+The list of classes a component ships, written by hand in the `classnames` front matter of its docs page and shown as a table at the end of the page. A Gate compares it with the stylesheets.
+_Avoid_: class list, class table, API reference
+
 **Preview menu**:
 The navigation of the preview site, from `shared/data/menu.json`. The entry whose url is the page being shown is the active one; a page does not name its own entry.
 _Avoid_: navbar menu, sidebar menu (both render the same Preview menu), nav
