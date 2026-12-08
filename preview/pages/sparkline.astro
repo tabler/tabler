@@ -121,8 +121,12 @@ const progress = [
           <CardTitle>Circle</CardTitle>
           <CardSubtitle>Use <code>data-bs-type="circle"</code> with a single value as a share of <code>data-bs-max</code>, <code>sparkline-square</code> for a round box and <code>data-bs-label="auto"</code> for the percentage in the middle.</CardSubtitle>
           <div class="d-flex flex-wrap align-items-center gap-3">
-            {progress.map((item) => <Sparkline type="circle" values={[item.value]} color={item.color} ariaLabel={item.label} />)}
-            {progress.map((item) => <Sparkline type="circle" values={[item.value]} color={item.color} size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel={item.label} />)}
+            {progress.map((item) => (
+              <Sparkline type="circle" values={[item.value]} color={item.color} ariaLabel={item.label} />
+            ))}
+            {progress.map((item) => (
+              <Sparkline type="circle" values={[item.value]} color={item.color} size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel={item.label} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -134,8 +138,12 @@ const progress = [
           <CardTitle>Segmented circle</CardTitle>
           <CardSubtitle>Add <code>data-bs-segments</code> to split the ring into parts, for a count of steps. <code>data-bs-label="auto"</code> prints the number of filled parts.</CardSubtitle>
           <div class="d-flex flex-wrap align-items-center gap-3">
-            {workload.map((item) => <Sparkline type="circle" values={[item.value]} max={4} segments={4} color={item.color} ariaLabel={item.label} />)}
-            {workload.map((item) => <Sparkline type="circle" values={[item.value]} max={4} segments={4} color={item.color} size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel={item.label} />)}
+            {workload.map((item) => (
+              <Sparkline type="circle" values={[item.value]} max={4} segments={4} color={item.color} ariaLabel={item.label} />
+            ))}
+            {workload.map((item) => (
+              <Sparkline type="circle" values={[item.value]} max={4} segments={4} color={item.color} size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel={item.label} />
+            ))}
             <Sparkline type="circle" values="5" max={8} segments={8} color="primary" size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel="5 of 8 steps" />
             <Sparkline type="circle" values="9" max={12} segments={12} segmentGap={1} color="green" size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel="9 of 12 steps" />
           </div>
@@ -163,7 +171,9 @@ const progress = [
           <CardTitle>Colors</CardTitle>
           <CardSubtitle>The chart uses <code>currentColor</code>, so any <code>text-{'{color}'}</code> utility themes it.</CardSubtitle>
           <div class="d-flex flex-wrap align-items-center gap-3">
-            {colors.map((color) => <Sparkline values="2,3,2,4,3,5,4" color={color} fill ariaLabel={ucFirst(color)} />)}
+            {colors.map((color) => (
+              <Sparkline values="2,3,2,4,3,5,4" color={color} fill ariaLabel={ucFirst(color)} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -263,17 +273,13 @@ const progress = [
                 </tr>
               </thead>
               <tbody>
-                {
-                  metrics.map((metric) => (
-                    <tr>
-                      <td>{metric.name}</td>
-                      <td class="text-end">{metric.value}</td>
-                      <td class="text-end">
-                        <Sparkline values={metric.values} type={metric.type} color={metric.color} fill={metric.fill === 'auto'} ariaLabel={`${metric.name} trend`} />
-                      </td>
-                    </tr>
-                  ))
-                }
+                {metrics.map((metric) => <tr>
+                  <td>{metric.name}</td>
+                  <td class="text-end">{metric.value}</td>
+                  <td class="text-end">
+                    <Sparkline values={metric.values} type={metric.type} color={metric.color} fill={metric.fill === 'auto'} ariaLabel={`${metric.name} trend`} />
+                  </td>
+                </tr>)}
               </tbody>
             </table>
           </div>

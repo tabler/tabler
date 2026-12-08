@@ -109,40 +109,32 @@ const modes = ['light', 'dark']
   <DocsLink slot="page-header-actions" path="/ui/base/colors" />
 
   <div class="row row-cards">
-    {
-      sections.map((section) => (
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>{section.title}</CardTitle>
-              <CardSubtitle>
-                <Fragment set:html={section.subtitle} />
-              </CardSubtitle>
-              <div class="row g-3">
-                {section.tiles.map((tile) => (
-                  <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <div class="border rounded overflow-hidden">
-                      <div class="d-flex">
-                        {modes.map((mode) => (
-                          <div class="flex-fill bg-surface" data-bs-theme={mode}>
-                            <div class={`py-6 ${tile.class}`} />
-                          </div>
-                        ))}
-                      </div>
-                      <div class="px-3 py-2 border-top">
-                        <div>{tile.title}</div>
-                        <div class="small text-truncate" title={tile.code}>
-                          <code>{tile.code}</code>
-                        </div>
-                      </div>
-                    </div>
+    {sections.map((section) => <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>{section.title}</CardTitle>
+          <CardSubtitle>
+            <Fragment set:html={section.subtitle} />
+          </CardSubtitle>
+          <div class="row g-3">
+            {section.tiles.map((tile) => <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+              <div class="border rounded overflow-hidden">
+                <div class="d-flex">
+                  {modes.map((mode) => <div class="flex-fill bg-surface" data-bs-theme={mode}>
+                    <div class={`py-6 ${tile.class}`} />
+                  </div>)}
+                </div>
+                <div class="px-3 py-2 border-top">
+                  <div>{tile.title}</div>
+                  <div class="small text-truncate" title={tile.code}>
+                    <code>{tile.code}</code>
                   </div>
-                ))}
+                </div>
               </div>
-            </CardBody>
-          </Card>
-        </div>
-      ))
-    }
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
   </div>
 </DefaultLayout>

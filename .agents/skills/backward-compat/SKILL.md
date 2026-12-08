@@ -129,6 +129,8 @@ It reports what the release has and the build lost, one key per line:
 
 Fix each one with the patterns from section 3, then run it again. Known breaks are listed in `.build/compat-baseline.txt`; when you fix one, delete its line, or the check fails on the stale entry. Never add a line to the baseline to make a PR green. A line gets ` # accepted: <why>` only after the maintainers decided to ship that break. The file's `# against: <version>` line names the release the list was written for. Once a newer release is on npm, every listed break shipped in it, so the check ignores the list and only warns; run `pnpm run check:compat --reset` and commit the emptied file. CI runs the check after the build. The Release workflow runs it with `--strict` on every push to `dev`, before it opens the versions pull request or publishes, so nothing reaches npm while an unaccepted line is left.
 
+The comparison is `compatBreaks(released, current)` in `.build/compat-surface.ts`; it takes two package directories. When you change what counts as a break, add a case to `.build/tests/compat-surface.test.ts` and run `pnpm run test:build`. The list file follows the Baseline rules in `.build/baseline.ts`, shared with `check:css-vars` and `check:markup-classes`.
+
 `check:compat` compares names. `check:compat-fixture` covers behaviour: `.build/compat-fixture/` is a small project written the way a user of the last release would write it (`@use … with` on old variables, old functions, `rgba(var(--tblr-primary-rgb), .5)`, an empty `.legend`, the libraries in `dist/libs`, `tabler.tabler.getColor()`), and the check runs it against the release and against the working tree. Every assertion has to give the same answer on both.
 
 ```shell

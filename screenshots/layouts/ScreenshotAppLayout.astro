@@ -89,11 +89,15 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     <link rel="icon" href="./favicon-dev.ico" type="image/x-icon" />
 
     {/* Library styles first, so the Tabler overrides in tabler-vendors.css win (same order as BaseLayout) */}
-    {libCss.map((href) => <link href={href} rel="stylesheet" />)}
+    {libCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
 
-    {pluginCss.map((href) => <link href={href} rel="stylesheet" />)}
+    {pluginCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <!-- Inter for the captures: Tabler ships system font stacks (no web font),
     and the body's cv03/cv04/cv11 feature settings were tuned for Inter, so the
@@ -191,11 +195,19 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       <a href="?theme=dark" class="nav-link active hide-theme-light">Dark</a>
     </nav>
 
-    {libJs.map((src) => <script is:inline src={src} defer />)}
-    {libModules.map((lib) => <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />)}
+    {libJs.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {libModules.map((lib) => (
+      <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
+    ))}
     <script is:inline src={`/dist/js/tabler${min}.js`} defer></script>
-    {addons.map((src) => <script is:inline src={src} defer />)}
-    {maps.map((src) => <script is:inline src={src} defer />)}
+    {addons.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {maps.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
 
     <PageScripts />
 

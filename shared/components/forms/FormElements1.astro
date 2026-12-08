@@ -55,13 +55,9 @@ const states = (selects as { states: { options: Record<string, { name: string; s
 <div class="mb-3">
   <div class="form-label">Select multiple states</div>
   <select class="form-select" id="select-states" value="" multiple aria-label="Select multiple states">
-    {
-      Object.entries(states).map(([code, { name, selected }]) => (
-        <option value={code} selected={selected}>
-          {name}
-        </option>
-      ))
-    }
+    {Object.entries(states).map(([code, { name, selected }]) => <option value={code} selected={selected}>
+      {name}
+    </option>)}
   </select>
 </div>
 
@@ -71,7 +67,7 @@ const states = (selects as { states: { options: Record<string, { name: string; s
     <button class="btn" type="button">Go!</button>
   </div>
   <div class="input-group">
-    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Action </button>
+    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Action</button>
     <div class="dropdown-menu">
       <a class="dropdown-item" href="#"> Action </a>
       <a class="dropdown-item" href="#"> Another action </a>
@@ -146,8 +142,10 @@ const states = (selects as { states: { options: Record<string, { name: string; s
         data-bs-placement="top"
         data-bs-content="<p>ZIP Code must be US or CDN format. You can use an extended ZIP+4 code to determine address more accurately.</p><p class='mb-0'><a href='#'>USP ZIP codes lookup tools</a></p>"
         data-bs-html="true"
-        aria-label="Help">?</button
+        aria-label="Help"
       >
+        ?
+      </button>
     </div>
   </div>
 </FormGroup>

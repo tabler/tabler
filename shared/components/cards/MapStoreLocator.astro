@@ -31,35 +31,25 @@ const stores = [
         </div>
       </div>
       <div class="list-group list-group-flush overflow-auto" id="stores-list" style="height: 24rem">
-        {
-          stores.map((store, index) => (
-            <button type="button" class:list={['list-group-item list-group-item-action', index === 0 && 'active']}>
-              <div class="d-flex align-items-center gap-2">
-                <span class="fw-medium">{store.name}</span>
-                <Badge color={store.open ? 'green' : 'secondary'} light class="ms-auto" text={store.open ? 'Open' : 'Closed'} />
-              </div>
-              <div class="text-secondary">{store.address}</div>
-              <div class="text-secondary small mt-1">
-                <Icon name="map-pin" class="icon-inline" /> {store.distance}
-              </div>
-            </button>
-          ))
-        }
+        {stores.map((store, index) => <button type="button" class:list={['list-group-item list-group-item-action', index === 0 && 'active']}>
+          <div class="d-flex align-items-center gap-2">
+            <span class="fw-medium">{store.name}</span>
+            <Badge color={store.open ? 'green' : 'secondary'} light class="ms-auto" text={store.open ? 'Open' : 'Closed'} />
+          </div>
+          <div class="text-secondary">{store.address}</div>
+          <div class="text-secondary small mt-1"><Icon name="map-pin" class="icon-inline" /> {store.distance}</div>
+        </button>)}
       </div>
     </div>
     <div class="col-lg-8">
       <Map mapId="stores" title="Store locator" center={[52.519, 13.39]} zoom={11.3} height="28.5rem" rounded={false} controls>
-        {
-          stores.map((store) => (
-            <span class="map-marker map-marker-pin" data-bs-lng={store.lng} data-bs-lat={store.lat} data-bs-anchor="bottom">
-              <Icon name="map-pin" />
-              <template>
-                <div class="fw-medium">{store.name}</div>
-                <div class="text-secondary">{store.address}</div>
-              </template>
-            </span>
-          ))
-        }
+        {stores.map((store) => <span class="map-marker map-marker-pin" data-bs-lng={store.lng} data-bs-lat={store.lat} data-bs-anchor="bottom">
+          <Icon name="map-pin" />
+          <template>
+            <div class="fw-medium">{store.name}</div>
+            <div class="text-secondary">{store.address}</div>
+          </template>
+        </span>)}
       </Map>
     </div>
   </div>

@@ -70,24 +70,22 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     <link rel="shortcut icon" href={`${base}/favicon${isDevelopment ? '-dev' : ''}.ico`} type="image/x-icon" />
     <!-- END META -->
 
-    {
-      libCss.length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
-          {libCss.map((href) => (
-            <link href={href} rel="stylesheet" />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
-        </Fragment>
-      )
-    }
+    {libCss.length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
+      {libCss.map((href) => (
+        <link href={href} rel="stylesheet" />
+      ))}
+      <Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
+    </Fragment>}
 
     <!-- BEGIN GLOBAL MANDATORY STYLES -->
     <link href={`${base}/dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
     <!-- END GLOBAL MANDATORY STYLES -->
 
     <!-- BEGIN PLUGINS STYLES -->
-    {pluginCss.map((href) => <link href={href} rel="stylesheet" />)}
+    {pluginCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
     <!-- END PLUGINS STYLES -->
 
     <!-- BEGIN DEMO STYLES -->
@@ -110,23 +108,25 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
     <ThemeSettings />
 
-    {
-      libJs.length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-          {libJs.map((src) => (
-            <script is:inline src={src} defer />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
-        </Fragment>
-      )
-    }
-    {libModules.map((lib) => <Fragment set:html={`<script type="module">\n      import * as lib from '${lib.url}'\n      window.${lib.global} = lib\n    </script>`} />)}
+    {libJs.length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
+      {libJs.map((src) => (
+        <script is:inline src={src} defer />
+      ))}
+      <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
+    </Fragment>}
+    {libModules.map((lib) => (
+      <Fragment set:html={`<script type="module">\n      import * as lib from '${lib.url}'\n      window.${lib.global} = lib\n    </script>`} />
+    ))}
 
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     <script is:inline src={`${base}/dist/js/tabler${min}.js`} defer></script>
-    {addons.map((src) => <script is:inline src={src} defer />)}
-    {maps.map((src) => <script is:inline src={src} defer />)}
+    {addons.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {maps.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <PageScripts />
