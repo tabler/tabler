@@ -1,5 +1,17 @@
 # @tabler/docs
 
+## 1.8.2
+
+### Patch Changes
+
+- b65ab50: Fixed docs examples and facts that did not match the code, and added `data-bs-config`, `.navbar-end` and the array `placement` of the datepicker.
+- 5f19fc9: Updated the Docs for LLMs page to Using Tabler with AI at `/ui/getting-started/ai`, with tables of `llms.txt` files and skills.
+- af02c19: Fixed stale CSS and JS on the docs site after a deploy by adding a `?v=` version to the asset links in `DocsLayout`.
+- 25a8daf: Updated the docs layout to load minified Tabler CSS and JS files (`.min.css`, `.min.js`) in production.
+- f01e241: Fixed the double gap before labels in the dropdown demos, and the checkbox example in the dropdown docs that used radios.
+- bc66bef: Fixed code blocks from the `Code` component staying dark in light mode on docs pages.
+- 8643aca: Fixed OTP input pasting over a filled code and added native `input` and `change` events on the field.
+
 ## 1.8.1
 
 ### Patch Changes

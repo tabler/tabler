@@ -1,5 +1,11 @@
 # @tabler/preview
 
+## 1.8.2
+
+### Patch Changes
+
+- f01e241: Fixed the double gap before labels in the dropdown demos, and the checkbox example in the dropdown docs that used radios.
+
 ## 1.8.1
 
 ### Patch Changes
