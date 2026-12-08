@@ -50,6 +50,10 @@ _Avoid_: allowlist, ignore list, snapshot
 
 ## Pages
 
+**Class reference**:
+The list of classes a component ships, written by hand in the `classnames` front matter of its docs page and shown as a table at the end of the page. A Gate compares it with the stylesheets.
+_Avoid_: class list, class table, API reference
+
 **Page library**:
 A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
 _Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
