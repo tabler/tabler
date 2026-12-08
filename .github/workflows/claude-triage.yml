@@ -37,6 +37,9 @@ jobs:
           anthropic_workspace_id: wrkspc_01UBPfFjiKKQfqMak1yCAfdY
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allowed_non_write_users: '*'
+          # Temporary: print the session output to find why the federated
+          # token is refused. Remove after the diagnosis.
+          show_full_output: true
           prompt: |
             REPO: ${{ github.repository }}
             ISSUE NUMBER: ${{ github.event.issue.number }}
