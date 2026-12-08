@@ -4,6 +4,8 @@ on:
   issues:
     types:
       - opened
+      # Adding the "triage" label runs the triage again on an existing issue.
+      - labeled
 
 permissions:
   contents: read
@@ -14,6 +16,7 @@ permissions:
 jobs:
   triage:
     name: Label new issue
+    if: github.event.action == 'opened' || github.event.label.name == 'triage'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -50,3 +53,11 @@ jobs:
           token=$(bash federated-token.sh)
           echo "::add-mask::$token"
           ANTHROPIC_AUTH_TOKEN="$token" node triage-issue.mjs
+
+      # Remove the trigger label, also after a failure, so adding it again runs the triage again.
+      - name: Remove the triage label
+        if: always() && github.event.action == 'labeled'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label triage
