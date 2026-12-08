@@ -9,7 +9,7 @@ metadata:
 
 # The framework JavaScript
 
-`core/js` builds three shipped bundles. Everything here is public API and is bound by a size budget.
+`core/js` builds the bundles listed in `core/bundles.json`, the Bundle manifest. Everything here is public API and is bound by a size budget.
 
 ## 1. Three entry points
 
@@ -19,7 +19,7 @@ metadata:
 | `js/tabler-theme.ts` | `tabler-theme.js` (+ variants)     | the colour-mode/theme switcher only                                          |
 | `js/tabler-map.ts`   | `tabler-map.js` (+ variants)       | the `MapView` component, as an add-on that extends the `tabler` global       |
 
-`tabler-map.js` is loaded after `tabler.js`, and only on pages with a map: a component that few pages use goes in an add-on bundle like this one, not in `tabler.js`. Its UMD build uses `extend` (`core/.build/vite.config.mts`), so it adds its exports to the existing `tabler` global.
+`tabler-map.js` is loaded after `tabler.js`, and only on pages with a map: a component that few pages use goes in an add-on bundle like this one, not in `tabler.js`. Its row in `core/bundles.json` has `kind: addon`, so its UMD build adds its exports to the existing `tabler` global instead of creating one.
 
 `tabler-theme.js` is loaded right after `<body>` and **not deferred**, so the chosen theme applies before the first paint. It stays tiny on purpose (bundlewatch: 1 kB raw, 800 B minified) — do not add anything to it that is not needed before paint.
 
@@ -98,7 +98,11 @@ pnpm --filter @tabler/core test:js:coverage
 
 ## 8. Build and budget
 
-`vite` builds each entry as a library in `es` + `umd` (`BASE_NAME` selects the entry), then terser produces the `.min` variants with source maps. Sizes are enforced:
+`core/.build/build-js.ts` builds every bundle of `core/bundles.json`: `vite` builds the entry as a library in `es` + `umd`, then terser produces the `.min` variants with source maps.
+
+A new bundle is one row in `core/bundles.json` (`name`, `kind`, `cdn`, `addedIn`), an entry file `js/<name>.ts`, four size limits in `core/package.json` and, for a `cdn` bundle, `pnpm run generate:sri` after the release that ships it. `pnpm run test:build` fails when one of these is missing. Only a `cdn` bundle can be handed out as a CDN tag in the docs (`shared/lib/cdn-snippets.ts`).
+
+Sizes are enforced:
 
 | File                      | Limit |
 | ------------------------- | ----- |
