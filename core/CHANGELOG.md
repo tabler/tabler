@@ -1,5 +1,23 @@
 # @tabler/core
 
+## 1.8.2
+
+### Patch Changes
+
+- 4cd0b74: Fixed oversized `.accordion-button` titles inside headings with a new `--accordion-btn-font-size` variable.
+- 13564ad: Fixed the bottom border of the last row when `.card-table` is on a `.table-responsive` wrapper.
+- 8643aca: Fixed CountUp `reset()` so the counter runs again when the element scrolls back into view.
+- 13564ad: Fixed missing CSS variable fallbacks in `.card-table`, `.card-avatar` and `.img-responsive-grid`.
+- 7f20c54: Fixed small, thin `.dropdown-toggle` chevrons with a larger caret, a `1.5px` stroke and more space after the label.
+- 8643aca: Fixed the number input mask reading the comma in a pasted `1,234.56` as the decimal separator.
+- 8643aca: Fixed the same-origin check of the map `library` data attribute for relative URLs when Tabler is served from a CDN.
+- 8643aca: Fixed `change.bs.numberInput` reporting an unrounded value such as `0.30000000000000004`.
+- 8643aca: Fixed OTP input pasting over a filled code and added native `input` and `change` events on the field.
+- fd399cd: Fixed low contrast on upcoming step labels and counters.
+- f6a1c95: Fixed `.table-responsive` letting absolutely positioned content, like `.visually-hidden` labels, widen the page on mobile.
+- 8643aca: Fixed `tabler-theme.js` overriding a server-rendered or URL color mode when the system color scheme changes.
+- 9e0a1c1: Updated the folded sidebar selector in `.navbar-vertical` to a shorter `:not(:hover, :has(:focus-visible))` form.
+
 ## 1.8.1
 
 ### Patch Changes
