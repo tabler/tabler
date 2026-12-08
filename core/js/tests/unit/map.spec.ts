@@ -231,6 +231,13 @@ describe('MapView', () => {
       URL.revokeObjectURL(url)
     })
 
+    it('should keep a relative library URL in a data attribute when it resolves to the page origin', () => {
+      // The tests serve the script from the page origin, so a relative URL stays on it
+      const view = new MapView(mount('<div data-bs-library="./maplibre-gl.mjs"></div>'), {})
+
+      expect(view._config.library).toBe('./maplibre-gl.mjs')
+    })
+
     it('should ignore a library on another origin when it comes from a data attribute', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 

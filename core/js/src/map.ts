@@ -168,9 +168,16 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   mapOptions: 'object',
 }
 
+// `import()` resolves a relative URL against this script, not against the page,
+// so the check must use the same base: with Tabler on a CDN, a relative URL points
+// to the CDN. The ES build knows its own URL; the UMD build has no `import.meta`,
+// so it reads the URL of the script tag while that script runs.
+const currentScript = typeof document === 'undefined' ? null : document.currentScript
+const scriptUrl: string | undefined = (import.meta as { url?: string }).url ?? ((currentScript as HTMLScriptElement | null)?.src || undefined)
+
 const isSameOrigin = (url: string): boolean => {
   try {
-    return new URL(url, window.location.href).origin === window.location.origin
+    return new URL(url, scriptUrl ?? window.location.href).origin === window.location.origin
   } catch {
     return false
   }

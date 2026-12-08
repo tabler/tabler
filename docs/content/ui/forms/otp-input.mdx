@@ -162,6 +162,8 @@ el.addEventListener('complete.bs.otpInput', (event) => {
 | `input.bs.otpInput` | Fires on every change from typing, backspace, paste, or autofill. `event.value` holds the current value. |
 | `complete.bs.otpInput` | Fires once the value fills every slot, including from `setValue()`. `event.value` holds the full value. |
 
+The inner input also fires the native `input` event on every change and `change` when it loses focus with a new value, so form libraries and framework bindings see the code like a typed value.
+
 ## Accessibility
 
 - The visible slots are decoration (`aria-hidden`); a screen reader only ever sees the one real input, so label it like any other field with `aria-label` or a `<label for>`.

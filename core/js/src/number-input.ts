@@ -489,8 +489,10 @@ class NumberInput extends BaseComponent {
   _commit(value: number): void {
     const input = this._input!
     const previousValue = this._parse(this._lastValue)
-    const next = this._clamp(value)
-    const formatted = this._format(next)
+    const formatted = this._format(this._clamp(value))
+    // The rounded value the field shows: a raw sum such as 0.2 + 0.1 would be
+    // 0.30000000000000004
+    const next = Number(formatted)
 
     const changed = this._lastValue !== formatted
     const rewritten = input.value !== formatted
