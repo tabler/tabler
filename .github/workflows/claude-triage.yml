@@ -1,0 +1,63 @@
+name: Claude issue triage
+
+on:
+  issues:
+    types:
+      - opened
+      # Adding the "triage" label runs the triage again on an existing issue.
+      - labeled
+
+permissions:
+  contents: read
+  issues: write
+  # Exchanged for a short-lived Claude API token (workload identity federation).
+  id-token: write
+
+jobs:
+  triage:
+    name: Label new issue
+    if: github.event.action == 'opened' || github.event.label.name == 'triage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The job only runs the triage scripts, so check out nothing else
+      # and do not leave the token in the git config.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/scripts
+            .nvmrc
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install the Claude Agent SDK
+        working-directory: .github/scripts/triage
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Label the issue
+        working-directory: .github/scripts/triage
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Workload identity federation: the rule matches only this workflow on dev.
+          # These are identifiers, not secrets.
+          ANTHROPIC_ORGANIZATION_ID: 2a8ad898-a9d7-48df-a519-5288c9c6d084
+          ANTHROPIC_FEDERATION_RULE_ID: fdrl_01YQoKq7QXKKMoYsTXKKLyE9
+          ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01KPDxehmcyTJQH4GHyZUnnA
+          ANTHROPIC_WORKSPACE_ID: wrkspc_01KcRvEPURtBi54r8tXN9J3V
+        run: |
+          token=$(bash federated-token.sh)
+          echo "::add-mask::$token"
+          ANTHROPIC_AUTH_TOKEN="$token" node triage-issue.mjs
+
+      # Remove the trigger label, also after a failure, so adding it again runs the triage again.
+      - name: Remove the triage label
+        if: always() && github.event.action == 'labeled'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label triage

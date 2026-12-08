@@ -312,6 +312,13 @@ describe('NumberInput', () => {
       return event
     }
 
+    it('should leave a number field to the browser', () => {
+      fixtureEl.innerHTML = markup().replace('type="text"', 'type="number"')
+      new NumberInput(numberInput())
+
+      expect(beforeInput('12 pcs', 'insertFromPaste').defaultPrevented).toBe(false)
+    })
+
     it('should drop a typed letter and keep a digit', () => {
       new NumberInput(numberInput())
       expect(beforeInput('a').defaultPrevented).toBe(true)
@@ -374,6 +381,18 @@ describe('NumberInput', () => {
       const event = spy.mock.calls[0][0] as Event & { value: number; previousValue: number }
       expect(event.value).toBe(2)
       expect(event.previousValue).toBe(1)
+    })
+
+    it('should fire change.bs.numberInput with the rounded value the field shows', () => {
+      fixtureEl.innerHTML = markup('value="0.2"', 'data-bs-step="0.1"')
+      const instance = new NumberInput(numberInput())
+      const spy = vi.fn()
+      numberInput().addEventListener('change.bs.numberInput', spy)
+
+      instance.increment()
+      const event = spy.mock.calls[0][0] as Event & { value: number }
+      expect(input().value).toBe('0.3')
+      expect(event.value).toBe(0.3)
     })
 
     it('should fire input and change on the field', () => {

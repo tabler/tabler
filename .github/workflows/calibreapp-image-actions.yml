@@ -26,11 +26,13 @@ jobs:
 
       - name: Compress Images
         # pinned to a commit: this job holds a write token
-        uses: calibreapp/image-actions@cfe6ba91a2f0e9046d44e2088d002378daeb4a9c # main, 2026-09-02
+        uses: calibreapp/image-actions@761ca74da1e23f79c4892b4311e153f2d93780eb # main, 2026-09-02
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # docs images go through astro:assets, which makes the webp files at build
           # time; lossy PNG compression here only degrades the source.
           # The README preview screenshots stay lossless: the palette quantization
           # left visible shapes on the light cards (see #3186)
-          ignorePaths: 'node_modules/**,docs/images/**,shared/static/tabler-preview*.png'
+          # The release notes pictures are compressed by hand: the quantization
+          # turned pictures with little color, such as the combobox, gray
+          ignorePaths: 'node_modules/**,docs/images/**,shared/static/tabler-preview*.png,.github/release-notes/**'

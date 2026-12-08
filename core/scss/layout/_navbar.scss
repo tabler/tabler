@@ -187,7 +187,8 @@
 
   // The pin button lives on the expanded sidebar only; the folded rail
   // unfolds by hovering (folded-hover) or via an outside control.
-  [data-bs-toggle='sidebar-folded'] {
+  [data-bs-toggle='sidebar-folded'],
+  [data-tblr-toggle='sidebar-folded'] {
     display: none;
   }
 
@@ -297,6 +298,19 @@
     // (dropend) flyouts are not inset and keep the plain 100%.
     .nav-item > .dropdown-menu {
       inset-inline-start: calc(100% + var(--sidebar-inset) + 0.25rem);
+    }
+  }
+
+  // A sidebar on the end side opens its flyouts towards the page too.
+  &:is(.navbar-end, .navbar-right) .navbar-collapse {
+    .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: 100%;
+    }
+
+    .nav-item > .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: calc(100% + var(--sidebar-inset) + 0.25rem);
     }
   }
 }
@@ -699,6 +713,10 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
       --sidebar-width: 0px;
       --sidebar-gap: var(--navbar-margin, 0px);
     }
+
+    > [class*='navbar-expand']:not(.navbar) {
+      --sidebar-gap: 0px;
+    }
   }
 
   html[data-bs-navbar-position='vertical'] .page:has(> .navbar-vertical) {
@@ -745,13 +763,16 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
 
             // The fold toggle keeps its layout slot (no jumping) but only
             // becomes visible while the sidebar is hovered or focused.
-            [data-bs-toggle='sidebar-folded'] {
+            [data-bs-toggle='sidebar-folded'],
+            [data-tblr-toggle='sidebar-folded'] {
               opacity: 0;
               @include transition(opacity $transition-time);
             }
 
             &:hover [data-bs-toggle='sidebar-folded'],
-            &:has(:focus-visible) [data-bs-toggle='sidebar-folded'] {
+            &:hover [data-tblr-toggle='sidebar-folded'],
+            &:has(:focus-visible) [data-bs-toggle='sidebar-folded'],
+            &:has(:focus-visible) [data-tblr-toggle='sidebar-folded'] {
               opacity: 1;
             }
 
@@ -826,7 +847,7 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
             // click, because the clicked link keeps focus.
             // One :is() instead of a selector list — the mixin's rules are long
             // and a list would repeat each of them three times.
-            &:is(.navbar-folded, .navbar-folded-hover:not(:hover):not(:has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover):not(:has(:focus-visible))) {
+            &:is(.navbar-folded, .navbar-folded-hover:not(:hover, :has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover, :has(:focus-visible))) {
               @include navbar-vertical-folded();
             }
 
@@ -846,6 +867,12 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
                 box-shadow:
                   inset calc(-1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
                   var(--shadow-lg);
+
+                &:is(.navbar-end, .navbar-right) {
+                  box-shadow:
+                    inset calc(1 * var(--navbar-border-width)) 0 0 0 var(--navbar-border-color),
+                    var(--shadow-lg);
+                }
               }
             }
           }

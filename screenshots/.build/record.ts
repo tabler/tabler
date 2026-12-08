@@ -257,7 +257,7 @@ async function recordOne(page: Page, client: CDPSession, slug: string, theme: 'l
       el.style.cssText = 'position: absolute; top: 0; left: 0; z-index: 10000; pointer-events: none'
       const sprite = document.createElement('div')
       sprite.className = 'cursor'
-      sprite.style.cssText = 'position: static; transform-origin: 4px 2px'
+      sprite.style.cssText = 'position: static; translate: none; transform-origin: 2px 2px'
       el.append(sprite)
       document.getElementById('screenshot')!.append(el)
       el.dataset.x = String(w / 2)

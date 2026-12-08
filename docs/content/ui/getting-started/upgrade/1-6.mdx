@@ -1,17 +1,17 @@
 ---
 title: Upgrade to 1.6
-summary: Move a project from Tabler 1.5 to 1.6. Nothing breaks. The page lists what is deprecated, with a before and after example for CSS, JavaScript and Sass.
+summary: Move a project from Tabler 1.5 to 1.6 without breaking anything. The page lists what is deprecated, with a before and after example for CSS, JavaScript and Sass.
 description: Upgrade guide from Tabler 1.5 to 1.6 with every deprecated class, color variable, Sass variable and JavaScript helper, and what to use instead.
 added-in: '1.6.0'
-order: 2
+order: 3
 related: [/ui/getting-started/upgrade/1-5, /ui/getting-started/customize]
 ---
 
-Tabler 1.6 is a drop-in update. A project that works on 1.5 works on 1.6 without a change: every class, custom property, Sass variable, function and file that 1.5 had is still there.
+Tabler 1.6 is a drop-in update. A project that works on 1.5 works on 1.6 without a change. Every class, custom property, Sass variable, function and file that 1.5 had is still there.
 
-Some of them are **deprecated**. They keep working in every 1.x release and go away in 2.0. This page lists them with the replacement, so you can move over when it suits you. Sass warns about a deprecated function when you compile; set `$enable-deprecation-messages: false` to silence it.
+Some of them are deprecated. They keep working in every 1.x release and go away in 2.0. This page lists them with the replacement, so you can move over when it suits you. Sass warns about a deprecated function when you compile. Set `$enable-deprecation-messages: false` to silence it.
 
-There are two things to check if you compile Tabler from the Sass sources: if you run Sass color functions on Tabler's variables, see [Variables that turned into color-mix()](#variables-that-turned-into-color-mix), and if you override the table sort icons, see [Table sort icons match their names](#table-sort-icons-match-their-names).
+If you compile Tabler from the Sass sources, there are two things to check. If you run Sass color functions on Tabler's variables, see [Variables that turned into color-mix()](#variables-that-turned-into-color-mix). If you override the table sort icons, see [Table sort icons match their names](#table-sort-icons-match-their-names).
 
 If you're coming from 1.4 or older, do the [1.5 upgrade](/ui/getting-started/upgrade/1-5) first.
 
@@ -76,7 +76,7 @@ Tabler itself no longer reads the `--tblr-*-rgb` and `--tblr-*-lt-rgb` variables
 
 The triplets are still emitted, with the same values, and are removed in 2.0. To find every place to move over, grep your project for `-rgb)`.
 
-There's a good reason to switch. The triplets are static: overriding `--tblr-primary` does not change `--tblr-primary-rgb`, so in 1.5 you had to set both. Everything Tabler derives from `--tblr-primary` now follows it, so one variable recolors the whole theme:
+There's a good reason to switch. The triplets are static. Overriding `--tblr-primary` doesn't change `--tblr-primary-rgb`, so in 1.5 you had to set both. Everything Tabler derives from `--tblr-primary` now follows it, so one variable recolors the whole theme:
 
 ```diff
   :root {
@@ -85,9 +85,9 @@ There's a good reason to switch. The triplets are static: overriding `--tblr-pri
   }
 ```
 
-`--tblr-primary-lt`, `--tblr-primary-darken` and the other derived variables still exist, they're computed with `color-mix()` now.
+`--tblr-primary-lt`, `--tblr-primary-darken` and the other derived variables still exist. They're computed with `color-mix()` now.
 
-The same goes for the one component token that was a triplet: `.status` used to set `--tblr-status-color-rgb`, and it is deprecated in favor of `--tblr-status-color`, which holds the color itself:
+The same goes for the one component token that was a triplet. `.status` used to set `--tblr-status-color-rgb`, which is now deprecated. Use `--tblr-status-color` instead, which holds the color itself:
 
 ```diff
   .status-custom {
@@ -98,7 +98,7 @@ The same goes for the one component token that was a triplet: `.status` used to 
 
 ### The palette is defined in oklch
 
-The color values themselves moved from hex to `oklch()`. `--tblr-primary` used to resolve to `#066fd1`, now it resolves to `oklch(54.6% 0.1724 254.2deg)`. The colors look the same. It only matters if you read a variable from JavaScript and expect a hex string, see [Deprecated JavaScript helpers](#deprecated-javascript-helpers) below.
+The color values themselves moved from hex to `oklch()`. `--tblr-primary` used to resolve to `#066fd1`. Now it resolves to `oklch(54.6% 0.1724 254.2deg)`. The colors look the same. It only matters if you read a variable from JavaScript and expect a hex string, see [Deprecated JavaScript helpers](#deprecated-javascript-helpers) below.
 
 Every browser that could run Tabler 1.5 supports `oklch()`, so the [minimum versions](/ui/getting-started/browser-support) don't change.
 
@@ -166,7 +166,7 @@ Tabler has its own [Clipboard](/ui/plugins/clipboard) component, written on top 
 npm uninstall clipboard
 ```
 
-A copy button carries `data-bs-toggle="clipboard"` and points at its source with `data-bs-target` or `data-bs-text`, and the two states live in the button:
+A copy button carries `data-bs-toggle="clipboard"` and points at its source with `data-bs-target` or `data-bs-text`. The two states live inside the button:
 
 ```diff
 - <button type="button" class="btn" data-clipboard-target="#api-key">Copy</button>
@@ -191,7 +191,7 @@ The browser API works in secure contexts only, so on plain `http` the copy fails
 
 ### Datepicker replaces Litepicker
 
-[Litepicker](https://github.com/wakirin/Litepicker) has been archived since 2023, so Tabler's own pages moved to the new [Datepicker](/ui/plugins/date-picker) plugin. Litepicker is deprecated: `dist/libs/litepicker` and its styles in `tabler-vendors.css` stay until 2.0, so a page that uses it keeps working.
+[Litepicker](https://github.com/wakirin/Litepicker) has been archived since 2023, so Tabler's own pages moved to the new [Datepicker](/ui/plugins/date-picker) plugin. Litepicker is deprecated. `dist/libs/litepicker` and its styles in `tabler-vendors.css` stay until 2.0, so a page that uses it keeps working.
 
 Datepicker is part of `tabler.js`. It renders its calendar with [Vanilla Calendar Pro](https://vanilla-calendar.pro), which you load in place of Litepicker:
 
@@ -240,7 +240,7 @@ const color = tabler.tabler.getColor('primary', 0.5);
 
 With a bundler the namespace is a named export, `import { tabler } from '@tabler/core'`, and the same applies to it.
 
-The namespace is deprecated and goes away in 2.0. `hexToRgba()` only understands hex strings, and the palette is `oklch()` now, so `getColor()` with an opacity returns a `color-mix()` expression instead of `rgba()`. Read the variable yourself, and use `color-mix()` when you need transparency:
+The namespace is deprecated and goes away in 2.0. `hexToRgba()` only understands hex strings, and the palette is `oklch()` now. So `getColor()` with an opacity returns a `color-mix()` expression instead of `rgba()`. Read the variable yourself, and use `color-mix()` when you need transparency:
 
 ```js
 /* 1.6 and later */
@@ -248,7 +248,7 @@ const primary = getComputedStyle(document.body).getPropertyValue('--tblr-primary
 const primaryHalf = `color-mix(in oklab, ${primary} 50%, transparent)`;
 ```
 
-Every place that accepts a CSS color, including canvas and most chart libraries that render to SVG, takes the `oklch()` string as it is. A library that parses colors itself and only understands hex or `rgb()` needs the value converted first. For ApexCharts you don't have to do anything, its theme reads the `--tblr-chart-*` variables since 1.5.
+Every place that accepts a CSS color, including canvas and most chart libraries that render to SVG, takes the `oklch()` string as it is. A library that parses colors itself and only understands hex or `rgb()` needs the value converted first. For ApexCharts you don't have to do anything. Its theme reads the `--tblr-chart-*` variables since 1.5.
 
 ## Legend is a component now
 
@@ -382,7 +382,7 @@ Two defaults changed with the outline: `$focus-ring-width` went from `0.25rem` t
 
 ### Table sort icons match their names
 
-In 1.5 `.table-sort.asc` was drawn with `$table-sort-desc-bg-image` and `.table-sort.desc` with `$table-sort-asc-bg-image`. Now each state uses the variable with its own name. The default icons are unchanged: `.asc` still shows an up chevron and `.desc` a down chevron. If you override these variables, swap your values:
+In 1.5 `.table-sort.asc` was drawn with `$table-sort-desc-bg-image` and `.table-sort.desc` with `$table-sort-asc-bg-image`. Now each state uses the variable with its own name. The default icons are unchanged. `.asc` still shows an up chevron and `.desc` a down chevron. If you override these variables, swap your values:
 
 ```diff
 @use '@tabler/core/scss/tabler' with (
@@ -418,9 +418,11 @@ Two pairs of functions are new:
 
 ### Variables that turned into color-mix()
 
-This is the one change in 1.6 that can stop a Sass build. 69 variables that were plain Sass colors are now `color-mix()` expressions on top of a custom property, so that they follow `--tblr-*` overrides in the browser. `$primary-bg-subtle`, for example, used to be `tint-color($primary, 80%)`, and is now `mix-color-css(var(--white), var(--primary), 80%)`. The same happened to the `*-bg-subtle`, `*-text-emphasis` and `*-border-subtle` families and their `-dark` twins, `$body-secondary-color`, `$body-tertiary-color`, `$input-focus-border-color`, the dark mode border colors, and a few navbar, dropdown and switch colors. The theme colors such as `$primary`, the grays, `$body-color`, `$body-bg` and `$link-color` are still Sass colors.
+The switch to `color-mix()` is the one change in 1.6 that can stop a Sass build. 69 variables that were plain Sass colors are now `color-mix()` expressions on top of a custom property, so that they follow `--tblr-*` overrides in the browser.
 
-You can still override them with anything Sass accepts. But a Sass color function such as `darken()` or `rgba()` fails on their default values, because the default isn't a color, it's a string with `var()` inside. Build the value from the base color instead, with Tabler's own functions:
+`$primary-bg-subtle`, for example, used to be `tint-color($primary, 80%)`, and is now `mix-color-css(var(--white), var(--primary), 80%)`. The same happened to the `*-bg-subtle`, `*-text-emphasis` and `*-border-subtle` families and their `-dark` twins, `$body-secondary-color`, `$body-tertiary-color`, `$input-focus-border-color`, the dark mode border colors, and a few navbar, dropdown and switch colors. The theme colors such as `$primary`, the grays, `$body-color`, `$body-bg` and `$link-color` are still Sass colors.
+
+You can still override them with anything Sass accepts. But a Sass color function such as `darken()` or `rgba()` fails on their default values, because the default isn't a color. It's a string with `var()` inside. Build the value from the base color instead, with Tabler's own functions:
 
 ```diff
 - $my-subtle-hover: darken($primary-bg-subtle, 5%);
@@ -437,40 +439,40 @@ Everything on this page that is kept for older projects sits behind one flag. On
 );
 ```
 
-That is also a good test before 2.0: if the project still looks right with the flag off, the CSS side of the upgrade is done.
+That's also a good test before 2.0. If the project still looks right with the flag off, the CSS side of the upgrade is done.
 
 ## Visual changes
 
 None of these break markup, but they change how a page looks or scrolls. Worth a quick look at your screens after the upgrade.
 
-- **The default gray is neutral.** Every gray in Tabler comes from the `--tblr-gray-50` … `--tblr-gray-950` scale. In 1.5 that scale had a slight blue tint; in 1.6 the default is `neutral`, a pure gray, so backgrounds, borders and muted text look a little different. The Sass defaults `$gray-50` … `$gray-950` changed the same way. To keep the 1.5 look, load `tabler-themes.css` and set `data-bs-theme-base="gray"` on `<html>`. A visitor who picked `gray` in the theme settings keeps it. See [Theme base colors](/ui/plugins/theme-base-colors).
-- **The focus ring is a solid outline.** The soft halo around focused buttons and inputs is gone. Focus is a single 2px ring, stronger in dark mode. See [The focus ring is an outline](#the-focus-ring-is-an-outline).
-- **No reserved scrollbar gutter.** 1.5 set `scrollbar-gutter: stable` on `html`, which left an empty strip on the right of the navbar on pages too short to scroll. That rule is gone. Layout shifts between short and long pages are back to the browser default, which on macOS and most mobile browsers means none.
-- **Scroll chaining is contained.** Scrolling to the end of a modal body, an offcanvas body or a scrollable dropdown no longer scrolls the page behind it.
-- **Native `<dialog>` gets a backdrop.** A `<dialog>` opened with `showModal()` has the same backdrop as a modal, and `.modal-blur` on it blurs the page behind.
-- **Colors are computed in oklab.** Tints, shades and hover states are mixed in the `oklab` color space instead of `sRGB`. Mixed colors are a touch less muddy, mostly noticeable in the lighter `-lt` backgrounds. Solid colors are the same as before.
-- **`.form-selectgroup-label`** no longer applies the icon-only margin to icons nested deeper inside the label.
-- **Striped tables respect custom backgrounds.** A `<tr>` or `<td>` with `.bg-*`, `.table-*`, `.text-bg-*` or an inline `background` keeps that background inside `.table-striped` and `.table-striped-columns`. Before, the stripe painted over it.
-- **`pre` is 13px.** Code blocks have their own size now, `$pre-font-size` (`0.92857143em`, 13px at the default base size), and `$markdown-pre-font-size` inside `.markdown`. In 1.5 `pre` inherited the size of its parent.
-- **`.card-options` is in the flow.** In 1.5 it was `position: absolute` in the top right corner of `.card-header`. It is a regular flex item now, pushed to the end with `margin-inline-start: auto`. If your CSS positioned it or reserved space for it, remove that.
-- **A disabled switch looks disabled.** A `.form-switch` that is `disabled` and off gets a filled track and a darker knob. Before, it looked the same as an enabled one.
-- **Tom Select matches `.form-control`.** The control uses Tabler's input metrics in every size, so it is as tall as the inputs next to it, and it no longer grows on focus when the selected item has an avatar, a flag or a badge.
-- **The accordion plus toggle rotates.** `.accordion-button-toggle-plus` used to hide the first `<path>` of the inline SVG when the item was open, which didn't work with sprite icons or icon fonts. It now rotates the whole icon a quarter turn into a close icon. If your own CSS targeted `path:first-child` in that toggle, remove it. Any icon source works, but the icon has to be a plus for the rotation to make sense.
+- The default gray is neutral. Every gray in Tabler comes from the `--tblr-gray-50` … `--tblr-gray-950` scale. In 1.5 that scale had a slight blue tint. In 1.6 the default is `neutral`, a pure gray, so backgrounds, borders and muted text look a little different. The Sass defaults `$gray-50` … `$gray-950` changed the same way. To keep the 1.5 look, load `tabler-themes.css` and set `data-bs-theme-base="gray"` on `<html>`. A visitor who picked `gray` in the theme settings keeps it. See [Theme base colors](/ui/plugins/theme-base-colors).
+- The focus ring is a solid outline. The soft halo around focused buttons and inputs is gone. Focus is a single 2px ring, stronger in dark mode. See [The focus ring is an outline](#the-focus-ring-is-an-outline).
+- No reserved scrollbar gutter. 1.5 set `scrollbar-gutter: stable` on `html`, which left an empty strip on the right of the navbar on pages too short to scroll. That rule is gone. Layout shifts between short and long pages are back to the browser default, which on macOS and most mobile browsers means none.
+- Scroll chaining is contained. Scrolling to the end of a modal body, an offcanvas body or a scrollable dropdown no longer scrolls the page behind it.
+- Native `<dialog>` gets a backdrop. A `<dialog>` opened with `showModal()` has the same backdrop as a modal, and `.modal-blur` on it blurs the page behind.
+- Colors are computed in oklab. Tints, shades and hover states are mixed in the `oklab` color space instead of `sRGB`. Mixed colors are a touch less muddy, mostly noticeable in the lighter `-lt` backgrounds. Solid colors are the same as before.
+- `.form-selectgroup-label` no longer applies the icon-only margin to icons nested deeper inside the label.
+- Striped tables respect custom backgrounds. A `<tr>` or `<td>` with `.bg-*`, `.table-*`, `.text-bg-*` or an inline `background` keeps that background inside `.table-striped` and `.table-striped-columns`. Before, the stripe painted over it.
+- `pre` is 13px. Code blocks have their own size now, `$pre-font-size` (`0.92857143em`, 13px at the default base size), and `$markdown-pre-font-size` inside `.markdown`. In 1.5 `pre` inherited the size of its parent.
+- `.card-options` is in the flow. In 1.5 it was `position: absolute` in the top right corner of `.card-header`. It is a regular flex item now, pushed to the end with `margin-inline-start: auto`. If your CSS positioned it or reserved space for it, remove that.
+- A disabled switch looks disabled. A `.form-switch` that is `disabled` and off gets a filled track and a darker knob. Before, it looked the same as an enabled one.
+- Tom Select matches `.form-control`. The control uses Tabler's input metrics in every size, so it is as tall as the inputs next to it, and it no longer grows on focus when the selected item has an avatar, a flag or a badge.
+- The accordion plus toggle rotates. `.accordion-button-toggle-plus` used to hide the first `<path>` of the inline SVG when the item was open, which didn't work with sprite icons or icon fonts. It now rotates the whole icon a quarter turn into a close icon. If your own CSS targeted `path:first-child` in that toggle, remove it. Any icon source works, but the icon has to be a plus for the rotation to make sense.
 
 ## What is new in 1.6
 
 Besides the changes above, 1.6 adds:
 
-- [Datepicker](/ui/plugins/date-picker), a calendar popup or inline calendar with single, multiple and range selection, see above.
+- [Datepicker](/ui/plugins/date-picker), a calendar popup or inline calendar with single, multiple and range selection, see [Datepicker replaces Litepicker](#datepicker-replaces-litepicker).
 - [Legend](/ui/components/legend), a colored marker plus label for chart series, with an interactive mode that toggles series on click.
 - [Signal](/ui/components/signal), a row of bars that shows a level, such as priority or signal strength.
 - [Sparkline](/ui/components/sparkline), inline SVG line, bar and circle charts rendered from `data-bs-values`, with no chart library.
 - [Password strength](/ui/forms/strength), a segmented meter that scores the password as the user types and fires `change.bs.strength`.
 - [OTP input](/ui/forms/otp-input), grouped single-character slots for one-time codes, with masking and validation states.
-- [Clipboard](/ui/plugins/clipboard), a copy button with a copied state, built on the browser API, see above.
+- [Clipboard](/ui/plugins/clipboard), a copy button with a copied state, built on the browser API, see [Clipboard is built in](#clipboard-is-built-in).
 - [Confetti](/ui/components/confetti), a shower of pieces from any button with `data-bs-toggle="confetti"`.
 - A `switch-icon-loading` state for [Switch icon](/ui/components/switch-icon). Pass a promise to `event.wait()` in `toggle.bs.switch-icon` and the button shows a spinner until it settles.
-- `Autosize`, `CountUp`, `InputMask`, `Sortable` and `SwitchIcon` as real components with instances, methods and events, see above.
+- `Autosize`, `CountUp`, `InputMask`, `Sortable` and `SwitchIcon` as real components with instances, methods and events, see [Plugins are components now](#plugins-are-components-now).
 - `data-tblr-countup` as an alias of `data-countup`.
 - `.navbar-floating` for [navbars](/ui/layout/navbars) and `.offcanvas-floating` for [offcanvas](/ui/components/offcanvas), which detach the element from the edge of the screen. The theme settings `data-bs-navbar-style="floating"` and `data-bs-offcanvas-style="floating"` on `<html>` do the same for the whole page.
 - `.page-section-title` and `.page-section-description` for a section heading inside the page body, between the page header and the cards.

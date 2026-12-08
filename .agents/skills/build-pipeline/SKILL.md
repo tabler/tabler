@@ -23,7 +23,7 @@ Astro only renders pages. Every stylesheet, script, font and image on a page arr
 | `core/dist/` | `@tabler/core` (`css:dev`, `js:build`, `copy`) | the framework: css, js, fonts, img, vendored libs |
 | `preview/tmp-assets/` | `preview` `assets` / `watch:css` (`build-css.ts` + vite/terser) | demo css/js, isolated from Astro's output |
 | `docs/tmp-assets/css/` | `docs` `css` / `watch:css` (build-css, `--no-prefix`) | docs stylesheets |
-| `<pkg>/public/` | **`copy-assets` only** | fully generated, wiped and rebuilt on every Astro start |
+| `<pkg>/public/` | **`copy-assets` only** | fully generated, brought in line with the manifest on every Astro start |
 | `<pkg>/dist/` | `astro build` | the shipped site |
 
 `public/`, `tmp-assets/` and `dist/` are all git-ignored per package. Never hand-edit a file in any of them, and never commit one.
@@ -32,12 +32,12 @@ Astro only renders pages. Every stylesheet, script, font and image on a page arr
 
 An Astro integration, configured per package in `astro.config.mjs`:
 
-- On `astro:config:done` it **deletes `public/`** and rebuilds it from the `copies` manifest (core dist, the package's `tmp-assets`, `shared/static`, favicons). Running it twice must never accumulate content — that is why it starts from a clean directory.
+- On `astro:config:done` it makes `public/` an **exact copy** of the `copies` manifest (core dist, the package's `tmp-assets`, `shared/static`, favicons): files that are not in the manifest are removed, files whose size or mtime changed are copied, the rest is left alone. Running it twice must never accumulate content — that is why it removes everything it does not know.
 - It is skipped when the Astro command is `sync`, so `astro check` (and CI's type-check job) does not need built workspace assets.
 - In dev it watches `syncDirs` and copies changed files into `public/`, then sends one coalesced `full-reload` (250 ms window, `.map` files ride along with their source file).
 - `allowDestinationFallback` keeps the existing copy when the source vanishes mid-copy — `@tabler/core` cleaning `dist/` while `turbo dev` starts the dependents.
 
-**Rule for watchers:** `copy-assets` is the only writer of `public/`. It wipes the directory at startup, and the wipe can race a watcher that writes there directly — that was the `ENOENT` in #3006. Every watcher (preview's and docs' `watch:css`) writes into `tmp-assets/css`, and `copy-assets` syncs it into `public/` via `syncDirs`. Do the same for anything new.
+**Rule for watchers:** `copy-assets` is the only writer of `public/`. It removes every file it does not know at startup, and that cleanup can race a watcher that writes there directly — that was the `ENOENT` in #3006. Every watcher (preview's and docs' `watch:css`) writes into `tmp-assets/css`, and `copy-assets` syncs it into `public/` via `syncDirs`. Do the same for anything new.
 
 ## 3. Ordering
 
@@ -49,22 +49,24 @@ Do not undo these; each has a comment at the site:
 
 - **Build output must not be an Astro output dir.** `preview/.build/vite.config.mts` writes to `tmp-assets/js`, not inside `dist/`: `astro build` copies `public/` into `dist/`, so an `outDir` under `dist/` gets re-seeded and re-copied, growing without bound across builds.
 - **No leading-dot output path.** terser's CLI `--source-map` parser rejects a path segment starting with a dot (`.build/out/…`) with a bogus "not a supported option".
-- **One write per output file.** `build-css.ts` runs sass + postcss + clean-css in-process so each file is written once, fully processed; it also skips writes when the content is unchanged, to keep watchers quiet. Do not reintroduce a step that rewrites a finished file in place — that is what shifted every source-map mapping when the banner was added afterwards (#2766).
+- **One write per output file.** `build-css.ts` runs sass + postcss + cssnano in-process so each file is written once, fully processed; it also skips writes when the content is unchanged, to keep watchers quiet. Do not reintroduce a step that rewrites a finished file in place — that is what shifted every source-map mapping when the banner was added afterwards (#2766).
 - **Two environment variables, two questions.** `NODE_ENV` answers "dev server or build?" — Vite forces it to `production` for every build, including branch previews, so it can only pick unminified assets and the dev favicon. `VERCEL_ENV` answers "which deployment?" — `production` on the main hosts, `preview` on branch deploys, unset locally — and is the only value that may open `robots.txt` or anything else that must stay off on a preview. Checking `NODE_ENV === 'preview'` is never true anywhere. Both are in `globalEnv` in `turbo.json`; a new variable read by a build must be added there or the cache ignores it.
 - **Vendor copies are not pages.** `preview`'s `prettify-html` integration formats built HTML on `astro:build:done` but excludes `dist/preview/` and `dist/dist/`, which are asset copies and contain third-party HTML that breaks the parser.
+- **Formatting is skipped on branch previews.** `prettify-html` is about a third of the preview build, so it is left out when `VERCEL_ENV === 'preview'`. Local builds, CI, the release package and the production site still format every page — do not rely on formatted HTML in anything that runs on a branch deploy.
+- **Docs needs preview's assets, not its pages.** `@tabler/docs#build` depends on `@tabler/core#build` and `@tabler/preview#assets` (the `tmp-assets/` css), not on `@tabler/preview#build`, so a docs deploy never builds the 150+ demo pages. `@tabler/preview#build` depends on the same `assets` task and only re-runs `css`, which writes nothing when the output is unchanged — it must not delete `tmp-assets/`, because the docs build may be copying from it at the same moment.
 
 ## 5. Diagnosing
 
 Work down this list; each step is cheap:
 
 1. **404 on `/dist/css/tabler.css` or `/preview/css/demo.css`** — the source was never built. `pnpm --dir core run dev:prepare`, then `pnpm --dir preview run dev:prepare`.
-2. **Assets vanished after restarting dev** — something wrote into `public/` that `copy-assets` does not know about; it was wiped at startup. Add it to the manifest, or write it into `tmp-assets` instead.
+2. **Assets vanished after restarting dev** — something wrote into `public/` that `copy-assets` does not know about; it was removed at startup. Add it to the manifest, or write it into `tmp-assets` instead.
 3. **CSS/JS edits do not appear** — the watcher is not running (started `astro dev` alone instead of the package's `dev` script), or its output dir is not in `syncDirs`.
 4. **Stale content that survives a rebuild** — `pnpm --dir <pkg> run clean`, then `dev:prepare`.
 5. **`dist/` grows between identical builds** — an output dir is nested inside another copy step (see the first trap).
 6. **CI type-check fails on missing assets** — something made `copy-assets` run for the `sync` command; keep the early return.
 
-Read the dev server's own log first: `copy-assets` logs `public/ rebuilt from workspace assets`, each fallback warning, and every reload with the file that caused it.
+Read the dev server's own log first: `copy-assets` logs `public/ synced from workspace assets` with the copied, removed and unchanged counts, each fallback warning, and every reload with the file that caused it.
 
 ## 6. When you change the pipeline
 

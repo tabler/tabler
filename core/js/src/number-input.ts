@@ -8,7 +8,7 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import { isDisabled } from './bootstrap/util/index'
 import type { ElementSelector } from './bootstrap/types'
 
@@ -422,7 +422,7 @@ class NumberInput extends BaseComponent {
   // keeps only its digits (and the sign or separator when those are allowed).
   _handleBeforeInput(event: InputEvent): void {
     const { data, inputType } = event
-    if (!data || !inputType.startsWith('insert')) {
+    if (!data || !inputType.startsWith('insert') || this._input!.type === 'number') {
       return
     }
 
@@ -489,8 +489,10 @@ class NumberInput extends BaseComponent {
   _commit(value: number): void {
     const input = this._input!
     const previousValue = this._parse(this._lastValue)
-    const next = this._clamp(value)
-    const formatted = this._format(next)
+    const formatted = this._format(this._clamp(value))
+    // The rounded value the field shows: a raw sum such as 0.2 + 0.1 would be
+    // 0.30000000000000004
+    const next = Number(formatted)
 
     const changed = this._lastValue !== formatted
     const rewritten = input.value !== formatted
@@ -581,7 +583,7 @@ class NumberInput extends BaseComponent {
  */
 
 // js-docs-start number-input-init
-initAll(SELECTOR_DATA_TOGGLE, NumberInput)
+registerPlugin(NumberInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end number-input-init
 
 export default NumberInput

@@ -9,7 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 
 /**
@@ -168,9 +168,16 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   mapOptions: 'object',
 }
 
+// `import()` resolves a relative URL against this script, not against the page,
+// so the check must use the same base: with Tabler on a CDN, a relative URL points
+// to the CDN. The ES build knows its own URL; the UMD build has no `import.meta`,
+// so it reads the URL of the script tag while that script runs.
+const currentScript = typeof document === 'undefined' ? null : document.currentScript
+const scriptUrl: string | undefined = (import.meta as { url?: string }).url ?? ((currentScript as HTMLScriptElement | null)?.src || undefined)
+
 const isSameOrigin = (url: string): boolean => {
   try {
-    return new URL(url, window.location.href).origin === window.location.origin
+    return new URL(url, scriptUrl ?? window.location.href).origin === window.location.origin
   } catch {
     return false
   }
@@ -644,7 +651,7 @@ class MapView extends BaseComponent {
  */
 
 // js-docs-start map-init
-initAll(SELECTOR_DATA_TOGGLE, MapView)
+registerPlugin(MapView, { selector: SELECTOR_DATA_TOGGLE })
 
 // A button with `data-bs-map-action` acts on the map it is in, or on the map
 // its `data-bs-target` points at.

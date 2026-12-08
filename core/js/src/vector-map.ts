@@ -7,7 +7,7 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
 
@@ -246,8 +246,23 @@ const toMarkers = (input: unknown): VectorMapMarker[] => {
 
 // A scale needs two colours at least; with one, or none, the map keeps the
 // single colour of `--tblr-vector-map-color`.
+// A color with a percent sign ("oklch(60% 0.2 250)") stops the data attribute
+// from being decoded, so the list can still be a JSON string here.
+const parseList = (input: unknown): unknown => {
+  if (typeof input !== 'string') {
+    return input
+  }
+
+  try {
+    return JSON.parse(input) as unknown
+  } catch {
+    return input
+  }
+}
+
 const toColors = (input: unknown): string[] => {
-  const colors = (Array.isArray(input) ? (input as unknown[]) : []).filter((color): color is string => typeof color === 'string' && color.trim() !== '')
+  const list = parseList(input)
+  const colors = (Array.isArray(list) ? (list as unknown[]) : []).filter((color): color is string => typeof color === 'string' && color.trim() !== '')
   return colors.length < 2 ? [] : colors.slice(0, COLORS_MAX)
 }
 
@@ -1009,7 +1024,7 @@ class VectorMap extends BaseComponent {
 // harmless, an element keeps its one instance.
 // js-docs-start vector-map-init
 const init = (): void => {
-  initAll(SELECTOR_DATA_TOGGLE, VectorMap)
+  registerPlugin(VectorMap, { selector: SELECTOR_DATA_TOGGLE })
 }
 
 if (document.readyState === 'complete') {

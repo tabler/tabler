@@ -1,0 +1,118 @@
+---
+title: Using Tabler with AI
+summary: Tabler ships machine-readable docs and agent skills, so LLMs and coding agents work from the real documentation instead of guessing class names.
+description: Use llms.txt, llms-full.txt, the markdown version of every docs page and the Tabler agent skills to give AI tools accurate, up-to-date context about Tabler.
+related: [/ui/getting-started/upgrade, /ui/getting-started/installation]
+---
+
+Tabler ships two kinds of resources for large language models and AI coding tools. There are machine-readable docs you can give to an LLM, and there are agent skills that walk an agent through common Tabler tasks step by step.
+
+## LLM-ready docs
+
+The docs are published as plain markdown, following the [llms.txt](https://llmstxt.org) convention.
+
+| File | Description | Link |
+| --- | --- | --- |
+| `llms.txt` | An index of every documentation page with a link and a one-line description, plus a class reference for each component. | [/llms.txt](https://docs.tabler.io/llms.txt) |
+| `llms-full.txt` | The full text of the documentation in one file, ready to load in one go. | [/llms-full.txt](https://docs.tabler.io/llms-full.txt) |
+| `<page>.md` | The markdown version of a single page. Add `.md` to any docs url. | [/ui/components/button.md](https://docs.tabler.io/ui/components/button.md) |
+
+All of them are plain text. You can open them in a browser, download them with `curl`, or paste the url into a chat with an AI assistant.
+
+## Skills
+
+Install every Tabler skill into your coding agent with the [skills](https://skills.sh) CLI:
+
+```shell
+npx skills add tabler/tabler
+```
+
+The CLI copies each `SKILL.md` from the [`skills/`](https://github.com/tabler/tabler/tree/dev/skills) directory of the Tabler repository into the skills directory of every agent it finds. Each skill is a short playbook for one task. Its `description` field tells the agent when the skill applies, and its steps keep the agent close to the official docs.
+
+| Skill | Description | Guide |
+| --- | --- | --- |
+| `tabler` | Build admin dashboards and app UIs with Tabler. Covers installation, the page layout, where to read the real markup of a component and the rules that keep the output consistent. | [Installation](/ui/getting-started/installation) |
+| `tabler-upgrade` | Upgrade a project to the latest `@tabler/core` release. Finds the installed version, reads the upgrade guide of every release in between, changes the affected code and checks the result. | [Upgrade guides](/ui/getting-started/upgrade) |
+
+Always review what an agent changed against the matching documentation page. See [Agent skills](#agent-skills) below for the other ways to install them.
+
+## The index file
+
+Fetch the index to see the full map of the docs:
+
+```shell
+curl https://docs.tabler.io/llms.txt
+```
+
+`llms.txt` contains:
+
+- A short description of what Tabler is.
+- Every documentation page, grouped the same way as the sidebar, with a one-line description and a link to its markdown file.
+- A class reference for every component that has one, so a model can look up which classes exist without opening each page.
+
+In the class reference, a name in braces stands for a family of classes. `alert-{color}` means any base color, and `table-mobile-{breakpoint}` means any breakpoint.
+
+## Markdown pages
+
+Add `.md` to any docs url to get the same page as markdown:
+
+```shell
+curl https://docs.tabler.io/ui/components/button.md
+```
+
+The markdown file keeps the page title, the summary, the prose, and the markup of every example as fenced code blocks. It drops the navigation, the styling, and everything else that only matters in a browser.
+
+The home page is the one exception. Use `/index.md`, because `/.md` is not a valid url.
+
+Every docs page also links to these files in its `<head>`, so a crawler that already has the html can find them:
+
+```html
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+<link
+  rel="alternate"
+  type="text/markdown"
+  href="/ui/components/button.md"
+  title="Button (markdown)"
+/>
+```
+
+## Usage
+
+Point your tool at the file that fits the task:
+
+- For the whole library, give the assistant `https://docs.tabler.io/llms.txt` when it needs to know what Tabler offers and which page to read next.
+- For one component, give it the page's `.md` url when you are working on a single component and want the exact markup.
+- For local context, download the files into your project and commit them. Then everyone on the team uses the same context, and so do tools that can't fetch urls.
+
+A short prompt is usually enough:
+
+```text
+Read https://docs.tabler.io/ui/components/card.md and build a card with a header, a footer and a table inside.
+```
+
+## Agent skills
+
+The two skills follow the [Agent Skills](https://agentskills.io) format, so any coding agent that supports it can load them. Use `--skill` to add only one:
+
+```shell
+npx skills add tabler/tabler --skill tabler-upgrade
+```
+
+Both are published for discovery:
+
+- `https://docs.tabler.io/.well-known/agent-skills/index.json` - the discovery index, per the [Agent Skills Discovery RFC](https://github.com/cloudflare/agent-skills-discovery-rfc).
+- `https://docs.tabler.io/.well-known/agent-skills/tabler/SKILL.md` and `https://docs.tabler.io/.well-known/agent-skills/tabler-upgrade/SKILL.md` - the skills themselves.
+
+Claude Code can also install them as a plugin, which keeps them up to date on its own:
+
+```shell
+/plugin install tabler --marketplace tabler/tabler
+```
+
+You can also copy a `SKILL.md` into your agent's skills directory by hand, for example `.claude/skills/tabler/SKILL.md` for Claude Code. The index carries a `sha256` digest of each file, so a tool can check the copy is intact.
+
+The same resources are also listed in `https://docs.tabler.io/.well-known/ai-catalog.json`, an [Agentic Resource Discovery](https://agenticresourcediscovery.org) manifest that registries use to index a site.
+
+## Where the markup comes from
+
+The examples are taken from the rendered page, not from the documentation source. A `.md` file gives you the same markup as the copy button on the html page, with every icon and helper already expanded to plain html.

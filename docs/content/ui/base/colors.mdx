@@ -2,6 +2,7 @@
 title: Colors
 summary: The Tabler color palette with base colors, light variants, neutral fills, the gray scale and social brand colors, each with background and text utilities.
 description: The Tabler color palette, with base and light shades, the gray scale and social brand colors.
+related: [/ui/base/typography, /ui/utilities/gradients, /ui/getting-started/color-modes]
 ---
 
 import Colors from '@components/Colors.astro'
@@ -10,7 +11,7 @@ import site from '@data/site.json'
 
 ## Base colors
 
-These are the base colors. Each one has `bg-*` and `text-*` utilities, and the components use the same names for their color variants.
+The palette has the following base colors. Each one has `bg-*` and `text-*` utilities, and the components use the same names for their color variants.
 
 <Colors colors={site.colors} />
 
@@ -19,6 +20,52 @@ These are the base colors. Each one has `bg-*` and `text-*` utilities, and the c
 Every base color also has a light shade with the `-lt` suffix. It works as a background for text or an icon in the base color.
 
 <Colors colors={site.lightColors} />
+
+## Text colors
+
+A base color is picked to work as a background, so it can be too light for text. Every base and theme color has a darker shade for text in the `--tblr-{color}-text` variable. The `text-*` and `link-*` utilities use it, and so does the text inside a `bg-*-lt` background. In dark mode the shade is lighter than the color.
+
+<Example>
+<div class="d-flex flex-wrap align-items-center gap-3">
+  <span class="text-green">text-green</span>
+  <span class="text-yellow">text-yellow</span>
+  <a href="#" class="link-azure">link-azure</a>
+  <span class="bg-green-lt px-2 py-1 rounded">bg-green-lt</span>
+  <span class="bg-yellow-lt px-2 py-1 rounded">bg-yellow-lt</span>
+</div>
+</Example>
+
+For text on a solid color, use the `--tblr-{color}-fg` variable or the `text-*-fg` utility. The browser works it out from the color: light text on every color where it reaches a 3:1 contrast ratio, and dark text on a brighter color such as `yellow`.
+
+<Example>
+<div class="d-flex flex-wrap gap-2">
+  <span class="bg-blue text-blue-fg px-2 py-1 rounded">text-blue-fg</span>
+  <span class="bg-green text-green-fg px-2 py-1 rounded">text-green-fg</span>
+  <span class="bg-yellow text-yellow-fg px-2 py-1 rounded">text-yellow-fg</span>
+</div>
+</Example>
+
+The browser works out both colors from the base color. When you change a color with a CSS variable on the root element, its `-fg` color and its text shade follow:
+
+```css
+:root {
+  --tblr-primary: #e11d48;
+}
+```
+
+When you change a color on another element, set `--tblr-{color}-fg` and `--tblr-{color}-text` there as well.
+
+### Status colors
+
+The `warning` color is darker than `yellow`, so it carries light text. Use `bg-warning` for a state, and `bg-yellow` when you only need the color. The `success` color is the same as `green`.
+
+<Example>
+<div class="d-flex flex-wrap gap-2">
+  <span class="bg-success text-success-fg px-2 py-1 rounded">bg-success</span>
+  <span class="bg-warning text-warning-fg px-2 py-1 rounded">bg-warning</span>
+  <span class="bg-yellow text-yellow-fg px-2 py-1 rounded">bg-yellow</span>
+</div>
+</Example>
 
 ## Fill colors
 
@@ -35,6 +82,19 @@ Fills are background tints for controls and small surfaces. They are the text co
   <div class="col-6 col-md-3"><div class="bg-fill-secondary p-4 rounded">bg-fill-secondary</div></div>
   <div class="col-6 col-md-3"><div class="bg-fill-tertiary p-4 rounded">bg-fill-tertiary</div></div>
   <div class="col-6 col-md-3"><div class="bg-fill-quaternary p-4 rounded">bg-fill-quaternary</div></div>
+</div>
+</Example>
+
+## Native controls
+
+The root element sets `accent-color` to `--tblr-primary`, so native controls without Tabler classes, such as a bare checkbox, radio, range input or `<progress>`, use the primary color. They follow theme changes as well. To use another color for one control or a part of the page, set `accent-color` there.
+
+<Example>
+<div class="d-flex flex-wrap align-items-center gap-3">
+  <input type="checkbox" checked aria-label="Native checkbox" />
+  <input type="radio" checked aria-label="Native radio" />
+  <input type="range" aria-label="Native range" />
+  <progress value="60" max="100">60%</progress>
 </div>
 </Example>
 
@@ -63,7 +123,7 @@ The brand colors of popular services are available too, for social buttons and i
 ## Accessibility
 
 - A color name is not a meaning. `text-red` looks like an error to most users, but a screen reader announces nothing, so keep the meaning in the text.
-- Body text needs a contrast ratio of at least 4.5:1, and large text at least 3:1. The lighter `-lt` variants are backgrounds for dark text, not text colors.
+- Body text needs a contrast ratio of at least 4.5:1, and large text at least 3:1. The lighter `-lt` variants are backgrounds for dark text, not text colors. The [Color contrast](https://preview.tabler.io/colors-contrast.html) page shows the ratio of every pairing.
 - Check both color modes. A pair that passes in light can fail in dark, and Tabler switches many tokens with `light-dark()`.
 - The social colors are brand colors. They are picked to be recognizable, not readable - do not use them for text on a white background without checking.
 - Never separate two states by hue alone. Add a label, an icon, or a shape.

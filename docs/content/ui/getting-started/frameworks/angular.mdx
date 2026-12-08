@@ -3,6 +3,7 @@ title: Angular
 order: 5
 summary: Set up Tabler in Angular and build a first working page.
 description: Install Tabler in Angular - register the compiled CSS and JS in angular.json and build a first working page with a Tabler card.
+related: [/ui/getting-started/installation, /ui/getting-started/customize]
 icon: brand-angular
 seoDescription: Install `@tabler/core`, register CSS and JS in `angular.json`, and render a minimal Angular page with a Tabler card.
 ---
@@ -11,9 +12,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Angular manages global assets through its build configuration, and Tabler fits that model well: register the compiled CSS and JS once in `angular.json`, and every component template can use Tabler classes right away.
+Angular manages global assets through its build configuration, and Tabler fits into that. You register the compiled CSS and JS once in `angular.json`, and then every component template can use Tabler classes right away.
 
-This guide uses the Angular CLI. You will install `@tabler/core`, register its assets in the build config, and render a first component template with a Tabler card.
+This guide uses the Angular CLI. You'll install `@tabler/core`, register its assets in the build config, and render a first component template with a Tabler card.
 
 ## Setup
 
@@ -45,11 +46,13 @@ Alternatively, import the compiled CSS directly in `src/styles.scss`:
 @import '@tabler/core/dist/css/tabler.min.css';
 ```
 
-For full theme customization, import SCSS sources in `src/styles.scss` instead:
+To change Sass variables, compile the SCSS sources in `src/styles.scss` instead:
 
 ```scss
 @use '@tabler/core/scss/tabler';
 ```
+
+Sass alone writes custom properties without the `--tblr-` prefix, so you also need a PostCSS step. [Customize with Sass](/ui/getting-started/customize#customize-with-sass) shows how to set it up.
 
 ### Import and initialize JavaScript
 
@@ -61,7 +64,7 @@ Tabler JavaScript is required for interactive components such as dropdowns, moda
 }
 ```
 
-Angular-specific note: use `angular.json` for global CSS and JS registration so assets are included in both development and production builds.
+In Angular, register global CSS and JS in `angular.json` so the assets are included in both development and production builds.
 
 ### Minimal working example
 

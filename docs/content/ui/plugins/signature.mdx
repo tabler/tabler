@@ -2,11 +2,12 @@
 title: Signature
 summary: A signature pad lets users sign with a mouse, a pen, or a finger. Use it to confirm an order, accept a contract, or hand over a delivery.
 docs-libs: [signature_pad]
-description: Collect a drawn signature from users.
+description: Collect a drawn signature from users with the Signature Pad plugin on a canvas, with a clear button, pen color and saving to an image.
+related: [/ui/forms/elements, /ui/forms/dropzone]
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
-import { Code } from 'astro:components';
+import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
 
 ## Overview
@@ -40,11 +41,13 @@ Or include it from a CDN:
 
 ## Usage
 
+The sections below cover the markup, how to start the pad, a sharp drawing on high-density screens, a clear button, the pen color, saving the signature and using the pad in a modal.
+
 ### Markup
 
 Wrap the canvas in a `signature` element. Set `width` and `height` on the canvas, so it has a size before the script runs.
 
-Also set the height in CSS. Tabler styles the canvas with `width: 100%`, so without a CSS height the canvas keeps the ratio of its attributes. The resize code below then reads a new height on every run, and the pad gets shorter each time.
+Tabler styles the canvas with `width: 100%` and a fixed height of `12.5rem`, so the resize code below always measures the same box. Change the height with `--tblr-signature-canvas-height` on the `.signature` wrapper, or with an inline `height` on the canvas.
 
 <Example codeOnly>
 <div class="signature position-relative">
@@ -144,6 +147,8 @@ document.getElementById('modal-signature').addEventListener('shown.bs.modal', fu
 ```
 
 ## Examples
+
+The example below places the signature pad in a form.
 
 ### Signature in a form
 

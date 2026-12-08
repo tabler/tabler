@@ -5,7 +5,7 @@ description: Set up Tabler's light, dark, and auto color modes, and learn the th
 related: [/ui/getting-started/customize, /ui/plugins/theme-base-colors]
 ---
 
-import { Code } from 'astro:components';
+import Code from '@components/Code.astro';
 import { cdnThemeJsTag } from '@lib/cdn-snippets.ts';
 
 ## Overview
@@ -22,23 +22,27 @@ Tabler includes a small script, [`tabler-theme.js`](https://github.com/tabler/ta
 | Navigation position | `data-bs-navbar-position` | `horizontal` | `horizontal`, `vertical`, `combined` |
 | Container width | `data-bs-layout` | `default` | `default`, `fluid`, `boxed` |
 | Navbar behavior | `data-bs-navbar` | `default` | `default`, `sticky` |
+| Navigation style | `data-bs-navbar-style` | `default` | `default`, `floating` |
 | Navigation theme | `data-bs-navbar-theme` | `default` | `default`, `dark`, `primary` |
+| Offcanvas style | `data-bs-offcanvas-style` | `default` | `default`, `floating` |
 | Sidebar | `data-bs-sidebar` | `default` | `default`, `folded`, `folded-hover` |
 
 The `data-bs-theme-base` colors are the gray palettes that back every other color mode. See [Theme base colors](/ui/plugins/theme-base-colors) for every shade of every palette; this page only covers the script that switches between them.
 
-The four `data-bs-theme-font` values are also available as utilities - `.font-sans-serif`, `.font-serif`, `.font-monospace` and `.font-comic` - to set a font family on a single element regardless of the page-wide setting.
+The four `data-bs-theme-font` values are also available as utilities (`.font-sans-serif`, `.font-serif`, `.font-monospace` and `.font-comic`). Use them to set a font family on a single element, whatever the page-wide setting is.
 
-Each setting only appears on `<html>` when it differs from its default. For example, `data-bs-theme-primary="blue"` is never written because `blue` is already the default - the browser falls back to Tabler's built-in styles instead.
+Each setting only appears on `<html>` when it differs from its default. For example, `data-bs-theme-primary="blue"` is never written because `blue` is already the default. The browser falls back to Tabler's built-in styles instead.
 
 ## Layout settings
 
-The last five settings change the page layout rather than its colors, and they need the markup described in [Page layouts](/ui/layout/page-layouts):
+The last seven settings change the page layout rather than its colors, and they need the markup described in [Page layouts](/ui/layout/page-layouts):
 
-- `data-bs-navbar-position` only does something on a page that renders **both** navigations - a vertical `aside.navbar-vertical` and a horizontal navbar, both direct children of `.page`. The CSS shows one and hides the other, and `combined` keeps both on screen. A page with a single navbar keeps it, whatever the stored value says, so a stale choice can never leave a page with no navigation.
+- `data-bs-navbar-position` only does something on a page that renders both navigations, a vertical `aside.navbar-vertical` and a horizontal navbar, as direct children of `.page`. The CSS shows one and hides the other, and `combined` keeps both on screen. A page with a single navbar keeps it, whatever the stored value says, so a stale choice can never leave a page with no navigation.
 - `data-bs-layout` is the attribute form of the `.layout-fluid` and `.layout-boxed` body classes. Use one route or the other, not both.
 - `data-bs-navbar="sticky"` makes the top navbar stick to the top of the viewport while the page scrolls. On the two-row navbar only the top row sticks.
-- `data-bs-navbar-theme` colors whichever navigation the page shows, since the vertical sidebar is a navbar too. `default` means "follow the page color mode", not "always light". `dark` gives it the dark palette on a light page - the same result as putting `data-bs-theme="dark"` on the element in your markup. `primary` paints it in the primary color with the dark text palette.
+- `data-bs-navbar-style="floating"` keeps a gap between the navigation and the edges around it, and gives it rounded corners. See [Floating navigation](/ui/layout/page-layouts#floating-navigation).
+- `data-bs-navbar-theme` colors whichever navigation the page shows, since the vertical sidebar is a navbar too. `default` means "follow the page color mode", not "always light". `dark` gives it the dark palette on a light page. That's the same result as putting `data-bs-theme="dark"` on the element in your markup. `primary` paints it in the primary color with the dark text palette.
+- `data-bs-offcanvas-style="floating"` gives every offcanvas panel on the page a gap from the viewport edges. See [Floating offcanvas](/ui/layout/page-layouts#floating-offcanvas).
 - `data-bs-sidebar="folded"` folds every vertical navbar on the page into a narrow, icon-only rail. `folded-hover` starts folded too, but unfolds when the user hovers over it or moves keyboard focus into it. See [Folded sidebar](/ui/layout/page-layouts#folded-sidebar) for the markup and the `tabler:sidebar-folded` event.
 
 ## Setup
@@ -53,13 +57,13 @@ Load the theme script right after the opening `<body>` tag, and do not add `defe
 </body>`}
 />
 
-The script has to run and set `data-bs-theme` on `<html>` before the browser paints anything. If you defer it, or place it in `<head>`, the page paints with the light theme first and then flips to dark a moment later - a visible flash of the wrong theme (FOUC). Loading it inline, first thing in `<body>`, is what prevents that flash.
+The script has to run and set `data-bs-theme` on `<html>` before the browser paints anything. If you defer it, or place it in `<head>`, the page paints with the light theme first and then flips to dark a moment later. That's a visible flash of the wrong theme (FOUC). Loading it inline, first thing in `<body>`, prevents that flash.
 
-This is separate from Tabler's main [`tabler.min.js`](/ui/getting-started/installation) bundle, which still loads with `defer` near the end of `<body>` as usual.
+The theme script is separate from Tabler's main [`tabler.min.js`](/ui/getting-started/installation) bundle, which still goes at the end of `<body>` as usual.
 
 ## Color mode: light, dark, and auto
 
-`auto` is the default: with no stored choice, Tabler follows the visitor's operating system setting. Set `theme` to `light` or `dark` to force a mode instead:
+`auto` is the default. With no stored choice, Tabler follows the visitor's operating system setting. Set `theme` to `light` or `dark` to force a mode instead:
 
 ```html
 <!-- Force dark mode -->
@@ -69,15 +73,17 @@ This is separate from Tabler's main [`tabler.min.js`](/ui/getting-started/instal
 <html data-bs-theme="auto">
 ```
 
-With `auto`, the script checks the `prefers-color-scheme` media query once on load, and resolves it to `light` or `dark` right away - `data-bs-theme` is set to the resolved value, never to the literal string `auto`. It also keeps listening for OS-level changes: if the visitor switches their system between light and dark while your page is open, the script updates `data-bs-theme` on the fly, with no reload needed.
+With `auto`, the script checks the `prefers-color-scheme` media query once on load, and resolves it to `light` or `dark` right away. `data-bs-theme` is set to the resolved value, never to the literal string `auto`.
+
+The script also keeps listening for OS-level changes. If the visitor switches their system between light and dark while your page is open, the script updates `data-bs-theme` on the fly, with no reload.
 
 ## Setting values
 
 You can set any of these keys in three ways, and they all agree with each other:
 
-1. **URL query parameter** - add `?theme=dark` (or any other key) to the page URL. The script reads it, applies it, and saves it to `localStorage` so it persists on the next visit.
-2. **`localStorage`** - each key is stored under `tabler-<key>`, for example `tabler-theme` or `tabler-theme-primary`. This is what makes the choice persist across page loads once it has been set once, by either method here.
-3. **Server-rendered attribute** - if you already know the visitor's preference (from a cookie or account setting), render the `data-bs-*` attributes on `<html>` yourself. The script keeps them as the starting value and only replaces them with a stored choice or a URL parameter.
+1. Add a URL query parameter, such as `?theme=dark` (or any other key), to the page URL. The script reads it, applies it, and saves it to `localStorage` so it persists on the next visit.
+2. Store the value in `localStorage`. Each key is stored under `tabler-<key>`, for example `tabler-theme` or `tabler-theme-primary`. That's what keeps the choice across page loads once it has been set by either of these two methods.
+3. Render the attribute on the server. If you already know the visitor's preference (from a cookie or account setting), render the `data-bs-*` attributes on `<html>` yourself. The script keeps them as the starting value and only replaces them with a stored choice or a URL parameter.
 
 A query parameter always wins over what's already stored, and updates the stored value for next time:
 
@@ -98,7 +104,7 @@ Tabler's own demo pages ship two working examples you can copy:
 
   Since the theme script reads `theme` straight from the query string, a plain link is enough to switch modes - no JavaScript of your own required. `.hide-theme-dark` and `.hide-theme-light` are used to show only the relevant link for the current mode.
 
-- [`shared/components/demo/ThemeSettings.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/demo/ThemeSettings.astro) is a full settings panel, opened from a floating button, with radios and color swatches for every key. It only builds the form markup - the behavior lives in a page-level script in [`shared/layouts/BaseLayout.astro`](https://github.com/tabler/tabler/blob/dev/shared/layouts/BaseLayout.astro) that, on every `change` event:
+- [`shared/components/demo/ThemeSettings.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/demo/ThemeSettings.astro) is a full settings panel, opened from a floating button, with radios and color swatches for every key. It only builds the form markup. The behavior lives in a page-level script in [`shared/layouts/BaseLayout.astro`](https://github.com/tabler/tabler/blob/dev/shared/layouts/BaseLayout.astro), which does this on every `change` event:
 
   ```js
   document.documentElement.setAttribute('data-bs-' + key, value)
@@ -107,7 +113,11 @@ Tabler's own demo pages ship two working examples you can copy:
   window.history.pushState({}, '', url)
   ```
 
-  It sets the attribute immediately, saves it to `localStorage`, and pushes it into the URL without a reload, so a shared link reproduces the same look. Its "Color scheme" tiles are presets: one tile sets `theme` and `navbar-theme` together, and reads as selected only while both keys hold the tile's values. The script knows nothing about presets - they are a convenience of the panel, built on the keys above. Use this as a starting point for your own settings UI - it's meant to be copied and adjusted, not used as-is in production.
+  The script sets the attribute immediately, saves it to `localStorage`, and pushes it into the URL without a reload, so a shared link reproduces the same look.
+
+  The panel's "Color scheme" tiles are presets. One tile sets `theme` and `navbar-theme` together, and shows as selected only while both keys hold the tile's values. The script knows nothing about presets. They're a convenience of the panel, built on the keys above.
+
+  Use this as a starting point for your own settings UI. It's meant to be copied and adjusted, not used as-is in production.
 
 ## Resetting the choice
 
@@ -120,8 +130,21 @@ window.localStorage.removeItem('tabler-theme')
 
 `ThemeSettings.astro`'s "Reset changes" button does this for every key at once, and also strips them from the URL's query string.
 
+## Color scheme of one element
+
+`.color-scheme-light`, `.color-scheme-dark`, and `.color-scheme-auto` set the CSS `color-scheme` of a single element. `auto` means `light dark`, so the element follows the operating system setting.
+
+Use them for an element that needs a different scheme than the page, for example an `<iframe>` with a third-party page that has no dark mode, or a native control such as a date input.
+
+```html
+<iframe class="color-scheme-light" src="https://example.com"></iframe>
+<input type="date" class="form-control color-scheme-dark">
+```
+
+The class also changes the Tabler colors inside the element that are defined with `light-dark()`. To switch a whole section to the other theme, with every component, use `data-bs-theme` on it instead.
+
 ## Accessibility
 
-`auto` mode respects the visitor's OS-level `prefers-color-scheme` setting instead of forcing a choice on them, which is the accessible default when you don't have a stronger reason to pick one. If you do force `light` or `dark`, still offer a visible way to switch modes rather than only reading the OS preference once - some visitors change their preference based on time of day or lighting conditions.
+`auto` mode respects the visitor's OS-level `prefers-color-scheme` setting instead of forcing a choice on them, which is the accessible default when you don't have a stronger reason to pick one. If you do force `light` or `dark`, still offer a visible way to switch modes rather than only reading the OS preference once. Some visitors change their preference based on time of day or lighting conditions.
 
 Switching `theme-primary`, `theme-base`, or `theme-radius` can change color contrast across the page. Re-check contrast for any custom combination you offer, since some primary colors don't clear WCAG AA contrast with white text at their default shade.

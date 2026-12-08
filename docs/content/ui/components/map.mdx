@@ -1,7 +1,7 @@
 ---
 title: Map
 summary: A map shows places and markers on an interactive world map. Tabler turns a single element into a themed map, and the map itself is rendered by MapLibre GL JS.
-description: Show interactive maps with markers, popups and a matching dark mode from plain HTML, using MapLibre GL JS and free map tiles. No account or access token is needed.
+description: Show interactive maps with markers, popups and dark mode from plain HTML, using MapLibre GL JS. No account or access token is needed.
 added-in: '1.7.0'
 related: [/ui/plugins/vector-map]
 docs-libs: [maplibre-gl]
@@ -40,7 +40,7 @@ import Example from '@components/Example.astro';
 import Map from '@shared/components/demo/Map.astro';
 import Icon from '@ui/Icon.astro';
 import CodeDocs from '@components/CodeDocs.astro';
-import { Code } from 'astro:components';
+import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
 import { cdnJsTag, cdnMapJsTag, cdnPluginSnippet } from '@lib/cdn-snippets.ts';
 
@@ -91,6 +91,8 @@ Tabler styles the map controls, popups and attribution to match the interface, i
 <Code lang="html" code={cdnPluginSnippet(['vendors'])} />
 
 ## Usage
+
+The sections below build up a map step by step: the element itself, its style, markers, popups, controls and shapes drawn on top of it.
 
 ### Basic map
 
@@ -231,7 +233,7 @@ To show how far along a path something is, add `data-bs-route-progress` with the
 <div class="w-100 h-100" data-bs-toggle="map" data-bs-center="13.405,52.519" data-bs-zoom="11" data-bs-geojson="/data/delivery-zone.geojson"></div>
 ```
 
-Both use the primary color. Set `data-bs-layer-color` to another color, for example `--tblr-red` or `#d63939`.
+Both use the primary color. Set `data-bs-layer-color` to another color, for example `--tblr-red` or `#d33637`.
 
 ### Globe
 
@@ -347,6 +349,8 @@ map.on('mouseleave', 'cities', function () {
 Live versions of a route, an area, clusters, a bubble map, a globe with arcs and a city switcher are on the [maps preview page](https://preview.tabler.io/maps.html). The [map blocks page](https://preview.tabler.io/map-blocks.html) has larger examples: a store locator, a list of homes with prices on the map, a delivery tracker, an address form with a draggable pin, a server status map, a map of live users and a vector map of users by country.
 
 ## JavaScript
+
+A map can be created from data attributes or from your own code. Both ways take the same [options](#options). This section also lists the methods and events.
 
 ### Via data attributes
 

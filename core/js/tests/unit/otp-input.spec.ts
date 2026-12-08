@@ -200,6 +200,25 @@ describe('OtpInput', () => {
       expect(input().value).toBe('78')
     })
 
+    it('should replace a full value with a pasted whole code', () => {
+      const instance = new OtpInput(otp())
+      const paste = (text: string): void => {
+        const clipboardData = new DataTransfer()
+        clipboardData.setData('text/plain', text)
+        input().dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+      }
+
+      instance.setValue('123456')
+      input().focus()
+      paste('999999')
+      expect(input().value).toBe('999999')
+
+      instance.setValue('12')
+      input().focus()
+      paste('987654')
+      expect(input().value).toBe('987654')
+    })
+
     it('should keep letters for an alphanumeric type', () => {
       otp().setAttribute('data-bs-type', 'alphanumeric')
       new OtpInput(otp())
@@ -375,6 +394,18 @@ describe('OtpInput', () => {
       expect((spy.mock.calls[0][0] as Event & { value: string }).value).toBe('123456')
     })
 
+    it('should trigger complete.bs.otpInput again for a value filled in one step after clear()', () => {
+      const instance = new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      instance.setValue('123456')
+      instance.clear()
+      instance.setValue('654321')
+
+      expect(spy).toHaveBeenCalledTimes(2)
+    })
+
     it('should trigger input.bs.otpInput on every change', () => {
       new OtpInput(otp())
       const spy = vi.fn()
@@ -384,6 +415,49 @@ describe('OtpInput', () => {
 
       expect(spy).toHaveBeenCalledTimes(1)
       expect((spy.mock.calls[0][0] as Event & { value: string }).value).toBe('12')
+    })
+
+    it('should fire a native input event on the field for typing, deleting and pasting', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().addEventListener('input', spy)
+      input().focus()
+
+      beforeInput(input(), { inputType: 'insertText', data: '1' })
+      beforeInput(input(), { inputType: 'deleteContentBackward' })
+
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', '123456')
+      input().dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+
+      expect(spy).toHaveBeenCalledTimes(3)
+      expect(input().value).toBe('123456')
+    })
+
+    it('should handle its own native input event only once', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('input.bs.otpInput', spy)
+      input().focus()
+
+      beforeInput(input(), { inputType: 'insertText', data: '1' })
+
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should fire a native change event on blur when the value changed', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().addEventListener('change', spy)
+
+      input().focus()
+      input().blur()
+      expect(spy).not.toHaveBeenCalled()
+
+      input().focus()
+      beforeInput(input(), { inputType: 'insertText', data: '4' })
+      input().blur()
+      expect(spy).toHaveBeenCalledTimes(1)
     })
 
     it('should not trigger input.bs.otpInput from setValue', () => {
@@ -511,6 +585,112 @@ describe('OtpInput', () => {
 
       expect(input().type).toBe('text')
       expect(() => input().setSelectionRange(0, 0)).not.toThrow()
+    })
+  })
+
+  describe('focus and selection', () => {
+    it('focus() should focus the input and select the first empty slot', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+
+      instance.focus()
+
+      expect(document.activeElement).toBe(input())
+      expect(input().selectionStart).toBe(2)
+      expect(slots()[2].classList.contains('otp-slot-active')).toBe(true)
+    })
+
+    it('focus() should forget a tap that never focused the input', () => {
+      const instance = new OtpInput(otp())
+      layoutSlotsHorizontally(otp())
+      instance.setValue('123456')
+      pointerDownOnSlot(input(), slots()[1])
+
+      instance.focus()
+
+      expect(input().selectionStart).toBe(5)
+    })
+
+    it('should place the caret on the tapped slot once a tap focuses the input', () => {
+      const instance = new OtpInput(otp())
+      layoutSlotsHorizontally(otp())
+      instance.setValue('123456')
+
+      pointerDownOnSlot(input(), slots()[2])
+      input().focus()
+
+      expect(input().selectionStart).toBe(2)
+      expect(slots()[2].classList.contains('otp-slot-active')).toBe(true)
+    })
+
+    it('should move the active slot when the selection changes in the focused input', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('123456')
+      input().focus()
+
+      input().setSelectionRange(1, 2)
+      document.dispatchEvent(new Event('selectionchange'))
+
+      expect(slots()[1].classList.contains('otp-slot-active')).toBe(true)
+      expect(slots()[5].classList.contains('otp-slot-active')).toBe(false)
+    })
+
+    it('should ignore a selection change while another element has focus', () => {
+      fixtureEl.insertAdjacentHTML('beforeend', '<button type="button">Other</button>')
+      const instance = new OtpInput(otp())
+      instance.setValue('123456')
+      fixtureEl.querySelector('button')!.focus()
+      const render = vi.spyOn(instance, '_render')
+
+      document.dispatchEvent(new Event('selectionchange'))
+
+      expect(render).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('paste edge cases', () => {
+    const paste = (text: string): ClipboardEvent => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', text)
+      const event = new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
+      input().dispatchEvent(event)
+      return event
+    }
+
+    it('should leave an empty paste to the browser', () => {
+      new OtpInput(otp())
+
+      expect(paste('').defaultPrevented).toBe(false)
+      expect(input().value).toBe('')
+    })
+
+    it('should leave a paste into a read-only input to the browser', () => {
+      input().readOnly = true
+      new OtpInput(otp())
+
+      expect(paste('123456').defaultPrevented).toBe(false)
+      expect(input().value).toBe('')
+    })
+
+    it('should keep the value when the pasted text has no allowed character', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+      const spy = vi.fn()
+      otp().addEventListener('input.bs.otpInput', spy)
+
+      expect(paste('--').defaultPrevented).toBe(true)
+      expect(input().value).toBe('12')
+      expect(spy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('dispose without an inner input', () => {
+    it('should remove the instance and not throw', () => {
+      fixtureEl.innerHTML = '<div class="otp"></div>'
+      const instance = new OtpInput(otp())
+
+      expect(() => instance.dispose()).not.toThrow()
+      expect(OtpInput.getInstance(otp())).toBeNull()
     })
   })
 })

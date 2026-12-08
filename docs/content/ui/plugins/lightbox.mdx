@@ -2,10 +2,11 @@
 title: Lightbox
 summary: A lightbox opens images and videos in a fullscreen overlay above the page. Use it for galleries, photo grids, and media previews.
 docs-libs: [fslightbox]
-description: Open images and videos in a fullscreen lightbox.
+description: Open images and videos in a fullscreen lightbox with the fslightbox plugin, for single images, galleries, videos and YouTube links.
+related: [/ui/components/carousel, /ui/components/hover-gallery]
 ---
 import Example from '@components/Example.astro';
-import { Code } from 'astro:components';
+import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
 
 ## Overview
@@ -34,6 +35,8 @@ You can also include the script from a CDN. Add it at the end of the `<body>` ta
 The script runs on load. It reads all `<a>` tags with the `data-fslightbox` attribute and handles their clicks. You do not need to write any init code.
 
 ## Usage
+
+The sections below show how to open a single image, a gallery, separate galleries, text links, videos and custom sources, and how to open the lightbox from JavaScript or for dynamic content.
 
 ### Single image
 
@@ -189,6 +192,8 @@ refreshFsLightbox()
 
 ## Examples
 
+The examples below use the lightbox in larger layouts: a photo grid and a gallery inside a card.
+
 ### Photo grid
 
 Mix column sizes to build a photo grid. All links share one `data-fslightbox` value, so the whole grid is a single gallery.
@@ -231,8 +236,8 @@ Mix column sizes to build a photo grid. All links share one `data-fslightbox` va
 
 Put the gallery inside a card to show it next to other page content.
 
-<Example>
-<div class="card" style="width: 24rem;">
+<Example column>
+<div class="card">
   <div class="card-header"><h3 class="card-title">Photos</h3></div>
   <div class="card-body">
     <div class="row row-cols-3 g-2">
