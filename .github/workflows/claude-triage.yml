@@ -8,6 +8,8 @@ on:
 permissions:
   contents: read
   issues: write
+  # Exchanged for a short-lived Claude API token (workload identity federation).
+  id-token: write
 
 jobs:
   triage:
@@ -27,7 +29,12 @@ jobs:
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Workload identity federation: the rule matches only this workflow on dev.
+          # These are identifiers, not secrets.
+          anthropic_organization_id: 2a8ad898-a9d7-48df-a519-5288c9c6d084
+          anthropic_federation_rule_id: fdrl_01YQoKq7QXKKMoYsTXKKLyE9
+          anthropic_service_account_id: svac_01KPDxehmcyTJQH4GHyZUnnA
+          anthropic_workspace_id: wrkspc_01UBPfFjiKKQfqMak1yCAfdY
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allowed_non_write_users: '*'
           prompt: |
