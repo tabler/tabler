@@ -39,13 +39,9 @@ const alphaFormats = [
           <CardTitle>Basic</CardTitle>
           <CardSubtitle>Click a field to open the picker and choose any color.</CardSubtitle>
           <div class="row g-3">
-            {
-              colors.map((color, index) => (
-                <div class="col-6 col-md-3 col-lg-2">
-                  <Colorpicker value={color.hex} id={`colorpicker-${index + 1}`} ariaLabel={`${color.title} color value`} />
-                </div>
-              ))
-            }
+            {colors.map((color, index) => <div class="col-6 col-md-3 col-lg-2">
+              <Colorpicker value={color.hex} id={`colorpicker-${index + 1}`} ariaLabel={`${color.title} color value`} />
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -55,13 +51,9 @@ const alphaFormats = [
         <CardBody>
           <CardTitle>Formats</CardTitle>
           <CardSubtitle>The value is written back in the notation you pick with <code>data-bs-format</code>.</CardSubtitle>
-          {
-            formats.map(({ format, value }) => (
-              <FormGroup label={format.toUpperCase()} for={`colorpicker-format-${format}`}>
-                <Colorpicker value={value} format={format} id={`colorpicker-format-${format}`} />
-              </FormGroup>
-            ))
-          }
+          {formats.map(({ format, value }) => <FormGroup label={format.toUpperCase()} for={`colorpicker-format-${format}`}>
+            <Colorpicker value={value} format={format} id={`colorpicker-format-${format}`} />
+          </FormGroup>)}
           <FormGroup label="Auto" hint="Keeps whatever notation is typed in." for="colorpicker-format-auto" class="mb-0">
             <Colorpicker value="rgb(47 179 68)" format="auto" id="colorpicker-format-auto" />
           </FormGroup>
@@ -89,16 +81,10 @@ const alphaFormats = [
       <Card>
         <CardBody>
           <CardTitle>Alpha channel</CardTitle>
-          <CardSubtitle>
-            <code>data-bs-alpha="true"</code> adds the opacity slider and keeps the alpha in the value: eight hex digits, or a <code>/ alpha</code> part in the other notations.
-          </CardSubtitle>
-          {
-            alphaFormats.map(({ format, value }) => (
-              <FormGroup label={format.toUpperCase()} for={`colorpicker-alpha-${format}`} class={format === 'oklch' ? 'mb-0' : 'mb-3'}>
-                <Colorpicker value={value} format={format} alpha id={`colorpicker-alpha-${format}`} />
-              </FormGroup>
-            ))
-          }
+          <CardSubtitle> <code>data-bs-alpha="true"</code> adds the opacity slider and keeps the alpha in the value: eight hex digits, or a <code>/ alpha</code> part in the other notations. </CardSubtitle>
+          {alphaFormats.map(({ format, value }) => <FormGroup label={format.toUpperCase()} for={`colorpicker-alpha-${format}`} class={format === 'oklch' ? 'mb-0' : 'mb-3'}>
+            <Colorpicker value={value} format={format} alpha id={`colorpicker-alpha-${format}`} />
+          </FormGroup>)}
         </CardBody>
       </Card>
     </div>

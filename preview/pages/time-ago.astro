@@ -51,16 +51,14 @@ const languages = [
           <CardTitle>Past dates</CardTitle>
           <CardSubtitle>Add <code>data-bs-toggle="time-ago"</code> to a <code>&lt;time&gt;</code> with a <code>datetime</code>. Hover a date for the full one.</CardSubtitle>
           <dl class="row mb-0">
-            {
-              past.map((item) => (
-                <>
-                  <dt class="col-6 fw-normal text-secondary">{item.label}</dt>
-                  <dd class="col-6 mb-1">
-                    <TimeAgo date={item.date} />
-                  </dd>
-                </>
-              ))
-            }
+            {past.map((item) => (
+              <>
+                <dt class="col-6 fw-normal text-secondary">{item.label}</dt>
+                <dd class="col-6 mb-1">
+                  <TimeAgo date={item.date} />
+                </dd>
+              </>
+            ))}
           </dl>
         </CardBody>
       </Card>
@@ -72,16 +70,14 @@ const languages = [
           <CardTitle>Future dates</CardTitle>
           <CardSubtitle>A date ahead reads as “in 3 hours” or “tomorrow”. Under 45 seconds either way is “now”.</CardSubtitle>
           <dl class="row mb-0">
-            {
-              future.map((item) => (
-                <>
-                  <dt class="col-6 fw-normal text-secondary">{item.label}</dt>
-                  <dd class="col-6 mb-1">
-                    <TimeAgo date={item.date} />
-                  </dd>
-                </>
-              ))
-            }
+            {future.map((item) => (
+              <>
+                <dt class="col-6 fw-normal text-secondary">{item.label}</dt>
+                <dd class="col-6 mb-1">
+                  <TimeAgo date={item.date} />
+                </dd>
+              </>
+            ))}
           </dl>
         </CardBody>
       </Card>
@@ -125,18 +121,16 @@ const languages = [
           <CardTitle>Language</CardTitle>
           <CardSubtitle>The words follow the closest <code>lang</code> attribute. <code>data-bs-locale</code> overrides it.</CardSubtitle>
           <dl class="row mb-0">
-            {
-              languages.map((item) => (
-                <>
-                  <dt class="col-6 fw-normal text-secondary" lang={item.lang}>
-                    {item.label}
-                  </dt>
-                  <dd class="col-6 mb-1" lang={item.lang}>
-                    <TimeAgo date={at(-2 * HOUR)} />
-                  </dd>
-                </>
-              ))
-            }
+            {languages.map((item) => (
+              <>
+                <dt class="col-6 fw-normal text-secondary" lang={item.lang}>
+                  {item.label}
+                </dt>
+                <dd class="col-6 mb-1" lang={item.lang}>
+                  <TimeAgo date={at(-2 * HOUR)} />
+                </dd>
+              </>
+            ))}
             <dt class="col-6 fw-normal text-secondary">Español, <code>data-bs-locale</code></dt>
             <dd class="col-6 mb-1"><TimeAgo date={at(-2 * HOUR)} locale="es" /></dd>
           </dl>

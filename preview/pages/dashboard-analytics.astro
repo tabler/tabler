@@ -180,22 +180,18 @@ const lists: Record<string, TopListItem[]> = {
 
 <DefaultLayout title="Web Analytics" description="Traffic, caching and performance of your sites over the last 24 hours." pageMenu="dashboards.analytics" pageLibs={['apexcharts']}>
   <div class="row row-deck row-cards">
-    {
-      stats.map((stat) => (
-        <div class="col-sm-6 col-lg-4">
-          <Card>
-            <CardBody>
-              <Subheader>{stat.title}</Subheader>
-              <div class="d-flex align-items-baseline">
-                <div class="h1 mb-0 me-2">{stat.value}</div>
-                <Trending value={stat.change} inverted={stat.inverted} />
-              </div>
-            </CardBody>
-            <Chart chartId={stat.chart} size="sm" class="rounded-bottom-3" label={`${stat.title} over the last 24 hours`} />
-          </Card>
-        </div>
-      ))
-    }
+    {stats.map((stat) => <div class="col-sm-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <Subheader>{stat.title}</Subheader>
+          <div class="d-flex align-items-baseline">
+            <div class="h1 mb-0 me-2">{stat.value}</div>
+            <Trending value={stat.change} inverted={stat.inverted} />
+          </div>
+        </CardBody>
+        <Chart chartId={stat.chart} size="sm" class="rounded-bottom-3" label={`${stat.title} over the last 24 hours`} />
+      </Card>
+    </div>)}
 
     <div class="col-lg-6">
       <Card>
@@ -233,7 +229,9 @@ const lists: Record<string, TopListItem[]> = {
         <CardHeader title="Requests by status code" />
         <CardBody>
           <LegendList class="mb-3">
-            {statusCodes.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {statusCodes.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
           <Chart chartId="analytics-status-codes" height={15} label="Requests by status code" />
         </CardBody>
@@ -244,7 +242,9 @@ const lists: Record<string, TopListItem[]> = {
         <CardHeader title="Requests by cache status" />
         <CardBody>
           <LegendList class="mb-3">
-            {cacheStatus.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {cacheStatus.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
           <Chart chartId="analytics-cache-status" height={15} label="Requests by cache status" />
         </CardBody>
@@ -256,7 +256,9 @@ const lists: Record<string, TopListItem[]> = {
         <CardHeader title="Edge TTFB percentiles" />
         <CardBody>
           <LegendList class="mb-3">
-            {ttfb.map((item) => <Legend color={item.color} text={item.name} value={item.value} unit="ms" />)}
+            {ttfb.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} unit="ms" />
+            ))}
           </LegendList>
           <Chart chartId="analytics-ttfb" height={15} label="Edge time to first byte percentiles" />
         </CardBody>
@@ -266,14 +268,10 @@ const lists: Record<string, TopListItem[]> = {
       <TopList title="Top paths" items={lists['Top paths'] ?? []} />
     </div>
 
-    {
-      Object.entries(lists)
-        .filter(([title]) => title !== 'Top paths')
-        .map(([title, items]) => (
-          <div class="col-lg-6">
-            <TopList title={title} items={items} />
-          </div>
-        ))
-    }
+    {Object.entries(lists)
+      .filter(([title]) => title !== 'Top paths')
+      .map(([title, items]) => <div class="col-lg-6">
+        <TopList title={title} items={items} />
+      </div>)}
   </div>
 </DefaultLayout>

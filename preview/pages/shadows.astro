@@ -22,15 +22,11 @@ const opacities = [10, 25, 50, 75, 100]
           <CardSubtitle>Six steps from <code>.shadow-xs</code> to <code>.shadow-2xl</code>; <code>.shadow</code> is the same as <code>.shadow-md</code>.</CardSubtitle>
           <div class="bg-surface-secondary rounded-3 p-5">
             <div class="row g-5">
-              {
-                sizes.map((size) => (
-                  <div class="col-6 col-md-4 col-lg-2">
-                    <div class={`bg-surface rounded-3 p-4 text-center ${size}`}>
-                      <code>.{size}</code>
-                    </div>
-                  </div>
-                ))
-              }
+              {sizes.map((size) => <div class="col-6 col-md-4 col-lg-2">
+                <div class={`bg-surface rounded-3 p-4 text-center ${size}`}>
+                  <code>.{size}</code>
+                </div>
+              </div>)}
             </div>
           </div>
         </CardBody>
@@ -44,15 +40,11 @@ const opacities = [10, 25, 50, 75, 100]
           <CardSubtitle>Shadows get stronger on a dark surface, also inside a single <code>data-bs-theme="dark"</code> block.</CardSubtitle>
           <div class="bg-surface-secondary rounded-3 p-5">
             <div class="row g-5">
-              {
-                sizes.map((size) => (
-                  <div class="col-6 col-md-4 col-lg-2">
-                    <div class={`bg-surface rounded-3 p-4 text-center ${size}`}>
-                      <code>.{size}</code>
-                    </div>
-                  </div>
-                ))
-              }
+              {sizes.map((size) => <div class="col-6 col-md-4 col-lg-2">
+                <div class={`bg-surface rounded-3 p-4 text-center ${size}`}>
+                  <code>.{size}</code>
+                </div>
+              </div>)}
             </div>
           </div>
         </CardBody>
@@ -65,15 +57,11 @@ const opacities = [10, 25, 50, 75, 100]
           <CardTitle>Color</CardTitle>
           <CardSubtitle>Add <code>.shadow-primary</code> or another theme color to a shadow class to tint it.</CardSubtitle>
           <div class="row g-5 p-4">
-            {
-              colors.map((color) => (
-                <div class="col-6">
-                  <div class={`bg-surface rounded-3 p-4 text-center shadow-lg shadow-${color}`}>
-                    <code>.shadow-{color}</code>
-                  </div>
-                </div>
-              ))
-            }
+            {colors.map((color) => <div class="col-6">
+              <div class={`bg-surface rounded-3 p-4 text-center shadow-lg shadow-${color}`}>
+                <code>.shadow-{color}</code>
+              </div>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -85,15 +73,11 @@ const opacities = [10, 25, 50, 75, 100]
           <CardTitle>Opacity</CardTitle>
           <CardSubtitle>Use <code>.shadow-opacity-*</code> to make one shadow lighter or stronger; <code>50</code> is the default strength.</CardSubtitle>
           <div class="row g-5 p-4">
-            {
-              opacities.map((opacity) => (
-                <div class="col-6">
-                  <div class={`bg-surface rounded-3 p-4 text-center shadow-lg shadow-primary shadow-opacity-${opacity}`}>
-                    <code>.shadow-opacity-{opacity}</code>
-                  </div>
-                </div>
-              ))
-            }
+            {opacities.map((opacity) => <div class="col-6">
+              <div class={`bg-surface rounded-3 p-4 text-center shadow-lg shadow-primary shadow-opacity-${opacity}`}>
+                <code>.shadow-opacity-{opacity}</code>
+              </div>
+            </div>)}
           </div>
         </CardBody>
       </Card>

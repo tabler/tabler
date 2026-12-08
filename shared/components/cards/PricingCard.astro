@@ -20,13 +20,9 @@ const availableFeatures = features.split('')
 ---
 
 <div class="card card-md">
-  {
-    featuredColor && (
-      <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
-        <Icon name="star" />
-      </div>
-    )
-  }
+  {featuredColor && <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
+    <Icon name="star" />
+  </div>}
 
   <div class="card-body text-center">
     <div class="text-uppercase text-secondary fw-medium">{category}</div>
@@ -37,17 +33,15 @@ const availableFeatures = features.split('')
       <IconListItem icon="users">
         <span><strong>{users}</strong> Users</span>
       </IconListItem>
-      {
-        featureNames.map((feature, i) =>
-          availableFeatures[i] === '1' ? (
-            <IconListItem color="success">{feature}</IconListItem>
-          ) : (
-            <IconListItem icon="x" color="danger">
-              {feature}
-            </IconListItem>
-          ),
-        )
-      }
+      {featureNames.map((feature, i) =>
+        availableFeatures[i] === '1' ? (
+          <IconListItem color="success">{feature}</IconListItem>
+        ) : (
+          <IconListItem icon="x" color="danger">
+            {feature}
+          </IconListItem>
+        ),
+      )}
     </IconList>
 
     <div class="text-center mt-4">

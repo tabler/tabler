@@ -170,25 +170,21 @@ const cart = [
                 </tr>
               </thead>
               <tbody>
-                {
-                  cart.map((item) => (
-                    <tr>
-                      <td>
-                        <div>{item.name}</div>
-                        <div class="text-secondary">{item.code}</div>
-                      </td>
-                      <td class="text-nowrap">${item.price}</td>
-                      <td>
-                        <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
-                      </td>
-                      <td>
-                        <button type="button" class="btn btn-action" aria-label={`Remove ${item.name}`}>
-                          <Icon name="trash" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                }
+                {cart.map((item) => <tr>
+                  <td>
+                    <div>{item.name}</div>
+                    <div class="text-secondary">{item.code}</div>
+                  </td>
+                  <td class="text-nowrap">${item.price}</td>
+                  <td>
+                    <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-action" aria-label={`Remove ${item.name}`}>
+                      <Icon name="trash" />
+                    </button>
+                  </td>
+                </tr>)}
               </tbody>
             </table>
           </div>

@@ -25,38 +25,22 @@ const found = neighbours !== null
 const { prev, next } = neighbours ?? { prev: null, next: null }
 ---
 
-<!-- BEGIN DOCS PAGINATION -->{
-  only !== 'pagination' && children.length > 0 && (
-    <div class="mt-6 pt-6">
-      <div class="row row-deck row-cards">
-        {children.map((child: DocsPage) => (
-          <DocsCard href={child.url} title={child.title} description={child.description} icon={child.icon} />
-        ))}
-      </div>
-    </div>
-  )
-}
+<!-- BEGIN DOCS PAGINATION -->{only !== 'pagination' && children.length > 0 && <div class="mt-6 pt-6">
+  <div class="row row-deck row-cards">
+    {children.map((child: DocsPage) => (
+      <DocsCard href={child.url} title={child.title} description={child.description} icon={child.icon} />
+    ))}
+  </div>
+</div>}
 
-{
-  only !== 'children' && children.length === 0 && found && (prev || next) && (
-    <nav class="docs-pagination" aria-label="Pagination">
-      {prev && (
-        <a class="docs-pagination-link" href={prev.url} rel="prev">
-          <span class="docs-pagination-label">
-            <Icon name="chevron-left" /> Previous
-          </span>
-          <span class="docs-pagination-title">{prev.title}</span>
-        </a>
-      )}
-      {next && (
-        <a class="docs-pagination-link docs-pagination-next" href={next.url} rel="next">
-          <span class="docs-pagination-label">
-            Next <Icon name="chevron-right" />
-          </span>
-          <span class="docs-pagination-title">{next.title}</span>
-        </a>
-      )}
-    </nav>
-  )
-}
+{only !== 'children' && children.length === 0 && found && (prev || next) && <nav class="docs-pagination" aria-label="Pagination">
+  {prev && <a class="docs-pagination-link" href={prev.url} rel="prev">
+    <span class="docs-pagination-label"> <Icon name="chevron-left" /> Previous </span>
+    <span class="docs-pagination-title">{prev.title}</span>
+  </a>}
+  {next && <a class="docs-pagination-link docs-pagination-next" href={next.url} rel="next">
+    <span class="docs-pagination-label"> Next <Icon name="chevron-right" /> </span>
+    <span class="docs-pagination-title">{next.title}</span>
+  </a>}
+</nav>}
 <!-- END DOCS PAGINATION -->
