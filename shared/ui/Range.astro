@@ -32,14 +32,12 @@ const handleLabels = values.map((_, index) => {
 })
 ---
 
-{
-  enhanced ? (
-    <div class:list={['range-slider mb-2', className]} id={id && `range-${id}`} data-bs-toggle="range-slider" data-bs-tooltip={tooltip === undefined ? undefined : String(tooltip)} data-bs-ticks={ticks} style={color && `--tblr-range-slider-thumb-bg: var(--tblr-${color})`}>
-      {values.map((handleValue, index) => (
-        <input type="range" class="form-range" aria-label={handleLabels[index]} value={handleValue} min={min} max={max} step={step} />
-      ))}
-    </div>
-  ) : (
-    <input type="range" class:list={['form-range mb-2', className]} id={id && `range-${id}`} aria-label={ariaLabel} value={values[0]} min={min} max={max} step={step} />
-  )
-}
+{enhanced ? (
+  <div class:list={['range-slider mb-2', className]} id={id && `range-${id}`} data-bs-toggle="range-slider" data-bs-tooltip={tooltip === undefined ? undefined : String(tooltip)} data-bs-ticks={ticks} style={color && `--tblr-range-slider-thumb-bg: var(--tblr-${color})`}>
+    {values.map((handleValue, index) => (
+      <input type="range" class="form-range" aria-label={handleLabels[index]} value={handleValue} min={min} max={max} step={step} />
+    ))}
+  </div>
+) : (
+  <input type="range" class:list={['form-range mb-2', className]} id={id && `range-${id}`} aria-label={ariaLabel} value={values[0]} min={min} max={max} step={step} />
+)}

@@ -27,23 +27,19 @@ const providers = payments as { name: string; logo: string }[]
         </CardHeader>
         <CardBody>
           <div class="row g-5 row-cols-5">
-            {
-              providers.map((provider) => (
+            {providers.map((provider) => <div class="col">
+              <div class="row">
+                <div class="col-auto">
+                  <Payment payment={provider.logo as PaymentProvider} />
+                </div>
                 <div class="col">
-                  <div class="row">
-                    <div class="col-auto">
-                      <Payment payment={provider.logo as PaymentProvider} />
-                    </div>
-                    <div class="col">
-                      <strong class="d-block">{provider.name}</strong>
-                      <div class="mt-1">
-                        <code>{provider.logo}</code>
-                      </div>
-                    </div>
+                  <strong class="d-block">{provider.name}</strong>
+                  <div class="mt-1">
+                    <code>{provider.logo}</code>
                   </div>
                 </div>
-              ))
-            }
+              </div>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -58,23 +54,19 @@ const providers = payments as { name: string; logo: string }[]
         </CardHeader>
         <CardBody>
           <div class="row g-5 row-cols-5">
-            {
-              providers.map((provider) => (
+            {providers.map((provider) => <div class="col">
+              <div class="row">
+                <div class="col-auto">
+                  <Payment payment={provider.logo as PaymentProvider} dark={true} />
+                </div>
                 <div class="col">
-                  <div class="row">
-                    <div class="col-auto">
-                      <Payment payment={provider.logo as PaymentProvider} dark={true} />
-                    </div>
-                    <div class="col">
-                      <strong class="d-block">{provider.name}</strong>
-                      <div class="mt-1">
-                        <code>{provider.logo}-dark</code>
-                      </div>
-                    </div>
+                  <strong class="d-block">{provider.name}</strong>
+                  <div class="mt-1">
+                    <code>{provider.logo}-dark</code>
                   </div>
                 </div>
-              ))
-            }
+              </div>
+            </div>)}
           </div>
         </CardBody>
       </Card>

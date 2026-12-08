@@ -46,7 +46,9 @@ const repos = [
           <CardTitle>Basic</CardTitle>
           <CardSubtitle>A <code>SwitchIcon</code> swaps the outline icon for the filled one in <code>activeColor</code>.</CardSubtitle>
           <ButtonList>
-            {icons.map((item) => <SwitchIcon icon={item.icon} activeColor={item.color} ariaLabel={item.label} />)}
+            {icons.map((item) => (
+              <SwitchIcon icon={item.icon} activeColor={item.color} ariaLabel={item.label} />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -58,7 +60,9 @@ const repos = [
           <CardTitle>Animations</CardTitle>
           <CardSubtitle>Pick a transition with <code>variant</code>: fade, scale, flip or one of the slides.</CardSubtitle>
           <ButtonList>
-            {variants.map((variant) => <SwitchIcon icon="heart" activeColor="red" variant={variant} ariaLabel={`Like (${variant})`} />)}
+            {variants.map((variant) => (
+              <SwitchIcon icon="heart" activeColor="red" variant={variant} ariaLabel={`Like (${variant})`} />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -70,7 +74,9 @@ const repos = [
           <CardTitle>Two icons</CardTitle>
           <CardSubtitle>Set <code>activeIcon</code> to switch to a different icon instead of the filled variant.</CardSubtitle>
           <ButtonList>
-            {pairs.map((pair) => <SwitchIcon icon={pair.a} activeIcon={pair.b} activeColor={pair.color} variant="flip" ariaLabel={pair.label} />)}
+            {pairs.map((pair) => (
+              <SwitchIcon icon={pair.a} activeIcon={pair.b} activeColor={pair.color} variant="flip" ariaLabel={pair.label} />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -82,7 +88,9 @@ const repos = [
           <CardTitle>In an action button</CardTitle>
           <CardSubtitle>Add <code>action</code> to wrap the switch in a <code>btn-action</code>, which then carries the toggle, hover and focus.</CardSubtitle>
           <div class="btn-actions">
-            {icons.map((item) => <SwitchIcon action icon={item.icon} activeColor={item.color} variant="scale" ariaLabel={item.label} />)}
+            {icons.map((item) => (
+              <SwitchIcon action icon={item.icon} activeColor={item.color} variant="scale" ariaLabel={item.label} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -139,21 +147,15 @@ const repos = [
           <CardTitle>In a list</CardTitle>
           <CardSubtitle>The event bubbles, so one listener on the list keeps the count in sync.</CardSubtitle>
           <div class="list-group list-group-flush" id="starred-repos">
-            {
-              repos.map((repo) => (
-                <div class="list-group-item d-flex align-items-center gap-3 px-0">
-                  <div class="flex-fill">
-                    <div class="fw-medium">{repo.name}</div>
-                    <div class="text-secondary">{repo.description}</div>
-                  </div>
-                  <SwitchIcon icon="star" activeColor="yellow" variant="scale" active={repo.starred} ariaLabel={`Star ${repo.name}`} />
-                </div>
-              ))
-            }
+            {repos.map((repo) => <div class="list-group-item d-flex align-items-center gap-3 px-0">
+              <div class="flex-fill">
+                <div class="fw-medium">{repo.name}</div>
+                <div class="text-secondary">{repo.description}</div>
+              </div>
+              <SwitchIcon icon="star" activeColor="yellow" variant="scale" active={repo.starred} ariaLabel={`Star ${repo.name}`} />
+            </div>)}
           </div>
-          <div class="text-secondary mt-3">
-            <span id="starred-count">{repos.filter((repo) => repo.starred).length}</span> starred
-          </div>
+          <div class="text-secondary mt-3"><span id="starred-count">{repos.filter((repo) => repo.starred).length}</span> starred</div>
           <CaptureScript>
             <!-- BEGIN SCRIPT OF STARRED COUNT -->
             <script is:inline>

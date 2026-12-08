@@ -86,7 +86,7 @@ If a page contains `<div class="page-header">`, `<h2 class="page-title">`, `page
 - Every prop gets a doc comment naming the class or front-matter key it maps to — follow the existing style in `DefaultLayout`.
 - Booleans default to off; content props are optional with a sensible fallback.
 - Keep `<!-- BEGIN … -->` / `<!-- END … -->` markers around structural blocks: users copy the rendered HTML.
-- Pass `pageLibs` through to `BaseLayout` so pages using the new layout can still load plugins.
+- Pass `pageLibs` through to `BaseLayout` so pages using the new layout can still load plugins. A layout with its own `<head>` gets the urls from `resolvePageLibs()` in `shared/lib/page-libs.ts`; do not read `core/libs.json` in the layout.
 - Changing a shared layout touches every page that uses it — prove it with the `html-diff` skill.
 
 ## 7. Checklist

@@ -33,14 +33,10 @@ const criteria = [
         <CardTitle>Rate your order</CardTitle>
         <CardSubtitle>Tell us how it went. It takes less than a minute.</CardSubtitle>
         <div class="space-y">
-          {
-            criteria.map((item) => (
-              <div class="d-flex align-items-center justify-content-between">
-                <span>{item.label}</span>
-                <Rating value={item.value} half={item.half} ariaLabel={item.label} />
-              </div>
-            ))
-          }
+          {criteria.map((item) => <div class="d-flex align-items-center justify-content-between">
+            <span>{item.label}</span>
+            <Rating value={item.value} half={item.half} ariaLabel={item.label} />
+          </div>)}
         </div>
       </CardBody>
     </Card>

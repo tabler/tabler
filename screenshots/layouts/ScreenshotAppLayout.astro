@@ -27,7 +27,7 @@ import PageHeader from '@shared/components/layout/PageHeader.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
 import ThemeSettings from '@shared/components/demo/ThemeSettings.astro'
 import { themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
-import libs from '@tabler/core/libs.json'
+import { resolvePageLibs } from '@shared/lib/page-libs'
 
 interface Props {
   title: string
@@ -59,11 +59,6 @@ interface Props {
 
 const { title, pageHeader, description, pageMenu, sidebarMode, navbarPosition = 'vertical', layout = 'fluid', themeSettings = false, theme = {}, pageLibs = [], cssPlugins = [] } = Astro.props
 
-// tabler-vendors.css carries the third-party styling (the ApexCharts tokens
-// among them, which is what themes a chart's labels, grid and legend for the
-// color mode), so a page that pulls a lib in gets it without asking.
-const stylePlugins = [...new Set([...(pageLibs.length > 0 ? ['vendors'] : []), ...(Object.keys(theme).length > 0 ? ['themes'] : []), ...cssPlugins])]
-
 const headerTitle = pageHeader ?? title
 
 // Same as BaseLayout: the page states its own layout as data-bs-* on <html>.
@@ -73,15 +68,14 @@ const themeAttributes = themeDataAttributes({ ...theme, 'navbar-position': navba
 // whatever core's own watcher last emitted, which is unminified.
 const min = import.meta.env.DEV ? '' : '.min'
 
-type Lib = { npm?: string; js?: string[]; css?: string[]; module?: { file: string; global: string }; addon?: string; maps?: string[] }
-const pageLibEntries = Object.entries(libs as Record<string, Lib>).filter(([name]) => pageLibs.includes(name))
-const libHref = (lib: Lib, file: string) => `/dist/libs/${lib.npm}/${file}`
-const libCssFiles = pageLibEntries.flatMap(([, lib]) => (lib.css ?? []).map((file) => libHref(lib, file)))
-const libMaps = pageLibEntries.flatMap(([, lib]) => lib.maps ?? [])
-const libJsFiles = pageLibEntries.flatMap(([, lib]) => (lib.js ?? []).map((file) => libHref(lib, file)))
-// ES-module-only libraries: imported in a module script and exposed as a global (see BaseLayout)
-const libAddons = pageLibEntries.flatMap(([, lib]) => (lib.addon ? [lib.addon] : []))
-const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libHref(lib, lib.module.file)}'; window.${lib.module.global} = lib`] : []))
+const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
+  layout: 'ScreenshotAppLayout',
+  libs: pageLibs,
+  cssPlugins,
+  alwaysCssPlugins: Object.keys(theme).length > 0 ? ['themes'] : [],
+  minified: min !== '',
+  url: (path) => `/${path}`,
+})
 ---
 
 <!doctype html>
@@ -95,11 +89,15 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
     <link rel="icon" href="./favicon-dev.ico" type="image/x-icon" />
 
     {/* Library styles first, so the Tabler overrides in tabler-vendors.css win (same order as BaseLayout) */}
-    {libCssFiles.map((href) => <link href={href} rel="stylesheet" />)}
+    {libCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
 
-    {stylePlugins.map((plugin) => <link href={`./dist/css/tabler-${plugin}${min}.css`} rel="stylesheet" />)}
+    {pluginCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <!-- Inter for the captures: Tabler ships system font stacks (no web font),
     and the body's cv03/cv04/cv11 feature settings were tuned for Inter, so the
@@ -197,11 +195,19 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
       <a href="?theme=dark" class="nav-link active hide-theme-light">Dark</a>
     </nav>
 
-    {libJsFiles.map((src) => <script is:inline src={src} defer />)}
-    {libModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
+    {libJs.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {libModules.map((lib) => (
+      <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
+    ))}
     <script is:inline src={`/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => <script is:inline src={`/dist/js/${addon}${min}.js`} defer />)}
-    {libMaps.map((map) => <script is:inline src={`/dist/js/maps/${map}.js`} defer />)}
+    {addons.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {maps.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
 
     <PageScripts />
 
