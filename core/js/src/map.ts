@@ -23,10 +23,10 @@ const EVENT_KEY = `.${DATA_KEY}`
 const EVENT_LOAD = `load${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}.data-api`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="map"], [data-tblr-toggle="map"]'
-const SELECTOR_MARKER = ':scope > [data-bs-lng], :scope > [data-tblr-lng]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'map')
+const SELECTOR_MARKER = `:scope > ${Manipulator.dataSelector('lng')}`
 const SELECTOR_THEME = '[data-bs-theme]'
-const SELECTOR_ACTION = '[data-bs-map-action], [data-tblr-map-action]'
+const SELECTOR_ACTION = Manipulator.dataSelector('map-action')
 
 const CLASS_NAME_CONTROLS = 'map-controls'
 const CLASS_NAME_CONTROL = 'btn btn-sm btn-icon'
@@ -659,7 +659,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_ACTION, function (this:
     'fullscreen': () => view?.toggleFullscreen(),
   }
 
-  actions[this.getAttribute('data-bs-map-action') ?? this.getAttribute('data-tblr-map-action') ?? '']?.()
+  actions[Manipulator.getAttribute(this, 'map-action') ?? '']?.()
 })
 // js-docs-end map-init
 

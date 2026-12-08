@@ -13,6 +13,7 @@ import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled, isRTL } from './bootstrap/util/index'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { detectColorFormat, formatColor, hsvaToRgba, parseColor, rgbaToHsva, type ColorFormat, type HSVA, type RGBA } from './util/color'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type OutputFormat = ColorFormat | 'auto'
 
@@ -111,11 +112,11 @@ const CLASS_NAME_FORMAT = `${NAME}-format`
 const CLASS_NAME_CLEAR = `${NAME}-clear`
 const CLASS_NAME_CLOSE = `${NAME}-close`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_WRAPPER = `.${NAME}`
 const SELECTOR_DIALOG = '.modal, .offcanvas'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
-const SELECTOR_DISPLAY = `[data-bs-${NAME}-display], [data-tblr-${NAME}-display]`
+const SELECTOR_DISPLAY = Manipulator.dataSelector(`${NAME}-display`)
 const SELECTOR_FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
 
 // Shipped (`--tblr-`-prefixed) custom properties. The build prefixes the SCSS
@@ -1001,7 +1002,7 @@ class Colorpicker extends BaseComponent {
 // js-docs-start colorpicker-init
 EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
   // Inputs open on focus, and inline panels are always visible
-  if (this.tagName === 'INPUT' || this.dataset.bsInline === 'true' || this.dataset.tblrInline === 'true') {
+  if (this.tagName === 'INPUT' || Manipulator.getAttribute(this, 'inline') === 'true') {
     return
   }
 
@@ -1022,9 +1023,7 @@ EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function
 registerPlugin(Colorpicker, {
   selector: SELECTOR_DATA_TOGGLE,
   filter: (element) => {
-    const { dataset } = element
-
-    return dataset.bsInline === 'true' || dataset.tblrInline === 'true' || 'bsValue' in dataset || 'tblrValue' in dataset || Boolean((element as HTMLInputElement).value) || Boolean(SelectorEngine.findOne(SELECTOR_BOUND_INPUT, element))
+    return Manipulator.getAttribute(element, 'inline') === 'true' || Manipulator.hasAttribute(element, 'value') || Boolean((element as HTMLInputElement).value) || Boolean(SelectorEngine.findOne(SELECTOR_BOUND_INPUT, element))
   },
 })
 // js-docs-end colorpicker-init

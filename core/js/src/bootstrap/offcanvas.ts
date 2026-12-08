@@ -15,6 +15,7 @@ import { defineJQueryPlugin, getFocusReturnTarget, isDisabled, resolved, restore
 import ScrollBarHelper from './util/scrollbar'
 import Swipe from './util/swipe'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 /**
  * Constants
@@ -41,7 +42,7 @@ const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_KEYDOWN_DISMISS = `keydown.dismiss${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="offcanvas"], [data-tblr-toggle="offcanvas"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'offcanvas')
 
 type ComponentConfig = {
   backdrop: boolean | 'static'

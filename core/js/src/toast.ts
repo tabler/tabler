@@ -1,8 +1,9 @@
 import { Toast } from './bootstrap'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { isDisabled } from './bootstrap/util/index'
+import Manipulator from './bootstrap/dom/manipulator'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="toast"], [data-tblr-toggle="toast"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'toast')
 
 // js-docs-start toast-init
 document.addEventListener('click', (event: MouseEvent) => {
