@@ -1,11 +1,12 @@
 import { Tooltip } from './bootstrap'
 import { dataOption } from './data-option'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import Manipulator from './bootstrap/dom/manipulator'
 
 // js-docs-start tooltip-init
 // `data-bs-delay` on the element, or `delay` in `data-bs-config`, wins over the shorter default delay.
 registerPlugin(Tooltip, {
-  selector: '[data-bs-toggle="tooltip"], [data-tblr-toggle="tooltip"]',
+  selector: Manipulator.dataSelector('toggle', 'tooltip'),
   when: 'interaction',
   events: ['mouseover', 'focusin', 'click'],
   config: (element) => ({

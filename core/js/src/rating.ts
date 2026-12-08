@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type RatingLabels = string[] | ((value: number) => string) | null
 
@@ -42,7 +43,7 @@ const CLASS_NAME_STAR_ACTIVE = 'rating-star-active'
 const CLASS_NAME_STAR_HALF = 'rating-star-half'
 const CLASS_NAME_STAR_INPUT = 'rating-star-input'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="rating"], [data-tblr-toggle="rating"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'rating')
 const SELECTOR_STAR_INPUT = '.rating-star-input'
 const SELECTOR_INPUT = 'input'
 
