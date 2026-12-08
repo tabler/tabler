@@ -61,8 +61,8 @@ const SELECTOR_ITEM = '.carousel-item'
 const SELECTOR_ACTIVE_ITEM = SELECTOR_ACTIVE + SELECTOR_ITEM
 const SELECTOR_ITEM_IMG = '.carousel-item img'
 const SELECTOR_INDICATORS = '.carousel-indicators'
-const SELECTOR_DATA_SLIDE = '[data-bs-slide], [data-bs-slide-to], [data-tblr-slide], [data-tblr-slide-to]'
-const SELECTOR_DATA_RIDE = '[data-bs-ride="carousel"], [data-tblr-ride="carousel"]'
+const SELECTOR_DATA_SLIDE = `${Manipulator.dataSelector('slide')}, ${Manipulator.dataSelector('slide-to')}`
+const SELECTOR_DATA_RIDE = Manipulator.dataSelector('ride', 'carousel')
 
 const KEY_TO_DIRECTION: Record<string, string> = {
   [ARROW_LEFT_KEY]: DIRECTION_RIGHT,
@@ -276,7 +276,7 @@ class Carousel extends BaseComponent {
     activeIndicator!.classList.remove(CLASS_NAME_ACTIVE)
     activeIndicator!.removeAttribute('aria-current')
 
-    const newActiveIndicator = SelectorEngine.findOne(`[data-bs-slide-to="${index}"], [data-tblr-slide-to="${index}"]`, this._indicatorsElement)
+    const newActiveIndicator = SelectorEngine.findOne(Manipulator.dataSelector('slide-to', String(index)), this._indicatorsElement)
 
     if (newActiveIndicator) {
       newActiveIndicator.classList.add(CLASS_NAME_ACTIVE)
@@ -291,7 +291,7 @@ class Carousel extends BaseComponent {
       return
     }
 
-    const elementInterval = Number.parseInt(element.getAttribute('data-bs-interval') || element.getAttribute('data-tblr-interval') || '', 10)
+    const elementInterval = Number.parseInt(Manipulator.getAttribute(element, 'interval') || '', 10)
 
     this._config.interval = elementInterval || (this._config.defaultInterval ?? this._config.interval)
   }
@@ -421,35 +421,34 @@ class Carousel extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_SLIDE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
+registerPlugin(Carousel, {
+  selector: SELECTOR_DATA_RIDE,
+  when: 'load',
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_SLIDE,
+      // A control that points at something else than a carousel keeps its default action.
+      when: (trigger) => Boolean(SelectorEngine.getElementFromSelector(trigger)?.classList.contains(CLASS_NAME_CAROUSEL)),
+      preventDefault: 'always',
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ trigger, target }) => {
+        const carousel = Carousel.getOrCreateInstance(target!)
+        const slideIndex = Manipulator.getAttribute(trigger, 'slide-to')
 
-  if (!target || !target.classList.contains(CLASS_NAME_CAROUSEL)) {
-    return
-  }
+        if (slideIndex) {
+          carousel.to(Number(slideIndex))
+        } else if (Manipulator.getDataAttribute(trigger, 'slide') === 'next') {
+          carousel.next()
+        } else {
+          carousel.prev()
+        }
 
-  event.preventDefault()
-
-  const carousel = Carousel.getOrCreateInstance(target)
-  const slideIndex = this.getAttribute('data-bs-slide-to') || this.getAttribute('data-tblr-slide-to')
-
-  if (slideIndex) {
-    carousel.to(Number(slideIndex))
-    carousel._maybeEnableCycle()
-    return
-  }
-
-  if (Manipulator.getDataAttribute(this, 'slide') === 'next') {
-    carousel.next()
-    carousel._maybeEnableCycle()
-    return
-  }
-
-  carousel.prev()
-  carousel._maybeEnableCycle()
+        carousel._maybeEnableCycle()
+      },
+    },
+  ],
 })
-
-registerPlugin(Carousel, { selector: SELECTOR_DATA_RIDE, when: 'load' })
 
 defineJQueryPlugin(Carousel)
 

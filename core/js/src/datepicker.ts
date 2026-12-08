@@ -12,6 +12,7 @@ import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled } from './bootstrap/util/index'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 /**
  * Constants
@@ -31,9 +32,9 @@ const EVENT_FOCUSIN = `focusin${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="datepicker"], [data-tblr-toggle="datepicker"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
 const SELECTOR_FOCUS_TRAP = '.modal, .offcanvas'
-const SELECTOR_DISPLAY = '[data-bs-datepicker-display], [data-tblr-datepicker-display]'
+const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
 
@@ -937,33 +938,29 @@ class Datepicker extends BaseComponent {
  */
 
 // js-docs-start datepicker-init
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  // Inputs open on focus, and inline calendars are always visible
-  if (this.tagName === 'INPUT' || this.dataset.bsInline === 'true' || this.dataset.tblrInline === 'true') {
-    return
-  }
-
-  event.preventDefault()
-  void Datepicker.getOrCreateInstance(this).toggle()
-})
-
-EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement) {
-  if (this.tagName !== 'INPUT') {
-    return
-  }
-
-  void Datepicker.getOrCreateInstance(this).show()
-})
-
 // Render on load what cannot wait for a focus or a click: inline calendars,
 // and fields with preselected dates or a value, so they show it right away.
 registerPlugin(Datepicker, {
   selector: SELECTOR_DATA_TOGGLE,
   filter: (element) => {
-    const { dataset } = element
-
-    return dataset.bsInline === 'true' || dataset.tblrInline === 'true' || 'bsSelectedDates' in dataset || 'tblrSelectedDates' in dataset || 'bsBoundInput' in dataset || 'tblrBoundInput' in dataset || Boolean((element as HTMLInputElement).value)
+    return Manipulator.getAttribute(element, 'inline') === 'true' || Manipulator.hasAttribute(element, 'selected-dates') || Manipulator.hasAttribute(element, 'bound-input') || Boolean((element as HTMLInputElement).value)
   },
+  triggers: [
+    {
+      // Inputs open on focus, and inline ones are always visible
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName !== 'INPUT' && Manipulator.getAttribute(trigger, 'inline') !== 'true',
+      preventDefault: 'always',
+      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).toggle(),
+    },
+    {
+      event: EVENT_FOCUSIN_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName === 'INPUT',
+      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).show(),
+    },
+  ],
 })
 // js-docs-end datepicker-init
 
