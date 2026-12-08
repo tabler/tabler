@@ -81,18 +81,14 @@ const wideRows = Array.from({ length: 5 }, (_, i) => [`INV-00${i + 1}`, 'Design 
         <div class="table-responsive scroll-shadow-x" tabindex="0">
           <table class="table table-vcenter table-nowrap card-table">
             <thead>
-              <tr>{wideColumns.map((column) => <th>{column}</th>)}</tr>
+              <tr>
+                {wideColumns.map((column) => <th>{column}</th>)}
+              </tr>
             </thead>
             <tbody>
-              {
-                wideRows.map((row) => (
-                  <tr>
-                    {row.map((cell) => (
-                      <td>{cell}</td>
-                    ))}
-                  </tr>
-                ))
-              }
+              {wideRows.map((row) => <tr>
+                {row.map((cell) => <td>{cell}</td>)}
+              </tr>)}
             </tbody>
           </table>
         </div>
