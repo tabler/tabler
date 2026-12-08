@@ -200,7 +200,14 @@ const scanNumber = (text: string, o: NumberOptions, final = false): string => {
   let frac = ''
   let radix = false
 
-  for (const char of stripAffixes(text, o)) {
+  // A pasted `1,234.56` uses the comma to group digits: a character mapped to
+  // the radix stands for it only when the radix itself is absent and the
+  // mapped character appears once.
+  const body = stripAffixes(text, o)
+  const mapped = o.radixChars.filter((char) => char !== o.radix)
+  const mappedIsRadix = !body.includes(o.radix) && [...body].filter((char) => mapped.includes(char)).length <= 1
+
+  for (const char of body) {
     if (char >= '0' && char <= '9') {
       if (!radix) {
         int += char
@@ -209,7 +216,7 @@ const scanNumber = (text: string, o: NumberOptions, final = false): string => {
       }
     } else if (char === '-' && signed && !int && !radix) {
       sign = '-'
-    } else if (!radix && o.scale > 0 && o.radixChars.includes(char)) {
+    } else if (!radix && o.scale > 0 && o.radixChars.includes(char) && (char === o.radix || mappedIsRadix)) {
       radix = true
     }
   }

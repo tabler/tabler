@@ -33,6 +33,10 @@ const storage = {
   },
 }
 
+// The color mode chosen on load, before `auto` is resolved: it also covers a
+// server-rendered attribute and a URL choice that storage could not keep.
+let initialTheme: string = themeDefaults.theme
+
 for (const key in themeDefaults) {
   const param = params.get(key)
   let selectedValue: string
@@ -45,6 +49,10 @@ for (const key in themeDefaults) {
     const storedTheme = storage.get('tabler-' + key)
     const serverValue = document.documentElement.getAttribute('data-bs-' + key)
     selectedValue = storedTheme ?? serverValue ?? themeDefaults[key as ThemeKey]
+  }
+
+  if (key === 'theme') {
+    initialTheme = selectedValue
   }
 
   if (key === 'theme' && selectedValue === 'auto') {
@@ -72,8 +80,9 @@ if (closedBanners.length) {
 }
 
 prefersDark.addEventListener('change', (event) => {
-  // No stored choice means the default, which is auto.
-  if ((storage.get('tabler-theme') ?? 'auto') === 'auto') {
+  // A stored choice wins; without one, the page follows the system only when it
+  // started in auto mode.
+  if ((storage.get('tabler-theme') ?? initialTheme) === 'auto') {
     if (event.matches) {
       document.documentElement.setAttribute('data-bs-theme', 'dark')
     } else {
