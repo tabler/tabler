@@ -4,7 +4,7 @@
 // here so the skill and the rest of the docs quote the same urls and cdn version.
 import { createHash } from 'node:crypto'
 import { site } from '@shared/lib/site'
-import { cdnPackageSnippet } from './cdn-snippets.ts'
+import { cdnPackageSnippet } from '@shared/lib/cdn-snippets.ts'
 
 // Every skill is a directory with a SKILL.md and, optionally, markdown files under references/
 const sources = import.meta.glob<string>(['./agent-skills/*/SKILL.md', './agent-skills/*/references/**/*.md'], { query: '?raw', import: 'default', eager: true })
