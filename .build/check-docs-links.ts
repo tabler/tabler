@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { sync } from 'glob'
 import GithubSlugger from 'github-slugger'
 import { redirects } from '../docs/lib/redirects.js'
+import { docsMenu } from '../shared/lib/docs-menu'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
@@ -217,17 +218,7 @@ for (const file of sync(join(contentDir, '**', '*.mdx'))) {
 }
 
 // 2. Menu and resource links in docs.json.
-const docsJson = JSON.parse(readFileSync(join(repoRoot, 'shared', 'data', 'docs.json'), 'utf8')) as {
-  menu?: unknown
-  links?: { url?: string }[]
-}
-const walkMenu = (nodes: { url?: string; children?: unknown }[]) => {
-  for (const node of nodes) {
-    if (node.url?.startsWith('/')) checkTarget('shared/data/docs.json', node.url)
-    if (Array.isArray(node.children)) walkMenu(node.children as { url?: string; children?: unknown }[])
-  }
-}
-walkMenu((docsJson.menu as { url?: string; children?: unknown }[]) ?? [])
+for (const url of docsMenu().urls) checkTarget('shared/data/docs.json', url)
 
 // 3. Redirect destinations must resolve to real pages.
 for (const destination of redirectDestinations) {
