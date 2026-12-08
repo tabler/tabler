@@ -20,22 +20,22 @@ const labels = ['Work', 'Personal', 'Travel', 'Invoices']
     <CardBody>
       <div class="subheader mb-2">To</div>
       <ChipList>
-        {
-          recipients.map((person, index) =>
-            index === 1 ? (
-              <span class="position-relative d-inline-flex">
-                <Chip text={person.full_name} person={person} dismissible />
-                <span class="cursor" style="top: 55%; left: 86%" />
-              </span>
-            ) : (
+        {recipients.map((person, index) =>
+          index === 1 ? (
+            <span class="position-relative d-inline-flex">
               <Chip text={person.full_name} person={person} dismissible />
-            ),
-          )
-        }
+              <span class="cursor" style="top: 55%; left: 86%" />
+            </span>
+          ) : (
+            <Chip text={person.full_name} person={person} dismissible />
+          ),
+        )}
       </ChipList>
       <div class="subheader mt-4 mb-2">Labels</div>
       <ChipList>
-        {labels.map((label, index) => <Chip as="button" text={label} active={index === 0} />)}
+        {labels.map((label, index) => (
+          <Chip as="button" text={label} active={index === 0} />
+        ))}
       </ChipList>
       <div class="subheader mt-4 mb-2">Add to message</div>
       <ChipList>

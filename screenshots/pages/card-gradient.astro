@@ -45,14 +45,10 @@ const kpis = [
                 <div class="text-secondary">{plan.period}</div>
               </div>
               <ul class="list-unstyled space-y-1 mb-0">
-                {
-                  plan.includes.map((item) => (
-                    <li class="d-flex align-items-center gap-2">
-                      <Icon name="check" class="text-azure" />
-                      <span>{item}</span>
-                    </li>
-                  ))
-                }
+                {plan.includes.map((item) => <li class="d-flex align-items-center gap-2">
+                  <Icon name="check" class="text-azure" />
+                  <span>{item}</span>
+                </li>)}
               </ul>
             </div>
             <div class="col-auto text-end">
@@ -64,25 +60,21 @@ const kpis = [
       </div>
     </div>
 
-    {
-      kpis.map((kpi) => (
-        <div class="col-4">
-          <div class={`card card-gradient card-gradient-${kpi.preset}`}>
-            <div class="card-body">
-              <div class="d-flex align-items-center gap-3 mb-3">
-                <Avatar icon={kpi.icon} color={kpi.accent} />
-                <div>
-                  <Subheader as="h4" class="mb-0">
-                    {kpi.label}
-                  </Subheader>
-                  <div class="h3 mb-0">{kpi.value}</div>
-                </div>
-              </div>
-              <Progress value={kpi.progress} color={kpi.accent} size="sm" />
+    {kpis.map((kpi) => <div class="col-4">
+      <div class={`card card-gradient card-gradient-${kpi.preset}`}>
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <Avatar icon={kpi.icon} color={kpi.accent} />
+            <div>
+              <Subheader as="h4" class="mb-0">
+                {kpi.label}
+              </Subheader>
+              <div class="h3 mb-0">{kpi.value}</div>
             </div>
           </div>
+          <Progress value={kpi.progress} color={kpi.accent} size="sm" />
         </div>
-      ))
-    }
+      </div>
+    </div>)}
   </div>
 </ScreenshotLayout>

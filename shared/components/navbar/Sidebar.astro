@@ -37,19 +37,13 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
 
     {/* Small logo mark: the full wordmark would crop in the folded rail and jump during the hover-expand transition. */}
     <Logo header smallLogo>
-      {
-        foldToggle && (
-          <button type="button" class="btn btn-action btn-sm d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar">
-            <Icon name="pin" />
-          </button>
-        )
-      }
+      {foldToggle && <button type="button" class="btn btn-action btn-sm d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar">
+        <Icon name="pin" />
+      </button>}
     </Logo>
 
-    {
-      /* Before the collapse, like the regular navbar's side items — on mobile it
-        stays in the top bar row; on desktop CSS order moves it to the bottom. */
-    }
+    {/* Before the collapse, like the regular navbar's side items — on mobile it
+        stays in the top bar row; on desktop CSS order moves it to the bottom. */}
     <SidebarUser />
 
     <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Sidebar">

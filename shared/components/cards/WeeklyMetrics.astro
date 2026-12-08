@@ -67,20 +67,16 @@ const rows = metrics.map((metric) => {
         </tr>
       </thead>
       <tbody>
-        {
-          rows.map((row) => (
-            <tr>
-              <td>{row.name}</td>
-              <td class="text-end">{row.format(row.current)}</td>
-              <td class="text-end text-secondary">{row.format(row.previous)}</td>
-              <td class:list={['text-end', `text-${row.color}`]}>
-                <span class="visually-hidden">{row.label} </span>
-                <Icon name={row.icon} size="sm" class="me-1" />
-                {row.change}
-              </td>
-            </tr>
-          ))
-        }
+        {rows.map((row) => <tr>
+          <td>{row.name}</td>
+          <td class="text-end">{row.format(row.current)}</td>
+          <td class="text-end text-secondary">{row.format(row.previous)}</td>
+          <td class:list={['text-end', `text-${row.color}`]}>
+            <span class="visually-hidden">{row.label} </span>
+            <Icon name={row.icon} size="sm" class="me-1" />
+            {row.change}
+          </td>
+        </tr>)}
       </tbody>
     </table>
   </div>

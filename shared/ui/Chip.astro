@@ -56,13 +56,9 @@ const classes = ['chip', active && 'active', disabled && Element !== 'button' &&
 
 <Element class:list={classes} {...stateAttrs} {...rest}>
   {person?.photo ? <img src={`${assetRoot}/${person.photo}`} class="chip-img" alt="" /> : person ? <Avatar person={person} size="xs" class="chip-img" /> : null}
-  {
-    icon && (
-      <span class="chip-icon">
-        <Icon name={icon} />
-      </span>
-    )
-  }
+  {icon && <span class="chip-icon">
+    <Icon name={icon} />
+  </span>}
   {flag && <Flag flag={flag} size="xxs" class="chip-flag" />}
   {status && <Badge color={status} class="badge-dot" text="" />}
   {legend && <span class={`legend-dot bg-${legend}`} />}
@@ -70,11 +66,7 @@ const classes = ['chip', active && 'active', disabled && Element !== 'button' &&
   {text}
   <slot />
   {badge != null && <Badge class="chip-badge" text={String(badge)} />}
-  {
-    dismissible && isStatic && (
-      <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label={text ? `Remove ${text}` : 'Remove'} disabled={disabled}>
-        <Icon name="x" />
-      </button>
-    )
-  }
+  {dismissible && isStatic && <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label={text ? `Remove ${text}` : 'Remove'} disabled={disabled}>
+    <Icon name="x" />
+  </button>}
 </Element>

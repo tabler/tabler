@@ -28,25 +28,21 @@ const items: { text: string; date: string; ago: string; tooltip?: string }[] = [
       <CardTitle>Activity</CardTitle>
       <CardSubtitle>Dates from the server, shown as relative time.</CardSubtitle>
       <div class="divide-y">
-        {
-          items.map((item) => (
-            <div class="d-flex align-items-baseline gap-3">
-              <div class="text-truncate">{item.text}</div>
-              <time class="ms-auto text-secondary text-nowrap position-relative" datetime={item.date}>
-                {item.ago}
-                {item.tooltip && (
-                  <>
-                    <span class="tooltip bs-tooltip-top show position-absolute bottom-100 end-0 text-nowrap" role="tooltip">
-                      <span class="tooltip-arrow position-absolute" style="right: 2rem" />
-                      <span class="tooltip-inner d-block">{item.tooltip}</span>
-                    </span>
-                    <span class="cursor" style="top: 60%; left: 50%" />
-                  </>
-                )}
-              </time>
-            </div>
-          ))
-        }
+        {items.map((item) => <div class="d-flex align-items-baseline gap-3">
+          <div class="text-truncate">{item.text}</div>
+          <time class="ms-auto text-secondary text-nowrap position-relative" datetime={item.date}>
+            {item.ago}
+            {item.tooltip && (
+              <>
+                <span class="tooltip bs-tooltip-top show position-absolute bottom-100 end-0 text-nowrap" role="tooltip">
+                  <span class="tooltip-arrow position-absolute" style="right: 2rem" />
+                  <span class="tooltip-inner d-block">{item.tooltip}</span>
+                </span>
+                <span class="cursor" style="top: 60%; left: 50%" />
+              </>
+            )}
+          </time>
+        </div>)}
       </div>
     </CardBody>
   </Card>

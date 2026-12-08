@@ -24,23 +24,19 @@ const tasks = crmDashboard.tasks_due
   </div>
 
   <ListGroup flush hoverable>
-    {
-      tasks.items.map((item, index) => (
-        <ListGroupItem>
-          <div class="row align-items-center g-2">
-            <div class="col-auto">
-              <input type="checkbox" class="form-check-input m-0" id={`task-due-${index}`} />
-            </div>
-            <div class="col">
-              <label for={`task-due-${index}`}>{item.text}</label>
-            </div>
-            <div class="col-auto d-flex align-items-center gap-2">
-              <span class={`legend-dot bg-${item.color}`} />
-              <span class="small text-secondary">{item.due}</span>
-            </div>
-          </div>
-        </ListGroupItem>
-      ))
-    }
+    {tasks.items.map((item, index) => <ListGroupItem>
+      <div class="row align-items-center g-2">
+        <div class="col-auto">
+          <input type="checkbox" class="form-check-input m-0" id={`task-due-${index}`} />
+        </div>
+        <div class="col">
+          <label for={`task-due-${index}`}>{item.text}</label>
+        </div>
+        <div class="col-auto d-flex align-items-center gap-2">
+          <span class={`legend-dot bg-${item.color}`} />
+          <span class="small text-secondary">{item.due}</span>
+        </div>
+      </div>
+    </ListGroupItem>)}
   </ListGroup>
 </div>

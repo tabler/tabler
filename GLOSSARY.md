@@ -27,3 +27,23 @@ _Avoid_: re-init, refresh
 **Root dispose**:
 Releasing every Plugin instance on the elements under one root before that markup is removed or replaced.
 _Avoid_: destroy, teardown
+
+## Stylesheet build
+
+**Entry**:
+An `.scss` file whose name does not start with an underscore. Each Entry becomes one stylesheet, such as `tabler.scss` and `tabler.css`.
+_Avoid_: bundle (in CSS), source file
+
+**Stylesheet pipeline**:
+The steps that turn an Entry into the CSS that ships: Sass, the `--tblr-` prefix, vendor prefixes, the right-to-left variant and the minified variant. The build, the checks and the tests all get their CSS from it.
+_Avoid_: CSS build, compile step
+
+## Pages
+
+**Page library**:
+A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
+_Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
+
+**Docs menu**:
+The tree of documentation pages in `shared/data/docs.json`: sections, their groups, and the pages of each group. It sets the sidebar, the previous and next links, the breadcrumb names and the reading order of `llms.txt`.
+_Avoid_: sidebar (the sidebar is one place the Docs menu is shown), docs navigation, docs tree

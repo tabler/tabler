@@ -22,14 +22,10 @@ const { title = 'Task Title', badge, offset = 40, limit = 7, percentageColor = '
   <div class="card-body">
     <CardTitle>
       <a href="#">{title}</a>
-      {
-        badge && (
-          <Fragment>
-            {' '}
-            <span class="badge ms-2">{badge}</span>
-          </Fragment>
-        )
-      }
+      {badge && <Fragment>
+        {' '}
+        <span class="badge ms-2">{badge}</span>
+      </Fragment>}
     </CardTitle>
 
     <PeopleAvatarList offset={offset} limit={limit} stacked class="mb-3" />
