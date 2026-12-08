@@ -294,25 +294,24 @@ describe('Component Functions', () => {
       expect(action).not.toHaveBeenCalled()
     })
 
-    it('should give every element the trigger points at with `selectors`', () => {
+    it('should give every element `targets` returns', () => {
       fixtureEl.innerHTML = '<button data-bs-toggle="trigger-many" data-bs-target=".many"></button><div class="many"></div><div class="many"></div>'
       const action = vi.fn()
-      registerTrigger(DummyClass, { event: 'click.trigger-many', selector: '[data-bs-toggle="trigger-many"]', targets: 'selectors', action })
+      registerTrigger(DummyClass, { event: 'click.trigger-many', selector: '[data-bs-toggle="trigger-many"]', targets: () => [...fixtureEl.querySelectorAll<HTMLElement>('.many')], action })
 
       fixtureEl.querySelector('button')!.dispatchEvent(click())
 
       expect(action.mock.calls[0][0].targets).toEqual([...fixtureEl.querySelectorAll('.many')])
     })
 
-    it('should run the action with no target when a function finds none', () => {
+    it('should do nothing when `targets` finds none', () => {
       fixtureEl.innerHTML = '<button data-bs-toggle="trigger-none"></button>'
       const action = vi.fn()
       registerTrigger(DummyClass, { event: 'click.trigger-none', selector: '[data-bs-toggle="trigger-none"]', targets: () => null, action })
 
       fixtureEl.querySelector('button')!.dispatchEvent(click())
 
-      expect(action.mock.calls[0][0].target).toBeNull()
-      expect(action.mock.calls[0][0].targets).toEqual([])
+      expect(action).not.toHaveBeenCalled()
     })
 
     it('should reach a trigger that is added after the declaration', () => {

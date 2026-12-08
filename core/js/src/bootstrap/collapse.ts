@@ -273,7 +273,7 @@ registerPlugin(Collapse, {
       selector: SELECTOR_DATA_TOGGLE,
       // also for a link inside a trigger that is not one itself
       preventDefault: (trigger, event) => (event.target as HTMLElement).tagName === 'A' || trigger.tagName === 'A',
-      targets: 'selectors',
+      targets: (trigger) => SelectorEngine.getMultipleElementsFromSelector(trigger),
       action: ({ targets }) => {
         for (const element of targets) {
           void Collapse.getOrCreateInstance(element, { toggle: false }).toggle()

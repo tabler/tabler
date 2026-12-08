@@ -106,11 +106,13 @@ describe('Triggers', () => {
     expect(action).toHaveBeenCalledTimes(reached && !trigger.skipDisabled ? 1 : 0)
   })
 
-  const pointing = triggers.filter((trigger) => trigger.targets === 'selector' && !trigger.when)
-  it.each(pointing.map((trigger) => [label(trigger), trigger] as const))('%s does nothing when it points at no element', (_, trigger) => {
+  const pointing = triggers.filter((trigger) => trigger.targets && !trigger.when)
+  it.each(pointing.map((trigger) => [label(trigger), trigger] as const))('%s does nothing when it finds no target', (_, trigger) => {
     const action = spyOnAction(trigger)
-    fire(trigger, sample(trigger, 'bs', { target: false }))
+    const element = sample(trigger, 'bs', { target: false })
+    const found = trigger.targets!(element)
+    fire(trigger, element)
 
-    expect(action).not.toHaveBeenCalled()
+    expect(action).toHaveBeenCalledTimes(found ? 1 : 0)
   })
 })

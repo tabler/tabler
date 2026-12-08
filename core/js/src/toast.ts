@@ -1,6 +1,7 @@
 import { Toast } from './bootstrap'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import Manipulator from './bootstrap/dom/manipulator'
+import SelectorEngine from './bootstrap/dom/selector-engine'
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'toast')
 
@@ -11,7 +12,7 @@ registerPlugin(Toast, {
       event: 'click.bs.toast.data-api',
       selector: SELECTOR_DATA_TOGGLE,
       skipDisabled: true,
-      targets: 'selector',
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
       action: ({ target }) => void Toast.getOrCreateInstance(target!).show(),
     },
   ],

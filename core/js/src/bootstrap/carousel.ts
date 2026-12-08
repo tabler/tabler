@@ -431,7 +431,7 @@ registerPlugin(Carousel, {
       // A control that points at something else than a carousel keeps its default action.
       when: (trigger) => Boolean(SelectorEngine.getElementFromSelector(trigger)?.classList.contains(CLASS_NAME_CAROUSEL)),
       preventDefault: 'always',
-      targets: 'selector',
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
       action: ({ trigger, target }) => {
         const carousel = Carousel.getOrCreateInstance(target!)
         const slideIndex = Manipulator.getAttribute(trigger, 'slide-to')

@@ -52,12 +52,10 @@ interface TriggerContext {
 }
 
 /**
- * - `self`: the trigger itself
- * - `selector`: the one element its `data-bs-target` or `href` names; without one the trigger does nothing
- * - `selectors`: every element its `data-bs-target` or `href` names
- * - a function, for anything else
+ * The elements the trigger acts on. Without it the trigger acts on itself.
+ * A function that returns `null` found no target, and nothing happens.
  */
-type TriggerTargets = 'self' | 'selector' | 'selectors' | ((trigger: HTMLElement) => HTMLElement | null | HTMLElement[])
+type TriggerTargets = (trigger: HTMLElement) => HTMLElement | null | HTMLElement[]
 
 /**
  * - `link`: when the trigger is an `<a>` or `<area>`, so it does not navigate
@@ -77,7 +75,6 @@ interface TriggerOptions {
   preventDefault?: TriggerPreventDefault
   /** Do nothing for a trigger that is disabled. The default action is still prevented. Default false. */
   skipDisabled?: boolean
-  /** Default `self`. */
   targets?: TriggerTargets
   /** What the trigger does. Creating the instance is up to the plugin. */
   action: (context: TriggerContext) => void
@@ -92,23 +89,6 @@ const triggers: Trigger[] = ((globalThis as unknown as Record<symbol, Trigger[]>
 
 const isLink = (element: HTMLElement): boolean => ['A', 'AREA'].includes(element.tagName)
 
-const triggerTargets = (mode: TriggerTargets, trigger: HTMLElement): HTMLElement[] => {
-  if (mode === 'self') {
-    return [trigger]
-  }
-
-  if (mode === 'selectors') {
-    return SelectorEngine.getMultipleElementsFromSelector(trigger)
-  }
-
-  const found = mode === 'selector' ? SelectorEngine.getElementFromSelector(trigger) : mode(trigger)
-  if (Array.isArray(found)) {
-    return found
-  }
-
-  return found ? [found] : []
-}
-
 /**
  * Declares a trigger of a plugin: an element whose event creates or drives an
  * instance somewhere. One delegated listener on `document` serves every
@@ -121,7 +101,7 @@ const registerTrigger = (Plugin: PluginComponent, options: TriggerOptions): void
   triggers.push(trigger)
 
   EventHandler.on(document, trigger.event, trigger.selector, function (this: HTMLElement, event: Event) {
-    const { when, preventDefault = 'link', skipDisabled = false, targets: mode = 'self' } = trigger
+    const { when, preventDefault = 'link', skipDisabled = false } = trigger
 
     if (when && !when(this, event)) {
       return
@@ -135,11 +115,12 @@ const registerTrigger = (Plugin: PluginComponent, options: TriggerOptions): void
       return
     }
 
-    const targets = triggerTargets(mode, this)
-    if (mode === 'selector' && targets.length === 0) {
+    const found = trigger.targets ? trigger.targets(this) : this
+    if (!found) {
       return
     }
 
+    const targets = Array.isArray(found) ? found : [found]
     trigger.action({ trigger: this, event, target: targets[0] ?? null, targets })
   })
 }

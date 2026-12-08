@@ -431,7 +431,7 @@ registerPlugin(Modal, {
     {
       event: EVENT_CLICK_DATA_API,
       selector: SELECTOR_DATA_TOGGLE,
-      targets: 'selector',
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
       action: ({ trigger, target }) => {
         const data = Modal.getOrCreateInstance(target!)
 
