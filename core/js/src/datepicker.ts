@@ -958,7 +958,6 @@ registerPlugin(Datepicker, {
       event: EVENT_FOCUSIN_DATA_API,
       selector: SELECTOR_DATA_TOGGLE,
       when: (trigger) => trigger.tagName === 'INPUT',
-      preventDefault: 'never',
       action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).show(),
     },
   ],

@@ -11,7 +11,6 @@ registerPlugin(Toast, {
     {
       event: 'click.bs.toast.data-api',
       selector: SELECTOR_DATA_TOGGLE,
-      skipDisabled: true,
       targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
       action: ({ target }) => void Toast.getOrCreateInstance(target!).show(),
     },

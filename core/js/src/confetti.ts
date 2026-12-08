@@ -470,7 +470,6 @@ registerPlugin(Confetti, {
     {
       event: EVENT_CLICK_DATA_API,
       selector: SELECTOR_DATA_TOGGLE,
-      skipDisabled: true,
       targets: (trigger) => SelectorEngine.getElementFromSelector(trigger) || trigger,
       action: ({ trigger, target }) => {
         const config = Manipulator.getDataAttributes(trigger)

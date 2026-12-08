@@ -285,7 +285,7 @@ describe('Component Functions', () => {
     it('should prevent the default action of a disabled trigger it skips', () => {
       fixtureEl.innerHTML = '<a href="#" class="disabled" data-bs-toggle="trigger-disabled"></a>'
       const action = vi.fn()
-      registerTrigger(DummyClass, { event: 'click.trigger-disabled', selector: '[data-bs-toggle="trigger-disabled"]', skipDisabled: true, action })
+      registerTrigger(DummyClass, { event: 'click.trigger-disabled', selector: '[data-bs-toggle="trigger-disabled"]', action })
 
       const event = click()
       fixtureEl.querySelector('a')!.dispatchEvent(event)

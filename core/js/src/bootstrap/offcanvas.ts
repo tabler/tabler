@@ -290,7 +290,6 @@ registerPlugin(Offcanvas, {
     {
       event: EVENT_CLICK_DATA_API,
       selector: SELECTOR_DATA_TOGGLE,
-      skipDisabled: true,
       targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
       action: ({ trigger, target }) => {
         const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
