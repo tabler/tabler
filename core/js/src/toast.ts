@@ -1,4 +1,4 @@
-import { Toast } from './bootstrap'
+import Toast from './bootstrap/toast'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { isDisabled } from './bootstrap/util/index'
 

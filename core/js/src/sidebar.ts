@@ -1,4 +1,4 @@
-import { Dropdown } from './bootstrap'
+import Dropdown from './bootstrap/dropdown'
 import { onDOMContentLoaded } from './bootstrap/util/index'
 
 const SELECTOR_DROPDOWN_TOGGLE = ':is([data-bs-toggle="dropdown"], [data-tblr-toggle="dropdown"])'

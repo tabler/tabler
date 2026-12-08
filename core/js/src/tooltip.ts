@@ -1,4 +1,4 @@
-import { Tooltip } from './bootstrap'
+import Tooltip from './bootstrap/tooltip'
 import { dataOption } from './data-option'
 import { registerPlugin } from './bootstrap/util/component-functions'
 
