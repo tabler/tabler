@@ -62,81 +62,63 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
 
 <DefaultLayout title="Color contrast" pageMenu="base.colors-contrast" description="WCAG contrast ratio of every color pairing, measured in the browser for light and dark mode.">
   <div class="row row-cards" id="color-contrast">
-    {
-      modes.map((mode) => (
-        <div class="col-sm-6">
-          <Card>
-            <CardBody>
-              <div class="subheader">{modeTitle(mode)}</div>
-              <div class="h1 mb-0" data-contrast-summary={mode}>
-                –
-              </div>
-              <div class="text-secondary">pairings pass AA (4.5:1)</div>
-            </CardBody>
-          </Card>
+    {modes.map((mode) => <div class="col-sm-6">
+      <Card>
+        <CardBody>
+          <div class="subheader">{modeTitle(mode)}</div>
+          <div class="h1 mb-0" data-contrast-summary={mode}>–</div>
+          <div class="text-secondary">pairings pass AA (4.5:1)</div>
+        </CardBody>
+      </Card>
+    </div>)}
+    {groups.map((group) => <div class="col-12">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>{group.title}</CardTitle>
+            <CardSubtitle>
+              <Fragment set:html={group.subtitle} />
+            </CardSubtitle>
+          </div>
+        </CardHeader>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Color</th>
+                {modes.map((mode) => <th colspan={group.columns.length}>{modeTitle(mode)}</th>)}
+              </tr>
+              <tr>
+                {modes.map(() => group.columns.map((column) => <th>{column}</th>))}
+              </tr>
+            </thead>
+            <tbody>
+              {group.rows.map((row) => <tr>
+                <td>
+                  <div>{row.title}</div>
+                  <div class="small text-nowrap">
+                    <code>{row.code}</code>
+                  </div>
+                </td>
+                {modes.map((mode) =>
+                  row.samples.map((sample) => <td data-contrast-mode={mode}>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class={`border rounded p-1 ${sample.surface}`} data-bs-theme={mode}>
+                        <div class={`rounded px-2 py-1 fw-medium ${sample.class}`} data-contrast-sample>Aa</div>
+                      </div>
+                      <div>
+                        <div class="fw-medium" data-contrast-ratio>–</div>
+                        <span class="badge" data-contrast-level />
+                      </div>
+                    </div>
+                  </td>),
+                )}
+              </tr>)}
+            </tbody>
+          </table>
         </div>
-      ))
-    }
-    {
-      groups.map((group) => (
-        <div class="col-12">
-          <Card>
-            <CardHeader>
-              <div>
-                <CardTitle>{group.title}</CardTitle>
-                <CardSubtitle>
-                  <Fragment set:html={group.subtitle} />
-                </CardSubtitle>
-              </div>
-            </CardHeader>
-            <div class="table-responsive">
-              <table class="table table-vcenter card-table">
-                <thead>
-                  <tr>
-                    <th rowspan="2">Color</th>
-                    {modes.map((mode) => (
-                      <th colspan={group.columns.length}>{modeTitle(mode)}</th>
-                    ))}
-                  </tr>
-                  <tr>{modes.map(() => group.columns.map((column) => <th>{column}</th>))}</tr>
-                </thead>
-                <tbody>
-                  {group.rows.map((row) => (
-                    <tr>
-                      <td>
-                        <div>{row.title}</div>
-                        <div class="small text-nowrap">
-                          <code>{row.code}</code>
-                        </div>
-                      </td>
-                      {modes.map((mode) =>
-                        row.samples.map((sample) => (
-                          <td data-contrast-mode={mode}>
-                            <div class="d-flex align-items-center gap-2">
-                              <div class={`border rounded p-1 ${sample.surface}`} data-bs-theme={mode}>
-                                <div class={`rounded px-2 py-1 fw-medium ${sample.class}`} data-contrast-sample>
-                                  Aa
-                                </div>
-                              </div>
-                              <div>
-                                <div class="fw-medium" data-contrast-ratio>
-                                  –
-                                </div>
-                                <span class="badge" data-contrast-level />
-                              </div>
-                            </div>
-                          </td>
-                        )),
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      ))
-    }
+      </Card>
+    </div>)}
   </div>
 
   <CaptureScript>

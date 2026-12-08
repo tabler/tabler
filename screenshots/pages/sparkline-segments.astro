@@ -22,6 +22,8 @@ const rings = [
 
 <ScreenshotLayout title="Segmented circle sparkline" columns={2}>
   <div class="d-grid gap-6 justify-content-center" style="grid-template-columns: repeat(4, auto)">
-    {rings.map((ring) => <Sparkline type="circle" values={[ring.value]} max={ring.segments} segments={ring.segments} color={ring.color} label="auto" style="--tblr-sparkline-height: 6rem; --tblr-sparkline-stroke-width: 3.5; --tblr-sparkline-label-font-size: 1.75rem" ariaLabel={`${ring.value} of ${ring.segments}`} />)}
+    {rings.map((ring) => (
+      <Sparkline type="circle" values={[ring.value]} max={ring.segments} segments={ring.segments} color={ring.color} label="auto" style="--tblr-sparkline-height: 6rem; --tblr-sparkline-stroke-width: 3.5; --tblr-sparkline-label-font-size: 1.75rem" ariaLabel={`${ring.value} of ${ring.segments}`} />
+    ))}
   </div>
 </ScreenshotLayout>

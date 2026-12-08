@@ -80,9 +80,7 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>Color</CardTitle>
-          <CardSubtitle>
-            Color all markers with the <code>--tblr-list-icon-color</code> variable, or one marker with a <code>text-*</code> utility.
-          </CardSubtitle>
+          <CardSubtitle> Color all markers with the <code>--tblr-list-icon-color</code> variable, or one marker with a <code>text-*</code> utility. </CardSubtitle>
           <IconList color="green">
             {features.map((text) => <IconListItem>{text}</IconListItem>)}
           </IconList>
@@ -96,13 +94,9 @@ const steps = [
           <CardTitle>Different icons</CardTitle>
           <CardSubtitle>Each entry can use its own icon and color, for example a status.</CardSubtitle>
           <IconList>
-            {
-              steps.map((step) => (
-                <IconListItem icon={step.icon} color={step.color}>
-                  {step.text}
-                </IconListItem>
-              ))
-            }
+            {steps.map((step) => <IconListItem icon={step.icon} color={step.color}>
+              {step.text}
+            </IconListItem>)}
           </IconList>
         </CardBody>
       </Card>
@@ -114,17 +108,15 @@ const steps = [
           <CardTitle>Included and excluded</CardTitle>
           <CardSubtitle>A check for what the plan has and a muted cross for what it lacks.</CardSubtitle>
           <IconList>
-            {
-              features.map((text, i) =>
-                i < 2 ? (
-                  <IconListItem color="green">{text}</IconListItem>
-                ) : (
-                  <IconListItem icon="x" class="text-secondary">
-                    {text}
-                  </IconListItem>
-                ),
-              )
-            }
+            {features.map((text, i) =>
+              i < 2 ? (
+                <IconListItem color="green">{text}</IconListItem>
+              ) : (
+                <IconListItem icon="x" class="text-secondary">
+                  {text}
+                </IconListItem>
+              ),
+            )}
           </IconList>
         </CardBody>
       </Card>
@@ -134,9 +126,7 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>Inline</CardTitle>
-          <CardSubtitle>
-            Add <code>.list-icon-inline</code> to show short entries in a row that wraps.
-          </CardSubtitle>
+          <CardSubtitle> Add <code>.list-icon-inline</code> to show short entries in a row that wraps. </CardSubtitle>
           <IconList inline color="green">
             {layouts.map((text) => <IconListItem>{text}</IconListItem>)}
           </IconList>
@@ -201,19 +191,17 @@ const steps = [
             <input type="password" class="form-control" id="icon-list-password" value="Tabler2026" autocomplete="new-password" />
           </div>
           <IconList class="small">
-            {
-              requirements.map((rule) =>
-                rule.met ? (
-                  <IconListItem icon="circle-check" color="green">
-                    {rule.text}
-                  </IconListItem>
-                ) : (
-                  <IconListItem icon="circle" class="text-secondary">
-                    {rule.text}
-                  </IconListItem>
-                ),
-              )
-            }
+            {requirements.map((rule) =>
+              rule.met ? (
+                <IconListItem icon="circle-check" color="green">
+                  {rule.text}
+                </IconListItem>
+              ) : (
+                <IconListItem icon="circle" class="text-secondary">
+                  {rule.text}
+                </IconListItem>
+              ),
+            )}
           </IconList>
         </CardBody>
       </Card>
@@ -225,13 +213,9 @@ const steps = [
           <CardTitle>Release notes</CardTitle>
           <CardSubtitle>An icon per kind of change: added, improved, fixed, removed.</CardSubtitle>
           <IconList>
-            {
-              changes.map((change) => (
-                <IconListItem icon={change.icon} color={change.color}>
-                  {change.text}
-                </IconListItem>
-              ))
-            }
+            {changes.map((change) => <IconListItem icon={change.icon} color={change.color}>
+              {change.text}
+            </IconListItem>)}
           </IconList>
         </CardBody>
       </Card>
@@ -255,16 +239,12 @@ const steps = [
           <CardTitle>Entries with a description</CardTitle>
           <CardSubtitle>A title and a muted second line in each entry; the marker stays on the title.</CardSubtitle>
           <IconList color="green" style="--tblr-list-icon-row-gap: 1rem">
-            {
-              details.map((row) => (
-                <IconListItem>
-                  <div>
-                    <div class="fw-medium">{row.title}</div>
-                    <div class="text-secondary small">{row.text}</div>
-                  </div>
-                </IconListItem>
-              ))
-            }
+            {details.map((row) => <IconListItem>
+              <div>
+                <div class="fw-medium">{row.title}</div>
+                <div class="text-secondary small">{row.text}</div>
+              </div>
+            </IconListItem>)}
           </IconList>
         </CardBody>
       </Card>
@@ -288,50 +268,38 @@ const steps = [
           <CardTitle>Feature overview</CardTitle>
           <CardSubtitle>A long list split into columns, as on a comparison or a landing page.</CardSubtitle>
           <div class="row g-3">
-            {
-              overview.map((column) => (
-                <div class="col-sm-6">
-                  <IconList color="green">
-                    {column.map((text) => (
-                      <IconListItem>{text}</IconListItem>
-                    ))}
-                  </IconList>
-                </div>
-              ))
-            }
+            {overview.map((column) => <div class="col-sm-6">
+              <IconList color="green">
+                {column.map((text) => <IconListItem>{text}</IconListItem>)}
+              </IconList>
+            </div>)}
           </div>
         </CardBody>
       </Card>
     </div>
 
-    {
-      plans.map((plan) => (
-        <div class="col-md-6 col-lg-4">
-          <Card>
-            <CardBody>
-              <CardTitle>{plan.name}</CardTitle>
-              <div class="display-6 fw-bold mb-3">
-                {plan.price}
-                <span class="fs-4 fw-normal text-secondary">/mo</span>
-              </div>
-              <IconList class="mb-3">
-                {features.map((text, i) =>
-                  i < plan.included ? (
-                    <IconListItem color="green">{text}</IconListItem>
-                  ) : (
-                    <IconListItem icon="x" class="text-secondary">
-                      {text}
-                    </IconListItem>
-                  ),
-                )}
-              </IconList>
-              <a href="#" class:list={['btn w-100', plan.included === features.length && 'btn-primary']}>
-                Choose {plan.name}
-              </a>
-            </CardBody>
-          </Card>
-        </div>
-      ))
-    }
+    {plans.map((plan) => <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>{plan.name}</CardTitle>
+          <div class="display-6 fw-bold mb-3">
+            {plan.price}
+            <span class="fs-4 fw-normal text-secondary">/mo</span>
+          </div>
+          <IconList class="mb-3">
+            {features.map((text, i) =>
+              i < plan.included ? (
+                <IconListItem color="green">{text}</IconListItem>
+              ) : (
+                <IconListItem icon="x" class="text-secondary">
+                  {text}
+                </IconListItem>
+              ),
+            )}
+          </IconList>
+          <a href="#" class:list={['btn w-100', plan.included === features.length && 'btn-primary']}> Choose {plan.name} </a>
+        </CardBody>
+      </Card>
+    </div>)}
   </div>
 </DefaultLayout>
