@@ -8,7 +8,7 @@ import NavbarSearch from './NavbarSearch.astro';
 
 interface Props {
 	hideSearch?: boolean;
-	/** active menu entry, e.g. "dashboards.default" */
+	/** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
 	pageMenu?: string | undefined;
 	condensed?: boolean | undefined;
 	dark?: boolean | undefined;
@@ -33,7 +33,7 @@ interface Props {
 	menuId?: string;
 }
 
-// When a page passes no pageMenu, nothing in the menu is active.
+// Without a pageMenu the entry that links to the page is the active one.
 const {
 	hideSearch = false,
 	pageMenu,
