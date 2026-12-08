@@ -21,7 +21,7 @@ import { beautifyHtml, extractMarkedSnippet } from '@shared/lib/code-example'
 import { extractMarkdownSources } from '@shared/lib/markdown-source'
 import { site } from '@shared/lib/site'
 import { callouts } from '@components/callouts/index.ts'
-import docs from '@data/docs.json'
+import { docsMenu } from '@shared/lib/docs-menu'
 import packageManagers from '@data/package-managers.json'
 import payments from '@data/payments.json'
 import { cdnCssTag, cdnJsTag, cdnPackageSnippet, cdnPluginSnippet, cdnThemeJsTag } from './cdn-snippets.ts'
@@ -293,17 +293,8 @@ export function pageMarkdown(entry: CollectionEntry<'docs'>, url: string): Promi
   return cached
 }
 
-type MenuNode = { url?: string; children?: MenuNode[] }
-
 /** Docs urls in sidebar (docs.json) order — the shared reading order of llms.txt and llms-full.txt. */
-export function menuOrderedUrls(): string[] {
-  const normalize = (url: string) => {
-    const parts = url.split('/').filter(Boolean)
-    return parts.length ? `/${parts.join('/')}` : '/'
-  }
-  const walk = (nodes: MenuNode[]): string[] => nodes.flatMap((node) => [...(node.url ? [normalize(node.url)] : []), ...walk(node.children ?? [])])
-  return [...new Set(walk(docs.menu))]
-}
+export const menuOrderedUrls = (): string[] => docsMenu().urls
 
 /** Absolute in production, root-relative in dev — same rule as sitemap.xml.ts. */
 export const baseUrl = () => (process.env.NODE_ENV === 'development' ? '' : site.docsUrl)

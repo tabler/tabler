@@ -47,58 +47,50 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 
 <!-- BEGIN NAVBAR MENU -->
 <ul class:list={['navbar-nav', className]}>
-  {
-    items.map(([key, item]) => {
-      const active = key === currentPage[0] || item.active
-      const hasChildren = !!item.children
-      const children = Object.entries(item.children ?? {})
-      const columns = item.columns ? chunk(children, Math.ceil(children.length / item.columns)) : null
-      const title = longTitles ? (item['title-long'] ?? item.title) : item.title
+  {items.map(([key, item]) => {
+    const active = key === currentPage[0] || item.active
+    const hasChildren = !!item.children
+    const children = Object.entries(item.children ?? {})
+    const columns = item.columns ? chunk(children, Math.ceil(children.length / item.columns)) : null
+    const title = longTitles ? (item['title-long'] ?? item.title) : item.title
 
-      return (
-        <Fragment>
-          {sections && item.section && <li class="nav-section-title">{item.section}</li>}
-          <Fragment set:html={'<!-- BEGIN NAVBAR ITEM -->'} />
-          <li class:list={['nav-item', active && 'active', hasChildren && 'dropdown']}>
-            <a
-              class:list={['nav-link', hasChildren && 'dropdown-toggle', item.disabled && 'disabled']}
-              href={hasChildren ? '#' : `./${item.url}`}
-              data-bs-toggle={hasChildren ? 'dropdown' : undefined}
-              data-bs-auto-close={hasChildren ? (keepOpen ? 'false' : 'outside') : undefined}
-              role={hasChildren ? 'button' : undefined}
-              aria-haspopup={hasChildren ? 'true' : undefined}
-              aria-expanded={hasChildren ? (autoOpen && key === currentPage[0] ? 'true' : 'false') : undefined}
-              aria-current={active && !hasChildren ? 'page' : undefined}
-            >
-              {!hideIcons && <span class="nav-link-icon">{item.icon && <Icon name={item.icon} />}</span>}
+    return <Fragment>
+      {sections && item.section && <li class="nav-section-title">{item.section}</li>}
+      <Fragment set:html={'<!-- BEGIN NAVBAR ITEM -->'} />
+      <li class:list={['nav-item', active && 'active', hasChildren && 'dropdown']}>
+        <a
+          class:list={['nav-link', hasChildren && 'dropdown-toggle', item.disabled && 'disabled']}
+          href={hasChildren ? '#' : `./${item.url}`}
+          data-bs-toggle={hasChildren ? 'dropdown' : undefined}
+          data-bs-auto-close={hasChildren ? (keepOpen ? 'false' : 'outside') : undefined}
+          role={hasChildren ? 'button' : undefined}
+          aria-haspopup={hasChildren ? 'true' : undefined}
+          aria-expanded={hasChildren ? (autoOpen && key === currentPage[0] ? 'true' : 'false') : undefined}
+          aria-current={active && !hasChildren ? 'page' : undefined}
+        >
+          {!hideIcons && <span class="nav-link-icon">{item.icon && <Icon name={item.icon} />}</span>}
 
-              <span class="nav-link-title">{title}</span>
+          <span class="nav-link-title">{title}</span>
 
-              {item.badge && <span class="badge badge-sm bg-red text-red-fg">{item.badge}</span>}
-            </a>
+          {item.badge && <span class="badge badge-sm bg-red text-red-fg">{item.badge}</span>}
+        </a>
 
-            {hasChildren && (
-              <div class:list={['dropdown-menu', item.right && 'dropdown-menu-end', autoOpen && key === currentPage[0] && 'show']}>
-                {columns ? (
-                  <div class="dropdown-menu-columns">
-                    {columns.map((column) => (
-                      <div class="dropdown-menu-column">
-                        {column.map(([childKey, child]) => (
-                          <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  children.map(([childKey, child]) => <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />)
-                )}
-              </div>
-            )}
-          </li>
-          <Fragment set:html={'<!-- END NAVBAR ITEM -->'} />
-        </Fragment>
-      )
-    })
-  }
+        {hasChildren && <div class:list={['dropdown-menu', item.right && 'dropdown-menu-end', autoOpen && key === currentPage[0] && 'show']}>
+          {columns ? (
+            <div class="dropdown-menu-columns">
+              {columns.map((column) => <div class="dropdown-menu-column">
+                {column.map(([childKey, child]) => (
+                  <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
+                ))}
+              </div>)}
+            </div>
+          ) : (
+            children.map(([childKey, child]) => <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />)
+          )}
+        </div>}
+      </li>
+      <Fragment set:html={'<!-- END NAVBAR ITEM -->'} />
+    </Fragment>
+  })}
 </ul>
 <!-- END NAVBAR MENU -->

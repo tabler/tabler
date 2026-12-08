@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   /** a tooltip with the value above each handle: `true` while dragging or focused, `'always'` all the time */
@@ -47,7 +48,7 @@ const CLASS_NAME_TICKS = 'range-slider-ticks'
 const CLASS_NAME_TICK = 'range-slider-tick'
 const CLASS_NAME_SHOW = 'show'
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${DATA_NAME}"], [data-tblr-toggle="${DATA_NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', DATA_NAME)
 const SELECTOR_INPUT = ':scope > input[type="range"]'
 
 const CSS_VAR_FROM = '--tblr-range-slider-from'

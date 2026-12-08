@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   /** selector of the item checkboxes inside the element */
@@ -31,10 +32,10 @@ const EVENT_KEY = `.${DATA_KEY}`
 
 const EVENT_CHANGE = `change${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${DATA_NAME}"], [data-tblr-toggle="${DATA_NAME}"]`
-const SELECTOR_CHECK = `[data-bs-${DATA_NAME}-check], [data-tblr-${DATA_NAME}-check]`
-const SELECTOR_COUNT = `[data-bs-${DATA_NAME}-count], [data-tblr-${DATA_NAME}-count]`
-const SELECTOR_TOTAL = `[data-bs-${DATA_NAME}-total], [data-tblr-${DATA_NAME}-total]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', DATA_NAME)
+const SELECTOR_CHECK = Manipulator.dataSelector(`${DATA_NAME}-check`)
+const SELECTOR_COUNT = Manipulator.dataSelector(`${DATA_NAME}-count`)
+const SELECTOR_TOTAL = Manipulator.dataSelector(`${DATA_NAME}-total`)
 
 const Default: ComponentConfig = {
   items: '.table-selectable-check, .list-group-selectable-check',

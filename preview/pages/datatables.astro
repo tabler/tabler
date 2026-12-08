@@ -59,28 +59,24 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
             </tr>
           </thead>
           <tbody class="table-tbody">
-            {
-              rows.map(({ rc, progress, quantity, dateSeconds, dateLabel }) => (
-                <tr>
-                  <td class="sort-name">{rc.name}</td>
-                  <td class="sort-city">{rc.city}</td>
-                  <td class="sort-type">{rc.type}</td>
-                  <td class="sort-score">{rc.score}</td>
-                  <td class="sort-date" data-date={dateSeconds}>
-                    {dateLabel}
-                  </td>
-                  <td class="sort-quantity">{quantity}</td>
-                  <td class="sort-progress" data-progress={progress}>
-                    <div class="row align-items-center">
-                      <div class="col-12 col-lg-auto">{progress}%</div>
-                      <div class="col">
-                        <Progress value={progress} width="5rem" />
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            }
+            {rows.map(({ rc, progress, quantity, dateSeconds, dateLabel }) => <tr>
+              <td class="sort-name">{rc.name}</td>
+              <td class="sort-city">{rc.city}</td>
+              <td class="sort-type">{rc.type}</td>
+              <td class="sort-score">{rc.score}</td>
+              <td class="sort-date" data-date={dateSeconds}>
+                {dateLabel}
+              </td>
+              <td class="sort-quantity">{quantity}</td>
+              <td class="sort-progress" data-progress={progress}>
+                <div class="row align-items-center">
+                  <div class="col-12 col-lg-auto">{progress}%</div>
+                  <div class="col">
+                    <Progress value={progress} width="5rem" />
+                  </div>
+                </div>
+              </td>
+            </tr>)}
           </tbody>
         </table>
       </div>

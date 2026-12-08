@@ -14,6 +14,7 @@ import { getElement, getNextActiveElement, isDisabled, isRTL, isVisible } from '
 import { DefaultAllowlist, DefaultIconAllowlist, sanitizeHtml } from './bootstrap/util/sanitizer'
 import type { DelegatedEvent } from './bootstrap/dom/event-handler'
 import type { AllowList, SanitizeFn } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   allowList: AllowList
@@ -126,9 +127,9 @@ const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invali
 
 const DISALLOWED_ATTRIBUTES = ['allowList', 'load', 'render', 'sanitize', 'sanitizeFn'] as const
 
-const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="combobox"], [data-tblr-toggle="combobox"])'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'combobox')
 const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_ITEM = '.dropdown-item:is([data-bs-value], [data-tblr-value])'
+const SELECTOR_ITEM = `.dropdown-item${Manipulator.dataSelector('value')}`
 const SELECTOR_LIST_CHILD = '.dropdown-item, .dropdown-header, .dropdown-divider'
 const SELECTOR_CREATE = '.combobox-create'
 const SELECTOR_ACTION_ITEM = `${SELECTOR_ITEM}, ${SELECTOR_CREATE}`
@@ -142,7 +143,7 @@ const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
 
-const getItemAttribute = (item: HTMLElement, name: string): string | null => item.getAttribute(`data-tblr-${name}`) ?? item.getAttribute(`data-bs-${name}`)
+const getItemAttribute = (item: HTMLElement, name: string): string | null => Manipulator.getAttribute(item, name)
 
 const getItemValue = (item: HTMLElement): string | undefined => getItemAttribute(item, 'value') ?? undefined
 

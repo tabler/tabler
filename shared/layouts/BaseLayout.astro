@@ -5,7 +5,7 @@ import PageModals from '@shared/components/PageModals.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
 import Analytics from '@shared/components/Analytics.astro'
 import PromoBanner from '@shared/components/PromoBanner.astro'
-import libs from '@tabler/core/libs.json'
+import { resolvePageLibs } from '@shared/lib/page-libs'
 import { themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
 
 interface Props {
@@ -42,32 +42,17 @@ const isProduction = process.env.VERCEL_ENV === 'production'
 // RTL swaps tabler/plugin stylesheets for their .rtl.css variants (demo stays LTR)
 const rtlSuffix = rtl ? '.rtl' : ''
 
-type Lib = { npm?: string; js?: string[]; css?: string[]; head?: boolean; module?: { file: string; global: string }; addon?: string; maps?: string[] }
-const unknownLibs = pageLibs.filter((name) => !(name in libs))
-if (unknownLibs.length > 0) {
-  throw new Error(`BaseLayout: unknown pageLibs ${unknownLibs.map((name) => `"${name}"`).join(', ')} — use a key from core/libs.json`)
-}
-// Plugin stylesheets load per page, in the order of site.cssPlugins: `themes`
-// always (the theme settings panel is on every page), `vendors` whenever the
-// page loads a third-party library, the rest only when the page asks for them.
-const unknownCssPlugins = cssPlugins.filter((name) => !site.cssPlugins.includes(name))
-if (unknownCssPlugins.length > 0) {
-  throw new Error(`BaseLayout: unknown cssPlugins ${unknownCssPlugins.map((name) => `"${name}"`).join(', ')} - use a name from site.cssPlugins`)
-}
-const stylePlugins = site.cssPlugins.filter((plugin) => plugin === 'themes' || (plugin === 'vendors' && pageLibs.length > 0) || cssPlugins.includes(plugin))
-const pageLibEntries = Object.entries(libs as Record<string, Lib>).filter(([name]) => pageLibs.includes(name))
-// External URLs (http/https) are emitted verbatim; local files as ./dist/libs/{npm}/{file}.
-const libHref = (lib: Lib, file: string) => (/^https?:\/\//.test(file) ? file : `${base}/dist/libs/${lib.npm}/${file}`)
-const libCssFiles = pageLibEntries.flatMap(([, lib]) => (lib.css ?? []).map((file) => libHref(lib, file)))
-// Libraries published as ES modules only: imported in a module script and
-// handed to the classic page scripts as a global. Module scripts are deferred,
-// so the global is set before DOMContentLoaded.
-const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libHref(lib, lib.module.file)}'\n      window.${lib.module.global} = lib`] : []))
-// Tabler add-on bundles (dist/js) that a library needs, loaded after tabler.js
-const libAddons = pageLibEntries.flatMap(([, lib]) => (lib.addon ? [lib.addon] : []))
-// Map files of the vector map (dist/js/maps), which are plain data
-const libMaps = pageLibEntries.flatMap(([, lib]) => lib.maps ?? [])
-const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean(lib.head) === head).flatMap(([, lib]) => (lib.js ?? []).map((file) => libHref(lib, file)))
+// Plugin stylesheets load per page: `themes` always (the theme settings panel
+// is on every page), the rest only when the page asks for them.
+const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
+  layout: 'BaseLayout',
+  libs: pageLibs,
+  cssPlugins,
+  alwaysCssPlugins: ['themes'],
+  minified: !isDevelopment,
+  rtl,
+  url: (path) => `${base}/${path}`,
+})
 ---
 
 <!doctype html>
@@ -85,41 +70,27 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
     <link rel="shortcut icon" href={`${base}/favicon${isDevelopment ? '-dev' : ''}.ico`} type="image/x-icon" />
     <!-- END META -->
 
-    {
-      libCssFiles.length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
-          {libCssFiles.map((href) => (
-            <link href={href} rel="stylesheet" />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
-        </Fragment>
-      )
-    }
+    {libCss.length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
+      {libCss.map((href) => (
+        <link href={href} rel="stylesheet" />
+      ))}
+      <Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
+    </Fragment>}
 
     <!-- BEGIN GLOBAL MANDATORY STYLES -->
     <link href={`${base}/dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
     <!-- END GLOBAL MANDATORY STYLES -->
 
     <!-- BEGIN PLUGINS STYLES -->
-    {stylePlugins.map((plugin) => <link href={`${base}/dist/css/tabler-${plugin}${rtlSuffix}${min}.css`} rel="stylesheet" />)}
+    {pluginCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
     <!-- END PLUGINS STYLES -->
 
     <!-- BEGIN DEMO STYLES -->
     <link href={`${base}/preview/css/demo${min}.css`} rel="stylesheet" />
     <!-- END DEMO STYLES -->
-
-    {
-      libJsFiles(true).length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-          {libJsFiles(true).map((src) => (
-            <script is:inline src={src} defer />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
-        </Fragment>
-      )
-    }
 
     <Analytics />
   </head>
@@ -137,23 +108,25 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
 
     <ThemeSettings />
 
-    {
-      libJsFiles(false).length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-          {libJsFiles(false).map((src) => (
-            <script is:inline src={src} defer />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
-        </Fragment>
-      )
-    }
-    {libModules.map((code) => <Fragment set:html={`<script type="module">\n      ${code}\n    </script>`} />)}
+    {libJs.length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
+      {libJs.map((src) => (
+        <script is:inline src={src} defer />
+      ))}
+      <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
+    </Fragment>}
+    {libModules.map((lib) => (
+      <Fragment set:html={`<script type="module">\n      import * as lib from '${lib.url}'\n      window.${lib.global} = lib\n    </script>`} />
+    ))}
 
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     <script is:inline src={`${base}/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => <script is:inline src={`${base}/dist/js/${addon}${min}.js`} defer />)}
-    {libMaps.map((map) => <script is:inline src={`${base}/dist/js/maps/${map}.js`} defer />)}
+    {addons.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {maps.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <PageScripts />

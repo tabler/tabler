@@ -80,15 +80,27 @@ In this order:
 ## 5. Data API
 
 - Selector in the form `[data-bs-toggle="name"], [data-tblr-toggle="name"]`. Both prefixes work since 1.5; markup and docs keep `data-bs-*`. Every other attribute the component reads needs the alias too (see `core-js`, section 4).
-- Data API handler:
-  - check `A/AREA` and `event.preventDefault()`.
-  - use `SelectorEngine.getElementFromSelector`.
-  - `Name.getOrCreateInstance(target, config)` for data attributes.
-- Use the helpers from `./util/component-functions` instead of writing the handler by hand:
-  - `eventActionOnPlugin(Component, 'click', SELECTOR_DATA_TOGGLE, 'toggle')` for a `data-bs-toggle` — resolves the targets (`data-bs-target` / `href`, or the trigger itself), skips `.disabled` / `:disabled`, prevents the default on `A/AREA`, and calls the method on `getOrCreateInstance` of every target. An optional
+- A Trigger is declared, not wired by hand. Put it in the `triggers` of the component's Registration:
+
+  ```ts
+  registerPlugin(Name, {
+    triggers: [
+      {
+        event: EVENT_CLICK_DATA_API,
+        selector: SELECTOR_DATA_TOGGLE,
+        targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+        action: ({ trigger, target }) => void Name.getOrCreateInstance(target!).toggle(trigger),
+      },
+    ],
+  })
+  ```
+
+  `registerTrigger` in `./util/component-functions` adds the delegated listener on `document` and runs the same steps for every Trigger, in this order: `when` (a false stops everything and keeps the default action), `preventDefault` (`link` by default: only for `A/AREA`; `always` where a `<button>` in a form must not submit), the disabled guard (a disabled Trigger does nothing, for every Trigger), `targets` (a function; without it the Trigger acts on itself, and a `null` from it stops everything), `action`. The component writes only the `action`: `getOrCreateInstance` with whatever config it reads from the trigger, then the method.
+- Two shorthands declare a Trigger through the same path:
+  - `eventActionOnPlugin(Component, 'click', SELECTOR_DATA_TOGGLE, 'toggle')` for a `data-bs-toggle` — resolves the targets (`data-bs-target` / `href`, or the trigger itself), prevents the default on `A/AREA`, and calls the method on `getOrCreateInstance` of every target. An optional
     fifth argument receives `{ targets, event, instances }`.
   - `enableDismissTrigger(Component, 'close')` for a `data-bs-dismiss`.
-  - Write the `EventHandler.on(document, ...)` handler yourself only when the trigger needs config from data attributes or other custom logic.
+- Do not write `EventHandler.on(document, ...)` or `document.addEventListener` for a Trigger. `triggers.spec.ts` walks `getTriggers()` and checks every declared Trigger (both attribute spellings, the link guard, the disabled guard); a hand-wired one is invisible to it.
 
 ## 6. Initialization and public API
 
@@ -223,7 +235,7 @@ export type { ComponentConfig as TogglerConfig, ComponentConfigInput as TogglerC
 - [ ] `ComponentConfig` / `ComponentConfigInput` defined; `Default` and `DefaultType` typed
 - [ ] `declare _element` / `declare _config` in the class, explicit return types
 - [ ] `EVENT_*` and `CLASS_NAME_*` constants, `?.defaultPrevented` on cancellable events
-- [ ] Data API on `[data-bs-toggle="name"], [data-tblr-toggle="name"]` through `eventActionOnPlugin` (or a hand-written handler with the `A/AREA` guard and `getOrCreateInstance`)
+- [ ] Data API on `[data-bs-toggle="name"], [data-tblr-toggle="name"]` declared as a Trigger: `triggers` in `registerPlugin`, or `eventActionOnPlugin` / `enableDismissTrigger`
 - [ ] Public API limited to `show` / `hide` / `toggle` / `dispose`
 - [ ] Class and config types exported from `core/js/src/bootstrap.ts`, and covered in `js/tests/types/consumer.ts`
 - [ ] Spec in `js/tests/unit/`, and the `core-js` checklist (type-check, prettier, bundlewatch)

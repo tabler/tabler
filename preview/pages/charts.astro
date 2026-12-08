@@ -160,37 +160,29 @@ const sections: { title: string; description: string; charts: [chartId: string, 
       </Card>
     </div>
 
-    {
-      sections.map((section) => (
-        <Fragment>
-          <div class="col-12">
-            <h2 class="page-section-title">{section.title}</h2>
-            <p class="page-section-description">{section.description}</p>
-          </div>
-          {section.charts.map(([chartId, col, subtitle]) => (
-            <div class={col}>
-              <Card class="h-100">
-                <CardHeader>
-                  <div>
-                    <CardTitle as="h3">{charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))}</CardTitle>
-                    <CardSubtitle>{subtitle}</CardSubtitle>
-                  </div>
-                </CardHeader>
-                <CardBody>
-                  {topLegend(chartId) && (
-                    <LegendList class="justify-content-end mb-3">
-                      {topLegend(chartId)?.map((item) => (
-                        <Legend color={item.color} text={item.text} />
-                      ))}
-                    </LegendList>
-                  )}
-                  <Chart chartId={chartId} height={15} label={charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))} legend={topLegend(chartId) ? false : undefined} />
-                </CardBody>
-              </Card>
+    {sections.map((section) => <Fragment>
+      <div class="col-12">
+        <h2 class="page-section-title">{section.title}</h2>
+        <p class="page-section-description">{section.description}</p>
+      </div>
+      {section.charts.map(([chartId, col, subtitle]) => <div class={col}>
+        <Card class="h-100">
+          <CardHeader>
+            <div>
+              <CardTitle as="h3">{charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))}</CardTitle>
+              <CardSubtitle>{subtitle}</CardSubtitle>
             </div>
-          ))}
-        </Fragment>
-      ))
-    }
+          </CardHeader>
+          <CardBody>
+            {topLegend(chartId) && <LegendList class="justify-content-end mb-3">
+              {topLegend(chartId)?.map((item) => (
+                <Legend color={item.color} text={item.text} />
+              ))}
+            </LegendList>}
+            <Chart chartId={chartId} height={15} label={charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))} legend={topLegend(chartId) ? false : undefined} />
+          </CardBody>
+        </Card>
+      </div>)}
+    </Fragment>)}
   </div>
 </DefaultLayout>

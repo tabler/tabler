@@ -11,6 +11,7 @@ import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled, resolved } from './bootstrap/util/index'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   target: string | HTMLElement | null
@@ -41,9 +42,9 @@ const CLASS_NAME_FULLSCREEN = 'card-fullscreen'
 const CLASS_NAME_OPEN = 'card-fullscreen-open'
 
 const SELECTOR_CARD = '.card'
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_OPEN_OVERLAY = '.modal.show, .offcanvas.show, .offcanvas.showing'
-const SELECTOR_OPEN_DROPDOWN = '.dropdown-menu.show, [data-bs-toggle="dropdown"][aria-expanded="true"], [data-tblr-toggle="dropdown"][aria-expanded="true"]'
+const SELECTOR_OPEN_DROPDOWN = `.dropdown-menu.show, ${Manipulator.dataSelector('toggle', 'dropdown')}[aria-expanded="true"]`
 // Floating layers appended to <body> that may take focus while a card is expanded.
 const SELECTOR_FLOATING = '.dropdown-menu, .popover, .tooltip, .modal, .offcanvas'
 

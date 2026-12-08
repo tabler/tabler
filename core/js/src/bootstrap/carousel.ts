@@ -67,8 +67,8 @@ const SELECTOR_ITEM = '.carousel-item'
 const SELECTOR_ACTIVE_ITEM = SELECTOR_ACTIVE + SELECTOR_ITEM
 const SELECTOR_ITEM_IMG = '.carousel-item img'
 const SELECTOR_INDICATORS = '.carousel-indicators'
-const SELECTOR_DATA_SLIDE = '[data-bs-slide], [data-bs-slide-to], [data-tblr-slide], [data-tblr-slide-to]'
-const SELECTOR_DATA_RIDE = '[data-bs-ride="carousel"], [data-tblr-ride="carousel"], .carousel[data-bs-autoplay="true"], .carousel[data-tblr-autoplay="true"]'
+const SELECTOR_DATA_SLIDE = `${Manipulator.dataSelector('slide')}, ${Manipulator.dataSelector('slide-to')}`
+const SELECTOR_DATA_RIDE = `${Manipulator.dataSelector('ride', 'carousel')}, .carousel${Manipulator.dataSelector('autoplay', 'true')}`
 const SELECTOR_PLAY_PAUSE = '.carousel-control-play-pause'
 
 const KEY_TO_DIRECTION: Record<string, string> = {
@@ -318,14 +318,12 @@ class Carousel extends BaseComponent {
     this._isPlaying = isPlaying
 
     for (const button of SelectorEngine.find(SELECTOR_PLAY_PAUSE)) {
-      const target = SelectorEngine.getElementFromSelector(button) || button.closest(`.${CLASS_NAME_CAROUSEL}`)
-
-      if (target !== this._element) {
+      if (getPlayPauseTarget(button) !== this._element) {
         continue
       }
 
       const state = isPlaying ? 'pause' : 'play'
-      const label = button.getAttribute(`data-bs-${state}-label`) || button.getAttribute(`data-tblr-${state}-label`) || (isPlaying ? 'Pause' : 'Play')
+      const label = Manipulator.getAttribute(button, `${state}-label`) || (isPlaying ? 'Pause' : 'Play')
 
       button.classList.toggle(CLASS_NAME_PAUSED, !isPlaying)
       button.setAttribute('aria-label', label)
@@ -346,7 +344,7 @@ class Carousel extends BaseComponent {
     activeIndicator!.classList.remove(CLASS_NAME_ACTIVE)
     activeIndicator!.removeAttribute('aria-current')
 
-    const newActiveIndicator = SelectorEngine.findOne(`[data-bs-slide-to="${index}"], [data-tblr-slide-to="${index}"]`, this._indicatorsElement)
+    const newActiveIndicator = SelectorEngine.findOne(Manipulator.dataSelector('slide-to', String(index)), this._indicatorsElement)
 
     if (newActiveIndicator) {
       newActiveIndicator.classList.add(CLASS_NAME_ACTIVE)
@@ -361,7 +359,7 @@ class Carousel extends BaseComponent {
       return
     }
 
-    const elementInterval = Number.parseInt(element.getAttribute('data-bs-interval') || element.getAttribute('data-tblr-interval') || '', 10)
+    const elementInterval = Number.parseInt(Manipulator.getAttribute(element, 'interval') || '', 10)
 
     this._config.interval = elementInterval || (this._config.defaultInterval ?? this._config.interval)
   }
@@ -491,38 +489,47 @@ class Carousel extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_SLIDE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
+// A play/pause button drives the carousel it points at, or the one it sits in.
+const getPlayPauseTarget = (button: HTMLElement): HTMLElement | null => {
+  const target = SelectorEngine.getElementFromSelector(button) || button.closest<HTMLElement>(`.${CLASS_NAME_CAROUSEL}`)
+  return target?.classList.contains(CLASS_NAME_CAROUSEL) ? target : null
+}
 
-  if (!target || !target.classList.contains(CLASS_NAME_CAROUSEL)) {
-    return
-  }
+registerPlugin(Carousel, {
+  selector: SELECTOR_DATA_RIDE,
+  when: 'load',
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_SLIDE,
+      // A control that points at something else than a carousel keeps its default action.
+      when: (trigger) => Boolean(SelectorEngine.getElementFromSelector(trigger)?.classList.contains(CLASS_NAME_CAROUSEL)),
+      preventDefault: 'always',
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ trigger, target }) => {
+        const carousel = Carousel.getOrCreateInstance(target!)
+        const slideIndex = Manipulator.getAttribute(trigger, 'slide-to')
 
-  event.preventDefault()
+        if (slideIndex) {
+          carousel.to(Number(slideIndex))
+        } else if (Manipulator.getDataAttribute(trigger, 'slide') === 'next') {
+          carousel.next()
+        } else {
+          carousel.prev()
+        }
 
-  const carousel = Carousel.getOrCreateInstance(target)
-  const slideIndex = this.getAttribute('data-bs-slide-to') || this.getAttribute('data-tblr-slide-to')
-
-  if (slideIndex) {
-    carousel.to(Number(slideIndex))
-    carousel._maybeEnableCycle()
-    return
-  }
-
-  if (Manipulator.getDataAttribute(this, 'slide') === 'next') {
-    carousel.next()
-    carousel._maybeEnableCycle()
-    return
-  }
-
-  carousel.prev()
-  carousel._maybeEnableCycle()
+        carousel._maybeEnableCycle()
+      },
+    },
+  ],
 })
 
+// The play/pause button is found by its class, not a data attribute, so it is
+// not a registered trigger.
 EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_PLAY_PAUSE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this) || this.closest<HTMLElement>(`.${CLASS_NAME_CAROUSEL}`)
+  const target = getPlayPauseTarget(this)
 
-  if (!target || !target.classList.contains(CLASS_NAME_CAROUSEL)) {
+  if (!target) {
     return
   }
 
@@ -530,8 +537,6 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_PLAY_PAUSE, function (t
 
   Carousel.getOrCreateInstance(target)._togglePlayPause()
 })
-
-registerPlugin(Carousel, { selector: SELECTOR_DATA_RIDE, when: 'load' })
 
 defineJQueryPlugin(Carousel)
 

@@ -49,27 +49,21 @@ const orders = [
             </tr>
           </thead>
           <tbody>
-            {
-              orders.map((order) => (
-                <tr>
-                  <td class="position-relative">
-                    <input type="checkbox" class="form-check-input m-0 align-middle table-selectable-check" aria-label="Select order" checked={order.checked} />
-                    {order.cursor && <span class="cursor" style="top: 65%; left: 55%" />}
-                  </td>
-                  <td class="text-secondary">{order.id}</td>
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <span class="avatar avatar-xs me-2" style={`background-image: url(/static/avatars/${order.avatar}.jpg)`} />
-                      {order.customer}
-                    </div>
-                  </td>
-                  <td>
-                    <span class={`status-dot bg-${order.color} me-1`} /> {order.status}
-                  </td>
-                  <td class="text-end">{order.total}</td>
-                </tr>
-              ))
-            }
+            {orders.map((order) => <tr>
+              <td class="position-relative">
+                <input type="checkbox" class="form-check-input m-0 align-middle table-selectable-check" aria-label="Select order" checked={order.checked} />
+                {order.cursor && <span class="cursor" style="top: 65%; left: 55%" />}
+              </td>
+              <td class="text-secondary">{order.id}</td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <span class="avatar avatar-xs me-2" style={`background-image: url(/static/avatars/${order.avatar}.jpg)`} />
+                  {order.customer}
+                </div>
+              </td>
+              <td><span class={`status-dot bg-${order.color} me-1`} /> {order.status}</td>
+              <td class="text-end">{order.total}</td>
+            </tr>)}
           </tbody>
         </table>
       </div>

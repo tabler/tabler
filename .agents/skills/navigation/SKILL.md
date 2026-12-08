@@ -55,6 +55,9 @@ An array-based tree (`menu`) plus a `links` list for the external links in the d
 - URLs are **absolute paths without an extension and without a trailing slash** (`/ui/components/badge`) — `vercel.json` sets `trailingSlash: false`, so a trailing slash costs a 308.
 - The path mirrors the file: `docs/content/ui/components/badge.mdx` → `/ui/components/badge`; an `index.mdx` drops the last segment.
 - A page in `docs/content/**` that is missing here still renders — it is simply unreachable by navigation, which is easy to miss because no build step complains.
+- A url is listed **once**, in that canonical form: `docsMenu()` throws on a duplicate and on a trailing slash, so the docs site and `check:docs-links` both fail.
+
+**Reading the tree**: never walk `docs.json` yourself. `docsMenu()` in `shared/lib/docs-menu.ts` answers every question about it: `sections` (the tree, for rendering), `urls` (reading order), `titleOf(url)`, `neighbours(url)` (previous and next sibling), `isExpanded(group, url)` and `headings()` (the groups of `llms.txt`). The sidebar, the pagination, the breadcrumbs, both `llms` files and the link gate all use it. A new question about the menu becomes a new operation there, with a case in `docs-menu.test.ts`. `normalizeDocsUrl` in the same file is the one definition of the canonical url form.
 
 ## 3. Renamed or removed docs URLs
 

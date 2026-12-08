@@ -12,8 +12,12 @@ _Avoid_: component (in JS), widget, module
 The record that tells Tabler which elements a Plugin belongs to and how it starts on them. Every Plugin has one, even a Plugin that only starts from a trigger.
 _Avoid_: entry, descriptor
 
+**Attribute alias**:
+The rule that every data attribute a user writes works as `data-bs-*` and as `data-tblr-*`, and that `data-tblr-*` wins when an element has both.
+_Avoid_: prefix fallback, dual attribute
+
 **Trigger**:
-An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="modal"`.
+An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="modal"`. A Plugin declares its Triggers with its Registration; it does not listen on the document itself.
 _Avoid_: toggle, handler
 
 **Page start**:
@@ -27,3 +31,33 @@ _Avoid_: re-init, refresh
 **Root dispose**:
 Releasing every Plugin instance on the elements under one root before that markup is removed or replaced.
 _Avoid_: destroy, teardown
+
+## Stylesheet build
+
+**Entry**:
+An `.scss` file whose name does not start with an underscore. Each Entry becomes one stylesheet, such as `tabler.scss` and `tabler.css`.
+_Avoid_: bundle (in CSS), source file
+
+**Stylesheet pipeline**:
+The steps that turn an Entry into the CSS that ships: Sass, the `--tblr-` prefix, vendor prefixes, the right-to-left variant and the minified variant. The build, the checks and the tests all get their CSS from it.
+_Avoid_: CSS build, compile step
+
+## Gates
+
+**Gate**:
+A check that fails the build when it finds a kind of problem nothing else reports, such as a dangling custom property or a name the last release shipped and the build dropped.
+_Avoid_: linter (a Gate reads built output or the whole tree, not one file's style), validator
+
+**Baseline**:
+The list of findings a Gate already knows about, kept in a text file next to it. A finding that is not listed fails the Gate, and so does a listed entry that is no longer found.
+_Avoid_: allowlist, ignore list, snapshot
+
+## Pages
+
+**Page library**:
+A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
+_Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
+
+**Docs menu**:
+The tree of documentation pages in `shared/data/docs.json`: sections, their groups, and the pages of each group. It sets the sidebar, the previous and next links, the breadcrumb names and the reading order of `llms.txt`.
+_Avoid_: sidebar (the sidebar is one place the Docs menu is shown), docs navigation, docs tree

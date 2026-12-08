@@ -23,24 +23,20 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
   <fieldset class="border-0 p-0 mb-3">
     <legend class="form-label">Report type</legend>
     <div class="form-selectgroup-boxes row">
-      {
-        reports.map((report, index) => (
-          <div class="col-lg-6">
-            <label class="form-selectgroup-item">
-              <input type="radio" name="report-type" value={index + 1} class="form-selectgroup-input" checked={index === 0} />
-              <span class="form-selectgroup-label d-flex align-items-center p-3">
-                <span class="me-3">
-                  <span class="form-selectgroup-check" />
-                </span>
-                <span class="form-selectgroup-label-content">
-                  <span class="form-selectgroup-title strong mb-1">{report.title}</span>
-                  <span class="d-block text-secondary">{report.description}</span>
-                </span>
-              </span>
-            </label>
-          </div>
-        ))
-      }
+      {reports.map((report, index) => <div class="col-lg-6">
+        <label class="form-selectgroup-item">
+          <input type="radio" name="report-type" value={index + 1} class="form-selectgroup-input" checked={index === 0} />
+          <span class="form-selectgroup-label d-flex align-items-center p-3">
+            <span class="me-3">
+              <span class="form-selectgroup-check" />
+            </span>
+            <span class="form-selectgroup-label-content">
+              <span class="form-selectgroup-title strong mb-1">{report.title}</span>
+              <span class="d-block text-secondary">{report.description}</span>
+            </span>
+          </span>
+        </label>
+      </div>)}
     </div>
   </fieldset>
 
@@ -53,13 +49,9 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
     <div class="col-lg-4">
       <FormGroup label="Visibility" for="report-visibility">
         <select id="report-visibility" class="form-select">
-          {
-            visibilityOptions.map((option, index) => (
-              <option value={index + 1} selected={index === 0}>
-                {option}
-              </option>
-            ))
-          }
+          {visibilityOptions.map((option, index) => <option value={index + 1} selected={index === 0}>
+            {option}
+          </option>)}
         </select>
       </FormGroup>
     </div>
