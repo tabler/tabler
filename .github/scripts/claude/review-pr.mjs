@@ -25,6 +25,42 @@ if (!baseRef || !repo) {
   throw new Error('BASE_REF and GITHUB_REPOSITORY must be set')
 }
 
+// A new run reviews a newer state of the pull request, so earlier approvals
+// from this workflow no longer apply. Dismiss them first, so a stale approval
+// does not stay behind if this run fails or ends with a comment. Comment
+// reviews cannot be dismissed and stay as they are.
+function dismissEarlierApprovals() {
+  const reviews = JSON.parse(
+    execFileSync('gh', ['api', '--paginate', '--slurp', `repos/${repo}/pulls/${prNumber}/reviews`], {
+      encoding: 'utf8',
+    }),
+  ).flat()
+
+  for (const review of reviews) {
+    if (review.user?.login !== 'github-actions[bot]' || review.state !== 'APPROVED') {
+      continue
+    }
+
+    execFileSync(
+      'gh',
+      [
+        'api',
+        '--method',
+        'PUT',
+        `repos/${repo}/pulls/${prNumber}/reviews/${review.id}/dismissals`,
+        '-f',
+        'message=Superseded by a newer Claude review run.',
+        '-f',
+        'event=DISMISS',
+      ],
+      { stdio: ['ignore', 'ignore', 'inherit'] },
+    )
+    console.log(`Dismissed earlier approval ${review.id}`)
+  }
+}
+
+dismissEarlierApprovals()
+
 const systemPrompt = `You review pull requests in the tabler/tabler repository (a UI kit built on Bootstrap).
 The current directory is a checkout of the pull request. Follow the project rules in \`.agents/rules/\`.
 
