@@ -25,38 +25,6 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      # Temporary diagnosis: exchange the OIDC token by hand and call
-      # /v1/messages with plain curl, outside Claude Code. Remove afterwards.
-      - name: Test federated token with curl
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          jwt=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -r .value)
-          echo "::add-mask::$jwt"
-          body=$(jq -n --arg a "$jwt" '{
-            grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-            assertion: $a,
-            federation_rule_id: "fdrl_01YQoKq7QXKKMoYsTXKKLyE9",
-            organization_id: "2a8ad898-a9d7-48df-a519-5288c9c6d084",
-            service_account_id: "svac_01KPDxehmcyTJQH4GHyZUnnA",
-            workspace_id: "wrkspc_01KcRvEPURtBi54r8tXN9J3V"
-          }')
-          resp=$(curl -sS -w '\n%{http_code}' -X POST https://api.anthropic.com/v1/oauth/token \
-            -H 'content-type: application/json' -d "$body")
-          code=$(tail -n1 <<<"$resp"); json=$(sed '$d' <<<"$resp")
-          token=$(jq -r '.access_token // empty' <<<"$json")
-          [ -n "$token" ] && echo "::add-mask::$token"
-          echo "Exchange HTTP $code"
-          jq 'del(.access_token)' <<<"$json" || true
-          [ -n "$token" ] || exit 0
-          echo "--- POST /v1/messages (claude-haiku-5-5)"
-          curl -sS -w '\nHTTP %{http_code}\n' https://api.anthropic.com/v1/messages \
-            -H "Authorization: Bearer $token" \
-            -H 'anthropic-version: 2023-06-01' \
-            -H 'content-type: application/json' \
-            -d '{"model":"claude-haiku-5-5","max_tokens":16,"messages":[{"role":"user","content":"Say OK"}]}'
-
       - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
