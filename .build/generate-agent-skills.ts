@@ -22,13 +22,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { cdnPackageSnippet } from '../shared/lib/cdn-snippets'
 import { site } from '../shared/lib/site'
 import { renderDesignTokens } from './agent-skill-tokens'
-
-interface SriData {
-  version: string
-  files: Record<string, string>
-}
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
@@ -37,21 +33,7 @@ const outputDir = join(repoRoot, 'skills')
 const docsDist = join(repoRoot, 'docs/dist/.well-known/agent-skills')
 
 // Everything the built docs copy depends on. A docs/dist older than any of these is stale.
-const buildInputs = ['shared/data/sri.json', 'shared/lib/site.ts', 'core/package.json', 'docs/lib/agent-skills.ts', 'docs/lib/cdn-snippets.ts'].map((file) => join(repoRoot, file))
-
-const sri: SriData = JSON.parse(readFileSync(join(repoRoot, 'shared/data/sri.json'), 'utf8'))
-
-// Same rules as docs/lib/cdn-snippets.ts: the SRI attributes only when the hashes are for the
-// current version, otherwise the tags go out without them.
-const sriAttrs = (file: string): string => {
-  const hash = sri.version === site.version ? sri.files[file] : undefined
-
-  return hash ? ` integrity="${hash}" crossorigin="anonymous"` : ''
-}
-
-const cdnLinkTag = (file: string): string => `<link rel="stylesheet" href="${site.cdnUrl}/${file}"${sriAttrs(file)} />`
-const cdnScriptTag = (file: string): string => `<script src="${site.cdnUrl}/${file}"${sriAttrs(file)}></script>`
-const cdnPackageSnippet = (): string => `${cdnLinkTag('dist/css/tabler.min.css')}\n${cdnScriptTag('dist/js/tabler.min.js')}`
+const buildInputs = ['shared/data/sri.json', 'shared/lib/site.ts', 'core/package.json', 'core/bundles.json', 'docs/lib/agent-skills.ts', 'shared/lib/bundles.ts', 'shared/lib/cdn-snippets.ts'].map((file) => join(repoRoot, file))
 
 const tokens: Record<string, string> = {
   '${site.version}': site.version,

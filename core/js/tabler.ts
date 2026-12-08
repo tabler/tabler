@@ -62,6 +62,7 @@ export { default as TimeAgo } from './src/time-ago'
 
 // Config types of Tabler's own components
 export type { ClipboardConfig, ClipboardConfigInput } from './src/clipboard'
+export type { ColorpickerConfig, ColorpickerConfigInput } from './src/colorpicker'
 export type { ComboboxConfig, ComboboxConfigInput } from './src/combobox'
 export type { ConfettiConfig, ConfettiConfigInput } from './src/confetti'
 export type { CountUpConfig, CountUpConfigInput } from './src/countup'

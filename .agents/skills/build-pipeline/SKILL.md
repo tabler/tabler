@@ -79,7 +79,7 @@ Read the dev server's own log first: `copy-assets` logs `public/ synced from wor
 ## 7. Checklist
 
 - [ ] Nothing writes into `public/` except `copy-assets`
-- [ ] `pnpm run test:build` passes after a change to `.build/baseline.ts`, `.build/compat-surface.ts` or `syncPublicDir`
+- [ ] `pnpm run test:build` passes after a change to `.build/baseline.ts`, `.build/compat-surface.ts`, `.build/class-reference.ts`, `syncPublicDir` or `core/bundles.json`
 - [ ] New generated output lands in `tmp-assets/`, and is listed in the package's `copies` (and `syncDirs` when it changes during dev)
 - [ ] Cross-package ordering added to `turbo.json` if a new dependency appeared
 - [ ] Dev and clean build both verified, build run twice with stable output size

@@ -1,0 +1,37 @@
+/**
+ * Type test of the published declarations only: `pnpm run test:types` compiles
+ * it, `pnpm run type-check` does not. It covers what differs from the sources:
+ * the entry points in `exports`, and the private members that
+ * `.build/strip-private-types.ts` removes from `dist/types`.
+ */
+
+import { Modal, Tooltip } from '@tabler/core'
+import { MapView } from '@tabler/core/map'
+import type { MapConfigInput } from '@tabler/core/map'
+import { VectorMap } from '@tabler/core/vector-map'
+import type { VectorMapData } from '@tabler/core/vector-map'
+import { world } from '@tabler/core/maps/world'
+import '@tabler/core/theme'
+
+const element = document.createElement('div')
+
+// Every entry point has its declarations
+new MapView(element, { zoom: 4 } satisfies MapConfigInput)
+new VectorMap(element)
+const map: VectorMapData = world
+void map
+
+// Private members are not part of the published types
+const modal = new Modal(element)
+// @ts-expect-error `_config` is private
+void modal._config
+// @ts-expect-error `_element` is private
+void modal._element
+// @ts-expect-error `_isShown` is private
+void modal._isShown
+// @ts-expect-error `_getTipElement()` is private
+void new Tooltip(element)._getTipElement
+
+// The public members are still there
+void modal.show()
+modal.dispose()

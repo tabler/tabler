@@ -239,8 +239,8 @@ class Tooltip extends BaseComponent {
 
     EventHandler.off(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
 
-    if (this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title')) {
-      this._element.setAttribute('title', this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title') || '')
+    if (Manipulator.getAttribute(this._element, 'original-title')) {
+      this._element.setAttribute('title', Manipulator.getAttribute(this._element, 'original-title') || '')
     }
 
     if (this._isShown() && 'ontouchstart' in document.documentElement) {
@@ -426,7 +426,7 @@ class Tooltip extends BaseComponent {
   }
 
   _getTitle(): string | HTMLElement {
-    return this._resolvePossibleFunction(this._config.title) || this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title') || ''
+    return this._resolvePossibleFunction(this._config.title) || Manipulator.getAttribute(this._element, 'original-title') || ''
   }
 
   _initializeOnDelegatedTarget(event: Event & { delegateTarget?: HTMLElement }): Tooltip {
@@ -555,7 +555,7 @@ class Tooltip extends BaseComponent {
       this._element.setAttribute('aria-label', title)
     }
 
-    this._element.setAttribute('data-bs-original-title', title)
+    Manipulator.setDataAttribute(this._element, 'original-title', title)
     this._element.removeAttribute('title')
   }
 

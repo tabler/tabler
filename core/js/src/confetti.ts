@@ -10,7 +10,6 @@ import EventHandler from './bootstrap/dom/event-handler'
 import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
-import { isDisabled } from './bootstrap/util/index'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
 
@@ -79,7 +78,7 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}.data-api`
 
 const CLASS_NAME_CANVAS = `${NAME}-canvas`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 // Palette names looked up as `--tblr-<name>` on the root element; the hex
 // values are the fallback for a page that loads the script without the CSS.
@@ -466,30 +465,28 @@ class Confetti extends BaseComponent {
  * itself, so the events fire where the page can listen for them.
  */
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
+registerPlugin(Confetti, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger) || trigger,
+      action: ({ trigger, target }) => {
+        const config = Manipulator.getDataAttributes(trigger)
+        const instance = Confetti.getOrCreateInstance(target!, config)
 
-  if (isDisabled(this)) {
-    return
-  }
+        // The instance lives on the target and keeps the config it was created
+        // with, so re-read the trigger's options on every click; several triggers
+        // can then share one target with their own look.
+        if (target !== trigger) {
+          instance._config = instance._getConfig(config) as ComponentConfig
+        }
 
-  const target = SelectorEngine.getElementFromSelector(this) || this
-  const config = Manipulator.getDataAttributes(this)
-  const instance = Confetti.getOrCreateInstance(target, config)
-
-  // The instance lives on the target and keeps the config it was created
-  // with, so re-read the trigger's options on every click; several triggers
-  // can then share one target with their own look.
-  if (target !== this) {
-    instance._config = instance._getConfig(config) as ComponentConfig
-  }
-
-  instance.burst()
+        instance.burst()
+      },
+    },
+  ],
 })
-
-registerPlugin(Confetti)
 
 export default Confetti
 export type { ComponentConfig as ConfettiConfig, ComponentConfigInput as ConfettiConfigInput }

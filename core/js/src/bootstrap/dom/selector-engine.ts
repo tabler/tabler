@@ -6,9 +6,10 @@
  */
 
 import { isDisabled, isVisible, parseSelector } from '../util/index'
+import Manipulator from './manipulator'
 
 const getSelector = (element: HTMLElement): string | null => {
-  let selector = element.getAttribute('data-tblr-target') || element.getAttribute('data-bs-target')
+  let selector = Manipulator.getAttribute(element, 'target')
 
   if (!selector || selector === '#') {
     let hrefAttribute = element.getAttribute('href')

@@ -15,7 +15,7 @@ const wideColumns = ['Invoice', 'Client', 'VAT number', 'Created', 'Due', 'Statu
 const wideRows = Array.from({ length: 5 }, (_, i) => [`INV-00${i + 1}`, 'Design Works', `PL52${i}1234567`, '15 Dec 2026', '15 Jan 2027', 'Paid', 'Poland', 'EUR', '€1,200.00', '€276.00', '€1,476.00'])
 ---
 
-<DefaultLayout title="Tables" pageMenu="base.tables" pageLibs={['lists']} cssPlugins={['flags']}>
+<DefaultLayout title="Tables" pageLibs={['lists']} cssPlugins={['flags']}>
   <DocsLink slot="page-header-actions" path="/ui/components/table" />
   <div class="row row-cards">
     <div class="col-lg-8">
@@ -81,18 +81,14 @@ const wideRows = Array.from({ length: 5 }, (_, i) => [`INV-00${i + 1}`, 'Design 
         <div class="table-responsive scroll-shadow-x" tabindex="0">
           <table class="table table-vcenter table-nowrap card-table">
             <thead>
-              <tr>{wideColumns.map((column) => <th>{column}</th>)}</tr>
+              <tr>
+                {wideColumns.map((column) => <th>{column}</th>)}
+              </tr>
             </thead>
             <tbody>
-              {
-                wideRows.map((row) => (
-                  <tr>
-                    {row.map((cell) => (
-                      <td>{cell}</td>
-                    ))}
-                  </tr>
-                ))
-              }
+              {wideRows.map((row) => <tr>
+                {row.map((cell) => <td>{cell}</td>)}
+              </tr>)}
             </tbody>
           </table>
         </div>
