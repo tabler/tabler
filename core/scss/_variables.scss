@@ -2260,7 +2260,9 @@ $form-select-indicator-color: $text-secondary-light !default;
 $form-select-indicator: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>") !default;
 $form-select-feedback-icon-padding-end: $form-select-padding-x * 2.5 + $form-select-indicator-padding !default;
 $form-select-feedback-icon-position: center right $form-select-indicator-padding !default;
-$form-select-feedback-icon-size: $input-height-inner-half $input-height-inner-half !default;
+// Same size as the icons of the fields and buttons, which the validated select draws (see
+// ui/forms/_validation.scss): its room follows, instead of Bootstrap's line-height-based size.
+$form-select-feedback-icon-size: $input-btn-icon-size $input-btn-icon-size !default;
 $form-select-border-width: $input-border-width !default;
 $form-select-border-color: $input-border-color !default;
 $form-select-border-radius: $input-border-radius !default;
