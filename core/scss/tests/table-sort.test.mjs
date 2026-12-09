@@ -16,4 +16,8 @@ describe('table-sort', () => {
   it('scales its icon to the icon size', () => {
     expect(rule('.table-sort::after')).toContain('mask-size: 100% 100%;')
   })
+
+  it('centres its icon on the label, whatever its size', () => {
+    expect(rule('.table-sort::after')).toContain('vertical-align: calc(0.5cap - var(--table-sort-icon-size) / 2);')
+  })
 })

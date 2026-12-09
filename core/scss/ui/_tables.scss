@@ -155,7 +155,9 @@
     width: var(--table-sort-icon-size);
     height: var(--table-sort-icon-size);
     margin-inline-start: var(--table-sort-icon-margin-start);
-    vertical-align: bottom;
+    // Centred on the capitals of the label, whatever the icon size (bottom-aligned, it moved up
+    // or down with the size)
+    vertical-align: calc(0.5cap - var(--table-sort-icon-size) / 2);
     content: '';
     background: currentColor;
     mask-image: $table-sort-bg-image;
