@@ -25,35 +25,27 @@ const stats = [
       <div class="card-header gap-3">
         <img class="shot-banner-logo" src="/static/logo-small.svg" width="32" height="32" alt="Tabler" />
         <ul class="nav nav-pills">
-          {
-            links.map((link, index) => (
-              <li class="nav-item">
-                <a class:list={['nav-link', index === 0 && 'active']} href="#">
-                  {link}
-                </a>
-              </li>
-            ))
-          }
+          {links.map((link, index) => <li class="nav-item">
+            <a class:list={['nav-link', index === 0 && 'active']} href="#">
+              {link}
+            </a>
+          </li>)}
         </ul>
         <span class="avatar avatar-sm ms-auto">PK</span>
       </div>
       <CardBody>
         <div class="row row-cards">
-          {
-            stats.map((stat) => (
-              <div class="col-4">
-                <Card>
-                  <CardBody>
-                    <div class="subheader">{stat.label}</div>
-                    <div class="d-flex align-items-baseline">
-                      <div class="h1 mb-0 me-2">{stat.value}</div>
-                      <span class="text-green">{stat.change}</span>
-                    </div>
-                  </CardBody>
-                </Card>
-              </div>
-            ))
-          }
+          {stats.map((stat) => <div class="col-4">
+            <Card>
+              <CardBody>
+                <div class="subheader">{stat.label}</div>
+                <div class="d-flex align-items-baseline">
+                  <div class="h1 mb-0 me-2">{stat.value}</div>
+                  <span class="text-green">{stat.change}</span>
+                </div>
+              </CardBody>
+            </Card>
+          </div>)}
         </div>
       </CardBody>
     </Card>

@@ -18,37 +18,31 @@ const markdown = groups
   .join('\n\n')
 ---
 
-{
-  groups.map(({ category, flags }) => (
-    <Fragment>
-      <h3>{category}</h3>
-      <table class="table table-vcenter">
-        <thead>
-          <tr>
-            <th class="w-1">Flag</th>
-            <th>Name</th>
-            <th class="w-1">Code</th>
-            <th>CSS class</th>
-          </tr>
-        </thead>
-        <tbody>
-          {flags.map((flag) => (
-            <tr>
-              <td>
-                <div class={`flag flag-sm flag-country-${flag.flag}`} />
-              </td>
-              <td>{flag.name}</td>
-              <td>
-                <code>{flag.flag}</code>
-              </td>
-              <td>
-                <code>.flag-country-{flag.flag}</code>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Fragment>
-  ))
-}
+{groups.map(({ category, flags }) => <Fragment>
+  <h3>{category}</h3>
+  <table class="table table-vcenter">
+    <thead>
+      <tr>
+        <th class="w-1">Flag</th>
+        <th>Name</th>
+        <th class="w-1">Code</th>
+        <th>CSS class</th>
+      </tr>
+    </thead>
+    <tbody>
+      {flags.map((flag) => <tr>
+        <td>
+          <div class={`flag flag-sm flag-country-${flag.flag}`} />
+        </td>
+        <td>{flag.name}</td>
+        <td>
+          <code>{flag.flag}</code>
+        </td>
+        <td>
+          <code>.flag-country-{flag.flag}</code>
+        </td>
+      </tr>)}
+    </tbody>
+  </table>
+</Fragment>)}
 <MarkdownSource name="Flags" markdown={markdown} />

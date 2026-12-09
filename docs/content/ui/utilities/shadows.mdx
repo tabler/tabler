@@ -1,14 +1,14 @@
 ---
 title: Shadows
-summary: Shadow utilities add or remove a box shadow in one of five sizes, in the light and the dark theme.
-description: Add box shadows in five sizes with utility classes, from a subtle xs shadow to a large xl one, or remove a shadow with shadow-none.
+summary: Shadow utilities add or remove a box shadow in one of six sizes, with a color and a strength you can change in one place.
+description: Add box shadows in six sizes with utility classes, tint them with a theme color, change their strength, or remove a shadow with shadow-none.
 related: [/ui/utilities/borders]
 ---
 import Example from '@components/Example.astro';
 
 ## Sizes
 
-Use `.shadow-xs`, `.shadow-sm`, `.shadow`, `.shadow-lg`, or `.shadow-xl` to add a shadow, and `.shadow-none` to remove one. Each class uses a `--tblr-box-shadow-*` custom property, which gets darker in the dark theme so the shadow stays visible.
+Use `.shadow-xs`, `.shadow-sm`, `.shadow`, `.shadow-lg`, `.shadow-xl`, or `.shadow-2xl` to add a shadow, and `.shadow-none` to remove one. `.shadow-md` is the same as `.shadow`. Each shadow has several soft layers and gets stronger in the dark theme so it stays visible.
 
 <Example centered>
 <div class="p-3 bg-surface rounded shadow-xs">xs</div>
@@ -16,7 +16,71 @@ Use `.shadow-xs`, `.shadow-sm`, `.shadow`, `.shadow-lg`, or `.shadow-xl` to add 
 <div class="p-3 bg-surface rounded shadow">default</div>
 <div class="p-3 bg-surface rounded shadow-lg">lg</div>
 <div class="p-3 bg-surface rounded shadow-xl">xl</div>
+<div class="p-3 bg-surface rounded shadow-2xl">2xl</div>
 </Example>
+
+## Color
+
+Add `.shadow-primary`, or another theme color, next to a size class to tint the shadow. A tinted shadow looks cleaner than a gray one on a colored background. `.shadow-black`, `.shadow-white` and `.shadow-current` work the same way.
+
+<Example centered>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary">primary</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-success">success</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-warning">warning</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-danger">danger</div>
+</Example>
+
+The color classes only work together with a size class on the same element. They don't change the shadow of a component, such as a card or a dropdown.
+
+## Opacity
+
+Use `.shadow-opacity-*` next to a size class to make one shadow lighter or stronger. `.shadow-opacity-50` is the default strength and `.shadow-opacity-100` is twice as strong.
+
+<Example centered>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-10">10</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-25">25</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-50">50</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-75">75</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-100">100</div>
+</Example>
+
+## CSS variables
+
+Every shadow in Tabler is built from the same color and strength. Change them on `:root` to restyle all shadows at once.
+
+Variable|Default|Description
+---|---|---
+`--tblr-shadow-color`|`rgb(18, 18, 23)`, `#000` in the dark theme|Color of every shadow
+`--tblr-shadow-strength`|`1`|Multiplies the opacity of every shadow in the light theme
+`--tblr-shadow-strength-dark`|`2.5`|The same for the dark theme
+
+```css
+:root {
+  --tblr-shadow-color: #1e3a8a;
+  --tblr-shadow-strength: 1.5;
+}
+```
+
+Set both strengths to `0` to hide every shadow of the scale.
+
+The scale itself is in `--tblr-box-shadow-xs`, `--tblr-box-shadow-sm`, `--tblr-box-shadow` (also `--tblr-box-shadow-md`), `--tblr-box-shadow-lg`, `--tblr-box-shadow-xl` and `--tblr-box-shadow-2xl`. Use them in your own CSS:
+
+```css
+.my-panel {
+  box-shadow: var(--tblr-box-shadow-lg);
+}
+```
+
+A few variables name a role instead of a size. Components use them, and you can too.
+
+Variable|Value|Used by
+---|---|---
+`--tblr-shadow-input`|`xs`|Buttons, form controls, tags
+`--tblr-shadow-card`|`xs`|Cards
+`--tblr-shadow-card-hover`|`lg`|Linked cards on hover
+`--tblr-shadow-border`|A 1px ring, dark in the light theme and light in the dark theme|Flags, payments, mentions
+`--tblr-shadow-overlay`|`lg` with the 1px ring|Floating elements
+`--tblr-shadow-dropdown`|Same as `--tblr-shadow-overlay`|Dropdowns, date pickers
 
 ## Accessibility
 

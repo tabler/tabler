@@ -1,5 +1,18 @@
 @use '../config' as *;
 
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    scale: var(--dropdown-enter-scale);
+  }
+}
+
+@keyframes dropdown-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .dropdown-menu {
   --dropdown-item-gap: #{$dropdown-item-gap};
   --dropdown-item-icon-size: #{$icon-size};
@@ -10,8 +23,52 @@
   --dropdown-arrow-inset: #{$dropdown-arrow-inset};
   --dropdown-dropend-offset: #{$dropdown-dropend-offset};
   --dropdown-menu-card-min-width: #{$dropdown-menu-card-min-width};
+  --dropdown-enter-duration: #{$dropdown-enter-duration};
+  --dropdown-enter-timing: #{$dropdown-enter-timing};
+  --dropdown-enter-scale: #{$dropdown-enter-scale};
   user-select: none;
   background-clip: border-box;
+
+  &.show[data-popper-placement]:not(.combobox-menu) {
+    animation: dropdown-fade var(--dropdown-enter-duration) var(--dropdown-enter-timing);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: dropdown-enter;
+    }
+  }
+
+  @each $side, $origin in (top: bottom, bottom: top) {
+    &[data-popper-placement='#{$side}'] {
+      transform-origin: $origin;
+    }
+
+    &[data-popper-placement='#{$side}-start'] {
+      /* rtl:ignore */
+      transform-origin: $origin left;
+    }
+
+    &[data-popper-placement='#{$side}-end'] {
+      /* rtl:ignore */
+      transform-origin: $origin right;
+    }
+  }
+
+  @each $side, $origin in (left: right, right: left) {
+    &[data-popper-placement='#{$side}'] {
+      /* rtl:ignore */
+      transform-origin: $origin;
+    }
+
+    &[data-popper-placement='#{$side}-start'] {
+      /* rtl:ignore */
+      transform-origin: $origin top;
+    }
+
+    &[data-popper-placement='#{$side}-end'] {
+      /* rtl:ignore */
+      transform-origin: $origin bottom;
+    }
+  }
 
   &.card {
     display: none;

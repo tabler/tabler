@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type OtpInputType = 'numeric' | 'alphanumeric' | 'alpha'
 
@@ -42,7 +43,7 @@ const CLASS_NAME_SLOT_FILLED = 'otp-slot-filled'
 const CLASS_NAME_SLOT_ACTIVE = 'otp-slot-active'
 const CLASS_NAME_SEPARATOR = 'otp-separator'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="otp"], [data-tblr-toggle="otp"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'otp')
 const SELECTOR_INPUT = 'input'
 
 // Keeps the active-slot highlight in sync with the caret as it moves without typing
@@ -556,3 +557,4 @@ registerPlugin(OtpInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end otp-init
 
 export default OtpInput
+export type { ComponentConfig as OtpInputConfig, ComponentConfigInput as OtpInputConfigInput }

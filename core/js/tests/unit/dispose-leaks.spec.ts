@@ -40,6 +40,7 @@ const call = (method: string) => (instance: Instance) => (instance[method] as ()
 const SCENARIOS: Record<string, Scenario> = {
   'autosize': { markup: '<textarea data-bs-toggle="autosize"></textarea>', element: 'textarea' },
   'banner': { markup: '<div class="banner"><button type="button" data-bs-dismiss="banner"></button></div>', element: '.banner' },
+  'card-fullscreen': { markup: '<div class="card"><button type="button" data-bs-toggle="card-fullscreen"></button></div>', element: 'button', exercise: call('show') },
   'clipboard': { markup: '<input id="api-key" value="key"><button type="button" data-bs-toggle="clipboard" data-bs-target="#api-key">Copy</button>', element: 'button' },
   'colorpicker': { markup: '<div class="colorpicker"><input type="text" class="form-control" data-bs-toggle="colorpicker" value="#066fd1"></div>', element: 'input', exercise: call('show') },
   'combobox': {
@@ -64,11 +65,16 @@ const SCENARIOS: Record<string, Scenario> = {
     markup: '<div class="range-slider" data-bs-toggle="range-slider" data-bs-tooltip="true"><input type="range" value="20"><input type="range" value="70"></div>',
     element: '.range-slider',
   },
+  'rating': {
+    markup: '<div class="rating" data-bs-toggle="rating"><input type="hidden" value="3"></div>',
+    element: '.rating',
+  },
   'selectAll': {
     markup: '<div data-bs-toggle="select-all"><table class="table-selectable"><thead><tr><th><input type="checkbox" class="table-selectable-check" data-bs-select-all-check></th></tr></thead><tbody><tr><td><input type="checkbox" class="table-selectable-check"></td></tr></tbody></table></div>',
     element: '[data-bs-toggle="select-all"]',
   },
   'strength': { markup: '<div><input type="password"><div class="strength" data-bs-strength><span class="strength-segment"></span></div></div>', element: '.strength' },
+  'time-ago': { markup: '<time datetime="2026-12-01T10:00:00Z" data-bs-toggle="time-ago">1 Dec</time>', element: 'time' },
   'switch-icon': { markup: '<button type="button" class="switch-icon" data-bs-toggle="switch-icon"></button>', element: 'button' },
   'alert': { markup: '<div class="alert"></div>', element: '.alert' },
   'button': { markup: '<button data-bs-toggle="button">Toggle</button>', element: 'button', exercise: call('toggle') },

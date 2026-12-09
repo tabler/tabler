@@ -1,0 +1,220 @@
+// Output tests for the container-query mixins. Same fixture map as the
+// media-query tests; container queries use range syntax and the raw breakpoint
+// value as the exclusive upper bound, so there is no 0.02px offset.
+
+@use '../mixins/bootstrap/breakpoints' as *;
+
+$g: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+);
+
+@include describe('set-container') {
+  @include it('defaults to an anonymous inline-size container') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include set-container();
+        }
+      }
+      @include expect() {
+        .t {
+          container-type: inline-size;
+        }
+      }
+    }
+  }
+
+  @include it('uses the container shorthand for a named container') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include set-container(size, sidebar);
+        }
+      }
+      @include expect() {
+        .t {
+          container: sidebar / size;
+        }
+      }
+    }
+  }
+}
+
+@include describe('container-breakpoint-up') {
+  @include it('wraps content in a width >= query') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-up(md, null, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        @container (width >= 768px) {
+          .t {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('queries a named container') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-up(lg, sidebar, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        @container sidebar (width >= 992px) {
+          .t {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('emits content directly for the zero breakpoint') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-up(xs, null, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        .t {
+          color: red;
+        }
+      }
+    }
+  }
+}
+
+@include describe('container-breakpoint-down') {
+  @include it('wraps content in a width < query') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-down(md, null, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        @container (width < 768px) {
+          .t {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('emits content directly for the zero breakpoint') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-down(xs, null, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        .t {
+          color: red;
+        }
+      }
+    }
+  }
+}
+
+@include describe('container-breakpoint-between') {
+  @include it('combines both bounds') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-between(sm, lg, null, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        @container (width >= 576px) and (width < 992px) {
+          .t {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('drops the lower bound at the zero breakpoint') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-between(xs, md, null, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        @container (width < 768px) {
+          .t {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+}
+
+@include describe('container-breakpoint-only') {
+  @include it('spans from the breakpoint to the next one') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-only(md, sidebar, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        @container sidebar (width >= 768px) and (width < 992px) {
+          .t {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('has no upper bound for the last breakpoint') {
+    @include assert() {
+      @include output() {
+        @include container-breakpoint-only(xl, null, $g) {
+          .t {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        @container (width >= 1200px) {
+          .t {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+}

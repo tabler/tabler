@@ -19,7 +19,7 @@ const navbarLinks = [
 ]
 ---
 
-<DefaultLayout title="Nav overflow" pageMenu="base.nav-overflow" description="Nav overflow moves nav items that do not fit into a More dropdown.">
+<DefaultLayout title="Nav overflow" description="Nav overflow moves nav items that do not fit into a More dropdown.">
   <DocsLink slot="page-header-actions" path="/ui/components/nav-overflow" />
 
   <div class="row row-cards">
@@ -30,15 +30,11 @@ const navbarLinks = [
           <CardSubtitle>Wrap a <code>.nav</code> in <code>.nav-overflow</code> with <code>data-bs-toggle="nav-overflow"</code>.</CardSubtitle>
           <div class="nav-overflow" data-bs-toggle="nav-overflow">
             <ul class="nav nav-pills">
-              {
-                links.map((link, index) => (
-                  <li class="nav-item">
-                    <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
-                      {link}
-                    </a>
-                  </li>
-                ))
-              }
+              {links.map((link, index) => <li class="nav-item">
+                <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
+                  {link}
+                </a>
+              </li>)}
             </ul>
           </div>
         </CardBody>
@@ -120,15 +116,11 @@ const navbarLinks = [
           <CardSubtitle>Set <code>data-bs-more-text="false"</code> to show only the icon.</CardSubtitle>
           <div class="nav-overflow" data-bs-toggle="nav-overflow" data-bs-more-text="false">
             <ul class="nav nav-pills">
-              {
-                links.map((link, index) => (
-                  <li class="nav-item">
-                    <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
-                      {link}
-                    </a>
-                  </li>
-                ))
-              }
+              {links.map((link, index) => <li class="nav-item">
+                <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
+                  {link}
+                </a>
+              </li>)}
             </ul>
           </div>
         </CardBody>
@@ -144,18 +136,14 @@ const navbarLinks = [
               <a class="navbar-brand" href="#">Brand</a>
               <nav class="nav-overflow" data-bs-toggle="nav-overflow" aria-label="Demo">
                 <ul class="navbar-nav">
-                  {
-                    navbarLinks.map((link, index) => (
-                      <li class:list={['nav-item', index === 0 && 'active']}>
-                        <a class="nav-link" href="#" aria-current={index === 0 ? 'page' : undefined}>
-                          <span class="nav-link-icon">
-                            <Icon name={link.icon} />
-                          </span>
-                          <span class="nav-link-title">{link.title}</span>
-                        </a>
-                      </li>
-                    ))
-                  }
+                  {navbarLinks.map((link, index) => <li class:list={['nav-item', index === 0 && 'active']}>
+                    <a class="nav-link" href="#" aria-current={index === 0 ? 'page' : undefined}>
+                      <span class="nav-link-icon">
+                        <Icon name={link.icon} />
+                      </span>
+                      <span class="nav-link-title">{link.title}</span>
+                    </a>
+                  </li>)}
                   <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false">
                       <span class="nav-link-icon">
@@ -186,15 +174,11 @@ const navbarLinks = [
               <a class="navbar-brand" href="#">Brand</a>
               <nav class="nav-overflow" data-bs-toggle="nav-overflow" aria-label="Colored demo">
                 <ul class="navbar-nav">
-                  {
-                    navbarLinks.map((link, index) => (
-                      <li class:list={['nav-item', index === 0 && 'active']}>
-                        <a class="nav-link" href="#" aria-current={index === 0 ? 'page' : undefined}>
-                          <span class="nav-link-title">{link.title}</span>
-                        </a>
-                      </li>
-                    ))
-                  }
+                  {navbarLinks.map((link, index) => <li class:list={['nav-item', index === 0 && 'active']}>
+                    <a class="nav-link" href="#" aria-current={index === 0 ? 'page' : undefined}>
+                      <span class="nav-link-title">{link.title}</span>
+                    </a>
+                  </li>)}
                 </ul>
               </nav>
             </div>

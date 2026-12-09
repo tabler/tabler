@@ -43,39 +43,33 @@ const buildings = realEstate as Building[]
     <SectionDivider divider="arc" />
     <div class="container">
       <div class="row g-lg-6">
-        {
-          buildings.map((building) => (
-            <div class="col-md-6 col-lg-4">
-              <Card>
-                <a href="#" aria-label={building.name}>
-                  <div class="img-bg ratio ratio-4x3 card-img-top" style={`background-image: url(../static/marketing/${building.image})`} />
-                </a>
+        {buildings.map((building) => <div class="col-md-6 col-lg-4">
+          <Card>
+            <a href="#" aria-label={building.name}>
+              <div class="img-bg ratio ratio-4x3 card-img-top" style={`background-image: url(../static/marketing/${building.image})`} />
+            </a>
 
-                <CardBody>
-                  <div class="h1 mb-2 fw-bold">{building.price}</div>
-                  <div>
-                    <div class="text-secondary">{building.address}, California USA</div>
+            <CardBody>
+              <div class="h1 mb-2 fw-bold">{building.price}</div>
+              <div>
+                <div class="text-secondary">{building.address}, California USA</div>
 
-                    <div class="d-flex mb-4 text-secondary">
-                      <div class="d-block d-flex align-items-center me-3">
-                        <Icon name="bed" class="me-1" />
-                        {building.bedrooms} beds
-                      </div>
-                      <div class="d-block d-flex align-items-center">
-                        <Icon name="bath" class="me-1" />
-                        {building.baths} baths
-                      </div>
-                    </div>
-
-                    <a href="#" class="btn btn-primary py-2 px-3">
-                      See details
-                    </a>
+                <div class="d-flex mb-4 text-secondary">
+                  <div class="d-block d-flex align-items-center me-3">
+                    <Icon name="bed" class="me-1" />
+                    {building.bedrooms} beds
                   </div>
-                </CardBody>
-              </Card>
-            </div>
-          ))
-        }
+                  <div class="d-block d-flex align-items-center">
+                    <Icon name="bath" class="me-1" />
+                    {building.baths} baths
+                  </div>
+                </div>
+
+                <a href="#" class="btn btn-primary py-2 px-3"> See details </a>
+              </div>
+            </CardBody>
+          </Card>
+        </div>)}
       </div>
     </div>
   </section>

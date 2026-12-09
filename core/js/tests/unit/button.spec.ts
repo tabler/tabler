@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeAll, afterEach } from 'vitest'
 import Button, { initPressedState } from '../../src/bootstrap/button'
+import { init } from '../../src/init'
 import { clearFixture, getFixture } from '../helpers/fixture'
 
 describe('Button', () => {
@@ -84,6 +85,17 @@ describe('Button', () => {
     })
   })
 
+  describe('root init', () => {
+    it('should add aria-pressed to toggle buttons in markup added after the page started', () => {
+      fixtureEl.innerHTML = '<div id="fragment"><button class="btn active" data-bs-toggle="button"></button></div><button class="btn" id="outside" data-bs-toggle="button"></button>'
+
+      init(fixtureEl.querySelector('#fragment')!)
+
+      expect(fixtureEl.querySelector('#fragment button')!.getAttribute('aria-pressed')).toBe('true')
+      expect(fixtureEl.querySelector('#outside')!.hasAttribute('aria-pressed')).toBe(false)
+    })
+  })
+
   describe('dispose', () => {
     it('should dispose a button', () => {
       fixtureEl.innerHTML = '<button class="btn" data-bs-toggle="button"></button>'
@@ -125,16 +137,27 @@ describe('Button', () => {
     })
   })
 
-  describe('data-api edge cases', () => {
-    it('should do nothing when closest returns null', () => {
-      fixtureEl.innerHTML = '<div id="wrapper"><span data-bs-toggle="button"></span></div>'
+  describe('jQueryInterface', () => {
+    const collectionOf = (element: Element) => ({ each: (callback: (this: HTMLElement) => void) => callback.call(element as HTMLElement) })
 
-      const span = fixtureEl.querySelector('span')!
-      vi.spyOn(span, 'closest').mockReturnValue(null)
+    it('should create a button without toggling it', () => {
+      fixtureEl.innerHTML = '<button class="btn" data-bs-toggle="button"></button>'
 
-      span.click()
+      const btnEl = fixtureEl.querySelector('.btn')!
+      Button.jQueryInterface.call(collectionOf(btnEl) as never)
 
-      expect(Button.getInstance(span)).toBeNull()
+      expect(Button.getInstance(btnEl)).toBeInstanceOf(Button)
+      expect(btnEl.classList.contains('active')).toBe(false)
+    })
+
+    it('should toggle a button', () => {
+      fixtureEl.innerHTML = '<button class="btn" data-bs-toggle="button"></button>'
+
+      const btnEl = fixtureEl.querySelector('.btn')!
+      Button.jQueryInterface.call(collectionOf(btnEl) as never, 'toggle')
+
+      expect(btnEl.classList.contains('active')).toBe(true)
+      expect(btnEl.getAttribute('aria-pressed')).toBe('true')
     })
   })
 

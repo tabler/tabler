@@ -11,6 +11,7 @@ import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { isDisabled } from './bootstrap/util/index'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type NumberInputAction = 'increment' | 'decrement'
 
@@ -49,12 +50,11 @@ const EVENT_CHANGE = `change${EVENT_KEY}`
 const CLASS_NAME_NUMBER_INPUT = 'number-input'
 const CLASS_NAME_BUTTON = 'btn btn-icon'
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${DATA_NAME}"], [data-tblr-toggle="${DATA_NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', DATA_NAME)
 const SELECTOR_INPUT = 'input'
-const SELECTOR_ACTION = `[data-bs-${DATA_NAME}-action], [data-tblr-${DATA_NAME}-action]`
+const SELECTOR_ACTION = Manipulator.dataSelector(`${DATA_NAME}-action`)
 
-const ATTRIBUTES_ACTION = [`data-bs-${DATA_NAME}-action`, `data-tblr-${DATA_NAME}-action`]
-const ATTRIBUTE_ACTION = ATTRIBUTES_ACTION[0]
+const ATTRIBUTE_ACTION = `${DATA_NAME}-action`
 
 // `.form-control-sm` on a bare input becomes `.number-input-sm` on the rendered box
 const SIZES = ['sm', 'lg']
@@ -237,7 +237,7 @@ class NumberInput extends BaseComponent {
       const element = document.createElement('button')
       element.type = 'button'
       element.className = CLASS_NAME_BUTTON
-      element.setAttribute(ATTRIBUTE_ACTION, action)
+      Manipulator.setDataAttribute(element, ATTRIBUTE_ACTION, action)
       element.setAttribute('aria-label', label)
       return element
     }
@@ -315,11 +315,9 @@ class NumberInput extends BaseComponent {
   }
 
   _actionOf(button: HTMLElement): NumberInputAction | null {
-    for (const name of ATTRIBUTES_ACTION) {
-      const action = button.getAttribute(name)
-      if (action === 'increment' || action === 'decrement') {
-        return action
-      }
+    const action = Manipulator.getAttribute(button, ATTRIBUTE_ACTION)
+    if (action === 'increment' || action === 'decrement') {
+      return action
     }
 
     return null
@@ -585,3 +583,4 @@ registerPlugin(NumberInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end number-input-init
 
 export default NumberInput
+export type { ComponentConfig as NumberInputConfig, ComponentConfigInput as NumberInputConfigInput }

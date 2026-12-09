@@ -48,8 +48,8 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
-import { Code } from 'astro:components';
-import { site } from '@shared/lib/site.ts';
+import Code from '@components/Code.astro';
+import { cdnJsTag, cdnScriptTag } from '@shared/lib/cdn-snippets.ts';
 
 ## Overview
 
@@ -63,9 +63,9 @@ The vector map is not part of `tabler.js`, so pages without a map do not load it
 
 <Code
 	lang="html"
-	code={`<script src="${site.cdnUrl}/dist/js/tabler.min.js"></script>
-<script src="${site.cdnUrl}/dist/js/tabler-vector-map.min.js"></script>
-<script src="${site.cdnUrl}/dist/js/maps/world.js"></script>`}
+	code={`${cdnJsTag()}
+${cdnScriptTag('tabler-vector-map')}
+${cdnScriptTag('maps/world')}`}
 />
 
 The styles are part of `tabler.css`.

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compile as compileSass } from 'sass'
+import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { css } = compileSass(path.join(scssDir, 'tabler.scss'), { loadPaths: ['node_modules'], style: 'expanded', quietDeps: true, logger: { warn() {}, debug() {} } })
+const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).ltr
 const flat = css.replace(/\s+/g, ' ')
 
 const scope = { valid: "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])", invalid: 'form:is([data-bs-validate], [data-tblr-validate])' }
@@ -24,7 +24,7 @@ describe('form[data-bs-validate]', () => {
   })
 
   it.each(['valid', 'invalid'])('gives the :user-%s icon the same size as .is-%s', (state) => {
-    expect(flat.replace(/["']/g, '')).toMatch(new RegExp(`:is\\(:user-${state}\\)[^{]*\\{[^}]*--form-feedback-icon-size`))
+    expect(flat.replace(/["']/g, '')).toMatch(new RegExp(`:is\\(:user-${state}\\)[^{]*\\{[^}]*--tblr-form-feedback-icon-size`))
   })
 
   it.each(['valid', 'invalid'])('keeps .was-validated and .is-%s selectors', (state) => {
@@ -39,13 +39,13 @@ describe('form[data-bs-validate]', () => {
 
 describe('validation icon tokens', () => {
   it.each(['valid', 'invalid'])('sets --form-feedback-icon-%s in the light and dark roots', (state) => {
-    const declarations = flat.match(new RegExp(`--form-feedback-icon-${state}: url\\(`, 'g')) ?? []
+    const declarations = flat.match(new RegExp(`--tblr-form-feedback-icon-${state}: url\\(`, 'g')) ?? []
     expect(declarations).toHaveLength(2)
   })
 
   it.each(['valid', 'invalid'])('reads the %s icon from the token', (state) => {
-    expect(flat).toMatch(new RegExp(`\\.form-control\\.is-${state}[^{]*\\{[^}]*background-image: var\\(--form-feedback-icon-${state}\\)`))
-    expect(flat).toMatch(new RegExp(`\\.form-select\\.is-${state}[^{]*\\{[^}]*--form-select-bg-icon: var\\(--form-feedback-icon-${state}\\)`))
+    expect(flat).toMatch(new RegExp(`\\.form-control\\.is-${state}[^{]*\\{[^}]*background-image: var\\(--tblr-form-feedback-icon-${state}\\)`))
+    expect(flat).toMatch(new RegExp(`\\.form-select\\.is-${state}[^{]*\\{[^}]*--tblr-form-select-bg-icon: var\\(--tblr-form-feedback-icon-${state}\\)`))
   })
 
   it('has no dark-mode copies of the validation rules', () => {

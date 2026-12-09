@@ -23,21 +23,17 @@ const keys = [
     <CardBody class="p-4">
       <CardTitle>API keys</CardTitle>
       <CardSubtitle>Copy a key straight from the field. The secret keys are shown once.</CardSubtitle>
-      {
-        keys.map((key, index) => (
-          <FormGroup label={key.label} for={key.id} class={index === keys.length - 1 ? 'mb-0' : 'mb-3'}>
-            <div class="input-group input-group-flat">
-              <input type="text" id={key.id} class="form-control" value={key.value} readonly />
-              <span class="input-group-text">
-                <span class="link-secondary input-group-link position-relative" aria-label={`Copy the ${key.label.toLowerCase()}`}>
-                  {key.copied ? <Icon name="check" class="text-green" /> : <Icon name="clipboard" />}
-                  {key.copied && <span class="cursor" style="top: 90%; left: 70%" />}
-                </span>
-              </span>
-            </div>
-          </FormGroup>
-        ))
-      }
+      {keys.map((key, index) => <FormGroup label={key.label} for={key.id} class={index === keys.length - 1 ? 'mb-0' : 'mb-3'}>
+        <div class="input-group input-group-flat">
+          <input type="text" id={key.id} class="form-control" value={key.value} readonly />
+          <span class="input-group-text">
+            <span class="link-secondary input-group-link position-relative" aria-label={`Copy the ${key.label.toLowerCase()}`}>
+              {key.copied ? <Icon name="check" class="text-green" /> : <Icon name="clipboard" />}
+              {key.copied && <span class="cursor" style="top: 90%; left: 70%" />}
+            </span>
+          </span>
+        </div>
+      </FormGroup>)}
     </CardBody>
   </Card>
 </ScreenshotLayout>

@@ -11,6 +11,7 @@
     "type-check": "turbo type-check",
     "type-check:build": "tsc -p .build/tsconfig.json",
     "test": "turbo test",
+    "test:build": "vitest run --config .build/vitest.config.mts",
     "test:watch": "turbo test:watch",
     "test:coverage": "turbo test:coverage",
     "version": "changeset version && pnpm run generate:agent-skills",
@@ -33,12 +34,13 @@
     "check:agent-skills": "tsx .build/generate-agent-skills.ts check",
     "check:docs-links": "tsx .build/check-docs-links.ts",
     "check:css-vars": "tsx .build/check-css-vars.ts",
+    "check:class-reference": "tsx .build/check-class-reference.ts",
     "check:compat": "tsx .build/check-compat.ts",
     "check:compat-fixture": "tsx .build/check-compat-fixture.ts",
     "check:open-source": "tsx .build/check-open-source.ts",
     "check:html": "tsx .build/check-html.ts",
     "check:markup-classes": "tsx .build/check-markup-classes.ts",
-    "lint": "pnpm run lint:md && pnpm run check:docs-links && pnpm run lint:prettier && pnpm run lint:js && pnpm run lint:scss && pnpm run check:css-vars && pnpm run check:open-source && pnpm run check:tokens && pnpm run check:agent-skills && pnpm run check:sri",
+    "lint": "pnpm run lint:md && pnpm run check:docs-links && pnpm run lint:prettier && pnpm run lint:js && pnpm run lint:scss && pnpm run check:css-vars && pnpm run check:class-reference && pnpm run check:open-source && pnpm run check:tokens && pnpm run check:agent-skills && pnpm run check:sri",
     "lint:fix": "pnpm run lint:md:fix && pnpm run lint:js:fix && pnpm run lint:scss:fix && pnpm run format:prettier",
     "lint:js": "eslint --cache --cache-location .cache/eslint/",
     "lint:js:fix": "eslint --fix --cache --cache-location .cache/eslint/",
@@ -85,8 +87,8 @@
     "playwright": "1.65.1",
     "postcss": "^8.5.34",
     "postcss-prefix-custom-properties": "^0.1.0",
-    "prettier": "^3.10.1",
-    "prettier-plugin-astro": "^0.14.1",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
     "rtlcss": "^4.4.0",
     "sass": "1.108.2",
     "stylelint": "^16.26.1",
@@ -97,6 +99,8 @@
     "turbo": "2.11.13",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

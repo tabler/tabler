@@ -13,6 +13,15 @@ export type EventCallback<E extends Event = Event> = (this: HTMLElement, event: 
 
 export type DelegatedEvent<E extends Event = Event> = E & { delegateTarget: HTMLElement }
 
+// The event `trigger()` dispatched, with the keys of its payload
+export type BootstrapEvent<T extends object = object> = Event & T
+
+// A non-null target always dispatches, so the result is only nullable when the target is
+interface Trigger {
+  <T extends object = object>(element: EventTarget, event: string, args?: T): BootstrapEvent<T>
+  <T extends object = object>(element: EventTarget | null | undefined, event: string, args?: T): BootstrapEvent<T> | null
+}
+
 interface BootstrapHandler {
   (event: Event): void
   oneOff?: boolean
@@ -322,4 +331,4 @@ function hydrateObj<T extends object>(obj: T, meta: Record<string, unknown> = {}
   return obj
 }
 
-export default EventHandler
+export default EventHandler as Omit<typeof EventHandler, 'trigger'> & { trigger: Trigger }

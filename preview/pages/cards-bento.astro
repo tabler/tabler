@@ -23,7 +23,7 @@ const stats = [
 ]
 ---
 
-<DefaultLayout title="Bento grid" pageMenu="base.cards.bento" description="A bento grid lays out cards of different sizes, with tiles that span several columns and rows.">
+<DefaultLayout title="Bento grid" description="A bento grid lays out cards of different sizes, with tiles that span several columns and rows.">
   <DocsLink slot="page-header-actions" path="/ui/layout/bento-grid" />
 
   <div class="space-y-5">
@@ -38,19 +38,15 @@ const stats = [
           </div>
         </CardBody>
       </Card>
-      {
-        features.map((feature, i) => (
-          <Card class:list={['g-col-12', i === 2 ? 'g-col-lg-6' : 'g-col-md-6 g-col-lg-3']}>
-            <CardBody>
-              <span class={`avatar bg-${feature.color}-lt mb-3`}>
-                <Icon name={feature.icon} />
-              </span>
-              <CardTitle>{feature.title}</CardTitle>
-              <CardSubtitle>{feature.text}</CardSubtitle>
-            </CardBody>
-          </Card>
-        ))
-      }
+      {features.map((feature, i) => <Card class:list={['g-col-12', i === 2 ? 'g-col-lg-6' : 'g-col-md-6 g-col-lg-3']}>
+        <CardBody>
+          <span class={`avatar bg-${feature.color}-lt mb-3`}>
+            <Icon name={feature.icon} />
+          </span>
+          <CardTitle>{feature.title}</CardTitle>
+          <CardSubtitle>{feature.text}</CardSubtitle>
+        </CardBody>
+      </Card>)}
     </div>
 
     <div class="grid grid-bento">
@@ -71,17 +67,13 @@ const stats = [
           </div>
         </CardBody>
       </Card>
-      {
-        stats.map((stat) => (
-          <Card class="g-col-12 g-col-sm-6 g-col-md-4">
-            <CardBody>
-              <div class="subheader">{stat.title}</div>
-              <div class="h1 mb-1">{stat.value}</div>
-              <div class="text-green">{stat.change} this week</div>
-            </CardBody>
-          </Card>
-        ))
-      }
+      {stats.map((stat) => <Card class="g-col-12 g-col-sm-6 g-col-md-4">
+        <CardBody>
+          <div class="subheader">{stat.title}</div>
+          <div class="h1 mb-1">{stat.value}</div>
+          <div class="text-green">{stat.change} this week</div>
+        </CardBody>
+      </Card>)}
       <Card class="g-col-12 g-col-md-4 g-row-md-2 overflow-hidden">
         <img src={photo('blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg')} class="w-100 h-100 object-cover" alt="A blue sofa in a living room" />
       </Card>
