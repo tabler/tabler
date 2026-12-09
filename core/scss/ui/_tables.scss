@@ -129,7 +129,9 @@
   --table-sort-icon-size: #{$table-sort-icon-size};
   --table-sort-icon-margin-start: #{$table-sort-icon-margin-start};
   display: block;
-  width: 100%;
+  // The negative margins pull the button into the header padding: its width takes that padding
+  // back, so it fills the cell (100% alone is the width of the cell content).
+  width: calc(100% + 2 * var(--table-th-padding-x));
   padding: var(--table-th-padding-y) var(--table-th-padding-x);
   margin: calc(-1 * var(--table-th-padding-y)) calc(-1 * var(--table-th-padding-x));
 
@@ -157,6 +159,8 @@
     content: '';
     background: currentColor;
     mask-image: $table-sort-bg-image;
+    // The icons are 16px SVGs: scale them to the icon size, or they are cropped below 16px
+    mask-size: 100% 100%;
   }
 
   &.asc::after {
