@@ -1,33 +1,245 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import AvatarList from '@ui/AvatarList.astro'
+import Badge from '@ui/Badge.astro'
+import BadgeList from '@ui/BadgeList.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
-import Timeline from '@components/demo/Timeline.astro'
-import UserInfo from '@shared/components/cards/UserInfo.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import Progress from '@ui/Progress.astro'
+import ProfileHeader from '@shared/components/profile/ProfileHeader.astro'
+import { people } from '@shared/lib/people'
+import { requireIndex } from '@shared/lib/array'
+
+const person = requireIndex(people, 0)
+const manager = requireIndex(people, 4)
+const location = `${person.city}, ${person.country}`
+
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
+const dateTimeFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
+const formatDate = (iso: string) => dateFormat.format(new Date(iso))
+const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(`${iso}Z`))
+
+const stats = [
+  { label: 'Projects', value: '12', note: '4 in progress' },
+  { label: 'Tasks done', value: '248', note: '31 this month' },
+  { label: 'Hours logged', value: '1,284', note: 'Since Apr 2025' },
+]
+
+// Relative times are written for Dec 10, 2026; the tooltip gives the full date.
+const activity = [
+  { icon: 'git-pull-request', action: 'Merged a pull request in', target: 'Analytics dashboard', detail: 'Add a date range filter to the revenue chart', time: '2026-12-10T08:15', ago: '2 hours ago' },
+  { icon: 'message', action: 'Commented on', target: 'Checkout flow audit', detail: 'The empty cart needs a clear next step, not only an illustration.', time: '2026-12-10T05:40', ago: '5 hours ago' },
+  { icon: 'file-text', action: 'Uploaded 4 files to', target: 'Brand guidelines 2026', detail: 'Logo usage, color palette, typography and icon grid', time: '2026-12-09T14:05', ago: 'Yesterday' },
+  { icon: 'check', action: 'Completed a task in', target: 'Design tokens v2', detail: 'Dark mode values for surface and border tokens', time: '2026-12-08T11:30', ago: '2 days ago' },
+  { icon: 'user-plus', action: 'Invited Jeffie Lewzey to', target: 'Mobile app onboarding', detail: 'Frontend engineer, editor access', time: '2026-12-07T16:20', ago: '3 days ago' },
+  { icon: 'folder', action: 'Created the project', target: 'Customer portal', detail: 'Self-service billing and support for B2B customers', time: '2026-12-05T09:00', ago: '5 days ago' },
+  { icon: 'file-text', action: 'Published release notes for', target: 'Tabler UI 1.4', detail: 'New avatar sizes, datagrid variants and a refreshed sidebar', time: '2026-12-01T10:45', ago: 'Dec 1' },
+]
+
+const projects = [
+  { name: 'Analytics dashboard', role: 'Lead designer', members: [1, 5, 9, 11], due: '2026-12-19', progress: 72 },
+  { name: 'Checkout flow audit', role: 'Designer', members: [4, 13], due: '2027-01-30', progress: 60 },
+  { name: 'Mobile app onboarding', role: 'Reviewer', members: [1, 4, 5], due: '2027-01-15', progress: 45 },
+  { name: 'Customer portal', role: 'Lead designer', members: [9, 11, 13], due: '2027-02-26', progress: 18 },
+  { name: 'Design tokens v2', role: 'Lead designer', members: [5, 9], due: '2026-11-28', progress: 100 },
+]
+
+const team = [
+  { index: 4, role: 'VP Product Management' },
+  { index: 1, role: 'Frontend engineer' },
+  { index: 5, role: 'Product designer' },
+  { index: 9, role: 'Design systems engineer' },
+  { index: 13, role: 'UX researcher' },
+  { index: 11, role: 'Content designer' },
+].map((member) => ({ ...member, person: requireIndex(people, member.index) }))
+
+const skills = ['Design systems', 'Figma', 'Prototyping', 'Accessibility', 'User research', 'HTML & CSS', 'Data visualization']
+
+const accounts = [
+  { icon: 'brand-github', name: 'GitHub', handle: 'github.com/pawelkuna' },
+  { icon: 'brand-figma', name: 'Figma', handle: 'figma.com/@pawelkuna' },
+  { icon: 'brand-dribbble', name: 'Dribbble', handle: 'dribbble.com/pawelkuna' },
+  { icon: 'brand-linkedin', name: 'LinkedIn', handle: 'linkedin.com/in/pawelkuna' },
+]
 ---
 
-<DefaultLayout title="Profile" pageHeaderFile="profile" cssPlugins={['flags']}>
-  <div class="row g-3">
-    <div class="col">
-      <Timeline />
+<DefaultLayout title="Profile">
+  <ProfileHeader slot="page-header" person={person} facts={[`${person.job_title} at ${person.company}`, location, 'Design team']} parents={[{ label: 'Users', href: './users.html' }]} />
+
+  <div class="row row-cards">
+    <div class="col-lg-8">
+      <div class="row row-cards">
+        {stats.map((stat) => <div class="col-sm-4">
+          <Card>
+            <CardBody>
+              <div class="subheader">{stat.label}</div>
+              <div class="h1 mb-0">{stat.value}</div>
+              <div class="text-secondary">{stat.note}</div>
+            </CardBody>
+          </Card>
+        </div>)}
+        <div class="col-12">
+          <Card>
+            <div class="card-header">
+              <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <a href="#profile-activity" id="profile-activity-tab" class="nav-link active" data-bs-toggle="tab" role="tab" aria-controls="profile-activity" aria-selected="true">Activity</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <a href="#profile-projects" id="profile-projects-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="profile-projects" aria-selected="false" tabindex="-1">
+                    Projects
+                    <span class="badge bg-secondary-lt ms-2">{projects.length}</span>
+                  </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <a href="#profile-team" id="profile-team-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="profile-team" aria-selected="false" tabindex="-1">
+                    Team
+                    <span class="badge bg-secondary-lt ms-2">{team.length}</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div class="tab-content">
+              <div class="tab-pane active show" id="profile-activity" role="tabpanel" aria-labelledby="profile-activity-tab">
+                <ListGroup flush>
+                  {activity.map((item) => <ListGroupItem>
+                    <Avatar slot="media" icon={item.icon} />
+                    <div class="list-group-item-title fw-medium">
+                      {item.action}{' '}
+                      <a href="#" class="text-reset">
+                        {item.target}
+                      </a>
+                    </div>
+                    <div class="list-group-item-description">{item.detail}</div>
+                    <time slot="meta" datetime={item.time} data-bs-toggle="tooltip" title={formatDateTime(item.time)}>
+                      {item.ago}
+                    </time>
+                  </ListGroupItem>)}
+                </ListGroup>
+              </div>
+              <div class="tab-pane" id="profile-projects" role="tabpanel" aria-labelledby="profile-projects-tab">
+                <div class="table-responsive">
+                  <table class="table card-table table-vcenter">
+                    <thead>
+                      <tr>
+                        <th>Project</th>
+                        <th>Role</th>
+                        <th>Members</th>
+                        <th>Due date</th>
+                        <th class="w-25">Progress</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {projects.map((project) => <tr>
+                        <td>
+                          <a href="#" class="text-reset">
+                            {project.name}
+                          </a>
+                        </td>
+                        <td class="text-secondary">{project.role}</td>
+                        <td>
+                          <AvatarList stacked>
+                            {project.members.map((index) => {
+                              const member = requireIndex(people, index)
+                              return <Avatar person={member} size="xs" data-bs-toggle="tooltip" title={member.full_name} />
+                            })}
+                          </AvatarList>
+                        </td>
+                        <td class="text-secondary text-nowrap">{formatDate(project.due)}</td>
+                        <td>
+                          {project.progress === 100 ? (
+                            <Badge color="success" light text="Done" />
+                          ) : (
+                            <div class="row g-2 align-items-center">
+                              <div class="col">
+                                <Progress value={project.progress} size="sm" />
+                              </div>
+                              <div class="col-auto text-secondary">{project.progress}%</div>
+                            </div>
+                          )}
+                        </td>
+                      </tr>)}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="tab-pane" id="profile-team" role="tabpanel" aria-labelledby="profile-team-tab">
+                <ListGroup flush>
+                  {team.map((member) => <ListGroupItem as="a" href="#" action>
+                    <Avatar slot="media" person={member.person} />
+                    <div class="list-group-item-title fw-medium">{member.person.full_name}</div>
+                    <div class="list-group-item-description">{member.role}</div>
+                    <span slot="meta"> {member.person.city}, {member.person.country} </span>
+                  </ListGroupItem>)}
+                </ListGroup>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
     </div>
     <div class="col-lg-4">
       <div class="row row-cards">
         <div class="col-12">
-          <UserInfo />
+          <Card>
+            <CardBody>
+              <CardTitle>About</CardTitle>
+              <p>Paweł designs the admin products at {person.company}, from the component library to the dashboards customers use every day. Before joining in 2025 he spent six years building design systems for fintech teams.</p>
+              <p class="mb-0">He cares about readable contrast, honest empty states and components that need no manual.</p>
+              <CardTitle class="mt-4">Skills</CardTitle>
+              <BadgeList>
+                {skills.map((skill) => (
+                  <Badge text={skill} />
+                ))}
+              </BadgeList>
+            </CardBody>
+          </Card>
         </div>
         <div class="col-12">
           <Card>
+            <CardHeader title="Details">
+              <CardActions>
+                <Button size="sm" text="Edit" />
+              </CardActions>
+            </CardHeader>
             <CardBody>
-              <CardTitle>About Me</CardTitle>
-              <div>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium aliquid beatae eaque eius esse fugit, hic id illo itaque modi molestias nemo perferendis quae rerum soluta. Blanditiis laborum minima molestiae molestias nemo nesciunt nisi pariatur quae sapiente ut. Aut consectetur doloremque,
-                  error impedit, ipsum labore laboriosam minima non omnis perspiciatis possimus praesentium provident quo recusandae suscipit tempore totam.
-                </p>
-              </div>
+              <Datagrid as="dl">
+                <DatagridItem title="Email" list>
+                  <a href={`mailto:${person.email}`}>{person.email}</a>
+                </DatagridItem>
+                <DatagridItem title="Phone" list>+86 21 5555 0142</DatagridItem>
+                <DatagridItem title="Location" list>{location}</DatagridItem>
+                <DatagridItem title="Time zone" list>China Standard Time (UTC+8)</DatagridItem>
+                <DatagridItem title="Manager" list>
+                  <div class="d-flex align-items-center">
+                    <Avatar person={manager} size="xs" class="me-2" />
+                    {manager.full_name}
+                  </div>
+                </DatagridItem>
+                <DatagridItem title="Joined" list>{formatDate(person.joined_date as string)}</DatagridItem>
+              </Datagrid>
             </CardBody>
+          </Card>
+        </div>
+        <div class="col-12">
+          <Card>
+            <CardHeader title="Connected accounts" />
+            <ListGroup flush>
+              {accounts.map((account) => <ListGroupItem as="a" href="#" action>
+                <Avatar slot="media" icon={account.icon} />
+                <div class="list-group-item-title fw-medium">{account.name}</div>
+                <div class="list-group-item-description">{account.handle}</div>
+              </ListGroupItem>)}
+            </ListGroup>
           </Card>
         </div>
       </div>

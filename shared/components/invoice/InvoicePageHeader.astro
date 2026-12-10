@@ -1,0 +1,65 @@
+---
+// Page header of an invoice detail page: breadcrumb, number with a status
+// badge, facts under the title and the page actions. Rendered by the page in
+// place of the layout header (DefaultLayout pageHeader={false} wrapperFull),
+// because the layout title takes plain text only.
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import PageTitle from '@ui/PageTitle.astro'
+
+interface Props {
+  /** invoice number shown in the title, e.g. "INV-001401" */
+  number: string
+  /** status badge text, e.g. "Pending" */
+  status: string
+  /** badge colour (bg-{color}-lt) */
+  statusColor?: string
+  /** facts under the title: client, issued date, due date */
+  facts?: string[]
+  /** parent pages shown in the breadcrumb, without the current page */
+  breadcrumb?: string[]
+}
+
+const { number, status, statusColor = 'warning', facts = [], breadcrumb = ['Billing', 'Invoices'] } = Astro.props
+---
+
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    {breadcrumb.length > 0 && <div class="mb-1">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb breadcrumb-muted">
+          {breadcrumb.map((page) => <li class="breadcrumb-item">
+            <a href="#">{page}</a>
+          </li>)}
+        </ol>
+      </nav>
+    </div>}
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <PageTitle>
+          Invoice {number}
+          <Badge text={status} color={statusColor} light class="ms-2" />
+        </PageTitle>
+        {facts.length > 0 && <ul class="list-inline list-inline-dots text-secondary mt-1 mb-0">
+          {facts.map((fact) => <li class="list-inline-item">{fact}</li>)}
+        </ul>}
+      </div>
+      <div class="col-auto ms-auto">
+        <ButtonList>
+          <div class="dropdown">
+            <Button icon="dots" iconOnly text="More actions" dropdown aria-expanded="false" />
+            <div class="dropdown-menu dropdown-menu-end">
+              <button type="button" class="dropdown-item">Duplicate</button>
+              <button type="button" class="dropdown-item">Download PDF</button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item text-danger">Delete</button>
+            </div>
+          </div>
+          <Button text="Print" onclick="window.print()" />
+          <Button text="Send invoice" icon="send" color="primary" />
+        </ButtonList>
+      </div>
+    </div>
+  </div>
+</div>

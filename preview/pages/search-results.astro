@@ -1,24 +1,205 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import NavAside from '@shared/components/parts/NavAside.astro'
-import GalleryPhoto from '@shared/components/cards/GalleryPhoto.astro'
-import photos from '@data/photos.json'
 import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
+import Avatar from '@ui/Avatar.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import FileIcon from '@ui/FileIcon.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import Pagination from '@ui/Pagination.astro'
+import Subheader from '@ui/Subheader.astro'
 
-const resultPhotos = photos.filter((photo) => photo.horizontal).slice(0, 18)
+type ResultType = 'page' | 'document' | 'person' | 'project'
+
+interface Result {
+  type: ResultType
+  title: string
+  path: string
+  /** may contain <mark> around the matched words */
+  snippet: string
+  date: string
+  /** document format shown on the file icon */
+  format?: string
+  /** 0-based index into people */
+  person?: number
+  icon?: string
+}
+
+const query = 'dashboard'
+
+const types = [
+  { label: 'All results', count: '2,410', active: true },
+  { label: 'Pages', count: '1,236' },
+  { label: 'Documents', count: '584' },
+  { label: 'People', count: '312' },
+  { label: 'Projects', count: '278' },
+]
+
+const dates = ['Any time', 'Past 24 hours', 'Past week', 'Past month', 'Past year']
+
+const authors = [0, 4, 1, 15, 11].map((index) => requireIndex(people, index))
+
+const results: Result[] = [
+  {
+    type: 'page',
+    title: 'Customize your dashboard',
+    path: 'Help center / Getting started',
+    snippet: 'Choose which widgets appear on your <mark>dashboard</mark>, change their order and pick the date range they show.',
+    date: 'Dec 4, 2026',
+    icon: 'file-text',
+  },
+  {
+    type: 'document',
+    title: 'Q3 dashboard review.pdf',
+    path: 'Files / Reports / 2026',
+    snippet: 'Summary of the <mark>dashboard</mark> usage in the third quarter: weekly active viewers grew by 18% and exports doubled.',
+    date: 'Nov 28, 2026',
+    format: 'pdf',
+  },
+  {
+    type: 'person',
+    title: 'Paweł Kuna',
+    path: 'People / Design',
+    snippet: 'UI designer. Leads the analytics <mark>dashboard</mark> redesign and the new chart library.',
+    date: 'Dec 1, 2026',
+    person: 0,
+  },
+  {
+    type: 'project',
+    title: 'Dashboard redesign',
+    path: 'Projects / Product',
+    snippet: 'New layout for the main <mark>dashboard</mark>: fewer cards, faster loading and a clearer date filter.',
+    date: 'Nov 21, 2026',
+    icon: 'folder',
+  },
+  {
+    type: 'page',
+    title: 'Share a dashboard with your team',
+    path: 'Help center / Collaboration',
+    snippet: 'Invite people by email or share a read-only link. Shared <mark>dashboards</mark> update for everyone at once.',
+    date: 'Nov 17, 2026',
+    icon: 'file-text',
+  },
+  {
+    type: 'document',
+    title: 'Dashboard metrics.xlsx',
+    path: 'Files / Finance',
+    snippet: 'Revenue, churn and conversion figures used by the finance <mark>dashboard</mark>, updated every Monday.',
+    date: 'Nov 10, 2026',
+    format: 'xlsx',
+  },
+  {
+    type: 'person',
+    title: 'Emmy Levet',
+    path: 'People / Product',
+    snippet: 'VP Product Management. Owner of the customer <mark>dashboard</mark> roadmap.',
+    date: 'Nov 14, 2026',
+    person: 4,
+  },
+  {
+    type: 'project',
+    title: 'Sales dashboard',
+    path: 'Projects / Sales',
+    snippet: 'Pipeline and forecast views for the sales team, built on the shared <mark>dashboard</mark> components.',
+    date: 'Oct 30, 2026',
+    icon: 'folder',
+  },
+  {
+    type: 'page',
+    title: 'Dashboard keyboard shortcuts',
+    path: 'Help center / Reference',
+    snippet: 'Press <kbd>G</kbd> then <kbd>D</kbd> to open the <mark>dashboard</mark> from anywhere in the app.',
+    date: 'Oct 22, 2026',
+    icon: 'file-text',
+  },
+  {
+    type: 'document',
+    title: 'Dashboard onboarding guide.docx',
+    path: 'Files / Customer success',
+    snippet: 'Step-by-step guide for new customers: connect a data source and build a first <mark>dashboard</mark> in ten minutes.',
+    date: 'Oct 15, 2026',
+    format: 'docx',
+  },
+]
 ---
 
-<DefaultLayout title="Search results" description="About 2,410 result (0.19 seconds)">
-  <div class="row g-4">
-    <div class="col-md-3">
-      <NavAside />
+<DefaultLayout title="Search results" description="Pages, documents, people and projects in your workspace">
+  <button slot="page-header-actions" type="button" class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#search-filters" aria-controls="search-filters">Filters</button>
+
+  <div class="row row-cards">
+    <div class="col-lg-3">
+      <div class="offcanvas-lg offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" role="dialog" id="search-filters" aria-labelledby="search-filters-title">
+        <div class="offcanvas-header">
+          <h2 class="offcanvas-title" id="search-filters-title">Filters</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#search-filters" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+          <div class="flex-fill">
+            <Subheader as="h3" class="mb-3">Type</Subheader>
+            <ListGroup>
+              {types.map((type) => <ListGroupItem as="a" href="#" action active={type.active === true} aria-current={type.active ? 'true' : undefined}>
+                {type.label}
+                <Fragment slot="meta">{type.count}</Fragment>
+              </ListGroupItem>)}
+            </ListGroup>
+
+            <Subheader as="h3" class="mt-4 mb-3">Date</Subheader>
+            {dates.map((date, index) => <label class="form-check">
+              <input type="radio" class="form-check-input" name="search-date" checked={index === 0} />
+              <span class="form-check-label">{date}</span>
+            </label>)}
+
+            <Subheader as="h3" class="mt-4 mb-3">Author</Subheader>
+            {authors.map((author, index) => <label class="form-check">
+              <input type="checkbox" class="form-check-input" name="search-author" checked={index < 2} />
+              <span class="form-check-label">{author.full_name}</span>
+            </label>)}
+          </div>
+        </div>
+        <div class="offcanvas-footer d-lg-none">
+          <div class="btn-list justify-content-end">
+            <button type="button" class="btn">Clear</button>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas" data-bs-target="#search-filters">Apply</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="col-md-9">
-      <div class="row row-cards">
-        {resultPhotos.map((photo, index) => <div class="col-sm-6 col-lg-4">
-          <GalleryPhoto photo={photo} person={requireIndex(people, index)} index={index + 1} hideLikes />
-        </div>)}
+
+    <div class="col-lg-9">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <CardTitle>Results for “{query}”</CardTitle>
+            <p class="card-subtitle">About 2,410 results</p>
+          </div>
+          <div class="card-actions">
+            <select class="form-select form-select-sm" aria-label="Sort results">
+              <option>Most relevant</option>
+              <option>Newest first</option>
+              <option>Oldest first</option>
+            </select>
+          </div>
+        </div>
+        <ListGroup flush>
+          {results.map((result) => <ListGroupItem as="a" href="#" action class="align-items-start">
+            <Fragment slot="media">
+              {result.type === 'document' && <FileIcon type={result.format ?? 'pdf'} />}
+              {result.type === 'person' && <Avatar person={requireIndex(people, result.person ?? 0)} />}
+              {(result.type === 'page' || result.type === 'project') && <Avatar icon={result.icon} color={result.type === 'project' ? 'green' : 'primary'} />}
+            </Fragment>
+            <div class="list-group-item-title fw-medium">{result.title}</div>
+            <div class="list-group-item-description">{result.path}</div>
+            <p class="mt-1 mb-0" set:html={result.snippet} />
+            <Fragment slot="meta">{result.date}</Fragment>
+          </ListGroupItem>)}
+        </ListGroup>
+        <div class="card-footer d-flex align-items-center">
+          <p class="m-0 text-secondary">Showing 1 to 10 of 2,410 results</p>
+          <div class="ms-auto">
+            <Pagination count={241} offset={3} class="m-0" ariaLabel="Search results pagination" />
+          </div>
+        </div>
       </div>
     </div>
   </div>

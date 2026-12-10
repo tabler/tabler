@@ -1,10 +1,66 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import InvoiceCard from '@shared/components/cards/InvoiceCard.astro'
-import HeaderActionsPrint from '@shared/components/layout/HeaderActionsPrint.astro'
+import InvoicePageHeader from '@shared/components/invoice/InvoicePageHeader.astro'
+import InvoiceDocument from '@shared/components/invoice/InvoiceDocument.astro'
+import type { InvoiceLineItem, InvoiceParty } from '@shared/components/invoice/InvoiceDocument.astro'
+import InvoiceSummary from '@shared/components/invoice/InvoiceSummary.astro'
+import InvoiceActivity from '@shared/components/invoice/InvoiceActivity.astro'
+import type { InvoiceEvent } from '@shared/components/invoice/InvoiceActivity.astro'
+import { requireIndex } from '@shared/lib/array'
+import { people } from '@shared/lib/people'
+
+const number = 'INV-001401'
+const issued = 'Dec 2, 2026'
+const due = 'Jan 1, 2027'
+const taxRate = 8
+
+const from: InvoiceParty = {
+  name: 'Tabler Studio Ltd.',
+  address: ['221 Market Street, Suite 400', 'San Francisco, CA 94105', 'United States'],
+  email: 'billing@tabler.example',
+}
+
+const to: InvoiceParty = {
+  name: 'Skyline Retail Inc.',
+  address: ['78 Harbor Avenue', 'Seattle, WA 98101', 'United States'],
+  email: 'accounts@skyline.example',
+}
+
+const items: InvoiceLineItem[] = [
+  { name: 'Brand identity', description: 'Logo, color palette and typography guide', quantity: 1, rate: 1800 },
+  { name: 'Online store design and development', description: 'Responsive storefront with checkout and order emails', quantity: 1, rate: 12500 },
+  { name: 'Mobile app design', description: 'iOS and Android screens for the loyalty app', quantity: 1, rate: 3200 },
+  { name: 'Catalog migration', description: 'Product import, per 100 products', quantity: 12, rate: 85 },
+  { name: 'Support retainer', description: 'Maintenance and small changes, per hour', quantity: 10, rate: 95 },
+]
+
+const subtotal = items.reduce((sum, item) => sum + item.quantity * item.rate, 0)
+const total = subtotal + Math.round(subtotal * taxRate) / 100
+const amountDue = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(total)
+
+const events: InvoiceEvent[] = [
+  { title: 'Viewed by client', description: 'Opened by Jeffie Lewzey', icon: 'eye', datetime: '2026-12-10T09:15', relative: '2 hours ago', full: 'Dec 10, 2026, 9:15 AM' },
+  { title: 'Invoice sent', description: 'Sent to accounts@skyline.example', icon: 'send', datetime: '2026-12-08T14:30', relative: '2 days ago', full: 'Dec 8, 2026, 2:30 PM' },
+  { title: 'Invoice created', description: 'Created by Paweł Kuna', icon: 'file-plus', datetime: '2026-12-02T10:00', relative: 'Dec 2', full: 'Dec 2, 2026, 10:00 AM' },
+]
 ---
 
-<DefaultLayout title="Invoice">
-  <HeaderActionsPrint slot="page-header-actions" />
-  <InvoiceCard />
+<DefaultLayout title={`Invoice ${number}`}>
+  <InvoicePageHeader slot="page-header" number={number} status="Pending" facts={[to.name, `Issued ${issued}`, `Due ${due}`]} />
+
+  <div class="row row-cards">
+    <div class="col-lg-8">
+      <InvoiceDocument number={number} issued={issued} due={due} from={from} to={to} items={items} taxRate={taxRate} notes={['Payment is due within 30 days of the issue date. Please include the invoice number with your bank transfer.', 'Thank you for your business.']} />
+    </div>
+    <div class="col-lg-4 d-print-none">
+      <div class="row row-cards">
+        <div class="col-12">
+          <InvoiceSummary amountDue={amountDue} dueDate={due} paymentMethod="Bank transfer" contact={requireIndex(people, 1)} />
+        </div>
+        <div class="col-12">
+          <InvoiceActivity events={events} />
+        </div>
+      </div>
+    </div>
+  </div>
 </DefaultLayout>

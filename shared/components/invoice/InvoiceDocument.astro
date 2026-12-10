@@ -1,0 +1,116 @@
+---
+// The printable invoice document: sender and client addresses, line items,
+// totals and payment notes, in a card-lg (the card size for documents).
+
+export interface InvoiceParty {
+  name: string
+  /** address lines, without the name */
+  address: string[]
+  email: string
+}
+
+export interface InvoiceLineItem {
+  name: string
+  description?: string
+  quantity: number
+  /** price of one unit, in dollars */
+  rate: number
+}
+
+interface Props {
+  number: string
+  /** formatted dates, e.g. "Dec 2, 2026" */
+  issued: string
+  due: string
+  from: InvoiceParty
+  to: InvoiceParty
+  items: InvoiceLineItem[]
+  /** tax rate in percent, e.g. 8 */
+  taxRate?: number
+  /** payment terms and notes, one paragraph each */
+  notes?: string[]
+}
+
+const { number, issued, due, from, to, items, taxRate = 0, notes = [] } = Astro.props
+
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const subtotal = items.reduce((sum, item) => sum + item.quantity * item.rate, 0)
+const tax = Math.round(subtotal * taxRate) / 100
+const total = subtotal + tax
+const parties = [
+  { label: 'From', party: from },
+  { label: 'Bill to', party: to },
+]
+---
+
+<div class="card card-lg">
+  <div class="card-body">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6">
+        <h2 class="h3 mb-1">Invoice {number}</h2>
+        <div class="text-secondary">Issued {issued}</div>
+      </div>
+      <div class="col-sm-6 text-sm-end">
+        <div class="text-secondary">Amount due</div>
+        <div class="h3 mb-0">{money.format(total)}</div>
+        <div class="text-secondary">Due {due}</div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      {parties.map(({ label, party }) => <div class="col-sm-6">
+        <div class="subheader mb-2">{label}</div>
+        <address class="mb-0">
+          <div class="fw-medium">{party.name}</div>
+          {party.address.map((line) => <div>{line}</div>)}
+          <a href={`mailto:${party.email}`}>{party.email}</a>
+        </address>
+      </div>)}
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-transparent mb-0">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th class="text-end">Qty</th>
+            <th class="text-end">Rate</th>
+            <th class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => <tr>
+            <td>
+              <div class="fw-medium">{item.name}</div>
+              {item.description && <div class="text-secondary">{item.description}</div>}
+            </td>
+            <td class="text-end">{item.quantity}</td>
+            <td class="text-end">{money.format(item.rate)}</td>
+            <td class="text-end">{money.format(item.quantity * item.rate)}</td>
+          </tr>)}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="text-end">Subtotal</td>
+            <td class="text-end">{money.format(subtotal)}</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="text-end">Tax ({taxRate}%)</td>
+            <td class="text-end">{money.format(tax)}</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="text-end fw-bold">Total</td>
+            <td class="text-end fw-bold">{money.format(total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    {notes.length > 0 && <div class="mt-4">
+      <div class="subheader mb-2">Notes</div>
+      <div class="text-secondary space-y-2">
+        {notes.map((note) => <p class="mb-0">{note}</p>)}
+      </div>
+    </div>}
+  </div>
+</div>

@@ -1,9 +1,64 @@
 ---
-import ActivityPart from '@shared/components/demo/ActivityPart.astro'
+// Latest activity for the dashboard: five items in a flush list group, a
+// relative time in the meta slot and a link to the full feed in the footer.
+import Avatar from '@ui/Avatar.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import { people } from '@shared/lib/people'
+import { randomNumber } from '@shared/lib/pseudo-random'
+import activity from '@data/activity.json'
+
+interface Props {
+  /** number of items */
+  limit?: number
+}
+
+const { limit = 5 } = Astro.props
+
+// Relative times are counted back from a fixed moment, so the build is deterministic.
+const now = Date.UTC(2024, 11, 30, 12, 0)
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
+
+const items = (activity as { text: string }[]).slice(0, limit).map((item, i) => {
+  const index = i + 1
+  const person = people[index]
+  const minutes = [4, 25, 90, 180, 1500][i] ?? randomNumber(index, 60, 4000)
+  const date = new Date(now - minutes * 60_000)
+  const hours = Math.round(minutes / 60)
+  const ago = minutes < 60 ? `${minutes} minutes ago` : minutes < 1440 ? `${hours} hour${hours > 1 ? 's' : ''} ago` : 'Yesterday'
+  return {
+    person,
+    text: item.text
+      .split('%p')
+      .join(person?.full_name ?? '')
+      .split('%c')
+      .join(person?.company ?? ''),
+    datetime: date.toISOString(),
+    title: dateFormat.format(date),
+    ago,
+  }
+})
 ---
 
-<div class="card" style="height: 28rem">
-  <div class="card-body card-body-scrollable" tabindex="0">
-    <ActivityPart />
+<div class="card">
+  <div class="card-header">
+    <CardTitle>Activity</CardTitle>
+  </div>
+  <div class="list-group list-group-flush">
+    {items.map((item) => <div class="list-group-item">
+      <div class="list-group-item-media">
+        <Avatar person={item.person} />
+      </div>
+      <div class="list-group-item-content">
+        <div set:html={item.text} />
+        <div class="list-group-item-description">
+          <time datetime={item.datetime} data-bs-toggle="tooltip" title={item.title}>
+            {item.ago}
+          </time>
+        </div>
+      </div>
+    </div>)}
+  </div>
+  <div class="card-footer">
+    <a href="activity.html">View all activity</a>
   </div>
 </div>

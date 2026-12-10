@@ -1,21 +1,36 @@
 ---
-import LegendList from '../../ui/LegendList.astro'
-import Legend from '../../ui/Legend.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import LegendList from '@ui/LegendList.astro'
+import Legend from '@ui/Legend.astro'
+
+const total = 8
+const parts = [
+  { name: 'Documents', color: 'primary', size: 3.6 },
+  { name: 'System', color: 'purple', size: 1.5 },
+  { name: 'Shared', color: 'orange', size: 0.7 },
+]
+const used = parts.reduce((sum, part) => sum + part.size, 0)
+const free = total - used
+const percent = (size: number) => Math.round((size / total) * 100)
 ---
 
 <div class="card">
   <div class="card-body">
-    <p class="mb-3">Using Storage <strong>5760 MB </strong>of 8 GB</p>
-    <div class="progress progress-separated mb-3">
-      <div class="progress-bar bg-primary" role="progressbar" style="width: 44%" aria-label="Regular"></div>
-      <div class="progress-bar bg-info" role="progressbar" style="width: 19%" aria-label="System"></div>
-      <div class="progress-bar bg-success" role="progressbar" style="width: 9%" aria-label="Shared"></div>
+    <CardTitle>Storage</CardTitle>
+    <div class="d-flex justify-content-between mb-2">
+      <div>Used</div>
+      <div class="text-secondary">{used.toFixed(1)} of {total} GB</div>
     </div>
-    <LegendList>
-      <Legend color="primary" text="Regular" value="3520MB" />
-      <Legend color="info" text="System" value="1520MB" />
-      <Legend color="success" text="Shared" value="720MB" />
-      <Legend text="Free" value="2240MB" />
+    <div class="progress progress-sm progress-separated mb-3">
+      {parts.map((part) => (
+        <div class:list={['progress-bar', part.color !== 'primary' && `bg-${part.color}`]} style={`width: ${percent(part.size)}%`} role="progressbar" aria-label={part.name} aria-valuenow={percent(part.size)} aria-valuemin="0" aria-valuemax="100" />
+      ))}
+    </div>
+    <LegendList vertical>
+      {parts.map((part) => (
+        <Legend color={part.color} text={part.name} value={part.size.toFixed(1)} unit="GB" />
+      ))}
+      <Legend text="Free" value={free.toFixed(1)} unit="GB" />
     </LegendList>
   </div>
 </div>

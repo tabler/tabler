@@ -1,0 +1,49 @@
+---
+// A KPI stat card: a subheader label with an optional period menu, the value as
+// .h1 with its change on one baseline, an optional text-secondary line, and an
+// optional trend (no axes) in the default slot, edge to edge under the body.
+import DropdownDays from '@shared/components/demo/DropdownDays.astro'
+import Subheader from '@ui/Subheader.astro'
+import Trending from '@ui/Trending.astro'
+
+interface Props {
+  /** noun of one to three words, sentence case, without "Total" */
+  label: string
+  /** the value, written as shown: "75,782", "$4,300", "68%" */
+  value: string
+  /** change in percent */
+  change?: number | undefined
+  /** a fall is good news (errors, churn) */
+  inverted?: boolean | undefined
+  /** one short line under the value, e.g. "vs previous 7 days" */
+  description?: string | undefined
+  /** id of the period menu at the end of the subheader row; no menu when omitted */
+  periodId?: string | undefined
+  class?: string
+}
+
+const { label, value, change, inverted, description, periodId, class: className } = Astro.props
+---
+
+<div class:list={['card', className]}>
+  <div class="card-body">
+    {periodId ? (
+      <div class="d-flex align-items-center">
+        <Subheader>{label}</Subheader>
+        <div class="ms-auto lh-1">
+          <DropdownDays id={periodId} label={`Time range for ${label.toLowerCase()}`} />
+        </div>
+      </div>
+    ) : (
+      <Subheader>{label}</Subheader>
+    )}
+    <div class="d-flex align-items-baseline">
+      <div class="h1 mb-0 me-2">{value}</div>
+      {change !== undefined && <div class="me-auto">
+        <Trending value={change} inverted={inverted} />
+      </div>}
+    </div>
+    {description && <div class="text-secondary mt-2">{description}</div>}
+  </div>
+  <slot />
+</div>

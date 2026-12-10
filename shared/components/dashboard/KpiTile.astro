@@ -1,0 +1,44 @@
+---
+// A compact KPI tile (card-sm): an icon, a subheader label, the value and its change.
+// For a row of counters about different objects above the rest of a dashboard.
+import Icon from '@ui/Icon.astro'
+import Subheader from '@ui/Subheader.astro'
+import Trending from '@ui/Trending.astro'
+
+interface Props {
+  /** noun of one to three words, e.g. "Orders" */
+  label: string
+  /** the value, written as shown: "1,284", "$4,300" */
+  value: string
+  /** icon name from Tabler Icons */
+  icon: string
+  /** colour of the icon tile; rendered as bg-{color}-lt */
+  color?: string
+  /** change in percent; omitted means no change column */
+  change?: number | undefined
+  /** a fall is good news (errors, refunds) */
+  inverted?: boolean | undefined
+  class?: string
+}
+
+const { label, value, icon, color = 'primary', change, inverted, class: className } = Astro.props
+---
+
+<div class:list={['card card-sm', className]}>
+  <div class="card-body">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <span class={`bg-${color}-lt avatar avatar-square`}>
+          <Icon name={icon} />
+        </span>
+      </div>
+      <div class="col">
+        <Subheader>{label}</Subheader>
+        <div class="h3 m-0">{value}</div>
+      </div>
+      {change !== undefined && <div class="col-auto">
+        <Trending value={change} inverted={inverted} />
+      </div>}
+    </div>
+  </div>
+</div>

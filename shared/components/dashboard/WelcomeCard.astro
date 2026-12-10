@@ -1,0 +1,41 @@
+---
+// Greeting card of the main dashboard: a welcome line, two goals for today and
+// an illustration. A plain card: colour comes from the illustration only.
+import Subheader from '@ui/Subheader.astro'
+import Trending from '@ui/Trending.astro'
+import Illustration from '@ui/Illustration.astro'
+
+const goals = [
+  { label: 'Sales today', value: '$6,782', change: 7, percent: 75, target: '75% of $9,000 goal' },
+  { label: 'New customers', value: '128', change: -1, percent: 64, target: '64% of 200 goal' },
+]
+---
+
+<div class="card">
+  <div class="card-body">
+    <div class="row g-4">
+      <div class="col-12 col-sm-7">
+        <h2 class="h2">Welcome back, Paweł</h2>
+        <p class="text-secondary">You have 5 new messages and 2 new notifications.</p>
+        <div class="row g-4 mt-2">
+          {goals.map((goal) => <div class="col-6">
+            <Subheader>{goal.label}</Subheader>
+            <div class="d-flex align-items-baseline">
+              <div class="h3 mb-0 me-2">{goal.value}</div>
+              <Trending value={goal.change} />
+            </div>
+            <div class="text-secondary mt-1">{goal.target}</div>
+            <div class="progress progress-sm mt-2">
+              <div class="progress-bar" style={`width: ${goal.percent}%`} role="progressbar" aria-label={`${goal.label} goal`} aria-valuenow={goal.percent} aria-valuemin="0" aria-valuemax="100" />
+            </div>
+          </div>)}
+        </div>
+      </div>
+      <div class="col-12 col-sm-5 d-flex align-items-center justify-content-center">
+        <a href="./illustrations.html" aria-label="Illustrations">
+          <Illustration image="good-info" height={160} />
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
