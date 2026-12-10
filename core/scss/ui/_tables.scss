@@ -151,15 +151,16 @@
   }
 
   &::after {
-    display: inline-flex;
+    // Centred on the capitals of the label, whatever the icon size (bottom-aligned, it moved up
+    // or down with the size). The negative margins collapse its margin box to its centre, which
+    // is the baseline of an empty inline-block in every engine (an empty inline-flex differs),
+    // and keep it out of the line height, so a sortable label stays level with the plain headers.
+    display: inline-block;
     width: var(--table-sort-icon-size);
     height: var(--table-sort-icon-size);
-    // Centred on the capitals of the label, whatever the icon size (bottom-aligned, it moved up
-    // or down with the size). The negative margins keep it out of the line height, so a sortable
-    // label stays level with the plain headers.
     margin-block: calc(var(--table-sort-icon-size) / -2);
     margin-inline-start: var(--table-sort-icon-margin-start);
-    vertical-align: calc(0.5cap - var(--table-sort-icon-size) / 2);
+    vertical-align: 0.5cap;
     content: '';
     background: currentColor;
     mask-image: $table-sort-bg-image;

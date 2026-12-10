@@ -18,7 +18,9 @@ describe('table-sort', () => {
   })
 
   it('centres its icon on the label, whatever its size', () => {
-    expect(rule('.table-sort::after')).toContain('vertical-align: calc(0.5cap - var(--table-sort-icon-size) / 2);')
-    expect(rule('.table-sort::after')).toContain('margin-block: calc(var(--table-sort-icon-size) / -2);')
+    const after = rule('.table-sort::after')
+    expect(after).toContain('display: inline-block;')
+    expect(after).toContain('margin-block: calc(var(--table-sort-icon-size) / -2);')
+    expect(after).toContain('vertical-align: 0.5cap;')
   })
 })
