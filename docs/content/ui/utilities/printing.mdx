@@ -42,6 +42,16 @@ Tables and cards get a few adjustments so they print well over multiple pages:
 - A card can continue on the next page when it is taller than one page, but its header always stays with the content below it.
 - Cards lose their border and shadow when printed, since these don't add anything on paper.
 
+To keep each card on one page, as in Tabler 1.5 to 1.8, add this to your own SCSS. A card taller than a page will then leave a blank page before it:
+
+```scss
+.card {
+  @include media-print() {
+    break-inside: avoid;
+  }
+}
+```
+
 ## Print utilities
 
 Tabler generates `d-print-*` classes to show or hide any element only when the page is printed, the same way [display utilities](/ui/utilities/display) work on screen.
