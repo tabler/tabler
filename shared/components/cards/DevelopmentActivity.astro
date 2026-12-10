@@ -1,11 +1,12 @@
 ---
 import { personById } from '@shared/lib/people'
 import Chart from '@shared/components/demo/Chart.astro'
+import Sparkline from '@ui/Sparkline.astro'
+import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
-import CardTitle from '@ui/CardTitle.astro'
-import Trending from '@ui/Trending.astro'
-import charts from '@data/charts.json'
 import commits from '@data/commits.json'
+import { formatCommitDate } from '@shared/lib/date-format'
+import CardTitle from '@ui/CardTitle.astro'
 
 interface Commit {
   hash: string
@@ -15,62 +16,46 @@ interface Commit {
   description: string
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
-
-const rows = (commits as Commit[]).slice(0, 5).map((commit, index) => {
-  const person = personById(index + 1)
-  return {
-    person,
-    description: commit.description,
-    // newest first, ending on the demo's "today" (Dec 10, 2026)
-    date: dateFormat.format(new Date(Date.UTC(2026, 11, 10 - index))),
-  }
-})
-
-const series = (charts as unknown as Record<string, { series: { data: number[] }[] }>)['development-activity']?.series[0]?.data ?? []
-const commitCount = series.reduce((sum, value) => sum + value, 0)
+const rows = (commits as Commit[]).slice(0, 5)
 ---
 
 <div class="card">
-  <div class="card-body">
+  <div class="card-header border-0">
     <CardTitle>Development activity</CardTitle>
-    <div class="d-flex align-items-baseline">
-      <div class="h1 mb-0 me-2">{commitCount}</div>
-      <div class="me-auto">
-        <Trending value={5} />
+  </div>
+  <div class="position-relative">
+    <div class="position-absolute top-0 start-0 px-3 mt-1 w-75">
+      <div class="row g-2">
+        <div class="col-auto"><Sparkline id="activity" type="circle" values={[35]} size="lg" color="primary" label="auto" ariaLabel="35% of today's goal" /></div>
+        <div class="col">
+          <div>Today's Earning: $4,262.40</div>
+          <div class="text-secondary"><Icon name="trending-up" color="green" class="icon-inline" /> +5% more than yesterday</div>
+        </div>
       </div>
     </div>
-    <div class="text-secondary mt-2">Commits in the last 30 days</div>
+    <Chart chartId="development-activity" height={12} label="Development activity" />
   </div>
-  <Chart chartId="development-activity" height={8} label={`Commits, ${commitCount} in the last 30 days, up 5%`} />
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter">
+
+  <div class="card-table table-responsive" tabindex="0">
+    <table class="table table-vcenter">
       <thead>
         <tr>
-          <th>Author</th>
+          <th>User</th>
           <th>Commit</th>
           <th>Date</th>
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => <tr>
-          <td class="text-nowrap">
-            <div class="d-flex align-items-center">
-              <Avatar person={row.person} size="xs" class="me-2" />
-              <a href="#" class="text-reset">
-                {row.person?.full_name}
-              </a>
-            </div>
+        {rows.map((commit, index) => <tr>
+          <td class="w-1">
+            <Avatar person={personById(index + 1)} size="sm" />
           </td>
           <td class="td-truncate">
-            <div class="text-truncate">{row.description}</div>
+            <div class="text-truncate">{commit.description}</div>
           </td>
-          <td class="text-nowrap text-secondary">{row.date}</td>
+          <td class="text-nowrap text-secondary">{formatCommitDate(commit.date)}</td>
         </tr>)}
       </tbody>
     </table>
-  </div>
-  <div class="card-footer">
-    <a href="#">View all commits</a>
   </div>
 </div>

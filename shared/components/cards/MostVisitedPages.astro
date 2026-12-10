@@ -4,45 +4,37 @@ import Sparkline from '@ui/Sparkline.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import urls from '@data/urls.json'
 import { formatNumber } from '@shared/lib/string-format'
-
-const rows = urls.slice(0, 6).map((url, index) => ({
-  ...url,
-  id: `bounce-rate-${index + 1}`,
-  bounce: `${Math.round(parseFloat(url.bounce))}%`,
-}))
 ---
 
 <div class="card">
   <div class="card-header">
-    <CardTitle>Most visited pages</CardTitle>
+    <CardTitle>Most Visited Pages</CardTitle>
   </div>
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter">
+  <div class="card-table table-responsive" tabindex="0">
+    <table class="table table-vcenter">
       <thead>
         <tr>
-          <th>Page</th>
-          <th class="text-end">Visitors</th>
-          <th class="text-end">Unique</th>
-          <th class="text-end">Bounce rate</th>
-          <th class="w-1"><span class="visually-hidden">Bounce rate trend</span></th>
+          <th>Page name</th>
+          <th>Visitors</th>
+          <th>Unique</th>
+          <th colspan="2">Bounce rate</th>
         </tr>
       </thead>
-      <tbody>
-        {rows.map((row) => <tr>
-          <td>
-            {row.uri}
-            <a href="#" class="ms-1" aria-label={`Open ${row.uri}`}>
-              <Icon name="link" inline />
-            </a>
-          </td>
-          <td class="text-end">{formatNumber(row.visitors)}</td>
-          <td class="text-end">{formatNumber(row.unique)}</td>
-          <td class="text-end">{row.bounce}</td>
-          <td>
-            <Sparkline values={row.data} id={row.id} size="sm" color="primary" ariaLabel={`Bounce rate trend for ${row.uri}`} />
-          </td>
-        </tr>)}
-      </tbody>
+
+      {urls.slice(0, 6).map((url, index) => <tr>
+        <td>
+          {url.uri}
+          <a href="#" class="ms-1" aria-label="Open website">
+            <Icon name="link" inline />
+          </a>
+        </td>
+        <td class="text-secondary">{formatNumber(url.visitors)}</td>
+        <td class="text-secondary">{formatNumber(url.unique)}</td>
+        <td class="text-secondary">{url.bounce}</td>
+        <td class="text-end w-1">
+          <Sparkline values={url.data} id={`bounce-rate-${index + 1}`} size="sm" color="primary" ariaLabel={`Bounce rate trend for ${url.uri}`} />
+        </td>
+      </tr>)}
     </table>
   </div>
 </div>
