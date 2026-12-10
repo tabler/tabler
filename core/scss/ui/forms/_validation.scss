@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 @use '../../config' as *;
 
@@ -37,7 +38,8 @@
 // Tom Select copies the select's classes onto its `.ts-wrapper`, which is
 // what actually paints these backgrounds, so this rule reaches that too.
 %validation-icon-size-select {
-  --form-feedback-icon-size: #{$input-btn-icon-size};
+  // Same variable as the room the select reserves for it (mixins/bootstrap/_forms.scss)
+  --form-feedback-icon-size: #{list.nth($form-select-feedback-icon-size, 1)};
   background-size:
     #{$form-select-bg-size},
     var(--form-feedback-icon-size) var(--form-feedback-icon-size) !important;
