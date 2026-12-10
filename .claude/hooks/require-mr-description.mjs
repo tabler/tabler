@@ -21,10 +21,7 @@ process.stdin.on('end', () => {
     JSON.stringify({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
-        additionalContext:
-          'PR titles and bodies in this repo must be written with the `mr-description` skill. ' +
-          'If you have not loaded it for this PR, stop, load it, and rebuild the title and body from it ' +
-          '(including the Vercel preview links for a visual change) before running this command.',
+        additionalContext: 'PR titles and bodies in this repo must be written with the `mr-description` skill. ' + 'If you have not loaded it for this PR, stop, load it, and rebuild the title and body from it ' + '(including the Vercel preview links for a visual change) before running this command.',
       },
     }),
   )
