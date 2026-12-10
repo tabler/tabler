@@ -27,7 +27,7 @@ const rows = (commits as Commit[]).slice(0, 5).map((commit, index) => {
   }
 })
 
-const series = (charts as Record<string, { series: { data: number[] }[] }>)['development-activity']?.series[0]?.data ?? []
+const series = (charts as unknown as Record<string, { series: { data: number[] }[] }>)['development-activity']?.series[0]?.data ?? []
 const commitCount = series.reduce((sum, value) => sum + value, 0)
 ---
 

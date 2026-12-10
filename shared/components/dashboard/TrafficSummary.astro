@@ -10,7 +10,7 @@ import Legend from '@ui/Legend.astro'
 import LegendList from '@ui/LegendList.astro'
 import { formatNumber } from '@shared/lib/string-format'
 
-const series = (charts as Record<string, { series: { name: string; color: string; data: number[] }[] }>).mentions?.series ?? []
+const series = (charts as unknown as Record<string, { series: { name: string; color: string; data: number[] }[] }>).mentions?.series ?? []
 const totals = series.map((s) => s.data.reduce((sum, value) => sum + value, 0))
 const total = totals.reduce((sum, value) => sum + value, 0)
 const webShare = total ? Math.round(((totals[0] ?? 0) / total) * 100) : 0
