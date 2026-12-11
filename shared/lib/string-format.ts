@@ -44,9 +44,10 @@ export function pathSlug(u: string): string {
 
 /** Formats a millisecond duration as "M:SS". */
 export function millisecondsToMinutes(value: number): string {
-  const minutes = Math.floor(value / 60000)
-  const seconds = ((value % 60000) / 1000).toFixed(0)
-  return `${minutes}:${Number(seconds) < 10 ? '0' : ''}${seconds}`
+  const totalSeconds = Math.round(value / 1000)
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`
 }
 
 /** Parses a "$1,234.56"-style currency string into a plain number. */
