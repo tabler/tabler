@@ -1,6 +1,6 @@
 # Tabler sizes and spacings
 
-Generated from the Sass source of `@tabler/core` v1.8.1. Do not edit by hand; the rules for choosing between these values are in the other files of this skill. Pixel values assume the browser default of 16px for `1rem`.
+Generated from the Sass source of `@tabler/core` v1.9.0-next.0. Do not edit by hand; the rules for choosing between these values are in the other files of this skill. Pixel values assume the browser default of 16px for `1rem`.
 
 ## Spacing scale
 
