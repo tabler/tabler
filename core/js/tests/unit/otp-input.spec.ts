@@ -200,6 +200,25 @@ describe('OtpInput', () => {
       expect(input().value).toBe('78')
     })
 
+    it('should replace a full value with a pasted whole code', () => {
+      const instance = new OtpInput(otp())
+      const paste = (text: string): void => {
+        const clipboardData = new DataTransfer()
+        clipboardData.setData('text/plain', text)
+        input().dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+      }
+
+      instance.setValue('123456')
+      input().focus()
+      paste('999999')
+      expect(input().value).toBe('999999')
+
+      instance.setValue('12')
+      input().focus()
+      paste('987654')
+      expect(input().value).toBe('987654')
+    })
+
     it('should keep letters for an alphanumeric type', () => {
       otp().setAttribute('data-bs-type', 'alphanumeric')
       new OtpInput(otp())
@@ -396,6 +415,49 @@ describe('OtpInput', () => {
 
       expect(spy).toHaveBeenCalledTimes(1)
       expect((spy.mock.calls[0][0] as Event & { value: string }).value).toBe('12')
+    })
+
+    it('should fire a native input event on the field for typing, deleting and pasting', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().addEventListener('input', spy)
+      input().focus()
+
+      beforeInput(input(), { inputType: 'insertText', data: '1' })
+      beforeInput(input(), { inputType: 'deleteContentBackward' })
+
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', '123456')
+      input().dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+
+      expect(spy).toHaveBeenCalledTimes(3)
+      expect(input().value).toBe('123456')
+    })
+
+    it('should handle its own native input event only once', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('input.bs.otpInput', spy)
+      input().focus()
+
+      beforeInput(input(), { inputType: 'insertText', data: '1' })
+
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should fire a native change event on blur when the value changed', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().addEventListener('change', spy)
+
+      input().focus()
+      input().blur()
+      expect(spy).not.toHaveBeenCalled()
+
+      input().focus()
+      beforeInput(input(), { inputType: 'insertText', data: '4' })
+      input().blur()
+      expect(spy).toHaveBeenCalledTimes(1)
     })
 
     it('should not trigger input.bs.otpInput from setValue', () => {

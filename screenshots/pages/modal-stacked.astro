@@ -36,37 +36,29 @@ const blur = `${layer} -webkit-backdrop-filter: blur(4px); backdrop-filter: blur
 ---
 
 <ScreenshotLayout title="Stacked modals" columns={3}>
-  <div class="position-relative rounded-3 overflow-hidden bg-body d-flex align-items-center justify-content-center" style="height: 36rem;">
+  <div class="position-relative rounded-3 overflow-hidden bg-body d-flex align-items-center justify-content-center" style="height: 36rem">
     <div class="position-absolute top-0 start-0 w-100 h-100 p-5">
       <div class="d-flex align-items-center mb-4">
         <h2 class="page-title">Team</h2>
         <Button text="Invite member" color="primary" icon="plus" class="ms-auto" />
       </div>
       <div class="row row-cards">
-        {
-          stats.map((stat) => (
-            <div class="col-4">
-              <Card>
-                <CardBody>
-                  <div class="subheader">{stat.label}</div>
-                  <div class="heading-lg">{stat.value}</div>
-                </CardBody>
-              </Card>
-            </div>
-          ))
-        }
+        {stats.map((stat) => <div class="col-4">
+          <Card>
+            <CardBody>
+              <div class="subheader">{stat.label}</div>
+              <div class="heading-lg">{stat.value}</div>
+            </CardBody>
+          </Card>
+        </div>)}
         <div class="col-12">
           <Card>
             <div class="list-group list-group-flush">
-              {
-                projects.map((project, index) => (
-                  <div class="list-group-item d-flex align-items-center gap-3">
-                    <Avatar size="sm" color={['blue', 'green', 'orange', 'purple', 'teal'][index]} placeholder={project.slice(0, 1)} />
-                    <div class="flex-fill label-md">{project}</div>
-                    <Badge text={index % 2 ? 'Paused' : 'Active'} color={index % 2 ? 'yellow' : 'green'} light />
-                  </div>
-                ))
-              }
+              {projects.map((project, index) => <div class="list-group-item d-flex align-items-center gap-3">
+                <Avatar size="sm" color={['blue', 'green', 'orange', 'purple', 'teal'][index]} placeholder={project.slice(0, 1)} />
+                <div class="flex-fill label-md">{project}</div>
+                <Badge text={index % 2 ? 'Paused' : 'Active'} color={index % 2 ? 'yellow' : 'green'} light />
+              </div>)}
             </div>
           </Card>
         </div>
@@ -85,18 +77,14 @@ const blur = `${layer} -webkit-backdrop-filter: blur(4px); backdrop-filter: blur
           <Button text="Invite member" icon="plus" size="sm" class="ms-auto" />
         </div>
         <div class="d-flex flex-column gap-3">
-          {
-            members.map((member) => (
-              <div class="d-flex align-items-center gap-3">
-                <Avatar size="sm" placeholder={member.initials} />
-                <div class="flex-fill">
-                  <div class="label-md">{member.name}</div>
-                  <div class="text-secondary">{member.email}</div>
-                </div>
-                <Badge text={member.role} />
-              </div>
-            ))
-          }
+          {members.map((member) => <div class="d-flex align-items-center gap-3">
+            <Avatar size="sm" placeholder={member.initials} />
+            <div class="flex-fill">
+              <div class="label-md">{member.name}</div>
+              <div class="text-secondary">{member.email}</div>
+            </div>
+            <Badge text={member.role} />
+          </div>)}
         </div>
       </div>
       <div class="modal-footer">

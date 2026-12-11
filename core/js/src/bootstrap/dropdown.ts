@@ -10,6 +10,7 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import SelectorEngine from './dom/selector-engine'
+import { registerPlugin } from './util/component-functions'
 import FloatingUi, { type FloatingConfig } from './util/floating-ui'
 import { defineJQueryPlugin, execute, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop, resolved } from './util/index'
 import type { DelegatedEvent } from './dom/event-handler'
@@ -58,7 +59,7 @@ const CLASS_NAME_DROPSTART = 'dropstart'
 const CLASS_NAME_DROPUP_CENTER = 'dropup-center'
 const CLASS_NAME_DROPDOWN_CENTER = 'dropdown-center'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="dropdown"]:not(.disabled):not(:disabled), [data-tblr-toggle="dropdown"]:not(.disabled):not(:disabled)'
+const SELECTOR_DATA_TOGGLE = `${Manipulator.dataSelector('toggle', 'dropdown')}:not(.disabled):not(:disabled)`
 const SELECTOR_DATA_TOGGLE_SHOWN = SELECTOR_DATA_TOGGLE.split(', ')
   .map((selector) => `${selector}.${CLASS_NAME_SHOW}`)
   .join(', ')
@@ -315,7 +316,7 @@ class Dropdown extends BaseComponent {
     const openToggles = SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN)
 
     for (const toggle of openToggles) {
-      const context = Dropdown.getInstance(toggle) as Dropdown | null
+      const context = Dropdown.getInstance(toggle)
       if (!context || context._config.autoClose === false) {
         continue
       }
@@ -361,7 +362,7 @@ class Dropdown extends BaseComponent {
 
     event.preventDefault()
 
-    const instance = Dropdown.getOrCreateInstance(getToggleButton) as Dropdown
+    const instance = Dropdown.getOrCreateInstance(getToggleButton)
 
     if (isUpOrDownEvent) {
       event.stopPropagation()
@@ -398,11 +399,19 @@ EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE, Dropdown
 EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Dropdown.dataApiKeydownHandler)
 EventHandler.on(document, EVENT_CLICK_DATA_API, Dropdown.clearMenus)
 EventHandler.on(document, EVENT_KEYUP_DATA_API, Dropdown.clearMenus)
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  event.preventDefault()
-  void (Dropdown.getOrCreateInstance(this) as Dropdown).toggle()
+registerPlugin(Dropdown, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      // Without the `:not(.disabled)` of SELECTOR_DATA_TOGGLE: a disabled link must not navigate either.
+      selector: Manipulator.dataSelector('toggle', 'dropdown'),
+      preventDefault: 'always',
+      action: ({ trigger }) => void Dropdown.getOrCreateInstance(trigger).toggle(),
+    },
+  ],
 })
 
 defineJQueryPlugin(Dropdown)
 
 export default Dropdown
+export type { ComponentConfig as DropdownConfig, ComponentConfigInput as DropdownConfigInput }

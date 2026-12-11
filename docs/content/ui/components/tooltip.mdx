@@ -39,6 +39,14 @@ Set `data-bs-html="true"` to allow HTML in the title, for example to emphasize o
 <button type="button" class="btn" data-bs-toggle="tooltip" data-bs-html="true" title="<em>Tooltip</em> <u>with</u> <b>HTML</b>">Tooltip with HTML</button>
 </Example>
 
+## Options in one attribute
+
+Set several options together as JSON in `data-bs-config`. A separate `data-bs-*` attribute, such as `data-bs-placement`, wins over the same key in it.
+
+<Example centered>
+<button type="button" class="btn" data-bs-toggle="tooltip" data-bs-config='{"placement": "bottom", "delay": 300}' title="Tooltip set with data-bs-config">Tooltip with config</button>
+</Example>
+
 ## JavaScript
 
 Tabler initializes every element with `data-bs-toggle="tooltip"` the first time it is hovered, focused or clicked, so a page with many tooltips pays nothing on load. This is the code that runs:

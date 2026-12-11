@@ -58,40 +58,30 @@ const toggleScript = `<!-- BEGIN INPUT GROUP PASSWORD TOGGLE -->
   {prepend && <span class="input-group-text">{prepend}</span>}
   <input type={type} class:list={['form-control', invalid && 'is-invalid', inputClass]} placeholder={placeholder} value={value} autocomplete={autocomplete} id={id} aria-invalid={invalid ? 'true' : undefined} required={required} />
   {append && <span class="input-group-text">{append}</span>}
-  {
-    appendButtons.length > 0 && (
-      <span class="input-group-text gap-2">
-        {appendButtons.map(({ icon, description, pressed }) => {
-          const isPasswordToggle = icon === 'eye' && type === 'password' && id
-          return (
-            <button
-              type="button"
-              class="link-secondary input-group-link border-0 bg-transparent p-0"
-              title={description}
-              aria-label={description}
-              aria-pressed={isPasswordToggle || pressed !== undefined ? ((pressed ?? false) ? 'true' : 'false') : undefined}
-              data-bs-toggle="tooltip"
-              data-password-toggle={isPasswordToggle ? id : undefined}
-            >
-              {isPasswordToggle ? (
-                <Fragment>
-                  <Icon name="eye" class="icon-toggle-show" />
-                  <Icon name="eye-off" class="icon-toggle-hide d-none" />
-                </Fragment>
-              ) : (
-                <Icon name={icon} />
-              )}
-            </button>
-          )
-        })}
-      </span>
-    )
-  }
+  {appendButtons.length > 0 && <span class="input-group-text gap-2">
+    {appendButtons.map(({ icon, description, pressed }) => {
+      const isPasswordToggle = icon === 'eye' && type === 'password' && id
+      return <button
+        type="button"
+        class="link-secondary input-group-link border-0 bg-transparent p-0"
+        title={description}
+        aria-label={description}
+        aria-pressed={isPasswordToggle || pressed !== undefined ? ((pressed ?? false) ? 'true' : 'false') : undefined}
+        data-bs-toggle="tooltip"
+        data-password-toggle={isPasswordToggle ? id : undefined}
+      >
+        {isPasswordToggle ? (
+          <Fragment>
+            <Icon name="eye" class="icon-toggle-show" />
+            <Icon name="eye-off" class="icon-toggle-hide d-none" />
+          </Fragment>
+        ) : (
+          <Icon name={icon} />
+        )}
+      </button>
+    })}
+  </span>}
 </div>
-{
-  hasPasswordToggle && (
-    <CaptureScript>
-      <Fragment set:html={toggleScript} />
-    </CaptureScript>
-  )
-}
+{hasPasswordToggle && <CaptureScript>
+  <Fragment set:html={toggleScript} />
+</CaptureScript>}

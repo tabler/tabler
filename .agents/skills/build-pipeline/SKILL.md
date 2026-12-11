@@ -37,6 +37,8 @@ An Astro integration, configured per package in `astro.config.mjs`:
 - In dev it watches `syncDirs` and copies changed files into `public/`, then sends one coalesced `full-reload` (250 ms window, `.map` files ride along with their source file).
 - `allowDestinationFallback` keeps the existing copy when the source vanishes mid-copy — `@tabler/core` cleaning `dist/` while `turbo dev` starts the dependents.
 
+The sync itself is the exported `syncPublicDir({ publicDir, copies }, logger)`: it returns the copied, removed and unchanged counts and needs no Astro. Change its rules together with a case in `.build/tests/copy-assets.test.ts`, which runs it against a temporary directory.
+
 **Rule for watchers:** `copy-assets` is the only writer of `public/`. It removes every file it does not know at startup, and that cleanup can race a watcher that writes there directly — that was the `ENOENT` in #3006. Every watcher (preview's and docs' `watch:css`) writes into `tmp-assets/css`, and `copy-assets` syncs it into `public/` via `syncDirs`. Do the same for anything new.
 
 ## 3. Ordering
@@ -49,9 +51,11 @@ Do not undo these; each has a comment at the site:
 
 - **Build output must not be an Astro output dir.** `preview/.build/vite.config.mts` writes to `tmp-assets/js`, not inside `dist/`: `astro build` copies `public/` into `dist/`, so an `outDir` under `dist/` gets re-seeded and re-copied, growing without bound across builds.
 - **No leading-dot output path.** terser's CLI `--source-map` parser rejects a path segment starting with a dot (`.build/out/…`) with a bogus "not a supported option".
-- **One write per output file.** `build-css.ts` runs sass + postcss + cssnano in-process so each file is written once, fully processed; it also skips writes when the content is unchanged, to keep watchers quiet. Do not reintroduce a step that rewrites a finished file in place — that is what shifted every source-map mapping when the banner was added afterwards (#2766).
+- **One write per output file.** `stylesheet-pipeline.ts` runs sass + postcss + cssnano in-process and returns every variant in memory; `build-css.ts`, its CLI, writes each file once, fully processed, and skips writes when the content is unchanged, to keep watchers quiet. The checks and the scss tests call `buildStylesheet()` from the same module, so a test can assert on the rtl or minified css of a short fixture. Do not reintroduce a step that rewrites a finished file in place — that is what shifted every source-map mapping when the banner was added afterwards (#2766).
 - **Two environment variables, two questions.** `NODE_ENV` answers "dev server or build?" — Vite forces it to `production` for every build, including branch previews, so it can only pick unminified assets and the dev favicon. `VERCEL_ENV` answers "which deployment?" — `production` on the main hosts, `preview` on branch deploys, unset locally — and is the only value that may open `robots.txt` or anything else that must stay off on a preview. Checking `NODE_ENV === 'preview'` is never true anywhere. Both are in `globalEnv` in `turbo.json`; a new variable read by a build must be added there or the cache ignores it.
 - **Vendor copies are not pages.** `preview`'s `prettify-html` integration formats built HTML on `astro:build:done` but excludes `dist/preview/` and `dist/dist/`, which are asset copies and contain third-party HTML that breaks the parser.
+- **Formatting is skipped on branch previews.** `prettify-html` is about a third of the preview build, so it is left out when `VERCEL_ENV === 'preview'`. Local builds, CI, the release package and the production site still format every page — do not rely on formatted HTML in anything that runs on a branch deploy.
+- **Docs needs preview's assets, not its pages.** `@tabler/docs#build` depends on `@tabler/core#build` and `@tabler/preview#assets` (the `tmp-assets/` css), not on `@tabler/preview#build`, so a docs deploy never builds the 150+ demo pages. `@tabler/preview#build` depends on the same `assets` task and only re-runs `css`, which writes nothing when the output is unchanged — it must not delete `tmp-assets/`, because the docs build may be copying from it at the same moment.
 
 ## 5. Diagnosing
 
@@ -77,6 +81,7 @@ Read the dev server's own log first: `copy-assets` logs `public/ synced from wor
 ## 7. Checklist
 
 - [ ] Nothing writes into `public/` except `copy-assets`
+- [ ] `pnpm run test:build` passes after a change to `.build/baseline.ts`, `.build/class-reference.ts`, `syncPublicDir` or `core/bundles.json`
 - [ ] New generated output lands in `tmp-assets/`, and is listed in the package's `copies` (and `syncDirs` when it changes during dev)
 - [ ] Cross-package ordering added to `turbo.json` if a new dependency appeared
 - [ ] Dev and clean build both verified, build run twice with stable output size

@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type OtpInputType = 'numeric' | 'alphanumeric' | 'alpha'
 
@@ -42,7 +43,7 @@ const CLASS_NAME_SLOT_FILLED = 'otp-slot-filled'
 const CLASS_NAME_SLOT_ACTIVE = 'otp-slot-active'
 const CLASS_NAME_SEPARATOR = 'otp-separator'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="otp"], [data-tblr-toggle="otp"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'otp')
 const SELECTOR_INPUT = 'input'
 
 // Keeps the active-slot highlight in sync with the caret as it moves without typing
@@ -101,9 +102,14 @@ class OtpInput extends BaseComponent {
   _pointerActive = false
   _pointerIndex = 0
   _composedValue: string | null = null
+  // Edits are written by code, so the browser fires no `input` or `change` of
+  // its own: the plugin fires them on the field, and must not handle its own
+  // `input` again.
+  _dispatching = false
+  _valueAtFocus: string | null = null
 
   _onInput = (event: Event): void => {
-    if ((event as InputEvent).isComposing) {
+    if (this._dispatching || (event as InputEvent).isComposing) {
       return
     }
 
@@ -125,8 +131,19 @@ class OtpInput extends BaseComponent {
     document.addEventListener('selectionchange', this._onSelectionChange)
     this._handleFocus()
   }
+  _onChange = (): void => {
+    // A `change` the browser fired itself already covers the value so far
+    if (!this._dispatching) {
+      this._valueAtFocus = this._input.value
+    }
+  }
   _onBlur = (): void => {
     document.removeEventListener('selectionchange', this._onSelectionChange)
+    if (this._valueAtFocus !== null && this._valueAtFocus !== this._input.value) {
+      this._dispatchNative('change')
+    }
+
+    this._valueAtFocus = null
   }
   _onPointerDown = (event: Event): void => this._handlePointerDown(event as PointerEvent)
   _onPointerEnd = (): void => {
@@ -210,6 +227,7 @@ class OtpInput extends BaseComponent {
     this._input.removeEventListener('beforeinput', this._onBeforeInput)
     this._input.removeEventListener('paste', this._onPaste)
     this._input.removeEventListener('focus', this._onFocus)
+    this._input.removeEventListener('change', this._onChange)
     this._input.removeEventListener('blur', this._onBlur)
     this._input.removeEventListener('pointerdown', this._onPointerDown)
     this._input.removeEventListener('compositionend', this._onCompositionEnd)
@@ -309,6 +327,7 @@ class OtpInput extends BaseComponent {
     this._input.addEventListener('beforeinput', this._onBeforeInput)
     this._input.addEventListener('paste', this._onPaste)
     this._input.addEventListener('focus', this._onFocus)
+    this._input.addEventListener('change', this._onChange)
     this._input.addEventListener('blur', this._onBlur)
     this._input.addEventListener('pointerdown', this._onPointerDown)
     this._input.addEventListener('compositionend', this._onCompositionEnd)
@@ -326,6 +345,8 @@ class OtpInput extends BaseComponent {
   }
 
   _handleFocus(): void {
+    this._valueAtFocus = this._input.value
+
     if (this._pointerActive) {
       // Wait for focus to settle before moving the caret, or iOS raises then
       // immediately dismisses the on-screen keyboard.
@@ -370,14 +391,21 @@ class OtpInput extends BaseComponent {
       return
     }
 
-    const start = Math.min(this._input.selectionStart ?? 0, this._length - 1)
-    const end = this._input.selectionEnd ?? start
-    const chars = [...this._input.value]
-    chars.splice(start, Math.max(end - start, clean.length), ...clean)
-    this._input.value = chars.join('').slice(0, this._length)
+    const before = this._input.value
+
+    if (clean.length >= this._length) {
+      // A whole code replaces the value, wherever the caret is
+      this._input.value = clean.slice(0, this._length).join('')
+    } else {
+      const start = Math.min(this._input.selectionStart ?? 0, this._length - 1)
+      const end = this._input.selectionEnd ?? start
+      const chars = [...this._input.value]
+      chars.splice(start, Math.max(end - start, clean.length), ...clean)
+      this._input.value = chars.join('').slice(0, this._length)
+    }
 
     this._selectSlot(this._firstEmptyIndex())
-    this._afterValueChange()
+    this._afterValueChange(before, true)
   }
 
   // Intercepts single-character typing, Backspace and Delete so each slot is
@@ -402,7 +430,7 @@ class OtpInput extends BaseComponent {
       this._input.value = chars.join('').slice(0, this._length)
 
       this._selectSlot(index + 1)
-      this._afterValueChange()
+      this._afterValueChange(undefined, true)
       return
     }
 
@@ -425,7 +453,7 @@ class OtpInput extends BaseComponent {
         this._selectSlot(start - 1)
       }
 
-      this._afterValueChange(before)
+      this._afterValueChange(before, true)
       return
     }
 
@@ -447,7 +475,7 @@ class OtpInput extends BaseComponent {
       }
 
       this._selectSlot(start)
-      this._afterValueChange(before)
+      this._afterValueChange(before, true)
     }
   }
 
@@ -494,15 +522,30 @@ class OtpInput extends BaseComponent {
 
   // `before` is the value ahead of the edit: a Backspace in the first slot or
   // a Delete past the last one changes nothing and fires no event.
-  _afterValueChange(before?: string): void {
+  // `native` marks a value the plugin wrote in place of the browser, which then
+  // owes the field its `input` event
+  _afterValueChange(before?: string, native = false): void {
     this._render()
 
     if (before !== undefined && before === this._input.value) {
       return
     }
 
+    if (native) {
+      this._dispatchNative('input')
+    }
+
     EventHandler.trigger(this._element, EVENT_INPUT, { value: this._input.value })
     this._checkComplete()
+  }
+
+  _dispatchNative(type: 'input' | 'change'): void {
+    this._dispatching = true
+    try {
+      this._input.dispatchEvent(new Event(type, { bubbles: true }))
+    } finally {
+      this._dispatching = false
+    }
   }
 
   _firstEmptyIndex(): number {
@@ -556,3 +599,4 @@ registerPlugin(OtpInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end otp-init
 
 export default OtpInput
+export type { ComponentConfig as OtpInputConfig, ComponentConfigInput as OtpInputConfigInput }

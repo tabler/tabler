@@ -22,21 +22,17 @@ const churn = crmDashboard.churn_risk
   </div>
 
   <ListGroup flush>
-    {
-      churn.items.map((item) => (
-        <ListGroupItem>
-          <div class="row align-items-center g-2">
-            <div class="col">
-              <div class="fw-medium">{item.company}</div>
-              <div class="small text-secondary">Last contact: {item.last_contact}</div>
-            </div>
-            <div class="col-auto">
-              <span class={`badge bg-${item.level_color}-lt`}>{item.level}</span>
-            </div>
-            <div class="col-auto fw-semibold">{item.amount}</div>
-          </div>
-        </ListGroupItem>
-      ))
-    }
+    {churn.items.map((item) => <ListGroupItem>
+      <div class="row align-items-center g-2">
+        <div class="col">
+          <div class="fw-medium">{item.company}</div>
+          <div class="small text-secondary">Last contact: {item.last_contact}</div>
+        </div>
+        <div class="col-auto">
+          <span class={`badge bg-${item.level_color}-lt`}>{item.level}</span>
+        </div>
+        <div class="col-auto fw-semibold">{item.amount}</div>
+      </div>
+    </ListGroupItem>)}
   </ListGroup>
 </div>

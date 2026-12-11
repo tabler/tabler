@@ -6,7 +6,7 @@ related: [/ui/getting-started/customize, /ui/plugins/theme-base-colors]
 ---
 
 import Code from '@components/Code.astro';
-import { cdnThemeJsTag } from '@lib/cdn-snippets.ts';
+import { cdnThemeJsTag } from '@shared/lib/cdn-snippets.ts';
 
 ## Overview
 
@@ -171,6 +171,8 @@ window.localStorage.removeItem('tabler-theme')
 `.color-scheme-light`, `.color-scheme-dark`, and `.color-scheme-auto` set the CSS `color-scheme` of a single element. `auto` means `light dark`, so the element follows the operating system setting.
 
 Use them for an element that needs a different scheme than the page, for example an `<iframe>` with a third-party page that has no dark mode, or a native control such as a date input.
+
+An `<iframe>` uses `light dark` by default, so the embedded page follows the operating system setting, not `data-bs-theme`. If that page has no background of its own, its dark text can be hard to read on a dark page. Add `.bg-white` to the `<iframe>` in that case.
 
 ```html
 <iframe class="color-scheme-light" src="https://example.com"></iframe>

@@ -55,7 +55,7 @@ const deliveries = [
 ]
 ---
 
-<DefaultLayout title="Shopping cart" pageMenu="extra.cart" description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
+<DefaultLayout title="Shopping cart" description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
   <div class="row row-cards">
     <div class="col-lg-8">
       <Card>
@@ -66,31 +66,25 @@ const deliveries = [
           </div>
         </CardHeader>
         <ListGroup class="card-list-group">
-          {
-            lines.map((line) => (
-              <ListGroupItem>
-                <div class="row g-3 align-items-center">
-                  <div class="col-auto">
-                    <Avatar src={staticPath(`products/${line.image}`)} size="lg" shape="square" />
-                  </div>
-                  <div class="col">
-                    <div class="fw-medium">{line.name}</div>
-                    <div class="text-secondary">
-                      {line.variant} · {money(line.price)} each
-                    </div>
-                    {line.quantity >= line.stock && <Badge text="Last items in stock" color="orange" light class="mt-1" />}
-                  </div>
-                  <div class="col-12 col-sm-auto d-flex align-items-center gap-3">
-                    <NumberInput value={line.quantity} min={1} max={line.stock} ariaLabel={`Quantity of ${line.name}`} />
-                    <div class="fw-medium text-nowrap text-end ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
-                    <button type="button" class="btn btn-action" aria-label={`Remove ${line.name}`}>
-                      <Icon name="trash" />
-                    </button>
-                  </div>
-                </div>
-              </ListGroupItem>
-            ))
-          }
+          {lines.map((line) => <ListGroupItem>
+            <div class="row g-3 align-items-center">
+              <div class="col-auto">
+                <Avatar src={staticPath(`products/${line.image}`)} size="lg" shape="square" />
+              </div>
+              <div class="col">
+                <div class="fw-medium">{line.name}</div>
+                <div class="text-secondary">{line.variant} · {money(line.price)} each</div>
+                {line.quantity >= line.stock && <Badge text="Last items in stock" color="orange" light class="mt-1" />}
+              </div>
+              <div class="col-12 col-sm-auto d-flex align-items-center gap-3">
+                <NumberInput value={line.quantity} min={1} max={line.stock} ariaLabel={`Quantity of ${line.name}`} />
+                <div class="fw-medium text-nowrap text-end ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
+                <button type="button" class="btn btn-action" aria-label={`Remove ${line.name}`}>
+                  <Icon name="trash" />
+                </button>
+              </div>
+            </div>
+          </ListGroupItem>)}
         </ListGroup>
         <CardFooter class="d-flex align-items-center">
           <a href="./search-results.html" class="d-inline-flex align-items-center gap-1">
@@ -123,23 +117,19 @@ const deliveries = [
         <CardBody>
           <div class="form-label">Delivery</div>
           <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-            {
-              deliveries.map((delivery) => (
-                <label class="form-selectgroup-item flex-fill">
-                  <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
-                  <div class="form-selectgroup-label d-flex align-items-center p-3">
-                    <div class="me-3">
-                      <span class="form-selectgroup-check" />
-                    </div>
-                    <div class="form-selectgroup-label-content">
-                      <span class="form-selectgroup-title strong">{delivery.title}</span>
-                      <span class="d-block text-secondary">{delivery.description}</span>
-                    </div>
-                    <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : money(delivery.price)}</div>
-                  </div>
-                </label>
-              ))
-            }
+            {deliveries.map((delivery) => <label class="form-selectgroup-item flex-fill">
+              <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
+              <div class="form-selectgroup-label d-flex align-items-center p-3">
+                <div class="me-3">
+                  <span class="form-selectgroup-check" />
+                </div>
+                <div class="form-selectgroup-label-content">
+                  <span class="form-selectgroup-title strong">{delivery.title}</span>
+                  <span class="d-block text-secondary">{delivery.description}</span>
+                </div>
+                <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : money(delivery.price)}</div>
+              </div>
+            </label>)}
           </div>
         </CardBody>
         <CardBody>
@@ -163,7 +153,9 @@ const deliveries = [
         <CardBody>
           <Button text="Proceed to checkout" color="primary" class="w-100 mb-3" />
           <div class="d-flex align-items-center justify-content-center gap-2">
-            {providers.map((provider) => <Payment payment={provider} size="sm" />)}
+            {providers.map((provider) => (
+              <Payment payment={provider} size="sm" />
+            ))}
           </div>
           <div class="text-secondary text-center mt-3 d-flex align-items-center justify-content-center gap-1">
             <Icon name="lock" size="sm" />

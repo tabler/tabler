@@ -2,14 +2,19 @@
 name: mr-description
 description: >-
   Drafts a merge request (MR) or pull request title and body in simple English
-  from the current branch versus origin/v2-dev (Tabler). Use when the
-  user asks for an MR/PR description, GitLab merge request text, or a branch
-  summary for reviewers.
+  from the current branch versus origin/v2-dev (Tabler). Use this skill for every
+  PR or MR description in this repo — when the user asks for an MR/PR
+  description, GitLab merge request text or a branch summary for reviewers,
+  and also on your own before every `gh pr create` and every rewrite of a PR
+  body (`gh pr edit --body`, `gh api` PATCH). Never hand-write the title or
+  body instead.
 metadata:
   internal: true
 ---
 
 # MR / PR description from branch
+
+**Required.** Every PR or MR title and body in this repo goes through this skill, including the ones you open yourself at the end of a task and the ones you rewrite later. A body written by hand misses the parts reviewers rely on, most often the Vercel preview links (§2) for a visual change. When you only add to an existing body (a screenshot, a note), still check it against the structure in §4 and fill what is missing.
 
 Produce a **short title** and a **markdown body**, each in its own fenced **`markdown`** block, ready to paste into GitLab (MR) or GitHub (PR). Ground everything in **actual git output** from this repo—not guesses.
 

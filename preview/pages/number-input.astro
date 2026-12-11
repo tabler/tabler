@@ -16,7 +16,7 @@ const cart = [
 ]
 ---
 
-<DefaultLayout title="Number input" pageMenu="base.number-input" description="A number input is a field with a decrease and an increase button, for a quantity or any value changed in fixed steps.">
+<DefaultLayout title="Number input" description="A number input is a field with a decrease and an increase button, for a quantity or any value changed in fixed steps.">
   <DocsLink slot="page-header-actions" path="/ui/forms/number-input" />
 
   <div class="row row-cards">
@@ -170,25 +170,21 @@ const cart = [
                 </tr>
               </thead>
               <tbody>
-                {
-                  cart.map((item) => (
-                    <tr>
-                      <td>
-                        <div>{item.name}</div>
-                        <div class="text-secondary">{item.code}</div>
-                      </td>
-                      <td class="text-nowrap">${item.price}</td>
-                      <td>
-                        <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
-                      </td>
-                      <td>
-                        <button type="button" class="btn btn-action" aria-label={`Remove ${item.name}`}>
-                          <Icon name="trash" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                }
+                {cart.map((item) => <tr>
+                  <td>
+                    <div>{item.name}</div>
+                    <div class="text-secondary">{item.code}</div>
+                  </td>
+                  <td class="text-nowrap">${item.price}</td>
+                  <td>
+                    <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-action" aria-label={`Remove ${item.name}`}>
+                      <Icon name="trash" />
+                    </button>
+                  </td>
+                </tr>)}
               </tbody>
             </table>
           </div>

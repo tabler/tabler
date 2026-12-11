@@ -38,43 +38,29 @@ const wrapLabel = Boolean(label && !htmlFor && associate)
 ---
 
 <div class:list={[className, invalid && 'has-validation']}>
-  {
-    label && htmlFor && (
-      <label class:list={['form-label', required && 'required', labelClass]} for={htmlFor}>
+  {label && htmlFor && <label class:list={['form-label', required && 'required', labelClass]} for={htmlFor}>
+    {label}
+    {required && <span class="visually-hidden"> (required)</span>}
+    {description && <span class="form-label-description">{description}</span>}
+  </label>}
+  {label && !htmlFor && !associate && <div class:list={['form-label', required && 'required', labelClass]}>
+    {label}
+    {description && <span class="form-label-description">{description}</span>}
+  </div>}
+  {wrapLabel ? (
+    <label class="d-block">
+      <span class:list={['form-label', required && 'required', labelClass]}>
         {label}
         {required && <span class="visually-hidden"> (required)</span>}
         {description && <span class="form-label-description">{description}</span>}
-      </label>
-    )
-  }
-  {
-    label && !htmlFor && !associate && (
-      <div class:list={['form-label', required && 'required', labelClass]}>
-        {label}
-        {description && <span class="form-label-description">{description}</span>}
-      </div>
-    )
-  }
-  {
-    wrapLabel ? (
-      <label class="d-block">
-        <span class:list={['form-label', required && 'required', labelClass]}>
-          {label}
-          {required && <span class="visually-hidden"> (required)</span>}
-          {description && <span class="form-label-description">{description}</span>}
-        </span>
-        <slot />
-      </label>
-    ) : (
+      </span>
       <slot />
-    )
-  }
-  {
-    error && (
-      <div class="invalid-feedback d-block" id={errorId} role="alert">
-        {error}
-      </div>
-    )
-  }
+    </label>
+  ) : (
+    <slot />
+  )}
+  {error && <div class="invalid-feedback d-block" id={errorId} role="alert">
+    {error}
+  </div>}
   {hint && <FormText id={hintId}>{hint}</FormText>}
 </div>

@@ -39,7 +39,7 @@ Docs pages do not choose a layout — `docs/pages/[...slug].astro` renders the c
 | `pageHeader` | header title when it differs from `title`; `pageHeader={false}` removes the header |
 | `pretitle` | small line above the title (`page-pretitle`) |
 | `description` | line under the title *and* `<meta name="description">` |
-| `pageMenu` | menu entry to highlight, e.g. `base.badges` — must match a key in `shared/data/menu.json` |
+| `pageMenu` | override for the highlighted menu entry, e.g. `extra.settings`. Leave it out: the entry with the page's url in `shared/data/menu.json` is highlighted by itself |
 | `pageLibs` | third-party libs to load, keyed into `core/libs.json` (`['apexcharts']`) |
 | `pageHeaderFile` | swaps the title block for a prebuilt header (`"profile"`, `"uptime"`) |
 
@@ -86,13 +86,13 @@ If a page contains `<div class="page-header">`, `<h2 class="page-title">`, `page
 - Every prop gets a doc comment naming the class or front-matter key it maps to — follow the existing style in `DefaultLayout`.
 - Booleans default to off; content props are optional with a sensible fallback.
 - Keep `<!-- BEGIN … -->` / `<!-- END … -->` markers around structural blocks: users copy the rendered HTML.
-- Pass `pageLibs` through to `BaseLayout` so pages using the new layout can still load plugins.
+- Pass `pageLibs` through to `BaseLayout` so pages using the new layout can still load plugins. A layout with its own `<head>` gets the urls from `resolvePageLibs()` in `shared/lib/page-libs.ts`; do not read `core/libs.json` in the layout.
 - Changing a shared layout touches every page that uses it — prove it with the `html-diff` skill.
 
 ## 7. Checklist
 
 - [ ] Layout chosen from the table, not `BaseLayout` plus hand-written chrome
-- [ ] `title`, `description`, `pageMenu` set; no `pageHeader` repeating `title`
+- [ ] `title`, `description` set; no `pageHeader` repeating `title`; the page is in `shared/data/menu.json`
 - [ ] Chrome via named flags, `bodyClass` only for `layout-boxed` / `layout-fluid`
 - [ ] Header extras in the `page-header-actions` slot
 - [ ] `pageLibs` listed for every plugin the page initialises

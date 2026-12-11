@@ -15,7 +15,7 @@ const patternOpacities = ['lighter', 'light', 'dark', 'darker'] as const
 const patterns = ['diagonal', 'diagonal-2', 'dots', 'rectangles', 'lines', 'lines-vertical', 'grid', 'grid-diagonal', 'blueprint', 'circles', 'diagonal-stripes', 'diagonal-stripes-2', 'zigzag', 'vertical-stripes', 'horizontal-stripes'] as const
 ---
 
-<DefaultLayout title="Patterns" pageMenu="base.patterns" description="Background patterns you can apply to any element with a utility class.">
+<DefaultLayout title="Patterns" description="Background patterns you can apply to any element with a utility class.">
   <DocsLink slot="page-header-actions" path="/ui/utilities/background-patterns" />
 
   <div class="row row-cards">
@@ -25,14 +25,10 @@ const patterns = ['diagonal', 'diagonal-2', 'dots', 'rectangles', 'lines', 'line
           <CardTitle>Pattern types</CardTitle>
           <CardSubtitle>Apply a repeating background pattern to any element with a single utility class.</CardSubtitle>
           <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-6 g-3">
-            {
-              patterns.map((pattern) => (
-                <div class="col">
-                  <BackgroundPattern pattern={pattern} class="border rounded mb-3 ratio ratio-21x9" />
-                  <code>.bg-pattern-{pattern}</code>
-                </div>
-              ))
-            }
+            {patterns.map((pattern) => <div class="col">
+              <BackgroundPattern pattern={pattern} class="border rounded mb-3 ratio ratio-21x9" />
+              <code>.bg-pattern-{pattern}</code>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -43,14 +39,10 @@ const patterns = ['diagonal', 'diagonal-2', 'dots', 'rectangles', 'lines', 'line
           <CardTitle>Pattern colors</CardTitle>
           <CardSubtitle>Tint the pattern with any theme color from the palette.</CardSubtitle>
           <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-6 g-3">
-            {
-              patternColors.map((color) => (
-                <div class="col">
-                  <BackgroundPattern pattern="rectangles" color={color} class="border rounded mb-3 ratio ratio-21x9" />
-                  <code>.bg-pattern-{color}</code>
-                </div>
-              ))
-            }
+            {patternColors.map((color) => <div class="col">
+              <BackgroundPattern pattern="rectangles" color={color} class="border rounded mb-3 ratio ratio-21x9" />
+              <code>.bg-pattern-{color}</code>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -61,14 +53,10 @@ const patterns = ['diagonal', 'diagonal-2', 'dots', 'rectangles', 'lines', 'line
           <CardTitle>Pattern sizes</CardTitle>
           <CardSubtitle>Scale the pattern from <code>bg-pattern-sm</code> to <code>bg-pattern-xl</code>.</CardSubtitle>
           <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-6 g-3">
-            {
-              patternSizes.map((size) => (
-                <div class="col">
-                  <BackgroundPattern pattern="diagonal" size={size} class="border rounded mb-3 ratio ratio-21x9" />
-                  <code>.bg-pattern-{size}</code>
-                </div>
-              ))
-            }
+            {patternSizes.map((size) => <div class="col">
+              <BackgroundPattern pattern="diagonal" size={size} class="border rounded mb-3 ratio ratio-21x9" />
+              <code>.bg-pattern-{size}</code>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -79,14 +67,10 @@ const patterns = ['diagonal', 'diagonal-2', 'dots', 'rectangles', 'lines', 'line
           <CardTitle>Pattern opacity</CardTitle>
           <CardSubtitle>Scale the pattern strength with the <code>bg-pattern-opacity-*</code> utilities.</CardSubtitle>
           <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-6 g-3">
-            {
-              patternOpacities.map((opacity) => (
-                <div class="col">
-                  <BackgroundPattern pattern="transparent" color="primary" class={`border rounded mb-3 ratio ratio-21x9 bg-pattern-opacity-${opacity}`} />
-                  <code>.bg-pattern-opacity-{opacity}</code>
-                </div>
-              ))
-            }
+            {patternOpacities.map((opacity) => <div class="col">
+              <BackgroundPattern pattern="transparent" color="primary" class={`border rounded mb-3 ratio ratio-21x9 bg-pattern-opacity-${opacity}`} />
+              <code>.bg-pattern-opacity-{opacity}</code>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -119,16 +103,12 @@ const patterns = ['diagonal', 'diagonal-2', 'dots', 'rectangles', 'lines', 'line
     </div>
     <div class="col-12 col-lg-6">
       <Card class="bg-pattern-diagonal">
-        <CardBody>
-          Card with <code>.bg-pattern-diagonal</code>.
-        </CardBody>
+        <CardBody> Card with <code>.bg-pattern-diagonal</code>. </CardBody>
       </Card>
     </div>
     <div class="col-12 col-lg-6">
       <Card class="bg-pattern-grid bg-pattern-primary bg-pattern-opacity-light">
-        <CardBody>
-          Card with a primary grid and <code>.bg-pattern-opacity-light</code>.
-        </CardBody>
+        <CardBody> Card with a primary grid and <code>.bg-pattern-opacity-light</code>. </CardBody>
       </Card>
     </div>
   </div>

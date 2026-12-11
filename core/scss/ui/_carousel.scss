@@ -86,3 +86,48 @@
   height: 90%;
   background: linear-gradient(0deg, color-transparent(var(--dark), 0.9), color-transparent(var(--dark), 0));
 }
+
+.carousel-control-play-pause {
+  position: absolute;
+  inset-inline-end: $carousel-control-play-pause-spacer;
+  bottom: $carousel-control-play-pause-spacer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $carousel-control-play-pause-size;
+  height: $carousel-control-play-pause-size;
+  padding: 0;
+  color: $carousel-control-color;
+  background: color-transparent(var(--black), 0.5);
+  filter: var(--carousel-control-icon-filter);
+  border: 0;
+  @include border-radius(var(--border-radius));
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.carousel-control-pause-icon,
+.carousel-control-play-icon {
+  display: inline-block;
+  width: $carousel-control-play-pause-icon-size;
+  height: $carousel-control-play-pause-icon-size;
+  background-color: currentColor;
+  @include mask-icon($size: 100% 100%, $position: 50%);
+}
+
+.carousel-control-pause-icon {
+  mask-image: escape-svg($carousel-control-pause-icon-bg);
+}
+
+.carousel-control-play-icon {
+  mask-image: escape-svg($carousel-control-play-icon-bg);
+}
+
+.carousel-control-play-pause:not(.paused) .carousel-control-play-icon,
+.carousel-control-play-pause.paused .carousel-control-pause-icon {
+  display: none;
+}

@@ -43,29 +43,21 @@ const unreadCount = groups.flatMap((group) => group.items).filter((item) => item
   </div>
   <div class="scrollable" style={`max-height: ${height}`}>
     <ListGroup flush hoverable>
-      {
-        groups.map((group) => (
-          <Fragment>
-            <ListGroupHeader class="sticky-top bg-surface-secondary">{group.title}</ListGroupHeader>
-            {group.items.map((item) => {
-              const person = item.person ? personById(item.person) : undefined
-              return (
-                <ListGroupItem>
-                  <Avatar slot="media" size="sm" person={person} icon={item.icon} color={item.color} />
-                  <a href="#" class:list={['list-group-item-title stretched-link', item.unread ? 'text-reset' : 'text-secondary']}>
-                    <strong>{person?.full_name ?? item.actor}</strong> {item.action}
-                  </a>
-                  <div class="list-group-item-description">{item.description}</div>
-                  <div slot="meta" class="d-flex align-items-center gap-2 small">
-                    {item.time}
-                    {item.unread ? <StatusDot color="primary" ariaLabel="Unread" /> : <StatusDot class="invisible" ariaLabel="Read" />}
-                  </div>
-                </ListGroupItem>
-              )
-            })}
-          </Fragment>
-        ))
-      }
+      {groups.map((group) => <Fragment>
+        <ListGroupHeader class="sticky-top bg-surface-secondary">{group.title}</ListGroupHeader>
+        {group.items.map((item) => {
+          const person = item.person ? personById(item.person) : undefined
+          return <ListGroupItem>
+            <Avatar slot="media" size="sm" person={person} icon={item.icon} color={item.color} />
+            <a href="#" class:list={['list-group-item-title stretched-link', item.unread ? 'text-reset' : 'text-secondary']}> <strong>{person?.full_name ?? item.actor}</strong> {item.action} </a>
+            <div class="list-group-item-description">{item.description}</div>
+            <div slot="meta" class="d-flex align-items-center gap-2 small">
+              {item.time}
+              {item.unread ? <StatusDot color="primary" ariaLabel="Unread" /> : <StatusDot class="invisible" ariaLabel="Read" />}
+            </div>
+          </ListGroupItem>
+        })}
+      </Fragment>)}
     </ListGroup>
   </div>
   <a href="#" class="card-footer text-center">View all notifications</a>

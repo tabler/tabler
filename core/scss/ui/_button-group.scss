@@ -4,6 +4,14 @@
 .btn-group-vertical {
   box-shadow: var(--btn-group-box-shadow);
 
+  // The group draws the drop shadow: its buttons drop their own, which doubled it
+  // under the group, and keep the inset edges of the filled variants. Zero-size,
+  // not `none`, so the shadow lists of those variants stay valid.
+  > .btn {
+    --btn-active-scale: 1;
+    --shadow-input: 0 0 0 #000;
+  }
+
   > .btn-check:checked + .btn,
   > .btn:active,
   > .btn.active {

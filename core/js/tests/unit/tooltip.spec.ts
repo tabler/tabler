@@ -465,12 +465,12 @@ describe('Tooltip', () => {
       expect(tooltip._getTitle()).toBe('Tblr title')
     })
 
-    it('should prefer data-bs-original-title over data-tblr-original-title', () => {
+    it('should prefer data-tblr-original-title over data-bs-original-title', () => {
       fixtureEl.innerHTML = '<a href="#" data-bs-original-title="BS title" data-tblr-original-title="Tblr title">Trigger</a>'
       const el = fixtureEl.querySelector('a')!
       const tooltip = new Tooltip(el)
 
-      expect(tooltip._getTitle()).toBe('BS title')
+      expect(tooltip._getTitle()).toBe('Tblr title')
     })
 
     it('should resolve function title', () => {

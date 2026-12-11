@@ -30,3 +30,7 @@ jobs:
       # turbo directly: `pnpm run build` also zips the package, which only the release needs
       - name: Build
         run: pnpm exec turbo build
+
+      # The entry points of the `exports` map resolve and point at files that exist
+      - name: Check the package entry points
+        run: pnpm --filter @tabler/core test:exports

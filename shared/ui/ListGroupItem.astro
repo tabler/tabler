@@ -31,32 +31,24 @@ const hasSlots = Boolean(title || description || hasMedia || hasMeta || hasActio
 ---
 
 <Element class:list={['list-group-item', action && 'list-group-item-action', active && 'active', disabled && 'disabled', className]} aria-disabled={disabled ? 'true' : undefined} tabindex={Element === 'a' && disabled ? -1 : undefined} {...rest}>
-  {
-    hasSlots ? (
-      <>
-        {hasMedia && (
-          <div class="list-group-item-media">
-            <slot name="media" />
-          </div>
-        )}
-        <div class="list-group-item-content">
-          {title && <div class="list-group-item-title">{title}</div>}
-          {description && <div class="list-group-item-description">{description}</div>}
-          <slot />
-        </div>
-        {hasMeta && (
-          <div class="list-group-item-meta">
-            <slot name="meta" />
-          </div>
-        )}
-        {hasActions && (
-          <div class:list={['list-group-item-actions', showActions && 'show']}>
-            <slot name="actions" />
-          </div>
-        )}
-      </>
-    ) : (
-      <slot />
-    )
-  }
+  {hasSlots ? (
+    <>
+      {hasMedia && <div class="list-group-item-media">
+        <slot name="media" />
+      </div>}
+      <div class="list-group-item-content">
+        {title && <div class="list-group-item-title">{title}</div>}
+        {description && <div class="list-group-item-description">{description}</div>}
+        <slot />
+      </div>
+      {hasMeta && <div class="list-group-item-meta">
+        <slot name="meta" />
+      </div>}
+      {hasActions && <div class:list={['list-group-item-actions', showActions && 'show']}>
+        <slot name="actions" />
+      </div>}
+    </>
+  ) : (
+    <slot />
+  )}
 </Element>

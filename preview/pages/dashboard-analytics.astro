@@ -13,29 +13,29 @@ import TopList from '@components/cards/TopList.astro'
 type TopListItem = { label: string; value: number }
 
 const stats = [
-  { title: 'Total requests', value: '1.88M', change: 8.7, chart: 'analytics-requests-trend' },
-  { title: 'Total data transfer', value: '35.71 GB', change: 9.5, chart: 'analytics-transfer-trend' },
-  { title: 'Total visits', value: '46.23k', change: 14.7, chart: 'analytics-visits-trend' },
-  { title: 'Cache hit rate', value: '70.00%', change: 1.2, chart: 'analytics-cache-trend' },
-  { title: '5xx error rate', value: '0.02%', change: -84.6, chart: 'analytics-errors-trend' },
-  { title: 'Edge TTFB (p95)', value: '261 ms', change: 10.9, chart: 'analytics-ttfb-trend' },
+  { title: 'Requests', value: '1.9M', change: 9, chart: 'analytics-requests-trend' },
+  { title: 'Data transfer', value: '35.7 GB', change: 10, chart: 'analytics-transfer-trend' },
+  { title: 'Visits', value: '46,230', change: 15, chart: 'analytics-visits-trend' },
+  { title: 'Cache hit rate', value: '70%', change: 1, chart: 'analytics-cache-trend' },
+  { title: '5xx error rate', value: '0.02%', change: -85, inverted: true, chart: 'analytics-errors-trend' },
+  { title: 'Edge TTFB (p95)', value: '261 ms', change: 11, inverted: true, chart: 'analytics-ttfb-trend' },
 ]
 
 const groupBy = ['None', 'Host', 'Country', 'Status code', 'Cache status']
 
 const statusCodes = [
-  { name: '2xx', color: 'primary', value: '1.73M' },
-  { name: '3xx', color: 'yellow', value: '93.33k' },
-  { name: '4xx', color: 'orange', value: '49.36k' },
+  { name: '2xx', color: 'primary', value: '1.7M' },
+  { name: '3xx', color: 'yellow', value: '93,330' },
+  { name: '4xx', color: 'orange', value: '49,360' },
   { name: '5xx', color: 'red', value: '396' },
 ]
 
 const cacheStatus = [
-  { name: 'Hit', color: 'orange', value: '740.45k' },
-  { name: 'Revalidated', color: 'teal', value: '550.97k' },
-  { name: 'Dynamic', color: 'azure', value: '392.14k' },
-  { name: 'Miss', color: 'pink', value: '127.06k' },
-  { name: 'None', color: 'purple', value: '35.12k' },
+  { name: 'Hit', color: 'orange', value: '740,450' },
+  { name: 'Revalidated', color: 'teal', value: '550,970' },
+  { name: 'Dynamic', color: 'azure', value: '392,140' },
+  { name: 'Miss', color: 'pink', value: '127,060' },
+  { name: 'None', color: 'purple', value: '35,120' },
 ]
 
 const ttfb = [
@@ -178,27 +178,23 @@ const lists: Record<string, TopListItem[]> = {
 }
 ---
 
-<DefaultLayout title="Web Analytics" description="Traffic, caching and performance of your sites over the last 24 hours." pageMenu="dashboards.analytics" pageLibs={['apexcharts']}>
-  <div class="row row-cards">
-    {
-      stats.map((stat) => (
-        <div class="col-sm-6 col-lg-4 col-xl-2">
-          <Card>
-            <CardBody>
-              <Subheader as="h2">{stat.title}</Subheader>
-              <div class="d-flex align-items-baseline">
-                <div class="h2 mb-0 me-2">{stat.value}</div>
-                <Trending value={stat.change} />
-              </div>
-            </CardBody>
-            <Chart chartId={stat.chart} size="sm" class="rounded-bottom-3" label={`${stat.title} over the last 24 hours`} />
-          </Card>
-        </div>
-      ))
-    }
+<DefaultLayout title="Web Analytics" description="Traffic, caching and performance of your sites over the last 24 hours." pageLibs={['apexcharts']}>
+  <div class="row row-deck row-cards">
+    {stats.map((stat) => <div class="col-sm-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <Subheader>{stat.title}</Subheader>
+          <div class="d-flex align-items-baseline">
+            <div class="h1 mb-0 me-2">{stat.value}</div>
+            <Trending value={stat.change} inverted={stat.inverted} />
+          </div>
+        </CardBody>
+        <Chart chartId={stat.chart} size="sm" class="rounded-bottom-3" label={`${stat.title} over the last 24 hours`} />
+      </Card>
+    </div>)}
 
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Requests over time">
           <div class="card-actions d-flex align-items-center gap-2">
             <label for="requests-group-by" class="form-label mb-0 text-secondary">Group by</label>
@@ -208,15 +204,12 @@ const lists: Record<string, TopListItem[]> = {
           </div>
         </CardHeader>
         <CardBody>
-          <LegendList class="mb-3">
-            <Legend color="primary" text="Requests" value="1.88M" />
-          </LegendList>
           <Chart chartId="analytics-requests" height={15} label="Requests over time" />
         </CardBody>
       </Card>
     </div>
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Data transfer">
           <div class="card-actions d-flex align-items-center gap-2">
             <label for="transfer-group-by" class="form-label mb-0 text-secondary">Group by</label>
@@ -226,31 +219,32 @@ const lists: Record<string, TopListItem[]> = {
           </div>
         </CardHeader>
         <CardBody>
-          <LegendList class="mb-3">
-            <Legend color="primary" text="Data transfer" value="35.71 GB" />
-          </LegendList>
           <Chart chartId="analytics-transfer" height={15} label="Data transfer over time" />
         </CardBody>
       </Card>
     </div>
 
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Requests by status code" />
         <CardBody>
           <LegendList class="mb-3">
-            {statusCodes.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {statusCodes.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
           <Chart chartId="analytics-status-codes" height={15} label="Requests by status code" />
         </CardBody>
       </Card>
     </div>
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Requests by cache status" />
         <CardBody>
           <LegendList class="mb-3">
-            {cacheStatus.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {cacheStatus.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
           <Chart chartId="analytics-cache-status" height={15} label="Requests by cache status" />
         </CardBody>
@@ -258,28 +252,26 @@ const lists: Record<string, TopListItem[]> = {
     </div>
 
     <div class="col-lg-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader title="Edge TTFB percentiles" />
         <CardBody>
           <LegendList class="mb-3">
-            {ttfb.map((item) => <Legend color={item.color} text={item.name} value={item.value} unit="ms" />)}
+            {ttfb.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} unit="ms" />
+            ))}
           </LegendList>
           <Chart chartId="analytics-ttfb" height={15} label="Edge time to first byte percentiles" />
         </CardBody>
       </Card>
     </div>
     <div class="col-lg-6">
-      <TopList title="Top paths" items={lists['Top paths'] ?? []} class="h-100" />
+      <TopList title="Top paths" items={lists['Top paths'] ?? []} />
     </div>
 
-    {
-      Object.entries(lists)
-        .filter(([title]) => title !== 'Top paths')
-        .map(([title, items]) => (
-          <div class="col-lg-6">
-            <TopList title={title} items={items} class="h-100" />
-          </div>
-        ))
-    }
+    {Object.entries(lists)
+      .filter(([title]) => title !== 'Top paths')
+      .map(([title, items]) => <div class="col-lg-6">
+        <TopList title={title} items={items} />
+      </div>)}
   </div>
 </DefaultLayout>

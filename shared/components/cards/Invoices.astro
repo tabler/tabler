@@ -57,42 +57,34 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       </thead>
 
       <tbody>
-        {
-          invoices.slice(0, 8).map((invoice, index) => (
-            <tr>
-              <td>
-                <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select invoice 00${index + 1 + 1400}`} />
-              </td>
-              <td>
-                <span class="text-secondary">00{index + 1 + 1400}</span>
-              </td>
-              <td>
-                <a href="invoice.html" class="text-reset">
-                  {invoice.name}
-                </a>
-              </td>
-              <td>
-                <Flag flag={invoice.country as FlagCountry} size="xs" class="me-2" ariaLabel={countryNames[invoice.country] ?? invoice.country.toUpperCase()} />
-                {invoice.client}
-              </td>
-              <td>{invoice['vat-no']}</td>
-              <td>{invoice.date}</td>
-              <td>
-                <span class={`badge bg-${invoice.status} me-1`} /> {invoice['status-name']}
-              </td>
-              <td>{invoice.price}</td>
+        {invoices.slice(0, 8).map((invoice, index) => <tr>
+          <td>
+            <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select invoice 00${index + 1 + 1400}`} />
+          </td>
+          <td>
+            <span class="text-secondary">00{index + 1 + 1400}</span>
+          </td>
+          <td>
+            <a href="invoice.html" class="text-reset">
+              {invoice.name}
+            </a>
+          </td>
+          <td>
+            <Flag flag={invoice.country as FlagCountry} size="xs" class="me-2" ariaLabel={countryNames[invoice.country] ?? invoice.country.toUpperCase()} />
+            {invoice.client}
+          </td>
+          <td>{invoice['vat-no']}</td>
+          <td>{invoice.date}</td>
+          <td><span class={`badge bg-${invoice.status} me-1`} /> {invoice['status-name']}</td>
+          <td>{invoice.price}</td>
 
-              <td class="text-end">
-                <div class="dropdown">
-                  <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>
-                    Actions
-                  </button>
-                  <DropdownMenu right={true} />
-                </div>
-              </td>
-            </tr>
-          ))
-        }
+          <td class="text-end">
+            <div class="dropdown">
+              <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>Actions</button>
+              <DropdownMenu right={true} />
+            </div>
+          </td>
+        </tr>)}
       </tbody>
     </table>
   </div>

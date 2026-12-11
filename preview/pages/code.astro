@@ -18,7 +18,7 @@ const surfaces = [
 const alertColors = ['success', 'warning', 'danger', 'info'] as const
 ---
 
-<DefaultLayout title="Inline code" pageMenu="base.code" description="Inline code marks a class, a file name or a short command inside a sentence.">
+<DefaultLayout title="Inline code" description="Inline code marks a class, a file name or a short command inside a sentence.">
   <DocsLink slot="page-header-actions" path="/ui/base/typography" />
 
   <div class="row row-cards">
@@ -39,13 +39,7 @@ const alertColors = ['success', 'warning', 'danger', 'info'] as const
           <CardTitle>Text colors</CardTitle>
           <CardSubtitle>Inside a <code>.text-*</code> class the code follows the color of the text.</CardSubtitle>
           <div class="vstack gap-2">
-            {
-              textColors.map((color) => (
-                <div class={`text-${color}`}>
-                  Colored with <code>.text-{color}</code>
-                </div>
-              ))
-            }
+            {textColors.map((color) => <div class={`text-${color}`}>Colored with <code>.text-{color}</code></div>)}
           </div>
         </CardBody>
       </Card>
@@ -56,8 +50,12 @@ const alertColors = ['success', 'warning', 'danger', 'info'] as const
         <CardBody>
           <CardTitle>Links</CardTitle>
           <CardSubtitle>Code inside a link keeps the link color and its hover state.</CardSubtitle>
-          <p>Read the <a href="#">guide to <code>light-dark()</code> colors</a> before you change the palette.</p>
-          <p class="mb-0">The defaults live in <a href="#"><code>_variables.scss</code></a>.</p>
+          <p>
+            Read the <a href="#">guide to <code>light-dark()</code> colors</a> before you change the palette.
+          </p>
+          <p class="mb-0">
+            The defaults live in <a href="#"><code>_variables.scss</code></a>.
+          </p>
         </CardBody>
       </Card>
     </div>
@@ -68,13 +66,7 @@ const alertColors = ['success', 'warning', 'danger', 'info'] as const
           <CardTitle>Colored surfaces</CardTitle>
           <CardSubtitle>On a <code>.bg-*</code> surface the code stays readable.</CardSubtitle>
           <div class="vstack gap-2">
-            {
-              surfaces.map((surface) => (
-                <div class={`p-3 rounded ${surface.class}`}>
-                  Surface with <code>{surface.name}</code>
-                </div>
-              ))
-            }
+            {surfaces.map((surface) => <div class={`p-3 rounded ${surface.class}`}>Surface with <code>{surface.name}</code></div>)}
           </div>
         </CardBody>
       </Card>
@@ -86,7 +78,9 @@ const alertColors = ['success', 'warning', 'danger', 'info'] as const
           <CardTitle>Alerts</CardTitle>
           <CardSubtitle>Code in an alert message.</CardSubtitle>
           <div class="vstack gap-2">
-            {alertColors.map((color) => <Alert color={color} class="mb-0" description={`The <code>deploy.yml</code> job ended with status <code>${color}</code>.`} />)}
+            {alertColors.map((color) => (
+              <Alert color={color} class="mb-0" description={`The <code>deploy.yml</code> job ended with status <code>${color}</code>.`} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -102,7 +96,9 @@ const alertColors = ['success', 'warning', 'danger', 'info'] as const
             <div class="h3 mb-0">Heading with <code>.h3</code></div>
             <div>Body text with <code>code</code></div>
             <div class="small text-secondary">Small secondary text with <code>.small</code></div>
-            <div><strong>Bold text with <code>strong</code></strong></div>
+            <div>
+              <strong>Bold text with <code>strong</code></strong>
+            </div>
           </div>
         </CardBody>
       </Card>

@@ -53,7 +53,7 @@ const rows = [
 ]
 ---
 
-<DefaultLayout title="Form elements" pageMenu="form.elements" pageLibs={['vanilla-calendar-pro', 'tom-select']} cssPlugins={['flags', 'payments']}>
+<DefaultLayout title="Form elements" pageLibs={['vanilla-calendar-pro', 'tom-select']} cssPlugins={['flags', 'payments']}>
   <DocsLink slot="page-header-actions" path="/ui/forms/elements" />
   <div class="row row-cards">
     <div class="col-12">
@@ -206,15 +206,37 @@ const rows = [
             <CardBody>
               <CardTitle>Edit profile</CardTitle>
               <div class="row row-cards">
-                <div class="col-md-5"><FormGroup label="Company"><input type="text" class="form-control" disabled="" placeholder="Company" value="Creative Code Inc." /></FormGroup></div>
-                <div class="col-sm-6 col-md-3"><FormGroup label="Username"><input type="text" class="form-control" placeholder="Username" value="michael23" /></FormGroup></div>
-                <div class="col-sm-6 col-md-4"><FormGroup label="Email address"><input type="email" class="form-control" placeholder="Email" /></FormGroup></div>
-                <div class="col-sm-6 col-md-6"><FormGroup label="First name"><input type="text" class="form-control" placeholder="Company" value="Chet" /></FormGroup></div>
-                <div class="col-sm-6 col-md-6"><FormGroup label="Last name"><input type="text" class="form-control" placeholder="Last name" value="Faker" /></FormGroup></div>
-                <div class="col-md-12"><FormGroup label="Address"><input type="text" class="form-control" placeholder="Home address" value="Melbourne, Australia" /></FormGroup></div>
-                <div class="col-sm-6 col-md-4"><FormGroup label="City"><input type="text" class="form-control" placeholder="City" value="Melbourne" /></FormGroup></div>
-                <div class="col-sm-6 col-md-3"><FormGroup label="Postal code"><input type="text" class="form-control" placeholder="ZIP code" /></FormGroup></div>
-                <div class="col-md-5"><FormGroup label="Country"><select class="form-control form-select" aria-label="Country"><option value="">Germany</option></select></FormGroup></div>
+                <div class="col-md-5">
+                  <FormGroup label="Company"><input type="text" class="form-control" disabled="" placeholder="Company" value="Creative Code Inc." /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <FormGroup label="Username"><input type="text" class="form-control" placeholder="Username" value="michael23" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  <FormGroup label="Email address"><input type="email" class="form-control" placeholder="Email" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-6">
+                  <FormGroup label="First name"><input type="text" class="form-control" placeholder="Company" value="Chet" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-6">
+                  <FormGroup label="Last name"><input type="text" class="form-control" placeholder="Last name" value="Faker" /></FormGroup>
+                </div>
+                <div class="col-md-12">
+                  <FormGroup label="Address"><input type="text" class="form-control" placeholder="Home address" value="Melbourne, Australia" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  <FormGroup label="City"><input type="text" class="form-control" placeholder="City" value="Melbourne" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <FormGroup label="Postal code"><input type="text" class="form-control" placeholder="ZIP code" /></FormGroup>
+                </div>
+                <div class="col-md-5">
+                  <FormGroup label="Country"
+                    ><select class="form-control form-select" aria-label="Country">
+                      <option value="">Germany</option>
+                    </select></FormGroup
+                  >
+                </div>
                 <div class="col-md-12">
                   <FormGroup label="About me" class="mb-0">
                     <textarea rows="5" class="form-control" placeholder="Here can be your description">Oh so, your weak rhyme You doubt I'll bother, reading into it I'll probably won't, left to my own devices But that's the difference in our opinions.</textarea>
@@ -244,39 +266,36 @@ const rows = [
             <div class="table-responsive">
               <table class="table card-table">
                 <thead>
-                  <tr><th>Source</th><th>Property</th><th>Comparison</th><th>Target</th></tr>
+                  <tr>
+                    <th>Source</th>
+                    <th>Property</th>
+                    <th>Comparison</th>
+                    <th>Target</th>
+                  </tr>
                 </thead>
                 <tbody>
-                  {
-                    rows.map((row) => (
-                      <tr>
-                        <td>
-                          <select class="form-select" aria-label="Source">
-                            {sources.map(([v, l]) => (
-                              <option value={v} selected={v === row.source || undefined}>
-                                {l}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td>
-                          <input type="text" class="form-control" aria-label="Property" value={row.prop || undefined} />
-                        </td>
-                        <td>
-                          <select class="form-select" aria-label="Comparison">
-                            {comparisons.map(([v, l]) => (
-                              <option value={v} selected={v === row.comparison || undefined}>
-                                {l}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td>
-                          <input type="text" class="form-control" aria-label="Target" value={row.target} />
-                        </td>
-                      </tr>
-                    ))
-                  }
+                  {rows.map((row) => <tr>
+                    <td>
+                      <select class="form-select" aria-label="Source">
+                        {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
+                          {l}
+                        </option>)}
+                      </select>
+                    </td>
+                    <td>
+                      <input type="text" class="form-control" aria-label="Property" value={row.prop || undefined} />
+                    </td>
+                    <td>
+                      <select class="form-select" aria-label="Comparison">
+                        {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
+                          {l}
+                        </option>)}
+                      </select>
+                    </td>
+                    <td>
+                      <input type="text" class="form-control" aria-label="Target" value={row.target} />
+                    </td>
+                  </tr>)}
                 </tbody>
               </table>
             </div>

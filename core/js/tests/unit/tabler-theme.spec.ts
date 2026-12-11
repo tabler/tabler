@@ -13,6 +13,18 @@ async function runThemeScript(): Promise<void> {
 
 const attribute = (key: ThemeKey): string | null => document.documentElement.getAttribute(`data-bs-${key}`)
 
+// Site data blocked: every localStorage access throws
+const blockStorage = (): (() => void) => {
+  const original = Object.getOwnPropertyDescriptor(window, 'localStorage')!
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    get() {
+      throw new DOMException('blocked', 'SecurityError')
+    },
+  })
+  return () => Object.defineProperty(window, 'localStorage', original)
+}
+
 describe('tabler-theme', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -140,17 +152,6 @@ describe('tabler-theme', () => {
   })
 
   describe('robustness', () => {
-    const blockStorage = (): (() => void) => {
-      const original = Object.getOwnPropertyDescriptor(window, 'localStorage')!
-      Object.defineProperty(window, 'localStorage', {
-        configurable: true,
-        get() {
-          throw new DOMException('blocked', 'SecurityError')
-        },
-      })
-      return () => Object.defineProperty(window, 'localStorage', original)
-    }
-
     it('ignores a URL parameter that is not a plain token', async () => {
       history.replaceState(null, '', '?layout=fluid%20%22onload%3D%22x&navbar=sticky')
 
@@ -209,6 +210,32 @@ describe('tabler-theme', () => {
 
       change(false)
       expect(attribute('theme')).toBeNull()
+    })
+
+    it('keeps a server-rendered color mode when the system changes', async () => {
+      document.documentElement.setAttribute('data-bs-theme', 'dark')
+      const change = stubPrefersDark(true)
+      await runThemeScript()
+
+      change(false)
+      expect(attribute('theme')).toBe('dark')
+    })
+
+    it('keeps a color mode from the URL when storage is blocked and the system changes', async () => {
+      history.replaceState(null, '', '?theme=dark')
+      const change = stubPrefersDark(false)
+      const restore = blockStorage()
+
+      try {
+        await runThemeScript()
+        expect(attribute('theme')).toBe('dark')
+
+        change(true)
+        change(false)
+        expect(attribute('theme')).toBe('dark')
+      } finally {
+        restore()
+      }
     })
 
     it('keeps a stored color mode when the system changes', async () => {

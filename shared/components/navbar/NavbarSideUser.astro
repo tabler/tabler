@@ -19,14 +19,10 @@ const person = requireIndex(people, personId - 1)
 <div class="nav-item dropdown">
   <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="Open user menu">
     <Avatar person={personById(personId)} size="sm" />
-    {
-      !hideUsername && (
-        <div class="d-none d-xl-block ps-2">
-          <div>{person.full_name}</div>
-          <div class="mt-1 small text-secondary">{person.job_title}</div>
-        </div>
-      )
-    }
+    {!hideUsername && <div class="d-none d-xl-block ps-2">
+      <div>{person.full_name}</div>
+      <div class="mt-1 small text-secondary">{person.job_title}</div>
+    </div>}
   </a>
   <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow" data-bs-theme={dark ? 'light' : undefined}>
     <a class="dropdown-item" href="./profile.html"><Icon name="user" class="dropdown-item-icon" /> Profile</a>

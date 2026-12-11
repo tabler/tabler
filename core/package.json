@@ -1,6 +1,6 @@
 {
   "name": "@tabler/core",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "Premium and Open Source dashboard template with responsive and high quality UI.",
   "homepage": "https://tabler.io",
   "type": "module",
@@ -17,19 +17,9 @@
     "lint:scss:fix": "pnpm run lint:scss --fix",
     "lint:scss:vars": "find-unused-sass-variables scss/ --ignoreFiles scss/_variables-deprecated.scss",
     "js": "pnpm run js:build && pnpm run js:min && pnpm run js:types",
-    "js:types": "tsc -p tsconfig.types.json",
-    "js:build": "concurrently \"pnpm run js:build:standalone\" \"pnpm run js:build:theme\" \"pnpm run js:build:map\" \"pnpm run js:build:vector-map\" \"pnpm run js:build:maps\"",
-    "js:build:vector-map": "cross-env BASE_NAME=tabler-vector-map vite build --bypass-lock --config .build/vite.config.mts",
-    "js:build:maps": "cross-env BASE_NAME=maps/world vite build --bypass-lock --config .build/vite.config.mts",
-    "js:build:theme": "cross-env BASE_NAME=tabler-theme vite build --bypass-lock --config .build/vite.config.mts",
-    "js:build:map": "cross-env BASE_NAME=tabler-map vite build --bypass-lock --config .build/vite.config.mts",
-    "js:build:standalone": "cross-env BASE_NAME=tabler vite build --bypass-lock --config .build/vite.config.mts",
-    "js:min": "concurrently \"pnpm run js:min:standalone\" \"pnpm run js:min:theme\" \"pnpm run js:min:map\" \"pnpm run js:min:vector-map\" \"pnpm run js:min:maps\"",
-    "js:min:standalone": "terser dist/js/tabler.js --module --compress passes=2,ecma=2020 --ecma 2020 --mangle --source-map \"content=dist/js/tabler.js.map,filename=dist/js/tabler.min.js.map,url=tabler.min.js.map\" -o dist/js/tabler.min.js",
-    "js:min:theme": "terser dist/js/tabler-theme.js --module --compress passes=2,ecma=2020 --ecma 2020 --mangle --source-map \"content=dist/js/tabler-theme.js.map,filename=dist/js/tabler-theme.min.js.map,url=tabler-theme.min.js.map\" -o dist/js/tabler-theme.min.js",
-    "js:min:map": "terser dist/js/tabler-map.js --module --compress passes=2,ecma=2020 --ecma 2020 --mangle --source-map \"content=dist/js/tabler-map.js.map,filename=dist/js/tabler-map.min.js.map,url=tabler-map.min.js.map\" -o dist/js/tabler-map.min.js",
-    "js:min:vector-map": "terser dist/js/tabler-vector-map.js --module --compress passes=2,ecma=2020 --ecma 2020 --mangle --source-map \"content=dist/js/tabler-vector-map.js.map,filename=dist/js/tabler-vector-map.min.js.map,url=tabler-vector-map.min.js.map\" -o dist/js/tabler-vector-map.min.js",
-    "js:min:maps": "terser dist/js/maps/world.js --module --compress passes=2,ecma=2020 --ecma 2020 --mangle --source-map \"content=dist/js/maps/world.js.map,filename=dist/js/maps/world.min.js.map,url=world.min.js.map\" -o dist/js/maps/world.min.js",
+    "js:types": "tsc -p tsconfig.types.json && tsx .build/strip-private-types.ts",
+    "js:build": "tsx .build/build-js.ts build",
+    "js:min": "tsx .build/build-js.ts min",
     "copy": "concurrently \"pnpm run copy:img\" \"pnpm run copy:libs\"",
     "copy:img": "tsx .build/copy-img.ts",
     "copy:libs": "tsx .build/copy-libs.ts",
@@ -38,6 +28,8 @@
     "watch:js": "nodemon --watch js/ --ext ts,js --exec \"pnpm run js:build\"",
     "bundlewatch": "bundlewatch",
     "type-check": "tsc --noEmit",
+    "test:exports": "node .build/check-exports.mjs",
+    "test:types": "pnpm run js:types && tsc -p tsconfig.types-test.json",
     "test": "concurrently \"pnpm run test:js\" \"pnpm run test:scss\"",
     "test:js": "vitest run",
     "test:scss": "vitest run --config vitest.scss.config.mjs",
@@ -78,7 +70,8 @@
     "!js/tests/**",
     "scss/**/*.scss",
     "!scss/tests/**",
-    "libs.json"
+    "libs.json",
+    "bundles.json"
   ],
   "style": "dist/css/tabler.css",
   "sass": "scss/tabler.scss",
@@ -95,11 +88,29 @@
   "exports": {
     ".": {
       "types": "./dist/types/tabler.d.ts",
+      "sass": "./scss/tabler.scss",
+      "style": "./dist/css/tabler.css",
       "import": "./dist/js/tabler.js"
     },
-    "./theme": "./dist/js/tabler-theme.js",
+    "./theme": {
+      "types": "./dist/types/tabler-theme.d.ts",
+      "import": "./dist/js/tabler-theme.js"
+    },
+    "./map": {
+      "types": "./dist/types/tabler-map.d.ts",
+      "import": "./dist/js/tabler-map.js"
+    },
+    "./vector-map": {
+      "types": "./dist/types/tabler-vector-map.d.ts",
+      "import": "./dist/js/tabler-vector-map.js"
+    },
+    "./maps/*": {
+      "types": "./dist/types/maps/*.d.ts",
+      "import": "./dist/js/maps/*.js"
+    },
     "./package.json": "./package.json",
     "./libs.json": "./libs.json",
+    "./bundles.json": "./bundles.json",
     "./scss/*": "./scss/*",
     "./js/*.ts": "./js/*.ts",
     "./js/*": "./js/*.ts",
@@ -109,19 +120,19 @@
     "files": [
       {
         "path": "./dist/css/tabler.css",
-        "maxSize": "98 kB"
+        "maxSize": "100.5 kB"
       },
       {
         "path": "./dist/css/tabler.min.css",
-        "maxSize": "92 kB"
+        "maxSize": "94 kB"
       },
       {
         "path": "./dist/css/tabler.rtl.css",
-        "maxSize": "98 kB"
+        "maxSize": "100.5 kB"
       },
       {
         "path": "./dist/css/tabler.rtl.min.css",
-        "maxSize": "92 kB"
+        "maxSize": "94 kB"
       },
       {
         "path": "./dist/css/tabler-flags.css",
@@ -237,15 +248,15 @@
       },
       {
         "path": "./dist/js/tabler.js",
-        "maxSize": "103 kB"
+        "maxSize": "112 kB"
       },
       {
         "path": "./dist/js/tabler.min.js",
-        "maxSize": "70 kB"
+        "maxSize": "76 kB"
       },
       {
         "path": "./dist/js/tabler-map.js",
-        "maxSize": "11 kB"
+        "maxSize": "12 kB"
       },
       {
         "path": "./dist/js/tabler-map.min.js",

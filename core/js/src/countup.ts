@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type CountUpFormat = 'number' | 'time'
 
@@ -46,9 +47,7 @@ const DATA_ATTRIBUTE = `data-${NAME}`
 const EVENT_START = `start${EVENT_KEY}`
 const EVENT_COMPLETE = `complete${EVENT_KEY}`
 
-const DATA_ATTRIBUTE_ALIAS = `data-tblr-${NAME}`
-
-const SELECTOR_DATA_COUNTUP = `[${DATA_ATTRIBUTE}], [${DATA_ATTRIBUTE_ALIAS}]`
+const SELECTOR_DATA_COUNTUP = `[${DATA_ATTRIBUTE}], ${Manipulator.dataSelector(NAME)}`
 
 const Default: ComponentConfig = {
   autoAnimate: true,
@@ -196,8 +195,7 @@ class CountUp extends BaseComponent {
       return
     }
 
-    this._observer = new IntersectionObserver((entries) => this._observerCallback(entries))
-    this._observer.observe(this._element)
+    this._observe()
   }
 
   // Getters
@@ -224,6 +222,11 @@ class CountUp extends BaseComponent {
     this._started = false
     this._value = this._config.startVal
     this._print(this._value)
+
+    // The observer stops after the first run, so a new one waits for the next view
+    if (this._parsed && this._config.autoAnimate && !this._observer && typeof IntersectionObserver !== 'undefined') {
+      this._observe()
+    }
   }
 
   update(value: number | string): void {
@@ -261,7 +264,7 @@ class CountUp extends BaseComponent {
     // `data-countup='{"duration":4}'` carries the options as JSON; a bare
     // `data-countup` or invalid JSON means defaults.
     let dataOptions: Record<string, unknown> = {}
-    const raw = element?.getAttribute(DATA_ATTRIBUTE) ?? element?.getAttribute(DATA_ATTRIBUTE_ALIAS)
+    const raw = element ? (element.getAttribute(DATA_ATTRIBUTE) ?? Manipulator.getAttribute(element, NAME)) : null
 
     if (raw) {
       try {
@@ -276,6 +279,11 @@ class CountUp extends BaseComponent {
     }
 
     return super._mergeConfigObj({ ...coerceOptions(dataOptions), ...config }, element)
+  }
+
+  _observe(): void {
+    this._observer = new IntersectionObserver((entries) => this._observerCallback(entries))
+    this._observer.observe(this._element)
   }
 
   _observerCallback(entries: IntersectionObserverEntry[]): void {
@@ -379,3 +387,4 @@ registerPlugin(CountUp, { selector: SELECTOR_DATA_COUNTUP })
 // js-docs-end countup-init
 
 export default CountUp
+export type { ComponentConfig as CountUpConfig, ComponentConfigInput as CountUpConfigInput }

@@ -23,17 +23,13 @@ const avatarClass = [color ? (lt ? `bg-${color}-lt` : `bg-${color} text-${color}
 ---
 
 <div class:list={['card card-sm', className]}>
-  <div class="card-body p-3">
+  <div class="card-body">
     <div class="row align-items-center">
-      {
-        icon && (
-          <div class="col-auto">
-            <span class:list={avatarClass}>
-              <Icon name={icon} />
-            </span>
-          </div>
-        )
-      }
+      {icon && <div class="col-auto">
+        <span class:list={avatarClass}>
+          <Icon name={icon} />
+        </span>
+      </div>}
 
       <div class="col">
         <Subheader>
@@ -44,13 +40,9 @@ const avatarClass = [color ? (lt ? `bg-${color}-lt` : `bg-${color} text-${color}
         </div>
       </div>
 
-      {
-        changeValue !== undefined && (
-          <div class="col-auto">
-            <Trending value={changeValue} unit={changeValueUnit} />
-          </div>
-        )
-      }
+      {changeValue !== undefined && <div class="col-auto">
+        <Trending value={changeValue} unit={changeValueUnit} />
+      </div>}
     </div>
   </div>
 </div>

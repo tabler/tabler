@@ -17,16 +17,12 @@ import urls from '@data/urls.json'
         </tr>
       </thead>
       <tbody>
-        {
-          urls.slice(0, 8).map((url) => (
-            <tr>
-              <td>
-                <ProgressBg value={parseFloat(url.bounce)} text={url.uri} />
-              </td>
-              <td class="w-1 fw-medium text-end">{url.visitors}</td>
-            </tr>
-          ))
-        }
+        {urls.slice(0, 8).map((url) => <tr>
+          <td>
+            <ProgressBg value={parseFloat(url.bounce)} text={url.uri} />
+          </td>
+          <td class="w-1 fw-medium text-end">{url.visitors}</td>
+        </tr>)}
       </tbody>
     </table>
   </div>

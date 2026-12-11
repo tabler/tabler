@@ -24,6 +24,8 @@ $alert-tokens: defaults(
     --alert-icon-size: $alert-icon-size,
     --alert-padding-inline-end: $alert-padding-inline-end,
     --alert-gap: $alert-gap,
+    --alert-transition-duration: $alert-transition-duration,
+    --alert-transition-timing: $alert-transition-timing,
   ),
   $alert-tokens
 );
@@ -100,6 +102,12 @@ $alert-tokens: defaults(
 
   &:hover {
     color: var(--alert-link-color);
+  }
+}
+
+.alert.fade {
+  @if $enable-transitions {
+    transition: opacity var(--alert-transition-duration) var(--alert-transition-timing);
   }
 }
 

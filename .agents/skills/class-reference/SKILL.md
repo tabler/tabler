@@ -1,6 +1,6 @@
 ---
 name: class-reference
-description: Write or update the `classnames` front matter that renders the class reference table on a Tabler docs page. Use whenever a component page needs its class list added, a component gains or loses a class in `core/scss/**`, or the user asks for a class reference, a class table, or a `classnames` block. Also consult it proactively after adding a class to an existing component, since the table is hand-written and will not notice on its own.
+description: Write or update the `classnames` front matter that renders the class reference table on a Tabler docs page. Use whenever a component page needs its class list added, a component gains or loses a class in `core/scss/**`, or the user asks for a class reference, a class table, or a `classnames` block. Also consult it proactively after adding a class to an existing component, since the table is hand-written and `check:class-reference` fails until the class is listed.
 metadata:
   internal: true
 ---
@@ -62,7 +62,7 @@ Collapse when the family is mechanical and complete. Keep separate rows when the
 
 - Classes a script toggles rather than an author writes: `carousel-item-next`, `modal-backdrop`, `accordion-collapse`, `active`, `show`.
 - Bootstrap utilities that are not part of the component.
-- Classes that do not exist. This is the failure mode to guard against — see section 6.
+- Classes that do not exist. The gate in section 6 fails on them.
 
 ## 5. Writing the description
 
@@ -77,25 +77,26 @@ One line, no trailing period needed, simple English. Read the SCSS before writin
 sed -n '/^\.alert-minor/,/}/p' core/scss/ui/_alerts.scss
 ```
 
-## 6. Check every class exists
+## 6. Run the gate
 
-Descriptions are hand-written, so a class can be invented or survive a rename. Three wrong entries were caught this way while the tables were first written — `trending` and `map` were never classes at all, and `.map` matched only a stray fragment in the compiled CSS.
+Descriptions are hand-written, so a class can be invented or survive a rename. Three wrong entries were caught while the tables were first written: `trending` and `map` were never classes at all, and `.map` matched only a stray fragment in the compiled CSS.
 
-Verify against the compiled stylesheet, and confirm the rule has a body rather than trusting a text match:
+`check:class-reference` compares every `classnames` block with the CSS the stylesheet pipeline builds from `core/scss`. It needs no `dist/` and runs as part of `pnpm run lint`:
 
 ```shell
-python3 -c "
-import re
-css = open('core/dist/css/tabler.css').read()
-for c in ['alert-minor', 'alert-icon']:
-    m = re.search(r'(^|\})\s*\.' + c + r'\s*\{([^}]*)\}', css)
-    print(c, '->', ' '.join(m.group(2).split())[:70] if m else 'NOT A RULE')
-"
+pnpm run check:class-reference
 ```
 
-Plugin classes live in their own sheets — `tabler-flags.css`, `tabler-socials.css`, `tabler-payments.css`, `tabler-vendors.css` — so read the right one.
+It reports two things:
 
-Components with no class of their own are real: `trending` is built from `text-green` plus an arrow icon, and the map page frames an embed with `ratio`. Document what the page actually uses.
+- `missing`: a row whose class no stylesheet defines. Fix the name or delete the row. A row with braces passes when at least one class fills them.
+- `unlisted`: a class defined under the name of the page's component (`card-…` on the page whose `component` is `card`) that no page lists. Add a row for it.
+
+Accepted findings live in `.build/class-reference-baseline.txt`, in groups. Add a line only when the finding is right as it stands: a JavaScript hook with no rule of its own goes in the first group, a class a script sets (section 4) in the second. When a class from the "waiting for a row" group gets its row, delete its line, or the gate fails on the stale entry.
+
+The gate checks names only. Read the rule before writing the description (section 5).
+
+Components with no class of their own are real: `trending` is built from `text-green` plus an arrow icon, and the map page frames an embed with `ratio`. Document what the page actually uses; a row can hold several classes separated by spaces.
 
 ## 7. Also set `source`
 
@@ -110,5 +111,5 @@ Most map to `core/scss/ui/_<name>s.scss`. Exceptions worth knowing: `segmented-c
 ## 8. Finish
 
 - Load the page and confirm the table renders and "Class reference" reaches the "On this page" rail.
-- Run `pnpm run lint` and `pnpm --dir docs run type-check`.
+- Run `pnpm run lint` (it includes `check:class-reference`) and `pnpm --dir docs run type-check`.
 - New pages also need a menu entry in `shared/data/docs.json` — see the write-docs skill.
