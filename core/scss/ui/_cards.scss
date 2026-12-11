@@ -454,6 +454,59 @@
   display: none;
 }
 
+// Card toggle
+.card-toggle {
+  --card-toggle-size: #{$card-toggle-size};
+  --card-toggle-icon-size: #{$card-toggle-icon-size};
+  --card-toggle-color: var(--secondary);
+  --card-toggle-hover-color: var(--body-color);
+  --card-toggle-bg: var(--card-bg);
+  --card-toggle-hover-bg: color-mix(in oklab, var(--card-toggle-bg), var(--body-color) 6%);
+  --card-toggle-border-color: var(--card-border-color);
+  --card-toggle-hover-border-color: var(--border-active-color);
+  --card-toggle-focus-border-color: var(--primary);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-toggle-size);
+  height: var(--card-toggle-size);
+  padding: 0;
+  margin-inline: auto;
+  color: var(--card-toggle-color);
+  cursor: pointer;
+  background: var(--card-toggle-bg);
+  border: var(--card-border-width) var(--border-style) var(--card-toggle-border-color);
+  translate: 0 50%;
+  @include border-radius(var(--border-radius-pill));
+  @include focus-ring-transition(color $transition-time, background-color $transition-time, border-color $transition-time);
+
+  &:hover {
+    color: var(--card-toggle-hover-color);
+    background: var(--card-toggle-hover-bg);
+    border-color: var(--card-toggle-hover-border-color);
+  }
+
+  &:focus-visible {
+    color: var(--card-toggle-hover-color);
+    border-color: var(--card-toggle-focus-border-color);
+    @include focus-ring(true);
+  }
+
+  .icon {
+    width: var(--card-toggle-icon-size);
+    height: var(--card-toggle-icon-size);
+    @include transition(transform $transition-time);
+  }
+
+  &[aria-expanded='true'] .icon {
+    transform: rotate(180deg);
+  }
+}
+
 // Card optinos
 .card-options {
   --card-options-top: #{$card-options-top};
