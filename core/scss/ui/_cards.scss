@@ -25,7 +25,6 @@
   @include media-print() {
     border: none;
     box-shadow: none;
-    break-inside: avoid;
   }
 
   @at-root a#{&} {
@@ -223,6 +222,12 @@
   align-items: center;
   color: inherit;
   background-color: var(--card-header-bg, var(--card-cap-bg));
+
+  // A card may be taller than a page, so the card itself is allowed to split.
+  // Only the header is kept together with the content that follows it.
+  @include media-print() {
+    break-after: avoid;
+  }
 
   &:first-child {
     @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
