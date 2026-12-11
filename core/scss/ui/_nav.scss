@@ -41,6 +41,8 @@
 // Nav bordered
 //
 .nav-bordered {
+  // The bottom border marks the active link; links have no hover background.
+  --nav-link-hover-bg: transparent;
   border-bottom: var(--nav-bordered-border-width) var(--border-style) var(--nav-bordered-border-color);
 
   .nav-item {
@@ -55,10 +57,6 @@
     margin: 0 0 calc(-1 * var(--nav-bordered-border-width));
     border: 0;
     border-bottom: var(--nav-bordered-link-active-border-width) var(--border-style) transparent;
-
-    &:hover {
-      background-color: transparent;
-    }
   }
 
   .nav-link.active,
@@ -69,6 +67,11 @@
 }
 
 .nav-underline {
+  // The underline and the bold active text mark the selection; links have no
+  // hover background. Hover darkens the text; the active link is primary.
+  --nav-link-hover-bg: transparent;
+  --nav-link-hover-color: #{$nav-underline-link-hover-color};
+
   .nav-link {
     border-radius: 0;
   }
@@ -79,8 +82,10 @@
   align-items: center;
   @include transition(color $transition-time, background-color $transition-time, $focus-ring-transition);
 
+  // :focus-visible, not :focus: a clicked tab keeps focus, and the background
+  // would stay until focus moved elsewhere. Keyboard focus still shows it.
   &:hover,
-  &:focus {
+  &:focus-visible {
     background-color: var(--nav-link-hover-bg);
   }
 }
