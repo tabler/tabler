@@ -12,7 +12,7 @@ const plans = [
 ]
 ---
 
-<DefaultLayout title="Pricing cards" pageMenu="extra.pricing" description="Pricing cards show the plans side by side, with a price, a feature list and a button on each one.">
+<DefaultLayout title="Pricing cards" description="Pricing cards show the plans side by side, with a price, a feature list and a button on each one.">
   <DocsLink slot="page-header-actions" path="/ui/components/pricing" />
 
   <div class="row row-cards">
@@ -33,39 +33,31 @@ const plans = [
     </div>
     <div class="col-12">
       <div class="pricing">
-        {
-          plans.map((plan) => (
-            <div class:list={['pricing-card', plan.featured && 'featured']}>
-              {plan.label && (
-                <div class="pricing-label">
-                  <span class="badge bg-primary text-primary-fg">{plan.label}</span>
-                </div>
-              )}
-              <h2 class="pricing-title">{plan.title}</h2>
-              <div class="pricing-price">
-                <span class="pricing-price-currency">$</span>
-                {plan.price}
-                <div class="pricing-price-description">
-                  <div>per user</div>
-                  <div>per month</div>
-                </div>
-              </div>
-              <ul class="pricing-features my-4">
-                {plan.features.map((feature) => (
-                  <li>
-                    <Icon name="check" color="green" class="icon-inline me-1" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              <div class="pricing-btn">
-                <a href="#" class:list={[plan.buttonClass, 'w-100']}>
-                  {plan.button}
-                </a>
-              </div>
+        {plans.map((plan) => <div class:list={['pricing-card', plan.featured && 'featured']}>
+          {plan.label && <div class="pricing-label">
+            <span class="badge bg-primary text-primary-fg">{plan.label}</span>
+          </div>}
+          <h2 class="pricing-title">{plan.title}</h2>
+          <div class="pricing-price">
+            <span class="pricing-price-currency">$</span>
+            {plan.price}
+            <div class="pricing-price-description">
+              <div>per user</div>
+              <div>per month</div>
             </div>
-          ))
-        }
+          </div>
+          <ul class="pricing-features my-4">
+            {plan.features.map((feature) => <li>
+              <Icon name="check" color="green" class="icon-inline me-1" />
+              {feature}
+            </li>)}
+          </ul>
+          <div class="pricing-btn">
+            <a href="#" class:list={[plan.buttonClass, 'w-100']}>
+              {plan.button}
+            </a>
+          </div>
+        </div>)}
       </div>
     </div>
   </div>

@@ -2,14 +2,14 @@
 
 @keyframes progress-indeterminate {
   0% {
-    inset-inline-start: -35%;
-    inset-inline-end: 100%;
+    /* rtl:ignore */
+    transform: translateX(calc(var(--dir) * -35%)) scaleX(0.35);
   }
 
   100%,
   60% {
-    inset-inline-start: 100%;
-    inset-inline-end: -90%;
+    /* rtl:ignore */
+    transform: translateX(calc(var(--dir) * 100%)) scaleX(0.9);
   }
 }
 
@@ -66,13 +66,11 @@
   &::after,
   &::before {
     position: absolute;
-    inset-inline-start: 0;
-    top: 0;
-    bottom: 0;
+    inset: 0;
     content: '';
     background-color: inherit;
+    transform-origin: left center;
     animation: progress-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
-    will-change: inset-inline-start, inset-inline-end;
   }
 
   &::after {

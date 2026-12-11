@@ -43,7 +43,7 @@ const orders = cryptoOrders as { sell_orders: { price: string; btc: string; sum:
 const operationCurrencies = currencies.slice(0, 20)
 ---
 
-<DefaultLayout title="Crypto Dashboard" pageMenu="dashboards.crypto" pageLibs={['apexcharts']}>
+<DefaultLayout title="Crypto dashboard" pageLibs={['apexcharts']}>
   <div class="row row-cards">
     <div class="col-12">
       <div class="row row-cards">
@@ -60,11 +60,11 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">${totalUsd}</span>
-                <span class="text-muted">{btcBalance} {btc.symbol}</span>
+                <span class="text-secondary">{btcBalance} {btc.symbol}</span>
               </div>
               <div class="mb-0">
                 <Trending value={btc.p24h} />
-                <span class="text-muted">Since last week</span>
+                <span class="text-secondary">Since last week</span>
               </div>
             </CardBody>
           </Card>
@@ -83,10 +83,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{usdBtc}</span>
-                <span class="text-muted">{btc.price}</span>
+                <span class="text-secondary">{btc.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {btc['volume-24h']}</span>
+                <span class="text-secondary">Volume: {btc['volume-24h']}</span>
               </div>
             </CardBody>
           </Card>
@@ -105,10 +105,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{ltcBtc}</span>
-                <span class="text-muted">{ltc.price}</span>
+                <span class="text-secondary">{ltc.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {ltc['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {ltc['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -127,10 +127,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{ethBtc}</span>
-                <span class="text-muted">{eth.price}</span>
+                <span class="text-secondary">{eth.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {eth['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {eth['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -149,10 +149,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{xmrBtc}</span>
-                <span class="text-muted">{xmr.price}</span>
+                <span class="text-secondary">{xmr.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {xmr['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {xmr['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -182,21 +182,17 @@ const operationCurrencies = currencies.slice(0, 20)
                 </tr>
               </thead>
               <tbody>
-                {
-                  markets.map((market) => (
-                    <tr>
-                      <td>
-                        <SwitchIcon icon="star" activeColor="yellow" variant="slide-up" />
-                      </td>
-                      <td>{market.coin}</td>
-                      <td class="">{market.price}</td>
-                      <td class="d-none d-xl-table-cell">{market.volume}</td>
-                      <td class="d-none d-xl-table-cell text-end">
-                        <Trending value={market.change} />
-                      </td>
-                    </tr>
-                  ))
-                }
+                {markets.map((market) => <tr>
+                  <td>
+                    <SwitchIcon icon="star" activeColor="yellow" variant="slide-up" />
+                  </td>
+                  <td>{market.coin}</td>
+                  <td class="">{market.price}</td>
+                  <td class="d-none d-xl-table-cell">{market.volume}</td>
+                  <td class="d-none d-xl-table-cell text-end">
+                    <Trending value={market.change} />
+                  </td>
+                </tr>)}
               </tbody>
             </table>
           </Card>
@@ -234,13 +230,9 @@ const operationCurrencies = currencies.slice(0, 20)
               <div class="input-group mb-3">
                 <label class="input-group-text" for="crypto-amount-value">Amount</label>
                 <select class="form-select" aria-label="Currency">
-                  {
-                    operationCurrencies.map((currency, i) => (
-                      <option value={currency.symbol} selected={i === 0}>
-                        {currency.symbol}
-                      </option>
-                    ))
-                  }
+                  {operationCurrencies.map((currency, i) => <option value={currency.symbol} selected={i === 0}>
+                    {currency.symbol}
+                  </option>)}
                 </select>
                 <input type="text" id="crypto-amount-value" class="form-control" value="0.25" />
               </div>
@@ -261,7 +253,7 @@ const operationCurrencies = currencies.slice(0, 20)
                 <button type="button" class="btn btn-primary mb-3">Process to wallet</button>
               </div>
 
-              <p class="text-muted mb-0 small">The final amount could change depending on current market conditions.</p>
+              <p class="text-secondary mb-0 small">The final amount could change depending on current market conditions.</p>
             </CardBody>
           </Card>
         </div>
@@ -269,7 +261,7 @@ const operationCurrencies = currencies.slice(0, 20)
         <div class="col-12 col-lg-6 col-xxl">
           <Card>
             <CardHeader>
-              <CardTitle class="mb-0">Sell Orders</CardTitle>
+              <CardTitle class="mb-0">Sell orders</CardTitle>
               <CardActions>
                 <button class="btn btn-sm">View all</button>
               </CardActions>
@@ -283,15 +275,11 @@ const operationCurrencies = currencies.slice(0, 20)
                 </tr>
               </thead>
               <tbody>
-                {
-                  orders.sell_orders.map((order) => (
-                    <tr>
-                      <td>{order.price}</td>
-                      <td class="d-none d-xl-table-cell">{order.btc}</td>
-                      <td>{order.sum}</td>
-                    </tr>
-                  ))
-                }
+                {orders.sell_orders.map((order) => <tr>
+                  <td>{order.price}</td>
+                  <td class="d-none d-xl-table-cell">{order.btc}</td>
+                  <td>{order.sum}</td>
+                </tr>)}
               </tbody>
             </table>
           </Card>
@@ -300,7 +288,7 @@ const operationCurrencies = currencies.slice(0, 20)
         <div class="col-12 col-lg-6 col-xxl">
           <Card>
             <CardHeader>
-              <CardTitle class="mb-0">Buy Orders</CardTitle>
+              <CardTitle class="mb-0">Buy orders</CardTitle>
               <CardActions>
                 <button class="btn btn-sm">View all</button>
               </CardActions>
@@ -314,15 +302,11 @@ const operationCurrencies = currencies.slice(0, 20)
                 </tr>
               </thead>
               <tbody>
-                {
-                  orders.buy_orders.map((order) => (
-                    <tr>
-                      <td>{order.price}</td>
-                      <td class="d-none d-xl-table-cell">{order.btc}</td>
-                      <td>{order.sum}</td>
-                    </tr>
-                  ))
-                }
+                {orders.buy_orders.map((order) => <tr>
+                  <td>{order.price}</td>
+                  <td class="d-none d-xl-table-cell">{order.btc}</td>
+                  <td>{order.sum}</td>
+                </tr>)}
               </tbody>
             </table>
           </Card>

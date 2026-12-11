@@ -13,10 +13,8 @@ import { semanticColors, extraColors } from '@shared/lib/tokens'
 const colors = [...semanticColors.filter((color) => color !== 'light'), ...extraColors]
 ---
 
-<DefaultLayout title="Banner" pageMenu="base.banner" description="Banners are one-line strips above the navbar for an announcement, a trial notice or a maintenance message.">
-  <Banner slot="banner" color="primary" icon="speakerphone" id="demo-release" ariaLabel="Announcement" showClose>
-    Tabler 1.8 is out with new components and utilities. <a href="#">See what's new</a>
-  </Banner>
+<DefaultLayout title="Banner" description="Banners are one-line strips above the navbar for an announcement, a trial notice or a maintenance message.">
+  <Banner slot="banner" color="primary" icon="speakerphone" id="demo-release" ariaLabel="Announcement" showClose> Tabler 1.8 is out with new components and utilities. <a href="#">See what's new</a> </Banner>
   <DocsLink slot="page-header-actions" path="/ui/components/banner" />
   <CaptureScript>
     <!-- BEGIN SCRIPT OF BANNER RESET -->
@@ -84,13 +82,7 @@ const colors = [...semanticColors.filter((color) => color !== 'light'), ...extra
           <CardTitle>Colors</CardTitle>
           <CardSubtitle>Add <code>.banner-&#123;color&#125;</code> for a filled banner.</CardSubtitle>
           <div class="d-flex flex-column gap-2">
-            {
-              colors.map((color) => (
-                <Banner color={color}>
-                  This is a {color} banner. <a href="#">Learn more</a>
-                </Banner>
-              ))
-            }
+            {colors.map((color) => <Banner color={color}> This is a {color} banner. <a href="#">Learn more</a> </Banner>)}
           </div>
         </CardBody>
       </Card>
@@ -102,13 +94,7 @@ const colors = [...semanticColors.filter((color) => color !== 'light'), ...extra
           <CardTitle>Light colors</CardTitle>
           <CardSubtitle>Add <code>.banner-lt</code> next to the color for a tinted banner.</CardSubtitle>
           <div class="d-flex flex-column gap-2">
-            {
-              colors.map((color) => (
-                <Banner color={color} variant="light">
-                  This is a light {color} banner. <a href="#">Learn more</a>
-                </Banner>
-              ))
-            }
+            {colors.map((color) => <Banner color={color} variant="light"> This is a light {color} banner. <a href="#">Learn more</a> </Banner>)}
           </div>
         </CardBody>
       </Card>

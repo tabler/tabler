@@ -11,11 +11,11 @@ classnames:
       desc: Container element
   part:
     - class: accordion-item
-      desc: One collapsible section
+      desc: One collapsible section, a div or a details element
     - class: accordion-header
       desc: Heading that holds the toggle button
     - class: accordion-button
-      desc: The toggle itself
+      desc: The toggle itself, a button or a summary element
     - class: accordion-body
       desc: Panel revealed when the section opens
   style:
@@ -185,6 +185,33 @@ Use `.accordion-inverted` to move the toggle to the start of the button row.
 </div>
 </Example>
 
+## Native details
+
+Build the items on `<details>` and `<summary>` to get an accordion that works without JavaScript. Use `<details class="accordion-item">` for each item and `<summary class="accordion-button">` for its header. Put `.accordion-body` right after the summary.
+
+Give every item the same `name` to keep one panel open at a time. Add `open` to the item that should start open. The panel height animates in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
+
+<Example>
+<div class="accordion">
+  <details class="accordion-item bg-surface" name="accordion-details" open>
+    <summary class="accordion-button"> Account details <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
+    <div class="accordion-body">Update profile fields, contact details, and team role settings in this section.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-details">
+    <summary class="accordion-button"> Security settings <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
+    <div class="accordion-body">Configure password policy, two-factor requirements, and active device sessions.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-details">
+    <summary class="accordion-button"> Notification preferences <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
+    <div class="accordion-body">Choose which updates to receive by email, browser push, and weekly digest.</div>
+  </details>
+</div>
+</Example>
+
+The modifiers `.accordion-flush`, `.accordion-tabs` and `.accordion-inverted`, and the plus toggle, work the same way. `data-bs-toggle`, `data-bs-parent` and the Collapse events do not apply here. Listen for the `toggle` event of `<details>` instead.
+
+Set `$transition-accordion-details` to change the animation, or to `null` to turn it off.
+
 ## JavaScript
 
 `show()`, `hide()` and `toggle()` of `tabler.Collapse` return a Promise that resolves after the height transition ends, right after `shown.bs.collapse` or `hidden.bs.collapse` fires. Use it to run code after the item has finished opening or closing:
@@ -199,7 +226,7 @@ The Promise never rejects. It also resolves, without doing anything, when the ca
 
 ## Accessibility
 
-- Use a real `<button>` element for `.accordion-button`.
+- Use a real `<button>` element for `.accordion-button`, or a `<summary>` in a `<details>` item.
 - Keep heading structure with `.accordion-header` so sections are easy to scan.
 - Use `aria-expanded` and `aria-controls` on toggle buttons when wiring interactive behavior.
 - Keep `data-bs-target` and panel `id` values in sync for every toggle.

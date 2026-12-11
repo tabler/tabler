@@ -853,4 +853,4 @@ registerPlugin(InputMask, { selector: SELECTOR_DATA_MASK })
 // js-docs-end input-mask-init
 
 export default InputMask
-export type { IMaskInstance }
+export type { ComponentConfig as InputMaskConfig, ComponentConfigInput as InputMaskConfigInput, IMaskInstance }

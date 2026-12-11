@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type OtpInputType = 'numeric' | 'alphanumeric' | 'alpha'
 
@@ -42,7 +43,7 @@ const CLASS_NAME_SLOT_FILLED = 'otp-slot-filled'
 const CLASS_NAME_SLOT_ACTIVE = 'otp-slot-active'
 const CLASS_NAME_SEPARATOR = 'otp-separator'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="otp"], [data-tblr-toggle="otp"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'otp')
 const SELECTOR_INPUT = 'input'
 
 // Keeps the active-slot highlight in sync with the caret as it moves without typing
@@ -126,7 +127,10 @@ class OtpInput extends BaseComponent {
   }
   _onBeforeInput = (event: Event): void => this._handleBeforeInput(event as InputEvent)
   _onPaste = (event: Event): void => this._handlePaste(event as ClipboardEvent)
-  _onFocus = (): void => this._handleFocus()
+  _onFocus = (): void => {
+    document.addEventListener('selectionchange', this._onSelectionChange)
+    this._handleFocus()
+  }
   _onChange = (): void => {
     // A `change` the browser fired itself already covers the value so far
     if (!this._dispatching) {
@@ -134,6 +138,7 @@ class OtpInput extends BaseComponent {
     }
   }
   _onBlur = (): void => {
+    document.removeEventListener('selectionchange', this._onSelectionChange)
     if (this._valueAtFocus !== null && this._valueAtFocus !== this._input.value) {
       this._dispatchNative('change')
     }
@@ -330,10 +335,12 @@ class OtpInput extends BaseComponent {
       this._input.addEventListener(type, this._onPointerEnd)
     }
 
-    document.addEventListener('selectionchange', this._onSelectionChange)
-
     for (const type of SYNC_EVENTS) {
       this._input.addEventListener(type, this._onSync)
+    }
+
+    if (document.activeElement === this._input) {
+      document.addEventListener('selectionchange', this._onSelectionChange)
     }
   }
 
@@ -592,3 +599,4 @@ registerPlugin(OtpInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end otp-init
 
 export default OtpInput
+export type { ComponentConfig as OtpInputConfig, ComponentConfigInput as OtpInputConfigInput }

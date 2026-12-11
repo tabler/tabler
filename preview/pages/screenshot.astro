@@ -9,17 +9,12 @@ import { site } from '@shared/lib/site'
     .screenshot {
       width: 1024px;
       height: 768px;
-      background: var(--tblr-fill-quaternary) linear-gradient(to top left, var(--tblr-fill-tertiary), transparent);
+      background: var(--tblr-bg-surface-tertiary);
       position: relative;
     }
 
     .screenshot-card {
       padding: 64px;
-      border-radius: 16px;
-      box-shadow:
-        0 1px 1px 0 rgba(0, 0, 0, 0.02),
-        0 8px 24px -4px rgba(0, 0, 0, 0.04),
-        0 24px 40px -8px rgba(0, 0, 0, 0.1);
     }
 
     .screenshot-logo {
@@ -50,15 +45,11 @@ import { site } from '@shared/lib/site'
       <div class="screenshot-logo">
         <Logo gray />
       </div>
-      <div class="screenshot-card card p-6">
+      <div class="screenshot-card card rounded-4 shadow-lg">
         <div class="row g-4">
-          {
-            site.themeColors.map((color) => (
-              <div class="col-2">
-                <div class={`p-5 bg-gradient bg-gradient-from-${color} bg-gradient-to-transparent bg-gradient-to-ts rounded ratio ratio-1x1 border`} />
-              </div>
-            ))
-          }
+          {site.themeColors.map((color) => <div class="col-2">
+            <div class={`p-5 bg-gradient bg-gradient-from-${color} bg-gradient-to-transparent bg-gradient-to-ts rounded ratio ratio-1x1 border`} />
+          </div>)}
         </div>
       </div>
 

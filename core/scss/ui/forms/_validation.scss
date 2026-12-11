@@ -13,7 +13,9 @@
   --form-feedback-icon-size: #{$input-btn-icon-size};
   --form-feedback-icon-inset: #{var-if-default($input-padding-x, $input-btn-padding-x, '--btn-input-padding-x')};
   padding-inline-end: calc(var(--form-feedback-icon-size) + var(--form-feedback-icon-inset) * 2) !important;
-  background-position: right var(--form-feedback-icon-inset) center !important;
+
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-inset)) center !important;
   background-size: var(--form-feedback-icon-size) var(--form-feedback-icon-size) !important;
 }
 
@@ -28,7 +30,8 @@
 }
 
 %validation-icon-size-textarea {
-  background-position: top var(--form-feedback-icon-inset) right var(--form-feedback-icon-inset) !important;
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-inset)) var(--form-feedback-icon-inset) !important;
 }
 
 // `.form-select` layers a second background (the feedback icon) behind its
@@ -86,29 +89,5 @@
 
   .otp.is-#{$state} .otp-slot {
     --otp-slot-border-color: #{map.get($data, 'border-color')};
-  }
-}
-
-@if $enable-dark-mode and $enable-validation-icons {
-  @include color-mode(dark) {
-    @each $state, $icon-dark in ('valid': $form-feedback-icon-valid-dark, 'invalid': $form-feedback-icon-invalid-dark) {
-      $user: if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])');
-      $single: ":is(:not([multiple]):not([size]), :not([multiple])[size='1'])";
-
-      @if $icon-dark and map.has-key($form-validation-states, $state) {
-        .form-control.is-#{$state},
-        .was-validated .form-control:#{$state},
-        #{$user} .form-control:is(:user-#{$state}) {
-          background-image: escape-svg($icon-dark);
-        }
-
-        .form-select.is-#{$state}#{$single},
-        .was-validated .form-select:#{$state}#{$single},
-        #{$user} .form-select:is(:user-#{$state})#{$single},
-        .was-validated .combobox-native:#{$state} + .combobox-toggle {
-          --form-select-bg-icon: #{escape-svg($icon-dark)};
-        }
-      }
-    }
   }
 }

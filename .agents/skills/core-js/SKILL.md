@@ -9,17 +9,20 @@ metadata:
 
 # The framework JavaScript
 
-`core/js` builds three shipped bundles. Everything here is public API and is bound by a size budget.
+`core/js` builds the bundles listed in `core/bundles.json`, the Bundle manifest. Everything here is public API and is bound by a size budget.
 
 ## 1. Three entry points
 
-| Entry                | Ships as                           | Holds                                                                        |
-| -------------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
-| `js/tabler.ts`       | `tabler.js` / `.esm.js` (+ `.min`) | plugin initialisers, the Bootstrap components, the `tabler` helper namespace |
-| `js/tabler-theme.ts` | `tabler-theme.js` (+ variants)     | the colour-mode/theme switcher only                                          |
-| `js/tabler-map.ts`   | `tabler-map.js` (+ variants)       | the `MapView` component, as an add-on that extends the `tabler` global       |
+| Entry | Ships as | Holds |
+| --- | --- | --- |
+| `js/tabler.ts` | `tabler.js` (+ `.min`) | plugin initialisers, the Bootstrap components, the `tabler` helper exports |
+| `js/tabler-theme.ts` | `tabler-theme.js` (+ `.min`) | the colour-mode/theme switcher only |
+| `js/tabler-map.ts` | `tabler-map.js` (+ `.min`) | the `MapView` component, as an add-on module |
+| `js/tabler-vector-map.ts` | `tabler-vector-map.js` (+ `.min`) | the `VectorMap` component, as an add-on module; the maps are `dist/js/maps/*.js` |
 
-`tabler-map.js` is loaded after `tabler.js`, and only on pages with a map: a component that few pages use goes in an add-on bundle like this one, not in `tabler.js`. Its UMD build uses `extend` (`core/.build/vite.config.mts`), so it adds its exports to the existing `tabler` global.
+Both bundles are **ESM only** (Tabler 2.0, like Bootstrap v6): no UMD, no `window.tabler` global. `tabler.js` is loaded with `<script type="module">`; `tabler-theme.js` has no imports or exports once bundled, so it stays a classic blocking script.
+
+`tabler-map.js` and `tabler-vector-map.js` are loaded after `tabler.js`, and only on pages with a map: a component that few pages use goes in an add-on bundle like these, not in `tabler.js` (its row in `core/bundles.json` has `kind: addon`). A map file in `dist/js/maps/` only exports its map: register it with `VectorMap.addMap()` or assign it to `window.tablerVectorMaps`.
 
 `tabler-theme.js` is loaded right after `<body>` and **not deferred**, so the chosen theme applies before the first paint. It stays tiny on purpose (bundlewatch: 1 kB raw, 800 B minified) — do not add anything to it that is not needed before paint.
 
@@ -57,21 +60,32 @@ switchesTriggerList.map(function (switchTriggerEl: HTMLElement) {
 
 Since 1.5 every attribute a user writes works with both prefixes: `data-bs-toggle="modal"` and `data-tblr-toggle="modal"` do the same. Markup, examples and docs keep `data-bs-*`. Switching the markup and removing `data-bs-*` waits for 2.0, so never drop the `bs` spelling.
 
-Each module carries the alias itself; nothing adds it for you. When you add or change an attribute:
+`Manipulator` (`bootstrap/dom/manipulator.ts`) is the only module that knows the two prefixes, and `tblr` wins when an element has both. Never write `data-tblr-` yourself; `data-attribute-alias.spec.ts` fails when a module does. When you add or change an attribute:
 
-- **Options and config**: read them through `Manipulator.getDataAttribute(s)` or `Config._mergeConfigObj`. They check `tblr` first, then `bs`.
-- **Targets**: use `SelectorEngine.getElementFromSelector`. It reads `data-tblr-target`, then `data-bs-target`.
-- **Selectors**: write both spellings, `'[data-bs-toggle="name"], [data-tblr-toggle="name"]'`. Inside a compound selector use `:is()`: `.dropdown-item:is([data-bs-value], [data-tblr-value])`. This covers `registerPlugin`, `eventActionOnPlugin`, `closest`, `matches` and delegated `EventHandler.on` selectors.
-- **Direct reads**: `getAttribute` and `dataset.bsX` see one prefix only. Read the `tblr` spelling first, then `bs`, the same order as `Manipulator`.
-- **Writes**: attributes the JS sets on its own (`data-bs-popper`, `data-bs-strength`, `data-bs-original-title`, generated buttons) stay `data-bs-*`. The CSS keys on that spelling.
+- **Selectors**: `Manipulator.dataSelector('toggle', 'name')`, or `Manipulator.dataSelector('value')` for any value. It returns one `:is(...)` compound, so join it with other parts: `` `.dropdown-item${Manipulator.dataSelector('value')}:not(.disabled)` ``. This covers `registerPlugin`, `eventActionOnPlugin`, `closest`, `matches` and delegated `EventHandler.on` selectors.
+- **Options and config**: `Manipulator.getDataAttribute(s)` or `Config._mergeConfigObj`. They convert types (`"true"` becomes `true`).
+- **Direct reads**: `Manipulator.getAttribute(element, 'key')` for the value as written, `Manipulator.hasAttribute(element, 'key')` for presence. Do not use `getAttribute('data-bs-…')` or `dataset.bsX`: they see one prefix only.
+- **Targets**: `SelectorEngine.getElementFromSelector`.
+- **Triggers**: declare them in the `triggers` of the Plugin's Registration (`bootstrap-component`, section 5). `triggers.spec.ts` then checks both spellings for you.
+- **Writes**: `Manipulator.setDataAttribute`. It writes `data-bs-*`, which the CSS keys on (`data-bs-popper`, `data-bs-strength`), unless the element already carries the `tblr` spelling. A literal `setAttribute('data-bs-…')` on an element the JS creates itself is fine.
 - **`<html>` settings** (`data-bs-theme`, `-layout`, `-sidebar`, `-navbar-*`) are `data-bs-*` only. Do not add an alias there without a decision.
-- **Test**: add a case that builds the markup with `data-tblr-*` and checks that the instance is created and works (see `data-toggle-init.spec.ts`, `combobox.spec.ts`).
+- **Test**: add a case that builds the markup with `data-tblr-*` and checks that the instance is created and works (see `data-toggle-init.spec.ts`, `combobox.spec.ts`). `data-attribute-alias.spec.ts` already checks that every Registration selector has both prefixes.
 
-## 5. Docs markers
+## 5. Published types and entry points
+
+`pnpm run js:types` writes the declarations to `dist/types`, then `.build/strip-private-types.ts` removes every `_underscore` class member from them. So a name that starts with `_` is private for users and free to change, and a member users should call must not start with `_`. The sources keep the members: components still reach each other's internals.
+
+`exports` in `core/package.json` lists the entry points (`.`, `./theme`, `./map`, `./vector-map`, `./maps/*`). The patterns below them keep every path from before the map working, with and without a file extension. Do not remove them, and keep `"./*": "./*"` last.
+
+- A new bundle gets an entry in `exports` with `types`, `module` and `default`, a line in `.build/check-exports.mjs`, and an import in `js/tests/types/published.ts`.
+- `pnpm --filter @tabler/core test:exports` (after a build) resolves the old paths and the entry points with Node. Run it with plain `node`: `tsx` adds file extensions by itself and hides a broken map.
+- `pnpm --filter @tabler/core test:types` compiles `js/tests/types/` against `dist/types` through `exports`.
+
+## 6. Docs markers
 
 `js-docs-start <name>` / `js-docs-end <name>` mark the snippet a documentation page shows for that behaviour (`docs/components/CodeDocs.astro`, `docs/lib/llms.ts`). Keep the marked region self-contained and copy-pasteable, and check who references the name before renaming it.
 
-## 6. Tests
+## 7. Tests
 
 Tests run in a **real browser** — vitest browser mode with Playwright Chromium, not jsdom:
 
@@ -85,15 +99,19 @@ pnpm --filter @tabler/core test:js:coverage
 - `js/tests/visual/*.html` — pages for looking at a component by hand.
 - The first run needs Playwright's browser installed; if it fails on a missing binary, install it rather than switching the config to jsdom.
 
-## 7. Build and budget
+## 8. Build and budget
 
-`vite` builds each entry as a library in `es` + `umd` (`BASE_NAME` selects the entry), then terser produces the `.min` variants with source maps. Sizes are enforced:
+`core/.build/build-js.ts` builds every bundle of `core/bundles.json`: `vite` builds the entry as a library in `es` only (`BASE_NAME` selects the entry), then terser (`--module`) produces the `.min` variant with a source map. Each bundle is two files + maps in `core/dist/js/`.
 
-| File                      | Limit |
-| ------------------------- | ----- |
-| `dist/js/tabler.js`       | 64 kB |
-| `dist/js/tabler.min.js`   | 48 kB |
-| `dist/js/tabler-theme.js` | 1 kB  |
+A new bundle is one row in `core/bundles.json` (`name`, `kind`, `cdn`, `addedIn`), an entry file `js/<name>.ts`, two size limits in `core/package.json` (`.js` and `.min.js`) and, for a `cdn` bundle, `pnpm run generate:sri` after the release that ships it. `pnpm run test:build` fails when one of these is missing. Only a `cdn` bundle can be handed out as a CDN tag in the docs (`shared/lib/cdn-snippets.ts`).
+
+Sizes are enforced:
+
+| File | Limit |
+| --- | --- |
+| `dist/js/tabler.js` | 64 kB |
+| `dist/js/tabler.min.js` | 48 kB |
+| `dist/js/tabler-theme.js` | 1.3 kB |
 
 ```bash
 pnpm --filter @tabler/core build
@@ -102,7 +120,7 @@ pnpm run bundlewatch
 
 Prefer a small dependency-free implementation over pulling a package in: every kilobyte here lands on every Tabler page.
 
-## 8. Checklist
+## 9. Checklist
 
 - [ ] New module imported from `js/tabler.ts` (or deliberately kept out of the bundle)
 - [ ] `data-bs-*` attribute API unchanged, and every new selector or attribute read also accepts `data-tblr-*`, with a test; accessible state updated with the class
@@ -111,5 +129,7 @@ Prefer a small dependency-free implementation over pulling a package in: every k
 - [ ] `js-docs-*` markers intact and self-contained
 - [ ] `pnpm --filter @tabler/core test` (js + scss) clean
 - [ ] `pnpm run type-check` and `pnpm run lint:prettier` clean
+- [ ] `pnpm --filter @tabler/core test:types` clean when an export, a config type or a public signature changed
+- [ ] `pnpm --filter @tabler/core test:exports` clean when `exports`, a bundle or a file under `dist/js` changed
 - [ ] `pnpm run bundlewatch` within budget, or the new limit justified in the PR
 - [ ] Docs page updated and changeset written

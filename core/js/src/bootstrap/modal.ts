@@ -9,11 +9,12 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import Backdrop from './util/backdrop'
-import { enableDismissTrigger } from './util/component-functions'
+import { enableDismissTrigger, registerPlugin } from './util/component-functions'
 import FocusTrap from './util/focustrap'
 import { defineJQueryPlugin, getFocusReturnTarget, isRTL, reflow, resolved, restoreFocus } from './util/index'
 import ScrollBarHelper from './util/scrollbar'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 /**
  * Constants
@@ -46,7 +47,7 @@ const STACK_ZINDEX_STEP = 10
 const OPEN_SELECTOR = '.modal.show'
 const SELECTOR_DIALOG = '.modal-dialog'
 const SELECTOR_MODAL_BODY = '.modal-body'
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="modal"], [data-tblr-toggle="modal"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'modal')
 
 type ComponentConfig = {
   backdrop: boolean | 'static'
@@ -306,7 +307,7 @@ class Modal extends BaseComponent {
 
         EventHandler.trigger(element, EVENT_HIDDEN)
 
-        if (!(Modal.getInstance(element) as Modal | null)?._isShown) {
+        if (!Modal.getInstance(element)?._isShown) {
           restoreFocus(returnFocusTarget, parent ? parent._element : element)
         }
 
@@ -317,7 +318,7 @@ class Modal extends BaseComponent {
 
   _getParent(): Modal | null {
     const openModals = SelectorEngine.find(OPEN_SELECTOR)
-      .map((element) => Modal.getInstance(element) as Modal | null)
+      .map((element) => Modal.getInstance(element))
       .filter((modal): modal is Modal => Boolean(modal?._isShown) && modal !== this)
 
     return openModals.pop() ?? null
@@ -325,7 +326,7 @@ class Modal extends BaseComponent {
 
   _getChildren(): Modal[] {
     return SelectorEngine.find(OPEN_SELECTOR)
-      .map((element) => Modal.getInstance(element) as Modal | null)
+      .map((element) => Modal.getInstance(element))
       .filter((modal): modal is Modal => modal?._parent === this)
   }
 
@@ -425,25 +426,24 @@ class Modal extends BaseComponent {
  * Data API implementation
  */
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
+registerPlugin(Modal, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ trigger, target }) => {
+        const data = Modal.getOrCreateInstance(target!)
 
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
+        const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
+        if (alreadyOpen && !(data._config.stacked && alreadyOpen !== target)) {
+          void Modal.getInstance(alreadyOpen)?.hide()
+        }
 
-  if (!target) {
-    return
-  }
-
-  const data = Modal.getOrCreateInstance(target) as Modal
-
-  const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
-  if (alreadyOpen && !(data._config.stacked && alreadyOpen !== target)) {
-    void (Modal.getInstance(alreadyOpen) as Modal | null)?.hide()
-  }
-
-  void data.toggle(this)
+        void data.toggle(trigger)
+      },
+    },
+  ],
 })
 
 enableDismissTrigger(Modal)
@@ -451,3 +451,4 @@ enableDismissTrigger(Modal)
 defineJQueryPlugin(Modal)
 
 export default Modal
+export type { ComponentConfig as ModalConfig, ComponentConfigInput as ModalConfigInput }

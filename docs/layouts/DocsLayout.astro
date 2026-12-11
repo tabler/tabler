@@ -4,9 +4,9 @@
 // Development uses the unminified assets; production additionally emits the SEO metadata.
 import { site } from '@shared/lib/site';
 import Analytics from '@shared/components/Analytics.astro';
-import { isExternal } from '@shared/lib/url';
-import libs from '@tabler/core/libs.json';
+import { resolvePageLibs } from '@shared/lib/page-libs';
 import docs from '@data/docs.json';
+import { docsMenu } from '@shared/lib/docs-menu';
 import Icon from '@ui/Icon.astro';
 import DocsNavbar from '@components/DocsNavbar.astro';
 import DocsMenu from '@components/DocsMenu.astro';
@@ -86,11 +86,6 @@ const {
 	markdownUrl,
 } = Astro.props;
 
-// Always-on plugin styles. Heavy demo-only sheets (flags, payments, socials)
-// are opt-in per page via the `css-plugins` frontmatter key; marketing is not
-// used by any docs page.
-const basePlugins = ['themes', 'vendors'];
-const pagePlugins = [...basePlugins, ...cssPlugins.filter((plugin) => !basePlugins.includes(plugin))];
 const environment = process.env.NODE_ENV || 'production';
 const min = environment === 'development' ? '' : '.min';
 const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA ?? site.version).slice(0, 8);
@@ -145,25 +140,18 @@ const relative = depth === 0 ? '.' : '../'.repeat(depth).slice(0, -1);
 const editFilePath =
 	editPath ?? (docsUrl === '/' ? 'docs/content/index.mdx' : `docs/content${docsUrl.replace(/\/$/, '')}.mdx`);
 
-// docs-libs for this page. In dev, file names stay unchanged
-// (e.g. dist/plyr.min.js keeps .min).
-type Lib = { npm?: string; js?: string[]; css?: string[]; module?: { file: string; global: string }; addon?: string; maps?: string[] };
-const libEntries = Object.entries(libs as Record<string, Lib>);
-const libUrl = (lib: Lib, file: string) =>
-	isExternal(file)
-		? file
-		: asset(`/dist/libs/${lib.npm}/${file}`);
-const docsLibCss = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.css ?? []).map((file) => libUrl(lib, file)));
-const docsLibAddons = libEntries.filter(([name]) => docsLibs.includes(name)).flatMap(([, lib]) => (lib.addon ? [lib.addon] : []));
-const docsLibModules = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libUrl(lib, lib.module.file)}'; window.${lib.module.global} = lib`] : []));
-const docsLibMaps = libEntries.filter(([name]) => docsLibs.includes(name)).flatMap(([, lib]) => lib.maps ?? []);
-const docsLibJs = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.js ?? []).map((file) => libUrl(lib, file)));
+// docs-libs for this page. Library file names stay unchanged in dev
+// (e.g. dist/plyr.min.js keeps .min). `themes` and `vendors` load on every
+// page; the heavy demo-only sheets (flags, payments, socials) are opt-in per
+// page via the `css-plugins` frontmatter key.
+const pageLibs = resolvePageLibs({
+	layout: 'DocsLayout',
+	libs: docsLibs,
+	cssPlugins,
+	alwaysCssPlugins: ['themes', 'vendors'],
+	minified: min !== '',
+	url: (path) => asset(`/${path}`),
+});
 
 const opencollectiveUrl = 'https://opencollective.com/tabler';
 const xUrl = 'https://x.com/tabler_io';
@@ -182,15 +170,7 @@ const sectionNames: Record<string, string> = {
 	'/payments': 'Tabler Payments',
 	'/flags': 'Tabler Flags',
 };
-type MenuNode = { title?: string; url?: string; children?: MenuNode[] };
-const menuTitleByUrl = new Map<string, string>();
-const collectTitles = (nodes: MenuNode[]) => {
-	for (const node of nodes) {
-		if (node.url?.startsWith('/') && node.title) menuTitleByUrl.set(node.url, node.title);
-		if (node.children) collectTitles(node.children);
-	}
-};
-collectTitles(docs.menu as MenuNode[]);
+const menu = docsMenu();
 
 // WebSite schema on the homepage only — lets Google pick the right site name.
 // No SearchAction: docs search is a modal, there is no /search?q= results URL.
@@ -215,7 +195,7 @@ const breadcrumbs = (() => {
 	segments.forEach((segment, index) => {
 		path += `/${segment}`;
 		const isLast = index === segments.length - 1;
-		const name = isLast ? title : (sectionNames[path] ?? menuTitleByUrl.get(path) ?? segment);
+		const name = isLast ? title : (sectionNames[path] ?? menu.titleOf(path) ?? segment);
 		items.push({ name, path });
 	});
 	return items;
@@ -242,7 +222,7 @@ const docsLinks = docs.links as DocsLink[];
 const relatedPages = await Promise.all(
 	related.map(
 		async (url) =>
-			(await getDocsPage(url)) ?? { url, title: menuTitleByUrl.get(url) ?? url, description: '', order: 0 },
+			(await getDocsPage(url)) ?? { url, title: menu.titleOf(url) ?? url, description: '', order: 0 },
 	),
 );
 ---
@@ -304,17 +284,17 @@ const relatedPages = await Promise.all(
 		<!-- END GLOBAL MANDATORY STYLES -->
 
 		{
-			docsLibCss.length > 0 && (
+			pageLibs.libCss.length > 0 && (
 				<Fragment>
 					<Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
-					{docsLibCss.map((href) => <link href={href} rel="stylesheet" />)}
+					{pageLibs.libCss.map((href) => <link href={href} rel="stylesheet" />)}
 					<Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
 				</Fragment>
 			)
 		}
 
 		<!-- BEGIN PLUGINS STYLES -->
-		{pagePlugins.map((plugin) => <link href={asset(`/dist/css/tabler-${plugin}${min}.css`)} rel="stylesheet" />)}
+		{pageLibs.pluginCss.map((href) => <link href={href} rel="stylesheet" />)}
 		<!-- END PLUGINS STYLES -->
 
 		<!-- BEGIN DOCS STYLES -->
@@ -339,6 +319,9 @@ const relatedPages = await Promise.all(
 			// The stored *choice* (light/dark/auto) drives the footer theme switcher's
 			// active segment; tabler-theme.js above only exposes the resolved theme.
 			document.documentElement.setAttribute('data-docs-theme', localStorage.getItem('tabler-theme') || 'auto');
+			document.addEventListener('tabler:theme-change', function (event) {
+				document.documentElement.setAttribute('data-docs-theme', event.detail.theme);
+			});
 		</script>
 		<!-- END GLOBAL THEME SCRIPT -->
 		<!-- BEGIN NAVBAR  -->
@@ -490,9 +473,9 @@ const relatedPages = await Promise.all(
 
 									<div class="col-12 col-sm d-flex align-items-center justify-content-start justify-content-sm-end gap-4 mt-3 mt-sm-0">
 										<nav class="nav nav-segmented nav-sm docs-theme-toggle" aria-label="Color scheme">
-											<a href="?theme=light" class="nav-link docs-theme-toggle-light" data-bs-toggle="tooltip" data-bs-placement="top" title="Light mode" aria-label="Enable light mode"><Icon name="sun" class="nav-link-icon" /></a>
-											<a href="?theme=auto" class="nav-link docs-theme-toggle-auto" data-bs-toggle="tooltip" data-bs-placement="top" title="System mode" aria-label="Follow the system color scheme"><Icon name="sun-moon" class="nav-link-icon" /></a>
-											<a href="?theme=dark" class="nav-link docs-theme-toggle-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="Dark mode" aria-label="Enable dark mode"><Icon name="moon" class="nav-link-icon" /></a>
+											<a href="?theme=light" data-bs-theme-value="light" class="nav-link docs-theme-toggle-light" data-bs-toggle="tooltip" data-bs-placement="top" title="Light mode" aria-label="Enable light mode"><Icon name="sun" class="nav-link-icon" /></a>
+											<a href="?theme=auto" data-bs-theme-value="auto" class="nav-link docs-theme-toggle-auto" data-bs-toggle="tooltip" data-bs-placement="top" title="System mode" aria-label="Follow the system color scheme"><Icon name="sun-moon" class="nav-link-icon" /></a>
+											<a href="?theme=dark" data-bs-theme-value="dark" class="nav-link docs-theme-toggle-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="Dark mode" aria-label="Enable dark mode"><Icon name="moon" class="nav-link-icon" /></a>
 										</nav>
 										<div class="d-inline-flex align-items-center gap-2">
 											<a href={site.githubUrl} class="link-secondary" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="top" title="Tabler on GitHub" aria-label="Tabler on GitHub"><Icon name="brand-github" /></a>
@@ -519,21 +502,23 @@ const relatedPages = await Promise.all(
 		<!-- END PAGE BODY -->
 
 		{
-			docsLibJs.length > 0 && (
+			pageLibs.libJs.length > 0 && (
 				<Fragment>
 					<Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-					{docsLibJs.map((src) => <script is:inline src={src} />)}
+					{pageLibs.libJs.map((src) => <script is:inline src={src} />)}
 					<Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
 				</Fragment>
 			)
 		}
-		{docsLibModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
+		{pageLibs.libModules.map((lib) => <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />)}
 
 
 		<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
-		<script is:inline src={asset(`/dist/js/tabler${min}.js`)} defer></script>
-		{docsLibAddons.map((addon) => <script is:inline src={asset(`/dist/js/${addon}${min}.js`)} defer />)}
-		{docsLibMaps.map((map) => <script is:inline src={asset(`/dist/js/maps/${map}${min}.js`)} defer />)}
+		<script is:inline type="module" src={asset(`/dist/js/tabler${min}.js`)}></script>
+		<!-- Add-on bundles are ES modules too. A map file only exports its map, so register it
+		in the global `VectorMap` reads; maps are drawn after DOMContentLoaded, once every module has run. -->
+		{pageLibs.addons.map((src) => <script is:inline type="module" src={src} />)}
+		{pageLibs.maps.map((src) => <script is:inline type="module" set:html={`import * as maps from '${src}';\nObject.assign((window.tablerVectorMaps ??= {}), maps);`} />)}
 		<!-- END GLOBAL MANDATORY SCRIPTS -->
 
 		<PageScripts />

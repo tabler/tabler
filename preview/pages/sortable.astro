@@ -50,7 +50,7 @@ const sections = [
 ]
 ---
 
-<DefaultLayout title="Sortable" pageMenu="plugins.sortable" pageLibs={['sortablejs']} description="Drag and drop to reorder lists, table rows, grids and kanban boards with SortableJS.">
+<DefaultLayout title="Sortable" pageLibs={['sortablejs']} description="Drag and drop to reorder lists, table rows, grids and kanban boards with SortableJS.">
   <DocsLink slot="page-header-actions" path="/ui/plugins/sortable" />
   <div class="row row-cards">
     <div class="col-12">
@@ -65,14 +65,12 @@ const sections = [
             <CardSubtitle>Drag to reorder items within a single list.</CardSubtitle>
           </div>
         </CardHeader>
-        <CardBody>
-          <ListGroup as="ul" data-sortable='{"animation":150}'>
-            <ListGroupItem as="li">Element A</ListGroupItem>
-            <ListGroupItem as="li">Element B</ListGroupItem>
-            <ListGroupItem as="li">Element C</ListGroupItem>
-            <ListGroupItem as="li">Element D</ListGroupItem>
-          </ListGroup>
-        </CardBody>
+        <ListGroup as="ul" class="card-list-group" data-sortable='{"animation":150}'>
+          <ListGroupItem as="li">Element A</ListGroupItem>
+          <ListGroupItem as="li">Element B</ListGroupItem>
+          <ListGroupItem as="li">Element C</ListGroupItem>
+          <ListGroupItem as="li">Element D</ListGroupItem>
+        </ListGroup>
       </Card>
     </div>
     <div class="col-md-6">
@@ -133,15 +131,11 @@ const sections = [
         </CardHeader>
         <CardBody>
           <ListGroup as="ul" data-sortable='{"animation":150,"filter":".sortable-fixed"}'>
-            <ListGroupItem as="li" class="sortable-fixed text-secondary d-flex align-items-center gap-2">
-              <Icon name="lock" /> Inbox (pinned)
-            </ListGroupItem>
+            <ListGroupItem as="li" class="sortable-fixed text-secondary d-flex align-items-center gap-2"> <Icon name="lock" /> Inbox (pinned) </ListGroupItem>
             <ListGroupItem as="li">Projects</ListGroupItem>
             <ListGroupItem as="li">Reports</ListGroupItem>
             <ListGroupItem as="li">Archive</ListGroupItem>
-            <ListGroupItem as="li" class="sortable-fixed text-secondary d-flex align-items-center gap-2">
-              <Icon name="lock" /> Trash (pinned)
-            </ListGroupItem>
+            <ListGroupItem as="li" class="sortable-fixed text-secondary d-flex align-items-center gap-2"> <Icon name="lock" /> Trash (pinned) </ListGroupItem>
           </ListGroup>
         </CardBody>
       </Card>
@@ -161,28 +155,24 @@ const sections = [
         </CardHeader>
         <CardBody>
           <ListGroup as="ul" data-sortable='{"animation":150,"handle":".sortable-handle"}'>
-            {
-              team.map((person) => (
-                <ListGroupItem as="li">
-                  <div class="row align-items-center g-3">
-                    <div class="col-auto">
-                      <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
-                        <Icon name="grip-vertical" />
-                      </span>
-                    </div>
-                    <div class="col-auto">
-                      <Avatar person={person} />
-                    </div>
-                    <div class="col text-truncate">
-                      <a href="#" class="text-reset d-block text-truncate">
-                        {person.full_name}
-                      </a>
-                      <div class="text-secondary text-truncate">{person.job_title}</div>
-                    </div>
-                  </div>
-                </ListGroupItem>
-              ))
-            }
+            {team.map((person) => <ListGroupItem as="li">
+              <div class="row align-items-center g-3">
+                <div class="col-auto">
+                  <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
+                    <Icon name="grip-vertical" />
+                  </span>
+                </div>
+                <div class="col-auto">
+                  <Avatar person={person} />
+                </div>
+                <div class="col text-truncate">
+                  <a href="#" class="text-reset d-block text-truncate">
+                    {person.full_name}
+                  </a>
+                  <div class="text-secondary text-truncate">{person.job_title}</div>
+                </div>
+              </div>
+            </ListGroupItem>)}
           </ListGroup>
         </CardBody>
       </Card>
@@ -206,20 +196,16 @@ const sections = [
               </tr>
             </thead>
             <tbody data-sortable='{"animation":150,"handle":".sortable-handle"}'>
-              {
-                team.map((person) => (
-                  <tr>
-                    <td>
-                      <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
-                        <Icon name="grip-vertical" />
-                      </span>
-                    </td>
-                    <td>{person.full_name}</td>
-                    <td class="text-secondary">{person.job_title}</td>
-                    <td class="text-secondary">{person.country}</td>
-                  </tr>
-                ))
-              }
+              {team.map((person) => <tr>
+                <td>
+                  <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
+                    <Icon name="grip-vertical" />
+                  </span>
+                </td>
+                <td>{person.full_name}</td>
+                <td class="text-secondary">{person.job_title}</td>
+                <td class="text-secondary">{person.country}</td>
+              </tr>)}
             </tbody>
           </table>
         </div>
@@ -235,16 +221,12 @@ const sections = [
         </CardHeader>
         <CardBody>
           <div class="d-flex flex-wrap gap-3" data-sortable='{"animation":150}'>
-            {
-              gallery.map((person) => (
-                <div class="card card-sm cursor-move flex-fill">
-                  <div class="card-body text-center">
-                    <Avatar person={person} size="lg" class="mb-2" />
-                    <div class="text-truncate">{person.first_name}</div>
-                  </div>
-                </div>
-              ))
-            }
+            {gallery.map((person) => <div class="card card-sm cursor-move flex-fill">
+              <div class="card-body text-center">
+                <Avatar person={person} size="lg" class="mb-2" />
+                <div class="text-truncate">{person.first_name}</div>
+              </div>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -259,15 +241,9 @@ const sections = [
         </CardHeader>
         <CardBody>
           <ListGroup as="ul" data-sortable='{"animation":150,"disabled":true}'>
-            <ListGroupItem as="li" class="d-flex align-items-center gap-2">
-              <Icon name="lock" class="text-secondary" /> Read-only item 1
-            </ListGroupItem>
-            <ListGroupItem as="li" class="d-flex align-items-center gap-2">
-              <Icon name="lock" class="text-secondary" /> Read-only item 2
-            </ListGroupItem>
-            <ListGroupItem as="li" class="d-flex align-items-center gap-2">
-              <Icon name="lock" class="text-secondary" /> Read-only item 3
-            </ListGroupItem>
+            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" class="text-secondary" /> Read-only item 1 </ListGroupItem>
+            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" class="text-secondary" /> Read-only item 2 </ListGroupItem>
+            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" class="text-secondary" /> Read-only item 3 </ListGroupItem>
           </ListGroup>
         </CardBody>
       </Card>
@@ -287,29 +263,23 @@ const sections = [
         </CardHeader>
         <CardBody>
           <div class="row g-3">
-            {
-              board.map((column) => (
-                <div class="col-md-4">
-                  <h4 class="mb-2">{column.name}</h4>
-                  <div class="d-flex flex-column gap-2" data-sortable='{"group":"kanban","animation":150,"emptyInsertThreshold":40,"forceFallback":true}'>
-                    {column.tasks.map((task) => (
-                      <div class="card card-sm cursor-move">
-                        <div class="card-body">
-                          <div class="mb-3">{task.name}</div>
-                          <div class="d-flex align-items-center justify-content-between">
-                            <span class="d-flex align-items-center gap-2 text-secondary">
-                              <Signal value={priorities[task.priority]?.value ?? 0} color={priorities[task.priority]?.color} />
-                              {task.priority}
-                            </span>
-                            <Avatar person={personById(task.assigned_to)} size="xs" />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+            {board.map((column) => <div class="col-md-4">
+              <h4 class="mb-2">{column.name}</h4>
+              <div class="d-flex flex-column gap-2" data-sortable='{"group":"kanban","animation":150,"emptyInsertThreshold":40,"forceFallback":true}'>
+                {column.tasks.map((task) => <div class="card card-sm cursor-move">
+                  <div class="card-body">
+                    <div class="mb-3">{task.name}</div>
+                    <div class="d-flex align-items-center justify-content-between">
+                      <span class="d-flex align-items-center gap-2 text-secondary">
+                        <Signal value={priorities[task.priority]?.value ?? 0} color={priorities[task.priority]?.color} />
+                        {task.priority}
+                      </span>
+                      <Avatar person={personById(task.assigned_to)} size="xs" />
+                    </div>
                   </div>
-                </div>
-              ))
-            }
+                </div>)}
+              </div>
+            </div>)}
           </div>
         </CardBody>
       </Card>

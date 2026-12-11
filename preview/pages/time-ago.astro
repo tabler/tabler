@@ -1,0 +1,236 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import TimeAgo from '@ui/TimeAgo.astro'
+import { formatUtcTimestamp } from '@shared/lib/date-format'
+
+// Demo dates are fixed so the HTML is the same on every build. The script at
+// the bottom moves them by the same distance from the viewer's clock.
+const reference = Date.parse('2026-12-05T12:00:00Z')
+const MINUTE = 60
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+const at = (seconds: number): string => new Date(reference + seconds * 1000).toISOString()
+
+const past = [
+  { label: 'Comment posted', date: at(-20) },
+  { label: 'File uploaded', date: at(-5 * MINUTE) },
+  { label: 'Invoice sent', date: at(-3 * HOUR) },
+  { label: 'Project created', date: at(-1 * DAY) },
+  { label: 'Plan changed', date: at(-12 * DAY) },
+  { label: 'Account opened', date: at(-400 * DAY) },
+]
+
+const future = [
+  { label: 'Backup', date: at(15 * MINUTE) },
+  { label: 'Deploy window', date: at(3 * HOUR) },
+  { label: 'Trial ends', date: at(DAY) },
+  { label: 'Renewal', date: at(60 * DAY) },
+]
+
+const languages = [
+  { lang: 'pl', label: 'Polski' },
+  { lang: 'de', label: 'Deutsch' },
+  { lang: 'fr', label: 'Français' },
+  { lang: 'ja', label: '日本語' },
+]
+---
+
+<DefaultLayout title="Time ago" description="Relative time turns a date from the server into “5 minutes ago” or “in 3 hours”, in the language of the page, and keeps it current.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/time-ago" />
+
+  <div class="row row-cards" id="time-ago-demo">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Past dates</CardTitle>
+          <CardSubtitle>Add <code>data-bs-toggle="time-ago"</code> to a <code>&lt;time&gt;</code> with a <code>datetime</code>. Hover a date for the full one.</CardSubtitle>
+          <dl class="row mb-0">
+            {past.map((item) => (
+              <>
+                <dt class="col-6 fw-normal text-secondary">{item.label}</dt>
+                <dd class="col-6 mb-1">
+                  <TimeAgo date={item.date} />
+                </dd>
+              </>
+            ))}
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Future dates</CardTitle>
+          <CardSubtitle>A date ahead reads as “in 3 hours” or “tomorrow”. Under 45 seconds either way is “now”.</CardSubtitle>
+          <dl class="row mb-0">
+            {future.map((item) => (
+              <>
+                <dt class="col-6 fw-normal text-secondary">{item.label}</dt>
+                <dd class="col-6 mb-1">
+                  <TimeAgo date={item.date} />
+                </dd>
+              </>
+            ))}
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Style</CardTitle>
+          <CardSubtitle>Set <code>data-bs-style</code> to <code>long</code>, <code>short</code> or <code>narrow</code> for tight spaces.</CardSubtitle>
+          <dl class="row mb-0">
+            <dt class="col-6 fw-normal text-secondary"><code>long</code></dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-3 * HOUR)} /></dd>
+            <dt class="col-6 fw-normal text-secondary"><code>short</code></dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-3 * HOUR)} style="short" /></dd>
+            <dt class="col-6 fw-normal text-secondary"><code>narrow</code></dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-3 * HOUR)} style="narrow" /></dd>
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Numeric</CardTitle>
+          <CardSubtitle><code>data-bs-numeric="always"</code> writes “1 day ago” where the default writes “yesterday”.</CardSubtitle>
+          <dl class="row mb-0">
+            <dt class="col-6 fw-normal text-secondary"><code>auto</code></dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-DAY)} /></dd>
+            <dt class="col-6 fw-normal text-secondary"><code>always</code></dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-DAY)} numeric="always" /></dd>
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Language</CardTitle>
+          <CardSubtitle>The words follow the closest <code>lang</code> attribute. <code>data-bs-locale</code> overrides it.</CardSubtitle>
+          <dl class="row mb-0">
+            {languages.map((item) => (
+              <>
+                <dt class="col-6 fw-normal text-secondary" lang={item.lang}>
+                  {item.label}
+                </dt>
+                <dd class="col-6 mb-1" lang={item.lang}>
+                  <TimeAgo date={at(-2 * HOUR)} />
+                </dd>
+              </>
+            ))}
+            <dt class="col-6 fw-normal text-secondary">Español, <code>data-bs-locale</code></dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-2 * HOUR)} locale="es" /></dd>
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Threshold</CardTitle>
+          <CardSubtitle>With <code>data-bs-threshold</code> in seconds, an older date shows as a date. Here the limit is one week.</CardSubtitle>
+          <dl class="row mb-0">
+            <dt class="col-6 fw-normal text-secondary">Two days ago</dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-2 * DAY)} threshold={7 * DAY} /></dd>
+            <dt class="col-6 fw-normal text-secondary">Last month</dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-40 * DAY)} threshold={7 * DAY} /></dd>
+            <dt class="col-6 fw-normal text-secondary">With <code>data-bs-date-format</code></dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-40 * DAY)} threshold={7 * DAY} dateFormat={{ dateStyle: 'full' }} /></dd>
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Tooltip</CardTitle>
+          <CardSubtitle>Hover for the full date in a tooltip. A <code>title</code> in the markup is shown instead; <code>title=""</code> turns it off.</CardSubtitle>
+          <dl class="row mb-0">
+            <dt class="col-6 fw-normal text-secondary">Full date</dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-4 * HOUR)} /></dd>
+            <dt class="col-6 fw-normal text-secondary">Own title</dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-4 * HOUR)} title="Edited after review" /></dd>
+            <dt class="col-6 fw-normal text-secondary">No tooltip</dt>
+            <dd class="col-6 mb-1"><TimeAgo date={at(-4 * HOUR)} title="" /></dd>
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Custom wording</CardTitle>
+          <CardSubtitle>A <code>formatter</code> in the JavaScript config writes “just now” instead of “now”.</CardSubtitle>
+          <p class="mb-0">Draft saved <time id="time-ago-just-now" datetime={at(0)}>{formatUtcTimestamp(new Date(reference))}</time></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Update the date</CardTitle>
+          <CardSubtitle>Call <code>update(date)</code> when the record changes. The text keeps itself current every 15 seconds.</CardSubtitle>
+          <div class="d-flex align-items-center gap-3">
+            <button type="button" class="btn" id="time-ago-save">Save</button>
+            <span class="text-secondary">Last saved <TimeAgo date={at(-2 * HOUR)} id="time-ago-saved" /></span>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <CaptureScript>
+    <!-- BEGIN TIME AGO DEMO -->
+    <script is:inline define:vars={{ reference }}>
+      function initTimeAgoDemo() {
+        const root = document.getElementById('time-ago-demo')
+        if (!root || !window.tabler) return
+
+        const TimeAgo = window.tabler.TimeAgo
+        window.tabler_time_ago ??= {}
+
+        // A formatter is a function, so it comes from JavaScript, not from an attribute.
+        const draft = document.getElementById('time-ago-just-now')
+        if (draft) {
+          window.tabler_time_ago.draft = new TimeAgo(draft, {
+            formatter: (context) => (context.unit === 'second' ? 'just now' : context.text),
+          })
+        }
+
+        // Demo only: keep each date as far from the viewer's clock as it is from
+        // the fixed reference date, so the page never reads "2 years ago".
+        const shift = Date.now() - reference
+        root.querySelectorAll('time[datetime]').forEach((element) => {
+          TimeAgo.getOrCreateInstance(element).update(Date.parse(element.getAttribute('datetime')) + shift)
+        })
+
+        const saved = document.getElementById('time-ago-saved')
+        const save = document.getElementById('time-ago-save')
+        if (saved && save) {
+          window.tabler_time_ago.saved = TimeAgo.getOrCreateInstance(saved)
+          save.addEventListener('click', () => window.tabler_time_ago.saved.update(new Date()))
+        }
+      }
+
+      document.readyState !== 'loading' ? initTimeAgoDemo() : document.addEventListener('DOMContentLoaded', initTimeAgoDemo, { once: true })
+    </script>
+    <!-- END TIME AGO DEMO -->
+  </CaptureScript>
+</DefaultLayout>

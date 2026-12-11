@@ -20,27 +20,21 @@ const leaderboard = crmDashboard.leaderboard
   </div>
 
   <ListGroup flush>
-    {
-      leaderboard.items.map((item, index) => (
-        <ListGroupItem>
-          <div class="row align-items-center g-3">
-            <div class="col-auto fw-bold me-3">{index + 1}</div>
-            <div class="col-auto">
-              <Avatar person={personById(index + 1)} color={item.avatar_color} size="sm" />
-            </div>
-            <div class="col">
-              <div class="fw-medium">{item.name}</div>
-              <Progress size="sm" value={item.progress} color={item.avatar_color} class="mt-2" />
-            </div>
-            <div class="col-auto text-end">
-              <div class="fw-semibold">{item.amount}</div>
-              <div class="text-secondary">
-                {item.deals} deals - {item.score}%
-              </div>
-            </div>
-          </div>
-        </ListGroupItem>
-      ))
-    }
+    {leaderboard.items.map((item, index) => <ListGroupItem>
+      <div class="row align-items-center g-3">
+        <div class="col-auto fw-medium">{index + 1}</div>
+        <div class="col-auto">
+          <Avatar person={personById(index + 1)} color={item.avatar_color} size="sm" />
+        </div>
+        <div class="col">
+          <div class="fw-medium">{item.name}</div>
+          <Progress size="sm" value={item.progress} color={item.avatar_color} class="mt-2" />
+        </div>
+        <div class="col-auto text-end">
+          <div class="fw-semibold">{item.amount}</div>
+          <div class="text-secondary">{item.deals} deals - {item.score}%</div>
+        </div>
+      </div>
+    </ListGroupItem>)}
   </ListGroup>
 </div>

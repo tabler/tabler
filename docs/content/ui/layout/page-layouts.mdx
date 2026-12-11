@@ -302,6 +302,18 @@ The vertical sidebar has three zones: the brand at the top, the nav as its own s
 
 The nav scrolls independently, so the footer stays visible with long menus. In the folded sidebar, the name and role collapse like link titles. Below the navbar's breakpoint, the footer moves into the mobile top bar: only the avatar shows, and its menu drops down instead of up.
 
+### Sidebar breakpoints
+
+By default the sidebar works with every `navbar-expand-*` breakpoint. Each breakpoint adds its own copy of the sidebar and folded sidebar styles to the CSS. If you build Tabler from Sass, list only the breakpoints you use in `$navbar-vertical-breakpoints`. `xs` stands for the plain `navbar-expand` class:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $navbar-vertical-breakpoints: (lg)
+);
+```
+
+With only `lg`, `tabler.min.css` is about 59 KB smaller. A sidebar with a breakpoint that is not in the list gets no sidebar layout. The horizontal `navbar-expand-*` classes are not affected.
+
 ### Sidebar on the end side
 
 Add `navbar-end` to the sidebar to put it on the end side of the page, which is the right in a left-to-right layout. The page content makes room on that side, and the flyout menus of a folded sidebar open towards the page. Keep the `aside` before `.page-wrapper` in the markup.

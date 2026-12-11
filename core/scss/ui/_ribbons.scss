@@ -4,22 +4,33 @@
 
 @use '../config' as *;
 
-.ribbon {
-  // scss-docs-start ribbon-css-vars
-  --ribbon-margin: #{$card-ribbon-margin};
-  --ribbon-border-radius: #{$card-ribbon-border-radius};
-  --ribbon-font-size: #{$card-ribbon-font-size};
-  --ribbon-icon-size: #{$card-ribbon-icon-size};
-  --ribbon-offset: #{$ribbon-offset};
-  --ribbon-padding-y: #{$ribbon-padding-y};
-  --ribbon-padding-x: #{$ribbon-padding-x};
-  --ribbon-min-size: #{$ribbon-min-size};
-  --ribbon-top-width: #{$ribbon-top-width};
-  --ribbon-top-padding-y: #{$ribbon-top-padding-y};
-  --ribbon-bookmark-border-size: #{$ribbon-bookmark-border-size};
-  --ribbon-bookmark-notch-width: #{$ribbon-bookmark-notch-width};
-  // scss-docs-end ribbon-css-vars
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 
+// scss-docs-start ribbon-css-vars
+$ribbon-tokens: () !default;
+$ribbon-tokens: defaults(
+  (
+    --ribbon-margin: $card-ribbon-margin,
+    --ribbon-border-radius: $card-ribbon-border-radius,
+    --ribbon-font-size: $card-ribbon-font-size,
+    --ribbon-icon-size: $card-ribbon-icon-size,
+    --ribbon-offset: $ribbon-offset,
+    --ribbon-padding-y: $ribbon-padding-y,
+    --ribbon-padding-x: $ribbon-padding-x,
+    --ribbon-min-size: $ribbon-min-size,
+    --ribbon-top-width: $ribbon-top-width,
+    --ribbon-top-padding-y: $ribbon-top-padding-y,
+    --ribbon-bookmark-border-size: $ribbon-bookmark-border-size,
+    --ribbon-bookmark-notch-width: $ribbon-bookmark-notch-width,
+  ),
+  $ribbon-tokens
+);
+// scss-docs-end ribbon-css-vars
+
+// stylelint-enable custom-property-no-missing-var-function
+
+.ribbon {
+  @include tokens($ribbon-tokens);
   position: absolute;
   inset-inline-end: calc(-1 * var(--ribbon-margin));
   top: var(--ribbon-offset);
@@ -31,14 +42,15 @@
   min-height: var(--ribbon-min-size);
   padding: var(--ribbon-padding-y) var(--ribbon-padding-x);
   font-size: var(--ribbon-font-size);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   line-height: 1;
   color: var(--primary-fg);
   text-align: center;
   text-transform: uppercase;
   background: var(--primary);
   border-color: var(--primary);
-  @include border-radius(var(--ribbon-border-radius) 0 var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-end-radius(0);
 
   &::before {
     position: absolute;
@@ -78,7 +90,8 @@
   top: calc(-1 * var(--ribbon-margin));
   width: var(--ribbon-top-width);
   padding: var(--ribbon-top-padding-y) 0;
-  @include border-radius(0 var(--ribbon-border-radius) var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-start-radius(0);
 
   &::before {
     inset-inline-end: 100%;
@@ -104,7 +117,8 @@
 .ribbon-start {
   inset-inline-start: calc(-1 * var(--ribbon-margin));
   inset-inline-end: auto;
-  @include border-radius(0 var(--ribbon-border-radius) var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-start-radius(0);
 
   &::before {
     inset-inline-start: 0;
@@ -123,7 +137,8 @@
 
 .ribbon-bookmark {
   padding-inline-start: var(--ribbon-padding-y);
-  @include border-radius(0 0 var(--ribbon-border-radius) 0);
+  @include border-radius(0);
+  @include border-bottom-end-radius(var(--ribbon-border-radius));
 
   &::after {
     position: absolute;
@@ -157,7 +172,8 @@
     padding-inline-start: 0;
     padding-inline-end: 0;
     padding-bottom: var(--ribbon-padding-y);
-    @include border-radius(0 var(--ribbon-border-radius) 0 0);
+    @include border-radius(0);
+    @include border-top-end-radius(var(--ribbon-border-radius));
 
     &::after {
       inset-inline-start: 0;

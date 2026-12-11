@@ -38,14 +38,12 @@ const inputClasses = ['form-check-input']
 
 <label class:list={labelClasses}>
   <input class:list={inputClasses} type={type} name={name || undefined} checked={checked} disabled={disabled} />
-  {
-    titleOn && titleOff ? (
-      <Fragment>
-        <span class="form-check-label form-check-label-on">{titleOn}</span>
-        <span class="form-check-label form-check-label-off">{titleOff}</span>
-      </Fragment>
-    ) : (
-      <span class="form-check-label">{title}</span>
-    )
-  }
+  {titleOn && titleOff ? (
+    <Fragment>
+      <span class="form-check-label form-check-label-on">{titleOn}</span>
+      <span class="form-check-label form-check-label-off">{titleOff}</span>
+    </Fragment>
+  ) : (
+    <span class="form-check-label">{title}</span>
+  )}
 </label>

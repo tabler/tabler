@@ -3,9 +3,43 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
+
+// scss-docs-start card-css-vars
+$card-tokens: () !default;
+$card-tokens: defaults(
+  (
+    --card-spacer-y: $card-spacer-y,
+    --card-spacer-x: $card-spacer-x,
+    --card-title-spacer-y: $card-title-spacer-y,
+    --card-title-color: $card-title-color,
+    --card-subtitle-color: $card-subtitle-color,
+    --card-border-width: $card-border-width,
+    --card-border-color: $card-border-color,
+    --card-border-radius: $card-border-radius,
+    --card-box-shadow: $card-box-shadow,
+    --card-inner-border-radius: $card-inner-border-radius,
+    --card-cap-padding-y: $card-cap-padding-y,
+    --card-cap-padding-x: $card-cap-padding-x,
+    --card-cap-bg: $card-cap-bg,
+    --card-cap-color: $card-cap-color,
+    --card-height: $card-height,
+    --card-color: $card-color,
+    --card-bg: $card-bg,
+    --card-img-overlay-padding: $card-img-overlay-padding,
+    --card-group-margin: $card-group-margin,
+    --card-header-tabs-bg: $card-header-tabs-bg,
+    --card-stamp-opacity: $card-stamp-opacity,
+  ),
+  $card-tokens
+);
+// scss-docs-end card-css-vars
+
+// stylelint-enable custom-property-no-missing-var-function
+
 @property --card-gradient-direction {
   syntax: '<angle>';
-  inherits: true;
+  inherits: false;
   initial-value: 180deg;
 }
 
@@ -20,6 +54,7 @@
 }
 
 .card {
+  @include tokens($card-tokens);
   @include transition(transform $transition-time ease-out, opacity $transition-time ease-out, box-shadow $transition-time ease-out);
 
   @include media-print() {
@@ -74,7 +109,7 @@
   max-height: 100%;
   overflow: hidden;
   pointer-events: none;
-  border-start-end-radius: $border-radius;
+  border-start-end-radius: var(--card-border-radius);
   opacity: var(--card-stamp-opacity);
 }
 
@@ -94,13 +129,15 @@
   font-size: calc(var(--stamp-size) * 0.75);
   color: var(--card-bg, var(--bg-surface));
   background: var(--secondary);
-  transform: rotate(10deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(10deg));
   @include border-radius(var(--border-radius-pill));
 
   .icon {
     width: calc(var(--stamp-size) * 0.75);
     height: calc(var(--stamp-size) * 0.75);
-    stroke-width: 2;
+    stroke-width: 1;
   }
 }
 
@@ -196,7 +233,7 @@
 
   &:first-child,
   &:first-child::before {
-    @include border-radius($border-radius $border-radius 0 0);
+    @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
   }
 }
 
@@ -252,12 +289,14 @@
 // Card rotate
 .card-rotate-left,
 .card-rotate-start {
-  transform: rotate(-1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-1.5deg));
 }
 
 .card-rotate-right,
 .card-rotate-end {
-  transform: rotate(1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 // Card link
@@ -267,13 +306,15 @@
   &:hover {
     color: inherit;
     text-decoration: none;
-    box-shadow: 0 1px 6px 0 color-transparent(var(--shadow-color), 0.2);
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
 .card-link-rotate:hover {
   opacity: 1;
-  transform: rotate(1.5deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 .card-link-pop:hover {
@@ -306,11 +347,11 @@
   height: var(--card-progress-height);
 
   &:last-child {
-    @include border-radius(0 0 2px 2px);
+    @include border-radius(0 0 var(--border-radius-xs) var(--border-radius-xs));
   }
 
   &:first-child {
-    @include border-radius(2px 2px 0 0);
+    @include border-radius(var(--border-radius-xs) var(--border-radius-xs) 0 0);
   }
 }
 
@@ -422,6 +463,32 @@
   }
 }
 
+// Card fullscreen
+.card-fullscreen {
+  --card-fullscreen-zindex: #{$card-fullscreen-zindex};
+  --card-border-radius: 0;
+  --card-inner-border-radius: 0;
+  position: fixed;
+  inset: 0;
+  z-index: var(--card-fullscreen-zindex);
+  margin: 0;
+
+  > .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+.card-fullscreen-open {
+  overflow: hidden;
+}
+
+[aria-pressed='true'] > .card-fullscreen-icon-expand,
+:not([aria-pressed='true']) > .card-fullscreen-icon-collapse {
+  display: none;
+}
+
 // Card optinos
 .card-options {
   --card-options-top: #{$card-options-top};
@@ -477,12 +544,12 @@
     td,
     th {
       &:first-child {
-        padding-inline-start: var(--card-spacer-x, #{$card-spacer-x});
+        padding-inline-start: var(--card-spacer-x);
         border-inline-start: 0;
       }
 
       &:last-child {
-        padding-inline-end: var(--card-spacer-x, #{$card-spacer-x});
+        padding-inline-end: var(--card-spacer-x);
         border-inline-end: 0;
       }
     }
@@ -645,14 +712,14 @@ Card list group
     border-bottom: 0;
 
     .nav-link {
-      background: $card-cap-bg;
-      border: $card-border-width var(--border-style) $card-border-color;
+      background: var(--card-cap-bg);
+      border: var(--card-border-width) var(--border-style) var(--card-border-color);
 
       &.active,
       &:active,
       &:hover {
         color: var(--body-color);
-        border-color: $card-border-color;
+        border-color: var(--card-border-color);
       }
 
       &.active {

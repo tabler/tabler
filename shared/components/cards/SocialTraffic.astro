@@ -10,7 +10,7 @@ const services = 'Instagram:3550,Twitter:1798,Facebook:1245,TikTok:986,Pinterest
 
 <div class="card">
   <div class="card-header">
-    <CardTitle>Social Media Traffic</CardTitle>
+    <CardTitle>Social media traffic</CardTitle>
   </div>
   <table class="table card-table table-vcenter">
     <thead>
@@ -20,19 +20,15 @@ const services = 'Instagram:3550,Twitter:1798,Facebook:1245,TikTok:986,Pinterest
       </tr>
     </thead>
     <tbody>
-      {
-        services.map((service) => (
-          <tr>
-            <td>{service.name}</td>
-            <td>{formatNumber(service.visitors)}</td>
-            <td class="w-50">
-              <div class="progress progress-sm">
-                <div class="progress-bar bg-primary" style={`width: ${(service.visitors / 5000.0) * 100}%`} />
-              </div>
-            </td>
-          </tr>
-        ))
-      }
+      {services.map((service) => <tr>
+        <td>{service.name}</td>
+        <td>{formatNumber(service.visitors)}</td>
+        <td class="w-50">
+          <div class="progress progress-sm">
+            <div class="progress-bar bg-primary" style={`width: ${(service.visitors / 5000.0) * 100}%`} />
+          </div>
+        </td>
+      </tr>)}
     </tbody>
   </table>
 </div>

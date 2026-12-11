@@ -7,32 +7,28 @@ import crmDashboard from '@data/crm-dashboard.json'
 const activity = crmDashboard.recent_activity
 ---
 
-<div class="card" style="height: 28rem">
+<div class="card">
   <div class="card-header">
     <CardTitle>{activity.title}</CardTitle>
     <CardActions>
       <a href="#" class="small fw-medium text-primary">{activity.view_all_text}</a>
     </CardActions>
   </div>
-  <div class="card-body card-body-scrollable" tabindex="0">
+  <div class="card-body">
     <div class="divide-y">
-      {
-        activity.items.map((item) => (
-          <div class="py-3">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <span class={`avatar bg-${item.icon_color}-lt`}>
-                  <Icon name={item.icon} color={item.icon_color} />
-                </span>
-              </div>
-              <div class="col">
-                <div class="fw-medium">{item.text}</div>
-                <div class="small text-secondary">{item.time}</div>
-              </div>
-            </div>
+      {activity.items.map((item) => <div class="py-3">
+        <div class="row align-items-center">
+          <div class="col-auto">
+            <span class={`avatar bg-${item.icon_color}-lt`}>
+              <Icon name={item.icon} color={item.icon_color} />
+            </span>
           </div>
-        ))
-      }
+          <div class="col">
+            <div class="fw-medium">{item.text}</div>
+            <div class="small text-secondary">{item.time}</div>
+          </div>
+        </div>
+      </div>)}
     </div>
   </div>
 </div>

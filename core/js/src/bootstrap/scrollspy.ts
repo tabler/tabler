@@ -11,6 +11,7 @@ import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
 import { defineJQueryPlugin, getElement, isDisabled, isVisible, parseSelector } from './util/index'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 type ComponentConfig = {
   offset: number | null
@@ -32,7 +33,7 @@ const EVENT_CLICK = `click${EVENT_KEY}`
 const CLASS_NAME_DROPDOWN_ITEM = 'dropdown-item'
 const CLASS_NAME_ACTIVE = 'active'
 
-const SELECTOR_DATA_SPY = '[data-bs-spy="scroll"], [data-tblr-spy="scroll"]'
+const SELECTOR_DATA_SPY = Manipulator.dataSelector('spy', 'scroll')
 const SELECTOR_TARGET_LINKS = '[href]'
 const SELECTOR_NAV_LIST_GROUP = '.nav, .list-group'
 const SELECTOR_NAV_LINKS = '.nav-link'
@@ -276,3 +277,4 @@ registerPlugin(ScrollSpy, { selector: SELECTOR_DATA_SPY, when: 'load' })
 defineJQueryPlugin(ScrollSpy)
 
 export default ScrollSpy
+export type { ComponentConfig as ScrollSpyConfig, ComponentConfigInput as ScrollSpyConfigInput }

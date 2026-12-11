@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = Record<string, never>
 
@@ -24,7 +25,7 @@ const EVENT_KEY = `.${DATA_KEY}`
 
 const EVENT_RESIZED = `resized${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 const Default: ComponentConfig = {}
 
@@ -64,9 +65,10 @@ class Autosize extends BaseComponent {
     // Text wraps differently when the field changes width (a resized window,
     // a collapsing sidebar), so the height is measured again then.
     if (typeof ResizeObserver !== 'undefined') {
-      this._observer = new ResizeObserver(() => {
-        if (this._element.offsetWidth !== this._width) {
-          this._width = this._element.offsetWidth
+      this._observer = new ResizeObserver(([entry]) => {
+        const width = entry?.contentRect.width ?? this._element.offsetWidth
+        if (width !== this._width) {
+          this._width = width
           this.update()
         }
       })
@@ -109,13 +111,19 @@ class Autosize extends BaseComponent {
     // would wrap the text and add a phantom line.
     element.style.overflowY = 'hidden'
     element.style.height = 'auto'
-    const height = `${element.scrollHeight + extra}px`
+    const target = element.scrollHeight + extra
+    const height = `${target}px`
     element.style.height = height
 
-    // Past max-height the content no longer fits, so let the field scroll.
-    element.style.overflowY = element.scrollHeight > element.clientHeight ? 'auto' : 'hidden'
+    // Past max-height the content no longer fits, so let the field scroll. A
+    // pixel limit is known without another layout; anything else is measured.
+    const { maxHeight } = style
+    const overflows = maxHeight.endsWith('px') ? target > Number.parseFloat(maxHeight) : maxHeight !== 'none' && element.scrollHeight > element.clientHeight
+    element.style.overflowY = overflows ? 'auto' : 'hidden'
     for (const [ancestor, scrollTop] of scrolled) {
-      ancestor.scrollTop = scrollTop
+      if (ancestor.scrollTop !== scrollTop) {
+        ancestor.scrollTop = scrollTop
+      }
     }
 
     if (height !== before) {

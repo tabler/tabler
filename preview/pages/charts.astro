@@ -21,7 +21,7 @@ const charts = chartsData as Record<string, DemoChart>
 
 // Legend rules: one serie needs no legend, two to four series get a <Legend> list above the
 // chart, and only circular charts or charts with five and more series keep the legend below.
-const circular = ['pie', 'donut', 'radialBar', 'polarArea', 'radar']
+const circular = ['pie', 'donut', 'radialBar', 'radar']
 
 function topLegend(chartId: string) {
   const own = charts[chartId]
@@ -89,12 +89,11 @@ const sections: { title: string; description: string; charts: [chartId: string, 
     charts: [
       ['demo-pie', third, 'Share of visits by source.'],
       ['campaigns', third, 'Delivery, open and click rates of one campaign.'],
-      ['polar-area', third, 'Sales volume of each region.'],
     ],
   },
   {
     title: 'Other charts',
-    description: 'Mixed series, distributions, schedules and hierarchies.',
+    description: 'Mixed series, schedules and hierarchies.',
     charts: [
       ['combination', wide, 'Monthly spend as columns with leads and trials as lines.'],
       ['radar', third, 'Pro and Enterprise plans rated in six areas.'],
@@ -104,13 +103,12 @@ const sections: { title: string; description: string; charts: [chartId: string, 
 
       ['bubble', third, 'Search and social campaigns on three metrics.'],
       ['treemap', third, 'Disk space taken by each folder.'],
-      ['box-plot', third, 'Spread of API response times in each month.'],
     ],
   },
 ]
 ---
 
-<DefaultLayout title="Charts" pageMenu="plugins.charts" pageLibs={['apexcharts']}>
+<DefaultLayout title="Charts" pageLibs={['apexcharts']}>
   <DocsLink slot="page-header-actions" path="/ui/plugins/chart" />
   <div class="row row-cards">
     <div class="col-lg-12">
@@ -162,37 +160,29 @@ const sections: { title: string; description: string; charts: [chartId: string, 
       </Card>
     </div>
 
-    {
-      sections.map((section) => (
-        <Fragment>
-          <div class="col-12">
-            <h2 class="page-section-title">{section.title}</h2>
-            <p class="page-section-description">{section.description}</p>
-          </div>
-          {section.charts.map(([chartId, col, subtitle]) => (
-            <div class={col}>
-              <Card class="h-100">
-                <CardHeader>
-                  <div>
-                    <CardTitle as="h3">{charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))}</CardTitle>
-                    <CardSubtitle>{subtitle}</CardSubtitle>
-                  </div>
-                </CardHeader>
-                <CardBody>
-                  {topLegend(chartId) && (
-                    <LegendList class="justify-content-end mb-3">
-                      {topLegend(chartId)?.map((item) => (
-                        <Legend color={item.color} text={item.text} />
-                      ))}
-                    </LegendList>
-                  )}
-                  <Chart chartId={chartId} height={15} label={charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))} legend={topLegend(chartId) ? false : undefined} />
-                </CardBody>
-              </Card>
+    {sections.map((section) => <Fragment>
+      <div class="col-12">
+        <h2 class="page-section-title">{section.title}</h2>
+        <p class="page-section-description">{section.description}</p>
+      </div>
+      {section.charts.map(([chartId, col, subtitle]) => <div class={col}>
+        <Card class="h-100">
+          <CardHeader>
+            <div>
+              <CardTitle as="h3">{charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))}</CardTitle>
+              <CardSubtitle>{subtitle}</CardSubtitle>
             </div>
-          ))}
-        </Fragment>
-      ))
-    }
+          </CardHeader>
+          <CardBody>
+            {topLegend(chartId) && <LegendList class="justify-content-end mb-3">
+              {topLegend(chartId)?.map((item) => (
+                <Legend color={item.color} text={item.text} />
+              ))}
+            </LegendList>}
+            <Chart chartId={chartId} height={15} label={charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))} legend={topLegend(chartId) ? false : undefined} />
+          </CardBody>
+        </Card>
+      </div>)}
+    </Fragment>)}
   </div>
 </DefaultLayout>

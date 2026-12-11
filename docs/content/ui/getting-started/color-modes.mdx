@@ -6,7 +6,7 @@ related: [/ui/getting-started/customize, /ui/plugins/theme-base-colors]
 ---
 
 import Code from '@components/Code.astro';
-import { cdnThemeJsTag } from '@lib/cdn-snippets.ts';
+import { cdnThemeJsTag } from '@shared/lib/cdn-snippets.ts';
 
 ## Overview
 
@@ -93,16 +93,52 @@ https://example.com/?theme=dark&theme-primary=azure&navbar-position=vertical&lay
 
 ## Building your own theme switcher
 
+### Switching the color mode from JavaScript
+
+`tabler.js` exposes two functions for the color mode:
+
+```js
+tabler.setTheme('dark') // 'light', 'dark' or 'auto'
+tabler.getTheme() // the chosen mode, for example 'auto'
+```
+
+`setTheme()` changes `data-bs-theme` on `<html>` at once and saves the choice to `localStorage`. The page does not reload, so the scroll position stays. `getTheme()` returns the choice, not the mode on screen: for `auto`, read `data-bs-theme` on `<html>` to know which mode is applied.
+
+Each change fires a `tabler:theme-change` event on `document`. Use it to redraw anything that reads colors in JavaScript, such as a chart:
+
+```js
+document.addEventListener('tabler:theme-change', (event) => {
+  console.log(event.detail.theme) // the choice: 'light', 'dark' or 'auto'
+  console.log(event.detail.resolved) // the mode on screen: 'light' or 'dark'
+})
+```
+
+The event also fires when the system color scheme changes while the choice is `auto`.
+
+### Switching the color mode from markup
+
+Add `data-bs-theme-value` to a link or a button and a click calls `setTheme()` with that value, with no JavaScript of your own:
+
+```html
+<a href="?theme=light" data-bs-theme-value="light">Light</a>
+<a href="?theme=dark" data-bs-theme-value="dark">Dark</a>
+<a href="?theme=auto" data-bs-theme-value="auto">System</a>
+```
+
+The element of the chosen mode gets the `.active` class, with `aria-current="true"` on a link or `aria-pressed="true"` on a button. Keep the `?theme=` link as the `href`: it is the fallback when `tabler.js` has not loaded, and it is what a click with <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> opens in a new tab.
+
+### Examples to copy
+
 Tabler's own demo pages ship two working examples you can copy:
 
 - [`shared/components/navbar/NavbarSideTheme.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/navbar/NavbarSideTheme.astro) is a simple light/dark toggle in the navbar. It's just two links:
 
   ```html
-  <a href="?theme=dark">Enable dark mode</a>
-  <a href="?theme=light">Enable light mode</a>
+  <a href="?theme=dark" data-bs-theme-value="dark" class="hide-theme-dark">Enable dark mode</a>
+  <a href="?theme=light" data-bs-theme-value="light" class="hide-theme-light">Enable light mode</a>
   ```
 
-  Since the theme script reads `theme` straight from the query string, a plain link is enough to switch modes - no JavaScript of your own required. `.hide-theme-dark` and `.hide-theme-light` are used to show only the relevant link for the current mode.
+  `.hide-theme-dark` and `.hide-theme-light` show only the relevant link for the current mode.
 
 - [`shared/components/demo/ThemeSettings.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/demo/ThemeSettings.astro) is a full settings panel, opened from a floating button, with radios and color swatches for every key. It only builds the form markup. The behavior lives in a page-level script in [`shared/layouts/BaseLayout.astro`](https://github.com/tabler/tabler/blob/dev/shared/layouts/BaseLayout.astro), which does this on every `change` event:
 
@@ -135,6 +171,8 @@ window.localStorage.removeItem('tabler-theme')
 `.color-scheme-light`, `.color-scheme-dark`, and `.color-scheme-auto` set the CSS `color-scheme` of a single element. `auto` means `light dark`, so the element follows the operating system setting.
 
 Use them for an element that needs a different scheme than the page, for example an `<iframe>` with a third-party page that has no dark mode, or a native control such as a date input.
+
+An `<iframe>` uses `light dark` by default, so the embedded page follows the operating system setting, not `data-bs-theme`. If that page has no background of its own, its dark text can be hard to read on a dark page. Add `.bg-white` to the `<iframe>` in that case.
 
 ```html
 <iframe class="color-scheme-light" src="https://example.com"></iframe>

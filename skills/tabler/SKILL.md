@@ -23,7 +23,7 @@ Plain HTML, from the CDN:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css" integrity="sha384-+TS7OjqSlhcgzIIcweirDqFhRQGHKsiqpF30Bfmn7jOGD9YCklOK6/4sJVMvs0TS" crossorigin="anonymous" />
-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/js/tabler.min.js" integrity="sha384-QiYZ8+jNbrCKKnkZUbs2z99Gu4lSrflNgYo3PvG1naxQR3XwWFubqmwMyAnGmaVk" crossorigin="anonymous"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/js/tabler.min.js" integrity="sha384-QiYZ8+jNbrCKKnkZUbs2z99Gu4lSrflNgYo3PvG1naxQR3XwWFubqmwMyAnGmaVk" crossorigin="anonymous"></script>
 ```
 
 Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the same files:
@@ -54,7 +54,7 @@ Every app page follows the same structure. `https://docs.tabler.io/ui/layout/pag
         <div class="row g-2 align-items-center">
           <div class="col">
             <div class="page-pretitle">Overview</div>
-            <h2 class="page-title">Dashboard</h2>
+            <h1 class="page-title">Dashboard</h1>
           </div>
           <div class="col-auto ms-auto d-print-none">
             <!-- page actions -->
@@ -96,9 +96,9 @@ Dropdowns, modals, offcanvas, tooltips, popovers, toasts, tabs and collapse use 
 
 ## Rules of thumb
 
-- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `text-secondary`, `fw-bold`).
-- Wrap groups of buttons, badges, avatars or tags in `.btn-list`, `.badge-list`, `.avatar-list` or `.tag-list` instead of adding margins by hand.
-- Forms use `.form-label`, `.form-control`, `.form-select`, `.form-check` and `.form-hint`, the same as Bootstrap.
+- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `text-secondary`, `fw-medium`).
+- Which spacing step, control size or card size to use, and how a page is composed, is the subject of the `tabler-design` skill. Read it before laying out a page.
+- Forms use `.form-label`, `.form-control`, `.form-select`, `.form-check` and `.form-text`, the same as Bootstrap.
 - Tables use `.table` inside `.table-responsive`, often with `.card-table` when they fill a card.
 - Keep markup accessible: real `<button>` elements, labels on inputs, `aria-label` on icon-only buttons.
 - The live demo at https://preview.tabler.io shows every layout and component in use. When unsure how pieces fit together, look at the matching demo page.

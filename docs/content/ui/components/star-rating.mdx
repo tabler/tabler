@@ -1,7 +1,7 @@
 ---
 title: Star rating
-summary: Use star rating to show score values with static stars or interactive star states.
-description: Build star rating UI with stars classes and data-star-rating state selectors.
+summary: Show a static star row, or let people pick a score with the built-in Rating plugin.
+description: Build star rating UI with the stars classes and the Rating plugin, an accessible rating built on one real input.
 related: [/ui/components/icon]
 source: core/scss/ui/_stars.scss
 css-vars: stars
@@ -9,14 +9,27 @@ classnames:
   component:
     - class: stars
       desc: Container element, holding one icon per star
+    - class: rating
+      desc: Interactive rating, holds the real input and the rendered stars
   part:
     - class: star
       desc: One star icon
+    - class: rating-star
+      desc: One rendered star of a rating, with its hit areas in interactive mode
+  modifier:
+    - class: rating-readonly
+      desc: Display-only rating with a fractional fill, set by the plugin
+  size:
+    - class: rating-sm
+      desc: Smaller rating stars
+    - class: rating-lg
+      desc: Larger rating stars
   state:
     - class: active
       desc: Colors a star with the active color, set on star
 ---
 import Example from '@components/Example.astro';
+import CodeDocs from '@components/CodeDocs.astro';
 import Icon from '@ui/Icon.astro';
 
 ## Overview
@@ -36,7 +49,7 @@ Add `.active` to the stars that count toward the score.
 
 ## Variants
 
-The variants below cover read-only stars built with `.stars`, the states of the `[data-star-rating]` widget, and custom star colors.
+The variants below cover read-only stars built with `.stars` and custom star colors.
 
 ### Static value rows
 
@@ -82,35 +95,145 @@ Set `--tblr-stars-active-color` to change the color of active stars, and `--tblr
 </div>
 </Example>
 
-### Data-star-rating states
+## Interactive rating
 
-The styles for the star-rating.js plugin also target `[data-star-rating]`.
-Use `.gl-active` and `.gl-star-full` to control active and inactive star color.
+A rating looks like a row of stars, but it holds one real `<input>`.
+The Rating plugin draws the stars on top of it as a `radiogroup` of radios with no `name`, so the keyboard, focus and screen readers work, and only the real input is sent with the form.
 
-<Example centered>
-<div data-star-rating class="d-flex gap-1" style="--tblr-icon-size: 1.25rem;">
-  <span class="gl-active"><Icon name="star" filled class="gl-star-full" /></span>
-  <span class="gl-active"><Icon name="star" filled class="gl-star-full" /></span>
-  <span class="gl-active"><Icon name="star" filled class="gl-star-full" /></span>
-  <span><Icon name="star" filled class="gl-star-full" /></span>
-  <span><Icon name="star" filled class="gl-star-full" /></span>
+Add `data-bs-toggle="rating"` to a `.rating` element with an input inside.
+
+<Example column>
+<div class="rating" data-bs-toggle="rating">
+  <input type="hidden" name="score" value="4" />
 </div>
 </Example>
 
-### Custom rating colors
+### Sizes
 
-Use CSS custom properties from vendor styles to change star colors.
-You can set active and inactive colors per instance.
+Add `.rating-sm` or `.rating-lg` for smaller or larger stars.
 
-<Example centered>
-<div data-star-rating class="d-flex gap-1" style="--gl-star-color: var(--tblr-red); --gl-star-color-inactive: var(--tblr-border-color); --tblr-icon-size: 1.25rem;">
-  <span class="gl-active"><Icon name="heart" filled class="gl-star-full" /></span>
-  <span class="gl-active"><Icon name="heart" filled class="gl-star-full" /></span>
-  <span class="gl-active"><Icon name="heart" filled class="gl-star-full" /></span>
-  <span><Icon name="heart" filled class="gl-star-full" /></span>
-  <span><Icon name="heart" filled class="gl-star-full" /></span>
+<Example column>
+<div class="rating rating-sm" data-bs-toggle="rating">
+  <input type="hidden" value="3" />
+</div>
+<div class="rating" data-bs-toggle="rating">
+  <input type="hidden" value="3" />
+</div>
+<div class="rating rating-lg" data-bs-toggle="rating">
+  <input type="hidden" value="3" />
 </div>
 </Example>
+
+### Colors
+
+Add a `text-*` class to `.rating`, or set `--tblr-rating-color` and `--tblr-rating-color-inactive`.
+
+<Example column>
+<div class="rating text-red" data-bs-toggle="rating">
+  <input type="hidden" value="4" />
+</div>
+</Example>
+
+### Custom icon
+
+Set `data-bs-icon` to SVG markup, or to a selector of a `<template>` that holds the icon.
+
+<Example column>
+<template id="rating-heart"><Icon name="heart" filled /></template>
+<div class="rating text-red" data-bs-toggle="rating" data-bs-icon="#rating-heart">
+  <input type="hidden" value="3" />
+</div>
+</Example>
+
+### Half stars
+
+Add `data-bs-half="true"` for steps of 0.5. Each star gets two hit areas, one for each half.
+
+<Example column>
+<div class="rating" data-bs-toggle="rating" data-bs-half="true">
+  <input type="hidden" value="3.5" />
+</div>
+</Example>
+
+### Clearable
+
+Add `data-bs-clearable="true"` so that a click on the selected star clears the value.
+
+<Example column>
+<div class="rating" data-bs-toggle="rating" data-bs-clearable="true">
+  <input type="hidden" value="4" />
+</div>
+</Example>
+
+### Readonly
+
+Add `data-bs-readonly="true"` to only show a value. The plugin renders no radios and fills the stars in part, so `3.7` shows as 3.7 stars.
+
+<Example column>
+<div class="rating" data-bs-toggle="rating" data-bs-readonly="true">
+  <input type="hidden" value="3.7" />
+</div>
+</Example>
+
+### Disabled
+
+Add `disabled` to the input.
+
+<Example column>
+<div class="rating" data-bs-toggle="rating">
+  <input type="hidden" value="3" disabled />
+</div>
+</Example>
+
+## Options
+
+Set options as `data-bs-*` attributes on `.rating` (`data-tblr-*` works too), or pass them to the constructor.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `max` | number | `5` | Number of stars. |
+| `half` | boolean | `false` | Allows steps of 0.5. |
+| `clearable` | boolean | `false` | A click on the selected star clears the value. |
+| `readonly` | boolean | `false` | Shows the value only, with a partial fill and no radios. |
+| `icon` | string or null | `null` | SVG markup, or a selector of a `<template>` with the icon. A filled star when empty. |
+| `labels` | array, function or null | `null` | The `aria-label` of each star. An array is read by whole-star value, a function gets the value and returns the label. The default is `1 star`, `2 stars` and so on. |
+
+## JavaScript
+
+Tabler creates a `Rating` for every element with `data-bs-toggle="rating"`:
+
+<CodeDocs name="rating-init" file="core/js/src/rating.ts" />
+
+To create one yourself, or get an existing instance:
+
+```javascript
+import { Rating } from '@tabler/core'
+
+const element = document.querySelector('.rating')
+const rating = Rating.getOrCreateInstance(element, { half: true })
+```
+
+`change.bs.rating` fires when the value changes, and `hover.bs.rating` while the pointer moves over the stars. Both carry the value in `event.value`.
+
+```javascript
+element.addEventListener('change.bs.rating', (event) => {
+  console.log(event.value)
+})
+```
+
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `getValue()` | Returns the current value. |
+| `setValue(value)` | Sets the value and redraws the stars. |
+| `clear()` | Clears the value. |
+| `dispose()` | Removes the rendered stars and the listeners. |
+
+### star-rating.js
+
+The Rating plugin replaces the star-rating.js library.
+Its styles for `[data-star-rating]` stay in `tabler-vendors.css` until Tabler 2.0, so existing pages keep working.
 
 ## Examples
 
@@ -138,5 +261,6 @@ This pattern works for cards, reviews, and product lists.
 
 - Add a text label near stars, for example `4.0 out of 5`.
 - For read-only stars, keep the value visible in text.
-- For interactive ratings, make every star reachable with the keyboard and show which value is selected.
+- The interactive rating is a `radiogroup`. The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between the stars, and screen readers announce the selected one.
+- Give each rating a name with `aria-label` or `aria-labelledby` on `.rating`. Without one, the plugin uses `Rating`.
 - Do not rely on color alone; pair color with a numeric value.
