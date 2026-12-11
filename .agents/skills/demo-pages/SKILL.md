@@ -82,7 +82,7 @@ Use the list wrappers instead of margin utilities on each child:
 | --- | --- |
 | `<ButtonList>` | rows of buttons |
 | `<BadgeList>` | rows of badges |
-| `<TagList>` | rows of tags |
+| `<ChipList>` | rows of chips |
 | `<AvatarList>` | rows or stacks of avatars |
 
 The pluralised class names (`.badges-list`, `.tags-list`) are deprecated aliases of `.badge-list` / `.tag-list`. Do not add `me-2`/`mb-2` to individual items.
