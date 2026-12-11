@@ -1,5 +1,34 @@
 # @tabler/preview
 
+## 1.9.0-next.0
+
+### Minor Changes
+
+- 8fa42d8: Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+- 5ab8482: Added a card fullscreen toggle: `data-bs-toggle="card-fullscreen"`, the `.card-fullscreen` class and `CardFullscreen` plugin.
+- 30fd153: Added Web Analytics dashboard page with traffic charts, stat tiles and ranked `TopList` cards.
+- e6ac4ea: Added the Combined layout demo page and a Both option in the theme settings for `data-bs-navbar-position="combined"`.
+- a5ee7d8: Added a built-in `Rating` plugin with half stars, clearable and readonly modes, replacing `star-rating.js`.
+- 85b3b77: Added `RangeSlider` plugin on native `.form-range` inputs with fill, two handles, tooltips and ticks, replacing noUiSlider.
+- cabd1f8: Added scroll shadow examples to the cards, tables and dropdowns pages, and the Scroll shadows utilities docs page.
+- 7da1827: Added `data-bs-segments` and `data-bs-segment-gap` options that split a circle sparkline into equal parts.
+- 2fd896d: Added `TimeAgo` plugin (`data-bs-toggle="time-ago"`) for relative dates; minified bundle size limits raised to 70 kB.
+- dedc615: Added a six-step shadow scale with `--tblr-shadow-strength`, `.shadow-{color}` and `.shadow-opacity-*` utilities.
+
+### Patch Changes
+
+- 5dbd3ce: Updated dismissible alerts to fade out with an ease-out curve when closed, with `$alert-transition-*` variables.
+- 9423ec0: Added `autoplay` and `ends` options and a `.carousel-control-play-pause` button to Carousel.
+- d02c880: Added `Colorpicker` plugin (`data-bs-toggle="colorpicker"`) to `tabler.js`, replacing Coloris, with `oklch()` and swatches.
+- 3ba7b79: Updated the Web Analytics dashboard KPI layout and number formats, and added an `inverted` prop to `Trending`.
+- cb46ef8: Fixed the icon count in `icons-info.json` to include filled icons, not only outline ones.
+- 5edea0b: Updated Prettier to v3.10.2 and `prettier-plugin-astro` to v1.1.2, and reformatted the `.astro` files.
+- 4561577: Fixed card and form spacing on the tasks list, users, progress, buttons, badges and illustrations pages and the payment card.
+- 59d4ff7: Removed the polar area and box plot examples from the charts preview page and the chart docs.
+- 79adbc7: Fixed the `settings-plan.html` page highlighting "Settings" instead of "Settings plan" in the menu.
+- 40b629c: Added `tabler.setTheme()`, `tabler.getTheme()` and the `data-bs-theme-value` attribute to switch the color mode without a reload.
+- cb46ef8: Updated Tabler Icons to v3.56.0.
+
 ## 1.8.2
 
 ### Patch Changes
