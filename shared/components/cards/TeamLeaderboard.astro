@@ -11,11 +11,11 @@ import CardTitle from '@ui/CardTitle.astro'
 const leaderboard = crmDashboard.leaderboard
 ---
 
-<div class="card h-100">
+<div class="card">
   <div class="card-header">
     <div>
-      <CardTitle class="mb-0">Team leaderboard</CardTitle>
-      <CardSubtitle as="div">Q2 - May 1, 2026</CardSubtitle>
+      <CardTitle>Team leaderboard</CardTitle>
+      <CardSubtitle as="div">Q2 2026</CardSubtitle>
     </div>
   </div>
 
@@ -24,18 +24,18 @@ const leaderboard = crmDashboard.leaderboard
       leaderboard.items.map((item, index) => (
         <ListGroupItem>
           <div class="row align-items-center g-3">
-            <div class="col-auto fw-bold me-3">{index + 1}</div>
+            <div class="col-auto text-secondary">{index + 1}</div>
             <div class="col-auto">
               <Avatar person={personById(index + 1)} color={item.avatar_color} size="sm" />
             </div>
             <div class="col">
-              <div class="fw-medium">{item.name}</div>
-              <Progress size="sm" value={item.progress} color={item.avatar_color} class="mt-2" />
-            </div>
-            <div class="col-auto text-end">
-              <div class="fw-semibold">{item.amount}</div>
-              <div class="text-secondary">
-                {item.deals} deals - {item.score}%
+              <div class="row g-2 mb-2">
+                <div class="col fw-medium">{item.name}</div>
+                <div class="col-auto fw-medium">{item.amount}</div>
+              </div>
+              <Progress size="sm" value={item.progress} aria-label={`${item.name} quota attainment`} />
+              <div class="text-secondary mt-2">
+                {item.deals} deals · {item.score}% of quota
               </div>
             </div>
           </div>

@@ -1,27 +1,23 @@
 ---
-import Subheader from '@ui/Subheader.astro'
+import CardTitle from '@ui/CardTitle.astro'
 import Chart from '@shared/components/demo/Chart.astro'
 import LegendList from '@ui/LegendList.astro'
 import Legend from '@ui/Legend.astro'
+import Trending from '@ui/Trending.astro'
 ---
 
 <div class="card">
   <div class="card-body">
-    <div class="d-flex align-items-start justify-content-between gap-3 mb-2">
-      <div class="mb-3">
-        <Subheader>Monthly recurring revenue</Subheader>
-        <div class="d-flex align-items-baseline gap-2 mt-1">
-          <div class="h1 mb-0">$92,400</div>
-          <div class="text-green fw-medium">+9.5%</div>
-        </div>
-      </div>
-
-      <LegendList>
-        <Legend color="primary" text="This year" />
-        <Legend color="secondary" text="Last year" />
-      </LegendList>
+    <CardTitle>Monthly recurring revenue</CardTitle>
+    <div class="d-flex align-items-baseline mb-3">
+      <div class="h1 mb-0 me-2">$92,400</div>
+      <Trending value="+9.5" class="me-2" />
+      <div class="text-secondary">vs last year</div>
     </div>
-
-    <Chart chartId="crm-mrr-overview" height={15} label="Monthly recurring revenue" />
+    <LegendList class="mb-3">
+      <Legend color="primary" text="This year" />
+      <Legend color="secondary" text="Last year" />
+    </LegendList>
+    <Chart chartId="crm-mrr-overview" height={15} label="Monthly recurring revenue, up 9.5% on last year" />
   </div>
 </div>
