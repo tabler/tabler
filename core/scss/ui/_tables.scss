@@ -28,6 +28,13 @@
         background: transparent;
       }
     }
+
+    // The header tint is translucent, so a sticky header needs an opaque surface under it,
+    // otherwise rows scrolling beneath show through the column labels.
+    &.sticky-top th,
+    th.sticky-top {
+      background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+    }
   }
 }
 
