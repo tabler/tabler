@@ -1,9 +1,20 @@
 ---
 title: Background blur
-summary: The bg-blur utility blurs whatever sits behind an element, so overlays, sticky bars and floating cards stay readable on busy content.
-description: Use the bg-blur utility to add a backdrop blur behind translucent overlays, sticky bars and floating cards.
+summary: The bg-blur utility blurs whatever sits behind an element, bg-cover fills an element with a background image, and bg-white-overlay and bg-dark-overlay put white labels over images.
+description: Use bg-blur to add a backdrop blur behind translucent overlays, bg-cover to fill an element with a background image, and bg-white-overlay or bg-dark-overlay for labels over images.
 related: [/ui/utilities/background-patterns, /ui/components/card]
 added-in: 1.5.0
+source: core/scss/utils/_background.scss
+classnames:
+  style:
+    - class: bg-blur
+      desc: Blurs the content behind the element with a 4px backdrop-filter
+    - class: bg-cover
+      desc: Centers a background image without repeating it and scales it to cover the element
+    - class: bg-white-overlay
+      desc: White text on a light background at 24% opacity
+    - class: bg-dark-overlay
+      desc: White text on a dark background at 24% opacity
 ---
 import Example from '@components/Example.astro';
 
@@ -34,6 +45,28 @@ A sticky navbar or a footer bar over scrolling content is the same pattern: keep
 </header>
 ```
 
+## Cover images and overlays
+
+Add `bg-cover` to an element with a `background-image`. The image is centered, does not repeat and fills the element. Parts of the image are cropped when its shape differs from the element.
+
+<Example>
+<div class="bg-cover rounded" style="height: 12rem; background-image: url(/static/photos/tropical-palm-leaves-floral-pattern-background.jpg)"></div>
+</Example>
+
+Use `bg-dark-overlay` or `bg-white-overlay` for content placed over an image. Both set white text on a dark or light background at 24% opacity. Add `bg-blur` to soften the image behind the label.
+
+<Example>
+<div class="card bg-cover" style="height: 15rem; background-image: url(/static/photos/colorful-exotic-flowers-and-greenery.jpg)">
+  <div class="card-body d-flex flex-column align-items-start justify-content-end gap-2">
+    <span class="bg-dark-overlay rounded px-2 py-1">Dark overlay</span>
+    <span class="bg-white-overlay rounded px-2 py-1">White overlay</span>
+    <span class="bg-dark-overlay bg-blur rounded px-2 py-1">Dark overlay with blur</span>
+  </div>
+</div>
+</Example>
+
 ## Accessibility
 
 The blur changes only the backdrop. Check the text against the resulting background: a translucent surface over a dark photo can drop below the 4.5:1 contrast ratio even though the same surface passes on a light one. Raise the alpha of the background color when it does.
+
+The overlay text is always white. Use the overlays on dark or busy images, and check the contrast of the label against the lightest part of the image behind it.
