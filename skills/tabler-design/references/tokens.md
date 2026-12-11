@@ -143,11 +143,11 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | What | Value | Notes |
 | --- | --- | --- |
 | `.rounded-0` | 0 |  |
-| `.rounded-1` | 4px | `-sm` controls, `kbd` |
-| `.rounded` / `.rounded-2` | 6px | controls, badges, dropdowns, tooltips, toasts |
-| `.rounded-3` | 8px | cards, modals, popovers, `-lg` controls |
-| `.rounded-4` | 16px (1rem) |  |
-| `.rounded-5` | 32px (2rem) |  |
+| `.rounded-1` | 6px | `-sm` controls, `kbd` |
+| `.rounded` / `.rounded-2` | 8px | controls, badges, dropdowns, tooltips, toasts |
+| `.rounded-3` | 12px | cards, modals, popovers, `-lg` controls |
+| `.rounded-4` | 16px |  |
+| `.rounded-5` | 32px |  |
 
 ## Headings
 
