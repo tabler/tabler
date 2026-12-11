@@ -144,7 +144,7 @@ Add `data-bs-week-numbers="true"` to show the week number in front of each row. 
 
 ### Placement
 
-The popup lines up with the left edge of the field. Set `data-bs-placement` to `center`, `right` or `auto` to change that.
+The popup lines up with the left edge of the field. Set `data-bs-placement` to `center`, `right` or `auto` to change that. To choose the side as well, pass a pair as JSON: `data-bs-placement='["top", "right"]'` opens the popup above the field.
 
 <Example>
 <label class="form-label" for="datepicker-right">Right aligned</label>
@@ -241,7 +241,7 @@ Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus
 
 ### Via JavaScript
 
-Create the picker yourself when you need options that do not fit in an attribute, such as a date format or a callback:
+Create the picker yourself when you need options that do not fit in an attribute, such as `Intl.DateTimeFormat` options or a callback:
 
 ```js
 const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
@@ -267,7 +267,7 @@ const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
 | `positionElement` | string, element | `null` | Element the popup lines up with. Defaults to the `.input-icon` or `.input-group` wrapper, or the field itself. |
 | `selectedDates` | array | `[]` | Preselected dates as `YYYY-MM-DD`. |
 | `selectionMode` | string | `'single'` | `'single'`, `'multiple'` or `'multiple-ranged'`. |
-| `placement` | string | `'left'` | Where the popup lines up with the field: `'left'`, `'center'`, `'right'` or `'auto'`. |
+| `placement` | string, array | `'left'` | Where the popup lines up with the field: `'left'`, `'center'`, `'right'` or `'auto'`. An array sets the side too: `['bottom' or 'top', 'left', 'center' or 'right']`. |
 | `weekNumbers` | boolean | `false` | Show the week number in front of each row. |
 | `datepickerTheme` | string | `null` | Force the popup's theme to `'light'`, `'dark'` or `'auto'`. By default it follows the nearest `[data-bs-theme]`. |
 | `vcpOptions` | object | `{}` | Any [Vanilla Calendar Pro option](https://vanilla-calendar.pro/docs/reference/settings), passed straight through. The options are not checked or sanitized, so only pass values you trust. |

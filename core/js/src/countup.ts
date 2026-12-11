@@ -195,8 +195,7 @@ class CountUp extends BaseComponent {
       return
     }
 
-    this._observer = new IntersectionObserver((entries) => this._observerCallback(entries))
-    this._observer.observe(this._element)
+    this._observe()
   }
 
   // Getters
@@ -223,6 +222,11 @@ class CountUp extends BaseComponent {
     this._started = false
     this._value = this._config.startVal
     this._print(this._value)
+
+    // The observer stops after the first run, so a new one waits for the next view
+    if (this._parsed && this._config.autoAnimate && !this._observer && typeof IntersectionObserver !== 'undefined') {
+      this._observe()
+    }
   }
 
   update(value: number | string): void {
@@ -275,6 +279,11 @@ class CountUp extends BaseComponent {
     }
 
     return super._mergeConfigObj({ ...coerceOptions(dataOptions), ...config }, element)
+  }
+
+  _observe(): void {
+    this._observer = new IntersectionObserver((entries) => this._observerCallback(entries))
+    this._observer.observe(this._element)
   }
 
   _observerCallback(entries: IntersectionObserverEntry[]): void {

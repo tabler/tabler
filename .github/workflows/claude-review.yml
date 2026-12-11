@@ -1,0 +1,64 @@
+name: Claude review
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+    paths-ignore:
+      - '.changeset/**'
+      - '.github/release-notes/**'
+      - '.github/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '*.md'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Pull requests from forks get no secrets, and their content is untrusted,
+    # so only branches of this repository are reviewed and approved.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft && github.event.pull_request.user.type != 'Bot' && !startsWith(github.head_ref, 'changeset-release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install the Claude Agent SDK
+        working-directory: .github/scripts/claude
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Review the pull request
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Workload identity federation: the rule matches only pull_request runs
+          # in tabler/tabler. These are identifiers, not secrets.
+          ANTHROPIC_ORGANIZATION_ID: 2a8ad898-a9d7-48df-a519-5288c9c6d084
+          ANTHROPIC_FEDERATION_RULE_ID: fdrl_01AGxmAiqEVeGQBnrK6NUqCq
+          ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01KPDxehmcyTJQH4GHyZUnnA
+          ANTHROPIC_WORKSPACE_ID: wrkspc_01KcRvEPURtBi54r8tXN9J3V
+        run: |
+          token=$(bash .github/scripts/claude/federated-token.sh)
+          echo "::add-mask::$token"
+          ANTHROPIC_AUTH_TOKEN="$token" node .github/scripts/claude/review-pr.mjs

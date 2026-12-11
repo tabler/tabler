@@ -566,13 +566,18 @@
   // The card's own border closes the table, so the last row of the table loses
   // its bottom rule. Bootstrap draws that rule on the cells, not on the row, and
   // it only goes when the row is the last one in the table: a `tbody` followed by
-  // a `tfoot` keeps the rule between the items and the totals.
-  > :last-child > tr:last-child > * {
+  // a `tfoot` keeps the rule between the items and the totals. `.card-table` can
+  // also sit on a wrapper (`.card-table.table-responsive`) around the `.table`,
+  // which needs one more step to reach the row.
+  // stylelint-disable selector-max-compound-selectors
+  > :last-child > tr:last-child > *,
+  > .table > :last-child > tr:last-child > * {
     border-bottom: 0;
   }
+  // stylelint-enable selector-max-compound-selectors
 
   .card-body + & {
-    border-top: var(--border-width) var(--border-style) var(--table-border-color);
+    border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
   }
 }
 
@@ -635,7 +640,7 @@ Card chart
   --card-avatar-ring-width: #{$card-avatar-ring-width};
   margin-inline-start: auto;
   margin-inline-end: auto;
-  margin-top: calc(-1 * calc(var(--avatar-size) * 0.5));
+  margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
   box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
 }
 

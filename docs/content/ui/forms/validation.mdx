@@ -70,15 +70,15 @@ Add `data-bs-validate="valid"` to also show the success styling with `:user-vali
 </form>
 </Example>
 
-The `.was-validated` class on a form and the `.is-valid` / `.is-invalid` classes on a field work as before. Use `.is-*` for server-side validation, and `data-bs-validate` when the browser checks the field.
+The `.was-validated` class on a form and the `.is-valid` / `.is-invalid` classes on a field work as before. Use `.is-*` for server-side validation, and `data-bs-validate` when the browser checks the field. `data-tblr-validate` works the same way.
 
 ## Subtle validation states
 
-For a quieter version, show a tick or a cross icon instead of the colored frame and the feedback message.
+For a quieter version, show a tick or a cross icon without the colored frame.
 
-To do this, use the `.is-valid-lite` and `.is-invalid-lite` classes.
+To do this, add `.is-valid-lite` or `.is-invalid-lite` next to `.is-valid` or `.is-invalid`.
 
-These variants drop the colored frame and the feedback message, so the state is left to a small icon. Keep `aria-invalid` on the field, and keep the reason in text somewhere the field points to - otherwise the error exists only as a symbol.
+The lite class removes the colored border and keeps the icon, so the state is left to a small symbol. Leave out the feedback element if you do not want a message under the field. Keep `aria-invalid` on the field, and keep the reason in text somewhere the field points to - otherwise the error exists only as a symbol.
 
 <Example column>
 <div>

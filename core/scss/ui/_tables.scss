@@ -1,3 +1,6 @@
+@use 'sass:list';
+@use 'sass:map';
+
 @use '../config' as *;
 
 .table {
@@ -25,6 +28,39 @@
         background: transparent;
       }
     }
+
+    // The header tint is translucent, so a sticky header needs an opaque surface under it,
+    // otherwise rows scrolling beneath show through the column labels.
+    &.sticky-top th,
+    th.sticky-top {
+      background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+    }
+  }
+}
+
+// A row reached by an anchor link (or `scrollIntoView()`) must stop below a sticky header,
+// not under it. The offset is the header row height: one line of subheader text, its
+// vertical padding and the bottom border.
+$table-sticky-header-selector: ();
+
+@each $breakpoint in map.keys($grid-breakpoints) {
+  $table-sticky-header-selector: list.append($table-sticky-header-selector, '> thead.sticky#{breakpoint-infix($breakpoint)}-top', $separator: comma);
+}
+
+.table:has(#{$table-sticky-header-selector}) > tbody > tr {
+  &,
+  > td,
+  > th {
+    scroll-margin-top: calc(#{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
+  }
+}
+
+// A scroll container only clips absolutely positioned descendants when it is their containing
+// block. Without this, content like a `.visually-hidden` header label escapes the scroll area and
+// makes the whole page scroll horizontally on small screens.
+@each $breakpoint in map.keys($grid-breakpoints) {
+  .table-responsive#{breakpoint-infix($breakpoint)} {
+    position: relative;
   }
 }
 
