@@ -5,7 +5,7 @@
 // A tag can only be made for a file the bundle manifest marks `cdn`, which is also the list
 // `generate:sri` hashes. So a file cannot be handed out without an `integrity` value by accident.
 import sriData from '../data/sri.json'
-import { bundles } from './bundles'
+import { bundles, type JsBundleKind } from './bundles'
 import { site } from './site'
 
 export interface SriData {
@@ -22,9 +22,11 @@ export interface CdnSnippetsOptions {
   sri: SriData
   /** The files that may be handed out: `bundles.cdnFiles(version)`. */
   files: string[]
+  /** The kind of a JavaScript bundle, by its name: `bundles.jsBundle(name).kind`. */
+  kindOf: (name: string) => JsBundleKind
 }
 
-export function createCdnSnippets({ cdnUrl, version, sri, files }: CdnSnippetsOptions) {
+export function createCdnSnippets({ cdnUrl, version, sri, files, kindOf }: CdnSnippetsOptions) {
   const checked = (file: string): string => {
     if (!files.includes(file)) throw new Error(`${file} is not a CDN file of @tabler/core ${version}: mark its bundle \`cdn\` in core/bundles.json and run \`pnpm run generate:sri\``)
     return file
@@ -48,10 +50,22 @@ export function createCdnSnippets({ cdnUrl, version, sri, files }: CdnSnippetsOp
     return `<link rel="stylesheet" href="${cdnUrl}/${file}"${sriAttrs(file)} />`
   }
 
-  /** `<script>` for one bundle of the core package, by its name: `tabler`, `maps/world`. */
-  const cdnScriptTag = (name: string, { defer = false }: { defer?: boolean } = {}): string => {
+  /**
+   * `<script>` for one bundle of the core package, by its name: `tabler`, `maps/world`. Every
+   * bundle is an ES module, and the tag follows its kind in core/bundles.json:
+   * - `main`, `addon`: `type="module"`. Modules run in document order after parsing, so an add-on
+   *   placed after tabler.js runs after it without `defer`.
+   * - `standalone`: a classic script. tabler-theme.js has no imports or exports and has to run
+   *   before the first paint, which a module, always deferred, would not.
+   * - `map`: a map file only exports its data, so an inline module imports it and adds it to the
+   *   `tablerVectorMaps` global the vector map reads. An `import` cannot carry `integrity`.
+   */
+  const cdnScriptTag = (name: string): string => {
     const file = checked(`dist/js/${name}.min.js`)
-    return `<script src="${cdnUrl}/${file}"${sriAttrs(file)}${defer ? ' defer' : ''}></script>`
+    const url = `${cdnUrl}/${file}`
+    const kind = kindOf(name)
+    if (kind === 'map') return `<script type="module">import * as maps from '${url}'; Object.assign((window.tablerVectorMaps ??= {}), maps);</script>`
+    return `<script${kind === 'standalone' ? '' : ' type="module"'} src="${url}"${sriAttrs(file)}></script>`
   }
 
   const cdnCssTag = (): string => cdnLinkTag('tabler')
@@ -66,7 +80,7 @@ export function createCdnSnippets({ cdnUrl, version, sri, files }: CdnSnippetsOp
     /** `<script>` for the color mode script, as shown on the Color modes page. */
     cdnThemeJsTag: (): string => cdnScriptTag('tabler-theme'),
     /** `<script>` for the map add-on, as shown on the Map page. Loaded after the core bundle. */
-    cdnMapJsTag: (): string => cdnScriptTag('tabler-map', { defer: true }),
+    cdnMapJsTag: (): string => cdnScriptTag('tabler-map'),
     /** Both core tags, as shown by `<CdnImportPackage />`. */
     cdnPackageSnippet: (): string => `${cdnCssTag()}\n${cdnJsTag()}`,
     /** `<link>` per plugin stylesheet, as shown by `<CdnImportPlugin />`. */
@@ -79,4 +93,5 @@ export const { cdnScriptTag, cdnCssTag, cdnJsTag, cdnThemeJsTag, cdnMapJsTag, cd
   version: site.version,
   sri: sriData,
   files: bundles.cdnFiles(site.version),
+  kindOf: (name) => bundles.jsBundle(name).kind,
 })
