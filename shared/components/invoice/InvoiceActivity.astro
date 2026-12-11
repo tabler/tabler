@@ -1,0 +1,44 @@
+---
+// Side card of an invoice detail page: what happened to the invoice, newest
+// first, as list-group rows with a relative time in the meta slot.
+import Avatar from '@ui/Avatar.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+
+export interface InvoiceEvent {
+  title: string
+  description: string
+  /** icon name shown in the avatar */
+  icon: string
+  /** ISO date for the datetime attribute */
+  datetime: string
+  /** relative time shown in the row, e.g. "2 hours ago" */
+  relative: string
+  /** full date and time for the tooltip, e.g. "Dec 10, 2026, 9:15 AM" */
+  full: string
+}
+
+interface Props {
+  events: InvoiceEvent[]
+}
+
+const { events } = Astro.props
+---
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Activity</h2>
+  </div>
+  <ListGroup flush>
+    {events.map((event) => <ListGroupItem>
+      <Fragment slot="media">
+        <Avatar icon={event.icon} size="sm" />
+      </Fragment>
+      <div class="list-group-item-title fw-medium">{event.title}</div>
+      <div class="list-group-item-description">{event.description}</div>
+      <time slot="meta" datetime={event.datetime} data-bs-toggle="tooltip" title={event.full}>
+        {event.relative}
+      </time>
+    </ListGroupItem>)}
+  </ListGroup>
+</div>

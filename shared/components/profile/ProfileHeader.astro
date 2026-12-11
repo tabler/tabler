@@ -1,0 +1,60 @@
+---
+// Page header of a person's detail page: breadcrumb of the parent sections,
+// avatar, name, facts as a dotted list, and the Message / Follow actions with
+// further actions in a menu. Follows the "Detail page" recipe of the
+// tabler-design skill (docs/lib/agent-skills/tabler-design/references/layout.md).
+import Avatar from '@ui/Avatar.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import type { Person } from '@shared/lib/people'
+
+interface Props {
+  person: Person
+  /** short facts under the name (role, location, team) */
+  facts?: string[]
+  /** parent sections, starting at the navigation section; the page itself is not listed */
+  parents?: { label: string; href: string }[]
+}
+
+const { person, facts = [], parents = [] } = Astro.props
+---
+
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    {parents.length > 0 && <div class="mb-1">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb breadcrumb-muted">
+          {parents.map((parent) => <li class="breadcrumb-item">
+            <a href={parent.href}>{parent.label}</a>
+          </li>)}
+        </ol>
+      </nav>
+    </div>}
+    <div class="row g-2 align-items-center">
+      <div class="col-auto">
+        <Avatar person={person} size="lg" />
+      </div>
+      <div class="col">
+        <h1 class="page-title">{person.full_name}</h1>
+        {facts.length > 0 && <ul class="list-inline list-inline-dots text-secondary mt-1 mb-0">
+          {facts.map((fact) => <li class="list-inline-item">{fact}</li>)}
+        </ul>}
+      </div>
+      <div class="col-auto ms-auto">
+        <ButtonList>
+          <div class="dropdown">
+            <Button icon="dots" iconOnly text="More actions" dropdown aria-expanded="false" />
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" href="#">Share profile</a>
+              <a class="dropdown-item" href="#">Add to team</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="#">Block user</a>
+            </div>
+          </div>
+          <Button text="Message" />
+          <Button color="primary" icon="user-plus" text="Follow" />
+        </ButtonList>
+      </div>
+    </div>
+  </div>
+</div>

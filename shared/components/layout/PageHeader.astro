@@ -1,5 +1,4 @@
 ---
-import HeaderProfile from './HeaderProfile.astro';
 import HeaderUptime from './HeaderUptime.astro';
 import PageTitle from '@ui/PageTitle.astro';
 
@@ -12,7 +11,7 @@ interface Props {
 	description?: string | undefined;
 	/** extra classes on .page-header */
 	class?: string;
-	/** name of a layout/headers/ component rendered instead of the title block, e.g. "profile" */
+	/** name of a layout/headers/ component rendered instead of the title block, e.g. "uptime" */
 	file?: string | undefined;
 }
 
@@ -21,7 +20,6 @@ const { title, pretitle, description, class: className, file } = Astro.props;
 const actionsSlot = ((await Astro.slots.render('actions')) ?? '').trim();
 ---
 
-{file === 'profile' && <HeaderProfile />}
 {file === 'uptime' && <HeaderUptime />}
 {
 	!file && title && (
