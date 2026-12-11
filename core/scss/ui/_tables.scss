@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
@@ -27,6 +28,26 @@
         background: transparent;
       }
     }
+  }
+}
+
+// A row reached by an anchor link (or `scrollIntoView()`) must stop below a sticky header,
+// not under it. The offset is the header row height: one line of subheader text, its
+// vertical padding and the bottom border.
+$table-sticky-header-selector: ();
+
+@each $breakpoint in map.keys($grid-breakpoints) {
+  $table-sticky-header-selector: list.append(
+    $table-sticky-header-selector,
+    '> thead.sticky#{breakpoint-infix($breakpoint)}-top',
+    $separator: comma
+  );
+}
+
+.table:has(#{$table-sticky-header-selector}) > tbody > tr {
+  &,
+  > * {
+    scroll-margin-top: calc(#{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
   }
 }
 
