@@ -1,0 +1,115 @@
+---
+title: Hono
+description: Add Tabler Icons to Hono apps with the official tree-shakable package. Use over 5000 SVG icons as Hono JSX components on the server and in the browser.
+related: [/icons/libraries/react, /icons/libraries/preact]
+summary: The official Hono package for Tabler Icons. Every icon is a Hono JSX component that renders on the server and with hono/jsx/dom.
+---
+
+import TabsPackage from '@components/TabsPackage.astro'
+
+![Tabler Icons for Hono](/img/icons/package-hono.png)
+
+## Installation
+
+<TabsPackage name="@tabler/icons-hono" />
+
+Or [download it from GitHub](https://github.com/tabler/tabler-icons/releases).
+
+The package works with Hono 4 and 5.
+
+## How to use
+
+Each icon is a [Hono JSX](https://hono.dev/docs/guides/jsx) component. The package ships as ES modules, so only the icons you import end up in the bundle.
+
+### Server rendering
+
+Set `jsxImportSource` to `hono/jsx` in your `tsconfig.json`, as for any Hono JSX code, and use the icons in the markup your routes return:
+
+```tsx
+import { Hono } from 'hono';
+import { IconArrowDown } from '@tabler/icons-hono';
+
+const app = new Hono();
+
+app.get('/', (c) =>
+  c.html(
+    <button type="button">
+      <IconArrowDown /> Download
+    </button>,
+  ),
+);
+
+export default app;
+```
+
+The icon is rendered as an inline `<svg>` in the HTML response. No JavaScript is sent to the browser.
+
+### Client rendering
+
+The same components work with [`hono/jsx/dom`](https://hono.dev/docs/guides/jsx-dom), the client-side renderer of Hono:
+
+```tsx
+/** @jsxImportSource hono/jsx/dom */
+import { render, useState } from 'hono/jsx/dom';
+import { IconHeart, IconHeartFilled } from '@tabler/icons-hono';
+
+const Like = () => {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <button type="button" onClick={() => setLiked(!liked)}>
+      {liked ? <IconHeartFilled color="red" /> : <IconHeart />}
+    </button>
+  );
+};
+
+render(<Like />, document.getElementById('root')!);
+```
+
+### Props
+
+You can pass additional props to adjust the icon.
+
+```tsx
+<IconArrowDown color="red" size={48} stroke={1.5} />
+```
+
+All icon components accept these props:
+
+| name     | type               | default      | description                                                  |
+| -------- | ------------------ | ------------ | ------------------------------------------------------------ |
+| `size`   | _Number \| String_ | 24           | Width and height of the icon                                 |
+| `color`  | _String_           | currentColor | Stroke color of outline icons, fill color of filled icons    |
+| `stroke` | _Number \| String_ | 2            | Stroke width, outline icons only                             |
+| `title`  | _String_           | –            | Adds a `<title>` element for accessibility                   |
+| `class`  | _String_           | –            | Extra classes added to `tabler-icon tabler-icon-{name}`      |
+
+`className` works the same as `class`. Classes made with `css` from [`hono/css`](https://hono.dev/docs/helpers/css) are accepted too:
+
+```tsx
+import { css } from 'hono/css';
+import { IconStar } from '@tabler/icons-hono';
+
+const highlighted = css`
+  color: gold;
+`;
+
+<IconStar class={highlighted} />;
+```
+
+Any other attribute is passed to the rendered `<svg>` element. Write SVG attributes the way they appear in markup, for example `stroke-linejoin`. The package ships with TypeScript declarations.
+
+### Importing a single icon
+
+Every icon is also available on its own path:
+
+```tsx
+import IconArrowDown from '@tabler/icons-hono/icons/IconArrowDown';
+```
+
+To load icons by name, use the lazy loaders and the list of icon names:
+
+```tsx
+import dynamicImports from '@tabler/icons-hono/dynamic-imports';
+import iconsList from '@tabler/icons-hono/icons-list';
+```
