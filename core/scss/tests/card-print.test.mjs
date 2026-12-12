@@ -30,4 +30,8 @@ describe('card print styles', () => {
   it('keeps the .card-header with the start of the card content', () => {
     expect(printValues('.card-header', 'break-after')).toContain('avoid')
   })
+
+  it('keeps a .card-print-keep card on one page', () => {
+    expect(printValues('.card.card-print-keep', 'break-inside')).toContain('avoid')
+  })
 })
