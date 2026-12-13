@@ -2,4 +2,4 @@
 "@tabler/docs": patch
 ---
 
-Updated the docs previous/next page links to plain one-line links with a chevron instead of cards.
+Updated the docs previous/next links to plain one-line links and the Related cards to roomier cards with the page icon on top.

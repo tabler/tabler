@@ -594,29 +594,29 @@ body {
   }
 }
 
-// Related pages are cards: a quiet bordered
-// surface that takes the primary color on hover, and a title that leads.
+// Related pages are roomy cards: the page icon (when the page has one) on top,
+// then a title that leads and a description at body size. Hover only firms up
+// the border, so a row of them stays quiet under the article.
 .docs-related {
   .card {
     border-radius: var(--tblr-border-radius-lg);
     box-shadow: none;
-    transition:
-      border-color 0.15s ease-in-out,
-      box-shadow 0.15s ease-in-out;
+    transition: border-color 0.15s ease-in-out;
 
     &:hover,
     &:focus-visible {
-      border-color: var(--tblr-primary);
-      box-shadow: var(--tblr-shadow-xs);
-
-      .h3 {
-        color: var(--tblr-primary);
-      }
+      border-color: var(--tblr-border-active-color);
     }
   }
 
   .card-body {
-    padding: 1rem 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--tblr-body-color);
   }
 
   .h3 {
@@ -624,11 +624,10 @@ body {
     font-size: 1rem;
     font-weight: var(--tblr-font-weight-medium);
     color: var(--tblr-body-color);
-    transition: color 0.15s ease-in-out;
   }
 
   p {
-    font-size: 0.875rem;
+    font-size: 1rem;
   }
 }
 
