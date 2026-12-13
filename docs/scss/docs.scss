@@ -186,6 +186,51 @@ header > .navbar {
   }
 }
 
+// Section tabs below the navbar: Tabler UI, Icons, Illustrations, ... The
+// active tab is underlined on the header's bottom edge.
+.docs-sections {
+  background-color: var(--tblr-bg-surface);
+  border-block-end: 1px solid var(--tblr-border-color);
+}
+
+.docs-sections-list {
+  display: flex;
+  gap: 1.5rem;
+  height: var(--docs-sections-height);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  // A narrow screen scrolls the tabs sideways instead of wrapping them.
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.docs-sections-link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  color: var(--tblr-secondary);
+  white-space: nowrap;
+  border-block-end: 2px solid transparent;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--tblr-body-color);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &.active {
+    font-weight: var(--tblr-font-weight-medium);
+    color: var(--tblr-body-color);
+    border-block-end-color: var(--tblr-primary);
+  }
+}
+
 // Flat page: the article sits straight on a surface-colored canvas.
 body {
   background-color: var(--tblr-bg-surface);
@@ -715,8 +760,10 @@ body {
 }
 
 :root {
-  // Matches `$navbar-height` in core - the height of the docs navbar.
-  --docs-header-height: 3.5rem;
+  // The docs navbar (`$navbar-height` in core) plus the section tabs below it
+  // and their bottom border.
+  --docs-sections-height: 2.75rem;
+  --docs-header-height: calc(3.5rem + var(--docs-sections-height) + 1px);
 }
 
 // Anchors from the table of contents would otherwise land under the header.

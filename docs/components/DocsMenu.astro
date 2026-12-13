@@ -3,6 +3,7 @@
 import Subheader from '@ui/Subheader.astro'
 import docs from '@data/docs.json'
 import { pathSlug as slug } from '@shared/lib/string-format'
+import { getDocsSection } from '@lib/docs-sections'
 
 interface MenuLeaf {
   title: string
@@ -27,7 +28,12 @@ interface Props {
 }
 
 const { url } = Astro.props
-const menu = docs.menu as MenuSection[]
+// Inside a section the sidebar shows that section only - the tabs in the
+// header switch between them. The homepage and the 404 page belong to no
+// section and list them all, each under its own subheader.
+const section = getDocsSection(url)
+const fullMenu = docs.menu as MenuSection[]
+const menu = section ? fullMenu.filter((item) => item.title === section.title) : fullMenu
 
 /** Collapse target: from the group's url, or from its title when it has none. */
 const groupId = (group: MenuGroup) =>
@@ -41,7 +47,7 @@ const groupId = (group: MenuGroup) =>
   {
     menu.map((level1) => (
       <div>
-        <Subheader class="mb-2">{level1.title}</Subheader>
+        {!section && <Subheader class="mb-2">{level1.title}</Subheader>}
         {level1.children && level1.children.length > 0 && (
           <div class="nav nav-vertical">
             {level1.children.map((level2) => {
