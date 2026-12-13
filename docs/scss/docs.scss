@@ -528,92 +528,95 @@ body {
   }
 }
 
-// Previous/next page navigation: a pair of cards on the page canvas below the
-// article panel, aligned with it and with the footer.
+// Previous/next page navigation: two plain text links on the page canvas below
+// the article panel, aligned with it and with the footer. A chevron on the outer
+// side gives the direction, so the page title is the whole link.
 .docs-pagination {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem 2rem;
   margin: 0 0.5rem 1.5rem;
+  padding: 0.5rem 1.25rem;
 
   @media (min-width: 992px) {
     margin-inline: 1.5rem;
   }
 
   .docs-pagination-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 1rem 1.25rem;
-    border-radius: var(--tblr-border-radius-lg);
-    background-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    font-weight: var(--tblr-font-weight-medium);
+    color: var(--tblr-body-color);
     text-decoration: none;
-    transition: background-color 0.15s ease-in-out;
+    transition: color 0.15s ease-in-out;
+
+    .icon {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+      color: var(--tblr-secondary);
+      transition: transform 0.15s ease-in-out;
+    }
 
     &:hover,
     &:focus-visible {
-      background-color: color-mix(in srgb, var(--tblr-body-color) 4%, transparent);
+      color: var(--tblr-primary);
+
+      .icon {
+        color: inherit;
+        transform: translateX(-0.125rem);
+      }
+    }
+
+    &:focus-visible {
+      outline: 0;
+      border-radius: var(--tblr-border-radius);
+      box-shadow: 0 0 0 var(--tblr-focus-ring-width, 0.25rem) var(--tblr-focus-ring-color);
     }
   }
 
+  // Alone on the row (first page of a section) it still sits at the end.
   .docs-pagination-next {
-    grid-column: 2;
-    align-items: flex-end;
+    margin-inline-start: auto;
     text-align: end;
-  }
 
-  // Direction reads as an eyebrow label, so the page title carries the line.
-  .docs-pagination-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.6875rem;
-    font-weight: var(--tblr-font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--tblr-secondary);
-  }
-
-  .docs-pagination-title {
-    font-weight: var(--tblr-font-weight-medium);
-    color: var(--tblr-body-color);
-    transition: color 0.15s ease-in-out;
-  }
-
-  // Side by side leaves no room for a longer page title on a phone. Last in the
-  // block on purpose: it has to outrank the `grid-column: 2` rule above.
-  @media (max-width: 575.98px) {
-    grid-template-columns: 1fr;
-
-    .docs-pagination-next {
-      grid-column: 1;
+    &:hover .icon,
+    &:focus-visible .icon {
+      transform: translateX(0.125rem);
     }
+  }
+
+  // Side by side leaves no room for a longer page title on a phone.
+  @media (max-width: 575.98px) {
+    flex-direction: column;
   }
 }
 
-// Related pages use the same card language as prev/next: a quiet bordered
-// surface that takes the primary color on hover, and a title that leads.
+// Related pages are roomy cards: the page icon (when the page has one) on top,
+// then a title that leads and a description at body size. Hover only firms up
+// the border, so a row of them stays quiet under the article.
 .docs-related {
   .card {
     border-radius: var(--tblr-border-radius-lg);
     box-shadow: none;
-    transition:
-      border-color 0.15s ease-in-out,
-      box-shadow 0.15s ease-in-out;
+    transition: border-color 0.15s ease-in-out;
 
     &:hover,
     &:focus-visible {
-      border-color: var(--tblr-primary);
-      box-shadow: var(--tblr-shadow-xs);
-
-      .h3 {
-        color: var(--tblr-primary);
-      }
+      border-color: var(--tblr-border-active-color);
     }
   }
 
   .card-body {
-    padding: 1rem 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--tblr-body-color);
   }
 
   .h3 {
@@ -621,11 +624,10 @@ body {
     font-size: 1rem;
     font-weight: var(--tblr-font-weight-medium);
     color: var(--tblr-body-color);
-    transition: color 0.15s ease-in-out;
   }
 
   p {
-    font-size: 0.875rem;
+    font-size: 1rem;
   }
 }
 

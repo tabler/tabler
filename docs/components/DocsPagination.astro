@@ -83,18 +83,16 @@ const { prev, next, found } = findPage(docs.menu as MenuNode[]) ?? {
     <nav class="docs-pagination" aria-label="Pagination">
       {prev && (
         <a class="docs-pagination-link" href={prev.url} rel="prev">
-          <span class="docs-pagination-label">
-            <Icon name="chevron-left" /> Previous
-          </span>
-          <span class="docs-pagination-title">{prev.title}</span>
+          <Icon name="chevron-left" />
+          <span class="visually-hidden">Previous:</span>
+          <span>{prev.title}</span>
         </a>
       )}
       {next && (
         <a class="docs-pagination-link docs-pagination-next" href={next.url} rel="next">
-          <span class="docs-pagination-label">
-            Next <Icon name="chevron-right" />
-          </span>
-          <span class="docs-pagination-title">{next.title}</span>
+          <span class="visually-hidden">Next:</span>
+          <span>{next.title}</span>
+          <Icon name="chevron-right" />
         </a>
       )}
     </nav>
