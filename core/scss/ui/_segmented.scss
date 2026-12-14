@@ -68,9 +68,15 @@
   }
 
   // Hidden visually, not with `display: none`: the radio has to stay
-  // focusable so the control works from the keyboard.
+  // focusable so the control works from the keyboard. One clipped pixel at
+  // its place in the flow, so it cannot stretch the control or add scrolling
+  // wherever the nearest positioned ancestor is.
   .nav-link-input {
     position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip-path: inset(50%);
     pointer-events: none;
     opacity: 0;
   }
