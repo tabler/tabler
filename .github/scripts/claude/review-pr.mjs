@@ -280,16 +280,7 @@ for (const [key, { parts, ...comment }] of inline) {
   existing.kept = true
 
   if (existing.body !== text) {
-    ghSend('PATCH', `repos/${repo}/pulls/comments/${existing.id}`, { body: text })
-  }
-}
-
-if (complete) {
-  for (const old of earlier) {
-    if (!old.kept && !answered.has(old.id)) {
-      ghSend('DELETE', `repos/${repo}/pulls/comments/${old.id}`)
-      console.log(`Deleted outdated line comment ${old.id}`)
-    }
+    existing.newBody = text
   }
 }
 
@@ -313,4 +304,15 @@ try {
   console.log('::warning::Could not post the line comments, adding the findings to the review body')
   const kept = new Set(earlier.filter((old) => old.kept).map((old) => `${old.path}:${old.line}`))
   submitReview(event, reviewBody(findings.filter((finding) => !kept.has(`${finding.file}:${finding.line}`))))
+}
+
+// Earlier comments change only after the new review is in, so a review that
+// GitHub does not accept leaves them as they were.
+for (const old of earlier) {
+  if (old.newBody) {
+    ghSend('PATCH', `repos/${repo}/pulls/comments/${old.id}`, { body: old.newBody })
+  } else if (complete && !old.kept && !answered.has(old.id)) {
+    ghSend('DELETE', `repos/${repo}/pulls/comments/${old.id}`)
+    console.log(`Deleted outdated line comment ${old.id}`)
+  }
 }
