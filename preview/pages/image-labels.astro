@@ -69,14 +69,10 @@ const products = [
           <CardTitle>Colors</CardTitle>
           <CardSubtitle>Add a background utility such as <code>.bg-red</code> with its <code>.text-red-fg</code>.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
-            {
-              colors.map((color) => (
-                <div class="img-labeled">
-                  <img src={photo('a-visit-to-the-bookstore.jpg')} class="rounded" width="110" alt="A visit to the bookstore" />
-                  <ImageLabel color={color}>New</ImageLabel>
-                </div>
-              ))
-            }
+            {colors.map((color) => <div class="img-labeled">
+              <img src={photo('a-visit-to-the-bookstore.jpg')} class="rounded" width="110" alt="A visit to the bookstore" />
+              <ImageLabel color={color}>New</ImageLabel>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -88,14 +84,10 @@ const products = [
           <CardTitle>Position</CardTitle>
           <CardSubtitle>Move the label to another corner with <code>.img-label-top-start</code>, <code>.img-label-top-end</code> or <code>.img-label-bottom-start</code>.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
-            {
-              positions.map((item) => (
-                <div class="img-labeled">
-                  <img src={photo('a-woman-works-on-a-laptop-at-home.jpg')} class="rounded" width="140" alt="A woman working on a laptop" />
-                  <ImageLabel position={item.position}>{item.label}</ImageLabel>
-                </div>
-              ))
-            }
+            {positions.map((item) => <div class="img-labeled">
+              <img src={photo('a-woman-works-on-a-laptop-at-home.jpg')} class="rounded" width="140" alt="A woman working on a laptop" />
+              <ImageLabel position={item.position}>{item.label}</ImageLabel>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -122,24 +114,20 @@ const products = [
           <CardTitle>In a list</CardTitle>
           <CardSubtitle>Labels mark single items in a list of products or media.</CardSubtitle>
           <div class="row g-3">
-            {
-              products.map((product) => (
-                <div class="col-md-4">
-                  <div class="row g-3 align-items-center">
-                    <a href="#" class="col-auto">
-                      <span class="img-labeled">
-                        <img src={photo(product.file)} class="rounded" width="120" alt={product.name} />
-                        <ImageLabel color={product.color}>{product.label}</ImageLabel>
-                      </span>
-                    </a>
-                    <div class="col">
-                      <div class="fw-medium">{product.name}</div>
-                      <div class="text-secondary">{product.price}</div>
-                    </div>
-                  </div>
+            {products.map((product) => <div class="col-md-4">
+              <div class="row g-3 align-items-center">
+                <a href="#" class="col-auto">
+                  <span class="img-labeled">
+                    <img src={photo(product.file)} class="rounded" width="120" alt={product.name} />
+                    <ImageLabel color={product.color}>{product.label}</ImageLabel>
+                  </span>
+                </a>
+                <div class="col">
+                  <div class="fw-medium">{product.name}</div>
+                  <div class="text-secondary">{product.price}</div>
                 </div>
-              ))
-            }
+              </div>
+            </div>)}
           </div>
         </CardBody>
       </Card>

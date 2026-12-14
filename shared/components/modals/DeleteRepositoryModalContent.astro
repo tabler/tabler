@@ -17,14 +17,10 @@ const affected = ['3 environments, including production', '412 build records and
   </div>
 
   <ul class="list-unstyled d-flex flex-column gap-2 bg-surface-secondary border rounded p-3 mb-4">
-    {
-      affected.map((item) => (
-        <li class="d-flex align-items-center gap-2">
-          <span class="status-dot bg-danger" />
-          {item}
-        </li>
-      ))
-    }
+    {affected.map((item) => <li class="d-flex align-items-center gap-2">
+      <span class="status-dot bg-danger" />
+      {item}
+    </li>)}
   </ul>
 
   <form id="delete-repository-form" novalidate>

@@ -21,25 +21,21 @@ const products = [
       <CardTitle>Products</CardTitle>
     </CardHeader>
     <div class="list-group list-group-flush">
-      {
-        products.map((product) => (
-          <div class="list-group-item">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <div class="img-labeled">
-                  <img src={`/static/photos/${product.file}`} class="rounded object-fit-cover" width="128" height="96" alt="" />
-                  <ImageLabel color={product.color}>{product.label}</ImageLabel>
-                </div>
-              </div>
-              <div class="col">
-                <div class="fw-medium">{product.name}</div>
-                <div class="text-secondary">{product.category}</div>
-              </div>
-              <div class="col-auto fw-medium">{product.price}</div>
+      {products.map((product) => <div class="list-group-item">
+        <div class="row align-items-center">
+          <div class="col-auto">
+            <div class="img-labeled">
+              <img src={`/static/photos/${product.file}`} class="rounded object-fit-cover" width="128" height="96" alt="" />
+              <ImageLabel color={product.color}>{product.label}</ImageLabel>
             </div>
           </div>
-        ))
-      }
+          <div class="col">
+            <div class="fw-medium">{product.name}</div>
+            <div class="text-secondary">{product.category}</div>
+          </div>
+          <div class="col-auto fw-medium">{product.price}</div>
+        </div>
+      </div>)}
     </div>
   </Card>
 </ScreenshotLayout>

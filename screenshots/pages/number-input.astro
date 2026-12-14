@@ -22,31 +22,27 @@ const cart = [
   <Card>
     <table class="table table-vcenter card-table">
       <tbody>
-        {
-          cart.map((item, index) => (
-            <tr>
-              <td>
-                <div class="fw-medium">{item.name}</div>
-                <div class="text-secondary">{item.code}</div>
-              </td>
-              <td class="text-secondary text-nowrap">{item.price}</td>
-              <td class="w-1">
-                <div class="position-relative">
-                  {index === 1 ? (
-                    <div class="number-input" data-bs-toggle="number-input">
-                      <button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease" />
-                      <input type="text" class="form-control" value={item.quantity} min="1" max={item.max} aria-label={`Quantity of ${item.name}`} />
-                      <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase" style="--tblr-btn-bg: var(--tblr-hover-bg)" />
-                      <span class="cursor" style="top: 55%; left: 82%" />
-                    </div>
-                  ) : (
-                    <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
-                  )}
+        {cart.map((item, index) => <tr>
+          <td>
+            <div class="fw-medium">{item.name}</div>
+            <div class="text-secondary">{item.code}</div>
+          </td>
+          <td class="text-secondary text-nowrap">{item.price}</td>
+          <td class="w-1">
+            <div class="position-relative">
+              {index === 1 ? (
+                <div class="number-input" data-bs-toggle="number-input">
+                  <button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease" />
+                  <input type="text" class="form-control" value={item.quantity} min="1" max={item.max} aria-label={`Quantity of ${item.name}`} />
+                  <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase" style="--tblr-btn-bg: var(--tblr-hover-bg)" />
+                  <span class="cursor" style="top: 55%; left: 82%" />
                 </div>
-              </td>
-            </tr>
-          ))
-        }
+              ) : (
+                <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
+              )}
+            </div>
+          </td>
+        </tr>)}
       </tbody>
     </table>
   </Card>

@@ -6,6 +6,27 @@ summary: Validation states mark a field as valid or invalid and show a message u
 description: Show valid and invalid states on form fields with feedback messages.
 related: [/ui/forms/elements, /ui/forms/helpers]
 sass-vars: form-validation
+source: core/scss/ui/forms/_validation.scss
+classnames:
+  part:
+    - class: valid-feedback
+      desc: Message after a field, shown when the field is valid
+    - class: invalid-feedback
+      desc: Message after a field, shown when the field is invalid
+  modifier:
+    - class: has-validation
+      desc: Input group that holds a feedback message; keeps the rounded end corners on the field before it
+  behavior:
+    - class: is-valid
+      desc: Green border and a tick icon on the field, and shows the .valid-feedback after it
+    - class: is-invalid
+      desc: Red border and a cross icon on the field, and shows the .invalid-feedback after it
+    - class: is-valid-lite
+      desc: With .is-valid, keeps the tick icon and drops the green border
+    - class: is-invalid-lite
+      desc: With .is-invalid, keeps the cross icon and drops the red border
+    - class: was-validated
+      desc: On a form, styles every field by the browser's own :valid and :invalid check
 ---
 import Example from '@components/Example.astro';
 
@@ -45,6 +66,21 @@ Use `.valid-feedback` to confirm that a value is correct.
   <label class="form-label required" for="city-valid">City</label>
   <input type="text" class="form-control is-valid" id="city-valid" required value="Warsaw" aria-describedby="city-valid-feedback" />
   <div class="valid-feedback" id="city-valid-feedback">Looks good!</div>
+</div>
+</Example>
+
+### Feedback in an input group
+
+When the feedback message sits inside an `.input-group`, add `.has-validation` to the group. Without it, the message counts as the last item of the group, and the field before it loses its rounded corners on the end side.
+
+<Example column>
+<div>
+  <label class="form-label required" for="username-invalid">Username</label>
+  <div class="input-group has-validation">
+    <span class="input-group-text">@</span>
+    <input type="text" class="form-control is-invalid" id="username-invalid" required aria-invalid="true" aria-describedby="username-invalid-feedback" />
+    <div class="invalid-feedback" id="username-invalid-feedback">Please choose a username.</div>
+  </div>
 </div>
 </Example>
 

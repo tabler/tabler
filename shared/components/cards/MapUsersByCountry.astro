@@ -40,23 +40,19 @@ const countries: { name: string; flag: FlagCountry; users: string; share: number
             </tr>
           </thead>
           <tbody>
-            {
-              countries.map((country) => (
-                <tr>
-                  <td>
-                    <Flag flag={country.flag} size="xs" class="me-2" />
-                    {country.name}
-                  </td>
-                  <td class="text-end">{country.users}</td>
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <span class="text-secondary">{country.share}%</span>
-                      <Progress value={country.share} size="sm" class="flex-fill" />
-                    </div>
-                  </td>
-                </tr>
-              ))
-            }
+            {countries.map((country) => <tr>
+              <td>
+                <Flag flag={country.flag} size="xs" class="me-2" />
+                {country.name}
+              </td>
+              <td class="text-end">{country.users}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="text-secondary">{country.share}%</span>
+                  <Progress value={country.share} size="sm" class="flex-fill" />
+                </div>
+              </td>
+            </tr>)}
           </tbody>
         </table>
       </div>

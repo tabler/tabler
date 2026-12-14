@@ -55,6 +55,15 @@ describe('millisecondsToMinutes', () => {
     expect(millisecondsToMinutes(65000)).toBe('1:05')
   })
 
+  it.each([
+    [59499, '0:59'],
+    [59500, '1:00'],
+    [60000, '1:00'],
+    [3599500, '60:00'],
+  ])('carries rounded seconds for %i milliseconds', (duration, label) => {
+    expect(millisecondsToMinutes(duration)).toBe(label)
+  })
+
   it('formats multi-minute durations', () => {
     expect(millisecondsToMinutes(225000)).toBe('3:45')
   })

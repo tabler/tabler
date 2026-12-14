@@ -15,13 +15,9 @@ const { title, containerSize = 'tight', hideLogo } = Astro.props
   <!-- BEGIN PAGE BODY -->
   <main class="page page-center" id="content">
     <div class:list={['container', containerSize !== 'normal' && `container-${containerSize}`, 'py-4']}>
-      {
-        !hideLogo && (
-          <div class="text-center mb-4">
-            <Logo />
-          </div>
-        )
-      }
+      {!hideLogo && <div class="text-center mb-4">
+        <Logo />
+      </div>}
 
       <slot />
     </div>

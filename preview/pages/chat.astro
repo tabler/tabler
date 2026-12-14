@@ -27,25 +27,21 @@ const messages = chats as Message[]
         </div>
         <div class="card-body p-0 scrollable flex-fill">
           <div class="nav flex-column nav-pills">
-            {
-              sidebarPeople.map((person, i) => {
-                const index = i + 1
-                return (
-                  <a href="#" class:list={['nav-link text-start mw-100 p-3', index === 1 && 'active']} aria-current={index === 1 ? 'page' : undefined}>
-                    <div class="row align-items-center flex-fill">
-                      <div class="col-auto">
-                        <Avatar person={person} />
-                      </div>
-                      <div class="col text-body">
-                        <div>{person.full_name}</div>
-                        <div class="text-secondary text-truncate w-100" set:html={messages[index]?.message} />
-                      </div>
-                      {index === 7 && <div class="col-auto">🌴</div>}
-                    </div>
-                  </a>
-                )
-              })
-            }
+            {sidebarPeople.map((person, i) => {
+              const index = i + 1
+              return <a href="#" class:list={['nav-link text-start mw-100 p-3', index === 1 && 'active']} aria-current={index === 1 ? 'page' : undefined}>
+                <div class="row align-items-center flex-fill">
+                  <div class="col-auto">
+                    <Avatar person={person} />
+                  </div>
+                  <div class="col text-body">
+                    <div>{person.full_name}</div>
+                    <div class="text-secondary text-truncate w-100" set:html={messages[index]?.message} />
+                  </div>
+                  {index === 7 && <div class="col-auto">🌴</div>}
+                </div>
+              </a>
+            })}
           </div>
         </div>
       </div>

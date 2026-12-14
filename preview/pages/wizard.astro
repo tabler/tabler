@@ -28,13 +28,9 @@ import timezones from '@data/timezones.json'
 
       <FormGroup label="Timezone" for="wizard-timezone" class="">
         <select class="form-select mb-0" id="wizard-timezone">
-          {
-            timezones.map((timezone) => (
-              <option value={timezone.abbr} selected={timezone.abbr === 'CEDT'}>
-                {timezone.text}
-              </option>
-            ))
-          }
+          {timezones.map((timezone) => <option value={timezone.abbr} selected={timezone.abbr === 'CEDT'}>
+            {timezone.text}
+          </option>)}
         </select>
       </FormGroup>
     </div>

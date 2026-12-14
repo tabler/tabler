@@ -16,15 +16,11 @@ const active = getDocsSection(url)
 <nav class="docs-sections" aria-label="Tabler products">
   <div class="container-fluid">
     <ul class="docs-sections-list">
-      {
-        docsSections.map((section) => (
-          <li>
-            <a href={section.url} class:list={['docs-sections-link', { active: section === active }]} aria-current={section === active ? 'true' : undefined}>
-              {section.label}
-            </a>
-          </li>
-        ))
-      }
+      {docsSections.map((section) => <li>
+        <a href={section.url} class:list={['docs-sections-link', { active: section === active }]} aria-current={section === active ? 'true' : undefined}>
+          {section.label}
+        </a>
+      </li>)}
     </ul>
   </div>
 </nav>

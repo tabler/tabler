@@ -57,7 +57,9 @@ const uptime: TrackingItem[] = [
           <CardTitle>Basic example</CardTitle>
           <CardSubtitle>Hover a block to see its status.</CardSubtitle>
           <div class="tracking">
-            {uptime.map((item) => <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label} />)}
+            {uptime.map((item) => (
+              <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -73,7 +75,9 @@ const uptime: TrackingItem[] = [
           <CardTitle>Squares variant</CardTitle>
           <CardSubtitle>Add <code>.tracking-squares</code> for square, evenly spaced blocks.</CardSubtitle>
           <div class="tracking tracking-squares">
-            {uptime.map((item) => <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label} />)}
+            {uptime.map((item) => (
+              <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label} />
+            ))}
           </div>
         </CardBody>
       </Card>

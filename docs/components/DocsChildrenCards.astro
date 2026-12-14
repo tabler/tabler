@@ -15,4 +15,6 @@ const { url } = Astro.props
 const children = await getDocsChildren(url)
 ---
 
-{children.map((child) => <DocsCard href={child.url} icon={child.icon} title={child.title} description={child.description} />)}
+{children.map((child) => (
+  <DocsCard href={child.url} icon={child.icon} title={child.title} description={child.description} />
+))}
