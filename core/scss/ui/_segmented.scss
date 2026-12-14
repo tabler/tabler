@@ -67,8 +67,16 @@
     border-color: var(--border-color);
   }
 
+  // Hidden visually, not with `display: none`: the radio has to stay
+  // focusable so the control works from the keyboard.
   .nav-link-input {
-    display: none;
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .nav-link-input:focus-visible + .nav-link {
+    @include focus-ring(true);
   }
 
   .nav-link-icon {

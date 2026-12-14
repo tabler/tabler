@@ -538,6 +538,12 @@
   width: $navbar-brand-image-height;
   height: $navbar-brand-image-height;
   border: 0;
+
+  // bootstrap/_navbar removes the outline on `:focus` and its replacement
+  // shadow has no width.
+  &:focus-visible {
+    @include focus-ring(true);
+  }
 }
 
 .navbar-toggler-icon {
@@ -636,18 +642,24 @@ html[data-bs-navbar='sticky'] .page > .navbar:not(.navbar-vertical) {
 
 // Navbar primary
 // Runtime route only (data-bs-navbar-theme="primary" on <html>): the primary
-// color as the navbar surface. The text palette comes from the dark color
-// mode, which _extends.scss applies to the same selector; static markup gets
-// the same look from .bg-primary with data-bs-theme="dark" on the navbar.
-html[data-bs-navbar-theme='primary'] .page > .navbar {
-  --navbar-bg: var(--primary);
-  --navbar-border-color: transparent;
-}
-
-// The menu row of the two-row navbar, which is not a direct child of .page.
+// color as the navbar surface. The palette of what sits in the navbar comes
+// from the dark color mode, which _extends.scss applies to the same selector;
+// static markup gets the same look from .bg-primary with data-bs-theme="dark"
+// on the navbar. The navbar's own text follows --primary-fg, so it stays
+// readable on a light primary color (yellow, or the inverted one in dark mode).
+//
+// The second selector is the menu row of the two-row navbar, which is not a
+// direct child of .page.
+html[data-bs-navbar-theme='primary'] .page > .navbar,
 html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
   --navbar-bg: var(--primary);
   --navbar-border-color: transparent;
+  --navbar-color: var(--primary-fg);
+  --navbar-hover-color: var(--primary-fg);
+  --navbar-active-color: var(--primary-fg);
+  --navbar-brand-color: var(--primary-fg);
+  --navbar-brand-hover-color: var(--primary-fg);
+  --navbar-toggler-icon-color: #{color-transparent(var(--primary-fg), 0.75)};
 }
 
 // Navbar vertical

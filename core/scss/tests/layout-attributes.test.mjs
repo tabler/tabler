@@ -18,9 +18,14 @@ const flat = css.replace(/\s+/g, ' ')
 
 describe('container width', () => {
   it('keeps the class and the attribute route on the same rule', () => {
-    expect(flat).toContain('.layout-fluid .container, .layout-fluid [class^=container-]')
-    expect(flat).toContain('html[data-bs-layout=fluid] .container')
+    expect(flat).toContain('.layout-fluid .container-xl, html[data-bs-layout=fluid] .container-xl { max-width: 100%; }')
     expect(flat).toContain('.layout-boxed, html[data-bs-layout=boxed] body {')
+  })
+
+  it('leaves the fixed-width containers alone in the fluid layout', () => {
+    expect(flat).toContain('html[data-bs-layout=fluid] .container:not(.container-slim, .container-tight, .container-narrow) { max-width: 100%; }')
+    expect(flat).not.toMatch(/layout=fluid\] \.container-(slim|tight|narrow)/)
+    expect(flat).not.toContain('.layout-fluid [class')
   })
 
   it('contains the boxed frame so a fixed sidebar stays inside it', () => {
@@ -72,7 +77,9 @@ describe('navbar theme', () => {
   })
 
   it('paints the primary variant on the primary color with the dark palette', () => {
-    expect(flat).toContain('html[data-bs-navbar-theme=primary] .page > .navbar { --navbar-bg: var(--primary); --navbar-border-color: transparent; }')
+    expect(flat).toMatch(/html\[data-bs-navbar-theme=primary\] \.page > \.navbar[^{]*\{ --navbar-bg: var\(--primary\); --navbar-border-color: transparent;/)
+    // Its own text follows the primary color's foreground, not the dark palette.
+    expect(flat).toMatch(/html\[data-bs-navbar-theme=primary\] \.page > \.navbar[^{]*\{[^}]*--navbar-color: var\(--primary-fg\)/)
     expect(flat).toMatch(/html\[data-bs-navbar-theme=primary\] \.page > \.navbar[^{]*\{[^}]*color-scheme: dark/)
   })
 })
