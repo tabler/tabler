@@ -68,7 +68,7 @@ const assetRoots: Record<string, string[]> = {
 // docs/scss/ into tmp-assets/css (see the docs `css` script).
 const skipPrefixes = ['/dist/', '/preview/', '/css/', '/_vercel/', '/_astro/']
 // Element ids rendered by DocsLayout, valid as anchors on every page.
-const layoutIds = new Set(['content', 'related', 'docsearch', 'menu', 'toc'])
+const layoutIds = new Set(['content', 'related', 'menu', 'toc'])
 
 // ---------------------------------------------------------------------------
 // Heading slugs per page, computed like the markdown pipeline does.
