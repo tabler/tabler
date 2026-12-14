@@ -2,7 +2,8 @@
 // static pages are written. The index is a set of static files under
 // /pagefind/, made from the html of this very build, so it can never hold a
 // page the deployment does not have (see DocsSearch.astro for the client).
-// Only elements marked `data-pagefind-body` are indexed — see DocsLayout.astro.
+// Only elements marked `data-pagefind-body` are indexed — see DocsLayout.astro —
+// and code blocks are skipped.
 import type { AstroIntegration } from 'astro'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -15,7 +16,10 @@ export function pagefindIndex(): AstroIntegration {
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
         const site = fileURLToPath(dir)
-        const { index, errors } = await pagefind.createIndex({})
+        // Code blocks are left out wherever they come from (markdown fences,
+        // Example, CodeDocs): their text makes unreadable excerpts. Inline `code`
+        // in the prose stays, so class names and attributes can still be found.
+        const { index, errors } = await pagefind.createIndex({ excludeSelectors: ['pre'] })
         if (!index) throw new Error(`Pagefind could not start: ${errors.join(', ')}`)
 
         try {
