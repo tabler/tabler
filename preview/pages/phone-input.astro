@@ -78,16 +78,12 @@ const sizes: [string, string][] = [
           <CardTitle>Sizes</CardTitle>
           <CardSubtitle>The picker follows <code>.form-control-sm</code> and <code>.form-control-lg</code> of the input.</CardSubtitle>
           <div class="d-flex flex-column gap-3">
-            {
-              sizes.map(([size, label]) => (
-                <div>
-                  <label class="form-label" for={`phone-size-${size || 'default'}`}>
-                    {label}
-                  </label>
-                  <input type="tel" class={`form-control${size ? ` form-control-${size}` : ''}`} id={`phone-size-${size || 'default'}`} placeholder="Phone number" data-bs-toggle="phone-input" data-bs-country="us" />
-                </div>
-              ))
-            }
+            {sizes.map(([size, label]) => <div>
+              <label class="form-label" for={`phone-size-${size || 'default'}`}>
+                {label}
+              </label>
+              <input type="tel" class={`form-control${size ? ` form-control-${size}` : ''}`} id={`phone-size-${size || 'default'}`} placeholder="Phone number" data-bs-toggle="phone-input" data-bs-country="us" />
+            </div>)}
           </div>
         </CardBody>
       </Card>

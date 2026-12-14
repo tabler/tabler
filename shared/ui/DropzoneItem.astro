@@ -28,17 +28,13 @@ const { title, type = /\.([a-z0-9]{1,4})$/i.exec(title)?.[1], description, statu
 ---
 
 <div class:list={['dropzone-item', status && `dropzone-item-${status}`, className]} {...rest}>
-  <FileIcon {...type ? { type } : {}} size="sm" />
+  <FileIcon {...(type ? { type } : {})} size="sm" />
   <div class="dropzone-item-body">
     <div class="dropzone-item-name">{title}</div>
     {description && <div class="dropzone-item-meta">{description}</div>}
-    {
-      value !== undefined && (
-        <div class="progress progress-sm">
-          <div class="progress-bar" style={`width: ${value}%`} role="progressbar" aria-label={title} aria-valuenow={value} aria-valuemin="0" aria-valuemax="100" />
-        </div>
-      )
-    }
+    {value !== undefined && <div class="progress progress-sm">
+      <div class="progress-bar" style={`width: ${value}%`} role="progressbar" aria-label={title} aria-valuenow={value} aria-valuemin="0" aria-valuemax="100" />
+    </div>}
   </div>
   <button type="button" class="btn-close dropzone-item-remove" aria-label={removeLabel}></button>
 </div>

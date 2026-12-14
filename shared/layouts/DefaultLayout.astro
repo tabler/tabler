@@ -97,15 +97,13 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
 
         <!-- BEGIN PAGE BODY -->
         <div class="page-body">
-          {
-            wrapperFull ? (
+          {wrapperFull ? (
+            <slot />
+          ) : (
+            <div class={`container-xl${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
               <slot />
-            ) : (
-              <div class={`container-xl${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
-                <slot />
-              </div>
-            )
-          }
+            </div>
+          )}
         </div>
         <!-- END PAGE BODY -->
       </main>

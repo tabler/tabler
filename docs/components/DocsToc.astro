@@ -25,22 +25,14 @@ const { toc = [], editUrl, sourceUrl } = Astro.props
 const allPackageUrl = 'https://tabler.io/pricing?ref=tabler-docs-toc#bundle'
 ---
 
-<!-- BEGIN DOCS TOC -->{
-  toc.length > 0 && (
-    <Fragment>
-      <Subheader as="h3" id="toc-heading" class="mb-2">
-        On this page
-      </Subheader>
-      <nav class="nav nav-vertical mb-6" id="toc" aria-labelledby="toc-heading">
-        {toc.map((item) => (
-          <a href={`#${item.id}`} class={`nav-link${item.level === 3 ? ' docs-toc-sub' : ''}`}>
-            {item.text}
-          </a>
-        ))}
-      </nav>
-    </Fragment>
-  )
-}
+<!-- BEGIN DOCS TOC -->{toc.length > 0 && <Fragment>
+  <Subheader as="h3" id="toc-heading" class="mb-2"> On this page </Subheader>
+  <nav class="nav nav-vertical mb-6" id="toc" aria-labelledby="toc-heading">
+    {toc.map((item) => <a href={`#${item.id}`} class={`nav-link${item.level === 3 ? ' docs-toc-sub' : ''}`}>
+      {item.text}
+    </a>)}
+  </nav>
+</Fragment>}
 
 <a href={allPackageUrl} class="card card-sm shadow-none card-gradient card-gradient-rainbow card-gradient-animated-hover" target="_blank" rel="noopener noreferrer">
   <div class="card-body">
@@ -52,23 +44,15 @@ const allPackageUrl = 'https://tabler.io/pricing?ref=tabler-docs-toc#bundle'
   </div>
 </a>
 
-{
-  (sourceUrl || editUrl) && (
-    <nav class="docs-page-links mt-6" aria-label="Page tools">
-      {sourceUrl && (
-        <a href={sourceUrl} class="docs-page-link" target="_blank" rel="noopener noreferrer">
-          <Icon name="code" />
-          Source code
-        </a>
-      )}
+{(sourceUrl || editUrl) && <nav class="docs-page-links mt-6" aria-label="Page tools">
+  {sourceUrl && <a href={sourceUrl} class="docs-page-link" target="_blank" rel="noopener noreferrer">
+    <Icon name="code" />
+    Source code
+  </a>}
 
-      {editUrl && (
-        <a href={editUrl} class="docs-page-link" target="_blank" rel="noopener noreferrer">
-          <Icon name="edit" />
-          Edit this page on GitHub
-        </a>
-      )}
-    </nav>
-  )
-}
+  {editUrl && <a href={editUrl} class="docs-page-link" target="_blank" rel="noopener noreferrer">
+    <Icon name="edit" />
+    Edit this page on GitHub
+  </a>}
+</nav>}
 <!-- END DOCS TOC -->

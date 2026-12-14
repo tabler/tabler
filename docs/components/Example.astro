@@ -61,31 +61,23 @@ const highlighted = hideCode ? '' : await highlightCode(beautifyHtml(code ?? htm
 
 <!--EXAMPLE-->{/* data-example-markup carries the markup for examples with no code panel, so the .md mirror (docs/lib/llms.ts) still has real html to show */}
 <div class="docs-example my-5" data-example-markup={hideCode ? (code ?? html) : undefined}>
-  {
-    hasDemo && (
-      <div class:list={exampleClasses} style={height ? `height: ${height}` : undefined}>
-        {raw ? (
-          <Fragment set:html={removeHref(html)} />
-        ) : (
-          <div class:list={innerClasses} style={column ? 'max-width: 25rem;' : undefined}>
-            <Fragment set:html={removeHref(html)} />
-          </div>
-        )}
+  {hasDemo && <div class:list={exampleClasses} style={height ? `height: ${height}` : undefined}>
+    {raw ? (
+      <Fragment set:html={removeHref(html)} />
+    ) : (
+      <div class:list={innerClasses} style={column ? 'max-width: 25rem;' : undefined}>
+        <Fragment set:html={removeHref(html)} />
       </div>
-    )
-  }
+    )}
+  </div>}
 
-  {
-    hasCode && (
-      <div class:list={['docs-example-code position-relative', hasDemo && 'docs-example-code-attached']}>
-        <button type="button" class="btn btn-icon position-absolute m-2 top-0 end-0 z-3" data-bs-toggle="clipboard" data-bs-text={code ?? html} aria-label="Copy code">
-          <Icon name="clipboard" class="clipboard-label" />
-          <Icon name="check" class="clipboard-feedback" />
-          <span class="clipboard-feedback visually-hidden">Copied</span>
-        </button>
-        <Fragment set:html={highlighted} />
-      </div>
-    )
-  }
+  {hasCode && <div class:list={['docs-example-code position-relative', hasDemo && 'docs-example-code-attached']}>
+    <button type="button" class="btn btn-icon position-absolute m-2 top-0 end-0 z-3" data-bs-toggle="clipboard" data-bs-text={code ?? html} aria-label="Copy code">
+      <Icon name="clipboard" class="clipboard-label" />
+      <Icon name="check" class="clipboard-feedback" />
+      <span class="clipboard-feedback visually-hidden">Copied</span>
+    </button>
+    <Fragment set:html={highlighted} />
+  </div>}
 </div>
 <!--/EXAMPLE-->

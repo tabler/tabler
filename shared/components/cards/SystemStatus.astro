@@ -25,19 +25,13 @@ const cardId = `system-status-${id}`
     </div>
   </div>
   <div class="list-group list-group-flush">
-    {
-      services.map((service) => (
-        <div class="list-group-item">
-          <div class="d-flex align-items-baseline mb-2">
-            <div class="fw-medium">{service}</div>
-            <div class="ms-auto text-secondary">
-              <span data-uptime-value>–</span> uptime
-            </div>
-          </div>
-          <div class="tracking" data-uptime={service} />
-        </div>
-      ))
-    }
+    {services.map((service) => <div class="list-group-item">
+      <div class="d-flex align-items-baseline mb-2">
+        <div class="fw-medium">{service}</div>
+        <div class="ms-auto text-secondary"><span data-uptime-value>–</span> uptime</div>
+      </div>
+      <div class="tracking" data-uptime={service} />
+    </div>)}
   </div>
   <div class="card-footer">
     <div class="d-flex align-items-center text-secondary">

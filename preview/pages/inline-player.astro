@@ -13,18 +13,14 @@ type Provider = { 'title': string; 'type': string; 'id': string; 'embed-id': str
 <DefaultLayout title="Inline Player" pageMenu="plugins.plyr" pageLibs={['plyr']}>
   <DocsLink slot="page-header-actions" path="/ui/plugins/inline-player" />
   <div class="row row-cards">
-    {
-      (players as Provider[]).map((provider) => (
-        <div class="col-lg-6">
-          <Card>
-            <CardBody>
-              <CardTitle>{provider.title}</CardTitle>
+    {(players as Provider[]).map((provider) => <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>{provider.title}</CardTitle>
 
-              <InlinePlayer id={provider.id} type={provider.type} embedId={provider['embed-id']} />
-            </CardBody>
-          </Card>
-        </div>
-      ))
-    }
+          <InlinePlayer id={provider.id} type={provider.type} embedId={provider['embed-id']} />
+        </CardBody>
+      </Card>
+    </div>)}
   </div>
 </DefaultLayout>

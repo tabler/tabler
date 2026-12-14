@@ -85,41 +85,35 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
     <link rel="shortcut icon" href={`${base}/favicon${isDevelopment ? '-dev' : ''}.ico`} type="image/x-icon" />
     <!-- END META -->
 
-    {
-      libCssFiles.length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
-          {libCssFiles.map((href) => (
-            <link href={href} rel="stylesheet" />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
-        </Fragment>
-      )
-    }
+    {libCssFiles.length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
+      {libCssFiles.map((href) => (
+        <link href={href} rel="stylesheet" />
+      ))}
+      <Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
+    </Fragment>}
 
     <!-- BEGIN GLOBAL MANDATORY STYLES -->
     <link href={`${base}/dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
     <!-- END GLOBAL MANDATORY STYLES -->
 
     <!-- BEGIN PLUGINS STYLES -->
-    {stylePlugins.map((plugin) => <link href={`${base}/dist/css/tabler-${plugin}${rtlSuffix}${min}.css`} rel="stylesheet" />)}
+    {stylePlugins.map((plugin) => (
+      <link href={`${base}/dist/css/tabler-${plugin}${rtlSuffix}${min}.css`} rel="stylesheet" />
+    ))}
     <!-- END PLUGINS STYLES -->
 
     <!-- BEGIN DEMO STYLES -->
     <link href={`${base}/preview/css/demo${min}.css`} rel="stylesheet" />
     <!-- END DEMO STYLES -->
 
-    {
-      libJsFiles(true).length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-          {libJsFiles(true).map((src) => (
-            <script is:inline src={src} defer />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
-        </Fragment>
-      )
-    }
+    {libJsFiles(true).length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
+      {libJsFiles(true).map((src) => (
+        <script is:inline src={src} defer />
+      ))}
+      <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
+    </Fragment>}
 
     <Analytics />
   </head>
@@ -137,23 +131,25 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
 
     <ThemeSettings />
 
-    {
-      libJsFiles(false).length > 0 && (
-        <Fragment>
-          <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-          {libJsFiles(false).map((src) => (
-            <script is:inline src={src} defer />
-          ))}
-          <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
-        </Fragment>
-      )
-    }
-    {libModules.map((code) => <Fragment set:html={`<script type="module">\n      ${code}\n    </script>`} />)}
+    {libJsFiles(false).length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
+      {libJsFiles(false).map((src) => (
+        <script is:inline src={src} defer />
+      ))}
+      <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
+    </Fragment>}
+    {libModules.map((code) => (
+      <Fragment set:html={`<script type="module">\n      ${code}\n    </script>`} />
+    ))}
 
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     <script is:inline src={`${base}/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => <script is:inline src={`${base}/dist/js/${addon}${min}.js`} defer />)}
-    {libMaps.map((map) => <script is:inline src={`${base}/dist/js/maps/${map}.js`} defer />)}
+    {libAddons.map((addon) => (
+      <script is:inline src={`${base}/dist/js/${addon}${min}.js`} defer />
+    ))}
+    {libMaps.map((map) => (
+      <script is:inline src={`${base}/dist/js/maps/${map}.js`} defer />
+    ))}
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <PageScripts />

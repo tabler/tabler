@@ -36,38 +36,34 @@ const isCurrentPage = active && !hasChildren
 const itemClasses = ['dropdown-item', hasChildren && 'dropdown-toggle', active && 'active', item.color && `text-${item.color}`]
 ---
 
-<!-- BEGIN NAVBAR ITEM -->{
-  hasChildren ? (
-    <div class="dropend">
-      <a class:list={itemClasses} href="#" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false">
-        {item.icon && <Icon name={item.icon} class="icon-inline me-1" />}
-
-        {item.title}
-
-        {item.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{item.badge}</span>}
-      </a>
-
-      <div class="dropdown-menu">
-        {Object.entries(item.children!).map(([childKey, child]) => {
-          const childActive = level1Key === currentPage[0] && itemKey === currentPage[1] && childKey === currentPage[2]
-          return (
-            <a href={relative(child.url)} class:list={['dropdown-item', childActive && 'active']} aria-current={childActive ? 'page' : undefined}>
-              {child.title}
-
-              {child.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{child.badge}</span>}
-            </a>
-          )
-        })}
-      </div>
-    </div>
-  ) : (
-    <a class:list={itemClasses} href={relative(item.url)} target={isExternal(item.url) ? '_blank' : undefined} rel={isExternal(item.url) ? 'noopener' : undefined} aria-current={isCurrentPage ? 'page' : undefined}>
+<!-- BEGIN NAVBAR ITEM -->{hasChildren ? (
+  <div class="dropend">
+    <a class:list={itemClasses} href="#" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false">
       {item.icon && <Icon name={item.icon} class="icon-inline me-1" />}
 
       {item.title}
 
       {item.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{item.badge}</span>}
     </a>
-  )
-}
+
+    <div class="dropdown-menu">
+      {Object.entries(item.children!).map(([childKey, child]) => {
+        const childActive = level1Key === currentPage[0] && itemKey === currentPage[1] && childKey === currentPage[2]
+        return <a href={relative(child.url)} class:list={['dropdown-item', childActive && 'active']} aria-current={childActive ? 'page' : undefined}>
+          {child.title}
+
+          {child.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{child.badge}</span>}
+        </a>
+      })}
+    </div>
+  </div>
+) : (
+  <a class:list={itemClasses} href={relative(item.url)} target={isExternal(item.url) ? '_blank' : undefined} rel={isExternal(item.url) ? 'noopener' : undefined} aria-current={isCurrentPage ? 'page' : undefined}>
+    {item.icon && <Icon name={item.icon} class="icon-inline me-1" />}
+
+    {item.title}
+
+    {item.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{item.badge}</span>}
+  </a>
+)}
 <!-- END NAVBAR ITEM -->

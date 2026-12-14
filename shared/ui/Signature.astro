@@ -20,15 +20,9 @@ const clearId = `signature-${id}-clear`
 ---
 
 <div class:list={signatureClass}>
-  {
-    clear && (
-      <div class="position-absolute top-0 end-0 p-2">
-        <button type="button" class="btn btn-icon" id={clearId} title="Clear signature" aria-label="Clear signature" data-bs-toggle="tooltip">
-          <Icon name="trash" />{' '}
-        </button>
-      </div>
-    )
-  }
+  {clear && <div class="position-absolute top-0 end-0 p-2">
+    <button type="button" class="btn btn-icon" id={clearId} title="Clear signature" aria-label="Clear signature" data-bs-toggle="tooltip"><Icon name="trash" />{' '}</button>
+  </div>}
   <canvas id={canvasId} width={width} height={height} class="signature-canvas"></canvas>
 </div>
 <CaptureScript>

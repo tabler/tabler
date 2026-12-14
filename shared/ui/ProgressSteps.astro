@@ -23,11 +23,7 @@ const steps = Array.from({ length: count }, (_, i) => ({
 ---
 
 <ol class={`progress-steps${className ? ` ${className}` : ''}`} id={id} aria-label={ariaLabel}>
-  {
-    steps.map((step) => (
-      <li class={`progress-steps-item${step.index <= active ? ` bg-${color}` : ''}`} aria-current={step.index === active ? 'step' : undefined}>
-        <span class="visually-hidden">{step.label}</span>
-      </li>
-    ))
-  }
+  {steps.map((step) => <li class={`progress-steps-item${step.index <= active ? ` bg-${color}` : ''}`} aria-current={step.index === active ? 'step' : undefined}>
+    <span class="visually-hidden">{step.label}</span>
+  </li>)}
 </ol>

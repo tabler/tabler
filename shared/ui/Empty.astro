@@ -27,27 +27,21 @@ const classes = ['empty', className]
 ---
 
 <div class:list={classes}>
-  {
-    illustration ? (
-      <div class="empty-img">
-        <Illustration image={illustration} height={height} />
-      </div>
-    ) : iconText ? (
-      <div class="empty-header" set:html={iconText} />
-    ) : icon ? (
-      <div class="empty-icon">
-        <Icon name={icon} />
-      </div>
-    ) : null
-  }
+  {illustration ? (
+    <div class="empty-img">
+      <Illustration image={illustration} height={height} />
+    </div>
+  ) : iconText ? (
+    <div class="empty-header" set:html={iconText} />
+  ) : icon ? (
+    <div class="empty-icon">
+      <Icon name={icon} />
+    </div>
+  ) : null}
 
   {title && <Title class="empty-title" set:html={title} />}
   {description && <p class="empty-subtitle text-secondary" set:html={description} />}
-  {
-    buttonText && (
-      <div class="empty-action">
-        <Button text={buttonText} color="primary" icon={buttonIcon} href="." />
-      </div>
-    )
-  }
+  {buttonText && <div class="empty-action">
+    <Button text={buttonText} color="primary" icon={buttonIcon} href="." />
+  </div>}
 </div>

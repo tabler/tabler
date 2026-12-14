@@ -13,23 +13,19 @@ const activity = crmDashboard.recent_activity
     <CardTitle>{activity.title}</CardTitle>
   </div>
   <ListGroup flush>
-    {
-      activity.items.map((item) => (
-        <ListGroupItem>
-          <div class="row align-items-center">
-            <div class="col-auto">
-              <span class={`avatar avatar-sm bg-${item.icon_color}-lt`}>
-                <Icon name={item.icon} />
-              </span>
-            </div>
-            <div class="col">
-              <div>{item.text}</div>
-              <div class="text-secondary">{item.time}</div>
-            </div>
-          </div>
-        </ListGroupItem>
-      ))
-    }
+    {activity.items.map((item) => <ListGroupItem>
+      <div class="row align-items-center">
+        <div class="col-auto">
+          <span class={`avatar avatar-sm bg-${item.icon_color}-lt`}>
+            <Icon name={item.icon} />
+          </span>
+        </div>
+        <div class="col">
+          <div>{item.text}</div>
+          <div class="text-secondary">{item.time}</div>
+        </div>
+      </div>
+    </ListGroupItem>)}
   </ListGroup>
   <div class="card-footer">
     <a href="#">{activity.view_all_text}</a>

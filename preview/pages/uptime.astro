@@ -48,26 +48,20 @@ const periods = [
           <CardTitle>Recent incidents</CardTitle>
         </CardHeader>
         <div class="list-group list-group-flush">
-          {
-            incidents.map((incident) => (
-              <div class="list-group-item">
-                <div class="row align-items-center">
-                  <div class="col-auto">
-                    <StatusDot color={incident.color} />
-                  </div>
-                  <div class="col text-truncate">
-                    <div class="fw-medium text-truncate">{incident.title}</div>
-                    <div class="text-secondary text-truncate">
-                      {incident.date} · {incident.duration}
-                    </div>
-                  </div>
-                  <div class="col-auto">
-                    <span class="badge bg-green-lt">Resolved</span>
-                  </div>
-                </div>
+          {incidents.map((incident) => <div class="list-group-item">
+            <div class="row align-items-center">
+              <div class="col-auto">
+                <StatusDot color={incident.color} />
               </div>
-            ))
-          }
+              <div class="col text-truncate">
+                <div class="fw-medium text-truncate">{incident.title}</div>
+                <div class="text-secondary text-truncate">{incident.date} · {incident.duration}</div>
+              </div>
+              <div class="col-auto">
+                <span class="badge bg-green-lt">Resolved</span>
+              </div>
+            </div>
+          </div>)}
         </div>
         <div class="card-footer mt-auto">
           <a href="#">View all incidents</a>
@@ -108,18 +102,14 @@ const periods = [
               </tr>
             </thead>
             <tbody>
-              {
-                periods.map((row) => (
-                  <tr>
-                    <td>{row.period}</td>
-                    <td class="fw-medium">{row.availability}</td>
-                    <td class="text-secondary">{row.downtime}</td>
-                    <td class="text-secondary">{row.incidents}</td>
-                    <td class="text-secondary">{row.longest}</td>
-                    <td class="text-secondary">{row.average}</td>
-                  </tr>
-                ))
-              }
+              {periods.map((row) => <tr>
+                <td>{row.period}</td>
+                <td class="fw-medium">{row.availability}</td>
+                <td class="text-secondary">{row.downtime}</td>
+                <td class="text-secondary">{row.incidents}</td>
+                <td class="text-secondary">{row.longest}</td>
+                <td class="text-secondary">{row.average}</td>
+              </tr>)}
             </tbody>
           </table>
         </div>

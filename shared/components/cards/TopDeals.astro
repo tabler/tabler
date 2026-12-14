@@ -37,36 +37,32 @@ const deals = crmDashboard.top_deals
         </tr>
       </thead>
       <tbody>
-        {
-          deals.items.map((item) => (
-            <tr>
-              <td>
-                <div class="fw-medium">{item.company}</div>
-                <div class="text-secondary">{item.contact}</div>
-              </td>
-              <td>
-                <span class={`badge bg-${item.stage_color}-lt`}>{item.stage}</span>
-              </td>
-              <td class="text-end text-nowrap">{item.value}</td>
-              <td>
-                <div class="row g-2 align-items-center">
-                  <div class="col">
-                    <Progress size="sm" value={item.probability} aria-label={`${item.company} win probability`} />
-                  </div>
-                  <div class="col-auto text-secondary">{item.probability}%</div>
-                </div>
-              </td>
-              <td>
-                <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
-              </td>
-              <td>
-                <button type="button" class="btn btn-action btn-sm" aria-label="Deal actions" data-bs-toggle="tooltip" title="Deal actions">
-                  <Icon name="dots" />
-                </button>
-              </td>
-            </tr>
-          ))
-        }
+        {deals.items.map((item) => <tr>
+          <td>
+            <div class="fw-medium">{item.company}</div>
+            <div class="text-secondary">{item.contact}</div>
+          </td>
+          <td>
+            <span class={`badge bg-${item.stage_color}-lt`}>{item.stage}</span>
+          </td>
+          <td class="text-end text-nowrap">{item.value}</td>
+          <td>
+            <div class="row g-2 align-items-center">
+              <div class="col">
+                <Progress size="sm" value={item.probability} aria-label={`${item.company} win probability`} />
+              </div>
+              <div class="col-auto text-secondary">{item.probability}%</div>
+            </div>
+          </td>
+          <td>
+            <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
+          </td>
+          <td>
+            <button type="button" class="btn btn-action btn-sm" aria-label="Deal actions" data-bs-toggle="tooltip" title="Deal actions">
+              <Icon name="dots" />
+            </button>
+          </td>
+        </tr>)}
       </tbody>
     </table>
   </div>

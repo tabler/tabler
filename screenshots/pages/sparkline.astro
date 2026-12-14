@@ -28,26 +28,24 @@ const isCircle = (type: string) => type === 'circle'
 
 <ScreenshotLayout title="Sparkline" columns={2.4}>
   <div class="d-grid gap-6 justify-content-center align-items-center" style="grid-template-columns: repeat(4, auto); justify-items: center">
-    {
-      charts.map((chart) => (
-        <span
-          class:list={['sparkline', 'sparkline-lg', isCircle(chart.type) && 'sparkline-square', `text-${chart.color}`]}
-          style={isCircle(chart.type) ? '--tblr-sparkline-stroke-width: 4' : '--tblr-sparkline-stroke-width: 2.5; --tblr-sparkline-spot-size: 3'}
-          data-bs-toggle="sparkline"
-          data-bs-type={chart.type}
-          data-bs-fill={chart.fill}
-          data-bs-spot={chart.spot}
-          data-bs-values={chart.values}
-          data-bs-label={chart.label}
-          data-bs-max={isCircle(chart.type) ? 100 : undefined}
-          data-bs-width={isCircle(chart.type) ? 40 : 120}
-          data-bs-height={isCircle(chart.type) ? 40 : 40}
-          data-bs-pad={isCircle(chart.type) ? undefined : 3}
-          data-bs-bar-gap={chart.type === 'bar' || chart.type === 'tristate' ? (chart.barGap ?? 4) : undefined}
-          data-bs-bar-radius={chart.type === 'bar' || chart.type === 'tristate' ? 3 : undefined}
-          aria-label={`${chart.type} sparkline`}
-        />
-      ))
-    }
+    {charts.map((chart) => (
+      <span
+        class:list={['sparkline', 'sparkline-lg', isCircle(chart.type) && 'sparkline-square', `text-${chart.color}`]}
+        style={isCircle(chart.type) ? '--tblr-sparkline-stroke-width: 4' : '--tblr-sparkline-stroke-width: 2.5; --tblr-sparkline-spot-size: 3'}
+        data-bs-toggle="sparkline"
+        data-bs-type={chart.type}
+        data-bs-fill={chart.fill}
+        data-bs-spot={chart.spot}
+        data-bs-values={chart.values}
+        data-bs-label={chart.label}
+        data-bs-max={isCircle(chart.type) ? 100 : undefined}
+        data-bs-width={isCircle(chart.type) ? 40 : 120}
+        data-bs-height={isCircle(chart.type) ? 40 : 40}
+        data-bs-pad={isCircle(chart.type) ? undefined : 3}
+        data-bs-bar-gap={chart.type === 'bar' || chart.type === 'tristate' ? (chart.barGap ?? 4) : undefined}
+        data-bs-bar-radius={chart.type === 'bar' || chart.type === 'tristate' ? 3 : undefined}
+        aria-label={`${chart.type} sparkline`}
+      />
+    ))}
   </div>
 </ScreenshotLayout>
