@@ -54,7 +54,9 @@
     top: auto;
   }
 
-  .btn-check + &:hover {
+  // Not for a checked one: this would outrank `.btn-check:checked + .btn` and
+  // the button would lose its checked look under the pointer.
+  .btn-check:not(:checked) + &:hover {
     color: var(--btn-hover-color);
     background-color: var(--btn-hover-bg);
     border-color: var(--btn-hover-border-color);
@@ -172,6 +174,7 @@ $btn-shaded-selectors: ();
   --btn-active-bg: var(--btn-variant);
   --btn-active-border-color: var(--btn-variant);
   --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
+  --btn-disabled-bg: transparent;
   --btn-disabled-border-color: var(--btn-variant);
   --btn-gradient: none;
   --btn-box-shadow: none;

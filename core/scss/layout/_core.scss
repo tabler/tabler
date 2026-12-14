@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
@@ -39,10 +40,22 @@ body {
 // by tabler-theme.js.
 .layout-fluid,
 html[data-bs-layout='fluid'] {
-  .container,
-  [class^='container-'],
-  [class*=' container-'] {
+  // Only the regular containers: `.container-tight`, `-narrow` and `-slim` are
+  // fixed widths for sign-in and error pages and stay as they are, also when
+  // they sit on a `.container`.
+  $fixed: ();
+  @each $variation, $size in $container-variations {
+    $fixed: list.append($fixed, '.container-#{$variation}', comma);
+  }
+
+  .container:not(#{$fixed}) {
     max-width: 100%;
+  }
+
+  @each $breakpoint, $container-max-width in $container-max-widths {
+    .container-#{$breakpoint} {
+      max-width: 100%;
+    }
   }
 }
 
