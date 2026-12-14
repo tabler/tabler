@@ -1496,7 +1496,10 @@ $empty-action-margin-top: 1.5rem !default;
 $dropdown-min-width: 11rem !default;
 $dropdown-padding-x: 0 !default;
 $dropdown-padding-y: 0.25rem !default;
-$dropdown-spacer: 1px !default;
+// The menu draws its edge with the 1px ring in $dropdown-box-shadow, outside its box, so 1px of
+// the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
+// gives with its default `offset: [0, 2]`.
+$dropdown-spacer: 2px !default;
 $dropdown-font-size: $font-size-base !default;
 $dropdown-color: var(--body-color) !default;
 $dropdown-bg: var(--bg-surface) !default;
@@ -1667,11 +1670,16 @@ $nav-tabs-border-radius: var(--border-radius) !default;
 $nav-tabs-link-hover-border-color: $nav-tabs-border-color $nav-tabs-border-color $nav-tabs-border-color !default;
 $nav-tabs-link-active-color: var(--body-color) !default;
 $nav-tabs-link-active-bg: var(--body-bg) !default;
-$nav-tabs-link-active-border-color: $nav-tabs-link-hover-border-color !default;
+// The bottom edge takes the tab background, so the active tab opens into the
+// content below instead of drawing a closed box over the nav's bottom border.
+// It reads the custom property, so a surface that changes the tab background
+// (a card) changes the edge with it.
+$nav-tabs-link-active-border-color: $nav-tabs-border-color $nav-tabs-border-color var(--nav-tabs-link-active-bg) !default;
 
 $nav-underline-gap: 1rem !default;
 $nav-underline-border-width: 0.125rem !default;
-$nav-underline-link-active-color: var(--emphasis-color) !default;
+$nav-underline-link-active-color: var(--primary) !default;
+$nav-underline-link-hover-color: var(--body-color) !default;
 $nav-vertical-nested-margin-start: 1.25rem !default;
 $nav-vertical-nested-padding-start: 0.5rem !default;
 $nav-link-toggle-padding-x: 0.25rem !default;
@@ -2279,7 +2287,9 @@ $form-select-indicator-color: $text-secondary-light !default;
 $form-select-indicator: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>") !default;
 $form-select-feedback-icon-padding-end: $form-select-padding-x * 2.5 + $form-select-indicator-padding !default;
 $form-select-feedback-icon-position: center right $form-select-indicator-padding !default;
-$form-select-feedback-icon-size: $input-height-inner-half $input-height-inner-half !default;
+// Same size as the icons of the fields and buttons, which the validated select draws (see
+// ui/forms/_validation.scss): its room follows, instead of Bootstrap's line-height-based size.
+$form-select-feedback-icon-size: $input-btn-icon-size $input-btn-icon-size !default;
 $form-select-border-width: $input-border-width !default;
 $form-select-border-color: $input-border-color !default;
 $form-select-border-radius: $input-border-radius !default;
