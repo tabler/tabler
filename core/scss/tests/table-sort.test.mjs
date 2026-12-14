@@ -23,4 +23,8 @@ describe('table-sort', () => {
     expect(after).toContain('margin-block: calc(var(--table-sort-icon-size) / -2);')
     expect(after).toContain('vertical-align: 0.5cap;')
   })
+
+  it('keeps its icon centred when the button is a flex container', () => {
+    expect(rule('.table-sort::after')).toContain('align-self: center;')
+  })
 })

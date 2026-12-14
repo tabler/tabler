@@ -181,6 +181,9 @@ $table-sticky-header-selector: ();
     // is the baseline of an empty inline-block in every engine (an empty inline-flex differs),
     // and keep it out of the line height, so a sortable label stays level with the plain headers.
     display: inline-block;
+    // In a flex button (`.table-sort.d-flex`) the icon is a flex item: `vertical-align` does not
+    // apply and the collapsed margin box sits on the top edge, so centre it on the cross axis.
+    align-self: center;
     width: var(--table-sort-icon-size);
     height: var(--table-sort-icon-size);
     margin-block: calc(var(--table-sort-icon-size) / -2);
