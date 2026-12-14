@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "pnpm run watch",
     "dev:prepare": "pnpm run clean && pnpm run copy && concurrently \"pnpm run css:dev\" \"pnpm run js:build\"",
-    "build": "pnpm run clean && pnpm run build:assets && pnpm run copy",
+    "build": "pnpm run clean && pnpm run build:assets && pnpm run purge-manifest && pnpm run copy",
     "build:assets": "concurrently \"pnpm run css\" \"pnpm run js\"",
     "clean": "shx rm -rf dist",
     "css": "tsx ../.build/build-css.ts scss dist/css --rtl --minify --banner",
     "css:dev": "tsx ../.build/build-css.ts scss dist/css --rtl",
+    "purge-manifest": "tsx ../.build/purge-manifest.ts",
     "lint": "pnpm run lint:scss && pnpm run lint:scss:vars",
     "lint:scss": "stylelint \"scss/**/*.scss\" --config ../stylelint.config.mjs",
     "lint:scss:fix": "pnpm run lint:scss --fix",
