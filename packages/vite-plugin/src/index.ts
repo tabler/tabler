@@ -95,6 +95,7 @@ export default function tabler(options: TablerPluginOptions = {}): Plugin {
 
       const result = purgeCss(code, state.has)
       config.logger.info(`[tabler] ${real.slice(state.cssDir.length)}: ${kB(code.length)} → ${kB(result.css.length)}, ${result.removed} of ${result.kept + result.removed} selectors removed`)
+      // No source map on purpose: Vite writes none for CSS in a build, and this plugin only runs there
       return { code: result.css, map: null }
     },
   }

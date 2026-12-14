@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
+import ts from 'typescript'
 
 export interface PurgeComponent {
   /** A word that turns the component on when a source file of the project holds it. */
@@ -57,13 +58,21 @@ export function cssClasses(css: string): Set<string> {
   return classes
 }
 
-/** The words inside the string literals of a source file, comments left out. */
+/**
+ * The words inside the string literals of a source file. The file is parsed by TypeScript, so a
+ * comment marker inside a string, a quote inside a comment and a template inside a template are
+ * all read as what they are. The expressions of a template are code, not text: only the strings
+ * inside them count.
+ */
 export function literalWords(source: string): Set<string> {
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
   const words = new Set<string>()
-  for (const match of code.matchAll(/'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`/g)) {
-    for (const word of (match[1] ?? match[2] ?? match[3]).match(/[A-Za-z0-9_-]+/g) ?? []) words.add(word)
+  const visit = (node: ts.Node): void => {
+    // the pieces of a template with expressions: `a ${x} b ${y} c` is a head, a middle and a tail
+    const text = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node) ? node.text : ''
+    for (const word of text.match(/[A-Za-z0-9_-]+/g) ?? []) words.add(word)
+    ts.forEachChild(node, visit)
   }
+  visit(ts.createSourceFile('source.ts', source, ts.ScriptTarget.Latest, false))
   return words
 }
 

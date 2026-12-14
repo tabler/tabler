@@ -21,6 +21,9 @@ Import the stylesheet from the package, as usual:
 import '@tabler/core/dist/css/tabler.min.css'
 ```
 
+> [!IMPORTANT]
+> By default the plugin only reads `index.html` and the files under `src/`. A class that is used only in a file outside them, for example in `app/`, `pages/`, `views/` or `resources/`, is removed from the CSS, and the plugin cannot warn about it. If your templates live elsewhere, set [`content`](#templates-outside-src) so that it covers every file that holds a class name. The build log prints how many files were scanned.
+
 ## How it works
 
 1. The plugin reads your source files and collects every word that could be a class name.
@@ -61,4 +64,5 @@ The same goes for class names that come from an API or a CMS.
 ## Limits
 
 - Only the CSS files of `@tabler/core/dist/css/` are processed. A stylesheet you compile yourself from `@tabler/core/scss` is not.
+- The purged CSS has no source map. Vite does not write source maps for CSS in a build, and the plugin does not run in the dev server.
 - When `@tabler/core` has no manifest, or no file matches `content`, the plugin prints a warning and leaves the CSS as it is.

@@ -30,6 +30,21 @@ describe('literalWords', () => {
     const words = literalWords(`// 'commented'\n/* "block" */\nconst CLASS_NAME_OPEN = 'modal-open'\nconst SELECTOR = ".modal-dialog .x"\nconst t = \`<div class="tip">\``)
     expect([...words].sort()).toEqual(['class', 'div', 'modal-dialog', 'modal-open', 'tip', 'x'])
   })
+
+  it('keeps the code after a string that holds a comment marker', () => {
+    const words = literalWords("const url = 'http://example.com'\nconst glob = 'src/*'\nconst open = 'modal-open' /* 'not-this' */\nconst t = `\n// in-template\n`\nconst last = 'tooltip-inner'")
+    expect([...words].sort()).toEqual(['example', 'com', 'http', 'in-template', 'modal-open', 'src', 'tooltip-inner'].sort())
+  })
+
+  it('reads a template inside a template and skips the identifiers of an expression', () => {
+    const words = literalWords('const t = `<div class="${NAME}-panel ${open ? `is-open ${size}` : \'is-closed\'}">end`')
+    expect([...words].sort()).toEqual(['-panel', 'class', 'div', 'end', 'is-closed', 'is-open'])
+  })
+
+  it('reads a quote inside a comment as part of the comment', () => {
+    const words = literalWords("// don't read this\nconst a = 'card-body'\nconst b = 1 // isn't a string\nconst c = 'card-title'")
+    expect([...words].sort()).toEqual(['card-body', 'card-title'])
+  })
 })
 
 describe('markupTriggers', () => {
