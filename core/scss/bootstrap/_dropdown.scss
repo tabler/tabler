@@ -45,6 +45,7 @@
   --dropdown-link-disabled-color: #{$dropdown-link-disabled-color};
   --dropdown-item-padding-x: #{$dropdown-item-padding-x};
   --dropdown-item-padding-y: #{$dropdown-item-padding-y};
+  --dropdown-item-border-radius: #{$dropdown-item-border-radius};
   --dropdown-header-color: #{$dropdown-header-color};
   --dropdown-header-padding-x: #{$dropdown-header-padding-x};
   --dropdown-header-padding-y: #{$dropdown-header-padding-y};
@@ -172,7 +173,8 @@
 // Dividers (basically an `<hr>`) within the dropdown
 .dropdown-divider {
   height: 0;
-  margin: var(--dropdown-divider-margin-y) 0;
+  // Negative inline margin: the line runs edge to edge, through the menu padding.
+  margin: var(--dropdown-divider-margin-y) calc(-1 * var(--dropdown-padding-x, 0rem));
   overflow: hidden;
   border-top: var(--border-width) var(--border-style) var(--dropdown-divider-bg);
   opacity: 1; // Revisit in v6 to de-dupe styles that conflict with <hr> element

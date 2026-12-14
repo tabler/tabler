@@ -1,5 +1,6 @@
 ---
 title: Card
+icon: id
 summary: A card groups related content in one box, with an optional header, footer, image and actions, and it's the building block of most Tabler pages.
 description: Group content in cards. Combine headers, footers, images, and actions.
 related: [/ui/components/card-gradient, /ui/components/ribbon]
@@ -55,6 +56,8 @@ classnames:
       desc: Removes the background and the border
     - class: card-dashed
       desc: Dashed border, for an empty or a placeholder card
+    - class: card-footer-borderless
+      desc: Removes the top border of the footer, keeps its background
   modifier:
     - class: card-stacked
       desc: Draws a second card behind this one
@@ -66,6 +69,8 @@ classnames:
       desc: Icon in the fullscreen button, shown while the card is collapsed
     - class: card-fullscreen-icon-collapse
       desc: Icon in the fullscreen button, shown while the card is expanded
+    - class: card-print-keep
+      desc: Keeps the card on one page when printed
   behavior:
     - class: card-active
       desc: Marks the card as selected
@@ -435,6 +440,17 @@ Change how solid a card looks. `card-borderless` drops the border, `card-dashed`
   <div class="card-body">Paid on 12 May.</div>
   <div class="card-footer card-footer-transparent">
     <a href="#" class="link-primary">Download PDF</a>
+  </div>
+</div>
+</Example>
+
+Add `card-footer-borderless` to remove only the line between the body and the footer. The footer keeps its background and padding.
+
+<Example>
+<div class="card">
+  <div class="card-body">Your trial ends in 3 days.</div>
+  <div class="card-footer card-footer-borderless">
+    <a href="#" class="btn btn-primary">Upgrade now</a>
   </div>
 </div>
 </Example>
