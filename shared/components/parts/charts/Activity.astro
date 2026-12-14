@@ -1,14 +1,7 @@
 ---
 import CardTitle from '@ui/CardTitle.astro'
-import Chart from '@ui/Chart.astro'
-import DropdownDays from '@ui/DropdownDays.astro'
-
-interface Props {
-  /** hide-breakpoint — when set, the stats column drops the -md breakpoint */
-  hideBreakpoint?: boolean
-}
-
-const { hideBreakpoint } = Astro.props
+import Chart from '@shared/components/demo/Chart.astro'
+import DropdownDays from '@shared/components/demo/DropdownDays.astro'
 ---
 
 <div class="card">
@@ -24,25 +17,19 @@ const { hideBreakpoint } = Astro.props
       <div class="col">
         <Chart chartId="active-users-2" label="Active users" />
       </div>
-      <div class={`col${hideBreakpoint ? '' : '-md'}-auto`}>
+      <div class="col-md-auto">
         <div class="divide-y divide-y-fill">
           <div class="px-3">
-            <div class="text-secondary">
-              <span class="status-dot bg-primary"></span> Mobile
-            </div>
-            <div class="h2">11,425</div>
+            <div class="text-secondary"><span class="status-dot bg-primary"></span> Mobile</div>
+            <div class="h2">10,601</div>
           </div>
           <div class="px-3">
-            <div class="text-secondary">
-              <span class="status-dot bg-azure"></span> Desktop
-            </div>
-            <div class="h2">6,458</div>
+            <div class="text-secondary"><span class="status-dot bg-azure"></span> Desktop</div>
+            <div class="h2">6,109</div>
           </div>
           <div class="px-3">
-            <div class="text-secondary">
-              <span class="status-dot bg-green"></span> Tablet
-            </div>
-            <div class="h2">3,985</div>
+            <div class="text-secondary"><span class="status-dot bg-green"></span> Tablet</div>
+            <div class="h2">2,260</div>
           </div>
         </div>
       </div>

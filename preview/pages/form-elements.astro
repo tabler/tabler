@@ -11,6 +11,8 @@ import Layout from '@shared/components/cards/form/Layout.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
 import InputMask from '@ui/form/InputMask.astro'
 import SelectCustom from '@ui/SelectCustom.astro'
+import OtpInput from '@ui/OtpInput.astro'
+import NumberInput from '@ui/NumberInput.astro'
 import Button from '@ui/Button.astro'
 import Avatar from '@ui/Avatar.astro'
 import Card from '@ui/Card.astro'
@@ -19,7 +21,9 @@ import CardBody from '@ui/CardBody.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import people from '@data/people.json'
+import { people } from '@shared/lib/people'
+import { requireIndex } from '@shared/lib/array'
+import DocsLink from '@ui/DocsLink.astro'
 
 const httpMethods = ['GET', 'POST', 'PUT', 'HEAD', 'DELETE', 'PATCH']
 const comparisons = [
@@ -50,12 +54,13 @@ const rows = [
 ]
 ---
 
-<DefaultLayout title="Form elements" pageHeader="Form elements" pageMenu="form.elements" pageLibs={['nouislider', 'autosize', 'tabler-flags', 'tabler-payments', 'litepicker', 'tom-select', 'imask']}>
+<DefaultLayout title="Form elements" pageLibs={['vanilla-calendar-pro', 'tom-select']} cssPlugins={['flags', 'payments']}>
+  <DocsLink slot="page-header-actions" path="/ui/forms/elements" />
   <div class="row row-cards">
     <div class="col-12">
       <Card as="form" action="https://httpbin.org/post" method="post">
         <CardHeader>
-          <h4 class="card-title">Form elements</h4>
+          <CardTitle>Form elements</CardTitle>
         </CardHeader>
         <CardBody>
           <div class="row g-5">
@@ -109,7 +114,7 @@ const rows = [
         <CardBody>
           <CardTitle>Node.js Version</CardTitle>
           <CardSubtitle> The version of Node.js that is used in the Build Step and for Serverless Functions. A new Deployment is required for your changes to take effect. </CardSubtitle>
-          <select class="form-select">
+          <select class="form-select" aria-label="Node.js version">
             <option>14.x</option>
             <option>12.x</option>
           </select>
@@ -249,14 +254,42 @@ const rows = [
           <Card>
             <CardHeader title="Input mask" />
             <CardBody>
-              <FormGroup label="Date"><InputMask mask="00/00/0000" visible /></FormGroup>
-              <FormGroup label="Hour"><InputMask mask="00:00:00" visible /></FormGroup>
-              <FormGroup label={'Date & Hour'}><InputMask mask="00/00/0000 00:00:00" visible /></FormGroup>
-              <FormGroup label="ZIP Code"><InputMask mask="00000-000" visible /></FormGroup>
-              <FormGroup label="Money"><InputMask mask="000.000.000.000.000,00" visible reverse /></FormGroup>
-              <FormGroup label="Telephone"><InputMask mask="0000-0000" visible /></FormGroup>
+              <FormGroup label="Date"><InputMask type="date" format="DD/MM/YYYY" visible /></FormGroup>
+              <FormGroup label="Hour"><InputMask type="date" format="HH:mm:ss" visible /></FormGroup>
               <FormGroup label="Telephone with Code Area"><InputMask mask="(00) 0000-0000" visible /></FormGroup>
-              <FormGroup label="IP Address"><InputMask mask="099.099.099.099" placeholder="000.000.000.000" visible /></FormGroup>
+              <FormGroup label="Money"><InputMask type="number" prefix="$" thousandsSeparator="," min={0} padFractionalZeros placeholder="$0.00" /></FormGroup>
+              <FormGroup label="IP Address"><InputMask mask="000.000.000.000" ranges="0-255 0-255 0-255 0-255" visible /></FormGroup>
+              <p class="text-secondary mb-0">More examples on the <a href="input-mask.html">Input mask</a> page.</p>
+            </CardBody>
+          </Card>
+        </div>
+        <div class="col-12 col-lg-6">
+          <Card>
+            <CardHeader title="OTP input" />
+            <CardBody>
+              <FormGroup label="Basic" for="otp-basic"><OtpInput id="otp-basic" length={6} /></FormGroup>
+              <FormGroup label="Sizes" associate={false}>
+                <div class="space-y">
+                  <OtpInput id="otp-sm" length={4} size="sm" ariaLabel="Sizes small" />
+                  <OtpInput id="otp-lg" length={4} size="lg" ariaLabel="Sizes large" />
+                </div>
+              </FormGroup>
+              <FormGroup label="Groups & separator" for="otp-groups"><OtpInput id="otp-groups" length={6} groups={[3, 3]} /></FormGroup>
+              <FormGroup label="Alphanumeric & masked" for="otp-alphanumeric"><OtpInput id="otp-alphanumeric" length={6} type="alphanumeric" mask /></FormGroup>
+              <FormGroup label="Connected" for="otp-connected"><OtpInput id="otp-connected" length={6} connected /></FormGroup>
+              <FormGroup label="Disabled" for="otp-disabled"><OtpInput id="otp-disabled" length={6} value="123456" disabled /></FormGroup>
+            </CardBody>
+          </Card>
+        </div>
+        <div class="col-12 col-lg-6">
+          <Card>
+            <CardHeader title="Number input" />
+            <CardBody>
+              <FormGroup label="Quantity" for="number-input-basic"><NumberInput id="number-input-basic" value={1} min={1} max={99} /></FormGroup>
+              <FormGroup label="Step of 0.25" for="number-input-decimal"><NumberInput id="number-input-decimal" value={1.5} min={0} max={10} step={0.25} /></FormGroup>
+              <FormGroup label="Without bounds" for="number-input-unbounded"><NumberInput id="number-input-unbounded" value={0} /></FormGroup>
+              <FormGroup label="Native number input" for="number-input-number"><NumberInput id="number-input-number" type="number" value={5} min={0} max={10} /></FormGroup>
+              <FormGroup label="Disabled" for="number-input-disabled"><NumberInput id="number-input-disabled" value={3} disabled /></FormGroup>
             </CardBody>
           </Card>
         </div>
@@ -266,7 +299,7 @@ const rows = [
             <CardBody>
               <div class="mb-3">
                 <div class="row">
-                  <div class="col-auto"><Avatar person={people[2]} size="md" /></div>
+                  <div class="col-auto"><Avatar person={requireIndex(people, 2)} size="md" /></div>
                   <div class="col">
                     <FormGroup label="Email-Address">
                       <input class="form-control" placeholder="your-email@domain.com" />
@@ -281,10 +314,10 @@ const rows = [
                 <input class="form-control" placeholder="your-email@domain.com" />
               </FormGroup>
               <FormGroup label="Password">
-                <input type="password" class="form-control" value="password" />
+                <input type="password" class="form-control" value="password" autocomplete="current-password" />
               </FormGroup>
             </CardBody>
-            <CardFooter class="text-end"><Button text="Save" color="primary" /></CardFooter>
+            <CardFooter class="text-end"><Button type="submit" text="Save" color="primary" /></CardFooter>
           </Card>
         </div>
       </div>
@@ -297,18 +330,40 @@ const rows = [
             <CardBody>
               <CardTitle>Edit Profile</CardTitle>
               <div class="row row-cards">
-                <div class="col-md-5"><FormGroup label="Company"><input type="text" class="form-control" disabled="" placeholder="Company" value="Creative Code Inc." /></FormGroup></div>
-                <div class="col-sm-6 col-md-3"><FormGroup label="Username"><input type="text" class="form-control" placeholder="Username" value="michael23" /></FormGroup></div>
-                <div class="col-sm-6 col-md-4"><FormGroup label="Email address"><input type="email" class="form-control" placeholder="Email" /></FormGroup></div>
-                <div class="col-sm-6 col-md-6"><FormGroup label="First Name"><input type="text" class="form-control" placeholder="Company" value="Chet" /></FormGroup></div>
-                <div class="col-sm-6 col-md-6"><FormGroup label="Last Name"><input type="text" class="form-control" placeholder="Last Name" value="Faker" /></FormGroup></div>
-                <div class="col-md-12"><FormGroup label="Address"><input type="text" class="form-control" placeholder="Home Address" value="Melbourne, Australia" /></FormGroup></div>
-                <div class="col-sm-6 col-md-4"><FormGroup label="City"><input type="text" class="form-control" placeholder="City" value="Melbourne" /></FormGroup></div>
-                <div class="col-sm-6 col-md-3"><FormGroup label="Postal Code"><input type="text" class="form-control" placeholder="ZIP Code" /></FormGroup></div>
-                <div class="col-md-5"><FormGroup label="Country"><select class="form-control form-select"><option value="">Germany</option></select></FormGroup></div>
+                <div class="col-md-5">
+                  <FormGroup label="Company"><input type="text" class="form-control" disabled="" placeholder="Company" value="Creative Code Inc." /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <FormGroup label="Username"><input type="text" class="form-control" placeholder="Username" value="michael23" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  <FormGroup label="Email address"><input type="email" class="form-control" placeholder="Email" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-6">
+                  <FormGroup label="First Name"><input type="text" class="form-control" placeholder="Company" value="Chet" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-6">
+                  <FormGroup label="Last Name"><input type="text" class="form-control" placeholder="Last Name" value="Faker" /></FormGroup>
+                </div>
+                <div class="col-md-12">
+                  <FormGroup label="Address"><input type="text" class="form-control" placeholder="Home Address" value="Melbourne, Australia" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  <FormGroup label="City"><input type="text" class="form-control" placeholder="City" value="Melbourne" /></FormGroup>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <FormGroup label="Postal Code"><input type="text" class="form-control" placeholder="ZIP Code" /></FormGroup>
+                </div>
+                <div class="col-md-5">
+                  <FormGroup label="Country"
+                    ><select class="form-control form-select" aria-label="Country">
+                      <option value="">Germany</option>
+                    </select></FormGroup
+                  >
+                </div>
                 <div class="col-md-12">
                   <FormGroup label="About Me" class="mb-3 mb-0">
-                    <textarea rows="5" class="form-control" placeholder="Here can be your description" value="Mike">Oh so, your weak rhyme You doubt I'll bother, reading into it I'll probably won't, left to my own devices But that's the difference in our opinions.</textarea>
+                    <textarea rows="5" class="form-control" placeholder="Here can be your description">Oh so, your weak rhyme You doubt I'll bother, reading into it I'll probably won't, left to my own devices But that's the difference in our opinions.</textarea>
                   </FormGroup>
                 </div>
               </div>
@@ -322,7 +377,7 @@ const rows = [
             <CardBody>
               <div class="row row-cards">
                 <FormGroup label="Method" required class="mb-3 col-sm-4 col-md-2">
-                  <select class="form-select">
+                  <select class="form-select" aria-label="Method">
                     {httpMethods.map((m) => <option value={m}>{m}</option>)}
                   </select>
                 </FormGroup>
@@ -334,39 +389,36 @@ const rows = [
               <div class="table-responsive">
                 <table class="table mb-0">
                   <thead>
-                    <tr><th>Source</th><th>Property</th><th>Comparison</th><th>Target</th></tr>
+                    <tr>
+                      <th>Source</th>
+                      <th>Property</th>
+                      <th>Comparison</th>
+                      <th>Target</th>
+                    </tr>
                   </thead>
                   <tbody>
-                    {
-                      rows.map((row) => (
-                        <tr>
-                          <td>
-                            <select class="form-select">
-                              {sources.map(([v, l]) => (
-                                <option value={v} selected={v === row.source || undefined}>
-                                  {l}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td>
-                            <input type="text" class="form-control" value={row.prop || undefined} />
-                          </td>
-                          <td>
-                            <select class="form-select">
-                              {comparisons.map(([v, l]) => (
-                                <option value={v} selected={v === row.comparison || undefined}>
-                                  {l}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td>
-                            <input type="text" class="form-control" value={row.target} />
-                          </td>
-                        </tr>
-                      ))
-                    }
+                    {rows.map((row) => <tr>
+                      <td>
+                        <select class="form-select" aria-label="Source">
+                          {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
+                            {l}
+                          </option>)}
+                        </select>
+                      </td>
+                      <td>
+                        <input type="text" class="form-control" aria-label="Property" value={row.prop || undefined} />
+                      </td>
+                      <td>
+                        <select class="form-select" aria-label="Comparison">
+                          {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
+                            {l}
+                          </option>)}
+                        </select>
+                      </td>
+                      <td>
+                        <input type="text" class="form-control" aria-label="Target" value={row.target} />
+                      </td>
+                    </tr>)}
                   </tbody>
                 </table>
               </div>

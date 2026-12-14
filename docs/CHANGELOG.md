@@ -1,0 +1,328 @@
+# @tabler/docs
+
+## 1.8.2
+
+### Patch Changes
+
+- b65ab50: Fixed docs examples and facts that did not match the code, and added `data-bs-config`, `.navbar-end` and the array `placement` of the datepicker.
+- 5f19fc9: Updated the Docs for LLMs page to Using Tabler with AI at `/ui/getting-started/ai`, with tables of `llms.txt` files and skills.
+- af02c19: Fixed stale CSS and JS on the docs site after a deploy by adding a `?v=` version to the asset links in `DocsLayout`.
+- 25a8daf: Updated the docs layout to load minified Tabler CSS and JS files (`.min.css`, `.min.js`) in production.
+- f01e241: Fixed the double gap before labels in the dropdown demos, and the checkbox example in the dropdown docs that used radios.
+- bc66bef: Fixed code blocks from the `Code` component staying dark in light mode on docs pages.
+- 8643aca: Fixed OTP input pasting over a filled code and added native `input` and `change` events on the field.
+
+## 1.8.1
+
+### Patch Changes
+
+- b950175: Fixed docs page descriptions, summaries, empty sections, empty table cells and "see above" links so AI search and assistants can read them.
+- 69424d8: Added a subtle border to code blocks in the documentation.
+- d6eaeee: Added a color swatch in front of inline code that holds a color value, like `#1877bd`, in the docs.
+- 604766e: Fixed wrong facts in the docs, including the margin size table, the React and Vue setup, the plugins overview and the Sass setup.
+- 7a0128f: Fixed wrong facts and wordy prose on docs pages, including `.antialiased`, `.carousel-indicators-dot` and button badges.
+- 2ccde5d: Added related page links to 65 docs pages, including the icon, flag and payment libraries, framework guides and plugins.
+- 25bcf43: Fixed the `navbar` theme parameter being removed from page urls sent to analytics.
+- 3d23f40: Fixed the Documentation link in the Help menu and added links on the Tabler Emails and Introduction docs pages.
+- 479582b: Fixed docs tables with long sentences in the first column, such as the upgrade guide overview, so they wrap instead of scrolling.
+- d07aa1e: Updated the prose of the getting-started docs pages, including framework guides and upgrade guides, in plainer English.
+- 4b1f64c: Fixed brown stars in `.stars` with a `--tblr-stars-active-color` variable and a `.star.active` state.
+
+## 1.8.0
+
+### Minor Changes
+
+- e1c3e58: Added Banner component: a `.banner` strip above the navbar that stays closed with `data-bs-banner-id`.
+- e1c3e58: Added Code block component: `.code-block` with a header, copy button, line numbers, highlighted lines and a max height variant.
+- e1c3e58: Added Combobox component for `<select>` and markup, with `.combobox-toggle`, tags, search, and a demo page.
+- e1c3e58: Added a native `Dropzone` plugin (`data-bs-toggle="dropzone"`) with a file list and optional upload, replacing Dropzone.js.
+- e1c3e58: Added File icon component: `.file-icon` draws a sheet with the format from `data-type` on a colored label.
+- e1c3e58: Added a Tabler Flags docs section with `@tabler/flags-*` library pages; `/ui/plugins/flags` now redirects to `/flags/css`.
+- e1c3e58: Added opt-in `form[data-bs-validate]` mode that styles fields with `:user-invalid` and `:user-valid`.
+- e1c3e58: Added `.grid-bento` and `.g-row-*` classes for bento grid layouts, with a demo page and docs.
+- e1c3e58: Added Phone input component: a `type="tel"` field with a country picker built on the Combobox, with flags and dial codes.
+- e1c3e58: Added the `Toggler` plugin, which toggles a class or an attribute on click with `data-bs-toggle="toggler"`.
+
+### Patch Changes
+
+- e1c3e58: Added animated check, radio and switch marks, tuned with the `--tblr-control-transition-*` CSS variables.
+- 65ffe81: Updated `astro` to 7.4.12, `@astrojs/mdx` to 8.1.6 and `@astrojs/vercel` to 11.0.22.
+- e1c3e58: Added a default `aria-pressed` to `[data-bs-toggle="button"]` buttons on load, based on `.active`.
+- e1c3e58: Added `.card-gradient-animated-hover` to animate a gradient card only on hover or keyboard focus.
+- e1c3e58: Updated `pre` and `.code-block` to a light surface in light mode and removed the `.code-block` header fill and bottom margin.
+- e1c3e58: Added CSS variables to loaders, timeline, stars, placeholder, button group, pricing, social, flags, payments and nav-overflow.
+- e1c3e58: Fixed narrow `.card` examples in the docs so a single card sits in the middle of the example area.
+- 4ab8130: Updated the docs layout to a flat, full-width page with a centered content column and a sticky menu.
+- e1c3e58: Added a section on `tabler.init()` and `tabler.dispose()` for markup added after page load to the installation page.
+- e1c3e58: Added the `--tblr-floating-gap` variable to set the gap of the floating navbar, sidebar and offcanvas in one place.
+- e1c3e58: Added responsive `.justify-self-start`, `.justify-self-end`, and `.justify-self-center` utilities.
+- e1c3e58: Added `.hover-lift` helper that raises an element and deepens its shadow on `:hover` and `:focus-visible`.
+- e1c3e58: Added a native `InputMask` with number and date types, `tokens` and `data-mask-ranges`, so IMask is no longer needed.
+- e1c3e58: Added `--tblr-nav-bordered-*` CSS variables for border, gap and active link styles to `.nav-bordered`.
+- e1c3e58: Added swipe to dismiss, `.offcanvas-inset` and `--tblr-offcanvas-backdrop-blur` to Offcanvas.
+- b9cbd37: Fixed the Page layouts examples, footer placement, and skip-link guidance to match the preview layout.
+- e1c3e58: Added `.placeholder-pulse` as an alias of `.placeholder-glow` for the placeholder opacity animation.
+- e1c3e58: Added stacked modals: a modal with `data-bs-stacked="true"` opens on top of the open modal instead of replacing it.
+- 9adec1e: Added `--tblr-{color}-text` shades, used by outline and ghost buttons, alerts and statuses, and runtime `-fg` colors.
+- e1c3e58: Added `SelectAll` plugin for selectable tables and lists, and `.selection-toolbar` for bulk actions on selected rows.
+- e1c3e58: Added `.text-truncate-2` to `.text-truncate-5` utilities that cut text after a set number of lines.
+- e1c3e58: Added Promise return values to `show()`, `hide()`, `toggle()` and `close()` that resolve when the transition ends.
+
+## 1.7.5
+
+### Patch Changes
+
+- b0a29f9: Updated the Datepicker docs to note that `vcpOptions` are passed to Vanilla Calendar Pro unchecked.
+- 81c2442: Fixed the map `library` option so a `data-bs-library` attribute only loads the module from the same origin as the page.
+
+## 1.7.4
+
+### Patch Changes
+
+- f7ab6f7: Fixed table of contents links in the docs not updating the URL `#fragment` after clicking.
+
+## 1.7.3
+
+No changes in this release.
+
+## 1.7.2
+
+### Patch Changes
+
+- 40a1a91: Fixed a chart tooltip crash when the `thousands` or `suffix-k` axis formatter gets an empty value.
+
+## 1.7.1
+
+### Patch Changes
+
+- 74f6193: Fixed the heading order on the dashboard and other preview pages so no heading level is skipped.
+- f076113: Fixed the arrow position and the room kept for it in `.form-select-sm` and `.form-select-lg`.
+- 9beef3a: Updated the demo `Toast` to use `role="status"` and `aria-live="polite"` by default, with an `urgent` prop for `alert`.
+
+## 1.7.0
+
+### Minor Changes
+
+- ace9a4f: Added `.datagrid-horizontal` and `.datagrid-cols-{n}` classes and more datagrid examples and docs.
+- 6cd45d0: Added the Icon design guide page to the Tabler Icons docs, with the SVG format, naming rules and icon requests.
+- 8f00eab: Added the Forms → CSS variables page: the control scale, state colors and every `--tblr-control-*`, add-on, floating, range, check and switch token.
+- f7c848a: Added the Hover gallery component with `.hover-gallery`, `.hover-gallery-item` and `.hover-gallery-indicators` classes.
+- c493436: Added the `.list-icon` component for lists with icon markers, with `.list-icon-inline` for entries in a row.
+- 681b6eb: Added the image label component: `.img-labeled` and `.img-label` pin a short text or an icon to a corner of an image.
+- 03e2775: Updated `<kbd>` to a compact key cap and added `.kbd-group` and `--tblr-kbd-*` variables for keyboard shortcuts.
+- a845ab0: Added the maps page demos on MapLibre instead of Mapbox GL and Google Maps, and the Map blocks page with seven blocks such as a store locator.
+- a845ab0: Added the `MapView` component in `tabler-map.js` on MapLibre GL JS 6: `data-bs-toggle="map"` makes a themed map with markers, popups, routes and a globe.
+- d6cfffb: Added the `.mockup-browser` component that frames a screenshot or any content in a browser window with an address bar.
+- 6c46d55: Added `NavOverflow` component that moves nav items that do not fit into a More dropdown, with a `.nav-overflow` wrapper.
+- 3f3aae9: Added the `NumberInput` component, a `.number-input` quantity input with buttons, bounds, hold-to-repeat and keyboard support.
+- 744f9fe: Added the `.text-shimmer` class that sweeps a highlight across a label, with an optional `.text-shimmer-loader` spinner.
+- 8ab6441: Added the `VectorMap` plugin: an SVG world map with values, color scales, a legend, markers, lines, selection, tooltips and zoom.
+
+### Patch Changes
+
+- 964eb7c: Added `dateFormat` patterns such as `iso` or `DD.MM.YYYY` and a `boundInput` option for ISO form values to `Datepicker`.
+- 725e45d: Added the `weekNumbers` option to `Datepicker` to show the week number in front of each row.
+- d07533c: Updated the 1.7 upgrade guide with the visual changes, the Shape menu entry, `combined` navbar position, flag aliases and `--tblr-kbd-*` variables.
+- 0647af1: Added the `--tblr-fill-*` tokens and `.bg-fill-*` utilities, used by badges, avatars, code, progress and range tracks and the hover background.
+- 8f00eab: Added `--tblr-form-check-*` and `--tblr-form-switch-*` variables, with shared `--tblr-control-checked-bg` and disabled tokens on `:root`.
+- 8f00eab: Added `--tblr-control-*` variables to `.form-control` and `.form-select`; sizes and the file button now follow them.
+- bb60211: Updated `.form-switch` with a filled gray off track, a white knob with an even gap and a new `$form-switch-bg` variable.
+- ba4e87a: Added `.icon-inline` to icons that sit in a line of text in the demo cards, preview pages and docs examples.
+- 68da446: Updated the flags plugin to Tabler Flags: 304 flags at a 5:4 ratio, 50 new like `.flag-country-nato`, old codes kept as aliases.
+- 8f00eab: Added `--tblr-input-group-addon-*`, `--tblr-form-floating-*` and `--tblr-range-*` variables to input groups, floating labels and range inputs.
+- 9d837ea: Fixed `.input-icon` icons off-center in small and large inputs and selects: the addon follows the control size.
+- 69c1114: Added item slots, `.list-group-sm` and `.list-group-lg` sizes, selectable and nested items to the list group.
+- 5cbc443: Added a `mist` gray palette for `data-bs-theme-base` and removed the hidden `pink` base from `tabler-themes.css`.
+- 00746f2: Added `.input-icon` support for Tom Select: a leading icon no longer overlaps the selected value.
+- ed41f04: Updated the promo top banner to load only on production deploys, not on branch previews.
+- b1aac09: Updated Tabler Illustrations to v1.18.0 with 11 new illustrations.
+- 8dc1ffe: Updated Tabler Icons to v3.49.0.
+
+## 1.6.1
+
+### Patch Changes
+
+- 4f471dd: Fixed `Datepicker` failing with `data-bs-display-months-count` on Vanilla Calendar Pro 3.4 by registering its extensions.
+- 3ab97bc: Updated the hero image on the docs homepage with a new dashboard graphic for light and dark mode.
+- 3ab97bc: Updated the table of contents rail on docs pages to a fixed `13rem` width.
+- d104e78: Fixed Confetti ignoring the trigger's `data-bs-*` options when `data-bs-target` points elsewhere.
+- 01857d2: Fixed `Sparkline` wiping author content when empty or disposed, keeping stale tween attributes and skipping single-value lines.
+- 6c1d546: Removed JS string evaluation from `Chart` axis formatters in `charts.json` and the `extraJs` prop from `Signature`.
+- 4b02b6a: Fixed `new Tooltip()`, `new Popover()` and `new Dropdown()` on auto-initialised elements ignoring options and doubling listeners.
+- 0fdf1b7: Updated the 1.6 upgrade guide with the swapped `$table-sort-asc-bg-image` and `$table-sort-desc-bg-image` variables.
+
+## 1.6.0
+
+### Minor Changes
+
+- 0e2faa0: Added a `Clipboard` copy button built on the browser API; `dist/libs/clipboard` is deprecated.
+- e63fe34: Added a `Confetti` component with `data-bs-toggle="confetti"`, a demo page and docs.
+- 8ceb56b: Added an agent skill under `/.well-known/agent-skills/` and an `ai-catalog.json` manifest to the docs.
+- 8ae47ae: Added a CSS variables section to component docs pages, replacing the hand-written SCSS variables sections.
+- 7bfeb12: Added a Sortable docs page covering `data-sortable`, the drag styles and the `Sortable` component.
+- be30919: Updated `.legend` into a legend item with `.legend-dot`, `.legend-value`, `.legend-off` and `.legend-list`, plus a `Legend` component.
+- a744b84: Added the `OtpInput` component with grouped slots, masking, and validation states.
+- a9efcc2: Added the Signal component (`.signal`): stepped bars that show a level such as priority, with a `Signal.astro` wrapper.
+- 5d5be36: Added `Sparkline` component: inline SVG line, bar and circle charts from `data-bs-values`, with size classes and signed bars.
+- 9669c0a: Added a `Strength` password meter with a segmented bar, configurable scoring and `change.bs.strength`.
+- 6bd3fff: Added the upgrade guide for Tabler 1.6 and moved the upgrade guides to `/ui/getting-started/upgrade/` with one page per release.
+
+### Patch Changes
+
+- b295d84: Fixed `.accordion-button-toggle-plus` with sprite icons by rotating the plus into a close icon instead of hiding a path.
+- 72a95d8: Fixed `.alert` layout so headings, descriptions, lists and buttons align and stack correctly.
+- eda6503: Updated the preview navbar Sponsor button and the docs sidebar Illustrations card to an All Package link and card.
+- a13ebc3: Added `Autosize` component to `tabler.js`, with `update()` and `dispose()` methods.
+- 62408b8: Added a dependency-free `Autosize` component that fires `resized.bs.autosize`; `dist/libs/autosize` is deprecated.
+- 038000f: Added the `--tblr-btn-input-*` control scale on `:root` (padding, font size, line height, radius, min height per size).
+- 2129b0b: Added a `check:open-source` gate and the five missing attributions, including Popper, which ships inside `tabler.js`.
+- ea10f0e: Added a dependency-free `CountUp` component that respects `prefers-reduced-motion`; `dist/libs/countup.js` is deprecated.
+- 118380d: Added `Datepicker` plugin built on Vanilla Calendar Pro with a `datepicker` preview page; Litepicker is deprecated.
+- 0905918: Updated the default gray scale (`$gray-50`…`$gray-950`) to `neutral`; `data-bs-theme-base="gray"` keeps the 1.5 look.
+- da79879: Updated accordion docs examples to use `.bg-surface` on each `.accordion-item`.
+- 7bfeb12: Added relative colors, `oklch(from …)`, to the features that set the minimum browser versions on the browser support page.
+- bcf5991: Added `integrity` and `crossorigin` attributes to the CDN snippets on the installation and plugin pages.
+- bab8f24: Updated the class reference table in the docs to use the bordered `.docs-table` box.
+- c28e848: Updated the confetti amount example to use plain `.btn` buttons instead of `.btn-outline-primary`.
+- 41e2dc7: Updated markdown tables in the docs with a bordered, scrollable `.docs-table` box and a tighter header row.
+- 5a735bc: Added a note to the installation docs that `tabler.js` already includes Bootstrap and must not be loaded next to it.
+- 7bfeb12: Added a note to the 1.5 upgrade guide that `.text-gray-*` classes, a no-op in 1.4, now set the text color.
+- 7bfeb12: Added Litepicker, `.legend` and neutral gray sections to the 1.6 upgrade guide; fixed the jsVectorMap CDN link.
+- e052821: Added `--tblr-status-color-rgb`, `pre` size, `.card-options`, `.page-section-title` and `.theme-dark` to the 1.6 upgrade guide.
+- 364ccf8: Fixed keyboard access and accessible names across preview pages, `Alert`, `Avatar`, `Rating`, `Tag` and `Wysiwyg` components.
+- 9268348: Fixed the missing icon spacing in the "Alerts with icons" example on the alert docs page.
+- 86ac4f1: Fixed the unreadable "5" badge in the avatar status docs example by adding `text-gray-100`.
+- 6f96282: Fixed the "Card on a background pattern" docs example so the preview shows the `.bg-pattern-diagonal` background.
+- 084d202: Fixed docs breadcrumbs, unresolved `site` expressions in the `.md` mirrors and the missing `play` and `rss` icons.
+- 127c56b: Fixed the empty gutter to the right of the navbar on non-scrolling pages by dropping `scrollbar-gutter: stable` from `html`.
+- 0d39308: Fixed heading order, form `autocomplete` and accessible names on preview pages, `Alert`, `Button`, `Dropzone` and `Avatar`.
+- 8636174: Fixed `Trending` signs, ApexCharts 7 legend markers, marketing asset paths, `pageLibs` checks and the notifications close button.
+- 2b44251: Added the `.flag-country-yt` flag for Mayotte.
+- 57e213b: Updated `.form-hint` to Bootstrap's `.form-text`, with `.form-hint` kept as a deprecated alias.
+- cc7afaf: Fixed a disabled off `.form-switch` looking the same as an enabled one by filling its track and darkening the knob.
+- a984752: Added `.legend-lg`, `.legend-unit` and `.legend-list-divided` for large legend items with a big value and a unit.
+- 7e7b2ce: Added `.navbar-floating` and the `data-bs-navbar-style="floating"` theme setting for a navbar and sidebar with a `0.5rem` gap.
+- 7e7b2ce: Added `.offcanvas-floating` and the `data-bs-offcanvas-style="floating"` theme setting for an offcanvas with a `0.5rem` gap.
+- 0fe02b3: Updated color mixing to `color-mix(in oklab)`; the `--tblr-*-rgb` variables are deprecated and stay until 2.0.
+- a984752: Added `.page-section-title` and `.page-section-description` classes for section headings inside the page body.
+- 107e493: Updated the palette to `oklch()` and masked the check, switch, toggler and carousel icons; `tabler` JS namespace is deprecated.
+- add68b2: Fixed the missing promo top banner on docs.tabler.io and preview.tabler.io by restoring the `banner.js` script.
+- 0776b88: Added a `switch-icon-loading` state and a cancelable `toggle.bs.switch-icon` event with `event.wait(promise)` for async toggles.
+- bd5c010: Added `SwitchIcon`, `CountUp`, `InputMask` and `Sortable` components to `tabler.js`.
+
+## 1.5.1
+
+### Patch Changes
+
+- ac001f8: Updated `astro` to 7.3.1 and `@astrojs/vercel` to 11.0.10, and stopped installing optional peers such as `next`.
+- 8fc079d: Added the color palette, flags, payments and social icons tables to the docs `.md` mirrors via a new `MarkdownSource` component.
+- 57a29eb: Fixed the docs "On this page" list running past the viewport; the sticky rail now scrolls on its own.
+
+## 1.5.0
+
+### Minor Changes
+
+- 4a97921: Added `Accordion` documentation page with usage variants and Bootstrap `collapse` behavior examples.
+- f5f75d4: Added a Printing docs page covering `d-print-*` utilities and the `media-print` mixin.
+- 09d419a: Added a `charts-advanced` page and docs for two y-axes, chart annotations, a zoom brush and synced chart groups.
+- 3277fa0: Added `Astro` icons library documentation page for the new `@tabler/icons-astro` package.
+- d8956a0: Updated the `preview` and `docs` packages to build with Astro instead of Eleventy.
+- 73f7c2a: Added `Accept: text/markdown` content negotiation for docs pages, with q-value parsing and `406` responses.
+- 9dd26fd: Added an Accessibility section to every UI documentation page.
+- d2c1271: Added a Background blur page, gray utilities on the colors page and a language selector section on the navbars page.
+- 135f38d: Added `Info`, `Tip`, `Warning`, `Danger` and `Note` callouts, usable in any MDX page, with a reference page under Resources.
+- 9dd26fd: Added installation and usage sections to the chart and countup pages, covering the `.chart-*` size classes and sparklines.
+- 9dd26fd: Added a class reference table to every component page, from the new `classnames` front matter.
+- 6e6084a: Added docs pages for the Datepicker and Tom Select form plugins, `form-datepicker` and `form-select-tomselect`.
+- 9dd26fd: Updated the docs layout: elevated article panel, rounded sidebar navigation, "On this page" rail and restyled prev/next links.
+- 9dd26fd: Listed every component class in `llms.txt`, from the `classnames` front matter.
+- 73f7c2a: Added a `llms-full.txt` page with all docs in one file, `Content-Signal` in robots.txt and markdown `Link` alternate headers.
+- 9dd26fd: Added a source link and a copy-as-markdown button, and moved the class reference to the end of the page.
+- 9dd26fd: Added `classnames` to the social icons and flags pages.
+- 9dd26fd: Rewrote the autosize, range slider, WYSIWYG and dropzone plugin pages with installation, usage and accessibility sections.
+- 9dd26fd: Expanded the social icons, payments, vector map, inline player, PDF, EPS, illustrations preview and references pages.
+- 9dd26fd: Documented `avatar-square`, `mention`, `offcanvas-narrow`, `btn-floating`, `card-cover`, `td-truncate` and other variants.
+- 4f6e99b: Added a folded sidebar (`navbar-folded`, `navbar-folded-hover`) with flyout submenus, a pin toggle and a light `16rem` sidebar by default.
+- 416ca63: Added framework integration guides for Laravel, React, Next.js, Vue, Angular, Nuxt, Symfony, Django, Rails, SvelteKit, and Astro.
+- 1adeb68: Added a Docs for LLMs page explaining `llms.txt` and the `.md` page mirrors, with a sidebar link.
+- 09d419a: Added radar, polar area, treemap, timeline, box plot, bubble and funnel chart types to the charts preview and docs.
+- f35aab3: Added a Tabler Payments docs section with `@tabler/payments-*` package pages for React, Vue, Preact and Astro.
+- 9dd26fd: Removed the EPS icons page, since `@tabler/icons-eps` is no longer maintained.
+- fb3d7dc: Added an RTL support docs page covering the `dir="rtl"` attribute, the published `*.rtl.css` builds, how rtlcss generates them, and which utility classes are direction-aware.
+- 4f6e99b: Added `nav-section-title` group labels to the vertical sidebar, shown as short separators in the folded state.
+- 4f6e99b: Added a `navbar-footer` sidebar zone with a user block; the sidebar nav scrolls between the pinned brand and footer.
+- bd4e381: Added `Star Rating` documentation page with static and interactive rating examples based on existing classes.
+- 8af57f9: Added `Tag` documentation page with examples for icon, media, badge, checkbox, and list usage.
+- 7b64726: Added a Theme base colors page documenting the five `data-bs-theme-base` gray palettes in `tabler-themes.css`.
+- f4c514a: Added an `Upgrade to 1.5` page with the breaking changes, renamed classes and Sass updates from 1.4.
+
+### Patch Changes
+
+- 1effe22: Fixed the skip link to appear on focus and added missing `<main>` and labelled `<nav>` landmarks.
+- 2a06640: Added `added-in` badges to Card gradient, Progress steps and new getting-started guides; fixed background patterns' version.
+- 1adb710: Added `action` and `link` examples to the important alerts in the alerts preview and docs pages.
+- 09d419a: Documented the ApexCharts dual license, which applies to the copy shipped in `dist/libs`, in the readme and chart docs.
+- 100a37b: Added background pattern utilities and documentation, including updated preview demos.
+- 46da1f7: Updated background patterns documentation with missing pattern variants, transparent utility usage, and size coverage.
+- ffe3489: Updated `.badges-list` to `.badge-list` and `.tags-list` to `.tag-list`, keeping the old names as deprecated aliases.
+- e1ecd39: Updated the supported browser baseline to what the CSS needs: Chrome 123, Firefox 128, Safari 17.5.
+- 09d419a: Added a `--tblr-chart-1` … `--tblr-chart-5` palette and wired ApexCharts theme tokens, so every chart follows the color mode.
+- 1ec82d0: Updated the contributing guide, README and Docker setup for the Astro-based development toolchain.
+- 8704725: Updated preview and docs examples to the unified demo component props: `variant`, `color`, `size`, `ariaLabel`.
+- 38df58d: Added the `not-found` illustration and a search button to the docs 404 page.
+- 9dd26fd: Documented card status, progress, actions, subtitle, surfaces, scrollable body, tables, links and overlays.
+- 9dd26fd: Fixed highlighted code blocks using hardcoded colors instead of the Tabler surface tokens.
+- 9dd26fd: Fixed the copy button in docs examples to be a `button` with an accessible name.
+- 684f40e: Updated the documentation to explain font sizing and system color CSS variables.
+- 9dd26fd: Fixed docs example code blocks gluing inline elements like `<label>` and `<input>` onto one line.
+- 9dd26fd: Added a `dark` background option to the docs `<Example>` component.
+- 9dd26fd: Updated docs examples to use the `<Icon />` component and consistent Prettier formatting.
+- d2c1271: Fixed duplicate ids and missing targets in the modal, offcanvas, page headers and page layouts examples.
+- 9dd26fd: Fixed keyboard access in docs examples for carousel controls, disabled links, `btn-loading` and progress bars.
+- 9dd26fd: Fixed install snippets pointing at urls that do not resolve on the vector map, inline player and icon pages.
+- 9dd26fd: Fixed docs examples using classes that do not exist, such as `alert-facebook`, `btn-close-white`, `bg-gray`, `btn-xs`, `alert-title` and `hr-text-center`.
+- 9dd26fd: Added tooltips and accessible names to the footer icon links.
+- 9dd26fd: Stacked form docs examples in a column and tightened the sidebar nested menu indent.
+- 9dd26fd: Moved the form pages backed by a third-party library into the Plugins section.
+- 9dd26fd: Renamed form docs pages without the `form-` prefix and flattened the Illustrations and Emails sections.
+- a0d84f6: Updated the How to Contribute guide with starter issues, Codespaces setup, commands and PR conventions.
+- f35aab3: Added Introduction pages with quick starts and cover images to the Icons, Illustrations, Emails and Payments docs sections.
+- 1ec82d0: Fixed documentation formatting issues: heading hierarchy, missing image alt texts and broken list structure across docs pages.
+- 9dd26fd: Split the getting started menu group into Getting started and Resources.
+- 9dd26fd: Updated the docs navbar to use `container-lg`.
+- 4afc2ea: Updated the prose on 75 docs pages to plain English, shortened the page summaries and merged duplicate sections on the button and card pages.
+- 9dd26fd: Moved components that need a third-party library into the Plugins section.
+- 9dd26fd: Moved the Website, Preview and Support links from the docs sidebar to the top navbar.
+- 9dd26fd: Restyled the related and prev/next cards, and moved prev/next below the article panel.
+- 9dd26fd: Restored the `docs.scss` source for the docs styles, compiled with Sass instead of a checked-in `docs.css`.
+- 9dd26fd: Fixed the search modal using the Algolia palette instead of Tabler colors, including an unreadable selected result.
+- 9dd26fd: Darkened the docs sidebar links, kept rows to one line and added a visible focus ring.
+- c430cfe: Updated UI component docs to singular file names and frontmatter, with redirects from plural routes.
+- 826a073: Added `sitemap.xml` and `robots.txt` endpoints for the docs site and fixed docs layout title rendering outside production.
+- 2f8f495: Fixed the docs header not staying sticky, and the table of contents sliding under it.
+- 9dd26fd: Documented sortable headers, selectable rows, stacked mobile tables, and outline, dot and icon-only badges.
+- 9dd26fd: Rewrote the timeline and datagrid pages with markup, variants and accessibility notes.
+- 9dd26fd: Fixed plugin demos showing their stock styles, because library CSS loaded after `tabler-vendors.css`.
+- ee4c88f: Updated `@docsearch/js` and `@docsearch/css` to v5 and kept the docs search on the keyword-only entry point.
+- 1adeb68: Fixed html comments in docs code examples running into the closing tag of the element before them.
+- 0f8dcb0: Updated preview and docs to use the shared `date-format`, `string-format` and `pseudo-random` helpers.
+- 09d419a: Fixed chart colors in dark mode: axis lines and ticks, marker and treemap outlines, and the tooltip title.
+- 09d419a: Fixed the small chart example on the chart docs page, which shared an element id with the line chart example and stayed empty.
+- c547329: Fixed the `Plugins` card on the docs homepage linking to a 404 `/plugins` route instead of `/ui/plugins`.
+- 1da70a7: Fixed the docs logo link name, dead example links in the navbar and offcanvas pages, and the vector map error on its plugin page.
+- 9c78cf6: Fixed `.bg-gradient` conflicts that broke `from`/`via`/`to` rendering and updated the gradient docs.
+- ee4c88f: Fixed docs pages with callouts falling back to their MDX source in `llms.txt` instead of the rendered examples.
+- c71a321: Fixed the Sass import in the framework guides to use `@use` instead of the deprecated `@import`.
+- 25f466b: Updated the icon count on the icons pages to read from `icons-info.json`, so it follows the installed version.
+- 5baf073: Added 74 new payment provider icons imported from `tabler-payments` and removed 12 outdated providers like `dotpay` and `solo`.
+- 70f996b: Documented the layout theme settings on the color modes and page layouts pages.
+- 1adeb68: Fixed the `.md` docs mirrors showing component tags like `<Icon />` instead of the rendered html.
+- f11ece4: Added `--tblr-pattern-opacity-factor` and `.bg-pattern-opacity-*` utilities for background patterns.
+- 43eee38: Added `Progress Step` component documentation and cleaned up the progress steps preview markup for cleaner rendered output.
+- 08cad98: Updated the `Progress Bar` documentation with new variants and full-width stacked previews.
+- 1489b13: Added `.prose` alias for markdown content and updated preview/docs references and redirects.
+- 09d419a: Replaced the placeholder chart data on the charts page and in the chart docs with realistic series, and titled every demo card.
+- 4d04c10: Removed the unused `bootstrapLink` front matter field from `DocsLayout`, `DocsMdxLayout`, and all docs pages.
+- ff24af9: Updated the default `$font-family-sans-serif` and `$font-family-monospace` to the system font stacks. Tabler no longer bundles a web font, so no font files are downloaded.
+- 53f5244: Updated the `Illustration` and `Empty` components to accept only the bundled illustration names, checked at build time.
+- 369322a: Updated Tabler Illustrations to v1.17.0 with 25 new illustrations.

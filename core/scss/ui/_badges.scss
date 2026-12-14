@@ -1,6 +1,7 @@
 @use '../config' as *;
 
 .badge {
+  // scss-docs-start badge-css-vars
   --badge-padding-x: #{$badge-padding-x};
   --badge-padding-y: #{$badge-padding-y};
   --badge-font-size: #{$badge-font-size};
@@ -10,6 +11,7 @@
   --badge-icon-size: 1em;
   --badge-line-height: 1;
   --badge-gap: #{$badge-gap};
+  // scss-docs-end badge-css-vars
   display: inline-flex;
   gap: var(--badge-gap);
   align-items: center;
@@ -31,7 +33,7 @@
   @include border-radius(var(--badge-border-radius));
 
   @at-root a#{&} {
-    background: var(--bg-surface-secondary);
+    background: var(--fill-secondary);
   }
 
   .icon {
@@ -70,9 +72,11 @@
 }
 
 //
-// Badges list
+// Badge list
 //
+.badge-list,
 .badges-list {
+  // `.badges-list` is deprecated, use `.badge-list` instead
   @include elements-list();
 }
 
@@ -86,7 +90,7 @@
   z-index: 1;
 
   /* rtl:ignore */
-  transform: translate(calc(var(--dir) * 50%), -50%);
+  transform: translate(dir-flip(50%), -50%);
 }
 
 .badge-blink {

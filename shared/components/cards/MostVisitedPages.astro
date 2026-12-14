@@ -1,6 +1,6 @@
 ---
 import Icon from '@ui/Icon.astro'
-import ChartSparkline from '@ui/ChartSparkline.astro'
+import Sparkline from '@ui/Sparkline.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import urls from '@data/urls.json'
 import { formatNumber } from '@shared/lib/string-format'
@@ -10,7 +10,7 @@ import { formatNumber } from '@shared/lib/string-format'
   <div class="card-header">
     <CardTitle>Most Visited Pages</CardTitle>
   </div>
-  <div class="card-table table-responsive">
+  <div class="card-table table-responsive" tabindex="0">
     <table class="table table-vcenter">
       <thead>
         <tr>
@@ -21,24 +21,20 @@ import { formatNumber } from '@shared/lib/string-format'
         </tr>
       </thead>
 
-      {
-        urls.slice(0, 6).map((url, index) => (
-          <tr>
-            <td>
-              {url.uri}
-              <a href="#" class="ms-1" aria-label="Open website">
-                <Icon name="link" />
-              </a>
-            </td>
-            <td class="text-secondary">{formatNumber(url.visitors)}</td>
-            <td class="text-secondary">{formatNumber(url.unique)}</td>
-            <td class="text-secondary">{url.bounce}</td>
-            <td class="text-end w-1">
-              <ChartSparkline type="line" data={url.data} id={`bounce-rate-${index + 1}`} small={true} color="primary" />
-            </td>
-          </tr>
-        ))
-      }
+      {urls.slice(0, 6).map((url, index) => <tr>
+        <td>
+          {url.uri}
+          <a href="#" class="ms-1" aria-label="Open website">
+            <Icon name="link" inline />
+          </a>
+        </td>
+        <td class="text-secondary">{formatNumber(url.visitors)}</td>
+        <td class="text-secondary">{formatNumber(url.unique)}</td>
+        <td class="text-secondary">{url.bounce}</td>
+        <td class="text-end w-1">
+          <Sparkline values={url.data} id={`bounce-rate-${index + 1}`} size="sm" color="primary" ariaLabel={`Bounce rate trend for ${url.uri}`} />
+        </td>
+      </tr>)}
     </table>
   </div>
 </div>

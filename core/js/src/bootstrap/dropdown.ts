@@ -10,8 +10,27 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import SelectorEngine from './dom/selector-engine'
-import { execute, getElement, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop } from './util/index'
-import type { ComponentConfig, ComponentConfigType } from './types'
+import { registerPlugin } from './util/component-functions'
+import { defineJQueryPlugin, execute, getElement, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop, resolved } from './util/index'
+import type { DelegatedEvent } from './dom/event-handler'
+import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+
+type PopperOffsetData = { placement: Popper.Placement; reference: Popper.Rect; popper: Popper.Rect }
+type PopperOffsetFunction = (popperData: PopperOffsetData) => number[]
+type PopperConfigFunction = (defaultConfig: Partial<Popper.Options>) => Partial<Popper.Options>
+
+type ComponentConfig = {
+  autoClose: boolean | 'inside' | 'outside'
+  boundary: Popper.Boundary
+  display: 'dynamic' | 'static'
+  offset: number[] | string | ((popperData: PopperOffsetData, element: HTMLElement) => number[])
+  popperConfig: Partial<Popper.Options> | PopperConfigFunction | null
+  reference: 'toggle' | 'parent' | HTMLElement | Popper.VirtualElement
+}
+
+type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
+
+type RelatedTarget = { relatedTarget: HTMLElement; clickEvent?: Event }
 
 const NAME = 'dropdown'
 const DATA_KEY = 'bs.dropdown'
@@ -39,10 +58,13 @@ const CLASS_NAME_DROPSTART = 'dropstart'
 const CLASS_NAME_DROPUP_CENTER = 'dropup-center'
 const CLASS_NAME_DROPDOWN_CENTER = 'dropdown-center'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="dropdown"]:not(.disabled):not(:disabled), [data-tblr-toggle="dropdown"]:not(.disabled):not(:disabled)'
-const SELECTOR_DATA_TOGGLE_SHOWN = `.${CLASS_NAME_SHOW}[data-bs-toggle="dropdown"], .${CLASS_NAME_SHOW}[data-tblr-toggle="dropdown"]`
+const SELECTOR_DATA_TOGGLE = `${Manipulator.dataSelector('toggle', 'dropdown')}:not(.disabled):not(:disabled)`
+const SELECTOR_DATA_TOGGLE_SHOWN = SELECTOR_DATA_TOGGLE.split(', ')
+  .map((selector) => `${selector}.${CLASS_NAME_SHOW}`)
+  .join(', ')
 const SELECTOR_MENU = '.dropdown-menu'
 const SELECTOR_NAVBAR = '.navbar'
+const SELECTOR_NAVBAR_VERTICAL = '.navbar-vertical'
 const SELECTOR_NAVBAR_NAV = '.navbar-nav'
 const SELECTOR_VISIBLE_ITEMS = '.dropdown-menu .dropdown-item:not(.disabled):not(:disabled)'
 
@@ -64,7 +86,7 @@ const Default: ComponentConfig = {
   reference: 'toggle',
 }
 
-const DefaultType: ComponentConfigType = {
+const DefaultType: Record<keyof ComponentConfig, string> = {
   autoClose: '(boolean|string)',
   boundary: '(string|element)',
   display: 'string',
@@ -74,12 +96,14 @@ const DefaultType: ComponentConfigType = {
 }
 
 class Dropdown extends BaseComponent {
+  declare _element: HTMLElement
+  declare _config: ComponentConfig
   _popper: Popper.Instance | null
   _parent: HTMLElement
   _menu: HTMLElement
   _inNavbar: boolean
 
-  constructor(element: HTMLElement | string, config?: Partial<ComponentConfig>) {
+  constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
 
     this._popper = null
@@ -92,7 +116,7 @@ class Dropdown extends BaseComponent {
     return Default
   }
 
-  static get DefaultType(): ComponentConfigType {
+  static get DefaultType(): Record<keyof ComponentConfig, string> {
     return DefaultType
   }
 
@@ -100,13 +124,13 @@ class Dropdown extends BaseComponent {
     return NAME
   }
 
-  toggle(): void {
-    this._isShown() ? this.hide() : this.show()
+  toggle(): Promise<void> | void {
+    return this._isShown() ? this.hide() : this.show()
   }
 
-  show(): void {
+  show(): Promise<void> | void {
     if (isDisabled(this._element) || this._isShown()) {
-      return
+      return resolved()
     }
 
     const relatedTarget = {
@@ -115,14 +139,14 @@ class Dropdown extends BaseComponent {
 
     const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, relatedTarget)
 
-    if (showEvent.defaultPrevented) {
-      return
+    if (showEvent?.defaultPrevented) {
+      return resolved()
     }
 
     this._createPopper()
 
     if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAVBAR_NAV)) {
-      for (const element of [].concat(...(document.body.children as any))) {
+      for (const element of Array.from(document.body.children)) {
         EventHandler.on(element, 'mouseover', noop)
       }
     }
@@ -133,11 +157,12 @@ class Dropdown extends BaseComponent {
     this._menu.classList.add(CLASS_NAME_SHOW)
     this._element.classList.add(CLASS_NAME_SHOW)
     EventHandler.trigger(this._element, EVENT_SHOWN, relatedTarget)
+    return resolved()
   }
 
-  hide(): void {
+  hide(): Promise<void> | void {
     if (isDisabled(this._element) || !this._isShown()) {
-      return
+      return resolved()
     }
 
     const relatedTarget = {
@@ -145,9 +170,16 @@ class Dropdown extends BaseComponent {
     }
 
     this._completeHide(relatedTarget)
+    return resolved()
   }
 
   dispose(): void {
+    if (this._isShown() && 'ontouchstart' in document.documentElement) {
+      for (const element of Array.from(document.body.children)) {
+        EventHandler.off(element, 'mouseover', noop)
+      }
+    }
+
     if (this._popper) {
       this._popper.destroy()
     }
@@ -158,18 +190,30 @@ class Dropdown extends BaseComponent {
   update(): void {
     this._inNavbar = this._detectNavbar()
     if (this._popper) {
-      this._popper.update()
+      void this._popper.update()
     }
   }
 
-  _completeHide(relatedTarget: Record<string, any>): void {
+  _isStatic(): boolean {
+    if (this._config.display === 'static') {
+      return true
+    }
+
+    if (!this._inNavbar) {
+      return false
+    }
+
+    return this._element.closest(SELECTOR_NAVBAR_VERTICAL) !== null || getComputedStyle(this._menu).position === 'static'
+  }
+
+  _completeHide(relatedTarget: RelatedTarget): void {
     const hideEvent = EventHandler.trigger(this._element, EVENT_HIDE, relatedTarget)
-    if (hideEvent.defaultPrevented) {
+    if (hideEvent?.defaultPrevented) {
       return
     }
 
     if ('ontouchstart' in document.documentElement) {
-      for (const element of [].concat(...(document.body.children as any))) {
+      for (const element of Array.from(document.body.children)) {
         EventHandler.off(element, 'mouseover', noop)
       }
     }
@@ -185,14 +229,14 @@ class Dropdown extends BaseComponent {
     EventHandler.trigger(this._element, EVENT_HIDDEN, relatedTarget)
   }
 
-  _getConfig(config: Partial<ComponentConfig>): ComponentConfig {
-    config = super._getConfig(config)
+  _getConfig(config?: ComponentConfigInput): ComponentConfig {
+    const merged = super._getConfig(config) as ComponentConfig
 
-    if (typeof config.reference === 'object' && !isElement(config.reference) && typeof (config.reference as any).getBoundingClientRect !== 'function') {
+    if (typeof merged.reference === 'object' && !isElement(merged.reference) && typeof merged.reference.getBoundingClientRect !== 'function') {
       throw new TypeError(`${NAME.toUpperCase()}: Option "reference" provided type "object" without a required "getBoundingClientRect" method.`)
     }
 
-    return config
+    return merged
   }
 
   _createPopper(): void {
@@ -205,9 +249,9 @@ class Dropdown extends BaseComponent {
     if (this._config.reference === 'parent') {
       referenceElement = this._parent
     } else if (isElement(this._config.reference)) {
-      referenceElement = getElement(this._config.reference as HTMLElement | string)!
+      referenceElement = getElement(this._config.reference)!
     } else if (typeof this._config.reference === 'object') {
-      referenceElement = this._config.reference as Popper.VirtualElement
+      referenceElement = this._config.reference
     }
 
     const popperConfig = this._getPopperConfig()
@@ -250,7 +294,7 @@ class Dropdown extends BaseComponent {
     return this._element.closest(SELECTOR_NAVBAR) !== null
   }
 
-  _getOffset(): number[] | ((popperData: any) => number[]) {
+  _getOffset(): number[] | PopperOffsetFunction {
     const { offset } = this._config
 
     if (typeof offset === 'string') {
@@ -258,10 +302,10 @@ class Dropdown extends BaseComponent {
     }
 
     if (typeof offset === 'function') {
-      return (popperData: any) => (offset as Function)(popperData, this._element)
+      return (popperData: PopperOffsetData) => offset(popperData, this._element)
     }
 
-    return offset as number[]
+    return offset
   }
 
   _getPopperConfig(): Partial<Popper.Options> {
@@ -280,10 +324,16 @@ class Dropdown extends BaseComponent {
             offset: this._getOffset(),
           },
         },
+        {
+          name: 'computeStyles',
+          options: {
+            gpuAcceleration: false,
+          },
+        },
       ],
     }
 
-    if (this._inNavbar || this._config.display === 'static') {
+    if (this._isStatic()) {
       Manipulator.setDataAttribute(this._menu, 'popper', 'static')
       defaultBsPopperConfig.modifiers = [
         {
@@ -300,14 +350,15 @@ class Dropdown extends BaseComponent {
     }
   }
 
-  _selectMenuItem({ key, target }: { key: string; target: HTMLElement }): void {
+  _selectMenuItem({ key, target }: { key: string; target: EventTarget | null }): void {
     const items = SelectorEngine.find(SELECTOR_VISIBLE_ITEMS, this._menu).filter((element) => isVisible(element))
 
     if (!items.length) {
       return
     }
 
-    getNextActiveElement(items, target, key === ARROW_DOWN_KEY, !items.includes(target)).focus()
+    const activeElement = target as HTMLElement
+    getNextActiveElement(items, activeElement, key === ARROW_DOWN_KEY, !items.includes(activeElement)).focus()
   }
 
   static clearMenus(event: Event & { button?: number; key?: string; composedPath?: () => EventTarget[] }): void {
@@ -318,7 +369,7 @@ class Dropdown extends BaseComponent {
     const openToggles = SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN)
 
     for (const toggle of openToggles) {
-      const context = Dropdown.getInstance(toggle) as Dropdown | null
+      const context = Dropdown.getInstance(toggle)
       if (!context || context._config.autoClose === false) {
         continue
       }
@@ -333,7 +384,7 @@ class Dropdown extends BaseComponent {
         continue
       }
 
-      const relatedTarget: Record<string, any> = { relatedTarget: context._element }
+      const relatedTarget: RelatedTarget = { relatedTarget: context._element }
 
       if (event.type === 'click') {
         relatedTarget.clickEvent = event
@@ -356,24 +407,44 @@ class Dropdown extends BaseComponent {
       return
     }
 
+    const getToggleButton = this.matches(SELECTOR_DATA_TOGGLE) ? this : SelectorEngine.prev(this, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(this, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, (event as DelegatedEvent<KeyboardEvent>).delegateTarget.parentNode as Element)
+
+    if (!getToggleButton) {
+      return
+    }
+
     event.preventDefault()
 
-    const getToggleButton = this.matches(SELECTOR_DATA_TOGGLE) ? this : SelectorEngine.prev(this, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(this, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, (event as any).delegateTarget.parentNode)
-
-    const instance = Dropdown.getOrCreateInstance(getToggleButton!) as Dropdown
+    const instance = Dropdown.getOrCreateInstance(getToggleButton)
 
     if (isUpOrDownEvent) {
       event.stopPropagation()
-      instance.show()
-      instance._selectMenuItem(event as any)
+      void instance.show()
+      instance._selectMenuItem(event)
       return
     }
 
     if (instance._isShown()) {
       event.stopPropagation()
-      instance.hide()
-      getToggleButton!.focus()
+      void instance.hide()
+      getToggleButton.focus()
     }
+  }
+
+  static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
+    return this.each(function (this: HTMLElement) {
+      const data = Dropdown.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
+
+      if (typeof config !== 'string') {
+        return
+      }
+
+      if (typeof data[config] === 'undefined') {
+        throw new TypeError(`No method named "${config}"`)
+      }
+
+      data[config]()
+    })
   }
 }
 
@@ -381,9 +452,19 @@ EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE, Dropdown
 EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Dropdown.dataApiKeydownHandler)
 EventHandler.on(document, EVENT_CLICK_DATA_API, Dropdown.clearMenus)
 EventHandler.on(document, EVENT_KEYUP_DATA_API, Dropdown.clearMenus)
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  event.preventDefault()
-  ;(Dropdown.getOrCreateInstance(this) as Dropdown).toggle()
+registerPlugin(Dropdown, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      // Without the `:not(.disabled)` of SELECTOR_DATA_TOGGLE: a disabled link must not navigate either.
+      selector: Manipulator.dataSelector('toggle', 'dropdown'),
+      preventDefault: 'always',
+      action: ({ trigger }) => void Dropdown.getOrCreateInstance(trigger).toggle(),
+    },
+  ],
 })
 
+defineJQueryPlugin(Dropdown)
+
 export default Dropdown
+export type { ComponentConfig as DropdownConfig, ComponentConfigInput as DropdownConfigInput }

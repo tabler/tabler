@@ -9,10 +9,13 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import Backdrop from './util/backdrop'
-import { enableDismissTrigger } from './util/component-functions'
+import { enableDismissTrigger, registerPlugin } from './util/component-functions'
 import FocusTrap from './util/focustrap'
-import { isDisabled, isVisible } from './util/index'
+import { defineJQueryPlugin, getFocusReturnTarget, resolved, restoreFocus } from './util/index'
 import ScrollBarHelper from './util/scrollbar'
+import Swipe from './util/swipe'
+import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 /**
  * Constants
@@ -22,7 +25,6 @@ const NAME = 'offcanvas'
 const DATA_KEY = 'bs.offcanvas'
 const EVENT_KEY = `.${DATA_KEY}`
 const DATA_API_KEY = '.data-api'
-const EVENT_LOAD_DATA_API = `load${EVENT_KEY}${DATA_API_KEY}`
 const ESCAPE_KEY = 'Escape'
 
 const CLASS_NAME_SHOW = 'show'
@@ -40,26 +42,29 @@ const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_KEYDOWN_DISMISS = `keydown.dismiss${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="offcanvas"], [data-tblr-toggle="offcanvas"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'offcanvas')
 
-interface ComponentConfig {
-  [key: string]: any
+type ComponentConfig = {
+  backdrop: boolean | 'static'
+  keyboard: boolean
+  scroll: boolean
+  swipe: boolean
 }
 
-interface ComponentConfigType {
-  [key: string]: string
-}
+type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
 
 const Default: ComponentConfig = {
   backdrop: true,
   keyboard: true,
   scroll: false,
+  swipe: true,
 }
 
-const DefaultType: ComponentConfigType = {
+const DefaultType: Record<keyof ComponentConfig, string> = {
   backdrop: '(boolean|string)',
   keyboard: 'boolean',
   scroll: 'boolean',
+  swipe: 'boolean',
 }
 
 /**
@@ -67,24 +72,31 @@ const DefaultType: ComponentConfigType = {
  */
 
 class Offcanvas extends BaseComponent {
+  declare _element: HTMLElement
+  declare _config: ComponentConfig
   _isShown: boolean
   _backdrop: Backdrop
   _focustrap: FocusTrap
+  _returnFocusTarget: HTMLElement | SVGElement | null
+  _swipeHelper: Swipe | null
 
-  constructor(element: HTMLElement | string, config?: Partial<ComponentConfig>) {
+  constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
 
     this._isShown = false
+    this._returnFocusTarget = null
+    this._swipeHelper = null
     this._backdrop = this._initializeBackDrop()
     this._focustrap = this._initializeFocusTrap()
     this._addEventListeners()
+    this._initSwipe()
   }
 
   static get Default(): ComponentConfig {
     return Default
   }
 
-  static get DefaultType(): ComponentConfigType {
+  static get DefaultType(): Record<keyof ComponentConfig, string> {
     return DefaultType
   }
 
@@ -92,21 +104,22 @@ class Offcanvas extends BaseComponent {
     return NAME
   }
 
-  toggle(relatedTarget?: HTMLElement): void {
+  toggle(relatedTarget?: HTMLElement): Promise<void> | void {
     return this._isShown ? this.hide() : this.show(relatedTarget)
   }
 
-  show(relatedTarget?: HTMLElement): void {
+  show(relatedTarget?: HTMLElement): Promise<void> | void {
     if (this._isShown) {
-      return
+      return resolved()
     }
 
     const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, { relatedTarget })
 
-    if (showEvent.defaultPrevented) {
-      return
+    if (showEvent?.defaultPrevented) {
+      return resolved()
     }
 
+    this._returnFocusTarget = getFocusReturnTarget(relatedTarget, this._element)
     this._isShown = true
     this._backdrop.show()
 
@@ -128,18 +141,18 @@ class Offcanvas extends BaseComponent {
       EventHandler.trigger(this._element, EVENT_SHOWN, { relatedTarget })
     }
 
-    this._queueCallback(completeCallBack, this._element, true)
+    return this._queueCallback(completeCallBack, this._element, true)
   }
 
-  hide(): void {
+  hide(): Promise<void> | void {
     if (!this._isShown) {
-      return
+      return resolved()
     }
 
     const hideEvent = EventHandler.trigger(this._element, EVENT_HIDE)
 
-    if (hideEvent.defaultPrevented) {
-      return
+    if (hideEvent?.defaultPrevented) {
+      return resolved()
     }
 
     this._focustrap.deactivate()
@@ -147,6 +160,10 @@ class Offcanvas extends BaseComponent {
     this._isShown = false
     this._element.classList.add(CLASS_NAME_HIDING)
     this._backdrop.hide()
+
+    const element = this._element
+    const returnFocusTarget = this._returnFocusTarget
+    this._returnFocusTarget = null
 
     const completeCallback = () => {
       this._element.classList.remove(CLASS_NAME_SHOW, CLASS_NAME_HIDING)
@@ -157,15 +174,20 @@ class Offcanvas extends BaseComponent {
         new ScrollBarHelper().reset()
       }
 
-      EventHandler.trigger(this._element, EVENT_HIDDEN)
+      EventHandler.trigger(element, EVENT_HIDDEN)
+
+      if (!Offcanvas.getInstance(element)?._isShown) {
+        restoreFocus(returnFocusTarget, element)
+      }
     }
 
-    this._queueCallback(completeCallback, this._element, true)
+    return this._queueCallback(completeCallback, this._element, true)
   }
 
   dispose(): void {
     this._backdrop.dispose()
     this._focustrap.deactivate()
+    this._swipeHelper?.dispose()
     super.dispose()
   }
 
@@ -176,7 +198,7 @@ class Offcanvas extends BaseComponent {
         return
       }
 
-      this.hide()
+      void this.hide()
     }
 
     const isBackdropVisible = Boolean(this._config.backdrop)
@@ -203,11 +225,54 @@ class Offcanvas extends BaseComponent {
       }
 
       if (this._config.keyboard) {
-        this.hide()
+        void this.hide()
         return
       }
 
       EventHandler.trigger(this._element, EVENT_HIDE_PREVENTED)
+    })
+  }
+
+  _initSwipe(): void {
+    if (!this._config.swipe || !Swipe.isSupported()) {
+      return
+    }
+
+    const dismiss = () => {
+      if (this._isShown && this._config.backdrop !== 'static') {
+        void this.hide()
+      }
+    }
+
+    const isRtl = document.documentElement.dir === 'rtl'
+    const isEnd = this._element.classList.contains('offcanvas-end')
+    const isStart = this._element.classList.contains('offcanvas-start')
+    const isTop = this._element.classList.contains('offcanvas-top')
+    const isBottom = this._element.classList.contains('offcanvas-bottom')
+
+    const swipeConfig = {
+      leftCallback: (isStart && !isRtl) || (isEnd && isRtl) ? dismiss : null,
+      rightCallback: (isEnd && !isRtl) || (isStart && isRtl) ? dismiss : null,
+      upCallback: isTop ? dismiss : null,
+      downCallback: isBottom ? dismiss : null,
+    }
+
+    this._swipeHelper = new Swipe(this._element, swipeConfig)
+  }
+
+  static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
+    return this.each(function (this: HTMLElement) {
+      const data = Offcanvas.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
+
+      if (typeof config !== 'string') {
+        return
+      }
+
+      if (data[config] === undefined || config.startsWith('_') || config === 'constructor') {
+        throw new TypeError(`No method named "${config}"`)
+      }
+
+      data[config](this)
     })
   }
 }
@@ -216,46 +281,39 @@ class Offcanvas extends BaseComponent {
  * Data API implementation
  */
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
+registerPlugin(Offcanvas, {
+  selector: OPEN_SELECTOR,
+  filter: (element) => getComputedStyle(element).position === 'fixed',
+  when: 'load',
+  onCreate: (instance) => void (instance as Offcanvas).show(),
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ trigger, target }) => {
+        const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
+        if (alreadyOpen && alreadyOpen !== target) {
+          void Offcanvas.getInstance(alreadyOpen)!.hide()
+        }
 
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
-
-  if (isDisabled(this)) {
-    return
-  }
-
-  EventHandler.one(target, EVENT_HIDDEN, () => {
-    if (isVisible(this)) {
-      this.focus()
-    }
-  })
-
-  const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
-  if (alreadyOpen && alreadyOpen !== target) {
-    ;(Offcanvas.getInstance(alreadyOpen) as Offcanvas).hide()
-  }
-
-  const data = Offcanvas.getOrCreateInstance(target) as Offcanvas
-  data.toggle(this)
-})
-
-EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
-  for (const selector of SelectorEngine.find(OPEN_SELECTOR)) {
-    ;(Offcanvas.getOrCreateInstance(selector) as Offcanvas).show()
-  }
+        void Offcanvas.getOrCreateInstance(target!).toggle(trigger)
+      },
+    },
+  ],
 })
 
 EventHandler.on(window, EVENT_RESIZE, () => {
   for (const element of SelectorEngine.find('[aria-modal][class*=show][class*=offcanvas-]')) {
     if (getComputedStyle(element).position !== 'fixed') {
-      ;(Offcanvas.getOrCreateInstance(element) as Offcanvas).hide()
+      void Offcanvas.getOrCreateInstance(element).hide()
     }
   }
 })
 
-enableDismissTrigger(Offcanvas)
+enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl')
+
+defineJQueryPlugin(Offcanvas)
 
 export default Offcanvas
+export type { ComponentConfig as OffcanvasConfig, ComponentConfigInput as OffcanvasConfigInput }

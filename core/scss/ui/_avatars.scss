@@ -3,6 +3,7 @@
 @use '../config' as *;
 
 .avatar {
+  // scss-docs-start avatar-css-vars
   --avatar-size: var(--avatar-list-size, #{$avatar-size});
   --avatar-status-size: #{$avatar-status-size};
   --avatar-bg: #{$avatar-bg};
@@ -12,6 +13,7 @@
   --avatar-icon-size: #{$avatar-icon-size};
   --avatar-brand-size: #{$avatar-brand-size};
   --avatar-border-radius: #{$avatar-border-radius};
+  // scss-docs-end avatar-css-vars
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -51,7 +53,7 @@
     cursor: pointer;
 
     &:hover {
-      color: var(--primary);
+      color: var(--primary-text);
       --avatar-box-shadow-color: var(--primary);
     }
   }
@@ -139,7 +141,7 @@
   }
 
   &:hover {
-    color: var(--primary);
+    color: var(--primary-text);
     text-decoration: none;
     border-color: var(--primary);
   }
@@ -163,10 +165,10 @@
   position: absolute;
   inset-inline-end: var(--avatar-brand-offset);
   bottom: var(--avatar-brand-offset);
-  z-index: 1000;
+  z-index: 1;
   width: var(--avatar-brand-size);
   height: var(--avatar-brand-size);
   background: var(--bg-surface);
-  border: 1px solid var(--border-color);
+  border: var(--border-width) var(--border-style) var(--border-color);
   @include border-radius(var(--border-radius));
 }

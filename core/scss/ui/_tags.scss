@@ -1,6 +1,7 @@
 @use '../config' as *;
 
 .tag {
+  // scss-docs-start tag-css-vars
   --tag-height: #{$tag-height};
   --tag-padding-x: #{$tag-padding-x};
   --tag-gap: #{$tag-gap};
@@ -12,6 +13,7 @@
   --tag-icon-margin-end: #{$tag-icon-margin-end};
   --tag-icon-size: #{$tag-icon-size};
   --tag-check-size: #{$tag-check-size};
+  // scss-docs-end tag-css-vars
   display: inline-flex;
   gap: var(--tag-gap);
   align-items: center;
@@ -21,7 +23,7 @@
 
   border: $border-width solid var(--border-color);
   box-shadow: var(--shadow-input);
-  @include border-radius(var(--border-radius));
+  @include border-radius(var(--border-radius-xs));
 
   .btn-close {
     width: var(--tag-close-size);
@@ -66,8 +68,10 @@
 }
 
 //
-// Tags list
+// Tag list
 //
+.tag-list,
 .tags-list {
+  // `.tags-list` is deprecated, use `.tag-list` instead
   @include elements-list();
 }

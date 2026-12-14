@@ -1,6 +1,3 @@
-// Priority 3 — unit tests for the map utilities in scss/mixins/_functions.scss.
-// The test maps are built inline, so no project config is required.
-
 @use '../mixins/functions' as *;
 
 @include describe('negativify-map') {
@@ -29,47 +26,6 @@
       ),
       (
         'n1': -5px,
-      )
-    );
-  }
-}
-
-@include describe('map-get-multiple') {
-  @include it('keeps only the requested keys, preserving map order') {
-    @include assert-equal(
-      map-get-multiple(
-        (
-          a: 1,
-          b: 2,
-          c: 3,
-        ),
-        (a c)
-      ),
-      (
-        a: 1,
-        c: 3,
-      )
-    );
-  }
-}
-
-@include describe('map-merge-multiple') {
-  @include it('merges maps left-to-right, later keys winning') {
-    @include assert-equal(
-      map-merge-multiple(
-        (
-          a: 1,
-        ),
-        (
-          b: 2,
-        ),
-        (
-          a: 3,
-        )
-      ),
-      (
-        a: 3,
-        b: 2,
       )
     );
   }

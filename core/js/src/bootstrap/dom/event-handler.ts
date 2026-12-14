@@ -5,7 +5,22 @@
  * --------------------------------------------------------------------------
  */
 
-type EventCallback = (this: EventTarget, ...args: unknown[]) => void
+import { getjQuery } from '../util/index.js'
+import type { JQueryEventLike } from '../types'
+
+// `this` is the element the handler was bound to, or the delegate target
+export type EventCallback<E extends Event = Event> = (this: HTMLElement, event: E) => void
+
+export type DelegatedEvent<E extends Event = Event> = E & { delegateTarget: HTMLElement }
+
+// The event `trigger()` dispatched, with the keys of its payload
+export type BootstrapEvent<T extends object = object> = Event & T
+
+// A non-null target always dispatches, so the result is only nullable when the target is
+interface Trigger {
+  <T extends object = object>(element: EventTarget, event: string, args?: T): BootstrapEvent<T>
+  <T extends object = object>(element: EventTarget | null | undefined, event: string, args?: T): BootstrapEvent<T> | null
+}
 
 interface BootstrapHandler {
   (event: Event): void
@@ -22,7 +37,7 @@ interface EventableElement extends EventTarget {
 const namespaceRegex = /[^.]*(?=\..*)\.|.*/
 const stripNameRegex = /\..*/
 const stripUidRegex = /::\d+$/
-const eventRegistry: Record<string | number, Record<string, Record<string | number, BootstrapHandler>>> = {}
+const eventRegistry = new WeakMap<EventableElement, Record<string, Record<string | number, BootstrapHandler>>>()
 let uidEvent = 1
 const customEvents: Record<string, string> = {
   mouseenter: 'mouseover',
@@ -40,6 +55,7 @@ const nativeEvents = new Set([
   'mouseover',
   'mouseout',
   'mousemove',
+  'dragstart',
   'selectstart',
   'selectend',
   'keydown',
@@ -83,12 +99,15 @@ function makeEventUid(element: EventableElement | EventCallback, uid?: string): 
 }
 
 function getElementEvents(element: EventableElement): Record<string, Record<string | number, BootstrapHandler>> {
-  const uid = makeEventUid(element)
+  element.uidEvent = makeEventUid(element)
 
-  element.uidEvent = uid
-  eventRegistry[uid] = eventRegistry[uid] || {}
+  let events = eventRegistry.get(element)
+  if (!events) {
+    events = {}
+    eventRegistry.set(element, events)
+  }
 
-  return eventRegistry[uid]
+  return events
 }
 
 function bootstrapHandler(element: EventTarget, fn: EventCallback): BootstrapHandler {
@@ -99,37 +118,38 @@ function bootstrapHandler(element: EventTarget, fn: EventCallback): BootstrapHan
       EventHandler.off(element, event.type, fn)
     }
 
-    return fn.apply(element, [event])
-  } as BootstrapHandler
+    return fn.apply(element as HTMLElement, [event])
+  }
 }
 
 function bootstrapDelegationHandler(element: EventTarget, selector: string, fn: EventCallback): BootstrapHandler {
+  // `:scope` means the delegation root, which `matches()` cannot express
+  const scoped = selector.includes(':scope')
+
   return function handler(this: EventTarget, event: Event) {
-    const domElements = (element as HTMLElement).querySelectorAll(selector)
+    const domElements = scoped ? (element as HTMLElement).querySelectorAll(selector) : null
 
     for (let { target } = event; target && target !== this; target = (target as HTMLElement).parentNode) {
-      for (const domElement of domElements) {
-        if (domElement !== target) {
-          continue
-        }
-
-        hydrateObj(event, { delegateTarget: target })
-
-        if ((handler as BootstrapHandler).oneOff) {
-          EventHandler.off(element, event.type, selector, fn)
-        }
-
-        return fn.apply(target, [event])
+      if (!(target instanceof Element) || (domElements ? !Array.prototype.includes.call(domElements, target) : !target.matches(selector))) {
+        continue
       }
+
+      hydrateObj(event, { delegateTarget: target })
+
+      if ((handler as BootstrapHandler).oneOff) {
+        EventHandler.off(element, event.type, selector, fn)
+      }
+
+      return fn.apply(target as HTMLElement, [event])
     }
-  } as BootstrapHandler
+  }
 }
 
 function findHandler(events: Record<string | number, BootstrapHandler>, callable: EventCallback, delegationSelector: string | null = null): BootstrapHandler | undefined {
   return Object.values(events).find((event) => event.callable === callable && event.delegationSelector === delegationSelector)
 }
 
-function normalizeParameters(originalTypeEvent: string, handler: string | EventCallback | undefined, delegationFunction: EventCallback | undefined): [boolean, EventCallback, string] {
+function normalizeParameters(originalTypeEvent: string, handler: string | false | EventCallback | undefined, delegationFunction: EventCallback | undefined): [boolean, EventCallback, string] {
   const isDelegated = typeof handler === 'string'
   const callable = isDelegated ? delegationFunction! : (handler || delegationFunction)!
   let typeEvent = getTypeEvent(originalTypeEvent)
@@ -141,7 +161,7 @@ function normalizeParameters(originalTypeEvent: string, handler: string | EventC
   return [isDelegated, callable, typeEvent]
 }
 
-function addHandler(element: EventTarget | null, originalTypeEvent: string, handler: string | EventCallback | undefined, delegationFunction: EventCallback | undefined, oneOff: boolean): void {
+function addHandler(element: EventTarget | null, originalTypeEvent: string, handler: string | false | EventCallback | undefined, delegationFunction: EventCallback | undefined, oneOff: boolean): void {
   if (typeof originalTypeEvent !== 'string' || !element) {
     return
   }
@@ -150,10 +170,10 @@ function addHandler(element: EventTarget | null, originalTypeEvent: string, hand
 
   if (originalTypeEvent in customEvents) {
     const wrapFunction = (fn: EventCallback): EventCallback => {
-      return function (this: EventTarget, event: unknown) {
-        const evt = event as MouseEvent & { delegateTarget: HTMLElement }
+      return function (this: EventTarget, event: Event) {
+        const evt = event as DelegatedEvent<MouseEvent>
         if (!evt.relatedTarget || (evt.relatedTarget !== evt.delegateTarget && !evt.delegateTarget.contains(evt.relatedTarget as Node))) {
-          return fn.call(this, event)
+          return fn.call(this as HTMLElement, event)
         }
       }
     }
@@ -210,20 +230,20 @@ function getTypeEvent(event: string): string {
 }
 
 const EventHandler = {
-  on(element: EventTarget | null, event: string, handler: string | EventCallback, delegationFunction?: EventCallback): void {
-    addHandler(element, event, handler, delegationFunction, false)
+  on<E extends Event = Event>(element: EventTarget | null, event: string, handler: string | false | EventCallback<E>, delegationFunction?: EventCallback<E>): void {
+    addHandler(element, event, handler as string | false | EventCallback, delegationFunction as EventCallback | undefined, false)
   },
 
-  one(element: EventTarget | null, event: string, handler: string | EventCallback, delegationFunction?: EventCallback): void {
-    addHandler(element, event, handler, delegationFunction, true)
+  one<E extends Event = Event>(element: EventTarget | null, event: string, handler: string | false | EventCallback<E>, delegationFunction?: EventCallback<E>): void {
+    addHandler(element, event, handler as string | false | EventCallback, delegationFunction as EventCallback | undefined, true)
   },
 
-  off(element: EventTarget | null, originalTypeEvent: string, handler?: string | EventCallback, delegationFunction?: EventCallback): void {
+  off<E extends Event = Event>(element: EventTarget | null, originalTypeEvent: string, handler?: string | false | EventCallback<E>, delegationFunction?: EventCallback<E>): void {
     if (typeof originalTypeEvent !== 'string' || !element) {
       return
     }
 
-    const [isDelegated, callable, typeEvent] = normalizeParameters(originalTypeEvent, handler, delegationFunction)
+    const [isDelegated, callable, typeEvent] = normalizeParameters(originalTypeEvent, handler as string | false | EventCallback | undefined, delegationFunction as EventCallback | undefined)
     const inNamespace = typeEvent !== originalTypeEvent
     const events = getElementEvents(element)
     const storeElementEvent = events[typeEvent] || {}
@@ -258,9 +278,37 @@ const EventHandler = {
       return null
     }
 
-    const evt = hydrateObj(new Event(event, { bubbles: true, cancelable: true }), args)
+    const $ = getjQuery()
+    const typeEvent = getTypeEvent(event)
+    const inNamespace = event !== typeEvent
 
-    element.dispatchEvent(evt)
+    let jQueryEvent: JQueryEventLike | null = null
+    let bubbles = true
+    let nativeDispatch = true
+    let defaultPrevented = false
+
+    if (inNamespace && $) {
+      jQueryEvent = $.Event(event, args)
+
+      $(element).trigger(jQueryEvent)
+      bubbles = !jQueryEvent.isPropagationStopped()
+      nativeDispatch = !jQueryEvent.isImmediatePropagationStopped()
+      defaultPrevented = jQueryEvent.isDefaultPrevented()
+    }
+
+    const evt = hydrateObj(new Event(event, { bubbles, cancelable: true }), args)
+
+    if (defaultPrevented) {
+      evt.preventDefault()
+    }
+
+    if (nativeDispatch) {
+      element.dispatchEvent(evt)
+    }
+
+    if (evt.defaultPrevented && jQueryEvent) {
+      jQueryEvent.preventDefault()
+    }
 
     return evt
   },
@@ -283,4 +331,4 @@ function hydrateObj<T extends object>(obj: T, meta: Record<string, unknown> = {}
   return obj
 }
 
-export default EventHandler
+export default EventHandler as Omit<typeof EventHandler, 'trigger'> & { trigger: Trigger }

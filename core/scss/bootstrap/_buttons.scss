@@ -17,10 +17,23 @@
   --btn-border-width: #{$btn-border-width};
   --btn-border-color: transparent;
   --btn-border-radius: #{$btn-border-radius};
+  --btn-hover-color: var(--btn-color);
+  --btn-active-color: var(--btn-color);
   --btn-hover-border-color: transparent;
   --btn-box-shadow: #{$btn-box-shadow};
   --btn-disabled-opacity: #{$btn-disabled-opacity};
-  --btn-focus-box-shadow: 0 0 0 #{$btn-focus-width} rgba(var(--btn-focus-shadow-rgb), 0.5);
+  // Disabled reuses the button's own colors, dimmed by the opacity above.
+  // Without these the `:disabled` rule reads tokens only the color variants
+  // set, so a plain button fell back to `currentColor` for the border.
+  --btn-disabled-color: var(--btn-color);
+  --btn-disabled-bg: var(--btn-bg);
+  --btn-disabled-border-color: var(--btn-border-color);
+  // Zero-size shadow, not `none`: the active state is combined with the focus
+  // ring in one `box-shadow` list, where `none` would negate every other shadow
+  --btn-active-shadow: 0 0 0 #000;
+  --btn-transition-property: #{$btn-transition-property};
+  --btn-transition-duration: #{$btn-transition-duration};
+  --btn-transition-timing: #{$btn-transition-timing};
   // scss-docs-end btn-css-vars
 
   display: inline-block;
@@ -40,7 +53,9 @@
   @include border-radius(var(--btn-border-radius));
   @include gradient-bg(var(--btn-bg));
   @include box-shadow(var(--btn-box-shadow));
-  @include transition($btn-transition);
+  @include btn-transition(var(--btn-transition-property), var(--btn-transition-duration), var(--btn-transition-timing));
+  // Start the focus ring's `outline-color` transition from transparent, not `currentcolor`.
+  outline-color: transparent;
 
   &:hover {
     color: var(--btn-hover-color);
@@ -60,24 +75,12 @@
     color: var(--btn-hover-color);
     @include gradient-bg(var(--btn-hover-bg));
     border-color: var(--btn-hover-border-color);
-    outline: 0;
-    // Avoid using mixin so we can pass custom focus shadow properly
-    @if $enable-shadows {
-      box-shadow: var(--btn-box-shadow), var(--btn-focus-box-shadow);
-    } @else {
-      box-shadow: var(--btn-focus-box-shadow);
-    }
+    @include focus-ring(true);
   }
 
   .btn-check:focus-visible + & {
     border-color: var(--btn-hover-border-color);
-    outline: 0;
-    // Avoid using mixin so we can pass custom focus shadow properly
-    @if $enable-shadows {
-      box-shadow: var(--btn-box-shadow), var(--btn-focus-box-shadow);
-    } @else {
-      box-shadow: var(--btn-focus-box-shadow);
-    }
+    @include focus-ring(true);
   }
 
   .btn-check:checked + &,
@@ -91,24 +94,6 @@
     background-image: if(sass($enable-gradients): none; else: null);
     border-color: var(--btn-active-border-color);
     @include box-shadow(var(--btn-active-shadow));
-
-    &:focus-visible {
-      // Avoid using mixin so we can pass custom focus shadow properly
-      @if $enable-shadows {
-        box-shadow: var(--btn-active-shadow), var(--btn-focus-box-shadow);
-      } @else {
-        box-shadow: var(--btn-focus-box-shadow);
-      }
-    }
-  }
-
-  .btn-check:checked:focus-visible + & {
-    // Avoid using mixin so we can pass custom focus shadow properly
-    @if $enable-shadows {
-      box-shadow: var(--btn-active-shadow), var(--btn-focus-box-shadow);
-    } @else {
-      box-shadow: var(--btn-focus-box-shadow);
-    }
   }
 
   &:disabled,
@@ -172,7 +157,6 @@
   --btn-disabled-color: #{$btn-link-disabled-color};
   --btn-disabled-border-color: transparent;
   --btn-box-shadow: 0 0 0 #000; // Can't use `none` as keyword negates all values when used with multiple shadows
-  --btn-focus-shadow-rgb: #{$btn-link-focus-shadow-rgb};
 
   text-decoration: $link-decoration;
   @if $enable-gradients {

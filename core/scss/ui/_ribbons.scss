@@ -1,8 +1,11 @@
 // stylelint-disable declaration-no-important
 
+@use 'sass:map';
+
 @use '../config' as *;
 
 .ribbon {
+  // scss-docs-start ribbon-css-vars
   --ribbon-margin: #{$card-ribbon-margin};
   --ribbon-border-radius: #{$card-ribbon-border-radius};
   --ribbon-font-size: #{$card-ribbon-font-size};
@@ -15,6 +18,7 @@
   --ribbon-top-padding-y: #{$ribbon-top-padding-y};
   --ribbon-bookmark-border-size: #{$ribbon-bookmark-border-size};
   --ribbon-bookmark-notch-width: #{$ribbon-bookmark-notch-width};
+  // scss-docs-end ribbon-css-vars
 
   position: absolute;
   inset-inline-end: calc(-1 * var(--ribbon-margin));
@@ -29,12 +33,13 @@
   font-size: var(--ribbon-font-size);
   font-weight: var(--font-weight-semibold);
   line-height: 1;
-  color: $white;
+  color: var(--primary-fg);
   text-align: center;
   text-transform: uppercase;
   background: var(--primary);
   border-color: var(--primary);
-  @include border-radius(var(--ribbon-border-radius) 0 var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-end-radius(0);
 
   &::before {
     position: absolute;
@@ -50,8 +55,8 @@
     border-top-color: transparent;
   }
 
-  @if $enable-extra-colors {
-    @each $color, $value in $extra-colors {
+  @each $color, $value in $theme-colors {
+    @if $enable-extra-colors or not map.has-key($extra-colors, $color) {
       &.bg-#{$color} {
         border-color: var(--#{$color});
       }
@@ -74,7 +79,8 @@
   top: calc(-1 * var(--ribbon-margin));
   width: var(--ribbon-top-width);
   padding: var(--ribbon-top-padding-y) 0;
-  @include border-radius(0 var(--ribbon-border-radius) var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-start-radius(0);
 
   &::before {
     inset-inline-end: 100%;
@@ -100,7 +106,8 @@
 .ribbon-start {
   inset-inline-start: calc(-1 * var(--ribbon-margin));
   inset-inline-end: auto;
-  @include border-radius(0 var(--ribbon-border-radius) var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-start-radius(0);
 
   &::before {
     inset-inline-start: 0;
@@ -119,7 +126,8 @@
 
 .ribbon-bookmark {
   padding-inline-start: var(--ribbon-padding-y);
-  @include border-radius(0 0 var(--ribbon-border-radius) 0);
+  @include border-radius(0);
+  @include border-bottom-end-radius(var(--ribbon-border-radius));
 
   &::after {
     position: absolute;
@@ -136,7 +144,7 @@
     border-inline-end-width: 0;
   }
 
-  &.ribbon-left {
+  &.ribbon-start {
     padding-inline-end: var(--ribbon-bookmark-notch-width);
 
     &::after {
@@ -153,7 +161,8 @@
     padding-inline-start: 0;
     padding-inline-end: 0;
     padding-bottom: var(--ribbon-padding-y);
-    @include border-radius(0 var(--ribbon-border-radius) 0 0);
+    @include border-radius(0);
+    @include border-top-end-radius(var(--ribbon-border-radius));
 
     &::after {
       inset-inline-start: 0;

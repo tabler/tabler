@@ -3,9 +3,7 @@
 
 @use '../config' as *;
 
-:root,
-[data-bs-theme='light'],
-[data-theme='light'] {
+:root {
   // Note: Custom variable values only support SassScript inside `#{}`.
 
   // Colors
@@ -21,11 +19,9 @@
   }
 
   @each $color, $value in $theme-colors {
-    --#{$color}: #{$value};
-  }
-
-  @each $color, $value in $theme-colors-rgb {
-    --#{$color}-rgb: #{$value};
+    @if not map.has-key($colors, $color) or map.get($colors, $color) != $value {
+      --#{$color}: #{$value};
+    }
   }
 
   // $theme-colors-*-dark maps are only populated when $enable-dark-mode is true (see _maps.scss)
@@ -55,9 +51,6 @@
     }
   }
 
-  --white-rgb: #{to-rgb($white)};
-  --black-rgb: #{to-rgb($black)};
-
   // Fonts
 
   // Note: Use `inspect` for lists so that quoted items keep the quotes.
@@ -75,45 +68,30 @@
   @include rfs($font-size-base, --body-font-size);
   --body-font-weight: #{$font-weight-base};
   --body-line-height: #{$line-height-base};
-  @if $body-text-align != null {
-    --body-text-align: #{$body-text-align};
-  }
+  --body-text-align: #{$body-text-align};
 
   --body-color: light-dark(#{$body-color}, #{$body-color-dark});
-  --body-color-rgb: #{to-rgb($body-color)};
   --body-bg: light-dark(#{$body-bg}, #{$body-bg-dark});
-  --body-bg-rgb: #{to-rgb($body-bg)};
 
   --emphasis-color: light-dark(#{$body-emphasis-color}, #{$body-emphasis-color-dark});
-  --emphasis-color-rgb: #{to-rgb($body-emphasis-color)};
 
   --secondary-color: light-dark(#{$body-secondary-color}, #{$body-secondary-color-dark});
-  --secondary-color-rgb: #{to-rgb($body-secondary-color)};
   --secondary-bg: light-dark(#{$body-secondary-bg}, #{$body-secondary-bg-dark});
-  --secondary-bg-rgb: #{to-rgb($body-secondary-bg)};
 
   --tertiary-color: light-dark(#{$body-tertiary-color}, #{$body-tertiary-color-dark});
-  --tertiary-color-rgb: #{to-rgb($body-tertiary-color)};
   --tertiary-bg: light-dark(#{$body-tertiary-bg}, #{$body-tertiary-bg-dark});
-  --tertiary-bg-rgb: #{to-rgb($body-tertiary-bg)};
   // scss-docs-end root-body-variables
 
-  // $headings-color is itself light-dark(gray-900, white); the dark-mode block below
-  // overrides it to `inherit`, which can't be expressed as a light-dark() branch.
-  --heading-color: #{$headings-color};
-
   --link-color: light-dark(#{$link-color}, #{$link-color-dark});
-  --link-color-rgb: #{to-rgb($link-color)};
   --link-decoration: #{$link-decoration};
 
   --link-hover-color: light-dark(#{$link-hover-color}, #{$link-hover-color-dark});
-  --link-hover-color-rgb: #{to-rgb($link-hover-color)};
 
   @if $link-hover-decoration != null {
     --link-hover-decoration: #{$link-hover-decoration};
   }
 
-  // $code-color is itself light-dark(gray-600, gray-400); layout/_root.scss re-declares
+  // $code-color is currentColor; layout/_root.scss re-declares
   // --code-color afterwards and is the one that actually wins in the compiled cascade.
   --code-color: #{$code-color};
   --highlight-color: light-dark(#{$mark-color}, #{$mark-color-dark});
@@ -121,6 +99,7 @@
 
   // scss-docs-start root-border-var
   --border-width: #{$border-width};
+  --border-width-keyline: #{$border-width-keyline};
   --border-style: #{$border-style};
   --border-color: light-dark(#{$border-color}, #{$border-color-dark});
   --border-color-translucent: light-dark(#{$border-color-translucent}, #{$border-color-translucent-dark});
@@ -135,14 +114,20 @@
   // scss-docs-end root-border-var
 
   --box-shadow: #{$box-shadow};
+  --box-shadow-xs: #{$box-shadow-xs};
   --box-shadow-sm: #{$box-shadow-sm};
+  --box-shadow-md: #{$box-shadow-md};
   --box-shadow-lg: #{$box-shadow-lg};
+  --box-shadow-xl: #{$box-shadow-xl};
+  --box-shadow-2xl: #{$box-shadow-2xl};
   --box-shadow-inset: #{$box-shadow-inset};
 
   // Focus styles
   // scss-docs-start root-focus-variables
   --focus-ring-width: #{$focus-ring-width};
+  --focus-ring-offset: #{$focus-ring-offset};
   --focus-ring-opacity: #{$focus-ring-opacity};
+  --focus-ring-opacity-dark: #{$focus-ring-opacity-dark};
   --focus-ring-color: #{$focus-ring-color};
   // scss-docs-end root-focus-variables
 
@@ -154,22 +139,35 @@
   // scss-docs-end root-form-validation-variables
 }
 
+:root,
+[data-bs-theme='light'],
+[data-theme='light'] {
+  --heading-color: #{$headings-color};
+
+  @if $enable-validation-icons {
+    @each $state, $data in $form-validation-states {
+      @if map.get($data, 'icon') {
+        --form-feedback-icon-#{$state}: #{escape-svg(map.get($data, 'icon'))};
+      }
+    }
+  }
+}
+
 @if $enable-dark-mode {
   @include color-mode(dark, true) {
     // scss-docs-start root-dark-mode-vars
-    // -rgb triplets and non-color overrides can't be expressed inside light-dark(), so they stay here.
-    --body-color-rgb: #{to-rgb($body-color-dark)};
-    --body-bg-rgb: #{to-rgb($body-bg-dark)};
-    --emphasis-color-rgb: #{to-rgb($body-emphasis-color-dark)};
-    --secondary-color-rgb: #{to-rgb($body-secondary-color-dark)};
-    --secondary-bg-rgb: #{to-rgb($body-secondary-bg-dark)};
-    --tertiary-color-rgb: #{to-rgb($body-tertiary-color-dark)};
-    --tertiary-bg-rgb: #{to-rgb($body-tertiary-bg-dark)};
+    // Non-color overrides can't be expressed inside light-dark(), so they stay here.
 
     --heading-color: #{$headings-color-dark};
 
-    --link-color-rgb: #{to-rgb($link-color-dark)};
-    --link-hover-color-rgb: #{to-rgb($link-hover-color-dark)};
+    @if $enable-validation-icons {
+      @each $state, $icon in ('valid': $form-feedback-icon-valid-dark, 'invalid': $form-feedback-icon-invalid-dark) {
+        @if $icon and map.has-key($form-validation-states, $state) {
+          --form-feedback-icon-#{$state}: #{escape-svg($icon)};
+        }
+      }
+    }
+
     // scss-docs-end root-dark-mode-vars
   }
 }

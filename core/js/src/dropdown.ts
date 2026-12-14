@@ -1,14 +1,15 @@
 import { Dropdown } from './bootstrap'
+import { dataOption } from './data-option'
+import { registerPlugin } from './bootstrap/util/component-functions'
+import Manipulator from './bootstrap/dom/manipulator'
 
-/*
-Core dropdowns
- */
 // js-docs-start dropdown-init
-const dropdownTriggerList: HTMLElement[] = [].slice.call(document.querySelectorAll<HTMLElement>('[data-bs-toggle="dropdown"]'))
-dropdownTriggerList.map(function (dropdownTriggerEl: HTMLElement) {
-  const options = {
-    boundary: dropdownTriggerEl.getAttribute('data-bs-boundary') === 'viewport' ? document.documentElement : 'clippingParents',
-  }
-  return new Dropdown(dropdownTriggerEl, options)
+registerPlugin(Dropdown, {
+  selector: Manipulator.dataSelector('toggle', 'dropdown'),
+  when: 'interaction',
+  events: ['click', 'keydown'],
+  config: (element) => ({
+    boundary: dataOption(element, 'boundary') === 'viewport' ? document.documentElement : ('clippingParents' as const),
+  }),
 })
 // js-docs-end dropdown-init

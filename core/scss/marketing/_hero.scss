@@ -1,6 +1,7 @@
 //
 // Hero
 //
+@use 'sass:map';
 @use '../config' as *;
 
 .hero {
@@ -9,13 +10,13 @@
 }
 
 .hero-title {
-  font-size: 3rem;
-  font-weight: var(--font-weight-black);
+  font-size: map.get($display-font-sizes, 5);
+  font-weight: var(--font-weight-bold);
   line-height: $headings-line-height;
   letter-spacing: $spacing-tight;
 
   @include media-breakpoint-down(md) {
-    font-size: 2rem;
+    font-size: map.get($display-font-sizes, 6);
   }
 }
 
@@ -49,8 +50,6 @@
   max-width: 65rem;
   margin: 4rem auto;
   @include border-radius($border-radius-lg);
-  //box-shadow: 0 10px 15px -3px rgba($color-text, 0.1),
-  //  0 4px 6px -2px rgba($color-text, 0.05);
 
   img,
   svg {
@@ -60,12 +59,3 @@
     height: auto;
   }
 }
-//
-//.hero-img-side {
-//  img,
-//  svg {
-//    max-width: 100%;
-//    height: auto;
-//    display: block;
-//  }
-//}

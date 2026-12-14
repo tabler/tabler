@@ -1,9 +1,11 @@
 @use '../config' as *;
 
 .chat {
+  // scss-docs-start chat-css-vars
   --chat-bubbles-gap: #{$chat-bubbles-gap};
   --chat-bubble-padding: #{$chat-bubble-padding};
   --chat-bubble-title-margin-bottom: #{$chat-bubble-title-margin-bottom};
+  // scss-docs-end chat-css-vars
 }
 
 .chat-bubbles {
@@ -15,7 +17,7 @@
 .chat-bubble {
   position: relative;
   padding: var(--chat-bubble-padding);
-  background: var(--bg-surface-secondary);
+  background: var(--fill-tertiary);
   @include border-radius(var(--border-radius-lg));
 }
 
@@ -29,7 +31,7 @@
 }
 
 .chat-bubble-author {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .chat-bubble-date {

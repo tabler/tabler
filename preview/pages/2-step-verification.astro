@@ -1,17 +1,16 @@
 ---
-// flags.json entries have no `code` property — value="" and never `selected`.
-
 import FormFooter from '@ui/FormFooter.astro'
 import SingleLayout from '@shared/layouts/SingleLayout.astro'
 import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import flags from '@data/flags.json'
+import CardTitle from '@ui/CardTitle.astro'
 ---
 
 <SingleLayout title="2-Step Verification">
   <form class="card card-md" action="./2-step-verification-code.html" method="get" novalidate>
     <div class="card-body">
-      <h2 class="card-title text-center mb-4">2-Step Verification</h2>
+      <CardTitle as="h1" class="text-center mb-4">2-Step Verification</CardTitle>
 
       <FormGroup label="Country" for="verify-country">
         <select class="form-select" id="verify-country" autocomplete="country-name">
@@ -22,7 +21,7 @@ import flags from '@data/flags.json'
       <FormGroup label="Your Phone Number" for="verify-phone" class="mb-4">
         <div class="input-group">
           <span class="input-group-text">+1</span>
-          <input type="tel" class="form-control" id="verify-phone" placeholder="Enter phone number" autocomplete="tel-national" />
+          <input type="tel" class="form-control" id="verify-phone" placeholder="Enter phone number" autocomplete="tel" />
         </div>
       </FormGroup>
 

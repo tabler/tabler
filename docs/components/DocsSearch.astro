@@ -1,0 +1,270 @@
+---
+// Docs search: a native Tabler input that opens a search dialog.
+// Lives in the sidebar, above the menu. The results come from the Pagefind
+// index that the build writes to /pagefind/ (docs/lib/pagefind-integration.ts),
+// so there is no external service, key or crawler.
+import Icon from '@ui/Icon.astro'
+---
+
+<!-- BEGIN DOCS SEARCH -->
+<div class="input-icon docs-search">
+  <span class="input-icon-addon">
+    <Icon name="search" />
+  </span>
+  <input type="search" id="docs-search-input" class="form-control cursor-pointer" placeholder="Search…" aria-label="Search documentation" aria-haspopup="dialog" autocomplete="off" readonly data-docs-search-open />
+  <span class="input-icon-addon">
+    <span id="docs-search-kbd" class="fs-4">⌘K</span>
+  </span>
+</div>
+
+<dialog id="docs-search-dialog" class="docs-search-dialog" aria-label="Search documentation">
+  <div class="docs-search-dialog-header">
+    <div class="input-icon">
+      <span class="input-icon-addon">
+        <Icon name="search" />
+      </span>
+      <input
+        type="search"
+        id="docs-search-query"
+        class="form-control form-control-lg"
+        placeholder="Search documentation…"
+        aria-label="Search documentation"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="docs-search-results"
+        aria-autocomplete="list"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        data-docs-search-query
+      />
+    </div>
+  </div>
+  <div class="docs-search-dialog-body">
+    <p id="docs-search-status" class="docs-search-status" role="status">Type to search the documentation.</p>
+    <div id="docs-search-results" class="docs-search-results" role="listbox" aria-label="Search results"></div>
+  </div>
+  <div class="docs-search-dialog-footer" aria-hidden="true">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span>
+    <span><kbd>↵</kbd> to open</span>
+    <span><kbd>esc</kbd> to close</span>
+  </div>
+</dialog>
+<!-- END DOCS SEARCH -->
+
+<script>
+  // Lazy search: nothing of Pagefind is downloaded until the first interaction.
+  // /pagefind/pagefind.js is written by the build, not bundled by Vite, so it is
+  // imported by URL at runtime; the dev server has no index and says so.
+  type PagefindSubResult = { title: string; url: string; excerpt: string }
+  type PagefindPage = {
+    url: string
+    excerpt: string
+    meta: { title?: string; section?: string }
+    sub_results: PagefindSubResult[]
+  }
+  type PagefindSearch = { results: { id: string; data: () => Promise<PagefindPage> }[] }
+  type Pagefind = {
+    options: (options: Record<string, unknown>) => Promise<void>
+    init: () => Promise<void>
+    debouncedSearch: (query: string, options?: Record<string, unknown>, debounceMs?: number) => Promise<PagefindSearch | null>
+  }
+
+  const MAX_PAGES = 8
+  const MAX_SECTIONS_PER_PAGE = 3
+  const INDEX_URL = '/pagefind/pagefind.js'
+
+  const trigger = document.getElementById('docs-search-input')
+  const dialog = document.getElementById('docs-search-dialog')
+  const query = document.getElementById('docs-search-query')
+  const list = document.getElementById('docs-search-results')
+  const status = document.getElementById('docs-search-status')
+
+  if (trigger && dialog instanceof HTMLDialogElement && query instanceof HTMLInputElement && list && status) {
+    const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
+    const kbd = document.getElementById('docs-search-kbd')
+    if (kbd && !isMac) kbd.textContent = 'Ctrl K'
+
+    let pagefind: Promise<Pagefind> | null = null
+    let selected = -1
+
+    const load = (): Promise<Pagefind> => {
+      pagefind ??= (async () => {
+        const instance: Pagefind = await import(/* @vite-ignore */ INDEX_URL)
+        // termSimilarity: prefer the words closest to the query, so "tabs" finds
+        // the Tab page before the Table page, which only shares a prefix with it
+        await instance.options({ excerptLength: 18, ranking: { termSimilarity: 8 } })
+        await instance.init()
+        return instance
+      })()
+      // a failed load (offline, dev server) may be retried on the next attempt
+      pagefind.catch(() => (pagefind = null))
+      return pagefind
+    }
+
+    // Pagefind derives urls from the html files; the site serves them without
+    // the trailing slash or extension (vercel.json `trailingSlash: false`).
+    const cleanUrl = (url: string) => {
+      const [path = '', hash] = url.split('#')
+      const clean = path.replace(/(?:\/index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/'
+      return hash ? `${clean}#${hash}` : clean
+    }
+
+    const hits = () => Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-docs-search-hit]'))
+
+    const select = (index: number, scroll = true) => {
+      const all = hits()
+      selected = all.length === 0 ? -1 : (index + all.length) % all.length
+      all.forEach((hit, i) => hit.setAttribute('aria-selected', String(i === selected)))
+      const active = all[selected]
+      if (active) {
+        query.setAttribute('aria-activedescendant', active.id)
+        if (scroll) active.scrollIntoView({ block: 'nearest' })
+      } else {
+        query.removeAttribute('aria-activedescendant')
+      }
+    }
+
+    const setStatus = (text: string, visible = true) => {
+      status.textContent = text
+      status.classList.toggle('visually-hidden', !visible)
+    }
+
+    const clear = () => {
+      list.replaceChildren()
+      query.setAttribute('aria-expanded', 'false')
+      select(-1)
+    }
+
+    const hit = (options: { url: string; title: string; detail?: string | undefined; excerpt?: string | undefined; section?: boolean }) => {
+      const link = document.createElement('a')
+      link.className = options.section ? 'docs-search-hit docs-search-hit-section' : 'docs-search-hit'
+      link.href = cleanUrl(options.url)
+      link.id = `docs-search-hit-${list.childElementCount}`
+      link.setAttribute('role', 'option')
+      link.setAttribute('aria-selected', 'false')
+      link.dataset.docsSearchHit = ''
+
+      const title = document.createElement('span')
+      title.className = 'docs-search-hit-title'
+      title.textContent = options.title
+      link.append(title)
+
+      if (options.detail) {
+        const detail = document.createElement('span')
+        detail.className = 'docs-search-hit-detail'
+        detail.textContent = options.detail
+        link.append(detail)
+      }
+      if (options.excerpt) {
+        const excerpt = document.createElement('span')
+        excerpt.className = 'docs-search-hit-excerpt'
+        // Pagefind escapes the page text and only adds <mark> around the matches.
+        excerpt.innerHTML = options.excerpt
+        link.append(excerpt)
+      }
+      return link
+    }
+
+    const render = (pages: PagefindPage[]) => {
+      list.replaceChildren()
+      for (const page of pages) {
+        const pageTitle = page.meta.title ?? page.url
+        const own = page.sub_results.find((sub) => !sub.url.includes('#'))
+        const sections = page.sub_results.filter((sub) => sub.url.includes('#')).slice(0, MAX_SECTIONS_PER_PAGE)
+
+        list.append(hit({ url: page.url, title: pageTitle, detail: page.meta.section, excerpt: own?.excerpt ?? (sections.length === 0 ? page.excerpt : undefined) }))
+        for (const section of sections) {
+          list.append(hit({ url: section.url, title: section.title, excerpt: section.excerpt, section: true }))
+        }
+      }
+      query.setAttribute('aria-expanded', String(pages.length > 0))
+      select(pages.length > 0 ? 0 : -1, false)
+      list.scrollTop = 0
+    }
+
+    const search = async () => {
+      const term = query.value.trim()
+      if (term === '') {
+        clear()
+        setStatus('Type to search the documentation.')
+        return
+      }
+      try {
+        const instance = await load()
+        const found = await instance.debouncedSearch(term, {}, 120)
+        // null: a newer keystroke took over this search
+        if (found === null) return
+        const pages = await Promise.all(found.results.slice(0, MAX_PAGES).map((result) => result.data()))
+        if (term !== query.value.trim()) return
+
+        render(pages)
+        if (pages.length === 0) setStatus(`No results for “${term}”.`)
+        else setStatus(`${found.results.length} ${found.results.length === 1 ? 'page' : 'pages'} found.`, false)
+      } catch {
+        clear()
+        setStatus(import.meta.env.DEV ? 'The search index is created by the build, so the dev server has none. Run the docs build to try the search.' : 'The search could not be loaded. Check your connection and try again.')
+      }
+    }
+
+    const open = (initial = '') => {
+      if (dialog.open) return
+      dialog.showModal()
+      if (initial) query.value = initial
+      query.focus()
+      if (!initial) query.select()
+      // warm the index up while the user types
+      load().catch(() => {})
+      if (query.value.trim() !== '') search()
+    }
+
+    trigger.addEventListener('click', () => open())
+    trigger.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.key === 'Enter' || event.key.length === 1) {
+        event.preventDefault()
+        // a typed character starts the query instead of being lost
+        open(event.key.length === 1 && event.key !== ' ' ? event.key : '')
+      }
+    })
+    trigger.addEventListener('pointerenter', () => load().catch(() => {}), { once: true })
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        if (dialog.open) dialog.close()
+        else open()
+      }
+    })
+
+    query.addEventListener('input', search)
+    query.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        if (hits().length > 0) select(selected + (event.key === 'ArrowDown' ? 1 : -1))
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        hits()[selected]?.click()
+      } else if (event.key === 'Escape') {
+        // a search field takes the first Escape to clear itself; close at once
+        event.preventDefault()
+        dialog.close()
+      }
+    })
+
+    list.addEventListener('pointermove', (event) => {
+      const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('[data-docs-search-hit]') : null
+      if (!target) return
+      const index = hits().indexOf(target)
+      if (index !== selected) select(index, false)
+    })
+    // a result on the current page only changes the hash, so close by hand
+    list.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('[data-docs-search-hit]')) dialog.close()
+    })
+    // the dialog element itself is only hit on its backdrop
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+  }
+</script>

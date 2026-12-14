@@ -34,8 +34,6 @@
     // later source wins) — this is what actually flips every light-dark() token to dark.
     color-scheme: dark;
 
-    // Everything else here has been folded into light-dark() declarations in
-    // layout/_root.scss; only genuinely dark-only, non-paired values remain.
     --btn-color: #{$darken-dark};
 
     .navbar-brand-autodark {
@@ -48,4 +46,16 @@
   // The global `@extend [data-bs-theme='dark']` for light-scoped subtrees
   // inside a dark body lives in `_extends.scss` — with the module system it
   // must have every dark-styling module upstream.
+
+  // Printing a dark page wastes ink/toner and can leave near-white text on
+  // paper, since browsers skip background colors in print by default. Force
+  // every light-dark() token back to its light value regardless of theme.
+  @include media-print() {
+    :root,
+    iframe,
+    [data-bs-theme='dark'],
+    [data-theme='dark'] {
+      color-scheme: light !important;
+    }
+  }
 }

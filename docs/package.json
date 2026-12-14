@@ -2,30 +2,36 @@
   "name": "@tabler/docs",
   "private": true,
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.8.2",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "pnpm run css && concurrently -n astro,css -c blue,magenta \"astro dev\" \"pnpm run watch:css\"",
+    "build": "pnpm run css && astro build",
+    "css": "tsx ../.build/build-css.ts scss tmp-assets/css --minify --no-prefix",
+    "watch:css": "nodemon --watch scss/ --ext scss --exec \"tsx ../.build/build-css.ts scss tmp-assets/css --no-prefix\"",
     "preview": "astro preview",
-    "clean": "shx rm -rf dist public .astro",
+    "clean": "shx rm -rf dist public .astro tmp-assets",
     "type-check": "astro check"
   },
   "dependencies": {
+    "@astrojs/vercel": "^11.0.22",
     "@tabler/core": "workspace:*",
-    "astro": "^7.1.6",
-    "shiki": "^4.3.1"
+    "@vercel/functions": "^3.13.0",
+    "astro": "^7.5.1",
+    "shiki": "^4.6.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/markdown-satteri": "^0.3.4",
-    "@astrojs/mdx": "^7.0.3",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "^8.2.0",
     "@tabler/preview": "workspace:*",
-    "@types/node": "^26.1.1",
+    "@types/node": "^26.6.12",
     "js-beautify": "^2.0.3",
+    "pagefind": "^1.6.0",
+    "sharp": "^0.35.6",
     "shx": "^0.4.0",
-    "typescript": "^5.7.3"
+    "typescript": "^6.0.3"
   }
 }

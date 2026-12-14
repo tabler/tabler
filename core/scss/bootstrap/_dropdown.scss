@@ -45,9 +45,12 @@
   --dropdown-link-disabled-color: #{$dropdown-link-disabled-color};
   --dropdown-item-padding-x: #{$dropdown-item-padding-x};
   --dropdown-item-padding-y: #{$dropdown-item-padding-y};
+  --dropdown-item-border-radius: #{$dropdown-item-border-radius};
   --dropdown-header-color: #{$dropdown-header-color};
   --dropdown-header-padding-x: #{$dropdown-header-padding-x};
   --dropdown-header-padding-y: #{$dropdown-header-padding-y};
+  --dropdown-max-width: #{$dropdown-max-width};
+  --dropdown-scrollable-height: #{$dropdown-scrollable-height};
   // scss-docs-end dropdown-css-vars
 
   position: absolute;
@@ -62,7 +65,6 @@
   list-style: none;
   background-color: var(--dropdown-bg);
   background-clip: padding-box;
-  border: var(--dropdown-border-width) solid var(--dropdown-border-color);
   @include border-radius(var(--dropdown-border-radius));
   @include box-shadow(var(--dropdown-box-shadow));
 
@@ -171,9 +173,10 @@
 // Dividers (basically an `<hr>`) within the dropdown
 .dropdown-divider {
   height: 0;
-  margin: var(--dropdown-divider-margin-y) 0;
+  // Negative inline margin: the line runs edge to edge, through the menu padding.
+  margin: var(--dropdown-divider-margin-y) calc(-1 * var(--dropdown-padding-x, 0rem));
   overflow: hidden;
-  border-top: 1px solid var(--dropdown-divider-bg);
+  border-top: var(--border-width) var(--border-style) var(--dropdown-divider-bg);
   opacity: 1; // Revisit in v6 to de-dupe styles that conflict with <hr> element
 }
 

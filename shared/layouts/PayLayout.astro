@@ -7,21 +7,23 @@ interface Props {
   title?: string
   /** Script/CSS library keys passed to BaseLayout */
   pageLibs?: string[]
-  /** body-class front matter — passed down to BaseLayout */
+  /** extra tabler-<name>.css plugin sheets the page uses, passed to BaseLayout */
+  cssPlugins?: string[]
+  /** extra body classes, passed to BaseLayout */
   bodyClass?: string
 }
 
-const { title, pageLibs, bodyClass } = Astro.props
+const { title, pageLibs, cssPlugins, bodyClass } = Astro.props
 ---
 
-<BaseLayout title={title} pageLibs={pageLibs} bodyClass={bodyClass}>
+<BaseLayout title={title} pageLibs={pageLibs} cssPlugins={cssPlugins} bodyClass={bodyClass}>
   <!-- BEGIN NAVBAR  -->
   <header class="navbar">
     <div class="container-fluid">
       <Logo smallLogo />
 
       <div>
-        <a href="." class="btn btn-close"></a>
+        <a href="." class="btn btn-close" aria-label="Close"></a>
       </div>
     </div>
   </header>

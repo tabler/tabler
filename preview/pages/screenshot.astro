@@ -1,17 +1,15 @@
 ---
-// Color swatches use site.themeColors (blue…cyan).
-// Large prose/nav-segmented block from source template omitted (was commented out).
 import BaseLayout from '@shared/layouts/BaseLayout.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
 import { site } from '@shared/lib/site'
 ---
 
-<BaseLayout title="Screenshot" pageLibs={['signature_pad']}>
+<BaseLayout title="Screenshot" cssPlugins={['marketing']}>
   <style is:inline>
     .screenshot {
       width: 1024px;
       height: 768px;
-      background: var(--tblr-bg-surface-tertiary) linear-gradient(to top left, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0));
+      background: var(--tblr-fill-quaternary) linear-gradient(to top left, var(--tblr-fill-tertiary), transparent);
       position: relative;
     }
 
@@ -42,24 +40,21 @@ import { site } from '@shared/lib/site'
     }
 
     .avatar-2 {
-      background-image: url(/static/avatars/032f.jpg);
+      background-image: url(./static/avatars/032f.jpg);
     }
   </style>
 
-  <div class="page page-center align-items-center">
+  <main id="content" class="page page-center align-items-center">
+    <h1 class="visually-hidden">Screenshot</h1>
     <div class="screenshot d-flex flex-column justify-content-center align-items-center px-12">
       <div class="screenshot-logo">
         <Logo gray />
       </div>
       <div class="screenshot-card card p-6">
         <div class="row g-4">
-          {
-            site.themeColors.map((color) => (
-              <div class="col-2">
-                <div class={`p-5 bg-gradient bg-gradient-from-${color} bg-gradient-to-transparent bg-gradient-to-ts rounded ratio ratio-1x1 border`} />
-              </div>
-            ))
-          }
+          {site.themeColors.map((color) => <div class="col-2">
+            <div class={`p-5 bg-gradient bg-gradient-from-${color} bg-gradient-to-transparent bg-gradient-to-ts rounded ratio ratio-1x1 border`} />
+          </div>)}
         </div>
       </div>
 
@@ -72,5 +67,5 @@ import { site } from '@shared/lib/site'
       <a href="?theme=dark" class="nav-link hide-theme-dark">Dark</a>
       <a href="?theme=dark" class="nav-link active hide-theme-light">Dark</a>
     </nav>
-  </div>
+  </main>
 </BaseLayout>

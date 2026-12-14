@@ -1,11 +1,19 @@
 name: JS Tests
 
 on:
-  pull_request: null
+  pull_request:
+    paths-ignore:
+      - '.changeset/**'
+      - '.github/release-notes/**'
+      - '.github/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '*.md'
+      - 'LICENSE'
   push:
     branches:
       - dev
       - main
+      - next
 
 permissions:
   contents: read
@@ -17,21 +25,17 @@ jobs:
       - name: Clone repository
         uses: actions/checkout@v7
 
-      - name: Install PNPM
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-        working-directory: core
+        uses: ./.github/actions/playwright
 
       - name: Run JS tests
-        run: pnpm --filter @tabler/core test:js
+        run: pnpm --filter @tabler/core test:js:coverage
+
+      - name: Run shared lib tests
+        run: pnpm --filter @tabler/shared test
+
+      - name: Run build script tests
+        run: pnpm run test:build

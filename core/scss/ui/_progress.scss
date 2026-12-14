@@ -2,20 +2,18 @@
 
 @keyframes progress-indeterminate {
   0% {
-    inset-inline-start: -35%;
-    inset-inline-end: 100%;
+    /* rtl:ignore */
+    transform: translateX(calc(var(--dir) * -35%)) scaleX(0.35);
   }
 
   100%,
   60% {
-    inset-inline-start: 100%;
-    inset-inline-end: -90%;
+    /* rtl:ignore */
+    transform: translateX(calc(var(--dir) * 100%)) scaleX(0.9);
   }
 }
 
-/**
-Progress
- */
+// Progress
 .progress {
   position: relative;
   width: 100%;
@@ -52,28 +50,31 @@ Progress
   --progress-height: #{$progress-height-xl};
 }
 
-/**
-Progress bar
- */
+// Progress bar
 .progress-bar {
   height: 100%;
   @include transition(width $transition-time, background $transition-time);
+}
+
+@each $color, $value in $theme-colors {
+  .progress-bar.bg-#{'' + $color} {
+    --progress-bar-fg: var(--#{$color}-fg);
+  }
 }
 
 .progress-bar-indeterminate {
   &::after,
   &::before {
     position: absolute;
-    inset-inline-start: 0;
-    top: 0;
-    bottom: 0;
+    inset: 0;
     content: '';
     background-color: inherit;
-    will-change: left, right;
+    transform-origin: left center;
+    animation: progress-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
   }
 
-  &::before {
-    animation: progress-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  &::after {
+    animation-delay: 0.75s;
   }
 }
 
@@ -85,9 +86,7 @@ Progress bar
   }
 }
 
-/**
-Progressbg
- */
+// Progressbg
 .progressbg {
   --progressbg-padding-y: #{$progressbg-padding-y};
   --progressbg-padding-x: #{$progressbg-padding-x};
@@ -123,11 +122,11 @@ Progressbg
   font-weight: var(--font-weight-medium);
 }
 
-/**
-Progress steps
- */
+// Progress steps
 .progress-steps {
+  // scss-docs-start progress-steps-css-vars
   --progress-steps-gap: #{$progress-steps-gap};
+  // scss-docs-end progress-steps-css-vars
   display: flex;
   flex-wrap: nowrap;
   gap: var(--progress-steps-gap);

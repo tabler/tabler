@@ -1,11 +1,22 @@
 name: Bundlewatch
 
 on:
-  pull_request: null
+  pull_request:
+    paths-ignore:
+      - '.changeset/**'
+      - '.github/release-notes/**'
+      - '.github/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '*.md'
+      - 'LICENSE'
   push:
     branches:
       - main
       - dev
+      - next
+
+permissions:
+  contents: read
 
 env:
   FORCE_COLOR: 2
@@ -18,34 +29,13 @@ jobs:
       - name: Clone repository
         uses: actions/checkout@v7
 
-      - name: Cache turbo build setup
-        uses: actions/cache@v6
-        with: 
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-
-
-      - name: Install PNPM
-        uses: pnpm/action-setup@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - name: Set up Bundler
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.2
-          bundler-cache: true
-
-      - name: Install pnpm dependencies
-        run: pnpm install --no-frozen-lockfile
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
 
       - name: Run bundlewatch
         run: pnpm run bundlewatch
         env:
           BUNDLEWATCH_GITHUB_TOKEN: "${{ secrets.BUNDLEWATCH_GITHUB_TOKEN }}"
-          CI_BRANCH_BASE: dev
+          # Compare a pull request with its base branch (`dev` or `next`);
+          # a push records the branch itself as the new baseline.
+          CI_BRANCH_BASE: ${{ github.base_ref || github.ref_name }}

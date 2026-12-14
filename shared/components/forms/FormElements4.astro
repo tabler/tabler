@@ -5,7 +5,7 @@ import FormGroup from '@ui/FormGroup.astro'
 import Avatar from '@ui/Avatar.astro'
 ---
 
-<FormGroup label="Simple selectgroup">
+<FormGroup label="Simple selectgroup" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Simple selectgroup</legend>
     <div class="form-selectgroup">
@@ -29,7 +29,7 @@ import Avatar from '@ui/Avatar.astro'
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Icon input">
+<FormGroup label="Icon input" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Icon input</legend>
     <div class="form-selectgroup">
@@ -57,7 +57,7 @@ import Avatar from '@ui/Avatar.astro'
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Selectgroup with icons and text">
+<FormGroup label="Selectgroup with icons and text" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Selectgroup with icons and text</legend>
     <div class="form-selectgroup">
@@ -81,7 +81,7 @@ import Avatar from '@ui/Avatar.astro'
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Different style">
+<FormGroup label="Different style" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Different style</legend>
     <div class="form-selectgroup form-selectgroup-pills">
@@ -105,7 +105,7 @@ import Avatar from '@ui/Avatar.astro'
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Payment method">
+<FormGroup label="Payment method" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Payment method</legend>
     <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
@@ -148,7 +148,7 @@ import Avatar from '@ui/Avatar.astro'
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Project Manager">
+<FormGroup label="Project Manager" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Project Manager</legend>
     <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
@@ -231,38 +231,36 @@ import Avatar from '@ui/Avatar.astro'
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Buttons group">
+<FormGroup label="Buttons group" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Buttons group</legend>
     <ButtonGroup class="w-100">
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-1" autocomplete="off" checked />
-      <label for="btn-radio-basic-1" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">1 min</label>
+      <label for="btn-radio-basic-1" class="btn">1 min</label>
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-2" autocomplete="off" />
-      <label for="btn-radio-basic-2" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">5 min</label>
+      <label for="btn-radio-basic-2" class="btn">5 min</label>
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-3" autocomplete="off" />
-      <label for="btn-radio-basic-3" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">10 min</label>
+      <label for="btn-radio-basic-3" class="btn">10 min</label>
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-4" autocomplete="off" />
-      <label for="btn-radio-basic-4" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">30 min</label>
+      <label for="btn-radio-basic-4" class="btn">30 min</label>
     </ButtonGroup>
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Buttons group with dropdown">
+<FormGroup label="Buttons group with dropdown" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Buttons group with dropdown</legend>
     <ButtonGroup class="w-100">
       <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-1" autocomplete="off" checked />
-      <label for="btn-radio-dropdown-1" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Option 1</label>
+      <label for="btn-radio-dropdown-1" class="btn">Option 1</label>
       <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-2" autocomplete="off" />
-      <label for="btn-radio-dropdown-2" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Option 2</label>
+      <label for="btn-radio-dropdown-2" class="btn">Option 2</label>
       <ButtonGroup>
-        <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-dropdown" autocomplete="off" />
-        <label for="btn-radio-dropdown-dropdown" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Other </label>
+        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Other</button>
         <div class="dropdown-menu">
           <a class="dropdown-item" href="#"> Action </a>
           <a class="dropdown-item" href="#"> Another action </a>
-        </div>
-        <div class="dropdown-menu dropdown-menu-end">
+          <div class="dropdown-divider"></div>
           <a class="dropdown-item" href="#"> Option 4 </a>
           <a class="dropdown-item" href="#"> Option 5 </a>
           <a class="dropdown-item" href="#"> Option 6 </a>
@@ -274,45 +272,43 @@ import Avatar from '@ui/Avatar.astro'
 
 <div class="row">
   <div class="col">
-    <FormGroup label="Vertical buttons group">
+    <FormGroup label="Vertical buttons group" associate={false}>
       <fieldset>
         <legend class="visually-hidden">Vertical buttons group</legend>
         <ButtonGroup vertical={true} class="w-100">
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-1" autocomplete="off" checked />
-          <label for="btn-radio-vertical-1" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 1</label>
+          <label for="btn-radio-vertical-1" class="btn">Button 1</label>
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-2" autocomplete="off" />
-          <label for="btn-radio-vertical-2" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 2</label>
+          <label for="btn-radio-vertical-2" class="btn">Button 2</label>
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-3" autocomplete="off" />
-          <label for="btn-radio-vertical-3" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 3</label>
+          <label for="btn-radio-vertical-3" class="btn">Button 3</label>
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-4" autocomplete="off" />
-          <label for="btn-radio-vertical-4" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 4</label>
+          <label for="btn-radio-vertical-4" class="btn">Button 4</label>
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-5" autocomplete="off" />
-          <label for="btn-radio-vertical-5" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 5</label>
+          <label for="btn-radio-vertical-5" class="btn">Button 5</label>
         </ButtonGroup>
       </fieldset>
     </FormGroup>
   </div>
   <div class="col">
-    <FormGroup label="Vertical with dropdown">
+    <FormGroup label="Vertical with dropdown" associate={false}>
       <fieldset>
         <legend class="visually-hidden">Vertical with dropdown</legend>
         <ButtonGroup vertical={true} class="w-100">
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-1" autocomplete="off" checked />
-          <label for="btn-radio-vertical-dropdown-1" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 1</label>
+          <label for="btn-radio-vertical-dropdown-1" class="btn">Button 1</label>
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-2" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-2" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 2</label>
+          <label for="btn-radio-vertical-dropdown-2" class="btn">Button 2</label>
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-3" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-3" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 3</label>
+          <label for="btn-radio-vertical-dropdown-3" class="btn">Button 3</label>
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-4" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-4" {...{ type: 'button' } as unknown as astroHTML.JSX.LabelHTMLAttributes} class="btn">Button 4</label>
+          <label for="btn-radio-vertical-dropdown-4" class="btn">Button 4</label>
           <ButtonGroup>
-            <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-dropdown" autocomplete="off" />
-            <label for="btn-radio-vertical-dropdown-dropdown" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Other </label>
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Other</button>
             <div class="dropdown-menu">
               <a class="dropdown-item" href="#"> Action </a>
               <a class="dropdown-item" href="#"> Another action </a>
-            </div>
-            <div class="dropdown-menu dropdown-menu-end">
+              <div class="dropdown-divider"></div>
               <a class="dropdown-item" href="#"> Option 4 </a>
               <a class="dropdown-item" href="#"> Option 5 </a>
               <a class="dropdown-item" href="#"> Option 6 </a>
@@ -324,7 +320,7 @@ import Avatar from '@ui/Avatar.astro'
   </div>
 </div>
 
-<FormGroup label="Toolbar">
+<FormGroup label="Toolbar" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Toolbar</legend>
     <ButtonGroup class="w-100">

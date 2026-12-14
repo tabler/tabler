@@ -1,20 +1,19 @@
 import { Toast } from './bootstrap'
+import { registerPlugin } from './bootstrap/util/component-functions'
+import Manipulator from './bootstrap/dom/manipulator'
+import SelectorEngine from './bootstrap/dom/selector-engine'
 
-/*
-Toasts
- */
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'toast')
+
 // js-docs-start toast-init
-const toastsTriggerList: HTMLElement[] = [].slice.call(document.querySelectorAll<HTMLElement>('[data-bs-toggle="toast"]'))
-toastsTriggerList.map(function (toastTriggerEl: HTMLElement) {
-  const target = toastTriggerEl.getAttribute('data-bs-target')
-  if (target === null) {
-    return
-  }
-
-  const toastEl = new Toast(target)
-
-  toastTriggerEl.addEventListener('click', () => {
-    toastEl.show()
-  })
+registerPlugin(Toast, {
+  triggers: [
+    {
+      event: 'click.bs.toast.data-api',
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ target }) => void Toast.getOrCreateInstance(target!).show(),
+    },
+  ],
 })
 // js-docs-end toast-init

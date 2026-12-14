@@ -1,0 +1,47 @@
+---
+title: Preact
+icon: atom
+description: Add Tabler Icons to Preact apps with the official tree-shakable package. Import over 5000 SVG icons as Preact components.
+related: [/icons/libraries/react, /flags/libraries/preact, /payments/libraries/preact]
+summary: The official Preact package for Tabler Icons. Every icon is a tree-shakable component with size, color and stroke props.
+---
+
+import TabsPackage from '@components/TabsPackage.astro'
+
+![Tabler Icons for Preact](/img/icons/package-preact.png)
+
+## Installation
+
+<TabsPackage name="@tabler/icons-preact" />
+
+Or [download it from GitHub](https://github.com/tabler/tabler-icons/releases).
+
+## How to use
+
+Each icon is a component, and the package ships as ES modules, so only the icons you import end up in the bundle.
+
+```js
+import { IconArrowDown } from '@tabler/icons-preact';
+
+const App = () => {
+  return <IconArrowDown />;
+};
+
+export default App;
+```
+
+You can pass additional props to adjust the icon.
+
+```js
+<IconArrowDown color="red" size={48} />
+```
+
+### Props
+
+All icon components accept these props to control the size, color, and stroke width of the rendered SVG:
+
+| name     | type     | default      |
+| -------- | -------- | ------------ |
+| `size`   | _Number_ | 24           |
+| `color`  | _String_ | currentColor |
+| `stroke` | _Number_ | 2            |

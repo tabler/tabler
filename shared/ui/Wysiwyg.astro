@@ -1,19 +1,17 @@
 ---
 import CaptureScript from '../components/CaptureScript.astro'
 interface Props {
-  id?: string
+  id: string
 }
 
-const { id = 'mytextarea' } = Astro.props
+const { id } = Astro.props
 const selector = `#hugerte-${id}`
 ---
 
-<form method="post">
-  <textarea id={`hugerte-${id}`} set:html={'Hello, <b>Tabler</b>!'} />
-</form>
+<textarea id={`hugerte-${id}`} set:html={'Hello, <b>Tabler</b>!'} />
 <CaptureScript>
   <!-- BEGIN WYSIWYG -->
-  <script define:vars={{ selector }}>
+  <script is:inline define:vars={{ selector }}>
     function initWysiwyg() {
       const options = {
         selector,
@@ -25,7 +23,6 @@ const selector = `#hugerte-${id}`
         content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }',
       }
 
-      // check current theme is light or dark
       const theme = document.documentElement.getAttribute('data-bs-theme')
       if (theme === 'dark') {
         options.skin = 'oxide-dark'

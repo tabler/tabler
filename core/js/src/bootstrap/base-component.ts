@@ -13,6 +13,11 @@ import type { BaseComponentStatic, ComponentConfig, ElementSelector } from './ty
 
 const VERSION = '5.3.8'
 
+interface ComponentClass<T> {
+  new (element: ElementSelector, config?: ComponentConfig): T
+  getInstance(element: ElementSelector): T | null
+}
+
 class BaseComponent extends Config {
   _element!: HTMLElement
   _config!: ComponentConfig
@@ -25,10 +30,12 @@ class BaseComponent extends Config {
       return
     }
 
+    const ctor = this.constructor as unknown as BaseComponentStatic
+    Data.get<BaseComponent>(resolved, ctor.DATA_KEY)?.dispose()
+
     this._element = resolved
     this._config = this._getConfig(config)
 
-    const ctor = this.constructor as unknown as BaseComponentStatic
     Data.set(this._element, ctor.DATA_KEY, this)
   }
 
@@ -42,8 +49,25 @@ class BaseComponent extends Config {
     }
   }
 
-  _queueCallback(callback: () => void, element: HTMLElement, isAnimated = true): void {
-    executeAfterTransition(callback, element, isAnimated)
+  _queueCallback(callback: () => void | Promise<void>, element: HTMLElement, isAnimated = true): Promise<void> {
+    let settle!: (result?: void | Promise<void>) => void
+    const promise = new Promise<void>((resolve) => {
+      settle = resolve
+    })
+
+    executeAfterTransition(
+      () => {
+        try {
+          settle(this._element ? callback() : undefined)
+        } finally {
+          settle()
+        }
+      },
+      element,
+      isAnimated,
+    )
+
+    return promise
   }
 
   _getConfig(config?: ComponentConfig): ComponentConfig {
@@ -53,12 +77,12 @@ class BaseComponent extends Config {
     return config
   }
 
-  static getInstance(element: ElementSelector): BaseComponent | null {
-    return Data.get(getElement(element)!, this.DATA_KEY)
+  static getInstance<T extends BaseComponent>(this: { prototype: T }, element: ElementSelector): T | null {
+    return Data.get<T>(getElement(element)!, (this as unknown as BaseComponentStatic).DATA_KEY)
   }
 
-  static getOrCreateInstance(element: ElementSelector, config: ComponentConfig = {}): BaseComponent {
-    return this.getInstance(element) || new this(element, typeof config === 'object' ? config : null)
+  static getOrCreateInstance<T extends BaseComponent>(this: { prototype: T }, element: ElementSelector, config: ComponentConfig = {}): T {
+    return (this as unknown as ComponentClass<T>).getInstance(element) || new (this as unknown as ComponentClass<T>)(element, typeof config === 'object' ? config : undefined)
   }
 
   static get VERSION(): string {

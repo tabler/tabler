@@ -1,3 +1,5 @@
+// deprecated(2.0): star-rating.js is replaced by the built-in `.rating`
+// (core/js/src/rating.ts). These styles stay for existing pages until 2.0.
 @use '../config' as *;
 
 :root {
@@ -8,8 +10,8 @@
 
 [data-star-rating] {
   svg {
-    width: var(--icon-size, --gl-star-size);
-    height: var(--icon-size, --gl-star-size);
+    width: var(--icon-size, var(--gl-star-size));
+    height: var(--icon-size, var(--gl-star-size));
   }
 
   :not(.gl-active) > .gl-star-full {

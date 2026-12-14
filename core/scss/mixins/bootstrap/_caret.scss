@@ -33,38 +33,43 @@
 @mixin caret($direction: down, $width: $caret-width, $spacing: $caret-spacing, $vertical-align: $caret-vertical-align) {
   $selector: 'after';
 
-  @if $direction == 'left' {
+  @if $direction == 'start' {
     $selector: 'before';
   }
 
   &:#{$selector} {
     content: '';
     display: inline-block;
-    vertical-align: $caret-vertical-align;
-    width: $caret-width;
-    height: $caret-width;
-    border-bottom: 1px var(--border-style);
-    border-inline-start: 1px var(--border-style);
-    margin-inline-end: 0.1em;
+    vertical-align: $vertical-align;
+    width: $width;
+    height: $width;
+    border-bottom: $caret-border-width var(--border-style);
+    border-inline-start: $caret-border-width var(--border-style);
 
-    @if $direction != 'left' {
-      margin-inline-start: $caret-spacing;
+    @if $direction != 'start' {
+      margin-inline-start: $spacing;
+      margin-inline-end: 0.1em;
     } @else {
-      margin-inline-end: $caret-spacing;
+      margin-inline-start: 0.1em;
+      margin-inline-end: $spacing;
     }
 
     @if $direction == down {
-      transform: rotate(-45deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(-45deg));
     } @else if $direction == up {
-      transform: rotate(135deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(135deg));
     } @else if $direction == end {
-      transform: rotate(-135deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(-135deg));
     } @else {
-      transform: rotate(45deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(45deg));
     }
   }
 
-  @if $direction == 'left' {
+  @if $direction == 'start' {
     &::after {
       content: none;
     }

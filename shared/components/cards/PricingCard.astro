@@ -1,13 +1,15 @@
 ---
 // Feature names are a fixed list; the `features` string is split per-character into a 1/0 availability mask.
 import Icon from '@ui/Icon.astro'
+import IconList from '@ui/IconList.astro'
+import IconListItem from '@ui/IconListItem.astro'
 
 interface Props {
   price?: string
   users?: string | number
   category?: string
   features?: string
-  /** featured-color — ribbon + button color (e.g. "green") */
+  /** ribbon + button color, e.g. "green" */
   featuredColor?: string
 }
 
@@ -18,30 +20,29 @@ const availableFeatures = features.split('')
 ---
 
 <div class="card card-md">
-  {
-    featuredColor && (
-      <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
-        <Icon name="star" />
-      </div>
-    )
-  }
+  {featuredColor && <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
+    <Icon name="star" />
+  </div>}
 
   <div class="card-body text-center">
     <div class="text-uppercase text-secondary fw-medium">{category}</div>
 
     <div class="display-5 fw-bold my-3">${price}</div>
 
-    <ul class="list-unstyled lh-lg">
-      <li><strong>{users}</strong> Users</li>
-      {
-        featureNames.map((feature, i) => (
-          <li>
-            {availableFeatures[i] === '1' ? <Icon name="check" class="me-1 text-success" /> : <Icon name="x" class="me-1 text-danger" />}
+    <IconList class="align-items-center">
+      <IconListItem icon="users">
+        <span><strong>{users}</strong> Users</span>
+      </IconListItem>
+      {featureNames.map((feature, i) =>
+        availableFeatures[i] === '1' ? (
+          <IconListItem color="success">{feature}</IconListItem>
+        ) : (
+          <IconListItem icon="x" color="danger">
             {feature}
-          </li>
-        ))
-      }
-    </ul>
+          </IconListItem>
+        ),
+      )}
+    </IconList>
 
     <div class="text-center mt-4">
       <a href="#" class={`btn${featuredColor ? ` btn-${featuredColor}` : ''} w-100`}>Choose plan</a>

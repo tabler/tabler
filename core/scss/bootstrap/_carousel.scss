@@ -47,13 +47,13 @@
 .carousel-item-next:not(.carousel-item-start),
 .active.carousel-item-end {
   /* rtl:ignore */
-  transform: translateX(calc(var(--dir) * 100%));
+  transform: translateX(dir-flip(100%));
 }
 
 .carousel-item-prev:not(.carousel-item-end),
 .active.carousel-item-start {
   /* rtl:ignore */
-  transform: translateX(calc(var(--dir) * -100%));
+  transform: translateX(dir-flip(-100%));
 }
 
 //
@@ -117,11 +117,11 @@
 }
 .carousel-control-prev {
   inset-inline-start: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(90deg, rgba($black, 0.25), rgba($black, 0.001)); else: null);
+  background-image: if(sass($enable-gradients): linear-gradient(dir-flip(90deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)) #{'/*rtl:ignore*/'}; else: null);
 }
 .carousel-control-next {
   inset-inline-end: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(270deg, rgba($black, 0.25), rgba($black, 0.001)); else: null);
+  background-image: if(sass($enable-gradients): linear-gradient(dir-flip(270deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)) #{'/*rtl:ignore*/'}; else: null);
 }
 
 // Icons for within
@@ -130,16 +130,18 @@
   display: inline-block;
   width: $carousel-control-icon-width;
   height: $carousel-control-icon-width;
-  background-repeat: no-repeat;
-  background-position: 50%;
-  background-size: 100% 100%;
+  background-color: currentColor;
+  @include mask-icon($size: 100% 100%, $position: 50%);
+
+  /* rtl:ignore */
+  scale: var(--dir) 1;
 }
 
 .carousel-control-prev-icon {
-  background-image: escape-svg($carousel-control-prev-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-next-icon-bg) + '*/'};
+  mask-image: escape-svg($carousel-control-prev-icon-bg);
 }
 .carousel-control-next-icon {
-  background-image: escape-svg($carousel-control-next-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-prev-icon-bg) + '*/'};
+  mask-image: escape-svg($carousel-control-next-icon-bg);
 }
 
 // Optional indicator pips/controls
@@ -161,22 +163,23 @@
   margin-inline-start: $carousel-control-width;
 
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
     box-sizing: content-box;
     flex: 0 1 auto;
-    width: $carousel-indicator-width;
-    height: $carousel-indicator-height;
+    width: var(--carousel-indicator-width);
+    height: var(--carousel-indicator-height);
     padding: 0;
-    margin-inline-end: $carousel-indicator-spacer;
-    margin-inline-start: $carousel-indicator-spacer;
+    margin-inline-end: var(--carousel-indicator-spacer);
+    margin-inline-start: var(--carousel-indicator-spacer);
     text-indent: -999px;
     cursor: pointer;
     background-color: var(--carousel-indicator-active-bg);
     background-clip: padding-box;
     border: 0;
     // Use transparent borders to increase the hit area by 10px on top and bottom.
-    border-top: $carousel-indicator-hit-area-height solid transparent;
-    border-bottom: $carousel-indicator-hit-area-height solid transparent;
+    border-top: var(--carousel-indicator-hit-area-height) solid transparent;
+    border-bottom: var(--carousel-indicator-hit-area-height) solid transparent;
     opacity: $carousel-indicator-opacity;
     @include transition($carousel-indicator-transition);
   }

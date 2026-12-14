@@ -1,9 +1,27 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "changeset-release/**": false,
+      "changesets-ghcommit-temp/**": false,
+      "dependabot/**": false
+    }
+  },
+  "ignoreCommand": "bash ../.build/vercel-ignore.sh",
   "routes": [
     {
       "src": "/marketing",
       "status": 308,
       "headers": { "Location": "/marketing.html" }
+    },
+    {
+      "src": "/(static/.*|favicon\\.ico)",
+      "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
+      "continue": true
+    },
+    {
+      "src": "/(dist|preview)/.*",
+      "headers": { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" },
+      "continue": true
     },
     { "handle": "filesystem" },
     {

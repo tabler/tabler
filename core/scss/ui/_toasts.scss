@@ -1,14 +1,34 @@
 @use '../config' as *;
 
 .toast {
-  border: $alert-border-width var(--border-style) $alert-border-color;
-  box-shadow: $alert-shadow;
+  --toast-border-width: #{$alert-border-width};
+  --toast-border-color: #{$alert-border-color};
+  --toast-transition-duration: #{$toast-transition-duration};
+  --toast-transition-timing: #{$toast-transition-timing};
+  --toast-enter-offset: #{$toast-enter-offset};
+
+  &.fade {
+    @include transition(opacity var(--toast-transition-duration) var(--toast-transition-timing), translate var(--toast-transition-duration) var(--toast-transition-timing));
+
+    @if $enable-transitions {
+      @media (prefers-reduced-motion: reduce) {
+        transition: opacity var(--toast-transition-duration) var(--toast-transition-timing);
+      }
+    }
+  }
+
+  &.fade.showing {
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 calc(var(--toast-enter-offset) * var(--toast-enter-direction, 1));
+    }
+  }
 
   .toast-header {
     user-select: none;
   }
 
   button[data-bs-dismiss='toast'],
+  button[data-tblr-dismiss='toast'],
   button[data-dismiss='toast'] {
     &:focus:not(:focus-visible) {
       outline: none;
@@ -20,8 +40,12 @@
   }
 }
 
+.toast-container.top-0 {
+  --toast-enter-direction: -1;
+}
+
 @each $state, $value in $theme-colors {
   .toast-#{$state} {
-    --toast-color: #{$value};
+    --toast-color: var(--#{$state});
   }
 }

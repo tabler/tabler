@@ -2,19 +2,25 @@
 name: mr-description
 description: >-
   Drafts a merge request (MR) or pull request title and body in simple English
-  from the current branch versus origin/dev (Tabler). Use when the
-  user asks for an MR/PR description, GitLab merge request text, or a branch
-  summary for reviewers.
-disable-model-invocation: true
+  from the current branch versus origin/dev (Tabler). Use this skill for every
+  PR or MR description in this repo — when the user asks for an MR/PR
+  description, GitLab merge request text or a branch summary for reviewers,
+  and also on your own before every `gh pr create` and every rewrite of a PR
+  body (`gh pr edit --body`, `gh api` PATCH). Never hand-write the title or
+  body instead.
+metadata:
+  internal: true
 ---
 
 # MR / PR description from branch
+
+**Required.** Every PR or MR title and body in this repo goes through this skill, including the ones you open yourself at the end of a task and the ones you rewrite later. A body written by hand misses the parts reviewers rely on, most often the Vercel preview links (§2) for a visual change. When you only add to an existing body (a screenshot, a note), still check it against the structure in §4 and fill what is missing.
 
 Produce a **short title** and a **markdown body**, each in its own fenced **`markdown`** block, ready to paste into GitLab (MR) or GitHub (PR). Ground everything in **actual git output** from this repo—not guesses.
 
 ## 1. Base branch (this repo)
 
-**Default integration branch:** `dev`. Compare against **`origin/dev`**.
+**Integration branch:** `dev` for fixes, docs and tooling; `next` for new features (a new component, plugin, class, option or page, anything with a `minor` changeset). Use the base of an existing PR when there is one (`gh pr view --json baseRefName`). The examples below use `origin/dev`; replace it with `origin/next` for a feature.
 
 If `origin/dev` is missing (offline clone, no remote), fall back to local `dev`, then ask the user. Only use another base (e.g. `develop`) if the user says so explicitly.
 
@@ -46,17 +52,33 @@ Use this to infer **intent**, **user-visible behavior**, and **risk**—not only
 
 **Vercel preview URL:** only when the diff has **visual / UI changes** a reviewer can check in the browser (CSS, preview pages, docs examples, components, layout). Skip the preview URL for non-visual work (agent skills, CI, tooling, docs prose-only, lockfile, config with no rendered UI effect).
 
-When a preview URL is needed and the branch is pushed, Vercel deploys a preview. Build the link from the branch name:
+When a preview URL is needed and the branch is pushed, Vercel deploys a preview. **The repo has two separate Vercel projects — pick the one matching the diff:**
 
-1. Take the current branch name from `git branch --show-current`.
-2. Replace `/` with `-`, **remove dots entirely** (do not replace them with dashes), and use lowercase (e.g. `feature/pricing-banner` → `feature-pricing-banner`, `update-icons-3.45.0` → `update-icons-3450`).
-3. Insert into: `https://tabler-git-{branch-slug}-tabler-io.vercel.app/`
+| Diff touches | Project | Host |
+| --- | --- | --- |
+| `preview/**`, `core/**` (demo pages) | `tabler` | `https://tabler-git-{branch-slug}-tabler-io.vercel.app/` |
+| `docs/**` (documentation site) | `tabler-docs` | `https://tabler-docs-git-{branch-slug}-tabler-io.vercel.app/` |
 
-Examples:
-- branch `bundle-framing-posthog-flag` → `https://tabler-git-bundle-framing-posthog-flag-tabler-io.vercel.app/`
-- branch `update-icons-3.45.0` → `https://tabler-git-update-icons-3450-tabler-io.vercel.app/`
+Using the `tabler` host for a docs page returns 404 — the pages simply do not exist in that project.
 
-If the diff touches specific routes or pages, append that path to the preview URL. **Preview pages use the `.html` extension**: a page from `preview/pages/icons.astro` is served at `/icons.html` (e.g. `…vercel.app/icons.html`), not `/icons`. Docs pages use directory URLs without extension: a page from `docs/pages/ui/components/badge.mdx` is served at `/ui/components/badge/`. Mention the exact path(s) in **Preview**.
+Build `{branch-slug}` from the branch name (`git branch --show-current`): replace `/` with `-`, **remove dots entirely** (do not replace them with dashes), lowercase. Examples: `feature/pricing-banner` → `feature-pricing-banner`, `update-icons-3.45.0` → `update-icons-3450`.
+
+**Verify before pasting.** The slug rule is a convention, not a guarantee. Read the real url from the deployment, then `curl` each link you intend to put in the body:
+
+```shell
+gh api repos/tabler/tabler/deployments --jq '[.[] | select(.environment=="Preview – tabler-docs")][0].id'
+gh api repos/tabler/tabler/deployments/<id>/statuses --jq '.[0].environment_url'
+curl -s -o /dev/null -w '%{http_code}\n' <link>
+```
+
+**Links to the published docs** (not a Vercel preview) belong to a different pair of hosts: `docs.tabler.io` serves the last release, `docs-dev.tabler.io` serves `dev`. Check any `docs.tabler.io` link you mention against `docs-dev.tabler.io` — production still serves the pre-content-collection URLs, so a page that exists in `docs/content/**` can 404 there without being a broken link.
+
+If the diff touches specific routes or pages, append that path. Path shape differs per project:
+
+- **Preview pages use the `.html` extension**: `preview/pages/icons.astro` → `/icons.html`, not `/icons`.
+- **Docs pages use directory urls with no extension and no trailing slash** (`vercel.json` sets `trailingSlash: false`): `docs/content/ui/components/badge.mdx` → `/ui/components/badge`. A trailing slash still resolves, but through a 308 redirect.
+
+Mention the exact path(s) in **Preview**.
 
 ## 3. Title
 

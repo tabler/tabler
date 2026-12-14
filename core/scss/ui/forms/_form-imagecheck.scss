@@ -1,6 +1,4 @@
-/**
-Image check
- */
+// Image check
 @use '../../config' as *;
 
 .form-imagecheck {
@@ -19,6 +17,7 @@ Image check
 }
 
 .form-imagecheck-figure {
+  @include focus-ring-transition();
   position: relative;
   display: block;
   margin: 0;
@@ -28,7 +27,7 @@ Image check
 
   .form-imagecheck-input:focus ~ & {
     border-color: var(--primary);
-    box-shadow: $input-btn-focus-box-shadow;
+    @include focus-ring(true);
   }
 
   .form-imagecheck-input:checked ~ & {
@@ -43,7 +42,7 @@ Image check
     display: block;
     width: $form-check-input-width;
     height: $form-check-input-width;
-    color: $white;
+    color: var(--white);
     pointer-events: none;
     content: '';
     user-select: none;
@@ -54,7 +53,7 @@ Image check
 
     .form-imagecheck-input:checked ~ & {
       background-color: $form-check-input-checked-bg-color;
-      background-image: escape-svg($form-check-input-checked-bg-image);
+      background-image: escape-svg(svg-icon-color($form-check-input-checked-bg-image, $form-check-input-checked-color));
       background-repeat: $form-check-input-checked-bg-repeat;
       background-position: center;
       background-size: $form-check-input-checked-bg-size;
@@ -66,7 +65,7 @@ Image check
     }
 
     .form-imagecheck-input[type='radio']:checked ~ & {
-      background-image: escape-svg($form-check-radio-checked-bg-image);
+      background-image: escape-svg(svg-icon-color($form-check-radio-checked-bg-image, $form-check-input-checked-color));
     }
   }
 }
@@ -91,6 +90,10 @@ Image check
   .form-imagecheck-input:focus ~ .form-imagecheck-figure &,
   .form-imagecheck-input:checked ~ .form-imagecheck-figure & {
     opacity: 1;
+  }
+
+  .avatar {
+    border-radius: inherit;
   }
 }
 

@@ -5,13 +5,16 @@
  * --------------------------------------------------------------------------
  */
 
+import type { JQueryPluginStatic, JQueryStaticLike } from '../types'
+import Manipulator from '../dom/manipulator'
+
 const MAX_UID = 1_000_000
 const MILLISECONDS_MULTIPLIER = 1000
 const TRANSITION_END = 'transitionend'
 
 const parseSelector = (selector: string): string => {
-  if (selector && window.CSS && window.CSS.escape) {
-    selector = selector.replace(/#([^\s"#']+)/g, (match, id) => `#${CSS.escape(id)}`)
+  if (selector && typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    selector = selector.replace(/#([^\s"#']+)/g, (_match: string, id: string) => `#${CSS.escape(id)}`)
   }
 
   return selector
@@ -60,7 +63,18 @@ const triggerTransitionEnd = (element: HTMLElement): void => {
   element.dispatchEvent(new Event(TRANSITION_END))
 }
 
+// A jQuery collection stands in for its first element, as in upstream Bootstrap.
+const unwrapJQuery = (object: unknown): unknown => {
+  if (object && typeof object === 'object' && typeof (object as { jquery?: unknown }).jquery !== 'undefined') {
+    return (object as { 0?: unknown })[0]
+  }
+
+  return object
+}
+
 const isElement = (object: unknown): object is HTMLElement => {
+  object = unwrapJQuery(object)
+
   if (!object || typeof object !== 'object') {
     return false
   }
@@ -69,6 +83,8 @@ const isElement = (object: unknown): object is HTMLElement => {
 }
 
 const getElement = (object: unknown): HTMLElement | null => {
+  object = unwrapJQuery(object)
+
   if (isElement(object)) {
     return object
   }
@@ -80,7 +96,35 @@ const getElement = (object: unknown): HTMLElement | null => {
   return null
 }
 
-const isVisible = (element: HTMLElement): boolean => {
+const getFocusReturnTarget = (relatedTarget: unknown, container: HTMLElement): HTMLElement | SVGElement | null => {
+  const target = unwrapJQuery(relatedTarget)
+
+  if (isElement(target) && !container.contains(target)) {
+    return target
+  }
+
+  let activeElement = document.activeElement
+
+  while (activeElement?.shadowRoot?.activeElement) {
+    activeElement = activeElement.shadowRoot.activeElement
+  }
+
+  return (activeElement instanceof HTMLElement || activeElement instanceof SVGElement) && activeElement !== document.body && !container.contains(activeElement) ? activeElement : null
+}
+
+const restoreFocus = (target: HTMLElement | SVGElement | null, container: HTMLElement): void => {
+  if (!target || !isVisible(target)) {
+    return
+  }
+
+  const { activeElement } = document
+
+  if (!activeElement || activeElement === document.body || container.contains(activeElement)) {
+    target.focus()
+  }
+}
+
+const isVisible = (element: Element): boolean => {
   if (!isElement(element) || element.getClientRects().length === 0) {
     return false
   }
@@ -145,16 +189,70 @@ const findShadowRoot = (element: Node): ShadowRoot | null => {
 
 const noop = (): void => {}
 
+const resolved = (): Promise<void> => Promise.resolve()
+
+const settle = (promises: Array<Promise<void>>): Promise<void> => Promise.all(promises).then(noop)
+
 /**
  * Trick to restart an element's animation
  *
  * @see https://www.harrytheo.com/blog/2021/02/restart-a-css-animation-with-javascript/#restarting-a-css-animation
  */
 const reflow = (element: HTMLElement): void => {
-  element.offsetHeight // eslint-disable-line no-unused-expressions
+  element.offsetHeight // eslint-disable-line @typescript-eslint/no-unused-expressions
 }
 
 const isRTL = (): boolean => document.documentElement.dir === 'rtl'
+
+const getjQuery = (): JQueryStaticLike | null => {
+  if (window.jQuery && !Manipulator.hasAttribute(document.body, 'no-jquery')) {
+    return window.jQuery
+  }
+
+  return null
+}
+
+const DOMContentLoadedCallbacks: Array<() => void> = []
+
+const runDOMContentLoadedCallback = (callback: () => void): void => {
+  try {
+    callback()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+const onDOMContentLoaded = (callback: () => void): void => {
+  if (document.readyState === 'loading') {
+    if (!DOMContentLoadedCallbacks.length) {
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const domCallback of DOMContentLoadedCallbacks) {
+          runDOMContentLoadedCallback(domCallback)
+        }
+      })
+    }
+
+    DOMContentLoadedCallbacks.push(callback)
+  } else {
+    runDOMContentLoadedCallback(callback)
+  }
+}
+
+const defineJQueryPlugin = (plugin: JQueryPluginStatic): void => {
+  onDOMContentLoaded(() => {
+    const $ = getjQuery()
+    if ($) {
+      const name = plugin.NAME
+      const JQUERY_NO_CONFLICT = $.fn[name]
+      $.fn[name] = plugin.jQueryInterface
+      $.fn[name].Constructor = plugin
+      $.fn[name].noConflict = () => {
+        $.fn[name] = JQUERY_NO_CONFLICT
+        return plugin.jQueryInterface
+      }
+    }
+  })
+}
 
 const execute = (possibleCallback: unknown, args: unknown[] = [], defaultValue: unknown = possibleCallback): unknown => {
   return typeof possibleCallback === 'function' ? possibleCallback.call(args[0], ...args.slice(1)) : defaultValue
@@ -206,4 +304,28 @@ const getNextActiveElement = <T>(list: T[], activeElement: T, shouldGetNext: boo
   return list[Math.max(0, Math.min(index, listLength - 1))]
 }
 
-export { execute, executeAfterTransition, findShadowRoot, getElement, getNextActiveElement, getTransitionDurationFromElement, getUID, isDisabled, isElement, isRTL, isVisible, noop, parseSelector, reflow, triggerTransitionEnd, toType }
+export {
+  defineJQueryPlugin,
+  execute,
+  executeAfterTransition,
+  findShadowRoot,
+  getElement,
+  getFocusReturnTarget,
+  getjQuery,
+  getNextActiveElement,
+  getTransitionDurationFromElement,
+  getUID,
+  isDisabled,
+  isElement,
+  isRTL,
+  isVisible,
+  noop,
+  onDOMContentLoaded,
+  parseSelector,
+  reflow,
+  resolved,
+  restoreFocus,
+  settle,
+  triggerTransitionEnd,
+  toType,
+}

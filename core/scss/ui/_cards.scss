@@ -1,10 +1,11 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
 
 @property --card-gradient-direction {
   syntax: '<angle>';
-  inherits: true;
+  inherits: false;
   initial-value: 180deg;
 }
 
@@ -24,6 +25,12 @@
   @include media-print() {
     border: none;
     box-shadow: none;
+  }
+
+  &.card-print-keep {
+    @include media-print() {
+      break-inside: avoid;
+    }
   }
 
   @at-root a#{&} {
@@ -73,7 +80,7 @@
   overflow: hidden;
   pointer-events: none;
   border-start-end-radius: $border-radius;
-  opacity: $card-stamp-opacity;
+  opacity: var(--card-stamp-opacity);
 }
 
 .card-stamp-lg {
@@ -92,7 +99,9 @@
   font-size: calc(var(--stamp-size) * 0.75);
   color: var(--card-bg, var(--bg-surface));
   background: var(--secondary);
-  transform: rotate(10deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(10deg));
   @include border-radius(var(--border-radius-pill));
 
   .icon {
@@ -142,7 +151,7 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: $card-spacer-y $card-spacer-x;
+  padding: var(--card-spacer-y) var(--card-spacer-x);
   font-weight: var(--font-weight-medium);
   color: inherit;
   text-align: center;
@@ -151,7 +160,7 @@
 
   &:hover {
     text-decoration: none;
-    background: $active-bg;
+    background: var(--active-bg);
   }
 
   & + & {
@@ -159,9 +168,7 @@
   }
 }
 
-/**
-Stacked card
- */
+// Stacked card
 .card-stacked {
   --card-stacked-offset: #{$card-stacked-offset};
   position: relative;
@@ -181,8 +188,8 @@ Stacked card
 
 .card-cover {
   position: relative;
-  padding: $card-spacer-y $card-spacer-x;
-  background: #666 no-repeat center/cover;
+  padding: var(--card-spacer-y) var(--card-spacer-x);
+  background: var(--gray-600) no-repeat center/cover;
 
   &::before {
     position: absolute;
@@ -191,7 +198,7 @@ Stacked card
     top: 0;
     bottom: 0;
     content: '';
-    background: rgba($dark, 0.48);
+    background: color-transparent(var(--dark), 0.48);
   }
 
   &:first-child,
@@ -209,7 +216,8 @@ Stacked card
 .card-actions {
   --card-actions-gutter: #{$card-actions-gutter};
   padding-inline-start: var(--card-actions-gutter);
-  margin: calc(-1 * var(--card-actions-gutter)) calc(-1 * var(--card-actions-gutter)) calc(-1 * var(--card-actions-gutter)) auto;
+  margin-block: calc(-1 * var(--card-actions-gutter));
+  margin-inline: auto calc(-1 * var(--card-actions-gutter));
 
   a {
     text-decoration: none;
@@ -223,13 +231,19 @@ Stacked card
   color: inherit;
   background-color: var(--card-header-bg, var(--card-cap-bg));
 
+  // A card may be taller than a page, so the card itself is allowed to split.
+  // Only the header is kept together with the content that follows it.
+  @include media-print() {
+    break-after: avoid;
+  }
+
   &:first-child {
     @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
   }
 }
 
 .card-header-light {
-  background: var(--bg-surface-tertiary);
+  background: var(--fill-quaternary);
   border-bottom-color: transparent;
 }
 
@@ -237,8 +251,13 @@ Stacked card
   flex: 1;
   padding: calc(var(--card-cap-padding-y) * 0.5) calc(var(--card-cap-padding-x) * 0.5) 0;
   margin: calc(var(--card-cap-padding-y) * -1) calc(var(--card-cap-padding-x) * -1);
-  background: $card-header-tabs-bg;
+  background: var(--card-header-tabs-bg);
   @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+}
+
+// Tabs inside a card sit on the card background, not on the page background
+.card .nav-tabs {
+  --nav-tabs-link-active-bg: var(--card-bg);
 }
 
 .card-header-pills {
@@ -251,12 +270,14 @@ Stacked card
 // Card rotate
 .card-rotate-left,
 .card-rotate-start {
-  transform: rotate(-1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-1.5deg));
 }
 
 .card-rotate-right,
 .card-rotate-end {
-  transform: rotate(1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 // Card link
@@ -266,13 +287,15 @@ Stacked card
   &:hover {
     color: inherit;
     text-decoration: none;
-    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
 .card-link-rotate:hover {
   opacity: 1;
-  transform: rotate(1.5deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 .card-link-pop:hover {
@@ -313,6 +336,25 @@ Stacked card
   }
 }
 
+// `.card >` outranks the fallback above and ui/_progress.scss's later `.progress { position: relative; }`.
+.card > .card-progress {
+  --card-progress-offset: calc(-1 * var(--card-border-width));
+  position: absolute;
+  inset: var(--card-progress-offset);
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  @include border-radius(var(--card-border-radius));
+
+  &:last-child {
+    mask-image: linear-gradient(to top, #000 var(--card-progress-height), transparent var(--card-progress-height));
+  }
+
+  &:first-child {
+    mask-image: linear-gradient(to bottom, #000 var(--card-progress-height), transparent var(--card-progress-height));
+  }
+}
+
 .card-meta {
   color: var(--secondary);
 }
@@ -338,8 +380,8 @@ Stacked card
 
 .card-subtitle {
   --card-subtitle-margin-start: #{$card-subtitle-margin-start};
-  margin-bottom: $card-title-spacer-y;
-  font-weight: 400;
+  margin-bottom: var(--card-title-spacer-y);
+  font-weight: var(--font-weight-normal);
   color: var(--secondary);
 
   .card-header & {
@@ -347,7 +389,8 @@ Stacked card
   }
 
   .card-title & {
-    margin: 0 0 0 var(--card-subtitle-margin-start);
+    margin-block: 0;
+    margin-inline: var(--card-subtitle-margin-start) 0;
     font-size: $h4-font-size;
   }
 }
@@ -394,16 +437,43 @@ Stacked card
 
 .card-body-scrollable {
   overflow: auto;
+
+  &:focus-visible {
+    --focus-ring-offset: -2px;
+    @include focus-ring(true);
+  }
 }
 
-/**
-Card optinos
- */
+// Card fullscreen
+.card-fullscreen {
+  --card-fullscreen-zindex: #{$card-fullscreen-zindex};
+  --card-border-radius: 0;
+  --card-inner-border-radius: 0;
+  position: fixed;
+  inset: 0;
+  z-index: var(--card-fullscreen-zindex);
+  margin: 0;
+
+  > .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+.card-fullscreen-open {
+  overflow: hidden;
+}
+
+[aria-pressed='true'] > .card-fullscreen-icon-expand,
+:not([aria-pressed='true']) > .card-fullscreen-icon-collapse {
+  display: none;
+}
+
+// Card optinos
 .card-options {
   --card-options-top: #{$card-options-top};
   --card-options-inset: #{$card-options-inset};
-  inset-inline-end: var(--card-options-inset);
-  top: var(--card-options-top);
   display: flex;
   margin-inline-start: auto;
 }
@@ -417,55 +487,51 @@ Card optinos
   color: var(--secondary);
 }
 
-/**
-Card status
- */
-.card-status-top {
+// Card status
+.card-status-top,
+.card-status-start,
+.card-status-bottom {
+  --card-status-size: #{$card-status-size};
+  --card-status-offset: #{$card-status-offset};
   position: absolute;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
-  top: 0;
-  height: $card-status-size;
-  @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+  inset: var(--card-status-offset);
+  pointer-events: none;
+  @include border-radius(var(--card-border-radius));
+}
+
+.card-status-top {
+  mask-image: linear-gradient(to bottom, #000 var(--card-status-size), transparent var(--card-status-size));
 }
 
 .card-status-start {
-  position: absolute;
-  inset-inline-end: auto;
-  bottom: 0;
-  width: $card-status-size;
-  height: 100%;
-  @include border-radius(var(--card-border-radius) 0 0 var(--card-border-radius));
+  mask-image: linear-gradient(to right, #000 var(--card-status-size), transparent var(--card-status-size));
+
+  [dir='rtl'] & {
+    mask-image: linear-gradient(to left, #000 var(--card-status-size), transparent var(--card-status-size));
+  }
 }
 
 .card-status-bottom {
-  position: absolute;
-  top: initial;
-  bottom: 0;
-  width: 100%;
-  height: $card-status-size;
-  @include border-radius(0 0 var(--card-border-radius) var(--card-border-radius));
+  mask-image: linear-gradient(to top, #000 var(--card-status-size), transparent var(--card-status-size));
 }
 
-/**
-Card table
- */
+// Card table
 .card-table {
+  --card-table-top-radius: 0;
+  --card-table-bottom-radius: 0;
   margin-bottom: 0 !important;
 
   tr {
     td,
     th {
       &:first-child {
-        padding-inline-start: $card-spacer-x;
+        padding-inline-start: var(--card-spacer-x, #{$card-spacer-x});
         border-inline-start: 0;
-        border-start-start-radius: var(--card-border-radius);
       }
 
       &:last-child {
-        padding-inline-end: $card-spacer-x;
+        padding-inline-end: var(--card-spacer-x, #{$card-spacer-x});
         border-inline-end: 0;
-        border-start-end-radius: var(--card-border-radius);
       }
     }
   }
@@ -473,14 +539,26 @@ Card table
   thead,
   tbody,
   tfoot {
+    &:first-child {
+      tr:first-child {
+        > *:first-child {
+          border-start-start-radius: var(--card-table-top-radius);
+        }
+
+        > *:last-child {
+          border-start-end-radius: var(--card-table-top-radius);
+        }
+      }
+    }
+
     &:last-child {
       tr:last-child {
         > *:last-child {
-          border-end-end-radius: calc(var(--card-border-radius) - var(--card-border-width));
+          border-end-end-radius: var(--card-table-bottom-radius);
         }
 
         > *:first-child {
-          border-end-start-radius: calc(var(--card-border-radius) - var(--card-border-width));
+          border-end-start-radius: var(--card-table-bottom-radius);
         }
       }
     }
@@ -501,28 +579,37 @@ Card table
     }
   }
 
-  tbody {
-    tr {
-      &:last-child {
-        // stylelint-disable-next-line selector-max-type
-        td {
-          border-bottom: 0;
-        }
-      }
-    }
+  // The card's own border closes the table, so the last row of the table loses
+  // its bottom rule. Bootstrap draws that rule on the cells, not on the row, and
+  // it only goes when the row is the last one in the table: a `tbody` followed by
+  // a `tfoot` keeps the rule between the items and the totals. `.card-table` can
+  // also sit on a wrapper (`.card-table.table-responsive`) around the `.table`,
+  // which needs one more step to reach the row.
+  // stylelint-disable selector-max-compound-selectors
+  > :last-child > tr:last-child > *,
+  > .table > :last-child > tr:last-child > * {
+    border-bottom: 0;
   }
-
-  tfoot {
-    tr {
-      &:last-child {
-        border-bottom: 0;
-      }
-    }
-  }
+  // stylelint-enable selector-max-compound-selectors
 
   .card-body + & {
-    border-top: var(--border-width) var(--border-style) var(--table-border-color);
+    border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
   }
+}
+
+$card-table-responsive: ();
+@each $breakpoint in map.keys($grid-breakpoints) {
+  $card-table-responsive: list.append($card-table-responsive, '.table-responsive#{breakpoint-infix($breakpoint)}', comma);
+}
+
+.card > .card-table:first-child,
+.card > :is(#{$card-table-responsive}):first-child > .card-table {
+  --card-table-top-radius: var(--card-border-radius);
+}
+
+.card > .card-table:last-child,
+.card > :is(#{$card-table-responsive}):last-child > .card-table {
+  --card-table-bottom-radius: calc(var(--card-border-radius) - var(--card-border-width));
 }
 
 /*
@@ -530,6 +617,17 @@ Card code
  */
 .card-code {
   padding: 0;
+  overflow: hidden;
+
+  // The code block is a filled box, so it follows the card's corners: rounded at
+  // the card's top or bottom edge, square when another section sits next to it.
+  &:first-child {
+    @include border-top-radius(var(--card-border-radius));
+  }
+
+  &:last-child {
+    @include border-bottom-radius(var(--card-border-radius));
+  }
 
   .highlight {
     margin: 0;
@@ -539,6 +637,7 @@ Card code
   pre {
     margin: 0 !important;
     border: 0 !important;
+    @include border-radius(0);
   }
 }
 
@@ -552,14 +651,12 @@ Card chart
   height: var(--card-avatar-height);
 }
 
-/**
-Card avatar
- */
+// Card avatar
 .card-avatar {
   --card-avatar-ring-width: #{$card-avatar-ring-width};
   margin-inline-start: auto;
   margin-inline-end: auto;
-  margin-top: calc(-1 * calc(var(--avatar-size) * 0.5));
+  margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
   box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
 }
 
@@ -572,8 +669,8 @@ Card list group
   }
 
   .list-group-item {
-    padding-inline-start: $card-spacer-x;
-    padding-inline-end: $card-spacer-x;
+    padding-inline-start: var(--card-spacer-x);
+    padding-inline-end: var(--card-spacer-x);
     border-inline-start: 0;
     border-inline-end: 0;
     border-radius: 0;
@@ -607,7 +704,7 @@ Card list group
       }
 
       &.active {
-        color: $headings-color;
+        color: var(--heading-color, var(--emphasis-color));
         background: var(--card-bg, var(--bg-surface));
         border-bottom-color: transparent;
       }
@@ -677,30 +774,28 @@ Card list group
   }
 }
 
-/**
-Card note
-*/
+// Card note
 .card-note {
-  --card-bg: #fff7dd;
-  --card-border-color: #fff1c9;
+  --card-bg: #{mix-color-css(var(--yellow), var(--bg-surface), 12%)};
+  --card-border-color: #{mix-color-css(var(--yellow), var(--bg-surface), 20%)};
 }
 
-/**
-Card gradient
-*/
+// Card gradient
 // Split out so scss/tests/_cards.test.scss can assert on it directly — a bare
 // top-level ruleset like .card-gradient can't be @include-d or otherwise
 // referenced in isolation by sass-true.
 @mixin card-gradient-background {
   background:
-    radial-gradient(ellipse at center, var(--card-bg) 0%, color-mix(in sRGB, var(--card-bg) 0%, transparent) 80%) border-box,
-    linear-gradient(var(--card-gradient-direction), color-mix(in sRGB, var(--card-bg) var(--card-gradient-opacity), transparent) 0%, var(--card-bg) 40%) border-box,
+    radial-gradient(ellipse at center, var(--card-bg) 0%, color-transparent(var(--card-bg), 0) 80%) border-box,
+    linear-gradient(var(--card-gradient-direction), color-transparent(var(--card-bg), var(--card-gradient-opacity)) 0%, var(--card-bg) 40%) border-box,
     linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) border-box;
 }
 
 .card-gradient {
+  // scss-docs-start card-gradient-css-vars
   --card-gradient-direction: 180deg;
   --card-gradient-opacity: 86%;
+  // scss-docs-end card-gradient-css-vars
   --card-gradient: var(--primary), var(--primary);
 
   @include card-gradient-background();
@@ -750,6 +845,11 @@ Card gradient
 
 .card-gradient-animated {
   animation: gradient-animation 15s linear infinite;
+}
+
+.card-gradient-animated-hover:hover,
+.card-gradient-animated-hover:focus-visible {
+  animation: gradient-animation 6s linear infinite;
 }
 
 .card-gradient-bottom {

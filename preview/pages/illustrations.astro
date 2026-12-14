@@ -1,4 +1,5 @@
 ---
+import { illustrationSvg } from '@shared/lib/svg'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Icon from '@ui/Icon.astro'
 import CardStamp from '@ui/CardStamp.astro'
@@ -9,21 +10,23 @@ import CaptureScript from '@shared/components/CaptureScript.astro'
 import freeIllustrations from '@data/free-illustrations.json'
 import illustrationsList from '@data/illustrations.json'
 import siteData from '@data/site.json'
+import { requireIndex } from '@shared/lib/array'
+import PageTitle from '@ui/PageTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
 
 const autodark = (freeIllustrations as { autodark: Record<string, string> }).autodark
 const autodarkEntries = Object.entries(autodark)
 
-// Last autodark entry (loop overwrites each pass).
-const firstIllustration = autodarkEntries.length ? autodarkEntries[autodarkEntries.length - 1][1] : ''
+const firstIllustration = autodarkEntries.length ? requireIndex(autodarkEntries, autodarkEntries.length - 1)[1] : ''
 
-const withClass = (svg: string) => svg.replaceAll('<svg ', '<svg class="w-100 h-auto" ')
+const withClass = (svg: string) => illustrationSvg(svg, { classes: 'w-100 h-auto' })
 
 const colors = siteData.colors as Record<string, { hex: string; class: string; prop: string }>
 const skinColors = siteData.skinColors as Record<string, { hex: string; class: string }>
 const colorEntries = Object.values(colors)
 const skinEntries = Object.values(skinColors)
 
-const skinFirst = skinEntries[0]
+const skinFirst = requireIndex(skinEntries, 0)
 const buyLink = (siteData.illustrations as { buy_link: string }).buy_link
 
 const moreCount = illustrationsList.length - 4
@@ -31,11 +34,13 @@ const moreCount = illustrationsList.length - 4
 const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) => [key, { svg: withClass(svg) }]))
 ---
 
-<DefaultLayout title="SVG Illustrations" pageHeader="SVG Illustrations" pageMenu="addons.illustrations">
+<DefaultLayout title="SVG Illustrations" cssPlugins={['marketing']}>
+  <DocsLink slot="page-header-actions" path="/illustrations" />
+
   <div class="mb-7" style={`--tblr-illustrations-primary: var(--tblr-color-primary); --tblr-illustrations-skin: ${skinFirst.hex};`} id="current-illustration-style">
     <div class="row row-cards">
       <div class="col-12">
-        <div class="row row-cards row-deck g-4">
+        <div class="row row-cards row-deck">
           <div class="col-md-7">
             <Card>
               <CardBody class="d-flex align-items-center">
@@ -63,44 +68,32 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
                             <span class="form-colorinput-color bg-inverted"></span>
                           </label>
                         </div>
-                        {
-                          colorEntries.map((color) => (
-                            <div class="col-auto">
-                              <label class="form-colorinput">
-                                <input name="color" type="radio" value={color.hex} class="form-colorinput-input js-select-color" />
-                                <span class={`form-colorinput-color bg-${color.class}`} />
-                              </label>
-                            </div>
-                          ))
-                        }
+                        {colorEntries.map((color) => <div class="col-auto">
+                          <label class="form-colorinput">
+                            <input name="color" type="radio" value={color.hex} class="form-colorinput-input js-select-color" />
+                            <span class={`form-colorinput-color bg-${color.class}`} />
+                          </label>
+                        </div>)}
                       </div>
 
                       <div class="form-label mt-4">Skin color</div>
                       <div class="row g-2">
-                        {
-                          skinEntries.map((color, i) => (
-                            <div class="col-auto">
-                              <label class="form-colorinput">
-                                <input name="skin-color" type="radio" value={color.hex} class="form-colorinput-input js-select-skin-color" checked={i === 0} />
-                                <span class="form-colorinput-color" style={`background-color: ${color.hex}`} />
-                              </label>
-                            </div>
-                          ))
-                        }
+                        {skinEntries.map((color, i) => <div class="col-auto">
+                          <label class="form-colorinput">
+                            <input name="skin-color" type="radio" value={color.hex} class="form-colorinput-input js-select-skin-color" checked={i === 0} />
+                            <span class="form-colorinput-color" style={`background-color: ${color.hex}`} />
+                          </label>
+                        </div>)}
                       </div>
 
                       <div class="form-label mt-4">Select SVG illustration</div>
                       <div class="row">
-                        {
-                          autodarkEntries.map(([key, svg], i) => (
-                            <div class="col-3">
-                              <label class="form-imagecheck mb-2">
-                                <input name="form-imagecheck" type="radio" value={key} class="form-imagecheck-input js-select-illustration" checked={i === autodarkEntries.length - 1} />
-                                <span class="form-imagecheck-figure" set:html={withClass(svg)} />
-                              </label>
-                            </div>
-                          ))
-                        }
+                        {autodarkEntries.map(([key, svg], i) => <div class="col-3">
+                          <label class="form-imagecheck mb-2">
+                            <input name="form-imagecheck" type="radio" value={key} class="form-imagecheck-input js-select-illustration" checked={i === autodarkEntries.length - 1} />
+                            <span class="form-imagecheck-figure" set:html={withClass(svg)} />
+                          </label>
+                        </div>)}
                       </div>
                     </div>
                   </CardBody>
@@ -113,9 +106,7 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
     </div>
   </div>
 
-  <h2 class="page-title my-5">
-    {moreCount} more SVG Illustrations
-  </h2>
+  <PageTitle as="h2" class="my-5"> {moreCount} more SVG Illustrations </PageTitle>
 
   <div class="row row-cards">
     <div class="col-lg-4">
@@ -139,20 +130,16 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
     </div>
     <div class="col-lg-8">
       <div class="row row-cards">
-        {
-          illustrationsList.map((illustration) => (
-            <div class="col-6 col-md-3">
-              <Card>
-                <CardBody>
-                  <a href={buyLink} target="_blank">
-                    <img src={`./static/illustrations/light/${illustration}.png`} alt={illustration} class="img-light" />
-                    <img src={`./static/illustrations/dark/${illustration}.png`} alt={illustration} class="img-dark" />
-                  </a>
-                </CardBody>
-              </Card>
-            </div>
-          ))
-        }
+        {illustrationsList.map((illustration) => <div class="col-6 col-md-3">
+          <Card>
+            <CardBody>
+              <a href={buyLink} target="_blank">
+                <img src={`./static/illustrations/light/${illustration}.png`} alt={illustration} class="img-light" />
+                <img src={`./static/illustrations/dark/${illustration}.png`} alt={illustration} class="img-dark" />
+              </a>
+            </CardBody>
+          </Card>
+        </div>)}
       </div>
     </div>
   </div>

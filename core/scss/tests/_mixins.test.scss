@@ -4,7 +4,7 @@
 // chain (all relative to that file, so no extra load paths are needed), which
 // means the assertions run against real values — the real `$h5-font-size`,
 // etc. — instead of fixtures. Custom properties are expected unprefixed: the
-// `--tblr-` prefix is added later, by the css pipeline (.build/css-var-prefix.ts).
+// `--tblr-` prefix is added later, by the css pipeline (.build/stylesheet-pipeline.ts).
 
 @use '../mixins/mixins' as *;
 
@@ -42,6 +42,26 @@
           font-weight: var(--font-weight-medium);
           text-transform: uppercase;
           letter-spacing: 0.04em;
+        }
+      }
+    }
+  }
+}
+
+@include describe('text-truncate-lines mixin') {
+  @include it('clamps the text to the given number of lines') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include text-truncate-lines(3);
+        }
+      }
+      @include expect() {
+        .t {
+          display: -webkit-box;
+          overflow: hidden;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 3;
         }
       }
     }
@@ -104,7 +124,7 @@
 }
 
 @include describe('focus-ring mixin') {
-  @include it('outputs the ring without a border by default') {
+  @include it('outputs the `--focus-ring` outline by default') {
     @include assert() {
       @include output() {
         .t {
@@ -113,29 +133,38 @@
       }
       @include expect() {
         .t {
-          outline: 0;
-          box-shadow:
-            0 0 0 2px var(--primary),
-            0 0 0 0.25rem color-mix(in srgb, var(--primary) 25%, transparent);
+          outline: var(--focus-ring, var(--focus-ring-width) solid var(--focus-ring-color));
         }
       }
     }
   }
 
-  @include it('adds a border colour when requested') {
+  @include it('adds the offset when requested') {
     @include assert() {
       @include output() {
         .t {
-          @include focus-ring($show-border: true);
+          @include focus-ring(true);
         }
       }
       @include expect() {
         .t {
-          outline: 0;
-          box-shadow:
-            0 0 0 2px var(--primary),
-            0 0 0 0.25rem color-mix(in srgb, var(--primary) 25%, transparent);
-          border-color: color-mix(in srgb, var(--primary) 25%, transparent);
+          outline: var(--focus-ring, var(--focus-ring-width) solid var(--focus-ring-color));
+          outline-offset: var(--focus-ring-offset);
+        }
+      }
+    }
+  }
+
+  @include it('takes a custom colour') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include focus-ring($color: red);
+        }
+      }
+      @include expect() {
+        .t {
+          outline: var(--focus-ring-width) solid red;
         }
       }
     }
@@ -176,28 +205,27 @@
       }
       @include expect() {
         .scroll {
-          scrollbar-color: color-mix(in srgb, var(--scrollbar-color, var(--body-color)) 20%, transparent) transparent;
+          scrollbar-color: color-mix(in oklab, var(--scrollbar-color, var(--body-color)) 20%, transparent) transparent;
         }
         .scroll::-webkit-scrollbar {
           width: 1rem;
           height: 1rem;
-          transition: background 0.3s;
         }
-        @media (prefers-reduced-motion: reduce) {
+        @media (prefers-reduced-motion: no-preference) {
           .scroll::-webkit-scrollbar {
-            transition: none;
+            transition: background 0.3s;
           }
         }
         .scroll::-webkit-scrollbar-thumb {
           border-radius: 1rem;
           border: 5px solid transparent;
-          box-shadow: inset 0 0 0 1rem color-mix(in srgb, var(--scrollbar-color, var(--body-color)) 20%, transparent);
+          box-shadow: inset 0 0 0 1rem color-mix(in oklab, var(--scrollbar-color, var(--body-color)) 20%, transparent);
         }
         .scroll::-webkit-scrollbar-track {
           background: transparent;
         }
         .scroll:hover::-webkit-scrollbar-thumb {
-          box-shadow: inset 0 0 0 1rem color-mix(in srgb, var(--scrollbar-color, var(--body-color)) 40%, transparent);
+          box-shadow: inset 0 0 0 1rem color-mix(in oklab, var(--scrollbar-color, var(--body-color)) 40%, transparent);
         }
         .scroll::-webkit-scrollbar-corner {
           background: transparent;

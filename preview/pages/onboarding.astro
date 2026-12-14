@@ -1,11 +1,11 @@
 ---
-// NOTE: `current=2` passed to ProgressSteps is a no-op (reads `active`, not `current`) — only step 1 is active.
 import BaseLayout from '@shared/layouts/BaseLayout.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
 import ProgressSteps from '@ui/ProgressSteps.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import PageTitle from '@ui/PageTitle.astro'
 ---
 
 <BaseLayout title="Onboarding">
@@ -13,7 +13,7 @@ import FormGroup from '@ui/FormGroup.astro'
     <div class="container">
       <div class="row w-100 align-items-center">
         <div class="col me-auto">
-          <Logo class="logo-gray" />
+          <Logo gray />
         </div>
         <div class="col-2">
           <ProgressSteps count={5} />
@@ -28,7 +28,7 @@ import FormGroup from '@ui/FormGroup.astro'
   <main class="py-5" id="content">
     <div class="container container-tight">
       <div class="page-header">
-        <h1 class="page-title">Let's set up your account</h1>
+        <PageTitle>Let's set up your account</PageTitle>
       </div>
       <div class="card mt-5">
         <div class="card-body space-y-4">
@@ -49,7 +49,7 @@ import FormGroup from '@ui/FormGroup.astro'
             </select>
           </FormGroup>
           <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label float-none mb-0" style="font-size: inherit;">Team size</legend>
+            <legend class="form-label">Team size</legend>
             <div class="form-selectgroup">
               <label class="form-selectgroup-item">
                 <input type="radio" name="team-size" value="1" class="form-selectgroup-input" checked />
@@ -70,26 +70,26 @@ import FormGroup from '@ui/FormGroup.astro'
             </div>
           </fieldset>
           <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label float-none mb-0" style="font-size: inherit;">What are you planning to use this for?</legend>
+            <legend class="form-label">What are you planning to use this for?</legend>
             <div class="form-check">
-              <input class="form-check-input" type="radio" value="personal" id="use-personal" checked />
+              <input class="form-check-input" type="radio" name="use-for" value="personal" id="use-personal" checked />
               <label class="form-check-label" for="use-personal"> Personal projects </label>
             </div>
             <div class="form-check">
-              <input class="form-check-input" type="radio" value="business" id="use-business" />
+              <input class="form-check-input" type="radio" name="use-for" value="business" id="use-business" />
               <label class="form-check-label" for="use-business"> Business applications </label>
             </div>
             <div class="form-check">
-              <input class="form-check-input" type="radio" value="client" id="use-client" />
+              <input class="form-check-input" type="radio" name="use-for" value="client" id="use-client" />
               <label class="form-check-label" for="use-client"> Client work </label>
             </div>
             <div class="form-check">
-              <input class="form-check-input" type="radio" value="learning" id="use-learning" />
+              <input class="form-check-input" type="radio" name="use-for" value="learning" id="use-learning" />
               <label class="form-check-label" for="use-learning"> Learning and experimentation </label>
             </div>
           </fieldset>
           <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label float-none mb-0" style="font-size: inherit;">How did you hear about us?</legend>
+            <legend class="form-label">How did you hear about us?</legend>
             <div class="form-check">
               <input class="form-check-input" type="checkbox" name="referral" value="search" id="ref-search" />
               <label class="form-check-label" for="ref-search"> Search engine </label>

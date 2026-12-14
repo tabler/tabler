@@ -20,10 +20,10 @@ node_modules/
 /svg-tmp/
 /components/
 /percy.sh
-/preview/pages/playground.html
+/preview/pages/playground.astro
 /preview/pages/screenshot.html
 /preview/pages/screenshot-*.html
-/preview/pages/playground-*.html
+/preview/pages/playground-*.astro
 /preview/pages/features.html
 
 .pnp.loader.mjs
@@ -34,11 +34,10 @@ node_modules/
 .turbo
 package-lock.json
 
-demo/
 dist/
 packages-zip/
 .env
-sri.json
+.env*.local
 
 # TypeScript
 *.tsbuildinfo
@@ -50,6 +49,10 @@ sri.json
 # Test coverage
 coverage/
 __screenshots__/
+.vitest-attachments/
 __pycache__/
 .claude/launch.json
 .claude/settings.local.json
+
+# The Claude scripts install their pinned SDK with npm ci.
+!.github/scripts/claude/package-lock.json

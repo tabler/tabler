@@ -1,0 +1,205 @@
+---
+title: Range slider
+icon: adjustments-horizontal
+description: Let users pick a value or a range with native range inputs, with a filled track, tooltips, ticks and a value output.
+summary: A slider for picking a value or a range by dragging one or two handles, built on native range inputs.
+added-in: '1.9.0'
+related: [/ui/forms/elements, /ui/forms/number-input]
+source: core/scss/ui/forms/_range-slider.scss
+css-vars: range-slider
+classnames:
+  component:
+    - class: range-slider
+      desc: The box around one or more .form-range inputs; rendered by the plugin around a bare input
+    - class: range-slider-tooltip
+      desc: The value above a handle; rendered by the plugin with the tooltip option
+    - class: range-slider-ticks
+      desc: The row of ticks under the track; rendered by the plugin with the ticks option or a datalist
+    - class: range-slider-tick
+      desc: One tick and its label
+  state:
+    - class: show
+      desc: Keeps a tooltip visible; set when the tooltip option is always
+---
+
+import Example from '@components/Example.astro'
+import CodeDocs from '@components/CodeDocs.astro'
+
+## Overview
+
+A range slider lets users pick a value by dragging a handle instead of typing it. Use it when the exact number matters less than the rough position, for example a price range or a volume level.
+
+The slider is built on the native `<input type="range" class="form-range">`. The inputs stay the fields a form submits, and they keep the browser's keyboard and screen reader support. The plugin fills the track, keeps two handles from crossing, and adds the optional tooltips, ticks and value output.
+
+<Example column>
+  <input type="range" class="form-range" min="0" max="100" step="10" value="40" aria-label="Volume" data-bs-toggle="range-slider" />
+</Example>
+
+## Usage
+
+The sections below cover a single value, a range with two handles, tooltips, ticks, showing the value as text, and colours.
+
+### Single value
+
+Add `data-bs-toggle="range-slider"` to a range input. The plugin wraps it in a `.range-slider` box and fills the track up to the handle. The bounds come from the input's own `min`, `max` and `step` attributes.
+
+```html
+<input type="range" class="form-range" min="0" max="100" step="10" value="40" aria-label="Volume" data-bs-toggle="range-slider" />
+```
+
+Without the plugin, a `.form-range` input is a plain slider with no fill.
+
+### Two handles
+
+Put two range inputs in a `.range-slider` box and add `data-bs-toggle="range-slider"` to the box. The inputs are stacked on one track, the fill sits between them, and the lower handle cannot move past the upper one. Give each input its own `name` to submit both values.
+
+<Example column>
+  <div class="range-slider" data-bs-toggle="range-slider">
+    <input type="range" class="form-range" name="price-min" min="0" max="1000" step="50" value="200" aria-label="Minimum price" />
+    <input type="range" class="form-range" name="price-max" min="0" max="1000" step="50" value="700" aria-label="Maximum price" />
+  </div>
+</Example>
+
+A click on the track between or beside the handles moves the nearest handle there, and keeps moving it while the pointer is held down.
+
+### Tooltip
+
+Set `data-bs-tooltip="true"` to show the value above a handle while it is dragged or has keyboard focus. With `data-bs-tooltip="always"` the tooltip stays visible, and the box gets a top margin so the tooltip has room.
+
+<Example column>
+  <div class="range-slider" data-bs-toggle="range-slider" data-bs-tooltip="always" data-bs-prefix="$">
+    <input type="range" class="form-range" min="0" max="1000" step="50" value="250" aria-label="Minimum price" />
+    <input type="range" class="form-range" min="0" max="1000" step="50" value="750" aria-label="Maximum price" />
+  </div>
+</Example>
+
+### Ticks
+
+Set `data-bs-ticks` to the distance between two ticks. Every tick is labelled with its value; set `data-bs-tick-labels="false"` to show the marks only.
+
+<Example column>
+  <input type="range" class="form-range" min="0" max="100" step="5" value="35" aria-label="Opacity" data-bs-toggle="range-slider" data-bs-ticks="25" data-bs-suffix="%" />
+</Example>
+
+For ticks at chosen values, point the input at a `<datalist>` with `list`. An option's `label` is used as the tick label.
+
+<Example column>
+  <input type="range" class="form-range" min="1" max="5" step="1" value="3" list="range-sizes" aria-label="Size" data-bs-toggle="range-slider" />
+  <datalist id="range-sizes">
+    <option value="1" label="XS"></option>
+    <option value="2" label="S"></option>
+    <option value="3" label="M"></option>
+    <option value="4" label="L"></option>
+    <option value="5" label="XL"></option>
+  </datalist>
+</Example>
+
+### Value as text
+
+Set `data-bs-output` to a selector, and the plugin writes the current value into that element. A range is written as both values joined with `separator`. `prefix` and `suffix` are added around every value, in the output, the tooltips, the tick labels and the `aria-valuetext` of each input.
+
+<Example column>
+  <div>
+    <div class="d-flex justify-content-between mb-2">
+      <span class="form-label mb-0">Price</span>
+      <span class="text-secondary" id="range-price-output"></span>
+    </div>
+    <div class="range-slider" data-bs-toggle="range-slider" data-bs-output="#range-price-output" data-bs-prefix="$">
+      <input type="range" class="form-range" min="0" max="1000" step="50" value="200" aria-label="Minimum price" />
+      <input type="range" class="form-range" min="0" max="1000" step="50" value="700" aria-label="Maximum price" />
+    </div>
+  </div>
+</Example>
+
+For other formats, pass a `format` function when you create the slider from JavaScript:
+
+```javascript
+const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+
+tabler.RangeSlider.getOrCreateInstance(document.querySelector('#price'), {
+  format: (value) => formatter.format(value),
+})
+```
+
+### Colour
+
+The handles and the fill take `--tblr-range-slider-thumb-bg` from the `.range-slider` box.
+
+<Example column>
+  <div class="range-slider" data-bs-toggle="range-slider" style="--tblr-range-slider-thumb-bg: var(--tblr-green)">
+    <input type="range" class="form-range" min="0" max="100" step="10" value="60" aria-label="Progress" />
+  </div>
+</Example>
+
+## Options
+
+Options are read from `data-bs-*` attributes on the element that carries `data-bs-toggle` (the `data-tblr-*` alias also works), or passed to the constructor.
+
+| Option       | Type              | Default | Description                                                                                               |
+| ------------ | ----------------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `tooltip`    | boolean or string | `false` | `true` shows the value above a handle while it is dragged or focused, `'always'` keeps it visible.        |
+| `ticks`      | number or null    | `null`  | Distance between two ticks, in values. When `null`, the ticks come from the input's `<datalist>`, if any. |
+| `tickLabels` | boolean           | `true`  | Prints the value under each tick.                                                                         |
+| `output`     | string or null    | `null`  | Selector of an element that shows the current value as text.                                              |
+| `prefix`     | string            | `''`    | Text before every value.                                                                                  |
+| `suffix`     | string            | `''`    | Text after every value.                                                                                   |
+| `separator`  | string            | `' – '` | Text between the two values of a range in the output.                                                     |
+| `format`     | function or null  | `null`  | Gets a number and returns the text for it. Replaces `prefix` and `suffix`. JavaScript only.               |
+
+## JavaScript
+
+Tabler creates a `RangeSlider` for every element matching `[data-bs-toggle="range-slider"]` (or `[data-tblr-toggle="range-slider"]`), a range input or a `.range-slider` box:
+
+<CodeDocs name="range-slider-init" file="core/js/src/range-slider.ts" />
+
+Create one manually, or get an existing instance:
+
+```javascript
+const el = document.querySelector('#price')
+const slider = tabler.RangeSlider.getOrCreateInstance(el, { tooltip: true })
+```
+
+The inputs fire the usual `input` and `change` events. On top of that, `update.bs.rangeSlider` fires on the element the plugin was created on whenever a value changes, with a number for one handle or an array for several:
+
+```javascript
+el.addEventListener('update.bs.rangeSlider', (event) => {
+  console.log(event.value)
+})
+```
+
+### Methods
+
+| Method            | Description                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `getValue()`      | Returns the value as a number, or an array of numbers for several handles.             |
+| `setValue(value)` | Sets the value, or the values from an array. Each handle stays between its neighbours. |
+| `dispose()`       | Removes the listeners, the rendered tooltips and ticks, and the instance.              |
+
+## Accessibility
+
+Each handle is a native range input, so screen readers announce its value and the arrow, Page Up, Page Down, Home and End keys work. What is left to you:
+
+- Give every input a name with `aria-label` or a `<label>`. With two handles, name them separately, "Minimum price" and "Maximum price", otherwise both read out the same.
+- Set `prefix`, `suffix` or `format` when the number alone is unclear. The plugin then sets `aria-valuetext`, so "$200" is read instead of "200".
+- Show the selected value as text next to the slider with `output`. A handle position alone is hard to read, and impossible to confirm without sight.
+- Keep a typed input as an alternative when the exact value matters. Dragging is imprecise for anyone with limited motor control.
+
+## Migration notes
+
+Earlier versions of Tabler styled the [noUiSlider](https://refreshless.com/nouislider/) plugin. Those styles stay in `tabler-vendors.css` until Tabler 2.0, so an existing noUiSlider keeps working. To move to the built-in slider, replace the empty `<div>` and the `noUiSlider.create()` call with range inputs:
+
+```html
+<!-- Before -->
+<div id="price"></div>
+<script>
+  noUiSlider.create(document.getElementById('price'), { start: [200, 700], connect: true, step: 50, range: { min: 0, max: 1000 } })
+</script>
+
+<!-- After -->
+<div class="range-slider" id="price" data-bs-toggle="range-slider">
+  <input type="range" class="form-range" min="0" max="1000" step="50" value="200" aria-label="Minimum price" />
+  <input type="range" class="form-range" min="0" max="1000" step="50" value="700" aria-label="Maximum price" />
+</div>
+```
+
+`slider.noUiSlider.on('update', …)` becomes a listener for `update.bs.rangeSlider`, and `slider.noUiSlider.set()` becomes `setValue()`.

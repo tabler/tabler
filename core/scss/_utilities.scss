@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 @use 'settings' as *;
 @use 'variables' as *;
@@ -21,6 +22,25 @@ $utilities-border-colors: map-loop(
   'border'
 ) !default;
 
+// `utils/_colors.scss` emits `.text-*`, `.bg-*` and `.border-*` for these colors
+// later in the file, with the same specificity, which always overrides the
+// utilities generated here. The API only keeps what that file does not
+// cover: the `--bg-opacity: 1` / `--border-opacity: 1` reset, which has to
+// stay ahead of the `.bg-opacity-*` / `.border-opacity-*` classes.
+$utilities-colors-overridden-text: map.keys($theme-colors);
+$utilities-colors-overridden: list.join(map.keys($theme-colors), ('white'), comma);
+
+// `(color: 1)` for every overridden color the given utility map generates.
+@function utilities-opacity-reset($utility-colors) {
+  $map: ();
+  @each $color in $utilities-colors-overridden {
+    @if map.has-key($utility-colors, $color) {
+      $map: map.merge($map, (#{$color}: 1));
+    }
+  }
+  @return $map;
+}
+
 // Utilities
 
 $utilities: () !default;
@@ -43,27 +63,27 @@ $utilities: map.merge(
     ),
     // Object Fit utilities
     'object-fit': (
-        responsive: true,
-        property: object-fit,
-        values: (
-          contain: contain,
-          cover: cover,
-          fill: fill,
-          scale: scale-down,
-          none: none,
-        ),
+      responsive: true,
+      property: object-fit,
+      values: (
+        contain: contain,
+        cover: cover,
+        fill: fill,
+        scale: scale-down,
+        none: none,
       ),
+    ),
     // Opacity utilities
     'opacity': (
-        property: opacity,
-        values: (
-          0: 0,
-          25: 0.25,
-          50: 0.5,
-          75: 0.75,
-          100: 1,
-        ),
+      property: opacity,
+      values: (
+        0: 0,
+        25: 0.25,
+        50: 0.5,
+        75: 0.75,
+        100: 1,
       ),
+    ),
     'overflow': (
       property: overflow,
       values: auto hidden visible scroll,
@@ -81,23 +101,45 @@ $utilities: map.merge(
       print: true,
       property: display,
       class: d,
-      values: inline inline-block block grid inline-grid table table-row table-cell flex inline-flex none,
+      values: inline inline-block block grid inline-grid table table-row table-cell flex inline-flex flow-root contents none,
     ),
     'shadow': (
       property: box-shadow,
       class: shadow,
       values: (
-        null: var(--box-shadow),
-        sm: var(--box-shadow-sm),
-        lg: var(--box-shadow-lg),
+        null: $box-shadow,
+        xs: $box-shadow-xs,
+        sm: $box-shadow-sm,
+        md: $box-shadow-md,
+        lg: $box-shadow-lg,
+        xl: $box-shadow-xl,
+        '2xl': $box-shadow-2xl,
         none: none,
+      ),
+    ),
+    'shadow-color': (
+      css-var: true,
+      css-variable-name: sc,
+      class: shadow,
+      values: $utilities-shadow-colors,
+    ),
+    'shadow-opacity': (
+      css-var: true,
+      css-variable-name: so,
+      class: shadow-opacity,
+      values: (
+        10: 0.2,
+        25: 0.5,
+        50: 1,
+        75: 1.5,
+        100: 2,
       ),
     ),
     'focus-ring': (
       css-var: true,
       css-variable-name: focus-ring-color,
       class: focus-ring,
-      values: map-loop($theme-colors-rgb, rgba-css-var, '$key', 'focus-ring'),
+      values: map-loop($theme-colors, rgba-css-var, '$key', 'focus-ring'),
     ),
     'position': (
       property: position,
@@ -125,8 +167,8 @@ $utilities: map.merge(
       property: transform,
       class: translate-middle,
       values: (
-        null: translate(calc(var(--dir) * -50%), -50%) #{'/*rtl:ignore*/'},
-        x: translateX(calc(var(--dir) * -50%)) #{'/*rtl:ignore*/'},
+        null: translate(dir-flip(-50%), -50%) #{'/*rtl:ignore*/'},
+        x: translateX(dir-flip(-50%)) #{'/*rtl:ignore*/'},
         y: translateY(-50%),
       ),
     ),
@@ -201,7 +243,13 @@ $utilities: map.merge(
       local-vars: (
         'border-opacity': 1,
       ),
-      values: $utilities-border-colors,
+      values: map.remove($utilities-border-colors, $utilities-colors-overridden...),
+    ),
+    'border-color-opacity': (
+      css-var: true,
+      css-variable-name: border-opacity,
+      class: border,
+      values: utilities-opacity-reset($utilities-border-colors),
     ),
     'subtle-border-color': (
       property: border-color,
@@ -236,6 +284,14 @@ $utilities: map.merge(
         100: 100%,
       ),
     ),
+    'min-width': (
+      property: min-width,
+      class: min-w,
+      values: (
+        0: 0,
+        100: 100%,
+      ),
+    ),
     'viewport-width': (
       property: width,
       class: vw,
@@ -250,6 +306,20 @@ $utilities: map.merge(
         100: 100vw,
       ),
     ),
+    'dynamic-viewport-width': (
+      property: width,
+      class: dvw,
+      values: (
+        100: 100dvw,
+      ),
+    ),
+    'min-dynamic-viewport-width': (
+      property: min-width,
+      class: min-dvw,
+      values: (
+        100: 100dvw,
+      ),
+    ),
     'height': (
       property: height,
       class: h,
@@ -259,6 +329,14 @@ $utilities: map.merge(
       property: max-height,
       class: mh,
       values: (
+        100: 100%,
+      ),
+    ),
+    'min-height': (
+      property: min-height,
+      class: min-h,
+      values: (
+        0: 0,
         100: 100%,
       ),
     ),
@@ -276,20 +354,42 @@ $utilities: map.merge(
         100: 100vh,
       ),
     ),
+    'dynamic-viewport-height': (
+      property: height,
+      class: dvh,
+      values: (
+        100: 100dvh,
+      ),
+    ),
+    'min-dynamic-viewport-height': (
+      property: min-height,
+      class: min-dvh,
+      values: (
+        100: 100dvh,
+      ),
+    ),
     'columns': (
       property: columns,
       class: columns,
       responsive: true,
       values: 2 3 4,
     ),
+    'container-type': (
+      property: container-type,
+      class: contains,
+      values: (
+        inline: inline-size,
+        size: size,
+      ),
+    ),
     // Flex utilities
     'flex': (
-        responsive: true,
-        property: flex,
-        values: (
-          fill: 1 1 auto,
-        ),
+      responsive: true,
+      property: flex,
+      values: (
+        fill: 1 1 auto,
       ),
+    ),
     'flex-direction': (
       responsive: true,
       property: flex-direction,
@@ -367,6 +467,68 @@ $utilities: map.merge(
         stretch: stretch,
       ),
     ),
+    'justify-self': (
+      responsive: true,
+      property: justify-self,
+      values: (
+        start: start,
+        end: end,
+        center: center,
+      ),
+    ),
+    'justify-items': (
+      responsive: true,
+      property: justify-items,
+      values: (
+        start: start,
+        end: end,
+        center: center,
+        baseline: baseline,
+        stretch: stretch,
+      ),
+    ),
+    'place-items': (
+      responsive: true,
+      property: place-items,
+      values: (
+        start: start,
+        end: end,
+        center: center,
+        baseline: baseline,
+        stretch: stretch,
+      ),
+    ),
+    'grid-cols': (
+      responsive: true,
+      property: grid-template-columns,
+      class: grid-cols,
+      values: (
+        1: repeat(1, minmax(0, 1fr)),
+        2: repeat(2, minmax(0, 1fr)),
+        3: repeat(3, minmax(0, 1fr)),
+        4: repeat(4, minmax(0, 1fr)),
+        6: repeat(6, minmax(0, 1fr)),
+        subgrid: subgrid,
+      ),
+    ),
+    'grid-cols-fill': (
+      responsive: true,
+      property: grid-column,
+      class: grid-cols,
+      values: (
+        fill: #{'1 / -1'},
+      ),
+    ),
+    'grid-auto-flow': (
+      responsive: true,
+      property: grid-auto-flow,
+      class: grid-auto-flow,
+      values: (
+        row: row,
+        column: column,
+        dense: dense,
+      ),
+    ),
     'order': (
       responsive: true,
       property: order,
@@ -383,16 +545,16 @@ $utilities: map.merge(
     ),
     // Margin utilities
     'margin': (
-        responsive: true,
-        property: margin,
-        class: m,
-        values: map.merge(
-            $spacers,
-            (
-              auto: auto,
-            )
-          ),
-      ),
+      responsive: true,
+      property: margin,
+      class: m,
+      values: map.merge(
+          $spacers,
+          (
+            auto: auto,
+          )
+        ),
+    ),
     'margin-x': (
       responsive: true,
       property: margin-inline-end margin-inline-start,
@@ -461,11 +623,11 @@ $utilities: map.merge(
     ),
     // Negative margin utilities
     'negative-margin': (
-        responsive: true,
-        property: margin,
-        class: m,
-        values: $negative-spacers,
-      ),
+      responsive: true,
+      property: margin,
+      class: m,
+      values: $negative-spacers,
+    ),
     'negative-margin-x': (
       responsive: true,
       property: margin-inline-end margin-inline-start,
@@ -504,11 +666,11 @@ $utilities: map.merge(
     ),
     // Padding utilities
     'padding': (
-        responsive: true,
-        property: padding,
-        class: p,
-        values: $spacers,
-      ),
+      responsive: true,
+      property: padding,
+      class: p,
+      values: $spacers,
+    ),
     'padding-x': (
       responsive: true,
       property: padding-inline-end padding-inline-start,
@@ -547,11 +709,11 @@ $utilities: map.merge(
     ),
     // Gap utility
     'gap': (
-        responsive: true,
-        property: gap,
-        class: gap,
-        values: $spacers,
-      ),
+      responsive: true,
+      property: gap,
+      class: gap,
+      values: $spacers,
+    ),
     'row-gap': (
       responsive: true,
       property: row-gap,
@@ -563,13 +725,6 @@ $utilities: map.merge(
       property: column-gap,
       class: column-gap,
       values: $spacers,
-    ),
-    'bg-pattern': (
-      property: background,
-      class: bg-pattern,
-      values: (
-        transparent: #{url-svg('<svg width="16" height="16" viewBox="0 0 16 16"><rect x="0" y="0" width="8" height="8" fill="rgba(130, 130, 130, .1)" /><rect x="8" y="8" width="8" height="8" fill="rgba(130, 130, 130, .1)" /></svg>')} repeat center/16px 16px,
-      ),
     ),
     'bg-gradient': (
       property: background,
@@ -608,13 +763,18 @@ $utilities: map.merge(
       ),
     ),
     // Text
+    // The four families the theme switcher can pick (data-bs-theme-font), as
+    // utilities, so a font can be shown or previewed outside the body setting.
     'font-family': (
-        property: font-family,
-        class: font,
-        values: (
-          monospace: var(--font-monospace),
-        ),
+      property: font-family,
+      class: font,
+      values: (
+        sans-serif: var(--font-sans-serif),
+        serif: var(--font-serif),
+        monospace: var(--font-monospace),
+        comic: var(--font-comic),
       ),
+    ),
     'font-size': (
       property: font-size,
       class: fs,
@@ -645,6 +805,7 @@ $utilities: map.merge(
         1: 1,
         sm: $line-height-sm,
         base: $line-height-base,
+        md: $line-height-base,
         lg: $line-height-lg,
       ),
     ),
@@ -653,8 +814,8 @@ $utilities: map.merge(
       property: text-align,
       class: text,
       values: (
-        start: left,
-        end: right,
+        start: start,
+        end: end,
         center: center,
       ),
     ),
@@ -675,6 +836,11 @@ $utilities: map.merge(
         nowrap: nowrap,
       ),
     ),
+    'text-wrap': (
+      property: text-wrap,
+      class: text,
+      values: balance pretty,
+    ),
     'word-wrap': (
       property: word-wrap word-break,
       class: text,
@@ -689,20 +855,23 @@ $utilities: map.merge(
       local-vars: (
         'text-opacity': 1,
       ),
-      values: map.merge(
-          $utilities-text-colors,
-          (
-            'muted': var(--secondary-color),
-            // deprecated
-            'black-50': rgba($black, 0.5),
-            // deprecated
-            'white-50': rgba($white, 0.5),
-            // deprecated
-            'body-secondary': var(--secondary-color),
-            'body-tertiary': var(--tertiary-color),
-            'body-emphasis': var(--emphasis-color),
-            'reset': inherit,
-          )
+      values: map.remove(
+          map.merge(
+            $utilities-text-colors,
+            (
+              'muted': var(--secondary-color),
+              // deprecated
+              'black-50': color-transparent(var(--black), 0.5),
+              // deprecated
+              'white-50': color-transparent(var(--white), 0.5),
+              // deprecated
+              'body-secondary': var(--secondary-color),
+              'body-tertiary': var(--tertiary-color),
+              'body-emphasis': var(--emphasis-color),
+              'reset': inherit,
+            )
+          ),
+          $utilities-colors-overridden-text...
         ),
     ),
     'text-opacity': (
@@ -742,6 +911,27 @@ $utilities: map.merge(
         3: 0.375em,
       ),
     ),
+    'underline-offset': (
+      property: text-underline-offset,
+      class: underline-offset,
+      state: hover,
+      values: (
+        1: 0.125em,
+        2: 0.25em,
+        3: 0.375em,
+      ),
+    ),
+    'underline-thickness': (
+      property: text-decoration-thickness,
+      class: underline-thickness,
+      values: (
+        1: 1px,
+        2: 2px,
+        3: 3px,
+        4: 4px,
+        5: 5px,
+      ),
+    ),
     'link-underline': (
       property: text-decoration-color,
       class: link-underline,
@@ -751,7 +941,7 @@ $utilities: map.merge(
       values: map.merge(
           $utilities-links-underline,
           (
-            null: color-mix(in srgb, var(--link-color) calc(var(--link-underline-opacity, 1) * 100%), transparent),
+            null: color-transparent(var(--link-color), calc(var(--link-underline-opacity, 1) * 100%)),
           )
         ),
     ),
@@ -768,20 +958,56 @@ $utilities: map.merge(
         100: 1,
       ),
     ),
+    'underline': (
+      property: text-decoration-color,
+      class: underline,
+      local-vars: (
+        'link-underline-opacity': 1,
+      ),
+      values: map.merge(
+          $utilities-links-underline,
+          (
+            null: color-transparent(var(--link-color), calc(var(--link-underline-opacity, 1) * 100%)),
+          )
+        ),
+    ),
+    'underline-opacity': (
+      css-var: true,
+      css-variable-name: link-underline-opacity,
+      class: underline,
+      state: hover,
+      values: (
+        0: 0,
+        10: 0.1,
+        25: 0.25,
+        50: 0.5,
+        75: 0.75,
+        100: 1,
+      ),
+    ),
     'background-color': (
       property: background-color,
       class: bg,
       local-vars: (
         'bg-opacity': 1,
       ),
-      values: map.merge(
-          $utilities-bg-colors,
-          (
-            'transparent': transparent,
-            'body-secondary': color-mix(in srgb, var(--secondary-bg) calc(var(--bg-opacity) * 100%), transparent),
-            'body-tertiary': color-mix(in srgb, var(--tertiary-bg) calc(var(--bg-opacity) * 100%), transparent),
-          )
+      values: map.remove(
+          map.merge(
+            $utilities-bg-colors,
+            (
+              'transparent': transparent,
+              'body-secondary': color-transparent(var(--secondary-bg), calc(var(--bg-opacity) * 100%)),
+              'body-tertiary': color-transparent(var(--tertiary-bg), calc(var(--bg-opacity) * 100%)),
+            )
+          ),
+          $utilities-colors-overridden...
         ),
+    ),
+    'background-color-opacity': (
+      css-var: true,
+      css-variable-name: bg-opacity,
+      class: bg,
+      values: utilities-opacity-reset($utilities-bg-colors),
     ),
     'bg-opacity': (
       css-var: true,
@@ -799,9 +1025,26 @@ $utilities: map.merge(
       class: bg,
       values: $utilities-bg-subtle,
     ),
+    'color-scheme': (
+      property: color-scheme,
+      class: color-scheme,
+      values: (
+        light: light,
+        dark: dark,
+        auto: light dark,
+      ),
+    ),
     'user-select': (
       property: user-select,
       values: all auto none,
+    ),
+    'transition': (
+      property: transition,
+      values: none,
+    ),
+    'animation': (
+      property: animation,
+      values: none,
     ),
     'pointer-events': (
       property: pointer-events,
@@ -839,7 +1082,7 @@ $utilities: map.merge(
       ),
     ),
     'rounded-end': (
-      property: border-end-end-radius border-end-start-radius,
+      property: border-end-end-radius border-start-end-radius,
       class: rounded-end,
       values: (
         null: var(--border-radius),
@@ -869,7 +1112,7 @@ $utilities: map.merge(
       ),
     ),
     'rounded-start': (
-      property: border-start-start-radius border-start-end-radius,
+      property: border-start-start-radius border-end-start-radius,
       class: rounded-start,
       values: (
         null: var(--border-radius),

@@ -1,22 +1,18 @@
 ---
-import SectionDivider from '../SectionDivider.astro'
 import Icon from '@ui/Icon.astro'
 
 interface Props {
-  background?: string
   class?: string
-  divider?: string
 }
 
-const { background, class: className, divider } = Astro.props
+const { class: className } = Astro.props
 
-const sectionClass = ['section', background && `section-${background}`, className]
+const sectionClass = ['section', className]
 ---
 
 <section class:list={sectionClass}>
-  <SectionDivider divider={divider} />
   <div class="container">
-    <div class="row items-center text-center g-lg-10">
+    <div class="row align-items-center text-center g-lg-10">
       <div class="col-md-6 col-lg">
         <div class="shape shape-md mb-3"><Icon name="devices" /></div>
         <h2 class="h2">Mobile-optimized</h2>

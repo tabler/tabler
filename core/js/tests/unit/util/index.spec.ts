@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
-import { execute, executeAfterTransition, findShadowRoot, getElement, getNextActiveElement, getTransitionDurationFromElement, getUID, isDisabled, isElement, isRTL, isVisible, noop, parseSelector, reflow, toType, triggerTransitionEnd } from '../../../src/bootstrap/util/index'
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
+import { execute, executeAfterTransition, findShadowRoot, getElement, getNextActiveElement, getTransitionDurationFromElement, getUID, isDisabled, isElement, isRTL, isVisible, noop, onDOMContentLoaded, parseSelector, reflow, toType, triggerTransitionEnd } from '../../../src/bootstrap/util/index'
 import { clearFixture, getFixture } from '../../helpers/fixture'
 
 describe('util/index', () => {
@@ -361,6 +361,27 @@ describe('util/index', () => {
     })
   })
 
+  describe('onDOMContentLoaded', () => {
+    it('should run the callback at once when the document is loaded', () => {
+      const spy = vi.fn()
+      onDOMContentLoaded(spy)
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should log a throwing callback instead of passing the error on', () => {
+      const error = new TypeError('broken')
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      expect(() =>
+        onDOMContentLoaded(() => {
+          throw error
+        }),
+      ).not.toThrow()
+      expect(consoleError).toHaveBeenCalledWith(error)
+      consoleError.mockRestore()
+    })
+  })
+
   describe('execute', () => {
     it('should call a function and return its result', () => {
       const fn = () => 42
@@ -473,6 +494,17 @@ describe('util/index', () => {
 
     it('should return last element when active is not in list and going back with cycle', () => {
       expect(getNextActiveElement(list, 'z', false, true)).toBe('d')
+    })
+  })
+
+  describe('jQuery collections', () => {
+    it('unwraps a jQuery-like collection in isElement and getElement', () => {
+      const div = document.createElement('div')
+      const collection = { 0: div, length: 1, jquery: '3.7.1' }
+
+      expect(isElement(collection)).toBe(true)
+      expect(getElement(collection)).toBe(div)
+      expect(getElement({ length: 0, jquery: '3.7.1' })).toBeNull()
     })
   })
 })

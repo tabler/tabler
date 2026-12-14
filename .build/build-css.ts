@@ -1,170 +1,62 @@
-// Single-pass CSS pipeline shared by @tabler/core and @tabler/preview.
+// CLI of the stylesheet pipeline, shared by @tabler/core, @tabler/preview and
+// @tabler/docs: builds every scss entry of a directory and writes the result.
+// What the css looks like is decided in stylesheet-pipeline.ts; this file only
+// reads the arguments and writes files.
 //
-// Replaces the `sass` + `postcss` + `cleancss` CLI chain: each output file used
-// to be written twice (sass first, then postcss rewriting it in place), which
-// briefly exposed un-prefixed CSS on disk and made file watchers (dev-server
-// live reload) fire once per write burst. Here everything runs in-process and
-// each output file is written exactly once, fully processed.
+// --no-prefix skips the --tblr- pass, for a stylesheet that inlines vendor css
+// whose variables are set at runtime (docs/scss/docs.scss).
 //
-// All options mirror the replaced CLI invocations — the output was verified
-// byte-identical (css, rtl, min and their source maps), bar the deliberate
-// breaks:afterComment deviation documented on minify() below:
-// - sass --no-source-map --load-path=node_modules --style expanded
-// - postcss (autoprefixer cascade:false, rtlcss for --rtl, external map with
-//   annotation + sourcesContent — the former core/.build/postcss.config.mjs)
-// - cleancss -O1 --format breakWith=lf --with-rebase --source-map
-//   --source-map-inline-sources --batch --batch-suffix ".min"
-//
-// --banner replaces the former core/.build/add-banner.ts, which ran as a
-// separate step *after* minification and rewrote the finished files in place.
-// Prepending the 6-line license comment there shifted every rule down without
-// touching the already-written .map, so all mappings pointed 7 lines too high
-// (#2766). Here the banner is part of the css before any map is generated, so
-// postcss and clean-css both account for it.
-//
-// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner]
+// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix]
 // (cwd = the package)
-/// <reference path="./modules.d.ts" />
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { EOL } from 'node:os'
-import { basename, join, resolve } from 'node:path'
-import { compile as compileSass } from 'sass'
-import postcss, { type Result } from 'postcss'
-import autoprefixer from 'autoprefixer'
-import prefixCustomProperties from 'postcss-prefix-custom-properties'
-import rtlcss from 'rtlcss'
-import CleanCSS from 'clean-css'
-import { addBanner } from '../shared/banner/index.mjs'
-import { cssVarIgnore, cssVarPrefix, inlineValueComments } from './css-var-prefix'
+import { join } from 'node:path'
+import { buildStylesheet, isEntry, type StylesheetOutput } from './stylesheet-pipeline'
 
 const args = process.argv.slice(2)
 const flags = args.filter((arg) => arg.startsWith('--'))
 const [scssDir, outDir] = args.filter((arg) => !arg.startsWith('--'))
 if (!scssDir || !outDir) {
-  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner]')
+  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix]')
   process.exit(1)
 }
-const withRtl = flags.includes('--rtl')
-const withMinify = flags.includes('--minify')
-const withBanner = flags.includes('--banner')
-
-const mapOptions = { inline: false, annotation: true, sourcesContent: true }
-
-const written: string[] = []
-const pendingWrites: { file: string; content: string }[] = []
 
 // Skipping identical content keeps file watchers quiet for outputs a given scss
 // edit did not actually change (the dev servers full-reload on these writes).
-function queueWrite(file: string, content: string) {
+// Another build may also be copying the file right now (docs copies preview's
+// tmp-assets while the preview build re-runs this script).
+function write(file: string, content: string) {
   if (existsSync(file) && readFileSync(file, 'utf8') === content) return
-  pendingWrites.push({ file, content })
-}
-
-// sass + autoprefixer for one entry: scss/x.scss → outDir/x.css (+ .map)
-async function compile(entry: string): Promise<{ outFile: string; result: Result }> {
-  const outFile = join(outDir, `${basename(entry, '.scss')}.css`)
-  const compiled = compileSass(join(scssDir, entry), { loadPaths: ['node_modules'], style: 'expanded' })
-  // The sass CLI ends its output files with a newline; the JS API's css string
-  // does not. Keep the byte-identical CLI behavior (the annotation comment then
-  // lands after a blank line, exactly like `postcss --replace` produced).
-  const css = `${compiled.css}\n`
-  // Banner goes in before postcss runs, so the map it generates already counts
-  // the banner's lines — and so does the rtl map chained onto it below.
-  const input = withBanner ? addBanner(css, outFile) : css
-  // Prefixing is its own pass, ahead of the one that generates the map:
-  // postcss maps generated positions back to *its own input*, so renaming
-  // inside the map-generating pass would leave every mapping — and the
-  // embedded sourcesContent — describing css that no longer exists on disk.
-  const { css: prefixed } = await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: cssVarIgnore })]).process(input, { from: outFile, to: outFile, map: false })
-  const result = await postcss([autoprefixer({ cascade: false })]).process(prefixed, {
-    from: outFile,
-    to: outFile,
-    map: mapOptions,
-  })
-  queueWrite(outFile, result.css)
-  if (result.map) queueWrite(`${outFile}.map`, result.map.toString())
-  written.push(outFile)
-  return { outFile, result }
-}
-
-// rtlcss over the prefixed output: outDir/x.css → outDir/x.rtl.css (+ .map)
-async function rtl(entry: string, outFile: string, base: Result): Promise<void> {
-  const rtlFile = join(outDir, `${basename(entry, '.scss')}.rtl.css`)
-  // Same input the CLI read from disk: the prefixed css including its
-  // sourceMappingURL annotation, so postcss picks up the previous map.
-  // The previous map is not on disk yet (writes are buffered) — pass it in.
-  const result = await postcss([autoprefixer({ cascade: false }), rtlcss()]).process(base.css, {
-    from: outFile,
-    to: rtlFile,
-    map: { ...mapOptions, prev: base.map.toString() },
-  })
-  queueWrite(rtlFile, result.css)
-  if (result.map) queueWrite(`${rtlFile}.map`, result.map.toString())
-  written.push(rtlFile)
-}
-
-// All compile work is done before the first write: compiles take seconds while
-// writes take milliseconds, so watchers see one tight burst instead of writes
-// spread across the whole build (which would need a long reload debounce).
-function flushWrites(): void {
-  for (const { file, content } of pendingWrites) {
-    writeFileSync(file, content)
-    console.log(`build-css: ${file}`)
-  }
-}
-
-// clean-css over every produced file: outDir/x.css → outDir/x.min.css (+ .map).
-// Mirrors clean-css-cli's option coercion and batch output naming/annotation
-// (see the clean-css-cli package's index.js).
-//
-// breaks:afterComment is the one deviation: clean-css counts the lines a kept
-// `/*! … */` comment spans but not the `*/` it leaves on the last one, so every
-// mapping on that line comes out `'*/'.length` columns short. Ending the line
-// after the comment puts the css at column 0 — exactly where the map says.
-async function minify(files: string[]): Promise<void> {
-  const minified = await new CleanCSS({
-    batch: true,
-    // zeroUnits (default true) strips the unit off zero values, e.g. `0%` -> `0`.
-    // clean-css only skips this inside calc/rgb/hsl/rgba/hsla/min/max/clamp —
-    // not color-mix() — so it turns `color-mix(in srgb, x 0%, y)` into
-    // `color-mix(in srgb, x 0, y)`. Unlike <length>, <percentage> has no
-    // unitless-zero exception, so that's invalid CSS and the whole color-mix()
-    // (and the gradient layer using it, e.g. .card-gradient) silently drops.
-    // Covered by .build/build-css.test.ts.
-    compatibility: { properties: { zeroUnits: false } },
-    format: 'breakWith=lf;breaks:afterComment=on',
-    inline: 'local',
-    level: { 1: true },
-    rebase: true,
-    rebaseTo: resolve(outDir),
-    returnPromise: true,
-    sourceMap: true,
-    sourceMapInlineSources: true,
-  }).minify(files)
-  for (const inputFile of files) {
-    const fileResult = minified[inputFile]
-    if (!fileResult) throw new Error(`build-css: no minify result for ${inputFile}`)
-    if (fileResult.errors.length > 0) throw new Error(fileResult.errors.join('\n'))
-    for (const warning of fileResult.warnings) console.warn(`build-css: ${warning}`)
-    const minFile = inputFile.replace(/\.css$/, '.min.css')
-    writeFileSync(minFile, `${fileResult.styles}${EOL}/*# sourceMappingURL=${basename(minFile)}.map */`)
-    writeFileSync(`${minFile}.map`, fileResult.sourceMap.toString())
-    console.log(`build-css: ${minFile}`)
-  }
+  writeFileSync(file, content)
+  console.log(`build-css: ${file}`)
 }
 
 // Wrapped in a function because tsx compiles root-level .ts as CJS, where
 // top-level await is unavailable.
 async function main() {
-  const entries = readdirSync(scssDir).filter((file) => file.endsWith('.scss') && !file.startsWith('_'))
+  const entries = readdirSync(scssDir).filter(isEntry)
   mkdirSync(outDir, { recursive: true })
 
+  // All compile work is done before the first write: compiles take seconds
+  // while writes take milliseconds, so watchers see one tight burst instead of
+  // writes spread across the whole build (which would need a long reload
+  // debounce).
+  const outputs: StylesheetOutput[] = []
   for (const entry of entries) {
-    const { outFile, result } = await compile(entry)
-    if (withRtl) await rtl(entry, outFile, result)
+    const { ltr, rtl, min, rtlMin, warnings } = await buildStylesheet(join(scssDir, entry), {
+      outDir,
+      rtl: flags.includes('--rtl'),
+      minify: flags.includes('--minify'),
+      banner: flags.includes('--banner'),
+      prefix: !flags.includes('--no-prefix'),
+    })
+    for (const warning of warnings) console.warn(`build-css: ${warning}`)
+    outputs.push(...[ltr, rtl, min, rtlMin].filter((output) => output !== undefined))
   }
-  flushWrites()
-  if (withMinify) await minify(written)
+
+  for (const { file, css, map } of outputs) {
+    write(file, css)
+    write(`${file}.map`, map)
+  }
 }
 
 main().catch((error) => {

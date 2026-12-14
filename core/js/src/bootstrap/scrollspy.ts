@@ -8,22 +8,32 @@
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
-import { getElement, isDisabled, isVisible } from './util/index'
-import type { ComponentConfig, ComponentConfigType } from './types'
+import { registerPlugin } from './util/component-functions'
+import { defineJQueryPlugin, getElement, isDisabled, isVisible, parseSelector } from './util/index'
+import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
+
+type ComponentConfig = {
+  offset: number | null
+  rootMargin: string
+  smoothScroll: boolean
+  target: HTMLElement | null
+  threshold: number[]
+}
+
+type ComponentConfigInput = Partial<Omit<ComponentConfig, 'target' | 'threshold'>> & { target?: HTMLElement | string | null; threshold?: number[] | string } & Record<string, unknown>
 
 const NAME = 'scrollspy'
 const DATA_KEY = 'bs.scrollspy'
 const EVENT_KEY = `.${DATA_KEY}`
-const DATA_API_KEY = '.data-api'
 
 const EVENT_ACTIVATE = `activate${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
-const EVENT_LOAD_DATA_API = `load${EVENT_KEY}${DATA_API_KEY}`
 
 const CLASS_NAME_DROPDOWN_ITEM = 'dropdown-item'
 const CLASS_NAME_ACTIVE = 'active'
 
-const SELECTOR_DATA_SPY = '[data-bs-spy="scroll"], [data-tblr-spy="scroll"]'
+const SELECTOR_DATA_SPY = Manipulator.dataSelector('spy', 'scroll')
 const SELECTOR_TARGET_LINKS = '[href]'
 const SELECTOR_NAV_LIST_GROUP = '.nav, .list-group'
 const SELECTOR_NAV_LINKS = '.nav-link'
@@ -41,7 +51,7 @@ const Default: ComponentConfig = {
   threshold: [0.1, 0.5, 1],
 }
 
-const DefaultType: ComponentConfigType = {
+const DefaultType: Record<keyof ComponentConfig, string> = {
   offset: '(number|null)',
   rootMargin: 'string',
   smoothScroll: 'boolean',
@@ -50,6 +60,8 @@ const DefaultType: ComponentConfigType = {
 }
 
 class ScrollSpy extends BaseComponent {
+  declare _element: HTMLElement
+  declare _config: ComponentConfig
   _targetLinks: Map<string, HTMLElement>
   _observableSections: Map<string, HTMLElement>
   _rootElement: HTMLElement | null
@@ -60,7 +72,7 @@ class ScrollSpy extends BaseComponent {
     parentScrollTop: number
   }
 
-  constructor(element: HTMLElement | string, config?: Partial<ComponentConfig>) {
+  constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
 
     this._targetLinks = new Map()
@@ -79,7 +91,7 @@ class ScrollSpy extends BaseComponent {
     return Default
   }
 
-  static get DefaultType(): ComponentConfigType {
+  static get DefaultType(): Record<keyof ComponentConfig, string> {
     return DefaultType
   }
 
@@ -112,8 +124,9 @@ class ScrollSpy extends BaseComponent {
 
     config.rootMargin = config.offset ? `${config.offset}px 0px -30%` : config.rootMargin
 
-    if (typeof config.threshold === 'string') {
-      config.threshold = config.threshold.split(',').map((value: string) => Number.parseFloat(value))
+    const threshold: unknown = config.threshold
+    if (typeof threshold === 'string') {
+      config.threshold = threshold.split(',').map((value: string) => Number.parseFloat(value))
     }
 
     return config
@@ -124,9 +137,9 @@ class ScrollSpy extends BaseComponent {
       return
     }
 
-    EventHandler.off(this._config.target as HTMLElement, EVENT_CLICK)
+    EventHandler.off(this._config.target, EVENT_CLICK)
 
-    EventHandler.on(this._config.target as HTMLElement, EVENT_CLICK, SELECTOR_TARGET_LINKS, (event: Event) => {
+    EventHandler.on(this._config.target, EVENT_CLICK, SELECTOR_TARGET_LINKS, (event: Event) => {
       const observableSection = this._observableSections.get((event.target as HTMLAnchorElement).hash)
       if (observableSection) {
         event.preventDefault()
@@ -145,8 +158,8 @@ class ScrollSpy extends BaseComponent {
   _getNewObserver(): IntersectionObserver {
     const options: IntersectionObserverInit = {
       root: this._rootElement,
-      threshold: this._config.threshold as number[],
-      rootMargin: this._config.rootMargin as string,
+      threshold: this._config.threshold,
+      rootMargin: this._config.rootMargin,
     }
 
     return new IntersectionObserver((entries) => this._observerCallback(entries), options)
@@ -198,7 +211,7 @@ class ScrollSpy extends BaseComponent {
         continue
       }
 
-      const observableSection = SelectorEngine.findOne(decodeURI((anchor as HTMLAnchorElement).hash), this._element)
+      const observableSection = SelectorEngine.findOne(parseSelector(decodeURI((anchor as HTMLAnchorElement).hash)), this._element)
 
       if (isVisible(observableSection!)) {
         this._targetLinks.set(decodeURI((anchor as HTMLAnchorElement).hash), anchor)
@@ -241,12 +254,27 @@ class ScrollSpy extends BaseComponent {
       node.classList.remove(CLASS_NAME_ACTIVE)
     }
   }
+
+  static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
+    return this.each(function (this: HTMLElement) {
+      const data = ScrollSpy.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
+
+      if (typeof config !== 'string') {
+        return
+      }
+
+      if (data[config] === undefined || config.startsWith('_') || config === 'constructor') {
+        throw new TypeError(`No method named "${config}"`)
+      }
+
+      data[config]()
+    })
+  }
 }
 
-EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
-  for (const spy of SelectorEngine.find(SELECTOR_DATA_SPY)) {
-    ScrollSpy.getOrCreateInstance(spy)
-  }
-})
+registerPlugin(ScrollSpy, { selector: SELECTOR_DATA_SPY, when: 'load' })
+
+defineJQueryPlugin(ScrollSpy)
 
 export default ScrollSpy
+export type { ComponentConfig as ScrollSpyConfig, ComponentConfigInput as ScrollSpyConfigInput }

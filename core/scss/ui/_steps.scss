@@ -4,10 +4,12 @@
 @use '../config' as *;
 
 .steps {
+  // scss-docs-start steps-css-vars
   --steps-color: #{$steps-color};
   --steps-inactive-color: #{$steps-inactive-color};
   --steps-dot-size: #{$steps-dot-size};
   --steps-border-width: #{$steps-border-width};
+  // scss-docs-end steps-css-vars
   display: flex;
   flex-wrap: nowrap;
   width: 100%;
@@ -87,7 +89,7 @@
     content: '';
 
     /* rtl:ignore */
-    transform: translateX(calc(var(--dir) * -50%));
+    transform: translateX(dir-flip(-50%));
     @include border-radius(var(--border-radius-pill));
   }
 
@@ -99,11 +101,15 @@
     }
 
     ~ .step-item {
-      color: var(--disabled-color);
+      color: var(--secondary-color);
 
       &::after,
       &::before {
         background: var(--steps-inactive-color);
+      }
+
+      &::before {
+        color: var(--body-color);
       }
     }
   }
@@ -165,7 +171,7 @@
         content: '';
 
         /* rtl:ignore */
-        transform: translateX(calc(var(--dir) * -50%));
+        transform: translateX(dir-flip(-50%));
       }
     }
   }

@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '../config' as *;
 
 textarea {
@@ -6,9 +7,7 @@ textarea {
   }
 }
 
-/**
-Form label
- */
+// Form label
 .col-form-label,
 .form-label {
   --form-label-required-gap: #{$form-label-required-gap};
@@ -19,7 +18,7 @@ Form label
   &.required {
     &::after {
       margin-inline-start: var(--form-label-required-gap);
-      color: $red;
+      color: var(--red-text);
       content: '*';
     }
   }
@@ -31,49 +30,14 @@ Form label
   color: $form-secondary-color;
 }
 
-/**
-Form hint
- */
-.form-hint {
-  --form-hint-margin-top: #{$form-hint-margin-top};
-  --form-hint-label-offset: #{$form-hint-label-offset};
-  --form-hint-control-margin-top: #{$form-hint-control-margin-top};
-
-  display: block;
-  color: $form-secondary-color;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-
-  + .form-control {
-    margin-top: var(--form-hint-margin-top);
-  }
-
-  .form-label + & {
-    margin-top: var(--form-hint-label-offset);
-  }
-
-  .input-group + &,
-  .form-control + &,
-  .form-select + & {
-    margin-top: var(--form-hint-control-margin-top);
-    color: $form-secondary-color;
-  }
-}
-
-/**
-Form select
- */
+// Form select
 .form-select {
   &:-moz-focusring {
     color: var(--body-color);
   }
 }
 
-/**
-Form control
- */
+// Form control
 .form-control {
   &:-webkit-autofill {
     color: var(--body-color);
@@ -83,7 +47,7 @@ Form control
 
   &:disabled,
   &.disabled {
-    color: $form-secondary-color;
+    color: var(--control-disabled-color);
     user-select: none;
   }
 
@@ -93,23 +57,23 @@ Form control
 }
 
 .form-control-light {
-  background-color: var(--gray-100);
+  background-color: var(--fill-tertiary);
   border-color: transparent;
 }
 
 .form-control-dark {
-  color: $white;
-  background-color: rgba($black, 0.1);
+  color: var(--white);
+  background-color: color-transparent(var(--black), 0.1);
   border-color: transparent;
 
   &:focus {
-    background-color: rgba($black, 0.1);
-    border-color: rgba($white, 0.24);
+    background-color: color-transparent(var(--black), 0.1);
+    border-color: color-transparent(var(--white), 0.24);
     box-shadow: none;
   }
 
   &::placeholder {
-    color: rgba($white, 0.6);
+    color: color-transparent(var(--white), 0.6);
   }
 }
 
@@ -138,7 +102,7 @@ Form control
 
   padding: var(--form-fieldset-padding);
   margin-bottom: var(--form-fieldset-margin-bottom);
-  background: var(--bg-surface-secondary);
+  background: var(--fill-quaternary);
   border: var(--border-width) var(--border-style) var(--border-color);
   @include border-radius(var(--border-radius));
 }
@@ -147,9 +111,7 @@ fieldset:empty {
   display: none;
 }
 
-/**
-Form help
- */
+// Form help
 .form-help {
   --form-help-size: #{$form-help-size};
   --form-help-font-size: #{$form-help-font-size};
@@ -159,6 +121,8 @@ Form help
   justify-content: center;
   width: var(--form-help-size);
   height: var(--form-help-size);
+  // `.form-help` is often a `<button>`: drop the user agent's padding and border
+  padding: 0;
   font-size: var(--form-help-font-size);
   font-weight: var(--font-weight-semibold);
   color: $form-secondary-color;
@@ -166,28 +130,31 @@ Form help
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  background: var(--gray-100);
+  background: var(--fill-tertiary);
+  border: 0;
   @include border-radius(var(--border-radius-pill));
   @include transition(background-color $transition-time, color $transition-time);
 
   &:hover,
   &[aria-describedby] {
-    color: $white;
+    color: var(--primary-fg);
     background: var(--primary);
   }
 }
 
-/**
-Input group
- */
+// Input group
 .input-group {
   box-shadow: $input-box-shadow;
-  @include border-radius($input-border-radius);
+  @include border-radius(var(--input-group-addon-border-radius));
 
   .form-control,
   .form-select,
   .btn {
     box-shadow: none;
+  }
+
+  > .btn {
+    --btn-active-scale: 1;
   }
 }
 
@@ -196,9 +163,11 @@ Input group
 }
 
 .input-group-flat {
+  @include focus-ring-transition();
   &:focus-within {
-    box-shadow: $input-focus-box-shadow;
-    @include border-radius($input-border-radius);
+    --focus-ring-offset: -1px;
+    @include focus-ring(true);
+    @include border-radius(var(--input-group-addon-border-radius));
 
     .form-control,
     .input-group-text {
@@ -208,7 +177,8 @@ Input group
 
   .form-control {
     &:focus {
-      border-color: $input-border-color;
+      border-color: var(--control-border-color);
+      outline: 0;
       box-shadow: none;
     }
 
@@ -223,7 +193,7 @@ Input group
 
   .input-group-text {
     z-index: 10;
-    background: $form-check-input-bg;
+    background: #{var-if-default($form-check-input-bg, var(--bg-forms), '--btn-input-bg')};
     @include transition($input-transition);
 
     &:first-child {
@@ -236,30 +206,37 @@ Input group
       border-inline-start: 0;
     }
   }
+
+  @each $state, $data in $form-validation-states {
+    $border-color: map.get($data, 'border-color');
+    $focus-ring-color: map.get($data, 'focus-ring-color');
+
+    &:has(.form-control.is-#{$state}),
+    .was-validated &:has(.form-control:#{$state}),
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(.form-control:is(:user-#{$state})) {
+      .input-group-text {
+        border-color: $border-color;
+      }
+
+      &:focus-within {
+        outline-color: $focus-ring-color;
+
+        .form-control,
+        .input-group-text {
+          border-color: $border-color !important;
+        }
+      }
+    }
+  }
 }
 
-/**
-Upload files
- */
+// Upload files
 .form-file-button {
   margin-inline-start: 0;
   border-inline-start: 0;
 }
 
-/**
-Floating inputs
- */
-// Fix for the bug in twbs/bootstrap v5.3.3. Issue #39080. Should be fixed in v5.3.4
-label[for='floating-input'] {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/**
-Forms on mobile devices 
-  */
+// Forms on mobile devices
 .form-control,
 .form-select {
   --form-control-mobile-font-size: #{$form-control-mobile-font-size};

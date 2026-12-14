@@ -1,0 +1,137 @@
+---
+title: Validation
+icon: circle-check
+seoTitle: Form validation states
+order: 12
+summary: Validation states mark a field as valid or invalid and show a message under it, so the user sees what to fix.
+description: Show valid and invalid states on form fields with feedback messages.
+related: [/ui/forms/elements, /ui/forms/helpers]
+sass-vars: form-validation
+source: core/scss/ui/forms/_validation.scss
+classnames:
+  part:
+    - class: valid-feedback
+      desc: Message after a field, shown when the field is valid
+    - class: invalid-feedback
+      desc: Message after a field, shown when the field is invalid
+  modifier:
+    - class: has-validation
+      desc: Input group that holds a feedback message; keeps the rounded end corners on the field before it
+  behavior:
+    - class: is-valid
+      desc: Green border and a tick icon on the field, and shows the .valid-feedback after it
+    - class: is-invalid
+      desc: Red border and a cross icon on the field, and shows the .invalid-feedback after it
+    - class: is-valid-lite
+      desc: With .is-valid, keeps the tick icon and drops the green border
+    - class: is-invalid-lite
+      desc: With .is-invalid, keeps the cross icon and drops the red border
+    - class: was-validated
+      desc: On a form, styles every field by the browser's own :valid and :invalid check
+---
+import Example from '@components/Example.astro';
+
+## Validation states
+
+Validation states mark a field as valid or invalid, so the user sees which fields to correct and, for an invalid one, why.
+
+To apply the validation state to the form control, use the `.is-valid` and `.is-invalid` classes. For assistive tech, also set `aria-invalid="true"` on invalid controls.
+
+<Example column>
+<div>
+  <label class="form-label" for="state-valid">Valid state</label>
+  <input type="text" id="state-valid" class="form-control is-valid" aria-invalid="false" />
+</div>
+<div>
+  <label class="form-label" for="state-invalid">Invalid state</label>
+  <input type="text" id="state-invalid" class="form-control is-invalid" aria-invalid="true" />
+</div>
+</Example>
+
+## Validation feedback
+
+Add a message under the field with the `.valid-feedback` or `.invalid-feedback` class. Link the message with `aria-describedby` when you can.
+
+<Example column>
+<div>
+  <label class="form-label required" for="city-invalid">City</label>
+  <input type="text" class="form-control is-invalid" id="city-invalid" required aria-invalid="true" aria-describedby="city-invalid-feedback" />
+  <div class="invalid-feedback" id="city-invalid-feedback">Please provide a valid city.</div>
+</div>
+</Example>
+
+Use `.valid-feedback` to confirm that a value is correct.
+
+<Example column>
+<div>
+  <label class="form-label required" for="city-valid">City</label>
+  <input type="text" class="form-control is-valid" id="city-valid" required value="Warsaw" aria-describedby="city-valid-feedback" />
+  <div class="valid-feedback" id="city-valid-feedback">Looks good!</div>
+</div>
+</Example>
+
+### Feedback in an input group
+
+When the feedback message sits inside an `.input-group`, add `.has-validation` to the group. Without it, the message counts as the last item of the group, and the field before it loses its rounded corners on the end side.
+
+<Example column>
+<div>
+  <label class="form-label required" for="username-invalid">Username</label>
+  <div class="input-group has-validation">
+    <span class="input-group-text">@</span>
+    <input type="text" class="form-control is-invalid" id="username-invalid" required aria-invalid="true" aria-describedby="username-invalid-feedback" />
+    <div class="invalid-feedback" id="username-invalid-feedback">Please choose a username.</div>
+  </div>
+</div>
+</Example>
+
+## Validate after interaction
+
+To show states without any JavaScript, add `data-bs-validate` to a `<form>`. Fields are styled with the `:user-invalid` pseudo-class, so an error shows only after the user has interacted with the field and left it.
+
+Add `data-bs-validate="valid"` to also show the success styling with `:user-valid`.
+
+<Example column>
+<form data-bs-validate="valid" novalidate>
+  <div class="mb-3">
+    <label class="form-label required" for="user-email">Email</label>
+    <input type="email" id="user-email" class="form-control" required placeholder="name@example.com" />
+    <div class="invalid-feedback">Please provide a valid email.</div>
+    <div class="valid-feedback">Looks good!</div>
+  </div>
+  <div>
+    <label class="form-label required" for="user-city">City</label>
+    <input type="text" id="user-city" class="form-control" required />
+    <div class="invalid-feedback">Please provide a city.</div>
+  </div>
+</form>
+</Example>
+
+The `.was-validated` class on a form and the `.is-valid` / `.is-invalid` classes on a field work as before. Use `.is-*` for server-side validation, and `data-bs-validate` when the browser checks the field. `data-tblr-validate` works the same way.
+
+## Subtle validation states
+
+For a quieter version, show a tick or a cross icon without the colored frame.
+
+To do this, add `.is-valid-lite` or `.is-invalid-lite` next to `.is-valid` or `.is-invalid`.
+
+The lite class removes the colored border and keeps the icon, so the state is left to a small symbol. Leave out the feedback element if you do not want a message under the field. Keep `aria-invalid` on the field, and keep the reason in text somewhere the field points to - otherwise the error exists only as a symbol.
+
+<Example column>
+<div>
+  <label class="form-label" for="state-valid-lite">Valid state</label>
+  <input type="text" id="state-valid-lite" class="form-control is-valid is-valid-lite" aria-invalid="false" />
+</div>
+<div>
+  <label class="form-label" for="state-invalid-lite">Invalid state</label>
+  <input type="text" id="state-invalid-lite" class="form-control is-invalid is-invalid-lite" aria-invalid="true" />
+</div>
+</Example>
+
+## Accessibility
+
+- Colour alone must not say that a field is wrong. Keep `aria-invalid="true"` on the field and a message in text.
+- Give the feedback element an `id` and point the field at it with `aria-describedby`, so the message is read with the field rather than after the form.
+- Say what to do, not only what failed. "Please provide a valid city" beats "Invalid".
+- On submit, move focus to the first field that failed. Otherwise a keyboard user has to hunt for it.
+- Validate when the user leaves a field, not on every keystroke. A message that appears and disappears while typing is announced over and over.

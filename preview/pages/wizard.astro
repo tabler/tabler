@@ -9,8 +9,6 @@ import Illustration from '@ui/Illustration.astro'
 import Progress from '@ui/Progress.astro'
 import { site } from '@shared/lib/site'
 import timezones from '@data/timezones.json'
-
-// TODO: page-menu (extra.wizard) is unused — SingleLayout has no navbar menu.
 ---
 
 <SingleLayout title="Wizard">
@@ -30,13 +28,9 @@ import timezones from '@data/timezones.json'
 
       <FormGroup label="Timezone" for="wizard-timezone" class="">
         <select class="form-select mb-0" id="wizard-timezone">
-          {
-            timezones.map((timezone) => (
-              <option value={timezone.abbr} selected={timezone.abbr === 'CEDT'}>
-                {timezone.text}
-              </option>
-            ))
-          }
+          {timezones.map((timezone) => <option value={timezone.abbr} selected={timezone.abbr === 'CEDT'}>
+            {timezone.text}
+          </option>)}
         </select>
       </FormGroup>
     </div>

@@ -4,29 +4,38 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardBody from '@ui/CardBody.astro'
 import flags from '@data/flags.json'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+
+const categories = ['Countries', 'Territories', 'Unions', 'Other']
+const groups = categories.map((category) => ({ category, flags: flags.filter((flag) => flag.category === category) }))
 
 // 21 filler divs for flexbox layout.
 const fillers = Array.from({ length: 21 })
 ---
 
-<DefaultLayout title="Flags" pageHeader="Flags" pageMenu="addons.flags">
-  <Card>
-    <CardHeader>
-      <h3 class="card-title">List of all flags</h3>
-    </CardHeader>
-    <CardBody class="p-0">
-      <div class="demo-icons-list-wrap">
-        <div class="demo-icons-list">
-          {
-            flags.map((country) => (
-              <span class="demo-icons-list-item" title={country.name} data-bs-toggle="tooltip" data-bs-placement="top">
-                <span class={`flag flag-country-${country.flag.toLowerCase()}`} />
-              </span>
-            ))
-          }
-          {fillers.map(() => <div />)}
-        </div>
-      </div>
-    </CardBody>
-  </Card>
+<DefaultLayout title="Flags" cssPlugins={['flags']}>
+  <DocsLink slot="page-header-actions" path="/flags/css" />
+  <div class="row row-cards">
+    {groups.map(({ category, flags }) => <div class="col-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>{category}</CardTitle>
+          <span class="card-subtitle ms-2">{flags.length} flags</span>
+        </CardHeader>
+        <CardBody class="p-0">
+          <div class="demo-icons-list-wrap">
+            <div class="demo-icons-list">
+              {flags.map((flag) => <span class="demo-icons-list-item" title={flag.name} data-bs-toggle="tooltip" data-bs-placement="top">
+                <span class={`flag flag-country-${flag.flag}`} />
+              </span>)}
+              {fillers.map(() => (
+                <div />
+              ))}
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
+  </div>
 </DefaultLayout>

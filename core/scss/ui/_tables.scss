@@ -1,20 +1,66 @@
+@use 'sass:list';
+@use 'sass:map';
+
 @use '../config' as *;
 
 .table {
   font: inherit;
 
+  @include media-print() {
+    thead {
+      display: table-header-group;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+  }
+
   thead {
     th {
-      padding-top: $table-th-padding-y;
-      padding-bottom: $table-th-padding-y;
+      padding: var(--table-th-padding-y) var(--table-th-padding-x);
+      color: var(--table-th-color);
       white-space: nowrap;
-      background: $table-th-bg;
-      @include subheader();
+      background: var(--table-th-bg);
+      @include subheader($include-color: false);
 
       @include media-print() {
         background: transparent;
       }
     }
+
+    // The header tint is translucent, so a sticky header needs an opaque surface under it,
+    // otherwise rows scrolling beneath show through the column labels.
+    &.sticky-top th,
+    th.sticky-top {
+      background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+    }
+  }
+}
+
+// A row reached by an anchor link (or `scrollIntoView()`) must stop below a sticky header,
+// not under it. The offset is the header row height: one line of subheader text, its
+// vertical padding and the bottom border.
+$table-sticky-header-selector: ();
+
+@each $breakpoint in map.keys($grid-breakpoints) {
+  $table-sticky-header-selector: list.append($table-sticky-header-selector, '> thead.sticky#{breakpoint-infix($breakpoint)}-top', $separator: comma);
+}
+
+.table:has(#{$table-sticky-header-selector}) > tbody > tr {
+  &,
+  > td,
+  > th {
+    scroll-margin-top: calc(#{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
+  }
+}
+
+// A scroll container only clips absolutely positioned descendants when it is their containing
+// block. Without this, content like a `.visually-hidden` header label escapes the scroll area and
+// makes the whole page scroll horizontally on small screens.
+@each $breakpoint in map.keys($grid-breakpoints) {
+  .table-responsive#{breakpoint-infix($breakpoint)} {
+    position: relative;
   }
 }
 
@@ -22,14 +68,15 @@
   .table {
     margin-bottom: 0;
   }
+
+  &:focus-visible {
+    --focus-ring-offset: -2px;
+    @include focus-ring(true);
+  }
 }
 
 .table-transparent {
-  thead {
-    th {
-      background: transparent;
-    }
-  }
+  --table-th-bg: transparent;
 }
 
 // Matches Bootstrap's own `.table > :not(caption) > * > *` idiom for targeting every
@@ -77,7 +124,7 @@
 
         td {
           display: block;
-          padding: $table-cell-padding-x $table-cell-padding-y !important;
+          padding: var(--table-cell-padding-y) var(--table-cell-padding-x) !important;
           color: var(--body-color) !important;
           border: none;
 
@@ -91,7 +138,7 @@
         }
 
         tr {
-          border-bottom: var(--border-width) var(--border-style) $table-border-color;
+          border-bottom: var(--border-width) var(--border-style) var(--table-border-color);
         }
 
         .btn {
@@ -102,16 +149,16 @@
   }
 }
 
-/**
-Table sort
- */
+// Table sort
 .table-sort {
   --table-sort-icon-size: #{$table-sort-icon-size};
   --table-sort-icon-margin-start: #{$table-sort-icon-margin-start};
   display: block;
-  width: 100%;
-  padding: $table-th-padding-y $table-th-padding-x;
-  margin: calc(-1 * $table-th-padding-y) calc(-1 * $table-th-padding-x);
+  // The negative margins pull the button into the header padding: its width takes that padding
+  // back, so it fills the cell (100% alone is the width of the cell content).
+  width: calc(100% + 2 * var(--table-th-padding-x));
+  padding: var(--table-th-padding-y) var(--table-th-padding-x);
+  margin: calc(-1 * var(--table-th-padding-y)) calc(-1 * var(--table-th-padding-x));
 
   font: inherit;
   color: inherit;
@@ -129,29 +176,37 @@ Table sort
   }
 
   &::after {
-    display: inline-flex;
+    // Centred on the capitals of the label, whatever the icon size (bottom-aligned, it moved up
+    // or down with the size). The negative margins collapse its margin box to its centre, which
+    // is the baseline of an empty inline-block in every engine (an empty inline-flex differs),
+    // and keep it out of the line height, so a sortable label stays level with the plain headers.
+    display: inline-block;
+    // In a flex button (`.table-sort.d-flex`) the icon is a flex item: `vertical-align` does not
+    // apply and the collapsed margin box sits on the top edge, so centre it on the cross axis.
+    align-self: center;
     width: var(--table-sort-icon-size);
     height: var(--table-sort-icon-size);
+    margin-block: calc(var(--table-sort-icon-size) / -2);
     margin-inline-start: var(--table-sort-icon-margin-start);
-    vertical-align: bottom;
+    vertical-align: 0.5cap;
     content: '';
     background: currentColor;
     mask-image: $table-sort-bg-image;
+    // The icons are 16px SVGs: scale them to the icon size, or they are cropped below 16px
+    mask-size: 100% 100%;
   }
 
   &.asc::after {
-    mask-image: $table-sort-desc-bg-image;
+    mask-image: $table-sort-asc-bg-image;
   }
 
   &.desc::after {
-    mask-image: $table-sort-asc-bg-image;
+    mask-image: $table-sort-desc-bg-image;
   }
 }
 
 .table-borderless {
-  thead th {
-    background: transparent;
-  }
+  --table-th-bg: transparent;
 }
 
 //
@@ -168,7 +223,12 @@ Table sort
     }
 
     &:has(.table-selectable-check:checked) {
-      background-color: $table-active-bg;
+      // stylelint-disable selector-max-type
+      > td,
+      > th {
+        --table-bg-state: var(--table-active-bg);
+      }
+      // stylelint-enable selector-max-type
 
       .on-checked {
         display: initial;
@@ -178,5 +238,27 @@ Table sort
         display: none;
       }
     }
+  }
+}
+
+//
+// Selection toolbar
+//
+.selection-toolbar {
+  --selection-toolbar-gap: #{$selection-toolbar-gap};
+
+  > .on-checked,
+  > .on-unchecked {
+    display: flex;
+    gap: var(--selection-toolbar-gap);
+    align-items: center;
+  }
+
+  &:not(:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked)) .on-checked {
+    display: none;
+  }
+
+  &:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked) .on-unchecked {
+    display: none;
   }
 }

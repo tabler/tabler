@@ -9,6 +9,8 @@ import StatusDot from './StatusDot.astro'
 import Avatar from './Avatar.astro'
 import Flag from './Flag.astro'
 import Badge from './Badge.astro'
+import { personById } from '@shared/lib/people'
+import type { FlagCountry } from '@shared/lib/tokens'
 
 interface Option {
   value: string
@@ -18,7 +20,7 @@ interface Option {
   disabled?: boolean
   dot?: string
   personId?: number
-  flag?: string
+  flag?: FlagCountry
   badge?: string
   badgeColor?: string
 }
@@ -58,26 +60,20 @@ const renderGroups: Group[] = groups.length > 0 ? groups : [{ options }]
     <Icon name="chevron-down" class="form-select-custom-caret" />
   </button>
   <div class:list={listboxClasses}>
-    {
-      renderGroups.map((group) => (
-        <div role={group.label ? 'group' : undefined}>
-          {group.label && <label class="form-select-custom-group-label">{group.label}</label>}
-          {group.options.map((option) => (
-            <option value={option.value} selected={option.selected || undefined} disabled={option.disabled || undefined}>
-              <div class="form-select-custom-option">
-                {option.dot && <StatusDot color={option.dot} />}
-                {option.personId && <Avatar personId={option.personId} size="xs" />}
-                {option.flag && <Flag flag={option.flag} size="xs" />}
-                <span class="form-select-custom-option-text">
-                  {option.text}
-                  {option.description && <span class="form-select-custom-option-description">{option.description}</span>}
-                </span>
-                {option.badge && <Badge text={option.badge} color={option.badgeColor ?? 'primary'} light />}
-              </div>
-            </option>
-          ))}
+    {renderGroups.map((group) => <div role={group.label ? 'group' : undefined}>
+      {group.label && <label class="form-select-custom-group-label">{group.label}</label>}
+      {group.options.map((option) => <option value={option.value} selected={option.selected || undefined} disabled={option.disabled || undefined}>
+        <div class="form-select-custom-option">
+          {option.dot && <StatusDot color={option.dot} />}
+          {option.personId && <Avatar person={personById(option.personId)} size="xs" />}
+          {option.flag && <Flag flag={option.flag} size="xs" />}
+          <span class="form-select-custom-option-text">
+            {option.text}
+            {option.description && <span class="form-select-custom-option-description">{option.description}</span>}
+          </span>
+          {option.badge && <Badge text={option.badge} color={option.badgeColor ?? 'primary'} light />}
         </div>
-      ))
-    }
+      </option>)}
+    </div>)}
   </div>
 </select>

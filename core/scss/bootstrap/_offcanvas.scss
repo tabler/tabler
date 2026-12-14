@@ -11,6 +11,8 @@
   --offcanvas-height: #{$offcanvas-vertical-height};
   --offcanvas-padding-x: #{$offcanvas-padding-x};
   --offcanvas-padding-y: #{$offcanvas-padding-y};
+  --offcanvas-margin: #{$offcanvas-margin};
+  --offcanvas-inset: var(--offcanvas-margin);
   --offcanvas-color: #{$offcanvas-color};
   --offcanvas-bg: #{$offcanvas-bg-color};
   --offcanvas-border-width: #{$offcanvas-border-width};
@@ -18,6 +20,7 @@
   --offcanvas-box-shadow: #{$offcanvas-box-shadow};
   --offcanvas-transition: #{transform $offcanvas-transition-duration ease-in-out};
   --offcanvas-title-line-height: #{$offcanvas-title-line-height};
+  --offcanvas-border-radius: #{$offcanvas-border-radius};
   // scss-docs-end offcanvas-css-vars
 }
 
@@ -57,7 +60,7 @@
         border-inline-end: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
 
         /* rtl:ignore */
-        transform: translateX(calc(var(--dir) * -100%));
+        transform: translateX(dir-flip(-100%));
       }
 
       &.offcanvas-end {
@@ -67,7 +70,7 @@
         border-inline-start: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
 
         /* rtl:ignore */
-        transform: translateX(calc(var(--dir) * 100%));
+        transform: translateX(dir-flip(100%));
       }
 
       &.offcanvas-top {
@@ -103,6 +106,7 @@
       @include media-breakpoint-up($next) {
         --offcanvas-height: auto;
         --offcanvas-border-width: 0;
+        --offcanvas-margin: 0px;
         background-color: transparent !important; // stylelint-disable-line declaration-no-important
 
         .offcanvas-header {
@@ -124,6 +128,7 @@
 
 .offcanvas-backdrop {
   @include overlay-backdrop($zindex-offcanvas-backdrop, $offcanvas-backdrop-bg, $offcanvas-backdrop-opacity);
+  backdrop-filter: blur(var(--offcanvas-backdrop-blur, #{$offcanvas-backdrop-blur}));
 }
 
 .offcanvas-header {

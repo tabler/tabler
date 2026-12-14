@@ -1,4 +1,5 @@
 ---
+import Strength from '@ui/Strength.astro'
 import FormGroup from '@ui/FormGroup.astro'
 ---
 
@@ -82,7 +83,7 @@ import FormGroup from '@ui/FormGroup.astro'
   </fieldset>
 </div>
 
-<FormGroup label="Checkboxes with description">
+<FormGroup label="Checkboxes with description" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Checkboxes with description</legend>
     <label class="form-check">
@@ -129,7 +130,7 @@ import FormGroup from '@ui/FormGroup.astro'
   </label>
 </div>
 
-<FormGroup label="Notification">
+<FormGroup label="Notification" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Notification</legend>
     <div class="divide-y">
@@ -137,9 +138,9 @@ import FormGroup from '@ui/FormGroup.astro'
         <label class="row">
           <span class="col">Push Notifications</span>
           <span class="col-auto">
-            <label class="form-check form-check-single form-switch">
+            <span class="form-check form-check-single form-switch">
               <input class="form-check-input" type="checkbox" checked />
-            </label>
+            </span>
           </span>
         </label>
       </div>
@@ -147,9 +148,9 @@ import FormGroup from '@ui/FormGroup.astro'
         <label class="row">
           <span class="col">SMS Notifications</span>
           <span class="col-auto">
-            <label class="form-check form-check-single form-switch">
+            <span class="form-check form-check-single form-switch">
               <input class="form-check-input" type="checkbox" />
-            </label>
+            </span>
           </span>
         </label>
       </div>
@@ -157,9 +158,9 @@ import FormGroup from '@ui/FormGroup.astro'
         <label class="row">
           <span class="col">Email Notifications</span>
           <span class="col-auto">
-            <label class="form-check form-check-single form-switch">
+            <span class="form-check form-check-single form-switch">
               <input class="form-check-input" type="checkbox" checked />
-            </label>
+            </span>
           </span>
         </label>
       </div>
@@ -172,10 +173,10 @@ import FormGroup from '@ui/FormGroup.astro'
   <input type="file" class="form-control" />
 </div>
 
-<FormGroup label="Date of birth">
+<FormGroup label="Date of birth" associate={false}>
   <div class="row g-2">
     <div class="col-5">
-      <select name="user[month]" class="form-select">
+      <select name="user[month]" class="form-select" aria-label="Month">
         <option value="">Month</option>
         <option value="1">January</option>
         <option value="2">February</option>
@@ -192,7 +193,7 @@ import FormGroup from '@ui/FormGroup.astro'
       </select>
     </div>
     <div class="col-3">
-      <select name="user[day]" class="form-select">
+      <select name="user[day]" class="form-select" aria-label="Day">
         <option value="">Day</option>
         <option value="1">1</option>
         <option value="2">2</option>
@@ -228,7 +229,7 @@ import FormGroup from '@ui/FormGroup.astro'
       </select>
     </div>
     <div class="col-4">
-      <select name="user[year]" class="form-select">
+      <select name="user[year]" class="form-select" aria-label="Year">
         <option value="">Year</option>
         <option value="2014">2014</option>
         <option value="2013">2013</option>
@@ -358,6 +359,21 @@ import FormGroup from '@ui/FormGroup.astro'
 </FormGroup>
 <FormGroup label="Telephone mask" for="fe5-input-mask-tel">
   <input type="text" name="input-mask" id="fe5-input-mask-tel" class="form-control" data-mask="(00) 0000-0000" data-mask-visible="true" placeholder="(00) 0000-0000" autocomplete="off" />
+</FormGroup>
+
+<FormGroup label="Password strength" for="fe5-password-strength" hint="The meter rates the password as the user types. It is a hint, not a validation.">
+  <input type="password" id="fe5-password-strength" class="form-control" placeholder="Type a password…" autocomplete="new-password" />
+  <Strength />
+</FormGroup>
+
+<FormGroup label="API key" for="fe5-clipboard-key" hint="The copy button reads the value of the field next to it.">
+  <div class="input-group">
+    <input type="text" id="fe5-clipboard-key" class="form-control" value="tblr_live_8f2c41d0a7" readonly />
+    <button type="button" class="btn" data-bs-toggle="clipboard" data-bs-target="#fe5-clipboard-key">
+      <span class="clipboard-label">Copy</span>
+      <span class="clipboard-feedback">Copied</span>
+    </button>
+  </div>
 </FormGroup>
 
 <FormGroup label="Autosize textarea" for="fe5-textarea-autosize">

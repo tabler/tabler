@@ -31,9 +31,8 @@ describe('Toast', () => {
 
       const toastEl = fixtureEl.querySelector('.toast')!
       const toastBySelector = new Toast('.toast')
-      const toastByElement = new Toast(toastEl)
-
       expect(toastBySelector._element).toBe(toastEl)
+      const toastByElement = new Toast(toastEl)
       expect(toastByElement._element).toBe(toastEl)
     })
 
@@ -136,6 +135,32 @@ describe('Toast', () => {
         })
 
         toast.show()
+      })
+    })
+
+    it('should start the entrance at once and fire shown after the transition', () => {
+      return new Promise<void>((resolve) => {
+        fixtureEl.innerHTML = ['<div class="toast" data-bs-delay="1" style="transition: opacity 0.1s">', '  <div class="toast-body">a simple toast</div>', '</div>'].join('')
+
+        const toastEl = fixtureEl.querySelector<HTMLElement>('.toast')!
+        const toast = new Toast(toastEl)
+        const start = performance.now()
+        let shown = false
+
+        toastEl.addEventListener('shown.bs.toast', () => {
+          shown = true
+          expect(performance.now() - start).toBeGreaterThanOrEqual(80)
+          expect(toastEl.classList.contains('showing')).toBe(false)
+        })
+
+        toastEl.addEventListener('hidden.bs.toast', () => {
+          expect(shown).toBe(true)
+          resolve()
+        })
+
+        toast.show()
+        expect(toastEl.classList.contains('show')).toBe(true)
+        expect(toastEl.classList.contains('showing')).toBe(false)
       })
     })
 

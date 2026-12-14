@@ -1,3 +1,5 @@
+// deprecated(2.0): noUiSlider is replaced by the built-in `.range-slider`
+// (core/js/src/range-slider.ts). These styles stay for existing pages until 2.0.
 @use '../config' as *;
 
 .noUi-target {
@@ -19,6 +21,7 @@
 }
 
 .noUi-handle {
+  @include focus-ring-transition();
   width: $form-range-thumb-width;
   height: $form-range-thumb-height;
   background: currentColor;
@@ -37,12 +40,13 @@
     top: calc($form-range-thumb-height * -0.5);
     width: $form-range-thumb-width;
     height: $form-range-thumb-height;
-    margin: 1px 1px 0 0;
+    margin-block: 1px 0;
+    margin-inline: 0 1px;
   }
 
   &.noUi-active,
   &:focus {
-    box-shadow: $form-range-thumb-focus-box-shadow;
+    @include focus-ring(true);
   }
 }
 

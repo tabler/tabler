@@ -1,49 +1,65 @@
 @use '../config' as *;
 
+.carousel-indicators {
+  // scss-docs-start carousel-css-vars
+  --carousel-indicator-width: #{$carousel-indicator-width};
+  --carousel-indicator-height: #{$carousel-indicator-height};
+  --carousel-indicator-spacer: #{$carousel-indicator-spacer};
+  --carousel-indicator-hit-area-height: #{$carousel-indicator-hit-area-height};
+  --carousel-indicator-dot-width: #{$carousel-indicator-dot-width};
+  --carousel-indicator-thumb-width: #{$carousel-indicator-thumb-width};
+  --carousel-indicator-thumb-opacity: #{$carousel-indicator-thumb-opacity};
+  // scss-docs-end carousel-css-vars
+}
+
 .carousel-indicators-vertical {
   --carousel-indicators-vertical-margin-inline-end: #{$carousel-indicators-vertical-margin-inline-end};
 
   inset-inline-start: auto;
   top: 0;
   flex-direction: column;
-  margin: 0 var(--carousel-indicators-vertical-margin-inline-end) 0 0;
+  margin-block: 0;
+  margin-inline: 0 var(--carousel-indicators-vertical-margin-inline-end);
 
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
-    width: $carousel-indicator-height;
-    height: $carousel-indicator-width;
-    margin: $carousel-indicator-spacer 0 $carousel-indicator-spacer;
+    width: var(--carousel-indicator-height);
+    height: var(--carousel-indicator-width);
+    margin: var(--carousel-indicator-spacer) 0 var(--carousel-indicator-spacer);
     border: 0;
-    border-inline-start: $carousel-indicator-hit-area-height var(--border-style) transparent;
-    border-inline-end: $carousel-indicator-hit-area-height var(--border-style) transparent;
+    border-inline-start: var(--carousel-indicator-hit-area-height) var(--border-style) transparent;
+    border-inline-end: var(--carousel-indicator-hit-area-height) var(--border-style) transparent;
   }
 }
 
 .carousel-indicators-dot {
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
-    width: $carousel-indicator-dot-width;
-    height: $carousel-indicator-dot-width;
+    width: var(--carousel-indicator-dot-width);
+    height: var(--carousel-indicator-dot-width);
     margin: 0;
-    border: $carousel-indicator-hit-area-height var(--border-style) transparent;
+    border: var(--carousel-indicator-hit-area-height) var(--border-style) transparent;
     @include border-radius(var(--border-radius-pill));
   }
 }
 
 .carousel-indicators-thumb {
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
-    width: $carousel-indicator-thumb-width * 0.5;
+    width: calc(var(--carousel-indicator-thumb-width) * 0.5);
     height: auto;
-    margin: 0 $carousel-indicator-spacer;
+    margin: 0 var(--carousel-indicator-spacer);
     background: no-repeat center/cover;
     border: 0;
-    box-shadow: $box-shadow;
-    opacity: $carousel-indicator-thumb-opacity;
+    box-shadow: var(--box-shadow);
+    opacity: var(--carousel-indicator-thumb-opacity);
     @include border-radius(var(--border-radius));
 
     @include media-breakpoint-up(lg) {
-      width: $carousel-indicator-thumb-width;
+      width: var(--carousel-indicator-thumb-width);
     }
 
     &::before {
@@ -55,8 +71,9 @@
 
   &.carousel-indicators-vertical {
     [data-bs-target],
+    [data-tblr-target],
     [data-target] {
-      margin: $carousel-indicator-spacer 0;
+      margin: var(--carousel-indicator-spacer) 0;
     }
   }
 }
@@ -67,6 +84,50 @@
   inset-inline-end: 0;
   bottom: 0;
   height: 90%;
-  background: $dark;
-  background: linear-gradient(0deg, rgba($dark, 0.9), rgba($dark, 0));
+  background: linear-gradient(0deg, color-transparent(var(--dark), 0.9), color-transparent(var(--dark), 0));
+}
+
+.carousel-control-play-pause {
+  position: absolute;
+  inset-inline-end: $carousel-control-play-pause-spacer;
+  bottom: $carousel-control-play-pause-spacer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $carousel-control-play-pause-size;
+  height: $carousel-control-play-pause-size;
+  padding: 0;
+  color: $carousel-control-color;
+  background: color-transparent(var(--black), 0.5);
+  filter: var(--carousel-control-icon-filter);
+  border: 0;
+  @include border-radius(var(--border-radius));
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.carousel-control-pause-icon,
+.carousel-control-play-icon {
+  display: inline-block;
+  width: $carousel-control-play-pause-icon-size;
+  height: $carousel-control-play-pause-icon-size;
+  background-color: currentColor;
+  @include mask-icon($size: 100% 100%, $position: 50%);
+}
+
+.carousel-control-pause-icon {
+  mask-image: escape-svg($carousel-control-pause-icon-bg);
+}
+
+.carousel-control-play-icon {
+  mask-image: escape-svg($carousel-control-play-icon-bg);
+}
+
+.carousel-control-play-pause:not(.paused) .carousel-control-play-icon,
+.carousel-control-play-pause.paused .carousel-control-pause-icon {
+  display: none;
 }
