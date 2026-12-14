@@ -64,5 +64,6 @@ The same goes for class names that come from an API or a CMS.
 ## Limits
 
 - Only the CSS files of `@tabler/core/dist/css/` are processed. A stylesheet you compile yourself from `@tabler/core/scss` is not.
+- Only the classes written directly in a selector decide. A class inside `:not()`, `:is()`, `:where()` or `:has()` never removes a rule, so a few rules stay that a stricter purge would drop.
 - The purged CSS has no source map. Vite does not write source maps for CSS in a build, and the plugin does not run in the dev server.
 - When `@tabler/core` has no manifest, or no file matches `content`, the plugin prints a warning and leaves the CSS as it is.
