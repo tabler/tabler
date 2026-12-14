@@ -29,6 +29,12 @@ interface State {
   has: ClassMatcher
 }
 
+/** A pattern with the `g` or `y` flag starts at `lastIndex`, which a match moves: test from the start. */
+const matches = (pattern: RegExp, name: string): boolean => {
+  pattern.lastIndex = 0
+  return pattern.test(name)
+}
+
 const kB = (bytes: number): string => `${(bytes / 1024).toFixed(1)} kB`
 
 /**
@@ -68,13 +74,14 @@ export default function tabler(options: TablerPluginOptions = {}): Plugin {
       const safePatterns: RegExp[] = []
       for (const entry of options.safelist ?? []) {
         if (typeof entry === 'string') safeNames.add(entry)
-        else safePatterns.push(entry)
+        // a copy, so that the `lastIndex` of the pattern in the config is never moved
+        else safePatterns.push(new RegExp(entry.source, entry.flags))
       }
 
       state = {
         cssDir: `${normalizePath(core.dir)}/dist/css/`,
         manifest,
-        has: (name) => words.has(name) || runtime.has(name) || safeNames.has(name) || safePatterns.some((pattern) => pattern.test(name)),
+        has: (name) => words.has(name) || runtime.has(name) || safeNames.has(name) || safePatterns.some((pattern) => matches(pattern, name)),
       }
       config.logger.info(`[tabler] ${files.length} source files scanned, components in use: ${active.join(', ') || 'none'}`)
     },

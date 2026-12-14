@@ -82,6 +82,15 @@ describe('tabler()', () => {
     expect(css).toContain('.btn-primary')
   })
 
+  it('keeps every match of a safelist pattern with the `g` or `y` flag', async () => {
+    for (const pattern of [/btn-primary|card|tooltip-inner/g, /btn-primary|card|tooltip-inner/y]) {
+      const css = await buildCss({ safelist: [pattern] })
+      expect(css).toContain('.btn-primary')
+      expect(css).toContain('.card{')
+      expect(css).toContain('.tooltip-inner')
+    }
+  })
+
   it('turns on a component named in `components`', async () => {
     expect(await buildCss({ components: ['tooltip'] })).toContain('.tooltip-inner')
   })
