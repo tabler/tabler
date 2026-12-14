@@ -893,10 +893,12 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
     }
   }
 
+  // `!important`: the sidebar is hidden in print, and the rules that make
+  // room for it above have up to four classes.
   @include media-print() {
     .navbar-vertical ~ .page {
-      padding-inline-start: 0;
-      padding-inline-end: 0;
+      padding-inline-start: 0 !important;
+      padding-inline-end: 0 !important;
     }
   }
 }
@@ -963,7 +965,8 @@ $navbar-floating-attr: "html[data-bs-navbar-style='floating'] .page >";
   --sidebar-gap: var(--navbar-margin, 0px);
 }
 
-.navbar-floating.navbar-vertical ~ :is(.navbar, .page-wrapper),
-#{$navbar-floating-attr} .navbar-vertical ~ :is(.navbar, .page-wrapper) {
+// The third selector is the menu row wrapper of the two-row navbar.
+.navbar-floating.navbar-vertical ~ :is(.navbar, [class*='navbar-expand']:not(.navbar-vertical), .page-wrapper),
+#{$navbar-floating-attr} .navbar-vertical ~ :is(.navbar, [class*='navbar-expand']:not(.navbar-vertical), .page-wrapper) {
   --sidebar-gap: calc(2 * #{$navbar-floating-margin});
 }

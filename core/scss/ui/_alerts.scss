@@ -108,7 +108,10 @@
   // Set the shared color token so every child that reads it - text, icon,
   // `.alert-action`, `.alert-link` - flips to the foreground instead of the variant
   // color, which is the background here.
-  --alert-color: var(--alert-variant-fg, var(--white));
+  // Without a color class the variant is the body color, so the fallback is
+  // the surface color: it contrasts with it in both color modes.
+  --alert-color: var(--alert-variant-fg, var(--bg-surface));
+  --alert-border-color: var(--alert-variant-color);
   background-color: var(--alert-variant-color);
 
   .alert-description {

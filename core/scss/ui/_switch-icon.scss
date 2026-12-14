@@ -76,30 +76,6 @@
       opacity: 1;
     }
   }
-
-  // Loading state: both icons hidden, a spinner drawn in their place
-  &.switch-icon-loading {
-    pointer-events: none;
-
-    .switch-icon-a,
-    .switch-icon-b {
-      opacity: 0;
-      transition: none;
-    }
-
-    &::after {
-      position: absolute;
-      inset-inline-start: calc(50% - var(--switch-icon-loading-size) / 2);
-      top: calc(50% - var(--switch-icon-loading-size) / 2);
-      width: var(--switch-icon-loading-size);
-      height: var(--switch-icon-loading-size);
-      content: '';
-      border: var(--switch-icon-loading-border-width) var(--border-style) currentColor;
-      border-inline-end-color: transparent;
-      animation: spinner-border var(--switch-icon-loading-animation-speed) linear infinite;
-      @include border-radius(var(--border-radius-pill));
-    }
-  }
 }
 
 // Inside a button (e.g. .btn-action) the button is the target and carries hover and focus
@@ -278,5 +254,31 @@
     .switch-icon-b {
       transform: translateY(0);
     }
+  }
+}
+
+// Loading state: both icons hidden, a spinner drawn in their place. Last in
+// the file, so it wins over the `.active` rules of the variants above, which
+// have the same specificity.
+.switch-icon.switch-icon-loading {
+  pointer-events: none;
+
+  &::after {
+    position: absolute;
+    inset-inline-start: calc(50% - var(--switch-icon-loading-size) / 2);
+    top: calc(50% - var(--switch-icon-loading-size) / 2);
+    width: var(--switch-icon-loading-size);
+    height: var(--switch-icon-loading-size);
+    content: '';
+    border: var(--switch-icon-loading-border-width) var(--border-style) currentColor;
+    border-inline-end-color: transparent;
+    animation: spinner-border var(--switch-icon-loading-animation-speed) linear infinite;
+    @include border-radius(var(--border-radius-pill));
+  }
+
+  .switch-icon-a,
+  .switch-icon-b {
+    opacity: 0;
+    transition: none;
   }
 }

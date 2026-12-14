@@ -100,8 +100,9 @@
 .progressbg-text {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
+  // A block, not a flex container: `text-overflow` does not apply to the
+  // text of a flex container.
+  align-self: center;
   @include text-truncate();
 }
 
