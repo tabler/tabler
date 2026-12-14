@@ -110,33 +110,31 @@ function flushWrites(): void {
 // formatting are minified, so numbers keep their full precision and at-rules
 // pass through untouched. A new cssnano default plugin has to be added here.
 const minifierOptions: CssnanoOptions = {
-  preset: [
-    'default',
-    {
-      calc: false,
-      colormin: false,
-      convertValues: false,
-      discardDuplicates: false,
-      discardOverridden: false,
-      mergeLonghand: false,
-      mergeRules: false,
-      minifyFontValues: false,
-      minifyGradients: false,
-      minifyParams: false,
-      normalizeCharset: false,
-      normalizeDisplayValues: false,
-      normalizePositions: false,
-      normalizeRepeatStyle: false,
-      normalizeString: false,
-      normalizeTimingFunctions: false,
-      normalizeUnicode: false,
-      normalizeUrl: false,
-      orderedValues: false,
-      reduceInitial: false,
-      reduceTransforms: false,
-      uniqueSelectors: false,
-    },
+  disable: [
+    'calc',
+    'colormin',
+    'convertValues',
+    'discardOverridden',
+    'merge',
+    'minifyFontValues',
+    'minifyGradients',
+    'minifyParams',
+    'normalizeCharset',
+    'normalizeDisplayValues',
+    'normalizePositions',
+    'normalizeRepeatStyle',
+    'normalizeString',
+    'normalizeTimingFunctions',
+    'normalizeUnicode',
+    'normalizeUrl',
+    'orderedValues',
+    'reduceInitial',
+    'reduceTransforms',
+    'uniqueSelectors',
   ],
+  // Selector lists stay as written: folding them into `:is()` changes what
+  // older browsers accept, and the minified file has to match the full one.
+  options: { minifySelectors: { convertToIs: false } },
 }
 
 // cssnano over every produced file: outDir/x.css → outDir/x.min.css (+ .map).
