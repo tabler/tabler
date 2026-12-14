@@ -22,21 +22,17 @@ const steps = range(1, count)
 ---
 
 <ol class:list={classes} aria-label="Progress" {...rest}>
-  {
-    steps.map((i) => {
-      const isFuture = i > active
-      const isCurrent = i === active
-      const isDone = i < active
-      const Element = isFuture ? 'span' : 'a'
-      const itemClass = ['step-item', isCurrent ? 'active' : '']
-      const fallbackLabel = `Step ${i}${isCurrent ? ' (current)' : isDone ? ' (completed)' : ''}`
-      return (
-        <li class:list={itemClass}>
-          <Element href={isFuture ? undefined : '#'} aria-current={isCurrent ? 'step' : undefined}>
-            <span class="visually-hidden">{fallbackLabel}</span>
-          </Element>
-        </li>
-      )
-    })
-  }
+  {steps.map((i) => {
+    const isFuture = i > active
+    const isCurrent = i === active
+    const isDone = i < active
+    const Element = isFuture ? 'span' : 'a'
+    const itemClass = ['step-item', isCurrent ? 'active' : '']
+    const fallbackLabel = `Step ${i}${isCurrent ? ' (current)' : isDone ? ' (completed)' : ''}`
+    return <li class:list={itemClass}>
+      <Element href={isFuture ? undefined : '#'} aria-current={isCurrent ? 'step' : undefined}>
+        <span class="visually-hidden">{fallbackLabel}</span>
+      </Element>
+    </li>
+  })}
 </ol>

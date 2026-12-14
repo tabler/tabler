@@ -42,16 +42,18 @@ const regions = [
     <CardBody>
       <ProgressSteps labels={steps} active={active} ariaLabel="Setup progress" />
       <div class="d-flex justify-content-between mt-2 text-secondary">
-        <span>
-          Step {active} · {steps[active - 1]}
-        </span>
+        <span> Step {active} · {steps[active - 1]} </span>
         <span>Next: {steps[active]}</span>
       </div>
     </CardBody>
 
     <CardBody>
       <Subheader class="mb-3">Adoption by region</Subheader>
-      <div class="space-y-2">{regions.map((region) => <ProgressBg value={region.value} text={region.name} showValue />)}</div>
+      <div class="space-y-2">
+        {regions.map((region) => (
+          <ProgressBg value={region.value} text={region.name} showValue />
+        ))}
+      </div>
     </CardBody>
 
     <CardBody>

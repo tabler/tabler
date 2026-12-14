@@ -49,24 +49,20 @@ const groups = Object.entries(classnames).sort(([a], [b]) => (groupOrder.indexOf
 <div class="docs-table">
   <table class="docs-classnames">
     <tbody>
-      {
-        groups.map(([group, entries]) =>
-          entries.map((entry) => (
-            <tr>
-              <td>
-                <code>{entry.class}</code>
-              </td>
-              <td>
-                <Badge color={groupColors[group] ?? 'secondary'} light icon={groupIcons[group] ?? 'tag'} text={group} class="text-capitalize" />
-              </td>
-              <td>
-                {entry.desc}
-                {entry.default && <Badge color="blue" light text="default" class="ms-2" />}
-              </td>
-            </tr>
-          )),
-        )
-      }
+      {groups.map(([group, entries]) =>
+        entries.map((entry) => <tr>
+          <td>
+            <code>{entry.class}</code>
+          </td>
+          <td>
+            <Badge color={groupColors[group] ?? 'secondary'} light icon={groupIcons[group] ?? 'tag'} text={group} class="text-capitalize" />
+          </td>
+          <td>
+            {entry.desc}
+            {entry.default && <Badge color="blue" light text="default" class="ms-2" />}
+          </td>
+        </tr>),
+      )}
     </tbody>
   </table>
 </div>

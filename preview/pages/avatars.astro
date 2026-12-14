@@ -44,7 +44,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <CardTitle>Avatar with icon</CardTitle>
           <CardSubtitle>Put an icon inside the <code>avatar</code> instead of a photo.</CardSubtitle>
           <div class="avatar-list">
-            {iconIcons.map((icon) => <Avatar icon={icon} />)}
+            {iconIcons.map((icon) => (
+              <Avatar icon={icon} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -55,7 +57,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <CardTitle>Avatar icon colors</CardTitle>
           <CardSubtitle>Combine an icon avatar with any theme color.</CardSubtitle>
           <div class="avatar-list">
-            {colors.map((color) => <Avatar icon="user" color={color} />)}
+            {colors.map((color) => (
+              <Avatar icon="user" color={color} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -66,7 +70,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <CardTitle>Simple avatar</CardTitle>
           <CardSubtitle>Show a photo by setting it as the <code>background-image</code> of the avatar.</CardSubtitle>
           <div class="avatar-list">
-            {people8.map((person) => <Avatar person={person} />)}
+            {people8.map((person) => (
+              <Avatar person={person} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -77,7 +83,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <CardTitle>Avatar placeholder</CardTitle>
           <CardSubtitle>Fall back to initials as the avatar text when there's no photo.</CardSubtitle>
           <div class="avatar-list">
-            {people8.map((person) => <Avatar placeholder={firstLetters(person.full_name ?? '')} />)}
+            {people8.map((person) => (
+              <Avatar placeholder={firstLetters(person.full_name ?? '')} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -103,12 +111,16 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <div class="row">
             <div class="col-6">
               <div class="avatar-list">
-                {sizes.map((size) => <Avatar size={size} />)}
+                {sizes.map((size) => (
+                  <Avatar size={size} />
+                ))}
               </div>
             </div>
             <div class="col-6">
               <div class="avatar-list">
-                {sizes.map((size) => <Avatar placeholder="PK" size={size} />)}
+                {sizes.map((size) => (
+                  <Avatar placeholder="PK" size={size} />
+                ))}
               </div>
             </div>
           </div>
@@ -121,28 +133,26 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <CardTitle>Avatar lists</CardTitle>
           <CardSubtitle>Stack avatars inside an <code>.avatar-list</code> container to show a group at a glance.</CardSubtitle>
           <div class="row g-3">
-            {
-              listSizes.map((size) => (
-                <>
-                  <div class="col-6">
-                    <AvatarList stacked={true} size={size}>
-                      {people5.map((person) => (
-                        <Avatar person={person} />
-                      ))}
-                      <Avatar icon="plus" link />
-                    </AvatarList>
-                  </div>
-                  <div class="col-6">
-                    <AvatarList stacked={true} size={size}>
-                      {people5.map((person) => (
-                        <Avatar person={person} class="rounded-circle" />
-                      ))}
-                      <Avatar icon="plus" link class="rounded-circle" />
-                    </AvatarList>
-                  </div>
-                </>
-              ))
-            }
+            {listSizes.map((size) => (
+              <>
+                <div class="col-6">
+                  <AvatarList stacked={true} size={size}>
+                    {people5.map((person) => (
+                      <Avatar person={person} />
+                    ))}
+                    <Avatar icon="plus" link />
+                  </AvatarList>
+                </div>
+                <div class="col-6">
+                  <AvatarList stacked={true} size={size}>
+                    {people5.map((person) => (
+                      <Avatar person={person} class="rounded-circle" />
+                    ))}
+                    <Avatar icon="plus" link class="rounded-circle" />
+                  </AvatarList>
+                </div>
+              </>
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -152,7 +162,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
         <CardBody>
           <CardTitle>Avatar upload</CardTitle>
           <CardSubtitle>An upload control styled as an avatar, for profile photo pickers.</CardSubtitle>
-          {uploadSizes.map((size) => <AvatarUpload size={size} />)}
+          {uploadSizes.map((size) => (
+            <AvatarUpload size={size} />
+          ))}
         </CardBody>
       </Card>
     </div>
@@ -161,7 +173,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
         <CardBody>
           <CardTitle>Avatar statuses</CardTitle>
           <CardSubtitle>Add a <code>badge</code> inside the avatar for an online, away, or busy status dot.</CardSubtitle>
-          {statusColors.map((color, i) => <Avatar person={personById(i + 1)} class="rounded-circle" status={color} />)}
+          {statusColors.map((color, i) => (
+            <Avatar person={personById(i + 1)} class="rounded-circle" status={color} />
+          ))}
         </CardBody>
       </Card>
     </div>
@@ -170,7 +184,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
         <CardBody>
           <CardTitle>Avatar brands</CardTitle>
           <CardSubtitle>Add a recognizable brand icon on top of an avatar.</CardSubtitle>
-          {brands.map((brand, i) => <Avatar person={personById(i + 1)} brand={brand} />)}
+          {brands.map((brand, i) => (
+            <Avatar person={personById(i + 1)} brand={brand} />
+          ))}
         </CardBody>
       </Card>
     </div>

@@ -22,11 +22,7 @@ const { images, showIndicators = false, aspectRatio, class: className, ...rest }
 ---
 
 <div class:list={['hover-gallery', showIndicators && 'hover-gallery-indicators', className]} style={aspectRatio ? `--tblr-hover-gallery-aspect-ratio: ${aspectRatio}` : undefined} {...rest}>
-  {
-    images.map((image) => (
-      <div class="hover-gallery-item">
-        <img src={image.src} alt={image.alt ?? ''} />
-      </div>
-    ))
-  }
+  {images.map((image) => <div class="hover-gallery-item">
+    <img src={image.src} alt={image.alt ?? ''} />
+  </div>)}
 </div>

@@ -30,47 +30,29 @@ const paneClass = `tab-pane${animation ? ' fade' : ''}`
         <a href={`#tabs-profile-${id}`} id={`tabs-profile-${id}-tab`} class="nav-link" data-bs-toggle="tab" data-bs-target={`#tabs-profile-${id}`} role="tab" aria-controls={`tabs-profile-${id}`} aria-selected="false">{icons && <Icon name="user" class="me-2" />}Profile</a>
       </li>
 
-      {
-        activity && (
-          <li class="nav-item" role="presentation">
-            <a href={`#tabs-activity-${id}`} id={`tabs-activity-${id}-tab`} class="nav-link" data-bs-toggle="tab" data-bs-target={`#tabs-activity-${id}`} role="tab" aria-controls={`tabs-activity-${id}`} aria-selected="false">
-              {icons && <Icon name="activity" class="me-2" />}
-              Activity
-            </a>
-          </li>
-        )
-      }
+      {activity && <li class="nav-item" role="presentation">
+        <a href={`#tabs-activity-${id}`} id={`tabs-activity-${id}-tab`} class="nav-link" data-bs-toggle="tab" data-bs-target={`#tabs-activity-${id}`} role="tab" aria-controls={`tabs-activity-${id}`} aria-selected="false">
+          {icons && <Icon name="activity" class="me-2" />}
+          Activity
+        </a>
+      </li>}
 
-      {
-        disabled && (
-          <li class="nav-item" role="presentation">
-            <a href="#" class="nav-link disabled" data-bs-toggle="tab" role="tab" aria-selected="false" aria-disabled="true" tabindex="-1">
-              {icons && <Icon name="x" class="me-2" />}
-              Disabled
-            </a>
-          </li>
-        )
-      }
+      {disabled && <li class="nav-item" role="presentation">
+        <a href="#" class="nav-link disabled" data-bs-toggle="tab" role="tab" aria-selected="false" aria-disabled="true" tabindex="-1">
+          {icons && <Icon name="x" class="me-2" />}
+          Disabled
+        </a>
+      </li>}
 
-      {
-        dropdown && (
-          <li class="nav-item dropdown">
-            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
-              Dropdown
-            </a>
-            <DropdownMenu />
-          </li>
-        )
-      }
-      {
-        settings && (
-          <li class={`nav-item ${reverse ? 'me-auto' : 'ms-auto'}`} role="presentation">
-            <a href={`#tabs-settings-${id}`} id={`tabs-settings-${id}-tab`} class="nav-link" title="Settings" data-bs-toggle="tab" data-bs-target={`#tabs-settings-${id}`} role="tab" aria-controls={`tabs-settings-${id}`} aria-selected="false">
-              <Icon name="settings" />
-            </a>
-          </li>
-        )
-      }
+      {dropdown && <li class="nav-item dropdown">
+        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"> Dropdown </a>
+        <DropdownMenu />
+      </li>}
+      {settings && <li class={`nav-item ${reverse ? 'me-auto' : 'ms-auto'}`} role="presentation">
+        <a href={`#tabs-settings-${id}`} id={`tabs-settings-${id}-tab`} class="nav-link" title="Settings" data-bs-toggle="tab" data-bs-target={`#tabs-settings-${id}`} role="tab" aria-controls={`tabs-settings-${id}`} aria-selected="false">
+          <Icon name="settings" />
+        </a>
+      </li>}
     </ul>
   </div>
   <div class="card-body">
@@ -83,22 +65,14 @@ const paneClass = `tab-pane${animation ? ' fade' : ''}`
         <h2>Profile tab</h2>
         <div>Fringilla egestas nunc quis tellus diam rhoncus ultricies tristique enim at diam, sem nunc amet, pellentesque id egestas velit sed</div>
       </div>
-      {
-        settings && (
-          <div class={paneClass} id={`tabs-settings-${id}`} role="tabpanel" aria-labelledby={`tabs-settings-${id}-tab`}>
-            <h2>Settings tab</h2>
-            <div>Donec ac vitae diam amet vel leo egestas consequat rhoncus in luctus amet, facilisi sit mauris accumsan nibh habitant senectus</div>
-          </div>
-        )
-      }
-      {
-        activity && (
-          <div class={paneClass} id={`tabs-activity-${id}`} role="tabpanel" aria-labelledby={`tabs-activity-${id}-tab`}>
-            <h2>Activity tab</h2>
-            <div>Donec ac vitae diam amet vel leo egestas consequat rhoncus in luctus amet, facilisi sit mauris accumsan nibh habitant senectus</div>
-          </div>
-        )
-      }
+      {settings && <div class={paneClass} id={`tabs-settings-${id}`} role="tabpanel" aria-labelledby={`tabs-settings-${id}-tab`}>
+        <h2>Settings tab</h2>
+        <div>Donec ac vitae diam amet vel leo egestas consequat rhoncus in luctus amet, facilisi sit mauris accumsan nibh habitant senectus</div>
+      </div>}
+      {activity && <div class={paneClass} id={`tabs-activity-${id}`} role="tabpanel" aria-labelledby={`tabs-activity-${id}-tab`}>
+        <h2>Activity tab</h2>
+        <div>Donec ac vitae diam amet vel leo egestas consequat rhoncus in luctus amet, facilisi sit mauris accumsan nibh habitant senectus</div>
+      </div>}
     </div>
   </div>
 </div>

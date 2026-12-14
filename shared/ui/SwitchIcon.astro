@@ -36,26 +36,24 @@ const switchClass = ['switch-icon', variant && `switch-icon-${variant}`, active 
 const rootAttrs = { 'data-bs-toggle': 'switch-icon', 'aria-pressed': active ? ('true' as const) : ('false' as const), 'aria-busy': loading ? ('true' as const) : undefined, 'aria-label': label, ...rest }
 ---
 
-{
-  action ? (
-    <button type="button" class:list={['btn btn-action', className]} {...rootAttrs}>
-      <span class:list={switchClass}>
-        <span class="switch-icon-a">
-          <Icon name={icon} />
-        </span>
-        <span class={`switch-icon-b text-${activeColor}`}>
-          <Icon name={activeIcon ?? icon} class={resolvedIconBClass} />
-        </span>
-      </span>
-    </button>
-  ) : (
-    <button type="button" class:list={[...switchClass, className]} {...rootAttrs}>
-      <span class="switch-icon-a text-muted">
+{action ? (
+  <button type="button" class:list={['btn btn-action', className]} {...rootAttrs}>
+    <span class:list={switchClass}>
+      <span class="switch-icon-a">
         <Icon name={icon} />
       </span>
       <span class={`switch-icon-b text-${activeColor}`}>
         <Icon name={activeIcon ?? icon} class={resolvedIconBClass} />
       </span>
-    </button>
-  )
-}
+    </span>
+  </button>
+) : (
+  <button type="button" class:list={[...switchClass, className]} {...rootAttrs}>
+    <span class="switch-icon-a text-muted">
+      <Icon name={icon} />
+    </span>
+    <span class={`switch-icon-b text-${activeColor}`}>
+      <Icon name={activeIcon ?? icon} class={resolvedIconBClass} />
+    </span>
+  </button>
+)}

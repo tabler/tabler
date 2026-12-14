@@ -26,18 +26,16 @@ const entries = Object.entries(icons as Record<string, { svg?: Record<string, st
   <div class="card-body p-0">
     <div class="demo-icons-list-wrap">
       <div class="demo-icons-list">
-        {
-          entries.map(
-            ([iconName, icon]) =>
-              icon.svg?.[type] && (
-                <a href={`https://tabler.io/icons/icon/${iconName}`} target="_blank" rel="noopener" class="demo-icons-list-item" title={iconName} data-bs-toggle="tooltip" data-bs-placement="top">
-                  <Icon name={iconName} filled={type === 'filled'} />
-                </a>
-              ),
-          )
-        }
+        {entries.map(
+          ([iconName, icon]) =>
+            icon.svg?.[type] && <a href={`https://tabler.io/icons/icon/${iconName}`} target="_blank" rel="noopener" class="demo-icons-list-item" title={iconName} data-bs-toggle="tooltip" data-bs-placement="top">
+              <Icon name={iconName} filled={type === 'filled'} />
+            </a>,
+        )}
         {/* 21 empty divs (flexbox filler) */}
-        {Array.from({ length: 21 }).map(() => <div />)}
+        {Array.from({ length: 21 }).map(() => (
+          <div />
+        ))}
       </div>
     </div>
   </div>

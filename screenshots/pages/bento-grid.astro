@@ -29,14 +29,10 @@ const channels = [
           8% more than last month
         </div>
         <div class="mt-4">
-          {
-            channels.map((channel) => (
-              <div class="d-flex justify-content-between py-1">
-                <span class="text-secondary">{channel.name}</span>
-                <span class="fw-medium">{channel.value}</span>
-              </div>
-            ))
-          }
+          {channels.map((channel) => <div class="d-flex justify-content-between py-1">
+            <span class="text-secondary">{channel.name}</span>
+            <span class="fw-medium">{channel.value}</span>
+          </div>)}
         </div>
         <div class="mt-auto">
           <div class="d-flex justify-content-between mb-2">
@@ -70,7 +66,9 @@ const channels = [
         <div class="h1 mb-0">642 users</div>
         <div class="d-flex align-items-center gap-2 mt-auto">
           <AvatarList stacked>
-            {team.map((photo) => <Avatar src={`static/${photo}`} />)}
+            {team.map((photo) => (
+              <Avatar src={`static/${photo}`} />
+            ))}
           </AvatarList>
           <span class="text-secondary">and 638 more</span>
         </div>

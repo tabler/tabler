@@ -28,18 +28,14 @@ const check = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-chec
         <div class="combobox-search">
           <input type="text" class="form-control form-control-sm combobox-search-input" placeholder="Search…" autocomplete="off" aria-label="Search countries" />
         </div>
-        {
-          countries.map(([code, name]) => (
-            <button class:list={['dropdown-item', 'position-relative', code === 'pl' && 'selected']} type="button" data-bs-value={code} aria-selected={code === 'pl' ? 'true' : undefined} style={code === 'es' ? 'background-color: var(--tblr-dropdown-link-hover-bg)' : undefined}>
-              <span class="dropdown-item-indicator">
-                <span class={`flag flag-xs flag-country-${code}`} />
-              </span>
-              <span class="dropdown-item-label">{name}</span>
-              <Fragment set:html={check} />
-              {code === 'es' && <span class="cursor" style="top: 60%; left: 40%" />}
-            </button>
-          ))
-        }
+        {countries.map(([code, name]) => <button class:list={['dropdown-item', 'position-relative', code === 'pl' && 'selected']} type="button" data-bs-value={code} aria-selected={code === 'pl' ? 'true' : undefined} style={code === 'es' ? 'background-color: var(--tblr-dropdown-link-hover-bg)' : undefined}>
+          <span class="dropdown-item-indicator">
+            <span class={`flag flag-xs flag-country-${code}`} />
+          </span>
+          <span class="dropdown-item-label">{name}</span>
+          <Fragment set:html={check} />
+          {code === 'es' && <span class="cursor" style="top: 60%; left: 40%" />}
+        </button>)}
       </div>
     </div>
   </FormGroup>

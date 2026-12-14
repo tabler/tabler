@@ -17,31 +17,25 @@ const fillers = Array.from({ length: 21 })
 <DefaultLayout title="Flags" pageMenu="addons.flags" cssPlugins={['flags']}>
   <DocsLink slot="page-header-actions" path="/flags/css" />
   <div class="row row-cards">
-    {
-      groups.map(({ category, flags }) => (
-        <div class="col-12">
-          <Card>
-            <CardHeader>
-              <CardTitle>{category}</CardTitle>
-              <span class="card-subtitle ms-2">{flags.length} flags</span>
-            </CardHeader>
-            <CardBody class="p-0">
-              <div class="demo-icons-list-wrap">
-                <div class="demo-icons-list">
-                  {flags.map((flag) => (
-                    <span class="demo-icons-list-item" title={flag.name} data-bs-toggle="tooltip" data-bs-placement="top">
-                      <span class={`flag flag-country-${flag.flag}`} />
-                    </span>
-                  ))}
-                  {fillers.map(() => (
-                    <div />
-                  ))}
-                </div>
-              </div>
-            </CardBody>
-          </Card>
-        </div>
-      ))
-    }
+    {groups.map(({ category, flags }) => <div class="col-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>{category}</CardTitle>
+          <span class="card-subtitle ms-2">{flags.length} flags</span>
+        </CardHeader>
+        <CardBody class="p-0">
+          <div class="demo-icons-list-wrap">
+            <div class="demo-icons-list">
+              {flags.map((flag) => <span class="demo-icons-list-item" title={flag.name} data-bs-toggle="tooltip" data-bs-placement="top">
+                <span class={`flag flag-country-${flag.flag}`} />
+              </span>)}
+              {fillers.map(() => (
+                <div />
+              ))}
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
   </div>
 </DefaultLayout>

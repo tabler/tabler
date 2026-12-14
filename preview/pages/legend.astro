@@ -70,7 +70,9 @@ const storage = [
           <CardTitle>With values</CardTitle>
           <CardSubtitle>Add <code>value</code> to show a number next to the label.</CardSubtitle>
           <LegendList>
-            {requests.slice(0, 3).map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {requests.slice(0, 3).map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
         </CardBody>
       </Card>
@@ -96,7 +98,9 @@ const storage = [
           <CardTitle>Colors</CardTitle>
           <CardSubtitle>Every palette color works with <code>legend-{'{color}'}</code>.</CardSubtitle>
           <LegendList>
-            {colors.map((color) => <Legend color={color} text={ucFirst(color)} />)}
+            {colors.map((color) => (
+              <Legend color={color} text={ucFirst(color)} />
+            ))}
           </LegendList>
         </CardBody>
       </Card>
@@ -108,7 +112,9 @@ const storage = [
           <CardTitle>Vertical</CardTitle>
           <CardSubtitle>Add <code>vertical</code> to the list to stack the items.</CardSubtitle>
           <LegendList vertical>
-            {traffic.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {traffic.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
         </CardBody>
       </Card>
@@ -120,7 +126,9 @@ const storage = [
           <CardTitle>Marker only</CardTitle>
           <CardSubtitle>Use a bare <code>legend-dot</code> when the label lives elsewhere.</CardSubtitle>
           <div class="d-flex align-items-center gap-2">
-            {colors.map((color) => <span class:list={['legend-dot', `legend-${color}`]} />)}
+            {colors.map((color) => (
+              <span class:list={['legend-dot', `legend-${color}`]} />
+            ))}
           </div>
         </CardBody>
       </Card>
@@ -149,7 +157,9 @@ const storage = [
           <Subheader>Requests</Subheader>
           <div class="h1 mb-3">341.0k</div>
           <LegendList class="border-top pt-3">
-            {requests.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {requests.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
         </CardBody>
       </Card>
@@ -161,7 +171,9 @@ const storage = [
           <CardTitle>Above a chart</CardTitle>
           <CardSubtitle>Large items show the latest value of each series, so the chart needs no legend of its own.</CardSubtitle>
           <LegendList divided class="mb-3">
-            {latency.map((item) => <Legend size="lg" color={item.color} text={item.name} value={item.value} unit="ms" />)}
+            {latency.map((item) => (
+              <Legend size="lg" color={item.color} text={item.name} value={item.value} unit="ms" />
+            ))}
           </LegendList>
           <Chart chartId="legend-latency" height={12} label="Read latency by percentile" />
         </CardBody>
@@ -174,7 +186,9 @@ const storage = [
           <CardTitle>Large vertical</CardTitle>
           <CardSubtitle>Combine <code>size="lg"</code> with a <code>vertical</code> list for a side panel.</CardSubtitle>
           <LegendList vertical>
-            {storage.map((item) => <Legend size="lg" color={item.color} text={item.name} value={item.value.replace(' GB', '')} unit="GB" />)}
+            {storage.map((item) => (
+              <Legend size="lg" color={item.color} text={item.name} value={item.value.replace(' GB', '')} unit="GB" />
+            ))}
           </LegendList>
         </CardBody>
       </Card>
@@ -201,7 +215,9 @@ const storage = [
           <CardTitle>With units</CardTitle>
           <CardSubtitle>Add <code>unit</code> to a regular item to show the unit after the value.</CardSubtitle>
           <LegendList>
-            {latency.slice(0, 3).map((item) => <Legend color={item.color} text={item.name} value={item.value} unit="ms" />)}
+            {latency.slice(0, 3).map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} unit="ms" />
+            ))}
           </LegendList>
         </CardBody>
       </Card>
@@ -213,7 +229,9 @@ const storage = [
           <CardTitle>Without lines</CardTitle>
           <CardSubtitle>Leave out <code>divided</code> when the items sit in a tight space or wrap to more rows.</CardSubtitle>
           <LegendList>
-            {traffic.map((item) => <Legend size="lg" color={item.color} text={item.name} value={item.value} />)}
+            {traffic.map((item) => (
+              <Legend size="lg" color={item.color} text={item.name} value={item.value} />
+            ))}
           </LegendList>
         </CardBody>
       </Card>
@@ -225,17 +243,13 @@ const storage = [
           <CardTitle>Loading</CardTitle>
           <CardSubtitle>Use <code>placeholder</code> blocks for the label and the value while the data loads.</CardSubtitle>
           <div class="legend-list legend-list-divided placeholder-glow" aria-hidden="true">
-            {
-              [1, 2].map(() => (
-                <span class="legend legend-lg">
-                  <span class="legend-dot" />
-                  <span class="placeholder col-9" />
-                  <span class="legend-value">
-                    <span class="placeholder col-6" />
-                  </span>
-                </span>
-              ))
-            }
+            {[1, 2].map(() => <span class="legend legend-lg">
+              <span class="legend-dot" />
+              <span class="placeholder col-9" />
+              <span class="legend-value">
+                <span class="placeholder col-6" />
+              </span>
+            </span>)}
           </div>
         </CardBody>
       </Card>
@@ -285,7 +299,9 @@ const storage = [
               <Chart chartId="legend-donut" height={10} label="Traffic sources" />
             </div>
             <LegendList vertical>
-              {traffic.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+              {traffic.map((item) => (
+                <Legend color={item.color} text={item.name} value={item.value} />
+              ))}
             </LegendList>
           </div>
         </CardBody>
@@ -299,10 +315,14 @@ const storage = [
           <CardSubtitle>Label the segments of a <code>progress-separated</code> bar.</CardSubtitle>
           <p class="mb-3">Using <strong>5.7 GB</strong> of 8 GB</p>
           <div class="progress progress-separated mb-3">
-            {storage.map((item) => <div class:list={['progress-bar', `bg-${item.color}`]} role="progressbar" style={`width: ${item.width}%`} aria-label={item.name} />)}
+            {storage.map((item) => (
+              <div class:list={['progress-bar', `bg-${item.color}`]} role="progressbar" style={`width: ${item.width}%`} aria-label={item.name} />
+            ))}
           </div>
           <LegendList>
-            {storage.map((item) => <Legend color={item.color} text={item.name} value={item.value} />)}
+            {storage.map((item) => (
+              <Legend color={item.color} text={item.name} value={item.value} />
+            ))}
             <Legend text="Free" value="2.3 GB" />
           </LegendList>
         </CardBody>

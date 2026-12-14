@@ -95,11 +95,15 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
     <link rel="icon" href="./favicon-dev.ico" type="image/x-icon" />
 
     {/* Library styles first, so the Tabler overrides in tabler-vendors.css win (same order as BaseLayout) */}
-    {libCssFiles.map((href) => <link href={href} rel="stylesheet" />)}
+    {libCssFiles.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
 
-    {stylePlugins.map((plugin) => <link href={`./dist/css/tabler-${plugin}${min}.css`} rel="stylesheet" />)}
+    {stylePlugins.map((plugin) => (
+      <link href={`./dist/css/tabler-${plugin}${min}.css`} rel="stylesheet" />
+    ))}
 
     <!-- Inter for the captures: Tabler ships system font stacks (no web font),
     and the body's cv03/cv04/cv11 feature settings were tuned for Inter, so the
@@ -183,11 +187,19 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
       <a href="?theme=dark" class="nav-link active hide-theme-light">Dark</a>
     </nav>
 
-    {libJsFiles.map((src) => <script is:inline src={src} defer />)}
-    {libModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
+    {libJsFiles.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {libModules.map((code) => (
+      <Fragment set:html={`<script type="module">${code}</script>`} />
+    ))}
     <script is:inline src={`/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => <script is:inline src={`/dist/js/${addon}${min}.js`} defer />)}
-    {libMaps.map((map) => <script is:inline src={`/dist/js/maps/${map}.js`} defer />)}
+    {libAddons.map((addon) => (
+      <script is:inline src={`/dist/js/${addon}${min}.js`} defer />
+    ))}
+    {libMaps.map((map) => (
+      <script is:inline src={`/dist/js/maps/${map}.js`} defer />
+    ))}
 
     <PageScripts />
 

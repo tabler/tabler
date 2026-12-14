@@ -23,26 +23,24 @@ const classes = ['breadcrumb', className, separator && `breadcrumb-${separator}`
 <!-- BEGIN BREADCRUMB -->
 <nav aria-label="Breadcrumb" {...rest}>
   <ol class:list={classes}>
-    {
-      items.map((page, index) =>
-        index === items.length - 1 ? (
-          <li class="breadcrumb-item active" aria-current="page">
-            {page}
-          </li>
-        ) : (
-          <li class="breadcrumb-item">
-            {index === 0 && homeIcon ? (
-              /* Demo link like the other items; "/" would break a preview hosted in a subfolder. */
-              <a href="#" aria-label={page}>
-                <Icon name="home" />
-              </a>
-            ) : (
-              <a href="#">{page}</a>
-            )}
-          </li>
-        ),
-      )
-    }
+    {items.map((page, index) =>
+      index === items.length - 1 ? (
+        <li class="breadcrumb-item active" aria-current="page">
+          {page}
+        </li>
+      ) : (
+        <li class="breadcrumb-item">
+          {index === 0 && homeIcon ? (
+            /* Demo link like the other items; "/" would break a preview hosted in a subfolder. */
+            <a href="#" aria-label={page}>
+              <Icon name="home" />
+            </a>
+          ) : (
+            <a href="#">{page}</a>
+          )}
+        </li>
+      ),
+    )}
   </ol>
 </nav>
 <!-- END BREADCRUMB -->

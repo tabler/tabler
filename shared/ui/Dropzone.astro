@@ -40,11 +40,7 @@ const { id, name = 'file', title = 'Drop files here or click to upload', descrip
     <span class="dropzone-title">{title}</span>
     {description && <span class="dropzone-hint">{description}</span>}
   </label>
-  {
-    Astro.slots.has('default') && (
-      <div class="dropzone-list" aria-live="polite">
-        <slot />
-      </div>
-    )
-  }
+  {Astro.slots.has('default') && <div class="dropzone-list" aria-live="polite">
+    <slot />
+  </div>}
 </div>

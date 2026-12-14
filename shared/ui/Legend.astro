@@ -36,12 +36,8 @@ const classes = ['legend', size && `legend-${size}`, color && `legend-${color}`,
 <Element class:list={classes} href={href} type={typeAttr} {...rest}>
   <span class="legend-dot"></span>
   {text ?? <slot />}
-  {
-    value !== undefined && (
-      <span class="legend-value">
-        {value}
-        {unit && <span class="legend-unit">{unit}</span>}
-      </span>
-    )
-  }
+  {value !== undefined && <span class="legend-value">
+    {value}
+    {unit && <span class="legend-unit">{unit}</span>}
+  </span>}
 </Element>

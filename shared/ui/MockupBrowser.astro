@@ -24,14 +24,10 @@ const { url, secure, size, class: className, bodyClass, ...rest } = Astro.props
 <div class:list={['mockup-browser', size && `mockup-browser-${size}`, className]} {...rest}>
   <div class="mockup-browser-toolbar">
     <span class="mockup-browser-controls"></span>
-    {
-      url && (
-        <div class="mockup-browser-url">
-          {secure && <Icon name="lock" />}
-          <span>{url}</span>
-        </div>
-      )
-    }
+    {url && <div class="mockup-browser-url">
+      {secure && <Icon name="lock" />}
+      <span>{url}</span>
+    </div>}
   </div>
   <div class:list={['mockup-browser-body', bodyClass]}><slot /></div>
 </div>

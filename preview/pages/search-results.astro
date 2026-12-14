@@ -16,13 +16,9 @@ const resultPhotos = photos.filter((photo) => photo.horizontal).slice(0, 18)
     </div>
     <div class="col-md-9">
       <div class="row row-cards">
-        {
-          resultPhotos.map((photo, index) => (
-            <div class="col-sm-6 col-lg-4">
-              <GalleryPhoto photo={photo} person={requireIndex(people, index)} index={index + 1} hideLikes />
-            </div>
-          ))
-        }
+        {resultPhotos.map((photo, index) => <div class="col-sm-6 col-lg-4">
+          <GalleryPhoto photo={photo} person={requireIndex(people, index)} index={index + 1} hideLikes />
+        </div>)}
       </div>
     </div>
   </div>
