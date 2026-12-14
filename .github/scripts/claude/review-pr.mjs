@@ -214,7 +214,7 @@ if (
   !Array.isArray(findings) ||
   findings.some(
     (finding) =>
-      !(finding?.severity in SEVERITY_RANK) ||
+      !Object.hasOwn(SEVERITY_RANK, finding?.severity ?? '') ||
       typeof finding.problem !== 'string' ||
       typeof finding.suggestion !== 'string',
   )
