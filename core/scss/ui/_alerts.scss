@@ -7,7 +7,7 @@
   --alert-variant-color: var(--body-color);
   --alert-variant-text: var(--alert-variant-color);
   --alert-color: var(--alert-variant-text);
-  --alert-bg: #{color-transparent(var(--alert-variant-color), 0.08, var(--bg-surface))};
+  --alert-bg: #{color-transparent(var(--alert-variant-color), 0.16, var(--bg-surface))};
   --alert-padding-x: #{$alert-padding-x};
   --alert-padding-y: #{$alert-padding-y};
   --alert-margin-bottom: #{$alert-margin-bottom};
@@ -26,7 +26,7 @@
   padding: var(--alert-padding-y) var(--alert-padding-x);
   margin-bottom: var(--alert-margin-bottom);
   color: var(--alert-color);
-  background-color: var(--alert-bg);
+  background-color: color-mix(in oklab, var(--alert-bg), var(--bg-surface));
   border: var(--border-width) var(--border-style) var(--alert-border-color);
   @include border-radius(var(--alert-border-radius));
 

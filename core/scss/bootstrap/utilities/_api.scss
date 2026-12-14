@@ -1,4 +1,19 @@
+@use 'sass:list';
+
 @use '../../config' as *;
 @use '../../mixins/utilities-api' as *;
+
+// `.text-{color}` of utils/_colors.scss reads `--text-opacity`, and without a
+// reset it inherits the value of an ancestor with `.text-opacity-*`. One rule
+// for all of them, ahead of the `.text-opacity-*` classes, which have to win
+// on the same element.
+$text-opacity-reset: ();
+@each $color in $utilities-colors-overridden-text {
+  $text-opacity-reset: list.append($text-opacity-reset, '.text-#{$color}', comma);
+}
+
+#{$text-opacity-reset} {
+  --text-opacity: 1;
+}
 
 @include utilities-api($utilities);
