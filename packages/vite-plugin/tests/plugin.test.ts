@@ -112,6 +112,13 @@ describe('tabler()', () => {
     expect(await buildCss()).toContain('.card{')
   })
 
+  it('leaves the CSS as it is when the manifest is cut off or is not a manifest', async () => {
+    for (const content of ['{"version":1,"states":[', 'null']) {
+      write('node_modules/@tabler/core/dist/purge-manifest.json', content)
+      expect(await buildCss()).toContain('.card{')
+    }
+  })
+
   it('leaves the CSS as it is when no source file matches', async () => {
     expect(await buildCss({ content: ['nothing/**/*.html'] })).toContain('.card{')
   })

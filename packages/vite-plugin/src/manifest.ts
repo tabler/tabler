@@ -43,7 +43,14 @@ export function findCore(root: string): CoreInstall | string {
   const manifestFile = join(dir, 'dist/purge-manifest.json')
   if (!existsSync(manifestFile)) return 'this version of @tabler/core has no dist/purge-manifest.json, update it'
 
-  const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as PurgeManifest
+  let manifest: PurgeManifest
+  try {
+    manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as PurgeManifest
+  } catch {
+    return 'dist/purge-manifest.json of @tabler/core cannot be read, install the package again'
+  }
+  // valid JSON that is not a manifest (`null`, a list) is as unusable as a broken file
+  if (typeof manifest !== 'object' || manifest === null) return 'dist/purge-manifest.json of @tabler/core is not a manifest, install the package again'
   if (manifest.version !== MANIFEST_VERSION) return `dist/purge-manifest.json has version ${manifest.version}, this plugin reads version ${MANIFEST_VERSION}; update @tabler/vite-plugin`
   return { dir, manifest }
 }
