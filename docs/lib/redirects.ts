@@ -42,6 +42,10 @@ export const redirects: Record<string, Redirect> = {
   // Pre-Astro plural urls for two of those pages, sent straight to the new home.
   '/ui/components/charts': { status: 301, destination: '/ui/plugins/chart' },
   '/ui/components/vector-maps': { status: 301, destination: '/ui/plugins/vector-map' },
+  // Old slugs the search index and backlinks still hold: the editor page was
+  // named after TinyMCE, and the navs page had a typo in its url.
+  '/ui/components/tinymce': { status: 301, destination: '/ui/plugins/wysiwyg' },
+  '/ui/layout/navs-tabls': { status: 301, destination: '/ui/layout/navs-tabs' },
   // Dropzone became a native form plugin and moved next to the other form pages.
   '/ui/plugins/dropzone': { status: 301, destination: '/ui/forms/dropzone' },
   '/ui/components/dropzone': { status: 301, destination: '/ui/forms/dropzone' },
