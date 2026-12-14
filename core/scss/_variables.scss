@@ -1484,7 +1484,10 @@ $empty-action-margin-top: 1.5rem !default;
 $dropdown-min-width: 11rem !default;
 $dropdown-padding-x: 0 !default;
 $dropdown-padding-y: 0.25rem !default;
-$dropdown-spacer: 1px !default;
+// The menu draws its edge with the 1px ring in $dropdown-box-shadow, outside its box, so 1px of
+// the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
+// gives with its default `offset: [0, 2]`.
+$dropdown-spacer: 2px !default;
 $dropdown-font-size: $font-size-base !default;
 $dropdown-color: var(--body-color) !default;
 $dropdown-bg: var(--bg-surface) !default;
