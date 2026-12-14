@@ -255,6 +255,12 @@ for (const finding of findings) {
 // so it is not posted twice. The others are deleted when nobody replied to
 // them, but only after a complete review: an incomplete one says nothing about
 // the lines it did not read.
+//
+// The match uses the line the comment is on now. A push that changes the code
+// under a comment makes it outdated: GitHub sets its `line` to null, and the
+// old line number says nothing about where that code is in the new diff. Such
+// a comment is replaced on purpose: the finding is posted on its new line and
+// the outdated comment is deleted like the others.
 const allComments = ghJson(`repos/${repo}/pulls/${prNumber}/comments`)
 const answered = new Set(allComments.map((comment) => comment.in_reply_to_id).filter(Boolean))
 const earlier = allComments.filter(
