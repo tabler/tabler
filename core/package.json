@@ -5,7 +5,7 @@
   "homepage": "https://tabler.io",
   "scripts": {
     "dev": "pnpm run watch",
-    "dev:prepare": "pnpm run clean && pnpm run copy && concurrently \"pnpm run css:dev\" \"pnpm run js:build\"",
+    "dev:prepare": "pnpm run clean && concurrently \"pnpm run css:dev\" \"pnpm run js:build\" \"pnpm run copy:libs\" && pnpm run copy:img",
     "build": "pnpm run clean && pnpm run build:assets && pnpm run copy",
     "build:assets": "concurrently \"pnpm run css\" \"pnpm run js\"",
     "clean": "shx rm -rf dist",
