@@ -132,9 +132,6 @@ const minifierOptions: CssnanoOptions = {
     'reduceTransforms',
     'uniqueSelectors',
   ],
-  // Selector lists stay as written: folding them into `:is()` changes what
-  // older browsers accept, and the minified file has to match the full one.
-  options: { minifySelectors: { convertToIs: false } },
 }
 
 // cssnano over every produced file: outDir/x.css → outDir/x.min.css (+ .map).
