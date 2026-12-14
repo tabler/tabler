@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Fixed the border and the dark mode text of `.alert-important`, and made `--tblr-alert-bg` the painted background color.
+Fixed `.alert-important` border and dark mode text; a custom `--tblr-alert-bg` is now painted as set, not mixed with the surface again.

@@ -17,7 +17,10 @@
   padding: $btn-close-padding-y $btn-close-padding-x;
   color: var(--btn-close-color);
   cursor: pointer;
-  background-color: transparent;
+  background-color: var(--btn-close-color);
+  // Paints nothing: the button has no text. The color is still set on the
+  // button, where a project may override it, and the icon below inherits it.
+  background-clip: text;
   border: 0;
   opacity: var(--btn-close-opacity);
   @include border-radius(var(--border-radius));
@@ -28,7 +31,7 @@
     position: absolute;
     inset: 0;
     content: '';
-    background-color: var(--btn-close-color);
+    background-color: inherit;
     mask: var(--btn-close-bg) no-repeat center/calc(var(--btn-close-size) * 0.75);
   }
 
@@ -46,6 +49,7 @@
   &:hover {
     color: var(--btn-close-color);
     text-decoration: none;
+    background-color: var(--btn-close-color);
     opacity: var(--btn-close-hover-opacity);
   }
 
