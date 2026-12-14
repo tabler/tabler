@@ -147,7 +147,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
   }
 
   function searchQuery(): string {
-    const input = document.querySelector<HTMLInputElement>('.DocSearch-Input')
+    const input = document.querySelector<HTMLInputElement>('[data-docs-search-query]')
     return input ? input.value.trim().toLowerCase().slice(0, 80) : ''
   }
 
@@ -158,7 +158,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
 
     const link = target.closest<HTMLAnchorElement>('a[href]')
     if (link) {
-      if (link.closest('.DocSearch-Hit')) {
+      if (link.closest('[data-docs-search-hit]')) {
         client().capture('docs_search', { action: 'result', target: link.pathname, query: searchQuery() })
         return
       }
@@ -177,7 +177,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
       client().capture('code_copy', { kind: markdown ? 'markdown' : kind(copy.getAttribute('data-bs-text') ?? '') })
       return
     }
-    if (target.closest('.DocSearch-Button')) client().capture('docs_search', { action: 'open' })
+    if (target.closest('[data-docs-search-open]')) client().capture('docs_search', { action: 'open' })
   }
 
   if (document.readyState !== 'loading') tagLinks()

@@ -221,6 +221,14 @@ const breadcrumbs = (() => {
 	return items;
 })();
 
+// Search (Pagefind): where the page sits in the docs, shown under each result.
+const searchSection = breadcrumbs
+	? breadcrumbs
+			.slice(1, -1)
+			.map((item) => item.name)
+			.join(' › ')
+	: '';
+
 const breadcrumbJsonLd = breadcrumbs
 	? JSON.stringify({
 			'@context': 'https://schema.org',
@@ -402,7 +410,10 @@ const relatedPages = await Promise.all(
 									)
 								}
 
+								{/* data-pagefind-body: only this element is indexed for the docs search (docs/lib/pagefind-integration.ts) */}
 								<Prose
+									data-pagefind-body={docsUrl === '/404' ? undefined : ''}
+									data-pagefind-meta={searchSection ? `section:${searchSection}` : undefined}
 									data-bs-spy={toc.length > 0 ? 'scroll' : undefined}
 									data-bs-target={toc.length > 0 ? '#toc' : undefined}
 									data-bs-root-margin={toc.length > 0 ? '50px 0px -0%' : undefined}
@@ -415,7 +426,7 @@ const relatedPages = await Promise.all(
 
 										{
 											addedIn && (
-												<div class="ms-sm-auto">
+												<div class="ms-sm-auto" data-pagefind-ignore>
 													<span class="badge bg-primary-lt">Added in {addedIn}</span>
 												</div>
 											)
@@ -433,8 +444,8 @@ const relatedPages = await Promise.all(
 
 									{relatedPages.length > 0 && (
 										<Fragment>
-											<h2 id="related">Related</h2>
-											<div class="row row-deck row-cards docs-related">
+											<h2 id="related" data-pagefind-ignore>Related</h2>
+											<div class="row row-deck row-cards docs-related" data-pagefind-ignore>
 												{relatedPages.map((page) => (
 													<DocsCard href={page.url} title={page.title} description={page.description} />
 												))}
@@ -442,7 +453,11 @@ const relatedPages = await Promise.all(
 										</Fragment>
 									)}
 
-									{!hidePagination && <DocsPagination url={docsUrl} only="children" />}
+									{!hidePagination && (
+										<div data-pagefind-ignore>
+											<DocsPagination url={docsUrl} only="children" />
+										</div>
+									)}
 								</Prose>
 							</div>
 						</div>
