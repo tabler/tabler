@@ -328,7 +328,8 @@ $btn-shaded-selectors: ();
   background: transparent;
   box-shadow: none;
 
-  &::after {
+  // Not while loading: `.btn-loading` draws its spinner in `::after`.
+  &:not(.btn-loading)::after {
     content: none;
   }
 

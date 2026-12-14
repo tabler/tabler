@@ -201,8 +201,9 @@
     }
 
     // An off switch is a filled track with no outline, so it reads as a
-    // switch and not as an empty input.
-    &:not(:checked, :disabled) {
+    // switch and not as an empty input. `:where()` keeps the specificity
+    // under the validation states, whose border has to show.
+    &:where(:not(:checked, :disabled)) {
       background-color: var(--form-switch-bg);
       border-color: transparent;
     }

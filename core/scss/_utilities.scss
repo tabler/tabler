@@ -31,9 +31,9 @@ $utilities-colors-overridden-text: map.keys($theme-colors);
 $utilities-colors-overridden: list.join(map.keys($theme-colors), ('white'), comma);
 
 // `(color: 1)` for every overridden color the given utility map generates.
-@function utilities-opacity-reset($utility-colors) {
+@function utilities-opacity-reset($utility-colors, $overridden: $utilities-colors-overridden) {
   $map: ();
-  @each $color in $utilities-colors-overridden {
+  @each $color in $overridden {
     @if map.has-key($utility-colors, $color) {
       $map: map.merge($map, (#{$color}: 1));
     }
@@ -853,6 +853,14 @@ $utilities: map.merge(
           ),
           $utilities-colors-overridden-text...
         ),
+    ),
+    // Like the `bg` and `border` resets: without it `.text-primary` inherits
+    // `--text-opacity` from an ancestor with `.text-opacity-*`.
+    'color-opacity': (
+      css-var: true,
+      css-variable-name: text-opacity,
+      class: text,
+      values: utilities-opacity-reset($utilities-text-colors, $utilities-colors-overridden-text),
     ),
     'text-opacity': (
       css-var: true,

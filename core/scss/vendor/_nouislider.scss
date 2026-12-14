@@ -33,7 +33,10 @@
     content: none;
   }
 
-  .noUi-horizontal & {
+  // The second selector is the library's own rule for a right-to-left
+  // slider, which sets a physical `left` with one more class.
+  .noUi-horizontal &,
+  .noUi-txt-dir-rtl.noUi-horizontal & {
     inset-inline-end: calc($form-range-thumb-height * -0.5);
     top: calc($form-range-thumb-height * -0.5);
     width: $form-range-thumb-width;

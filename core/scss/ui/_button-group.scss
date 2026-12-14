@@ -11,15 +11,23 @@
     --shadow-input: 0 0 0 #000;
   }
 
+  // In this order: the selectors have the same specificity, and an active
+  // button must stay above a hovered one, a focused one above both so its
+  // focus ring is not covered by a neighbour.
+  > .btn-check:focus + .btn,
+  > .btn:hover,
+  > .btn:focus {
+    z-index: 1;
+  }
+
   > .btn-check:checked + .btn,
   > .btn:active,
   > .btn.active {
     z-index: 5;
   }
 
-  > .btn-check:focus + .btn,
-  > .btn:hover,
-  > .btn:focus {
-    z-index: 1;
+  > .btn-check:focus-visible + .btn,
+  > .btn:focus-visible {
+    z-index: 6;
   }
 }
