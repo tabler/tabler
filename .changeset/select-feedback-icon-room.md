@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Fixed the gap between the text and the feedback icon of a validated `.form-select`. A custom `$form-select-feedback-icon-size` now also sets the size of the icon.
+Fixed the gap before the feedback icon of a validated `.form-select`, and sized the icon with `$form-select-feedback-icon-size`.
