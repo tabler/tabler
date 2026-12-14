@@ -65,14 +65,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
 ### Color format
 
-Set `format` to choose what the input stores. Use `hex` when you save the value in a database, because it is short and easy to read.
+Set `format` to choose what the input stores. Use `hex` when you save the value in a database, because it's short and easy to read.
 
 | Format | Value in the input |
 | --- | --- |
 | `hex` | `#066fd1` |
 | `rgb` | `rgb(6, 111, 209)` |
 | `hsl` | `hsl(209, 94%, 42%)` |
-| `mixed` | Hex when the color is solid, `rgba()` when it is not. |
+| `mixed` | Hex when the color is solid, `rgba()` when it isn't. |
 | `auto` | Guessed from the current value. |
 
 <Example>
@@ -106,7 +106,7 @@ Coloris({
 })
 ```
 
-Write the swatches as hex values. Tabler's CSS variables such as `--tblr-blue` hold `oklch()` colors, which Coloris cannot parse, so do not read the swatches from them.
+Write the swatches as hex values. Tabler's CSS variables such as `--tblr-blue` hold `oklch()` colors, which Coloris can't parse, so don't read the swatches from them.
 
 ### Swatches only
 
@@ -146,7 +146,7 @@ document.addEventListener('coloris:pick', function (event) {
 
 ### Several fields with different options
 
-`Coloris()` sets the options for all fields it is attached to. When one field needs its own settings, register it with `setInstance()`.
+`Coloris()` sets the options for all fields it's attached to. When one field needs its own settings, register it with `setInstance()`.
 
 ```js
 Coloris({ el: '.color-input', alpha: false, swatchesOnly: false, swatches: swatches })
@@ -158,7 +158,7 @@ Coloris.setInstance('#brand-color', {
 })
 ```
 
-There is one picker for the whole page, and it is set up again every time it opens. Options you leave out of an instance keep the value from the field opened before it. Repeat the options that matter in every instance, as in the example above, so each field always opens the same way.
+There's one picker for the whole page, and it's set up again every time it opens. Options you leave out of an instance keep the value from the field opened before it. Repeat the options that matter in every instance, as in the example above, so each field always opens the same way.
 
 ## Examples
 
@@ -182,9 +182,9 @@ Use the picker like any other form field: a label, the input, and a hint below i
 
 ## Accessibility
 
-- Always add a `<label>` linked to the input with `for` and `id`. The color button alone does not say what the field is for.
-- Keep the text value visible. Users who cannot tell colors apart can still read and type the value.
-- Do not use the color as the only meaning. If a color marks a status, repeat the status in text.
+- Always add a `<label>` linked to the input with `for` and `id`. The color button alone doesn't say what the field is for.
+- Keep the text value visible. Users who can't tell colors apart can still read and type the value.
+- Don't use the color as the only meaning. If a color marks a status, repeat the status in text.
 - The picker can be used with the keyboard, and the input accepts a typed value, so a mouse is never required.
 
 <script is:inline set:html={`
