@@ -1,5 +1,6 @@
 ---
 title: Printing
+icon: printer
 summary: Print-friendly styles that hide navigation, keep pages in light colors, and control page breaks.
 description: What Tabler hides when a page is printed, the d-print-* utilities and the media-print mixin for custom print styles.
 related: [/ui/layout/page-layouts, /ui/layout/navbars]
@@ -39,8 +40,24 @@ Tables and cards get a few adjustments so they print well over multiple pages:
 
 - A table's `<thead>` repeats at the top of every printed page.
 - A table row never splits across a page break.
-- A card never splits across a page break - it either fits fully on one page or starts on the next one.
+- A card can continue on the next page when it is taller than one page, but its header always stays with the content below it.
 - Cards lose their border and shadow when printed, since these don't add anything on paper.
+
+To keep a card on one page, add the `.card-print-keep` class to it. This suits short cards such as dashboard stats. Do not use it on a card taller than a page: the browser moves such a card to a new page and leaves the space before it empty.
+
+```html
+<div class="card card-print-keep">...</div>
+```
+
+To keep every card on one page, as in Tabler 1.5 to 1.8, add this CSS to your own stylesheet:
+
+```css
+@media print {
+  .card {
+    break-inside: avoid;
+  }
+}
+```
 
 ## Print utilities
 

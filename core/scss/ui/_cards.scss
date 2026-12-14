@@ -60,7 +60,12 @@ $card-tokens: defaults(
   @include media-print() {
     border: none;
     box-shadow: none;
-    break-inside: avoid;
+  }
+
+  &.card-print-keep {
+    @include media-print() {
+      break-inside: avoid;
+    }
   }
 
   @at-root a#{&} {
@@ -261,6 +266,12 @@ $card-tokens: defaults(
   color: inherit;
   background-color: var(--card-header-bg, var(--card-cap-bg));
 
+  // A card may be taller than a page, so the card itself is allowed to split.
+  // Only the header is kept together with the content that follows it.
+  @include media-print() {
+    break-after: avoid;
+  }
+
   &:first-child {
     @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
   }
@@ -277,6 +288,11 @@ $card-tokens: defaults(
   margin: calc(var(--card-cap-padding-y) * -1) calc(var(--card-cap-padding-x) * -1);
   background: var(--card-header-tabs-bg);
   @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+}
+
+// Tabs inside a card sit on the card background, not on the page background
+.card .nav-tabs {
+  --nav-tabs-link-active-bg: var(--card-bg);
 }
 
 .card-header-pills {

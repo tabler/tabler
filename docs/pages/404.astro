@@ -27,16 +27,12 @@ import Icon from '@ui/Icon.astro'
 </DocsLayout>
 
 <script>
-  // Forward the CTA to the sidebar search input — clicking it lazy-loads
-  // DocSearch and opens the modal (see DocsSearch.astro). When search is
-  // disabled (no DOCSEARCH_* env), that input is hidden and the CTA follows.
+  // Forward the CTA to the sidebar search input — clicking it opens the search
+  // dialog (see DocsSearch.astro).
   const searchInput = document.getElementById('docs-search-input')
   const searchButton = document.getElementById('docs-404-search')
   if (searchButton) {
-    if (searchInput && !searchInput.closest('.docs-search')?.classList.contains('d-none')) {
-      searchButton.addEventListener('click', () => searchInput.click())
-    } else {
-      searchButton.classList.add('d-none')
-    }
+    if (searchInput) searchButton.addEventListener('click', () => searchInput.click())
+    else searchButton.classList.add('d-none')
   }
 </script>

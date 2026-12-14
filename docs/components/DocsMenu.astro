@@ -4,6 +4,7 @@ import Subheader from '@ui/Subheader.astro'
 import { docsMenu } from '@shared/lib/docs-menu'
 import type { DocsMenuGroup } from '@shared/lib/docs-menu'
 import { pathSlug as slug } from '@shared/lib/string-format'
+import { getDocsSection } from '@lib/docs-sections'
 
 interface Props {
   /** Page URL in the docs namespace, e.g. "/ui/components/alert". */
@@ -11,7 +12,12 @@ interface Props {
 }
 
 const { url } = Astro.props
+// Inside a section the sidebar shows that section only - the tabs in the
+// header switch between them. The homepage and the 404 page belong to no
+// section and list them all, each under its own subheader.
+const section = getDocsSection(url)
 const menu = docsMenu()
+const sections = section ? menu.sections.filter((item) => item.title === section.title) : menu.sections
 
 /** Collapse target: from the group's url, or from its title when it has none. */
 const groupId = (group: DocsMenuGroup) =>
@@ -22,8 +28,8 @@ const groupId = (group: DocsMenuGroup) =>
 
 <!-- BEGIN DOCS MENU -->
 <nav class="space-y space-y-5" id="menu" aria-label="Documentation">
-  {menu.sections.map((level1) => <div>
-    <Subheader class="mb-2">{level1.title}</Subheader>
+  {sections.map((level1) => <div>
+    {!section && <Subheader class="mb-2">{level1.title}</Subheader>}
     {level1.children && level1.children.length > 0 && <div class="nav nav-vertical">
       {level1.children.map((level2) => {
         const hasChildren = Boolean(level2.children && level2.children.length > 0)

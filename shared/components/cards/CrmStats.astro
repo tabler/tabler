@@ -14,10 +14,12 @@ interface Props {
   changeValue?: string
   /** trending unit; Trending defaults to '%' */
   changeValueUnit?: string
+  /** a fall is good news (churn, errors): passed to Trending as `inverted` */
+  changeInverted?: boolean
   class?: string
 }
 
-const { color, icon, lt, title = '1700', description = 'Users', changeValue, changeValueUnit, class: className } = Astro.props
+const { color, icon, lt, title = '1700', description = 'Users', changeValue, changeValueUnit, changeInverted, class: className } = Astro.props
 
 const avatarClass = [color ? (lt ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`) : '', 'avatar', 'avatar-square']
 ---
@@ -35,13 +37,13 @@ const avatarClass = [color ? (lt ? `bg-${color}-lt` : `bg-${color} text-${color}
         <Subheader>
           {title}
         </Subheader>
-        <div class="h3 m-0 p-0">
+        <div class="h3 m-0">
           {description}
         </div>
       </div>
 
       {changeValue !== undefined && <div class="col-auto">
-        <Trending value={changeValue} unit={changeValueUnit} />
+        <Trending value={changeValue} unit={changeValueUnit} inverted={changeInverted} />
       </div>}
     </div>
   </div>
