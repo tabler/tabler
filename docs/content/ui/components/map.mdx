@@ -70,7 +70,7 @@ When your files are somewhere else, point the `library` option at the module: `d
 
 To control a map from your own code, import `MapView` from `@tabler/core/map`. Without a bundler, add that name to the [import map](/ui/getting-started/installation#with-the-script-tag).
 
-If the page sets `window.maplibregl` before the add-on runs, the component uses that and loads nothing. This is the way to go with a bundler. Imports run before the rest of a file, so set it in a file of its own and import that one first:
+If the page sets `window.maplibregl` before the add-on runs, the component uses that and loads nothing. This is the way to go with a bundler. Imports run before the rest of a file, so set it in a file of its own and import that one first. The add-on then starts every map in the markup:
 
 ```bash
 npm install maplibre-gl
@@ -86,8 +86,7 @@ window.maplibregl = maplibregl
 
 ```js
 import './maplibre-global.js'
-
-import('@tabler/core/map') // starts every map in the markup
+import '@tabler/core/map'
 ```
 
 <Danger title="Use version 6.4.1 or newer">
