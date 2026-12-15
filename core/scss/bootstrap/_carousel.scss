@@ -206,11 +206,13 @@
   text-align: center;
 }
 
-// Dark carousel
-//
-// Dark controls and captions for light slides. They sit on the image, not on the
-// page, so the color mode of the page does not turn them on: only the class does,
-// or a color mode set on the carousel itself.
+// Dark mode carousel
+
+@mixin carousel-light() {
+  --carousel-indicator-active-bg: #{$carousel-indicator-active-bg};
+  --carousel-caption-color: #{$carousel-caption-color};
+  --carousel-control-icon-filter: #{$carousel-control-icon-filter};
+}
 
 @mixin carousel-dark() {
   --carousel-indicator-active-bg: #{$carousel-indicator-active-bg-dark};
@@ -218,19 +220,25 @@
   --carousel-control-icon-filter: #{$carousel-control-icon-filter-dark};
 }
 
-// The `i` flag keeps the `[data-bs-theme='dark']` extends in `_extends.scss` out of
-// this rule; they would pull in a light carousel inside a dark body.
-.carousel-dark,
-.carousel.theme-dark,
-.carousel[data-bs-theme='dark' i],
-.carousel[data-theme='dark'] {
+// The scrim of `.carousel-caption-background` is dark in both color modes, so what
+// sits on it stays light, unless the carousel itself asks for the dark colors. The
+// `i` flag keeps the `[data-bs-theme='dark']` extends in `_extends.scss` out.
+.carousel:not(.carousel-dark, .theme-dark, [data-bs-theme='dark' i], [data-theme='dark']):has(.carousel-caption-background) {
+  @include carousel-light();
+}
+
+.carousel-dark {
   @include carousel-dark();
 }
 
 :root,
 [data-bs-theme='light'],
 [data-theme='light'] {
-  --carousel-indicator-active-bg: #{$carousel-indicator-active-bg};
-  --carousel-caption-color: #{$carousel-caption-color};
-  --carousel-control-icon-filter: #{$carousel-control-icon-filter};
+  @include carousel-light();
+}
+
+@if $enable-dark-mode {
+  @include color-mode(dark, true) {
+    @include carousel-dark();
+  }
 }
