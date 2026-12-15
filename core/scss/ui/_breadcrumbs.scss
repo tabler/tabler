@@ -92,7 +92,8 @@
       float: inline-start;
       padding-inline-end: var(--breadcrumb-item-padding-x);
       color: var(--breadcrumb-divider-color);
-      content: var(--breadcrumb-divider, escape-svg($breadcrumb-divider));
+      // The empty alternative text keeps screen readers from reading "slash"
+      content: var(--breadcrumb-divider, escape-svg($breadcrumb-divider)) / '';
 
       /* rtl:raw:
       transform: scaleX(-1);

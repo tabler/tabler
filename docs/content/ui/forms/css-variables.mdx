@@ -14,9 +14,9 @@ import Example from '@components/Example.astro';
 
 Form controls are built on three layers of custom properties. Each layer reads the one above it, so you can change a single value or a single control.
 
-1. **The control scale on `:root`.** `--tblr-btn-input-*` holds the padding, font size, line height, radius and minimum height of a control, with a `-sm-*`, `-lg-*` and `-xl-*` set for each size. `--tblr-control-checked-bg` and its siblings hold the state colors that checks, radios and switches share.
-2. **Component tokens on the control.** `.form-control` and `.form-select` carry `--tblr-control-*`, `.input-group` carries `--tblr-input-group-addon-*`, `.form-floating` carries `--tblr-form-floating-*`, and so on. By default each token points at the scale.
-3. **The declarations.** Every `padding`, `color` or `border` in the stylesheet reads a token, never a fixed value.
+1. The control scale sits on `:root`. `--tblr-btn-input-*` holds the padding, font size, line height, radius and minimum height of a control, with a `-sm-*`, `-lg-*` and `-xl-*` set for each size. `--tblr-control-checked-bg` and its siblings hold the state colors that checks, radios and switches share.
+2. Component tokens sit on the control. `.form-control` and `.form-select` carry `--tblr-control-*`, `.input-group` carries `--tblr-input-group-addon-*`, `.form-floating` carries `--tblr-form-floating-*`, and so on. By default each token points at the scale.
+3. The declarations come last. Every `padding`, `color` or `border` in the stylesheet reads a token, never a fixed value.
 
 The names follow Bootstrap 6, so a project that moves to a future major keeps its overrides.
 
@@ -263,7 +263,7 @@ Set on `.form-switch`. The knob fills the height minus a `0.125rem` gap on every
 
 ## Sass variables
 
-The tokens are seeded from the Sass variables of the same component: `$input-*` for inputs, `$form-select-*` for selects, `$input-group-addon-*`, `$form-floating-*`, `$form-range-*`, `$form-check-*` and `$form-switch-*`. Configure them through `@use` as before. A configured variable becomes a fixed token value, so it no longer follows `--tblr-btn-input-*` at runtime; leave it at its default to keep the runtime link.
+The tokens are seeded from the Sass variables of the same component: `$input-*` for inputs, `$form-select-*` for selects, `$input-group-addon-*`, `$form-floating-*`, `$form-range-*`, `$form-check-*` and `$form-switch-*`. Configure them through `@use` as before. A configured variable becomes a fixed token value, so it no longer follows `--tblr-btn-input-*` at runtime. Leave it at its default to keep the runtime link.
 
 ```scss
 @use '@tabler/core/scss/tabler' with (
