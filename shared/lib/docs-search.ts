@@ -58,9 +58,21 @@ const TITLE_BONUS = 3
 // how many times a word counts, by where it appears
 const WEIGHTS = { title: 5, description: 3, heading: 3, keywords: 2, body: 1 }
 
+/**
+ * One form for the singular and the plural of a word. The result is only compared,
+ * never shown, so it does not have to be a word: `cache` and `caches` give `cach`.
+ */
+function singular(word: string): string {
+  if (word.length <= 3) return word
+  const base = /[^su]s$|menus$/.test(word) ? word.slice(0, -1) : word
+  if (base.length <= 3) return base
+  // galleries → gallerie → gallery, classes → classe → class
+  return base.replace(/ie$/, 'y').replace(/(ss|us|x|ch|sh)e$/, '$1')
+}
+
 /** Lowercase words of a text, without stop words; a plural and its singular give the same token. */
 export function tokenize(text: string): string[] {
-  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => !STOP_WORDS.has(word)).map((word) => (word.length > 3 && /[^su]s$/.test(word) ? word.slice(0, -1) : word))
+  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => !STOP_WORDS.has(word)).map(singular)
 }
 
 function addTokens(counts: Map<string, number>, tokens: string[], weight: number): void {

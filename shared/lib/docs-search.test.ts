@@ -10,7 +10,8 @@ describe('tokenize', () => {
   })
 
   it('gives a plural and its singular the same token', () => {
-    expect(tokenize('Modals')).toEqual(tokenize('modal'))
+    const pairs = { modal: 'modals', gallery: 'galleries', cookie: 'cookies', class: 'classes', box: 'boxes', switch: 'switches', cache: 'caches', status: 'statuses', menu: 'menus', table: 'tables' }
+    for (const [one, many] of Object.entries(pairs)) expect(tokenize(many)).toEqual(tokenize(one))
     expect(tokenize('class status css')).toEqual(['class', 'status', 'css'])
   })
 })
