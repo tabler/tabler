@@ -13,7 +13,7 @@ css-plugins: [flags, payments]
 classnames:
   component:
     - class: combobox-toggle
-      desc: The button that shows the current value; use it together with `.form-select`
+      desc: The button that shows the current value. Use it together with `.form-select`
   part:
     - class: combobox-value
       desc: Holds the selected label or the placeholder
@@ -36,7 +36,7 @@ classnames:
     - class: combobox-create
       desc: Menu item the script adds for creating an option from the typed text
     - class: combobox-list
-      desc: Wrapper the script puts around the items; only the list scrolls, the search field stays above it
+      desc: Wrapper the script puts around the items. Only the list scrolls, and the search field stays above it
     - class: combobox-search
       desc: Sticky wrapper for the search input inside the menu
     - class: combobox-search-input
@@ -58,7 +58,7 @@ import CodeDocs from '@components/CodeDocs.astro';
 
 ## Overview
 
-A combobox looks like a select, but its options are ordinary HTML, so an item can hold an icon, a description, a badge or an image. It is a toggle button paired with a `.dropdown-menu`. JavaScript handles the menu, the selection, a hidden input for form submission and the keyboard.
+A combobox looks like a select, but its options are ordinary HTML, so an item can hold an icon, a description, a badge or an image. It's a toggle button paired with a `.dropdown-menu`. JavaScript handles the menu, the selection, a hidden input for form submission and the keyboard.
 
 Add `data-bs-toggle="combobox"` to a `<button class="form-select combobox-toggle">`, followed by a `.dropdown-menu` with `.dropdown-item` buttons. Every selectable item needs a `data-bs-value`.
 
@@ -198,7 +198,7 @@ Use `.dropdown-header` to label groups of items and `.dropdown-divider` to separ
 
 ### Multiple selection
 
-Add `data-bs-multiple="true"`. Items toggle on click and the menu stays open. The toggle lists the chosen labels separated by commas and ends with “and N more” when they do not fit, and the hidden input holds a comma-separated list of the values.
+Add `data-bs-multiple="true"`. Items toggle on click and the menu stays open. The toggle lists the chosen labels separated by commas and ends with "and N more" when they don't fit. The hidden input holds a comma-separated list of the values.
 
 <Example column overflow="visible">
 <div class="w-100">
@@ -349,13 +349,13 @@ Add `data-bs-toggle="combobox"` to a `<select class="form-select">` and the comb
 - A search field is added automatically. Turn it off with `data-bs-search="false"`.
 - Classes such as `.is-invalid` and `.form-select-sm` are copied to the toggle.
 - The toggle follows the `<select>`: a form reset, `disabled`, and its valid or invalid state inside `.was-validated`.
-- With a placeholder, the first option is not chosen by default. Mark an option `selected`, or set `select.value` before the combobox starts, to begin with a value.
+- With a placeholder, the first option isn't chosen by default. Mark an option `selected`, or set `select.value` before the combobox starts, to begin with a value.
 
 ### Multiple
 
-Add `multiple` and the picks show as tags. Click a selected item in the menu to remove it. <kbd>Backspace</kbd> removes the last tag. There is no limit by default; add `data-bs-max-items` if you want one.
+Add `multiple` and the picks show as tags. Click a selected item in the menu to remove it. <kbd>Backspace</kbd> removes the last tag. There's no limit by default. Add `data-bs-max-items` if you want one.
 
-The tags stay on one line so the field keeps its height. The ones that do not fit are replaced by a `+N` tag, and clicking it opens the menu. Set `data-bs-tags-overflow="wrap"` to let the tags wrap onto more lines instead.
+The tags stay on one line so the field keeps its height. The ones that don't fit are replaced by a `+N` tag, and clicking it opens the menu. Set `data-bs-tags-overflow="wrap"` to let the tags wrap onto more lines instead.
 
 <Example column overflow="visible">
 <div class="w-100">
@@ -387,7 +387,7 @@ Put markup in a `data-custom-properties` attribute to show an avatar, flag or ba
 </div>
 </Example>
 
-This markup is sanitized before it is added to the page. Tags and attributes outside the allow list, such as `<script>` or `onerror`, are removed. Change the list with the `allowList` option, pass your own `sanitizeFn`, or set `sanitize: false` if you trust the markup. These three options work only from JavaScript, not from data attributes.
+This markup is sanitized before it's added to the page. Tags and attributes outside the allow list, such as `<script>` or `onerror`, are removed. Change the list with the `allowList` option, pass your own `sanitizeFn`, or set `sanitize: false` if you trust the markup. These three options work only from JavaScript, not from data attributes.
 
 ### Clear button
 
@@ -545,7 +545,7 @@ Chosen options stay in the `<select>` and in the tags when a later search no lon
 
 ### Menu container
 
-By default the menu sits right after the toggle. Set `data-bs-container="body"` to append it to the page body, so a card or modal with `overflow: hidden` cannot clip it.
+By default the menu sits right after the toggle. Set `data-bs-container="body"` to append it to the page body, so a card or modal with `overflow: hidden` can't clip it.
 
 ### Changing options from code
 
@@ -599,7 +599,7 @@ Values that match no option are skipped, and a multiple combobox takes no more t
 
 ## Examples
 
-Since the items are ordinary HTML, a combobox can show much more than text. On a `<select>`, put the extra markup in `data-custom-properties`. In markup mode, wrap it in `.dropdown-item-indicator`. Either way it is also shown in the toggle once the item is chosen.
+Since the items are ordinary HTML, a combobox can show much more than text. On a `<select>`, put the extra markup in `data-custom-properties`. In markup mode, wrap it in `.dropdown-item-indicator`. Either way it's also shown in the toggle once the item is chosen.
 
 ### Flags
 
@@ -917,7 +917,7 @@ Pass options as `data-bs-*` attributes on the toggle (the `data-tblr-*` alias al
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `multiple` | boolean | `false` | Allow several items; the menu stays open. |
+| `multiple` | boolean | `false` | Allow several items. The menu stays open. |
 | `name` | string \| null | `null` | Name of the hidden input used for form submission. |
 | `placeholder` | string | `''` | Text shown while nothing is selected. |
 | `search` | boolean \| null | `null` | `false` removes the search field on a `<select>`. Markup mode uses a search input when the menu has one. |
@@ -925,7 +925,7 @@ Pass options as `data-bs-*` attributes on the toggle (the `data-tblr-*` alias al
 | `noResultsText` | string | `'No results found'` | Text of the generated empty message. |
 | `searchNormalize` | boolean | `false` | Ignore accents when searching. |
 | `maxItems` | number \| null | `null` | Most items a multiple select accepts. |
-| `tagsOverflow` | `'count'` \| `'wrap'` | `'count'` | How a multiple `<select>` shows tags that do not fit: a `+N` tag, or extra lines. |
+| `tagsOverflow` | `'count'` \| `'wrap'` | `'count'` | How a multiple `<select>` shows tags that don't fit: a `+N` tag, or extra lines. |
 | `sortable` | boolean | `false` | Keep the tags of a multiple `<select>` in the order they were chosen and let people reorder them. Needs `tagsOverflow: 'wrap'`. |
 | `clearable` | boolean | `false` | Show a clear button, and a remove button on every tag of a multiple `<select>`. |
 | `clearLabel` | string | `'Clear'` | Label of the clear button. |
@@ -938,7 +938,7 @@ Pass options as `data-bs-*` attributes on the toggle (the `data-tblr-*` alias al
 | `loadingText` | string | `'Loading…'` | Text shown while `load` runs. |
 | `errorText` | string | `'Could not load the results'` | Text shown when `load` fails. |
 | `container` | string \| element | `null` | Where to append the menu, for example `'body'`. |
-| `placement` | string \| null | `null` | Popper placement; `bottom-start` (`bottom-end` in RTL) when empty. |
+| `placement` | string \| null | `null` | Popper placement. Uses `bottom-start` (`bottom-end` in RTL) when empty. |
 | `offset` | array \| string | `[0, 2]` | Offset of the menu from the toggle. |
 | `boundary` | string \| element | `'clippingParents'` | Overflow boundary of the menu. |
 | `render` | object \| null | `null` | Functions `option`, `value` and `tag` that return the markup of an item, the selected value and a tag. JavaScript only. |
@@ -968,9 +968,9 @@ Events fire on the element the combobox was created on: the toggle button, or th
 
 | Event | Description |
 | --- | --- |
-| `show.bs.combobox` | Fires when `show()` is called; can be cancelled. |
+| `show.bs.combobox` | Fires when `show()` is called. Can be cancelled. |
 | `shown.bs.combobox` | Fires once the menu is visible. |
-| `hide.bs.combobox` | Fires when `hide()` is called; can be cancelled. |
+| `hide.bs.combobox` | Fires when `hide()` is called. Can be cancelled. |
 | `hidden.bs.combobox` | Fires once the menu is hidden. |
 | `create.bs.combobox` | Fires before a new option is added. `event.value` and `event.label` hold the option; can be cancelled. |
 | `sort.bs.combobox` | Fires after the tags were reordered. `event.value` holds the values in the new order. |

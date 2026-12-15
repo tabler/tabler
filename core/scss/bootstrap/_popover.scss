@@ -45,6 +45,8 @@
   }
 
   .popover-arrow {
+    // Popper sets this inline; a popover placed without it needs it here.
+    position: absolute;
     display: block;
     width: var(--popover-arrow-width);
     height: var(--popover-arrow-height);
@@ -200,6 +202,10 @@
 .popover-body {
   padding: var(--popover-body-padding-y) var(--popover-body-padding-x);
   color: var(--popover-body-color);
+
+  > :last-child {
+    margin-bottom: 0;
+  }
 }
 
 .bs-popover-top::before {

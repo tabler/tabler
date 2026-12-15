@@ -67,13 +67,14 @@ Number input (a field with a decrease and an increase button)
     // The field is too narrow for the validation icon, which would sit on
     // top of the number; the box border alone carries the state.
     // `!important` because forms/_validation.scss forces the icon padding
-    // with one.
+    // with one, and its dark-mode icon rule has the same specificity as this
+    // one and comes later.
     @each $state, $data in $form-validation-states {
       &.is-#{$state},
       .was-validated &:#{$state},
       #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:is(:user-#{$state}) {
         padding-inline-end: 0.25rem !important;
-        background-image: none;
+        background-image: none !important;
       }
     }
   }

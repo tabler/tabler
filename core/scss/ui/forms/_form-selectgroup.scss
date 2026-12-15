@@ -106,11 +106,18 @@ Select group
   border-color: #{$active-border-color};
 }
 
-.form-selectgroup-input:focus + .form-selectgroup-label {
+// :focus-visible, not :focus: after a click the ring and the color would stay,
+// and an option that was just cleared would still look selected.
+.form-selectgroup-input:focus-visible + .form-selectgroup-label {
   z-index: 2;
   color: var(--primary-text);
   border-color: var(--primary);
   @include focus-ring(true);
+}
+
+.form-selectgroup-input:disabled + .form-selectgroup-label {
+  pointer-events: none;
+  opacity: $form-check-input-disabled-opacity;
 }
 
 // Alternate version of form select group

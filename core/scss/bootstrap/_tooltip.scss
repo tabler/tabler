@@ -39,6 +39,8 @@
   }
 
   .tooltip-arrow {
+    // Popper sets this inline; a tooltip placed without it needs it here.
+    position: absolute;
     display: block;
     width: var(--tooltip-arrow-width);
     height: var(--tooltip-arrow-height);
@@ -121,10 +123,22 @@
 .tooltip-inner {
   max-width: var(--tooltip-max-width);
   padding: var(--tooltip-padding-y) var(--tooltip-padding-x);
+  // The tooltip inverts the page's surface, where the page's link color has too
+  // little contrast. Links take the text color and an underline instead.
+  --link-color: var(--tooltip-color);
+  --link-hover-color: var(--tooltip-color);
   color: var(--tooltip-color);
   text-align: center;
   background-color: var(--tooltip-bg);
   @include border-radius(var(--tooltip-border-radius));
+
+  a:where(:not(.btn)) {
+    text-decoration: underline;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
 }
 
 .bs-tooltip-top::before {

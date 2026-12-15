@@ -350,6 +350,27 @@ Checks, radios and switches share their state colors through `--tblr-control-che
 </div>
 </Example>
 
+### Small checks
+
+Add `form-check-sm` to a `form-check` to make it smaller. Use it beside small fields and buttons. The label takes the text size of a small field. The class works for checkboxes, radios and switches.
+
+<Example column>
+<div class="mb-3">
+  <label class="form-check form-check-sm">
+    <input class="form-check-input" type="checkbox" checked />
+    <span class="form-check-label">Small checkbox</span>
+  </label>
+  <label class="form-check form-check-sm">
+    <input class="form-check-input" type="radio" name="radios-small" checked />
+    <span class="form-check-label">Small radio</span>
+  </label>
+  <label class="form-check form-check-sm form-switch">
+    <input class="form-check-input" type="checkbox" checked />
+    <span class="form-check-label">Small switch</span>
+  </label>
+</div>
+</Example>
+
 ## Range input
 
 Add a [range slider](/ui/plugins/range-slider) to let users set a value or a range, such as a price range or a time frame.
@@ -514,10 +535,10 @@ Wrap the buttons that close a form in `form-footer`. It only adds the top margin
 
 ## Accessibility
 
-- Every field needs a `label` with a `for` that matches the field id. A placeholder is not a label - it disappears as soon as the user types.
+- Every field needs a `label` with a `for` that matches the field id. A placeholder isn't a label. It disappears as soon as the user types.
 - When the design has no room for a visible label, keep the `label` and hide it with `visually-hidden` rather than dropping it.
 - Tie help text and errors to the field with `aria-describedby`, so they are read together with it. See [form helpers](/ui/forms/helpers) and [validation states](/ui/forms/validation).
 - Mark a required field with the `required` attribute, not only with an asterisk in the label.
 - Group related checkboxes or radios in a `fieldset` with a `legend`. The legend is the only thing that names the group. See [fieldsets](/ui/forms/fieldset).
-- Keep `input` types honest - `email`, `tel`, `url` and `number` change the on-screen keyboard on phones and let the browser validate for you.
-- Do not disable a field to make it read-only. `disabled` removes it from the tab order and from the submitted data; `readonly` keeps both.
+- Keep `input` types honest. `email`, `tel`, `url` and `number` change the on-screen keyboard on phones and let the browser validate for you.
+- Don't disable a field to make it read-only. `disabled` removes it from the tab order and from the submitted data, but `readonly` keeps both.
