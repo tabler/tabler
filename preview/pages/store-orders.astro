@@ -9,7 +9,7 @@ import ButtonList from '@ui/ButtonList.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import Payment from '@ui/Payment.astro'
-import { formatOrderDate, formatPrice, orders, orderStatuses, paymentStatuses, type OrderStatus } from '@shared/lib/store'
+import { formatOrderDate, formatPrice, orders, orderStatuses, paymentProviderName, paymentStatuses, type OrderStatus } from '@shared/lib/store'
 
 // The demo shows the first page of a longer list.
 const totalOrders = 148
@@ -98,7 +98,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
             <td class="text-secondary">{order.units}</td>
             <td>
               <div class="d-flex align-items-center gap-2">
-                <Payment payment={order.payment_method} size="xs" />
+                <Payment payment={order.payment_method} size="xs" ariaLabel={paymentProviderName(order.payment_method)} />
                 <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
               </div>
             </td>

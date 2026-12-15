@@ -16,7 +16,7 @@ import Payment from '@ui/Payment.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Tag from '@ui/Tag.astro'
 import TagList from '@ui/TagList.astro'
-import { cartLines as lines, cartPricing, cartTotals, formatPrice as money } from '@shared/lib/store'
+import { cartLines as lines, cartPricing, cartTotals, formatPrice as money, paymentProviderName } from '@shared/lib/store'
 import { staticPath } from '@shared/lib/assets'
 import type { PaymentProvider } from '@shared/lib/tokens'
 import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
@@ -133,7 +133,7 @@ const deliveries = [
           <Button text="Proceed to checkout" href="./checkout.html" color="primary" class="w-100 mb-3" />
           <div class="d-flex align-items-center justify-content-center gap-2">
             {providers.map((provider) => (
-              <Payment payment={provider} size="sm" />
+              <Payment payment={provider} size="sm" ariaLabel={paymentProviderName(provider)} />
             ))}
           </div>
           <div class="text-secondary text-center mt-3 d-flex align-items-center justify-content-center gap-1">

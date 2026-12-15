@@ -1,5 +1,6 @@
 // Demo-data access for the e-commerce pages. The json→Product assertion lives here, once;
 // pages import the typed `products` array and the formatting helpers below.
+import paymentsData from '../data/payments.json'
 import productsData from '../data/products.json'
 import ordersData from '../data/store-orders.json'
 import { formatShortDate } from './date-format'
@@ -158,6 +159,11 @@ export const paymentStatuses: Record<PaymentStatus, StatusBadge> = {
   paid: { label: 'Paid', color: 'green' },
   unpaid: { label: 'Unpaid', color: 'yellow' },
   refunded: { label: 'Refunded', color: 'red' },
+}
+
+/** The brand name of a payment provider, for the accessible name of its logo. */
+export function paymentProviderName(provider: PaymentProvider): string {
+  return paymentsData.find((item) => item.logo === provider)?.name ?? provider
 }
 
 export const deliveryMethods: Record<DeliveryMethod, { label: string; fee: number; freeFrom: number }> = {

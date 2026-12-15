@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import charts from '../data/charts.json'
-import { cartLines, cartTotals, customers, customersFrom, discountPercent, formatOrderDate, formatPrice, orderById, orders, orderTotals, productById, productCategories, products, revenueByDay, salesByCountry, salesSummary, stockLevel, topProducts } from './store'
+import { cartLines, cartTotals, customers, customersFrom, discountPercent, formatOrderDate, formatPrice, orderById, orders, orderTotals, paymentProviderName, productById, productCategories, products, revenueByDay, salesByCountry, salesSummary, stockLevel, topProducts } from './store'
 
 describe('products', () => {
   it('has unique ids and skus', () => {
@@ -24,6 +24,13 @@ describe('productById', () => {
 
   it('returns undefined for an unknown id', () => {
     expect(productById(9999)).toBeUndefined()
+  })
+})
+
+describe('paymentProviderName', () => {
+  it('returns the brand name, not the logo key', () => {
+    expect(paymentProviderName('americanexpress')).toBe('American Express')
+    expect(paymentProviderName('applepay')).toBe('Apple Pay')
   })
 })
 
