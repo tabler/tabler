@@ -1,7 +1,8 @@
 // MCP Server Card at the well-known path of the first draft (SEP-1649), for clients
 // that still look there. The final spec (SEP-2127) finds the card through
 // ai-catalog.json instead. The top part is a valid card of the final spec; the
-// last three fields are the ones the draft asked for.
+// last three fields are the ones the draft asked for. On Vercel this is a static
+// file: its content type and CORS headers come from vercel.json.
 import type { APIRoute } from 'astro'
 import { mcpServer } from '@lib/mcp-server'
 
@@ -23,6 +24,6 @@ export const GET: APIRoute = () => {
   }
 
   return new Response(`${JSON.stringify(body, null, 2)}\n`, {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/mcp-server-card+json; charset=utf-8' },
   })
 }
