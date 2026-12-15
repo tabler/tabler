@@ -98,7 +98,12 @@ export function markupTriggers(source: string): string[] {
     if (key === 'toggle' && value) triggers.push(value)
     else if (key !== 'toggle' && key !== 'dismiss') triggers.push(...dataAttributes(key))
   }
-  for (const [, attribute] of source.matchAll(/^const \w*ATTRIBUTE\w* = '(data-[^']+)'/gm)) triggers.push(attribute)
+  // an attribute can be put together from another constant: `data-${NAME}`
+  const constants = new Map([...source.matchAll(/^const (\w+) = '([^']*)'/gm)].map(([, name, value]) => [name, value]))
+  for (const [, text] of source.matchAll(/^const \w*ATTRIBUTE\w* = ['`]([^'`\n]+)['`]/gm)) {
+    const attribute = text.replace(/\$\{(\w+)\}/g, (expression, name: string) => constants.get(name) ?? expression)
+    if (/^data-[\w-]+$/.test(attribute)) triggers.push(attribute)
+  }
   return triggers.filter((trigger) => !GENERIC_ATTRIBUTES.has(trigger))
 }
 

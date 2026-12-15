@@ -1,16 +1,22 @@
-import postcss, { type AtRule, type Root } from 'postcss'
+import postcss, { type AtRule, type ChildNode, type Root } from 'postcss'
 import selectorParser from 'postcss-selector-parser'
 
 /** Says whether a class can be on the page. */
 export type ClassMatcher = (name: string) => boolean
 
-export interface PurgeResult {
-  css: string
+export interface PurgeCount {
   /** Selectors left in the stylesheet. */
   kept: number
   /** Selectors taken out. */
   removed: number
 }
+
+export interface PurgeResult extends PurgeCount {
+  css: string
+}
+
+/** Says whether a node may be removed. */
+export type NodeFilter = (node: ChildNode) => boolean
 
 /**
  * A selector stays when every class of it can be on the page. Only the classes written directly
@@ -36,13 +42,13 @@ function selectorStays(selector: string, has: ClassMatcher): boolean {
 const insideKeyframes = (parent: unknown): boolean => (parent as AtRule | undefined)?.type === 'atrule' && /keyframes$/i.test((parent as AtRule).name)
 
 /** Removes at-rules that a purge left without a single rule, from the inside out. */
-function removeEmptyAtRules(root: Root): void {
+function removeEmptyAtRules(root: Root, only: NodeFilter): void {
   let changed = true
   while (changed) {
     changed = false
     root.walkAtRules((atRule) => {
       // `@import` or `@layer a, b;` have no block at all: `nodes` is undefined, not empty
-      if (atRule.nodes?.length === 0) {
+      if (atRule.nodes?.length === 0 && only(atRule)) {
         atRule.remove()
         changed = true
       }
@@ -57,12 +63,18 @@ function removeEmptyAtRules(root: Root): void {
  */
 export function purgeCss(css: string, has: ClassMatcher): PurgeResult {
   const root = postcss.parse(css)
+  const count = purgeRoot(root, has)
+  return { css: root.toString(), ...count }
+}
+
+/** `purgeCss` on a parsed stylesheet, in place. `only` limits it to some of the nodes. */
+export function purgeRoot(root: Root, has: ClassMatcher, only: NodeFilter = () => true): PurgeCount {
   const decided = new Map<string, boolean>()
   let kept = 0
   let removed = 0
 
   root.walkRules((rule) => {
-    if (insideKeyframes(rule.parent)) return
+    if (insideKeyframes(rule.parent) || !only(rule)) return
 
     const selectors = rule.selectors.filter((selector) => {
       let stays = decided.get(selector)
@@ -84,6 +96,6 @@ export function purgeCss(css: string, has: ClassMatcher): PurgeResult {
     else if (selectors.length < rule.selectors.length) rule.selectors = selectors
   })
 
-  removeEmptyAtRules(root)
-  return { css: root.toString(), kept, removed }
+  removeEmptyAtRules(root, only)
+  return { kept, removed }
 }

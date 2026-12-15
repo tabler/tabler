@@ -1,8 +1,10 @@
 import { realpathSync } from 'node:fs'
+import type { Root } from 'postcss'
 import { normalizePath, type Plugin, type ResolvedConfig } from 'vite'
 import { DEFAULT_CONTENT, scanContent } from './content.js'
 import { activeComponents, bundleName, findCore, type PurgeManifest } from './manifest.js'
-import { purgeCss, type ClassMatcher } from './purge.js'
+import { addPostcssPlugin } from './postcss.js'
+import { purgeCss, purgeRoot, type ClassMatcher, type PurgeCount } from './purge.js'
 
 export interface TablerPluginOptions {
   /**
@@ -45,11 +47,51 @@ export default function tabler(options: TablerPluginOptions = {}): Plugin {
   let config: ResolvedConfig
   let state: State | undefined
 
+  /** The path inside `dist/css/` of a stylesheet to purge, or nothing for any other file. */
+  const coreStylesheet = (file: string): string | undefined => {
+    if (!state || !file.endsWith('.css')) return undefined
+    let real: string
+    try {
+      // the path of a linked package (pnpm, a workspace) goes through the symlink
+      real = normalizePath(realpathSync(file))
+    } catch {
+      return undefined
+    }
+    return real.startsWith(state.cssDir) && !state.manifest.skip.includes(bundleName(real)) ? real.slice(state.cssDir.length) : undefined
+  }
+
+  const summary = ({ kept, removed }: PurgeCount) => `${removed} of ${kept + removed} selectors removed`
+
+  /**
+   * Purges what a stylesheet of the project brings in with `@import`. Vite inlines those files
+   * with PostCSS, so they never reach `transform`; each rule still knows the file it is from.
+   */
+  const purgeImports = (root: Root): void => {
+    if (!state) return
+    const own = root.source?.input.file
+    const imported = new Map<string, string | undefined>()
+    root.walk((node) => {
+      const file = node.source?.input.file
+      if (file && file !== own && !imported.has(file)) imported.set(file, coreStylesheet(file))
+    })
+    for (const [file, name] of imported) {
+      if (!name) continue
+      const count = purgeRoot(root, state.has, (node) => node.source?.input.file === file)
+      config.logger.info(`[tabler] ${name}: ${summary(count)}`)
+    }
+  }
+
   return {
     name: 'tabler:purge',
     apply: 'build',
     // before Vite's own CSS plugin, which turns the stylesheet into a module
     enforce: 'pre',
+
+    async config(userConfig) {
+      // Lightning CSS bundles the imports itself and runs no PostCSS plugin
+      if (userConfig.css?.transformer === 'lightningcss') return
+      await addPostcssPlugin(userConfig, { postcssPlugin: 'tabler-purge', Once: purgeImports })
+    },
 
     configResolved(resolved) {
       config = resolved
@@ -88,20 +130,14 @@ export default function tabler(options: TablerPluginOptions = {}): Plugin {
 
     transform(code, id) {
       if (!state) return null
-      const file = id.split('?', 1)[0]
-      if (!file.endsWith('.css')) return null
-
-      let real: string
-      try {
-        // the id of a linked package (pnpm, a workspace) is the path through the symlink
-        real = normalizePath(realpathSync(file))
-      } catch {
-        return null
-      }
-      if (!real.startsWith(state.cssDir) || state.manifest.skip.includes(bundleName(real))) return null
+      const [file, query = ''] = id.split('?', 2)
+      // `?raw` and `?url` are JavaScript modules by now; the file behind `?url` comes on its own
+      if (/(?:^|&)(?:raw|url)(?:[&=]|$)/.test(query)) return null
+      const name = coreStylesheet(file)
+      if (!name) return null
 
       const result = purgeCss(code, state.has)
-      config.logger.info(`[tabler] ${real.slice(state.cssDir.length)}: ${kB(code.length)} → ${kB(result.css.length)}, ${result.removed} of ${result.kept + result.removed} selectors removed`)
+      config.logger.info(`[tabler] ${name}: ${kB(code.length)} → ${kB(result.css.length)}, ${summary(result)}`)
       // No source map on purpose: Vite writes none for CSS in a build, and this plugin only runs there
       return { code: result.css, map: null }
     },

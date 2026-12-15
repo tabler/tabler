@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { build, type Rollup } from 'vite'
+import { build, type InlineConfig, type Rollup } from 'vite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import tabler, { type TablerPluginOptions } from '../src/index.js'
 
@@ -26,11 +26,12 @@ function write(file: string, content: string): void {
 }
 
 /** Builds the project in `root` in memory and returns the CSS it emits. */
-async function buildCss(options?: TablerPluginOptions): Promise<string> {
+async function buildCss(options?: TablerPluginOptions, config: InlineConfig = {}): Promise<string> {
   const result = (await build({
     root,
     configFile: false,
     logLevel: 'silent',
+    ...config,
     plugins: [tabler(options)],
     build: { write: false, cssMinify: false },
   })) as Rollup.RollupOutput
@@ -105,6 +106,63 @@ describe('tabler()', () => {
   it('does not touch a stylesheet the manifest skips', async () => {
     write('src/main.js', `import '@tabler/core/dist/css/tabler-vendors.min.css'\n`)
     expect(await buildCss()).toContain('.ts-control')
+  })
+
+  it('builds a project that imports the stylesheet as text or as a URL', async () => {
+    write('src/main.js', `import text from '@tabler/core/dist/css/tabler.min.css?raw'\nimport url from '@tabler/core/dist/css/tabler.min.css?url'\ndocument.title = text + url + '<a class="btn">'\n`)
+    const css = await buildCss(undefined, { build: { write: false, cssMinify: false, assetsInlineLimit: 0 } })
+    expect(css).toContain('.btn{')
+    expect(css).not.toContain('.card{')
+  })
+
+  describe('with Tabler imported from a stylesheet', () => {
+    beforeEach(() => {
+      write('src/main.js', `import './app.css'\ndocument.body.innerHTML = '<a class="btn">Save</a>'\n`)
+      write('src/app.css', `@import '@tabler/core/dist/css/tabler.min.css';\n.app-unused{color:green}`)
+    })
+
+    const expectPurged = (css: string) => {
+      expect(css).toContain('.btn{')
+      expect(css).toContain('.app-unused{')
+      expect(css).not.toContain('.card{')
+    }
+
+    it('removes the unused rules of Tabler and none of the project', async () => {
+      expectPurged(await buildCss())
+    })
+
+    it('follows an import inside an import, with a layer', async () => {
+      write('src/vendor.css', `@import '@tabler/core/dist/css/tabler.min.css' layer(tabler);`)
+      write('src/app.css', `@import './vendor.css';\n.app-unused{color:green}`)
+      const css = await buildCss()
+      expectPurged(css)
+      expect(css).toContain('@layer tabler')
+    })
+
+    it('leaves a skipped bundle alone', async () => {
+      write('src/app.css', `@import '@tabler/core/dist/css/tabler-vendors.min.css';`)
+      expect(await buildCss()).toContain('.ts-control')
+    })
+
+    const addColor = { postcssPlugin: 'add-color', Declaration: { color: (decl: { value: string }) => void (decl.value === 'green' && (decl.value = 'teal')) } }
+
+    it('keeps the PostCSS plugins of the Vite config', async () => {
+      const css = await buildCss(undefined, { css: { postcss: { plugins: [addColor] } } })
+      expectPurged(css)
+      expect(css).toContain('teal')
+    })
+
+    it('keeps the PostCSS config file of the project', async () => {
+      write('postcss.config.js', `export default { plugins: [{ postcssPlugin: 'x', Declaration(decl) { if (decl.value === 'green') decl.value = 'teal' } }] }`)
+      const css = await buildCss()
+      expectPurged(css)
+      expect(css).toContain('teal')
+    })
+
+    it('reports a broken PostCSS config file', async () => {
+      write('postcss.config.js', `throw new Error('broken config')`)
+      await expect(buildCss()).rejects.toThrow('broken config')
+    })
   })
 
   it('leaves the CSS as it is when the core has no manifest', async () => {

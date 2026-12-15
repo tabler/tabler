@@ -57,6 +57,11 @@ describe('markupTriggers', () => {
     expect(markupTriggers(`const ATTRIBUTE_MASK = 'data-mask'`)).toEqual(['data-mask'])
   })
 
+  it('resolves the constants of an attribute written as a template', () => {
+    expect(markupTriggers("const NAME = 'sortable'\nconst DATA_ATTRIBUTE = `data-${NAME}`")).toEqual(['data-sortable'])
+    expect(markupTriggers('const DATA_ATTRIBUTE = `data-${unknown}`')).toEqual([])
+  })
+
   it('reads DATA_NAME, which the toggle selector is built from', () => {
     expect(markupTriggers(`const DATA_NAME = 'select-all'\nconst S = Manipulator.dataSelector('toggle', DATA_NAME)`)).toEqual(['select-all', 'data-bs-select-all', 'data-tblr-select-all'])
   })
