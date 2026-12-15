@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Fixed carousels turning black in page dark mode; dark colors now need `.carousel-dark` or `data-bs-theme` on the `.carousel`.
+Fixed carousel colors: page dark mode no longer turns them black; add `.carousel-dark` or `data-bs-theme="dark"` for light slides.
