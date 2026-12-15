@@ -46,7 +46,10 @@ export const GET: APIRoute = async ({ url }) => {
   }
 
   const results = searchPages(await loadIndex(), query)
-  const baseUrl = import.meta.env.DEV ? '' : site.docsUrl
+  // Same rule as baseUrl() in lib/llms.ts, which is not imported: it would pull the
+  // MDX renderer into the function. Not import.meta.env.DEV, which is also true in
+  // Vercel preview builds.
+  const baseUrl = process.env.NODE_ENV === 'development' ? '' : site.docsUrl
 
   return new Response(renderSearchResults(query, results, { baseUrl, markdownUrl: markdownUrlFromDocsUrl }), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
