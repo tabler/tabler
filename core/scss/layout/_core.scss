@@ -32,6 +32,15 @@ body {
 
 @include scrollbar();
 
+// The default thumb is faint (about 1.5:1), so it gets stronger for users who ask for more contrast.
+@media (prefers-contrast: more) {
+  :root,
+  :host {
+    --scrollbar-opacity: 60%;
+    --scrollbar-hover-opacity: 80%;
+  }
+}
+
 //
 // Fluid container
 //
