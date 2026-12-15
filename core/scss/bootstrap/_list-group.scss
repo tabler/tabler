@@ -107,13 +107,18 @@
   color: var(--list-group-action-color);
   text-align: inherit; // For `<button>`s (anchors inherit)
 
+  // Outside `:not(.active)`: an active link item must not get the underline either.
+  &:hover {
+    text-decoration: none;
+  }
+
   &:not(.active) {
-    // Hover state
+    // :focus-visible, not :focus: a clicked item keeps focus, and the hover
+    // colors would stay until focus moved elsewhere.
     &:hover,
-    &:focus {
+    &:focus-visible {
       z-index: 1; // Place hover/focus items above their siblings for proper border styling
       color: var(--list-group-action-hover-color);
-      text-decoration: none;
       background-color: var(--list-group-action-hover-bg);
     }
 
