@@ -31,13 +31,9 @@ const recentOrders = orders.slice(0, 6)
 ---
 
 <div class="row row-cards">
-  {
-    stats.map((stat) => (
-      <div class="col-sm-6 col-xl-3">
-        <CrmStats color={stat.color} icon={stat.icon} lt title={stat.title} description={stat.value} changeValue={stat.change} />
-      </div>
-    ))
-  }
+  {stats.map((stat) => <div class="col-sm-6 col-xl-3">
+    <CrmStats color={stat.color} icon={stat.icon} lt title={stat.title} description={stat.value} changeValue={stat.change} />
+  </div>)}
 
   <div class="col-lg-8">
     <Card class="h-100">
@@ -67,21 +63,15 @@ const recentOrders = orders.slice(0, 6)
       </CardHeader>
       <CardBody>
         <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
-          {
-            countries.map((country) => (
-              <li>
-                <div class="d-flex align-items-center gap-2 mb-2">
-                  <Flag flag={country.code as FlagCountry} size="xs" />
-                  <span class="fw-medium">{country.country}</span>
-                  <span class="text-secondary">
-                    {country.orders} {country.orders === 1 ? 'order' : 'orders'}
-                  </span>
-                  <span class="ms-auto fw-medium">{formatPrice(country.revenue)}</span>
-                </div>
-                <Progress value={Math.round(country.share)} size="sm" />
-              </li>
-            ))
-          }
+          {countries.map((country) => <li>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <Flag flag={country.code as FlagCountry} size="xs" />
+              <span class="fw-medium">{country.country}</span>
+              <span class="text-secondary"> {country.orders} {country.orders === 1 ? 'order' : 'orders'} </span>
+              <span class="ms-auto fw-medium">{formatPrice(country.revenue)}</span>
+            </div>
+            <Progress value={Math.round(country.share)} size="sm" />
+          </li>)}
         </ul>
       </CardBody>
     </Card>
@@ -105,25 +95,21 @@ const recentOrders = orders.slice(0, 6)
             </tr>
           </thead>
           <tbody>
-            {
-              bestSellers.map(({ product, units, revenue }) => (
-                <tr>
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
-                      <div>
-                        <a href="./store-product-edit.html" class="fw-medium text-reset">
-                          {product.name}
-                        </a>
-                        <div class="text-secondary">{product.category}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="text-end text-secondary">{units}</td>
-                  <td class="text-end fw-medium">{formatPrice(revenue)}</td>
-                </tr>
-              ))
-            }
+            {bestSellers.map(({ product, units, revenue }) => <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
+                  <div>
+                    <a href="./store-product-edit.html" class="fw-medium text-reset">
+                      {product.name}
+                    </a>
+                    <div class="text-secondary">{product.category}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-end text-secondary">{units}</td>
+              <td class="text-end fw-medium">{formatPrice(revenue)}</td>
+            </tr>)}
           </tbody>
         </table>
       </div>
@@ -150,28 +136,22 @@ const recentOrders = orders.slice(0, 6)
             </tr>
           </thead>
           <tbody>
-            {
-              recentOrders.map((order) => (
-                <tr>
-                  <td>
-                    <a href="./store-order.html" class="fw-medium text-reset">
-                      #{order.id}
-                    </a>
-                  </td>
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <Avatar person={order.customer} size="xs" />
-                      {order.customer.full_name}
-                    </div>
-                  </td>
-                  <td class="text-secondary">{formatOrderDate(order.date)}</td>
-                  <td>
-                    <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
-                  </td>
-                  <td class="text-end fw-medium">{formatPrice(order.totals.total)}</td>
-                </tr>
-              ))
-            }
+            {recentOrders.map((order) => <tr>
+              <td>
+                <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <Avatar person={order.customer} size="xs" />
+                  {order.customer.full_name}
+                </div>
+              </td>
+              <td class="text-secondary">{formatOrderDate(order.date)}</td>
+              <td>
+                <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
+              </td>
+              <td class="text-end fw-medium">{formatPrice(order.totals.total)}</td>
+            </tr>)}
           </tbody>
         </table>
       </div>

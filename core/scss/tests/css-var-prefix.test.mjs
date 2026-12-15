@@ -1,4 +1,4 @@
-// Guards the build-time `--tblr-` prefixing configured in .build/css-var-prefix.ts.
+// Guards the build-time `--tblr-` prefixing of .build/stylesheet-pipeline.ts.
 //
 // Custom properties are authored bare in scss, so a name Tabler owns and a name
 // a vendor library owns look identical in source — only `cssVarIgnore` tells
@@ -14,27 +14,21 @@ import { describe, expect, it } from 'vitest'
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compile as compileSass } from 'sass'
 import postcss from 'postcss'
-import prefixCustomProperties from 'postcss-prefix-custom-properties'
-import { cssVarIgnore, cssVarPrefix, inlineValueComments } from '../../../.build/css-var-prefix.ts'
+import { buildStylesheet, cssVarIgnore, isEntry } from '../../../.build/stylesheet-pipeline.ts'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-// The same two passes build-css.ts runs before autoprefixer.
 async function buildCustomPropertyNames(entry) {
-  const { css } = compileSass(path.join(scssDir, entry), { loadPaths: ['node_modules'], style: 'expanded' })
-  const result = await postcss([
-    inlineValueComments,
-    prefixCustomProperties({ prefix: cssVarPrefix, ignore: cssVarIgnore }),
-  ]).process(css, { from: undefined })
+  const { ltr } = await buildStylesheet(path.join(scssDir, entry))
+  const root = postcss.parse(ltr.css)
 
   const names = new Set()
-  result.root.walkDecls((decl) => {
+  root.walkDecls((decl) => {
     if (decl.prop.startsWith('--')) names.add(decl.prop)
     for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/g)) names.add(name)
   })
-  result.root.walkAtRules('property', (atRule) => names.add(atRule.params.trim()))
+  root.walkAtRules('property', (atRule) => names.add(atRule.params.trim()))
 
   return [...names].sort()
 }
@@ -48,7 +42,7 @@ describe('css custom-property prefixing', () => {
     // A pattern matching nothing means the vendor it protected is gone, or the
     // name drifted — either way the entry no longer guards anything.
     // Every entry point, since foreign names are spread across the bundles.
-    const entries = readdirSync(scssDir).filter((file) => file.endsWith('.scss') && !file.startsWith('_'))
+    const entries = readdirSync(scssDir).filter(isEntry)
     const perEntry = await Promise.all(entries.map(buildCustomPropertyNames))
     const all = [...new Set(perEntry.flat())]
 

@@ -795,4 +795,193 @@ describe('Carousel', () => {
       expect(spy).toHaveBeenCalledTimes(1)
     })
   })
+
+  describe('autoplay and ends', () => {
+    const markup = (attributes = '', button = '') => ['<div id="myCarousel" class="carousel" ' + attributes + '>', '  <div class="carousel-inner">', '    <div class="carousel-item active">item 1</div>', '    <div class="carousel-item">item 2</div>', '  </div>', button, '</div>'].join('')
+    const button = '<button type="button" class="carousel-control-play-pause" aria-label="Pause"></button>'
+
+    it('should cycle with autoplay', () => {
+      fixtureEl.innerHTML = markup('data-bs-autoplay="true"')
+
+      const carousel = new Carousel('#myCarousel')
+
+      expect(carousel._interval).not.toBeNull()
+      carousel.dispose()
+    })
+
+    it('should map ends to wrap', () => {
+      fixtureEl.innerHTML = markup('data-bs-ends="stop"')
+
+      const carousel = new Carousel('#myCarousel')
+      carousel.prev()
+
+      expect(carousel._config.wrap).toBeFalsy()
+      expect(fixtureEl.querySelector('.active')!.textContent).toBe('item 1')
+    })
+
+    it('should let ends override wrap', () => {
+      fixtureEl.innerHTML = markup()
+
+      const carousel = new Carousel('#myCarousel', { wrap: false, ends: 'wrap' })
+
+      expect(carousel._config.wrap).toBeTruthy()
+    })
+
+    it('should reject an unknown ends value', () => {
+      fixtureEl.innerHTML = markup()
+
+      expect(() => new Carousel('#myCarousel', { ends: 'loop' })).toThrow(TypeError)
+    })
+
+    it('should keep a carousel paused by the button after mouseleave and slide controls', () => {
+      fixtureEl.innerHTML = markup('data-bs-ride="carousel"', button)
+
+      const carousel = new Carousel('#myCarousel')
+      const buttonEl = fixtureEl.querySelector<HTMLButtonElement>('button')!
+      buttonEl.click()
+      carousel._maybeEnableCycle()
+
+      expect(carousel._interval).toBeNull()
+      expect(buttonEl.classList.contains('paused')).toBeTruthy()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Play')
+
+      buttonEl.click()
+
+      expect(carousel._interval).not.toBeNull()
+      expect(buttonEl.classList.contains('paused')).toBeFalsy()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Pause')
+      carousel.dispose()
+    })
+
+    it('should keep playing after hover when started by the button', () => {
+      fixtureEl.innerHTML = markup('', button)
+
+      const carousel = new Carousel('#myCarousel')
+      const buttonEl = fixtureEl.querySelector<HTMLButtonElement>('button')!
+
+      expect(buttonEl.classList.contains('paused')).toBeTruthy()
+
+      buttonEl.click()
+      carousel.pause()
+      carousel._maybeEnableCycle()
+
+      expect(carousel._interval).not.toBeNull()
+      carousel.dispose()
+    })
+
+    it('should use custom button labels and an external target', () => {
+      fixtureEl.innerHTML = markup() + '<button type="button" class="carousel-control-play-pause" data-bs-target="#myCarousel" data-bs-play-label="Start" data-bs-pause-label="Stop"></button>'
+
+      const carousel = new Carousel('#myCarousel')
+      const buttonEl = fixtureEl.querySelector<HTMLButtonElement>('button')!
+
+      expect(buttonEl.getAttribute('aria-label')).toBe('Start')
+      buttonEl.click()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Stop')
+      carousel.dispose()
+    })
+
+    it('should show Play after pause() and resume with one press', () => {
+      fixtureEl.innerHTML = markup('data-bs-ride="carousel"', button)
+
+      const carousel = new Carousel('#myCarousel')
+      const buttonEl = fixtureEl.querySelector<HTMLButtonElement>('button')!
+      carousel.pause()
+
+      expect(carousel._interval).toBeNull()
+      expect(buttonEl.classList.contains('paused')).toBeTruthy()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Play')
+
+      buttonEl.click()
+
+      expect(carousel._interval).not.toBeNull()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Pause')
+      carousel.dispose()
+    })
+
+    it('should keep the button on Pause while hovering and sliding', () => {
+      fixtureEl.innerHTML = markup('data-bs-ride="carousel"', button)
+
+      const carouselEl = fixtureEl.querySelector<HTMLElement>('#myCarousel')!
+      const carousel = new Carousel(carouselEl)
+      const buttonEl = fixtureEl.querySelector<HTMLButtonElement>('button')!
+
+      carouselEl.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      carousel.next()
+
+      expect(carousel._interval).toBeNull()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Pause')
+
+      carouselEl.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))
+
+      expect(carousel._interval).not.toBeNull()
+      carousel.dispose()
+    })
+
+    it('should stop autoplay on the last slide when ends is stop', () => {
+      fixtureEl.innerHTML = markup('data-bs-autoplay="true" data-bs-ends="stop"', button)
+
+      const carouselEl = fixtureEl.querySelector<HTMLElement>('#myCarousel')!
+      const carousel = new Carousel(carouselEl)
+      const buttonEl = fixtureEl.querySelector<HTMLButtonElement>('button')!
+      carousel.nextWhenVisible()
+
+      expect(fixtureEl.querySelector('.active')!.textContent).toBe('item 2')
+      expect(carousel._interval).toBeNull()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Play')
+
+      carouselEl.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      carouselEl.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))
+
+      expect(carousel._interval).toBeNull()
+
+      carousel.prev()
+      carousel._maybeEnableCycle()
+
+      expect(carousel._interval).not.toBeNull()
+      expect(buttonEl.getAttribute('aria-label')).toBe('Pause')
+      carousel.dispose()
+    })
+
+    it('should stop when a started cycle ticks on the last slide', () => {
+      fixtureEl.innerHTML = markup('data-bs-ends="stop"', button)
+
+      const carousel = new Carousel('#myCarousel')
+      carousel.to(1)
+      carousel.cycle()
+      carousel.nextWhenVisible()
+
+      expect(carousel._interval).toBeNull()
+      expect(fixtureEl.querySelector('.active')!.textContent).toBe('item 2')
+    })
+
+    it('should leave the buttons of other carousels alone', () => {
+      fixtureEl.innerHTML = markup('data-bs-ride="carousel"') + '<div id="other" class="carousel"><button type="button" class="carousel-control-play-pause" aria-label="Pause"></button></div>' + '<button id="outside" type="button" class="carousel-control-play-pause" data-bs-target="#other" aria-label="Pause"></button>'
+
+      const carousel = new Carousel('#myCarousel')
+      carousel.pause()
+
+      for (const buttonEl of fixtureEl.querySelectorAll('button')) {
+        expect(buttonEl.getAttribute('aria-label')).toBe('Pause')
+      }
+
+      carousel.dispose()
+    })
+
+    it('should look up the buttons only when the state changes', () => {
+      fixtureEl.innerHTML = markup('data-bs-ride="carousel"', button)
+
+      const carousel = new Carousel('#myCarousel')
+      const spy = vi.spyOn(carousel, '_getPlayPauseButtons')
+      carousel.cycle()
+      carousel._maybeEnableCycle()
+
+      expect(spy).not.toHaveBeenCalled()
+
+      carousel.pause()
+
+      expect(spy).toHaveBeenCalledTimes(1)
+      carousel.dispose()
+    })
+  })
 })

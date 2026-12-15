@@ -9,13 +9,9 @@ const flags = popularCodes.map((code) => allFlags.find((country) => country.flag
 ---
 
 <ScreenshotLayout title="Flags list" columns={2} cssPlugins={['flags']} zoom={1.5}>
-  <div class="d-grid gap-4" style="grid-template-columns: repeat(4, auto); justify-content: center; align-items: center;">
-    {
-      flags.map((country) => (
-        <span title={country.name}>
-          <span class={`flag flag-country-${country.flag}`} />
-        </span>
-      ))
-    }
+  <div class="d-grid gap-4" style="grid-template-columns: repeat(4, auto); justify-content: center; align-items: center">
+    {flags.map((country) => <span title={country.name}>
+      <span class={`flag flag-country-${country.flag}`} />
+    </span>)}
   </div>
 </ScreenshotLayout>

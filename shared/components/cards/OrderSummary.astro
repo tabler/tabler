@@ -20,37 +20,29 @@ const { lines, totals, taxRate, totalLabel = 'Total' } = Astro.props
 ---
 
 <ListGroup class="card-list-group">
-  {
-    lines.map((line) => (
-      <ListGroupItem>
-        <div class="row g-3 align-items-center">
-          <div class="col-auto">
-            <Avatar src={staticPath(`products/${line.image}`)} shape="square" />
-          </div>
-          <div class="col text-truncate">
-            <div class="fw-medium text-truncate">{line.name}</div>
-            <div class="text-secondary text-truncate">
-              {line.variant} · Qty {line.quantity}
-            </div>
-          </div>
-          <div class="col-auto fw-medium">{formatPrice(line.price * line.quantity)}</div>
-        </div>
-      </ListGroupItem>
-    ))
-  }
+  {lines.map((line) => <ListGroupItem>
+    <div class="row g-3 align-items-center">
+      <div class="col-auto">
+        <Avatar src={staticPath(`products/${line.image}`)} shape="square" />
+      </div>
+      <div class="col text-truncate">
+        <div class="fw-medium text-truncate">{line.name}</div>
+        <div class="text-secondary text-truncate">{line.variant} · Qty {line.quantity}</div>
+      </div>
+      <div class="col-auto fw-medium">{formatPrice(line.price * line.quantity)}</div>
+    </div>
+  </ListGroupItem>)}
 </ListGroup>
 <div class="card-body">
   <dl class="row mb-0">
     <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
     <dd class="col-5 text-end">{formatPrice(totals.subtotal)}</dd>
-    {
-      totals.discount > 0 && (
-        <>
-          <dt class="col-7 fw-normal text-secondary">Discount</dt>
-          <dd class="col-5 text-end text-success">{formatPrice(-totals.discount)}</dd>
-        </>
-      )
-    }
+    {totals.discount > 0 && (
+      <>
+        <dt class="col-7 fw-normal text-secondary">Discount</dt>
+        <dd class="col-5 text-end text-success">{formatPrice(-totals.discount)}</dd>
+      </>
+    )}
     <dt class="col-7 fw-normal text-secondary">Shipping</dt>
     <dd class="col-5 text-end">{totals.shipping === 0 ? 'Free' : formatPrice(totals.shipping)}</dd>
     <dt class="col-7 fw-normal text-secondary">Tax{taxRate !== undefined && ` (${Math.round(taxRate * 100)}%)`}</dt>

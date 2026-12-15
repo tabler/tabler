@@ -1,5 +1,52 @@
 # @tabler/core
 
+## 1.8.2
+
+### Patch Changes
+
+- 4cd0b74: Fixed oversized `.accordion-button` titles inside headings with a new `--accordion-btn-font-size` variable.
+- 13564ad: Fixed the bottom border of the last row when `.card-table` is on a `.table-responsive` wrapper.
+- 8643aca: Fixed CountUp `reset()` so the counter runs again when the element scrolls back into view.
+- 13564ad: Fixed missing CSS variable fallbacks in `.card-table`, `.card-avatar` and `.img-responsive-grid`.
+- 7f20c54: Fixed small, thin `.dropdown-toggle` chevrons with a larger caret, a `1.5px` stroke and more space after the label.
+- 8643aca: Fixed the number input mask reading the comma in a pasted `1,234.56` as the decimal separator.
+- 8643aca: Fixed the same-origin check of the map `library` data attribute for relative URLs when Tabler is served from a CDN.
+- 8643aca: Fixed `change.bs.numberInput` reporting an unrounded value such as `0.30000000000000004`.
+- 8643aca: Fixed OTP input pasting over a filled code and added native `input` and `change` events on the field.
+- fd399cd: Fixed low contrast on upcoming step labels and counters.
+- f6a1c95: Fixed `.table-responsive` letting absolutely positioned content, like `.visually-hidden` labels, widen the page on mobile.
+- 8643aca: Fixed `tabler-theme.js` overriding a server-rendered or URL color mode when the system color scheme changes.
+- 9e0a1c1: Updated the folded sidebar selector in `.navbar-vertical` to a shorter `:not(:hover, :has(:focus-visible))` form.
+
+## 1.8.1
+
+### Patch Changes
+
+- d7da14a: Fixed `.alert-important` using white text on light variants like `.alert-light`.
+- 141fd24: Fixed an unhandled error when a clipboard button is disposed while `copy()` is still writing the text.
+- 22c1e7e: Fixed the countup reading every digit of a text as one number, and losing the sign of a negative `time` value.
+- a5eec59: Fixed `delay`, `placement` and `boundary` set in `data-bs-config` being ignored by tooltips, popovers and dropdowns.
+- d198ad5: Fixed the `data-tblr-*` alias not working in `Combobox`, `PhoneInput` and the carousel, map, sidebar, toast and form validation styles.
+- 0aacb64: Fixed the datepicker rejecting an array `placement`, and the missing gap when the popup opens above the input.
+- 9081c42: Fixed a keyboard-focused active or checked `.btn` losing its active shadow.
+- 9480824: Fixed `.dropdown-menu-dark` having no shadow and no edge.
+- 70cce6e: Fixed dropzone files staying in the uploading state when the request times out or is aborted.
+- e887e15: Fixed the flyout menus of a folded sidebar opening off the screen when the sidebar is on the end side.
+- cf07689: Fixed the `.form-select` and combobox arrow staying on the right side in RTL.
+- 2ef3c54: Fixed a lighter input border flashing on blur in dark mode, by matching `$input-focus-border-color` to the focus ring color.
+- 331cfbb: Fixed `tabler.dispose()` throwing after a `NavOverflow` element without a `.nav` child failed to start.
+- 23755f6: Fixed an error in the number input when text is pasted into an `<input type="number">`.
+- 7256607: Fixed `.text-opacity-*` and `.bg-opacity-*` having no effect on `.text-{color}`, `.bg-gray-*`, social and `.bg-inverted` classes.
+- 6431897: Fixed `complete.bs.otpInput` not firing for a code pasted or autofilled after `clear()` in the OTP input.
+- 60c076b: Fixed `getNumber()` of the phone input adding the dial code to a number that already has its own.
+- c5ac058: Fixed `.loader`, `.icon-rotate` and other `rotate-360` animations spinning backwards in RTL.
+- 62dee17: Fixed empty entries in sparkline values being drawn as `0`, and bar charts going blank with many values.
+- 14fd0b2: Fixed `.status-indicator` being invisible without a `.status-{color}` class.
+- 577f9f9: Fixed the border, feedback text and icon of validation states using mixed color shades in dark mode.
+- 88640a3: Fixed `data-bs-colors` of the vector map being ignored when a color has a percent sign, like `oklch(60% 0.2 250)`.
+- a20c1f9: Fixed the oversized validation icon on fields inside a `.was-validated` form.
+- 4b1f64c: Fixed brown stars in `.stars` with a `--tblr-stars-active-color` variable and a `.star.active` state.
+
 ## 1.8.0
 
 ### Minor Changes

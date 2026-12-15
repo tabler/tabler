@@ -21,7 +21,7 @@ const people8 = people.slice(0, 8)
 const colors = Object.values(siteData.colors) as { class: string; title: string }[]
 ---
 
-<DefaultLayout title="Tags" pageMenu="base.tags" cssPlugins={['flags']} description="Tags are compact labels for filters, categories, and keywords.">
+<DefaultLayout title="Tags" cssPlugins={['flags']} description="Tags are compact labels for filters, categories, and keywords.">
   <DocsLink slot="page-header-actions" path="/ui/components/tag" />
 
   <div class="row row-cards row-cols-1 row-cols-md-2 row-cols-lg-3">
@@ -31,7 +31,9 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Default tags</CardTitle>
           <CardSubtitle>The base tag, for a plain label.</CardSubtitle>
           <TagList>
-            {range(1, 14).map((i) => <Tag text={`Label ${i}`} />)}
+            {range(1, 14).map((i) => (
+              <Tag text={`Label ${i}`} />
+            ))}
           </TagList>
         </CardBody>
       </Card>
@@ -43,7 +45,9 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Tags with flag</CardTitle>
           <CardSubtitle>Pair a tag with a country flag.</CardSubtitle>
           <TagList>
-            {flags9.map((country) => <Tag text={country.name} flag={country.flag as FlagCountry} />)}
+            {flags9.map((country) => (
+              <Tag text={country.name} flag={country.flag as FlagCountry} />
+            ))}
           </TagList>
         </CardBody>
       </Card>
@@ -55,7 +59,9 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Tags with icon</CardTitle>
           <CardSubtitle>Add an icon before the label.</CardSubtitle>
           <TagList>
-            {tagIcons.map((icon) => <Tag text={icon} icon={icon} />)}
+            {tagIcons.map((icon) => (
+              <Tag text={icon} icon={icon} />
+            ))}
           </TagList>
         </CardBody>
       </Card>
@@ -67,7 +73,9 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Tags with avatar</CardTitle>
           <CardSubtitle>Add a person's avatar before the label.</CardSubtitle>
           <TagList>
-            {people8.map((person) => <Tag text={person.full_name} person={person} />)}
+            {people8.map((person) => (
+              <Tag text={person.full_name} person={person} />
+            ))}
           </TagList>
         </CardBody>
       </Card>
@@ -79,7 +87,9 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Tags with status</CardTitle>
           <CardSubtitle>Add a small status dot in any theme or extended color.</CardSubtitle>
           <TagList>
-            {colors.map((color) => <Tag text={color.title} status={color.class} />)}
+            {colors.map((color) => (
+              <Tag text={color.title} status={color.class} />
+            ))}
           </TagList>
         </CardBody>
       </Card>
@@ -91,7 +101,9 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Tags with legend</CardTitle>
           <CardSubtitle>Add a colored legend square instead of a dot.</CardSubtitle>
           <TagList>
-            {colors.map((color) => <Tag text={color.title} legend={color.class} />)}
+            {colors.map((color) => (
+              <Tag text={color.title} legend={color.class} />
+            ))}
           </TagList>
         </CardBody>
       </Card>
@@ -103,8 +115,12 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Selectable tags</CardTitle>
           <CardSubtitle>Add a <code>tag-check</code> checkbox to let users toggle a tag on and off.</CardSubtitle>
           <TagList>
-            {range(1, 6).map((i) => <Tag text={`Label ${i}`} checkbox={true} />)}
-            {range(7, 12).map((i) => <Tag text={`Label ${i}`} checkbox={true} checked={true} />)}
+            {range(1, 6).map((i) => (
+              <Tag text={`Label ${i}`} checkbox={true} />
+            ))}
+            {range(7, 12).map((i) => (
+              <Tag text={`Label ${i}`} checkbox={true} checked={true} />
+            ))}
           </TagList>
         </CardBody>
       </Card>
@@ -116,7 +132,9 @@ const colors = Object.values(siteData.colors) as { class: string; title: string 
           <CardTitle>Tags with badge</CardTitle>
           <CardSubtitle>Add a <code>tag-badge</code> count to the end of the tag.</CardSubtitle>
           <TagList>
-            {range(1, 12).map((i) => <Tag text="Label" badge={i} />)}
+            {range(1, 12).map((i) => (
+              <Tag text="Label" badge={i} />
+            ))}
           </TagList>
         </CardBody>
       </Card>

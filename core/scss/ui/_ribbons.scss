@@ -38,7 +38,8 @@
   text-transform: uppercase;
   background: var(--primary);
   border-color: var(--primary);
-  @include border-radius(var(--ribbon-border-radius) 0 var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-end-radius(0);
 
   &::before {
     position: absolute;
@@ -78,7 +79,8 @@
   top: calc(-1 * var(--ribbon-margin));
   width: var(--ribbon-top-width);
   padding: var(--ribbon-top-padding-y) 0;
-  @include border-radius(0 var(--ribbon-border-radius) var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-start-radius(0);
 
   &::before {
     inset-inline-end: 100%;
@@ -104,7 +106,8 @@
 .ribbon-start {
   inset-inline-start: calc(-1 * var(--ribbon-margin));
   inset-inline-end: auto;
-  @include border-radius(0 var(--ribbon-border-radius) var(--ribbon-border-radius) var(--ribbon-border-radius));
+  @include border-radius(var(--ribbon-border-radius));
+  @include border-top-start-radius(0);
 
   &::before {
     inset-inline-start: 0;
@@ -123,7 +126,8 @@
 
 .ribbon-bookmark {
   padding-inline-start: var(--ribbon-padding-y);
-  @include border-radius(0 0 var(--ribbon-border-radius) 0);
+  @include border-radius(0);
+  @include border-bottom-end-radius(var(--ribbon-border-radius));
 
   &::after {
     position: absolute;
@@ -157,7 +161,8 @@
     padding-inline-start: 0;
     padding-inline-end: 0;
     padding-bottom: var(--ribbon-padding-y);
-    @include border-radius(0 var(--ribbon-border-radius) 0 0);
+    @include border-radius(0);
+    @include border-top-end-radius(var(--ribbon-border-radius));
 
     &::after {
       inset-inline-start: 0;

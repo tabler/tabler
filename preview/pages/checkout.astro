@@ -31,7 +31,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
 ]
 ---
 
-<DefaultLayout title="Checkout" pageMenu="ecommerce.checkout" cssPlugins={['payments']} description="A checkout collects the contact, delivery and payment details on one page, next to a summary of the order.">
+<DefaultLayout title="Checkout" cssPlugins={['payments']} description="A checkout collects the contact, delivery and payment details on one page, next to a summary of the order.">
   <CheckoutSteps active={2} class="mb-4" />
 
   <div class="row row-cards">
@@ -107,23 +107,19 @@ const paymentMethods: { id: string; title: string; description: string; provider
           <fieldset>
             <legend class="card-title">Delivery method</legend>
             <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-              {
-                deliveries.map((delivery) => (
-                  <label class="form-selectgroup-item flex-fill">
-                    <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
-                    <div class="form-selectgroup-label d-flex align-items-center p-3">
-                      <div class="me-3">
-                        <span class="form-selectgroup-check" />
-                      </div>
-                      <div class="form-selectgroup-label-content">
-                        <span class="form-selectgroup-title strong">{delivery.title}</span>
-                        <span class="d-block text-secondary">{delivery.description}</span>
-                      </div>
-                      <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : formatPrice(delivery.price)}</div>
-                    </div>
-                  </label>
-                ))
-              }
+              {deliveries.map((delivery) => <label class="form-selectgroup-item flex-fill">
+                <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
+                <div class="form-selectgroup-label d-flex align-items-center p-3">
+                  <div class="me-3">
+                    <span class="form-selectgroup-check" />
+                  </div>
+                  <div class="form-selectgroup-label-content">
+                    <span class="form-selectgroup-title strong">{delivery.title}</span>
+                    <span class="d-block text-secondary">{delivery.description}</span>
+                  </div>
+                  <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : formatPrice(delivery.price)}</div>
+                </div>
+              </label>)}
             </div>
           </fieldset>
         </CardBody>
@@ -132,27 +128,23 @@ const paymentMethods: { id: string; title: string; description: string; provider
           <fieldset>
             <legend class="card-title">Payment</legend>
             <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-              {
-                paymentMethods.map((method) => (
-                  <label class="form-selectgroup-item flex-fill">
-                    <input type="radio" name="payment" value={method.id} class="form-selectgroup-input" checked={method.checked} />
-                    <div class="form-selectgroup-label d-flex align-items-center p-3">
-                      <div class="me-3">
-                        <span class="form-selectgroup-check" />
-                      </div>
-                      <div class="form-selectgroup-label-content">
-                        <span class="form-selectgroup-title strong">{method.title}</span>
-                        <span class="d-block text-secondary">{method.description}</span>
-                      </div>
-                      <div class="ms-auto d-flex align-items-center gap-1">
-                        {method.providers.map((provider) => (
-                          <Payment payment={provider} size="sm" />
-                        ))}
-                      </div>
-                    </div>
-                  </label>
-                ))
-              }
+              {paymentMethods.map((method) => <label class="form-selectgroup-item flex-fill">
+                <input type="radio" name="payment" value={method.id} class="form-selectgroup-input" checked={method.checked} />
+                <div class="form-selectgroup-label d-flex align-items-center p-3">
+                  <div class="me-3">
+                    <span class="form-selectgroup-check" />
+                  </div>
+                  <div class="form-selectgroup-label-content">
+                    <span class="form-selectgroup-title strong">{method.title}</span>
+                    <span class="d-block text-secondary">{method.description}</span>
+                  </div>
+                  <div class="ms-auto d-flex align-items-center gap-1">
+                    {method.providers.map((provider) => (
+                      <Payment payment={provider} size="sm" />
+                    ))}
+                  </div>
+                </div>
+              </label>)}
             </div>
           </fieldset>
           <div class="row g-3 mt-1">

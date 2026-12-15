@@ -116,8 +116,10 @@
   --box-shadow: #{$box-shadow};
   --box-shadow-xs: #{$box-shadow-xs};
   --box-shadow-sm: #{$box-shadow-sm};
+  --box-shadow-md: #{$box-shadow-md};
   --box-shadow-lg: #{$box-shadow-lg};
   --box-shadow-xl: #{$box-shadow-xl};
+  --box-shadow-2xl: #{$box-shadow-2xl};
   --box-shadow-inset: #{$box-shadow-inset};
 
   // Focus styles
@@ -141,6 +143,14 @@
 [data-bs-theme='light'],
 [data-theme='light'] {
   --heading-color: #{$headings-color};
+
+  @if $enable-validation-icons {
+    @each $state, $data in $form-validation-states {
+      @if map.get($data, 'icon') {
+        --form-feedback-icon-#{$state}: #{escape-svg(map.get($data, 'icon'))};
+      }
+    }
+  }
 }
 
 @if $enable-dark-mode {
@@ -149,6 +159,14 @@
     // Non-color overrides can't be expressed inside light-dark(), so they stay here.
 
     --heading-color: #{$headings-color-dark};
+
+    @if $enable-validation-icons {
+      @each $state, $icon in ('valid': $form-feedback-icon-valid-dark, 'invalid': $form-feedback-icon-invalid-dark) {
+        @if $icon and map.has-key($form-validation-states, $state) {
+          --form-feedback-icon-#{$state}: #{escape-svg($icon)};
+        }
+      }
+    }
 
     // scss-docs-end root-dark-mode-vars
   }

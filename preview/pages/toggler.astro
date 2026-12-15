@@ -9,7 +9,7 @@ import DocsLink from '@ui/DocsLink.astro'
 const colors = ['blue-lt', 'green-lt', 'orange-lt'] as const
 ---
 
-<DefaultLayout title="Toggler" pageMenu="base.toggler" description="Toggler switches a class or an attribute on click, with data attributes only and no custom JavaScript.">
+<DefaultLayout title="Toggler" description="Toggler switches a class or an attribute on click, with data attributes only and no custom JavaScript.">
   <DocsLink slot="page-header-actions" path="/ui/components/toggler" />
 
   <div class="row row-cards">
@@ -51,13 +51,7 @@ const colors = ['blue-lt', 'green-lt', 'orange-lt'] as const
           <CardSubtitle>A selector with many matches toggles every one, each with its own value.</CardSubtitle>
           <button type="button" class="btn mb-3" data-bs-toggle="toggler" data-bs-target="[data-toggler-demo]">Toggle all</button>
           <div class="space-y-2">
-            {
-              colors.map((color) => (
-                <div class="p-3 rounded border" data-toggler-demo data-bs-value={`bg-${color}`}>
-                  Toggles <code>bg-{color}</code>
-                </div>
-              ))
-            }
+            {colors.map((color) => <div class="p-3 rounded border" data-toggler-demo data-bs-value={`bg-${color}`}>Toggles <code>bg-{color}</code></div>)}
           </div>
         </CardBody>
       </Card>

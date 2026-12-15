@@ -16,14 +16,10 @@ const patterns = ['diagonal', 'dots', 'rectangles', 'grid', 'blueprint', 'circle
     <CardBody>
       <CardTitle>Pattern types</CardTitle>
       <div class="row row-cols-4 g-3">
-        {
-          patterns.map((pattern) => (
-            <div class="col">
-              <BackgroundPattern pattern={pattern} class="border rounded mb-2" style="height: 5rem;" />
-              <code>.bg-pattern-{pattern}</code>
-            </div>
-          ))
-        }
+        {patterns.map((pattern) => <div class="col">
+          <BackgroundPattern pattern={pattern} class="border rounded mb-2" style="height: 5rem;" />
+          <code>.bg-pattern-{pattern}</code>
+        </div>)}
       </div>
     </CardBody>
   </Card>

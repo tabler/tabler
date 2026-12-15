@@ -5,6 +5,7 @@ import CardFooter from '@ui/CardFooter.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import Payment from '@ui/Payment.astro'
@@ -18,23 +19,21 @@ const countByStatus = (status: OrderStatus): number => orders.filter((order) => 
 const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatuses) as OrderStatus[]).map((status) => ({ title: orderStatuses[status].label, count: countByStatus(status) }))]
 ---
 
-<DefaultLayout title="Orders" pageMenu="ecommerce.orders" cssPlugins={['payments']} description="An orders list shows every order with its customer, total and status, and lets the team filter the list and act on several orders at once.">
-  <Button slot="page-header-actions" text="Export" icon="download" />
-  <Button slot="page-header-actions" text="Create order" icon="plus" color="primary" />
+<DefaultLayout title="Orders" cssPlugins={['payments']} description="An orders list shows every order with its customer, total and status, and lets the team filter the list and act on several orders at once.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="Create order" icon="plus" color="primary" />
+  </ButtonList>
 
   <Card data-bs-toggle="select-all">
     <div class="card-header">
       <ul class="nav nav-tabs card-header-tabs" aria-label="Order status">
-        {
-          tabs.map((tab, index) => (
-            <li class="nav-item">
-              <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
-                {tab.title}
-                <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
-              </a>
-            </li>
-          ))
-        }
+        {tabs.map((tab, index) => <li class="nav-item">
+          <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
+            {tab.title}
+            <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+          </a>
+        </li>)}
       </ul>
     </div>
     <div class="card-body border-bottom py-3 selection-toolbar">
@@ -82,56 +81,44 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
           </tr>
         </thead>
         <tbody>
-          {
-            orders.map((order) => (
-              <tr>
-                <td>
-                  <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select order ${order.id}`} />
-                </td>
-                <td>
-                  <a href="./store-order.html" class="fw-medium text-reset">
-                    #{order.id}
-                  </a>
-                </td>
-                <td class="text-secondary">{formatOrderDate(order.date)}</td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <Avatar person={order.customer} size="xs" />
-                    {order.customer.full_name}
-                  </div>
-                </td>
-                <td class="text-secondary">{order.units}</td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <Payment payment={order.payment_method} size="xs" />
-                    <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
-                  </div>
-                </td>
-                <td>
-                  <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
-                </td>
-                <td class="text-end fw-medium">{formatPrice(order.totals.total)}</td>
-                <td>
-                  <div class="dropdown">
-                    <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for order ${order.id}`}>
-                      <Icon name="dots-vertical" />
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                      <a class="dropdown-item" href="./store-order.html">
-                        View order
-                      </a>
-                      <a class="dropdown-item" href="#">
-                        Print invoice
-                      </a>
-                      <a class="dropdown-item text-danger" href="#">
-                        Cancel order
-                      </a>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ))
-          }
+          {orders.map((order) => <tr>
+            <td>
+              <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select order ${order.id}`} />
+            </td>
+            <td>
+              <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
+            </td>
+            <td class="text-secondary">{formatOrderDate(order.date)}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <Avatar person={order.customer} size="xs" />
+                {order.customer.full_name}
+              </div>
+            </td>
+            <td class="text-secondary">{order.units}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <Payment payment={order.payment_method} size="xs" />
+                <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
+              </div>
+            </td>
+            <td>
+              <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
+            </td>
+            <td class="text-end fw-medium">{formatPrice(order.totals.total)}</td>
+            <td>
+              <div class="dropdown">
+                <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for order ${order.id}`}>
+                  <Icon name="dots-vertical" />
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                  <a class="dropdown-item" href="./store-order.html"> View order </a>
+                  <a class="dropdown-item" href="#"> Print invoice </a>
+                  <a class="dropdown-item text-danger" href="#"> Cancel order </a>
+                </div>
+              </div>
+            </td>
+          </tr>)}
         </tbody>
       </table>
     </div>

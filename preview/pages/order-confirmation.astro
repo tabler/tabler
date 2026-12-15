@@ -19,7 +19,7 @@ const order = requireIndex(orders, 0)
 const { customer } = order
 ---
 
-<DefaultLayout title="Order confirmation" pageMenu="ecommerce.order-confirmation" cssPlugins={['payments']} description="An order confirmation tells the customer the payment went through, repeats what they bought and says when it arrives.">
+<DefaultLayout title="Order confirmation" cssPlugins={['payments']} description="An order confirmation tells the customer the payment went through, repeats what they bought and says when it arrives.">
   <CheckoutSteps active={3} class="mb-4" />
 
   <div class="row row-cards">
@@ -31,9 +31,7 @@ const { customer } = order
           </span>
           <div>
             <h2 class="h2 mb-1">Thank you, your order is confirmed</h2>
-            <div class="text-secondary">
-              We sent the confirmation of order <span class="text-body fw-medium">#{order.id}</span> to {customer.email}. You will get another email when it ships.
-            </div>
+            <div class="text-secondary">We sent the confirmation of order <span class="text-body fw-medium">#{order.id}</span> to {customer.email}. You will get another email when it ships.</div>
           </div>
           <ButtonList class="ms-md-auto flex-nowrap">
             <Button text="Continue shopping" href="./products.html" />
@@ -64,9 +62,7 @@ const { customer } = order
             <DatagridItem title="Delivery method" list>{deliveryMethods[order.delivery].label}</DatagridItem>
             <DatagridItem title="Shipping address" list>
               <address class="mb-0">
-                {customer.full_name}<br />
-                {shippingAddress.street}<br />
-                {shippingAddress.city}, {shippingAddress.postalCode}<br />
+                {customer.full_name}<br /> {shippingAddress.street}<br /> {shippingAddress.city}, {shippingAddress.postalCode}<br />
                 {shippingAddress.country}
               </address>
             </DatagridItem>

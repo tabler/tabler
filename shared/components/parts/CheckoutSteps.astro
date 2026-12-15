@@ -17,14 +17,10 @@ const steps = [
 ---
 
 <ol class:list={['steps steps-counter', className]} aria-label="Checkout progress">
-  {
-    steps.map((step, index) => {
-      const position = index + 1
-      return (
-        <li class:list={['step-item', position === active && 'active']} aria-current={position === active ? 'step' : undefined}>
-          {position < active ? <a href={step.href}>{step.title}</a> : step.title}
-        </li>
-      )
-    })
-  }
+  {steps.map((step, index) => {
+    const position = index + 1
+    return <li class:list={['step-item', position === active && 'active']} aria-current={position === active ? 'step' : undefined}>
+      {position < active ? <a href={step.href}>{step.title}</a> : step.title}
+    </li>
+  })}
 </ol>

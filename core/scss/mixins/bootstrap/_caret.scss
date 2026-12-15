@@ -43,8 +43,8 @@
     vertical-align: $vertical-align;
     width: $width;
     height: $width;
-    border-bottom: 1px var(--border-style);
-    border-inline-start: 1px var(--border-style);
+    border-bottom: $caret-border-width var(--border-style);
+    border-inline-start: $caret-border-width var(--border-style);
 
     @if $direction != 'start' {
       margin-inline-start: $spacing;
@@ -55,13 +55,17 @@
     }
 
     @if $direction == down {
-      transform: rotate(-45deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(-45deg));
     } @else if $direction == up {
-      transform: rotate(135deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(135deg));
     } @else if $direction == end {
-      transform: rotate(-135deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(-135deg));
     } @else {
-      transform: rotate(45deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(45deg));
     }
   }
 

@@ -83,6 +83,8 @@ Props are camelCase. Booleans default to `false` — never `showClose = true`.
 
 ## 4. Class composition
 
+Sizes and spacings a component offers follow the public `tabler-design` skill (`docs/lib/agent-skills/tabler-design/`): the same size names and steps, no new pixel values.
+
 - Use `class:list={[...]}` with falsy entries for conditionals; it drops them and merges the caller's `className` for you. `.filter(Boolean).join(' ')` is only for a string you have to pass to a helper (`iconSvg`).
 - Put `className` last so the caller wins.
 - Do not emit a class for a default (`size !== 'md' && \`btn-${size}\``).

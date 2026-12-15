@@ -46,19 +46,15 @@ const rows = (commits as Commit[]).slice(0, 5)
         </tr>
       </thead>
       <tbody>
-        {
-          rows.map((commit, index) => (
-            <tr>
-              <td class="w-1">
-                <Avatar person={personById(index + 1)} size="sm" />
-              </td>
-              <td class="td-truncate">
-                <div class="text-truncate">{commit.description}</div>
-              </td>
-              <td class="text-nowrap text-secondary">{formatCommitDate(commit.date)}</td>
-            </tr>
-          ))
-        }
+        {rows.map((commit, index) => <tr>
+          <td class="w-1">
+            <Avatar person={personById(index + 1)} size="sm" />
+          </td>
+          <td class="td-truncate">
+            <div class="text-truncate">{commit.description}</div>
+          </td>
+          <td class="text-nowrap text-secondary">{formatCommitDate(commit.date)}</td>
+        </tr>)}
       </tbody>
     </table>
   </div>

@@ -20,10 +20,10 @@ interface Props {
   pretitle?: string | undefined
   /** text below the page title */
   description?: string | undefined
-  /** active menu entry, e.g. "layout.vertical" */
+  /** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
   pageMenu?: string | undefined
-  /** where the main menu lives: the top navbar or the vertical sidebar */
-  navbarPosition?: 'horizontal' | 'vertical'
+  /** where the main menu lives: the top navbar, the vertical sidebar, or both at once */
+  navbarPosition?: 'horizontal' | 'vertical' | 'combined'
   /** container width: default, fluid or boxed */
   layout?: 'default' | 'fluid' | 'boxed'
   /** adds my-auto to the .container-xl */
@@ -97,15 +97,13 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
 
         <!-- BEGIN PAGE BODY -->
         <div class="page-body">
-          {
-            wrapperFull ? (
+          {wrapperFull ? (
+            <slot />
+          ) : (
+            <div class={`container-xl${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
               <slot />
-            ) : (
-              <div class={`container-xl${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
-                <slot />
-              </div>
-            )
-          }
+            </div>
+          )}
         </div>
         <!-- END PAGE BODY -->
       </main>

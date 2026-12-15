@@ -383,6 +383,18 @@ describe('NumberInput', () => {
       expect(event.previousValue).toBe(1)
     })
 
+    it('should fire change.bs.numberInput with the rounded value the field shows', () => {
+      fixtureEl.innerHTML = markup('value="0.2"', 'data-bs-step="0.1"')
+      const instance = new NumberInput(numberInput())
+      const spy = vi.fn()
+      numberInput().addEventListener('change.bs.numberInput', spy)
+
+      instance.increment()
+      const event = spy.mock.calls[0][0] as Event & { value: number }
+      expect(input().value).toBe('0.3')
+      expect(event.value).toBe(0.3)
+    })
+
     it('should fire input and change on the field', () => {
       const instance = new NumberInput(numberInput())
       const onInput = vi.fn()

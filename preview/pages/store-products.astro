@@ -4,6 +4,7 @@ import Card from '@ui/Card.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import StatusDot from '@ui/StatusDot.astro'
@@ -32,23 +33,21 @@ const countByStatus = (status: ProductStatus): number => products.filter((produc
 const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses) as ProductStatus[]).map((status) => ({ title: statuses[status].label, count: countByStatus(status) }))]
 ---
 
-<DefaultLayout title="Manage products" pageMenu="ecommerce.manage-products" description="A product list for the shop team shows the price, stock and status of every product, with filters and actions for several products at once.">
-  <Button slot="page-header-actions" text="Export" icon="download" />
-  <Button slot="page-header-actions" text="Add product" icon="plus" color="primary" href="./store-product-edit.html" />
+<DefaultLayout title="Manage products" description="A product list for the shop team shows the price, stock and status of every product, with filters and actions for several products at once.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="Add product" icon="plus" color="primary" href="./store-product-edit.html" />
+  </ButtonList>
 
   <Card data-bs-toggle="select-all">
     <div class="card-header">
       <ul class="nav nav-tabs card-header-tabs" aria-label="Product status">
-        {
-          tabs.map((tab, index) => (
-            <li class="nav-item">
-              <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
-                {tab.title}
-                <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
-              </a>
-            </li>
-          ))
-        }
+        {tabs.map((tab, index) => <li class="nav-item">
+          <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
+            {tab.title}
+            <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+          </a>
+        </li>)}
       </ul>
     </div>
     <div class="card-body border-bottom py-3 selection-toolbar">
@@ -96,56 +95,44 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
           </tr>
         </thead>
         <tbody>
-          {
-            products.map((product) => (
-              <tr>
-                <td>
-                  <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${product.name}`} />
-                </td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
-                    <a href="./store-product-edit.html" class="fw-medium text-reset">
-                      {product.name}
-                    </a>
-                  </div>
-                </td>
-                <td class="text-secondary">{product.sku}</td>
-                <td class="text-secondary">{product.category}</td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <StatusDot color={stockColors[stockLevel(product.stock)]} />
-                    {stockLabel(product.stock)}
-                  </div>
-                </td>
-                <td>
-                  <Badge text={statuses[product.status].label} color={statuses[product.status].color} light />
-                </td>
-                <td class="text-end fw-medium">{formatPrice(product.price)}</td>
-                <td>
-                  <div class="dropdown">
-                    <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${product.name}`}>
-                      <Icon name="dots-vertical" />
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                      <a class="dropdown-item" href="./store-product-edit.html">
-                        Edit
-                      </a>
-                      <a class="dropdown-item" href="./product.html">
-                        View in store
-                      </a>
-                      <a class="dropdown-item" href="#">
-                        Duplicate
-                      </a>
-                      <a class="dropdown-item text-danger" href="#">
-                        Delete
-                      </a>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ))
-          }
+          {products.map((product) => <tr>
+            <td>
+              <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${product.name}`} />
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
+                <a href="./store-product-edit.html" class="fw-medium text-reset">
+                  {product.name}
+                </a>
+              </div>
+            </td>
+            <td class="text-secondary">{product.sku}</td>
+            <td class="text-secondary">{product.category}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <StatusDot color={stockColors[stockLevel(product.stock)]} />
+                {stockLabel(product.stock)}
+              </div>
+            </td>
+            <td>
+              <Badge text={statuses[product.status].label} color={statuses[product.status].color} light />
+            </td>
+            <td class="text-end fw-medium">{formatPrice(product.price)}</td>
+            <td>
+              <div class="dropdown">
+                <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${product.name}`}>
+                  <Icon name="dots-vertical" />
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                  <a class="dropdown-item" href="./store-product-edit.html"> Edit </a>
+                  <a class="dropdown-item" href="./product.html"> View in store </a>
+                  <a class="dropdown-item" href="#"> Duplicate </a>
+                  <a class="dropdown-item text-danger" href="#"> Delete </a>
+                </div>
+              </div>
+            </td>
+          </tr>)}
         </tbody>
       </table>
     </div>

@@ -23,18 +23,14 @@ const colors = Object.entries(site.colors as Record<string, { title: string }>)
       </div>
     </CardHeader>
     <CardBody>
-      <div class="d-grid gap-3" style="grid-template-columns: repeat(4, 1fr);" id="color-contrast">
-        {
-          colors.map(([name, color]) => (
-            <div class={`bg-${name} text-${name}-fg rounded p-3`} data-contrast-sample>
-              <div class="label-md">{color.title}</div>
-              <div class="d-flex align-items-baseline gap-2 mt-4">
-                <span class="heading-md" data-contrast-ratio />
-                <span class="label-sm ms-auto" data-contrast-level />
-              </div>
-            </div>
-          ))
-        }
+      <div class="d-grid gap-3" style="grid-template-columns: repeat(4, 1fr)" id="color-contrast">
+        {colors.map(([name, color]) => <div class={`bg-${name} text-${name}-fg rounded p-3`} data-contrast-sample>
+          <div class="label-md">{color.title}</div>
+          <div class="d-flex align-items-baseline gap-2 mt-4">
+            <span class="heading-md" data-contrast-ratio />
+            <span class="label-sm ms-auto" data-contrast-level />
+          </div>
+        </div>)}
       </div>
     </CardBody>
   </Card>

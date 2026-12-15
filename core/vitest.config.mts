@@ -16,9 +16,16 @@ export default defineConfig({
       css: false,
       coverage: {
          provider: 'istanbul',
-         include: ['js/src/bootstrap/**/*.ts'],
+         include: ['js/src/**/*.ts'],
+         exclude: ['**/*.d.ts'],
          reporter: ['text', 'html', 'lcov'],
-         reportsDirectory: 'coverage'
-      }
+         reportsDirectory: 'coverage',
+         thresholds: {
+            statements: 95,
+            branches: 88,
+            functions: 95,
+            lines: 95,
+         },
+      },
    }
 })

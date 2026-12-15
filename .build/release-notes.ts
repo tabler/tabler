@@ -36,7 +36,7 @@ interface PackageJson {
 const args = process.argv.slice(2)
 const sinceIndex = args.indexOf('--changed-since')
 const since = sinceIndex === -1 ? undefined : args[sinceIndex + 1]
-const outputFile = args.find((arg, index) => !arg.startsWith('--') && index !== sinceIndex + 1)
+const outputFile = args.find((arg, index) => !arg.startsWith('--') && (sinceIndex === -1 || index !== sinceIndex + 1))
 
 if (sinceIndex !== -1 && !since) throw new Error('--changed-since needs a git ref')
 

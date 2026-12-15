@@ -1,5 +1,33 @@
 # @tabler/docs
 
+## 1.8.2
+
+### Patch Changes
+
+- b65ab50: Fixed docs examples and facts that did not match the code, and added `data-bs-config`, `.navbar-end` and the array `placement` of the datepicker.
+- 5f19fc9: Updated the Docs for LLMs page to Using Tabler with AI at `/ui/getting-started/ai`, with tables of `llms.txt` files and skills.
+- af02c19: Fixed stale CSS and JS on the docs site after a deploy by adding a `?v=` version to the asset links in `DocsLayout`.
+- 25a8daf: Updated the docs layout to load minified Tabler CSS and JS files (`.min.css`, `.min.js`) in production.
+- f01e241: Fixed the double gap before labels in the dropdown demos, and the checkbox example in the dropdown docs that used radios.
+- bc66bef: Fixed code blocks from the `Code` component staying dark in light mode on docs pages.
+- 8643aca: Fixed OTP input pasting over a filled code and added native `input` and `change` events on the field.
+
+## 1.8.1
+
+### Patch Changes
+
+- b950175: Fixed docs page descriptions, summaries, empty sections, empty table cells and "see above" links so AI search and assistants can read them.
+- 69424d8: Added a subtle border to code blocks in the documentation.
+- d6eaeee: Added a color swatch in front of inline code that holds a color value, like `#1877bd`, in the docs.
+- 604766e: Fixed wrong facts in the docs, including the margin size table, the React and Vue setup, the plugins overview and the Sass setup.
+- 7a0128f: Fixed wrong facts and wordy prose on docs pages, including `.antialiased`, `.carousel-indicators-dot` and button badges.
+- 2ccde5d: Added related page links to 65 docs pages, including the icon, flag and payment libraries, framework guides and plugins.
+- 25bcf43: Fixed the `navbar` theme parameter being removed from page urls sent to analytics.
+- 3d23f40: Fixed the Documentation link in the Help menu and added links on the Tabler Emails and Introduction docs pages.
+- 479582b: Fixed docs tables with long sentences in the first column, such as the upgrade guide overview, so they wrap instead of scrolling.
+- d07aa1e: Updated the prose of the getting-started docs pages, including framework guides and upgrade guides, in plainer English.
+- 4b1f64c: Fixed brown stars in `.stars` with a `--tblr-stars-active-color` variable and a `.star.active` state.
+
 ## 1.8.0
 
 ### Minor Changes

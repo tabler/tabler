@@ -18,49 +18,35 @@ const variants = [
 ]
 ---
 
-<DefaultLayout title="Offcanvas" pageMenu="base.offcanvas" description="An offcanvas panel slides in from an edge of the screen for navigation or supplementary content.">
+<DefaultLayout title="Offcanvas" description="An offcanvas panel slides in from an edge of the screen for navigation or supplementary content.">
   <DocsLink slot="page-header-actions" path="/ui/components/offcanvas" />
 
   <div class="row row-cards">
-    {
-      variants.map((variant) => (
-        <div class="col-12">
-          <Card>
-            <CardHeader>
-              <CardTitle>{variant.title}</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <ButtonList>
-                {directions.map((direction) => (
-                  <a class="btn" data-bs-toggle="offcanvas" href={`#${variant.id}${capitalize(direction)}`} role="button" aria-controls={`${variant.id}${capitalize(direction)}`}>
-                    Toggle {direction} offcanvas
-                  </a>
-                ))}
-              </ButtonList>
-            </CardBody>
-          </Card>
-        </div>
-      ))
-    }
+    {variants.map((variant) => <div class="col-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>{variant.title}</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <ButtonList>
+            {directions.map((direction) => <a class="btn" data-bs-toggle="offcanvas" href={`#${variant.id}${capitalize(direction)}`} role="button" aria-controls={`${variant.id}${capitalize(direction)}`}> Toggle {direction} offcanvas </a>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>)}
   </div>
 
-  {
-    variants.map((variant) =>
-      directions.map((direction) => (
-        <Offcanvas direction={direction} floating={variant.floating} tabindex="-1" id={`${variant.id}${capitalize(direction)}`} aria-labelledby={`${variant.id}${capitalize(direction)}Label`}>
-          <OffcanvasHeader title={`${capitalize(direction)} offcanvas`} titleId={`${variant.id}${capitalize(direction)}Label`}>
-            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close" />
-          </OffcanvasHeader>
-          <OffcanvasBody>
-            <div>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ab assumenda ea est, eum exercitationem fugiat illum itaque laboriosam magni necessitatibus, nemo nisi numquam quae reiciendis repellat sit soluta unde. Aut!</div>
-            <div class="mt-3">
-              <button class="btn btn-primary" type="button" data-bs-dismiss="offcanvas">
-                Close offcanvas
-              </button>
-            </div>
-          </OffcanvasBody>
-        </Offcanvas>
-      )),
-    )
-  }
+  {variants.map((variant) =>
+    directions.map((direction) => <Offcanvas direction={direction} floating={variant.floating} tabindex="-1" id={`${variant.id}${capitalize(direction)}`} aria-labelledby={`${variant.id}${capitalize(direction)}Label`}>
+      <OffcanvasHeader title={`${capitalize(direction)} offcanvas`} titleId={`${variant.id}${capitalize(direction)}Label`}>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close" />
+      </OffcanvasHeader>
+      <OffcanvasBody>
+        <div>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ab assumenda ea est, eum exercitationem fugiat illum itaque laboriosam magni necessitatibus, nemo nisi numquam quae reiciendis repellat sit soluta unde. Aut!</div>
+        <div class="mt-3">
+          <button class="btn btn-primary" type="button" data-bs-dismiss="offcanvas">Close offcanvas</button>
+        </div>
+      </OffcanvasBody>
+    </Offcanvas>),
+  )}
 </DefaultLayout>

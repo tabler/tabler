@@ -47,22 +47,18 @@ const events = [
       <div class="col-12">
         <h2 class="card-title mb-3">Timeline</h2>
         <ul class="timeline">
-          {
-            events.map((event) => (
-              <li class="timeline-event">
-                <div class:list={['timeline-event-icon', event.done && 'bg-green-lt']}>
-                  <Icon name={event.icon} />
-                </div>
-                <div class="card timeline-event-card">
-                  <div class="card-body">
-                    <div class="text-secondary float-end">{event.time}</div>
-                    <h3 class:list={['h4', !event.done && 'text-secondary']}>{event.title}</h3>
-                    <p class="text-secondary mb-0">{event.text}</p>
-                  </div>
-                </div>
-              </li>
-            ))
-          }
+          {events.map((event) => <li class="timeline-event">
+            <div class:list={['timeline-event-icon', event.done && 'bg-green-lt']}>
+              <Icon name={event.icon} />
+            </div>
+            <div class="card timeline-event-card">
+              <div class="card-body">
+                <div class="text-secondary float-end">{event.time}</div>
+                <h3 class:list={['h4', !event.done && 'text-secondary']}>{event.title}</h3>
+                <p class="text-secondary mb-0">{event.text}</p>
+              </div>
+            </div>
+          </li>)}
         </ul>
       </div>
     </div>
@@ -110,9 +106,7 @@ const events = [
               </DatagridItem>
               <DatagridItem title="Shipping address" list>
                 <address class="mb-0">
-                  {customer.full_name}<br />
-                  {shippingAddress.street}<br />
-                  {shippingAddress.city}, {shippingAddress.postalCode}<br />
+                  {customer.full_name}<br /> {shippingAddress.street}<br /> {shippingAddress.city}, {shippingAddress.postalCode}<br />
                   {shippingAddress.country}
                 </address>
               </DatagridItem>

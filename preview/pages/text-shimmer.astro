@@ -13,7 +13,7 @@ const labels = ['Thinking…', 'Generating a reply…', 'Searching the web…', 
 const durations = ['1s', '2s', '4s']
 ---
 
-<DefaultLayout title="Text shimmer" pageMenu="base.text-shimmer" description="A highlight that sweeps across a label while an agent thinks or a task runs.">
+<DefaultLayout title="Text shimmer" description="A highlight that sweeps across a label while an agent thinks or a task runs.">
   <DocsLink slot="page-header-actions" path="/ui/components/text-shimmer" />
 
   <div class="row row-cards">
@@ -35,13 +35,9 @@ const durations = ['1s', '2s', '4s']
           <CardTitle>With a loader</CardTitle>
           <CardSubtitle>Put an empty <code>.text-shimmer-loader</code> before the label. One element, a small spinner in the text color.</CardSubtitle>
           <div class="d-flex flex-column gap-2">
-            {
-              labels.map((label) => (
-                <TextShimmer loader live>
-                  {label}
-                </TextShimmer>
-              ))
-            }
+            {labels.map((label) => <TextShimmer loader live>
+              {label}
+            </TextShimmer>)}
             <TextShimmer class="text-primary" loader>Thinking…</TextShimmer>
             <TextShimmer class="h2 mb-0" loader>Thinking…</TextShimmer>
           </div>
@@ -86,14 +82,10 @@ const durations = ['1s', '2s', '4s']
           <CardTitle>Speed</CardTitle>
           <CardSubtitle>Set <code>--tblr-text-shimmer-duration</code> to change the speed of one sweep.</CardSubtitle>
           <div class="d-flex flex-column gap-2">
-            {
-              durations.map((duration) => (
-                <div class="d-flex align-items-center gap-2">
-                  <TextShimmer style={`--tblr-text-shimmer-duration: ${duration}`}>Thinking…</TextShimmer>
-                  <span class="text-secondary small">{duration}</span>
-                </div>
-              ))
-            }
+            {durations.map((duration) => <div class="d-flex align-items-center gap-2">
+              <TextShimmer style={`--tblr-text-shimmer-duration: ${duration}`}>Thinking…</TextShimmer>
+              <span class="text-secondary small">{duration}</span>
+            </div>)}
           </div>
         </CardBody>
       </Card>
@@ -105,14 +97,10 @@ const durations = ['1s', '2s', '4s']
           <CardTitle>Contrast</CardTitle>
           <CardSubtitle>Set <code>--tblr-text-shimmer-opacity</code> to dim the text more or less between sweeps.</CardSubtitle>
           <div class="d-flex flex-column gap-2">
-            {
-              ['0.2', '0.4', '0.7'].map((opacity) => (
-                <div class="d-flex align-items-center gap-2">
-                  <TextShimmer style={`--tblr-text-shimmer-opacity: ${opacity}`}>Thinking…</TextShimmer>
-                  <span class="text-secondary small">{opacity}</span>
-                </div>
-              ))
-            }
+            {['0.2', '0.4', '0.7'].map((opacity) => <div class="d-flex align-items-center gap-2">
+              <TextShimmer style={`--tblr-text-shimmer-opacity: ${opacity}`}>Thinking…</TextShimmer>
+              <span class="text-secondary small">{opacity}</span>
+            </div>)}
           </div>
         </CardBody>
       </Card>

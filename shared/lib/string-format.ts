@@ -29,6 +29,21 @@ export function formatNumber(value: number): string {
   return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
 
+/** Shortens a number with a k/M/B suffix and up to two decimals, e.g. 1880000 -> "1.88M", 974 -> "974". */
+export function formatCompact(value: number): string {
+  const units: [number, string][] = [
+    [1e9, 'B'],
+    [1e6, 'M'],
+    [1e3, 'k'],
+  ]
+  for (const [limit, suffix] of units) {
+    if (Math.abs(value) >= limit) {
+      return `${parseFloat((value / limit).toFixed(2))}${suffix}`
+    }
+  }
+  return formatNumber(value)
+}
+
 /** Lowercases and collapses non-alphanumeric runs into single dashes, trimming edge dashes (e.g. "Create your URL" -> "create-your-url"). */
 export function slugify(text: string): string {
   return text
@@ -44,9 +59,10 @@ export function pathSlug(u: string): string {
 
 /** Formats a millisecond duration as "M:SS". */
 export function millisecondsToMinutes(value: number): string {
-  const minutes = Math.floor(value / 60000)
-  const seconds = ((value % 60000) / 1000).toFixed(0)
-  return `${minutes}:${Number(seconds) < 10 ? '0' : ''}${seconds}`
+  const totalSeconds = Math.round(value / 1000)
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`
 }
 
 /** Parses a "$1,234.56"-style currency string into a plain number. */

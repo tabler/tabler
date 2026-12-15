@@ -459,6 +459,20 @@ describe('CountUp', () => {
       expect(() => new CountUp(element())).not.toThrow()
     })
 
+    it('watches the viewport again after reset, once the first run stopped the observer', () => {
+      const instance = new CountUp(element(), { duration: 0 })
+      instance._observerCallback([{ isIntersecting: true } as unknown as IntersectionObserverEntry])
+      expect(element().textContent).toBe('30,000')
+      expect(instance._observer).toBeNull()
+
+      instance.reset()
+      expect(element().textContent).toBe('0')
+      expect(instance._observer).not.toBeNull()
+
+      instance._observerCallback([{ isIntersecting: true } as unknown as IntersectionObserverEntry])
+      expect(element().textContent).toBe('30,000')
+    })
+
     it('lets the animation start again after reset', () => {
       const instance = quick()
       instance.update(40)

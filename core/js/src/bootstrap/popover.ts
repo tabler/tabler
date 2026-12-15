@@ -98,3 +98,4 @@ class Popover extends Tooltip {
 defineJQueryPlugin(Popover)
 
 export default Popover
+export type { ComponentConfig as PopoverConfig, ComponentConfigInput as PopoverConfigInput }

@@ -38,7 +38,7 @@ const ratings = [
 const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: high to low', 'Best rated']
 ---
 
-<DefaultLayout title="Products" pageMenu="ecommerce.products" description="A product catalog shows what the shop sells as a grid of cards, with filters to narrow the list and a way to sort it.">
+<DefaultLayout title="Products" description="A product catalog shows what the shop sells as a grid of cards, with filters to narrow the list and a way to sort it.">
   <Button slot="page-header-actions" href="./cart.html" icon="shopping-cart" text="Cart (4)" />
 
   <div class="row row-cards">
@@ -55,14 +55,10 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
           <CardBody>
             <fieldset>
               <legend class="form-label">Category</legend>
-              {
-                categories.map((category, index) => (
-                  <label class="form-check">
-                    <input class="form-check-input" type="checkbox" name="category" value={category} checked={index === 0} />
-                    <span class="form-check-label">{category}</span>
-                  </label>
-                ))
-              }
+              {categories.map((category, index) => <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="category" value={category} checked={index === 0} />
+                <span class="form-check-label">{category}</span>
+              </label>)}
             </fieldset>
           </CardBody>
           <CardBody>
@@ -83,30 +79,22 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
             <fieldset>
               <legend class="form-label">Color</legend>
               <div class="row g-2">
-                {
-                  colors.map((color, index) => (
-                    <div class="col-auto">
-                      <label class="form-colorinput">
-                        <input type="checkbox" name="color" value={color.value} class="form-colorinput-input" checked={index === 0} aria-label={color.label} />
-                        <span class={`form-colorinput-color bg-${color.value}`} />
-                      </label>
-                    </div>
-                  ))
-                }
+                {colors.map((color, index) => <div class="col-auto">
+                  <label class="form-colorinput">
+                    <input type="checkbox" name="color" value={color.value} class="form-colorinput-input" checked={index === 0} aria-label={color.label} />
+                    <span class={`form-colorinput-color bg-${color.value}`} />
+                  </label>
+                </div>)}
               </div>
             </fieldset>
           </CardBody>
           <CardBody>
             <fieldset>
               <legend class="form-label">Rating</legend>
-              {
-                ratings.map((rating) => (
-                  <label class="form-check">
-                    <input class="form-check-input" type="radio" name="rating" value={rating.value} checked={rating.checked} />
-                    <span class="form-check-label">{rating.label}</span>
-                  </label>
-                ))
-              }
+              {ratings.map((rating) => <label class="form-check">
+                <input class="form-check-input" type="radio" name="rating" value={rating.value} checked={rating.checked} />
+                <span class="form-check-label">{rating.label}</span>
+              </label>)}
             </fieldset>
           </CardBody>
           <CardBody>
@@ -125,9 +113,7 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
 
     <div class="col-lg-9">
       <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 mb-3">
-        <div class="text-secondary">
-          Showing <span class="text-body fw-medium">1–{catalog.length}</span> of <span class="text-body fw-medium">{totalProducts}</span> products
-        </div>
+        <div class="text-secondary">Showing <span class="text-body fw-medium">1–{catalog.length}</span> of <span class="text-body fw-medium">{totalProducts}</span> products</div>
         <div class="d-flex align-items-center gap-2 ms-sm-auto">
           <label for="product-sort" class="text-secondary text-nowrap">Sort by</label>
           <select class="form-select" id="product-sort">
@@ -137,13 +123,9 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
       </div>
 
       <div class="row row-cards">
-        {
-          catalog.map((product) => (
-            <div class="col-sm-6 col-xl-4">
-              <ProductCard product={product} href="./product.html" />
-            </div>
-          ))
-        }
+        {catalog.map((product) => <div class="col-sm-6 col-xl-4">
+          <ProductCard product={product} href="./product.html" />
+        </div>)}
       </div>
 
       <div class="d-flex mt-4">

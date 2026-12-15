@@ -2,10 +2,6 @@
 
 %hover-animation {
   transition: transform $transition-time ease;
-
-  &:hover {
-    will-change: transform;
-  }
 }
 
 .hover-elevate-up {
@@ -36,7 +32,8 @@
   @extend %hover-animation;
 
   &:hover {
-    transform: rotate(4deg);
+    /* rtl:ignore */
+    transform: rotate(dir-flip(4deg));
   }
 }
 
@@ -44,7 +41,8 @@
   @extend %hover-animation;
 
   &:hover {
-    transform: rotate(-4deg);
+    /* rtl:ignore */
+    transform: rotate(dir-flip(-4deg));
   }
 }
 

@@ -4,6 +4,7 @@ import Card from '@ui/Card.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import Avatar from '@ui/Avatar.astro'
 import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Flag from '@ui/Flag.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
@@ -17,9 +18,11 @@ const pageSize = 25
 const countries = [...new Set(customers.map((customer) => customer.person.country ?? ''))].sort()
 ---
 
-<DefaultLayout title="Customers" pageMenu="ecommerce.customers" cssPlugins={['flags']} description="A customer list shows who buys from the shop, where they are, how much they have spent and when they last ordered.">
-  <Button slot="page-header-actions" text="Export" icon="download" />
-  <Button slot="page-header-actions" text="Add customer" icon="plus" color="primary" />
+<DefaultLayout title="Customers" cssPlugins={['flags']} description="A customer list shows who buys from the shop, where they are, how much they have spent and when they last ordered.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="Add customer" icon="plus" color="primary" />
+  </ButtonList>
 
   <Card data-bs-toggle="select-all">
     <div class="card-body border-bottom py-3 selection-toolbar">
@@ -65,53 +68,43 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
           </tr>
         </thead>
         <tbody>
-          {
-            customers.map(({ person, orders, spent, lastOrder }) => (
-              <tr>
-                <td>
-                  <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${person.full_name}`} />
-                </td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <Avatar person={person} size="sm" />
-                    <div>
-                      <div class="fw-medium">{person.full_name}</div>
-                      <a href={`mailto:${person.email}`} class="text-secondary">
-                        {person.email}
-                      </a>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <Flag flag={(person.country_code ?? '').toLowerCase() as FlagCountry} size="xs" />
-                    {person.country}
-                  </div>
-                </td>
-                <td class="text-secondary">{orders}</td>
-                <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
-                <td class="text-end fw-medium">{formatPrice(spent)}</td>
-                <td>
-                  <div class="dropdown">
-                    <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${person.full_name}`}>
-                      <Icon name="dots-vertical" />
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                      <a class="dropdown-item" href="./store-orders.html">
-                        View orders
-                      </a>
-                      <a class="dropdown-item" href={`mailto:${person.email}`}>
-                        Send email
-                      </a>
-                      <a class="dropdown-item text-danger" href="#">
-                        Delete
-                      </a>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            ))
-          }
+          {customers.map(({ person, orders, spent, lastOrder }) => <tr>
+            <td>
+              <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${person.full_name}`} />
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <Avatar person={person} size="sm" />
+                <div>
+                  <div class="fw-medium">{person.full_name}</div>
+                  <a href={`mailto:${person.email}`} class="text-secondary">
+                    {person.email}
+                  </a>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <Flag flag={(person.country_code ?? '').toLowerCase() as FlagCountry} size="xs" />
+                {person.country}
+              </div>
+            </td>
+            <td class="text-secondary">{orders}</td>
+            <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
+            <td class="text-end fw-medium">{formatPrice(spent)}</td>
+            <td>
+              <div class="dropdown">
+                <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${person.full_name}`}>
+                  <Icon name="dots-vertical" />
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                  <a class="dropdown-item" href="./store-orders.html"> View orders </a>
+                  <a class="dropdown-item" href={`mailto:${person.email}`}> Send email </a>
+                  <a class="dropdown-item text-danger" href="#"> Delete </a>
+                </div>
+              </div>
+            </td>
+          </tr>)}
         </tbody>
       </table>
     </div>

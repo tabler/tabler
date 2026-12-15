@@ -38,6 +38,96 @@ describe('Manipulator', () => {
 
       expect(div.getAttribute('data-bs-key')).toBe('new')
     })
+
+    it('should write the data-tblr-* spelling when the element already has it', () => {
+      div.setAttribute('data-tblr-key', 'old')
+      Manipulator.setDataAttribute(div, 'key', 'new')
+
+      expect(div.getAttribute('data-tblr-key')).toBe('new')
+      expect(div.hasAttribute('data-bs-key')).toBe(false)
+    })
+  })
+
+  describe('getAttribute', () => {
+    it('should prioritize data-tblr-* over data-bs-*', () => {
+      div.setAttribute('data-tblr-key', 'tblr')
+      div.setAttribute('data-bs-key', 'bs')
+
+      expect(Manipulator.getAttribute(div, 'key')).toBe('tblr')
+    })
+
+    it('should fall back to data-bs-* and return null when neither exists', () => {
+      expect(Manipulator.getAttribute(div, 'key')).toBeNull()
+
+      div.setAttribute('data-bs-key', 'bs')
+      expect(Manipulator.getAttribute(div, 'key')).toBe('bs')
+    })
+
+    it('should return the value as written, without type conversion', () => {
+      div.setAttribute('data-bs-key', '007')
+      div.setAttribute('data-bs-flag', 'true')
+      div.setAttribute('data-tblr-empty', '')
+
+      expect(Manipulator.getAttribute(div, 'key')).toBe('007')
+      expect(Manipulator.getAttribute(div, 'flag')).toBe('true')
+      expect(Manipulator.getAttribute(div, 'empty')).toBe('')
+    })
+
+    it('should accept camelCase and kebab-case keys', () => {
+      div.setAttribute('data-tblr-slide-to', '2')
+
+      expect(Manipulator.getAttribute(div, 'slideTo')).toBe('2')
+      expect(Manipulator.getAttribute(div, 'slide-to')).toBe('2')
+    })
+  })
+
+  describe('hasAttribute', () => {
+    it('should be true for either prefix, also with an empty value', () => {
+      expect(Manipulator.hasAttribute(div, 'key')).toBe(false)
+
+      div.setAttribute('data-bs-key', '')
+      expect(Manipulator.hasAttribute(div, 'key')).toBe(true)
+
+      div.removeAttribute('data-bs-key')
+      div.setAttribute('data-tblr-key', '')
+      expect(Manipulator.hasAttribute(div, 'key')).toBe(true)
+    })
+  })
+
+  describe('isDataAttributeName', () => {
+    it('should be true for names under either prefix only', () => {
+      expect(Manipulator.isDataAttributeName('data-bs-toggle')).toBe(true)
+      expect(Manipulator.isDataAttributeName('data-tblr-toggle')).toBe(true)
+      expect(Manipulator.isDataAttributeName('data-toggle')).toBe(false)
+      expect(Manipulator.isDataAttributeName('aria-label')).toBe(false)
+    })
+  })
+
+  describe('dataSelector', () => {
+    it('should match the attribute under either prefix', () => {
+      fixtureEl.innerHTML = '<i id="bs" data-bs-key></i><i id="tblr" data-tblr-key></i><i id="none" data-key></i>'
+
+      const ids = [...fixtureEl.querySelectorAll(Manipulator.dataSelector('key'))].map((element) => element.id)
+      expect(ids).toEqual(['bs', 'tblr'])
+    })
+
+    it('should match a value exactly', () => {
+      fixtureEl.innerHTML = '<i id="bs" data-bs-toggle="modal"></i><i id="tblr" data-tblr-toggle="modal"></i><i id="other" data-bs-toggle="modal-x"></i>'
+
+      const ids = [...fixtureEl.querySelectorAll(Manipulator.dataSelector('toggle', 'modal'))].map((element) => element.id)
+      expect(ids).toEqual(['bs', 'tblr'])
+    })
+
+    it('should be one compound selector, so it can be joined with others', () => {
+      fixtureEl.innerHTML = '<b class="item" data-tblr-value="1"></b><b data-tblr-value="2"></b><b class="item disabled" data-bs-value="3"></b>'
+
+      const selector = `.item${Manipulator.dataSelector('value')}:not(.disabled)`
+      expect([...fixtureEl.querySelectorAll(selector)].map((element) => element.getAttribute('data-tblr-value'))).toEqual(['1'])
+    })
+
+    it('should convert camelCase keys to kebab-case', () => {
+      expect(Manipulator.dataSelector('slideTo', '1')).toBe(':is([data-bs-slide-to="1"], [data-tblr-slide-to="1"])')
+    })
   })
 
   describe('removeDataAttribute', () => {

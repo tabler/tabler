@@ -78,15 +78,13 @@ const tabs = [
       <CardBody>
         <Carousel id="product-gallery" class="carousel-fade" data-bs-ride="false" aria-roledescription="carousel" aria-label={`Photos of ${product.name}`}>
           <div slot="controls" class="carousel-indicators carousel-indicators-thumb">
-            {gallery.map((image, index) => <button type="button" data-bs-target="#product-gallery" data-bs-slide-to={index} class:list={['ratio ratio-1x1', index === 0 && 'active']} style={`background-image: url(${image.src})`} aria-label={`Photo ${index + 1}`} aria-current={index === 0 ? 'true' : undefined} />)}
+            {gallery.map((image, index) => (
+              <button type="button" data-bs-target="#product-gallery" data-bs-slide-to={index} class:list={['ratio ratio-1x1', index === 0 && 'active']} style={`background-image: url(${image.src})`} aria-label={`Photo ${index + 1}`} aria-current={index === 0 ? 'true' : undefined} />
+            ))}
           </div>
-          {
-            gallery.map((image, index) => (
-              <div class:list={['carousel-item', index === 0 && 'active']}>
-                <img class="d-block w-100 rounded" src={image.src} alt={image.alt} width="1088" height="1088" />
-              </div>
-            ))
-          }
+          {gallery.map((image, index) => <div class:list={['carousel-item', index === 0 && 'active']}>
+            <img class="d-block w-100 rounded" src={image.src} alt={image.alt} width="1088" height="1088" />
+          </div>)}
         </Carousel>
       </CardBody>
     </Card>
@@ -97,7 +95,9 @@ const tabs = [
       <CardBody>
         <div class="d-flex align-items-center gap-2">
           <span class="d-inline-flex" role="img" aria-label={`Rated ${product.rating.toFixed(1)} out of 5`}>
-            {range(1, 5).map((star) => <Icon name="star" filled color={star <= Math.round(product.rating) ? 'yellow' : 'secondary'} />)}
+            {range(1, 5).map((star) => (
+              <Icon name="star" filled color={star <= Math.round(product.rating) ? 'yellow' : 'secondary'} />
+            ))}
           </span>
           <span class="fw-medium">{product.rating.toFixed(1)}</span>
           <a href="#product-reviews" class="text-secondary">{product.reviews} reviews</a>
@@ -105,16 +105,12 @@ const tabs = [
 
         <div class="d-flex align-items-baseline gap-2 mt-3">
           <span class="h1 mb-0">{formatPrice(product.price)}</span>
-          {
-            discount > 0 && (
-              <>
-                <span class="text-secondary text-decoration-line-through">
-                  <span class="visually-hidden">Was</span> {formatPrice(product.old_price ?? product.price)}
-                </span>
-                <Badge text={`−${discount}%`} color="red" light />
-              </>
-            )
-          }
+          {discount > 0 && (
+            <>
+              <span class="text-secondary text-decoration-line-through"> <span class="visually-hidden">Was</span> {formatPrice(product.old_price ?? product.price)} </span>
+              <Badge text={`−${discount}%`} color="red" light />
+            </>
+          )}
         </div>
         <div class="text-secondary mt-1">Tax included. Shipping is calculated at checkout.</div>
 
@@ -125,30 +121,22 @@ const tabs = [
         <fieldset class="mb-3">
           <legend class="form-label">Color</legend>
           <div class="row g-2">
-            {
-              product.colors.map((color, index) => (
-                <div class="col-auto">
-                  <label class="form-colorinput">
-                    <input type="radio" name="color" value={color} class="form-colorinput-input" checked={index === 0} aria-label={colorNames[color] ?? color} />
-                    <span class={`form-colorinput-color bg-${color} rounded-circle`} />
-                  </label>
-                </div>
-              ))
-            }
+            {product.colors.map((color, index) => <div class="col-auto">
+              <label class="form-colorinput">
+                <input type="radio" name="color" value={color} class="form-colorinput-input" checked={index === 0} aria-label={colorNames[color] ?? color} />
+                <span class={`form-colorinput-color bg-${color} rounded-circle`} />
+              </label>
+            </div>)}
           </div>
         </fieldset>
 
         <fieldset class="mb-3">
           <legend class="form-label">Size</legend>
           <div class="form-selectgroup">
-            {
-              (product.sizes ?? []).map((size, index) => (
-                <label class="form-selectgroup-item">
-                  <input type="radio" name="size" value={size} class="form-selectgroup-input" checked={index === 1} />
-                  <span class="form-selectgroup-label">{size}</span>
-                </label>
-              ))
-            }
+            {(product.sizes ?? []).map((size, index) => <label class="form-selectgroup-item">
+              <input type="radio" name="size" value={size} class="form-selectgroup-input" checked={index === 1} />
+              <span class="form-selectgroup-label">{size}</span>
+            </label>)}
           </div>
         </fieldset>
 
@@ -168,17 +156,15 @@ const tabs = [
 
       <CardBody>
         <ul class="list-unstyled d-flex flex-column gap-2 mb-3">
-          {
-            perks.map((perk) => (
-              <li class="d-flex align-items-center gap-2">
-                <Icon name={perk.icon} color="secondary" />
-                {perk.text}
-              </li>
-            ))
-          }
+          {perks.map((perk) => <li class="d-flex align-items-center gap-2">
+            <Icon name={perk.icon} color="secondary" />
+            {perk.text}
+          </li>)}
         </ul>
         <div class="d-flex align-items-center gap-2">
-          {providers.map((provider) => <Payment payment={provider} size="sm" />)}
+          {providers.map((provider) => (
+            <Payment payment={provider} size="sm" />
+          ))}
         </div>
       </CardBody>
     </Card>
@@ -188,15 +174,11 @@ const tabs = [
     <Card id="product-reviews">
       <div class="card-header">
         <ul class="nav nav-tabs card-header-tabs" role="tablist">
-          {
-            tabs.map((tab, index) => (
-              <li class="nav-item" role="presentation">
-                <a href={`#product-tab-${tab.id}`} id={`product-tab-${tab.id}-link`} class:list={['nav-link', index === 0 && 'active']} data-bs-toggle="tab" data-bs-target={`#product-tab-${tab.id}`} role="tab" aria-controls={`product-tab-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'}>
-                  {tab.title}
-                </a>
-              </li>
-            ))
-          }
+          {tabs.map((tab, index) => <li class="nav-item" role="presentation">
+            <a href={`#product-tab-${tab.id}`} id={`product-tab-${tab.id}-link`} class:list={['nav-link', index === 0 && 'active']} data-bs-toggle="tab" data-bs-target={`#product-tab-${tab.id}`} role="tab" aria-controls={`product-tab-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'}>
+              {tab.title}
+            </a>
+          </li>)}
         </ul>
       </div>
       <CardBody>
@@ -212,13 +194,9 @@ const tabs = [
           </div>
           <div class="tab-pane" id="product-tab-specifications" role="tabpanel" aria-labelledby="product-tab-specifications-link" tabindex="0">
             <Datagrid as="dl">
-              {
-                specifications.map((item) => (
-                  <DatagridItem title={item.title} list>
-                    {item.value}
-                  </DatagridItem>
-                ))
-              }
+              {specifications.map((item) => <DatagridItem title={item.title} list>
+                {item.value}
+              </DatagridItem>)}
             </Datagrid>
           </div>
           <div class="tab-pane" id="product-tab-reviews" role="tabpanel" aria-labelledby="product-tab-reviews-link" tabindex="0">
@@ -229,46 +207,38 @@ const tabs = [
                   <span class="text-secondary">out of 5, {product.reviews} reviews</span>
                 </div>
                 <div class="d-flex flex-column gap-2 mt-3">
-                  {
-                    ratingBreakdown.map((row) => (
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="text-secondary text-nowrap">{row.stars} stars</span>
-                        <div class="progress progress-sm flex-fill">
-                          <div class="progress-bar bg-yellow" style={`width: ${row.share}%`} role="progressbar" aria-valuenow={row.share} aria-valuemin="0" aria-valuemax="100" aria-label={`${row.stars} stars: ${row.share}%`} />
-                        </div>
-                        <span class="text-secondary text-end w-6">{row.share}%</span>
-                      </div>
-                    ))
-                  }
+                  {ratingBreakdown.map((row) => <div class="d-flex align-items-center gap-2">
+                    <span class="text-secondary text-nowrap">{row.stars} stars</span>
+                    <div class="progress progress-sm flex-fill">
+                      <div class="progress-bar bg-yellow" style={`width: ${row.share}%`} role="progressbar" aria-valuenow={row.share} aria-valuemin="0" aria-valuemax="100" aria-label={`${row.stars} stars: ${row.share}%`} />
+                    </div>
+                    <span class="text-secondary text-end w-6">{row.share}%</span>
+                  </div>)}
                 </div>
                 <Button text="Write a review" class="w-100 mt-4" />
               </div>
               <div class="col-md-8">
                 <div class="divide-y">
-                  {
-                    reviews.map((review) => (
-                      <div>
-                        <div class="row g-3">
-                          <div class="col-auto">
-                            <Avatar person={review.person} />
-                          </div>
-                          <div class="col">
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                              <span class="fw-medium">{review.person?.full_name}</span>
-                              <span class="d-inline-flex" role="img" aria-label={`Rated ${review.rating} out of 5`}>
-                                {range(1, 5).map((star) => (
-                                  <Icon name="star" filled size="sm" color={star <= review.rating ? 'yellow' : 'secondary'} />
-                                ))}
-                              </span>
-                              <span class="text-secondary ms-auto">{review.date}</span>
-                            </div>
-                            <div class="fw-medium mt-2">{review.title}</div>
-                            <div class="text-secondary">{review.text}</div>
-                          </div>
-                        </div>
+                  {reviews.map((review) => <div>
+                    <div class="row g-3">
+                      <div class="col-auto">
+                        <Avatar person={review.person} />
                       </div>
-                    ))
-                  }
+                      <div class="col">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                          <span class="fw-medium">{review.person?.full_name}</span>
+                          <span class="d-inline-flex" role="img" aria-label={`Rated ${review.rating} out of 5`}>
+                            {range(1, 5).map((star) => (
+                              <Icon name="star" filled size="sm" color={star <= review.rating ? 'yellow' : 'secondary'} />
+                            ))}
+                          </span>
+                          <span class="text-secondary ms-auto">{review.date}</span>
+                        </div>
+                        <div class="fw-medium mt-2">{review.title}</div>
+                        <div class="text-secondary">{review.text}</div>
+                      </div>
+                    </div>
+                  </div>)}
                 </div>
               </div>
             </div>
@@ -281,11 +251,7 @@ const tabs = [
 
 <h2 class="mt-5 mb-3">Related products</h2>
 <div class="row row-cards">
-  {
-    related.map((item) => (
-      <div class="col-sm-6 col-lg-3">
-        <ProductCard product={item} href="./product.html" />
-      </div>
-    ))
-  }
+  {related.map((item) => <div class="col-sm-6 col-lg-3">
+    <ProductCard product={item} href="./product.html" />
+  </div>)}
 </div>

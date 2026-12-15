@@ -26,11 +26,11 @@ const step = (message: string): void => {
 
 const main = (): void => {
   requireBranch(script, 'dev')
-  const version = coreVersion()
 
   step('updating dev from origin')
   git(['fetch', 'origin', 'dev', 'main'])
   git(['merge', '--ff-only', 'origin/dev'])
+  const version = coreVersion()
 
   step(`refreshing the SRI hashes for @tabler/core v${version}`)
   commitSriHashes(script, version)

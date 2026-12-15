@@ -4,3 +4,4 @@
 import './src/map'
 
 export { default as MapView } from './src/map'
+export type { MapConfig, MapConfigInput, MapInstance, MapLibrary, MapMarkerInstance } from './src/map'

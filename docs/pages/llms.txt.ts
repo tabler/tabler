@@ -4,20 +4,13 @@
 // index can never silently omit a page.
 import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
-import docs from '@data/docs.json'
+import { docsMenu } from '@shared/lib/docs-menu'
 import { site } from '@shared/lib/site'
 import { docsUrlFromId } from '@lib/docs-pages'
 import { baseUrl } from '@lib/llms'
 import { markdownUrlFromDocsUrl } from '@lib/markdown-url'
 
 export const prerender = true
-
-type MenuNode = { title?: string; url?: string; children?: MenuNode[] }
-
-const normalizeUrl = (url: string) => {
-  const parts = url.split('/').filter(Boolean)
-  return parts.length ? `/${parts.join('/')}` : '/'
-}
 
 export const GET: APIRoute = async () => {
   const entries = await getCollection('docs')
@@ -32,27 +25,12 @@ export const GET: APIRoute = async () => {
     return `- [${entry.data.title}](${base}${markdownUrlFromDocsUrl(url)}): ${entry.data.description}`
   }
 
-  const pageUrls = (nodes: (MenuNode | undefined)[]) => nodes.flatMap((node) => [node?.url, ...(node?.children ?? []).map((child) => child.url)]).filter((url): url is string => typeof url === 'string' && url.startsWith('/'))
-
+  // Groups get a heading of their own; pages listed straight under a section
+  // (products without sub-groups) share the section's heading.
   const sections: string[] = []
-  for (const group of docs.menu as MenuNode[]) {
-    // Groups get a heading of their own; pages listed straight under a section
-    // (products without sub-groups) are collected into one heading for it.
-    const loose = (group.children ?? []).filter((child) => !child.children?.length)
-    for (const section of (group.children ?? []).filter((child) => child.children?.length)) {
-      const lines = pageUrls([section])
-        .map((url) => item(normalizeUrl(url)))
-        .filter(Boolean)
-      if (lines.length) {
-        sections.push(`## ${group.title} — ${section.title}\n\n${lines.join('\n')}`)
-      }
-    }
-    const looseLines = pageUrls(loose)
-      .map((url) => item(normalizeUrl(url)))
-      .filter(Boolean)
-    if (looseLines.length) {
-      sections.push(`## ${group.title}\n\n${looseLines.join('\n')}`)
-    }
+  for (const heading of docsMenu().headings()) {
+    const lines = heading.urls.map((url) => item(url)).filter(Boolean)
+    if (lines.length) sections.push(`## ${heading.title}\n\n${lines.join('\n')}`)
   }
 
   const remaining = [...byUrl.keys()]
@@ -89,7 +67,7 @@ Every page is available as markdown by appending \`.md\` to its url, for example
 
 The markup is taken from the rendered pages, so every example is plain html — the same markup the copy button on the page gives you.
 
-An agent skill for building with Tabler is published at \`${site.docsUrl}/.well-known/agent-skills/tabler/SKILL.md\` (index: \`${site.docsUrl}/.well-known/agent-skills/index.json\`).
+An agent skill for building with Tabler is published at \`${site.docsUrl}/.well-known/agent-skills/tabler/SKILL.md\` (index: \`${site.docsUrl}/.well-known/agent-skills/index.json\`). The \`tabler-design\` skill next to it holds the spacing and sizing rules and page recipes.
 
 ${sections.join('\n\n')}
 

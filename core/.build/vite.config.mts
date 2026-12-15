@@ -3,19 +3,16 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { createViteConfig } from '../../.build/vite.config.helper.mts'
 import getBanner from '../../shared/banner/index.mjs'
+import { bundles } from '../../shared/lib/bundles.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const baseName = process.env.BASE_NAME || 'tabler'
 const entryFile = baseName
-// Some entries add to a global instead of creating their own, so they can be
-// loaded next to the main bundle:
-// - `tabler-map` and `tabler-vector-map` are add-ons, their UMD builds extend
-//   the `tabler` global;
-// - `maps/*` are map files, each adds its map to the `tablerVectorMaps` global.
-const isMap = baseName.startsWith('maps/')
-const isAddon = baseName === 'tabler-map' || baseName === 'tabler-vector-map'
-const libraryName = isMap ? 'tablerVectorMaps' : isAddon ? 'tabler' : baseName
+// What global the UMD build gets, and whether it adds to one that exists
+// (an add-on extends `tabler`, a map file `tablerVectorMaps`), follows from the
+// kind of the bundle in core/bundles.json.
+const { name: libraryName, extend } = bundles.jsGlobal(baseName)
 
 const bannerText = getBanner()
 
@@ -33,5 +30,5 @@ export default createViteConfig({
   outDir: path.resolve(__dirname, '../dist/js'),
   banner: bannerText,
   minify: false,
-  extend: isMap || isAddon,
+  extend,
 })
