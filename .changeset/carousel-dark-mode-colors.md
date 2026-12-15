@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Fixed carousel captions, controls and indicators turning black over slides in dark mode.
+Fixed carousels turning black in page dark mode; dark colors now need `.carousel-dark` or `data-bs-theme` on the `.carousel`.
