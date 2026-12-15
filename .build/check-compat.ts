@@ -25,7 +25,7 @@
 // them can break against it: the check ignores the stale list and only warns.
 // `--reset` empties the list and points it at the current release.
 //
-// Needs `core/dist`, so run it after the core build. See the `backward-compat`
+// Needs `core/dist`, so run it after the core build. See the `tabler-backward-compat`
 // skill for how to fix what it reports.
 //
 // Usage: tsx .build/check-compat.ts [--strict | --reset]
@@ -247,7 +247,7 @@ async function main() {
 
   for (const key of added) console.error(`✗ ${key}`)
   if (added.length > 0) {
-    console.error(`\n${added.length} new ${added.length === 1 ? 'break' : 'breaks'} against ${pkgName}@${version}. Keep the old name working as a deprecated alias — see the backward-compat skill.`)
+    console.error(`\n${added.length} new ${added.length === 1 ? 'break' : 'breaks'} against ${pkgName}@${version}. Keep the old name working as a deprecated alias — see the tabler-backward-compat skill.`)
   }
   if (fixed.length > 0) {
     console.error(`\nNo longer ${fixed.length === 1 ? 'a break' : 'breaks'} — delete from ${baselineFile}:\n${fixed.map((key) => `  ${key}`).join('\n')}`)
