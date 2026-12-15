@@ -21,16 +21,12 @@
       padding: var(--table-th-padding-y) var(--table-th-padding-x);
       color: var(--table-th-color);
       white-space: nowrap;
-      background: var(--table-th-bg);
       @include subheader($include-color: false);
-
-      @include media-print() {
-        background: transparent;
-      }
     }
 
     // A `td` in the header, like an empty corner cell, continues the tint of the `th`s beside it.
     // Direct children only, so the cells of a table nested in the header stay plain.
+    th,
     > * > td {
       background: var(--table-th-bg);
 

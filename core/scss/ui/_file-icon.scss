@@ -76,5 +76,11 @@
 @each $name, $color in $theme-colors {
   .file-icon-#{$name} {
     --file-icon-color: var(--#{$name});
+
+    // These grays are a `light-dark()` value, which Safari before 18 does not take
+    // as the origin of a relative color, so the label reads their `-fg` token.
+    @if $color == $text-secondary {
+      --file-icon-fg: var(--#{$name}-fg);
+    }
   }
 }
