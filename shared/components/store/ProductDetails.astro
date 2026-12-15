@@ -10,6 +10,8 @@ import Carousel from '@ui/Carousel.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
 import Icon from '@ui/Icon.astro'
+import IconList from '@ui/IconList.astro'
+import IconListItem from '@ui/IconListItem.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Payment from '@ui/Payment.astro'
 import StatusDot from '@ui/StatusDot.astro'
@@ -156,12 +158,9 @@ const tabs = [
       </CardBody>
 
       <CardBody>
-        <ul class="list-unstyled d-flex flex-column gap-2 mb-3">
-          {perks.map((perk) => <li class="d-flex align-items-center gap-2">
-            <Icon name={perk.icon} color="secondary" />
-            {perk.text}
-          </li>)}
-        </ul>
+        <IconList class="mb-3">
+          {perks.map((perk) => <IconListItem icon={perk.icon}>{perk.text}</IconListItem>)}
+        </IconList>
         <div class="d-flex align-items-center gap-2">
           {providers.map((provider) => (
             <Payment payment={provider} size="sm" ariaLabel={paymentProviderName(provider)} />
