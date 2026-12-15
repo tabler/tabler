@@ -81,9 +81,11 @@ const regenerate = (script: string, worktree: string): void => {
   }
   run('pnpm', ['run', 'generate:agent-skills'], worktree)
 
-  const changed = git(['diff', '--name-only'], worktree).split('\n').filter(Boolean)
+  // `--all`, so a file the scripts create is added too. The worktree is a fresh checkout, and what
+  // the install writes is in .gitignore.
+  git(['add', '--all'], worktree)
+  const changed = git(['diff', '--cached', '--name-only'], worktree).split('\n').filter(Boolean)
   if (changed.length === 0) return
-  git(['add', '--', ...changed], worktree)
   git(['commit', '--amend', '--no-edit'], worktree)
   console.log(`${script}: regenerated ${changed.join(', ')}`)
 }
