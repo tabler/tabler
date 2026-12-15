@@ -63,18 +63,18 @@ git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit origin/main
 git commit -m "Merge branch 'main' into dev"
 
 git switch -c sync-next-$day --no-track origin/next
-git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit sync-dev-$day
+git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit sync-dev-$day # origin/dev when the dev step was skipped
 # resolve, install, run the gates, then
 git commit -m "Merge branch 'dev' into next"
 
 git switch -c sync-v2-dev-$day --no-track origin/v2-dev
-git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit sync-next-$day
+git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit sync-next-$day # origin/next when the next step was skipped
 # resolve, install, run the gates, then
 git commit -m "Merge branch 'next' into v2-dev"
 ```
 
 - Run `pnpm install --frozen-lockfile` after the conflicts of each merge are resolved and before its gates, also when there were no conflicts: a clean merge can change `package.json` and `pnpm-lock.yaml` too.
-- When a step is skipped, it has no sync branch. Merge the `origin/` branch in the next step instead.
+- A skipped step has no sync branch, so the step after it merges the `origin/` branch, as the comments above show.
 - Finish one branch, gates included, before you start the next: a mistake on `next` would be merged into `v2-dev` too.
 - Write the date out when each command runs in its own shell, because `$day` is lost between them.
 
@@ -115,7 +115,7 @@ git diff --name-only --diff-filter=A HEAD...MERGE_HEAD
 
 ## 5. Gates
 
-Run these on `next` and on `v2-dev` before the merge commit. Never build next to a running dev server in the same checkout.
+Run these on every branch before its merge commit. Never build next to a running dev server in the same checkout.
 
 ```bash
 pnpm run check
@@ -126,7 +126,12 @@ pnpm run bundlewatch
 pnpm run check:html preview/dist docs/dist --quiet
 ```
 
-`test:build` exists only on `next` and `v2-dev`, not on `dev`. On `next` also run `pnpm run check:compat`; `v2-dev` removed it on purpose. For the `check:markup-classes` arguments see `.github/workflows/html-checks.yml`. A step that only brings docs into `dev` needs `pnpm run check`.
+The branches differ a little:
+
+- `dev`: skip `test:build`, the script does not exist there. When the merge brings only docs, `pnpm run check` is enough.
+- `dev` and `next`: also run `pnpm run check:compat`. `v2-dev` removed it on purpose.
+
+For the `check:markup-classes` arguments see `.github/workflows/html-checks.yml`.
 
 Fix what the merge broke and make it part of the merge commit. For any other failure, check whether the branch had it before:
 
