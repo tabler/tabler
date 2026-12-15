@@ -214,7 +214,7 @@ export interface Customer {
   lastOrder: string
 }
 
-/** An order counts as revenue once it is paid and not refunded. */
+/** Revenue follows the payment, not the order status: only `paid` counts, a refund sets the payment to `refunded`. */
 const isRevenue = (order: Order): boolean => order.payment === 'paid'
 
 /** One entry per person who ordered, biggest spender first. */
