@@ -108,11 +108,17 @@
 
   // Hover/focus state
   &:hover,
-  &:focus {
+  &:focus-visible {
     color: $carousel-control-color;
     text-decoration: none;
-    outline: 0;
     opacity: $carousel-control-hover-opacity;
+  }
+
+  // In the icon color, which is picked to stand out on the slide, and drawn
+  // inside the control so a clipping parent does not cut it off.
+  &:focus-visible {
+    @include focus-ring($color: currentColor);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
 }
 .carousel-control-prev {
@@ -200,7 +206,11 @@
   text-align: center;
 }
 
-// Dark mode carousel
+// Dark carousel
+//
+// Dark controls and captions for light slides. They sit on the image, not on the
+// page, so the color mode of the page does not turn them on: only the class does,
+// or a color mode set on the carousel itself.
 
 @mixin carousel-dark() {
   --carousel-indicator-active-bg: #{$carousel-indicator-active-bg-dark};
@@ -208,7 +218,12 @@
   --carousel-control-icon-filter: #{$carousel-control-icon-filter-dark};
 }
 
-.carousel-dark {
+// The `i` flag keeps the `[data-bs-theme='dark']` extends in `_extends.scss` out of
+// this rule; they would pull in a light carousel inside a dark body.
+.carousel-dark,
+.carousel.theme-dark,
+.carousel[data-bs-theme='dark' i],
+.carousel[data-theme='dark'] {
   @include carousel-dark();
 }
 
@@ -218,10 +233,4 @@
   --carousel-indicator-active-bg: #{$carousel-indicator-active-bg};
   --carousel-caption-color: #{$carousel-caption-color};
   --carousel-control-icon-filter: #{$carousel-control-icon-filter};
-}
-
-@if $enable-dark-mode {
-  @include color-mode(dark, true) {
-    @include carousel-dark();
-  }
 }
