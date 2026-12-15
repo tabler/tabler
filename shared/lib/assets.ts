@@ -24,3 +24,9 @@ const min = (process.env.NODE_ENV || 'production') === 'development' ? '' : '.mi
  * url, so a different spelling would load and initialise tabler.js twice.
  */
 export const tablerJsPath = (root = '.'): string => `${root}/dist/js/tabler${min}.js`
+
+/**
+ * Same for the tabler-map.js add-on, which exports `MapView`. The page loads it
+ * with `pageLibs={['maplibre-gl']}`.
+ */
+export const tablerMapJsPath = (root = '.'): string => `${root}/dist/js/tabler-map${min}.js`

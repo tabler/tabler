@@ -8,6 +8,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import TimeAgo from '@ui/TimeAgo.astro'
 import { formatUtcTimestamp } from '@shared/lib/date-format'
+import { tablerJsPath } from '@shared/lib/assets'
 
 // Demo dates are fixed so the HTML is the same on every build. The script at
 // the bottom moves them by the same distance from the viewer's clock.
@@ -39,6 +40,46 @@ const languages = [
   { lang: 'fr', label: 'Français' },
   { lang: 'ja', label: '日本語' },
 ]
+
+// tabler.js is an ES module with no `window.tabler` global, so the script imports
+// the component it drives. Built as a string because the import path depends on
+// the build (`.min` outside development) and `define:vars` cannot carry an import.
+const timeAgoScript = `
+  import { TimeAgo } from '${tablerJsPath()}'
+
+  const reference = ${JSON.stringify(reference)}
+
+  function initTimeAgoDemo() {
+    const root = document.getElementById('time-ago-demo')
+    if (!root) return
+
+    window.tabler_time_ago ??= {}
+
+    // A formatter is a function, so it comes from JavaScript, not from an attribute.
+    const draft = document.getElementById('time-ago-just-now')
+    if (draft) {
+      window.tabler_time_ago.draft = new TimeAgo(draft, {
+        formatter: (context) => (context.unit === 'second' ? 'just now' : context.text),
+      })
+    }
+
+    // Demo only: keep each date as far from the viewer's clock as it is from
+    // the fixed reference date, so the page never reads "2 years ago".
+    const shift = Date.now() - reference
+    root.querySelectorAll('time[datetime]').forEach((element) => {
+      TimeAgo.getOrCreateInstance(element).update(Date.parse(element.getAttribute('datetime')) + shift)
+    })
+
+    const saved = document.getElementById('time-ago-saved')
+    const save = document.getElementById('time-ago-save')
+    if (saved && save) {
+      window.tabler_time_ago.saved = TimeAgo.getOrCreateInstance(saved)
+      save.addEventListener('click', () => window.tabler_time_ago.saved.update(new Date()))
+    }
+  }
+
+  document.readyState !== 'loading' ? initTimeAgoDemo() : document.addEventListener('DOMContentLoaded', initTimeAgoDemo, { once: true })
+`
 ---
 
 <DefaultLayout title="Time ago" description="Relative time turns a date from the server into “5 minutes ago” or “in 3 hours”, in the language of the page, and keeps it current.">
@@ -198,39 +239,7 @@ const languages = [
 
   <CaptureScript>
     <!-- BEGIN TIME AGO DEMO -->
-    <script is:inline define:vars={{ reference }}>
-      function initTimeAgoDemo() {
-        const root = document.getElementById('time-ago-demo')
-        if (!root || !window.tabler) return
-
-        const TimeAgo = window.tabler.TimeAgo
-        window.tabler_time_ago ??= {}
-
-        // A formatter is a function, so it comes from JavaScript, not from an attribute.
-        const draft = document.getElementById('time-ago-just-now')
-        if (draft) {
-          window.tabler_time_ago.draft = new TimeAgo(draft, {
-            formatter: (context) => (context.unit === 'second' ? 'just now' : context.text),
-          })
-        }
-
-        // Demo only: keep each date as far from the viewer's clock as it is from
-        // the fixed reference date, so the page never reads "2 years ago".
-        const shift = Date.now() - reference
-        root.querySelectorAll('time[datetime]').forEach((element) => {
-          TimeAgo.getOrCreateInstance(element).update(Date.parse(element.getAttribute('datetime')) + shift)
-        })
-
-        const saved = document.getElementById('time-ago-saved')
-        const save = document.getElementById('time-ago-save')
-        if (saved && save) {
-          window.tabler_time_ago.saved = TimeAgo.getOrCreateInstance(saved)
-          save.addEventListener('click', () => window.tabler_time_ago.saved.update(new Date()))
-        }
-      }
-
-      document.readyState !== 'loading' ? initTimeAgoDemo() : document.addEventListener('DOMContentLoaded', initTimeAgoDemo, { once: true })
-    </script>
+    <script is:inline type="module" set:html={timeAgoScript} />
     <!-- END TIME AGO DEMO -->
   </CaptureScript>
 </DefaultLayout>

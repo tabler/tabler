@@ -2,4 +2,4 @@
 "@tabler/preview": patch
 ---
 
-Fixed the Confetti and Sparkline demo scripts to import from the `tabler.js` ES module instead of a `tabler` global.
+Fixed the demo scripts that still used the removed `tabler` global (Banner, Confetti, Maps, Modals, Sparkline and Time ago pages) to import from the ES modules.
