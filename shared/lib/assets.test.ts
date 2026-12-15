@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { staticPath, assetRoot, tablerJsPath } from './assets'
+import { staticPath, assetRoot, tablerJsPath, tablerMapJsPath } from './assets'
 
 // TABLER_STATIC_BASE is not defined in the test environment, so the relative
 // default ('./static') applies — same as the downloadable preview package.
@@ -26,5 +26,15 @@ describe('tablerJsPath', () => {
 
   it('takes the page root for nested pages', () => {
     expect(tablerJsPath('..')).toBe('../dist/js/tabler.min.js')
+  })
+})
+
+describe('tablerMapJsPath', () => {
+  it('points at the minified add-on outside development', () => {
+    expect(tablerMapJsPath()).toBe('./dist/js/tabler-map.min.js')
+  })
+
+  it('takes the page root for nested pages', () => {
+    expect(tablerMapJsPath('..')).toBe('../dist/js/tabler-map.min.js')
   })
 })

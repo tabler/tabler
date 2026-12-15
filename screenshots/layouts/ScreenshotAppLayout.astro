@@ -205,11 +205,11 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     shim so the capture pages' window.tabler.Dropdown/Offcanvas calls keep working.
     A static import (not import()) so window.tabler is set before DOMContentLoaded,
     the way the old classic script guaranteed. -->
-    <script is:inline type="module" set:html={`import * as tabler from '/dist/js/tabler${min}.js';\nwindow.tabler = tabler;`} />
-    <!-- Add-on bundles are ES modules too. A map file only exports its map, so register it
+    <script is:inline type="module" set:html={`import * as tabler from '/dist/js/tabler${min}.js';\nwindow.tabler = { ...tabler };`} />
+    <!-- Add-on bundles are ES modules too; their exports join the shim. A map file only exports its map, so register it
     in the global `VectorMap` reads; maps are drawn after DOMContentLoaded, once every module has run. -->
     {addons.map((src) => (
-      <script is:inline type="module" src={src} />
+      <script is:inline type="module" set:html={`import * as addon from '${src}';\nObject.assign(window.tabler, addon);`} />
     ))}
     {maps.map((src) => (
       <script is:inline type="module" set:html={`import * as maps from '${src}';\nObject.assign((window.tablerVectorMaps ??= {}), maps);`} />

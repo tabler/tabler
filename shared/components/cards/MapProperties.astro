@@ -7,7 +7,7 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Icon from '@ui/Icon.astro'
-import { staticPath } from '@shared/lib/assets'
+import { staticPath, tablerMapJsPath } from '@shared/lib/assets'
 
 const homes = [
   { title: 'Loft in Mitte', price: '$420k', beds: 2, baths: 1, area: 78, photo: 'contemporary-black-and-white-home-decor.jpg', lng: 13.3989, lat: 52.5246 },
@@ -15,6 +15,40 @@ const homes = [
   { title: 'Studio in Kreuzberg', price: '$240k', beds: 1, baths: 1, area: 38, photo: 'elegant-home-office-with-golden-accessories.jpg', lng: 13.4107, lat: 52.4993 },
   { title: 'Family home', price: '$690k', beds: 4, baths: 2, area: 142, photo: 'home-office-desk-with-macbook-iphone-calendar-watch-and-organizer.jpg', lng: 13.3458, lat: 52.5083 },
 ]
+
+// `MapView` is exported by the tabler-map.js add-on, an ES module with no
+// `window.tabler` global, so the script imports it. Built as a string because
+// the import path depends on the build (`.min` outside development) and
+// `define:vars` cannot carry an import.
+const homesScript = `
+  import { MapView } from '${tablerMapJsPath()}'
+
+  const view = MapView.getOrCreateInstance('#map-homes')
+  const items = [...document.querySelectorAll('#homes-list .list-group-item')]
+
+  // The markers are in the same order as the homes in the list
+  view.ready((map) => {
+    const select = (index, move) => {
+      items.forEach((item, position) => item.classList.toggle('active', position === index))
+      view.markers.forEach((marker, position) => {
+        marker.getElement().classList.toggle('map-marker-dark', position === index)
+        marker.getElement().classList.toggle('map-marker-primary', position !== index)
+      })
+
+      if (move) {
+        map.flyTo({ center: view.markers[index].getLngLat(), zoom: 13 })
+      }
+    }
+
+    items.forEach((item, index) => item.addEventListener('click', () => select(index, true)))
+    view.markers.forEach((marker, index) =>
+      marker.getElement().addEventListener('click', () => {
+        select(index, false)
+        items[index].scrollIntoView({ block: 'nearest' })
+      }),
+    )
+  })
+`
 ---
 
 <Card>
@@ -47,34 +81,8 @@ const homes = [
     </div>
   </div>
   <CaptureScript>
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', () => {
-        const view = tabler.MapView.getInstance('#map-homes')
-        const items = [...document.querySelectorAll('#homes-list .list-group-item')]
-
-        // The markers are in the same order as the homes in the list
-        view.ready((map) => {
-          const select = (index, move) => {
-            items.forEach((item, position) => item.classList.toggle('active', position === index))
-            view.markers.forEach((marker, position) => {
-              marker.getElement().classList.toggle('map-marker-dark', position === index)
-              marker.getElement().classList.toggle('map-marker-primary', position !== index)
-            })
-
-            if (move) {
-              map.flyTo({ center: view.markers[index].getLngLat(), zoom: 13 })
-            }
-          }
-
-          items.forEach((item, index) => item.addEventListener('click', () => select(index, true)))
-          view.markers.forEach((marker, index) =>
-            marker.getElement().addEventListener('click', () => {
-              select(index, false)
-              items[index].scrollIntoView({ block: 'nearest' })
-            }),
-          )
-        })
-      })
-    </script>
+    <!-- BEGIN MAP PROPERTIES -->
+    <script is:inline type="module" set:html={homesScript} />
+    <!-- END MAP PROPERTIES -->
   </CaptureScript>
 </Card>
