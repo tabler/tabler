@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SearchPage } from './docs-search'
-import { createSearchIndex, mdxToProse, renderSearchResults, searchPages, splitSections, tokenize, truncate } from './docs-search'
+import { createSearchIndex, mdxToProse, renderSearchResults, resolveLinks, searchPages, splitSections, tokenize, truncate } from './docs-search'
 
 const page = (title: string, rest: Partial<SearchPage> = {}): SearchPage => ({ title, description: '', url: `/${title.toLowerCase()}`, keywords: '', body: '', ...rest })
 
@@ -19,6 +19,10 @@ describe('mdxToProse', () => {
   it('drops imports, comments, fences, code components and examples', () => {
     const source = ["import Icon from '@ui/Icon.astro'", '', 'Intro.', '', '{/* note */}', '```html', '## not a heading', '```', '', '<Code lang="html" code={`<b>x</b>`} />', '<Example html={`<i>y</i>`} />', '<Example>', '<p>z</p>', '</Example>', '', 'Outro.'].join('\n')
     expect(mdxToProse(source)).toBe('Intro.\n\nOutro.')
+  })
+
+  it('drops exports, also when they span several lines', () => {
+    expect(mdxToProse("Intro.\n\nexport const bases = {\n  slate: ['#f8fafc'],\n};\n\nexport const one = 1\n\nOutro.")).toBe('Intro.\n\nOutro.')
   })
 
   it('drops inline scripts', () => {
@@ -83,6 +87,18 @@ describe('truncate', () => {
     expect(truncate('one two', 20)).toBe('one two')
     expect(truncate('one two three', 9)).toBe('one two …')
     expect(truncate('abcdefgh', 4)).toBe('abcd …')
+  })
+})
+
+describe('resolveLinks', () => {
+  const resolve = (markdown: string) => resolveLinks(markdown, 'https://example.com', '/button')
+
+  it('resolves fragments against the page and paths against the site', () => {
+    expect(resolve('[a](#sizes) and [b](/ui/forms#text)')).toBe('[a](https://example.com/button#sizes) and [b](https://example.com/ui/forms#text)')
+  })
+
+  it('leaves absolute links and inline code alone', () => {
+    expect(resolve('[a](https://tabler.io) `[b](#c)`')).toBe('[a](https://tabler.io) `[b](#c)`')
   })
 })
 

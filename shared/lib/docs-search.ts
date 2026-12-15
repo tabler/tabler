@@ -75,7 +75,8 @@ export function mdxToProse(source: string): string {
       // fences inside a list item are indented
       .replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '')
       .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-      .replace(/^import\s.+?from\s+['"][^'"]+['"];?[ \t]*$/gm, '')
+      // imports and exports: in MDX such a block runs to the next blank line
+      .replace(/^(?:import|export)\s.*(?:\n.*\S.*)*/gm, '')
       // the html= template literal may contain `>`, so it goes before the attribute scan
       .replace(/<Example\b(?:[^>]*?html=\{`[\s\S]*?`\})?[^>]*?(?:\/>|>[\s\S]*?<\/Example>)/g, '')
       // an element with its content in set:html, in the docs always an inline script
@@ -215,6 +216,14 @@ export interface RenderOptions {
   excerptLength?: number
 }
 
+/**
+ * Makes the links of an excerpt absolute. On the page `#usage` and `/ui/forms` are
+ * relative to the docs; in a search response they would point at the endpoint.
+ */
+export function resolveLinks(markdown: string, baseUrl: string, pageUrl: string): string {
+  return markdown.replace(/(`[^`\n]*`)|\]\(([#/])/g, (_match, code: string | undefined, start: string) => code ?? `](${baseUrl}${start === '#' ? pageUrl : ''}${start}`)
+}
+
 /** Search results as a markdown document. The h1 is fixed: agents recognize a result page by it. */
 export function renderSearchResults(query: string, results: SearchResult[], { baseUrl, markdownUrl, excerptLength = 700 }: RenderOptions): string {
   const title = `# Search results for: "${query.replace(/\s+/g, ' ').trim()}"`
@@ -222,7 +231,7 @@ export function renderSearchResults(query: string, results: SearchResult[], { ba
 
   const pages = results.map(({ title: pageTitle, description, url, sections }) => {
     const excerpts = sections.map(({ heading, anchor, text }) => {
-      const excerpt = truncate(text, excerptLength)
+      const excerpt = resolveLinks(truncate(text, excerptLength), baseUrl, url)
       return heading ? `### [${heading}](${baseUrl}${url}#${anchor})\n\n${excerpt}` : excerpt
     })
     return [`## [${pageTitle}](${baseUrl}${markdownUrl(url)})`, description, ...excerpts].join('\n\n')
