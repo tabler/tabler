@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Updated scrollbars to a stronger color for `prefers-contrast: more`, with a new `--tblr-scrollbar-opacity` variable.
+Updated scrollbars for `prefers-contrast: more`, with new `--tblr-scrollbar-opacity` and `--tblr-scrollbar-hover-opacity` variables.
