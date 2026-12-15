@@ -19,7 +19,8 @@ textarea {
     &::after {
       margin-inline-start: var(--form-label-required-gap);
       color: var(--red-text);
-      content: '*';
+      // The empty alternative text keeps screen readers from reading "star"
+      content: '*' / '';
     }
   }
 }
@@ -200,6 +201,21 @@ fieldset:empty {
     &:last-child {
       padding-inline-start: 0;
       border-inline-start: 0;
+    }
+  }
+
+  // The addon looks like a part of the field, so it is shaded with it.
+  &:has(> .form-control:disabled) {
+    > .input-group-text {
+      background: var(--control-disabled-bg);
+    }
+
+    // No border between the two, so no overlap either: the dark disabled
+    // background is translucent and would show the shared pixel as a line.
+    // `!important` outranks the long `:not()` chain of the group's overlap rule.
+    > .form-control,
+    > .input-group-text:last-child {
+      margin-inline-start: 0 !important;
     }
   }
 
