@@ -91,7 +91,7 @@ additively instead of creating parallel variants.
 1. Create `preview/pages/<name>.astro`; pick the layout (usually
    `DefaultLayout`) and pass `title`, menu/page-header props, `pageLibs`.
 2. Compose from existing components; add new ones to `shared/components/`.
-3. Build and verify: `pnpm --filter @tabler/preview build` (output in
+3. Build and verify: `pnpm exec turbo build --filter=@tabler/preview` (output in
    `preview/dist/<name>.html`), or `astro dev` for live preview.
 4. If the page should appear in navigation, update `@data` menu sources.
 

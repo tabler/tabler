@@ -1,0 +1,229 @@
+---
+title: Accessibility
+icon: accessible
+summary: What Tabler does for accessibility out of the box, and what you still have to do in your own markup.
+description: Color contrast, keyboard focus, screen reader support, reduced motion and touch target sizes in Tabler, with the known gaps.
+related: [/ui/base/colors, /ui/utilities/visually-hidden, /ui/getting-started/color-modes]
+---
+import Example from '@components/Example.astro';
+import Icon from '@ui/Icon.astro';
+
+Tabler gives you accessible defaults: readable colors, a visible focus ring, ARIA attributes set by the JavaScript components, and support for reduced motion. It can't make a page accessible on its own. Labels, headings, page structure and focus order depend on your markup.
+
+This page collects the rules that apply to the whole framework. Each component page has its own **Accessibility** section with the details for that component.
+
+## Color contrast
+
+WCAG AA asks for a contrast ratio of at least 4.5:1 for text, and 3:1 for large text and for the parts of a control you need to see.
+
+The default palette meets 4.5:1 in these pairings, in light and dark mode:
+
+Pairing|Classes|Lowest ratio
+-|-|-
+Body text on a card|`text-body`|12:1
+Secondary and muted text on a card|`text-secondary`, `text-muted`|6:1
+Colored text on a card|`text-{color}`, `link-{color}`|5.2:1
+Text on a solid color|`bg-{color}` with `text-{color}-fg`, `btn-{color}`|4.5:1
+Text on a light tint|`bg-{color}-lt`|5.4:1
+
+The ratios are measured against the card surface. The [Color contrast](https://preview.tabler.io/colors-contrast.html) demo page shows the ratio of every color in both color modes.
+
+### Colors that need care
+
+- Use `text-{color}` for colored text, not the color variable. `--tblr-primary` and the other base colors are picked as backgrounds. As text on a dark card, `--tblr-primary` only reaches 3:1. The `text-*` and `link-*` utilities use the `--tblr-{color}-text` shade, which is darker in light mode and lighter in dark mode.
+- Pair a solid color with its `-fg` color. `text-{color}-fg` picks light or dark text for you. `yellow` gets dark text, every other color gets light text.
+- `yellow` is hard to see as a shape on a light background. A yellow dot, icon or border reaches only 2.1:1 against white. Add a label or an icon next to it. The `warning` color is darker and doesn't have this problem.
+- The `-lt` colors are backgrounds. Don't use them as text colors.
+- Disabled text is faint on purpose. WCAG doesn't set a contrast minimum for disabled controls, but don't use the disabled style for content users have to read.
+- Check your own colors. A custom `--tblr-primary`, a different base color or a brand color can fall below 4.5:1. Test them in both color modes.
+
+Don't use color as the only way to show a state. Add text, an icon or a shape. See [Colors](/ui/base/colors#accessibility) for more.
+
+## Keyboard navigation and focus
+
+### Focus ring
+
+Every interactive element shows a focus ring when it gets keyboard focus. The ring is an outline, drawn on `:focus-visible`, so a mouse click doesn't show it. Buttons and links draw it `2px` outside the element. Form controls draw it over their border.
+
+<Example centered>
+<div class="d-flex flex-wrap align-items-center gap-3">
+  <button type="button" class="btn btn-primary">Button</button>
+  <a href="#">Link</a>
+  <input type="text" class="form-control w-auto" placeholder="Input" aria-label="Example input" />
+</div>
+</Example>
+
+Press <kbd>Tab</kbd> to move through the example above.
+
+Change the ring with CSS variables, on the root element or on one component:
+
+```css
+:root {
+  --tblr-focus-ring-width: 3px;
+  --tblr-focus-ring-color: var(--tblr-primary);
+}
+```
+
+The default ring color is a soft tint of the primary color. Its contrast against a card is about 2:1. Set `--tblr-focus-ring-color` to `var(--tblr-primary)`, as in the code above, when you need a ring that reaches 3:1.
+
+In your own components, use the `focus-ring()` Sass mixin, or add the `focus-ring` class to an element. Never remove the outline without giving the element another visible focus style.
+
+In forced colors mode (Windows High Contrast), Tabler draws the ring with the system `Highlight` color.
+
+### Skip link
+
+A skip link lets keyboard users jump over the navigation. Put it first in the `<body>` and point it at the main content:
+
+```html
+<body>
+  <a href="#content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+  <header class="navbar">...</header>
+  <main id="content">...</main>
+</body>
+```
+
+The link is hidden until it gets focus. Then `skip-link` shows it in the top corner of the page. Tabler doesn't add the link for you, because it's part of your page layout.
+
+### Focus order
+
+- Keep the DOM order the same as the visual order. The `order-*` utilities, `flex-row-reverse` and `flex-column-reverse` change what users see, but not the order of the <kbd>Tab</kbd> key.
+- Use a `<button>` for an action and an `<a href>` for navigation. A `<div>` with a click handler can't get focus and doesn't react to <kbd>Enter</kbd> or <kbd>Space</kbd>.
+- Don't use a `tabindex` above `0`. It moves the element in front of everything else on the page.
+- Don't hide a focusable element with `visually-hidden` or `opacity-0`. The focus moves to something nobody can see.
+- When you remove or hide the element that has focus, move the focus to a sensible place.
+
+### Keyboard support in components
+
+The JavaScript components handle these keys for you:
+
+Component|Keys
+-|-
+[Modal](/ui/components/modal), [Offcanvas](/ui/components/offcanvas)|Focus stays inside while open. <kbd>Escape</kbd> closes.
+[Dropdown](/ui/components/dropdown)|<kbd>↑</kbd> and <kbd>↓</kbd> move between items. <kbd>Escape</kbd> closes.
+[Tabs](/ui/components/tab)|Arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between tabs.
+[Tooltip](/ui/components/tooltip)|Shows on focus. <kbd>Escape</kbd> hides it.
+[Carousel](/ui/components/carousel)|<kbd>←</kbd> and <kbd>→</kbd> change the slide.
+
+## Screen readers
+
+### Hidden text
+
+Use `visually-hidden` for text that only a screen reader needs, and `visually-hidden-focusable` for an element that shows up when it gets focus. See [Visually hidden](/ui/utilities/visually-hidden).
+
+### When an accessible name is required
+
+A control with visible text is named by that text. Add a name yourself when there's no text:
+
+- For icon-only buttons and links, such as `btn-icon`, `btn-action` and `btn-close`, add `aria-label`, or put the text inside in a `visually-hidden` element.
+- For form controls without a visible label, use a `<label>` when you can. Use `aria-label` for a search box or a control in a table row.
+- When a page has more than one `<nav>` landmark, give each one an `aria-label`.
+- For charts, maps and other canvas or SVG content, describe the data in text nearby.
+
+<Example centered>
+<div class="d-flex gap-2">
+  <button type="button" class="btn btn-icon" aria-label="Edit"><Icon name="edit" /></button>
+  <button type="button" class="btn btn-icon" aria-label="Delete"><Icon name="trash" /></button>
+  <button type="button" class="btn-close" aria-label="Close"></button>
+</div>
+</Example>
+
+An icon next to visible text is decoration. Don't give it a name of its own.
+
+### ARIA set by the components
+
+The JavaScript components set and update these attributes. You don't have to manage them:
+
+Component|What the script sets
+-|-
+[Modal](/ui/components/modal)|`role="dialog"` and `aria-modal="true"` while open, `aria-hidden="true"` when closed
+[Dropdown](/ui/components/dropdown), collapse, [Accordion](/ui/components/accordion)|`aria-expanded` on the toggle
+[Tabs](/ui/components/tab)|`role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected` and `aria-labelledby`
+[Tooltip](/ui/components/tooltip)|`aria-describedby` on the trigger while the tooltip is shown
+Toggle buttons, [Switch icon](/ui/components/switch-icon)|`aria-pressed`
+[Combobox](/ui/forms/combobox)|`role="combobox"`, `role="listbox"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`
+[Password strength](/ui/forms/strength)|`role="progressbar"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`
+
+What you still write yourself:
+
+- `aria-labelledby` or `aria-label` on a modal and an offcanvas, pointing at its title.
+- `aria-controls` and the first `aria-expanded` value on a collapse toggle.
+- `role="alert"` or `role="status"` on an alert or a toast that appears after the page has loaded.
+- `aria-current="page"` on the active link in a navbar, breadcrumb or pagination.
+- `aria-invalid` and `aria-describedby` on a field with a validation message.
+
+The Accessibility section of each component page lists the exact markup.
+
+## Reduced motion
+
+Tabler follows the `prefers-reduced-motion` setting of the operating system. When a user asks for reduced motion:
+
+- Transitions are off. Component transitions are only applied inside `prefers-reduced-motion: no-preference`. Modals, dropdowns, collapses and offcanvases open and close without animation.
+- Smooth scrolling is off.
+- Decorative loops stop. This covers `badge-blink`, `status-dot-animated`, `icon-pulse`, `icon-tada`, `icon-rotate`, the `btn-animate-icon-*` buttons, animated card gradients, placeholders, striped progress bars and the text shimmer.
+- Loading indicators slow down, but keep moving. They still tell users that something is in progress. This covers spinners, `loader`, `btn-loading`, `progress-bar-indeterminate` and `animated-dots`.
+- Script animations are skipped. Countup and sparklines show the final value at once. Confetti doesn't play.
+
+In your own CSS, follow the same pattern:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .my-panel {
+    transition: transform 0.3s ease;
+  }
+}
+```
+
+If you compile Tabler from source, keep `$enable-reduced-motion` set to `true`. Setting it to `false` removes most of this behavior.
+
+## Touch target sizes
+
+WCAG 2.2 AA asks for a target of at least 24 by 24 CSS pixels (SC 2.5.8). The stricter AAA level asks for 44 by 44 (SC 2.5.5).
+
+Control|Height
+-|-
+`btn-lg`, `form-control-lg`|48px
+`btn`, `btn-icon`, `form-control`, `form-select`|40px
+`dropdown-item`, `nav-link`|36px
+`btn-sm`, `form-control-sm`, `page-link`|32px
+`btn-close`, `btn-action`|about 24px
+Checkbox, radio|20px
+
+- Every default button and field is above the 24px minimum.
+- Use the `lg` sizes for the main actions on a touch screen when you aim for 44px.
+- A checkbox or a radio is 20px on its own. Wrap it in a `<label class="form-check">` with its text, so the label is part of the target.
+- Keep space between small targets. Icon buttons in a table row need a gap, so a finger doesn't hit two at once.
+- Tabler doesn't make controls bigger on touch devices. Pick the size in your markup.
+
+## Known gaps
+
+These parts don't meet WCAG AA with the default settings:
+
+- The border of an input, select, checkbox and radio has a contrast of about 1.3:1 against a card. WCAG asks for 3:1 (SC 1.4.11). Tracked in [#2672](https://github.com/tabler/tabler/issues/2672). Until it's fixed, set `--tblr-border-color` on your forms to a darker color.
+- The default focus ring color is about 2:1 against a card. See [Focus ring](#focus-ring) for a stronger color.
+- The hover utilities `hover-elevate-up`, `hover-elevate-down`, `hover-scale`, `hover-rotate-start` and `hover-rotate-end` still animate when reduced motion is on. `hover-lift` doesn't.
+- Third-party plugins such as charts, maps, the WYSIWYG editor and other vendor libraries bring their own markup and keyboard support. Check the plugin page and the library's own documentation.
+
+The open accessibility issues are listed under the [`accessibility` label](https://github.com/tabler/tabler/issues?q=is%3Aissue+is%3Aopen+label%3Aaccessibility) on GitHub.
+
+## Reporting accessibility bugs
+
+Open a [bug report](https://github.com/tabler/tabler/issues/new/choose) on GitHub and include:
+
+- the component and the Tabler version,
+- the browser, and the screen reader or other assistive technology with its version,
+- what you expected and what happened,
+- the WCAG success criterion, when you know it,
+- a short HTML example that shows the problem.
+
+A report from an automated tool such as axe or Lighthouse helps. Paste the rule name and the element it points at.
+
+## Per-component notes
+
+Most pages in this documentation end with an **Accessibility** section. Start with these:
+
+- [Form elements](/ui/forms/elements), [Fieldset](/ui/forms/fieldset) and [Validation](/ui/forms/validation) for labels, groups and error messages.
+- [Buttons](/ui/components/button) for icon-only buttons and button states.
+- [Modal](/ui/components/modal), [Dropdown](/ui/components/dropdown) and [Tabs](/ui/components/tab) for the markup the scripts expect.
+- [Date picker](/ui/plugins/date-picker) and [Inline player](/ui/plugins/inline-player) for plugin-specific rules.
+- [Colors](/ui/base/colors) and [Color modes](/ui/getting-started/color-modes) for contrast in both themes.
+- [Visually hidden](/ui/utilities/visually-hidden) and [Interactions](/ui/utilities/interactions) for utilities.

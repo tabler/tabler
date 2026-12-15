@@ -22,6 +22,10 @@ export default defineConfig({
   adapter: vercel(),
   // renamed/moved pages, shared with middleware.ts
   redirects,
+  // One on-demand route (pages/.well-known/search.ts) makes Astro split the output
+  // into dist/client and dist/server. The static files stay in dist/, where the
+  // checks in .build/ and CI read them.
+  build: { client: './' },
   // pages live at the package root (./pages) — content-first layout; all
   // components/lib/data are shared (see the @shared alias). The docs content
   // itself lives in ./content and is rendered by pages/[...slug].astro.

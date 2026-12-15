@@ -216,6 +216,13 @@
   width: auto;
 }
 
+// An avatar, flag or badge fills the control's height, so the full inline padding leaves
+// more room before it than above it. Pull the item back to the same inset on both axes.
+// With a leading icon the text has to clear the icon, so the padding stays.
+.ts-wrapper.single:is(.form-control, .form-select):not(.input-icon > .input-icon-addon ~ *) .ts-control > .dropdown-item {
+  margin-inline-start: calc(var(--control-padding-y) - var(--control-padding-x));
+}
+
 .ts-control input {
   &::placeholder {
     color: var(--control-placeholder-color, #{$input-placeholder-color});
@@ -235,6 +242,16 @@
 
 .ts-wrapper.plugin-remove_button .item:not(.active) .remove {
   border-color: var(--border-color) !important;
+}
+
+// Tom Select centers the remove button in the chip, so its divider stops short
+// of the edges, most of all on a chip with two lines. Stretch it, and take back
+// the chip's vertical padding, which the preset hardcodes to 1px.
+.ts-wrapper.multi.plugin-remove_button .item .remove {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  margin-block: -1px;
 }
 
 .ts-wrapper.disabled {

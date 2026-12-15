@@ -20,7 +20,7 @@ import { site } from '@shared/lib/site.ts';
 
 Tabler draws charts with [ApexCharts](https://apexcharts.com/). ApexCharts renders the SVG and handles the data, and Tabler supplies the container class and a theme that makes the result match the rest of the interface.
 
-Tabler does not initialize charts for you. You create each chart in JavaScript and point it at an empty element.
+Tabler doesn't initialize charts for you. You create each chart in JavaScript and point it at an empty element.
 
 ## Installation
 
@@ -46,7 +46,7 @@ Tabler bundles the built file in `dist/libs` so the examples work out of the box
 
 ## Usage
 
-Add an empty element with the `chart` class, then pass it to ApexCharts. The class reserves a minimum height, so the card does not jump while the chart is loading.
+Add an empty element with the `chart` class, then pass it to ApexCharts. The class reserves a minimum height, so the card doesn't jump while the chart is loading.
 
 ```html
 <div id="chart-revenue" class="chart"></div>
@@ -72,7 +72,7 @@ new ApexCharts(element, {
 }).render();
 ```
 
-The size classes below reserve space before the chart renders, so the layout does not jump. Match the class to the height you pass to ApexCharts.
+The size classes below reserve space before the chart renders, so the layout doesn't jump. Match the class to the height you pass to ApexCharts.
 
 | Class | Reserved height |
 | --- | --- |
@@ -133,7 +133,7 @@ new ApexCharts(element, {
 
 ### Theme tokens
 
-ApexCharts reads its own design tokens from the chart element, and Tabler sets them to its theme colors. Text, gridlines and the chart surface follow the color mode on their own - including charts you build yourself, without any Tabler helper.
+ApexCharts reads its own design tokens from the chart element, and Tabler sets them to its theme colors. Text, gridlines and the chart surface follow the color mode on their own. That includes charts you build yourself, without any Tabler helper.
 
 | Token | Used for | Tabler value |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ Bubble charts add a third value to a scatter plot: the size of the point. Set `c
 
 ### Funnel chart
 
-A funnel shows how many items are left at each step of a process. It is a horizontal bar chart with `plotOptions.bar.isFunnel` turned on. Turn on `distributed` as well, so every stage gets its own color, and keep the legend on, because a funnel hides the y-axis labels:
+A funnel shows how many items are left at each step of a process. It's a horizontal bar chart with `plotOptions.bar.isFunnel` turned on. Turn on `distributed` as well, so every stage gets its own color, and keep the legend on, because a funnel hides the y-axis labels:
 
 <Example>
   <div class="card">
@@ -317,7 +317,7 @@ Annotations draw a line across the plot. Use `annotations.yaxis` for a target or
   </div>
 </Example>
 
-Each annotation takes a value, a `borderColor` and an optional `label`. On a category axis the value is the category name, on a datetime axis it is a timestamp.
+Each annotation takes a value, a `borderColor` and an optional `label`. On a category axis the value is the category name, on a datetime axis it's a timestamp.
 
 <Example>
   <div class="card">
@@ -329,7 +329,7 @@ Each annotation takes a value, a `borderColor` and an optional `label`. On a cat
 
 ### Brush and zoom
 
-A brush is a small chart that picks the range of a bigger one. Give the main chart an `id`, then point the small one at it with `chart.brush`, and set the starting range in `chart.selection`. Render the main chart first - the brush looks its target up by id.
+A brush is a small chart that picks the range of a bigger one. Give the main chart an `id`, then point the small one at it with `chart.brush`, and set the starting range in `chart.selection`. Render the main chart first. The brush looks its target up by id.
 
 <Example>
   <div class="card">
@@ -356,7 +356,7 @@ Charts that share a `chart.group` name move together. Hover one and the others s
 
 ## Legend key
 
-ApexCharts draws its own legend, but you can also build a plain-HTML legend next to a chart's title - for example to label the series above the chart instead of below it. Use the [Legend](/ui/components/legend) component: a `legend-list` of `legend` elements, colored with `legend-{color}`.
+ApexCharts draws its own legend, but you can also build a plain-HTML legend next to a chart's title, for example to label the series above the chart instead of below it. Use the [Legend](/ui/components/legend) component: a `legend-list` of `legend` elements, colored with `legend-{color}`.
 
 <Example>
 <div class="legend-list">
@@ -370,8 +370,8 @@ ApexCharts draws its own legend, but you can also build a plain-HTML legend next
 A chart is a picture, and a screen reader reads the SVG inside it as a pile of numbers and labels in drawing order.
 
 - Give the container `role="img"` and an `aria-label` that says what the chart shows. That replaces the SVG contents with one sentence.
-- Do not let color carry the meaning on its own. ApexCharts labels each series in its legend, so keep the legend on, or label the series in text next to the chart.
-- Put the same numbers somewhere readable - a table, a caption, or the summary line above the card. That serves screen reader users and anyone who prints the page.
+- Don't let color carry the meaning on its own. ApexCharts labels each series in its legend, so keep the legend on, or label the series in text next to the chart.
+- Put the same numbers somewhere readable: a table, a caption, or the summary line above the card. That serves screen reader users and anyone who prints the page.
 - Charts animate on first render. Set `chart.animations.enabled: false` when the page respects `prefers-reduced-motion`.
 
 ```html
