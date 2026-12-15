@@ -218,9 +218,11 @@
   --carousel-control-icon-filter: #{$carousel-control-icon-filter-dark};
 }
 
+// The `i` flag keeps the `[data-bs-theme='dark']` extends in `_extends.scss` out of
+// this rule; they would pull in a light carousel inside a dark body.
 .carousel-dark,
 .carousel.theme-dark,
-.carousel[data-bs-theme='dark'],
+.carousel[data-bs-theme='dark' i],
 .carousel[data-theme='dark'] {
   @include carousel-dark();
 }
