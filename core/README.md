@@ -52,7 +52,7 @@ Import the compiled files once in your entry file. The JavaScript bundle include
 
 ```js
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
 The bundle is ESM only — in a plain HTML page load it with `<script type="module">`. It also has

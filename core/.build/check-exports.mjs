@@ -4,12 +4,16 @@
 //      to the same file;
 //   2. every entry point of the map resolves through the `import` condition
 //      (the package is ESM only);
-//   3. every file the map points at exists.
+//   3. every file the map points at exists;
+//   4. `sideEffects` covers every file that does something when it is imported,
+//      otherwise bundlers drop `import '@tabler/core/map'`, and webpack also
+//      drops a stylesheet import.
 // It resolves `@tabler/core` from inside the package, which Node allows for a
 // package with `exports`, so it needs `pnpm run build` first.
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, relative } from 'node:path'
+import picomatch from 'picomatch'
 
 const coreDir = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '..'))
 const pkg = JSON.parse(readFileSync(join(coreDir, 'package.json'), 'utf8'))
@@ -68,9 +72,42 @@ for (const [key, value] of Object.entries(pkg.exports)) {
   }
 }
 
+// Every bundle registers behaviour, except the map data: it only exports an
+// object, so a bundler may drop it when nothing uses it.
+const bundles = JSON.parse(readFileSync(join(coreDir, 'bundles.json'), 'utf8')).js
+const distFiles = (list) => list.flatMap(({ name }) => [`dist/js/${name}.js`, `dist/js/${name}.min.js`])
+const isMapData = ({ kind }) => kind === 'map'
+
+const withSideEffects = [
+  ...distFiles(bundles.filter((bundle) => !isMapData(bundle))),
+  ...bundles.filter((bundle) => !isMapData(bundle)).map(({ name }) => `js/${name}.ts`),
+  ...readdirSync(join(coreDir, 'dist/css'))
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => `dist/css/${file}`),
+  'scss/tabler.scss',
+  'dist/libs/nouislider/dist/nouislider.min.css',
+  'dist/libs/nouislider/dist/nouislider.min.js',
+]
+
+const hasSideEffects = picomatch(pkg.sideEffects)
+
+for (const file of withSideEffects) {
+  if (!existsSync(join(coreDir, file))) {
+    errors.push(`${file} does not exist, but the "sideEffects" check expects it`)
+  } else if (!hasSideEffects(file)) {
+    errors.push(`"sideEffects" does not cover ${file}, so bundlers drop a bare import of it`)
+  }
+}
+
+for (const file of distFiles(bundles.filter(isMapData))) {
+  if (hasSideEffects(file)) {
+    errors.push(`"sideEffects" covers ${file}, which is data only and should stay droppable`)
+  }
+}
+
 if (errors.length) {
-  console.error(`check-exports: ${errors.length} problem(s) with "exports" in package.json:\n  ${errors.join('\n  ')}`)
+  console.error(`check-exports: ${errors.length} problem(s) with "exports" or "sideEffects" in package.json:\n  ${errors.join('\n  ')}`)
   process.exit(1)
 }
 
-console.log(`check-exports: OK — ${Object.keys(legacy).length} deep paths and ${Object.keys(entries).length} entry points resolve`)
+console.log(`check-exports: OK — ${Object.keys(legacy).length} deep paths and ${Object.keys(entries).length} entry points resolve, "sideEffects" covers ${withSideEffects.length} files`)
