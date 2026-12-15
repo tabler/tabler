@@ -1,0 +1,75 @@
+---
+import { aiBrand } from '@shared/lib/ai-brands'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@components/CaptureScript.astro'
+import ModelCard from '@components/cards/ModelCard.astro'
+import AiLogo from '@components/parts/AiLogo.astro'
+import Icon from '@ui/Icon.astro'
+import models from '@data/ai-models.json'
+
+const latest = models.slice(0, 3)
+const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.name.localeCompare(b.name))
+---
+
+<DefaultLayout title="AI models" description="A model catalog with provider logos, model cards and a provider picker that filters the list.">
+  <div class="row g-2 align-items-center mb-3">
+    <div class="col">
+      <h2 class="mb-0">Latest models</h2>
+    </div>
+    <div class="col-auto">
+      <a href="#all-models">View all models <Icon name="arrow-right" inline /></a>
+    </div>
+  </div>
+  <div class="row row-cards mb-4">
+    {latest.map((model) => <div class="col-md-6 col-lg-4">
+      <ModelCard {...model} />
+    </div>)}
+  </div>
+
+  <div class="row g-2 align-items-center mb-3" id="all-models">
+    <div class="col">
+      <h2 class="mb-0">All models</h2>
+    </div>
+    <div class="col-7 col-sm-5 col-md-4 col-lg-3">
+      <button class="form-select combobox-toggle" type="button" id="model-provider" data-bs-toggle="combobox" data-bs-name="provider" aria-label="Provider">
+        <span class="combobox-value"></span>
+      </button>
+      <div class="dropdown-menu">
+        <button class="dropdown-item selected" type="button" data-bs-value="all" aria-selected="true">
+          <span class="dropdown-item-indicator"><Icon name="apps" /></span>
+          <span class="dropdown-item-label">All providers</span>
+          <Icon name="check" class="dropdown-item-check" />
+        </button>
+        {providers.map((provider) => <button class="dropdown-item" type="button" data-bs-value={provider.slug}>
+          <span class="dropdown-item-indicator"><AiLogo brand={provider.slug} /></span>
+          <span class="dropdown-item-label">{provider.name}</span>
+          <Icon name="check" class="dropdown-item-check" />
+        </button>)}
+      </div>
+    </div>
+  </div>
+  <div class="row row-cards" id="model-list">
+    {models.map((model) => <div class="col-md-6 col-lg-4" data-provider={model.brand}>
+      <ModelCard {...model} />
+    </div>)}
+  </div>
+
+  <CaptureScript>
+    <!-- BEGIN MODEL FILTER -->
+    <script is:inline>
+      function initModelFilter() {
+        const provider = document.getElementById('model-provider')
+        const models = document.querySelectorAll('#model-list > [data-provider]')
+
+        provider?.addEventListener('change.bs.combobox', (event) => {
+          models.forEach((model) => {
+            model.hidden = event.value !== 'all' && model.dataset.provider !== event.value
+          })
+        })
+      }
+
+      document.readyState !== 'loading' ? initModelFilter() : document.addEventListener('DOMContentLoaded', initModelFilter, { once: true })
+    </script>
+    <!-- END MODEL FILTER -->
+  </CaptureScript>
+</DefaultLayout>
