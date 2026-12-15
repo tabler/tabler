@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = Record<string, never>
 
@@ -32,7 +33,7 @@ const CLASS_NAME_DISABLED = 'disabled'
 const CLASS_NAME_LOADING = 'switch-icon-loading'
 
 const SELECTOR_SWITCH_ICON = '.switch-icon'
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 const Default: ComponentConfig = {}
 

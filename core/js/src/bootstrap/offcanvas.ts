@@ -11,10 +11,11 @@ import SelectorEngine from './dom/selector-engine'
 import Backdrop from './util/backdrop'
 import { enableDismissTrigger, registerPlugin } from './util/component-functions'
 import FocusTrap from './util/focustrap'
-import { defineJQueryPlugin, getFocusReturnTarget, isDisabled, resolved, restoreFocus } from './util/index'
+import { defineJQueryPlugin, getFocusReturnTarget, resolved, restoreFocus } from './util/index'
 import ScrollBarHelper from './util/scrollbar'
 import Swipe from './util/swipe'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 /**
  * Constants
@@ -41,7 +42,7 @@ const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_KEYDOWN_DISMISS = `keydown.dismiss${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="offcanvas"], [data-tblr-toggle="offcanvas"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'offcanvas')
 
 type ComponentConfig = {
   backdrop: boolean | 'static'
@@ -175,7 +176,7 @@ class Offcanvas extends BaseComponent {
 
       EventHandler.trigger(element, EVENT_HIDDEN)
 
-      if (!(Offcanvas.getInstance(element) as Offcanvas | null)?._isShown) {
+      if (!Offcanvas.getInstance(element)?._isShown) {
         restoreFocus(returnFocusTarget, element)
       }
     }
@@ -280,41 +281,32 @@ class Offcanvas extends BaseComponent {
  * Data API implementation
  */
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
-
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
-
-  if (!target) {
-    return
-  }
-
-  if (isDisabled(this)) {
-    return
-  }
-
-  const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
-  if (alreadyOpen && alreadyOpen !== target) {
-    void (Offcanvas.getInstance(alreadyOpen) as Offcanvas).hide()
-  }
-
-  const data = Offcanvas.getOrCreateInstance(target) as Offcanvas
-  void data.toggle(this)
-})
-
 registerPlugin(Offcanvas, {
   selector: OPEN_SELECTOR,
   filter: (element) => getComputedStyle(element).position === 'fixed',
   when: 'load',
   onCreate: (instance) => void (instance as Offcanvas).show(),
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ trigger, target }) => {
+        const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
+        if (alreadyOpen && alreadyOpen !== target) {
+          void Offcanvas.getInstance(alreadyOpen)!.hide()
+        }
+
+        void Offcanvas.getOrCreateInstance(target!).toggle(trigger)
+      },
+    },
+  ],
 })
 
 EventHandler.on(window, EVENT_RESIZE, () => {
   for (const element of SelectorEngine.find('[aria-modal][class*=show][class*=offcanvas-]')) {
     if (getComputedStyle(element).position !== 'fixed') {
-      void (Offcanvas.getOrCreateInstance(element) as Offcanvas).hide()
+      void Offcanvas.getOrCreateInstance(element).hide()
     }
   }
 })
@@ -324,3 +316,4 @@ enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-m
 defineJQueryPlugin(Offcanvas)
 
 export default Offcanvas
+export type { ComponentConfig as OffcanvasConfig, ComponentConfigInput as OffcanvasConfigInput }

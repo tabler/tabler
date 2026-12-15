@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { enableDismissTrigger, registerPlugin, withDescendants } from './bootstrap/util/component-functions'
+import Manipulator from './bootstrap/dom/manipulator'
 
 /**
  * Constants
@@ -21,8 +22,7 @@ const EVENT_KEY = `.${DATA_KEY}`
 const EVENT_CLOSE = `close${EVENT_KEY}`
 const EVENT_CLOSED = `closed${EVENT_KEY}`
 
-const ATTRIBUTES_ID = ['data-bs-banner-id', 'data-tblr-banner-id']
-const SELECTOR_REMEMBERED = ATTRIBUTES_ID.map((attribute) => `[${attribute}]`).join()
+const SELECTOR_REMEMBERED = Manipulator.dataSelector('banner-id')
 
 // Shared with tabler-theme.js, which hides the closed banners before the first paint.
 const STORAGE_KEY = 'tabler-banner'
@@ -36,7 +36,7 @@ const readClosed = (): string[] => {
   }
 }
 
-const getId = (element: Element): string => ATTRIBUTES_ID.map((attribute) => element.getAttribute(attribute)).find(Boolean) ?? ''
+const getId = (element: Element): string => Manipulator.getAttribute(element, 'banner-id') ?? ''
 
 const writeClosed = (ids: string[]): void => {
   try {

@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { bundles } from '../shared/lib/bundles'
 import { site } from '../shared/lib/site'
 
 interface SriData {
@@ -28,18 +29,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
 const dataFile = join(repoRoot, 'shared/data/sri.json')
 
-// The files the docs hand out as CDN tags. The plugin bundles in `dist/libs/` are not here: they
-// are third-party packages the docs only link to, and each one has its own version.
-const files = ['dist/css/tabler.min.css', 'dist/css/tabler.rtl.min.css', 'dist/js/tabler.min.js', 'dist/js/tabler-theme.min.js', 'dist/js/tabler-map.min.js', ...site.cssPlugins.flatMap((plugin) => [`dist/css/tabler-${plugin}.min.css`, `dist/css/tabler-${plugin}.rtl.min.css`])]
-
-// Files that a release added. An older version does not have them on the CDN, so they are left
-// out until that release is the current one; the docs render their tags without `integrity`.
-const addedIn: Record<string, string> = { 'dist/js/tabler-map.min.js': '1.7.0' }
-
-const isBefore = (version: string, other: string): boolean => version.localeCompare(other, undefined, { numeric: true }) < 0
-
-/** The files the current version of the package has. */
-const publishedFiles = (): string[] => files.filter((file) => !(file in addedIn) || !isBefore(site.version, addedIn[file] ?? ''))
+// The files the docs hand out as CDN tags: the `cdn` bundles of core/bundles.json. A bundle that
+// a release added is left out for an older version, which does not have it on the CDN; the docs
+// refuse to render a tag for it. The plugin bundles in `dist/libs/` are not here: they are
+// third-party packages the docs only link to, and each one has its own version.
+const publishedFiles = (): string[] => bundles.cdnFiles(site.version)
 
 /** One GET, retried once: a single dropped connection should not fail a CI job. */
 async function get(url: string): Promise<Response> {

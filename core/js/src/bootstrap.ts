@@ -1,4 +1,8 @@
-export * as Popper from '@popperjs/core'
+import { arrow, autoPlacement, autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom'
+
+// The middleware the components use, so a `positionConfig` can be built without
+// pulling in Floating UI separately.
+export const FloatingUI = { arrow, autoPlacement, autoUpdate, computePosition, flip, offset, shift }
 
 export { default as Alert } from './bootstrap/alert'
 export { default as Button } from './bootstrap/button'
@@ -14,6 +18,19 @@ export { default as Tab } from './bootstrap/tab'
 export { default as Toast } from './bootstrap/toast'
 export { default as Toggler } from './bootstrap/toggler'
 export { default as Tooltip } from './bootstrap/tooltip'
+
+export type { CarouselConfig, CarouselConfigInput } from './bootstrap/carousel'
+export type { CollapseConfig, CollapseConfigInput } from './bootstrap/collapse'
+export type { DropdownConfig, DropdownConfigInput } from './bootstrap/dropdown'
+export type { ModalConfig, ModalConfigInput } from './bootstrap/modal'
+export type { NavOverflowConfig, NavOverflowConfigInput } from './bootstrap/nav-overflow'
+export type { OffcanvasConfig, OffcanvasConfigInput } from './bootstrap/offcanvas'
+export type { PopoverConfig, PopoverConfigInput } from './bootstrap/popover'
+export type { ScrollSpyConfig, ScrollSpyConfigInput } from './bootstrap/scrollspy'
+export type { ToastConfig, ToastConfigInput } from './bootstrap/toast'
+export type { TogglerConfig, TogglerConfigInput } from './bootstrap/toggler'
+export type { TooltipConfig, TooltipConfigInput } from './bootstrap/tooltip'
+export type { BootstrapEvent, DelegatedEvent } from './bootstrap/dom/event-handler'
 
 import { registerPlugin } from './bootstrap/util/component-functions'
 import Alert from './bootstrap/alert'

@@ -320,7 +320,7 @@ Use it for a short step inside a longer task, such as a confirmation or a quick 
 - Keep the modals next to each other in the markup. Don't put one modal inside another.
 - A stacked modal opened when no other modal is open works like a regular modal.
 - Hiding a modal also hides the modals stacked on top of it.
-- With JavaScript, pass the option instead of the attribute: `new tabler.Modal(element, { stacked: true })`.
+- With JavaScript, pass the option instead of the attribute: `new Modal(element, { stacked: true })`.
 - The `--tblr-modal-stacked-transform` variable sets how the modal below steps back. Set it to `none` to keep it in place.
 
 ## JavaScript
@@ -328,7 +328,9 @@ Use it for a short step inside a longer task, such as a confirmation or a quick 
 `show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.modal` or `hidden.bs.modal` fires. Use it to run code after the modal has finished opening or closing:
 
 ```js
-const modal = tabler.Modal.getOrCreateInstance(el);
+import { Modal } from '@tabler/core';
+
+const modal = Modal.getOrCreateInstance(el);
 await modal.show();
 el.querySelector('input')?.focus();
 ```

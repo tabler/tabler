@@ -241,7 +241,9 @@ The hash code runs on `DOMContentLoaded`, so `show.bs.tab` and `shown.bs.tab` fo
 `show()` returns a Promise that resolves after both the old and the new panel finish their fade. `shown.bs.tab` fires earlier, as soon as the tab itself is active, so wait for the Promise when the code needs the panel to be visible:
 
 ```js
-const tab = tabler.Tab.getOrCreateInstance(el);
+import { Tab } from '@tabler/core';
+
+const tab = Tab.getOrCreateInstance(el);
 await tab.show();
 panel.querySelector('input')?.focus();
 ```

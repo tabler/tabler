@@ -13,6 +13,6 @@ describe('btn-group shadow', () => {
   })
 
   it.each(['btn-group', 'btn-group-vertical'])('drops the drop shadow of the buttons in .%s', (cls) => {
-    expect(group).toMatch(new RegExp(`\\.${cls} > \\.btn[,\\s][^{]*\\{ --shadow-input: 0 0 0 #000; \\}`))
+    expect(group).toMatch(new RegExp(`\\.${cls} > \\.btn[,\\s][^{]*\\{[^}]* --shadow-input: 0 0 0 #000;[^}]*\\}`))
   })
 })

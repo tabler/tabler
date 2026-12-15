@@ -34,13 +34,13 @@ const moreCount = illustrationsList.length - 4
 const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) => [key, { svg: withClass(svg) }]))
 ---
 
-<DefaultLayout title="SVG Illustrations" pageMenu="addons.illustrations" cssPlugins={['marketing']}>
+<DefaultLayout title="SVG Illustrations" cssPlugins={['marketing']}>
   <DocsLink slot="page-header-actions" path="/illustrations" />
 
   <div class="mb-7" style={`--tblr-illustrations-primary: var(--tblr-color-primary); --tblr-illustrations-skin: ${skinFirst.hex};`} id="current-illustration-style">
     <div class="row row-cards">
       <div class="col-12">
-        <div class="row row-cards row-deck g-4">
+        <div class="row row-cards row-deck">
           <div class="col-md-7">
             <Card>
               <CardBody class="d-flex align-items-center">
@@ -76,7 +76,7 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
                         </div>)}
                       </div>
 
-                      <div class="form-label mt-4">Skin color</div>
+                      <div class="form-label mt-3">Skin color</div>
                       <div class="row g-2">
                         {skinEntries.map((color, i) => <div class="col-auto">
                           <label class="form-colorinput">
@@ -86,7 +86,7 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
                         </div>)}
                       </div>
 
-                      <div class="form-label mt-4">Select SVG illustration</div>
+                      <div class="form-label mt-3">Select SVG illustration</div>
                       <div class="row">
                         {autodarkEntries.map(([key, svg], i) => <div class="col-3">
                           <label class="form-imagecheck mb-2">

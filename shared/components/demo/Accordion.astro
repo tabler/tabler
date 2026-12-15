@@ -11,9 +11,11 @@ interface Props {
   type?: ('flush' | 'tabs' | 'inverted')[]
   /** renders the accordion-button-icon (link icon) */
   showIcon?: boolean
+  /** builds the items on native details and summary instead of Bootstrap Collapse */
+  details?: boolean
 }
 
-const { count = 4, id, toggleIcon, type = [], showIcon } = Astro.props
+const { count = 4, id, toggleIcon, type = [], showIcon, details } = Astro.props
 
 const resolvedToggleIcon = toggleIcon ?? 'chevron-down'
 const hasToggleIcon = toggleIcon !== undefined
@@ -29,6 +31,26 @@ const accordionClasses = ['accordion', ...types.map((t) => `accordion-${t}`)].jo
     items.map((question, i) => {
       const index = i + 1
       const isFirst = index === 1
+      if (details) {
+        return (
+          <details class="accordion-item" name={`accordion-${id}`} open={isFirst}>
+            <summary class="accordion-button">
+              {showIcon && (
+                <span class="accordion-button-icon">
+                  <Icon name="link" />
+                </span>
+              )}
+
+              {question.question}
+
+              <span class={`accordion-button-toggle${hasToggleIcon ? ' accordion-button-toggle-plus' : ''}`}>
+                <Icon name={resolvedToggleIcon} />
+              </span>
+            </summary>
+            <div class="accordion-body">{question.answer}</div>
+          </details>
+        )
+      }
       return (
         <div class="accordion-item">
           <h2 class="accordion-header">

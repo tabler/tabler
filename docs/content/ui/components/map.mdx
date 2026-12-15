@@ -43,7 +43,7 @@ import Icon from '@ui/Icon.astro';
 import CodeDocs from '@components/CodeDocs.astro';
 import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
-import { cdnJsTag, cdnMapJsTag, cdnPluginSnippet } from '@lib/cdn-snippets.ts';
+import { cdnJsTag, cdnMapJsTag, cdnPluginSnippet } from '@shared/lib/cdn-snippets.ts';
 
 ## Overview
 
@@ -55,7 +55,7 @@ If you only need a simple map of countries or regions, use the [vector map](/ui/
 
 ## Installation
 
-The map component isn't part of `tabler.js`. It ships as a small add-on, `tabler-map.js`, so pages without a map don't carry it. Load the MapLibre stylesheet, and the add-on after `tabler.js`. It adds `MapView` to the `tabler` object:
+The map component isn't part of `tabler.js`. It ships as a small add-on, `tabler-map.js`, so pages without a map don't carry it. Load the MapLibre stylesheet, and the add-on after `tabler.js`:
 
 <Code
 	lang="html"
@@ -68,19 +68,25 @@ The add-on loads MapLibre GL JS by itself, from `dist/libs/maplibre-gl` next to 
 
 When your files are somewhere else, point the `library` option at the module: `data-bs-library="/vendor/maplibre-gl.mjs"`. A data attribute accepts a URL on the same origin as the page only. To load the module from another origin, such as a CDN, pass `library` in the config object. The library loads two more files from its own folder, `maplibre-gl-shared.mjs` and `maplibre-gl-worker.mjs`, so keep the three together.
 
-If the page sets `window.maplibregl` before the add-on runs, the component uses that and loads nothing. This is the way to go with a bundler:
+To control a map from your own code, import `MapView` from `@tabler/core/map`. Without a bundler, add that name to the [import map](/ui/getting-started/installation#with-the-script-tag).
+
+If the page sets `window.maplibregl` before the add-on runs, the component uses that and loads nothing. This is the way to go with a bundler. Imports run before the rest of a file, so set it in a file of its own and import that one first. The add-on then starts every map in the markup:
 
 ```bash
 npm install maplibre-gl
 ```
 
 ```js
+// maplibre-global.js
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 window.maplibregl = maplibregl
+```
 
-const { MapView } = await import('@tabler/core/dist/js/tabler-map.esm.js')
+```js
+import './maplibre-global.js'
+import '@tabler/core/map'
 ```
 
 <Danger title="Use version 6.4.1 or newer">
@@ -277,24 +283,24 @@ The route and GeoJSON options cover simple shapes. For anything more, such as cl
 A layer reads its data from a GeoJSON source. Layers are part of the map style, so add them in `onStyle()`. It runs when the style has loaded, and again each time the style changes, for example on a theme change.
 
 ```js
-document.addEventListener('DOMContentLoaded', function () {
-  const view = tabler.MapView.getInstance('#map-stores')
+import { MapView } from '@tabler/core/map'
 
-  view.onStyle(function (map) {
-    map.addSource('stores', { type: 'geojson', data: stores })
-    map.addLayer({
-      id: 'stores',
-      type: 'circle',
-      source: 'stores',
-      paint: { 'circle-color': tabler.MapView.color('--tblr-primary'), 'circle-radius': 6 },
-    })
+const view = MapView.getOrCreateInstance('#map-stores')
+
+view.onStyle(function (map) {
+  map.addSource('stores', { type: 'geojson', data: stores })
+  map.addLayer({
+    id: 'stores',
+    type: 'circle',
+    source: 'stores',
+    paint: { 'circle-color': MapView.color('--tblr-primary'), 'circle-radius': 6 },
   })
+})
 
-  // Runs once the map exists: the library may load a moment after the page
-  view.ready(function (map) {
-    map.on('click', 'stores', function (event) {
-      console.log(event.features[0].properties)
-    })
+// Runs once the map exists: the library may load a moment after the page
+view.ready(function (map) {
+  map.on('click', 'stores', function (event) {
+    console.log(event.features[0].properties)
   })
 })
 ```
@@ -306,12 +312,14 @@ For an area, use a `Polygon` geometry with a `fill` layer, and a `line` layer fo
 MapLibre draws layers on a canvas, so a CSS variable doesn't work in `paint`, and neither do the `oklch()` values Tabler colors are written in. `MapView.color()` turns a variable, or any CSS color, into a plain `rgb()` color. Call it inside `onStyle()`, so the colors are read again after a theme change.
 
 ```js
-tabler.MapView.color('--tblr-primary') // 'rgb(6, 111, 209)'
+import { MapView } from '@tabler/core/map'
+
+MapView.color('--tblr-primary') // 'rgb(6, 111, 209)'
 ```
 
 ### Clusters
 
-Put many points in a GeoJSON source with `cluster: true`. MapLibre then groups nearby points and splits the groups as you zoom in.
+Put many points in a GeoJSON source with `cluster: true`. MapLibre then groups nearby points and splits the groups as you zoom in. Add the source and its layers inside `onStyle()`, as in the [first example](#layers).
 
 ```js
 map.addSource('stores', { type: 'geojson', data: stores, cluster: true, clusterRadius: 40 })
@@ -322,7 +330,7 @@ map.addLayer({
   type: 'circle',
   source: 'stores',
   filter: ['has', 'point_count'],
-  paint: { 'circle-color': tabler.MapView.color('--tblr-primary'), 'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 25, 24] },
+  paint: { 'circle-color': MapView.color('--tblr-primary'), 'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 25, 24] },
 })
 
 // Number of points in the cluster
@@ -370,7 +378,9 @@ An element with `data-bs-toggle="map"` becomes a map when the `tabler-map.js` sc
 Create a map from your own code with the same options:
 
 ```js
-const view = new tabler.MapView('#map', {
+import { MapView } from '@tabler/core/map'
+
+const view = new MapView('#map', {
   center: [13.405, 52.52],
   zoom: 12,
   controls: true,

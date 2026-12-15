@@ -1,6 +1,7 @@
 ---
 import Strength from '@ui/Strength.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Check from '@ui/form/Check.astro'
 ---
 
 <div class="mb-3">
@@ -27,9 +28,9 @@ import FormGroup from '@ui/FormGroup.astro'
 </div>
 
 <div class="mb-3">
-  <div class="form-label">Inline Radios</div>
+  <div class="form-label">Inline radios</div>
   <fieldset>
-    <legend class="visually-hidden">Inline Radios</legend>
+    <legend class="visually-hidden">Inline radios</legend>
     <label class="form-check form-check-inline">
       <input class="form-check-input" type="radio" name="radios-inline" checked />
       <span class="form-check-label">Option 1</span>
@@ -65,9 +66,9 @@ import FormGroup from '@ui/FormGroup.astro'
 </div>
 
 <div class="mb-3">
-  <div class="form-label">Inline Checkboxes</div>
+  <div class="form-label">Inline checkboxes</div>
   <fieldset>
-    <legend class="visually-hidden">Inline Checkboxes</legend>
+    <legend class="visually-hidden">Inline checkboxes</legend>
     <label class="form-check form-check-inline">
       <input class="form-check-input" type="checkbox" />
       <span class="form-check-label">Option 1</span>
@@ -130,13 +131,23 @@ import FormGroup from '@ui/FormGroup.astro'
   </label>
 </div>
 
+<div class="mb-3">
+  <div class="form-label">Small checks</div>
+  <fieldset>
+    <legend class="visually-hidden">Small checks</legend>
+    <Check size="sm" title="Small checkbox" checked />
+    <Check size="sm" type="radio" title="Small radio" name="radios-small" checked />
+    <Check size="sm" switch title="Small switch" checked />
+  </fieldset>
+</div>
+
 <FormGroup label="Notification" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Notification</legend>
     <div class="divide-y">
       <div>
         <label class="row">
-          <span class="col">Push Notifications</span>
+          <span class="col">Push notifications</span>
           <span class="col-auto">
             <span class="form-check form-check-single form-switch">
               <input class="form-check-input" type="checkbox" checked />
@@ -146,7 +157,7 @@ import FormGroup from '@ui/FormGroup.astro'
       </div>
       <div>
         <label class="row">
-          <span class="col">SMS Notifications</span>
+          <span class="col">SMS notifications</span>
           <span class="col-auto">
             <span class="form-check form-check-single form-switch">
               <input class="form-check-input" type="checkbox" />
@@ -156,7 +167,7 @@ import FormGroup from '@ui/FormGroup.astro'
       </div>
       <div>
         <label class="row">
-          <span class="col">Email Notifications</span>
+          <span class="col">Email notifications</span>
           <span class="col-auto">
             <span class="form-check form-check-single form-switch">
               <input class="form-check-input" type="checkbox" checked />
@@ -169,7 +180,7 @@ import FormGroup from '@ui/FormGroup.astro'
 </FormGroup>
 
 <div class="mb-3">
-  <div class="form-label">Custom File Input</div>
+  <div class="form-label">Custom file input</div>
   <input type="file" class="form-control" />
 </div>
 

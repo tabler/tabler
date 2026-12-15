@@ -1,26 +1,15 @@
 ---
 import Icon from '@ui/Icon.astro'
-import NavbarMenuItem, { type Level2 } from './NavbarMenuItem.astro'
-import menu from '@data/menu.json'
+import NavbarMenuItem from './NavbarMenuItem.astro'
 import menuSample from '@data/menu-sample.json'
-
-interface Level1 {
-  'title': string
-  'title-long'?: string
-  'icon'?: string
-  'url'?: string
-  'badge'?: string
-  'active'?: boolean
-  'disabled'?: boolean
-  'right'?: boolean
-  'columns'?: number
-  /** section label rendered before this item (sidebar only, needs the `sections` prop) */
-  'section'?: string
-  'children'?: Record<string, Level2>
-}
+import { previewMenu, type PreviewMenuData } from '@shared/lib/preview-menu'
 
 interface Props {
-  /** active menu entry, e.g. "dashboards.default" */
+  /**
+   * Key of the active entry, e.g. "extra.settings". Only for a page the menu
+   * does not list under its own address: without it the entry that links to
+   * the page is the active one.
+   */
   pageMenu?: string | undefined
   sample?: boolean
   hideIcons?: boolean
@@ -32,10 +21,11 @@ interface Props {
   class?: string
 }
 
-const { pageMenu = '', sample = false, hideIcons = false, longTitles = false, keepOpen = false, autoOpen = false, sections = false, class: className } = Astro.props
+const { pageMenu, sample = false, hideIcons = false, longTitles = false, keepOpen = false, autoOpen = false, sections = false, class: className } = Astro.props
 
-const currentPage = pageMenu.split('.')
-const items = Object.entries((sample ? menuSample : menu) as Record<string, Level1>)
+// The sample menu links nowhere, so no page of the site is active in it.
+const { items, activePath } = sample ? previewMenu(menuSample as PreviewMenuData) : previewMenu()
+const currentPage = sample ? [] : activePath({ pathname: Astro.url.pathname, key: pageMenu })
 
 // per-column = ceil(size / columns), break every per-column.
 const chunk = <T,>(arr: T[], size: number): T[][] => {

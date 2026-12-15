@@ -50,7 +50,7 @@ const sections = [
 ]
 ---
 
-<DefaultLayout title="Sortable" pageMenu="plugins.sortable" pageLibs={['sortablejs']} description="Drag and drop to reorder lists, table rows, grids and kanban boards with SortableJS.">
+<DefaultLayout title="Sortable" pageLibs={['sortablejs']} description="Drag and drop to reorder lists, table rows, grids and kanban boards with SortableJS.">
   <DocsLink slot="page-header-actions" path="/ui/plugins/sortable" />
   <div class="row row-cards">
     <div class="col-12">
@@ -65,14 +65,12 @@ const sections = [
             <CardSubtitle>Drag to reorder items within a single list.</CardSubtitle>
           </div>
         </CardHeader>
-        <CardBody>
-          <ListGroup as="ul" data-sortable='{"animation":150}'>
-            <ListGroupItem as="li">Element A</ListGroupItem>
-            <ListGroupItem as="li">Element B</ListGroupItem>
-            <ListGroupItem as="li">Element C</ListGroupItem>
-            <ListGroupItem as="li">Element D</ListGroupItem>
-          </ListGroup>
-        </CardBody>
+        <ListGroup as="ul" class="card-list-group" data-sortable='{"animation":150}'>
+          <ListGroupItem as="li">Element A</ListGroupItem>
+          <ListGroupItem as="li">Element B</ListGroupItem>
+          <ListGroupItem as="li">Element C</ListGroupItem>
+          <ListGroupItem as="li">Element D</ListGroupItem>
+        </ListGroup>
       </Card>
     </div>
     <div class="col-md-6">

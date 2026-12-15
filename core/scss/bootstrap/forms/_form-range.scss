@@ -23,6 +23,9 @@
   --range-thumb-active-bg: #{$form-range-thumb-active-bg};
   --range-thumb-disabled-bg: #{$form-range-thumb-disabled-bg};
   --range-thumb-transition: #{$form-range-thumb-transition};
+  --range-fill-bg: #{$form-range-fill-bg};
+  --range-fill-from: 0%;
+  --range-fill-to: 0%;
   // scss-docs-end range-css-vars
 
   width: 100%;
@@ -71,6 +74,9 @@
     color: transparent; // Why?
     cursor: var(--range-track-cursor);
     background-color: var(--range-track-bg);
+
+    /* rtl:ignore */
+    background-image: linear-gradient(dir-flip(90deg), transparent var(--range-fill-from), var(--range-fill-bg) var(--range-fill-from) var(--range-fill-to), transparent var(--range-fill-to));
     border-color: transparent;
     @include border-radius(var(--range-track-border-radius));
     @include box-shadow(var(--range-track-box-shadow));
@@ -98,6 +104,9 @@
     color: transparent;
     cursor: var(--range-track-cursor);
     background-color: var(--range-track-bg);
+
+    /* rtl:ignore */
+    background-image: linear-gradient(dir-flip(90deg), transparent var(--range-fill-from), var(--range-fill-bg) var(--range-fill-from) var(--range-fill-to), transparent var(--range-fill-to));
     border-color: transparent; // Firefox specific?
     @include border-radius(var(--range-track-border-radius));
     @include box-shadow(var(--range-track-box-shadow));

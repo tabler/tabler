@@ -29,11 +29,28 @@ import AddTaskModalContent from '@shared/components/modals/AddTaskModalContent.a
 import DocsLink from '@ui/DocsLink.astro'
 import Modal from '@shared/components/modals/Modal.astro'
 import ModalHeader from '@shared/components/modals/ModalHeader.astro'
+import { tablerJsPath } from '@shared/lib/assets'
 
 const cardClass = 'position-relative rounded d-block bg-surface-backdrop py-6 w-auto h-auto z-0'
+
+// tabler.js is an ES module with no `window.tabler` global, so the script imports
+// the component it drives. Built as a string because the import path depends on
+// the build (`.min` outside development) and `define:vars` cannot carry an import.
+const stackedModalsScript = `
+  import { Modal } from '${tablerJsPath()}'
+
+  // Hiding a modal also hides the modals stacked on top of it.
+  function initStackedModals() {
+    document.getElementById('stacked-discard-confirm').addEventListener('click', () => {
+      Modal.getInstance('#modal-stacked-invite').hide()
+    })
+  }
+
+  document.readyState !== 'loading' ? initStackedModals() : document.addEventListener('DOMContentLoaded', initStackedModals, { once: true })
+`
 ---
 
-<DefaultLayout title="Modals" pageMenu="base.modals" pageLibs={['signature_pad', 'hugerte', 'vanilla-calendar-pro', 'tom-select']} description="Modals interrupt the page to ask for input, confirmation, or a focused action.">
+<DefaultLayout title="Modals" pageLibs={['signature_pad', 'hugerte', 'vanilla-calendar-pro', 'tom-select']} description="Modals interrupt the page to ask for input, confirmation, or a focused action.">
   <DocsLink slot="page-header-actions" path="/ui/components/modal" />
 
   <Card>
@@ -91,7 +108,7 @@ const cardClass = 'position-relative rounded d-block bg-surface-backdrop py-6 w-
             </div>
             <div>
               <h2>Scrollable modal</h2>
-              <ModalInline class={cardClass} modalId="scrollable" scrollable style="max-height: 30rem" show>
+              <ModalInline class={`${cardClass} modal-demo-scrollable`} modalId="scrollable" scrollable show>
                 <ScrollableModalContent />
               </ModalInline>
             </div>
@@ -276,16 +293,7 @@ const cardClass = 'position-relative rounded d-block bg-surface-backdrop py-6 w-
 
   <CaptureScript>
     <!-- BEGIN STACKED MODALS SCRIPT -->
-    <script is:inline>
-      // Hiding a modal also hides the modals stacked on top of it.
-      function initStackedModals() {
-        document.getElementById('stacked-discard-confirm').addEventListener('click', () => {
-          tabler.Modal.getInstance('#modal-stacked-invite').hide()
-        })
-      }
-
-      document.readyState !== 'loading' ? initStackedModals() : document.addEventListener('DOMContentLoaded', initStackedModals, { once: true })
-    </script>
+    <script is:inline type="module" set:html={stackedModalsScript} />
     <!-- END STACKED MODALS SCRIPT -->
   </CaptureScript>
 </DefaultLayout>

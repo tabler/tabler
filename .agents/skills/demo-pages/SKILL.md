@@ -27,7 +27,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 ---
 
-<DefaultLayout title="Badges" pageMenu="base.badges" description="Badges highlight a count, status, or short label attached to text, buttons, or menu items.">
+<DefaultLayout title="Badges" description="Badges highlight a count, status, or short label attached to text, buttons, or menu items.">
   <DocsLink slot="page-header-actions" path="/ui/components/badge" />
 
   <div class="row row-cards">
@@ -46,7 +46,6 @@ import DocsLink from '@ui/DocsLink.astro'
 
 - `title` — browser title. It also becomes the page header, so **do not repeat it in a `pageHeader` prop**; `pageHeader` exists only for a header that differs from the browser title (`title="Dashboard" pageHeader="Boxed layout"`), or as `pageHeader={false}` for a page with no header at all.
 - `description` — renders under the page title *and* fills `<meta name="description">`. One sentence, present tense, says what the component is for.
-- `pageMenu` — the menu entry to highlight, e.g. `base.badges`. Match an existing key in `shared/data/menu.json`.
 - Never hand-roll a title block inside the page body. The page header is the layout's job.
 
 ## 2. Page header extras
@@ -74,6 +73,8 @@ Anything to the right of the title goes in the `page-header-actions` slot, as a 
 `CardTitle` and `CardHeader` render `h2`, directly under the page `h1`. Pass `as="h3"` only for a card nested under its own `h2` section heading. Do not introduce raw `<h3>`/`<h4>` headings for card titles; that is what made pages mix levels before.
 
 ## 5. Spacing between inline elements
+
+Which spacing step, control size and card size to use is defined once, in the public `tabler-design` skill (`docs/lib/agent-skills/tabler-design/`). Read its `SKILL.md` before laying out a page; the rules here only add what is specific to the Astro components.
 
 Use the list wrappers instead of margin utilities on each child:
 
@@ -112,7 +113,7 @@ Dropdown toggles are `<button type="button" data-bs-toggle="dropdown">`, or `<a 
 
 ## 9. Registering the page
 
-- Add the page to `shared/data/menu.json` so it is reachable, and use the same key in `pageMenu`.
+- Add the page to `shared/data/menu.json` so it is reachable. The menu highlights the entry by the page's url; the page needs no `pageMenu`.
 - A new `shared/ui` component usually needs both a demo page and a docs page. After finishing here, check `docs/content/**` and consult the `write-docs` skill if it is missing.
 
 ## 10. Verify in the browser

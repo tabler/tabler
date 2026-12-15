@@ -3,19 +3,15 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { createViteConfig } from '../../.build/vite.config.helper.mts'
 import getBanner from '../../shared/banner/index.mjs'
+import { bundles } from '../../shared/lib/bundles.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const baseName = process.env.BASE_NAME || 'tabler'
 const entryFile = baseName
-// Some entries add to a global instead of creating their own, so they can be
-// loaded next to the main bundle:
-// - `tabler-map` and `tabler-vector-map` are add-ons, their UMD builds extend
-//   the `tabler` global;
-// - `maps/*` are map files, each adds its map to the `tablerVectorMaps` global.
-const isMap = baseName.startsWith('maps/')
-const isAddon = baseName === 'tabler-map' || baseName === 'tabler-vector-map'
-const libraryName = isMap ? 'tablerVectorMaps' : isAddon ? 'tabler' : baseName
+// The library name and `extend` follow from the kind of the bundle in
+// core/bundles.json. They only matter for a non-ES format; the build is ESM only.
+const { name: libraryName, extend } = bundles.jsGlobal(baseName)
 
 const bannerText = getBanner()
 
@@ -25,13 +21,11 @@ const entry = `${entryPath}.ts`
 export default createViteConfig({
   entry: entry,
   name: libraryName,
-  fileName: (format) => {
-    const esmSuffix = format === 'es' ? '.esm' : ''
-    return `${baseName}${esmSuffix}.js`
-  },
-  formats: ['es', 'umd'],
+  // ESM only (Tabler 2.0, like Bootstrap v6): one artifact per entry, no `.esm` suffix.
+  fileName: () => `${baseName}.js`,
+  formats: ['es'],
   outDir: path.resolve(__dirname, '../dist/js'),
   banner: bannerText,
   minify: false,
-  extend: isMap || isAddon,
+  extend,
 })

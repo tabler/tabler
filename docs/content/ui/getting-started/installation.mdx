@@ -10,7 +10,8 @@ related: [/ui/getting-started/download, /ui/getting-started/frameworks, /ui/gett
 import Example from '@components/Example.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Code from '@components/Code.astro'
-import { cdnCssTag, cdnJsTag } from '@lib/cdn-snippets.ts'
+import { cdnCssTag, cdnJsTag } from '@shared/lib/cdn-snippets.ts'
+import { site } from '@shared/lib/site.ts'
 import Steps from '@components/Steps.astro'
 
 Using a framework? See [Tabler framework integration guides](/ui/getting-started/frameworks).
@@ -78,6 +79,70 @@ Save the file and open it in your browser. You should see your first page styled
 
 </Steps>
 
+## Use the components in your own code
+
+Most components work from data attributes, with no JavaScript of your own. To control one from code, import it from the package. The examples in this documentation are all written this way:
+
+```js
+import { Modal } from '@tabler/core'
+
+const modal = Modal.getOrCreateInstance('#my-modal')
+modal.show()
+```
+
+With a bundler, install the [npm package](/ui/getting-started/download) and the examples work as written.
+
+### With the script tag
+
+Tabler's JavaScript is an ES module. It doesn't add a `tabler` object to `window`, so write your own code in a `<script type="module">`, where `import` works.
+
+A browser doesn't know where to find `@tabler/core`, so tell it with an import map. Put the map in `<head>`, before the first module script:
+
+<Code
+  lang="html"
+  code={`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabler Demo</title>
+    ${cdnCssTag()}
+    <script type="importmap">
+      {
+        "imports": {
+          "@tabler/core": "${site.cdnUrl}/dist/js/tabler.min.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <button type="button" class="btn" id="my-button" title="Saved">Save</button>
+    ${cdnJsTag()}
+    <script type="module">
+      import { Tooltip } from '@tabler/core'
+      Tooltip.getOrCreateInstance('#my-button').show()
+    </script>
+  </body>
+</html>`}
+/>
+
+Use the same URL in the import map and in the `src` of the script tag. The browser then loads the file once. With two different URLs it loads two copies, and every toggle reacts twice.
+
+The [map](/ui/components/map) and the [vector map](/ui/plugins/vector-map) are separate files. To import from them, add their names to the same import map:
+
+<Code
+  lang="html"
+  code={`<script type="importmap">
+  {
+    "imports": {
+      "@tabler/core": "${site.cdnUrl}/dist/js/tabler.min.js",
+      "@tabler/core/map": "${site.cdnUrl}/dist/js/tabler-map.min.js",
+      "@tabler/core/vector-map": "${site.cdnUrl}/dist/js/tabler-vector-map.min.js"
+    }
+  }
+</script>`}
+/>
+
 ## Bootstrap is already included
 
 Tabler's JavaScript file contains Bootstrap's JavaScript. Don't load `bootstrap.bundle.js` or `import 'bootstrap'` next to it.
@@ -86,7 +151,7 @@ Tabler's JavaScript file contains Bootstrap's JavaScript. Don't load `bootstrap.
   With two copies on the page, every `data-bs-toggle` element gets two handlers. One click then opens two backdrops for a modal or an offcanvas, and dropdowns and tooltips open twice.
 </Warning>
 
-Use the components that Tabler exposes instead. With the script tag they're on the `tabler` global, for example `tabler.Modal` or `tabler.Offcanvas`. With a bundler, import them from the package:
+Import the Bootstrap components from Tabler instead:
 
 ```js
 import { Modal, Offcanvas } from '@tabler/core'
@@ -96,30 +161,28 @@ If you need your own copy of Bootstrap's JavaScript, load only Tabler's CSS and 
 
 ## Markup added after page load
 
-The script sets up the Tabler plugins (autosize, countup, date picker, OTP input, sparklines and the others), and the tooltips, popovers and dropdowns, for the elements that exist when the page loads.
+The script sets up the Tabler plugins (autosize, countup, date picker, OTP input, sparklines and the others) for the elements that exist when the page loads.
 
 HTML that arrives later (from an HTMX swap, a fetched fragment or a template you render yourself) needs one call:
 
 ```js
-tabler.init(fragment)
+import { init } from '@tabler/core'
+
+init(fragment)
 ```
 
 `init()` creates the plugins for the elements under the given root and leaves elements that already have an instance alone. Without an argument it covers the whole document.
 
 `init()` also starts what the page does on load. That covers a carousel with `data-bs-ride="carousel"`, a scrollspy, an active tab and an offcanvas that is open in the markup. It also removes a banner the user has already closed.
 
-Modals, offcanvases, collapses and tabs don't need a call. They're created on the first click.
+Tooltips, popovers, dropdowns, modals, offcanvases, collapses and tabs don't need a call. They're created on the first hover, focus or click. `init()` still creates tooltips, popovers and dropdowns under the root right away, so you can get their instances before the first interaction.
 
 Before you remove or replace markup, release the instances on it, so their listeners, observers and timers go with it:
 
 ```js
-tabler.dispose(fragment)
-```
+import { dispose } from '@tabler/core'
 
-With a bundler, import both from the package:
-
-```js
-import { init, dispose } from '@tabler/core'
+dispose(fragment)
 ```
 
 If you want to see what's possible, the demo pages at [preview.tabler.io](https://preview.tabler.io) show every layout and component in use. The rest of this documentation covers each of them in detail.

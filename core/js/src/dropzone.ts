@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   accept: string | null
@@ -68,7 +69,7 @@ const CLASS_NAME_ITEM_NAME = 'dropzone-item-name'
 const CLASS_NAME_ITEM_META = 'dropzone-item-meta'
 const CLASS_NAME_ITEM_REMOVE = 'dropzone-item-remove'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="dropzone"], [data-tblr-toggle="dropzone"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'dropzone')
 const SELECTOR_INPUT = 'input[type="file"]'
 const SELECTOR_LIST = `.${CLASS_NAME_LIST}`
 const SELECTOR_ITEM_REMOVE = `.${CLASS_NAME_ITEM_REMOVE}`
@@ -539,3 +540,4 @@ registerPlugin(Dropzone, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end dropzone-init
 
 export default Dropzone
+export type { ComponentConfig as DropzoneConfig, ComponentConfigInput as DropzoneConfigInput }

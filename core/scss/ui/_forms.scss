@@ -18,11 +18,16 @@ textarea {
   &.required {
     &::after {
       margin-inline-start: var(--form-label-required-gap);
-      color: var(--red-text);
+      color: var(--danger-text);
       // The empty alternative text keeps screen readers from reading "star"
       content: '*' / '';
     }
   }
+}
+
+// A fieldset legend used as a label keeps the label size, not the reboot's 1.5rem.
+legend.form-label {
+  font-size: inherit;
 }
 
 .form-label-description {
@@ -136,10 +141,15 @@ fieldset:empty {
   @include border-radius(var(--border-radius-pill));
   @include transition(background-color $transition-time, color $transition-time);
 
-  &:hover,
+  &:hover {
+    color: var(--body-color);
+    background: $hover-bg;
+  }
+
+  // Popover open
   &[aria-describedby] {
-    color: var(--primary-fg);
-    background: var(--primary);
+    color: var(--primary);
+    background: var(--active-bg);
   }
 }
 
@@ -152,6 +162,10 @@ fieldset:empty {
   .form-select,
   .btn {
     box-shadow: none;
+  }
+
+  > .btn {
+    --btn-active-scale: 1;
   }
 }
 
