@@ -20,6 +20,7 @@ import DocsCopyMarkdownLink from '@components/DocsCopyMarkdownLink.astro';
 import DocsPagination from '@components/DocsPagination.astro';
 import DocsCard from '@components/DocsCard.astro';
 import { getDocsPage } from '@lib/docs-pages';
+import { agentSearch } from '@lib/agent-search';
 import Prose from '@ui/Prose.astro';
 import PageScripts from '@shared/components/PageScripts.astro';
 
@@ -271,6 +272,9 @@ const relatedPages = await Promise.all(
 		<!-- Markdown for LLMs: the docs index and this page's own .md mirror. -->
 		<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
 		{markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} title={`${title} (markdown)`} />}
+
+		<!-- Search endpoint for agents -->
+		{Object.entries(agentSearch).map(([key, value]) => <meta name={`agent:${key}`} content={value} />)}
 		{
 			environment === 'production' && (
 				<Fragment>
