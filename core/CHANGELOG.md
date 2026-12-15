@@ -1,5 +1,39 @@
 # @tabler/core
 
+## 1.8.4
+
+### Patch Changes
+
+- 3d0ec07: Fixed the missing keyboard focus ring on `.carousel-control-prev` and `.carousel-control-next`.
+- 3d0ec07: Fixed carousel colors: page dark mode no longer turns them black; add `.carousel-dark` or `data-bs-theme="dark"` for light slides.
+- 3d0ec07: Fixed the focus ring that stayed on the color picker buttons after a mouse click.
+- 3d0ec07: Fixed low contrast of today in dark mode and of a range that ends in the next month in the datepicker.
+- c6ba45f: Fixed screen readers announcing the `.required` asterisk and the breadcrumb divider.
+- c6ba45f: Fixed the addon background in a disabled `.input-group-flat` and the shadow of a disabled `.btn-check` label.
+- c6ba45f: Fixed low contrast of the `.file-icon` type label on light colors such as yellow.
+- ccfdcde: Fixed `.form-selectgroup`, `.form-imagecheck` and `.form-colorinput` keeping the focus ring after a mouse click.
+- 3d0ec07: Fixed missing hover and active states of the FullCalendar toolbar buttons (`.fc-button`).
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+- ccfdcde: Fixed the extra bottom margin of the last element in `.alert`, `.toast-body`, `.popover-body` and `.accordion-body`.
+- c6ba45f: Fixed `.list-group-item-action` keeping hover colors after a click (now `:focus-visible`) and underlining an active link on hover.
+- ccfdcde: Fixed screen readers announcing the dot between items in `.list-inline-dots`.
+- ccfdcde: Fixed `.list-group-hoverable` items and `.page-link` keeping the hover background after a click.
+- 3d0ec07: Fixed low contrast of muted text in badges, avatars, `.form-help`, `.mention-count`, timeline icons, mockup browser and combobox.
+- c6ba45f: Fixed low contrast of unselected `.nav-segmented` links.
+- ccfdcde: Fixed the look of a disabled radio option in `.nav-segmented` and the `NavSegmented` component not disabling its input.
+- c6ba45f: Fixed the `.popover-arrow` position in popovers placed without Popper.
+- 3d0ec07: Fixed `.pricing-price-description` and `.signal` keeping the light mode gray in dark mode.
+- 6780044: Updated scrollbars for `prefers-contrast: more`, with new `--tblr-scrollbar-opacity` and `--tblr-scrollbar-hover-opacity` variables.
+- ccfdcde: Fixed low contrast of `.chat-bubble-date`, `.list-group-item-description` and `.list-group-item-meta`.
+- 9d944bf: Fixed the uneven left padding of a select or combobox that shows tags, an avatar, a flag or a badge.
+- ccfdcde: Fixed low contrast of the `.steps-counter` number on yellow and on `-lt` colors.
+- 3d0ec07: Fixed low contrast of `.strength-text` in dark mode.
+- c6ba45f: Fixed the missing header background of a `td` in a table `thead`, including sticky headers.
+- ccfdcde: Fixed low contrast of `.toast-{color}` text in dark mode and of `.toast-yellow` in light mode.
+- c6ba45f: Fixed the remove button divider in Tom Select not filling the full height of the item.
+- ccfdcde: Fixed the `.tooltip-arrow` position in tooltips placed without Popper.
+- c6ba45f: Fixed low contrast of links in `.tooltip-inner` and the extra bottom margin of its last element.
+
 ## 1.8.3
 
 ### Patch Changes
