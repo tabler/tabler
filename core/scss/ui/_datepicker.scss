@@ -25,7 +25,7 @@
   --calendar-day-selected-bg: var(--primary);
   --calendar-day-selected-color: var(--primary-fg);
   --calendar-day-today-bg: var(--fill-tertiary);
-  --calendar-day-today-color: var(--primary);
+  --calendar-day-today-color: var(--primary-text);
   --calendar-day-disabled-color: var(--disabled-color);
   --calendar-day-size: #{$datepicker-calendar-day-size};
   --calendar-day-font-size: #{$datepicker-calendar-day-font-size};
@@ -400,6 +400,8 @@ button[data-vc-week-day] {
 
 [data-vc-date-selected] [data-vc-date-btn] {
   --calendar-day-bg: var(--calendar-day-selected-bg);
+  // A range can end in a day of the next month, which fades its background
+  --calendar-day-bg-opacity: 100%;
   color: var(--calendar-day-selected-color);
 }
 
