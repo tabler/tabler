@@ -28,21 +28,15 @@
 
 .combobox-has-indicator {
   --combobox-content-height: var(--dropdown-item-icon-size);
-  // An avatar, flag or badge fills the control's height, so its start inset matches the one above it.
-  padding-inline-start: var(--control-padding-y);
 }
 
+// Tags, avatars, flags and badges fill the control's height, so the space before them
+// matches the space above. `--control-padding-y` follows the `.form-select-*` size.
 .combobox-has-tags,
 .combobox-has-indicator {
-  padding-block: calc(#{$input-padding-y} - max(0px, (var(--combobox-content-height) - 1lh) / 2));
-
-  &.form-select-sm {
-    padding-block: calc(#{$input-padding-y-sm} - max(0px, (var(--combobox-content-height) - 1lh) / 2));
-  }
-
-  &.form-select-lg {
-    padding-block: calc(#{$input-padding-y-lg} - max(0px, (var(--combobox-content-height) - 1lh) / 2));
-  }
+  --combobox-inset: calc(var(--control-padding-y) - max(0px, (var(--combobox-content-height) - 1lh) / 2));
+  padding-block: var(--combobox-inset);
+  padding-inline-start: var(--combobox-inset);
 }
 
 .combobox-toggle .dropdown-item-indicator > img,
