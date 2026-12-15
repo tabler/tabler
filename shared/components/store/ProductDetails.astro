@@ -258,6 +258,19 @@ const tabs = [
 </div>
 
 <CaptureScript>
+  <!-- BEGIN PRODUCT GALLERY -->
+  <script is:inline>
+    function initProductGallery() {
+      // Without autoplay the carousel starts on the first click; start it now, so swipe and arrow keys work right away.
+      tabler.Carousel.getOrCreateInstance('#product-gallery')
+    }
+
+    document.readyState !== 'loading' ? initProductGallery() : document.addEventListener('DOMContentLoaded', initProductGallery, { once: true })
+  </script>
+  <!-- END PRODUCT GALLERY -->
+</CaptureScript>
+
+<CaptureScript>
   <!-- BEGIN PRODUCT REVIEWS LINK -->
   <script is:inline>
     function initProductReviewsLink() {
