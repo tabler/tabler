@@ -24,7 +24,7 @@ People also say "v2-next" or "v2" for `v2-dev`. Do only the steps the user named
 
 - **Merge, never rebase or force-push.** All four branches are published.
 - **Never merge backwards.** Nothing goes from `v2-dev` to `next` or from `next` to `dev`. `dev` reaches `main` only through `pnpm run release:main`, and `next` reaches `dev` only in a minor release (see `CONTRIBUTING.md`).
-- **Work on local sync branches**, never on the long-lived branches themselves. The main checkout may have one of them checked out with a dev server running.
+- **Work in a separate worktree, on local sync branches.** Switching branches or installing packages in the main checkout changes the files under a running dev server.
 - **Ask before pushing.** Commit the merges locally, report, and push after the user says yes. A request to sync is not that yes.
 
 This skill covers the whole chain, so it wins over the direct `dev` → `v2-dev` route in `.agents/agents/dev-sync.md`. Sections 3 and 4 of that file are still the conflict rules for `v2-dev`.
@@ -46,40 +46,54 @@ git merge-tree --write-tree --name-only origin/next origin/dev
 
 ## 2. Merge, one branch at a time
 
+Create the worktree first and run every later command in it. Skip this when the session already works in a worktree of its own.
+
 ```bash
 day=$(date +%F)
+git worktree add --detach .claude/worktrees/branch-sync-$day origin/dev
+cd .claude/worktrees/branch-sync-$day
+```
 
+Then do the steps in order:
+
+```bash
 git switch -c sync-dev-$day --no-track origin/dev
-git merge --no-ff origin/main -m "Merge branch 'main' into dev"
+git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit origin/main
+# resolve, install, run the gates, then
+git commit -m "Merge branch 'main' into dev"
 
 git switch -c sync-next-$day --no-track origin/next
 git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit sync-dev-$day
-# resolve, run the gates, then
+# resolve, install, run the gates, then
 git commit -m "Merge branch 'dev' into next"
 
 git switch -c sync-v2-dev-$day --no-track origin/v2-dev
 git -c merge.conflictstyle=zdiff3 merge --no-ff --no-commit sync-next-$day
-# resolve, run the gates, then
+# resolve, install, run the gates, then
 git commit -m "Merge branch 'next' into v2-dev"
 ```
 
-Write the date out when each command runs in its own shell, because `$day` is lost between them. When a step is skipped, merge the `origin/` branch instead of the sync branch. Run `pnpm install --frozen-lockfile` after each switch, since the branches have different dependencies. Finish one branch, gates included,
-before you start the next: a mistake on `next` would be merged into `v2-dev` too.
+- Run `pnpm install --frozen-lockfile` after the conflicts of each merge are resolved and before its gates, also when there were no conflicts: a clean merge can change `package.json` and `pnpm-lock.yaml` too.
+- When a step is skipped, it has no sync branch. Merge the `origin/` branch in the next step instead.
+- Finish one branch, gates included, before you start the next: a mistake on `next` would be merged into `v2-dev` too.
+- Write the date out when each command runs in its own shell, because `$day` is lost between them.
 
 ## 3. Resolve conflicts
 
 Read both sides before editing: `git diff <merge-base> <source> -- <file>` shows what the source branch changed. **The target wins on structure, the source wins on behavior.** Keep the target's version of the file and apply the source's change to it by hand.
 
-| File                                                                 | Rule                                                                                                                                                             |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Code the target moved or rewrote                                     | Find where it lives now (a mixin, a token map, `shared/lib/`) and apply the change there.                                                                        |
-| File the target deleted                                              | Stays deleted. Check that its replacement does not need the same fix.                                                                                            |
-| Docs: copy-edit on the source, new content on the target             | Keep the target's content and take the new wording for the lines both have.                                                                                      |
-| `version` fields, `CHANGELOG.md`, deleted changesets after a release | Take the source's: the release has happened. Exception: `next` or `v2-dev` already carries a higher version, which stays.                                        |
-| `bundlewatch` limits in `core/package.json`                          | Keep the target's. If the build no longer fits, raise them by as much as the source raised its own, and report it. Growth beyond that is for the user to decide. |
-| `skills/**`, `docs/lib/agent-skills/**/tokens.md`                    | Generated. Take the target's side, then run `pnpm run generate:agent-skills`.                                                                                    |
-| `pnpm-lock.yaml`                                                     | Take the target's, then run `pnpm install`.                                                                                                                      |
-| Anything on `v2-dev`                                                 | Also `.agents/agents/dev-sync.md`, sections 3 and 4, and `.agents/rules/v2.mdc` on that branch.                                                                  |
+| File                                                     | Rule                                                                                                                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code the target moved or rewrote                         | Find where it lives now (a mixin, a token map, `shared/lib/`) and apply the change there.                                                                        |
+| File the target deleted                                  | Stays deleted. Check that its replacement does not need the same fix.                                                                                            |
+| Docs: copy-edit on the source, new content on the target | Keep the target's content and take the new wording for the lines both have.                                                                                      |
+| `version` fields                                         | The higher version wins. After a release on the source that is usually the source's.                                                                             |
+| `CHANGELOG.md`                                           | Keep the entries of both sides, newest version first, whichever version won: `next` has prerelease entries that `dev` lacks, and the other way round.            |
+| Changesets the source deleted in a release               | Delete them, also when the target edited them: they are published. Changesets only the target has stay.                                                          |
+| `bundlewatch` limits in `core/package.json`              | Keep the target's. If the build no longer fits, raise them by as much as the source raised its own, and report it. Growth beyond that is for the user to decide. |
+| `skills/**`, `docs/lib/agent-skills/**/tokens.md`        | Generated. Take the target's side, then run `pnpm run generate:agent-skills`.                                                                                    |
+| `pnpm-lock.yaml`                                         | Take the target's, then run `pnpm install`.                                                                                                                      |
+| Anything on `v2-dev`                                     | Also `.agents/agents/dev-sync.md`, sections 3 and 4, and `.agents/rules/v2.mdc` on that branch.                                                                  |
 
 Add resolved files by name, after a search for leftover markers:
 
@@ -127,18 +141,23 @@ A failure that was already there is reported, not fixed.
 
 Report per branch: the merge commit, how many files had conflicts, the result of the gates, and every decision the user may want to reverse (raised limits, names, files left deleted). Then ask whether to push.
 
-After the yes, push in order and stop at the first rejection:
+After the yes, push in order and stop at the first rejection. Push only the branches merged in this run and leave out the line of every skipped step, because its sync branch does not exist:
 
 ```bash
 git fetch origin
-git push origin sync-dev-$day:dev &&
-  git push origin sync-next-$day:next &&
-  git push origin sync-v2-dev-$day:v2-dev
+git push origin sync-dev-$day:dev
+git push origin sync-next-$day:next
+git push origin sync-v2-dev-$day:v2-dev
 ```
 
-A push is rejected when the branch moved in the meantime. See what came in with `git log sync-dev-$day..origin/dev`, then merge `origin/dev` into the sync branch, carry it through the later sync branches, run the gates again and push. Never force.
+A push is rejected when that branch moved in the meantime. For the rejected `<branch>`:
 
-Afterwards confirm that each `origin/` branch points at its sync branch, and offer to delete the `sync-*` branches.
+1. `git fetch origin`, then see what came in with `git log sync-<branch>-$day..origin/<branch>`.
+2. Switch to `sync-<branch>-$day` and merge `origin/<branch>` into it.
+3. Merge the result into the later sync branches of this run, in order.
+4. Install and run the gates again on each branch that changed, then push. Never force.
+
+Afterwards confirm that each `origin/` branch points at its sync branch, and offer to remove the `sync-*` branches and the worktree.
 
 ## Checklist
 
