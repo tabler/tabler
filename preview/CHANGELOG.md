@@ -1,5 +1,13 @@
 # @tabler/preview
 
+## 1.8.4
+
+### Patch Changes
+
+- 9d944bf: Fixed the missing flag and payment icons on the Combobox page.
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+- ccfdcde: Fixed the look of a disabled radio option in `.nav-segmented` and the `NavSegmented` component not disabling its input.
+
 ## 1.8.3
 
 ### Patch Changes

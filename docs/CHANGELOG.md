@@ -1,5 +1,12 @@
 # @tabler/docs
 
+## 1.8.4
+
+### Patch Changes
+
+- e021632: Added a `/.well-known/search` endpoint to the docs, so AI agents can search every page and get the results as markdown.
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+
 ## 1.8.3
 
 ### Patch Changes
