@@ -78,7 +78,8 @@ export function mdxToProse(source: string): string {
       .replace(/^import\s.+?from\s+['"][^'"]+['"];?[ \t]*$/gm, '')
       // the html= template literal may contain `>`, so it goes before the attribute scan
       .replace(/<Example\b(?:[^>]*?html=\{`[\s\S]*?`\})?[^>]*?(?:\/>|>[\s\S]*?<\/Example>)/g, '')
-      .replace(/^<script\b[\s\S]*?(?:\/>|<\/script>)[ \t]*$/gm, '')
+      // an element with its content in set:html, in the docs always an inline script
+      .replace(/^<[a-z][^>\n]*\bset:html=\{`[\s\S]*?`\}\s*\/>[ \t]*$/gm, '')
       // html blocks are layout or demo markup, often with JSX expressions inside
       .replace(/^<([a-z][a-z0-9]*)\b[^\n]*\n[\s\S]*?^<\/\1>[ \t]*$/gm, '')
       // inline code is matched first and kept: `<Alert />` in a sentence is text, not a component
