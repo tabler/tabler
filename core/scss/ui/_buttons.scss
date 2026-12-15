@@ -93,7 +93,9 @@ $btn-tokens: defaults(
     }
   }
 
-  .btn-check + &:hover {
+  // Not for a checked one: this would outrank `.btn-check:checked + .btn` and
+  // the button would lose its checked look under the pointer.
+  .btn-check:not(:checked) + &:hover {
     color: var(--btn-hover-color);
     background-color: var(--btn-hover-bg);
     border-color: var(--btn-hover-border-color);
@@ -265,7 +267,8 @@ $btn-tokens: defaults(
   background: transparent;
   box-shadow: none;
 
-  &::after {
+  // Not while loading: `.btn-loading` draws its spinner in `::after`.
+  &:not(.btn-loading)::after {
     content: none;
   }
 

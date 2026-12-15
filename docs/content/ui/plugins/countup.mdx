@@ -18,7 +18,7 @@ Write the final number as the text of the element and add `data-countup`. Tabler
 
 ## Installation
 
-Countup is part of `tabler.js` and has no dependency, so there is nothing extra to install or load.
+Countup is part of `tabler.js` and has no dependency, so there's nothing extra to install or load.
 
 ## Usage
 
@@ -48,7 +48,7 @@ Pass options as JSON in the same attribute. Every option below works this way.
 
 ### Starting value
 
-`startVal` sets the starting value; the default is zero. A start value above the final one makes the number count down instead of up.
+`startVal` sets the starting value. The default is zero. A start value above the final one makes the number count down instead of up.
 
 <Example
   centered
@@ -149,17 +149,17 @@ Set `"format": "time"` for a value written as hours and minutes. The number coun
 
 ## JavaScript
 
-Tabler ships a `CountUp` component that works like the Bootstrap components: it is created once per element and stored on it. On page load Tabler creates one for every element with `data-countup`. This is the code that runs:
+Tabler ships a `CountUp` component that works like the Bootstrap components. It's created once per element and stored on it. On page load Tabler creates one for every element with `data-countup`. This is the code that runs:
 
 <CodeDocs name="countup-init" file="core/js/src/countup.ts" />
 
-Create the component yourself for an element added later. Options go in the `data-countup` attribute, in the config object, or both; the object wins.
+Create the component yourself for an element added later. Options go in the `data-countup` attribute, in the config object, or both. The object wins.
 
 ```js
 const countup = new tabler.CountUp(document.getElementById('total'), { duration: 4 });
 ```
 
-For any format the options cannot express, pass a `formatter` function. It gets the current number on every frame and returns the text to show:
+For any format the options can't express, pass a `formatter` function. It gets the current number on every frame and returns the text to show:
 
 ```js
 new tabler.CountUp(document.getElementById('size'), {
@@ -209,7 +209,7 @@ document.getElementById('total').addEventListener('complete.bs.countup', () => {
 
 ## Accessibility
 
-- Write the final number in the HTML, as the examples do. That is what a search engine indexes, what shows without JavaScript, and what a screen reader reads if it reaches the element before the animation starts.
+- Write the final number in the HTML, as the examples do. That's what a search engine indexes, what shows without JavaScript, and what a screen reader reads if it reaches the element before the animation starts.
 - Never put a countup inside an `aria-live` region. The text changes on every frame, so a live region would announce dozens of intermediate numbers.
 - The number on its own says nothing. Give it a visible label next to it, or an `aria-label` on the block that holds both.
-- Users who asked for reduced motion get the final number at once: the countup checks `prefers-reduced-motion` and skips the animation for them.
+- Users who asked for reduced motion get the final number at once. The countup checks `prefers-reduced-motion` and skips the animation for them.

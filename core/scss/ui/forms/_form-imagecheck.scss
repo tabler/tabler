@@ -10,6 +10,11 @@
   cursor: pointer;
 }
 
+.form-imagecheck:has(.form-imagecheck-input:disabled) {
+  pointer-events: none;
+  opacity: $form-check-input-disabled-opacity;
+}
+
 .form-imagecheck-input {
   position: absolute;
   z-index: -1;
@@ -25,7 +30,7 @@
   border: var(--border-width) var(--border-style) var(--border-color);
   @include border-radius(var(--form-imagecheck-radius));
 
-  .form-imagecheck-input:focus ~ & {
+  .form-imagecheck-input:focus-visible ~ & {
     border-color: var(--primary);
     @include focus-ring(true);
   }
@@ -87,7 +92,7 @@
   }
 
   .form-imagecheck:hover &,
-  .form-imagecheck-input:focus ~ .form-imagecheck-figure &,
+  .form-imagecheck-input:focus-visible ~ .form-imagecheck-figure &,
   .form-imagecheck-input:checked ~ .form-imagecheck-figure & {
     opacity: 1;
   }
@@ -105,7 +110,7 @@
   @include transition(color $transition-time);
 
   .form-imagecheck:hover &,
-  .form-imagecheck-input:focus ~ .form-imagecheck-figure &,
+  .form-imagecheck-input:focus-visible ~ .form-imagecheck-figure &,
   .form-imagecheck-input:checked ~ .form-imagecheck-figure & {
     color: var(--body-color);
   }

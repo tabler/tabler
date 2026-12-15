@@ -61,15 +61,7 @@ const toggleScript = `<!-- BEGIN INPUT GROUP PASSWORD TOGGLE -->
   {appendButtons.length > 0 && <span class="input-group-text gap-2">
     {appendButtons.map(({ icon, description, pressed }) => {
       const isPasswordToggle = icon === 'eye' && type === 'password' && id
-      return <button
-        type="button"
-        class="link-secondary input-group-link border-0 bg-transparent p-0"
-        title={description}
-        aria-label={description}
-        aria-pressed={isPasswordToggle || pressed !== undefined ? ((pressed ?? false) ? 'true' : 'false') : undefined}
-        data-bs-toggle="tooltip"
-        data-password-toggle={isPasswordToggle ? id : undefined}
-      >
+      return <button type="button" class="link-secondary input-group-link" title={description} aria-label={description} aria-pressed={isPasswordToggle || pressed !== undefined ? ((pressed ?? false) ? 'true' : 'false') : undefined} data-bs-toggle="tooltip" data-password-toggle={isPasswordToggle ? id : undefined}>
         {isPasswordToggle ? (
           <Fragment>
             <Icon name="eye" class="icon-toggle-show" />

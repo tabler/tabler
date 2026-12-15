@@ -1,5 +1,45 @@
 # @tabler/core
 
+## 1.8.3
+
+### Patch Changes
+
+- cb61c28: Fixed the doubled shadow under `.btn-group` and `.btn-group-vertical`, drawn by the group and again by each of its buttons.
+- f41af1f: Added `.card-print-keep` to keep a single card on one page when printed.
+- a41d3c3: Fixed the pale border and the dark mode text color of `.alert-important`.
+- 9298f05: Fixed low contrast of `.alert-description` and table header labels, including `.table-sort`, in the light theme.
+- 4d82923: Fixed the `a.badge-outline` background, the active `.carousel-indicators-thumb` opacity and the `.card-cover` overlay hiding its text.
+- a41d3c3: Fixed the missing spinner on `.btn-action.btn-loading`.
+- 4d82923: Fixed the disabled `.btn-outline.btn-{color}`, hover on a checked `.btn-check` button, and focus shadow of `.btn-action` and `.btn-floating`.
+- 383ab81: Fixed a blank first page when printing a `.card` taller than one page, such as the invoice.
+- 74b4fdb: Fixed a dropdown menu placed without Popper (`data-bs-popper="static"`) touching its toggle: `$dropdown-spacer` is now 2px.
+- a41d3c3: Fixed the floating sidebar gap of the two-row navbar and the empty sidebar space and `.theme-dark` colors in print.
+- 4d82923: Fixed the fluid layout stretching `.container-tight`, `.container-narrow` and `.container-slim` to full width.
+- a41d3c3: Fixed the disabled state of `.form-selectgroup`, `.form-colorinput` and `.form-imagecheck`, and the validation border of `.form-switch`.
+- a41d3c3: Fixed the uneven gap in `.hr-text`, the corner of `.ribbon-bookmark.ribbon-start` and the counter color in `.steps-*-lt`.
+- a41d3c3: Fixed the hidden focus ring of `.btn-close` and of buttons in `.btn-group`, and `.list-group-item-actions` hidden on keyboard focus.
+- 4d82923: Fixed `a:hover` overriding the text color of `a.card`, `a.badge` and other single-class links.
+- 4d82923: Fixed the font size shrinking in nested components with `data-bs-theme-font="monospace"`.
+- 4d82923: Fixed keyboard access and the focus ring of the radio variant of `.nav-segmented`.
+- 4d82923: Fixed unreadable navbar text in the `primary` navbar theme when the primary color is light.
+- 4d82923: Fixed the missing keyboard focus ring on `.navbar-toggler`.
+- 4d82923: Fixed the validation icon over `.number-input` in dark mode and the `.dz-drag-hover` state of Dropzone.
+- a41d3c3: Fixed `.page-prev` and `.page-next` overflowing the pagination by the width of the gap.
+- a41d3c3: Fixed `.bg-pattern-zigzag` removing the background color of its element.
+- a41d3c3: Fixed the missing ellipsis on long text in `.progressbg-text`.
+- a41d3c3: Fixed `.progress-bar-indeterminate` under reduced motion and the noUiSlider handle offset in RTL.
+- 0ea89d1: Fixed anchor links to rows in tables with a `.sticky-top` header, so the header no longer covers the target row.
+- beab521: Fixed body rows showing through a `.sticky-top` table header.
+- a41d3c3: Fixed `.switch-icon-loading` showing an icon under the spinner in the flip and scale variants.
+- a41d3c3: Fixed `.text-{color}` utilities inheriting `--tblr-text-opacity` from a parent with `.text-opacity-*`.
+- 2da3370: Fixed `.nav-link` keeping its hover background after a click, and set the active `.nav-underline` link to `--primary`.
+- 1a96bb8: Fixed the active `.nav-tabs` link drawing a bottom border, so the tab opens into the content below, also inside a `.card`.
+- 6929ab7: Fixed the thumb of a disabled `.form-range` showing almost black instead of a light grey.
+- 2515626: Fixed native Dropzone styles affecting file inputs and other elements that share its class names outside the component.
+- d3fc3aa: Fixed the gap before the feedback icon of a validated `.form-select`, and sized the icon with `$form-select-feedback-icon-size`.
+- dde3b41: Fixed `.table-sort` not filling its header cell, and its icon being cropped with a custom `--tblr-table-sort-icon-size`.
+- dec04c4: Updated bundled `jsvectormap` to v1.7.1, `maplibre-gl` to v6.22.0, `signature_pad` to v5.1.9 and `vanilla-calendar-pro` to v3.4.3.
+
 ## 1.8.2
 
 ### Patch Changes

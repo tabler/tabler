@@ -53,7 +53,7 @@ label.form-check {
     &::after {
       margin-inline-start: var(--form-check-label-required-gap);
       color: var(--danger-text);
-      content: '*';
+      content: '*' / '';
     }
   }
 }
@@ -67,10 +67,32 @@ label.form-check {
   color: var(--secondary);
 }
 
+// Small check, radio or switch, sized like the small fields and buttons. The
+// box is centered on the first line of the label, so a wrapped label lines up too.
+.form-check-sm {
+  --form-check-min-height: #{$form-check-sm-line-height};
+  --form-check-padding-start: #{$form-check-sm-padding-start};
+  --form-check-margin-bottom: #{$form-check-sm-margin-bottom};
+  --form-switch-width: #{$form-switch-sm-width};
+  --form-switch-height: #{$form-switch-sm-height};
+  font-size: #{$form-check-sm-font-size};
+  line-height: #{$form-check-sm-line-height};
+
+  .form-check-input {
+    --form-check-input-width: #{$form-check-sm-input-width};
+    margin-top: calc((var(--form-check-min-height) - var(--form-check-input-width)) / 2);
+  }
+
+  &.form-switch .form-check-input {
+    margin-top: calc((var(--form-check-min-height) - var(--form-switch-height)) / 2);
+  }
+}
+
 .form-check-single {
   margin: 0;
 
-  .form-check-input {
+  .form-check-input,
+  &.form-check-sm .form-check-input {
     margin: 0;
   }
 }

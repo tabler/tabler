@@ -225,6 +225,9 @@ $card-tokens: defaults(
   position: relative;
   padding: var(--card-spacer-y) var(--card-spacer-x);
   background: var(--gray-600) no-repeat center/cover;
+  // With the negative `z-index` below, the overlay stays above the cover's
+  // image and under its content.
+  isolation: isolate;
 
   &::before {
     position: absolute;
@@ -232,6 +235,7 @@ $card-tokens: defaults(
     inset-inline-end: 0;
     top: 0;
     bottom: 0;
+    z-index: -1;
     content: '';
     background: color-transparent(var(--dark), 0.48);
   }

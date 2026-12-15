@@ -1,12 +1,12 @@
 {
   "name": "@tabler/core",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "Premium and Open Source dashboard template with responsive and high quality UI.",
   "homepage": "https://tabler.io",
   "type": "module",
   "scripts": {
     "dev": "pnpm run watch",
-    "dev:prepare": "pnpm run clean && pnpm run copy && concurrently \"pnpm run css:dev\" \"pnpm run js:build\"",
+    "dev:prepare": "pnpm run clean && concurrently \"pnpm run css:dev\" \"pnpm run js:build\" \"pnpm run copy:libs\" && pnpm run copy:img",
     "build": "pnpm run clean && pnpm run build:assets && pnpm run copy",
     "build:assets": "concurrently \"pnpm run css\" \"pnpm run js\"",
     "clean": "shx rm -rf dist",
@@ -120,19 +120,19 @@
     "files": [
       {
         "path": "./dist/css/tabler.css",
-        "maxSize": "100.5 kB"
+        "maxSize": "101.5 kB"
       },
       {
         "path": "./dist/css/tabler.min.css",
-        "maxSize": "94 kB"
+        "maxSize": "95 kB"
       },
       {
         "path": "./dist/css/tabler.rtl.css",
-        "maxSize": "100.5 kB"
+        "maxSize": "101.5 kB"
       },
       {
         "path": "./dist/css/tabler.rtl.min.css",
-        "maxSize": "94 kB"
+        "maxSize": "95 kB"
       },
       {
         "path": "./dist/css/tabler-flags.css",

@@ -9,10 +9,13 @@
 // Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix]
 // (cwd = the package)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
-import { buildStylesheet, isEntry, type StylesheetOutput } from './stylesheet-pipeline'
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import { buildStylesheet, isEntry, type Stylesheet, type StylesheetOutput } from './stylesheet-pipeline'
 
-const args = process.argv.slice(2)
+// A worker gets the arguments of the process that started it (see main()).
+const args: string[] = isMainThread ? process.argv.slice(2) : workerData.args
 const flags = args.filter((arg) => arg.startsWith('--'))
 const [scssDir, outDir] = args.filter((arg) => !arg.startsWith('--'))
 if (!scssDir || !outDir) {
@@ -20,46 +23,96 @@ if (!scssDir || !outDir) {
   process.exit(1)
 }
 
+// The whole pipeline for one entry, in memory.
+function build(entry: string): Promise<Stylesheet> {
+  return buildStylesheet(join(scssDir, entry), {
+    outDir,
+    rtl: flags.includes('--rtl'),
+    minify: flags.includes('--minify'),
+    banner: flags.includes('--banner'),
+    prefix: !flags.includes('--no-prefix'),
+  })
+}
+
+// One thread per entry (at most one per core): sass and cssnano are
+// synchronous, so entries built in one thread simply queue up behind the
+// largest stylesheet. Workers inherit tsx's loader through execArgv.
+function buildAll(entries: string[]): Promise<Stylesheet[]> {
+  if (entries.length < 2) return Promise.all(entries.map(build))
+  const results: Stylesheet[] = []
+  let next = 0
+  const run = (): Promise<void> =>
+    new Promise((resolve, reject) => {
+      const worker = new Worker(__filename, { workerData: { args } })
+      const assign = () => {
+        if (next < entries.length) worker.postMessage(next++)
+        else void worker.terminate().then(() => resolve())
+      }
+      worker.on('message', ({ index, built }: { index: number; built: Stylesheet }) => {
+        results[index] = built
+        assign()
+      })
+      worker.on('error', reject)
+      assign()
+    })
+  return Promise.all(Array.from({ length: Math.min(entries.length, availableParallelism()) }, run)).then(() => results)
+}
+
 // Skipping identical content keeps file watchers quiet for outputs a given scss
 // edit did not actually change (the dev servers full-reload on these writes).
-// Another build may also be copying the file right now (docs copies preview's
-// tmp-assets while the preview build re-runs this script).
-function write(file: string, content: string) {
+// Another process may also be copying the file right now (docs copies
+// preview's tmp-assets, which a css watcher may be rebuilding).
+function write(file: string, content: string): void {
   if (existsSync(file) && readFileSync(file, 'utf8') === content) return
   writeFileSync(file, content)
   console.log(`build-css: ${file}`)
 }
 
-// Wrapped in a function because tsx compiles root-level .ts as CJS, where
-// top-level await is unavailable.
-async function main() {
-  const entries = readdirSync(scssDir).filter(isEntry)
-  mkdirSync(outDir, { recursive: true })
-
-  // All compile work is done before the first write: compiles take seconds
-  // while writes take milliseconds, so watchers see one tight burst instead of
-  // writes spread across the whole build (which would need a long reload
-  // debounce).
-  const outputs: StylesheetOutput[] = []
-  for (const entry of entries) {
-    const { ltr, rtl, min, rtlMin, warnings } = await buildStylesheet(join(scssDir, entry), {
-      outDir,
-      rtl: flags.includes('--rtl'),
-      minify: flags.includes('--minify'),
-      banner: flags.includes('--banner'),
-      prefix: !flags.includes('--no-prefix'),
-    })
-    for (const warning of warnings) console.warn(`build-css: ${warning}`)
-    outputs.push(...[ltr, rtl, min, rtlMin].filter((output) => output !== undefined))
-  }
-
-  for (const { file, css, map } of outputs) {
-    write(file, css)
-    write(`${file}.map`, map)
+function writeAll(outputs: (StylesheetOutput | undefined)[]): void {
+  for (const output of outputs) {
+    if (!output) continue
+    write(output.file, output.css)
+    write(`${output.file}.map`, output.map)
   }
 }
 
-main().catch((error) => {
-  console.error(error)
-  process.exit(1)
-})
+function listEntries(): string[] {
+  return readdirSync(scssDir).filter(isEntry)
+}
+
+// Wrapped in a function because tsx compiles root-level .ts as CJS, where
+// top-level await is unavailable.
+async function main() {
+  const entries = listEntries()
+  mkdirSync(outDir, { recursive: true })
+
+  // All compile work is done before the first write: compiles take seconds while
+  // writes take milliseconds, so watchers see one tight burst instead of writes
+  // spread across the whole build (which would need a long reload debounce).
+  const built = await buildAll(entries)
+  for (const { warnings } of built) for (const warning of warnings) console.warn(`build-css: ${warning}`)
+  writeAll(built.flatMap(({ ltr, rtl }) => [ltr, rtl]))
+  writeAll(built.flatMap(({ min, rtlMin }) => [min, rtlMin]))
+}
+
+if (isMainThread) {
+  main().catch((error) => {
+    console.error(error)
+    process.exit(1)
+  })
+} else {
+  const entries = listEntries()
+  parentPort?.on('message', (index: number) => {
+    const entry = entries[index]
+    if (entry === undefined) throw new Error(`build-css: no entry ${index}`)
+    build(entry).then(
+      (built) => parentPort?.postMessage({ index, built }),
+      (error) => {
+        // Rethrown outside the promise, so the worker dies and main() rejects.
+        setImmediate(() => {
+          throw error
+        })
+      },
+    )
+  })
+}
