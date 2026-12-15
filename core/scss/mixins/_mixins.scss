@@ -51,6 +51,9 @@
     background: transparent;
   }
 
+  // Only for browsers without `scrollbar-color`, such as Safari 17. The others ignore
+  // these pseudo-elements and keep one color. A `:hover` rule for `scrollbar-color`
+  // would react to the whole element, so the page scrollbar would almost always use it.
   #{$selector}:hover::-webkit-scrollbar-thumb {
     box-shadow: inset 0 0 0 1rem color-transparent(var(--scrollbar-color, var(--body-color)), var(--scrollbar-hover-opacity, 40%));
   }
