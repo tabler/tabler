@@ -26,6 +26,7 @@ Run every item. Record PASS, WARN or FAIL with one line of evidence each. Indepe
 ### 1. Branch and tree
 
 - `git status -sb` on `dev`: clean, not behind `origin/dev`. Uncommitted work that belongs to the release is a FAIL (the workflow publishes what is on `dev`).
+- `pnpm run release:check`: FAIL when `main` has commits that `dev` lacks or when merging `dev` into `main` has conflicts. The fix is to merge `main` into `dev` and push.
 - `git rev-list --count origin/changeset-release/dev..origin/dev` must be 0; otherwise the bot has not rebased yet (WARN, wait for it).
 
 ### 2. Version PR and CI
