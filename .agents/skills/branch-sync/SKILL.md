@@ -112,7 +112,7 @@ pnpm run bundlewatch
 pnpm run check:html preview/dist docs/dist --quiet
 ```
 
-On `next` also run `pnpm run check:compat`; `v2-dev` removed it on purpose. For the `check:markup-classes` arguments see `.github/workflows/html-checks.yml`. A step that only brings docs into `dev` needs `pnpm run check`.
+`test:build` exists only on `next` and `v2-dev`, not on `dev`. On `next` also run `pnpm run check:compat`; `v2-dev` removed it on purpose. For the `check:markup-classes` arguments see `.github/workflows/html-checks.yml`. A step that only brings docs into `dev` needs `pnpm run check`.
 
 Fix what the merge broke and make it part of the merge commit. For any other failure, check whether the branch had it before:
 
