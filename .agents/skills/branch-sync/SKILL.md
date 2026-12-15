@@ -89,10 +89,10 @@ git grep -nE '^(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|) '
 
 ## 4. Breaks git does not report
 
-Code that merged cleanly can still use something the target no longer has. Look at the files the source added:
+Code that merged cleanly can still use something the target no longer has. On every step, before the merge commit, look at the files the source added:
 
 ```bash
-git diff --name-only --diff-filter=A origin/v2-dev
+git diff --name-only --diff-filter=A HEAD...MERGE_HEAD
 ```
 
 - On `v2-dev` there is no `window.tabler` global. A new page or component that calls `tabler.Carousel` has to import the class in a module script: see `preview/pages/confetti.astro` there.
