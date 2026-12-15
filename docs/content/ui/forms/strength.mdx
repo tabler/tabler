@@ -116,7 +116,9 @@ Tabler ships a `Strength` component that works like the Bootstrap components. It
 Create the component yourself for a form added later, or to pass options the attributes can't carry:
 
 ```js
-const meter = tabler.Strength.getOrCreateInstance(document.getElementById('meter'), {
+import { Strength } from '@tabler/core';
+
+const meter = Strength.getOrCreateInstance(document.getElementById('meter'), {
   input: '#password-new',
   scorer: (password) => zxcvbn(password).score * 2,
 });

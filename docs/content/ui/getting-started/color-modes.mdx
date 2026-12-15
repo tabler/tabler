@@ -96,11 +96,13 @@ https://example.com/?theme=dark&theme-primary=azure&navbar-position=vertical&lay
 
 ### Switching the color mode from JavaScript
 
-`tabler.js` exposes two functions for the color mode:
+`tabler.js` exports two functions for the color mode:
 
 ```js
-tabler.setTheme('dark') // 'light', 'dark' or 'auto'
-tabler.getTheme() // the chosen mode, for example 'auto'
+import { setTheme, getTheme } from '@tabler/core'
+
+setTheme('dark') // 'light', 'dark' or 'auto'
+getTheme() // the chosen mode, for example 'auto'
 ```
 
 `setTheme()` changes `data-bs-theme` on `<html>` at once and saves the choice to `localStorage`. The page does not reload, so the scroll position stays. `getTheme()` returns the choice, not the mode on screen: for `auto`, read `data-bs-theme` on `<html>` to know which mode is applied.

@@ -731,10 +731,12 @@ On page load Tabler creates a `CardFullscreen` component for every element with 
 
 <CodeDocs name="card-fullscreen-init" file="core/js/src/card-fullscreen.ts" />
 
-For a card added later, call `tabler.init(element)`, or create the component yourself:
+For a card added later, call [`init(element)`](/ui/getting-started/installation#markup-added-after-page-load), or create the component yourself:
 
 ```js
-const fullscreen = tabler.CardFullscreen.getOrCreateInstance(document.getElementById('revenue-fullscreen'));
+import { CardFullscreen } from '@tabler/core';
+
+const fullscreen = CardFullscreen.getOrCreateInstance(document.getElementById('revenue-fullscreen'));
 await fullscreen.show();
 ```
 
