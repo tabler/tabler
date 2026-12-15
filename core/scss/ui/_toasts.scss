@@ -24,6 +24,7 @@
 
 @each $state, $value in $theme-colors {
   .toast-#{$state} {
-    --toast-color: var(--#{$state});
+    // The `-text` shade: the plain color is too faint as text, most of all in dark mode
+    --toast-color: var(--#{$state}-text);
   }
 }

@@ -94,7 +94,7 @@
 
 .list-group-item-description,
 .list-group-item-meta {
-  color: var(--secondary);
+  color: var(--secondary-color);
 }
 
 // Nested items: a block of indented items under a parent item, usually a
@@ -144,8 +144,9 @@
 
 .list-group-hoverable {
   .list-group-item {
+    // :focus-visible, not :focus: a clicked item keeps focus, and the background would stay
     &:active,
-    &:focus,
+    &:focus-visible,
     &:hover {
       background-color: var(--hover-bg);
     }
@@ -202,7 +203,8 @@
 .list-inline-dots {
   .list-inline-item + .list-inline-item::before {
     margin-inline-end: $list-inline-padding;
-    content: ' · ';
+    // The empty alternative text keeps screen readers from reading the dot
+    content: ' · ' / '';
   }
 }
 

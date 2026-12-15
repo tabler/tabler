@@ -106,7 +106,9 @@ Select group
   border-color: #{$active-border-color};
 }
 
-.form-selectgroup-input:focus + .form-selectgroup-label {
+// :focus-visible, not :focus: after a click the ring and the color would stay,
+// and an option that was just cleared would still look selected.
+.form-selectgroup-input:focus-visible + .form-selectgroup-label {
   z-index: 2;
   color: var(--primary-text);
   border-color: var(--primary);

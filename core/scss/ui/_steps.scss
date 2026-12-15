@@ -28,11 +28,13 @@
 @each $name, $color in $extra-colors {
   .steps-#{$name} {
     --steps-color: var(--#{$name});
+    // White or black, whichever is readable on the color: white is too faint on yellow
+    --steps-dot-color: var(--#{$name}-fg);
 
     &-lt {
       --steps-color: var(--#{$name}-lt);
       // The number of `.steps-counter` is white otherwise, on a light dot.
-      --steps-dot-color: var(--#{$name});
+      --steps-dot-color: var(--#{$name}-text);
     }
   }
 }
