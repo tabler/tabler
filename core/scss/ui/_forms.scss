@@ -155,8 +155,24 @@ fieldset:empty {
   }
 }
 
+// The link is a target of at least 24px (WCAG 2.5.8), also around a smaller icon.
+// The negative margin keeps that height from making the group taller.
 .input-group-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  margin-block: -0.25rem;
   font-size: $h5-font-size;
+
+  // Drop the user agent's button look, at the specificity of a single class so
+  // utilities and `.btn` still win.
+  &:where(button:not(.btn)) {
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
 }
 
 .input-group-flat {
