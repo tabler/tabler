@@ -77,7 +77,7 @@ const tabs = [
   <div class="col-lg-6">
     <Card>
       <CardBody>
-        <Carousel id="product-gallery" class="carousel-fade" data-bs-ride="false" aria-roledescription="carousel" aria-label={`Photos of ${product.name}`}>
+        <Carousel id="product-gallery" class="carousel-fade" interval={false} aria-roledescription="carousel" aria-label={`Photos of ${product.name}`}>
           <div slot="controls" class="carousel-indicators carousel-indicators-thumb">
             {gallery.map((image, index) => (
               <button type="button" data-bs-target="#product-gallery" data-bs-slide-to={index} class:list={['ratio ratio-1x1', index === 0 && 'active']} style={`background-image: url(${image.src})`} aria-label={`Photo ${index + 1}`} aria-current={index === 0 ? 'true' : undefined} />
@@ -113,7 +113,7 @@ const tabs = [
             </>
           )}
         </div>
-        <div class="text-secondary mt-1">Tax included. Shipping is calculated at checkout.</div>
+        <div class="text-secondary mt-1">Tax and shipping are calculated at checkout.</div>
 
         <p class="mt-3 mb-0">A hand-finished silk bow tie with a polka dot pattern. It comes pre-tied, with a hook that adjusts to any collar.</p>
       </CardBody>
