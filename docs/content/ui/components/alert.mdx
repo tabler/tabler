@@ -307,7 +307,9 @@ You can use any [base color](/ui/base/colors), not only the four default alert c
 Tabler closes an alert when a `data-bs-dismiss="alert"` button inside it is clicked. To close one from your own code, call `close()`. It returns a Promise that resolves after the fade ends and the alert is removed from the page, right after `closed.bs.alert` fires:
 
 ```js
-const alert = tabler.Alert.getOrCreateInstance(el);
+import { Alert } from '@tabler/core';
+
+const alert = Alert.getOrCreateInstance(el);
 await alert.close();
 document.getElementById('next-step')?.focus();
 ```

@@ -26,7 +26,7 @@ Plain HTML, from the CDN:
 <script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.3/dist/js/tabler.min.js"></script>
 ```
 
-Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the same files:
+Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the CSS file and the package itself:
 
 ```shell
 npm install @tabler/core
@@ -34,7 +34,7 @@ npm install @tabler/core
 
 ```js
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
 Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`. Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `https://docs.tabler.io/ui/getting-started/frameworks`.

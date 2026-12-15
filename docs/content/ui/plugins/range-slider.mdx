@@ -114,9 +114,11 @@ Set `data-bs-output` to a selector, and the plugin writes the current value into
 For other formats, pass a `format` function when you create the slider from JavaScript:
 
 ```javascript
+import { RangeSlider } from '@tabler/core'
+
 const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 
-tabler.RangeSlider.getOrCreateInstance(document.querySelector('#price'), {
+RangeSlider.getOrCreateInstance(document.querySelector('#price'), {
   format: (value) => formatter.format(value),
 })
 ```
@@ -155,8 +157,10 @@ Tabler creates a `RangeSlider` for every element matching `[data-bs-toggle="rang
 Create one manually, or get an existing instance:
 
 ```javascript
+import { RangeSlider } from '@tabler/core'
+
 const el = document.querySelector('#price')
-const slider = tabler.RangeSlider.getOrCreateInstance(el, { tooltip: true })
+const slider = RangeSlider.getOrCreateInstance(el, { tooltip: true })
 ```
 
 The inputs fire the usual `input` and `change` events. On top of that, `update.bs.rangeSlider` fires on the element the plugin was created on whenever a value changes, with a number for one handle or an array for several:
