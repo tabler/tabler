@@ -9,7 +9,7 @@ export interface SearchPage {
   description: string
   /** page url on the docs site, e.g. `/ui/components/button` */
   url: string
-  /** words that describe the page but are not in its prose, e.g. class names */
+  /** text that describes the page but is not in its body, e.g. the summary and class names */
   keywords: string
   /** prose of the page as markdown, see `mdxToProse` */
   body: string

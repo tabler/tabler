@@ -26,10 +26,13 @@ const loadIndex = () =>
         title: data.title,
         description: data.description,
         url: docsUrlFromId(id),
-        keywords: Object.values(data.classnames ?? {})
-          .flat()
-          .map((row) => `${row.class} ${row.desc}`)
-          .join(' '),
+        // the summary is the lead of the page and is not part of its body
+        keywords: [
+          data.summary,
+          ...Object.values(data.classnames ?? {})
+            .flat()
+            .map((row) => `${row.class} ${row.desc}`),
+        ].join(' '),
         body: resolveProseExpressions(mdxToProse(body ?? '')),
       })),
     ),
