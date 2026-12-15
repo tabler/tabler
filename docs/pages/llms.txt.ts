@@ -7,6 +7,7 @@ import { getCollection } from 'astro:content'
 import docs from '@data/docs.json'
 import { site } from '@shared/lib/site'
 import { docsUrlFromId } from '@lib/docs-pages'
+import { agentSearch } from '@lib/agent-search'
 import { baseUrl } from '@lib/llms'
 import { markdownUrlFromDocsUrl } from '@lib/markdown-url'
 
@@ -86,6 +87,8 @@ export const GET: APIRoute = async () => {
 Tabler is a free and open source dashboard UI kit built on Bootstrap. This file indexes the documentation at ${site.docsUrl}.
 
 Every page is available as markdown by appending \`.md\` to its url, for example \`${site.docsUrl}/ui/components/button.md\`. Those files contain the same prose as the html page plus the markup of every example, as fenced code blocks. The whole documentation concatenated into one file is available at \`${site.docsUrl}/llms-full.txt\`.
+
+To search the documentation, request \`${agentSearch.endpoint}\`. It returns the best matching pages and sections as markdown.
 
 The markup is taken from the rendered pages, so every example is plain html — the same markup the copy button on the page gives you.
 
