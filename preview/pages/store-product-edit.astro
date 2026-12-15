@@ -80,7 +80,7 @@ const channels = [
               <CardTitle>Photos</CardTitle>
             </CardHeader>
             <CardBody>
-              <Dropzone id="product-photos" name="photos" multiple accept="image/*" title="Drop photos here or click to upload" description="JPG or PNG, up to 5 MB each. The first photo is the cover.">
+              <Dropzone id="product-photos" name="photos" multiple accept="image/jpeg,image/png" maxSize={5 * 1024 * 1024} title="Drop photos here or click to upload" description="JPG or PNG, up to 5 MB each. The first photo is the cover.">
                 {photos.map((photo) => (
                   <DropzoneItem title={photo.title} description={photo.description} status="success" removeLabel={`Remove ${photo.title}`} />
                 ))}

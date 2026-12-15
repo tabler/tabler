@@ -1,5 +1,6 @@
 ---
 // The product page body, shared by the preview page and its screenshot page.
+import CaptureScript from '@shared/components/CaptureScript.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -100,7 +101,7 @@ const tabs = [
             ))}
           </span>
           <span class="fw-medium">{product.rating.toFixed(1)}</span>
-          <a href="#product-reviews" class="text-secondary">{product.reviews} reviews</a>
+          <a href="#product-reviews" id="product-reviews-link" class="text-secondary">{product.reviews} reviews</a>
         </div>
 
         <div class="d-flex align-items-baseline gap-2 mt-3">
@@ -255,3 +256,19 @@ const tabs = [
     <ProductCard product={item} href="./product.html" />
   </div>)}
 </div>
+
+<CaptureScript>
+  <!-- BEGIN PRODUCT REVIEWS LINK -->
+  <script is:inline>
+    function initProductReviewsLink() {
+      const link = document.getElementById('product-reviews-link')
+      const tab = document.getElementById('product-tab-reviews-link')
+
+      // The link scrolls to the card by itself; the reviews are in a tab that is closed at first.
+      link?.addEventListener('click', () => tabler.Tab.getOrCreateInstance(tab).show())
+    }
+
+    document.readyState !== 'loading' ? initProductReviewsLink() : document.addEventListener('DOMContentLoaded', initProductReviewsLink, { once: true })
+  </script>
+  <!-- END PRODUCT REVIEWS LINK -->
+</CaptureScript>

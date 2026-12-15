@@ -10,7 +10,7 @@ const { id, content = 'Hello, <b>Tabler</b>!' } = Astro.props
 const selector = `#hugerte-${id}`
 ---
 
-<textarea id={`hugerte-${id}`} set:html={content} />
+<textarea id={`hugerte-${id}`}>{content}</textarea>
 <CaptureScript>
   <!-- BEGIN WYSIWYG -->
   <script is:inline define:vars={{ selector }}>
