@@ -1,5 +1,6 @@
 ---
 title: Page layouts
+icon: layout-2
 summary: Page layouts with a top navbar or a sidebar, a footer, a folded sidebar and the layout options you set on the html element.
 description: Combine containers, navigation and page structure into a complete dashboard layout, step by step.
 related: [/ui/layout/page-headers, /ui/layout/navbars]
@@ -248,11 +249,11 @@ Group related menu items with a label. Add a `nav-section-title` list item befor
 </ul>
 ```
 
-The label is aligned with the item text and muted, so it does not compete with the links. In the folded sidebar, the label text is replaced with a short separator line centered in the gap between the groups, and the label keeps its height, so the menu does not shift when the sidebar folds. Section labels render only in vertical navbars - a horizontal navbar hides them.
+The label is aligned with the item text and muted, so it doesn't compete with the links. In the folded sidebar, the label text is replaced with a short separator line centered in the gap between the groups. The label keeps its height, so the menu doesn't shift when the sidebar folds. Section labels render only in vertical navbars. A horizontal navbar hides them.
 
 ### Trailing entries
 
-A `.navbar-side` wrapper with its own `.navbar-nav` after the menu is the sidebar's trailing group: a Customize link, a help link, anything that belongs at the end rather than in the menu. It stacks like the menu and never grows, and when the menu is shorter than the sidebar it is pinned to the bottom of the scroll area. In a horizontal navbar the same class lays the group out as a row on the end side.
+A `.navbar-side` wrapper with its own `.navbar-nav` after the menu is the sidebar's trailing group: a Customize link, a help link, anything that belongs at the end rather than in the menu. It stacks like the menu and never grows, and when the menu is shorter than the sidebar it's pinned to the bottom of the scroll area. In a horizontal navbar the same class lays the group out as a row on the end side.
 
 ```html
 <nav class="collapse navbar-collapse" id="sidebar-menu">
@@ -300,7 +301,7 @@ The vertical sidebar has three zones: the brand at the top, the nav as its own s
 </aside>
 ```
 
-The nav scrolls independently, so the footer stays visible with long menus. In the folded sidebar, the name and role collapse like link titles. Below the navbar's breakpoint, the footer moves into the mobile top bar: only the avatar shows, and its menu drops down instead of up.
+The nav scrolls independently, so the footer stays visible with long menus. In the folded sidebar, the name and role collapse like link titles. Below the navbar's breakpoint, the footer moves into the mobile top bar. Only the avatar shows, and its menu drops down instead of up.
 
 ### Sidebar breakpoints
 
@@ -397,7 +398,7 @@ Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an
 
 Use a small, square logo in a folded sidebar. The brand area is only `4rem` wide, so a wide logo will be cropped.
 
-A folded rail does not scroll. If your menu has more items than the screen can fit, use the hover variant below or keep the sidebar expanded.
+A folded rail doesn't scroll. If your menu has more items than the screen can fit, use the hover variant below or keep the sidebar expanded.
 
 ### Unfold on hover
 
@@ -409,7 +410,7 @@ Use `navbar-folded-hover` instead of `navbar-folded` to get a folded rail that u
 
 ### Pin button and saved state
 
-To let users fold and unfold the sidebar at runtime, add a button with `data-bs-toggle="sidebar-folded"` anywhere on the page. A good place is the brand area: the logo stays on the start side and the pin button sits on the end side. The button is visible only while the sidebar is expanded. Unpinning folds the sidebar to the hover variant, so hovering the rail expands it again and shows the pin button:
+To let users fold and unfold the sidebar at runtime, add a button with `data-bs-toggle="sidebar-folded"` anywhere on the page. A good place is the brand area. The logo stays on the start side and the pin button sits on the end side. The button is visible only while the sidebar is expanded. Unpinning folds the sidebar to the hover variant, so hovering the rail expands it again and shows the pin button:
 
 ```html
 <div class="navbar-brand">
@@ -428,9 +429,11 @@ To let users fold and unfold the sidebar at runtime, add a button with `data-bs-
 </div>
 ```
 
-Use a small, square logo mark in the brand area, so the logo does not jump when the sidebar folds and unfolds.
+Use a small, square logo mark in the brand area, so the logo doesn't jump when the sidebar folds and unfolds.
 
-The button toggles the `data-bs-sidebar="folded-hover"` attribute on the `<html>` element, which folds every vertical navbar on the page. Set `data-bs-sidebar="folded"` yourself for a static rail that does not expand on hover. The choice is saved to `localStorage` under the `tabler-sidebar` key. The `tabler-theme.js` script applies the saved state before the page renders, so there is no flash of the wrong layout on reload. You can also set the state with the `?sidebar=folded` URL parameter.
+The button toggles the `data-bs-sidebar="folded-hover"` attribute on the `<html>` element, which folds every vertical navbar on the page. Set `data-bs-sidebar="folded"` yourself for a static rail that doesn't expand on hover.
+
+The choice is saved to `localStorage` under the `tabler-sidebar` key. The `tabler-theme.js` script applies the saved state before the page renders, so there's no flash of the wrong layout on reload. You can also set the state with the `?sidebar=folded` URL parameter.
 
 After each toggle, Tabler dispatches a `tabler:sidebar-folded` event on `document`. Use it to resize charts or maps after the page content changes width:
 
@@ -461,7 +464,7 @@ The page content runs at the container's normal width by default. Set `fluid` to
 <body class="layout-boxed">
 ```
 
-Use one route or the other, not both. The boxed frame is the containing block of a vertical navbar, so a sidebar stays inside the frame instead of pinning to the viewport - it scrolls with the frame rather than staying fixed.
+Use one route or the other, not both. The boxed frame is the containing block of a vertical navbar, so a sidebar stays inside the frame instead of pinning to the viewport. It scrolls with the frame rather than staying fixed.
 
 ### Sticky navbar
 
@@ -506,7 +509,7 @@ Without the attribute, add the `offcanvas-floating` class to a single panel.
 <html data-bs-navbar-position="combined">
 ```
 
-This one needs the markup to cooperate. Render **both** navigations as direct children of `.page`, the vertical `aside` first:
+This one needs the markup to cooperate. Render both navigations as direct children of `.page`, the vertical `aside` first:
 
 ```html
 <div class="page">
@@ -516,9 +519,9 @@ This one needs the markup to cooperate. Render **both** navigations as direct ch
 </div>
 ```
 
-The CSS then shows one and hides the other, and removes the sidebar's width from the page offset when the sidebar is hidden. `combined` opts out of both rules, so the sidebar and the top navbar stay on screen together, the way a page with both navbars rendered before 1.5. Both rules only fire when the other navigation really is on the page, so a page with a single navbar keeps it whatever the stored value says. That is what makes the layout safe to switch at runtime: no stored choice can leave a visitor with no navigation.
+The CSS then shows one and hides the other, and removes the sidebar's width from the page offset when the sidebar is hidden. `combined` opts out of both rules, so the sidebar and the top navbar stay on screen together, the way a page with both navbars rendered before 1.5. Both rules only fire when the other navigation really is on the page, so a page with a single navbar keeps it whatever the stored value says. That's what makes the layout safe to switch at runtime. No stored choice can leave a visitor with no navigation.
 
-The demo pages use this: every page renders both navigations, and the layout demos state their own variant with the attribute.
+The demo pages use this. Every page renders both navigations, and the layout demos state their own variant with the attribute.
 
 ### Navigation theme
 
@@ -527,20 +530,20 @@ The demo pages use this: every page renders both navigations, and the layout dem
 <html data-bs-navbar-theme="primary">
 ```
 
-The attribute colors whichever navigation the page shows - the vertical sidebar is a navbar too. `default` means "follow the page color mode", so the navigation is light on a light page and dark on a dark one. `dark` gives it the dark palette on a light page, exactly like putting `data-bs-theme="dark"` on the navbar in your markup. `primary` paints it in the primary color and keeps the dark text palette, the same look as `.bg-primary` with `data-bs-theme="dark"`:
+The attribute colors whichever navigation the page shows, since the vertical sidebar is a navbar too. `default` means "follow the page color mode", so the navigation is light on a light page and dark on a dark one. `dark` gives it the dark palette on a light page, exactly like putting `data-bs-theme="dark"` on the navbar in your markup. `primary` paints it in the primary color and keeps the dark text palette, the same look as `.bg-primary` with `data-bs-theme="dark"`:
 
 ```html
 <header class="navbar navbar-expand-md" data-bs-theme="dark">...</header>
 <header class="navbar navbar-expand-md bg-primary" data-bs-theme="dark">...</header>
 ```
 
-A light navigation inside a dark page is not supported - a light-scoped subtree inside a dark page inherits the dark styles.
+A light navigation inside a dark page isn't supported. A light-scoped subtree inside a dark page inherits the dark styles.
 
 ## Accessibility
 
 A layout is what a screen reader user navigates by, so the landmarks matter more here than on any single component.
 
-- Use the real elements for the regions. Tabler's own layout renders `header` for the top bar, `aside` for the vertical navbar, `main` for the page content and `footer` for the footer. The classes are styling; the elements are what create the landmarks.
+- Use the real elements for the regions. Tabler's own layout renders `header` for the top bar, `aside` for the vertical navbar, `main` for the page content and `footer` for the footer. The classes are styling. The elements are what create the landmarks.
 - Use one `main` per page. Put the optional `.page-header` and the `.page-body` inside it. Keep the footer after `main`, inside `.page-wrapper`.
 - Start the page with a skip link, so keyboard users can jump past the navigation. Its `href` must match the `id` on `main`. The preview site uses `content`:
 

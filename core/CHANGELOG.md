@@ -1,5 +1,79 @@
 # @tabler/core
 
+## 1.8.4
+
+### Patch Changes
+
+- 3d0ec07: Fixed the missing keyboard focus ring on `.carousel-control-prev` and `.carousel-control-next`.
+- 3d0ec07: Fixed carousel colors: page dark mode no longer turns them black; add `.carousel-dark` or `data-bs-theme="dark"` for light slides.
+- 3d0ec07: Fixed the focus ring that stayed on the color picker buttons after a mouse click.
+- 3d0ec07: Fixed low contrast of today in dark mode and of a range that ends in the next month in the datepicker.
+- c6ba45f: Fixed screen readers announcing the `.required` asterisk and the breadcrumb divider.
+- c6ba45f: Fixed the addon background in a disabled `.input-group-flat` and the shadow of a disabled `.btn-check` label.
+- c6ba45f: Fixed low contrast of the `.file-icon` type label on light colors such as yellow.
+- ccfdcde: Fixed `.form-selectgroup`, `.form-imagecheck` and `.form-colorinput` keeping the focus ring after a mouse click.
+- 3d0ec07: Fixed missing hover and active states of the FullCalendar toolbar buttons (`.fc-button`).
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+- ccfdcde: Fixed the extra bottom margin of the last element in `.alert`, `.toast-body`, `.popover-body` and `.accordion-body`.
+- c6ba45f: Fixed `.list-group-item-action` keeping hover colors after a click (now `:focus-visible`) and underlining an active link on hover.
+- ccfdcde: Fixed screen readers announcing the dot between items in `.list-inline-dots`.
+- ccfdcde: Fixed `.list-group-hoverable` items and `.page-link` keeping the hover background after a click.
+- 3d0ec07: Fixed low contrast of muted text in badges, avatars, `.form-help`, `.mention-count`, timeline icons, mockup browser and combobox.
+- c6ba45f: Fixed low contrast of unselected `.nav-segmented` links.
+- ccfdcde: Fixed the look of a disabled radio option in `.nav-segmented` and the `NavSegmented` component not disabling its input.
+- c6ba45f: Fixed the `.popover-arrow` position in popovers placed without Popper.
+- 3d0ec07: Fixed `.pricing-price-description` and `.signal` keeping the light mode gray in dark mode.
+- 6780044: Updated scrollbars for `prefers-contrast: more`, with new `--tblr-scrollbar-opacity` and `--tblr-scrollbar-hover-opacity` variables.
+- ccfdcde: Fixed low contrast of `.chat-bubble-date`, `.list-group-item-description` and `.list-group-item-meta`.
+- 9d944bf: Fixed the uneven left padding of a select or combobox that shows tags, an avatar, a flag or a badge.
+- ccfdcde: Fixed low contrast of the `.steps-counter` number on yellow and on `-lt` colors.
+- 3d0ec07: Fixed low contrast of `.strength-text` in dark mode.
+- c6ba45f: Fixed the missing header background of a `td` in a table `thead`, including sticky headers.
+- ccfdcde: Fixed low contrast of `.toast-{color}` text in dark mode and of `.toast-yellow` in light mode.
+- c6ba45f: Fixed the remove button divider in Tom Select not filling the full height of the item.
+- ccfdcde: Fixed the `.tooltip-arrow` position in tooltips placed without Popper.
+- c6ba45f: Fixed low contrast of links in `.tooltip-inner` and the extra bottom margin of its last element.
+
+## 1.8.3
+
+### Patch Changes
+
+- cb61c28: Fixed the doubled shadow under `.btn-group` and `.btn-group-vertical`, drawn by the group and again by each of its buttons.
+- f41af1f: Added `.card-print-keep` to keep a single card on one page when printed.
+- a41d3c3: Fixed the pale border and the dark mode text color of `.alert-important`.
+- 9298f05: Fixed low contrast of `.alert-description` and table header labels, including `.table-sort`, in the light theme.
+- 4d82923: Fixed the `a.badge-outline` background, the active `.carousel-indicators-thumb` opacity and the `.card-cover` overlay hiding its text.
+- a41d3c3: Fixed the missing spinner on `.btn-action.btn-loading`.
+- 4d82923: Fixed the disabled `.btn-outline.btn-{color}`, hover on a checked `.btn-check` button, and focus shadow of `.btn-action` and `.btn-floating`.
+- 383ab81: Fixed a blank first page when printing a `.card` taller than one page, such as the invoice.
+- 74b4fdb: Fixed a dropdown menu placed without Popper (`data-bs-popper="static"`) touching its toggle: `$dropdown-spacer` is now 2px.
+- a41d3c3: Fixed the floating sidebar gap of the two-row navbar and the empty sidebar space and `.theme-dark` colors in print.
+- 4d82923: Fixed the fluid layout stretching `.container-tight`, `.container-narrow` and `.container-slim` to full width.
+- a41d3c3: Fixed the disabled state of `.form-selectgroup`, `.form-colorinput` and `.form-imagecheck`, and the validation border of `.form-switch`.
+- a41d3c3: Fixed the uneven gap in `.hr-text`, the corner of `.ribbon-bookmark.ribbon-start` and the counter color in `.steps-*-lt`.
+- a41d3c3: Fixed the hidden focus ring of `.btn-close` and of buttons in `.btn-group`, and `.list-group-item-actions` hidden on keyboard focus.
+- 4d82923: Fixed `a:hover` overriding the text color of `a.card`, `a.badge` and other single-class links.
+- 4d82923: Fixed the font size shrinking in nested components with `data-bs-theme-font="monospace"`.
+- 4d82923: Fixed keyboard access and the focus ring of the radio variant of `.nav-segmented`.
+- 4d82923: Fixed unreadable navbar text in the `primary` navbar theme when the primary color is light.
+- 4d82923: Fixed the missing keyboard focus ring on `.navbar-toggler`.
+- 4d82923: Fixed the validation icon over `.number-input` in dark mode and the `.dz-drag-hover` state of Dropzone.
+- a41d3c3: Fixed `.page-prev` and `.page-next` overflowing the pagination by the width of the gap.
+- a41d3c3: Fixed `.bg-pattern-zigzag` removing the background color of its element.
+- a41d3c3: Fixed the missing ellipsis on long text in `.progressbg-text`.
+- a41d3c3: Fixed `.progress-bar-indeterminate` under reduced motion and the noUiSlider handle offset in RTL.
+- 0ea89d1: Fixed anchor links to rows in tables with a `.sticky-top` header, so the header no longer covers the target row.
+- beab521: Fixed body rows showing through a `.sticky-top` table header.
+- a41d3c3: Fixed `.switch-icon-loading` showing an icon under the spinner in the flip and scale variants.
+- a41d3c3: Fixed `.text-{color}` utilities inheriting `--tblr-text-opacity` from a parent with `.text-opacity-*`.
+- 2da3370: Fixed `.nav-link` keeping its hover background after a click, and set the active `.nav-underline` link to `--primary`.
+- 1a96bb8: Fixed the active `.nav-tabs` link drawing a bottom border, so the tab opens into the content below, also inside a `.card`.
+- 6929ab7: Fixed the thumb of a disabled `.form-range` showing almost black instead of a light grey.
+- 2515626: Fixed native Dropzone styles affecting file inputs and other elements that share its class names outside the component.
+- d3fc3aa: Fixed the gap before the feedback icon of a validated `.form-select`, and sized the icon with `$form-select-feedback-icon-size`.
+- dde3b41: Fixed `.table-sort` not filling its header cell, and its icon being cropped with a custom `--tblr-table-sort-icon-size`.
+- dec04c4: Updated bundled `jsvectormap` to v1.7.1, `maplibre-gl` to v6.22.0, `signature_pad` to v5.1.9 and `vanilla-calendar-pro` to v3.4.3.
+
 ## 1.8.2
 
 ### Patch Changes

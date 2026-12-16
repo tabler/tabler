@@ -1,5 +1,32 @@
 # @tabler/docs
 
+## 1.8.4
+
+### Patch Changes
+
+- e021632: Added a `/.well-known/search` endpoint to the docs, so AI agents can search every page and get the results as markdown.
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+
+## 1.8.3
+
+### Patch Changes
+
+- f41af1f: Added `.card-print-keep` to keep a single card on one page when printed.
+- 26bb38a: Updated the CRM dashboard KPI row, card headers, badges and number formats, and added an `inverted` prop to `Trending`.
+- 7c99c6e: Added an Accessibility page to Getting started, covering contrast, focus, screen readers, reduced motion and touch targets.
+- cddec51: Added `.bg-cover`, `.bg-white-overlay` and `.bg-dark-overlay` examples to the background blur docs.
+- 45ed4bc: Added a `.card-footer-borderless` example and class reference entry to the card docs.
+- bbb4c3f: Added a docs page for `@tabler/icons-hono`, the Tabler Icons package for Hono JSX.
+- 74e1040: Added an `icon` to the front matter of every docs page, shown on the index and Related cards.
+- 2efeb54: Updated the docs search from Algolia DocSearch to a Pagefind index built with the site.
+- 74e1040: Updated the docs previous/next links to plain one-line links and the Related cards to roomier cards with the page icon on top.
+- cd39078: Updated the docs prose with consistent contractions, shorter sentences and plain list items.
+- ef5147e: Added section tabs below the docs navbar and limited the sidebar menu to the active section.
+- 0f83f8b: Fixed docs search results leading to a 404 by redirecting `/ui/components/tinymce` and `/ui/layout/navs-tabls`.
+- ddd3127: Added an input group example with `.invalid-feedback` and a class reference with `.has-validation` to the validation docs.
+- 383ab81: Fixed a blank first page when printing a `.card` taller than one page, such as the invoice.
+- cb46ef8: Fixed the icon count in `icons-info.json` to include filled icons, not only outline ones.
+
 ## 1.8.2
 
 ### Patch Changes

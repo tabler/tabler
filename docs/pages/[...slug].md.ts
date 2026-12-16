@@ -3,6 +3,7 @@
 // `/index.md`, since `/.md` is not a usable route.
 import type { APIRoute, GetStaticPaths } from 'astro'
 import { getCollection } from 'astro:content'
+import { agentFrontMatter } from '@lib/agent-search'
 import { docsUrlFromId } from '@lib/docs-pages'
 import { baseUrl, pageMarkdown } from '@lib/llms'
 
@@ -22,7 +23,7 @@ export const GET: APIRoute = async ({ props }) => {
   const { entry } = props as { entry: Awaited<ReturnType<typeof getCollection<'docs'>>>[number] }
   const body = await pageMarkdown(entry, `${baseUrl()}${docsUrlFromId(entry.id)}`)
 
-  return new Response(body, {
+  return new Response(`${agentFrontMatter()}${body}`, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
     },

@@ -79,7 +79,9 @@
     }
   }
 
-  .btn-check + &:hover {
+  // Not for a checked one: this would outrank `.btn-check:checked + .btn` and
+  // the button would lose its checked look under the pointer.
+  .btn-check:not(:checked) + &:hover {
     color: var(--btn-hover-color);
     background-color: var(--btn-hover-bg);
     border-color: var(--btn-hover-border-color);
@@ -198,6 +200,7 @@ $btn-shaded-selectors: ();
   --btn-active-bg: var(--btn-variant);
   --btn-active-border-color: var(--btn-variant);
   --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
+  --btn-disabled-bg: transparent;
   --btn-disabled-border-color: var(--btn-variant);
   --btn-gradient: none;
   --btn-box-shadow: none;
@@ -352,7 +355,8 @@ $btn-shaded-selectors: ();
   background: transparent;
   box-shadow: none;
 
-  &::after {
+  // Not while loading: `.btn-loading` draws its spinner in `::after`.
+  &:not(.btn-loading)::after {
     content: none;
   }
 
@@ -394,14 +398,20 @@ $btn-shaded-selectors: ();
 
 .btn-animate-icon {
   .icon {
+    --btn-animate-icon-dir: var(--dir);
     transition: transform $transition-time ease;
+  }
+
+  // The mirrored icon mirrors its transform too, so the motion keeps its LTR value
+  .icon-flip-rtl {
+    --btn-animate-icon-dir: 1;
   }
 
   &:hover,
   &:focus-visible {
     .icon {
       /* rtl:ignore */
-      transform: translateX(dir-flip(4px));
+      transform: translateX(calc(var(--btn-animate-icon-dir) * 4px));
     }
   }
 
@@ -410,7 +420,7 @@ $btn-shaded-selectors: ();
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: rotate(dir-flip(90deg));
+        transform: rotate(calc(var(--btn-animate-icon-dir) * 90deg));
       }
     }
   }
@@ -420,7 +430,7 @@ $btn-shaded-selectors: ();
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: translateX(dir-flip(-4px));
+        transform: translateX(calc(var(--btn-animate-icon-dir) * -4px));
       }
     }
   }

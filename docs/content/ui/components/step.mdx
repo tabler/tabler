@@ -1,5 +1,6 @@
 ---
 title: Step
+icon: list-numbers
 summary: "Steps show where the user is in a multi-step process: which steps are done, which one is active and which are left."
 description: Guide users through multi-step processes with a steps indicator. Show completed, active, and upcoming steps.
 related: [/ui/components/progress-step]
@@ -11,7 +12,7 @@ classnames:
       desc: Container element
   part:
     - class: step-item
-      desc: One step; mark the current one with aria-current="step"
+      desc: One step. Mark the current one with aria-current="step"
   modifier:
     - class: steps-counter
       desc: Numbers the steps
@@ -20,7 +21,7 @@ classnames:
       desc: Stacks the steps in a column
   color:
     - class: steps-{color}
-      desc: Any base color for the completed steps; -lt variants use the soft tint
+      desc: Any base color for the completed steps. The -lt variants use the soft tint
 ---
 import Example from '@components/Example.astro';
 
@@ -138,5 +139,5 @@ Numbered steps in another color:
 
 - Use an ordered list for the steps. The numbering is meaning, not decoration, so let the markup carry it.
 - Mark the current step with `aria-current="step"`. The `active` class only changes the colors.
-- A completed step and a pending one must differ in more than color - a checkmark, a label, or the word "done".
-- If a step is a link, keep it a real link; if it cannot be reached yet, use `aria-disabled="true"` and take it out of the tab order.
+- A completed step and a pending one must differ in more than color: a checkmark, a label, or the word "done".
+- If a step is a link, keep it a real link. If it can't be reached yet, use `aria-disabled="true"` and take it out of the tab order.

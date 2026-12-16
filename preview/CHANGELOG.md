@@ -1,5 +1,23 @@
 # @tabler/preview
 
+## 1.8.4
+
+### Patch Changes
+
+- 9d944bf: Fixed the missing flag and payment icons on the Combobox page.
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+- ccfdcde: Fixed the look of a disabled radio option in `.nav-segmented` and the `NavSegmented` component not disabling its input.
+
+## 1.8.3
+
+### Patch Changes
+
+- 26bb38a: Updated the CRM dashboard KPI row, card headers, badges and number formats, and added an `inverted` prop to `Trending`.
+- 9d79e47: Fixed the "Without copy button" text on the code block preview page to describe HTML, not an Astro prop.
+- cb46ef8: Fixed the icon count in `icons-info.json` to include filled icons, not only outline ones.
+- b729d57: Fixed track durations displaying 60 seconds when rounding to the next minute.
+- dec04c4: Updated Tabler Icons to v3.58.0.
+
 ## 1.8.2
 
 ### Patch Changes

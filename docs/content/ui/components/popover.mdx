@@ -1,7 +1,8 @@
 ---
 title: Popover
+icon: message
 summary: A popover is a small overlay with a title and a body, for information that doesn't fit in a tooltip.
-description: Show extra information in popovers when a tooltip is not enough. Set the placement and trigger to control how they appear.
+description: Show extra information in popovers when a tooltip isn't enough. Set the placement and trigger to control how they appear.
 related: [/ui/components/tooltip, /ui/components/dropdown]
 source: core/scss/ui/_popovers.scss
 css-vars: popover
@@ -76,7 +77,11 @@ await popover.show();
 console.log('Popover is visible');
 ```
 
-The Promise never rejects. It also resolves, without doing anything, when the call has no effect. `show()` does nothing when the popover has no content, is disabled, or a listener called `preventDefault()` on `show.bs.popover`; on a popover that is already shown it rebuilds the tip. `hide()` does nothing when the popover is already hidden or `hide.bs.popover` was prevented. `toggle()` does nothing when the popover is disabled. Otherwise it waits for the `delay` option first. A call in the other direction during that wait - the pointer leaves or focus moves - replaces the pending one, and the earlier Promise resolves without the popover being shown or hidden. A repeated `toggle()` while the popover waits to open resolves at once and leaves the pending one running. While the popover waits to close, a repeated `toggle()` restarts the delay: the earlier Promise resolves at once and the new one waits until the popover is hidden. So `await popover.toggle()` does not guarantee that the popover is visible. To act only when the popover has changed state, listen for `shown.bs.popover` or `hidden.bs.popover` instead.
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect. `show()` does nothing when the popover has no content, is disabled, or a listener called `preventDefault()` on `show.bs.popover`. On a popover that is already shown it rebuilds the tip. `hide()` does nothing when the popover is already hidden or `hide.bs.popover` was prevented. `toggle()` does nothing when the popover is disabled.
+
+Otherwise it waits for the `delay` option first. A call in the other direction during that wait, when the pointer leaves or focus moves, replaces the pending one, and the earlier Promise resolves without the popover being shown or hidden. A repeated `toggle()` while the popover waits to open resolves at once and leaves the pending one running. While the popover waits to close, a repeated `toggle()` restarts the delay. The earlier Promise resolves at once and the new one waits until the popover is hidden.
+
+So `await popover.toggle()` doesn't guarantee that the popover is visible. To act only when the popover has changed state, listen for `shown.bs.popover` or `hidden.bs.popover` instead.
 
 ## Accessibility
 
@@ -84,4 +89,4 @@ The Promise never rejects. It also resolves, without doing anything, when the ca
 - Popovers open on click by default, which is what makes their content reachable. If you switch to `data-bs-trigger="hover"`, the popover no longer opens from the keyboard. Use `data-bs-trigger="hover focus"` when you need hover.
 - <kbd>Escape</kbd> closes an open popover. Set `data-bs-trigger="focus"` to also close it when focus leaves the trigger.
 - Tabler enables HTML in a popover only when you set `data-bs-html="true"`. Leave it off for content that comes from users.
-- Keep the title and body as text. A popover holding a form is a modal in disguise - use a real dialog for that.
+- Keep the title and body as text. A popover holding a form is a modal in disguise. Use a real dialog for that.

@@ -32,7 +32,9 @@
   border: var(--border-width) var(--border-style) transparent;
   @include border-radius(var(--badge-border-radius));
 
-  @at-root a#{&} {
+  // `:where()` keeps the specificity of a single class, so `.badge-outline`
+  // and the other modifiers below still win on a link.
+  @at-root :where(a)#{&} {
     background: var(--fill-secondary);
   }
 

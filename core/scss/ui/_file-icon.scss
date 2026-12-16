@@ -5,7 +5,7 @@
   // scss-docs-start file-icon-css-vars
   --file-icon-size: #{$file-icon-size};
   --file-icon-color: #{$file-icon-color};
-  --file-icon-fg: #{$white};
+  --file-icon-fg: #{contrast-color-css(var(--file-icon-color), $min-contrast-ratio: $fg-min-contrast-ratio)};
   --file-icon-bg: var(--bg-surface);
   --file-icon-outline: #{escape-svg($file-icon-outline)};
   --file-icon-border-color: light-dark(var(--gray-300), var(--gray-600));
@@ -76,5 +76,11 @@
 @each $name, $color in $theme-colors {
   .file-icon-#{$name} {
     --file-icon-color: var(--#{$name});
+
+    // These grays are a `light-dark()` value, which Safari before 18 does not take
+    // as the origin of a relative color, so the label reads their `-fg` token.
+    @if $color == $text-secondary {
+      --file-icon-fg: var(--#{$name}-fg);
+    }
   }
 }

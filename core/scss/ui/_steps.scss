@@ -8,6 +8,7 @@
   --steps-color: #{$steps-color};
   --steps-inactive-color: #{$steps-inactive-color};
   --steps-dot-size: #{$steps-dot-size};
+  --steps-dot-color: var(--white);
   --steps-border-width: #{$steps-border-width};
   // scss-docs-end steps-css-vars
   display: flex;
@@ -27,9 +28,13 @@
 @each $name, $color in $extra-colors {
   .steps-#{$name} {
     --steps-color: var(--#{$name});
+    // White or black, whichever is readable on the color: white is too faint on yellow
+    --steps-dot-color: var(--#{$name}-fg);
 
     &-lt {
       --steps-color: var(--#{$name}-lt);
+      // The number of `.steps-counter` is white otherwise, on a light dot.
+      --steps-dot-color: var(--#{$name}-text);
     }
   }
 }
@@ -85,7 +90,7 @@
     justify-content: center;
     width: var(--steps-dot-size);
     height: var(--steps-dot-size);
-    color: var(--white);
+    color: var(--steps-dot-color);
     content: '';
 
     /* rtl:ignore */

@@ -1,5 +1,6 @@
 ---
 title: Using Tabler with AI
+icon: robot
 summary: Tabler ships machine-readable docs and agent skills, so LLMs and coding agents work from the real documentation instead of guessing class names.
 description: Use llms.txt, llms-full.txt, the markdown version of every docs page and the Tabler agent skills to give AI tools accurate, up-to-date context about Tabler.
 related: [/ui/getting-started/upgrade, /ui/getting-started/installation]
@@ -62,7 +63,7 @@ curl https://docs.tabler.io/ui/components/button.md
 
 The markdown file keeps the page title, the summary, the prose, and the markup of every example as fenced code blocks. It drops the navigation, the styling, and everything else that only matters in a browser.
 
-The home page is the one exception. Use `/index.md`, because `/.md` is not a valid url.
+The home page is the one exception. Use `/index.md`, because `/.md` isn't a valid url.
 
 Every docs page also links to these files in its `<head>`, so a crawler that already has the html can find them:
 
@@ -73,6 +74,27 @@ Every docs page also links to these files in its `<head>`, so a crawler that alr
   type="text/markdown"
   href="/ui/components/button.md"
   title="Button (markdown)"
+/>
+```
+
+## Search
+
+Use the search endpoint to find the right page without reading the whole index. Put the words you are looking for in `q`:
+
+```shell
+curl "https://docs.tabler.io/.well-known/search?q=dark+mode"
+```
+
+The response is markdown. It lists up to eight pages, best match first. Each result has a link to the markdown version of the page, its description and the sections that match. The excerpts leave out the code examples, so open the linked page for the markup.
+
+The search matches keywords, such as `form validation` or `btn-ghost`. A query can have up to 200 characters. It must be URL-encoded.
+
+Agents can find the endpoint on their own. Every html page has it in `agent:*` meta tags, and every `.md` file has the same values in its front matter:
+
+```html
+<meta
+  name="agent:endpoint"
+  content="https://docs.tabler.io/.well-known/search?q={query}"
 />
 ```
 

@@ -1,5 +1,6 @@
 ---
 title: Phone input
+icon: phone
 seoTitle: Phone number input with country picker
 order: 15
 summary: A telephone field with a country picker in front of it, showing flags and dial codes, with search, number formatting and international number output.
@@ -11,11 +12,11 @@ css-plugins: [flags]
 classnames:
   component:
     - class: phone-input
-      desc: Wrapper the script puts around the input; holds the hidden country select
+      desc: Wrapper the script puts around the input. Holds the hidden country select
     - class: phone-input-group
       desc: The input group that holds the country picker and the input
     - class: phone-input-menu
-      desc: The country menu; wide enough for a country name and its dial code
+      desc: The country menu, wide enough for a country name and its dial code
 ---
 
 import Example from '@components/Example.astro';
@@ -66,7 +67,7 @@ Limit the list with `data-bs-only-countries`.
 
 A number that starts with `+` or with the prefix `00` selects its country and the dial code is removed from the input. This makes pasting an international number work. Set `data-bs-auto-detect="false"` to turn it off.
 
-Countries that share a dial code are not told apart by the number. A number with `+1` selects the United States, unless another country with this dial code is already chosen.
+Countries that share a dial code aren't told apart by the number. A number with `+1` selects the United States, unless another country with this dial code is already chosen.
 
 <Example column overflow="visible">
 <div class="w-100">
@@ -77,7 +78,9 @@ Countries that share a dial code are not told apart by the number. A number with
 
 ### Formatting
 
-The number is written the way people write it in the chosen country, while the user types. A US number becomes `(202) 555-0100`, a Polish one `600 100 200`. The cursor stays next to the same digit when you edit the middle of the number, and a number that does not fit the pattern continues in groups of three. About 40 countries have their own pattern; the others use a generic one.
+The number is written the way people write it in the chosen country, while the user types. A US number becomes `(202) 555-0100`, a Polish one `600 100 200`.
+
+The cursor stays next to the same digit when you edit the middle of the number, and a number that doesn't fit the pattern continues in groups of three. About 40 countries have their own pattern. The others use a generic one.
 
 <Example column overflow="visible">
 <div class="w-100">
@@ -191,7 +194,7 @@ Pass options as `data-bs-*` attributes on the input (the `data-tblr-*` alias als
 | `getDialCode()` | The dial code of the chosen country, without `+`. |
 | `setCountry(code)` | Selects a country. An unknown code is ignored. |
 | `setNumber(number)` | Sets the number. A dial code at the start selects the country. |
-| `isValid()` | A quick length check: 4 to 15 digits in total. It does not know the numbering plan of each country. |
+| `isValid()` | A quick length check: 4 to 15 digits in total. It doesn't know the numbering plan of each country. |
 | `dispose()` | Puts the input back where it was and removes the picker. |
 | `getInstance(element)` | Static. Returns the instance bound to the element, or `null`. |
 | `getOrCreateInstance(element, config)` | Static. Returns the existing instance, or creates one. |
@@ -212,6 +215,6 @@ input.addEventListener('countrychange.bs.phoneInput', (event) => {
 
 ## Accessibility
 
-- Give the input a visible `<label>` with `for`, like any other field. The picker has its own name from the `countryLabel` option; translate it when the page is not in English.
+- Give the input a visible `<label>` with `for`, like any other field. The picker has its own name from the `countryLabel` option. Translate it when the page isn't in English.
 - The picker is a button with a listbox menu, so it works with the keyboard as described on the [combobox](/ui/forms/combobox) page. After a country is picked, the focus goes to the input.
 - Use `type="tel"` on the input so phones show the number keyboard. Add `autocomplete="tel-national"` when the browser should fill only the national part.

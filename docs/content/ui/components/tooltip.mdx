@@ -1,5 +1,6 @@
 ---
 title: Tooltip
+icon: tooltip
 summary: A tooltip is a short text label that appears when the user hovers over or focuses an element. It explains a control that isn't clear on its own.
 description: Explain interface elements with tooltips shown on hover. Control placement and add HTML content.
 related: [/ui/components/popover]
@@ -72,12 +73,16 @@ await tooltip.show();
 console.log('Tooltip is visible');
 ```
 
-The Promise never rejects. It also resolves, without doing anything, when the call has no effect. `show()` does nothing when the tooltip has no content, is disabled, or a listener called `preventDefault()` on `show.bs.tooltip`; on a tooltip that is already shown it rebuilds the tip. `hide()` does nothing when the tooltip is already hidden or `hide.bs.tooltip` was prevented. `toggle()` does nothing when the tooltip is disabled. Otherwise it waits for the `delay` option first. A call in the other direction during that wait - the pointer leaves or focus moves - replaces the pending one, and the earlier Promise resolves without the tooltip being shown or hidden. A repeated `toggle()` while the tooltip waits to open resolves at once and leaves the pending one running. While the tooltip waits to close, a repeated `toggle()` restarts the delay: the earlier Promise resolves at once and the new one waits until the tooltip is hidden. So `await tooltip.toggle()` does not guarantee that the tooltip is visible. To act only when the tooltip has changed state, listen for `shown.bs.tooltip` or `hidden.bs.tooltip` instead.
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect. `show()` does nothing when the tooltip has no content, is disabled, or a listener called `preventDefault()` on `show.bs.tooltip`. On a tooltip that is already shown it rebuilds the tip. `hide()` does nothing when the tooltip is already hidden or `hide.bs.tooltip` was prevented. `toggle()` does nothing when the tooltip is disabled.
+
+Otherwise it waits for the `delay` option first. A call in the other direction during that wait, when the pointer leaves or focus moves, replaces the pending one, and the earlier Promise resolves without the tooltip being shown or hidden. A repeated `toggle()` while the tooltip waits to open resolves at once and leaves the pending one running. While the tooltip waits to close, a repeated `toggle()` restarts the delay. The earlier Promise resolves at once and the new one waits until the tooltip is hidden.
+
+So `await tooltip.toggle()` doesn't guarantee that the tooltip is visible. To act only when the tooltip has changed state, listen for `shown.bs.tooltip` or `hidden.bs.tooltip` instead.
 
 ## Accessibility
 
-- A tooltip only describes; it never replaces a name. The trigger still needs its own text or `aria-label`.
+- A tooltip only describes. It never replaces a name. The trigger still needs its own text or `aria-label`.
 - The trigger must be focusable. Bootstrap shows the tooltip on focus as well as on hover, so a `span` or an `a` without `href` leaves keyboard users with nothing.
 - Never put a link, a button or a form field inside a tooltip. It disappears on blur, so nothing in it can be reached. Use a popover for that.
 - Tabler enables HTML in a tooltip only when you set `data-bs-html="true"`. Leave it off for text that comes from users.
-- Do not attach a tooltip to a disabled control - a disabled element fires no events. Wrap it in a focusable span instead.
+- Don't attach a tooltip to a disabled control. A disabled element fires no events. Wrap it in a focusable span instead.

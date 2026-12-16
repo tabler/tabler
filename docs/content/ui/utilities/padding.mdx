@@ -1,0 +1,96 @@
+---
+title: Padding
+icon: box-padding
+summary: Padding utilities set the space between the edge of an element and its content.
+description: Set the inner space of an element with padding utility classes, on all sides, on one side or on one axis, with responsive variants.
+related: [/ui/utilities/margins, /ui/utilities/gap, /ui/utilities/sizing]
+---
+import Example from '@components/Example.astro';
+
+Padding utilities set the space inside an element, between its edge and its content. They use the same sizes as the [margins](/ui/utilities/margins).
+
+## Padding size
+
+Class suffix|Value|Available in
+-|-|-
+0|0|`tabler.css`
+1|0.25rem|`tabler.css`
+2|0.5rem|`tabler.css`
+3|1rem|`tabler.css`
+4|1.5rem|`tabler.css`
+5|2rem|`tabler.css`
+6|2.5rem|`tabler.css`
+7|3rem|`tabler-marketing.css`
+8|4rem|`tabler-marketing.css`
+9|5rem|`tabler-marketing.css`
+10|6rem|`tabler-marketing.css`
+11|7rem|`tabler-marketing.css`
+12|8rem|`tabler-marketing.css`
+
+Sizes 7 to 12 are meant for marketing pages. Load `tabler-marketing.css` next to `tabler.css` if you need them. Padding has no `auto` size and no negative sizes.
+
+## All sides
+
+`.p-*` sets the padding on all four sides.
+
+<Example background="primary" centered>
+<div class="d-flex flex-wrap align-items-start gap-3">
+  <div class="p-0 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.p-0</div></div>
+  <div class="p-2 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.p-2</div></div>
+  <div class="p-4 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.p-4</div></div>
+  <div class="p-6 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.p-6</div></div>
+</div>
+</Example>
+
+## Horizontal and vertical
+
+`.px-*` sets the padding on the start and end sides. `.py-*` sets it on the top and bottom.
+
+<Example background="primary" centered>
+<div class="d-flex flex-wrap align-items-start gap-3">
+  <div class="px-4 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.px-4</div></div>
+  <div class="py-4 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.py-4</div></div>
+</div>
+</Example>
+
+## One side
+
+Use `.pt-*` for the top, `.pe-*` for the end, `.pb-*` for the bottom, and `.ps-*` for the start. In a left-to-right layout, start is the left side and end is the right side.
+
+<Example background="primary" centered>
+<div class="d-flex flex-wrap align-items-start gap-3">
+  <div class="pt-4 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.pt-4</div></div>
+  <div class="pe-4 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.pe-4</div></div>
+  <div class="pb-4 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.pb-4</div></div>
+  <div class="ps-4 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.ps-4</div></div>
+</div>
+</Example>
+
+`.pe-none` and `.pe-auto` look similar but have nothing to do with padding. They set [pointer events](/ui/utilities/interactions#pointer-events).
+
+## Combine classes
+
+A class for one side overrides `.px-*` and `.py-*`, and those override `.p-*`. Set the common size first and change only the side that differs.
+
+<Example background="primary" centered>
+<div class="d-flex">
+  <div class="p-2 ps-6 bg-primary-lt rounded"><div class="bg-primary text-primary-fg">.p-2 .ps-6</div></div>
+</div>
+</Example>
+
+## Responsive
+
+Every padding class has a version for each breakpoint: `p{side}-{breakpoint}-{size}`. The breakpoints are `sm`, `md`, `lg`, `xl`, and `xxl`. The padding applies from that breakpoint up.
+
+This box has a small padding on phones and a larger one from the `md` breakpoint.
+
+<Example background="primary" centered>
+<div class="p-2 p-md-5 bg-primary-lt rounded">
+  <div class="bg-primary text-primary-fg">.p-2 .p-md-5</div>
+</div>
+</Example>
+
+## Accessibility
+
+- Padding is part of the clickable area, and margin isn't. Add padding to a small link or icon button to make it at least 24 by 24 pixels.
+- `.ps-*` and `.pe-*` follow the text direction, so the same markup works in [right-to-left layouts](/ui/getting-started/rtl).

@@ -1,3 +1,6 @@
+@use 'sass:map';
+@use 'sass:string';
+
 @use '../config' as *;
 
 .list-group {
@@ -96,7 +99,7 @@
 
 .list-group-item-description,
 .list-group-item-meta {
-  color: var(--secondary);
+  color: var(--secondary-color);
 }
 
 // Nested items: a block of indented items under a parent item, usually a
@@ -146,8 +149,9 @@
 
 .list-group-hoverable {
   .list-group-item {
+    // :focus-visible, not :focus: a clicked item keeps focus, and the background would stay
     &:active,
-    &:focus,
+    &:focus-visible,
     &:hover {
       background-color: var(--hover-bg);
     }
@@ -159,6 +163,7 @@
   }
 
   .list-group-item:hover .list-group-item-actions,
+  .list-group-item:focus-within .list-group-item-actions,
   .list-group-item-actions.show {
     opacity: 1;
   }
@@ -203,7 +208,8 @@
 .list-inline-dots {
   .list-inline-item + .list-inline-item::before {
     margin-inline-end: $list-inline-padding;
-    content: ' · ';
+    // The empty alternative text keeps screen readers from reading the dot
+    content: ' · ' / '';
   }
 }
 
@@ -244,4 +250,56 @@
 .list-icon-inline {
   flex-flow: row wrap;
   gap: var(--list-icon-row-gap) var(--list-icon-inline-gap);
+}
+
+// Marker list: like `.list-icon`, but the marker is a CSS mask, so the markup
+// holds only text. Entries are plain blocks, so bold text and links flow as a
+// paragraph without a wrapper.
+.list-marker {
+  // scss-docs-start list-marker-css-vars
+  --list-marker-gap: #{$list-marker-gap};
+  --list-marker-row-gap: #{$list-marker-row-gap};
+  --list-marker-size: #{$list-marker-size};
+  --list-marker-color: #{$list-marker-color};
+  --list-marker-icon: #{escape-svg(map.get($list-marker-icons, 'check'))};
+  // scss-docs-end list-marker-css-vars
+  display: flex;
+  flex-direction: column;
+  gap: var(--list-marker-row-gap);
+  padding-inline-start: 0;
+  list-style: none;
+
+  > * {
+    position: relative;
+    padding-inline-start: calc(var(--list-marker-size) + var(--list-marker-gap));
+
+    &::before {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      width: var(--list-marker-size);
+      // one line of text, so the mask centers the icon on the first line
+      height: 1lh;
+      content: '';
+      background-color: var(--list-marker-color);
+      transform: scaleX(var(--list-marker-scale-x, 1));
+      @include mask-icon(var(--list-marker-icon), var(--list-marker-size));
+    }
+  }
+}
+
+// The icon of the whole list, or of one entry when set on the entry
+@each $name, $icon in $list-marker-icons {
+  .list-marker-#{$name} {
+    // an arrow points along the text, so it turns over in RTL
+    --list-marker-scale-x: #{if(sass(string.index($name, 'arrow')): var(--dir); else: 1)};
+    --list-marker-icon: #{escape-svg($icon)};
+  }
+}
+
+// The color of the whole list, or of one entry when set on the entry
+@each $name, $color in $extra-colors {
+  .list-marker-#{$name} {
+    --list-marker-color: var(--#{$name});
+  }
 }

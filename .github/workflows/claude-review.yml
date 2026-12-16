@@ -51,6 +51,9 @@ jobs:
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # The run stops when it has cost this much, and says so on the pull request.
+          MAX_BUDGET_USD: '1.00'
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Workload identity federation: the rule matches only pull_request runs
           # in tabler/tabler. These are identifiers, not secrets.

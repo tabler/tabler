@@ -25,7 +25,12 @@
   @include media-print() {
     border: none;
     box-shadow: none;
-    break-inside: avoid;
+  }
+
+  &.card-print-keep {
+    @include media-print() {
+      break-inside: avoid;
+    }
   }
 
   @at-root a#{&} {
@@ -185,6 +190,9 @@
   position: relative;
   padding: var(--card-spacer-y) var(--card-spacer-x);
   background: var(--gray-600) no-repeat center/cover;
+  // With the negative `z-index` below, the overlay stays above the cover's
+  // image and under its content.
+  isolation: isolate;
 
   &::before {
     position: absolute;
@@ -192,6 +200,7 @@
     inset-inline-end: 0;
     top: 0;
     bottom: 0;
+    z-index: -1;
     content: '';
     background: color-transparent(var(--dark), 0.48);
   }
@@ -226,6 +235,12 @@
   color: inherit;
   background-color: var(--card-header-bg, var(--card-cap-bg));
 
+  // A card may be taller than a page, so the card itself is allowed to split.
+  // Only the header is kept together with the content that follows it.
+  @include media-print() {
+    break-after: avoid;
+  }
+
   &:first-child {
     @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
   }
@@ -242,6 +257,11 @@
   margin: calc(var(--card-cap-padding-y) * -1) calc(var(--card-cap-padding-x) * -1);
   background: var(--card-header-tabs-bg);
   @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+}
+
+// Tabs inside a card sit on the card background, not on the page background
+.card .nav-tabs {
+  --nav-tabs-link-active-bg: var(--card-bg);
 }
 
 .card-header-pills {

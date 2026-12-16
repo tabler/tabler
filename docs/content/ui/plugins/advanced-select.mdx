@@ -1,5 +1,6 @@
 ---
 title: Advanced select
+icon: select
 seoTitle: Advanced select (Tom Select)
 order: 8
 summary: Tom Select turns a `<select>` into a searchable, keyboard-friendly dropdown, for long option lists, multi-value fields and options with an avatar or a flag.
@@ -44,7 +45,7 @@ Or include it from a CDN. You need both the script and its stylesheet:
 
 ### Compiling the Sass sources
 
-Use the compiled `tom-select.bootstrap5.css`. Tom Select's Sass sources read Bootstrap variables such as `$border-color` and pass them to `color.adjust()`, and in Tabler those variables hold CSS custom properties like `var(--gray-200)`, so Sass stops with `$color: var(--gray-200) is not a color`. If you still want to compile it, set the variables Tom Select adjusts to plain colors first:
+Use the compiled `tom-select.bootstrap5.css`. Tom Select's Sass sources read Bootstrap variables such as `$border-color` and pass them to `color.adjust()`. In Tabler those variables hold CSS custom properties like `var(--gray-200)`, so Sass stops with `$color: var(--gray-200) is not a color`. If you still want to compile it, set the variables Tom Select adjusts to plain colors first:
 
 ```scss
 // `as *` keeps Tabler's variables visible to the @import below
@@ -169,7 +170,7 @@ Put the `<select>` in an [`.input-icon`](/ui/forms/elements#input-with-icon) aft
 
 ### Rich options
 
-An option can carry extra markup - an avatar, a flag, a badge - through a `data-custom-properties` attribute. Read it in a custom `render.option` / `render.item` function and show it next to the option text.
+An option can carry extra markup (an avatar, a flag, a badge) through a `data-custom-properties` attribute. Read it in a custom `render.option` / `render.item` function and show it next to the option text.
 
 <Example>
 <select class="form-select" id="select-avatar" data-placeholder="Assign to…">
@@ -215,17 +216,17 @@ The options in this table are the ones you will need most often. Tom Select has 
 | Option | What it does |
 | --- | --- |
 | `copyClassesToDropdown` | Copies the `<select>` classes onto the dropdown. Tabler keeps this `false` and styles the dropdown itself. |
-| `dropdownParent` | Where the dropdown is appended in the DOM, for example `'body'` so it is not clipped by a card or modal. |
+| `dropdownParent` | Where the dropdown is appended in the DOM, for example `'body'` so it isn't clipped by a card or modal. |
 | `maxItems` | Maximum number of selected items on a multi-value select. |
-| `create` | `true` lets users type a value that is not in the option list. |
+| `create` | `true` lets users type a value that isn't in the option list. |
 | `plugins` | List of Tom Select plugins to enable, for example `remove_button`. |
 | `render.option` / `render.item` | Custom render functions for a dropdown option and a selected item. |
 
 ## Accessibility
 
-- Always add a `<label>` linked to the `<select>` with `for` and `id`. Tom Select's generated markup does not replace the need for a label.
+- Always add a `<label>` linked to the `<select>` with `for` and `id`. Tom Select's generated markup doesn't replace the need for a label.
 - The dropdown can be operated with the keyboard: type to search, arrow keys to move between options, <kbd>Enter</kbd> to pick one, and <kbd>Backspace</kbd> to remove the last tag on a multi-value select.
-- When using `render.option`, keep enough text content in the rendered HTML - an avatar or flag alone does not tell a screen reader user which option it is.
+- When using `render.option`, keep enough text content in the rendered HTML. An avatar or flag alone doesn't tell a screen reader user which option it is.
 - Escape user-supplied text in custom render functions with the `escape` argument, so option text can never break out of the generated HTML.
 
 <script is:inline set:html={`

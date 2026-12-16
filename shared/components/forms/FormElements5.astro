@@ -1,6 +1,7 @@
 ---
 import Strength from '@ui/Strength.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Check from '@ui/form/Check.astro'
 ---
 
 <div class="mb-3">
@@ -128,6 +129,16 @@ import FormGroup from '@ui/FormGroup.astro'
     <input class="form-check-input" type="checkbox" />
     <span class="form-check-label">I agree with terms and conditions</span>
   </label>
+</div>
+
+<div class="mb-3">
+  <div class="form-label">Small checks</div>
+  <fieldset>
+    <legend class="visually-hidden">Small checks</legend>
+    <Check size="sm" title="Small checkbox" checked />
+    <Check size="sm" type="radio" title="Small radio" name="radios-small" checked />
+    <Check size="sm" switch title="Small switch" checked />
+  </fieldset>
 </div>
 
 <FormGroup label="Notification" associate={false}>
