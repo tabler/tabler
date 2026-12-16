@@ -1,6 +1,7 @@
 ---
 // The printable invoice document: sender and client addresses, line items,
 // totals and payment notes, in a card-lg (the card size for documents).
+import { formatPrice, type OrderTotals } from '@shared/lib/store'
 
 export interface InvoiceParty {
   name: string
@@ -14,7 +15,7 @@ export interface InvoiceLineItem {
   description?: string
   quantity: number
   /** price of one unit, in dollars */
-  rate: number
+  price: number
 }
 
 interface Props {
@@ -25,18 +26,16 @@ interface Props {
   from: InvoiceParty
   to: InvoiceParty
   items: InvoiceLineItem[]
-  /** tax rate in percent, e.g. 8 */
-  taxRate?: number
+  /** from orderTotals(), so the page shows the same amounts elsewhere */
+  totals: OrderTotals
+  /** tax rate in percent shown in the totals, e.g. 8 */
+  taxRate: number
   /** payment terms and notes, one paragraph each */
   notes?: string[]
 }
 
-const { number, issued, due, from, to, items, taxRate = 0, notes = [] } = Astro.props
+const { number, issued, due, from, to, items, totals, taxRate, notes = [] } = Astro.props
 
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-const subtotal = items.reduce((sum, item) => sum + item.quantity * item.rate, 0)
-const tax = Math.round(subtotal * taxRate) / 100
-const total = subtotal + tax
 const parties = [
   { label: 'From', party: from },
   { label: 'Bill to', party: to },
@@ -52,7 +51,7 @@ const parties = [
       </div>
       <div class="col-sm-6 text-sm-end">
         <div class="text-secondary">Amount due</div>
-        <div class="h3 mb-0">{money.format(total)}</div>
+        <div class="h3 mb-0">{formatPrice(totals.total)}</div>
         <div class="text-secondary">Due {due}</div>
       </div>
     </div>
@@ -85,22 +84,22 @@ const parties = [
               {item.description && <div class="text-secondary">{item.description}</div>}
             </td>
             <td class="text-end">{item.quantity}</td>
-            <td class="text-end">{money.format(item.rate)}</td>
-            <td class="text-end">{money.format(item.quantity * item.rate)}</td>
+            <td class="text-end">{formatPrice(item.price)}</td>
+            <td class="text-end">{formatPrice(item.quantity * item.price)}</td>
           </tr>)}
         </tbody>
         <tfoot>
           <tr>
             <td colspan="3" class="text-end">Subtotal</td>
-            <td class="text-end">{money.format(subtotal)}</td>
+            <td class="text-end">{formatPrice(totals.subtotal)}</td>
           </tr>
           <tr>
             <td colspan="3" class="text-end">Tax ({taxRate}%)</td>
-            <td class="text-end">{money.format(tax)}</td>
+            <td class="text-end">{formatPrice(totals.tax)}</td>
           </tr>
           <tr>
             <td colspan="3" class="text-end fw-bold">Total</td>
-            <td class="text-end fw-bold">{money.format(total)}</td>
+            <td class="text-end fw-bold">{formatPrice(totals.total)}</td>
           </tr>
         </tfoot>
       </table>

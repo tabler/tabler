@@ -8,6 +8,7 @@ import InvoiceActivity from '@shared/components/invoice/InvoiceActivity.astro'
 import type { InvoiceEvent } from '@shared/components/invoice/InvoiceActivity.astro'
 import { requireIndex } from '@shared/lib/array'
 import { people } from '@shared/lib/people'
+import { formatPrice, orderTotals } from '@shared/lib/store'
 
 const number = 'INV-001401'
 const issued = 'Dec 2, 2026'
@@ -27,16 +28,14 @@ const to: InvoiceParty = {
 }
 
 const items: InvoiceLineItem[] = [
-  { name: 'Brand identity', description: 'Logo, color palette and typography guide', quantity: 1, rate: 1800 },
-  { name: 'Online store design and development', description: 'Responsive storefront with checkout and order emails', quantity: 1, rate: 12500 },
-  { name: 'Mobile app design', description: 'iOS and Android screens for the loyalty app', quantity: 1, rate: 3200 },
-  { name: 'Catalog migration', description: 'Product import, per 100 products', quantity: 12, rate: 85 },
-  { name: 'Support retainer', description: 'Maintenance and small changes, per hour', quantity: 10, rate: 95 },
+  { name: 'Brand identity', description: 'Logo, color palette and typography guide', quantity: 1, price: 1800 },
+  { name: 'Online store design and development', description: 'Responsive storefront with checkout and order emails', quantity: 1, price: 12500 },
+  { name: 'Mobile app design', description: 'iOS and Android screens for the loyalty app', quantity: 1, price: 3200 },
+  { name: 'Catalog migration', description: 'Product import, per 100 products', quantity: 12, price: 85 },
+  { name: 'Support retainer', description: 'Maintenance and small changes, per hour', quantity: 10, price: 95 },
 ]
 
-const subtotal = items.reduce((sum, item) => sum + item.quantity * item.rate, 0)
-const total = subtotal + Math.round(subtotal * taxRate) / 100
-const amountDue = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(total)
+const totals = orderTotals(items, { taxRate: taxRate / 100 })
 
 const events: InvoiceEvent[] = [
   { title: 'Viewed by client', description: 'Opened by Jeffie Lewzey', icon: 'eye', datetime: '2026-12-10T09:15', relative: '2 hours ago', full: 'Dec 10, 2026, 9:15 AM' },
@@ -50,12 +49,12 @@ const events: InvoiceEvent[] = [
 
   <div class="row row-cards">
     <div class="col-lg-8">
-      <InvoiceDocument number={number} issued={issued} due={due} from={from} to={to} items={items} taxRate={taxRate} notes={['Payment is due within 30 days of the issue date. Please include the invoice number with your bank transfer.', 'Thank you for your business.']} />
+      <InvoiceDocument number={number} issued={issued} due={due} from={from} to={to} items={items} totals={totals} taxRate={taxRate} notes={['Payment is due within 30 days of the issue date. Please include the invoice number with your bank transfer.', 'Thank you for your business.']} />
     </div>
     <div class="col-lg-4 d-print-none">
       <div class="row row-cards">
         <div class="col-12">
-          <InvoiceSummary amountDue={amountDue} dueDate={due} paymentMethod="Bank transfer" contact={requireIndex(people, 1)} />
+          <InvoiceSummary amountDue={formatPrice(totals.total)} dueDate={due} paymentMethod="Bank transfer" contact={requireIndex(people, 1)} />
         </div>
         <div class="col-12">
           <InvoiceActivity events={events} />
