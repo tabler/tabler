@@ -398,14 +398,20 @@ $btn-shaded-selectors: ();
 
 .btn-animate-icon {
   .icon {
+    --btn-animate-icon-dir: var(--dir);
     transition: transform $transition-time ease;
+  }
+
+  // The mirrored icon mirrors its transform too, so the motion keeps its LTR value
+  .icon-flip-rtl {
+    --btn-animate-icon-dir: 1;
   }
 
   &:hover,
   &:focus-visible {
     .icon {
       /* rtl:ignore */
-      transform: translateX(dir-flip(4px));
+      transform: translateX(calc(var(--btn-animate-icon-dir) * 4px));
     }
   }
 
@@ -414,7 +420,7 @@ $btn-shaded-selectors: ();
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: rotate(dir-flip(90deg));
+        transform: rotate(calc(var(--btn-animate-icon-dir) * 90deg));
       }
     }
   }
@@ -424,7 +430,7 @@ $btn-shaded-selectors: ();
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: translateX(dir-flip(-4px));
+        transform: translateX(calc(var(--btn-animate-icon-dir) * -4px));
       }
     }
   }
