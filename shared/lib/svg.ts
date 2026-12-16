@@ -40,6 +40,13 @@ export function iconSvg(name: string, { filled = false, classes = 'icon' }: { fi
   return svg
 }
 
+const DIRECTIONAL_ICON = /^(arrow|chevron|chevrons)-(left|right)$/
+
+/** Whether an icon points to the left or right, so it has to be mirrored in RTL (`.icon-flip-rtl`). */
+export function isDirectionalIcon(name: string): boolean {
+  return DIRECTIONAL_ICON.test(name)
+}
+
 /** "Download SVG icon" comment emitted before inline icons in demo markup. */
 export function iconSourceComment(name: string): string {
   return `<!-- Download SVG icon from http://tabler.io/icons/icon/${name} -->`
