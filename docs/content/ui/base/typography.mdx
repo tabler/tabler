@@ -158,6 +158,43 @@ The cut text stays in the page, so screen readers and in-page search still find 
 
 Change the list of classes with the `$text-truncate-lines` Sass variable.
 
+## Tabular numbers
+
+`text-tabular` gives every digit the same width, so numbers line up in a column and don't shift when the value changes. Use it for prices, statistics, timers and counters.
+
+In the example below, the first column uses the default digits and the second one uses `text-tabular`.
+
+<Example background="primary" centered>
+<table class="table">
+  <thead>
+    <tr>
+      <th class="text-end">Default</th>
+      <th class="text-end">Tabular</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="text-end">1,111.11</td>
+      <td class="text-end text-tabular">1,111.11</td>
+    </tr>
+    <tr>
+      <td class="text-end">9,080.64</td>
+      <td class="text-end text-tabular">9,080.64</td>
+    </tr>
+    <tr>
+      <td class="text-end">4,171.10</td>
+      <td class="text-end text-tabular">4,171.10</td>
+    </tr>
+  </tbody>
+</table>
+</Example>
+
+The setting is inherited, so you can add the class to a cell, a row or a whole table. To line up a column, also align it with `text-end` and show the same number of decimal places in every row.
+
+The font must include tabular digits. Inter and most system fonts do. In a font without them, the class changes nothing.
+
+[Trending](/ui/components/trending) and [Countup](/ui/plugins/countup) use tabular numbers by default.
+
 ## Letter spacing
 
 Control the tracking (letter spacing) of an element and make it tight, wide or normal.

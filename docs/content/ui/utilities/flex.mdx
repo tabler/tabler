@@ -1,0 +1,189 @@
+---
+title: Flex
+icon: layout-distribute-horizontal
+summary: Flex utilities set the direction, alignment, wrapping, growth and order of the children of a flex container.
+description: Build flexbox layouts with utility classes. Set direction, alignment, wrapping, growth and order, on every screen size or from a breakpoint up.
+related: [/ui/utilities/gap, /ui/utilities/display, /ui/utilities/grid-alignment]
+---
+import Example from '@components/Example.astro';
+
+Add `.d-flex` to an element to turn it into a flex container, or `.d-inline-flex` to keep the container inline. The other classes on this page work on that container or on its direct children.
+
+## Direction
+
+`.flex-row` places the items in a row, which is the default. `.flex-column` stacks them. `.flex-row-reverse` and `.flex-column-reverse` start from the opposite end.
+
+<Example background="primary" centered vertical>
+<div class="d-flex flex-row gap-2 p-2 mb-3 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Row 1</div>
+  <div class="p-2 bg-primary-lt rounded">Row 2</div>
+  <div class="p-2 bg-primary-lt rounded">Row 3</div>
+</div>
+<div class="d-flex flex-column gap-2 p-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Column 1</div>
+  <div class="p-2 bg-primary-lt rounded">Column 2</div>
+  <div class="p-2 bg-primary-lt rounded">Column 3</div>
+</div>
+</Example>
+
+The main axis is horizontal in a row and vertical in a column. `justify-content` works along the main axis, and `align-items` works across it.
+
+## Justify content
+
+`.justify-content-*` places the items along the main axis. Choose from `start`, `center`, `end`, `between`, `around`, and `evenly`.
+
+<Example background="primary">
+<div class="d-flex justify-content-start gap-2 p-2 mb-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Start</div>
+  <div class="p-2 bg-primary-lt rounded">Start</div>
+</div>
+<div class="d-flex justify-content-center gap-2 p-2 mb-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Center</div>
+  <div class="p-2 bg-primary-lt rounded">Center</div>
+</div>
+<div class="d-flex justify-content-end gap-2 p-2 mb-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">End</div>
+  <div class="p-2 bg-primary-lt rounded">End</div>
+</div>
+<div class="d-flex justify-content-between gap-2 p-2 mb-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Between</div>
+  <div class="p-2 bg-primary-lt rounded">Between</div>
+</div>
+<div class="d-flex justify-content-around gap-2 p-2 mb-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Around</div>
+  <div class="p-2 bg-primary-lt rounded">Around</div>
+</div>
+<div class="d-flex justify-content-evenly gap-2 p-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Evenly</div>
+  <div class="p-2 bg-primary-lt rounded">Evenly</div>
+</div>
+</Example>
+
+## Align items
+
+`.align-items-*` aligns the items across the main axis. Choose from `start`, `center`, `end`, `baseline`, and `stretch` (the default).
+
+This example centers an avatar and two lines of text on the same line.
+
+<Example background="primary" centered>
+<div class="d-flex align-items-center gap-3 p-2 border rounded">
+  <span class="avatar">AB</span>
+  <div>
+    <div>Anna Brown</div>
+    <div class="text-secondary">Product designer</div>
+  </div>
+</div>
+</Example>
+
+Use `.align-items-baseline` to line up text of different sizes.
+
+<Example background="primary" centered>
+<div class="d-flex align-items-baseline gap-2 p-2 border rounded">
+  <div class="fs-1">$49</div>
+  <div class="text-secondary">per month</div>
+</div>
+</Example>
+
+## Align self
+
+`.align-self-*` changes the alignment of one item. It takes the same values as `.align-items-*`, and `auto` to go back to the alignment of the container.
+
+<Example background="primary" centered>
+<div class="d-flex align-items-start gap-2 p-2 border rounded" style="height: 8rem">
+  <div class="p-2 bg-primary-lt rounded">Start</div>
+  <div class="align-self-center p-2 bg-primary-lt rounded">Center</div>
+  <div class="align-self-end p-2 bg-primary-lt rounded">End</div>
+  <div class="align-self-stretch p-2 bg-primary-lt rounded">Stretch</div>
+</div>
+</Example>
+
+## Fill, grow and shrink
+
+`.flex-fill` lets an item grow and shrink, starting from the width of its content. When every item has it, they fill the row together.
+
+<Example background="primary">
+<div class="d-flex gap-2 p-2 border rounded">
+  <div class="flex-fill p-2 bg-primary-lt rounded">Short</div>
+  <div class="flex-fill p-2 bg-primary-lt rounded">An item with more content</div>
+  <div class="flex-fill p-2 bg-primary-lt rounded">Short</div>
+</div>
+</Example>
+
+`.flex-grow-1` lets one item take the free space, and `.flex-grow-0` stops it from growing. `.flex-shrink-0` keeps an item at its full size when space runs out, for example an icon or an avatar next to long text. `.flex-shrink-1` lets it shrink again.
+
+<Example background="primary">
+<div class="d-flex gap-2 p-2 border rounded">
+  <div class="flex-grow-1 p-2 bg-primary-lt rounded">Takes the free space</div>
+  <div class="flex-shrink-0 p-2 bg-primary-lt rounded">Keeps its size</div>
+</div>
+</Example>
+
+A flex item doesn't shrink below the width of its content by default. Add [`.min-w-0`](/ui/utilities/sizing#minimum-width-and-height) to the item when long text has to be truncated.
+
+## Auto margins
+
+An `auto` margin takes the free space on one side of an item. Use `.ms-auto` to push an item and everything after it to the end of the row, or `.mt-auto` to push it to the bottom of a column.
+
+<Example background="primary">
+<div class="d-flex gap-2 p-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">One</div>
+  <div class="p-2 bg-primary-lt rounded">Two</div>
+  <div class="ms-auto p-2 bg-primary-lt rounded">Pushed to the end</div>
+</div>
+</Example>
+
+## Wrap
+
+Items stay on one line by default. `.flex-wrap` moves them to a new line when they don't fit, and `.flex-wrap-reverse` adds new lines above instead of below. `.flex-nowrap` turns wrapping off.
+
+<Example background="primary" centered>
+<div class="d-flex flex-wrap gap-2 p-2 border rounded" style="max-width: 16rem">
+  <div class="p-2 bg-primary-lt rounded">Design</div>
+  <div class="p-2 bg-primary-lt rounded">Development</div>
+  <div class="p-2 bg-primary-lt rounded">Marketing</div>
+  <div class="p-2 bg-primary-lt rounded">Sales</div>
+</div>
+</Example>
+
+## Align content
+
+`.align-content-*` places the lines of a wrapped container when it is taller than its content. Choose from `start`, `center`, `end`, `between`, `around`, and `stretch`. It has no effect on a container with `.flex-nowrap`.
+
+<Example background="primary" centered>
+<div class="d-flex flex-wrap align-content-center gap-2 p-2 border rounded" style="max-width: 16rem; height: 10rem">
+  <div class="p-2 bg-primary-lt rounded">Design</div>
+  <div class="p-2 bg-primary-lt rounded">Development</div>
+  <div class="p-2 bg-primary-lt rounded">Marketing</div>
+  <div class="p-2 bg-primary-lt rounded">Sales</div>
+</div>
+</Example>
+
+## Order
+
+`.order-*` changes the visual position of an item. Use `0` to `5`, `first` (the same as `-1`), or `last` (the same as `6`). Items without an order class have order `0`, so they come before `.order-1`.
+
+<Example background="primary" centered>
+<div class="d-flex gap-2 p-2 border rounded">
+  <div class="order-last p-2 bg-primary-lt rounded">First in the markup</div>
+  <div class="p-2 bg-primary-lt rounded">Second in the markup</div>
+  <div class="order-first p-2 bg-primary-lt rounded">Third in the markup</div>
+</div>
+</Example>
+
+## Responsive
+
+Every class on this page has responsive variants. Put the breakpoint before the value, for example `.flex-md-row`, `.justify-content-lg-between`, or `.order-sm-1`. The class applies from that breakpoint up.
+
+This container stacks its items on small screens and puts them in a row from the `md` breakpoint.
+
+<Example background="primary">
+<div class="d-flex flex-column flex-md-row justify-content-md-between gap-2 p-2 border rounded">
+  <div class="p-2 bg-primary-lt rounded">Title</div>
+  <div class="p-2 bg-primary-lt rounded">Actions</div>
+</div>
+</Example>
+
+## Accessibility
+
+- `.order-*` and the `-reverse` classes change only what users see. Screen readers and keyboard focus follow the order in the markup, so don't use them on links, buttons or form fields when the two orders would differ.
+- Let a row of controls wrap with `.flex-wrap`, so nothing is cut off when the user zooms in or sets a larger text size.
