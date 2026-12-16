@@ -8,7 +8,7 @@ import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 
 interface Props {
-  /** current page slug for the active nav item: 'settings' | 'settings-plan' */
+  /** current page slug for the active nav item: 'settings' | 'settings-notifications' | 'settings-integrations' | 'settings-plan' */
   active?: string
   /** <title> — falls back to "Settings" */
   title?: string
@@ -27,8 +27,8 @@ const { active, title = 'Settings' } = Astro.props
 
           <ListGroup as="nav" aria-label="Business settings" transparent>
             <ListGroupItem as="a" action active={active === 'settings'} class="d-flex align-items-center" href="./settings.html">My Account</ListGroupItem>
-            <ListGroupItem as="a" action class="d-flex align-items-center" href="#">My Notifications</ListGroupItem>
-            <ListGroupItem as="a" action class="d-flex align-items-center" href="#">Connected Apps</ListGroupItem>
+            <ListGroupItem as="a" action active={active === 'settings-notifications'} class="d-flex align-items-center" href="./settings-notifications.html">My Notifications</ListGroupItem>
+            <ListGroupItem as="a" action active={active === 'settings-integrations'} class="d-flex align-items-center" href="./settings-integrations.html">Integrations</ListGroupItem>
             <ListGroupItem as="a" action active={active === 'settings-plan'} class="d-flex align-items-center" href="./settings-plan.html">Plans</ListGroupItem>
             <ListGroupItem as="a" action class="d-flex align-items-center" href="#">Billing & Invoices</ListGroupItem>
           </ListGroup>
