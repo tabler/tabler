@@ -6,7 +6,10 @@
 // --no-prefix skips the --tblr- pass, for a stylesheet that inlines vendor css
 // whose variables are set at runtime (docs/scss/docs.scss).
 //
-// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix]
+// --inter adds the @font-face rules of the default font to tabler.css, see
+// core/fonts/inter/inter.css.
+//
+// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--inter]
 // (cwd = the package)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
@@ -19,8 +22,16 @@ const args: string[] = isMainThread ? process.argv.slice(2) : workerData.args
 const flags = args.filter((arg) => arg.startsWith('--'))
 const [scssDir, outDir] = args.filter((arg) => !arg.startsWith('--'))
 if (!scssDir || !outDir) {
-  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix]')
+  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--inter]')
   process.exit(1)
+}
+
+// The font rules of core, with the urls seen from dist/css instead of dist/fonts/inter.
+// The comments stay in the source file.
+function interFontFaces(): string {
+  return readFileSync(join('fonts', 'inter', 'inter.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\/\s*/g, '')
+    .replaceAll("url('./", "url('../fonts/inter/")
 }
 
 // The whole pipeline for one entry, in memory.
@@ -31,6 +42,7 @@ function build(entry: string): Promise<Stylesheet> {
     minify: flags.includes('--minify'),
     banner: flags.includes('--banner'),
     prefix: !flags.includes('--no-prefix'),
+    append: flags.includes('--inter') && entry === 'tabler.scss' ? interFontFaces() : undefined,
   })
 }
 

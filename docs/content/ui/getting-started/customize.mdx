@@ -133,6 +133,26 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
 </style>
 ```
 
+## Font
+
+The default font is [Inter](https://rsms.me/inter/), a variable font with every weight from 100 to 900. `tabler.css` loads it from `dist/fonts/inter`, next to the `css` folder. If you host the files yourself, copy both folders. Without the font files the page falls back to the system font.
+
+To use another font, load it and set `--tblr-font-sans-serif`. The browser then doesn't download Inter:
+
+```html
+<style>
+  :root {
+    --tblr-font-sans-serif: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+</style>
+```
+
+If you compile Tabler from Sass, the font files aren't included. Import them in your JavaScript entry file:
+
+```js
+import '@tabler/core/dist/fonts/inter/inter.css'
+```
+
 ## Customize with Sass
 
 If CSS variables aren't enough, you can compile Tabler from its Sass sources and change the Sass variables. Install Sass and the PostCSS plugin that adds the `--tblr-` prefix:
