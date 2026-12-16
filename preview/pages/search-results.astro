@@ -129,7 +129,7 @@ const results: Result[] = [
 
   <div class="row row-cards">
     <div class="col-lg-3">
-      <div class="offcanvas-lg offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" role="dialog" id="search-filters" aria-labelledby="search-filters-title">
+      <div class="offcanvas-lg offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" id="search-filters" aria-labelledby="search-filters-title">
         <div class="offcanvas-header">
           <h2 class="offcanvas-title" id="search-filters-title">Filters</h2>
           <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#search-filters" aria-label="Close"></button>
@@ -194,10 +194,14 @@ const results: Result[] = [
             <Fragment slot="meta">{result.date}</Fragment>
           </ListGroupItem>)}
         </ListGroup>
-        <div class="card-footer d-flex align-items-center">
-          <p class="m-0 text-secondary">Showing 1 to 10 of 2,410 results</p>
-          <div class="ms-auto">
-            <Pagination count={241} offset={3} class="m-0" ariaLabel="Search results pagination" />
+        <div class="card-footer">
+          <div class="row g-2 justify-content-center justify-content-sm-between">
+            <div class="col-auto d-flex align-items-center">
+              <p class="m-0 text-secondary">Showing 1 to 10 of 2,410 results</p>
+            </div>
+            <div class="col-auto">
+              <Pagination count={241} offset={2} class="m-0" ariaLabel="Search results pagination" />
+            </div>
           </div>
         </div>
       </div>
