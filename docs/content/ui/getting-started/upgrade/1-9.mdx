@@ -20,6 +20,7 @@ If you…|You need to…
 Load the compiled CSS and JS, and write no CSS with `--tblr-shadow-color`|Nothing
 Use `--tblr-shadow-color` in your own CSS|Check it, see [Shadows](#shadows)
 Set `$alert-shadow` in your Sass|Switch to `$toast-box-shadow` before 2.0, see [Sass changes](#sass-changes)
+Call `rgba()`, `darken()` or another Sass color function on a value of `$social-colors`|Use `color.change()` or `color.adjust()`, see [Changed defaults](#changed-defaults)
 Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see [Visual changes](#visual-changes)
 
 ## Update the package
@@ -48,7 +49,7 @@ Shadows have a new scale: softer, with more layers, and the same in every compon
 
 Variable|1.8|1.9
 ---|---|---
-`--tblr-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
+`--tblr-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(oklch(18.45% 0.0101 285.36deg), oklch(0% 0 0deg))`
 `--tblr-shadow-strength`|None|`1`
 `--tblr-shadow-strength-dark`|None|`2.5`
 
@@ -94,10 +95,19 @@ Variable|Use instead
 
 Variable|1.8|1.9
 ---|---|---
-`$box-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
+`$box-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(oklch(18.45% 0.0101 285.36deg), oklch(0% 0 0deg))`
 `$box-shadow-xs` to `$box-shadow-xl`, `$box-shadow-overlay`|One or two layers|The new scale, see [Shadows](#shadows)
 `$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl)`
 `$popover-box-shadow`|`var(--shadow-lg)`|`var(--box-shadow)`
+`$social-colors`, `$mockup-browser-control-colors`|Hex colors|The same colors in `oklch()`
+`$border-color-translucent-dark`, `$text-secondary-dark`|`rgba()` colors|The same colors in `oklch()`
+
+The colors look the same. But Sass functions such as `rgba()` and `darken()` don't take an `oklch()` color. If you call one on a value from the last two rows, use `color.change()` or `color.adjust()` from `sass:color`:
+
+```diff
+- background: rgba(map.get($social-colors, 'facebook'), 0.5);
++ background: color.change(map.get($social-colors, 'facebook'), $alpha: 0.5);
+```
 
 ## What is new in 1.9
 
