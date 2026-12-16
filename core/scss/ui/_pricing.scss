@@ -110,7 +110,7 @@ $pricing-card-width: 22rem;
   font-size: $h4-font-size;
   font-weight: $font-weight-normal;
   line-height: $h4-line-height;
-  color: $text-secondary;
+  color: #{var-if-default($text-secondary, $gray-500, '--secondary')};
 }
 
 .pricing-features {
@@ -121,5 +121,10 @@ $pricing-card-width: 22rem;
 
   > li:not(:first-child) {
     margin-top: 0.25rem;
+  }
+
+  // these lists space their entries with `gap`
+  &:is(.list-marker, .list-icon) > li {
+    margin-top: 0;
   }
 }

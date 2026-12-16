@@ -1,5 +1,6 @@
 ---
 title: Autosize
+icon: arrows-vertical
 summary: Autosize grows a textarea as the user types and shrinks it when text is removed.
 description: Make textareas grow automatically as users type with autosize, so longer text stays visible without manual resizing.
 related: [/ui/forms/elements]
@@ -17,17 +18,17 @@ A textarea keeps its height no matter how much text it holds, so long answers en
 
 ## Installation
 
-Autosize is part of `tabler.js` and has no dependency, so there is nothing extra to install or load. It only sets the height of the field, so it needs no CSS of its own.
+Autosize is part of `tabler.js` and has no dependency, so there's nothing extra to install or load. It only sets the height of the field, so it needs no CSS of its own.
 
 ## Usage
 
-Add `data-bs-toggle="autosize"` to a textarea. Tabler picks it up on page load, so there is nothing else to call.
+Add `data-bs-toggle="autosize"` to a textarea. Tabler picks it up on page load, so there's nothing else to call.
 
 <Example column vertical>
 <label class="form-label">Message</label> <textarea class="form-control" data-bs-toggle="autosize" rows="1" placeholder="Write a message…"></textarea>
 </Example>
 
-Set `rows` to choose the starting height. With `rows="1"` the field starts as a single line and grows from there. Set a `max-height` to cap the growth; past it the field scrolls again.
+Set `rows` to choose the starting height. With `rows="1"` the field starts as a single line and grows from there. Set a `max-height` to cap the growth. Past it the field scrolls again.
 
 <Example column vertical>
 <label class="form-label">Notes, at most four lines</label> <textarea class="form-control" data-bs-toggle="autosize" rows="2" style="max-height: 6.5rem" placeholder="Keep typing to see the field stop growing…"></textarea>
@@ -35,7 +36,7 @@ Set `rows` to choose the starting height. With `rows="1"` the field starts as a 
 
 ## JavaScript
 
-Tabler ships an `Autosize` component that works like the Bootstrap components: it is created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="autosize"`. It sets the height from the content on every `input` event and again when the field changes width. This is the code that runs:
+Tabler ships an `Autosize` component that works like the Bootstrap components. It's created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="autosize"`. It sets the height from the content on every `input` event and again when the field changes width. This is the code that runs:
 
 <CodeDocs name="autosize-init" file="core/js/src/autosize.ts" />
 
@@ -45,7 +46,7 @@ Create the component yourself when you add a textarea later, for example inside 
 const autosize = new tabler.Autosize(document.getElementById('message'));
 ```
 
-`tabler.Autosize.getOrCreateInstance(element)` returns the existing component or creates a new one, so it is safe to call more than once for the same field.
+`tabler.Autosize.getOrCreateInstance(element)` returns the existing component or creates a new one, so it's safe to call more than once for the same field.
 
 Autosize measures the field, so a hidden textarea is skipped. Call `update()` once it becomes visible, or after you set its value from code:
 

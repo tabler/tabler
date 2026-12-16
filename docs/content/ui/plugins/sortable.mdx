@@ -1,5 +1,6 @@
 ---
 title: Sortable
+icon: arrows-sort
 summary: Sortable lets users reorder the items of a list, a table or a grid by dragging them. It wraps SortableJS in a Tabler component and styles the dragged item.
 description: Make lists, table rows and cards draggable with the data-sortable attribute, SortableJS options as JSON and the Sortable component.
 docs-libs: [sortablejs]
@@ -100,7 +101,7 @@ Put `data-sortable` on the `tbody` to reorder the rows of a table.
 
 Tabler styles the classes SortableJS adds while dragging: `.sortable-ghost` marks the drop position, `.sortable-chosen` the picked item and `.sortable-drag` the copy that follows the pointer.
 
-The browser draws the dragged item itself by default, and CSS cannot style that image. Turn on the `forceFallback` option and SortableJS drags an HTML copy of the item instead, which `.sortable-drag` tilts and lifts with a shadow:
+The browser draws the dragged item itself by default, and CSS can't style that image. Turn on the `forceFallback` option and SortableJS drags an HTML copy of the item instead, which `.sortable-drag` tilts and lifts with a shadow:
 
 ```html
 <ul class="list-group" data-sortable='{"forceFallback":true}'>
@@ -110,7 +111,7 @@ The browser draws the dragged item itself by default, and CSS cannot style that 
 
 ## JavaScript
 
-Tabler wraps the plugin in a `Sortable` component that works like the Bootstrap components: it is created once per element and stored on it. On page load Tabler creates one for every element with `data-sortable`. This is the code that runs:
+Tabler wraps the plugin in a `Sortable` component that works like the Bootstrap components. It's created once per element and stored on it. On page load Tabler creates one for every element with `data-sortable`. This is the code that runs:
 
 <CodeDocs name="sortable-init" file="core/js/src/sortable.ts" />
 
@@ -136,5 +137,5 @@ list.sortable.option('disabled', true);
 ## Accessibility
 
 - Dragging needs a pointer. SortableJS has no keyboard support, so give keyboard users another way to change the order, such as "Move up" and "Move down" buttons.
-- Use a drag handle when the items contain links or buttons, so a click on them does not start a drag.
+- Use a drag handle when the items contain links or buttons, so a click on them doesn't start a drag.
 - Save the new order only after the drop, and tell the user when saving fails.

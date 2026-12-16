@@ -1,5 +1,6 @@
 ---
 title: Carousel
+icon: carousel-horizontal
 summary: A carousel shows several images or slides in the space of one, with arrows, indicators and captions.
 description: Display multiple images or slides in a compact carousel with indicators, captions, and automatic or manual navigation.
 related: [/ui/plugins/inline-player]
@@ -20,7 +21,7 @@ classnames:
     - class: carousel-indicators
       desc: Row of buttons that jump to a slide
     - class: carousel-control-prev
-      desc: Previous control; use a button so it can take focus
+      desc: Previous control. Use a button so it can take focus
     - class: carousel-control-next
       desc: Next control
     - class: carousel-control-play-pause
@@ -124,7 +125,7 @@ You can replace the standard indicators with dots. Add the `carousel-indicators-
 
 ## Thumb indicators
 
-Thumbnails work the same way. Add the `carousel-indicators-thumb` class and set a `background-image` on each `[data-bs-target]` element. Thumbnails are square by default; change that with the `ratio` utilities.
+Thumbnails work the same way. Add the `carousel-indicators-thumb` class and set a `background-image` on each `[data-bs-target]` element. Thumbnails are square by default. Change that with the `ratio` utilities.
 
 <Example>
 <div id="carousel-indicators-thumb" class="carousel slide carousel-fade" data-bs-ride="carousel">
@@ -314,8 +315,8 @@ Set `data-bs-ends="stop"` to stop at the first and the last slide, or `data-bs-e
 
 ## Accessibility
 
-- Use `button` for the previous and next controls. An `a` without `href` cannot take focus, so the carousel becomes mouse-only.
+- Use `button` for the previous and next controls. An `a` without `href` can't take focus, so the carousel becomes mouse-only.
 - Give every indicator an `aria-label` such as `Slide 3`, and mark the current one with `aria-current="true"`. Without a label a screen reader announces only "button".
 - A carousel that plays on its own moves content out from under the reader. Set `data-bs-ride="false"` or add a `.carousel-control-play-pause` button. Pausing on hover alone does not meet WCAG 2.2.2.
 - Keep the slide images meaningful in `alt` text, or leave `alt=""` when the caption already says the same thing.
-- Bootstrap does not move focus when a slide changes, so anything focusable inside a hidden slide is still reachable by keyboard. Keep interactive content out of carousel slides.
+- Bootstrap doesn't move focus when a slide changes, so anything focusable inside a hidden slide is still reachable by keyboard. Keep interactive content out of carousel slides.

@@ -1,5 +1,6 @@
 ---
 title: Avatar
+icon: user-circle
 summary: An avatar shows a user's picture, initials or an icon in a fixed-size circle or square, with sizes, statuses and stacked lists.
 description: Display user avatars with images, initials, or icons. Change sizes, shapes, and colors, or group them into stacked avatar lists.
 related: [/ui/components/status, /ui/components/badge]
@@ -24,7 +25,7 @@ classnames:
     - class: avatar-rounded
       desc: Fully round, the default shape
     - class: avatar-upload
-      desc: Dashed empty slot for a picture that is not set yet
+      desc: Dashed empty slot for a picture that isn't set yet
   modifier:
     - class: avatar-list-stacked
       desc: Overlaps the avatars in the list
@@ -33,7 +34,7 @@ classnames:
       desc: Any base color for an avatar with initials, for example bg-azure-lt
   size:
     - class: avatar-{size}
-      desc: From avatar-xxs to avatar-2xl; avatar-list-{size} sizes a whole list
+      desc: From avatar-xxs to avatar-2xl, and avatar-list-{size} sizes a whole list
 ---
 
 import Example from '@components/Example.astro'
@@ -66,7 +67,7 @@ Set the picture as a `background-image` on the avatar. It's cropped to the avata
 
 ## Initials
 
-When there is no picture, put the initials as text inside the avatar.
+When there's no picture, put the initials as text inside the avatar.
 
 <Example centered>
   <AvatarList>
@@ -152,7 +153,7 @@ Add a [status indicator](/ui/components/status) to show whether a user is online
 
 ## Avatar shape
 
-An avatar is a circle by default. Add `avatar-square` to give it the same rounded corners as the rest of the interface - the usual choice when the avatar stands for a company, a project or an app rather than a person.
+An avatar is a circle by default. Add `avatar-square` to give it the same rounded corners as the rest of the interface. That's the usual choice when the avatar stands for a company, a project or an app rather than a person.
 
 <Example centered>
   <AvatarList>
@@ -327,4 +328,4 @@ Add `avatar-list-stacked` to overlap the avatars, which fits a long list of part
 - An avatar with a background image has no text of its own. Show the user name next to it, or add an `aria-label` to the avatar.
 - Give the upload avatar a clear name. Use the `avatar-upload-text` label, an `aria-label`, or a `form-label` linked with `for`.
 - Use a `label` with a file input, or a `button`, when the upload avatar does something. A link with `href="#"` is only good for a static demo.
-- Keep the hidden file input in the markup with the `visually-hidden` class. Do not use `display: none`, because then keyboard users cannot reach it.
+- Keep the hidden file input in the markup with the `visually-hidden` class. Don't use `display: none`, because then keyboard users can't reach it.

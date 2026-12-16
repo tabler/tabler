@@ -25,7 +25,12 @@
   @include media-print() {
     border: none;
     box-shadow: none;
-    break-inside: avoid;
+  }
+
+  &.card-print-keep {
+    @include media-print() {
+      break-inside: avoid;
+    }
   }
 
   @at-root a#{&} {
@@ -185,6 +190,9 @@
   position: relative;
   padding: var(--card-spacer-y) var(--card-spacer-x);
   background: var(--gray-600) no-repeat center/cover;
+  // With the negative `z-index` below, the overlay stays above the cover's
+  // image and under its content.
+  isolation: isolate;
 
   &::before {
     position: absolute;
@@ -192,6 +200,7 @@
     inset-inline-end: 0;
     top: 0;
     bottom: 0;
+    z-index: -1;
     content: '';
     background: color-transparent(var(--dark), 0.48);
   }
@@ -226,6 +235,12 @@
   color: inherit;
   background-color: var(--card-header-bg, var(--card-cap-bg));
 
+  // A card may be taller than a page, so the card itself is allowed to split.
+  // Only the header is kept together with the content that follows it.
+  @include media-print() {
+    break-after: avoid;
+  }
+
   &:first-child {
     @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
   }
@@ -242,6 +257,11 @@
   margin: calc(var(--card-cap-padding-y) * -1) calc(var(--card-cap-padding-x) * -1);
   background: var(--card-header-tabs-bg);
   @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+}
+
+// Tabs inside a card sit on the card background, not on the page background
+.card .nav-tabs {
+  --nav-tabs-link-active-bg: var(--card-bg);
 }
 
 .card-header-pills {
@@ -566,13 +586,18 @@
   // The card's own border closes the table, so the last row of the table loses
   // its bottom rule. Bootstrap draws that rule on the cells, not on the row, and
   // it only goes when the row is the last one in the table: a `tbody` followed by
-  // a `tfoot` keeps the rule between the items and the totals.
-  > :last-child > tr:last-child > * {
+  // a `tfoot` keeps the rule between the items and the totals. `.card-table` can
+  // also sit on a wrapper (`.card-table.table-responsive`) around the `.table`,
+  // which needs one more step to reach the row.
+  // stylelint-disable selector-max-compound-selectors
+  > :last-child > tr:last-child > *,
+  > .table > :last-child > tr:last-child > * {
     border-bottom: 0;
   }
+  // stylelint-enable selector-max-compound-selectors
 
   .card-body + & {
-    border-top: var(--border-width) var(--border-style) var(--table-border-color);
+    border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
   }
 }
 
@@ -635,7 +660,7 @@ Card chart
   --card-avatar-ring-width: #{$card-avatar-ring-width};
   margin-inline-start: auto;
   margin-inline-end: auto;
-  margin-top: calc(-1 * calc(var(--avatar-size) * 0.5));
+  margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
   box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
 }
 

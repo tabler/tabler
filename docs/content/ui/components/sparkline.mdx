@@ -1,5 +1,6 @@
 ---
 title: Sparkline
+icon: chart-line
 summary: A sparkline is a tiny chart drawn inline with text, for a trend in a table cell or next to a number. Tabler renders it as an SVG from data attributes, with no chart library.
 description: Show a trend inline with a sparkline. Line, bar and circle charts rendered as SVG from data attributes, themed with text colors, sized with classes.
 added-in: '1.6.0'
@@ -65,7 +66,7 @@ Negative values hang below a zero line. They use the `--tblr-sparkline-negative`
 
 ## Win/loss
 
-Set `data-bs-type="tristate"` for a win/loss chart. Every value is a full bar: up for a positive number, down in the negative color for a negative one, and a short tick on the zero line for zero. The size of the number does not matter.
+Set `data-bs-type="tristate"` for a win/loss chart. Every value is a full bar: up for a positive number, down in the negative color for a negative one, and a short tick on the zero line for zero. The size of the number doesn't matter.
 
 <Example centered>
 <span class="sparkline text-green" data-bs-toggle="sparkline" data-bs-type="tristate" data-bs-values="1,1,-1,1,0,-1,1,1,-1,1" aria-label="Match results"></span>
@@ -189,7 +190,7 @@ Every option is a `data-bs-*` attribute on the element, or a key in the config o
 | `spot` | `none` | Marks one value on a line with a dot: `last`, `min` or `max`. |
 | `min`, `max` | auto | The value range. Bars always include zero. For a circle, `max` is the full ring. |
 | `width`, `height` | `80`, `24` | The SVG viewBox in units. Change the ratio for a very wide or a square chart. |
-| `pad` | `2` | Space above and below a line, in units, so the stroke and the dot are not cut off. |
+| `pad` | `2` | Space above and below a line, in units, so the stroke and the dot aren't cut off. |
 | `barGap` | `2` | Space between bars, in units. |
 | `barRadius` | `2` | Corner radius of a bar, in units. |
 | `segments` | `0` | Splits a circle into this many equal parts. `0` or `1` draws a plain ring. |
@@ -200,7 +201,7 @@ Every option is a `data-bs-*` attribute on the element, or a key in the config o
 
 ## JavaScript
 
-Tabler wraps the element in a `Sparkline` component that works like the Bootstrap components: it is created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="sparkline"` and renders the chart. This is the code that runs:
+Tabler wraps the element in a `Sparkline` component that works like the Bootstrap components. It's created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="sparkline"` and renders the chart. This is the code that runs:
 
 <CodeDocs name="sparkline-init" file="core/js/src/sparkline.ts" />
 
@@ -260,7 +261,7 @@ The chart reads its colors and stroke widths from custom properties on the eleme
 
 - The SVG is hidden from assistive technology with `aria-hidden`. Give the element an `aria-label` that says what the chart shows, for example `aria-label="Revenue, last 7 days"`, or put the numbers in a visible cell next to it.
 - A sparkline shows a shape, not exact values. Keep the real number in the text nearby, or in `data-bs-label` for a circle, so the chart is a hint and not the only source.
-- Color alone should not carry meaning. For signed bars the negative values also hang below the zero line, and a threshold is a visible line, which is what makes them readable.
+- Color alone shouldn't carry meaning. For signed bars the negative values also hang below the zero line, and a threshold is a visible line, which is what makes them readable.
 - Updates animate for `animation` milliseconds. The tween is skipped when the user asks for reduced motion.
 
 ## Variables

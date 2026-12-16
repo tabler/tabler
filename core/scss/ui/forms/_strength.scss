@@ -52,8 +52,12 @@ Password strength meter
 }
 
 @each $level, $color in $strength-levels {
-  .strength[data-bs-strength='#{$level}'],
-  .strength-text[data-bs-strength='#{$level}'] {
+  .strength[data-bs-strength='#{$level}'] {
     --strength-color: #{$color};
+  }
+
+  // The label is text, so it takes the readable shade of the bar color
+  .strength-text[data-bs-strength='#{$level}'] {
+    --strength-color: #{text-shade-css($color)};
   }
 }

@@ -1,5 +1,6 @@
 ---
 title: Table
+icon: table
 summary: Tables lay out rows of data, with variants for responsive, sortable, selectable and sticky-header tables.
 description: Present data in responsive tables. Add hover states, striped rows, sorting, and other options.
 related: [/ui/components/datagrid, /ui/components/pagination]
@@ -23,7 +24,7 @@ classnames:
       desc: Removes the background
   modifier:
     - class: table-responsive
-      desc: Scrolls sideways; table-responsive-{breakpoint} only below that width
+      desc: Scrolls sideways, or with table-responsive-{breakpoint} only below that width
     - class: table-mobile-{breakpoint}
       desc: Stacks rows into blocks below the breakpoint, using data-label on each cell
     - class: table-vcenter
@@ -372,7 +373,7 @@ Add the `.sticky-top` class to the `<thead>` element to keep the header row visi
 
 Put a `.table-sort` button inside a `th` to get a sortable-looking header. The button shows a neutral arrow, and adding `.asc` or `.desc` marks the current direction.
 
-Sorting itself is up to you - the classes only style the header. Tabler's own demo uses [List.js](https://listjs.com) and passes the field through `data-sort`.
+Sorting itself is up to you. The classes only style the header. Tabler's own demo uses [List.js](https://listjs.com) and passes the field through `data-sort`.
 
 <Example>
 <table class="table">
@@ -402,7 +403,7 @@ Sorting itself is up to you - the classes only style the header. Tabler's own de
 
 Add `.table-selectable` to the table and `.table-selectable-check` to each checkbox. A checked row gets a highlighted background, with no JavaScript involved.
 
-Inside such a row you can swap content with `.on-checked` and `.on-unchecked`: the first only shows while the row is selected, the second while it is not.
+Inside such a row you can swap content with `.on-checked` and `.on-unchecked`. The first only shows while the row is selected, the second while it isn't.
 
 <Example>
 <table class="table table-selectable">
@@ -498,7 +499,7 @@ For bulk actions, put a `.selection-toolbar` before the table. Inside it, `.on-c
 </div>
 </Example>
 
-The same works for a `.list-group-selectable` list, or for any wrapper around the items: put `data-bs-toggle="select-all"` on the element that holds the checkboxes and the counters.
+The same works for a `.list-group-selectable` list, or for any wrapper around the items. Put `data-bs-toggle="select-all"` on the element that holds the checkboxes and the counters.
 
 #### Options
 
@@ -532,7 +533,7 @@ table.addEventListener('change.bs.selectAll', (event) => {
 
 ## Stacked table on small screens
 
-A wide table can stack into a list instead of scrolling sideways. Use `.table-mobile-{breakpoint}` - `.table-mobile-md` stacks below `md` - and give every cell a `data-label`, which becomes the label above its value.
+A wide table can stack into a list instead of scrolling sideways. Use `.table-mobile-{breakpoint}` (`.table-mobile-md` stacks below `md`) and give every cell a `data-label`, which becomes the label above its value.
 
 <Example>
 <table class="table table-mobile-md">
@@ -613,8 +614,8 @@ A long value in one column stretches the whole table. Put `td-truncate` on that 
 
 A table is read cell by cell, so the structure has to say what each cell means.
 
-- Use `th` with `scope="col"` or `scope="row"` for headers. Without a scope, a screen reader cannot tie a value back to its column.
-- Add a `caption` when the table needs a title. It is announced first and stays tied to the table, unlike a heading above it.
-- In a selectable table, give every checkbox its own `aria-label` - "Select task" is enough, and "Select all rows" for the one in the header.
-- `.table-sort` is a real `button`, so it is reachable by keyboard. Once you wire up sorting, also set `aria-sort` on the `th` to `ascending`, `descending` or `none`.
+- Use `th` with `scope="col"` or `scope="row"` for headers. Without a scope, a screen reader can't tie a value back to its column.
+- Add a `caption` when the table needs a title. It's announced first and stays tied to the table, unlike a heading above it.
+- In a selectable table, give every checkbox its own `aria-label`. "Select task" is enough, and "Select all rows" for the one in the header.
+- `.table-sort` is a real `button`, so it's reachable by keyboard. Once you wire up sorting, also set `aria-sort` on the `th` to `ascending`, `descending` or `none`.
 - A stacked `.table-mobile-*` still keeps its header cells in the markup, so the reading order stays correct while the `data-label` text carries the column name visually.

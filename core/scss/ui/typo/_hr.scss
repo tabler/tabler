@@ -31,9 +31,9 @@
     content: '';
   }
 
+  // No padding on the label: the margins of the two lines are the gap, the
+  // same on both sides and the same as for a label that is plain text.
   > *:first-child {
-    padding-inline-start: 0;
-    padding-inline-end: var(--hr-text-gap);
     color: var(--secondary);
   }
 
@@ -41,11 +41,6 @@
   &.hr-text-start {
     &::before {
       content: none;
-    }
-
-    > *:first-child {
-      padding-inline-start: var(--hr-text-gap);
-      padding-inline-end: var(--hr-text-gap);
     }
   }
 
@@ -57,11 +52,6 @@
 
     &::after {
       content: none;
-    }
-
-    > *:first-child {
-      padding-inline-start: var(--hr-text-gap);
-      padding-inline-end: 0;
     }
   }
 

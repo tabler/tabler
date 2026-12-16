@@ -79,7 +79,7 @@ sed -n '/^\.alert-minor/,/}/p' core/scss/ui/_alerts.scss
 
 ## 6. Run the gate
 
-Descriptions are hand-written, so a class can be invented or survive a rename. Three wrong entries were caught while the tables were first written: `trending` and `map` were never classes at all, and `.map` matched only a stray fragment in the compiled CSS.
+Descriptions are hand-written, so a class can be invented or survive a rename. Three wrong entries were caught while the tables were first written: `trending` (a class only since 1.9) and `map` were not classes at all, and `.map` matched only a stray fragment in the compiled CSS.
 
 `check:class-reference` compares every `classnames` block with the CSS the stylesheet pipeline builds from `core/scss`. It needs no `dist/` and runs as part of `pnpm run lint`:
 
@@ -96,7 +96,7 @@ Accepted findings live in `.build/class-reference-baseline.txt`, in groups. Add 
 
 The gate checks names only. Read the rule before writing the description (section 5).
 
-Components with no class of their own are real: `trending` is built from `text-green` plus an arrow icon, and the map page frames an embed with `ratio`. Document what the page actually uses; a row can hold several classes separated by spaces.
+Components with no class of their own are real: the map page frames an embed with `ratio`. Document what the page actually uses; a row can hold several classes separated by spaces.
 
 ## 7. Also set `source`
 
@@ -106,7 +106,7 @@ Pages that carry `classnames` should carry `source` too — the repo-relative fi
 source: core/scss/ui/_alerts.scss
 ```
 
-Most map to `core/scss/ui/_<name>s.scss`. Exceptions worth knowing: `segmented-control` → `_segmented.scss`, `step` → `_steps.scss`, `star-rating` → `_stars.scss`, `divider` → `_type.scss`, `tab` → `_nav.scss`, `tooltip` → `bootstrap/_tooltip.scss`, `trending` → `shared/ui/Trending.astro`.
+Most map to `core/scss/ui/_<name>s.scss`. Exceptions worth knowing: `segmented-control` → `_segmented.scss`, `step` → `_steps.scss`, `star-rating` → `_stars.scss`, `divider` → `_type.scss`, `tab` → `_nav.scss`, `tooltip` → `bootstrap/_tooltip.scss`.
 
 ## 8. Finish
 

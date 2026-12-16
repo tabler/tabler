@@ -1,5 +1,6 @@
 ---
 title: Gradients
+icon: color-swatch
 summary: Use gradient utilities to build directional color backgrounds with from, via, and to color stops.
 description: Create directional gradients with utility classes.
 related: [/ui/utilities/background-patterns, /ui/base/colors]
@@ -11,7 +12,7 @@ export const colors = [...Object.keys(site.colors), 'white']
 
 ## Default gradient
 
-Add `.bg-gradient` to an element, then add color stop classes to set its colors. A stop you do not set stays transparent, so a single `from` color already fades out.
+Add `.bg-gradient` to an element, then add color stop classes to set its colors. A stop you don't set stays transparent, so a single `from` color already fades out.
 
 ```html
 <div class="bg-gradient bg-gradient-from-primary"></div>
@@ -94,7 +95,7 @@ Use color stop utilities to control where a gradient starts, transitions, and en
 <div class="row row-cols-1 row-cols-lg-2 g-3">
   <div class="col">
     <div class="border rounded bg-gradient bg-gradient-from-purple p-5"></div>
-    <code>.bg-gradient-from-purple .bg-gradient-to-transparent</code>
+    <code>.bg-gradient-from-purple</code>
   </div>
   <div class="col">
     <div class="border rounded bg-gradient bg-gradient-from-pink bg-gradient-via-orange bg-gradient-to-yellow p-5"></div>
@@ -164,6 +165,6 @@ Gradients also work on small elements such as badges.
 ## Accessibility
 
 - Text on a gradient has to pass contrast at every point of it, not only in the middle. Check the lightest end.
-- A gradient is decoration. Do not use one as the only mark of a state or a category.
-- When a gradient sits behind text, add an overlay instead of hoping the photo is dark enough - that is what `card-img-overlay-dark` does.
+- A gradient is decoration. Don't use one as the only mark of a state or a category.
+- When a gradient sits behind text, add an overlay instead of hoping the photo is dark enough. That's what `card-img-overlay-dark` does.
 - Animated gradients keep moving. Stop them under `prefers-reduced-motion`.

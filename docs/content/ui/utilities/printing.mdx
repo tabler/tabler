@@ -1,5 +1,6 @@
 ---
 title: Printing
+icon: printer
 summary: Print-friendly styles that hide navigation, keep pages in light colors, and control page breaks.
 description: What Tabler hides when a page is printed, the d-print-* utilities and the media-print mixin for custom print styles.
 related: [/ui/layout/page-layouts, /ui/layout/navbars]
@@ -21,7 +22,7 @@ Elements that only make sense on screen are hidden with `display: none` when the
 - Close buttons
 - The floating action toolbar
 
-You don't need to add anything for these to work - they're built into the component styles. For example, the navbar in a default layout already has this rule, so it disappears on print without any extra class:
+You don't need to add anything for these to work. They're built into the component styles. For example, the navbar in a default layout already has this rule, so it disappears on print without any extra class:
 
 ```html
 <header class="navbar navbar-expand-md">...</header>
@@ -39,8 +40,24 @@ Tables and cards get a few adjustments so they print well over multiple pages:
 
 - A table's `<thead>` repeats at the top of every printed page.
 - A table row never splits across a page break.
-- A card never splits across a page break - it either fits fully on one page or starts on the next one.
+- A card can continue on the next page when it is taller than one page, but its header always stays with the content below it.
 - Cards lose their border and shadow when printed, since these don't add anything on paper.
+
+To keep a card on one page, add the `.card-print-keep` class to it. This suits short cards such as dashboard stats. Don't use it on a card taller than a page. The browser moves such a card to a new page and leaves the space before it empty.
+
+```html
+<div class="card card-print-keep">...</div>
+```
+
+To keep every card on one page, as in Tabler 1.5 to 1.8, add this CSS to your own stylesheet:
+
+```css
+@media print {
+  .card {
+    break-inside: avoid;
+  }
+}
+```
 
 ## Print utilities
 
@@ -60,13 +77,13 @@ Class|`display` value used on print
 `d-print-flex`|`flex`
 `d-print-inline-flex`|`inline-flex`
 
-`.d-print-none` is the one you'll use most - add it to anything that shouldn't appear on a printout, like a "Search" box or an "Edit" button:
+`.d-print-none` is the one you'll use most. Add it to anything that shouldn't appear on a printout, like a "Search" box or an "Edit" button:
 
 <Example>
 <div class="d-print-none"><span class="badge bg-blue-lt">Hidden on print</span></div>
 </Example>
 
-The other `d-print-*` classes work the other way around: pair them with a screen-only display utility (such as `.d-none`) to show something only when the page is printed:
+The other `d-print-*` classes work the other way around. Pair them with a screen-only display utility (such as `.d-none`) to show something only when the page is printed:
 
 ```html
 <div class="d-none d-print-block">This text only shows up when the page is printed.</div>
@@ -99,4 +116,4 @@ Use it inside a component or layout rule to add print-only styles next to the re
 
 ## Accessibility
 
-Hiding navigation and interactive controls on print doesn't affect screen readers or keyboard users - it only applies inside the `print` media type, so the page works exactly as before on screen. Keep enough contrast in any custom print styles you add: printed pages can't rely on color alone, since some printers output in black and white.
+Hiding navigation and interactive controls on print doesn't affect screen readers or keyboard users. It only applies inside the `print` media type, so the page works exactly as before on screen. Keep enough contrast in any custom print styles you add. Printed pages can't rely on color alone, since some printers output in black and white.

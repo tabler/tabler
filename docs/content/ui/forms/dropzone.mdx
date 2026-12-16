@@ -1,5 +1,6 @@
 ---
 title: Dropzone
+icon: cloud-upload
 seoTitle: Dropzone file upload
 order: 14
 summary: A file field users can drop files onto, with a list of the chosen files, validation and optional uploads with a progress bar.
@@ -11,10 +12,10 @@ css-vars: dropzone
 classnames:
   component:
     - class: dropzone
-      desc: Wrapper; stacks the drop area and the file list and holds the CSS variables
+      desc: Wrapper that stacks the drop area and the file list and holds the CSS variables
   part:
     - class: dropzone-area
-      desc: Dashed drop area; a label around the file input, so a click opens the file dialog
+      desc: Dashed drop area. It's a label around the file input, so a click opens the file dialog
     - class: dropzone-input
       desc: The real file input, hidden visually but still focusable
     - class: dropzone-title
@@ -22,22 +23,22 @@ classnames:
     - class: dropzone-hint
       desc: Smaller second line, for the accepted types and the size limit
     - class: dropzone-list
-      desc: Column of file rows; hidden while it is empty
+      desc: Column of file rows, hidden while it's empty
     - class: dropzone-item
       desc: One file row with a border, the text and a remove button
     - class: dropzone-item-body
-      desc: Text column of a row; takes the free width
+      desc: Text column of a row that takes the free width
     - class: dropzone-item-name
       desc: File name, cut with an ellipsis when it is too long
     - class: dropzone-item-meta
       desc: Small muted line for the file size or a message
   behavior:
     - class: dropzone-dragover
-      desc: Set on the wrapper while a file is dragged over it; highlights the drop area
+      desc: Set on the wrapper while a file is dragged over it. Highlights the drop area
     - class: dropzone-item-success
-      desc: Row of an uploaded file; hides the progress bar
+      desc: Row of an uploaded file. Hides the progress bar
     - class: dropzone-item-error
-      desc: Row of a rejected or failed file; shows the message in red and hides the progress bar
+      desc: Row of a rejected or failed file. Shows the message in red and hides the progress bar
 ---
 
 import Example from '@components/Example.astro';
@@ -62,7 +63,7 @@ Add `data-bs-toggle="dropzone"` to a `.dropzone` element with a `.dropzone-area`
 </div>
 </Example>
 
-Without the `url` option the plugin does not send anything. It writes the chosen files back to the input, so they are sent when the form is submitted, like with any file field.
+Without the `url` option the plugin doesn't send anything. It writes the chosen files back to the input, so they are sent when the form is submitted, like with any file field.
 
 ## Usage
 
@@ -104,7 +105,7 @@ Limit what users can add:
 - `data-bs-max-size` sets the largest file size in bytes.
 - `data-bs-max-files` sets how many files the dropzone takes.
 
-A file that breaks a rule is still shown in the list, with the reason in red, but it is not part of the value and is never uploaded.
+A file that breaks a rule is still shown in the list, with the reason in red, but it isn't part of the value and is never uploaded.
 
 <Example column columnFullWidth>
 <div class="dropzone" data-bs-toggle="dropzone" data-bs-max-size="2097152" data-bs-max-files="3">
@@ -133,7 +134,7 @@ Add `disabled` to the input. The area is dimmed and takes no clicks or drops.
 
 The plugin adds a `.dropzone-list` to the wrapper and one `.dropzone-item` row per file. If the wrapper already has a `.dropzone-list`, the plugin uses it, so you can put the list where you want it.
 
-You can also write the rows by hand, for example to show files that are already on the server. A row holds a [file icon](/ui/components/file-icon) with the file format, a `.dropzone-item-body` with the name and the meta line, and a remove button (`.btn-close.dropzone-item-remove`). The plugin adds `.dropzone-item-uploading`, `.dropzone-item-success` or `.dropzone-item-error` to a row to mark its state. Rows written by hand are not tracked by the plugin, so its remove button does not act on them.
+You can also write the rows by hand, for example to show files that are already on the server. A row holds a [file icon](/ui/components/file-icon) with the file format, a `.dropzone-item-body` with the name and the meta line, and a remove button (`.btn-close.dropzone-item-remove`). The plugin adds `.dropzone-item-uploading`, `.dropzone-item-success` or `.dropzone-item-error` to a row to mark its state. Rows written by hand aren't tracked by the plugin, so its remove button doesn't act on them.
 
 <Example column columnFullWidth>
 <div class="dropzone" data-bs-toggle="dropzone">
@@ -175,7 +176,7 @@ You can also write the rows by hand, for example to show files that are already 
 
 ## Uploading files
 
-Set `data-bs-url` to send the files yourself instead of with the form. Each file goes to that address in its own `XMLHttpRequest`, as soon as it is added, and its row shows a progress bar. The input is kept empty in this mode, so a form submit does not send the files a second time.
+Set `data-bs-url` to send the files yourself instead of with the form. Each file goes to that address in its own `XMLHttpRequest`, as soon as it is added, and its row shows a progress bar. The input is kept empty in this mode, so a form submit doesn't send the files a second time.
 
 ```html
 <div class="dropzone" data-bs-toggle="dropzone" data-bs-url="/api/upload" data-bs-param-name="attachment">
@@ -187,9 +188,9 @@ Set `data-bs-url` to send the files yourself instead of with the form. Each file
 </div>
 ```
 
-The file is sent as `multipart/form-data`. The field name is the `paramName` option, then the `name` of the input, then `file`. A response with a 2xx status marks the row as done; any other status or a network error marks it as failed and shows the `textFailed` message.
+The file is sent as `multipart/form-data`. The field name is the `paramName` option, then the `name` of the input, then `file`. A response with a 2xx status marks the row as done. Any other status or a network error marks it as failed and shows the `textFailed` message.
 
-Use the `upload.bs.dropzone` event to add fields or headers to a request before it is sent, for example a CSRF token:
+Use the `upload.bs.dropzone` event to add fields or headers to a request before it's sent, for example a CSRF token:
 
 ```javascript
 const el = document.querySelector('.dropzone')
@@ -227,7 +228,7 @@ Options are read from `data-bs-*` attributes on the `.dropzone` element (the `da
 | `headers` | object or null | `null` | Extra request headers, for example `{ "X-CSRF-Token": "..." }`. As an attribute, write it as JSON. |
 | `autoUpload` | boolean | `true` | Uploads a file as soon as it is added. Set it to `false` and call `upload()` yourself. |
 | `textFailed` | string | `'Upload failed'` | Message for a failed upload. |
-| `textInvalidType` | string | `'This file type is not allowed'` | Message for a file of a type that is not allowed. |
+| `textInvalidType` | string | `'This file type is not allowed'` | Message for a file of a type that isn't allowed. |
 | `textRemove` | string | `'Remove file'` | Accessible name of the remove button. |
 | `textTooLarge` | string | `'File is too large (max {size})'` | Message for a file over `maxSize`. `{size}` is replaced with the limit. |
 | `textTooMany` | string | `'Too many files (max {count})'` | Message for a file over `maxFiles`. `{count}` is replaced with the limit. |
@@ -251,7 +252,7 @@ const dropzone = tabler.Dropzone.getOrCreateInstance(el, { maxFiles: 5, maxSize:
 | --- | --- |
 | `getFiles()` | Returns the accepted files as an array of `File` objects. Rejected files are left out. |
 | `addFiles(files)` | Adds files from a `FileList` or an array, with the same checks as a drop. |
-| `removeFile(file)` | Removes one file and its row. Stops its upload if it is still running. |
+| `removeFile(file)` | Removes one file and its row. Stops its upload if it's still running. |
 | `clear()` | Removes all files. |
 | `upload()` | Uploads the files that are waiting. Does nothing without the `url` option. |
 | `dispose()` | Removes the listeners, the rows and the instance. |
@@ -292,9 +293,9 @@ el.addEventListener('rejected.bs.dropzone', (event) => {
 
 ## Migration from Dropzone.js
 
-Tabler 1.7 and older used the [Dropzone.js](https://www.dropzone.dev/) library for this. It is deprecated: `dist/libs/dropzone` and its styles in `tabler-vendors.css` stay until 2.0, so existing pages keep working.
+Tabler 1.7 and older used the [Dropzone.js](https://www.dropzone.dev/) library for this. It's deprecated. `dist/libs/dropzone` and its styles in `tabler-vendors.css` stay until 2.0, so existing pages keep working.
 
-Both use the `.dropzone` class. The old styles apply only to a `.dropzone` without a `.dropzone-area` inside, so the two can live on the same page, but do not use both on the same `.dropzone` element.
+Both use the `.dropzone` class. The old styles apply only to a `.dropzone` without a `.dropzone-area` inside, so the two can live on the same page, but don't use both on the same `.dropzone` element.
 
 | Dropzone.js | Dropzone plugin |
 | --- | --- |
