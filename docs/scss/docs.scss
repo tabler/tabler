@@ -3,6 +3,82 @@
 // copy-assets serves it as /css/docs.css. Tabler variables are written with
 // their public `--tblr-` prefix here.
 
+// The underline of a link in running text. In em, so it fits every text size; the
+// default 1px line looks thin next to body text.
+@mixin docs-link-underline() {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-decoration-color: color-mix(in srgb, var(--tblr-primary) 40%, transparent);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-color: var(--tblr-primary);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Type. Two faces: the sans is Tabler's own (`--tblr-font-sans-serif`), so the
+// docs show what a project gets, and JetBrains Mono sets the code. Its x-height
+// is almost the same as Inter's, so code in a sentence does not look smaller or
+// larger than the words around it.
+//
+// Every docs font size is one of the steps below, named after its role. They are
+// in rem, so they follow the font size set in the browser.
+// -----------------------------------------------------------------------------
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+// Preloaded in DocsLayout.astro: keep both URLs the same.
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --docs-font-mono: 'JetBrains Mono Variable', var(--tblr-font-monospace);
+
+  --docs-text-title: 2rem; // 32px, page title
+  --docs-text-heading: 1.5rem; // 24px, h2
+  --docs-text-subheading: 1.125rem; // 18px, h3
+  --docs-text-lead: 1.125rem; // 18px, summary below the title
+  --docs-text-body: 1rem; // 16px, prose
+  --docs-text-ui: 0.875rem; // 14px, navigation, tables, callouts
+  --docs-text-caption: 0.8125rem; // 13px, table headers, search details
+  --docs-text-code: 0.8125rem; // 13px, code blocks
+
+  // Longest line of text, about 75 characters of body text.
+  --docs-measure: 36rem;
+}
+
+// Demos keep the font a project gets from Tabler, so `.example` is left out.
+:is(code, pre, samp):not(.example *) {
+  font-family: var(--docs-font-mono);
+  // `body` turns on `cv*` alternates meant for Inter. JetBrains Mono uses the same
+  // tags for other letters, and its ligatures would hide the characters to type.
+  font-feature-settings: normal;
+  font-variant-ligatures: none;
+  font-synthesis: none;
+}
+
+.docs-article :not(pre) > code:not(.example *) {
+  font-size: 0.875em;
+}
+
+.docs-article pre:not(.example *) {
+  font-size: var(--docs-text-code);
+  line-height: 1.6;
+}
+
 // Search dialog (components/DocsSearch.astro): a native <dialog>, so the top
 // layer, the focus trap and Escape come from the browser.
 .docs-search-dialog {
@@ -47,7 +123,7 @@
   display: flex;
   gap: 1rem;
   padding: 0.5rem 1rem;
-  font-size: var(--tblr-font-size-h5);
+  font-size: var(--docs-text-caption);
   color: var(--tblr-secondary);
   border-top: var(--tblr-border-width) solid var(--tblr-border-color);
 
@@ -122,7 +198,7 @@
 
 .docs-search-hit-detail,
 .docs-search-hit-excerpt {
-  font-size: var(--tblr-font-size-h5);
+  font-size: var(--docs-text-caption);
   color: var(--tblr-secondary);
 }
 
@@ -377,30 +453,63 @@ body {
 // Article typography. Docs pages are long-form reading, so the prose gets a
 // larger heading scale and more breathing room than the product defaults in
 // core's _markdown.scss. Everything targets direct children of .prose — the
-// markdown output — so markup inside <Example> demos keeps the product styles.
+// markdown output — or of the numbered steps in it, so markup inside <Example>
+// demos keeps the product styles.
+//
+// Line height and tracking go down as the size goes up. The space around a
+// heading is uneven on purpose: it sits closer to the text it opens.
 .docs-page-title {
-  font-size: 1.75rem;
+  margin-bottom: 0.75rem;
+  font-size: var(--docs-text-title);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .docs-article .prose {
-  // Heading scale: the defaults (h2 20px, h3 16px) leave h3 the same size as
-  // body text, so subsections disappear. Margin below grows from 8px, which
-  // glued the heading to its section while 40px separated it from the last.
+  font-size: var(--docs-text-body);
+  line-height: 1.6;
+
   > h2 {
+    margin-top: 3rem;
     margin-bottom: 1rem;
-    font-size: 1.375rem;
+    font-size: var(--docs-text-heading);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
   }
 
-  > h3 {
-    margin-bottom: 0.75rem;
-    font-size: 1.125rem;
+  &,
+  > .steps {
+    > h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.5rem;
+      font-size: var(--docs-text-subheading);
+      line-height: 1.4;
+    }
+
+    > h4 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: var(--docs-text-body);
+      line-height: 1.5;
+    }
+
+    > p,
+    > ul,
+    > ol {
+      margin-bottom: 1.25rem;
+    }
+
+    // Text stops at the measure. Demos, code and tables use the full column.
+    > :is(p, ul, ol, blockquote, h2, h3, h4, .callout) {
+      max-width: var(--docs-measure);
+    }
   }
 
-  > p,
-  > ul,
-  > ol {
-    margin-bottom: 1.25rem;
+  > .docs-page-lead {
+    margin-bottom: 2rem;
+    font-size: var(--docs-text-lead);
+    line-height: 1.5;
   }
 
   > ul li + li,
@@ -410,14 +519,8 @@ body {
 
   // Prose links keep the primary color but gain a quiet underline, so they
   // are findable when scanning and do not rely on color alone (WCAG 1.4.1).
-  > :is(p, ul, ol, .docs-table) a:not(.btn) {
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--tblr-primary) 40%, transparent);
-    text-underline-offset: 3px;
-
-    &:hover {
-      text-decoration-color: var(--tblr-primary);
-    }
+  > :is(p, ul, ol, .docs-table, .steps) a:not(.btn) {
+    @include docs-link-underline();
   }
 
   // Markdown tables. The wrap-tables hast plugin (lib/satteri-wrap-tables.mjs)
@@ -438,7 +541,7 @@ body {
     > table {
       width: 100%;
       margin: 0;
-      font-size: 0.875rem;
+      font-size: var(--docs-text-ui);
       line-height: 1.5;
       border-collapse: collapse;
     }
@@ -473,7 +576,7 @@ body {
     th {
       padding-top: 0.25rem;
       padding-bottom: 0.25rem;
-      font-size: 0.8125rem;
+      font-size: var(--docs-text-caption);
       font-weight: var(--tblr-font-weight-semibold);
       color: var(--tblr-body-color);
       white-space: nowrap;
@@ -531,7 +634,7 @@ body {
     border-inline-start: 2px solid transparent;
     border-radius: 0;
     color: var(--tblr-secondary);
-    font-size: 0.875rem;
+    font-size: var(--docs-text-ui);
 
     &:hover,
     &:focus-visible {
@@ -567,7 +670,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0;
-  font-size: 0.875rem;
+  font-size: var(--docs-text-ui);
   color: var(--tblr-secondary);
   text-decoration: none;
   background: none;
@@ -684,13 +787,13 @@ body {
 
   .h3 {
     margin-bottom: 0.25rem;
-    font-size: 1rem;
+    font-size: var(--docs-text-body);
     font-weight: var(--tblr-font-weight-medium);
     color: var(--tblr-body-color);
   }
 
   p {
-    font-size: 1rem;
+    font-size: var(--docs-text-body);
   }
 }
 
@@ -718,7 +821,7 @@ body {
   gap: 0.75rem;
   padding: 1rem 1.25rem;
   margin-block: 1.5rem;
-  font-size: 0.875rem;
+  font-size: var(--docs-text-ui);
   line-height: 1.5;
   color: var(--tblr-body-color);
   background: var(--tblr-bg-surface-secondary);
@@ -746,13 +849,7 @@ body {
 // The prose link treatment targets direct children of .prose, so it stops at the
 // callout. Links inside one get the same quiet underline (WCAG 1.4.1).
 .callout a:not(.btn) {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in sRGB, var(--tblr-primary) 40%, transparent);
-  text-underline-offset: 3px;
-
-  &:hover {
-    text-decoration-color: var(--tblr-primary);
-  }
+  @include docs-link-underline();
 }
 
 @each $state, $color in ('info': 'azure', 'tip': 'green', 'warning': 'yellow', 'danger': 'red') {

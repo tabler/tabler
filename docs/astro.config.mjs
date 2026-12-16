@@ -14,6 +14,14 @@ import { pagefindIndex } from './lib/pagefind-integration.ts'
 /** @param {string} p */
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
 
+// The code font (docs/scss/docs.scss). Only the files its @font-face rules name.
+const monoFont = './node_modules/@fontsource-variable/jetbrains-mono'
+const monoFontCopies = ['files/jetbrains-mono-latin-wght-normal.woff2', 'files/jetbrains-mono-latin-ext-wght-normal.woff2', 'LICENSE'].map((file) => ({
+  from: path(`${monoFont}/${file}`),
+  to: path(`./public/fonts/jetbrains-mono/${file.replace('files/', '')}`),
+  label: '@fontsource-variable/jetbrains-mono',
+}))
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://docs.tabler.io',
@@ -96,6 +104,7 @@ export default defineConfig({
           label: 'shared assets',
           requiredFile: path('../shared/static/logo.svg'),
         },
+        ...monoFontCopies,
       ],
       syncDirs: [
         { from: path('../core/dist'), to: path('./public/dist') },

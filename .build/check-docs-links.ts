@@ -63,6 +63,8 @@ const redirectDestinations: string[] = Object.values(redirects).map((redirect) =
 const assetRoots: Record<string, string[]> = {
   '/img': [join(repoRoot, 'docs', 'assets', 'img')],
   '/static': [join(repoRoot, 'shared', 'static')],
+  // copied from the npm package, see docs/astro.config.mjs
+  '/fonts/jetbrains-mono': [join(repoRoot, 'docs', 'node_modules', '@fontsource-variable', 'jetbrains-mono', 'files')],
 }
 // Built artifacts — not resolvable without a build. /css/ is compiled from
 // docs/scss/ into tmp-assets/css (see the docs `css` script).
