@@ -140,6 +140,15 @@ describe('limits', () => {
     expect(page('<Button color="primary" />')).toEqual([])
     expect(keys(page('<Button color="primary" /><Button color="primary" /><Button color="primary" />'))).toEqual(['too-many Button color=primary', 'too-many Button color=primary'])
   })
+
+  it('counts a prop value per view: a card, a dialog, a side panel or a tab', () => {
+    const imports = "import Button from '@ui/Button.astro'\nimport Card from '@ui/Card.astro'\nimport Modal from '@shared/components/modals/Modal.astro'"
+    expect(page('<Card><Button color="primary" /></Card><Card><div><Button color="primary" /></div></Card><Modal><Button color="primary" /></Modal><Button color="primary" />', imports)).toEqual([])
+    expect(page('<div class="tab-pane"><Button color="primary" /></div><div class:list={["offcanvas", open && "show"]}><Button color="primary" /></div>')).toEqual([])
+    expect(keys(page('<Card><Button color="primary" /><p><Button color="primary" /></p></Card>', imports))).toEqual(['too-many Button color=primary'])
+    expect(keys(page('<Card><Card><Button color="primary" /></Card><Button color="primary" /></Card>', imports))).toEqual([])
+    expect(keys(page('<div class="card-body"><Button color="primary" /></div><Button color="primary" />'))).toEqual(['too-many Button color=primary'])
+  })
 })
 
 describe('baseline', () => {
