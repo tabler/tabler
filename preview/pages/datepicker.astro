@@ -10,7 +10,6 @@ import Datepicker from '@ui/Datepicker.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import FormText from '@ui/FormText.astro'
-import Icon from '@ui/Icon.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 
 const year = new Date().getFullYear()
@@ -154,14 +153,12 @@ const rangeEnd = `${year}-06-18`
           <CardTitle>Button trigger</CardTitle>
           <CardSubtitle>Any element works as a trigger. Mark the text with <code>data-bs-datepicker-display</code> so the icon stays.</CardSubtitle>
           <ButtonList>
-            <button type="button" class="btn" data-bs-toggle="datepicker">
-              <Icon name="calendar" />
+            <Button icon="calendar" data-bs-toggle="datepicker">
               <span data-bs-datepicker-display>Select date</span>
-            </button>
-            <button type="button" class="btn" data-bs-toggle="datepicker" data-bs-selection-mode="multiple-ranged">
-              <Icon name="calendar-event" />
+            </Button>
+            <Button icon="calendar-event" data-bs-toggle="datepicker" data-bs-selection-mode="multiple-ranged">
               <span data-bs-datepicker-display>Select range</span>
-            </button>
+            </Button>
           </ButtonList>
         </CardBody>
       </Card>
