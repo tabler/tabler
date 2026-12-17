@@ -143,7 +143,7 @@ describe('Tree', () => {
     })
 
     it('should fire changed.bs.tree with the clicked checkbox and the checked list, after the cascade settles', () => {
-      const tree = create(markup())
+      create(markup())
       const spy = vi.fn()
       EventHandler.on(fixtureEl.querySelector('.tree')!, 'changed.bs.tree', spy)
 
