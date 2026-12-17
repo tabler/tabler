@@ -1,0 +1,246 @@
+---
+# Generated from core/scss by .build/generate-design.ts - DO NOT EDIT.
+# Regenerate with: pnpm run generate:design
+version: alpha
+name: Tabler
+description: A dense, neutral admin interface with one accent color.
+colors:
+  white: "#fff"
+  black: "#000"
+  gray-50: oklch(98.51% 0 0deg)
+  gray-100: oklch(97.02% 0 0deg)
+  gray-200: oklch(92.19% 0 0deg)
+  gray-300: oklch(86.99% 0 0deg)
+  gray-400: oklch(71.55% 0 0deg)
+  gray-500: oklch(55.55% 0 0deg)
+  gray-600: oklch(43.86% 0 0deg)
+  gray-700: oklch(37.15% 0 0deg)
+  gray-800: oklch(26.86% 0 0deg)
+  gray-900: oklch(20.46% 0 0deg)
+  gray-950: oklch(14.48% 0 0deg)
+  blue: oklch(54.6% 0.1724 254.2deg)
+  azure: oklch(55.4% 0.1358 246.81deg)
+  indigo: oklch(55.66% 0.2082 268.35deg)
+  purple: oklch(57.83% 0.2186 319.15deg)
+  pink: oklch(58% 0.201 5.25deg)
+  red: oklch(57.5% 0.1941 25.59deg)
+  orange: oklch(56.88% 0.1639 44.57deg)
+  yellow: oklch(77.02% 0.1658 71.02deg)
+  lime: oklch(54.12% 0.1497 131.53deg)
+  green: oklch(53.46% 0.1665 145.43deg)
+  teal: oklch(53.87% 0.1138 164.7deg)
+  cyan: oklch(54.29% 0.0945 212.17deg)
+  light:
+    body-bg: "{colors.gray-50}"
+    bg-surface: "{colors.white}"
+    bg-surface-secondary: "{colors.gray-50}"
+    bg-surface-tertiary: color-mix(in oklab, oklch(26.86% 0 0deg) 2.5%, transparent)
+    body-color: "{colors.gray-800}"
+    secondary: "{colors.gray-500}"
+    tertiary: "{colors.gray-500}"
+    border-color: "{colors.gray-200}"
+    primary: "{colors.blue}"
+    success: "{colors.green}"
+    warning: oklch(56% 0.15 71.02deg)
+    danger: "{colors.red}"
+    info: "{colors.azure}"
+    hover-bg: color-mix(in oklab, oklch(26.86% 0 0deg) 4%, transparent)
+    active-bg: color-mix(in oklab, oklch(54.6% 0.1724 254.2deg) 4%, transparent)
+  dark:
+    body-bg: "{colors.gray-900}"
+    bg-surface: "{colors.gray-800}"
+    bg-surface-secondary: "{colors.gray-900}"
+    bg-surface-tertiary: color-mix(in oklab, oklch(92.19% 0 0deg) 4%, transparent)
+    body-color: "{colors.gray-200}"
+    secondary: "{colors.gray-400}"
+    tertiary: "{colors.gray-400}"
+    border-color: "{colors.gray-700}"
+    primary: "{colors.blue}"
+    success: "{colors.green}"
+    warning: oklch(56% 0.15 71.02deg)
+    danger: "{colors.red}"
+    info: "{colors.azure}"
+    hover-bg: color-mix(in oklab, oklch(92.19% 0 0deg) 6%, transparent)
+    active-bg: color-mix(in oklab, oklch(54.6% 0.1724 254.2deg) 12%, transparent)
+typography:
+  body:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
+    fontSize: 0.875rem
+    fontWeight: 400
+    lineHeight: 1.4286
+  h1:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
+    fontSize: 1.5rem
+    fontWeight: 600
+    lineHeight: 2rem
+  h2:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
+    fontSize: 1.25rem
+    fontWeight: 600
+    lineHeight: 1.75rem
+  h3:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
+    fontSize: 1rem
+    fontWeight: 600
+    lineHeight: 1.5rem
+  h4:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
+    fontSize: 0.875rem
+    fontWeight: 600
+    lineHeight: 1.25rem
+  h5:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
+    fontSize: 0.75rem
+    fontWeight: 600
+    lineHeight: 1rem
+  h6:
+    fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
+    fontSize: 0.625rem
+    fontWeight: 600
+    lineHeight: 1rem
+rounded:
+  xs: 4px
+  sm: 6px
+  md: 8px
+  lg: 12px
+  xl: 16px
+  xxl: 32px
+  pill: 9999px
+spacing:
+  "1": 0.25rem
+  "2": 0.5rem
+  "3": 1rem
+  "4": 1.5rem
+  "5": 2rem
+  "6": 2.5rem
+motion:
+  control:
+    duration: 150ms
+    timingFunction: ease-in-out
+shadows:
+  shadow-card: var(--tblr-box-shadow-xs)
+  shadow-dropdown: var(--tblr-shadow-overlay)
+deprecated:
+  muted: secondary
+---
+
+# Tabler design system
+
+## Overview
+
+Tabler is an admin interface: dense, neutral and regular. Surfaces are gray on white, one accent color carries meaning, and everything sits on a 4px grid.
+
+The values above are generated from `core/scss`, which is the source of truth. To change or add a token, edit the Sass, then run `pnpm run generate:design`. `pnpm run lint` fails when the two differ.
+
+In CSS a token is a custom property with the `--tblr-` prefix: `body-bg` is `--tblr-body-bg`. In `core/scss` it is written without the prefix, which the build adds.
+
+Rules for spacing, sizes and page composition are in the `tabler-design` skill: `@docs/lib/agent-skills/tabler-design/SKILL.md`.
+
+## Colors
+
+Grays and the twelve palette colors are primitives: they say nothing about the job. Use a role wherever one fits. Dark mode is the same roles with other values, through `light-dark()`, so a component never needs its own dark override for a color.
+
+### Surfaces
+
+- **body-bg**: The page background.
+  - Use: Behind everything, set once on the body.
+- **bg-surface**: The raised surface that holds content.
+  - Use: Cards, dropdowns, modals.
+- **bg-surface-secondary**: A sunken area.
+  - Use: Disabled controls, areas set back from a card.
+- **bg-surface-tertiary**: A faint translucent tint of the surface below it.
+  - Use: Card headers and footers, table stripes.
+
+### Text
+
+- **body-color**: Text people read.
+  - Use: Paragraphs, table values, labels.
+- **secondary**: Supporting text.
+  - Use: Descriptions, metadata, timestamps. The class is `text-secondary`.
+  - Avoid: `text-muted`. It is the old name for the same color, use `text-secondary`.
+- **tertiary**: Hints inside a control.
+  - Use: Placeholders, icons in a menu item.
+
+`secondary` has 4.7:1 contrast on `bg-surface` and 4.5:1 on `body-bg` in light mode. On `hover-bg` it drops to 4.4:1 on a card and 4.2:1 on the page, below the 4.5:1 that body text needs.
+
+### Borders
+
+- **border-color**: Every border and divider.
+  - Use: Controls, dividers, table lines.
+
+### Accent and status
+
+- **primary**: The one accent color.
+  - Use: The main action, links, the active item.
+- **success**: A good result.
+  - Use: Completed, paid, a change for the better.
+  - Avoid: `text-green` or `bg-green-lt` for a status. A palette name does not say what it means, use `text-success` or `bg-success-lt`.
+- **warning**: Something that needs attention soon.
+  - Use: Expiring, close to a limit.
+  - Avoid: `text-yellow` or `bg-yellow-lt` for a status, use `text-warning` or `bg-warning-lt`.
+- **danger**: A failure or a destructive action.
+  - Use: Errors, overdue, delete.
+  - Avoid: `text-red` or `bg-red-lt` for a status, use `text-danger` or `bg-danger-lt`.
+- **info**: A neutral notice.
+  - Use: In progress, a message with no action.
+  - Avoid: `text-blue` or `bg-azure-lt` for a status, use `text-info` or `bg-info-lt`.
+
+Palette names are for categories, where the color only tells one group from another.
+
+### States
+
+- **hover-bg**: The background of a hovered item.
+  - Use: Table rows, list items, menu items.
+- **active-bg**: The background of a selected item.
+  - Use: The selected row, the current menu item.
+
+## Typography
+
+Body text is 14px on a 20px line. Headings `h1` to `h6` run from 24px to 10px, semibold, with line heights on the 4px grid. The tag gives the outline level.
+
+## Layout
+
+Six spacing steps, 4px to 40px. The parent sets the distance between its children. The table of which step goes between which elements is in the `tabler-design` skill.
+
+## Elevation & Depth
+
+A border separates a card from the page; the shadow only supports it. Larger shadows mean that something floats.
+
+- **shadow-card**: The shadow of a surface at rest.
+  - Use: Cards.
+- **shadow-dropdown**: The shadow of a layer above the page.
+  - Use: Dropdowns and other floating layers.
+
+## Shapes
+
+Components set their own radius. An element inside a rounded surface has a smaller radius than the surface.
+
+- **border-radius-xs**: The smallest parts.
+  - Use: Badges, `kbd`, checkboxes.
+- **border-radius-sm**: Small controls.
+  - Use: `btn-sm`, `form-control-sm`, dropdown items.
+- **border-radius**: Controls.
+  - Use: Buttons and inputs, tooltips, toasts.
+- **border-radius-lg**: Surfaces that hold other elements.
+  - Use: Cards, modals, dropdowns, popovers.
+
+## Motion
+
+Controls change state in 150ms with `ease-in-out`.
+
+## Approved merges
+
+These near-duplicates are decided but still in the code. Do not use the value on the left in new code.
+
+| Merge | Into | Where it is now |
+| --- | --- | --- |
+| `$font-size-sm` (12.25px) | 12px | tooltip, popover, calendar, combobox |
+| `$small-font-size` (0.875em) | 0.857em | `form-text`, `small`, captions |
+| 13px | 12px | table headings in `docs/scss/docs.scss` |
+| `cubic-bezier(0.22, 1, 0.36, 1)` | `cubic-bezier(0.23, 1, 0.32, 1)` | text shimmer |
+| 0.32s | 0.3s | calendar, text shimmer |
+| `muted` | `secondary` | kept as a deprecated alias |
+
+## Values outside the system
+
+Social and payment brand colors, `.card-gradient-*`, illustration palettes, and the sample colors in the color picker, confetti and theme docs are content. They keep their raw values.

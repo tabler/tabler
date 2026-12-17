@@ -137,9 +137,10 @@ const TABLES: Table[] = [
     title: 'Radius',
     rows: [
       { label: '`.rounded-0`', value: '0' },
-      { label: '`.rounded-1`', value: 'v.$border-radius-sm', note: '`-sm` controls, `kbd`' },
-      { label: '`.rounded` / `.rounded-2`', value: 'v.$border-radius', note: 'controls, badges, dropdowns, tooltips, toasts' },
-      { label: '`.rounded-3`', value: 'v.$border-radius-lg', note: 'cards, modals, popovers, `-lg` controls' },
+      { label: '`--tblr-border-radius-xs`', value: 'v.$border-radius-xs', note: 'badges, checkboxes, `kbd`; no utility class' },
+      { label: '`.rounded-1`', value: 'v.$border-radius-sm', note: '`-sm` controls, dropdown items' },
+      { label: '`.rounded` / `.rounded-2`', value: 'v.$border-radius', note: 'default and `-lg` controls, tooltips, toasts' },
+      { label: '`.rounded-3`', value: 'v.$border-radius-lg', note: 'cards, modals, dropdowns, popovers' },
       { label: '`.rounded-4`', value: 'v.$border-radius-xl' },
       { label: '`.rounded-5`', value: 'v.$border-radius-xxl' },
     ],
