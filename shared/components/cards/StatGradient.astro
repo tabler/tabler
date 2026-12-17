@@ -1,4 +1,5 @@
 ---
+import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import Subheader from '@ui/Subheader.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -15,7 +16,7 @@ interface Props {
 const { color = 'primary', icon = 'trending-up', title = 'Total', value = '0', progress = 0 } = Astro.props
 ---
 
-<div class={`card card-gradient card-gradient-${color} card-gradient-start`}>
+<Card gradient={color} gradientPosition="start">
   <CardBody>
     <div class="row g-3">
       <div class="col">
@@ -30,4 +31,4 @@ const { color = 'primary', icon = 'trending-up', title = 'Total', value = '0', p
       </div>
     </div>
   </CardBody>
-</div>
+</Card>
