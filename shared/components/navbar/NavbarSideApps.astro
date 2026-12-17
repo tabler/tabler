@@ -1,9 +1,11 @@
 ---
 import { staticPath } from '@shared/lib/assets'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import Icon from '@ui/Icon.astro'
 import brands from '@data/brands.json'
-import CardTitle from '@ui/CardTitle.astro'
 ---
 
 <!-- BEGIN APPS -->
@@ -13,16 +15,12 @@ import CardTitle from '@ui/CardTitle.astro'
   </a>
   <!-- BEGIN NAVBAR APPS -->
   <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-end dropdown-menu-card">
-    <div class="card">
-      <div class="card-header">
-        <CardTitle>My Apps</CardTitle>
-
+    <Card>
+      <CardHeader title="My Apps">
         <CardActions class="btn-actions">
-          <a href="#" class="btn btn-action" aria-label="App settings">
-            <Icon name="settings" />
-          </a>
+          <Button href="#" icon="settings" class="btn-action" aria-label="App settings" />
         </CardActions>
-      </div>
+      </CardHeader>
       <div class="card-body scroll-y p-2" style="max-height: 50vh">
         <div class="row g-0">
           {brands.map((brand) => <div class="col-4">
@@ -33,7 +31,7 @@ import CardTitle from '@ui/CardTitle.astro'
           </div>)}
         </div>
       </div>
-    </div>
+    </Card>
   </div>
   <!-- END NAVBAR APPS -->
 </div>
