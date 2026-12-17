@@ -28,6 +28,8 @@ interface Props {
   folderOpenIcon?: string | undefined
   /** icon of a leaf */
   fileIcon?: string | undefined
+  /** accessible name of the expand button, followed by the label of the folder */
+  toggleLabel?: string
   /** set on the nested lists only */
   nested?: boolean
   /** keeps every folder open with no collapse toggle, so items stay selectable */
@@ -37,7 +39,7 @@ interface Props {
   [key: string]: unknown
 }
 
-const { items, checkboxes = false, folderIcon, folderOpenIcon, fileIcon, nested = false, expanded = false, class: className, ...rest } = Astro.props
+const { items, checkboxes = false, folderIcon, folderOpenIcon, fileIcon, toggleLabel = 'Toggle', nested = false, expanded = false, class: className, ...rest } = Astro.props
 
 const toggle = checkboxes ? { 'data-bs-toggle': 'tree' } : {}
 ---
@@ -75,20 +77,20 @@ const toggle = checkboxes ? { 'data-bs-toggle': 'tree' } : {}
       {jsToggle ? (
         <>
           <div class:list={nodeClasses}>
-            <button type="button" class="tree-toggle" aria-expanded={item.open ? 'true' : 'false'} aria-label={`Toggle ${item.label}`} />
+            <button type="button" class="tree-toggle" aria-expanded={item.open ? 'true' : 'false'} aria-label={`${toggleLabel} ${item.label}`} />
             {content}
           </div>
-          <Tree items={item.children ?? []} checkboxes={checkboxes} folderIcon={folderIcon} folderOpenIcon={folderOpenIcon} fileIcon={fileIcon} nested hidden={!item.open} />
+          <Tree items={item.children ?? []} checkboxes={checkboxes} folderIcon={folderIcon} folderOpenIcon={folderOpenIcon} fileIcon={fileIcon} toggleLabel={toggleLabel} nested hidden={!item.open} />
         </>
       ) : isFolder && expanded ? (
         <>
           {hasCheckbox ? <label class:list={nodeClasses}>{content}</label> : <span class:list={nodeClasses}>{content}</span>}
-          <Tree items={item.children ?? []} checkboxes={checkboxes} folderIcon={folderIcon} folderOpenIcon={folderOpenIcon} fileIcon={fileIcon} expanded nested />
+          <Tree items={item.children ?? []} checkboxes={checkboxes} folderIcon={folderIcon} folderOpenIcon={folderOpenIcon} fileIcon={fileIcon} toggleLabel={toggleLabel} expanded nested />
         </>
       ) : isFolder ? (
         <details open={item.open}>
           <summary class:list={nodeClasses}>{content}</summary>
-          <Tree items={item.children ?? []} checkboxes={checkboxes} folderIcon={folderIcon} folderOpenIcon={folderOpenIcon} fileIcon={fileIcon} nested />
+          <Tree items={item.children ?? []} checkboxes={checkboxes} folderIcon={folderIcon} folderOpenIcon={folderOpenIcon} fileIcon={fileIcon} toggleLabel={toggleLabel} nested />
         </details>
       ) : item.href ? (
         <a class:list={nodeClasses} href={item.href} aria-current={item.active ? 'page' : undefined}>
