@@ -1,4 +1,6 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import crmDashboard from '@data/crm-dashboard.json'
@@ -7,13 +9,13 @@ import CardTitle from '@ui/CardTitle.astro'
 const churn = crmDashboard.churn_risk
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>
       Churn risk
       <span class="badge bg-secondary-lt ms-2">{churn.items.length}</span>
     </CardTitle>
-  </div>
+  </CardHeader>
 
   <ListGroup flush>
     {churn.items.map((item) => <ListGroupItem>
@@ -29,4 +31,4 @@ const churn = crmDashboard.churn_risk
       </div>
     </ListGroupItem>)}
   </ListGroup>
-</div>
+</Card>

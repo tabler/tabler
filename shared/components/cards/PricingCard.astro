@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 // Feature names are a fixed list; the `features` string is split per-character into a 1/0 availability mask.
 import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
@@ -19,12 +21,12 @@ const featureNames = ['Sharing Tools', 'Design Tools', 'Private Messages', 'Twit
 const availableFeatures = features.split('')
 ---
 
-<div class="card card-md">
+<Card size="md">
   {featuredColor && <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
     <Icon name="star" />
   </div>}
 
-  <div class="card-body text-center">
+  <CardBody class="text-center">
     <div class="text-uppercase text-secondary fw-medium">{category}</div>
 
     <div class="display-5 fw-bold my-3">${price}</div>
@@ -47,5 +49,5 @@ const availableFeatures = features.split('')
     <div class="text-center mt-4">
       <a href="#" class={`btn${featuredColor ? ` btn-${featuredColor}` : ''} w-100`}>Choose plan</a>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

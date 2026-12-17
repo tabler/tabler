@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import FormFooter from '@ui/FormFooter.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import FormGroup from '@ui/FormGroup.astro'
@@ -6,8 +8,8 @@ import Strength from '@ui/Strength.astro'
 import CardTitle from '@ui/CardTitle.astro'
 ---
 
-<form class="card card-md" action="./" method="get" novalidate>
-  <div class="card-body">
+<Card as="form" size="md" action="./" method="get" novalidate>
+  <CardBody>
     <CardTitle as="h1" class="text-center mb-4">Create new account</CardTitle>
 
     <FormGroup label="Name" for="signup-name">
@@ -29,7 +31,7 @@ import CardTitle from '@ui/CardTitle.astro'
     <FormFooter>
       <button type="submit" class="btn btn-primary w-100">Create new account</button>
     </FormFooter>
-  </div>
-</form>
+  </CardBody>
+</Card>
 
 <div class="text-center text-secondary mt-3">Already have account? <a href="./sign-in.html">Sign in</a></div>

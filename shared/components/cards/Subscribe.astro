@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Avatar from '@ui/Avatar.astro'
 import { people } from '@shared/lib/people'
 import CardDropdown from '@ui/CardDropdown.astro'
@@ -13,8 +15,8 @@ const { personId = 0 } = Astro.props
 const person = requireIndex(people, personId)
 ---
 
-<div class="card">
-  <div class="card-body">
+<Card>
+  <CardBody>
     <div class="row g-2 align-items-center">
       <div class="col-auto">
         <Avatar person={person} size="lg" />
@@ -33,5 +35,5 @@ const person = requireIndex(people, personId)
         <CardDropdown />
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

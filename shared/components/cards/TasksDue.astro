@@ -1,4 +1,6 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
 import Icon from '@ui/Icon.astro'
 import ListGroup from '@ui/ListGroup.astro'
@@ -9,8 +11,8 @@ import CardTitle from '@ui/CardTitle.astro'
 const tasks = crmDashboard.tasks_due
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>
       {tasks.title}
       <span class="badge bg-secondary-lt ms-2">{tasks.items.length}</span>
@@ -21,7 +23,7 @@ const tasks = crmDashboard.tasks_due
         {tasks.button_text}
       </button>
     </CardActions>
-  </div>
+  </CardHeader>
 
   <ListGroup flush hoverable>
     {tasks.items.map((item, index) => <ListGroupItem>
@@ -39,4 +41,4 @@ const tasks = crmDashboard.tasks_due
       </div>
     </ListGroupItem>)}
   </ListGroup>
-</div>
+</Card>

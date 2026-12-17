@@ -1,4 +1,5 @@
 ---
+import Card from '@ui/Card.astro'
 import { personById } from '@shared/lib/people'
 import Chart from '@shared/components/demo/Chart.astro'
 import Sparkline from '@ui/Sparkline.astro'
@@ -19,7 +20,7 @@ interface Commit {
 const rows = (commits as Commit[]).slice(0, 5)
 ---
 
-<div class="card">
+<Card>
   <div class="card-header border-0">
     <CardTitle>Development activity</CardTitle>
   </div>
@@ -58,4 +59,4 @@ const rows = (commits as Commit[]).slice(0, 5)
       </tbody>
     </table>
   </div>
-</div>
+</Card>

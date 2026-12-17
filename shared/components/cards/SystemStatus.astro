@@ -1,4 +1,9 @@
 ---
+import CardTitle from '@ui/CardTitle.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardActions from '@ui/CardActions.astro'
+import Card from '@ui/Card.astro'
 import CaptureScript from '../CaptureScript.astro'
 
 interface Props {
@@ -14,16 +19,16 @@ const { id, services = ['API', 'Dashboard', 'Webhooks', 'Email delivery'], days 
 const cardId = `system-status-${id}`
 ---
 
-<div class:list={['card', className]} id={cardId}>
-  <div class="card-header">
-    <h3 class="card-title">System status</h3>
-    <div class="card-actions">
+<Card class={className} id={cardId}>
+  <CardHeader>
+    <CardTitle as="h3">System status</CardTitle>
+    <CardActions>
       <span class="status status-green" data-status>
         <span class="status-dot status-dot-animated"></span>
         <span data-status-label>All systems operational</span>
       </span>
-    </div>
-  </div>
+    </CardActions>
+  </CardHeader>
   <div class="list-group list-group-flush">
     {services.map((service) => <div class="list-group-item">
       <div class="d-flex align-items-baseline mb-2">
@@ -33,7 +38,7 @@ const cardId = `system-status-${id}`
       <div class="tracking" data-uptime={service} />
     </div>)}
   </div>
-  <div class="card-footer">
+  <CardFooter>
     <div class="d-flex align-items-center text-secondary">
       <div>{days} days ago</div>
       <div class="legend-list mx-auto">
@@ -43,8 +48,8 @@ const cardId = `system-status-${id}`
       </div>
       <div>Today</div>
     </div>
-  </div>
-</div>
+  </CardFooter>
+</Card>
 <CaptureScript>
   <!-- BEGIN SYSTEM STATUS -->
   <script is:inline define:vars={{ cardId, days, seed }}>

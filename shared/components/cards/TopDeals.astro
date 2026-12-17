@@ -1,4 +1,6 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -9,8 +11,8 @@ import crmDashboard from '@data/crm-dashboard.json'
 const deals = crmDashboard.top_deals
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>Top deals</CardTitle>
     <CardActions class="btn-list">
       <button type="button" class="btn btn-sm">
@@ -22,7 +24,7 @@ const deals = crmDashboard.top_deals
         New deal
       </button>
     </CardActions>
-  </div>
+  </CardHeader>
 
   <div class="table-responsive" tabindex="0">
     <table class="table card-table table-vcenter">
@@ -66,4 +68,4 @@ const deals = crmDashboard.top_deals
       </tbody>
     </table>
   </div>
-</div>
+</Card>

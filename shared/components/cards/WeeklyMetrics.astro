@@ -1,4 +1,5 @@
 ---
+import Card from '@ui/Card.astro'
 import Button from '@ui/Button.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -48,7 +49,7 @@ const rows = metrics.map((metric) => {
 })
 ---
 
-<div class:list={['card', className]}>
+<Card class={className}>
   <CardHeader>
     <div>
       <CardTitle>Weekly metrics</CardTitle>
@@ -81,4 +82,4 @@ const rows = metrics.map((metric) => {
     </table>
   </div>
   <CardFooter class="text-secondary">Revenue is normalised to constant currency, so the change excludes exchange-rate movements.</CardFooter>
-</div>
+</Card>

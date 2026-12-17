@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Progress from '@ui/Progress.astro'
 import CardDropdown from '@ui/CardDropdown.astro'
 import projects from '@data/projects.json'
@@ -21,8 +23,8 @@ const { projectId = 0, progress = 25, daysAgo = 2 } = Astro.props
 const project = requireIndex(projects as Project[], projectId)
 ---
 
-<div class="card">
-  <div class="card-body">
+<Card>
+  <CardBody>
     <div class="row align-items-center">
       <div class="col-3">
         <img src={project.image} alt={project.title} class="rounded" />
@@ -46,5 +48,5 @@ const project = requireIndex(projects as Project[], projectId)
         <CardDropdown />
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

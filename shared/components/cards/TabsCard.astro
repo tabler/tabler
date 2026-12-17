@@ -1,4 +1,7 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
 import DropdownMenu from '@shared/components/demo/DropdownMenu.astro'
 
@@ -20,8 +23,8 @@ const navClass = `nav nav-tabs card-header-tabs${reverse ? ' flex-row-reverse' :
 const paneClass = `tab-pane${animation ? ' fade' : ''}`
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <ul class={navClass} role="tablist">
       <li class="nav-item" role="presentation">
         <a href={`#tabs-home-${id}`} id={`tabs-home-${id}-tab`} class="nav-link active" data-bs-toggle="tab" data-bs-target={`#tabs-home-${id}`} role="tab" aria-controls={`tabs-home-${id}`} aria-selected="true">{icons && <Icon name="home" class="me-2" />}Home</a>
@@ -54,8 +57,8 @@ const paneClass = `tab-pane${animation ? ' fade' : ''}`
         </a>
       </li>}
     </ul>
-  </div>
-  <div class="card-body">
+  </CardHeader>
+  <CardBody>
     <div class="tab-content">
       <div class={`${paneClass} active show`} id={`tabs-home-${id}`} role="tabpanel" aria-labelledby={`tabs-home-${id}-tab`}>
         <h2>Home tab</h2>
@@ -74,5 +77,5 @@ const paneClass = `tab-pane${animation ? ' fade' : ''}`
         <div>Donec ac vitae diam amet vel leo egestas consequat rhoncus in luctus amet, facilisi sit mauris accumsan nibh habitant senectus</div>
       </div>}
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

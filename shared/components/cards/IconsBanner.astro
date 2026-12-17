@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
 import CardStamp from '@ui/CardStamp.astro'
 import Prose from '@ui/Prose.astro'
@@ -11,9 +13,9 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<div class:list={['card card-md', className]}>
+<Card size="md" class={className}>
   <CardStamp size="lg" icon="ghost" color="primary" />
-  <div class="card-body">
+  <CardBody>
     <div class="row align-items-center">
       <div class="col-10">
         <h2 class="h1">Tabler Icons</h2>
@@ -26,5 +28,5 @@ const { class: className } = Astro.props
         </div>
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

@@ -1,4 +1,6 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import { personById } from '@shared/lib/people'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -8,10 +10,10 @@ import { randomNumber, randomDate } from '@shared/lib/pseudo-random'
 import { formatLongDate } from '@shared/lib/date-format'
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>Tasks</CardTitle>
-  </div>
+  </CardHeader>
   <div class="table-responsive" tabindex="0">
     <table class="table table-selectable card-table table-vcenter">
       {tasksList.map((task, i) => {
@@ -45,4 +47,4 @@ import { formatLongDate } from '@shared/lib/date-format'
       })}
     </table>
   </div>
-</div>
+</Card>

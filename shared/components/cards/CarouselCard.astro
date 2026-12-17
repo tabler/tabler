@@ -1,4 +1,7 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import { staticPath } from '@shared/lib/assets'
 import photos from '@data/photos.json'
 import CardTitle from '@ui/CardTitle.astro'
@@ -26,11 +29,11 @@ const filteredPhotos = (photos as { file: string; title?: string; horizontal?: b
 const slides = filteredPhotos.slice(offset, offset + limit)
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>{title}</CardTitle>
-  </div>
-  <div class="card-body">
+  </CardHeader>
+  <CardBody>
     <div id={`carousel-${carouselId}`} class={`carousel slide${fade ? ' carousel-fade' : ''}`} data-bs-ride="carousel" aria-roledescription="carousel" aria-label={title}>
       {indicators && <div class={`carousel-indicators${indicatorsVertical ? ' carousel-indicators-vertical' : ''}${indicatorsDot ? ' carousel-indicators-dot' : indicatorsThumb ? ' carousel-indicators-thumb' : ''}`}>
         {slides.map((photo, i) => (
@@ -76,5 +79,5 @@ const slides = filteredPhotos.slice(offset, offset + limit)
         <span class="carousel-control-play-icon" aria-hidden="true" />
       </button>}
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

@@ -1,4 +1,5 @@
 ---
+import Card from '@ui/Card.astro'
 // Ranked list card: each row shows a label, a bar relative to the largest value and the value itself.
 import CardHeader from '@ui/CardHeader.astro'
 import { formatNumber } from '@shared/lib/string-format'
@@ -21,7 +22,7 @@ const { title, items, color = 'primary', class: className } = Astro.props
 const max = Math.max(...items.map((item) => item.value), 1)
 ---
 
-<div class:list={['card', className]}>
+<Card class={className}>
   <CardHeader title={title} />
   <div class="table-responsive">
     <table class="table card-table table-vcenter">
@@ -50,4 +51,4 @@ const max = Math.max(...items.map((item) => item.value), 1)
       </tbody>
     </table>
   </div>
-</div>
+</Card>

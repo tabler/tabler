@@ -1,4 +1,7 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardBody from '@ui/CardBody.astro'
 import FormText from '@ui/FormText.astro'
 import CardTitle from '@ui/CardTitle.astro'
 
@@ -15,10 +18,10 @@ const idSuffix = horizontal ? '-horizontal' : ''
 ---
 
 <form class="card h-100">
-  <div class="card-header">
+  <CardHeader>
     <CardTitle>{title}</CardTitle>
-  </div>
-  <div class="card-body">
+  </CardHeader>
+  <CardBody>
     <div class:list={['mb-3', horizontal && 'row']}>
       <label class={`${labelClass} required`} for={`form-layout-email${idSuffix}`}>Email address</label>
       <div class={horizontal ? 'col' : undefined}>
@@ -77,10 +80,10 @@ const idSuffix = horizontal ? '-horizontal' : ''
         </label>
       </fieldset>
     </div>
-  </div>
-  <div class="card-footer">
+  </CardBody>
+  <CardFooter>
     <div class="text-end">
       <button type="submit" class="btn btn-primary">Submit</button>
     </div>
-  </div>
+  </CardFooter>
 </form>

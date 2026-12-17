@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import MapVector from '@shared/components/demo/MapVector.astro'
 import CardTitle from '@ui/CardTitle.astro'
 
@@ -10,9 +12,9 @@ const { title } = Astro.props
 const map = 'world'
 ---
 
-<div class="card">
-  <div class="card-body">
+<Card>
+  <CardBody>
     {title && <CardTitle>{title}</CardTitle>}
     <MapVector mapId={map} />
-  </div>
-</div>
+  </CardBody>
+</Card>

@@ -1,19 +1,21 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Button from '@ui/Button.astro'
 import HrText from '@ui/HrText.astro'
 import SignInForm from './SignInForm.astro'
 ---
 
-<div class="card card-md">
-  <div class="card-body">
+<Card size="md">
+  <CardBody>
     <h1 class="h2 text-center mb-4">Login to your account</h1>
 
     <SignInForm />
-  </div>
+  </CardBody>
 
   <HrText text="or" />
 
-  <div class="card-body">
+  <CardBody>
     <div class="row">
       <div class="col">
         <Button block icon="brand-github" text="Login with Github" />
@@ -22,7 +24,7 @@ import SignInForm from './SignInForm.astro'
         <Button block icon="brand-x" text="Login with X" />
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>
 
 <div class="text-center text-secondary mt-3">Don't have account yet? <a href="./sign-up.html">Sign up</a></div>

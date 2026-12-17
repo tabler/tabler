@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 import type { FlagCountry } from '@shared/lib/tokens'
@@ -10,8 +12,8 @@ import CardTitle from '@ui/CardTitle.astro'
 const person = requireIndex(people, 24)
 ---
 
-<div class="card">
-  <div class="card-body">
+<Card>
+  <CardBody>
     <CardTitle>Basic info</CardTitle>
     <IconList>
       <IconListItem icon="book">
@@ -35,5 +37,5 @@ const person = requireIndex(people, 24)
         <span>Time zone: <strong>{person.time_zone}</strong></span>
       </IconListItem>
     </IconList>
-  </div>
-</div>
+  </CardBody>
+</Card>

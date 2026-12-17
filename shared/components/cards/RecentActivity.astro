@@ -1,4 +1,7 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import ListGroup from '@ui/ListGroup.astro'
@@ -8,10 +11,10 @@ import crmDashboard from '@data/crm-dashboard.json'
 const activity = crmDashboard.recent_activity
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>{activity.title}</CardTitle>
-  </div>
+  </CardHeader>
   <ListGroup flush>
     {activity.items.map((item) => <ListGroupItem>
       <div class="row align-items-center">
@@ -27,7 +30,7 @@ const activity = crmDashboard.recent_activity
       </div>
     </ListGroupItem>)}
   </ListGroup>
-  <div class="card-footer">
+  <CardFooter>
     <a href="#">{activity.view_all_text}</a>
-  </div>
-</div>
+  </CardFooter>
+</Card>

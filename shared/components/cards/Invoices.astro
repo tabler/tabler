@@ -1,4 +1,7 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
 import type { FlagCountry } from '@shared/lib/tokens'
 import Flag from '@ui/Flag.astro'
@@ -11,10 +14,10 @@ import countries from '@data/countries.json'
 const countryNames = Object.fromEntries((countries as { code: string; name: string }[]).map((c) => [c.code, c.name]))
 ---
 
-<div class="card" data-bs-toggle="select-all">
-  <div class="card-header">
+<Card data-bs-toggle="select-all">
+  <CardHeader>
     <CardTitle>Invoices</CardTitle>
-  </div>
+  </CardHeader>
   <div class="card-body border-bottom py-2 selection-toolbar">
     <div class="on-unchecked">
       <div class="text-secondary">
@@ -88,7 +91,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       </tbody>
     </table>
   </div>
-  <div class="card-footer">
+  <CardFooter>
     <div class="row g-2 justify-content-center justify-content-sm-between">
       <div class="col-auto d-flex align-items-center">
         <p class="m-0 text-secondary">Showing <strong>1 to 8</strong> of <strong>16 entries</strong></p>
@@ -97,5 +100,5 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
         <Pagination count={5} activeItem={3} class="m-0 ms-auto" ariaLabel="Invoices pagination" />
       </div>
     </div>
-  </div>
-</div>
+  </CardFooter>
+</Card>
