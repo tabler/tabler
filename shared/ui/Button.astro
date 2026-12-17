@@ -11,8 +11,8 @@ interface Props {
   href?: string
   /** adds target="_blank" rel="noreferrer" */
   external?: boolean
-  /** 'label' is for a toggle button: pair it with a .btn-check input through `for` */
-  element?: 'a' | 'button' | 'label'
+  /** 'label' is for a toggle button: pair it with a .btn-check input through `for`; 'span' only shows the action of a card that is itself a link */
+  element?: 'a' | 'button' | 'label' | 'span'
   type?: 'button' | 'reset' | 'submit'
   id?: string
   color?: string | undefined
@@ -66,6 +66,7 @@ const classes = [
   iconAnimation && 'btn-animate-icon',
   iconAnimation && iconAnimation !== 'move' && `btn-animate-icon-${iconAnimation}`,
   loading && 'btn-loading',
+  Element === 'span' && 'pe-none',
   Element === 'a' && disabled && 'disabled',
 ]
 ---
