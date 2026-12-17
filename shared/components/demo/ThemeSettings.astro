@@ -2,7 +2,6 @@
 // Offcanvas behavior script lives in BaseLayout (after global scripts).
 import FormText from '@ui/FormText.astro'
 import Button from '@ui/Button.astro'
-import Icon from '@ui/Icon.astro'
 import Illustration from '@ui/Illustration.astro'
 import Subheader from '@ui/Subheader.astro'
 import { site } from '@shared/lib/site'
@@ -100,9 +99,7 @@ const tileSvg = (key: string, value: string): string => {
 
 <!-- BEGIN THEME SETTINGS -->
 <div class="settings">
-  <button type="button" class="btn btn-floating btn-icon btn-primary" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-settings" aria-controls="offcanvas-settings" aria-label="Customize">
-    <Icon name="brush" />
-  </button>
+  <Button icon="brush" iconOnly text="Customize" color="primary" class="btn-floating" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-settings" aria-controls="offcanvas-settings" />
 
   <form class="offcanvas offcanvas-start offcanvas-floating" tabindex="-1" id="offcanvas-settings" role="dialog" aria-modal="true" aria-labelledby="offcanvas-settings-title">
     <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-1" data-bs-dismiss="offcanvas" aria-label="Close"></button>
