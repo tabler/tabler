@@ -18,9 +18,10 @@ interface Props {
   /** mark control invalid for assistive tech */
   invalid?: boolean
   required?: boolean
+  disabled?: boolean
 }
 
-const { type = 'text', placeholder, value, flat, class: className, inputClass, id, prepend, append, appendButton, autocomplete, invalid, required } = Astro.props
+const { type = 'text', placeholder, value, flat, class: className, inputClass, id, prepend, append, appendButton, autocomplete, invalid, required, disabled } = Astro.props
 
 const appendButtons = appendButton ?? []
 // A password field's "eye" button gets a working show/hide toggle instead of a static icon —
@@ -56,7 +57,7 @@ const toggleScript = `<!-- BEGIN INPUT GROUP PASSWORD TOGGLE -->
 
 <div class:list={['input-group', flat && 'input-group-flat', className]}>
   {prepend && <span class="input-group-text">{prepend}</span>}
-  <input type={type} class:list={['form-control', invalid && 'is-invalid', inputClass]} placeholder={placeholder} value={value} autocomplete={autocomplete} id={id} aria-invalid={invalid ? 'true' : undefined} required={required} />
+  <input type={type} class:list={['form-control', invalid && 'is-invalid', inputClass]} placeholder={placeholder} value={value} autocomplete={autocomplete} id={id} aria-invalid={invalid ? 'true' : undefined} required={required} disabled={disabled} />
   {append && <span class="input-group-text">{append}</span>}
   {appendButtons.length > 0 && <span class="input-group-text">
     {appendButtons.map(({ icon, description, pressed }, index) => {

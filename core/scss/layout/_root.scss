@@ -38,7 +38,8 @@
 
   --secondary: light-dark(var(--gray-500), var(--gray-400));
   --muted: light-dark(var(--gray-500), var(--gray-400));
-  --tertiary: light-dark(var(--gray-500), var(--gray-400));
+  // Between gray-500 and gray-600: gray-500 is under 4.5:1 on `--hover-bg` and `--active-bg`
+  --tertiary: light-dark(#{mix-color-css(var(--gray-600), var(--gray-500), 20%)}, var(--gray-400));
 
   --border-color: light-dark(#{$border-color}, var(--gray-700));
   --border-color-translucent: light-dark(#{$border-color-translucent}, var(--dark-mode-border-color-translucent));
