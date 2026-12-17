@@ -10,14 +10,30 @@ type CardSize = 'sm' | 'md' | 'lg'
 
 interface Props extends PolymorphicProps {
   size?: CardSize | undefined
+  /** .card-gradient border and tint: `true` for the primary color, or a color or preset name, e.g. 'danger', 'gold' */
+  gradient?: boolean | string | undefined
+  /** where the gradient starts; the top when not set */
+  gradientPosition?: 'start' | 'end' | 'bottom' | undefined
+  /** `true` rotates the gradient in a loop, 'hover' only on hover or keyboard focus (for a card that is a link) */
+  gradientAnimated?: boolean | 'hover' | undefined
   class?: string | undefined
   /** remaining attributes (id, action, data-*, …) are forwarded to the element */
   [key: string]: unknown
 }
 
-const { as: Element = 'div', size, class: className, ...rest }: Props = Astro.props
+const { as: Element = 'div', size, gradient, gradientPosition, gradientAnimated, class: className, ...rest }: Props = Astro.props
+
+const classes = [
+  'card',
+  size && `card-${size}`,
+  gradient && 'card-gradient',
+  typeof gradient === 'string' && gradient && `card-gradient-${gradient}`,
+  gradient && gradientPosition && `card-gradient-${gradientPosition}`,
+  gradient && gradientAnimated && `card-gradient-animated${gradientAnimated === 'hover' ? '-hover' : ''}`,
+  className,
+]
 ---
 
-<Element class:list={['card', size && `card-${size}`, className]} {...rest}>
+<Element class:list={classes} {...rest}>
   <slot />
 </Element>

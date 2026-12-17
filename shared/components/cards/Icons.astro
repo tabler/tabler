@@ -1,4 +1,5 @@
 ---
+import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
@@ -25,7 +26,7 @@ const entries = Object.entries(icons as Record<string, { svg?: Record<string, st
   <CardHeader>
     <CardTitle>{title}</CardTitle>
   </CardHeader>
-  <div class="card-body p-0">
+  <CardBody padding="none">
     <div class="demo-icons-list-wrap">
       <div class="demo-icons-list">
         {entries.map(
@@ -40,5 +41,5 @@ const entries = Object.entries(icons as Record<string, { svg?: Record<string, st
         ))}
       </div>
     </div>
-  </div>
+  </CardBody>
 </Card>

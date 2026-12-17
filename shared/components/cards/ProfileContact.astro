@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -18,8 +20,8 @@ const { person } = Astro.props
 const color = 'yellow'
 ---
 
-<div class={`card card-gradient card-gradient-${color}`}>
-  <div class="card-body text-center py-6">
+<Card gradient={color}>
+  <CardBody padding="lg" class="text-center">
     <div class="position-absolute top-0 end-0 p-1">
       <div class="btn btn-action"><Icon name="star" color="yellow" filled /></div>
     </div>
@@ -34,5 +36,5 @@ const color = 'yellow'
       <Button href="#" text="Phone" icon="phone" iconOnly class="btn-pill" title="Phone" data-bs-toggle="tooltip" data-bs-placement="top" />
       <Button href="#" text="Email" icon="mail" iconOnly class="btn-pill" title="Email" data-bs-toggle="tooltip" data-bs-placement="top" />
     </ButtonList>
-  </div>
-</div>
+  </CardBody>
+</Card>
