@@ -392,7 +392,7 @@ $icon-lg-size: 3.5rem !default;
 
 $font-size-root: null !default;
 $font-size-base: 0.875rem !default;
-$font-size-sm: $font-size-base * 0.875 !default;
+$font-size-sm: $font-size-base * math.div(6, 7) !default;
 $font-size-lg: $font-size-base * 1.25 !default;
 
 $spacing-wide: 0.04em !default;
@@ -454,7 +454,7 @@ $font-size-reative-xs: 0.71428571em !default;
 $font-size-reative-sm: 0.85714285em !default;
 $font-size-reative-md: 1em !default;
 
-$small-font-size: 0.875em !default;
+$small-font-size: $font-size-reative-sm !default;
 
 $font-sizes: (
   1: $h1-font-size,
@@ -585,6 +585,7 @@ $text-lt-tint-percentage: 9% !default;
 
 $primary: $blue !default;
 $secondary: $text-secondary !default;
+// deprecated(2.0): `muted` is the old name of `secondary`
 $muted: $text-secondary !default;
 $success: $green !default;
 $info: $azure !default;
@@ -1939,8 +1940,8 @@ $file-icon-types: (
 $text-shimmer-duration: 2s !default;
 $text-shimmer-opacity: 0.4 !default;
 $text-shimmer-width: 20% !default;
-$text-shimmer-fade-duration: 320ms !default;
-$text-shimmer-fade-easing: cubic-bezier(0.22, 1, 0.36, 1) !default;
+$text-shimmer-fade-duration: 0.3s !default;
+$text-shimmer-fade-easing: cubic-bezier(0.23, 1, 0.32, 1) !default;
 // Sized against 14px text: a 12px ring and 4px before the label
 $text-shimmer-loader-size: math.div(12em, 14) !default;
 $text-shimmer-loader-border-width: 0.1em !default;

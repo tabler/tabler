@@ -260,18 +260,9 @@ Everything else is a prop. A component that has to take more lists it in `allowe
 - `shared/components`
 - `shared/layouts`
 
-## Approved merges
+## Deprecated names
 
-These near-duplicates are decided but still in the code. Do not use the value on the left in new code.
-
-| Merge | Into | Where it is now |
-| --- | --- | --- |
-| `$font-size-sm` (12.25px) | 12px | tooltip, popover, calendar, combobox |
-| `$small-font-size` (0.875em) | 0.857em | `form-text`, `small`, captions |
-| 13px | 12px | table headings in `docs/scss/docs.scss` |
-| `cubic-bezier(0.22, 1, 0.36, 1)` | `cubic-bezier(0.23, 1, 0.32, 1)` | text shimmer |
-| 0.32s | 0.3s | calendar, text shimmer |
-| `muted` | `secondary` | kept as a deprecated alias |
+`muted` is the old name of `secondary`. The classes, `--tblr-muted` and `$muted` still work until 2.0. Do not use them in new code.
 
 ## Values outside the system
 
