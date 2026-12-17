@@ -1,0 +1,78 @@
+---
+import PageTitle from '@ui/PageTitle.astro'
+import Subheader from '@ui/Subheader.astro'
+import { formatPrice, orders } from '@shared/lib/store'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+// One sentence wraps on purpose in the first heading and in the body text: line height does not show on one line.
+const styles = [
+  { name: 'h1', class: 'h1', text: 'Invoices that are overdue, and the customers who still have to pay them before the end of the month' },
+  { name: 'h2', class: 'h2', text: 'Billing information' },
+  { name: 'h3', class: 'h3', text: 'Payment method' },
+  { name: 'h4', class: 'h4', text: 'Visa ending in 4242' },
+  { name: 'h5', class: 'h5', text: 'Last used on June 2' },
+  { name: 'h6', class: 'h6', text: 'Workspace settings' },
+  { name: 'lead', class: 'lead', text: 'An order page gathers everything about one order.' },
+  { name: 'body', class: 'text-body', text: 'The warehouse is preparing the parcel. We send the tracking number as soon as the courier picks it up, which is usually the next business day. You can still change the shipping address until then.' },
+  { name: 'small', class: 'small', text: 'Invoices are issued on the 18th of each month.' },
+]
+const rows = orders.slice(0, 5)
+---
+
+<Section id="type" title="Type" description="One row per style. The numbers next to it are read from the rendered text.">
+  <div class="col-12 border-end">
+    {styles.map((style) => <div class="row g-0 border-bottom p-3">
+      <div class="col-md-8">
+        <div class:list={['m-0', style.class]} data-ks-type>{style.text}</div>
+      </div>
+      <div class="col-md-4 ps-md-3 small text-secondary">
+        <div>{style.name}</div>
+        <div data-ks-type-readout></div>
+      </div>
+    </div>)}
+    <div class="row g-0 border-bottom p-3">
+      <div class="col-md-8">
+        <PageTitle as="div"><span data-ks-type>Order #364355</span></PageTitle>
+      </div>
+      <div class="col-md-4 ps-md-3 small text-secondary">
+        <div>PageTitle</div>
+        <div data-ks-type-readout></div>
+      </div>
+    </div>
+    <div class="row g-0 border-bottom p-3">
+      <div class="col-md-8">
+        <Subheader><span data-ks-type>Sales this month</span></Subheader>
+      </div>
+      <div class="col-md-4 ps-md-3 small text-secondary">
+        <div>Subheader</div>
+        <div data-ks-type-readout></div>
+      </div>
+    </div>
+    <div class="row g-0 border-bottom p-3">
+      <div class="col-md-8">
+        <code data-ks-type>npm install @tabler/core</code>
+      </div>
+      <div class="col-md-4 ps-md-3 small text-secondary">
+        <div>code</div>
+        <div data-ks-type-readout></div>
+      </div>
+    </div>
+  </div>
+
+  <Cell title="Numbers in a column">
+    <div class="row">
+      <div class="col text-end">
+        {rows.map((order) => <div>{formatPrice(order.totals.total)}</div>)}
+        <div class="small text-secondary mt-1">default</div>
+      </div>
+      <div class="col text-end">
+        {rows.map((order) => <div class="text-tabular">{formatPrice(order.totals.total)}</div>)}
+        <div class="small text-secondary mt-1">text-tabular</div>
+      </div>
+    </div>
+  </Cell>
+  <Cell title="Web fonts">
+    <p class="mb-0" data-ks-fonts></p>
+  </Cell>
+</Section>

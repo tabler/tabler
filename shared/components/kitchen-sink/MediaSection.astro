@@ -1,0 +1,66 @@
+---
+import Carousel from '@ui/Carousel.astro'
+import CodeBlock from '@ui/CodeBlock.astro'
+import HoverGallery from '@ui/HoverGallery.astro'
+import Icon from '@ui/Icon.astro'
+import Illustration from '@ui/Illustration.astro'
+import ImageLabel from '@ui/ImageLabel.astro'
+import InlinePlayer from '@ui/InlinePlayer.astro'
+import MockupBrowser from '@ui/MockupBrowser.astro'
+import Prose from '@ui/Prose.astro'
+import { staticPath } from '@shared/lib/assets'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+const backpack = ['Black leather backpack, front view', 'Black leather backpack, view from the front left', 'Black leather backpack, side view'].map((alt, index) => ({ src: staticPath(`products/backpack-${index + 1}.jpg`), alt }))
+const slides = [
+  { file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', alt: 'Blue sofa with pillows in a living room' },
+  { file: 'city-lights-reflected-in-the-water-at-night.jpg', alt: 'City lights reflected in the water at night' },
+]
+const code = `<div class="card">
+  <div class="card-body">
+    <h3 class="card-title">Sales this month, compared with the same month of the last year</h3>
+  </div>
+</div>`
+---
+
+<Section id="media" title="Media and content" description="Pictures, video, code and longer text.">
+  <Cell title="Carousel" class="col-md-6 col-lg-4">
+    <Carousel id="ks-carousel" interval={false} aria-roledescription="carousel" aria-label="Living room ideas">
+      {slides.map((slide, index) => <div class:list={['carousel-item', index === 0 && 'active']}><img class="d-block w-100" src={staticPath(`photos/${slide.file}`)} alt={slide.alt} /></div>)}
+      <Fragment slot="controls">
+        <button type="button" class="carousel-control-prev" data-bs-target="#ks-carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+        <button type="button" class="carousel-control-next" data-bs-target="#ks-carousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+      </Fragment>
+    </Carousel>
+  </Cell>
+  <Cell title="HoverGallery, ImageLabel" class="col-md-6 col-lg-4">
+    <HoverGallery images={backpack} showIndicators aspectRatio="3 / 2" class="rounded mb-3" />
+    <div class="img-labeled">
+      <img class="rounded" src={backpack[0]!.src} alt={backpack[0]!.alt} width="160" />
+      <ImageLabel position="top-end"><Icon name="tag" /> Sale</ImageLabel>
+    </div>
+  </Cell>
+  <Cell title="InlinePlayer" class="col-md-6 col-lg-4">
+    <InlinePlayer id="ks-player" type="vimeo" embedId={707012696} />
+  </Cell>
+  <Cell title="MockupBrowser, Illustration">
+    <MockupBrowser url="https://preview.tabler.io/customers/364355/orders" secure>
+      <div class="text-center p-3"><Illustration image="good-info" height={140} /></div>
+    </MockupBrowser>
+  </Cell>
+  <Cell title="CodeBlock">
+    <CodeBlock code={code} title="card.html" language="HTML" numbered />
+  </Cell>
+  <Cell title="Prose" class="col-12">
+    <Prose>
+      <h4>Refunds</h4>
+      <p>You can refund an order for 30 days. The money goes back to <a href="#">the card that paid for it</a>, and the customer gets an email with the amount.</p>
+      <ul>
+        <li>A full refund also cancels the delivery.</li>
+        <li>A partial refund keeps the order open.</li>
+      </ul>
+      <blockquote><p>Most refunds arrive within 5 business days.</p></blockquote>
+    </Prose>
+  </Cell>
+</Section>
