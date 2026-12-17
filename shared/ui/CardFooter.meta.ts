@@ -5,4 +5,5 @@ export const cardFooterMeta = {
   whenNotToUse: [],
   replaces: ['.card-footer'],
   example: '<CardFooter class="text-end"><Button type="submit" text="Save" color="primary" /></CardFooter>',
+  allowedClasses: ['text-center', 'text-end'],
 } satisfies ComponentMeta

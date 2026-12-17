@@ -21,4 +21,5 @@ export const iconMeta = {
   ],
   aliases: ['svg', 'glyph'],
   example: '<Icon name="calendar" inline class="me-1" />',
+  allowedClasses: ['dropdown-item-icon', 'dropdown-item-check', 'nav-link-icon', 'list-group-item-toggle', 'clipboard-label', 'clipboard-feedback', 'icon-end'],
 } satisfies ComponentMeta

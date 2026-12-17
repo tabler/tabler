@@ -5,4 +5,6 @@ export const backgroundPatternMeta = {
   whenNotToUse: [],
   aliases: ['pattern'],
   example: '<BackgroundPattern pattern={pattern} class="border rounded mb-3" style="height: 8rem;" />',
+  allowedClasses: ['border', 'rounded', 'bg-pattern-opacity-*'],
+  allowedStyles: ['height'],
 } satisfies ComponentMeta

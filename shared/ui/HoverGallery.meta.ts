@@ -6,4 +6,5 @@ export const hoverGalleryMeta = {
   aliases: ['product images'],
   replaces: ['.hover-gallery'],
   example: '<HoverGallery images={backpack} showIndicators class="card-img-top" />',
+  allowedClasses: ['rounded', 'card-img-top'],
 } satisfies ComponentMeta

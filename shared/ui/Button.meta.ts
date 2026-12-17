@@ -26,4 +26,5 @@ export const buttonMeta = {
   aliases: ['btn', 'CTA', 'action'],
   replaces: ['.btn'],
   example: '<Button text="Save changes" color="primary" dismiss />',
+  allowedClasses: ['btn-pill', 'btn-square'],
 } satisfies ComponentMeta

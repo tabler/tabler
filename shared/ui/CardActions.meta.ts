@@ -6,4 +6,5 @@ export const cardActionsMeta = {
   aliases: ['card toolbar'],
   replaces: ['.card-actions'],
   example: '<CardActions><Button text="View all" size="sm" href="./invoice.html" /></CardActions>',
+  allowedClasses: ['btn-actions'],
 } satisfies ComponentMeta

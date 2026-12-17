@@ -17,4 +17,5 @@ export const avatarMeta = {
   aliases: ['user picture', 'profile photo'],
   replaces: ['.avatar'],
   example: '<Avatar person={person} size="xs" class="me-2" />',
+  allowedClasses: ['avatar-cover'],
 } satisfies ComponentMeta

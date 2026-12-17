@@ -6,4 +6,5 @@ export const hrTextMeta = {
   aliases: ['divider', 'separator'],
   replaces: ['.hr-text'],
   example: '<HrText text="or" />',
+  allowedClasses: ['hr-text-spaceless'],
 } satisfies ComponentMeta

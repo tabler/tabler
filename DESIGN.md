@@ -243,6 +243,15 @@ These files in the folder are not part of the system and have no metadata:
 - `Ribbon`, `Spinner`: nothing uses them.
 - `DocsLink`: a link from a demo page to its docs page, not an interface element.
 
+### What a caller may add
+
+A component owns its look. A caller only places it, so these are the only classes and styles it adds:
+
+- Classes: `m-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `mx-*`, `my-*`, `w-*`, `mw-100`, `d-*`, `flex-*`, `align-self-*`, `align-items-*`, `justify-content-*`, `gap-*`, `order-*`, `col`, `col-*`, `g-col-*`, `g-row-*`, `float-*`, `position-*`, `sticky-*`, `top-*`, `bottom-*`, `start-*`, `end-*`
+- Styles: `--tblr-*`
+
+Everything else is a prop. A component that has to take more lists it in `allowedClasses` or `allowedStyles` in its metadata.
+
 ## Approved merges
 
 These near-duplicates are decided but still in the code. Do not use the value on the left in new code.

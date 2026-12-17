@@ -6,4 +6,5 @@ export const listGroupItemMeta = {
   aliases: ['list item', 'row'],
   replaces: ['.list-group-item'],
   example: '<ListGroupItem title={item.title} description={item.description} />',
+  allowedClasses: ['sortable-fixed'],
 } satisfies ComponentMeta

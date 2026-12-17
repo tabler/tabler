@@ -12,4 +12,5 @@ export const progressMeta = {
   aliases: ['progress bar'],
   replaces: ['.progress'],
   example: '<Progress size="sm" value={item.progress} aria-label={`${item.name} quota attainment`} />',
+  allowedClasses: ['card-progress', 'progress-separated'],
 } satisfies ComponentMeta

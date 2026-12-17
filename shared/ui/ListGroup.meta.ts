@@ -6,4 +6,5 @@ export const listGroupMeta = {
   aliases: ['list'],
   replaces: ['.list-group'],
   example: '<ListGroup flush><ListGroupItem title={item.title} description={item.description} /></ListGroup>',
+  allowedClasses: ['card-list-group', 'placeholder-glow'],
 } satisfies ComponentMeta

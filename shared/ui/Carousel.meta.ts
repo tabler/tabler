@@ -6,4 +6,5 @@ export const carouselMeta = {
   aliases: ['slider', 'slideshow'],
   replaces: ['.carousel'],
   example: '<Carousel id="carousel-controls" interval={4000}>…</Carousel>',
+  allowedClasses: ['carousel-fade'],
 } satisfies ComponentMeta
