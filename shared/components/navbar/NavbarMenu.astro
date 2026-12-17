@@ -1,4 +1,5 @@
 ---
+import Badge from '@ui/Badge.astro'
 import Icon from '@ui/Icon.astro'
 import NavbarMenuItem from './NavbarMenuItem.astro'
 import menuSample from '@data/menu-sample.json'
@@ -62,7 +63,7 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 
           <span class="nav-link-title">{title}</span>
 
-          {item.badge && <span class="badge badge-sm bg-red text-red-fg">{item.badge}</span>}
+          {item.badge && <Badge text={String(item.badge)} color="red" size="sm" />}
         </a>
 
         {hasChildren && <div class:list={['dropdown-menu', item.right && 'dropdown-menu-end', autoOpen && key === currentPage[0] && 'show']}>
