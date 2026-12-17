@@ -1,5 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { alerts, deliveries, flowPeriods, formatEta, formatMovementDate, formatQuantity, mostOrdered, movements, needsReorder, stock, stockStatus, stockValue, isOnShift, onShiftNow, staff, totalUnits, zones, zoneUsage } from './warehouse'
+import {
+  alerts,
+  APPROVAL_THRESHOLD,
+  billingEntities,
+  deliveries,
+  flowPeriods,
+  formatEta,
+  formatMovementDate,
+  formatQuantity,
+  mostOrdered,
+  movements,
+  needsReorder,
+  stock,
+  stockStatus,
+  stockValue,
+  isOnShift,
+  needsApproval,
+  nextOrderId,
+  onShiftNow,
+  orderTotals,
+  shippingRates,
+  staff,
+  suggestedQuantity,
+  suppliers,
+  totalUnits,
+  zones,
+  zoneUsage,
+} from './warehouse'
 
 describe('stock', () => {
   it('lists each product once', () => {
@@ -140,5 +167,54 @@ describe('flowPeriods', () => {
     const [short, long] = flowPeriods
     expect(long?.received.slice(-8)).toEqual(short?.received)
     expect(long?.categories).toHaveLength(30)
+  })
+})
+
+describe('purchase order helpers', () => {
+  it('sums lines, shipping and tax in cents', () => {
+    const totals = orderTotals(
+      [
+        { quantity: 10, unitCost: 6.2 },
+        { quantity: 3, unitCost: 21.5 },
+      ],
+      15,
+      8,
+    )
+    expect(totals.subtotal).toBe(126.5)
+    expect(totals.tax).toBe(11.32)
+    expect(totals.total).toBe(152.82)
+  })
+
+  it('taxes every billing entity', () => {
+    billingEntities.forEach((entity) => expect(entity.taxRate).toBeGreaterThan(0))
+  })
+
+  it('charges more to ship an urgent order', () => {
+    expect(shippingRates.urgent).toBeGreaterThan(shippingRates.standard)
+  })
+
+  it('returns zeros for an empty order', () => {
+    expect(orderTotals([], 0, 23)).toEqual({ subtotal: 0, tax: 0, shipping: 0, total: 0 })
+  })
+
+  it('asks for approval only above the threshold', () => {
+    expect(needsApproval(APPROVAL_THRESHOLD)).toBe(false)
+    expect(needsApproval(APPROVAL_THRESHOLD + 0.01)).toBe(true)
+  })
+
+  it('suggests whole tens that restore twice the reorder point', () => {
+    expect(suggestedQuantity({ on_hand: 12, reorder_point: 20 })).toBe(30)
+    expect(suggestedQuantity({ on_hand: 0, reorder_point: 15 })).toBe(30)
+    expect(suggestedQuantity({ on_hand: 90, reorder_point: 20 })).toBe(10)
+  })
+
+  it('numbers the next PO after the highest existing one', () => {
+    expect(nextOrderId([{ id: 'PO-3312' }, { id: 'PO-3321' }, { id: 'PO-3300' }])).toBe('PO-3322')
+    expect(nextOrderId([])).toBe('PO-1')
+  })
+
+  it('knows every supplier that has a delivery', () => {
+    const names = new Set(suppliers.map((supplier) => supplier.name))
+    deliveries.forEach((delivery) => expect(names.has(delivery.supplier)).toBe(true))
   })
 })

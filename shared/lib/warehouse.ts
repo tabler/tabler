@@ -316,3 +316,80 @@ export const flowPeriods: FlowPeriod[] = [
     shipped: [1620, 1580, 1790, 1860, 1975, 88],
   },
 ]
+
+export type PaymentTerms = 'prepaid' | 'net-14' | 'net-30' | 'net-45'
+export type Currency = 'USD' | 'EUR' | 'GBP'
+
+export interface Supplier {
+  id: string
+  name: string
+  contact: string
+  email: string
+  lead_days: number
+  payment_terms: PaymentTerms
+  currency: Currency
+}
+
+export const suppliers = warehouseData.suppliers as Supplier[]
+
+export const paymentTerms: Record<PaymentTerms, string> = {
+  'prepaid': 'Prepaid',
+  'net-14': 'Net 14 days',
+  'net-30': 'Net 30 days',
+  'net-45': 'Net 45 days',
+}
+
+export const currencies: readonly Currency[] = ['USD', 'EUR', 'GBP']
+
+export const APPROVAL_THRESHOLD = 1000
+
+export interface OrderLine {
+  quantity: number
+  unitCost: number
+}
+
+export interface OrderTotals {
+  subtotal: number
+  tax: number
+  shipping: number
+  total: number
+}
+
+/** Rounds to cents so the totals match what an input shows. */
+function roundCents(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+export function orderTotals(lines: readonly OrderLine[], shipping: number, taxRate: number): OrderTotals {
+  const subtotal = roundCents(lines.reduce((sum, line) => sum + line.quantity * line.unitCost, 0))
+  const tax = roundCents(((subtotal + shipping) * taxRate) / 100)
+  const total = roundCents(subtotal + shipping + tax)
+  return { subtotal, tax, shipping, total }
+}
+
+export const shippingRates = { standard: 15, urgent: 35 } as const
+
+export type OrderPriority = keyof typeof shippingRates
+
+export const costCenters = ['Operations', 'Procurement', 'Retail', 'Maintenance'] as const
+
+export const billingEntities = [
+  { name: 'Northgate Logistics Ltd.', taxRate: 20 },
+  { name: 'Northgate Retail GmbH', taxRate: 19 },
+] as const
+
+export function needsApproval(total: number): boolean {
+  return total > APPROVAL_THRESHOLD
+}
+
+/** Enough units to bring a SKU back to twice its reorder point, in whole tens. */
+export function suggestedQuantity(item: Pick<StockItem, 'on_hand' | 'reorder_point'>): number {
+  const missing = Math.max(item.reorder_point * 2 - item.on_hand, 0)
+  return Math.max(Math.ceil(missing / 10) * 10, 10)
+}
+
+/** The PO number that follows the highest one already in the list. */
+export function nextOrderId(list: readonly Pick<Delivery, 'id'>[] = deliveries): string {
+  const highest = list.reduce((max, entry) => Math.max(max, Number(entry.id.replace(/\D/g, ''))), 0)
+  return `PO-${highest + 1}`
+}
