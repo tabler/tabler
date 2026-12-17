@@ -1,0 +1,8 @@
+import type { ComponentMeta } from '../lib/component-meta'
+
+export const cardBodyMeta = {
+  component: 'CardBody',
+  whenNotToUse: [],
+  replaces: ['.card-body'],
+  example: '<CardBody><CardTitle>World map</CardTitle><MapVector mapId="world" legend /></CardBody>',
+} satisfies ComponentMeta

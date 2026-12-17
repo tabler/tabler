@@ -228,6 +228,21 @@ Components set their own radius. An element inside a rounded surface has a small
 
 Controls change state in 150ms with `ease-in-out`.
 
+## Components
+
+The reusable components are the files in one folder:
+
+- `shared/ui`
+
+Each has a `<name>.meta.ts` file next to it that says when not to use it, its limits and a call to copy. Read it before using the component, and use the component instead of writing its classes by hand. Everything else in `shared/components` and `preview/pages` is product code.
+
+These files in the folder are not part of the system and have no metadata:
+
+- `StatusDot`: the `.status` component is going away.
+- `Tag`, `TagList`: `Chip` replaces them.
+- `Ribbon`, `Spinner`: nothing uses them.
+- `DocsLink`: a link from a demo page to its docs page, not an interface element.
+
 ## Approved merges
 
 These near-duplicates are decided but still in the code. Do not use the value on the left in new code.
