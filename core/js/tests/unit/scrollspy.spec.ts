@@ -866,6 +866,125 @@ describe('ScrollSpy', () => {
     })
   })
 
+  describe('smoothScroll to a section further down', () => {
+    const setup = () => {
+      fixtureEl.innerHTML = getMultiSectionFixture()
+      const div = fixtureEl.querySelector<HTMLElement>('.content')!
+      const section = fixtureEl.querySelector<HTMLElement>('#section-2')!
+      const scrollSpy = new ScrollSpy(div, { smoothScroll: true })
+
+      return { div, section, scrollSpy, height: section.offsetTop - div.offsetTop }
+    }
+
+    it('should wait for the scroll to end before it updates the hash', () => {
+      const { div, section, scrollSpy, height } = setup()
+      div.scrollTo = vi.fn()
+      vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList)
+      const replaceState = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
+
+      fixtureEl.querySelector<HTMLElement>('#link-2')!.click()
+
+      expect(div.scrollTo).toHaveBeenCalledWith({ top: height, behavior: 'smooth' })
+      expect(scrollSpy._pendingNavigation).toEqual({ hash: '#section-2', section })
+      expect(replaceState).not.toHaveBeenCalled()
+    })
+
+    it('should settle at once when reduced motion is on', () => {
+      const { div, scrollSpy, height } = setup()
+      div.scrollTo = vi.fn()
+      vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList)
+      const replaceState = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
+
+      fixtureEl.querySelector<HTMLElement>('#link-2')!.click()
+
+      expect(div.scrollTo).toHaveBeenCalledWith({ top: height, behavior: 'auto' })
+      expect(replaceState).toHaveBeenCalledWith(null, '', '#section-2')
+      expect(scrollSpy._pendingNavigation).toBeNull()
+    })
+
+    it.each([true, false])('should set scrollTop on a root that cannot scrollTo (reduced motion: %s)', (matches) => {
+      const { scrollSpy, height } = setup()
+      vi.spyOn(window, 'matchMedia').mockReturnValue({ matches } as MediaQueryList)
+      vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
+      const root = Object.assign(new EventTarget(), { scrollTop: 0 })
+      scrollSpy._rootElement = root as unknown as HTMLElement
+
+      fixtureEl.querySelector<HTMLElement>('#link-2')!.click()
+
+      expect(root.scrollTop).toBe(height)
+    })
+
+    it('should settle after the last scroll event when there is no scrollend', () => {
+      vi.useFakeTimers()
+      const { div, section, scrollSpy } = setup()
+      const replaceState = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
+      scrollSpy._pendingNavigation = { hash: '#section-2', section }
+      scrollSpy._armSettle()
+
+      div.dispatchEvent(createEvent('scroll'))
+      vi.advanceTimersByTime(60)
+      div.dispatchEvent(createEvent('scroll'))
+      vi.advanceTimersByTime(60)
+      expect(replaceState).not.toHaveBeenCalled()
+
+      vi.advanceTimersByTime(60)
+      expect(replaceState).toHaveBeenCalledTimes(1)
+    })
+
+    it('should keep a tabindex the section already has', () => {
+      const { section, scrollSpy } = setup()
+      vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
+      section.setAttribute('tabindex', '0')
+
+      scrollSpy._settleNavigation('#section-2', section)
+
+      expect(section.getAttribute('tabindex')).toBe('0')
+    })
+  })
+
+  describe('activation line', () => {
+    it('should use a pixel topMargin as the offset of the line', () => {
+      fixtureEl.innerHTML = getMultiSectionFixture()
+
+      expect(new ScrollSpy(fixtureEl.querySelector('.content')!, { topMargin: '96px' })._lineOffset()).toBe(96)
+    })
+
+    it('should keep one link when two point to the same section', () => {
+      fixtureEl.innerHTML = getDummyFixture().replace('</ul>', '<li><a id="second" class="nav-link" href="#div-jsm-1">again</a></li></ul>')
+      const scrollSpy = new ScrollSpy(fixtureEl.querySelector('.content')!)
+
+      expect(scrollSpy._sections).toHaveLength(1)
+      expect(scrollSpy._linkBySection.get(scrollSpy._sections[0])!.id).toBe('second')
+    })
+
+    it('should accept a hash that is not valid percent encoding', () => {
+      fixtureEl.innerHTML = '<nav id="navBar"><a class="nav-link" href="#100%">All</a></nav><div class="content" data-bs-target="#navBar"><div id="100%">all</div></div>'
+
+      expect(new ScrollSpy(fixtureEl.querySelector('.content')!)._sections.map((section) => section.id)).toEqual(['100%'])
+    })
+  })
+
+  describe('jQueryInterface', () => {
+    const run = (element: HTMLElement, config?: unknown) => ScrollSpy.jQueryInterface.call({ each: (callback: (this: HTMLElement) => void) => callback.call(element) } as unknown as ThisParameterType<typeof ScrollSpy.jQueryInterface>, config)
+
+    it('should create an instance and call a public method', () => {
+      fixtureEl.innerHTML = getDummyFixture()
+      const div = fixtureEl.querySelector<HTMLElement>('.content')!
+      run(div)
+      const refresh = vi.spyOn(ScrollSpy.getInstance(div)!, 'refresh')
+
+      run(div, 'refresh')
+
+      expect(refresh).toHaveBeenCalledTimes(1)
+    })
+
+    it.each(['missing', '_process', 'constructor'])('should throw on %s', (method) => {
+      fixtureEl.innerHTML = getDummyFixture()
+
+      expect(() => run(fixtureEl.querySelector<HTMLElement>('.content')!, method)).toThrow(`No method named "${method}"`)
+    })
+  })
+
   describe('real IntersectionObserver — full-page scroll', () => {
     beforeEach(() => {
       vi.unstubAllGlobals()
