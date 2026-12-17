@@ -1,6 +1,7 @@
 ---
 // Offcanvas behavior script lives in BaseLayout (after global scripts).
 import FormText from '@ui/FormText.astro'
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Illustration from '@ui/Illustration.astro'
 import Subheader from '@ui/Subheader.astro'
@@ -206,11 +207,8 @@ const tileSvg = (key: string, value: string): string => {
     </div>
 
     <div class="offcanvas-footer border-top space-y-2">
-      <button type="button" class="btn w-100" id="reset-changes">
-        <Icon name="rotate" />
-        Reset changes
-      </button>
-      <button type="button" class="btn btn-primary w-100" data-bs-dismiss="offcanvas">Save</button>
+      <Button text="Reset changes" icon="rotate" id="reset-changes" block />
+      <Button text="Save" color="primary" block data-bs-dismiss="offcanvas" />
     </div>
   </form>
 </div>

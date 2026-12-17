@@ -3,6 +3,7 @@ import { people } from '@shared/lib/people'
 import type { FlagCountry } from '@shared/lib/tokens'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
 import Flag from '@ui/Flag.astro'
 import countries from '@data/countries.json'
 
@@ -62,7 +63,7 @@ const countryItems = (countries as { name: string; flag: string }[]).slice(0, 5)
             </>
           )}
           Action
-          {badge && <span class="badge bg-primary text-primary-fg ms-auto">12</span>}
+          {badge && <Badge text="12" color="primary" class="ms-auto" />}
         </button>
         <button type="button" class="dropdown-item">
           {icons && (
