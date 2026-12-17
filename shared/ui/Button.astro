@@ -28,6 +28,8 @@ interface Props {
   iconColor?: string
   iconEnd?: string
   iconOnly?: boolean
+  /** btn-animate-icon: how the icon moves on hover and focus; 'move' goes towards the end of the line */
+  iconAnimation?: 'move' | 'move-start' | 'rotate' | 'shake' | 'pulse' | 'tada' | undefined
   /** data-bs-toggle="modal" data-bs-target="#modal-{modalId}" */
   modalId?: string
   /** data-bs-toggle="toast" data-bs-target="#toast-{toastId}" */
@@ -40,15 +42,28 @@ interface Props {
   [key: string]: unknown
 }
 
-const { text, href, external, element, type, id, color, variant, size, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, modalId, toastId, dismiss, dropdown, ...rest } = Astro.props
+const { text, href, external, element, type, id, color, variant, size, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, iconAnimation, modalId, toastId, dismiss, dropdown, ...rest } = Astro.props
 
+// The `badge` slot takes a counter or a dot: <Badge slot="badge" … />. It stays on the line of the last
+// expression, so a button without it renders no extra whitespace.
 // Actions (dropdown/modal/toast/dismiss) and bare buttons use <button>. Real URLs use <a>.
 const isAction = Boolean(dropdown || modalId || toastId || dismiss)
 const Element = element ?? (href && !isAction ? 'a' : 'button')
 const resolvedHref = Element === 'a' ? href : undefined
 const resolvedType = Element === 'button' ? (type ?? 'button') : undefined
 
-const classes = ['btn', color ? `btn-${variant ? `${variant}-` : ''}${color}` : variant && `btn-${variant}`, size && size !== 'md' && `btn-${size}`, className, block && 'w-100', iconOnly && 'btn-icon', loading && 'btn-loading', Element === 'a' && disabled && 'disabled']
+const classes = [
+  'btn',
+  color ? `btn-${variant ? `${variant}-` : ''}${color}` : variant && `btn-${variant}`,
+  size && size !== 'md' && `btn-${size}`,
+  className,
+  block && 'w-100',
+  iconOnly && 'btn-icon',
+  iconAnimation && 'btn-animate-icon',
+  iconAnimation && iconAnimation !== 'move' && `btn-animate-icon-${iconAnimation}`,
+  loading && 'btn-loading',
+  Element === 'a' && disabled && 'disabled',
+]
 ---
 
 <Element
@@ -69,5 +84,5 @@ const classes = ['btn', color ? `btn-${variant ? `${variant}-` : ''}${color}` : 
 >
   {icon && <Icon name={icon} color={iconColor} />}
   {!iconOnly && text}
-  {!iconOnly && iconEnd && <Icon name={iconEnd} class="icon-end" />}
+  {!iconOnly && iconEnd && <Icon name={iconEnd} class="icon-end" />}{Astro.slots.has('badge') && <slot name="badge" />}
 </Element>

@@ -10,6 +10,14 @@ interface Props {
   size?: BadgeSize | undefined
   /** -lt soft colour variant */
   light?: boolean
+  /** badge-outline: the color goes to the border and the text */
+  variant?: 'outline'
+  /** badge-pill */
+  pill?: boolean
+  /** badge-notification: pinned to the corner of the parent, such as a button; without `text` it is a dot */
+  notification?: boolean
+  /** badge-blink */
+  blink?: boolean
   class?: string
   icon?: string
   iconEnd?: string
@@ -17,9 +25,12 @@ interface Props {
   [key: string]: unknown
 }
 
-const { text, color, size, light, class: className, icon, iconEnd, ...rest } = Astro.props
+// `slot` places the badge in a parent component, such as Button; it is not an attribute to forward
+const { text, color, size, light, variant, pill, notification, blink, class: className, icon, iconEnd, slot: _slot, ...rest } = Astro.props
 
-const classes = ['badge', size && `badge-${size}`, color && (light ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`), className]
+const outline = variant === 'outline'
+
+const classes = ['badge', outline && 'badge-outline', size && `badge-${size}`, color && (outline ? `text-${color}` : light ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`), pill && 'badge-pill', notification && 'badge-notification', blink && 'badge-blink', className]
 ---
 
 <span class:list={classes} {...rest}>{icon && <Icon name={icon} />}{text}{iconEnd && <Icon name={iconEnd} />}</span>
