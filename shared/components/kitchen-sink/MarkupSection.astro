@@ -8,11 +8,10 @@ import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import { formatOrderDate, formatPrice, orders } from '@shared/lib/store'
+import { formatOrderDate, formatPrice, orders, orderStatuses } from '@shared/lib/store'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
 
-const statusColors = { pending: 'warning', paid: 'info', shipped: 'info', delivered: 'success', cancelled: 'secondary', refunded: 'danger' } as const
 ---
 
 <Section id="markup" title="Classes without a component" description="These parts exist in the CSS, but no reusable component wraps them, so every page writes them by hand.">
@@ -33,7 +32,7 @@ const statusColors = { pending: 'warning', paid: 'info', shipped: 'info', delive
             <td><a href="#">#{order.id}</a></td>
             <td>{order.customer.full_name}</td>
             <td class="text-secondary">{formatOrderDate(order.date)}</td>
-            <td><Badge text={order.status.charAt(0).toUpperCase() + order.status.slice(1)} color={statusColors[order.status]} light /></td>
+            <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
             <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
           </tr>)}
         </tbody>
