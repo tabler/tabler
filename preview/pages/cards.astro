@@ -42,19 +42,19 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
             </div>
             <div class="col-md-6 col-lg-3">
               <Card>
-                <div class="card-header card-header-light">
+                <CardHeader light>
                   <CardTitle>Card title</CardTitle>
-                </div>
+                </CardHeader>
                 <CardBody>Card with header background</CardBody>
               </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-borderless">
+              <Card borderless>
                 <CardBody>
                   <CardTitle>Card title</CardTitle>
                   <div>Card without border</div>
                 </CardBody>
-              </div>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
               <Card>
@@ -81,14 +81,14 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
               </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <a href="#" class="card card-link card-link-rotate">
+              <Card as="a" href="#" linkEffect="rotate">
                 <CardBody>Rotate hover effect</CardBody>
-              </a>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <a href="#" class="card card-link card-link-pop">
+              <Card as="a" href="#" linkEffect="pop">
                 <CardBody>Pop hover effect</CardBody>
-              </a>
+              </Card>
             </div>
           </div>
         </CardBody>
@@ -102,28 +102,28 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
           <CardSubtitle>Tilt a card slightly, or mark it as active or inactive.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-3">
-              <div class="card card-rotate-end">
+              <Card rotate="end">
                 <CardBody>Card rotate end</CardBody>
-              </div>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-rotate-start">
+              <Card rotate="start">
                 <CardBody>Card rotate start</CardBody>
-              </div>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-active">
+              <Card state="active">
                 <CardBody>
                   <p>This is a card with active state.</p>
                 </CardBody>
-              </div>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-inactive">
+              <Card state="inactive">
                 <CardBody>
                   <p>This is some text inactive state.</p>
                 </CardBody>
-              </div>
+              </Card>
             </div>
           </div>
         </CardBody>
@@ -146,12 +146,12 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
               </Card>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="card bg-primary-lt">
+              <Card color="primary" light>
                 <CardBody>
                   <CardTitle>Card with primary light background</CardTitle>
                   <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Architecto at consectetur culpa ducimus eum fuga fugiat, ipsa iusto, modi nostrum recusandae reiciendis saepe.</p>
                 </CardBody>
-              </div>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-4">
               <CardBackgroundIcon />
@@ -248,7 +248,7 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
                   <CardTitle>Card with transparent footer</CardTitle>
                   <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem.</p>
                 </CardBody>
-                <div class="card-footer card-footer-transparent">This is transparent card footer</div>
+                <CardFooter transparent>This is transparent card footer</CardFooter>
               </Card>
             </div>
             <div class="col-md-6 col-lg-3"><DemoCard title="Card with footer button" footerButton /></div>
@@ -367,28 +367,28 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
           <CardSubtitle>Add <code>scroll-shadow</code> to a <code>card-body-scrollable</code> to fade the edges that have more content.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-4">
-              <div class="card" style="height: 20rem">
+              <Card style="height: 20rem">
                 <CardHeader>
                   <CardTitle>Notifications</CardTitle>
                 </CardHeader>
-                <div class="card-body card-body-scrollable scroll-shadow" tabindex="0">
+                <CardBody scrollable="shadow">
                   <div class="divide-y">
                     {scrollItems.map((item) => <div>{item}</div>)}
                   </div>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="card" style="height: 20rem">
+              <Card style="height: 20rem">
                 <CardHeader>
                   <CardTitle>No overflow</CardTitle>
                 </CardHeader>
-                <div class="card-body card-body-scrollable scroll-shadow" tabindex="0">
+                <CardBody scrollable="shadow">
                   <div class="divide-y">
                     {scrollItems.slice(0, 3).map((item) => <div>{item}</div>)}
                   </div>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
           </div>
         </CardBody>

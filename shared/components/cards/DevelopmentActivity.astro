@@ -1,4 +1,5 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
 import Card from '@ui/Card.astro'
 import { personById } from '@shared/lib/people'
 import Chart from '@shared/components/demo/Chart.astro'
@@ -21,9 +22,9 @@ const rows = (commits as Commit[]).slice(0, 5)
 ---
 
 <Card>
-  <div class="card-header border-0">
+  <CardHeader borderless>
     <CardTitle>Development activity</CardTitle>
-  </div>
+  </CardHeader>
   <div class="position-relative">
     <div class="position-absolute top-0 start-0 px-3 mt-1 w-75">
       <div class="row g-2">

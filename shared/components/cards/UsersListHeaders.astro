@@ -35,10 +35,10 @@ const rows = sorted.map((person, idx) => {
     <CardTitle>{title}</CardTitle>
   </CardHeader>
 
-  <ListGroup flush class="overflow-auto" style="max-height: 35rem">
+  <ListGroup flush scrollable style="max-height: 35rem">
     {rows.map((row) => (
       <>
-        {row.header && <ListGroupHeader class="sticky-top">{row.header}</ListGroupHeader>}
+        {row.header && <ListGroupHeader sticky>{row.header}</ListGroupHeader>}
         <ListGroupItem>
           <a href="#" slot="media" tabindex="-1" aria-hidden="true">
             <Avatar person={row.person} />

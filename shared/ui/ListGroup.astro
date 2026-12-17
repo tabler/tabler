@@ -15,14 +15,16 @@ interface Props extends PolymorphicProps {
   /** list-group-selectable: an item with a checked .list-group-selectable-check input gets the active look */
   selectable?: boolean
   transparent?: boolean
+  /** scrolls inside its own height: give it `style="height: …"` or `style="max-height: …"` */
+  scrollable?: boolean
   class?: string
   /** remaining attributes (data-sortable, style, …) are forwarded to the element */
   [key: string]: unknown
 }
 
-const { as: Element = 'div', size, flush, hoverable, selectable, transparent, class: className, ...rest }: Props = Astro.props
+const { as: Element = 'div', size, flush, hoverable, selectable, transparent, scrollable, class: className, ...rest }: Props = Astro.props
 ---
 
-<Element class:list={['list-group', size && `list-group-${size}`, flush && 'list-group-flush', hoverable && 'list-group-hoverable', selectable && 'list-group-selectable', transparent && 'list-group-transparent', className]} {...rest}>
+<Element class:list={['list-group', size && `list-group-${size}`, flush && 'list-group-flush', hoverable && 'list-group-hoverable', selectable && 'list-group-selectable', transparent && 'list-group-transparent', scrollable && 'overflow-auto', className]} {...rest}>
   <slot />
 </Element>
