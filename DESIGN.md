@@ -252,6 +252,14 @@ A component owns its look. A caller only places it, so these are the only classe
 
 Everything else is a prop. A component that has to take more lists it in `allowedClasses` or `allowedStyles` in its metadata.
 
+### Where this is checked
+
+`pnpm run check:design-rules` checks every call and every hand-written class in these folders:
+
+- `preview/pages`
+- `shared/components`
+- `shared/layouts`
+
 ## Approved merges
 
 These near-duplicates are decided but still in the code. Do not use the value on the left in new code.
