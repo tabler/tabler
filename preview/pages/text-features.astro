@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import Prose from '@ui/Prose.astro'
 import siteData from '@data/site.json'
 
@@ -9,8 +11,8 @@ const homepage = siteData.homepage
 <DefaultLayout title="Text features">
   <div class="row">
     <div class="col-7">
-      <div class="card card-lg">
-        <div class="card-body">
+      <Card size="lg">
+        <CardBody>
           <Prose>
             <h2 class="h3">Text features</h2>
 
@@ -40,12 +42,12 @@ const homepage = siteData.homepage
 
             <p><small>Disclaimer: This text is for demonstration purposes only.</small></p>
           </Prose>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
     <div class="col">
-      <div class="card card-lg">
-        <div class="card-body">
+      <Card size="lg">
+        <CardBody>
           <Prose>
             {[1, 2, 3, 4, 5, 6].map((i) => {
               const Heading = `h${i}`
@@ -80,8 +82,8 @@ const homepage = siteData.homepage
 
             <hr />
           </Prose>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

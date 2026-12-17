@@ -25,7 +25,7 @@ interface Props {
   loading?: boolean
   class?: string
   icon?: string | undefined
-  iconColor?: string
+  iconColor?: string | undefined
   iconEnd?: string
   iconOnly?: boolean
   /** btn-animate-icon: how the icon moves on hover and focus; 'move' goes towards the end of the line */
@@ -42,7 +42,8 @@ interface Props {
   [key: string]: unknown
 }
 
-const { text, href, external, element, type, id, color, variant, size, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, iconAnimation, modalId, toastId, dismiss, dropdown, ...rest } = Astro.props
+// `slot` places the button in a parent component, such as ListGroupItem; it is not an attribute to forward
+const { text, href, external, element, type, id, color, variant, size, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, iconAnimation, modalId, toastId, dismiss, dropdown, slot: _slot, ...rest } = Astro.props
 
 // The `badge` slot takes a counter or a dot: <Badge slot="badge" … />. It stays on the line of the last
 // expression, so a button without it renders no extra whitespace.

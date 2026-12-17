@@ -1,5 +1,8 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import Prose from '@ui/Prose.astro'
 import Avatar from '@ui/Avatar.astro'
 import DocsLink from '@ui/DocsLink.astro'
@@ -10,10 +13,10 @@ import DocsLink from '@ui/DocsLink.astro'
 
   <div class="row justify-content-center">
     <div class="col-lg-9 col-xl-8">
-      <div class="card card-lg">
-        <div class="card-body">
+      <Card size="lg">
+        <CardBody>
           <Prose>
-            <h2>Getting started with documentation <span class="badge">New</span></h2>
+            <h2>Getting started with documentation <Badge text="New" /></h2>
             <div class="d-flex align-items-center text-secondary mb-4">
               <Avatar placeholder="PK" size="sm" class="me-2" />
               Written by Paweł Kuna · 6 min read
@@ -132,8 +135,8 @@ import DocsLink from '@ui/DocsLink.astro'
               </tbody>
             </table>
           </Prose>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -118,10 +119,9 @@ import Badge from '@ui/Badge.astro'
           <CardTitle>From JavaScript</CardTitle>
           <CardSubtitle>Call <code>burst()</code> on a <code>tabler.Confetti</code> instance when something else finishes, for example a form that was saved.</CardSubtitle>
           <form id="confetti-form" class="d-flex align-items-end gap-2">
-            <div class="flex-fill">
-              <label class="form-label" for="confetti-project">Project name</label>
+            <FormGroup label="Project name" for="confetti-project" class="flex-fill">
               <input type="text" id="confetti-project" class="form-control" value="Tabler" autocomplete="off" />
-            </div>
+            </FormGroup>
             <Button type="submit" text="Create" />
           </form>
           <CaptureScript>

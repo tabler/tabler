@@ -1,6 +1,8 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import { slugify as slug } from '@shared/lib/string-format'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 
 const articles: [string, string[]][] = [
   [
@@ -76,14 +78,14 @@ const articles: [string, string[]][] = [
       </div>
     </div>
     <div class="col-sm" data-bs-spy="scroll" data-bs-target="#pills" data-bs-offset="0">
-      <div class="card card-lg">
-        <div class="card-body">
+      <Card size="lg">
+        <CardBody>
           {articles.map(([header, paragraphs]) => <Fragment>
             <h2 id={`pills-${slug(header)}`}>{header}</h2>
             {paragraphs.map((paragraph, index) => <p class={index === paragraphs.length - 1 ? 'mb-6' : undefined}>{paragraph}</p>)}
           </Fragment>)}
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

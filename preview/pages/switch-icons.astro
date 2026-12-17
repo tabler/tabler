@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import ListGroup from '@ui/ListGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -146,7 +147,7 @@ const repos = [
         <CardBody>
           <CardTitle>In a list</CardTitle>
           <CardSubtitle>The event bubbles, so one listener on the list keeps the count in sync.</CardSubtitle>
-          <div class="list-group list-group-flush" id="starred-repos">
+          <ListGroup flush id="starred-repos">
             {repos.map((repo) => <div class="list-group-item d-flex align-items-center gap-3 px-0">
               <div class="flex-fill">
                 <div class="fw-medium">{repo.name}</div>
@@ -154,7 +155,7 @@ const repos = [
               </div>
               <SwitchIcon icon="star" activeColor="yellow" variant="scale" active={repo.starred} ariaLabel={`Star ${repo.name}`} />
             </div>)}
-          </div>
+          </ListGroup>
           <div class="text-secondary mt-3"><span id="starred-count">{repos.filter((repo) => repo.starred).length}</span> starred</div>
           <CaptureScript>
             <!-- BEGIN SCRIPT OF STARRED COUNT -->

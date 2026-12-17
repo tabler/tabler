@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Subheader from '@ui/Subheader.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -84,7 +85,7 @@ const tasks = [
           <CardSubtitle>Add <code>.signal-&#123;color&#125;</code> to color the bars.</CardSubtitle>
           <div class="d-flex flex-column gap-3">
             {colorGroups.map((group) => <div>
-              <div class="subheader mb-2">{group.title}</div>
+              <Subheader class="mb-2">{group.title}</Subheader>
               <div class="d-flex flex-wrap gap-3">
                 {group.colors.map((color) => (
                   <Signal value={2} color={color} ariaLabel={`2 of 3, ${color}`} />

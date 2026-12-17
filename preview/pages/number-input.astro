@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -7,7 +8,6 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import NumberInput from '@ui/NumberInput.astro'
-import Icon from '@ui/Icon.astro'
 
 const cart = [
   { name: 'Hex nut M8 DIN 934, zinc plated', code: '8-934-8-ZN', price: '12.40', quantity: 2, max: 50 },
@@ -138,9 +138,9 @@ const cart = [
           <CardTitle>Custom buttons</CardTitle>
           <CardSubtitle>Write the <code>.number-input</code> markup yourself to change the icons or labels; <code>data-bs-number-input-action</code> marks the buttons.</CardSubtitle>
           <div class="number-input" data-bs-toggle="number-input">
-            <button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Fewer"><Icon name="chevron-down" /></button>
+            <Button icon="chevron-down" iconOnly text="Fewer" data-bs-number-input-action="decrement" />
             <input type="text" class="form-control" value="1" min="1" max="99" aria-label="Quantity with custom buttons" />
-            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="More"><Icon name="chevron-up" /></button>
+            <Button icon="chevron-up" iconOnly text="More" data-bs-number-input-action="increment" />
           </div>
         </CardBody>
       </Card>
@@ -180,9 +180,7 @@ const cart = [
                     <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
                   </td>
                   <td>
-                    <button type="button" class="btn btn-action" aria-label={`Remove ${item.name}`}>
-                      <Icon name="trash" />
-                    </button>
+                    <Button icon="trash" iconOnly text={`Remove ${item.name}`} class="btn-action" />
                   </td>
                 </tr>)}
               </tbody>

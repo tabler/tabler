@@ -1,6 +1,10 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Chart from '@components/demo/Chart.astro'
+import Badge from '@ui/Badge.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -26,7 +30,7 @@ const periods = [
 ---
 
 <DefaultLayout title="Uptime" pageHeaderFile="uptime" pageLibs={['apexcharts']}>
-  <div class="row row-cards">
+  <div class="row row-deck row-cards">
     <div class="col-sm-6 col-lg-3">
       <StatCard title="30-day uptime" value="99.9%" icon="activity" />
     </div>
@@ -43,12 +47,12 @@ const periods = [
       <SystemStatus id="services" class="h-100" />
     </div>
     <div class="col-lg-4">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <CardTitle>Recent incidents</CardTitle>
         </CardHeader>
-        <div class="list-group list-group-flush">
-          {incidents.map((incident) => <div class="list-group-item">
+        <ListGroup flush>
+          {incidents.map((incident) => <ListGroupItem>
             <div class="row align-items-center">
               <div class="col-auto">
                 <StatusDot color={incident.color} />
@@ -58,14 +62,14 @@ const periods = [
                 <div class="text-secondary text-truncate">{incident.date} · {incident.duration}</div>
               </div>
               <div class="col-auto">
-                <span class="badge bg-green-lt">Resolved</span>
+                <Badge text="Resolved" color="green" light />
               </div>
             </div>
-          </div>)}
-        </div>
-        <div class="card-footer mt-auto">
+          </ListGroupItem>)}
+        </ListGroup>
+        <CardFooter class="mt-auto">
           <a href="#">View all incidents</a>
-        </div>
+        </CardFooter>
       </Card>
     </div>
     <div class="col-lg-8">
