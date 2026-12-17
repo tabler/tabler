@@ -22,7 +22,7 @@ const item = stock.find((entry) => entry.product.id === delivery.product.id)
 
 const stages = ['Ordered', 'Shipped', 'In transit', 'Received']
 const activeStage: Record<DeliveryStatus, number> = { 'expected': 1, 'in-transit': 3, 'delayed': 3, 'received': 4 }
-const stepColor: Record<DeliveryStatus, string | undefined> = { 'expected': undefined, 'in-transit': undefined, 'delayed': 'red', 'received': 'green' }
+const stepColor: Partial<Record<DeliveryStatus, string>> = { delayed: 'red', received: 'green' }
 ---
 
 <CaptureModal>
@@ -48,7 +48,7 @@ const stepColor: Record<DeliveryStatus, string | undefined> = { 'expected': unde
         </span>
       </div>
 
-      <Steps count={stages.length} active={activeStage[delivery.status]} color={stepColor[delivery.status]} />
+      <Steps count={stages.length} active={activeStage[delivery.status]} {...(stepColor[delivery.status] ? { color: stepColor[delivery.status] } : {})} />
       <div class="d-flex justify-content-between text-secondary mt-2">
         {stages.map((stage) => <span>{stage}</span>)}
       </div>
