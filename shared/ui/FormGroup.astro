@@ -5,7 +5,13 @@
 // with multiple controls.
 import FormText from './FormText.astro'
 
-interface Props {
+// `as` stays out of the Props body: Astro's frontmatter scanner falls back to untyped props there
+type PolymorphicProps = {
+  /** 'fieldset' for a group of checkboxes or radios: the label becomes its <legend> */
+  as?: 'div' | 'fieldset' | undefined
+}
+
+interface Props extends PolymorphicProps {
   label?: string
   /** .required asterisk on the label — also set required on the control */
   required?: boolean
@@ -29,26 +35,27 @@ interface Props {
   associate?: boolean
 }
 
-const { label, required, description, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true } = Astro.props
+const { as: Element = 'div', label, required, description, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true }: Props = Astro.props
 
 // Hint/error ids exist only when the caller provides `for` — an auto-derived
 // id is unreferenceable by the slotted control anyway, and label-based slugs
 // collide between same-label groups on one page.
 const hintId = hint && htmlFor ? `${htmlFor}-hint` : undefined
 const errorId = error && htmlFor ? `${htmlFor}-error` : undefined
-const wrapLabel = Boolean(label && !htmlFor && !labelId && associate)
+const wrapLabel = Boolean(label && !htmlFor && !labelId && associate && Element !== 'fieldset')
+const Label = Element === 'fieldset' ? 'legend' : 'div'
 ---
 
-<div class:list={[className, invalid && 'has-validation']}>
+<Element class:list={[className, invalid && 'has-validation']}>
   {label && htmlFor && <label class:list={['form-label', required && 'required', labelClass]} for={htmlFor} id={labelId}>
     {label}
     {required && <span class="visually-hidden"> (required)</span>}
     {description && <span class="form-label-description">{description}</span>}
   </label>}
-  {label && !htmlFor && !wrapLabel && <div class:list={['form-label', required && 'required', labelClass]} id={labelId}>
+  {label && !htmlFor && !wrapLabel && <Label class:list={['form-label', required && 'required', labelClass]} id={labelId}>
     {label}
     {description && <span class="form-label-description">{description}</span>}
-  </div>}
+  </Label>}
   {wrapLabel ? (
     <label class="d-block">
       <span class:list={['form-label', required && 'required', labelClass]}>
@@ -65,4 +72,4 @@ const wrapLabel = Boolean(label && !htmlFor && !labelId && associate)
     {error}
   </div>}
   {hint && <FormText id={hintId}>{hint}</FormText>}
-</div>
+</Element>
