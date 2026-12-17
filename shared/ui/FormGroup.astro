@@ -15,6 +15,8 @@ interface Props {
   hint?: string
   /** for attribute of the label — must match the slotted control's id */
   for?: string
+  /** id of the label, for a control that points at it with aria-labelledby instead of `for` */
+  labelId?: string
   /** extra classes on the label (e.g. visually-hidden) */
   labelClass?: string
   /** wrapper classes; replaces the default mb-3 */
@@ -27,23 +29,23 @@ interface Props {
   associate?: boolean
 }
 
-const { label, required, description, hint, for: htmlFor, labelClass, class: className = 'mb-3', invalid, error, associate = true } = Astro.props
+const { label, required, description, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true } = Astro.props
 
 // Hint/error ids exist only when the caller provides `for` — an auto-derived
 // id is unreferenceable by the slotted control anyway, and label-based slugs
 // collide between same-label groups on one page.
 const hintId = hint && htmlFor ? `${htmlFor}-hint` : undefined
 const errorId = error && htmlFor ? `${htmlFor}-error` : undefined
-const wrapLabel = Boolean(label && !htmlFor && associate)
+const wrapLabel = Boolean(label && !htmlFor && !labelId && associate)
 ---
 
 <div class:list={[className, invalid && 'has-validation']}>
-  {label && htmlFor && <label class:list={['form-label', required && 'required', labelClass]} for={htmlFor}>
+  {label && htmlFor && <label class:list={['form-label', required && 'required', labelClass]} for={htmlFor} id={labelId}>
     {label}
     {required && <span class="visually-hidden"> (required)</span>}
     {description && <span class="form-label-description">{description}</span>}
   </label>}
-  {label && !htmlFor && !associate && <div class:list={['form-label', required && 'required', labelClass]}>
+  {label && !htmlFor && !wrapLabel && <div class:list={['form-label', required && 'required', labelClass]} id={labelId}>
     {label}
     {description && <span class="form-label-description">{description}</span>}
   </div>}
