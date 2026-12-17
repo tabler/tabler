@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -111,15 +113,7 @@ const steps = [
           <CardTitle>Included and excluded</CardTitle>
           <CardSubtitle>A check for what the plan has and a muted cross for what it lacks.</CardSubtitle>
           <IconList>
-            {features.map((text, i) =>
-              i < 2 ? (
-                <IconListItem color="green">{text}</IconListItem>
-              ) : (
-                <IconListItem icon="x" class="text-secondary">
-                  {text}
-                </IconListItem>
-              ),
-            )}
+            {features.map((text, i) => (i < 2 ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="text-secondary">{text}</span></IconListItem>))}
           </IconList>
         </CardBody>
       </Card>
@@ -156,9 +150,11 @@ const steps = [
         <CardBody>
           <CardTitle>Small text</CardTitle>
           <CardSubtitle>The marker follows the line height of the list, so it also fits small or large text.</CardSubtitle>
-          <IconList class="small" color="green">
-            {features.map((text) => <IconListItem>{text}</IconListItem>)}
-          </IconList>
+          <div class="small">
+            <IconList class="mb-0" color="green">
+              {features.map((text) => <IconListItem>{text}</IconListItem>)}
+            </IconList>
+          </div>
         </CardBody>
       </Card>
     </div>
@@ -189,23 +185,22 @@ const steps = [
         <CardBody>
           <CardTitle>Password requirements</CardTitle>
           <CardSubtitle>A checklist under a form field, each rule marked as met or not.</CardSubtitle>
-          <div class="mb-3">
-            <label class="form-label" for="icon-list-password">Password</label>
+          <FormGroup label="Password" for="icon-list-password">
             <input type="password" class="form-control" id="icon-list-password" value="Tabler2026" autocomplete="new-password" />
+          </FormGroup>
+          <div class="small">
+            <IconList class="mb-0">
+              {requirements.map((rule) =>
+                rule.met ? (
+                  <IconListItem icon="circle-check" color="green">
+                    {rule.text}
+                  </IconListItem>
+                ) : (
+                  <IconListItem icon="circle"><span class="text-secondary">{rule.text}</span></IconListItem>
+                ),
+              )}
+            </IconList>
           </div>
-          <IconList class="small">
-            {requirements.map((rule) =>
-              rule.met ? (
-                <IconListItem icon="circle-check" color="green">
-                  {rule.text}
-                </IconListItem>
-              ) : (
-                <IconListItem icon="circle" class="text-secondary">
-                  {rule.text}
-                </IconListItem>
-              ),
-            )}
-          </IconList>
         </CardBody>
       </Card>
     </div>
@@ -258,9 +253,11 @@ const steps = [
         <CardBody>
           <CardTitle>Large text</CardTitle>
           <CardSubtitle>Raise the font size and the marker size together for a landing page.</CardSubtitle>
-          <IconList class="fs-3" color="primary" style="--tblr-list-icon-size: 1.5rem; --tblr-list-icon-row-gap: 0.75rem">
-            {features.slice(0, 3).map((text) => <IconListItem>{text}</IconListItem>)}
-          </IconList>
+          <div class="fs-3">
+            <IconList class="mb-0" color="primary" style="--tblr-list-icon-size: 1.5rem; --tblr-list-icon-row-gap: 0.75rem">
+              {features.slice(0, 3).map((text) => <IconListItem>{text}</IconListItem>)}
+            </IconList>
+          </div>
         </CardBody>
       </Card>
     </div>
@@ -354,17 +351,9 @@ const steps = [
             <span class="fs-4 fw-normal text-secondary">/mo</span>
           </div>
           <IconList class="mb-3">
-            {features.map((text, i) =>
-              i < plan.included ? (
-                <IconListItem color="green">{text}</IconListItem>
-              ) : (
-                <IconListItem icon="x" class="text-secondary">
-                  {text}
-                </IconListItem>
-              ),
-            )}
+            {features.map((text, i) => (i < plan.included ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="text-secondary">{text}</span></IconListItem>))}
           </IconList>
-          <a href="#" class:list={['btn w-100', plan.included === features.length && 'btn-primary']}> Choose {plan.name} </a>
+          <Button text={`Choose ${plan.name}`} href="#" color={plan.included === features.length ? 'primary' : undefined} block />
         </CardBody>
       </Card>
     </div>)}

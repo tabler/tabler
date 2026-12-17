@@ -1,5 +1,6 @@
 ---
 import { people, personById } from '@shared/lib/people'
+import CardBody from '@ui/CardBody.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -14,7 +15,7 @@ const person = requireIndex(people, 0)
 ---
 
 <SettingsLayout active="settings">
-  <div class="card-body">
+  <CardBody>
     <h2 class="mb-4">My Account</h2>
 
     <CardTitle>Profile Details</CardTitle>
@@ -62,7 +63,7 @@ const person = requireIndex(people, 0)
     <div>
       <Check switch size="lg" titleOn="You're currently visible" titleOff="You're currently invisible" />
     </div>
-  </div>
+  </CardBody>
   <div class="card-footer bg-transparent mt-auto">
     <ButtonList class="justify-content-end">
       <Button text="Cancel" />

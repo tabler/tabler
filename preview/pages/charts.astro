@@ -110,7 +110,7 @@ const sections: { title: string; description: string; charts: [chartId: string, 
 
 <DefaultLayout title="Charts" pageLibs={['apexcharts']}>
   <DocsLink slot="page-header-actions" path="/ui/plugins/chart" />
-  <div class="row row-cards">
+  <div class="row row-deck row-cards">
     <div class="col-lg-12">
       <Activity />
     </div>
@@ -161,12 +161,12 @@ const sections: { title: string; description: string; charts: [chartId: string, 
     </div>
 
     {sections.map((section) => <Fragment>
-      <div class="col-12">
+      <div class="col-12 d-block">
         <h2 class="page-section-title">{section.title}</h2>
         <p class="page-section-description">{section.description}</p>
       </div>
       {section.charts.map(([chartId, col, subtitle]) => <div class={col}>
-        <Card class="h-100">
+        <Card>
           <CardHeader>
             <div>
               <CardTitle as="h3">{charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))}</CardTitle>

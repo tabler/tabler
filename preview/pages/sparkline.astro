@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -227,7 +228,7 @@ const progress = [
           <CardSubtitle>Call <code>update(values)</code> on the instance. It writes <code>data-bs-values</code> back, tweens the chart for <code>data-bs-animation</code> milliseconds and fires <code>updated.bs.sparkline</code>.</CardSubtitle>
           <div class="d-flex align-items-center gap-3">
             <Sparkline id="sparkline-orders" values="3,4,2,6,5,8,7,9,6,8" color="primary" size="lg" fill spot="last" ariaLabel="Orders" />
-            <button id="sparkline-update" type="button" class="btn btn-sm btn-outline-primary">Randomize</button>
+            <Button text="Randomize" size="sm" variant="outline" color="primary" id="sparkline-update" />
             <Badge id="sparkline-updates" color="secondary" light text="0 updates" />
           </div>
           <CaptureScript>
