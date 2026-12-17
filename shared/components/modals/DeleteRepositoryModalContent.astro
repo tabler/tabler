@@ -1,5 +1,6 @@
 ---
-import Icon from '@ui/Icon.astro'
+import Avatar from '@ui/Avatar.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Button from '@ui/Button.astro'
 
 const repository = 'acme/payments-api'
@@ -9,7 +10,7 @@ const affected = ['3 environments, including production', '412 build records and
 
 <div class="modal-body">
   <div class="d-flex align-items-start gap-3 mb-4">
-    <span class="avatar avatar-lg bg-danger-lt flex-shrink-0"><Icon name="exclamation-mark" /></span>
+    <Avatar icon="exclamation-mark" color="danger" size="lg" class="flex-shrink-0" />
     <div>
       <h3 class="modal-title mb-1" id="modal-delete-repository-title">Delete {repository}</h3>
       <p class="text-secondary mb-0">This removes the repository and everything attached to it. It cannot be undone.</p>
@@ -26,10 +27,10 @@ const affected = ['3 environments, including production', '412 build records and
     <div class="invalid-feedback" id="delete-repository-feedback">The name does not match <code>{repository}</code>.</div>
   </form>
 
-  <div class="btn-list justify-content-end mt-4">
+  <ButtonList class="justify-content-end mt-4">
     <Button text="Cancel" dismiss id="delete-repository-cancel" />
-    <button type="submit" form="delete-repository-form" class="btn btn-danger" id="delete-repository-submit" disabled>Delete repository</button>
-  </div>
+    <Button type="submit" form="delete-repository-form" text="Delete repository" color="danger" id="delete-repository-submit" disabled />
+  </ButtonList>
   <div class="text-secondary small text-center mt-3">This action is recorded in the audit log with your account and IP.</div>
 </div>
 <!-- BEGIN DELETE REPOSITORY -->
