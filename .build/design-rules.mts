@@ -161,6 +161,8 @@ interface Element {
   attributes: Attribute[]
   /** the text between the tags when there is nothing else */
   text: string | undefined
+  /** indexes of the elements around this one, outermost first */
+  ancestors: number[]
 }
 
 type Parser = { parseForESLint(code: string, options: object): { ast: Node } }
@@ -224,6 +226,7 @@ function readElement(node: Node): Element | null {
       return [{ name: attributeName(attribute.name), strings, literal: inner?.type === 'Literal' && typeof inner.value === 'string' ? inner.value : undefined }]
     }),
     text: only && (only.type === 'JSXText' || only.type === 'AstroRawText') ? String(only.value).replace(/\s+/g, ' ').trim() : undefined,
+    ancestors: [],
   }
 }
 
@@ -244,18 +247,22 @@ function parsePage(file: string, code: string): Node {
 
 function readPage(file: string, code: string): Page {
   const page: Page = { elements: [], imports: new Map() }
-  const visit = (value: unknown): void => {
-    if (Array.isArray(value)) return value.forEach(visit)
+  const visit = (value: unknown, ancestors: number[] = []): void => {
+    if (Array.isArray(value)) return value.forEach((item) => visit(item, ancestors))
     if (!isNode(value)) return
     if (value.type === 'ImportDeclaration') {
       const local = (value.specifiers as Node[]).find((specifier) => specifier.type === 'ImportDefaultSpecifier')?.local as Node | undefined
       if (local) page.imports.set(local.name as string, (value.source as Node).value as string)
     }
+    let inner = ancestors
     if (value.type === 'JSXElement') {
       const element = readElement(value)
-      if (element) page.elements.push(element)
+      if (element) {
+        element.ancestors = ancestors
+        inner = [...ancestors, page.elements.push(element) - 1]
+      }
     }
-    for (const key in value) if (key !== 'parent' && key !== 'tokens' && key !== 'comments') visit(value[key])
+    for (const key in value) if (key !== 'parent' && key !== 'tokens' && key !== 'comments') visit(value[key], inner)
   }
   visit(parsePage(file, code))
   return page
@@ -274,6 +281,13 @@ function componentPath(source: string, file: string, folder: string): string | n
 const matches = (name: string, patterns: readonly string[]) => patterns.some((pattern) => (pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern))
 
 const words = (strings: string[]) => strings.flatMap((text) => text.split(/\s+/)).filter((word) => word && !word.includes(HOLE))
+
+/**
+ * A view is what a person sees at one time: a card, a dialog, a side panel or a tab. A limit such as one primary
+ * button counts per view, so a page of separate demo cards is not one long form. Outside them it counts per file.
+ */
+const VIEW_COMPONENTS = ['Card', 'Modal', 'Offcanvas']
+const VIEW_CLASSES = ['card', 'modal', 'offcanvas', 'tab-pane']
 
 const COLOR = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgb|hsl|oklch)a?\([^)]*\)/gi
 
@@ -296,6 +310,12 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
   const { elements, imports } = readPage(file, code)
   const owners = new Map([...system.components].flatMap(([path, meta]) => (meta.replaces ?? []).map((selector) => [selector.slice(1), { path, meta }] as const)))
   const perView = new Map<string, { meta: ComponentMeta; offsets: number[] }>()
+  const isView = ({ name, attributes }: Element) => {
+    if (VIEW_COMPONENTS.includes(posix.basename(imports.get(name) ?? '', '.astro'))) return true
+    const classes = words(attributes.filter((item) => item.name === 'class' || item.name === 'class:list').flatMap((item) => item.strings))
+    return classes.some((item) => VIEW_CLASSES.includes(item))
+  }
+  const viewOf = (element: Element) => [...element.ancestors].reverse().find((index) => isView(elements[index])) ?? -1
 
   const reportColors = (offset: number, text: string) => {
     for (const [color] of text.matchAll(COLOR)) {
@@ -305,7 +325,8 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
     }
   }
 
-  for (const { name, offset, attributes, text } of elements) {
+  for (const element of elements) {
+    const { name, offset, attributes, text } = element
     const find = (attribute: string) => attributes.find((item) => item.name === attribute)
     const classes = [...new Set(words([...(find('class')?.strings ?? []), ...(find('class:list')?.strings ?? [])]))]
     const path = componentPath(imports.get(name) ?? '', file, system.componentFolder)
@@ -359,16 +380,17 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
     }
     const limit = meta.limits?.maxPerView
     if (limit && find(limit.prop)?.literal === limit.value) {
-      const known = perView.get(meta.component) ?? { meta, offsets: [] }
+      const key = `${meta.component} ${viewOf(element)}`
+      const known = perView.get(key) ?? { meta, offsets: [] }
       known.offsets.push(offset)
-      perView.set(meta.component, known)
+      perView.set(key, known)
     }
   }
 
   for (const { meta, offsets } of perView.values()) {
     const { prop, value, max } = meta.limits?.maxPerView ?? { prop: '', value: '', max: Infinity }
     for (const offset of offsets.slice(max)) {
-      report(offset, 'too-many', `${meta.component} ${prop}=${value}`, `${offsets.length} <${meta.component} ${prop}="${value}"> in this file. Keep ${max}, the one for the main action.`)
+      report(offset, 'too-many', `${meta.component} ${prop}=${value}`, `${offsets.length} <${meta.component} ${prop}="${value}"> in one view (a card, a dialog, a side panel, a tab, or the file outside them). Keep ${max}, the one for the main action.`)
     }
   }
 
