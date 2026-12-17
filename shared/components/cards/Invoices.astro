@@ -2,6 +2,7 @@
 import ButtonList from '@ui/ButtonList.astro'
 import Button from '@ui/Button.astro'
 import CardHeader from '@ui/CardHeader.astro'
+import CardBody from '@ui/CardBody.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
@@ -20,7 +21,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
   <CardHeader>
     <CardTitle>Invoices</CardTitle>
   </CardHeader>
-  <div class="card-body border-bottom py-2 selection-toolbar">
+  <CardBody toolbar>
     <div class="on-unchecked">
       <div class="text-secondary">
         Show
@@ -44,7 +45,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
         <Button text="Delete" color="danger" variant="ghost" size="sm" />
       </ButtonList>
     </div>
-  </div>
+  </CardBody>
   <div class="table-responsive" tabindex="0">
     <table class="table table-selectable card-table table-vcenter text-nowrap datatable">
       <thead>

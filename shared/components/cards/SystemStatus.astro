@@ -1,4 +1,6 @@
 ---
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardFooter from '@ui/CardFooter.astro'
@@ -29,15 +31,15 @@ const cardId = `system-status-${id}`
       </span>
     </CardActions>
   </CardHeader>
-  <div class="list-group list-group-flush">
-    {services.map((service) => <div class="list-group-item">
+  <ListGroup flush>
+    {services.map((service) => <ListGroupItem>
       <div class="d-flex align-items-baseline mb-2">
         <div class="fw-medium">{service}</div>
         <div class="ms-auto text-secondary"><span data-uptime-value>–</span> uptime</div>
       </div>
       <div class="tracking" data-uptime={service} />
-    </div>)}
-  </div>
+    </ListGroupItem>)}
+  </ListGroup>
   <CardFooter>
     <div class="d-flex align-items-center text-secondary">
       <div>{days} days ago</div>

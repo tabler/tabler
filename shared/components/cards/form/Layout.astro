@@ -1,5 +1,6 @@
 ---
 import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -9,16 +10,18 @@ import CardTitle from '@ui/CardTitle.astro'
 interface Props {
   horizontal?: boolean
   title?: string
+  /** layout classes for the card, such as `flex-fill` in a `d-flex` column */
+  class?: string
 }
 
-const { horizontal = false, title = 'Basic form' } = Astro.props
+const { horizontal = false, title = 'Basic form', class: className } = Astro.props
 
 const labelClass = horizontal ? 'col-3 col-form-label' : 'form-label'
 // The card renders twice on demo pages (basic + horizontal), so ids need a suffix
 const idSuffix = horizontal ? '-horizontal' : ''
 ---
 
-<form class="card h-100">
+<Card as="form" class={className}>
   <CardHeader>
     <CardTitle>{title}</CardTitle>
   </CardHeader>
@@ -87,4 +90,4 @@ const idSuffix = horizontal ? '-horizontal' : ''
       <Button type="submit" text="Submit" color="primary" />
     </div>
   </CardFooter>
-</form>
+</Card>
