@@ -1,4 +1,5 @@
 ---
+import Badge from '@ui/Badge.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import PricingCard from '@shared/components/cards/PricingCard.astro'
@@ -34,7 +35,7 @@ const plans = [
       <div class="pricing">
         {plans.map((plan) => <div class:list={['pricing-card', plan.featured && 'featured']}>
           {plan.label && <div class="pricing-label">
-            <span class="badge bg-primary text-primary-fg">{plan.label}</span>
+            <Badge text={plan.label} color="primary" />
           </div>}
           <h2 class="pricing-title">{plan.title}</h2>
           <div class="pricing-price">
