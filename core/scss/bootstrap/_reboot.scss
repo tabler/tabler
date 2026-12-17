@@ -246,8 +246,9 @@ a {
 }
 
 // `:where()` keeps the specificity of one class, so a component can still draw its own focus style.
+// The ring has the color of the text: the translucent ring is only 2.1:1 on the page, too faint around plain text.
 :where(a):focus-visible {
-  @include focus-ring();
+  @include focus-ring(false, currentColor);
 }
 
 // And undo these styles for placeholder links/named anchors (without href).

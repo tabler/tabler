@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Fixed links and `.dropdown-item` showing the focus outline of the browser instead of the Tabler focus ring.
+Fixed the focus outline of links and `.dropdown-item`: it is 2px wide instead of the thin one of the browser.
