@@ -57,8 +57,8 @@ const classes = [
 ]
 
 // On a solid color the title takes the text color of the card: .card-title reads --heading-color, not the color it inherits
-const solidColorStyle = color && !light ? '--tblr-heading-color: currentColor' : undefined
-const style = [solidColorStyle, rest.style].filter(Boolean).join('; ') || undefined
+const callerStyle = rest.style as string | Record<string, string> | undefined
+const style = color && !light ? (typeof callerStyle === 'object' && callerStyle ? { '--tblr-heading-color': 'currentColor', ...callerStyle } : ['--tblr-heading-color: currentColor', callerStyle?.trim().replace(/;$/, '')].filter(Boolean).join('; ')) : callerStyle
 ---
 
 <Element class:list={classes} {...rest} style={style}>
