@@ -1,4 +1,5 @@
 ---
+import Badge from '@ui/Badge.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import Card from '@ui/Card.astro'
 import ListGroup from '@ui/ListGroup.astro'
@@ -13,7 +14,7 @@ const churn = crmDashboard.churn_risk
   <CardHeader>
     <CardTitle>
       Churn risk
-      <span class="badge bg-secondary-lt ms-2">{churn.items.length}</span>
+      <Badge text={String(churn.items.length)} color="secondary" light class="ms-2" />
     </CardTitle>
   </CardHeader>
 
@@ -25,7 +26,7 @@ const churn = crmDashboard.churn_risk
           <div class="text-secondary">Last contact {item.last_contact}</div>
         </div>
         <div class="col-auto">
-          <span class={`badge bg-${item.level_color}-lt`}>{item.level}</span>
+          <Badge text={item.level} color={item.level_color} light />
         </div>
         <div class="col-auto fw-medium text-end text-tabular">{item.amount}</div>
       </div>

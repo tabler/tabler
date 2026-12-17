@@ -1,4 +1,6 @@
 ---
+import ButtonList from '@ui/ButtonList.astro'
+import Button from '@ui/Button.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import Card from '@ui/Card.astro'
@@ -37,10 +39,10 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
     </div>
     <div class="on-checked">
       <span class="fw-medium" aria-live="polite"><span data-bs-select-all-count>0</span> of <span data-bs-select-all-total>8</span> selected</span>
-      <div class="btn-list ms-auto">
-        <button type="button" class="btn btn-sm">Mark as paid</button>
-        <button type="button" class="btn btn-sm btn-ghost-danger">Delete</button>
-      </div>
+      <ButtonList class="ms-auto">
+        <Button text="Mark as paid" size="sm" />
+        <Button text="Delete" color="danger" variant="ghost" size="sm" />
+      </ButtonList>
     </div>
   </div>
   <div class="table-responsive" tabindex="0">

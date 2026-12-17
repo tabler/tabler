@@ -1,4 +1,6 @@
 ---
+import ButtonList from '@ui/ButtonList.astro'
+import Button from '@ui/Button.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -164,14 +166,10 @@ const imgBottomPhoto = requireIndex(photos as { file: string; title: string }[],
 									Go somewhere
 								</a>
 							) : footerButtons ? (
-								<div class="btn-list">
-									<a href="#" class="btn btn-link">
-										Cancel
-									</a>
-									<a href="#" class="btn btn-primary ms-auto">
-										Go somewhere
-									</a>
-								</div>
+								<ButtonList>
+									<Button href="#" text="Cancel" color="link" />
+									<Button href="#" text="Go somewhere" color="primary" class="ms-auto" />
+								</ButtonList>
 							) : (
 								'This is standard card footer'
 							)}

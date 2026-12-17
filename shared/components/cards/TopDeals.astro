@@ -1,4 +1,6 @@
 ---
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
@@ -15,14 +17,8 @@ const deals = crmDashboard.top_deals
   <CardHeader>
     <CardTitle>Top deals</CardTitle>
     <CardActions class="btn-list">
-      <button type="button" class="btn btn-sm">
-        <Icon name="filter" />
-        Filter
-      </button>
-      <button type="button" class="btn btn-sm">
-        <Icon name="plus" />
-        New deal
-      </button>
+      <Button text="Filter" icon="filter" size="sm" />
+      <Button text="New deal" icon="plus" size="sm" />
     </CardActions>
   </CardHeader>
 
@@ -45,7 +41,7 @@ const deals = crmDashboard.top_deals
             <div class="text-secondary">{item.contact}</div>
           </td>
           <td>
-            <span class={`badge bg-${item.stage_color}-lt`}>{item.stage}</span>
+            <Badge text={item.stage} color={item.stage_color} light />
           </td>
           <td class="text-end text-nowrap text-tabular">{item.value}</td>
           <td>
