@@ -1,6 +1,7 @@
 ---
 // The store dashboard body, shared by the preview page and its screenshot page.
 import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -11,7 +12,6 @@ import Flag from '@ui/Flag.astro'
 import Progress from '@ui/Progress.astro'
 import Chart from '@shared/components/demo/Chart.astro'
 import CrmStats from '@shared/components/cards/CrmStats.astro'
-import { staticPath } from '@shared/lib/assets'
 import { formatOrderDate, formatPrice, orders, orderStatuses, salesByCountry, salesSummary, topProducts } from '@shared/lib/store'
 import type { FlagCountry } from '@shared/lib/tokens'
 
@@ -30,25 +30,25 @@ const bestSellers = topProducts(orders, 5)
 const recentOrders = orders.slice(0, 6)
 ---
 
-<div class="row row-cards">
+<div class="row row-deck row-cards">
   {stats.map((stat) => <div class="col-sm-6 col-xl-3">
     <CrmStats color={stat.color} icon={stat.icon} lt title={stat.title} description={stat.value} changeValue={stat.change} />
   </div>)}
 
   <div class="col-lg-8">
-    <Card class="h-100">
+    <Card>
       <CardHeader>
         <div>
           <CardTitle>Revenue</CardTitle>
           <CardSubtitle>Paid orders per day, May 26 – Jun 2, 2026</CardSubtitle>
         </div>
-        <div class="card-actions">
+        <CardActions>
           <select class="form-select form-select-sm" aria-label="Period">
             <option selected>Last 8 days</option>
             <option>Last 30 days</option>
             <option>This year</option>
           </select>
-        </div>
+        </CardActions>
       </CardHeader>
       <CardBody>
         <Chart chartId="store-revenue" height={18} label="Revenue per day" />
@@ -57,7 +57,7 @@ const recentOrders = orders.slice(0, 6)
   </div>
 
   <div class="col-lg-4">
-    <Card class="h-100">
+    <Card>
       <CardHeader>
         <CardTitle>Sales by country</CardTitle>
       </CardHeader>
@@ -78,12 +78,12 @@ const recentOrders = orders.slice(0, 6)
   </div>
 
   <div class="col-lg-5">
-    <Card class="h-100">
+    <Card>
       <CardHeader>
         <CardTitle>Top products</CardTitle>
-        <div class="card-actions">
+        <CardActions>
           <a href="./store-products.html">View all</a>
-        </div>
+        </CardActions>
       </CardHeader>
       <div class="table-responsive" tabindex="0">
         <table class="table card-table table-vcenter text-nowrap">
@@ -98,7 +98,7 @@ const recentOrders = orders.slice(0, 6)
             {bestSellers.map(({ product, units, revenue }) => <tr>
               <td>
                 <div class="d-flex align-items-center gap-2">
-                  <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
+                  <Avatar src={`static/products/${product.image}`} size="sm" />
                   <div>
                     <a href="./store-product-edit.html" class="fw-medium text-reset">
                       {product.name}
@@ -117,12 +117,12 @@ const recentOrders = orders.slice(0, 6)
   </div>
 
   <div class="col-lg-7">
-    <Card class="h-100">
+    <Card>
       <CardHeader>
         <CardTitle>Recent orders</CardTitle>
-        <div class="card-actions">
+        <CardActions>
           <a href="./store-orders.html">View all</a>
-        </div>
+        </CardActions>
       </CardHeader>
       <div class="table-responsive" tabindex="0">
         <table class="table card-table table-vcenter text-nowrap">

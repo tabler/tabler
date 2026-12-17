@@ -1,6 +1,7 @@
 ---
 // The order page body, shared by the preview page and its screenshot page.
 import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -39,27 +40,27 @@ const events = [
         <Card>
           <CardHeader>
             <CardTitle>Items</CardTitle>
-            <div class="card-actions">
+            <CardActions>
               <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
-            </div>
+            </CardActions>
           </CardHeader>
           <OrderSummary lines={order.lines} totals={order.totals} taxRate={cartPricing.taxRate} totalLabel="Total paid" />
         </Card>
       </div>
       <div class="col-12">
-        <h2 class="card-title mb-3">Timeline</h2>
+        <CardTitle class="mb-3">Timeline</CardTitle>
         <ul class="timeline">
           {events.map((event) => <li class="timeline-event">
             <div class:list={['timeline-event-icon', event.done && 'bg-green-lt']}>
               <Icon name={event.icon} />
             </div>
-            <div class="card timeline-event-card">
-              <div class="card-body">
+            <Card class="timeline-event-card">
+              <CardBody>
                 <div class="text-secondary float-end">{event.time}</div>
                 <h3 class:list={['h4', !event.done && 'text-secondary']}>{event.title}</h3>
                 <p class="text-secondary mb-0">{event.text}</p>
-              </div>
-            </div>
+              </CardBody>
+            </Card>
           </li>)}
         </ul>
       </div>
@@ -119,9 +120,9 @@ const events = [
         <Card>
           <CardHeader>
             <CardTitle>Payment</CardTitle>
-            <div class="card-actions">
+            <CardActions>
               <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
-            </div>
+            </CardActions>
           </CardHeader>
           <CardBody>
             <div class="d-flex align-items-center gap-3">
