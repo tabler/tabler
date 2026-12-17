@@ -1,4 +1,5 @@
 ---
+import Button from '@ui/Button.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -24,10 +25,10 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <FormGroup label="API key" for="clipboard-key" class="mb-0">
             <div class="input-group">
               <input type="text" id="clipboard-key" class="form-control" value={apiKey} readonly />
-              <button type="button" class="btn" data-bs-toggle="clipboard" data-bs-target="#clipboard-key">
+              <Button data-bs-toggle="clipboard" data-bs-target="#clipboard-key">
                 <span class="clipboard-label">Copy</span>
                 <span class="clipboard-feedback">Copied</span>
-              </button>
+              </Button>
             </div>
           </FormGroup>
         </CardBody>
@@ -42,11 +43,11 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <FormGroup label="API key" for="clipboard-key-icon" class="mb-0">
             <div class="input-group">
               <input type="text" id="clipboard-key-icon" class="form-control" value={apiKey} readonly />
-              <button type="button" class="btn btn-icon" data-bs-toggle="clipboard" data-bs-target="#clipboard-key-icon" aria-label="Copy the API key">
+              <Button iconOnly text="Copy the API key" data-bs-toggle="clipboard" data-bs-target="#clipboard-key-icon">
                 <Icon name="clipboard" class="clipboard-label" />
                 <Icon name="check" class="clipboard-feedback" />
                 <span class="clipboard-feedback visually-hidden">Copied</span>
-              </button>
+              </Button>
             </div>
           </FormGroup>
         </CardBody>
@@ -85,7 +86,7 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
               <span class="input-group-text">
                 <button type="button" class="link-secondary input-group-link" data-bs-toggle="clipboard" data-bs-target="#clipboard-key-green" aria-label="Copy the API key">
                   <Icon name="clipboard" class="clipboard-label" />
-                  <Icon name="check" class="clipboard-feedback text-green" />
+                  <Icon name="check" class="clipboard-feedback" color="green" />
                   <span class="clipboard-feedback visually-hidden">Copied</span>
                 </button>
               </span>
@@ -100,10 +101,10 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
         <CardBody>
           <CardTitle>A literal string</CardTitle>
           <CardSubtitle>Use <code>data-bs-text</code> when the text is not on the page.</CardSubtitle>
-          <button type="button" class="btn" data-bs-toggle="clipboard" data-bs-text="https://tabler.io/">
+          <Button data-bs-toggle="clipboard" data-bs-text="https://tabler.io/">
             <span class="clipboard-label"><Icon name="link" class="me-2" />Copy link</span>
             <span class="clipboard-feedback"><Icon name="check" class="me-2" />Link copied</span>
-          </button>
+          </Button>
         </CardBody>
       </Card>
     </div>
@@ -115,11 +116,11 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <CardSubtitle>A target that is not a field is copied from its text.</CardSubtitle>
           <div class="d-flex align-items-center gap-2">
             <code id="clipboard-command">npm install @tabler/core</code>
-            <button type="button" class="btn btn-sm btn-icon" data-bs-toggle="clipboard" data-bs-target="#clipboard-command" aria-label="Copy the install command">
+            <Button iconOnly text="Copy the install command" size="sm" data-bs-toggle="clipboard" data-bs-target="#clipboard-command">
               <Icon name="clipboard" class="clipboard-label" />
               <Icon name="check" class="clipboard-feedback" />
               <span class="clipboard-feedback visually-hidden">Copied</span>
-            </button>
+            </Button>
           </div>
         </CardBody>
       </Card>
@@ -131,14 +132,14 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <CardTitle>How long it lasts</CardTitle>
           <CardSubtitle>Set <code>data-bs-delay</code> in milliseconds. The default is 2000.</CardSubtitle>
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <button type="button" class="btn" data-bs-toggle="clipboard" data-bs-text="Tabler" data-bs-delay="500">
+            <Button data-bs-toggle="clipboard" data-bs-text="Tabler" data-bs-delay="500">
               <span class="clipboard-label">Half a second</span>
               <span class="clipboard-feedback">Copied</span>
-            </button>
-            <button type="button" class="btn" data-bs-toggle="clipboard" data-bs-text="Tabler" data-bs-delay="6000">
+            </Button>
+            <Button data-bs-toggle="clipboard" data-bs-text="Tabler" data-bs-delay="6000">
               <span class="clipboard-label">Six seconds</span>
               <span class="clipboard-feedback">Copied</span>
-            </button>
+            </Button>
           </div>
         </CardBody>
       </Card>
