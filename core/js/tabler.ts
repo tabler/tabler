@@ -75,6 +75,7 @@ export type { PhoneInputConfig, PhoneInputConfigInput } from './src/phone-input'
 export type { SelectAllConfig, SelectAllConfigInput } from './src/select-all'
 export type { SparklineConfig, SparklineConfigInput } from './src/sparkline'
 export type { StrengthConfig, StrengthConfigInput } from './src/strength'
+export type { TreeConfig, TreeConfigInput } from './src/tree'
 
 // deprecated(2.0): the `tabler` namespace with `getColor()`, `hexToRgba()` and `prefix`
 export * as tabler from './src/deprecated'

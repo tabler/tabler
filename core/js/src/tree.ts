@@ -7,7 +7,9 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
+import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 
 type ComponentConfig = Record<string, never>
@@ -30,7 +32,7 @@ const SELECTOR_ITEM = 'li'
 const SELECTOR_CHECKBOX = 'input[type="checkbox"]'
 const SELECTOR_OWN_CHECKBOX = `:scope > details > summary ${SELECTOR_CHECKBOX}, :scope > label ${SELECTOR_CHECKBOX}, :scope > div ${SELECTOR_CHECKBOX}, :scope > ${SELECTOR_CHECKBOX}`
 const SELECTOR_DESCENDANT_CHECKBOXES = `:scope ul ${SELECTOR_CHECKBOX}`
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_TOGGLE_BUTTON = '.tree-toggle'
 const SELECTOR_TOGGLE_NODE = `.tree-node:has(> ${SELECTOR_TOGGLE_BUTTON})`
 
@@ -82,7 +84,7 @@ class Tree extends BaseComponent {
         return
       }
 
-      const node = target.closest(SELECTOR_TOGGLE_NODE) as HTMLElement | null
+      const node = target.closest<HTMLElement>(SELECTOR_TOGGLE_NODE)
 
       if (node) {
         this.#toggleFolder(node)
@@ -168,9 +170,8 @@ class Tree extends BaseComponent {
  */
 
 // js-docs-start tree-init
-for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE)) {
-  Tree.getOrCreateInstance(element)
-}
+registerPlugin(Tree, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end tree-init
 
 export default Tree
+export type { ComponentConfig as TreeConfig, ComponentConfigInput as TreeConfigInput }
