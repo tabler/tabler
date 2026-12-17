@@ -28,7 +28,7 @@ const actionsSlot = ((await Astro.slots.render('actions')) ?? '').trim();
 		<div class={`page-header${className ? ` ${className}` : ''} d-print-none`}>
 			<div class="container-xl">
 				<div class="row g-2 align-items-center">
-					<div class="col">
+					<div class="col-12 col-md">
 						{pretitle && (
 							<Fragment>
 								<!-- Page pre-title -->
@@ -45,7 +45,7 @@ const actionsSlot = ((await Astro.slots.render('actions')) ?? '').trim();
 					{actionsSlot && (
 						<Fragment>
 							<!-- Page title actions -->
-							<div class="col-auto ms-auto d-print-none">
+							<div class="col-12 col-md-auto ms-md-auto d-print-none">
 								<Fragment set:html={actionsSlot} />
 							</div>
 						</Fragment>
