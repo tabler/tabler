@@ -479,6 +479,21 @@ describe('ScrollSpy', () => {
       expect(fixtureEl.querySelector('#link-1')!.classList.contains('active')).toBe(true)
     })
 
+    it('should activate the first section after a jump from the bottom to above it', () => {
+      fixtureEl.innerHTML = getMultiSectionFixture()
+
+      const scrollSpy = new ScrollSpy(fixtureEl.querySelector('.content')!)
+      const s2 = scrollSpy._sections[1]
+      scrollSpy._triggers = [50, 250]
+
+      scrollSpy._onIntersect([entry(s2, true)])
+      expect(fixtureEl.querySelector('#link-2')!.classList.contains('active')).toBe(true)
+
+      scrollSpy._onIntersect([entry(s2, false)])
+      expect(fixtureEl.querySelector('#link-1')!.classList.contains('active')).toBe(true)
+      expect(fixtureEl.querySelector('#link-2')!.classList.contains('active')).toBe(false)
+    })
+
     it('should not re-process the same target', () => {
       fixtureEl.innerHTML = getMultiSectionFixture()
 

@@ -243,9 +243,12 @@ class ScrollSpy extends BaseComponent {
         }
       }
 
-      // No section crosses the line: keep the last active (content gap), or fall
-      // back to the first section at the top of the page.
-      active ||= this._lastActive ?? this._sections[0]
+      // No section crosses the line. Above the first section (a jump to the top
+      // of the page) that section is active; in a content gap keep the last one.
+      if (!active) {
+        const isAboveFirst = this._triggers.length > 0 && this._scroller().scrollTop < this._triggers[0]
+        active = isAboveFirst ? this._sections[0] : (this._lastActive ?? this._sections[0])
+      }
     }
 
     if (!active) {
