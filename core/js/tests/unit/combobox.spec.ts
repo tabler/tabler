@@ -786,7 +786,7 @@ describe('Combobox', () => {
       expect(fixtureEl.querySelectorAll('.combobox-tag')).toHaveLength(2)
       expect(menu.classList.contains('show')).toBe(true)
 
-      expect(toggle.querySelector('.btn-close')).toBeNull()
+      expect(toggle.querySelector('.combobox-tag-remove')).toBeNull()
 
       menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.click()
       expect([...select.selectedOptions].map((option) => option.value)).toEqual(['c'])
@@ -1075,6 +1075,8 @@ describe('Combobox', () => {
       const remove = fixtureEl.querySelectorAll<HTMLElement>('.combobox-tag-remove')
       expect(remove.length).toBe(2)
       expect(remove[0].title).toBe('Delete Apple')
+      expect(remove[0].classList.contains('chip-dismiss')).toBe(true)
+      expect(remove[0].closest('.combobox-tag')!.classList.contains('chip')).toBe(true)
 
       remove[0].click()
 

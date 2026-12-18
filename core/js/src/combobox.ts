@@ -143,6 +143,8 @@ const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
 
+const DISMISS_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>'
+
 const getItemAttribute = (item: HTMLElement, name: string): string | null => Manipulator.getAttribute(item, name)
 
 const getItemValue = (item: HTMLElement): string | undefined => getItemAttribute(item, 'value') ?? undefined
@@ -1528,7 +1530,7 @@ class Combobox extends BaseComponent {
   }
 
   _createTag(item: HTMLElement): HTMLElement {
-    const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
+    const tag = Object.assign(document.createElement('span'), { className: 'chip combobox-tag' })
 
     tag.append(...(this._render('tag', item) ?? this._labelNodes(item)))
     this._itemByTag.set(tag, item)
@@ -1540,7 +1542,8 @@ class Combobox extends BaseComponent {
     }
 
     if (this._config.clearable) {
-      const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, `${this._config.removeLabel} ${this._getItemLabel(item)}`)
+      const label = `${this._config.removeLabel} ${this._getItemLabel(item)}`
+      const remove = Object.assign(document.createElement('button'), { type: 'button', className: `chip-dismiss ${CLASS_NAME_TAG_REMOVE}`, title: label, ariaLabel: label, innerHTML: DISMISS_ICON })
 
       this._itemByRemove.set(remove, item)
       tag.append(remove)
