@@ -1,4 +1,6 @@
 ---
+import Legend from '@ui/Legend.astro'
+import LegendList from '@ui/LegendList.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -43,11 +45,11 @@ const cardId = `system-status-${id}`
   <CardFooter>
     <div class="d-flex align-items-center text-secondary">
       <div>{days} days ago</div>
-      <div class="legend-list mx-auto">
-        <span class="legend legend-green"><span class="legend-dot"></span>Operational</span>
-        <span class="legend legend-yellow"><span class="legend-dot"></span>Degraded</span>
-        <span class="legend legend-red"><span class="legend-dot"></span>Outage</span>
-      </div>
+      <LegendList class="mx-auto">
+        <Legend color="green" text="Operational" />
+        <Legend color="yellow" text="Degraded" />
+        <Legend color="red" text="Outage" />
+      </LegendList>
       <div>Today</div>
     </div>
   </CardFooter>

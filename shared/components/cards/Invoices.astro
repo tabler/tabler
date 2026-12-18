@@ -1,4 +1,5 @@
 ---
+import Badge from '@ui/Badge.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Button from '@ui/Button.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -51,7 +52,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       <thead>
         <tr>
           <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all invoices" data-bs-select-all-check /></th>
-          <th class="w-1">No. <Icon name="chevron-up" inline class="icon-sm" /></th>
+          <th class="w-1">No. <Icon name="chevron-up" inline size="sm" /></th>
           <th>Invoice Subject</th>
           <th>Client</th>
           <th>VAT No.</th>
@@ -81,7 +82,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
           </td>
           <td class="text-tabular">{invoice['vat-no']}</td>
           <td>{invoice.date}</td>
-          <td><span class={`badge bg-${invoice.status} me-1`} /> {invoice['status-name']}</td>
+          <td><Badge color={invoice.status} class="me-1" /> {invoice['status-name']}</td>
           <td class="text-end text-tabular">{invoice.price}</td>
 
           <td class="text-end">
