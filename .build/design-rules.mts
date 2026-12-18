@@ -304,7 +304,7 @@ const VIEW_CLASSES = ['card', 'modal', 'offcanvas', 'tab-pane']
 const COLOR = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgb|hsl|oklch)a?\([^)]*\)/gi
 
 // {/* design-rules-allow too-many: why this element may break the rule */}
-const EXCEPTION = /\{\/\*\s*design-rules-allow\b\s*([\w-]*)\s*(?::\s*([\s\S]*?))?\s*\*\/\}\s*/g
+const EXCEPTION = /\{\/\*\s*design-rules-allow\b([\s\S]*?)\*\/\}\s*/g
 
 /** The reason and the fix the metadata gives for a class, when one of its cases names the class. */
 function adviceFor(meta: ComponentMeta, name: string): string | undefined {
@@ -324,8 +324,11 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
 
   // An exception covers one rule on the element right after the comment
   const exceptions = [...code.matchAll(EXCEPTION)].map((match) => {
-    const [comment, rule = '', reason = ''] = match
-    return { offset: match.index, rule, reason, element: elements.find(({ offset }) => offset === match.index + comment.length), used: false }
+    const [comment, content = ''] = match
+    // Without the colon there is no reason, and the comment is reported below
+    const [rule = '', ...rest] = content.split(':')
+    const reason = rest.join(':').trim()
+    return { offset: match.index, rule: rule.trim(), reason, element: elements.find(({ offset }) => offset === match.index + comment.length), used: false }
   })
   const exceptionFor = (offset: number, rule: string) => exceptions.find((item) => item.rule === rule && item.reason && item.element && offset >= item.element.offset && offset < item.element.end)
   const report = (offset: number, rule: string, text: string, message: string) => {

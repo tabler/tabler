@@ -182,6 +182,8 @@ describe('exceptions', () => {
   it('fails without a reason', () => {
     expect(keys(page(`${primary}${allow('too-many')}${primary}`))).toEqual(['too-many Button color=primary', 'exception too-many'])
     expect(keys(page(`${primary}${allow('too-many:')}${primary}`))).toEqual(['too-many Button color=primary', 'exception too-many'])
+    expect(keys(page(`${primary}${allow('too-many same button')}${primary}`))).toEqual(['too-many Button color=primary', 'exception too-many same button'])
+    expect(keys(page(`${allow('')}<p />`))).toEqual(['exception '])
   })
 
   it('fails when there is nothing to excuse', () => {
