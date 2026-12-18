@@ -842,10 +842,11 @@ Card list group
 // top-level ruleset like .card-gradient can't be @include-d or otherwise
 // referenced in isolation by sass-true.
 @mixin card-gradient-background {
+  // `in sRGB`: `oklch()` stops would be blended in oklab by default, which changes the presets.
   background:
     radial-gradient(ellipse at center, var(--card-bg) 0%, color-transparent(var(--card-bg), 0) 80%) border-box,
     linear-gradient(var(--card-gradient-direction), color-transparent(var(--card-bg), var(--card-gradient-opacity)) 0%, var(--card-bg) 40%) border-box,
-    linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) border-box;
+    linear-gradient(calc(270deg + var(--card-gradient-direction)) in sRGB, var(--card-gradient)) border-box;
 }
 
 .card-gradient {
@@ -865,39 +866,40 @@ Card list group
 }
 
 .card-gradient-rainbow {
-  --card-gradient: #78c5d6, #459ba8, #79c267, #c5d647, #f5d63d, #f08b33, #e868a2, #be61a5;
+  --card-gradient:
+    oklch(77.97% 0.0798 213.36deg), oklch(64.21% 0.0842 208.66deg), oklch(74.46% 0.1445 139.61deg), oklch(83.72% 0.164 115.88deg), oklch(87.72% 0.1639 97.12deg), oklch(73.13% 0.1563 56.95deg), oklch(68.91% 0.1694 354.1deg), oklch(62.43% 0.1451 338.39deg); // #78c5d6, #459ba8, #79c267, #c5d647, #f5d63d, #f08b33, #e868a2, #be61a5
 }
 
 .card-gradient-sun {
-  --card-gradient: #fd1d1d, #fcb045;
+  --card-gradient: oklch(63.22% 0.248 28.28deg), oklch(81.19% 0.1478 71.76deg); // #fd1d1d, #fcb045
 }
 
 .card-gradient-snow {
-  --card-gradient: #333, #e9ecef;
+  --card-gradient: oklch(32.11% 0 0deg), oklch(94.17% 0.0052 247.88deg); // #333, #e9ecef
 }
 
 .card-gradient-ocean {
-  --card-gradient: #1cb5e0, #000851;
+  --card-gradient: oklch(71.93% 0.1301 223.69deg), oklch(20.94% 0.1276 264.16deg); // #1cb5e0, #000851
 }
 
 .card-gradient-mellow {
-  --card-gradient: #f8ff00, #3ad59f;
+  --card-gradient: oklch(96.24% 0.2127 111.79deg), oklch(78.05% 0.1493 164.73deg); // #f8ff00, #3ad59f
 }
 
 .card-gradient-disco {
-  --card-gradient: #fc466b, #3f5efb;
+  --card-gradient: oklch(66.69% 0.2169 13.9deg), oklch(55.96% 0.2349 268.65deg); // #fc466b, #3f5efb
 }
 
 .card-gradient-psychedelic {
-  --card-gradient: #fcc5e4, #fda34b, #ff7882, #c8699e, #7046aa, #0c1db8, #020f75;
+  --card-gradient: oklch(88.11% 0.0739 343.86deg), oklch(79.03% 0.1471 61.97deg), oklch(73.36% 0.1646 17.49deg), oklch(64.63% 0.1355 346.96deg), oklch(49.18% 0.155 300.12deg), oklch(37.64% 0.2297 265.62deg), oklch(27.02% 0.1653 264.82deg); // #fcc5e4, #fda34b, #ff7882, #c8699e, #7046aa, #0c1db8, #020f75
 }
 
 .card-gradient-love {
-  --card-gradient: #f235e6, #bc0707;
+  --card-gradient: oklch(68.46% 0.2792 331.06deg), oklch(50.16% 0.2027 28.89deg); // #f235e6, #bc0707
 }
 
 .card-gradient-gold {
-  --card-gradient: #9d4100, #bf7122, #f59f00, #ffd700;
+  --card-gradient: oklch(49.18% 0.1378 46.21deg), oklch(62.2% 0.1318 60.4deg), oklch(77.02% 0.1658 71.02deg), oklch(88.68% 0.1822 95.33deg); // #9d4100, #bf7122, #f59f00, #ffd700
 }
 
 .card-gradient-animated {
