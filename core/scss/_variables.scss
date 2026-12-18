@@ -1522,7 +1522,8 @@ $dropdown-link-disabled-color: var(--tertiary-color) !default;
 
 $dropdown-item-padding-y: 0.5rem !default;
 $dropdown-item-padding-x: 0.75rem !default;
-$dropdown-item-border-radius: var(--border-radius-sm) !default;
+// The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
+$dropdown-item-border-radius: calc(var(--dropdown-border-radius) - var(--dropdown-padding-x)) !default; // stylelint-disable-line function-disallowed-list
 
 $dropdown-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 $dropdown-header-padding-x: $dropdown-item-padding-x !default;
