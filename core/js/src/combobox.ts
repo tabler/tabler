@@ -1096,7 +1096,7 @@ class Combobox extends BaseComponent {
     }
 
     if (this._config.clearable) {
-      this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
+      this._clear = this._createCloseButton(`btn-close ${CLASS_NAME_CLEAR}`, this._config.clearLabel)
       toggle.classList.add(CLASS_NAME_CLEARABLE)
       actions.append(this._clear)
     }
@@ -1430,8 +1430,8 @@ class Combobox extends BaseComponent {
     return nodes
   }
 
-  _createCloseButton(className: string, label: string): HTMLElement {
-    return Object.assign(document.createElement('button'), { type: 'button', className: `btn-close ${className}`, title: label, ariaLabel: label })
+  _createCloseButton(className: string, label: string, innerHTML = ''): HTMLElement {
+    return Object.assign(document.createElement('button'), { type: 'button', className, title: label, ariaLabel: label, innerHTML })
   }
 
   _updateToggleText(): void {
@@ -1542,8 +1542,7 @@ class Combobox extends BaseComponent {
     }
 
     if (this._config.clearable) {
-      const label = `${this._config.removeLabel} ${this._getItemLabel(item)}`
-      const remove = Object.assign(document.createElement('button'), { type: 'button', className: `chip-dismiss ${CLASS_NAME_TAG_REMOVE}`, title: label, ariaLabel: label, innerHTML: DISMISS_ICON })
+      const remove = this._createCloseButton(`chip-dismiss ${CLASS_NAME_TAG_REMOVE}`, `${this._config.removeLabel} ${this._getItemLabel(item)}`, DISMISS_ICON)
 
       this._itemByRemove.set(remove, item)
       tag.append(remove)
