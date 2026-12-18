@@ -73,6 +73,7 @@ const SCENARIOS: Record<string, Scenario> = {
     markup: '<div data-bs-toggle="select-all"><table class="table-selectable"><thead><tr><th><input type="checkbox" class="table-selectable-check" data-bs-select-all-check></th></tr></thead><tbody><tr><td><input type="checkbox" class="table-selectable-check"></td></tr></tbody></table></div>',
     element: '[data-bs-toggle="select-all"]',
   },
+  'char-count': { markup: '<form><label>Bio <span data-bs-char-count></span><textarea maxlength="20"></textarea></label></form>', element: 'span' },
   'strength': { markup: '<div><input type="password"><div class="strength" data-bs-strength><span class="strength-segment"></span></div></div>', element: '.strength' },
   'time-ago': { markup: '<time datetime="2026-12-01T10:00:00Z" data-bs-toggle="time-ago">1 Dec</time>', element: 'time' },
   'switch-icon': { markup: '<button type="button" class="switch-icon" data-bs-toggle="switch-icon"></button>', element: 'button' },
