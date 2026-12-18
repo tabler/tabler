@@ -92,6 +92,8 @@ $table-sticky-header-selector: ();
     }
   }
 
+  // An approximation, as for `.sticky-top` above: CSS cannot read the real height of the header,
+  // so a header taller than one line of labels needs its own `scroll-margin-top` on the rows.
   > tbody > tr,
   > tbody > tr > :is(td, th) {
     scroll-margin-top: calc(var(--table-sticky-top) + #{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
