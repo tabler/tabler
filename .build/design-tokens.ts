@@ -11,7 +11,28 @@ import { stringify } from 'yaml'
 export const PRIMITIVES = ['white', 'black', ...[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((step) => `gray-${step}`), 'blue', 'azure', 'indigo', 'purple', 'pink', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan'] as const
 
 /** Roles: names that say the job. Each one has a bullet in the prose of DESIGN.md. */
-export const COLOR_ROLES = ['body-bg', 'bg-surface', 'bg-surface-secondary', 'bg-surface-tertiary', 'body-color', 'secondary', 'tertiary', 'border-color', 'primary', 'success', 'warning', 'danger', 'info', 'hover-bg', 'active-bg'] as const
+export const COLOR_ROLES = [
+  'body-bg',
+  'bg-surface',
+  'bg-surface-secondary',
+  'bg-surface-inverted',
+  'fill-primary',
+  'fill-secondary',
+  'fill-tertiary',
+  'fill-quaternary',
+  'body-color',
+  'secondary',
+  'tertiary',
+  'text-inverted',
+  'border-color',
+  'primary',
+  'success',
+  'warning',
+  'danger',
+  'info',
+  'hover-bg',
+  'active-bg',
+] as const
 
 export const SHADOW_ROLES = ['shadow-card', 'shadow-dropdown'] as const
 
