@@ -57,46 +57,6 @@ const menuLabels = [
   <div class="row">
     <div class="col-sm-6 col-lg-3">
       <DropdownMenuAll show />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenu show />
-      <DropdownMenu show separated />
-      <DropdownMenu show active />
-      <DropdownMenu show disabled />
-      <DropdownMenu show header />
-      <DropdownMenu show icons header />
-      <DropdownMenu show arrow />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenu show />
-      <DropdownMenu show separated />
-      <DropdownMenu show active />
-      <DropdownMenu show disabled />
-      <DropdownMenu show header />
-      <DropdownMenu show icons />
-      <DropdownMenu show badge />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenu show dark />
-      <DropdownMenu show dark separated />
-      <DropdownMenu show arrow right dark />
-      <DropdownMenu show arrow right dark icons />
-      <DropdownMenu show check />
-      <DropdownMenu show radio />
-      <DropdownMenu show people />
-      <DropdownMenu show flag />
-      <div class="dropdown-menu dropdown-menu-demo">
-        <div class="dropdown-menu-scrollable scroll-shadow-y">
-          {countryNames.map((name) => <a class="dropdown-item" href="#">
-            {name}
-          </a>)}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="col-sm-6 col-lg-3">
       <div class="dropdown-menu dropdown-menu-demo">
         {menuDescriptions.map((item) => <button type="button" class="dropdown-item">
           <Icon name={item.icon} class="dropdown-item-icon" />
@@ -107,6 +67,40 @@ const menuLabels = [
         </button>)}
       </div>
       <div class="dropdown-menu dropdown-menu-demo">
+        <div class="dropdown-item-text d-flex align-items-center gap-2">
+          <Avatar person={user} size="sm" />
+          <span>
+            <span class="d-block fw-medium">{user.full_name}</span>
+            <span class="d-block small text-secondary">{user.email}</span>
+          </span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item"><Icon name="user" class="dropdown-item-icon" /> Profile</button>
+        <button type="button" class="dropdown-item"><Icon name="settings" class="dropdown-item-icon" /> Settings</button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item"><Icon name="logout" class="dropdown-item-icon" /> Sign out</button>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Recent searches</span>
+        <span class="dropdown-item-text text-secondary">No recent searches yet.</span>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <button type="button" class="dropdown-item"><Icon name="edit" class="dropdown-item-icon" /> Edit</button>
+        <button type="button" class="dropdown-item"><Icon name="copy" class="dropdown-item-icon" /> Duplicate</button>
+        <button type="button" class="dropdown-item"><Icon name="archive" class="dropdown-item-icon" /> Archive</button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item text-danger"><Icon name="trash" class="dropdown-item-icon text-danger" /> Delete</button>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <DropdownMenu show />
+      <DropdownMenu show separated />
+      <DropdownMenu show active />
+      <DropdownMenu show disabled />
+      <DropdownMenu show header />
+      <DropdownMenu show icons header />
+      <DropdownMenu show arrow />
+      <div class="dropdown-menu dropdown-menu-demo">
         <span class="dropdown-header">Recent</span>
         <button type="button" class="dropdown-item"><Icon name="file-text" class="dropdown-item-icon" /> Quarterly report.pdf</button>
         <button type="button" class="dropdown-item"><Icon name="file-text" class="dropdown-item-icon" /> Roadmap 2027.docx</button>
@@ -115,8 +109,18 @@ const menuLabels = [
         <button type="button" class="dropdown-item"><Icon name="folder" class="dropdown-item-icon" /> Design assets</button>
         <button type="button" class="dropdown-item"><Icon name="folder" class="dropdown-item-icon" /> Marketing</button>
       </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Sort by</span>
+        <button type="button" class="dropdown-item active" aria-current="true">Newest first <Icon name="check" class="ms-auto" /></button>
+        <button type="button" class="dropdown-item">Oldest first</button>
+        <button type="button" class="dropdown-item">Name A–Z</button>
+      </div>
     </div>
     <div class="col-sm-6 col-lg-3">
+      <DropdownMenu show icons />
+      <DropdownMenu show badge />
+      <DropdownMenu show check />
+      <DropdownMenu show radio />
       <div class="dropdown-menu dropdown-menu-demo">
         {menuPeople.map((person) => <button type="button" class="dropdown-item">
           <Avatar person={person} size="sm" />
@@ -133,8 +137,6 @@ const menuLabels = [
           <span class="text-secondary ms-auto">{label.count}</span>
         </button>)}
       </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
       <div class="dropdown-menu dropdown-menu-demo">
         <button type="button" class="dropdown-item"><Icon name="edit" class="dropdown-item-icon" /> Rename</button>
         <div class="dropend">
@@ -147,28 +149,35 @@ const menuLabels = [
         <button type="button" class="dropdown-item"><Icon name="download" class="dropdown-item-icon" /> Download</button>
       </div>
       <div class="dropdown-menu dropdown-menu-demo">
-        <span class="dropdown-header">Preferences</span>
-        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" checked /> Email notifications</label>
-        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" /> Push notifications</label>
-        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" checked /> Weekly digest</label>
-      </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <div class="dropdown-menu dropdown-menu-demo">
-        <span class="dropdown-header">Recent searches</span>
-        <span class="dropdown-item-text text-secondary">No recent searches yet.</span>
-      </div>
-      <div class="dropdown-menu dropdown-menu-demo">
         <button type="button" class="dropdown-item"><Icon name="refresh" class="dropdown-item-icon" /> Sync now</button>
         <button type="button" class="dropdown-item"><Icon name="settings" class="dropdown-item-icon" /> Sync settings</button>
         <div class="dropdown-divider"></div>
         <span class="dropdown-item-text small text-secondary">Last synced 5 minutes ago</span>
       </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <DropdownMenu show dark separated />
+      <DropdownMenu show arrow right dark icons />
       <div class="dropdown-menu dropdown-menu-demo" data-bs-theme="dark">
         <button type="button" class="dropdown-item"><Icon name="copy" class="dropdown-item-icon" /> Copy <kbd class="ms-auto">⌘C</kbd></button>
         <button type="button" class="dropdown-item"><Icon name="clipboard" class="dropdown-item-icon" /> Paste <kbd class="ms-auto">⌘V</kbd></button>
         <div class="dropdown-divider"></div>
         <button type="button" class="dropdown-item text-danger"><Icon name="trash" class="dropdown-item-icon text-danger" /> Delete <kbd class="ms-auto">⌫</kbd></button>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Preferences</span>
+        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" checked /> Email notifications</label>
+        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" /> Push notifications</label>
+        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" checked /> Weekly digest</label>
+      </div>
+      <DropdownMenu show people />
+      <DropdownMenu show flag />
+      <div class="dropdown-menu dropdown-menu-demo">
+        <div class="dropdown-menu-scrollable scroll-shadow-y">
+          {countryNames.map((name) => <a class="dropdown-item" href="#">
+            {name}
+          </a>)}
+        </div>
       </div>
     </div>
   </div>
