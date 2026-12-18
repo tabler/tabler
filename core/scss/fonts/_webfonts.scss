@@ -1,3 +1,5 @@
+@use 'sass:meta';
+
 @use '../config' as *;
 
 @if $font-google {
@@ -14,4 +16,18 @@
   @each $icon-font in $font-icons {
     @import url($icon-font);
   }
+}
+
+// Inter and JetBrains Mono, the fonts in dist/fonts. They are opt-in: a browser
+// downloads a font only when an element uses it, so the `@font-face` rules of
+// tabler.css cost no request without this class. Goes on `<html>` or `<body>`.
+.web-fonts {
+  --font-sans-serif: 'Inter Variable', #{meta.inspect($font-family-sans-serif)};
+  --font-monospace: 'JetBrains Mono Variable', #{meta.inspect($font-family-monospace)};
+}
+
+// `:root` has already resolved the body font from its own variables, so `<body>`
+// has to read it again. `:where()` lets `data-bs-theme-font` on `<body>` win.
+body:where(.web-fonts) {
+  --body-font-family: #{meta.inspect($font-family-base)};
 }

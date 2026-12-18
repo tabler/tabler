@@ -100,3 +100,20 @@ describe('source maps', () => {
     }
   })
 })
+
+describe('appended css', () => {
+  it('lands after the compiled entry, in every variant', async () => {
+    const append = "@font-face { font-family: 'A'; src: url('../fonts/a.woff2'); }"
+    const { ltr, rtl, min, rtlMin } = await buildStylesheet({ source: '.a { color: red; }', name: 'a' }, { rtl: true, minify: true, append })
+    for (const { css } of [ltr, rtl, min, rtlMin]) expect(css).toMatch(/\.a[\s\S]*@font-face[\s\S]*\.\.\/fonts\/a\.woff2/)
+  })
+})
+
+describe('tabler.scss', () => {
+  // A bundler resolves a url() in Sass from a folder we cannot know, so one
+  // file reference here fails the build of every project that compiles Tabler.
+  it('references no files', async () => {
+    const { ltr } = await buildStylesheet(new URL('../tabler.scss', import.meta.url).pathname)
+    expect(ltr.css.match(/url\((?!["']?(?:data:|#))[^)]*\)/g)).toBeNull()
+  })
+})
