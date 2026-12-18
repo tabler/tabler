@@ -1,0 +1,85 @@
+---
+import Badge from '@ui/Badge.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import Icon from '@ui/Icon.astro'
+import Steps from '@ui/Steps.astro'
+import Modal from '@shared/components/modals/Modal.astro'
+import CaptureModal from '@shared/components/CaptureModal.astro'
+import { staticPath } from '@shared/lib/assets'
+import { formatPrice } from '@shared/lib/store'
+import { deliveryStatuses, formatEta, stock, type Delivery, type DeliveryStatus } from '@shared/lib/warehouse'
+
+interface Props {
+  delivery: Delivery
+}
+
+const { delivery } = Astro.props
+
+const modalId = `delivery-${delivery.id.toLowerCase()}`
+const status = deliveryStatuses[delivery.status]
+const item = stock.find((entry) => entry.product.id === delivery.product.id)
+
+const stages = ['Ordered', 'Shipped', 'In transit', 'Received']
+const activeStage: Record<DeliveryStatus, number> = { 'expected': 1, 'in-transit': 3, 'delayed': 3, 'received': 4 }
+const stepColor: Partial<Record<DeliveryStatus, string>> = { delayed: 'red', received: 'green' }
+---
+
+<CaptureModal>
+  <Modal {modalId} size="lg">
+    <div class="modal-header">
+      <div class="d-flex align-items-center gap-3">
+        <span class={`avatar avatar-lg bg-${status.color}-lt`}>
+          <Icon name="truck-delivery" />
+        </span>
+        <div>
+          <h2 class="modal-title" id={`modal-${modalId}-title`}>{delivery.id}</h2>
+          <div class="text-secondary">{delivery.supplier}</div>
+        </div>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <Badge text={status.label} color={status.color} light />
+        <span class:list={[delivery.status === 'delayed' ? 'text-red' : 'text-secondary']}>
+          {delivery.status === 'received' ? `Received on ${formatEta(delivery.eta)}` : delivery.status === 'delayed' ? `Was expected on ${formatEta(delivery.eta)}` : `Expected on ${formatEta(delivery.eta)}`}
+        </span>
+      </div>
+
+      <Steps count={stages.length} active={activeStage[delivery.status]} {...(stepColor[delivery.status] ? { color: stepColor[delivery.status] } : {})} />
+      <div class="d-flex justify-content-between text-secondary mt-2">
+        {stages.map((stage) => <span>{stage}</span>)}
+      </div>
+
+      <Datagrid columns={2} class="mt-4">
+        <DatagridItem title="Supplier">{delivery.supplier}</DatagridItem>
+        <DatagridItem title="Expected date">{formatEta(delivery.eta)}</DatagridItem>
+        <DatagridItem title="Quantity">{delivery.quantity} units</DatagridItem>
+        <DatagridItem title="Order value">{item ? formatPrice(delivery.quantity * item.unit_cost) : '—'}</DatagridItem>
+        <DatagridItem title="Unloading">Dock 1</DatagridItem>
+        <DatagridItem title="Put-away bin">{item?.location ?? '—'}</DatagridItem>
+      </Datagrid>
+
+      <h3 class="h4 mt-4">Product</h3>
+      <div class="d-flex align-items-center gap-3">
+        <span class="avatar avatar-md" style={`background-image: url(${staticPath(`products/${delivery.product.image}`)})`}></span>
+        <div class="flex-fill">
+          <div class="fw-medium">{delivery.product.name}</div>
+          <div class="text-secondary">{delivery.product.sku} · {delivery.product.category}</div>
+        </div>
+        {item && <div class="text-end">
+          <div class="fw-medium">{item.on_hand} on hand</div>
+          <div class="text-secondary">reorder point {item.reorder_point}</div>
+        </div>}
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-link link-secondary me-auto d-none d-sm-inline-block" data-bs-dismiss="modal">Close</button>
+      <button type="button" class="btn">Contact supplier</button>
+      <button type="button" class="btn btn-primary">{delivery.status === 'received' ? 'View receipt' : 'Receive goods'}</button>
+    </div>
+  </Modal>
+</CaptureModal>

@@ -1,0 +1,137 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import StockItemModal from '@shared/components/warehouse/StockItemModal.astro'
+import WarehouseNav from '@shared/components/warehouse/WarehouseNav.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Icon from '@ui/Icon.astro'
+import Pagination from '@ui/Pagination.astro'
+import Progress from '@ui/Progress.astro'
+import { staticPath } from '@shared/lib/assets'
+import { formatPrice, productCategories } from '@shared/lib/store'
+import { stock, stockStatuses, type StockStatus } from '@shared/lib/warehouse'
+
+// The demo shows the first page of a longer list.
+const totalItems = 482
+
+const countByStatus = (status: StockStatus): number => stock.filter((item) => item.status === status).length
+
+const tabs = [{ title: 'All', count: stock.length }, ...(Object.keys(stockStatuses) as StockStatus[]).map((status) => ({ title: stockStatuses[status].label, count: countByStatus(status) }))]
+const categories = productCategories(stock.map((item) => item.product))
+---
+
+<DefaultLayout title="Stock levels" description="A stock list shows every SKU with its bin location, units on hand and reserved, and flags what has to be reordered.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="Stock count" icon="clipboard-list" />
+    <Button text="Add item" icon="plus" color="primary" />
+  </ButtonList>
+
+  <WarehouseNav current="stock" />
+
+  <Card>
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-x-auto text-nowrap" aria-label="Stock status">
+        {tabs.map((tab, index) => <li class="nav-item">
+          <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
+            {tab.title}
+            <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+          </a>
+        </li>)}
+      </ul>
+    </div>
+    <div class="card-body border-bottom py-3">
+      <div class="d-flex flex-wrap gap-2">
+        <div class="input-icon flex-fill">
+          <span class="input-icon-addon">
+            <Icon name="search" />
+          </span>
+          <input type="search" class="form-control" placeholder="Search by name, SKU or bin…" aria-label="Search stock" />
+        </div>
+        <select class="form-select w-auto" aria-label="Category">
+          <option selected>All categories</option>
+          {categories.map((category) => <option>{category}</option>)}
+        </select>
+        <select class="form-select w-auto" aria-label="Zone">
+          <option selected>All zones</option>
+          <option>Zone A – Picking</option>
+          <option>Zone B – Bulk storage</option>
+          <option>Zone C – Small parts</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-responsive" tabindex="0">
+      <table class="table card-table table-vcenter text-nowrap">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="d-none d-md-table-cell">Bin</th>
+            <th class="text-end">On hand</th>
+            <th class="text-end d-none d-md-table-cell">Reserved</th>
+            <th class="text-end d-none d-md-table-cell">Available</th>
+            <th class="d-none d-lg-table-cell">Vs reorder point</th>
+            <th class="text-end d-none d-lg-table-cell">Value</th>
+            <th>Status</th>
+            <th class="w-1"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {stock.map((item) => <tr>
+            <td class="text-wrap">
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar avatar-sm d-none d-sm-inline-flex" style={`background-image: url(${staticPath(`products/${item.product.image}`)})`} />
+                <div>
+                  <a href="#" class="fw-medium text-reset" data-bs-toggle="modal" data-bs-target={`#modal-stock-${item.product.id}`}>
+                    {item.product.name}
+                  </a>
+                  <div class="text-secondary">{item.product.sku} · {item.product.category}</div>
+                </div>
+              </div>
+            </td>
+            <td class="d-none d-md-table-cell"><Icon name="map-pin" class="text-secondary me-1" />{item.location}</td>
+            <td class="text-end fw-medium">{item.on_hand}</td>
+            <td class="text-end text-secondary d-none d-md-table-cell">{item.reserved}</td>
+            <td class="text-end d-none d-md-table-cell">{item.available}</td>
+            <td class="w-25 d-none d-lg-table-cell">
+              <Progress value={Math.min(Math.round((item.on_hand / (item.reorder_point * 2)) * 100), 100)} color={stockStatuses[item.status].color} size="sm" aria-label={`Stock against reorder point of ${item.reorder_point}`} />
+            </td>
+            <td class="text-end d-none d-lg-table-cell">{formatPrice(item.on_hand * item.unit_cost)}</td>
+            <td>
+              <Badge text={stockStatuses[item.status].label} color={stockStatuses[item.status].color} light />
+            </td>
+            <td>
+              <div class="dropdown">
+                <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${item.product.name}`}>
+                  <Icon name="dots-vertical" />
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                  <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target={`#modal-stock-${item.product.id}`}> View details </a>
+                  <a class="dropdown-item" href="#"> Adjust stock </a>
+                  <a class="dropdown-item" href="#"> Move to another bin </a>
+                  <a class="dropdown-item" href="#"> Create purchase order </a>
+                </div>
+              </div>
+            </td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+    <CardFooter>
+      <div class="row g-2 justify-content-center justify-content-sm-between">
+        <div class="col-auto d-flex align-items-center">
+          <p class="m-0 text-secondary">Showing <strong>1 to {stock.length}</strong> of <strong>{totalItems} items</strong></p>
+        </div>
+        <div class="col-auto">
+          <Pagination count={Math.ceil(totalItems / stock.length)} offset={3} class="m-0" ariaLabel="Stock pagination" />
+        </div>
+      </div>
+    </CardFooter>
+  </Card>
+
+  {stock.map((item) => (
+    <StockItemModal item={item} />
+  ))}
+</DefaultLayout>

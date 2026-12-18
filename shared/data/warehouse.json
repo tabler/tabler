@@ -1,0 +1,557 @@
+{
+  "stock": [
+    {
+      "product_id": 1,
+      "location": "A-01-1",
+      "zone": "pick",
+      "on_hand": 64,
+      "reserved": 18,
+      "reorder_point": 30,
+      "unit_cost": 6.2
+    },
+    {
+      "product_id": 2,
+      "location": "A-02-3",
+      "zone": "pick",
+      "on_hand": 12,
+      "reserved": 8,
+      "reorder_point": 20,
+      "unit_cost": 21.5
+    },
+    {
+      "product_id": 3,
+      "location": "A-04-2",
+      "zone": "pick",
+      "on_hand": 40,
+      "reserved": 10,
+      "reorder_point": 25,
+      "unit_cost": 2.1
+    },
+    {
+      "product_id": 4,
+      "location": "B-03-1",
+      "zone": "bulk",
+      "on_hand": 8,
+      "reserved": 4,
+      "reorder_point": 15,
+      "unit_cost": 28.0
+    },
+    {
+      "product_id": 5,
+      "location": "B-05-4",
+      "zone": "bulk",
+      "on_hand": 120,
+      "reserved": 35,
+      "reorder_point": 60,
+      "unit_cost": 3.4
+    },
+    {
+      "product_id": 6,
+      "location": "C-02-2",
+      "zone": "small",
+      "on_hand": 3,
+      "reserved": 3,
+      "reorder_point": 10,
+      "unit_cost": 9.8
+    },
+    {
+      "product_id": 7,
+      "location": "C-04-1",
+      "zone": "small",
+      "on_hand": 0,
+      "reserved": 0,
+      "reorder_point": 10,
+      "unit_cost": 14.3
+    },
+    {
+      "product_id": 8,
+      "location": "B-07-2",
+      "zone": "bulk",
+      "on_hand": 27,
+      "reserved": 6,
+      "reorder_point": 20,
+      "unit_cost": 11.9
+    },
+    {
+      "product_id": 9,
+      "location": "C-01-3",
+      "zone": "small",
+      "on_hand": 4,
+      "reserved": 2,
+      "reorder_point": 12,
+      "unit_cost": 16.7
+    },
+    {
+      "product_id": 10,
+      "location": "B-06-1",
+      "zone": "bulk",
+      "on_hand": 75,
+      "reserved": 20,
+      "reorder_point": 40,
+      "unit_cost": 2.9
+    },
+    {
+      "product_id": 11,
+      "location": "A-05-2",
+      "zone": "pick",
+      "on_hand": 19,
+      "reserved": 0,
+      "reorder_point": 15,
+      "unit_cost": 13.4
+    },
+    {
+      "product_id": 12,
+      "location": "C-03-3",
+      "zone": "small",
+      "on_hand": 15,
+      "reserved": 5,
+      "reorder_point": 12,
+      "unit_cost": 32.0
+    },
+    {
+      "product_id": 13,
+      "location": "A-03-1",
+      "zone": "pick",
+      "on_hand": 22,
+      "reserved": 7,
+      "reorder_point": 18,
+      "unit_cost": 8.6
+    }
+  ],
+  "zones": [
+    {
+      "id": "pick",
+      "name": "Zone A – Picking",
+      "used": 412,
+      "capacity": 520,
+      "color": "primary"
+    },
+    {
+      "id": "bulk",
+      "name": "Zone B – Bulk storage",
+      "used": 1260,
+      "capacity": 2000,
+      "color": "azure"
+    },
+    {
+      "id": "small",
+      "name": "Zone C – Small parts",
+      "used": 318,
+      "capacity": 360,
+      "color": "orange"
+    },
+    {
+      "id": "returns",
+      "name": "Zone D – Returns",
+      "used": 46,
+      "capacity": 150,
+      "color": "green"
+    }
+  ],
+  "movements": [
+    {
+      "id": "MV-2418",
+      "date": "2026-06-02 15:42",
+      "type": "shipment",
+      "product_id": 2,
+      "quantity": -3,
+      "to": "Dock 2",
+      "reference": "SO-10482",
+      "operator": 3,
+      "from": "A-02-3"
+    },
+    {
+      "id": "MV-2417",
+      "date": "2026-06-02 14:10",
+      "type": "receipt",
+      "product_id": 5,
+      "quantity": 60,
+      "to": "B-05-4",
+      "reference": "PO-3318",
+      "operator": 7,
+      "from": "Dock 1"
+    },
+    {
+      "id": "MV-2416",
+      "date": "2026-06-02 13:25",
+      "type": "transfer",
+      "product_id": 1,
+      "quantity": 20,
+      "to": "A-01-1",
+      "reference": "TR-0912",
+      "operator": 12,
+      "from": "B-02-1"
+    },
+    {
+      "id": "MV-2415",
+      "date": "2026-06-02 11:48",
+      "type": "shipment",
+      "product_id": 10,
+      "quantity": -8,
+      "to": "Dock 2",
+      "reference": "SO-10479",
+      "operator": 3,
+      "from": "B-06-1"
+    },
+    {
+      "id": "MV-2414",
+      "date": "2026-06-02 10:30",
+      "type": "adjustment",
+      "product_id": 6,
+      "quantity": -1,
+      "to": "—",
+      "reference": "ADJ-0147",
+      "operator": 18,
+      "from": "C-02-2"
+    },
+    {
+      "id": "MV-2413",
+      "date": "2026-06-02 09:15",
+      "type": "receipt",
+      "product_id": 12,
+      "quantity": 10,
+      "to": "C-03-3",
+      "reference": "PO-3316",
+      "operator": 7,
+      "from": "Dock 1"
+    },
+    {
+      "id": "MV-2412",
+      "date": "2026-06-01 16:50",
+      "type": "shipment",
+      "product_id": 13,
+      "quantity": -5,
+      "to": "Dock 2",
+      "reference": "SO-10471",
+      "operator": 12,
+      "from": "A-03-1"
+    },
+    {
+      "id": "MV-2411",
+      "date": "2026-06-01 15:05",
+      "type": "shipment",
+      "product_id": 3,
+      "quantity": -12,
+      "to": "Dock 2",
+      "reference": "SO-10468",
+      "operator": 3,
+      "from": "A-04-2"
+    },
+    {
+      "id": "MV-2410",
+      "date": "2026-06-01 13:40",
+      "type": "receipt",
+      "product_id": 8,
+      "quantity": 24,
+      "to": "B-07-2",
+      "reference": "PO-3314",
+      "operator": 18,
+      "from": "Dock 1"
+    },
+    {
+      "id": "MV-2409",
+      "date": "2026-06-01 11:22",
+      "type": "transfer",
+      "product_id": 9,
+      "quantity": 6,
+      "to": "C-01-3",
+      "reference": "TR-0911",
+      "operator": 12,
+      "from": "C-05-1"
+    },
+    {
+      "id": "MV-2408",
+      "date": "2026-06-01 10:05",
+      "type": "shipment",
+      "product_id": 7,
+      "quantity": -4,
+      "to": "Dock 2",
+      "reference": "SO-10463",
+      "operator": 3,
+      "from": "C-04-1"
+    },
+    {
+      "id": "MV-2407",
+      "date": "2026-06-01 08:55",
+      "type": "receipt",
+      "product_id": 1,
+      "quantity": 40,
+      "to": "B-02-1",
+      "reference": "PO-3312",
+      "operator": 7,
+      "from": "Dock 1"
+    },
+    {
+      "id": "MV-2406",
+      "date": "2026-05-31 15:30",
+      "type": "shipment",
+      "product_id": 5,
+      "quantity": -14,
+      "to": "Dock 2",
+      "reference": "SO-10455",
+      "operator": 12,
+      "from": "B-05-4"
+    },
+    {
+      "id": "MV-2405",
+      "date": "2026-05-31 12:12",
+      "type": "adjustment",
+      "product_id": 11,
+      "quantity": 2,
+      "to": "A-05-2",
+      "reference": "ADJ-0146",
+      "operator": 18,
+      "from": "—"
+    },
+    {
+      "id": "MV-2404",
+      "date": "2026-05-31 09:40",
+      "type": "receipt",
+      "product_id": 4,
+      "quantity": 15,
+      "to": "B-03-1",
+      "reference": "PO-3309",
+      "operator": 7,
+      "from": "Dock 1"
+    },
+    {
+      "id": "MV-2403",
+      "date": "2026-05-30 14:18",
+      "type": "shipment",
+      "product_id": 12,
+      "quantity": -2,
+      "to": "Dock 2",
+      "reference": "SO-10441",
+      "operator": 3,
+      "from": "C-03-3"
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "PO-3321",
+      "supplier": "Northwind Supply",
+      "eta": "2026-06-04",
+      "status": "expected",
+      "product_id": 5,
+      "quantity": 420
+    },
+    {
+      "id": "PO-3320",
+      "supplier": "Harbor Logistics",
+      "eta": "2026-06-03",
+      "status": "in-transit",
+      "product_id": 3,
+      "quantity": 260
+    },
+    {
+      "id": "PO-3319",
+      "supplier": "Delta Components",
+      "eta": "2026-06-03",
+      "status": "in-transit",
+      "product_id": 12,
+      "quantity": 150
+    },
+    {
+      "id": "PO-3318",
+      "supplier": "Northwind Supply",
+      "eta": "2026-06-02",
+      "status": "received",
+      "product_id": 5,
+      "quantity": 60
+    },
+    {
+      "id": "PO-3317",
+      "supplier": "Atlas Imports",
+      "eta": "2026-06-05",
+      "status": "expected",
+      "product_id": 7,
+      "quantity": 90
+    },
+    {
+      "id": "PO-3316",
+      "supplier": "Delta Components",
+      "eta": "2026-06-02",
+      "status": "received",
+      "product_id": 12,
+      "quantity": 10
+    },
+    {
+      "id": "PO-3315",
+      "supplier": "Atlas Imports",
+      "eta": "2026-06-01",
+      "status": "delayed",
+      "product_id": 6,
+      "quantity": 80
+    },
+    {
+      "id": "PO-3314",
+      "supplier": "Harbor Logistics",
+      "eta": "2026-06-01",
+      "status": "received",
+      "product_id": 8,
+      "quantity": 24
+    },
+    {
+      "id": "PO-3313",
+      "supplier": "Northwind Supply",
+      "eta": "2026-06-08",
+      "status": "expected",
+      "product_id": 10,
+      "quantity": 300
+    },
+    {
+      "id": "PO-3312",
+      "supplier": "Greenfield Wholesale",
+      "eta": "2026-06-01",
+      "status": "received",
+      "product_id": 1,
+      "quantity": 40
+    }
+  ],
+  "operators": [3, 7, 12, 18],
+  "alerts": [
+    {
+      "id": "AL-118",
+      "type": "out-of-stock",
+      "severity": "danger",
+      "title": "Fireman's pipe is out of stock",
+      "description": "Zero units on hand. The next delivery, PO-3317, is expected on 5 Jun.",
+      "date": "2026-06-02 14:05",
+      "product_id": 7
+    },
+    {
+      "id": "AL-117",
+      "type": "late-delivery",
+      "severity": "danger",
+      "title": "PO-3315 is running late",
+      "description": "Atlas Imports missed the expected date of 1 Jun.",
+      "date": "2026-06-02 12:40",
+      "product_id": 6
+    },
+    {
+      "id": "AL-116",
+      "type": "discrepancy",
+      "severity": "warning",
+      "title": "Count mismatch in bin C-02-2",
+      "description": "The system shows 3 units of Dragonfly eyes, the count found 2.",
+      "date": "2026-06-02 10:30",
+      "product_id": 6
+    },
+    {
+      "id": "AL-115",
+      "type": "damage",
+      "severity": "warning",
+      "title": "Damaged goods at Dock 1",
+      "description": "2 units of Housefly arrived crushed. Photos are attached to PO-3316.",
+      "date": "2026-06-02 09:20",
+      "product_id": 13
+    },
+    {
+      "id": "AL-114",
+      "type": "capacity",
+      "severity": "warning",
+      "title": "Zone C is almost full",
+      "description": "Small parts is at 88% of its bins. Move slow movers to Zone B.",
+      "date": "2026-06-02 08:00"
+    },
+    {
+      "id": "AL-113",
+      "type": "count-due",
+      "severity": "info",
+      "title": "Cycle count due in Zone A",
+      "description": "Last counted 28 days ago. Schedule it for this week.",
+      "date": "2026-06-01 16:10"
+    }
+  ],
+  "staff": [
+    {
+      "person_id": 3,
+      "role": "Picker",
+      "zone": "pick",
+      "shift_start": "08:00",
+      "shift_end": "16:00"
+    },
+    {
+      "person_id": 12,
+      "role": "Packer",
+      "zone": "pick",
+      "shift_start": "08:00",
+      "shift_end": "16:00"
+    },
+    {
+      "person_id": 7,
+      "role": "Receiving clerk",
+      "zone": "returns",
+      "shift_start": "10:00",
+      "shift_end": "18:00"
+    },
+    {
+      "person_id": 18,
+      "role": "Forklift operator",
+      "zone": "bulk",
+      "shift_start": "14:00",
+      "shift_end": "22:00"
+    },
+    {
+      "person_id": 21,
+      "role": "Inventory control",
+      "zone": "small",
+      "shift_start": "06:00",
+      "shift_end": "14:00"
+    },
+    {
+      "person_id": 25,
+      "role": "Night picker",
+      "zone": "bulk",
+      "shift_start": "22:00",
+      "shift_end": "06:00"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "northwind",
+      "name": "Northwind Supply",
+      "contact": "Dana Whitfield",
+      "email": "orders@northwind.example",
+      "lead_days": 5,
+      "payment_terms": "net-30",
+      "currency": "USD"
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor Logistics",
+      "contact": "Tomás Rivera",
+      "email": "dispatch@harbor.example",
+      "lead_days": 3,
+      "payment_terms": "net-14",
+      "currency": "USD"
+    },
+    {
+      "id": "greenfield",
+      "name": "Greenfield Wholesale",
+      "contact": "Ines Kowalska",
+      "email": "sales@greenfield.example",
+      "lead_days": 7,
+      "payment_terms": "net-30",
+      "currency": "EUR"
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas Imports",
+      "contact": "Oliver Grant",
+      "email": "trade@atlas.example",
+      "lead_days": 14,
+      "payment_terms": "prepaid",
+      "currency": "GBP"
+    },
+    {
+      "id": "delta",
+      "name": "Delta Components",
+      "contact": "Mei Tanaka",
+      "email": "accounts@delta.example",
+      "lead_days": 4,
+      "payment_terms": "net-45",
+      "currency": "USD"
+    }
+  ]
+}
