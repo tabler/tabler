@@ -1,6 +1,7 @@
 ---
 title: Theme base colors
-summary: The tabler-themes stylesheet ships six gray palettes - slate, gray, zinc, neutral, stone, and mist - that you switch between with the data-bs-theme-base attribute.
+icon: palette
+summary: The tabler-themes stylesheet ships six gray palettes (slate, gray, zinc, neutral, stone, and mist) that you switch between with the data-bs-theme-base attribute.
 description: Load the tabler-themes plugin and switch between six gray base palettes (slate, gray, zinc, neutral, stone, mist) with data-bs-theme-base.
 css-plugins: [themes]
 related: [/ui/getting-started/customize, /ui/getting-started/color-modes]
@@ -8,7 +9,7 @@ related: [/ui/getting-started/customize, /ui/getting-started/color-modes]
 
 import CdnImportPlugin from '@components/CdnImportPlugin.astro';
 
-Every gray you see in Tabler - card backgrounds, borders, muted text, table stripes - is built from a `--tblr-gray-50` … `--tblr-gray-950` scale. By default that scale is the `neutral` palette. The `tabler-themes` stylesheet adds five more palettes for the same scale (`slate`, `gray`, `zinc`, `stone`, and `mist`), so you can switch to a cooler or warmer gray without changing component CSS.
+Every gray you see in Tabler (card backgrounds, borders, muted text, table stripes) is built from a `--tblr-gray-50` … `--tblr-gray-950` scale. By default that scale is the `neutral` palette. The `tabler-themes` stylesheet adds five more palettes for the same scale (`slate`, `gray`, `zinc`, `stone`, and `mist`), so you can switch to a cooler or warmer gray without changing component CSS.
 
 ## Installation
 
@@ -24,7 +25,7 @@ If you compile Tabler from source with Sass, add its own entry point:
 
 ## Base color palettes
 
-Set `data-bs-theme-base` on `<html>` to one of six values. `neutral` is the default - Tabler looks the same with or without the attribute set to `neutral`.
+Set `data-bs-theme-base` on `<html>` to one of six values. `neutral` is the default, so Tabler looks the same with or without the attribute set to `neutral`.
 
 | Value | Description |
 | --- | --- |
@@ -78,7 +79,7 @@ For each palette, the stylesheet redefines the eleven gray variables under an at
 }
 ```
 
-Every selector matches two attributes: `data-bs-theme-base` (Bootstrap's namespaced convention, the one Tabler's own theme script writes) and the shorter `data-theme-base` (for setups that don't use the `bs-` prefix). Set either one - you don't need both. The compiled CSS variables are published with Tabler's `tblr-` prefix, so in your own CSS you read them as `--tblr-gray-50` … `--tblr-gray-950`.
+Every selector matches two attributes: `data-bs-theme-base` (Bootstrap's namespaced convention, the one Tabler's own theme script writes) and the shorter `data-theme-base` (for setups that don't use the `bs-` prefix). Set either one. You don't need both. The compiled CSS variables are published with Tabler's `tblr-` prefix, so in your own CSS you read them as `--tblr-gray-50` … `--tblr-gray-950`.
 
 <Info title="The stylesheet alone changes nothing">
   Because it only redefines CSS variables, you still need `data-bs-theme-base` on `<html>` (or an ancestor) to pick a palette. Set it in markup, or let Tabler's theme script pick it up from a `?theme-base=slate` query parameter or `localStorage`.
@@ -86,8 +87,8 @@ Every selector matches two attributes: `data-bs-theme-base` (Bootstrap's namespa
 
 ## Customizing further
 
-`tabler-themes.css` only covers the six built-in palettes. To use your own gray scale instead, override the same eleven variables directly, as shown in [Customize Tabler: gray scale](/ui/getting-started/customize#gray-scale) - you don't need this plugin at all if you only ever use one custom scale.
+`tabler-themes.css` only covers the six built-in palettes. To use your own gray scale instead, override the same eleven variables directly, as shown in [Customize Tabler: gray scale](/ui/getting-started/customize#gray-scale). You don't need this plugin at all if you only ever use one custom scale.
 
 ## Accessibility
 
-Every built-in palette keeps roughly the same lightness steps as the default `neutral` scale, so switching `theme-base` doesn't break the contrast that Tabler's components already rely on between text, borders, and surfaces. If you build a custom palette instead, as in [Customizing further](#customizing-further), check that your `50` and `950` shades still give enough contrast against white and black text - large lightness jumps between adjacent steps can make borders disappear or muted text unreadable.
+Every built-in palette keeps roughly the same lightness steps as the default `neutral` scale, so switching `theme-base` doesn't break the contrast that Tabler's components already rely on between text, borders, and surfaces. If you build a custom palette instead, as in [Customizing further](#customizing-further), check that your `50` and `950` shades still give enough contrast against white and black text. Large lightness jumps between adjacent steps can make borders disappear or muted text unreadable.

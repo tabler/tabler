@@ -131,6 +131,17 @@
     box-shadow: var(--btn-focus-box-shadow, none);
   }
 
+  // The same for the other buttons that set `box-shadow` directly: the rule
+  // above outranks them and would give them the plain button's shadow.
+  .btn-action:focus-visible:not(:active, .active, .show),
+  .input-group .btn:focus-visible:not(:active, .active, .show) {
+    box-shadow: var(--btn-focus-box-shadow, none);
+  }
+
+  .btn-floating:focus-visible:not(:active, .active, .show) {
+    box-shadow: var(--btn-focus-box-shadow, var(--shadow-dropdown));
+  }
+
   .btn-close:focus-visible {
     @if $btn-close-focus-shadow != $focus-ring-box-shadow {
       --btn-close-focus-shadow: #{$btn-close-focus-shadow};

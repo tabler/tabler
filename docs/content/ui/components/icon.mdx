@@ -1,5 +1,6 @@
 ---
 title: Icon
+icon: icons
 summary: Tabler Icons are over 5,000 MIT-licensed SVG icons drawn for Tabler. This page shows how to embed, size, color and animate them.
 description: Use over 5000 free MIT-licensed Tabler icons in your interface. Learn how to embed, size, and animate them in your projects.
 related: [/ui/components/switch-icon]
@@ -14,6 +15,8 @@ classnames:
       desc: Fills the shape with the current text color
     - class: icon-inline
       desc: Aligns the icon with the surrounding line of text
+    - class: icon-flip-rtl
+      desc: Mirrors the icon in RTL, for arrows and chevrons
   behavior:
     - class: icon-pulse
       desc: Pulsing animation
@@ -37,7 +40,7 @@ The [Tabler Icons library](https://tabler.io/icons) has { site.iconsCount } icon
 
 ## Base icon
 
-To add an icon to your code, copy the SVG code from the Tabler Icons website and paste it into your HTML file. To use icons as components in React, Vue, Svelte and other frameworks, see the [icon libraries](/icons/libraries). The example below shows a few icons; open its code panel for the markup.
+To add an icon to your code, copy the SVG code from the Tabler Icons website and paste it into your HTML file. To use icons as components in React, Vue, Svelte and other frameworks, see the [icon libraries](/icons/libraries). The example below shows a few icons. Open its code panel for the markup.
 
 <Example centered>
 <Icon name="heart" />
@@ -77,6 +80,15 @@ An icon matches the font size of its parent by default. Use a size class to set 
 
 Add `icon-inline` when the icon sits inside a line of text, so it lines up with the letters instead of the line box.
 
+## Directional icons
+
+Add `icon-flip-rtl` to an arrow or a chevron that points to the previous or next item. It mirrors the icon in [right-to-left layouts](/ui/getting-started/rtl) and changes nothing in left-to-right ones. Leave it off icons without a direction, such as a logo or a check mark.
+
+<Example centered>
+<div dir="rtl"><Icon name="arrow-right" /></div>
+<div dir="ltr"><Icon name="arrow-right" /></div>
+</Example>
+
 ## Icon colors
 
 Add a `text-*` class from the [color palette](/ui/base/colors) to the icon or its parent to change its color.
@@ -110,7 +122,7 @@ Add `icon-pulse`, `icon-tada` or `icon-rotate` to the SVG to animate it.
 ## Accessibility
 
 - An icon next to a label is decoration. Tabler renders icons with `aria-hidden="true"`, so they stay out of the reading order.
-- An icon used on its own is a control with no text, so put an `aria-label` on the element that holds it - the button or the link, not the SVG.
-- Do not rely on an icon to carry a meaning users have to guess. A trash can reads as "delete" to most people; a wrench does not read as "settings" to everyone.
+- An icon used on its own is a control with no text, so put an `aria-label` on the element that holds it. That's the button or the link, not the SVG.
+- Don't rely on an icon to carry a meaning users have to guess. A trash can reads as "delete" to most people, but a wrench doesn't read as "settings" to everyone.
 - Icons scale with the font size, so they follow a user's zoom. Avoid fixed pixel sizes in your own CSS.
 - `icon-pulse`, `icon-tada` and `icon-rotate` run forever. Keep them for a state that is live, and stop them under `prefers-reduced-motion`.

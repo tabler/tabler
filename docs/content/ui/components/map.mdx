@@ -1,5 +1,6 @@
 ---
 title: Map
+icon: map
 summary: A map shows places and markers on an interactive world map. Tabler turns a single element into a themed map, and the map itself is rendered by MapLibre GL JS.
 description: Show interactive maps with markers, popups and dark mode from plain HTML, using MapLibre GL JS. No account or access token is needed.
 added-in: '1.7.0'
@@ -54,7 +55,7 @@ If you only need a simple map of countries or regions, use the [vector map](/ui/
 
 ## Installation
 
-The map component is not part of `tabler.js`. It ships as a small add-on, `tabler-map.js`, so pages without a map do not carry it. Load the MapLibre stylesheet, and the add-on after `tabler.js`; it adds `MapView` to the `tabler` object:
+The map component isn't part of `tabler.js`. It ships as a small add-on, `tabler-map.js`, so pages without a map don't carry it. Load the MapLibre stylesheet, and the add-on after `tabler.js`. It adds `MapView` to the `tabler` object:
 
 <Code
 	lang="html"
@@ -63,7 +64,9 @@ ${cdnJsTag()}
 ${cdnMapJsTag()}`}
 />
 
-The add-on loads MapLibre GL JS by itself, from `dist/libs/maplibre-gl` next to the Tabler scripts. Tabler uses version 6, which is published as an ES module. When your files are somewhere else, point the `library` option at the module: `data-bs-library="/vendor/maplibre-gl.mjs"`. A data attribute accepts a URL on the same origin as the page only; to load the module from another origin, such as a CDN, pass `library` in the config object. The library loads two more files from its own folder, `maplibre-gl-shared.mjs` and `maplibre-gl-worker.mjs`, so keep the three together.
+The add-on loads MapLibre GL JS by itself, from `dist/libs/maplibre-gl` next to the Tabler scripts. Tabler uses version 6, which is published as an ES module.
+
+When your files are somewhere else, point the `library` option at the module: `data-bs-library="/vendor/maplibre-gl.mjs"`. A data attribute accepts a URL on the same origin as the page only. To load the module from another origin, such as a CDN, pass `library` in the config object. The library loads two more files from its own folder, `maplibre-gl-shared.mjs` and `maplibre-gl-worker.mjs`, so keep the three together.
 
 If the page sets `window.maplibregl` before the add-on runs, the component uses that and loads nothing. This is the way to go with a bundler:
 
@@ -84,7 +87,7 @@ const { MapView } = await import('@tabler/core/dist/js/tabler-map.esm.js')
   Older versions, including all of version 5, have a known security issue in the code that cleans the attribution text.
 </Danger>
 
-Browsers do not load ES modules from a page opened straight from the disk. Use a local server to see the maps while you work.
+Browsers don't load ES modules from a page opened straight from the disk. Use a local server to see the maps while you work.
 
 Tabler styles the map controls, popups and attribution to match the interface, in light and dark mode. These styles are in `tabler-vendors.css`, so load it after the MapLibre stylesheet:
 
@@ -156,7 +159,9 @@ Add `data-bs-popup` to a marker for a short text that opens when the marker is c
 <Map rounded={false} mapId="markers" />
 </Example>
 
-For richer content, put a `<template>` inside the marker. Its content becomes the popup. Add the `map-popup-card` class to the template for a popup with an image: it removes the padding and sets a fixed width, so the image reaches the edges. `data-bs-close-button="true"` on the template adds a close button, and `data-bs-popup-open="true"` on the marker opens the popup from the start.
+For richer content, put a `<template>` inside the marker. Its content becomes the popup. Add the `map-popup-card` class to the template for a popup with an image. It removes the padding and sets a fixed width, so the image reaches the edges.
+
+`data-bs-close-button="true"` on the template adds a close button, and `data-bs-popup-open="true"` on the marker opens the popup from the start.
 
 <Example flush>
 <Map rounded={false} mapId="popup-card" title="Popup card" center={[52.546, 13.4]} zoom={11} ratio="4x3">
@@ -195,7 +200,9 @@ The buttons have English names for screen readers. Change them with the `labels`
 <div class="w-100 h-100" data-bs-toggle="map" data-bs-controls="true" data-bs-labels='{"zoom-in": "Przybliż", "zoom-out": "Oddal"}'></div>
 ```
 
-You can also write the buttons yourself. Any button with `data-bs-map-action` works on the map it is inside, or on the map its `data-bs-target` points at. The actions are `zoom-in`, `zoom-out`, `north`, `locate` and `fullscreen`. A button with no content gets a matching icon; put the buttons in a `.map-controls` element to place them in the top corner.
+You can also write the buttons yourself. Any button with `data-bs-map-action` works on the map it's inside, or on the map its `data-bs-target` points at. The actions are `zoom-in`, `zoom-out`, `north`, `locate` and `fullscreen`.
+
+A button with no content gets a matching icon. Put the buttons in a `.map-controls` element to place them in the top corner.
 
 ```html
 <div class="w-100 h-100" id="map-office" data-bs-toggle="map" data-bs-center="13.405,52.52" data-bs-zoom="12">
@@ -261,7 +268,7 @@ To put buttons or a small card over the map, place them next to the map element 
 
 ### Attribution
 
-MapLibre adds the credit for the map data in the corner of the map. OpenFreeMap requires it, so do not hide it.
+MapLibre adds the credit for the map data in the corner of the map. OpenFreeMap requires it, so don't hide it.
 
 ## Layers
 
@@ -296,7 +303,7 @@ For an area, use a `Polygon` geometry with a `fill` layer, and a `line` layer fo
 
 ### Theme colors in layers
 
-MapLibre draws layers on a canvas, so a CSS variable does not work in `paint`, and neither do the `oklch()` values Tabler colors are written in. `MapView.color()` turns a variable, or any CSS color, into a plain `rgb()` color. Call it inside `onStyle()`, so the colors are read again after a theme change.
+MapLibre draws layers on a canvas, so a CSS variable doesn't work in `paint`, and neither do the `oklch()` values Tabler colors are written in. `MapView.color()` turns a variable, or any CSS color, into a plain `rgb()` color. Call it inside `onStyle()`, so the colors are read again after a theme change.
 
 ```js
 tabler.MapView.color('--tblr-primary') // 'rgb(6, 111, 209)'
@@ -376,12 +383,12 @@ Pass options as data attributes, with the name written in kebab case after `data
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `library` | string | MapLibre in `dist/libs` | URL of the MapLibre GL JS module, loaded when `window.maplibregl` is not set. A relative URL starts at the Tabler script. As a data attribute it must be on the same origin as the page. `null` turns the loading off. |
+| `library` | string | MapLibre in `dist/libs` | URL of the MapLibre GL JS module, loaded when `window.maplibregl` isn't set. A relative URL starts at the Tabler script. As a data attribute it must be on the same origin as the page. `null` turns the loading off. |
 | `center` | array, string | `[0, 0]` | Center of the map: `[longitude, latitude]`, or the two numbers in a string such as `"13.405,52.52"`. |
 | `zoom` | number | `1` | Zoom level, from 0 for the whole world to about 20 for a building. |
 | `mapStyle` | string | `'positron'` | Name of an OpenFreeMap style, or the URL of a MapLibre style. |
 | `mapStyleDark` | string | `'dark'` | Style used in dark mode. Set `null` to keep `mapStyle` in both modes. |
-| `mapTheme` | string | `'auto'` | `'auto'` follows the nearest `[data-bs-theme]`; `'light'` or `'dark'` keeps one look. |
+| `mapTheme` | string | `'auto'` | `'auto'` follows the nearest `[data-bs-theme]`, and `'light'` or `'dark'` keeps one look. |
 | `palette` | boolean | `true` | Softer colors for the `positron` and `dark` styles. Other styles are left as they are. |
 | `controls` | boolean, string | `false` | Buttons over the map: `true` for zoom, or a list of `zoom`, `north`, `locate` and `fullscreen`. |
 | `labels` | object | `{}` | Names of the buttons for screen readers, by action: `zoom-in`, `zoom-out`, `north`, `locate`, `fullscreen`. |
@@ -406,7 +413,7 @@ A marker element takes these attributes:
 
 | Name | Description |
 | --- | --- |
-| `map` | The MapLibre map, for layers, events and everything else the options do not cover. `null` until the library has loaded. |
+| `map` | The MapLibre map, for layers, events and everything else the options don't cover. `null` until the library has loaded. |
 | `ready(callback)` | Runs the callback with the MapLibre map once it exists. |
 | `onStyle(callback)` | Runs the callback with the map each time a style loads. The place to add layers. |
 | `markers` | The MapLibre markers made from the child elements, in document order. |
@@ -433,5 +440,5 @@ MapLibre GL JS started as a fork of Mapbox GL JS, so the two share most of their
 
 - The map is a picture for most users. Give the same information as text near it, for example the address or a list of places.
 - Add `role="region"` and an `aria-label` to the map element, so screen reader users know what the map shows.
-- Do not put an action only on a marker. Repeat it in a normal link or button below the map.
+- Don't put an action only on a marker. Repeat it in a normal link or button below the map.
 - Keep a visible fallback when the script fails to load, for example the address in text.

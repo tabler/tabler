@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, envField } from 'astro/config'
+import { defineConfig } from 'astro/config'
 import vercel from '@astrojs/vercel'
 import mdx from '@astrojs/mdx'
 import { satteri } from '@astrojs/markdown-satteri'
@@ -9,6 +9,7 @@ import { wrapTables } from './lib/satteri-wrap-tables.mjs'
 import { fileURLToPath } from 'node:url'
 import { copyAssets } from '../.build/copy-assets'
 import { redirects } from './lib/redirects.ts'
+import { pagefindIndex } from './lib/pagefind-integration.ts'
 
 /** @param {string} p */
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -16,21 +17,15 @@ const path = (p) => fileURLToPath(new URL(p, import.meta.url))
 // https://astro.build/config
 export default defineConfig({
   site: 'https://docs.tabler.io',
-  env: {
-    // DocSearch/Algolia config for the docs search (see DocsNavbar.astro).
-    // Values come from the environment only (.env locally, project settings on
-    // Vercel) — see .env.example. When unset, the search input is hidden.
-    schema: {
-      DOCSEARCH_APP_ID: envField.string({ context: 'client', access: 'public', optional: true }),
-      DOCSEARCH_INDEX_NAME: envField.string({ context: 'client', access: 'public', optional: true }),
-      DOCSEARCH_API_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
-    },
-  },
   // Static output + the Vercel adapter: turns `redirects` below into real HTTP
   // redirects at Vercel's routing layer (no adapter = meta-refresh HTML pages).
   adapter: vercel(),
   // renamed/moved pages, shared with middleware.ts
   redirects,
+  // One on-demand route (pages/.well-known/search.ts) makes Astro split the output
+  // into dist/client and dist/server. The static files stay in dist/, where the
+  // checks in .build/ and CI read them.
+  build: { client: './' },
   // pages live at the package root (./pages) — content-first layout; all
   // components/lib/data are shared (see the @shared alias). The docs content
   // itself lives in ./content and is rendered by pages/[...slug].astro.
@@ -111,6 +106,8 @@ export default defineConfig({
       ],
     }),
     mdx(),
+    // after the pages are written: builds the search index into /pagefind/
+    pagefindIndex(),
   ],
   markdown: {
     // No typographic quote rewriting.

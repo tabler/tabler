@@ -51,7 +51,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
           <th>VAT No.</th>
           <th>Created</th>
           <th>Status</th>
-          <th>Price</th>
+          <th class="text-end">Price</th>
           <th><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
@@ -62,7 +62,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
             <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select invoice 00${index + 1 + 1400}`} />
           </td>
           <td>
-            <span class="text-secondary">00{index + 1 + 1400}</span>
+            <span class="text-secondary text-tabular">00{index + 1 + 1400}</span>
           </td>
           <td>
             <a href="invoice.html" class="text-reset">
@@ -73,10 +73,10 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
             <Flag flag={invoice.country as FlagCountry} size="xs" class="me-2" ariaLabel={countryNames[invoice.country] ?? invoice.country.toUpperCase()} />
             {invoice.client}
           </td>
-          <td>{invoice['vat-no']}</td>
+          <td class="text-tabular">{invoice['vat-no']}</td>
           <td>{invoice.date}</td>
           <td><span class={`badge bg-${invoice.status} me-1`} /> {invoice['status-name']}</td>
-          <td>{invoice.price}</td>
+          <td class="text-end text-tabular">{invoice.price}</td>
 
           <td class="text-end">
             <div class="dropdown">

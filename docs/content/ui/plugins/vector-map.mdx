@@ -1,5 +1,6 @@
 ---
 title: Vector map
+icon: world
 docs-libs: [vector-map]
 description: Draw a world map as inline SVG from data attributes. Shade countries by value, add markers and lines, show tooltips and let users zoom, with no map library.
 summary: A vector map draws countries as SVG paths, shaded by a value, with markers, lines, tooltips and zoom. Tabler renders it from data attributes, with no map library and no map provider.
@@ -59,7 +60,7 @@ The component is Tabler's own. It needs no map library, no API key and no networ
 
 ## Installation
 
-The vector map is not part of `tabler.js`, so pages without a map do not load it. Add two files after `tabler.js`: the component and the map data.
+The vector map isn't part of `tabler.js`, so pages without a map don't load it. Add two files after `tabler.js`: the component and the map data.
 
 <Code
 	lang="html"
@@ -123,11 +124,11 @@ The plugin writes the colors to `--tblr-vector-map-color-1`, `--tblr-vector-map-
 <div class="vector-map vector-map-colors" data-bs-toggle="vector-map" style="--tblr-vector-map-colors: 2; --tblr-vector-map-color-1: var(--tblr-blue); --tblr-vector-map-color-2: var(--tblr-red)"></div>
 ```
 
-With a scale, the lowest value gets the first color in full, so `--tblr-vector-map-value-min` is not used. Markers keep the color from `--tblr-vector-map-color`.
+With a scale, the lowest value gets the first color in full, so `--tblr-vector-map-value-min` isn't used. Markers keep the color from `--tblr-vector-map-color`.
 
 ### Legend
 
-Colors alone do not say how much. Add `data-bs-legend="true"` to show the scale under the map, as a bar between the lowest and the highest value. The bar uses the same colors as the map, also with a scale of several colors.
+Colors alone don't say how much. Add `data-bs-legend="true"` to show the scale under the map, as a bar between the lowest and the highest value. The bar uses the same colors as the map, also with a scale of several colors.
 
 <Example>
 <div class="vector-map" data-bs-toggle="vector-map" data-bs-legend="true" data-bs-label="Customer satisfaction by country" data-bs-min="0" data-bs-max="100" data-bs-colors='["var(--tblr-red)", "var(--tblr-yellow)", "var(--tblr-green)"]' data-bs-values='{"US": 82, "CA": 91, "MX": 48, "BR": 35, "AR": 22, "GB": 74, "DE": 96, "FR": 63, "ES": 55, "PL": 88, "RU": 12, "IN": 41, "CN": 58, "JP": 79, "AU": 100, "ZA": 28, "EG": 6, "NG": 17, "SA": 67, "ID": 45}'></div>
@@ -168,7 +169,7 @@ Add `data-bs-zoom="true"` to let users look closer. The map gets two buttons, an
 <div class="vector-map" data-bs-toggle="vector-map" data-bs-zoom="true" data-bs-label="Visits in Europe" data-bs-values='{"PL": 8, "DE": 6, "FR": 5, "ES": 3, "IT": 4, "GB": 7, "SE": 2, "UA": 3, "RO": 2, "CZ": 5}'></div>
 </Example>
 
-While the pointer is over a zoomable map, the wheel zooms the map and does not scroll the page. Set `data-bs-zoom-on-scroll="false"` to keep the wheel for the page. On a touch screen a finger on the map moves the map, not the page, so leave some room around a large map.
+While the pointer is over a zoomable map, the wheel zooms the map and doesn't scroll the page. Set `data-bs-zoom-on-scroll="false"` to keep the wheel for the page. On a touch screen a finger on the map moves the map, not the page, so leave some room around a large map.
 
 ## Selecting countries
 
@@ -194,7 +195,7 @@ tabler.VectorMap.getInstance(element).setSelected(['US', 'CA']);
 
 ## Clicks
 
-The map fires `regionclick.bs.vector-map` when a country is clicked and `markerclick.bs.vector-map` when a marker is clicked, also when nothing can be selected. Use them to open a page or to filter a table. A drag on a zoomable map is not a click.
+The map fires `regionclick.bs.vector-map` when a country is clicked and `markerclick.bs.vector-map` when a marker is clicked, also when nothing can be selected. Use them to open a page or to filter a table. A drag on a zoomable map isn't a click.
 
 ```js
 element.addEventListener('regionclick.bs.vector-map', (event) => {
@@ -247,7 +248,7 @@ Set options with data attributes or pass them to the constructor. For a data att
 
 ## JavaScript
 
-Tabler wraps the element in a `VectorMap` component that works like the Bootstrap components: it is created once per element and stored on it. When the page is loaded, Tabler creates one for every element with `data-bs-toggle="vector-map"`. This is the code that runs:
+Tabler wraps the element in a `VectorMap` component that works like the Bootstrap components. It's created once per element and stored on it. When the page is loaded, Tabler creates one for every element with `data-bs-toggle="vector-map"`. This is the code that runs:
 
 <CodeDocs name="vector-map-init" file="core/js/src/vector-map.ts" />
 
@@ -259,7 +260,7 @@ const visits = tabler.VectorMap.getOrCreateInstance(document.getElementById('vis
 });
 ```
 
-Call `update()` with new values to shade the map again. The map is not drawn again, so this is cheap enough for live data:
+Call `update()` with new values to shade the map again. The map isn't drawn again, so this is cheap enough for live data:
 
 ```js
 visits.update({ PL: 61, DE: 77, FR: 70 });
@@ -327,7 +328,7 @@ The map reads its colors and sizes from custom properties on the element. Change
 
 ## The world map
 
-The world map has 207 countries in the Miller projection, without Antarctica. Values for a code that is not on the map are skipped.
+The world map has 207 countries in the Miller projection, without Antarctica. Values for a code that isn't on the map are skipped.
 
 ### Small countries
 
@@ -337,9 +338,9 @@ The world map has 207 countries in the Miller projection, without Antarctica. Va
 <div class="vector-map" data-bs-toggle="vector-map" data-bs-zoom="true" data-bs-label="Visits from small countries" data-bs-values='{"AD": 4, "SM": 2, "MC": 5, "LI": 3, "VA": 1, "MT": 6, "SG": 9, "HK": 8, "BH": 5, "MU": 3}'></div>
 </Example>
 
-The dots are the sovereign states that have no shape on the map, plus Hong Kong and Macao. Dependent territories, such as Gibraltar or Guam, are not on the map. Set the size of a dot with `--tblr-vector-map-point-size`.
+The dots are the sovereign states that have no shape on the map, plus Hong Kong and Macao. Dependent territories, such as Gibraltar or Guam, aren't on the map. Set the size of a dot with `--tblr-vector-map-point-size`.
 
-A small country with no value is hidden, so a map with a few markers does not fill up with grey dots. To show all of them, add this rule:
+A small country with no value is hidden, so a map with a few markers doesn't fill up with grey dots. To show all of them, add this rule:
 
 ```css
 .vector-map-region-point:not([data-value]) {
@@ -351,12 +352,12 @@ Three territories have no ISO code. The map uses `XK` for Kosovo, `XC` for North
 
 ## Accessibility
 
-- Set `data-bs-label`. The map is then an image with that name. The countries themselves are not read out one by one.
+- Set `data-bs-label`. The map is then an image with that name. The countries themselves aren't read out one by one.
 - The data behind the map has to be reachable another way. Put a table of the same values next to or below the map. It serves screen reader users and anyone who prints the page.
-- The tooltip is for the pointer only. Do not put anything there that is not in the text version too.
+- The tooltip is for the pointer only. Don't put anything there that isn't in the text version too.
 - Shades of one color are hard to tell apart for many users. Turn on the legend, and for exact numbers add a table.
-- Countries and markers can be clicked with a pointer only. They are not in the tab order, because a world map would be two hundred tab stops. When a click or a selection does something, offer the same choice in another control, such as a list of checkboxes or a select, and keep the two in step with `setSelected()`.
-- The zoom buttons work with the keyboard and have accessible names. Change the names with `data-bs-zoom-in-label` and `data-bs-zoom-out-label` when the page is not in English.
+- Countries and markers can be clicked with a pointer only. They aren't in the tab order, because a world map would be two hundred tab stops. When a click or a selection does something, offer the same choice in another control, such as a list of checkboxes or a select, and keep the two in step with `setSelected()`.
+- The zoom buttons work with the keyboard and have accessible names. Change the names with `data-bs-zoom-in-label` and `data-bs-zoom-out-label` when the page isn't in English.
 
 ## Variables
 

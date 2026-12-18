@@ -1,5 +1,6 @@
 ---
 title: Upgrade to 1.6
+icon: arrow-big-up
 summary: Move a project from Tabler 1.5 to 1.6 without breaking anything. The page lists what is deprecated, with a before and after example for CSS, JavaScript and Sass.
 description: Upgrade guide from Tabler 1.5 to 1.6 with every deprecated class, color variable, Sass variable and JavaScript helper, and what to use instead.
 added-in: '1.6.0'
@@ -259,7 +260,7 @@ In 1.5 `.legend` was a small colored dot. In 1.6 `.legend` is a whole legend ite
 + <span class="legend-dot bg-primary"></span>
 ```
 
-An empty `.legend` still renders as a dot, so the old markup still works. It is deprecated, so rename it when you touch that markup. See [Legend](/ui/components/legend) for the new item, the list and the interactive states, and for `.legend-lg`, `.legend-unit` and `.legend-list-divided`, which show a big value with a unit.
+An empty `.legend` still renders as a dot, so the old markup still works. It's deprecated, so rename it when you touch that markup. See [Legend](/ui/components/legend) for the new item, the list and the interactive states, and for `.legend-lg`, `.legend-unit` and `.legend-list-divided`, which show a big value with a unit.
 
 ## Form hint is form text
 
@@ -339,13 +340,13 @@ new Modal(element, { backdrop: 'yes' });
 new Modal(element, { backdrop: 'static' });
 ```
 
-`Modal.Default` and `Modal.DefaultType` are typed the same way, and `getInstance()` returns `null` when there is no instance yet, so narrow it before calling a method:
+`Modal.Default` and `Modal.DefaultType` are typed the same way, and `getInstance()` returns `null` when there's no instance yet, so narrow it before calling a method:
 
 ```ts
 Modal.getInstance(element)?.hide();
 ```
 
-Nothing changes at runtime. JavaScript projects and projects that use the data attributes are not affected.
+Nothing changes at runtime. JavaScript projects and projects that use the data attributes aren't affected.
 
 ## Sass changes
 
@@ -454,9 +455,9 @@ None of these break markup, but they change how a page looks or scrolls. Worth a
 - `.form-selectgroup-label` no longer applies the icon-only margin to icons nested deeper inside the label.
 - Striped tables respect custom backgrounds. A `<tr>` or `<td>` with `.bg-*`, `.table-*`, `.text-bg-*` or an inline `background` keeps that background inside `.table-striped` and `.table-striped-columns`. Before, the stripe painted over it.
 - `pre` is 13px. Code blocks have their own size now, `$pre-font-size` (`0.92857143em`, 13px at the default base size), and `$markdown-pre-font-size` inside `.markdown`. In 1.5 `pre` inherited the size of its parent.
-- `.card-options` is in the flow. In 1.5 it was `position: absolute` in the top right corner of `.card-header`. It is a regular flex item now, pushed to the end with `margin-inline-start: auto`. If your CSS positioned it or reserved space for it, remove that.
+- `.card-options` is in the flow. In 1.5 it was `position: absolute` in the top right corner of `.card-header`. It's a regular flex item now, pushed to the end with `margin-inline-start: auto`. If your CSS positioned it or reserved space for it, remove that.
 - A disabled switch looks disabled. A `.form-switch` that is `disabled` and off gets a filled track and a darker knob. Before, it looked the same as an enabled one.
-- Tom Select matches `.form-control`. The control uses Tabler's input metrics in every size, so it is as tall as the inputs next to it, and it no longer grows on focus when the selected item has an avatar, a flag or a badge.
+- Tom Select matches `.form-control`. The control uses Tabler's input metrics in every size, so it's as tall as the inputs next to it, and it no longer grows on focus when the selected item has an avatar, a flag or a badge.
 - The accordion plus toggle rotates. `.accordion-button-toggle-plus` used to hide the first `<path>` of the inline SVG when the item was open, which didn't work with sprite icons or icon fonts. It now rotates the whole icon a quarter turn into a close icon. If your own CSS targeted `path:first-child` in that toggle, remove it. Any icon source works, but the icon has to be a plus for the rotation to make sense.
 
 ## What is new in 1.6

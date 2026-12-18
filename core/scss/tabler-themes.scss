@@ -129,7 +129,9 @@
     --body-font-family: var(--font-#{$name});
 
     @if $name == 'monospace' {
-      --body-font-size: 80%;
+      // In rem, not a percentage: components read this variable as their own
+      // `font-size`, and a percentage would shrink again at every level.
+      --body-font-size: 0.8rem;
     }
   }
 }

@@ -1,5 +1,6 @@
 ---
 title: Button
+icon: hand-click
 summary: Buttons in every color, size and shape, with icons, loading states, social styles and button groups.
 description: Buttons in many colors, sizes and shapes, with icons, loading states and social styles.
 related: [/ui/components/dropdown]
@@ -15,9 +16,9 @@ classnames:
     - class: btn-actions
       desc: Wrapper that groups action buttons
     - class: btn-list
-      desc: Spaces several buttons in a row; add btn-list-center to center them
+      desc: Spaces several buttons in a row. Add btn-list-center to center them
     - class: btn-group
-      desc: Joins buttons into one control; btn-group-vertical stacks them
+      desc: Joins buttons into one control, and btn-group-vertical stacks them
     - class: btn-toolbar
       desc: Groups several button groups
     - class: btn-check
@@ -35,12 +36,12 @@ classnames:
     - class: btn-square
       desc: Sharp corners
     - class: btn-icon
-      desc: Square button holding only an icon; it still needs an aria-label
+      desc: Square button holding only an icon. It still needs an aria-label
     - class: btn-floating
       desc: Pins the button to the bottom corner of the viewport
   behavior:
     - class: btn-loading
-      desc: Hides the label and draws a spinner; pair it with disabled and aria-busy
+      desc: Hides the label and draws a spinner. Pair it with disabled and aria-busy
     - class: btn-animate-icon
       desc: Animates the icon on hover, with -pulse, -rotate, -shake, -tada or -move-start
   color:
@@ -101,7 +102,7 @@ Pick the class that matches what the button does, for example `.btn-primary` for
 
 A disabled button shows that an action isn't available yet, for example until the required fields of a form are filled in.
 
-On a `button` element use the `disabled` attribute. On a link the `disabled` class only changes how it looks, so add `aria-disabled="true"` and `tabindex="-1"` as well - otherwise the link still takes focus and still follows on Enter.
+On a `button` element use the `disabled` attribute. On a link the `disabled` class only changes how it looks, so add `aria-disabled="true"` and `tabindex="-1"` as well. Otherwise the link still takes focus and still follows on Enter.
 
 <Example separated centered>
 <div class="btn-list">
@@ -286,7 +287,7 @@ You can also drop the name and keep only the icon, which fits more buttons into 
 
 ## Icon buttons
 
-Add the `.btn-icon` class for a button that holds only an icon. It removes the horizontal padding so the button is square. Give it an `aria-label`, because there is no text to read.
+Add the `.btn-icon` class for a button that holds only an icon. It removes the horizontal padding so the button is square. Give it an `aria-label`, because there's no text to read.
 
 <Example separated centered hideCode>
 <div class="btn-list">
@@ -387,7 +388,7 @@ Put several buttons in a `.btn-list` container to lay them out in a row with a c
 </div>
 </Example>
 
-If the list is long, it will be wrapped and some buttons will be moved to the next line, keeping them all evenly spaced.
+If the list is long, it will be wrapped and some buttons will be moved to the next line. They all stay evenly spaced.
 
 <Example centered>
 <div class="btn-list">
@@ -567,8 +568,8 @@ Add `btn-floating` to pin a button to the bottom corner of the viewport. It stay
 ## Accessibility
 
 - Use `button` for an action and `a` for navigation. A link styled as a button still navigates, and a `button` inside a form still submits unless you set `type="button"`.
-- An icon-only button has no text, so give it an `aria-label` that says what it does. `btn-icon` only removes the horizontal padding; it does not add a name.
+- An icon-only button has no text, so give it an `aria-label` that says what it does. `btn-icon` only removes the horizontal padding. It doesn't add a name.
 - Mark a disabled link with `aria-disabled="true"` and `tabindex="-1"`. The `disabled` class is styling only.
 - Pair `btn-loading` with `aria-busy="true"` and a disabled state. The class blanks the label with `color: transparent`, so the old text is still what a screen reader reads.
-- A button that toggles something needs `aria-pressed`; one that opens a panel needs `aria-expanded`. A `data-bs-toggle="button"` button gets `aria-pressed` on load (from `.active`) if you left it out, and the attribute stays in sync on click. Writing `aria-pressed="false"` in the markup is still the clearest. Bootstrap sets `aria-expanded` for you on dropdown and collapse triggers.
-- Color alone should not carry the meaning. `btn-danger` looks alarming, but the label has to say what happens.
+- A button that toggles something needs `aria-pressed`, and one that opens a panel needs `aria-expanded`. A `data-bs-toggle="button"` button gets `aria-pressed` on load (from `.active`) if you left it out, and the attribute stays in sync on click. Writing `aria-pressed="false"` in the markup is still the clearest. Bootstrap sets `aria-expanded` for you on dropdown and collapse triggers.
+- Color alone shouldn't carry the meaning. `btn-danger` looks alarming, but the label has to say what happens.

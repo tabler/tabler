@@ -1,5 +1,6 @@
 ---
 title: Password strength
+icon: shield-check
 seoTitle: Password strength meter
 order: 13
 summary: A strength meter rates the password as the user types and fills a segmented bar, so weak passwords are visible before the form is sent.
@@ -32,7 +33,7 @@ The meter is a hint for the user, not a validation. Check the password on the se
 
 ## Usage
 
-Write the meter as a `strength` element with one `strength-segment` per bar, and add `data-bs-strength`. Tabler finds it on page load and rates the password field that sits in the same parent element. Add a `strength-text` next to the meter for the label; it stays hidden until the user types.
+Write the meter as a `strength` element with one `strength-segment` per bar, and add `data-bs-strength`. Tabler finds it on page load and rates the password field that sits in the same parent element. Add a `strength-text` next to the meter for the label. It stays hidden until the user types.
 
 A meter that follows a control gets its own top margin, so it needs no margin utility.
 
@@ -65,7 +66,7 @@ Text written inside `strength-text` shows while the field is empty and comes bac
 
 ### Pointing at a field
 
-A form with several password fields, or a meter that does not sit next to its input, needs `data-bs-input` with the selector of the field.
+A form with several password fields, or a meter that doesn't sit next to its input, needs `data-bs-input` with the selector of the field.
 
 ```html
 <div class="strength" data-bs-strength data-bs-input="#password-new" aria-label="New password strength">…</div>
@@ -73,7 +74,7 @@ A form with several password fields, or a meter that does not sit next to its in
 
 ### Number of segments
 
-The segments are filled in proportion to the level, so a meter can have any number of them. Four segments give one per level; with three, two levels share the last segment.
+The segments are filled in proportion to the level, so a meter can have any number of them. Four segments give one per level. With three, two levels share the last segment.
 
 <Example column>
 <div>
@@ -108,11 +109,11 @@ The built-in scoring gives a point each for: reaching `minLength`, four characte
 
 ## JavaScript
 
-Tabler ships a `Strength` component that works like the Bootstrap components: it is created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-strength`. This is the code that runs:
+Tabler ships a `Strength` component that works like the Bootstrap components. It's created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-strength`. This is the code that runs:
 
 <CodeDocs name="strength-init" file="core/js/src/strength.ts" />
 
-Create the component yourself for a form added later, or to pass options the attributes cannot carry:
+Create the component yourself for a form added later, or to pass options the attributes can't carry:
 
 ```js
 const meter = tabler.Strength.getOrCreateInstance(document.getElementById('meter'), {
@@ -139,16 +140,16 @@ document.getElementById('meter').addEventListener('change.bs.strength', (event) 
 
 ## Accessibility
 
-- **Name the meter.** Write an `aria-label` (or `aria-labelledby`) on it, as every example here does. Tabler falls back to the English `Password strength` only when the markup names nothing, so a page in another language should always carry its own label.
+- Name the meter. Write an `aria-label` (or `aria-labelledby`) on it, as every example here does. Tabler falls back to the English `Password strength` only when the markup names nothing, so a page in another language should always carry its own label.
 - The meter is a `progressbar`. Tabler keeps `aria-valuenow` on it and puts the current level in `aria-valuetext`. An empty field drops `aria-valuetext` and leaves the value at zero, so nothing untranslated is ever spoken.
 - The segments are marked `aria-hidden`, so a screen reader reads the level once instead of counting bars.
-- The label under the meter is announced politely, and only when the level changes, so typing does not flood a screen reader.
-- Colour alone does not carry the result: the label says the same thing in words, and the number of filled segments repeats it.
+- The label under the meter is announced politely, and only when the level changes, so typing doesn't flood a screen reader.
+- Colour alone doesn't carry the result. The label says the same thing in words, and the number of filled segments repeats it.
 - A meter says how strong the password is, not which rules a form enforces. Put the rules in `strength-text`, where they show until the first letter, or in a `form-text` when they have to stay visible the whole time.
 
 ## Translations
 
-Every word the meter shows comes from your markup or your config, so there is nothing to patch in Tabler to run it in another language.
+Every word the meter shows comes from your markup or your config, so there's nothing to patch in Tabler to run it in another language.
 
 Set the level labels with `data-bs-messages` and name the meter with an `aria-label` in the same language:
 

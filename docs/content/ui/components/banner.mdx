@@ -1,7 +1,8 @@
 ---
 title: Banner
+icon: speakerphone
 summary: A one-line strip above the navbar for an announcement, a trial notice or a maintenance message.
-description: Show a site-wide message with the banner component - a full-width strip with text, a link and a close button that stays closed on the next visit.
+description: Show a site-wide message with the banner component, a full-width strip with text, a link and a close button that stays closed on the next visit.
 added-in: '1.8.0'
 related: [/ui/components/alert, /ui/components/toast]
 source: core/scss/ui/_banner.scss
@@ -15,7 +16,7 @@ classnames:
       desc: Filled banner in a theme color
   modifier:
     - class: banner-lt
-      desc: Tinted banner; combine with a color class
+      desc: Tinted banner, combined with a color class
     - class: banner-start
       desc: Aligns the text to the start edge
 ---
@@ -112,7 +113,7 @@ Add `data-bs-banner-id` to keep a closed banner closed on the next visit. The id
 
 Give each new message a new id, so that visitors who closed the old one still see it.
 
-The `tabler-theme.js` script hides the closed banners before the page renders, so the page does not jump. Without that script, `tabler.js` removes them once it loads.
+The `tabler-theme.js` script hides the closed banners before the page renders, so the page doesn't jump. Without that script, `tabler.js` removes them once it loads.
 
 ## JavaScript
 
@@ -136,4 +137,8 @@ banner.close()
 
 ## Accessibility
 
-A banner is part of the page content and is read in the normal order. Give the site-wide banner at the top of the page `role="region"` and an `aria-label`, so screen reader users can find it and skip it. Give the close button an `aria-label`. When the banner is closed from the keyboard, focus moves to the next focusable element on the page. Do not use a banner for a message that appears after the page loads; use an [alert](/ui/components/alert) or a [toast](/ui/components/toast) for that.
+A banner is part of the page content and is read in the normal order. Give the site-wide banner at the top of the page `role="region"` and an `aria-label`, so screen reader users can find it and skip it.
+
+Give the close button an `aria-label`. When the banner is closed from the keyboard, focus moves to the next focusable element on the page.
+
+Don't use a banner for a message that appears after the page loads. Use an [alert](/ui/components/alert) or a [toast](/ui/components/toast) for that.

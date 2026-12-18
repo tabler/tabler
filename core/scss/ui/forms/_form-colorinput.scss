@@ -12,6 +12,11 @@ Color Input
   cursor: pointer;
 }
 
+.form-colorinput:has(.form-colorinput-input:disabled) {
+  pointer-events: none;
+  opacity: $form-check-input-disabled-opacity;
+}
+
 .form-colorinput-input {
   position: absolute;
   z-index: -1;
@@ -45,7 +50,7 @@ Color Input
     }
   }
 
-  .form-colorinput-input:focus ~ & {
+  .form-colorinput-input:focus-visible ~ & {
     border-color: var(--primary);
     @include focus-ring(true);
   }

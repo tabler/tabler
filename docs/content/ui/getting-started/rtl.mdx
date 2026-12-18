@@ -1,5 +1,6 @@
 ---
 title: RTL support
+icon: text-direction-rtl
 summary: Turn on right-to-left layouts for Arabic, Hebrew, and other RTL languages, and learn which styles flip automatically.
 description: How to enable RTL in Tabler, which stylesheet to load, how the RTL CSS is generated and which utilities are direction-aware.
 related: [/ui/getting-started/upgrade/1-5, /ui/components/popover]
@@ -45,7 +46,7 @@ Each of these also has a minified `.rtl.min.css` version. If you load an RTL sty
 
 ## How the RTL CSS is generated
 
-The `.rtl.css` files are not hand-written. Tabler's build compiles each stylesheet as usual, then runs it through rtlcss, which flips physical values like `left`/`right`, `margin-left`/`margin-right`, and text direction to their mirrored equivalent.
+The `.rtl.css` files aren't hand-written. Tabler's build compiles each stylesheet as usual, then runs it through rtlcss, which flips physical values like `left`/`right`, `margin-left`/`margin-right`, and text direction to their mirrored equivalent.
 
 The rtlcss step matters if you compile Tabler from source and write your own SCSS. Anything you add to a stylesheet that also runs through the RTL build gets mirrored the same way.
 
@@ -93,6 +94,17 @@ Use these instead of a physical direction whenever you can. For example, prefer 
 `.text-start` and `.text-end` are the exception. They compile to plain `text-align: left` and `text-align: right`, so they don't flip under plain `tabler.css` with `dir="rtl"`. They only mirror when you load the corresponding `.rtl.css` stylesheet, since that's where rtlcss swaps `left` and `right`.
 
 If your page relies on `.text-start` / `.text-end` for RTL content, load the [`*.rtl.css` build](#the-rtlcss-files), or set `text-align` with a logical value (`start` / `end`) yourself.
+
+## Arrows and chevrons
+
+An SVG icon doesn't flip with the text direction. Add the [`icon-flip-rtl`](/ui/components/icon#directional-icons) class to icons that show a direction, such as the arrows in pagination or in a "Continue" button:
+
+```html
+<button type="button" class="btn btn-primary">
+  Continue
+  <svg class="icon icon-end icon-flip-rtl"><!-- arrow-right --></svg>
+</button>
+```
 
 ## Preview
 

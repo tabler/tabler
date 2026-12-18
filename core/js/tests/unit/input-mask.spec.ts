@@ -1017,6 +1017,27 @@ describe('InputMask', () => {
         expect(el.value).toBe('12')
       })
 
+      it('should read a comma as digit grouping when the text also has the radix', () => {
+        const [el, instance] = make('<input type="text" data-mask-type="number">')
+        el.focus()
+
+        type(el, '1,234.56')
+        expect(el.value).toBe('1234.56')
+        expect(instance.unmaskedValue).toBe('1234.56')
+
+        type(el, '1,234,567')
+        expect(el.value).toBe('1234567')
+
+        type(el, '1,5')
+        expect(el.value).toBe('1.5')
+
+        const [comma] = make('<input type="text" data-mask-type="number" data-mask-radix=",">')
+        comma.focus()
+
+        type(comma, '1.234,56')
+        expect(comma.value).toBe('1234,56')
+      })
+
       it('should start a fraction when the first key is the radix', () => {
         for (const key of ['.', ',']) {
           const [el, instance] = make('<input type="text" data-mask-type="number">')

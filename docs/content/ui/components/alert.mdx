@@ -1,5 +1,6 @@
 ---
 title: Alert
+icon: alert-triangle
 summary: Alerts report the result of an action or a problem to fix, in success, info, warning and danger variants, with icons, links and a dismiss button.
 description: Show alert messages that inform users about success, info, warning, or danger states, with icons, links, and dismissible options.
 related: [/ui/components/toast]
@@ -43,7 +44,7 @@ An alert comes in four types: success, info, warning and danger. Pick the one th
 
 Add one of `alert-success`, `alert-info`, `alert-warning` or `alert-danger` next to the `alert` class.
 
-Alert classes affect the color of all the text inside an alert. Use another class, e.g. `text-secondary` to change the color of the alert's content.
+Alert classes affect the color of all the text inside an alert. Use another class, for example `text-secondary`, to change the color of the alert's content.
 
 <Example>
 <Alert color="success" title="Wow! Everything worked!" description="Your account has been saved!" /> <Alert color="info" title="Did you know?" description="Here is something that you might like to know." /> <Alert color="warning" title="Uh oh, something went wrong" description="Sorry! There was a problem with your request." /> <Alert color="danger" title={"I'm so sorry&hellip;"} description="Your account has been deleted and can't be restored." />
@@ -57,7 +58,7 @@ Add a link to point users to details or further reading. Use the `alert-link` cl
 <Alert color="danger" title="This is a danger alert" link="check it out" />
 </Example>
 
-Use `alert-action` instead when the link is the thing to do next rather than a word inside a sentence. It is underlined on its own line and drops the underline on hover.
+Use `alert-action` instead when the link is the thing to do next rather than a word inside a sentence. It's underlined on its own line and drops the underline on hover.
 
 <Example>
 <div class="alert alert-danger" role="alert">
@@ -315,9 +316,9 @@ The Promise never rejects. It also resolves, without removing anything, when a l
 
 ## Accessibility
 
-- Give an alert a role that matches how urgent it is. `role="alert"` interrupts the screen reader and suits an error; `role="status"` waits for a pause and suits a confirmation.
+- Give an alert a role that matches how urgent it is. `role="alert"` interrupts the screen reader and suits an error. `role="status"` waits for a pause and suits a confirmation.
 - The live region has to exist before the message arrives. Render the container on page load and put the text into it, rather than inserting the whole alert at the moment of the event.
 - Label the dismiss button with `aria-label="Close"`. `btn-close` has no text of its own.
 - The icon is decoration, so the alert must still read correctly with the icon ignored. Keep the meaning in the heading and the text.
-- Color alone does not say "error". A red alert and a green one must differ in their words too.
+- Color alone doesn't say "error". A red alert and a green one must differ in their words too.
 - After dismissing an alert, move focus somewhere sensible. Focus left on a removed element falls back to the top of the page.

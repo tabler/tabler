@@ -38,7 +38,7 @@ const rows = Array.from({ length: count }, (_, i) => {
   {rows.map((row) => {
     const Element = name ? 'label' : 'button'
     return <Fragment>
-      {name && <input type="radio" class="nav-link-input" name={name} id={`segmented-${name}-${row.index}`} checked={row.isDefault} />}
+      {name && <input type="radio" class="nav-link-input" name={name} id={`segmented-${name}-${row.index}`} checked={row.isDefault} disabled={row.isDisabled} />}
       <Element
         for={name ? `segmented-${name}-${row.index}` : undefined}
         class:list={row.linkClasses}
