@@ -19,6 +19,8 @@
   // scss-docs-end range-slider-css-vars
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 100%;
 
   &:has(> .range-slider-tooltip.show) {
     margin-top: calc(var(--range-slider-tooltip-font-size) * #{$line-height-sm} + var(--range-slider-tooltip-padding-y) * 2 + var(--range-slider-tooltip-offset));
@@ -29,6 +31,8 @@
     --range-thumb-bg: var(--range-slider-thumb-bg);
     --range-fill-to: calc(var(--range-slider-to, 0) * (100% - var(--range-thumb-width) / 2));
     grid-area: 1 / 1;
+    min-width: 0;
+    max-width: 100%;
   }
 
   > .form-range:not(:only-of-type) {
