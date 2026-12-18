@@ -51,7 +51,7 @@ const menuLabels = [
 ]
 ---
 
-<DefaultLayout title="Dropdowns" cssPlugins={['flags']} description="Dropdown menus for actions, filters, and selections, always shown open here for reference.">
+<DefaultLayout title="Dropdowns" cssPlugins={['flags']} description="Dropdown menus for actions, filters, and selections.">
   <DocsLink slot="page-header-actions" path="/ui/components/dropdown" />
 
   <div class="row">
@@ -183,10 +183,14 @@ const menuLabels = [
   </div>
 
   <div class="row row-cards mt-4">
+    <div class="col-12">
+      <h2 class="page-section-title">Examples</h2>
+      <p class="page-section-description">Common dropdowns with a working toggle. Click one to open its menu.</p>
+    </div>
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Account menu</CardTitle>
+          <CardTitle as="h3">Account menu</CardTitle>
           <CardSubtitle>An avatar toggle with the user's name and email in a <code>dropdown-item-text</code>.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="border-0 bg-transparent p-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
@@ -211,7 +215,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Row actions</CardTitle>
+          <CardTitle as="h3">Row actions</CardTitle>
           <CardSubtitle>An icon button with <code>dropdown-menu-end</code>, and a destructive action at the end.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn btn-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
@@ -231,7 +235,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Split button</CardTitle>
+          <CardTitle as="h3">Split button</CardTitle>
           <CardSubtitle>The main action on the left, more options behind <code>dropdown-toggle-split</code>.</CardSubtitle>
           <div class="btn-group">
             <button type="button" class="btn btn-primary"><Icon name="download" /> Export</button>
@@ -248,7 +252,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Filter</CardTitle>
+          <CardTitle as="h3">Filter</CardTitle>
           <CardSubtitle>Checkboxes with <code>data-bs-auto-close="outside"</code>, so the menu stays open while you pick.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><Icon name="filter" /> Filter</button>
@@ -270,7 +274,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Sort</CardTitle>
+          <CardTitle as="h3">Sort</CardTitle>
           <CardSubtitle>One choice marked with <code>active</code> and a check at the end of the item.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><Icon name="arrows-sort" /> Newest first</button>
@@ -287,7 +291,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Status picker</CardTitle>
+          <CardTitle as="h3">Status picker</CardTitle>
           <CardSubtitle>The current status as a badge in the toggle, and the same badges in the menu.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
@@ -305,7 +309,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Language</CardTitle>
+          <CardTitle as="h3">Language</CardTitle>
           <CardSubtitle>Flags at the start of each item, with the current language marked.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><Flag flag="us" size="xs" class="me-2" /> English</button>
@@ -319,7 +323,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Assignee</CardTitle>
+          <CardTitle as="h3">Assignee</CardTitle>
           <CardSubtitle>A search field at the top of a <code>dropdown-menu-scrollable</code> list of people.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><Icon name="user" /> Assign</button>
@@ -338,7 +342,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Notifications</CardTitle>
+          <CardTitle as="h3">Notifications</CardTitle>
           <CardSubtitle>A card inside the menu with <code>dropdown-menu-card</code>.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn btn-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Show notifications">
@@ -347,7 +351,7 @@ const menuLabels = [
             <div class="dropdown-menu dropdown-menu-end dropdown-menu-card">
               <div class="card">
                 <div class="card-header">
-                  <h3 class="card-title">Notifications</h3>
+                  <h4 class="card-title">Notifications</h4>
                 </div>
                 <div class="list-group list-group-flush">
                   {notifications.map((notification) => <a href="#" class="list-group-item list-group-item-action d-flex gap-3">
@@ -370,7 +374,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Columns</CardTitle>
+          <CardTitle as="h3">Columns</CardTitle>
           <CardSubtitle>Group a long menu into <code>dropdown-menu-columns</code>.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><Icon name="plus" /> Create</button>
@@ -397,7 +401,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Keyboard shortcuts</CardTitle>
+          <CardTitle as="h3">Keyboard shortcuts</CardTitle>
           <CardSubtitle>Put a <code>kbd</code> at the end of each item with <code>ms-auto</code>.</CardSubtitle>
           <div class="dropdown">
             <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Edit</button>
@@ -415,7 +419,7 @@ const menuLabels = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Directions</CardTitle>
+          <CardTitle as="h3">Directions</CardTitle>
           <CardSubtitle>Open the menu up, to the start or to the end with <code>dropup</code>, <code>dropstart</code> and <code>dropend</code>.</CardSubtitle>
           <ButtonList>
             {[
