@@ -131,6 +131,12 @@
 
   .dropdown-toggle {
     @include caret(up);
+
+    // The caret is a rotated corner, so its point sits above the middle of its box.
+    // Half the box down lines it up with the label, like the down caret.
+    &::after {
+      translate: 0 calc((#{$caret-width} + #{$caret-border-width}) * 0.5);
+    }
   }
 }
 
