@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Updated the `.dropdown-toggle` caret to an SVG chevron mask, centered in every direction, with a `$caret-icon` Sass variable.
+Updated the `.dropdown-toggle` caret to a centered SVG chevron mask that turns over while the menu is open.
