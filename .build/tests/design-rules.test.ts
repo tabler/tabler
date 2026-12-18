@@ -167,6 +167,29 @@ describe('limits', () => {
   })
 })
 
+describe('exceptions', () => {
+  const primary = '<Button color="primary" />'
+  const allow = (text: string) => `{/* design-rules-allow ${text} */}`
+
+  it('excuses the next element from one rule', () => {
+    expect(page(`${primary}\n${allow('too-many: same button')}\n${primary}`)).toEqual([])
+    expect(page(`${allow('too-many: same button')}\n${primary}\n${primary}`)).toEqual([])
+    expect(page(`${allow('unknown-token: from a plugin')}\n<i style="color: var(--tblr-nope)" />`)).toEqual([])
+    expect(keys(page(`${allow('too-many: same button')}${primary}${primary}${primary}`))).toEqual(['too-many Button color=primary'])
+    expect(keys(page(`${allow('raw-element: a demo')}\n<a class="btn"><b class="btn" /></a>`))).toEqual(['raw-element b.btn'])
+  })
+
+  it('fails without a reason', () => {
+    expect(keys(page(`${primary}${allow('too-many')}${primary}`))).toEqual(['too-many Button color=primary', 'exception too-many'])
+    expect(keys(page(`${primary}${allow('too-many:')}${primary}`))).toEqual(['too-many Button color=primary', 'exception too-many'])
+  })
+
+  it('fails when there is nothing to excuse', () => {
+    expect(keys(page(`${allow('too-many: same button')}${primary}`))).toEqual(['exception too-many'])
+    expect(keys(page(`${primary}${allow('too-many: same button')}<p>${primary}</p>`))).toEqual(['too-many Button color=primary', 'exception too-many'])
+  })
+})
+
 describe('baseline', () => {
   const raw = '<a class="btn">A</a>'
 
