@@ -31,14 +31,17 @@ body {
 }
 
 // The ligatures of JetBrains Mono are in `calt`. They turn `!=` or `=>` into one
-// sign, which hides the characters to type.
-pre,
-code,
-samp,
-.font-monospace {
-  font-feature-settings:
-    'liga' 0,
-    'calt' 0;
+// sign, which hides the characters to type. Only with `.web-fonts`: a project
+// on its own monospace font keeps the ligatures it had.
+.web-fonts {
+  pre,
+  code,
+  samp,
+  .font-monospace {
+    font-feature-settings:
+      'liga' 0,
+      'calt' 0;
+  }
 }
 
 @include scrollbar();
