@@ -1,4 +1,5 @@
 ---
+import Progress from '@ui/Progress.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import Card from '@ui/Card.astro'
@@ -316,11 +317,7 @@ const storage = [
           <CardTitle>With a progress bar</CardTitle>
           <CardSubtitle>Label the segments of a <code>progress-separated</code> bar.</CardSubtitle>
           <p class="mb-3">Using <strong>5.7 GB</strong> of 8 GB</p>
-          <div class="progress progress-separated mb-3">
-            {storage.map((item) => (
-              <div class:list={['progress-bar', `bg-${item.color}`]} role="progressbar" style={`width: ${item.width}%`} aria-label={item.name} />
-            ))}
-          </div>
+          <Progress values={storage.map((item) => item.width)} colors={storage.map((item) => item.color)} labels={storage.map((item) => item.name)} class="progress-separated mb-3" />
           <LegendList>
             {storage.map((item) => (
               <Legend color={item.color} text={item.name} value={item.value} />

@@ -1,4 +1,5 @@
 ---
+import Progress from '@ui/Progress.astro'
 // The product page body, shared by the preview page and its screenshot page.
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import Card from '@ui/Card.astro'
@@ -123,8 +124,7 @@ const tabs = [
       </CardBody>
 
       <CardBody>
-        <fieldset class="mb-3">
-          <legend class="form-label">Color</legend>
+        <FormGroup as="fieldset" label="Color">
           <div class="row g-2">
             {product.colors.map((color, index) => <div class="col-auto">
               <label class="form-colorinput">
@@ -133,17 +133,16 @@ const tabs = [
               </label>
             </div>)}
           </div>
-        </fieldset>
+        </FormGroup>
 
-        <fieldset class="mb-3">
-          <legend class="form-label">Size</legend>
+        <FormGroup as="fieldset" label="Size">
           <div class="form-selectgroup">
             {(product.sizes ?? []).map((size, index) => <label class="form-selectgroup-item">
               <input type="radio" name="size" value={size} class="form-selectgroup-input" checked={index === 1} />
               <span class="form-selectgroup-label">{size}</span>
             </label>)}
           </div>
-        </fieldset>
+        </FormGroup>
 
         <FormGroup label="Quantity" for="product-quantity">
           <div class="d-flex flex-wrap align-items-center gap-2">
@@ -210,9 +209,7 @@ const tabs = [
                 <div class="d-flex flex-column gap-2 mt-3">
                   {ratingBreakdown.map((row) => <div class="d-flex align-items-center gap-2">
                     <span class="text-secondary text-nowrap">{row.stars} stars</span>
-                    <div class="progress progress-sm flex-fill">
-                      <div class="progress-bar bg-yellow" style={`width: ${row.share}%`} role="progressbar" aria-valuenow={row.share} aria-valuemin="0" aria-valuemax="100" aria-label={`${row.stars} stars: ${row.share}%`} />
-                    </div>
+                    <Progress size="sm" value={row.share} color="yellow" label={`${row.stars} stars: ${row.share}%`} class="flex-fill" />
                     <span class="text-secondary text-end text-tabular w-6">{row.share}%</span>
                   </div>)}
                 </div>

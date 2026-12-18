@@ -16,16 +16,22 @@ interface Props {
   striped?: boolean
   animated?: boolean
   showValue?: boolean
+  /** what a screen reader announces for the single bar, e.g. "Facebook visitors" (default: "38% Complete") */
+  label?: string
+  /** what a screen reader announces for each bar of the `values` variant, e.g. ['Regular', 'System'] */
+  labels?: string[]
   /** remaining attributes (data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
-const { value, values, colors: colorsProp, color, size, class: className, width, id, indeterminate, striped, animated, showValue, ...rest } = Astro.props
+const { value, values, colors: colorsProp, color, size, class: className, width, id, indeterminate, striped, animated, showValue, label, labels, ...rest } = Astro.props
 
 const percentage = value ?? 0
 
 const colors = color ? [color] : (colorsProp ?? [])
 const valueList = values
+
+const barLabel = label ?? `${percentage}% Complete`
 
 const classes = ['progress', size && `progress-${size}`, className]
 ---
@@ -34,10 +40,10 @@ const classes = ['progress', size && `progress-${size}`, className]
   {indeterminate ? (
     <div class={`progress-bar progress-bar-indeterminate${color ? ` bg-${color}` : ''}`} />
   ) : valueList ? (
-    valueList.map((v, i) => <div class={`progress-bar${colors[i] ? ` bg-${colors[i]}` : ''}`} style={`width: ${v}%`} role="progressbar" aria-valuenow={v} aria-valuemin="0" aria-valuemax="100" aria-label={`${v}%`} />)
+    valueList.map((v, i) => <div class={`progress-bar${colors[i] ? ` bg-${colors[i]}` : ''}`} style={`width: ${v}%`} role="progressbar" aria-valuenow={v} aria-valuemin="0" aria-valuemax="100" aria-label={labels?.[i] ?? `${v}%`} />)
   ) : (
-    <div class={`progress-bar${color ? ` bg-${color}` : ''}${striped ? ` progress-bar-striped${animated ? ' progress-bar-animated' : ''}` : ''}`} style={`width: ${percentage}%`} role="progressbar" aria-valuenow={percentage} aria-valuemin="0" aria-valuemax="100" aria-label={`${percentage}% Complete`}>
-      {showValue ? `${percentage}%` : <span class="visually-hidden">{percentage}% Complete</span>}
+    <div class={`progress-bar${color ? ` bg-${color}` : ''}${striped ? ` progress-bar-striped${animated ? ' progress-bar-animated' : ''}` : ''}`} style={`width: ${percentage}%`} role="progressbar" aria-valuenow={percentage} aria-valuemin="0" aria-valuemax="100" aria-label={barLabel}>
+      {showValue ? `${percentage}%` : <span class="visually-hidden">{barLabel}</span>}
     </div>
   )}
 </div>
