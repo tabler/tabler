@@ -15,6 +15,7 @@
 
 .dropdown-menu {
   --dropdown-item-gap: #{$dropdown-item-gap};
+  --dropdown-item-spacing: #{$dropdown-item-spacing};
   --dropdown-item-icon-size: #{$icon-size};
   --dropdown-item-icon-color: var(--tertiary);
   --dropdown-header-padding-bottom: #{$dropdown-header-padding-bottom};
@@ -93,6 +94,11 @@
   min-width: calc(var(--dropdown-min-width, #{$dropdown-min-width}) - 2 * var(--dropdown-padding-x, 0rem));
   margin: 0;
   line-height: $line-height-base;
+}
+
+.dropdown-item + .dropdown-item,
+li + li > .dropdown-item {
+  margin-top: var(--dropdown-item-spacing);
 }
 
 // A leading icon, control, avatar or flag gets the same gap on the side as above and below.
