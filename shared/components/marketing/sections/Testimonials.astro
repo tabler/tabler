@@ -1,4 +1,5 @@
 ---
+import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import testimonials from '@data/testimonials.json'
 import { people } from '@shared/lib/people'
@@ -50,7 +51,7 @@ const cards = groups.map((group) =>
       {cards.map((group) => <div class="col-md-6 col-lg-4">
         <div class="row g-lg-6">
           {group.map(({ testimonial, person }) => <div class="col-12">
-            <a href="#" class="card bg-surface-secondary">
+            <Card as="a" href="#" class="bg-surface-secondary">
               <CardBody>
                 <div class="row mb-3">
                   <div class="col-auto">
@@ -64,7 +65,7 @@ const cards = groups.map((group) =>
 
                 <p>{testimonial}</p>
               </CardBody>
-            </a>
+            </Card>
           </div>)}
         </div>
       </div>)}

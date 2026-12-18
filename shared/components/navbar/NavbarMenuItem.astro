@@ -1,4 +1,5 @@
 ---
+import Badge from '@ui/Badge.astro'
 // Dropdown menu item, optionally with a nested dropend.
 import type { PreviewMenuEntry } from '@shared/lib/preview-menu'
 import { isExternal } from '@shared/lib/url'
@@ -33,7 +34,7 @@ const itemClasses = ['dropdown-item', hasChildren && 'dropdown-toggle', active &
 
       {item.title}
 
-      {item.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{item.badge}</span>}
+      {item.badge && <Badge text={String(item.badge)} size="sm" color="green" light class="text-uppercase ms-auto" />}
     </a>
 
     <div class="dropdown-menu">
@@ -42,7 +43,7 @@ const itemClasses = ['dropdown-item', hasChildren && 'dropdown-toggle', active &
         return <a href={relative(child.url)} class:list={['dropdown-item', childActive && 'active']} aria-current={childActive ? 'page' : undefined}>
           {child.title}
 
-          {child.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{child.badge}</span>}
+          {child.badge && <Badge text={String(child.badge)} size="sm" color="green" light class="text-uppercase ms-auto" />}
         </a>
       })}
     </div>
@@ -53,7 +54,7 @@ const itemClasses = ['dropdown-item', hasChildren && 'dropdown-toggle', active &
 
     {item.title}
 
-    {item.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{item.badge}</span>}
+    {item.badge && <Badge text={String(item.badge)} size="sm" color="green" light class="text-uppercase ms-auto" />}
   </a>
 )}
 <!-- END NAVBAR ITEM -->

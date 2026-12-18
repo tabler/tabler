@@ -1,4 +1,5 @@
 ---
+import Avatar from '@ui/Avatar.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 // A list of homes next to a map with their prices as markers: picking a home
@@ -9,7 +10,6 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Icon from '@ui/Icon.astro'
-import { staticPath } from '@shared/lib/assets'
 
 const homes = [
   { title: 'Loft in Mitte', price: '$420k', beds: 2, baths: 1, area: 78, photo: 'contemporary-black-and-white-home-decor.jpg', lng: 13.3989, lat: 52.5246 },
@@ -29,7 +29,7 @@ const homes = [
         {homes.map((home, index) => <ListGroupItem as="button" type="button" action active={index === 0}>
           <div class="row g-3 align-items-center">
             <div class="col-auto">
-              <span class="avatar avatar-lg" style={`background-image: url(${staticPath(`photos/${home.photo}`)})`} />
+              <Avatar src={`static/photos/${home.photo}`} size="lg" />
             </div>
             <div class="col">
               <div class="fw-medium">{home.price}</div>

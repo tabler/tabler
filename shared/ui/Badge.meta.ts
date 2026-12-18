@@ -18,4 +18,5 @@ export const badgeMeta = {
   aliases: ['label', 'pill', 'status'],
   replaces: ['.badge'],
   example: '<Badge text="Active" color="success" light class="ms-1" />',
+  allowedClasses: ['text-uppercase'],
 } satisfies ComponentMeta

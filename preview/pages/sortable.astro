@@ -228,12 +228,12 @@ const sections = [
         </CardHeader>
         <CardBody>
           <div class="d-flex flex-wrap gap-3" data-sortable='{"animation":150}'>
-            {gallery.map((person) => <div class="card card-sm cursor-move flex-fill">
+            {gallery.map((person) => <Card size="sm" class="cursor-move flex-fill">
               <CardBody class="text-center">
                 <Avatar person={person} size="lg" class="mb-2" />
                 <div class="text-truncate">{person.first_name}</div>
               </CardBody>
-            </div>)}
+            </Card>)}
           </div>
         </CardBody>
       </Card>
@@ -273,7 +273,7 @@ const sections = [
             {board.map((column) => <div class="col-md-4">
               <h4 class="mb-2">{column.name}</h4>
               <div class="d-flex flex-column gap-2" data-sortable='{"group":"kanban","animation":150,"emptyInsertThreshold":40,"forceFallback":true}'>
-                {column.tasks.map((task) => <div class="card card-sm cursor-move">
+                {column.tasks.map((task) => <Card size="sm" class="cursor-move">
                   <CardBody>
                     <div class="mb-3">{task.name}</div>
                     <div class="d-flex align-items-center justify-content-between">
@@ -284,7 +284,7 @@ const sections = [
                       <Avatar person={personById(task.assigned_to)} size="xs" />
                     </div>
                   </CardBody>
-                </div>)}
+                </Card>)}
               </div>
             </div>)}
           </div>
