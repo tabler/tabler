@@ -95,6 +95,12 @@
   line-height: $line-height-base;
 }
 
+// A leading control, avatar or flag has a visible edge, so it gets the same
+// gap on the side as above and below. An icon has no box and keeps the text padding.
+.dropdown-item:has(> :is(.form-check-input, .avatar, .flag):first-child) {
+  padding-inline-start: var(--dropdown-item-padding-y);
+}
+
 .dropdown-item-icon {
   width: var(--dropdown-item-icon-size) !important;
   height: var(--dropdown-item-icon-size) !important;
