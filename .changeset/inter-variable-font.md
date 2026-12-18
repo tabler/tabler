@@ -4,4 +4,4 @@
 "@tabler/docs": patch
 ---
 
-Added the Inter variable font to `dist/fonts` and made it the default `$font-family-sans-serif`.
+Added `.web-fonts` to turn on the Inter and JetBrains Mono variable fonts from `dist/fonts`.

@@ -133,6 +133,11 @@
       // `font-size`, and a percentage would shrink again at every level.
       --body-font-size: 0.8rem;
     }
+
+    // `.web-fonts` on `<body>` reads the body font again, see fonts/_webfonts.scss.
+    body.web-fonts {
+      --body-font-family: var(--font-#{$name});
+    }
   }
 
   @if $name == 'monospace' {

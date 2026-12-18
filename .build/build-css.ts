@@ -6,7 +6,7 @@
 // --no-prefix skips the --tblr- pass, for a stylesheet that inlines vendor css
 // whose variables are set at runtime (docs/scss/docs.scss).
 //
-// --fonts adds the @font-face rules of the default fonts to tabler.css, see
+// --fonts adds the @font-face rules of the fonts in core/fonts to tabler.css, see
 // core/fonts/inter/inter.css and core/fonts/jetbrains-mono/jetbrains-mono.css.
 //
 // Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--fonts]

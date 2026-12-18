@@ -135,24 +135,32 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
 
 ## Font
 
-The default font is [Inter](https://rsms.me/inter/), a variable font with every weight from 100 to 900. `tabler.css` loads it from `dist/fonts/inter`, next to the `css` folder. Code and `.font-monospace` use [JetBrains Mono](https://www.jetbrains.com/lp/mono/) from `dist/fonts/jetbrains-mono`. If you host the files yourself, copy the `css` and `fonts` folders. Without the font files the page falls back to the system font.
-
-To use other fonts, load them and set `--tblr-font-sans-serif` or `--tblr-font-monospace`. The browser then doesn't download the default ones:
+Tabler uses the system fonts of the device by default, so no font files are downloaded. Add the `.web-fonts` class to `<html>` or `<body>` to use the fonts that ship with Tabler:
 
 ```html
-<style>
-  :root {
-    --tblr-font-sans-serif: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --tblr-font-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-</style>
+<html lang="en" class="web-fonts">
 ```
 
-If you compile Tabler from Sass, the font files aren't included. Import them in your JavaScript entry file:
+- [Inter](https://rsms.me/inter/) sets the text.
+- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) sets code, `.font-monospace` and the monospace theme font.
+
+Both are variable fonts, and `tabler.css` loads them from the `dist/fonts` folder, next to `dist/css`. If you host the files yourself, copy both folders. Without the font files the page falls back to the system fonts.
+
+If you compile Tabler from Sass, the font files aren't included. Import them in your JavaScript entry file and add the class:
 
 ```js
 import '@tabler/core/dist/fonts/inter/inter.css'
 import '@tabler/core/dist/fonts/jetbrains-mono/jetbrains-mono.css'
+```
+
+To use another font, leave the class out, load the font and set `--tblr-font-sans-serif` or `--tblr-font-monospace`:
+
+```html
+<style>
+  :root {
+    --tblr-font-sans-serif: 'Roboto', system-ui, sans-serif;
+  }
+</style>
 ```
 
 ## Customize with Sass

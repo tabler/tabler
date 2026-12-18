@@ -115,7 +115,7 @@ The `@tabler/core` package contains compiled and minified CSS and JavaScript, th
 │   ├── js/        tabler.js and tabler.esm.js, plus the standalone tabler-theme.js
 │   ├── libs/      bundled plugins: ApexCharts, Tom Select, Vanilla Calendar Pro, FullCalendar and others
 │   ├── types/     TypeScript declarations
-│   ├── fonts/     Inter and JetBrains Mono, the default fonts
+│   ├── fonts/     Inter and JetBrains Mono, used with `.web-fonts`
 │   └── img/
 ├── scss/          Sass sources
 └── js/            TypeScript sources

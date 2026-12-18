@@ -107,7 +107,7 @@ The third-party libraries used by the demo pages (ApexCharts, Tom Select, Vanill
 │   ├── js/        tabler.js and tabler.esm.js, plus the standalone tabler-theme.js
 │   ├── libs/      bundled third-party plugins
 │   ├── types/     TypeScript declarations
-│   ├── fonts/     Inter and JetBrains Mono, the default fonts
+│   ├── fonts/     Inter and JetBrains Mono, used with `.web-fonts`
 │   └── img/
 ├── scss/          Sass sources
 ├── js/            TypeScript sources

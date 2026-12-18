@@ -64,7 +64,7 @@ export interface StylesheetOptions {
   // at runtime (docs/scss/docs.scss).
   prefix?: boolean
   // Plain css to put after the compiled entry, e.g. the `@font-face` rules of
-  // the default font, which the scss sources leave out on purpose.
+  // core/fonts, which the scss sources leave out on purpose.
   append?: string
 }
 

@@ -1,7 +1,7 @@
 ---
 title: Upgrade to 1.9
-summary: Move a project from Tabler 1.8 to 1.9. The default fonts are Inter and JetBrains Mono, shadows have a new scale with one color and one strength, the shadow color is solid now, and one Sass variable is deprecated.
-description: Upgrade guide from Tabler 1.8 to 1.9 with the new default fonts, the new shadow scale, the solid shadow color, the deprecated Sass variable, the visual changes to check, and what to change in your CSS and Sass.
+summary: Move a project from Tabler 1.8 to 1.9. Shadows have a new scale with one color and one strength, the shadow color is solid now, and one Sass variable is deprecated.
+description: Upgrade guide from Tabler 1.8 to 1.9 with the new shadow scale, the solid shadow color, the deprecated Sass variable, the visual changes to check, and what to change in your CSS and Sass.
 added-in: '1.9.0'
 order: 1
 related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
@@ -9,7 +9,7 @@ related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
 
 For most projects the upgrade to Tabler 1.9 is a version bump. Every class, custom property, data attribute and JavaScript export from 1.8 is still there, and a page that loads the compiled CSS and JS needs no change to its markup.
 
-Two things can touch your code. The [default fonts](#default-fonts) are Inter and JetBrains Mono now, with font files of their own. And [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. One Sass variable, `$alert-shadow`, is deprecated and stays until 2.0. Then have a look at [Visual changes](#visual-changes).
+One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. One Sass variable, `$alert-shadow`, is deprecated and stays until 2.0. Then have a look at [Visual changes](#visual-changes).
 
 If you're coming from 1.7 or older, do the [1.8 upgrade](/ui/getting-started/upgrade/1-8) first.
 
@@ -20,7 +20,6 @@ If you…|You need to…
 Load the compiled CSS and JS, and write no CSS with `--tblr-shadow-color`|Nothing
 Use `--tblr-shadow-color` in your own CSS|Check it, see [Shadows](#shadows)
 Set `$alert-shadow` in your Sass|Switch to `$toast-box-shadow` before 2.0, see [Sass changes](#sass-changes)
-Host `tabler.css` yourself, or compile the Sass sources|Add the font files, see [Default fonts](#default-fonts)
 Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see [Visual changes](#visual-changes)
 
 ## Update the package
@@ -39,23 +38,6 @@ Or update the CDN links:
   href="https://cdn.jsdelivr.net/npm/@tabler/core@1.9.0/dist/css/tabler.min.css"
 />
 <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.9.0/dist/js/tabler.min.js"></script>
-```
-
-## Default fonts
-
-The default font is now [Inter](https://rsms.me/inter/) instead of the system font of the device. Code, `.font-monospace` and the monospace theme font use [JetBrains Mono](https://www.jetbrains.com/lp/mono/) instead of the system monospaced font. The font files ship in `dist/fonts`, so nothing loads from another server.
-
-- **You load Tabler from a CDN or import the compiled CSS from npm.** There is nothing to do.
-- **You copy `tabler.css` to your own server.** Copy the `dist/fonts` folder too, next to the `css` folder. Without it, the page uses the system fonts as before.
-- **You compile the Sass sources.** They don't include the font files, so the page uses the system fonts as before. To get the new ones, import `@tabler/core/dist/fonts/inter/inter.css` and `@tabler/core/dist/fonts/jetbrains-mono/jetbrains-mono.css`.
-
-To keep the system fonts, set the old stacks:
-
-```css
-:root {
-  --tblr-font-sans-serif: system-ui, -apple-system, BlinkMacSystemFont, 'San Francisco', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  --tblr-font-monospace: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-}
 ```
 
 ## Shadows
@@ -85,7 +67,6 @@ If you set `--tblr-shadow-color` to a transparent color to make shadows lighter,
 
 Nothing here breaks a page, but it looks different:
 
-- **The fonts.** Text is set in Inter and code in JetBrains Mono, so their width can change a little. Code has no ligatures. See [Default fonts](#default-fonts).
 - **Every shadow.** The steps `xs` to `xl` have new values with one to four soft layers, so cards, dropdowns and hover states look a little different.
 - **Dark mode.** Shadows are 2.5 times stronger on a dark surface, also inside a single `data-bs-theme="dark"` block. This includes the inset shadow of an active button and the shadow of a map marker.
 - **Components on another step of the scale:**
@@ -113,8 +94,6 @@ Variable|Use instead
 
 Variable|1.8|1.9
 ---|---|---
-`$font-family-sans-serif`|Starts with `system-ui`|Starts with `'Inter Variable'`
-`$font-family-monospace`|Starts with `ui-monospace`|Starts with `'JetBrains Mono Variable'`
 `$box-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
 `$box-shadow-xs` to `$box-shadow-xl`, `$box-shadow-overlay`|One or two layers|The new scale, see [Shadows](#shadows)
 `$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl)`
@@ -125,6 +104,7 @@ Variable|1.8|1.9
 - Two more steps in the [shadow](/ui/utilities/shadows) scale: `.shadow-md`, the same as `.shadow`, and `.shadow-2xl`, with `--tblr-box-shadow-md` and `--tblr-box-shadow-2xl`.
 - [`.shadow-{color}`](/ui/utilities/shadows#color) to tint a shadow and [`.shadow-opacity-*`](/ui/utilities/shadows#opacity) to make one shadow lighter or stronger.
 - [`.icon-flip-rtl`](/ui/components/icon#directional-icons) to mirror an arrow or a chevron in RTL.
+- [`.web-fonts`](/ui/getting-started/customize#font) on `<html>` or `<body>` to use Inter and JetBrains Mono from `dist/fonts`. Without the class, the page keeps the system fonts.
 - A Shadows page in the demo.
 
 See the [changelog](https://github.com/tabler/tabler/releases) for the full list.
