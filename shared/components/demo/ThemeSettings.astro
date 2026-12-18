@@ -1,5 +1,6 @@
 ---
 // Offcanvas behavior script lives in BaseLayout (after global scripts).
+import FormGroup from '@ui/FormGroup.astro'
 import FormText from '@ui/FormText.astro'
 import Button from '@ui/Button.astro'
 import Illustration from '@ui/Illustration.astro'
@@ -121,10 +122,7 @@ const tileSvg = (key: string, value: string): string => {
 
             <div class="space-y-4">
               {section.settings.map((setting) => (
-                <div role="group" aria-labelledby={`theme-setting-${setting.key}`} data-theme-setting={setting.key}>
-                  <div class="form-label mb-1" id={`theme-setting-${setting.key}`}>
-                    {setting.legend}
-                  </div>
+                <FormGroup as="fieldset" label={setting.legend} labelClass="mb-1" class="" data-theme-setting={setting.key}>
                   <FormText class="mb-3">
                     {setting.hint}
                   </FormText>
@@ -195,7 +193,7 @@ const tileSvg = (key: string, value: string): string => {
                       ))}
                     </div>
                   )}
-                </div>
+                </FormGroup>
               ))}
             </div>
           </section>

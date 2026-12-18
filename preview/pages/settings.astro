@@ -1,4 +1,5 @@
 ---
+import CardFooter from '@ui/CardFooter.astro'
 import { people, personById } from '@shared/lib/people'
 import CardBody from '@ui/CardBody.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
@@ -64,10 +65,10 @@ const person = requireIndex(people, 0)
       <Check switch size="lg" titleOn="You're currently visible" titleOff="You're currently invisible" />
     </div>
   </CardBody>
-  <div class="card-footer bg-transparent mt-auto">
+  <CardFooter class="bg-transparent">
     <ButtonList class="justify-content-end">
       <Button text="Cancel" />
       <Button text="Submit" color="primary" />
     </ButtonList>
-  </div>
+  </CardFooter>
 </SettingsLayout>

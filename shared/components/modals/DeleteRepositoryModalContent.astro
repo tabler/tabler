@@ -1,4 +1,5 @@
 ---
+import FormGroup from '@ui/FormGroup.astro'
 import Avatar from '@ui/Avatar.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Button from '@ui/Button.astro'
@@ -22,9 +23,11 @@ const affected = ['3 environments, including production', '412 build records and
   </ul>
 
   <form id="delete-repository-form" novalidate>
-    <label class="form-label" for="delete-repository-input">Type <code>{repository}</code> to confirm</label>
-    <input type="text" class="form-control font-monospace" id="delete-repository-input" data-repository={repository} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={repository} />
-    <div class="invalid-feedback" id="delete-repository-feedback">The name does not match <code>{repository}</code>.</div>
+    <FormGroup for="delete-repository-input" class="">
+      <Fragment slot="label">Type <code>{repository}</code> to confirm</Fragment>
+      <input type="text" class="form-control font-monospace" id="delete-repository-input" data-repository={repository} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={repository} />
+      <div class="invalid-feedback" id="delete-repository-feedback">The name does not match <code>{repository}</code>.</div>
+    </FormGroup>
   </form>
 
   <ButtonList class="justify-content-end mt-4">

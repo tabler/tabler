@@ -1,4 +1,5 @@
 ---
+import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import { people } from '@shared/lib/people'
 import Card from '@ui/Card.astro'
@@ -28,7 +29,7 @@ const messages = chats as Message[]
             <input type="text" value="" class="form-control" placeholder="Search…" aria-label="Search" />
           </div>
         </CardHeader>
-        <div class="card-body p-0 scrollable flex-fill">
+        <CardBody padding="none" scrollable class="flex-fill">
           <div class="nav flex-column nav-pills">
             {sidebarPeople.map((person, i) => {
               const index = i + 1
@@ -46,10 +47,10 @@ const messages = chats as Message[]
               </a>
             })}
           </div>
-        </div>
+        </CardBody>
       </div>
       <div class="col-12 col-lg-7 col-xl-9 d-flex flex-column">
-        <div class="card-body scrollable"><Chat wide /></div>
+        <CardBody scrollable><Chat wide /></CardBody>
         <CardFooter>
           <div class="input-group input-group-flat">
             <input type="text" class="form-control" autocomplete="off" placeholder="Type message" aria-label="Type message" />

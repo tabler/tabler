@@ -5,11 +5,14 @@ interface Props {
   /** btn-list-center (justify-content: center) */
   center?: boolean
   class?: string
+  /** remaining attributes (id, role, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
 }
 
-const { center, class: className } = Astro.props
+// `slot` places the list in a parent component, such as Map; it is not an attribute to forward
+const { center, class: className, slot: _slot, ...rest } = Astro.props
 ---
 
-<div class:list={['btn-list', center && 'btn-list-center', className]}>
+<div class:list={['btn-list', center && 'btn-list-center', className]} {...rest}>
   <slot />
 </div>
