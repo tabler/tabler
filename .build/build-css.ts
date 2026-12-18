@@ -6,10 +6,10 @@
 // --no-prefix skips the --tblr- pass, for a stylesheet that inlines vendor css
 // whose variables are set at runtime (docs/scss/docs.scss).
 //
-// --inter adds the @font-face rules of the default font to tabler.css, see
-// core/fonts/inter/inter.css.
+// --fonts adds the @font-face rules of the default fonts to tabler.css, see
+// core/fonts/inter/inter.css and core/fonts/jetbrains-mono/jetbrains-mono.css.
 //
-// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--inter]
+// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--fonts]
 // (cwd = the package)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
@@ -22,16 +22,20 @@ const args: string[] = isMainThread ? process.argv.slice(2) : workerData.args
 const flags = args.filter((arg) => arg.startsWith('--'))
 const [scssDir, outDir] = args.filter((arg) => !arg.startsWith('--'))
 if (!scssDir || !outDir) {
-  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--inter]')
+  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--fonts]')
   process.exit(1)
 }
 
-// The font rules of core, with the urls seen from dist/css instead of dist/fonts/inter.
-// The comments stay in the source file.
-function interFontFaces(): string {
-  return readFileSync(join('fonts', 'inter', 'inter.css'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\/\s*/g, '')
-    .replaceAll("url('./", "url('../fonts/inter/")
+// The font rules of core, with the urls seen from dist/css instead of the font's
+// own folder in dist/fonts. The comments stay in the source files.
+function fontFaces(): string {
+  return ['inter', 'jetbrains-mono']
+    .map((font) =>
+      readFileSync(join('fonts', font, `${font}.css`), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\/\s*/g, '')
+        .replaceAll("url('./", `url('../fonts/${font}/`),
+    )
+    .join('\n')
 }
 
 // The whole pipeline for one entry, in memory.
@@ -42,7 +46,7 @@ function build(entry: string): Promise<Stylesheet> {
     minify: flags.includes('--minify'),
     banner: flags.includes('--banner'),
     prefix: !flags.includes('--no-prefix'),
-    append: flags.includes('--inter') && entry === 'tabler.scss' ? interFontFaces() : undefined,
+    append: flags.includes('--fonts') && entry === 'tabler.scss' ? fontFaces() : undefined,
   })
 }
 

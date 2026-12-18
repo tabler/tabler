@@ -134,6 +134,16 @@
       --body-font-size: 0.8rem;
     }
   }
+
+  @if $name == 'monospace' {
+    // No ligatures, like in code (layout/_core.scss).
+    [data-bs-theme-font='#{$name}'] body,
+    [data-theme-font='#{$name}'] body {
+      font-feature-settings:
+        'liga' 0,
+        'calt' 0;
+    }
+  }
 }
 
 // `--tblr-primary-rgb` of older 1.x releases, behind `$enable-deprecated`.

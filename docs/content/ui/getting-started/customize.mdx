@@ -135,14 +135,15 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
 
 ## Font
 
-The default font is [Inter](https://rsms.me/inter/), a variable font with every weight from 100 to 900. `tabler.css` loads it from `dist/fonts/inter`, next to the `css` folder. If you host the files yourself, copy both folders. Without the font files the page falls back to the system font.
+The default font is [Inter](https://rsms.me/inter/), a variable font with every weight from 100 to 900. `tabler.css` loads it from `dist/fonts/inter`, next to the `css` folder. Code and `.font-monospace` use [JetBrains Mono](https://www.jetbrains.com/lp/mono/) from `dist/fonts/jetbrains-mono`. If you host the files yourself, copy the `css` and `fonts` folders. Without the font files the page falls back to the system font.
 
-To use another font, load it and set `--tblr-font-sans-serif`. The browser then doesn't download Inter:
+To use other fonts, load them and set `--tblr-font-sans-serif` or `--tblr-font-monospace`. The browser then doesn't download the default ones:
 
 ```html
 <style>
   :root {
     --tblr-font-sans-serif: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --tblr-font-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 </style>
 ```
@@ -151,6 +152,7 @@ If you compile Tabler from Sass, the font files aren't included. Import them in 
 
 ```js
 import '@tabler/core/dist/fonts/inter/inter.css'
+import '@tabler/core/dist/fonts/jetbrains-mono/jetbrains-mono.css'
 ```
 
 ## Customize with Sass
