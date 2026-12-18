@@ -135,25 +135,26 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
 
 ## Font
 
-Tabler uses the system fonts of the device by default, so no font files are downloaded. Add the `.web-fonts` class to `<html>` or `<body>` to use the fonts that ship with Tabler:
+Tabler uses the system fonts of the device by default, so no font files are downloaded. To use the fonts that ship with Tabler, load `tabler-fonts.css` after `tabler.css`:
 
 ```html
-<html lang="en" class="web-fonts">
+<link rel="stylesheet" href="dist/css/tabler.min.css" />
+<link rel="stylesheet" href="dist/css/tabler-fonts.min.css" />
 ```
 
 - [Inter](https://rsms.me/inter/) sets the text.
 - [JetBrains Mono](https://www.jetbrains.com/lp/mono/) sets code, `.font-monospace` and the monospace theme font.
 
-Both are variable fonts, and `tabler.css` loads them from the `dist/fonts` folder, next to `dist/css`. If you host the files yourself, copy both folders. Without the font files the page falls back to the system fonts.
+Both are variable fonts, and `tabler-fonts.css` loads them from the `dist/fonts` folder, next to `dist/css`. If you host the files yourself, copy both folders. Without the font files the page falls back to the system fonts.
 
-If you compile Tabler from Sass, the font files aren't included. Import them in your JavaScript entry file and add the class:
+With a bundler, import the stylesheet in your JavaScript entry file. This also works when you compile Tabler from Sass:
 
 ```js
-import '@tabler/core/dist/fonts/inter/inter.css'
-import '@tabler/core/dist/fonts/jetbrains-mono/jetbrains-mono.css'
+import '@tabler/core/dist/css/tabler.css'
+import '@tabler/core/dist/css/tabler-fonts.css'
 ```
 
-To use another font, leave the class out, load the font and set `--tblr-font-sans-serif` or `--tblr-font-monospace`:
+To use another font, leave `tabler-fonts.css` out, load the font and set `--tblr-font-sans-serif` or `--tblr-font-monospace`:
 
 ```html
 <style>
@@ -161,6 +162,14 @@ To use another font, leave the class out, load the font and set `--tblr-font-san
     --tblr-font-sans-serif: 'Roboto', system-ui, sans-serif;
   }
 </style>
+```
+
+A framework with its own font loader works the same way. With `next/font`, give the font a CSS variable and point Tabler at it:
+
+```css
+:root {
+  --tblr-font-sans-serif: var(--font-inter), system-ui, sans-serif;
+}
 ```
 
 ## Customize with Sass
