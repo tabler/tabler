@@ -90,7 +90,7 @@ const notifications = [
           <CardTitle>Account menu</CardTitle>
           <CardSubtitle>An avatar toggle with the user's name and email in a <code>dropdown-item-text</code>.</CardSubtitle>
           <div class="dropdown">
-            <button type="button" class="btn btn-ghost-secondary px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+            <button type="button" class="border-0 bg-transparent p-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
               <Avatar person={user} size="sm" />
             </button>
             <div class="dropdown-menu">
@@ -189,11 +189,10 @@ const notifications = [
       <Card>
         <CardBody>
           <CardTitle>Status picker</CardTitle>
-          <CardSubtitle>A badge as the toggle, and the same badges in the menu.</CardSubtitle>
+          <CardSubtitle>The current status as a badge in the toggle, and the same badges in the menu.</CardSubtitle>
           <div class="dropdown">
-            <button type="button" class="btn btn-ghost-secondary px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Change status">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
               <Badge text="In progress" color="blue" light />
-              <Icon name="chevron-down" class="ms-1" />
             </button>
             <div class="dropdown-menu">
               {statuses.map((status) => <button type="button" class:list={['dropdown-item', status.active && 'active']}>
