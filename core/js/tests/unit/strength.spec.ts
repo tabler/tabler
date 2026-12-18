@@ -70,6 +70,18 @@ describe('Strength', () => {
       expect(instance._input).toBe(fixtureEl.querySelector('#remote'))
     })
 
+    it('should bind a password field that a password toggle shows as text', () => {
+      fixtureEl.innerHTML = `
+        <div>
+          <input type="text" id="shown" autocomplete="section-a new-password">
+          <div class="strength" data-bs-strength><span class="strength-segment"></span></div>
+        </div>`
+
+      const instance = new Strength(meter())
+
+      expect(instance._input).toBe(fixtureEl.querySelector('#shown'))
+    })
+
     it('should bind the password field before it, not a confirm field after it', () => {
       fixtureEl.innerHTML = `
         <div>
