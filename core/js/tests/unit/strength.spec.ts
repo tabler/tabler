@@ -82,6 +82,20 @@ describe('Strength', () => {
       expect(instance._input).toBe(fixtureEl.querySelector('#shown'))
     })
 
+    it('should not bind a text field that is not a password field', () => {
+      fixtureEl.innerHTML = `
+        <div>
+          <input type="password" id="pw">
+          <input type="text" autocomplete="username">
+          <input type="text">
+          <div class="strength" data-bs-strength><span class="strength-segment"></span></div>
+        </div>`
+
+      const instance = new Strength(meter())
+
+      expect(instance._input).toBe(fixtureEl.querySelector('#pw'))
+    })
+
     it('should bind the password field before it, not a confirm field after it', () => {
       fixtureEl.innerHTML = `
         <div>
