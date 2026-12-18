@@ -96,14 +96,15 @@
   line-height: $line-height-base;
 }
 
-.dropdown-item + .dropdown-item,
-li + li > .dropdown-item {
+.dropdown-menu .dropdown-item + .dropdown-item,
+.dropdown-menu li + li > .dropdown-item {
   margin-top: var(--dropdown-item-spacing);
 }
 
-// A leading icon, control, avatar or flag gets the same gap on the side as above and below.
+// A leading icon, control, avatar or flag gets the same gap on the side as above and below,
+// so the start padding reads the vertical padding on purpose.
 .dropdown-item:has(> :is(.dropdown-item-icon, .form-check-input, .avatar, .flag):first-child) {
-  padding-inline-start: var(--dropdown-item-padding-y);
+  padding-inline-start: var(--dropdown-item-padding-y, #{$dropdown-item-padding-y});
 }
 
 .dropdown-item-icon {
