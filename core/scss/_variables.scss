@@ -976,9 +976,13 @@ $box-shadow: $box-shadow-md !default;
 $box-shadow-transparent: 0 0 0 0 transparent !default;
 $box-shadow-border: 0 0 0 1px light-dark(color-transparent(var(--shadow-color), 0.1), color-transparent(#fff, 0.12)) !default;
 $box-shadow-overlay: var(--box-shadow-lg), var(--shadow-border) !default;
+// A 1px white ring shown only in dark mode, where a shadow alone does not
+// separate a surface from the page. Add it to borderless surfaces only: on an
+// element with its own border it doubles the edge.
+$box-shadow-ring-dark: 0 0 0 1px light-dark(transparent, color-transparent(#fff, 0.12)) !default;
 $box-shadow-input: var(--box-shadow-xs) !default;
 $box-shadow-card: var(--box-shadow-xs) !default;
-$box-shadow-card-hover: var(--box-shadow-lg) !default;
+$box-shadow-card-hover: var(--box-shadow-md) !default;
 $box-shadow-dropdown: var(--shadow-overlay) !default;
 
 $hover-lift-transform: translateY(-0.25rem) !default;
@@ -1607,8 +1611,8 @@ $modal-content-border-color: transparent !default;
 $modal-content-border-width: var(--border-width) !default;
 $modal-content-border-radius: var(--border-radius-lg) !default;
 $modal-content-inner-border-radius: subtract($modal-content-border-radius, $modal-content-border-width) !default;
-$modal-content-box-shadow-xs: var(--box-shadow-xl) !default;
-$modal-content-box-shadow-sm-up: var(--box-shadow-xl) !default;
+$modal-content-box-shadow-xs: var(--box-shadow-xl), $box-shadow-ring-dark !default;
+$modal-content-box-shadow-sm-up: var(--box-shadow-xl), $box-shadow-ring-dark !default;
 
 $modal-backdrop-bg: $backdrop-bg !default;
 $modal-backdrop-opacity: $backdrop-opacity !default;
@@ -1963,7 +1967,7 @@ $text-shimmer-loader-opacity: 0.25 !default;
 $mockup-browser-bg: var(--bg-surface) !default;
 $mockup-browser-border-color: var(--border-light-color) !default;
 $mockup-browser-border-radius: var(--border-radius-lg) !default;
-$mockup-browser-box-shadow: var(--shadow-lg) !default;
+$mockup-browser-box-shadow: var(--shadow-lg), $box-shadow-ring-dark !default;
 $mockup-browser-toolbar-min-height: 2rem !default;
 $mockup-browser-toolbar-padding-y: 0.5rem !default;
 $mockup-browser-toolbar-padding-x: 12.5% !default;
