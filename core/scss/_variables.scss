@@ -857,6 +857,11 @@ $caret-width: 0.4em !default;
 $caret-border-width: 1.5px !default;
 $caret-vertical-align: $caret-width * 0.75 !default;
 $caret-spacing: 0.5em !default;
+$caret-transition: transform 0.2s ease-in-out !default;
+// The `chevron-down` icon from Tabler Icons, in a square viewBox centred on the
+// chevron, so turning it for the other directions keeps it in place. The
+// stroke follows `$caret-border-width`: 3 units draw about 1.5px at the default size.
+$caret-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{math.div($caret-border-width, 1.5px) * 3}' d='M6 9l6 6l6 -6'/></svg>") !default;
 
 // Sizing
 $page-padding: var(--spacer-3) !default;
@@ -1510,7 +1515,8 @@ $dropdown-border-radius: var(--border-radius-lg) !default;
 $dropdown-border-width: var(--border-width) !default;
 $dropdown-inner-border-radius: calc(#{$dropdown-border-radius} - #{$dropdown-border-width}) !default; // stylelint-disable-line function-disallowed-list
 $dropdown-divider-bg: $dropdown-border-color !default;
-$dropdown-divider-margin-y: var(--spacer-2) !default;
+// The same gap as around the items, so the line sits evenly inside the menu.
+$dropdown-divider-margin-y: $dropdown-padding-y !default;
 $dropdown-box-shadow: var(--shadow-dropdown) !default;
 
 $dropdown-link-color: inherit !default;
@@ -1522,7 +1528,10 @@ $dropdown-link-disabled-color: var(--tertiary-color) !default;
 
 $dropdown-item-padding-y: 0.5rem !default;
 $dropdown-item-padding-x: 0.75rem !default;
-$dropdown-item-border-radius: var(--border-radius-sm) !default;
+// A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
+$dropdown-item-spacing: 2px !default;
+// The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
+$dropdown-item-border-radius: calc(var(--dropdown-border-radius) - var(--dropdown-padding-x)) !default; // stylelint-disable-line function-disallowed-list
 
 $dropdown-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 $dropdown-header-padding-x: $dropdown-item-padding-x !default;
