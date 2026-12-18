@@ -19,11 +19,39 @@ import Select from '@ui/Select.astro'
 import countries from '@data/countries.json'
 import { dietary, dinner, event, formatMoney, hotel, MAX_DINNER_GUESTS, promoCodes, shirtSizes, summarize, tickets, tracks, VAT_RATE, workshops } from '@shared/lib/event-registration'
 import { formatShortDate } from '@shared/lib/date-format'
+import { tablerJsPath } from '@shared/lib/assets'
 
 const NOTES_LIMIT = 300
 const defaultTicket = tickets[0]
 const initial = summarize({ ticketId: defaultTicket?.id ?? '', workshopIds: [], dinner: false, guests: 0, checkIn: '', checkOut: '', promo: '' })
 const dayLabel = (day: string) => formatShortDate(new Date(day))
+const stayScript = `
+  import { Datepicker } from '${tablerJsPath()}'
+
+  const defaults = ${JSON.stringify([hotel.window_start, hotel.window_end])}
+  const hotelSwitch = document.getElementById('reg-hotel')
+  const form = document.getElementById('reg-form')
+  const input = document.getElementById('datepicker-reg-stay')
+  const state = (window.tabler_reg_stay ??= { dates: [] })
+  let last = defaults
+
+  if (hotelSwitch && form && input) {
+    const picker = Datepicker.getOrCreateInstance(input)
+
+    hotelSwitch.addEventListener('change', () => {
+      if (hotelSwitch.checked) {
+        picker.setSelectedDates(last)
+        state.dates = [...last]
+      } else {
+        const picked = picker.getSelectedDates()
+        if (picked.length) last = picked
+        picker.setSelectedDates([])
+        state.dates = []
+      }
+      form.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
+`
 const eventDates = `${dayLabel(event.start)} – ${dayLabel(event.end)} 2027`
 ---
 
@@ -196,7 +224,7 @@ const eventDates = `${dayLabel(event.start)} – ${dayLabel(event.end)} 2027`
               <CardBody>
                 <div class="row">
                   <FormGroup label="Check-in and check-out" for="datepicker-reg-stay" class="col-md-6 mb-3">
-                    <Datepicker layout="icon" id="reg-stay" selectionMode="multiple-ranged" placeholder="Select your stay" dateMin={hotel.window_start} dateMax={hotel.window_end} selectedDates={[hotel.window_start, hotel.window_end]} firstWeekday={1} />
+                    <Datepicker layout="icon" id="reg-stay" selectionMode="multiple-ranged" placeholder="Select your stay" dateMin={hotel.window_start} dateMax={hotel.window_end} firstWeekday={1} />
                   </FormGroup>
                   <div class="col-md-6 mb-3 d-flex align-items-end">
                     <div class="text-secondary" id="reg-hotel-note" aria-live="polite">Turn on accommodation to pick your dates.</div>
@@ -260,7 +288,7 @@ const eventDates = `${dayLabel(event.start)} – ${dayLabel(event.end)} 2027`
     <script is:inline define:vars={{ tickets, workshops, dinnerPrice: dinner.price, hotelRate: hotel.rate, hotelStart: hotel.window_start, hotelEnd: hotel.window_end, promoCodes, vatRate: VAT_RATE, maxGuests: MAX_DINNER_GUESTS, notesLimit: NOTES_LIMIT }}>
       ;(function () {
         var form = document.getElementById('reg-form')
-        var stay = { dates: [hotelStart, hotelEnd] }
+        var stay = (window.tabler_reg_stay = { dates: [] })
         var saved = { workshops: null, dinner: null }
         var appliedPromo = ''
 
@@ -367,7 +395,8 @@ const eventDates = `${dayLabel(event.start)} – ${dayLabel(event.end)} 2027`
           var hotelOn = $('reg-hotel').checked
           var stayInput = $('datepicker-reg-stay')
           stayInput.disabled = !hotelOn
-          $('reg-hotel-note').textContent = hotelOn ? (nights() ? nights() + (nights() === 1 ? ' night' : ' nights') + ' · ' + money(nights() * hotelRate) : 'Pick a check-in and a later check-out date.') : 'Turn on accommodation to pick your dates.'
+          var suggested = stay.dates[0] === hotelStart && stay.dates[stay.dates.length - 1] === hotelEnd
+          $('reg-hotel-note').textContent = hotelOn ? (nights() ? nights() + (nights() === 1 ? ' night' : ' nights') + ' · ' + money(nights() * hotelRate) + (suggested ? ' · Suggested dates, change them if needed.' : '') : 'Pick a check-in and a later check-out date.') : 'Turn on accommodation to pick your dates.'
         }
 
         function updateSummary() {
@@ -534,5 +563,5 @@ const eventDates = `${dayLabel(event.start)} – ${dayLabel(event.end)} 2027`
         updateSummary()
       })()
     </script>
-  </CaptureScript>
+    <script is:inline type="module" set:html={stayScript} /></CaptureScript>
 </DefaultLayout>
