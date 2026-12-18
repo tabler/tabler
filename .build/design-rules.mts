@@ -167,6 +167,8 @@ interface Attribute {
 interface Element {
   name: string
   offset: number
+  /** where the opening tag ends */
+  end: number
   attributes: Attribute[]
   /** the text between the tags when there is nothing else */
   text: string | undefined
@@ -227,6 +229,7 @@ function readElement(node: Node): Element | null {
   return {
     name: name.name as string,
     offset: opening.range[0],
+    end: opening.range[1],
     attributes: (opening.attributes as Node[]).flatMap((attribute) => {
       if (!isNode(attribute.name)) return []
       const strings = stringsOf(attribute.value)
@@ -300,6 +303,9 @@ const VIEW_CLASSES = ['card', 'modal', 'offcanvas', 'tab-pane']
 
 const COLOR = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgb|hsl|oklch)a?\([^)]*\)/gi
 
+// {/* design-rules-allow too-many: why this element may break the rule */}
+const EXCEPTION = /\{\/\*\s*design-rules-allow\b([\s\S]*?)\*\/\}\s*/g
+
 /** The reason and the fix the metadata gives for a class, when one of its cases names the class. */
 function adviceFor(meta: ComponentMeta, name: string): string | undefined {
   const entry = meta.whenNotToUse.find(({ when }) =>
@@ -314,9 +320,23 @@ function adviceFor(meta: ComponentMeta, name: string): string | undefined {
 export function checkSource(file: string, code: string, system: DesignSystem): Finding[] {
   const findings: Finding[] = []
   const lineAt = (offset: number) => code.slice(0, offset).split('\n').length
-  const report = (offset: number, rule: string, text: string, message: string) => findings.push({ file, line: lineAt(offset), rule, text, message })
-
   const { elements, imports } = readPage(file, code)
+
+  // An exception covers one rule on the element right after the comment
+  const exceptions = [...code.matchAll(EXCEPTION)].map((match) => {
+    const [comment, content = ''] = match
+    // Without the colon there is no reason, and the comment is reported below
+    const [rule = '', ...rest] = content.split(':')
+    const reason = rest.join(':').trim()
+    return { offset: match.index, rule: rule.trim(), reason, element: elements.find(({ offset }) => offset === match.index + comment.length), used: false }
+  })
+  const exceptionFor = (offset: number, rule: string) => exceptions.find((item) => item.rule === rule && item.reason && item.element && offset >= item.element.offset && offset < item.element.end)
+  const report = (offset: number, rule: string, text: string, message: string) => {
+    const exception = exceptionFor(offset, rule)
+    if (exception) exception.used = true
+    else findings.push({ file, line: lineAt(offset), rule, text, message })
+  }
+
   const owners = new Map([...system.components].flatMap(([path, meta]) => (meta.replaces ?? []).map((selector) => [selector.slice(1), { path, meta }] as const)))
   const perView = new Map<string, { meta: ComponentMeta; offsets: number[] }>()
   const isView = ({ name, attributes }: Element) => {
@@ -400,7 +420,11 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
 
   for (const { meta, offsets } of perView.values()) {
     const { prop, value, max } = meta.limits?.maxPerView ?? { prop: '', value: '', max: Infinity }
-    for (const offset of offsets.slice(max)) {
+    if (offsets.length <= max) continue
+    // An allowed one does not count, wherever it stands in the view
+    const allowed = offsets.filter((offset) => exceptionFor(offset, 'too-many'))
+    const counted = offsets.filter((offset) => !allowed.includes(offset))
+    for (const offset of [...allowed, ...counted.slice(max)]) {
       report(offset, 'too-many', `${meta.component} ${prop}=${value}`, `${offsets.length} <${meta.component} ${prop}="${value}"> in one view (a card, a dialog, a side panel, a tab, or the file outside them). Keep ${max}, the one for the main action.`)
     }
   }
@@ -411,6 +435,11 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
     const role = system.deprecated[token]
     if (role) report(match.index, 'deprecated-token', `--tblr-${token}`, `\`--tblr-${token}\` is an old token. Use \`--tblr-${role}\`.`)
     else report(match.index, 'unknown-token', `--tblr-${token}`, `\`--tblr-${token}\` is not in DESIGN.md. Choose a token from there by its job.`)
+  }
+
+  for (const { offset, rule, reason, used } of exceptions) {
+    if (!rule || !reason) report(offset, 'exception', rule, 'An exception names the rule and the reason: {/* design-rules-allow <rule>: <reason> */}.')
+    else if (!used) report(offset, 'exception', rule, `Nothing after this comment breaks the rule ${rule}. Delete the comment, or move it right above the element it is for.`)
   }
 
   return findings.sort((a, b) => a.line - b.line)

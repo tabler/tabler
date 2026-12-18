@@ -293,6 +293,15 @@ Brand logos keep the colors of the brand, so raw colors are not checked in:
 
 - `shared/components/marketing/brands`
 
+One element can be excused from one rule, with a comment right above it that names the rule and the reason:
+
+```astro
+{/* design-rules-allow too-many: refusing cookies has to be as easy as accepting them */}
+<Button text="Essential Cookies Only" color="primary" />
+```
+
+It is for a case where the rule is wrong, not for a fix that takes longer. A maintainer approves each one. The check fails on a comment without a reason, and on one that no longer excuses anything.
+
 ## Deprecated names
 
 `muted` is the old name of `secondary`. The classes, `--tblr-muted` and `$muted` still work until 2.0. Do not use them in new code.
