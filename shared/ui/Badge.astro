@@ -5,6 +5,7 @@ import Icon from './Icon.astro'
 type BadgeSize = 'sm' | 'lg'
 
 interface Props {
+  /** the label; the default slot is used instead when `text` is not set, for content it cannot hold, such as a filled icon */
   text?: string
   color?: string
   size?: BadgeSize | undefined
@@ -32,7 +33,6 @@ const { text, color, size, light, variant, pill, notification, blink, class: cla
 
 const outline = variant === 'outline'
 const Element = href ? 'a' : 'span'
-// The default slot holds content that `text` cannot, such as a filled icon
 
 const classes = ['badge', outline && 'badge-outline', size && `badge-${size}`, color && (outline ? `text-${color}` : light ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`), pill && 'badge-pill', notification && 'badge-notification', blink && 'badge-blink', className]
 ---
