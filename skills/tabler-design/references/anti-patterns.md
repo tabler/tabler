@@ -6,7 +6,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 
 | Look for | Why it is wrong | Write instead |
 | --- | --- | --- |
-| `me-*` or `ms-*` on a `.btn`, `.badge`, `.tag` or `.avatar` that has siblings | the margin stays when the item wraps or is last | wrap the group in `.btn-list`, `.badge-list`, `.tag-list` or `.avatar-list` |
+| `me-*` or `ms-*` on a `.btn`, `.badge`, `.chip` or `.avatar` that has siblings | the margin stays when the item wraps or is last | wrap the group in `.btn-list`, `.badge-list`, `.chip-list` or `.avatar-list` |
 | `mb-*` on a `.card` | cards get their distance from the grid | `.row.row-cards` with one card per column |
 | `g-*` or `gy-*` together with `row-cards` | two classes fight over the same gutter | `row-cards` alone |
 | `p-*` on `.card-body`, `.card-header`, `.modal-body`, `.list-group-item` | the component already has its padding | remove it; pick `card-sm`, `card-md` or `card-lg` for a different card padding |
@@ -207,7 +207,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | an icon inside a status badge | the colour and the text already say it | the text alone |
 | `badge-pill`, `badge-outline`, `badge-sm` or `badge-lg` in an app page | a second badge style on one page | the default badge |
 | `<a class="badge">` that filters the list | a label that acts like a button | a filter above the table |
-| a `tag` without a `btn-close` as a read-only label | a tag promises it can be removed | `badge` |
+| a `span.chip` without a `chip-dismiss` as a read-only label | a chip promises it can be removed | `badge` |
 | four or five badges in a table cell | the row wraps and grows | two badges and "+3" in `text-secondary` |
 | "4 new" or "(12)" beside a tab or a title | a sentence inside a counter | the number alone in `badge bg-secondary-lt ms-2` |
 | a `ribbon` on a card of an app page | decoration from a pricing table | `badge bg-primary-lt ms-2` beside the title |
@@ -293,14 +293,19 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | "Home" or the current page in a breadcrumb | repeats the navigation and the title | only the parents, at most three |
 | `breadcrumb-arrows`, `breadcrumb-dots` | a second divider style | the default "/" |
 | a breadcrumb in the link colour | competes with the title and the primary button | `breadcrumb-muted` |
-| a text field with a hand-made `tag-list` for values from a list | a second multi-select | a combobox with `multiple` |
-| tags with `tag-check` for quick filters | a tag promises it can be removed, not toggled | `form-selectgroup-pills` |
-| active filters as bare values ("Paid") with no way to clear them | the reader cannot tell which filter a value belongs to | "Status: Paid" tags and "Clear all" |
-| colour dots, icons or a `tag-badge` in a tag | decoration that says nothing | text; an avatar for a person, a flag for a country |
+| `.tag`, `.tag-list` or any `.tag-*` class | deprecated aliases that go away with `$enable-deprecated: false` | `.chip`, `.chip-list` and the `.chip-*` parts |
+| a text field with a hand-made `chip-list` for values from a list | a second multi-select | a combobox with `multiple` |
+| chips with `chip-check` for a form value | a second checkbox style in a form | `form-selectgroup-pills` |
+| several `.active` chips in a row of quick filters, or no "All" | the row stops reading as one choice | one `.active` chip with `aria-pressed`, "All" first; combined filters in the filter offcanvas |
+| active filters as bare values ("Paid") with no way to clear them | the reader cannot tell which filter a value belongs to | "Status: Paid" chips and "Clear all" |
+| colour dots, a `chip-icon`, a `chip-badge` or a `chip-payment` in a chip | decoration that says nothing | text; a `chip-img` for a person, a `chip-flag` for a country |
 | `data-bs-tags-overflow="wrap"` in a toolbar | the field grows with every value | the default `count` |
-| tags inside a text field | a custom control with no keyboard model | a field, an "Add" button and a `tag-list` under it |
-| draggable tags (`cursor-move`) | a tag is not a list item | a `list-group` with a handle |
-| a whole tag as a link or a button | one click target for two meanings | `span.tag` with a `btn-close` |
+| chips inside a text field | a custom control with no keyboard model | a field, an "Add" button and a `chip-list` under it |
+| draggable chips (`cursor-move`) | a chip is not a list item | a `list-group` with a handle |
+| a chip with a dismiss button that is also a link or a button | one click target for two meanings | `span.chip` with a `chip-dismiss` |
+| a `button.chip` for an action ("Add filter") | an action that looks like a value | `btn btn-sm` |
+| a `.disabled` chip, or a `chip-dismiss` that does nothing | a control that promises an action it cannot do | a chip without a dismiss button |
+| `btn-close` inside a chip | the old tag markup, without the dismiss plugin and its focus handling | `button.chip-dismiss` with `data-bs-dismiss="chip"` |
 | a standalone error page for a 404 or a 403 inside a signed-in app | the user loses the navigation and the way back | the frame of the app with an `.empty` in the `.page-body` |
 | the same "Oops… You just found an error page" title on every error | the title says nothing about what happened | a title that names the error: "Page not found", "Something went wrong" |
 | "Take me home" with an arrow on every error page | the arrow means "back", and on maintenance the button leads to the same page | "Go to" the start page for 404 and 403, "Try again" for 500 and 503, no button for maintenance |

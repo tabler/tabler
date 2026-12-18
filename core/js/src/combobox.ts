@@ -143,6 +143,8 @@ const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
 
+const DISMISS_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>'
+
 const getItemAttribute = (item: HTMLElement, name: string): string | null => Manipulator.getAttribute(item, name)
 
 const getItemValue = (item: HTMLElement): string | undefined => getItemAttribute(item, 'value') ?? undefined
@@ -1094,7 +1096,7 @@ class Combobox extends BaseComponent {
     }
 
     if (this._config.clearable) {
-      this._clear = this._createCloseButton(CLASS_NAME_CLEAR, this._config.clearLabel)
+      this._clear = this._createCloseButton(`btn-close ${CLASS_NAME_CLEAR}`, this._config.clearLabel)
       toggle.classList.add(CLASS_NAME_CLEARABLE)
       actions.append(this._clear)
     }
@@ -1428,8 +1430,8 @@ class Combobox extends BaseComponent {
     return nodes
   }
 
-  _createCloseButton(className: string, label: string): HTMLElement {
-    return Object.assign(document.createElement('button'), { type: 'button', className: `btn-close ${className}`, title: label, ariaLabel: label })
+  _createCloseButton(className: string, label: string, innerHTML = ''): HTMLElement {
+    return Object.assign(document.createElement('button'), { type: 'button', className, title: label, ariaLabel: label, innerHTML })
   }
 
   _updateToggleText(): void {
@@ -1514,7 +1516,7 @@ class Combobox extends BaseComponent {
       return
     }
 
-    const more = Object.assign(document.createElement('span'), { className: `tag ${CLASS_NAME_TAG_MORE}` })
+    const more = Object.assign(document.createElement('span'), { className: `chip ${CLASS_NAME_TAG_MORE}` })
     container.append(more)
 
     let hidden = 0
@@ -1528,7 +1530,7 @@ class Combobox extends BaseComponent {
   }
 
   _createTag(item: HTMLElement): HTMLElement {
-    const tag = Object.assign(document.createElement('span'), { className: 'tag combobox-tag' })
+    const tag = Object.assign(document.createElement('span'), { className: 'chip combobox-tag' })
 
     tag.append(...(this._render('tag', item) ?? this._labelNodes(item)))
     this._itemByTag.set(tag, item)
@@ -1540,7 +1542,7 @@ class Combobox extends BaseComponent {
     }
 
     if (this._config.clearable) {
-      const remove = this._createCloseButton(CLASS_NAME_TAG_REMOVE, `${this._config.removeLabel} ${this._getItemLabel(item)}`)
+      const remove = this._createCloseButton(`chip-dismiss ${CLASS_NAME_TAG_REMOVE}`, `${this._config.removeLabel} ${this._getItemLabel(item)}`, DISMISS_ICON)
 
       this._itemByRemove.set(remove, item)
       tag.append(remove)

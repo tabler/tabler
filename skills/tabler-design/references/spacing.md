@@ -45,7 +45,7 @@ Correct:
 | --- | --- | --- |
 | Buttons | `.btn-list` | 8px |
 | Badges | `.badge-list` | 8px |
-| Tags | `.tag-list` | 8px |
+| Chips | `.chip-list` | 8px |
 | Avatars | `.avatar-list`, plus `.avatar-list-stacked` to overlap them | 8px |
 | Cards | `.row.row-cards` | 16px |
 | Columns of fields | `.row.g-3` | 16px |

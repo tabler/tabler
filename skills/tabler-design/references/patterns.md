@@ -181,12 +181,13 @@ How many options there are, and whether they need a description, decides the con
 
 ## Tabs and segmented controls
 
-Four controls let the user pick one of a few things. Choose by what the choice changes:
+These controls let the user pick one of a few things. Choose by what the choice changes:
 
 | The choice changes | Control |
 | --- | --- |
 | The content: profile, activity, files | `nav nav-tabs card-header-tabs` in the `.card-header` |
 | How the same data is shown: day, week, month; chart or table | `nav nav-segmented nav-sm` in `.card-actions`, next to the card title |
+| Which part of the same data is shown: all, open, mine | quick-filter chips in the `.card-header`, right after the title (see Chips) |
 | A value of a form | `form-selectgroup` |
 
 `btn-group` is never a control for a choice.
@@ -664,42 +665,72 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - No icon in a badge.
 - A badge always has the default size and shape: no `badge-sm`, `badge-lg`, `badge-pill`, `badge-outline` or `badge-blink`.
 - A badge is a `<span>` and is never a link. Filtering belongs to the controls above the table.
-- A badge is read-only. A `tag` is a value the user added and can remove (an active filter, a label), always with its `btn-close` (see Tags).
+- A badge is read-only. A `chip` is a value the user added and can remove (an active filter, a label), always with its `chip-dismiss` (see Chips).
 - A table cell shows at most two badges in a `.badge-list`; the rest is a "+3" in `text-secondary`.
 - A count beside a tab or a title is the number alone in a `badge bg-secondary-lt ms-2`. `bg-primary-lt` is for new or unread items. No word in the badge ("4 new") and no number in brackets.
 - A count of notifications or unread items stops at "99+". A count of records shows the whole number.
 - "New" or "Popular" is a `badge bg-primary-lt ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
 - An empty badge has two uses: unread notifications on a navbar icon, and presence on an avatar, as `<span class="badge bg-success"></span>` inside the `.avatar` (online, away). Nothing else.
 
-## Tags
+## Chips
 
-- A tag is a value the user can remove in place: an active filter, an applied code, a label on a record. Anything read-only is a `badge`.
-- Picking several values from a list is a combobox with `multiple`; it draws the tags itself. Do not build a text field with a hand-made `tag-list` for values from a list.
+- A chip with a dismiss button is a value the user can remove in place: an active filter, an applied code, a label on a record. Anything read-only is a `badge`.
+- Picking several values from a list is a combobox with `multiple`; it draws the chips itself. Do not build a text field with a hand-made `chip-list` for values from a list.
 - The combobox keeps the default `data-bs-tags-overflow="count"`, which shows "+3" and keeps the field one line high. Use `wrap` only in a form where every chosen value has to be visible and there are only a few.
-- A value the user types (keywords, custom labels) is a field and an "Add" button in a `.row.g-2`, with the added values in a `tag-list mt-2` under it. No tags inside the text field.
-- A tag is text only. An avatar is allowed for a person and a flag for a country (`tag-avatar`, `tag-flag`). No colour dots, no icons, no `tag-badge`.
-- A filter that is switched on and off is not a tag: it is a `form-selectgroup form-selectgroup-pills`, with checkboxes when several can be on and radios when only one can. No `tag-check`.
-- Active filters above a table are a row under the card header: a `tag-list` of "Name: value" tags ("Status: Paid") and a `btn btn-link btn-sm` "Clear all" at the end. The row is not there when no filter is active.
-- A tag is never dragged. Items whose order changes are a `list-group` with a handle.
-- The markup is a `span.tag` in a `div.tag-list`: the text, then a `button.btn-close` with `aria-label="Remove {value}"`. A click removes the value at once, without a confirmation. The whole tag is never a link or a button.
+- A value the user types (keywords, custom labels) is a field and an "Add" button in a `.row.g-2`, with the added values in a `chip-list mt-2` under it. No chips inside the text field.
+- A chip is text only. An image is allowed for a person and a flag for a country (`chip-img`, `chip-flag`). No colour dots, no `chip-icon`, no `chip-badge`, no `chip-payment`.
+- Active filters above a table are a row under the card header: a `chip-list` of "Name: value" chips ("Status: Paid") and a `btn btn-link btn-sm` "Clear all" at the end. The row is not there when no filter is active.
+- A chip is never dragged. Items whose order changes are a `list-group` with a handle.
+- The markup is a `span.chip` in a `div.chip-list`: the text, then a `button.chip-dismiss` with `data-bs-dismiss="chip"`, an inline "x" icon and `aria-label="Remove {value}"`. A click removes the chip at once, without a confirmation, and moves the focus to the next one; the page updates its state on the `closed.bs.chip` event.
+- A value the user cannot remove has no dismiss button. No `.disabled` chip.
+- A chip with a dismiss button is never a link or a button.
+- `.tag`, `.tag-*` and `.tag-list` are deprecated aliases of the chip classes. Never write them.
 
 ```html
 <div class="card-body border-bottom py-2">
   <div class="d-flex flex-wrap align-items-center gap-2">
-    <div class="tag-list">
-      <span class="tag">
+    <div class="chip-list">
+      <span class="chip">
         Status: Paid
-        <button type="button" class="btn-close" aria-label="Remove Status: Paid"></button>
+        <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Status: Paid">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
+        </button>
       </span>
-      <span class="tag">
+      <span class="chip">
         Customer: Skyline Retail
-        <button type="button" class="btn-close" aria-label="Remove Customer: Skyline Retail"></button>
+        <button type="button" class="chip-dismiss" data-bs-dismiss="chip" aria-label="Remove Customer: Skyline Retail">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
+        </button>
       </span>
     </div>
     <button type="button" class="btn btn-link btn-sm">Clear all</button>
   </div>
 </div>
 ```
+
+Quick filters:
+
+- A row of quick filters narrows a list or a table to a part of the same data ("All", "Open", "Closed", "Mine"). It is a `chip-list` of `button.chip` in the `.card-header`, right after the title. The `.card-actions` stay for a `nav-segmented` and buttons.
+- Exactly one chip is on, marked with `.active` and `aria-pressed="true"`; the others have `aria-pressed="false"`. The first chip is "All".
+- Filters that combine with each other belong in the filter offcanvas, and their values show in the row of active filters.
+- A value of a form is never a chip: it is a `form-selectgroup form-selectgroup-pills`, with checkboxes when several can be on and radios when only one can. No `chip-check`.
+
+```html
+<div class="card-header">
+  <h3 class="card-title">Tickets</h3>
+  <div class="chip-list ms-3">
+    <button type="button" class="chip active" aria-pressed="true">All</button>
+    <button type="button" class="chip" aria-pressed="false">Open</button>
+    <button type="button" class="chip" aria-pressed="false">Closed</button>
+    <button type="button" class="chip" aria-pressed="false">Mine</button>
+  </div>
+</div>
+```
+
+Link chips:
+
+- An `a.chip` is only a keyword that opens a list filtered by it, such as the topics of an article. It has no dismiss button.
+- An action is a `btn`, not a chip: "Add filter" is a `btn btn-sm`.
 
 ## Tooltips and popovers
 
