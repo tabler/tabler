@@ -4,4 +4,4 @@
 "@tabler/docs": minor
 ---
 
-Updated `.tag` to be a deprecated alias of `.chip`: tags now look like chips, and the Combobox renders `.chip` for its picks.
+Updated `.tag` to a deprecated alias of `.chip`, now a taller pill with no shadow that `$enable-deprecated: false` removes.
