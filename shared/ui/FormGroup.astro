@@ -24,7 +24,7 @@ interface Props extends PolymorphicProps {
   /** id of the label, for a control that points at it with aria-labelledby instead of `for` */
   labelId?: string
   /** extra classes on the label (e.g. visually-hidden) */
-  labelClass?: string
+  labelClass?: string | undefined
   /** wrapper classes; replaces the default mb-3 */
   class?: string
   /** marks the group invalid — pair with aria-invalid and .is-invalid on the control */
@@ -33,43 +33,69 @@ interface Props extends PolymorphicProps {
   error?: string
   /** nest the control in the label when `for` is omitted (default true) */
   associate?: boolean
+  /** label in a .col-3 column next to the control (.row); pass pt-0 in labelClass for a group of checks */
+  horizontal?: boolean
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
 }
 
-const { as: Element = 'div', label, required, description, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true }: Props = Astro.props
+// Slots: `label` holds a label with markup (it replaces the `label` prop); `labelEnd` holds a link
+// shown next to the label but outside it, so it stays out of the control's name.
+
+const { as: Element = 'div', label, required, description, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, horizontal = false, slot: _slot, ...rest }: Props = Astro.props
 
 // Hint/error ids exist only when the caller provides `for` — an auto-derived
 // id is unreferenceable by the slotted control anyway, and label-based slugs
 // collide between same-label groups on one page.
 const hintId = hint && htmlFor ? `${htmlFor}-hint` : undefined
 const errorId = error && htmlFor ? `${htmlFor}-error` : undefined
-const wrapLabel = Boolean(label && !htmlFor && !labelId && associate && Element !== 'fieldset')
+const hasLabel = Boolean(label || Astro.slots.has('label'))
+const hasLabelEnd = Astro.slots.has('labelEnd')
+// The control is not nested in the label when the label has its own column (`horizontal`) or a link
+// beside it (`labelEnd`): give the control an id and pass `for` to keep the two associated.
+const wrapLabel = Boolean(hasLabel && !htmlFor && !labelId && associate && Element !== 'fieldset' && !horizontal && !hasLabelEnd)
 const Label = Element === 'fieldset' ? 'legend' : 'div'
+// With `labelEnd` the label and the link share a row; in a horizontal group that row is the .col-3.
+// A <legend> must stay the first child of its fieldset, so there the link follows it instead.
+const LabelRow = hasLabelEnd && Element !== 'fieldset' ? 'div' : Fragment
+const labelRowAttrs = LabelRow === 'div' ? { class: horizontal ? 'col-3 d-flex' : 'd-flex' } : {}
+const labelBase = horizontal ? (LabelRow === 'div' ? 'col-form-label' : 'col-3 col-form-label') : 'form-label'
+const Control = horizontal ? 'div' : Fragment
+const controlAttrs = horizontal ? { class: 'col' } : {}
 ---
 
-<Element class:list={[className, invalid && 'has-validation']}>
-  {label && htmlFor && <label class:list={['form-label', required && 'required', labelClass]} for={htmlFor} id={labelId}>
-    {label}
-    {required && <span class="visually-hidden"> (required)</span>}
-    {description && <span class="form-label-description">{description}</span>}
-  </label>}
-  {label && !htmlFor && !wrapLabel && <Label class:list={['form-label', required && 'required', labelClass]} id={labelId}>
-    {label}
-    {description && <span class="form-label-description">{description}</span>}
-  </Label>}
-  {wrapLabel ? (
-    <label class="d-block">
-      <span class:list={['form-label', required && 'required', labelClass]}>
-        {label}
-        {required && <span class="visually-hidden"> (required)</span>}
-        {description && <span class="form-label-description">{description}</span>}
-      </span>
+<Element class:list={[className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
+  {hasLabel && htmlFor && <LabelRow {...labelRowAttrs}
+    ><label class:list={[labelBase, required && 'required', labelClass]} for={htmlFor} id={labelId}>
+      <slot name="label">{label}</slot>
+      {required && <span class="visually-hidden"> (required)</span>}
+      {description && <span class="form-label-description">{description}</span>}
+    </label
+    ><slot name="labelEnd"
+  /></LabelRow>}
+  {hasLabel && !htmlFor && !wrapLabel && <LabelRow {...labelRowAttrs}
+    ><Label class:list={[labelBase, required && 'required', labelClass]} id={labelId}>
+      <slot name="label">{label}</slot>
+      {description && <span class="form-label-description">{description}</span>}
+    </Label
+    ><slot name="labelEnd"
+  /></LabelRow>}
+  <Control {...controlAttrs}>
+    {wrapLabel ? (
+      <label class="d-block">
+        <span class:list={[labelBase, required && 'required', labelClass]}>
+          <slot name="label">{label}</slot>
+          {required && <span class="visually-hidden"> (required)</span>}
+          {description && <span class="form-label-description">{description}</span>}
+        </span>
+        <slot />
+      </label>
+    ) : (
       <slot />
-    </label>
-  ) : (
-    <slot />
-  )}
-  {error && <div class="invalid-feedback d-block" id={errorId} role="alert">
-    {error}
-  </div>}
-  {hint && <FormText id={hintId}>{hint}</FormText>}
+    )}
+    {error && <div class="invalid-feedback d-block" id={errorId} role="alert">
+      {error}
+    </div>}
+    {hint && <FormText id={hintId}>{hint}</FormText>}
+  </Control>
 </Element>

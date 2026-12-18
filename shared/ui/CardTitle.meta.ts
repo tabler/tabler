@@ -12,5 +12,5 @@ export const cardTitleMeta = {
   aliases: ['card heading'],
   replaces: ['.card-title'],
   example: '<CardTitle>Invoices</CardTitle>',
-  allowedClasses: ['text-center', 'text-end'],
+  allowedClasses: ['text-center', 'text-end', 'text-truncate'],
 } satisfies ComponentMeta
