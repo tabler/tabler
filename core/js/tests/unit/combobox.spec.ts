@@ -823,6 +823,8 @@ describe('Combobox', () => {
 
       expect(hidden).toBeGreaterThan(0)
       expect(more.textContent).toBe(`+${hidden}`)
+      expect(more.classList.contains('chip')).toBe(true)
+      expect(more.classList.contains('tag')).toBe(false)
       expect(toggle.querySelectorAll('.combobox-tag:not(.d-none)').length).toBeGreaterThanOrEqual(1)
     })
 

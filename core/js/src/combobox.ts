@@ -1516,7 +1516,7 @@ class Combobox extends BaseComponent {
       return
     }
 
-    const more = Object.assign(document.createElement('span'), { className: `tag ${CLASS_NAME_TAG_MORE}` })
+    const more = Object.assign(document.createElement('span'), { className: `chip ${CLASS_NAME_TAG_MORE}` })
     container.append(more)
 
     let hidden = 0
