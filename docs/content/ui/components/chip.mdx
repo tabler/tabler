@@ -199,6 +199,8 @@ chip.close()
 | `close.bs.chip` | Fires when `close()` is called. Call `event.preventDefault()` to keep the chip. |
 | `closed.bs.chip` | Fires after the chip is removed from the page. |
 
+The chip is already detached when `closed.bs.chip` fires, so the event does not bubble to its parents. Listen on the chip itself. To catch every chip in a list, listen for `close.bs.chip` on the list instead.
+
 ## Migrating from tag
 
 The tag component is now an alias of the chip. The `.tag` classes still work and look like a chip, but they are deprecated and will be removed in 2.0. Rename them when you touch the markup.
