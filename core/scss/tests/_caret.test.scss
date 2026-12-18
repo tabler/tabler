@@ -62,7 +62,7 @@
 }
 
 @include describe('caret mixin') {
-  @include it('renders an unturned ::after mask caret for the down direction') {
+  @include it('renders an ::after mask caret for the down direction that turns over when open') {
     @include assert() {
       @include output() {
         .t {
@@ -82,11 +82,19 @@
           margin-inline-start: 0.5em;
           margin-inline-end: 0.1em;
         }
+        @media (prefers-reduced-motion: no-preference) {
+          .t:after {
+            transition: transform 0.3s;
+          }
+        }
+        .t[aria-expanded='true']:after {
+          transform: rotate(180deg);
+        }
       }
     }
   }
 
-  @include it('turns the caret half a turn for the up direction') {
+  @include it('turns the caret half a turn for the up direction and back when open') {
     @include assert() {
       @include output() {
         .t {
@@ -106,6 +114,14 @@
           margin-inline-start: 0.5em;
           margin-inline-end: 0.1em;
           transform: rotate(180deg);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .t:after {
+            transition: transform 0.3s;
+          }
+        }
+        .t[aria-expanded='true']:after {
+          transform: none;
         }
       }
     }

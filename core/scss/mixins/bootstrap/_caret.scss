@@ -2,6 +2,7 @@
 @use '../../variables' as *;
 @use '../functions' as *;
 @use 'breakpoints' as *;
+@use 'transition' as *;
 @mixin caret-down($width: $caret-width) {
   border-top: $width solid;
   border-inline-end: $width solid transparent;
@@ -71,6 +72,22 @@
     } @else if $direction == start {
       /* rtl:ignore */
       transform: rotate(dir-flip(90deg));
+    }
+
+    @if $direction == down or $direction == up {
+      @include transition(transform $transition-time);
+    }
+  }
+
+  // An open menu turns a down or up caret over, so it points back to where
+  // the menu closes. A sideways caret points at its open submenu and stays.
+  @if $direction == down {
+    &[aria-expanded='true']:#{$selector} {
+      transform: rotate(180deg);
+    }
+  } @else if $direction == up {
+    &[aria-expanded='true']:#{$selector} {
+      transform: none;
     }
   }
 
