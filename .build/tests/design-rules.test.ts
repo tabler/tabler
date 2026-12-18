@@ -7,6 +7,8 @@ import { checkedPath, checkSource, type DesignSystem, type Finding, listFiles, n
 const system: DesignSystem = {
   componentFolder: 'shared/ui',
   checkedFolders: ['preview/pages', 'shared/components'],
+  componentProperties: ['navbar-logo-color'],
+  rawColorFolders: ['shared/components/marketing/brands'],
   allowedClasses: ['mb-*', 'w-*', 'd-*'],
   allowedStyles: ['--tblr-*'],
   tokens: new Set(['primary', 'border-color']),
@@ -45,6 +47,9 @@ describe('parseDesign', () => {
     expect(design.allowedClasses).toContain('mb-*')
     expect(design.allowedStyles).toEqual(['--tblr-*'])
     expect(design.deprecated).toEqual({ muted: 'secondary' })
+    expect(design.checkedFolders).not.toContain('shared/components/marketing/brands')
+    expect(design.componentProperties).toEqual(['navbar-logo-color'])
+    expect(design.rawColorFolders).toEqual(['shared/components/marketing/brands'])
     expect(design.roles.get('bg-surface')?.[0]).toBe('#fff')
   })
 
@@ -113,11 +118,22 @@ describe('tokens and colors', () => {
     expect(page('<i style="color: var(--tblr-primary)" />')).toEqual([])
   })
 
+  it('accepts a component property that DESIGN.md lists', () => {
+    expect(page('<path style="fill: var(--tblr-navbar-logo-color)" />')).toEqual([])
+    expect(keys(page('<path style="fill: var(--tblr-navbar-bg)" />'))).toEqual(['unknown-token --tblr-navbar-bg'])
+  })
+
   it('reports raw colors in styles and color attributes, not in content', () => {
     expect(keys(page('<i style="color: #123456" />'))).toEqual(['raw-color #123456'])
     expect(keys(page('<path fill="#abc" />'))).toEqual(['raw-color #abc'])
     expect(page('<input value="#123456" data-color="#123456" />')).toEqual([])
     expect(page('<a href="#abc">#123456</a>')).toEqual([])
+  })
+
+  it('skips only raw colors in a brand folder', () => {
+    const brand = (file: string) => keys(checkSource(file, '<path fill="#abc" style="color: var(--tblr-nope)" />', system))
+    expect(brand('shared/components/marketing/brands/A.astro')).toEqual(['unknown-token --tblr-nope'])
+    expect(brand('shared/components/marketing/A.astro')).toEqual(['raw-color #abc', 'unknown-token --tblr-nope'])
   })
 
   it('suggests a role only when one fits', () => {

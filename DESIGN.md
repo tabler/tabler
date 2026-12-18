@@ -34,10 +34,15 @@ colors:
     body-bg: "{colors.gray-50}"
     bg-surface: "{colors.white}"
     bg-surface-secondary: "{colors.gray-50}"
-    bg-surface-tertiary: color-mix(in oklab, oklch(26.86% 0 0deg) 2.5%, transparent)
+    bg-surface-inverted: "{colors.gray-900}"
+    fill-primary: color-mix(in oklab, oklch(26.86% 0 0deg) 16%, transparent)
+    fill-secondary: color-mix(in oklab, oklch(26.86% 0 0deg) 8%, transparent)
+    fill-tertiary: color-mix(in oklab, oklch(26.86% 0 0deg) 4%, transparent)
+    fill-quaternary: color-mix(in oklab, oklch(26.86% 0 0deg) 2%, transparent)
     body-color: "{colors.gray-800}"
     secondary: "{colors.gray-500}"
     tertiary: "{colors.gray-500}"
+    text-inverted: "{colors.gray-100}"
     border-color: "{colors.gray-200}"
     primary: "{colors.blue}"
     success: "{colors.green}"
@@ -50,10 +55,15 @@ colors:
     body-bg: "{colors.gray-900}"
     bg-surface: "{colors.gray-800}"
     bg-surface-secondary: "{colors.gray-900}"
-    bg-surface-tertiary: color-mix(in oklab, oklch(92.19% 0 0deg) 4%, transparent)
+    bg-surface-inverted: "{colors.gray-100}"
+    fill-primary: color-mix(in oklab, oklch(92.19% 0 0deg) 16%, transparent)
+    fill-secondary: color-mix(in oklab, oklch(92.19% 0 0deg) 8%, transparent)
+    fill-tertiary: color-mix(in oklab, oklch(92.19% 0 0deg) 6%, transparent)
+    fill-quaternary: color-mix(in oklab, oklch(92.19% 0 0deg) 2%, transparent)
     body-color: "{colors.gray-200}"
     secondary: "{colors.gray-400}"
     tertiary: "{colors.gray-400}"
+    text-inverted: "{colors.gray-800}"
     border-color: "{colors.gray-700}"
     primary: "{colors.blue}"
     success: "{colors.green}"
@@ -148,8 +158,21 @@ Grays and the twelve palette colors are primitives: they say nothing about the j
   - Use: Cards, dropdowns, modals.
 - **bg-surface-secondary**: A sunken area.
   - Use: Disabled controls, areas set back from a card.
-- **bg-surface-tertiary**: A faint translucent tint of the surface below it.
-  - Use: Card headers and footers, table stripes.
+- **bg-surface-inverted**: The opposite of the page: dark in light mode, light in dark mode.
+  - Use: Tooltips, with `text-inverted` for the text on it.
+
+### Fills
+
+A fill is the text color over a transparent background, so it shows on any surface. From the strongest to the faintest:
+
+- **fill-primary**: A strong neutral shape.
+  - Use: The track of a range input.
+- **fill-secondary**: The empty part of a control.
+  - Use: Progress tracks, the active item of a segmented control.
+- **fill-tertiary**: A small neutral element.
+  - Use: Neutral badges, chat bubbles, list group headers.
+- **fill-quaternary**: A part of a surface set apart from the rest.
+  - Use: Card headers and footers, table headers and stripes, input group add-ons.
 
 ### Text
 
@@ -160,6 +183,8 @@ Grays and the twelve palette colors are primitives: they say nothing about the j
   - Avoid: `text-muted`. It is the old name for the same color, use `text-secondary`.
 - **tertiary**: Hints inside a control.
   - Use: Placeholders, icons in a menu item.
+- **text-inverted**: Text on `bg-surface-inverted`.
+  - Use: Tooltip text.
 
 `secondary` has 4.7:1 contrast on `bg-surface` and 4.5:1 on `body-bg` in light mode. On `hover-bg` it drops to 4.4:1 on a card and 4.2:1 on the page, below the 4.5:1 that body text needs.
 
@@ -259,6 +284,14 @@ Everything else is a prop. A component that has to take more lists it in `allowe
 - `preview/pages`
 - `shared/components`
 - `shared/layouts`
+
+These custom properties belong to one component, so they are not tokens. Markup that draws part of that component can read them:
+
+- Component properties: `navbar-logo-color`
+
+Brand logos keep the colors of the brand, so raw colors are not checked in:
+
+- `shared/components/marketing/brands`
 
 ## Deprecated names
 

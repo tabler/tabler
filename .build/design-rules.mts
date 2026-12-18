@@ -18,6 +18,10 @@ export interface DesignSystem {
   allowedStyles: string[]
   /** custom property names without the `--tblr-` prefix */
   tokens: Set<string>
+  /** custom properties of one component that markup may read; not tokens */
+  componentProperties: string[]
+  /** folders where raw colors are content */
+  rawColorFolders: string[]
   /** old token → the role that replaced it */
   deprecated: Record<string, string>
   /** color role → its values in light and dark mode */
@@ -62,7 +66,13 @@ export function parseDesign(source: string): Omit<DesignSystem, 'components'> {
       `"${title}" in the Components section`,
     )
   const policy = part('What a caller may add')
-  const list = (label: string) => codes(required(policy.match(new RegExp(`^- ${label}: (.*)$`, 'm'))?.[1], `the "${label}" line`))
+  const list = (label: string, text = policy) => codes(required(text.match(new RegExp(`^- ${label}: (.*)$`, 'm'))?.[1], `the "${label}" line`))
+  const [checked = '', rawColors = ''] = part('Where this is checked').split('raw colors are not checked in:')
+  const folders = (text: string, what: string) =>
+    required(
+      [...text.matchAll(/^- `([^`]+)`$/gm)].map((match) => match[1] ?? ''),
+      what,
+    )
 
   const { light = {}, dark = {}, ...primitives } = data.colors as Record<string, string> & { light?: Record<string, string>; dark?: Record<string, string> }
   const value = (text: string | undefined) => text?.replace(/^\{colors\.([\w-]+)\}$/, (_, name: string) => primitives[name] ?? '') ?? ''
@@ -70,10 +80,9 @@ export function parseDesign(source: string): Omit<DesignSystem, 'components'> {
 
   return {
     componentFolder: required(codes(intro.match(/^- `.*`$/m)?.[0] ?? '')[0], 'the component folder'),
-    checkedFolders: required(
-      [...part('Where this is checked').matchAll(/^- `([^`]+)`$/gm)].map((match) => match[1] ?? ''),
-      'the list of checked folders',
-    ),
+    checkedFolders: folders(checked, 'the list of checked folders'),
+    componentProperties: list('Component properties', checked),
+    rawColorFolders: folders(rawColors, 'the list of folders with raw colors'),
     allowedClasses: list('Classes'),
     allowedStyles: list('Styles'),
     tokens: new Set([...Object.keys(primitives), ...Object.keys(light), ...radius, ...Object.keys(data.spacing ?? {}).map((step) => `spacer-${step}`), ...Object.keys(data.shadows ?? {})]),
@@ -317,7 +326,9 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
   }
   const viewOf = (element: Element) => [...element.ancestors].reverse().find((index) => isView(elements[index])) ?? -1
 
+  const rawColorsAllowed = system.rawColorFolders.some((folder) => file.startsWith(`${folder}/`))
   const reportColors = (offset: number, text: string) => {
+    if (rawColorsAllowed) return
     for (const [color] of text.matchAll(COLOR)) {
       const roles = rolesFor(color, system)
       const fix = roles.length === 1 ? `It matches ${roles[0]}: use var(--tblr-${roles[0]}).` : roles.length > 1 ? `It matches ${roles.join(', ')}: choose by the job described in DESIGN.md.` : 'Use a role from DESIGN.md.'
@@ -396,7 +407,7 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
 
   for (const match of code.matchAll(/var\(--tblr-([\w-]+)(\$\{)?/g)) {
     const [, token = '', hole] = match
-    if (hole || system.tokens.has(token)) continue
+    if (hole || system.tokens.has(token) || system.componentProperties.includes(token)) continue
     const role = system.deprecated[token]
     if (role) report(match.index, 'deprecated-token', `--tblr-${token}`, `\`--tblr-${token}\` is an old token. Use \`--tblr-${role}\`.`)
     else report(match.index, 'unknown-token', `--tblr-${token}`, `\`--tblr-${token}\` is not in DESIGN.md. Choose a token from there by its job.`)
