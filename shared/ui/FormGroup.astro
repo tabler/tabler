@@ -40,7 +40,7 @@ interface Props extends PolymorphicProps {
 }
 
 // Slots: `label` holds a label with markup (it replaces the `label` prop); `labelEnd` holds a link
-// shown next to the label but outside it, so it stays out of the control's name (needs `for`).
+// shown next to the label but outside it, so it stays out of the control's name.
 
 const { as: Element = 'div', label, required, description, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, horizontal = false, slot: _slot, ...rest }: Props = Astro.props
 
@@ -50,11 +50,16 @@ const { as: Element = 'div', label, required, description, hint, for: htmlFor, l
 const hintId = hint && htmlFor ? `${htmlFor}-hint` : undefined
 const errorId = error && htmlFor ? `${htmlFor}-error` : undefined
 const hasLabel = Boolean(label || Astro.slots.has('label'))
-const wrapLabel = Boolean(hasLabel && !htmlFor && !labelId && associate && Element !== 'fieldset')
+const hasLabelEnd = Astro.slots.has('labelEnd')
+// The control is not nested in the label when the label has its own column (`horizontal`) or a link
+// beside it (`labelEnd`): give the control an id and pass `for` to keep the two associated.
+const wrapLabel = Boolean(hasLabel && !htmlFor && !labelId && associate && Element !== 'fieldset' && !horizontal && !hasLabelEnd)
 const Label = Element === 'fieldset' ? 'legend' : 'div'
-const labelBase = horizontal ? 'col-3 col-form-label' : 'form-label'
-const LabelRow = Astro.slots.has('labelEnd') ? 'div' : Fragment
-const labelRowAttrs = LabelRow === 'div' ? { class: 'd-flex' } : {}
+// With `labelEnd` the label and the link share a row; in a horizontal group that row is the .col-3.
+// A <legend> must stay the first child of its fieldset, so there the link follows it instead.
+const LabelRow = hasLabelEnd && Element !== 'fieldset' ? 'div' : Fragment
+const labelRowAttrs = LabelRow === 'div' ? { class: horizontal ? 'col-3 d-flex' : 'd-flex' } : {}
+const labelBase = horizontal ? (LabelRow === 'div' ? 'col-form-label' : 'col-3 col-form-label') : 'form-label'
 const Control = horizontal ? 'div' : Fragment
 const controlAttrs = horizontal ? { class: 'col' } : {}
 ---
@@ -68,10 +73,13 @@ const controlAttrs = horizontal ? { class: 'col' } : {}
     </label
     ><slot name="labelEnd"
   /></LabelRow>}
-  {hasLabel && !htmlFor && !wrapLabel && <Label class:list={[labelBase, required && 'required', labelClass]} id={labelId}>
-    <slot name="label">{label}</slot>
-    {description && <span class="form-label-description">{description}</span>}
-  </Label>}
+  {hasLabel && !htmlFor && !wrapLabel && <LabelRow {...labelRowAttrs}
+    ><Label class:list={[labelBase, required && 'required', labelClass]} id={labelId}>
+      <slot name="label">{label}</slot>
+      {description && <span class="form-label-description">{description}</span>}
+    </Label
+    ><slot name="labelEnd"
+  /></LabelRow>}
   <Control {...controlAttrs}>
     {wrapLabel ? (
       <label class="d-block">
