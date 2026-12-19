@@ -8,15 +8,13 @@ import FormGroup from '@ui/FormGroup.astro'
 
 <SettingsLayout active="settings-plan" title="Plans">
   <div class="card-body">
-    <h2 class="mb-4">Plans</h2>
+    <p class="text-secondary mb-3">This workspace is on the Free plan, which includes 3 users.</p>
 
-    <p class="text-secondary mb-4">This workspace’s Basic Plan is set to $34 per month and will renew on June 19, 2022.</p>
-
-    <FormGroup label="Users" for="plan-users" hint="Each plan is billed per user. Pick how many people need access." class="mb-4"><NumberInput id="plan-users" value={10} min={1} max={100} /></FormGroup>
+    <FormGroup label="Users" for="plan-users" hint="Each plan is billed per user. Pick how many people need access." class="mb-4"><NumberInput id="plan-users" value={3} min={1} max={100} /></FormGroup>
 
     <div class="row row-cards">
       <div class="col-lg-4">
-        <PricingCard price="0" users={3} category="Free" />
+        <PricingCard price="0" users={3} category="Free" current />
       </div>
       <div class="col-lg-4">
         <PricingCard price="49" users={10} category="Premium" features="1100" featuredColor="green" />

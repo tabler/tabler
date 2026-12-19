@@ -48,8 +48,8 @@ const groups: IntegrationGroup[] = [
 ]
 
 const apiKeys = [
-  { name: 'Production', key: 'sk_live_••••••••8f2k', description: 'Production · created Oct 3 by Paweł · last used 2 min ago' },
-  { name: 'Sandbox', key: 'sk_test_••••••••a91c', description: 'Sandbox · created Sep 12 by Emma' },
+  { name: 'Production', key: 'sk_live_••••8f2k', description: 'Production · created Oct 3 by Paweł · last used 2 min ago' },
+  { name: 'Sandbox', key: 'sk_test_••••a91c', description: 'Sandbox · created Sep 12 by Emma' },
 ]
 
 const webhooks = [
@@ -60,16 +60,14 @@ const webhooks = [
 
 <SettingsLayout active="settings-integrations" title="Integrations">
   <div class="card-body">
-    <h2 class="mb-4">Integrations</h2>
-
-    <p class="text-secondary mb-4">Connect other apps, manage API keys and choose where webhooks are sent.</p>
+    <p class="text-secondary mb-3">Connect other apps, manage API keys and choose where webhooks are sent.</p>
 
     <div class="row row-cards">
       {groups.map((group) => <div class="col-12">
         <Card>
           <CardHeader>
             <div>
-              <CardTitle as="h3">{group.title}</CardTitle>
+              <CardTitle>{group.title}</CardTitle>
               <CardSubtitle>{group.description}</CardSubtitle>
             </div>
           </CardHeader>
@@ -77,7 +75,7 @@ const webhooks = [
             {group.integrations.map((integration) => <ListGroupItem>
               <Avatar slot="media" shape="square" src={`static/brands/${integration.brand}.svg`} />
               <div class="list-group-item-title fw-medium">{integration.name}</div>
-              <div class="list-group-item-description">{integration.description}</div>
+              <div class="list-group-item-description text-wrap">{integration.description}</div>
               {integration.connected && <Badge slot="meta" text="Connected" color="success" light class="d-none d-sm-inline-flex" />}
               <Button slot="actions" size="sm" text={integration.connected ? 'Configure' : 'Connect'} aria-label={`${integration.connected ? 'Configure' : 'Connect'} ${integration.name}`} />
             </ListGroupItem>)}
@@ -89,7 +87,7 @@ const webhooks = [
         <Card>
           <CardHeader>
             <div>
-              <CardTitle as="h3">API keys</CardTitle>
+              <CardTitle>API keys</CardTitle>
               <CardSubtitle>Use these to call the API from your own systems</CardSubtitle>
             </div>
             <CardActions>
@@ -99,7 +97,7 @@ const webhooks = [
           <ListGroup flush>
             {apiKeys.map((apiKey) => <ListGroupItem>
               <div class="list-group-item-title font-monospace">{apiKey.key}</div>
-              <div class="list-group-item-description">{apiKey.description}</div>
+              <div class="list-group-item-description text-wrap">{apiKey.description}</div>
               <ButtonList slot="actions">
                 <Button size="sm" text="Reveal" aria-label={`Reveal the ${apiKey.name} key`} />
                 <Button size="sm" text="Roll" aria-label={`Roll the ${apiKey.name} key`} />
@@ -113,7 +111,7 @@ const webhooks = [
         <Card>
           <CardHeader>
             <div>
-              <CardTitle as="h3">Webhooks</CardTitle>
+              <CardTitle>Webhooks</CardTitle>
               <CardSubtitle>We POST events to these endpoints</CardSubtitle>
             </div>
             <CardActions>
@@ -122,8 +120,8 @@ const webhooks = [
           </CardHeader>
           <ListGroup flush>
             {webhooks.map((webhook) => <ListGroupItem>
-              <div class="list-group-item-title font-monospace">{webhook.url}</div>
-              <div class="list-group-item-description">{webhook.description}</div>
+              <div class="list-group-item-title font-monospace text-wrap text-break">{webhook.url}</div>
+              <div class="list-group-item-description text-wrap">{webhook.description}</div>
               <Badge slot="meta" text={webhook.status} color={webhook.color} light class="d-none d-sm-inline-flex" />
               <Button slot="actions" size="sm" text={webhook.action} aria-label={`${webhook.action} ${webhook.url}`} />
             </ListGroupItem>)}
