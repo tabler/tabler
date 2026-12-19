@@ -18,14 +18,15 @@ interface Props {
   /** mark control invalid for assistive tech */
   invalid?: boolean
   required?: boolean
+  disabled?: boolean
 }
 
-const { type = 'text', placeholder, value, flat, class: className, inputClass, id, prepend, append, passwordToggle = false, autocomplete, invalid, required } = Astro.props
+const { type = 'text', placeholder, value, flat, class: className, inputClass, id, prepend, append, passwordToggle = false, autocomplete, invalid, required, disabled } = Astro.props
 ---
 
 <div class:list={['input-group', flat && 'input-group-flat', className]}>
   {prepend && <span class="input-group-text">{prepend}</span>}
-  <input type={type} class:list={['form-control', invalid && 'is-invalid', inputClass]} placeholder={placeholder} value={value} autocomplete={autocomplete} id={id} aria-invalid={invalid ? 'true' : undefined} required={required} />
+  <input type={type} class:list={['form-control', invalid && 'is-invalid', inputClass]} placeholder={placeholder} value={value} autocomplete={autocomplete} id={id} aria-invalid={invalid ? 'true' : undefined} required={required} disabled={disabled} />
   {append && <span class="input-group-text">{append}</span>}
   {passwordToggle && <span class="input-group-text">
     <button type="button" class="link-secondary input-group-link" data-bs-toggle="password" aria-label="Show password">

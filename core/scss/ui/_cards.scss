@@ -223,6 +223,15 @@
   margin-block: calc(-1 * var(--card-actions-gutter));
   margin-inline: auto calc(-1 * var(--card-actions-gutter));
 
+  // `.btn-list` and `.btn-actions` bring their own row and gap
+  &:where(:not(.btn-list, .btn-actions)) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--card-actions-gutter) / 2);
+    align-items: center;
+    justify-content: flex-end;
+  }
+
   a {
     text-decoration: none;
   }
