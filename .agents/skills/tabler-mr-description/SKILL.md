@@ -80,6 +80,25 @@ If the diff touches specific routes or pages, append that path. Path shape diffe
 
 Mention the exact path(s) in **Preview**.
 
+**Pictures:** upload them with `--attach`, a flag of `gh pr create`, `gh pr edit` and `gh pr comment`. Do not upload through the browser. Put a Markdown reference to the local file where the picture belongs, and `gh` replaces the path with the uploaded URL:
+
+```markdown
+| Light | Dark |
+| --- | --- |
+| ![Clipboard, light](./screenshots/captures/clipboard.png) | ![Clipboard, dark](./screenshots/captures/clipboard-dark.png) |
+```
+
+```shell
+gh pr edit <number> --body-file body.md \
+  --attach ./screenshots/captures/clipboard.png \
+  --attach ./screenshots/captures/clipboard-dark.png
+```
+
+- Use the same path in the body and in `--attach`. A file the body does not reference is added at the end of the body; give it alt text with `--attach './shot.png#Alt text'`.
+- Without `--body` or `--body-file`, `gh pr edit` keeps the current body and adds the pictures at the end.
+- Pictures of a component come from the `tabler-screenshots` skill. Show light and dark side by side under **Preview**.
+- If `gh` does not know the flag, update it (2.100.0 has it). A non-zero exit code can mean that only some files were uploaded, so read the body back with `gh pr view <number> --json body`.
+
 ## 3. Title
 
 - One line, **imperative mood**, **≤ 72 characters** when possible.
