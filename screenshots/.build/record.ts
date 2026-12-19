@@ -7,7 +7,7 @@
 // itself, zoomed to @2x, so a frame is the picture and nothing else. Frames
 // come only when pixels change, so they are resampled to a constant frame rate
 // and piped as MJPEG into Playwright's bundled ffmpeg, which writes a WebM
-// (VP8). A system ffmpeg, when present, also writes an MP4 and a GIF.
+// (VP9). A system ffmpeg, when present, also writes an MP4 and a GIF.
 //
 // Steps: { "move": selector, "duration"?: ms } glides the cursor to the element
 // (the duration follows the distance when left out),
@@ -116,7 +116,7 @@ async function startPreviewServer(): Promise<void> {
 
 const stopPreviewServer = () => runAstro(['preview', 'stop']).catch(() => {})
 
-// Playwright ships its own ffmpeg for video recording; it encodes VP8/WebM only.
+// Playwright ships its own ffmpeg for video recording; it encodes VP9/WebM only.
 function bundledFfmpeg(): string {
   const cache = process.env.PLAYWRIGHT_BROWSERS_PATH ?? path.join(os.homedir(), process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright')
   const dir = readdirSync(cache)
@@ -325,7 +325,7 @@ async function main() {
           writeFileSync(path.join(outDir, `${name}-${second}s.jpg`), frame)
         }
 
-        await encode(bundled, sampled, ['-c:v', 'libvpx', '-b:v', '6M', '-pix_fmt', 'yuv420p', '-auto-alt-ref', '0'], path.join(outDir, `${name}.webm`))
+        await encode(bundled, sampled, ['-c:v', 'libvpx-vp9', '-b:v', '6M', '-cpu-used', '4', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-auto-alt-ref', '0'], path.join(outDir, `${name}.webm`))
         console.log(`  ✓ ${name}.webm (${sampled.length} frames, ${(sampled.length / FPS).toFixed(1)} s)`)
 
         if (system) {
