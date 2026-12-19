@@ -258,7 +258,8 @@ class Dropdown extends BaseComponent {
   }
 
   _isShown(): boolean {
-    return this._menu.classList.contains(CLASS_NAME_SHOW)
+    // The menu is missing when the toggle was started without one
+    return Boolean(this._menu?.classList.contains(CLASS_NAME_SHOW))
   }
 
   _getPlacement(): string {
