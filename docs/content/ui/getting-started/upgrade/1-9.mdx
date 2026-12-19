@@ -87,6 +87,14 @@ Nothing here breaks a page, but it looks different:
 
 - **Every shadow.** The steps `xs` to `xl` have new values with one to four soft layers, so cards, dropdowns and hover states look a little different.
 - **Dark mode.** Shadows are 2.5 times stronger on a dark surface, also inside a single `data-bs-theme="dark"` block. This includes the inset shadow of an active button and the shadow of a map marker.
+- **Filled buttons.** The gradient darkens towards the bottom instead of lightening the top, so the label keeps a contrast of 4.5:1. Set `$btn-gradient` or `--tblr-btn-gradient` to change it.
+- **Focus.** The focus ring is stronger, so it reaches a contrast of 3:1 in light and dark mode. To get the old one back in light mode, set `--tblr-focus-ring-opacity: 0.5`. Links and dropdown items show a 2px ring too, instead of the one of the browser. On a link it has the color of the text.
+- **Tertiary text.** `--tblr-tertiary` is a little darker in light mode.
+- **Button lists.** Buttons of different sizes in a `.btn-list` keep their own height. Add `.align-items-stretch` to make them equal again.
+- **Card actions.** `.card-actions` is a flex container, so its items sit in one row. With `.btn-list` or `.btn-actions` on the same element nothing changes.
+- **Large cards.** The body of a `.card-lg` has 3rem of padding between 768px and 991px, not 2rem, which was less than `.card-md`.
+- **Dropdown items.** The corner radius is 8px instead of 6px, to follow the corner of the menu.
+- **Disabled rating.** The value of a disabled `.rating` is visible.
 - **Components on another step of the scale:**
 
 Component|1.8|1.9
@@ -119,8 +127,12 @@ Variable|1.8|1.9
 `$box-shadow-xs` to `$box-shadow-xl`, `$box-shadow-overlay`|One or two layers|The new scale, see [Shadows](#shadows)
 `$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl)`
 `$popover-box-shadow`|`var(--shadow-lg)`|`var(--box-shadow)`
+`$focus-ring-opacity`|`0.5`|`0.85`
+`$btn-gradient`|White, 12% to 0%|Black, 0% to 10%
 `$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * math.div(6, 7)`
-`$small-font-size`|`0.875em`|`$font-size-reative-sm`
+`$small-font-size`|`0.875em`|`0.85714285em`
+`$dropdown-item-border-radius`|`var(--border-radius-sm)`|`calc(var(--dropdown-border-radius) - var(--dropdown-padding-x))`
+`$card-body-padding-lg`|`2rem`|`3rem`
 `$text-shimmer-fade-duration`|`320ms`|`0.3s`
 `$text-shimmer-fade-easing`|`cubic-bezier(0.22, 1, 0.36, 1)`|`cubic-bezier(0.23, 1, 0.32, 1)`
 
