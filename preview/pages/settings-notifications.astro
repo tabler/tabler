@@ -1,7 +1,5 @@
 ---
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
-import Button from '@ui/Button.astro'
-import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardTitle from '@ui/CardTitle.astro'
 
@@ -56,9 +54,7 @@ const groups: NotificationGroup[] = [
 
 <SettingsLayout active="settings-notifications" title="Notification settings">
   <div class="card-body">
-    <h2 class="mb-4">Notifications</h2>
-
-    <p class="text-secondary mb-4">Choose what you want to hear about and where we should send it.</p>
+    <p class="text-secondary mb-3">Choose what you want to hear about and where we should send it. Changes are saved right away.</p>
 
     <div class="row row-cards">
       {groups.map((group) => <div class="col-12">
@@ -67,7 +63,7 @@ const groups: NotificationGroup[] = [
             <thead>
               <tr>
                 <td class="w-100 py-3">
-                  <CardTitle as="h3" id={`notifications-${group.id}`} class="m-0">{group.title}</CardTitle>
+                  <CardTitle id={`notifications-${group.id}`} class="m-0">{group.title}</CardTitle>
                 </td>
                 {channels.map((channel) => <th scope="col" class="text-center align-middle">{channel.title}</th>)}
               </tr>
@@ -89,11 +85,5 @@ const groups: NotificationGroup[] = [
         </Card>
       </div>)}
     </div>
-  </div>
-  <div class="card-footer bg-transparent mt-auto">
-    <ButtonList class="justify-content-end">
-      <Button text="Cancel" />
-      <Button text="Save changes" color="primary" />
-    </ButtonList>
   </div>
 </SettingsLayout>

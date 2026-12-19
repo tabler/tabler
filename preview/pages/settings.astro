@@ -53,8 +53,6 @@ const sessions = [
 <SettingsLayout active="settings">
   <form class="d-flex flex-column flex-fill">
     <div class="card-body">
-      <h2 class="mb-4">My account</h2>
-
       <CardTitle>Profile details</CardTitle>
 
       <div class="row g-3 align-items-center">
@@ -82,7 +80,7 @@ const sessions = [
       </div>
 
       <CardTitle class="mt-4">Email</CardTitle>
-      <CardSubtitle>This contact will be shown to others publicly, so choose it carefully.</CardSubtitle>
+      <CardSubtitle class="mb-3">This contact will be shown to others publicly, so choose it carefully.</CardSubtitle>
 
       <div class="row g-2">
         <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-sm-6">
@@ -98,12 +96,12 @@ const sessions = [
     <ListGroup flush class="card-list-group">
       <ListGroupItem>
         <div class="list-group-item-title fw-medium">Password</div>
-        <div class="list-group-item-description">Last changed Sep 14, 2026</div>
+        <div class="list-group-item-description text-wrap">Last changed Sep 14, 2026</div>
         <Button slot="actions" text="Change password" size="sm" />
       </ListGroupItem>
       <ListGroupItem>
         <div class="list-group-item-title fw-medium">Two-factor authentication</div>
-        <div class="list-group-item-description">Ask for a code from an authenticator app when you sign in.</div>
+        <div class="list-group-item-description text-wrap">Ask for a code from an authenticator app when you sign in.</div>
         <label slot="actions" class="form-check form-switch m-0">
           <input class="form-check-input" type="checkbox" name="two-factor" aria-label="Two-factor authentication" checked />
         </label>
@@ -118,11 +116,11 @@ const sessions = [
     <ListGroup flush class="card-list-group">
       {sessions.map((session) => <ListGroupItem>
         <Avatar slot="media" icon={session.icon} />
-        <div class="list-group-item-title fw-medium">
+        <div class="list-group-item-title fw-medium text-wrap">
           {session.device} · {session.browser}
           {session.current && <Badge text="Current session" color="success" light class="ms-2" />}
         </div>
-        <div class="list-group-item-description">{session.location}</div>
+        <div class="list-group-item-description text-wrap">{session.location}</div>
         <time slot="meta" datetime={session.datetime} data-bs-toggle="tooltip" title={session.title}>
           {session.lastActive}
         </time>
@@ -132,11 +130,11 @@ const sessions = [
 
     <div class="card-body border-top">
       <CardTitle>Public profile</CardTitle>
-      <CardSubtitle>Making your profile public means that anyone on the Tabler network will be able to find you.</CardSubtitle>
-      <Check switch name="public-profile" title="Show my profile to everyone" checked />
+      <CardSubtitle class="mb-3">Making your profile public means that anyone can find you.</CardSubtitle>
+      <Check name="public-profile" title="Make my profile public" checked />
 
       <CardTitle class="mt-4">Delete account</CardTitle>
-      <CardSubtitle>Your profile, projects and invoices are removed for good. This cannot be undone.</CardSubtitle>
+      <CardSubtitle class="mb-3">Your profile, projects and invoices are removed for good. This cannot be undone.</CardSubtitle>
       <Button text="Delete account" color="danger" variant="ghost" />
     </div>
 

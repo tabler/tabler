@@ -1,14 +1,22 @@
 @use '../config' as *;
 
+$btn-close-tokens: () !default;
+$btn-close-tokens: defaults(
+  (
+    --btn-close-color: currentColor,
+    --btn-close-bg: #{escape-svg($btn-close-bg)},
+    --btn-close-opacity: $btn-close-opacity,
+    --btn-close-hover-opacity: $btn-close-hover-opacity,
+    --btn-close-focus-opacity: $btn-close-focus-opacity,
+    --btn-close-disabled-opacity: $btn-close-disabled-opacity,
+    --btn-close-size: $btn-close-width,
+  ),
+  $btn-close-tokens
+);
+
 .btn-close {
   @include focus-ring-transition();
-  --btn-close-color: currentColor;
-  --btn-close-bg: #{escape-svg($btn-close-bg)};
-  --btn-close-opacity: #{$btn-close-opacity};
-  --btn-close-hover-opacity: #{$btn-close-hover-opacity};
-  --btn-close-focus-opacity: #{$btn-close-focus-opacity};
-  --btn-close-disabled-opacity: #{$btn-close-disabled-opacity};
-  --btn-close-size: #{$btn-close-width};
+  @include tokens($btn-close-tokens);
   position: relative;
   display: block;
 

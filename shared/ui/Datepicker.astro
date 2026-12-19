@@ -27,6 +27,8 @@ interface Props {
   placement?: 'left' | 'center' | 'right' | 'auto'
   /** show the week number in front of each row */
   weekNumbers?: boolean
+  /** turns the text field off; an inline calendar has none */
+  disabled?: boolean
   /** name of the hidden input an inline calendar submits with a form */
   name?: string
 }
@@ -46,6 +48,7 @@ const {
   firstWeekday,
   placement,
   weekNumbers = false,
+  disabled,
   name,
 } = Astro.props
 
@@ -73,15 +76,15 @@ const dataAttributes = {
     </div>
   ) : layout === 'icon' ? (
     <div class:list={['input-icon', className]}>
-      <input type="text" class="form-control" id={datepickerId} value={value} placeholder={placeholder} autocomplete="off" {...dataAttributes} />
+      <input type="text" class="form-control" id={datepickerId} value={value} placeholder={placeholder} autocomplete="off" disabled={disabled} {...dataAttributes} />
       <span class="input-icon-addon"><Icon name="calendar" /></span>
     </div>
   ) : layout === 'icon-prepend' ? (
     <div class:list={['input-icon', className]}>
       <span class="input-icon-addon"><Icon name="calendar" /></span>
-      <input type="text" class="form-control" id={datepickerId} value={value} placeholder={placeholder} autocomplete="off" {...dataAttributes} />
+      <input type="text" class="form-control" id={datepickerId} value={value} placeholder={placeholder} autocomplete="off" disabled={disabled} {...dataAttributes} />
     </div>
   ) : (
-    <input type="text" class:list={['form-control', className]} id={datepickerId} value={value} placeholder={placeholder} autocomplete="off" {...dataAttributes} />
+    <input type="text" class:list={['form-control', className]} id={datepickerId} value={value} placeholder={placeholder} autocomplete="off" disabled={disabled} {...dataAttributes} />
   )
 }

@@ -7,20 +7,30 @@
 
 @use '../../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start input-group-css-vars
+$input-group-tokens: () !default;
+$input-group-tokens: defaults(
+  (
+    --input-group-addon-padding-y: #{var-if-default($input-group-addon-padding-y, $input-btn-padding-y, '--btn-input-padding-y')},
+    --input-group-addon-padding-x: #{var-if-default($input-group-addon-padding-x, $input-btn-padding-x, '--btn-input-padding-x')},
+    --input-group-addon-font-size: #{rfs-token(var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size'))},
+    --input-group-addon-line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')},
+    --input-group-addon-color: $input-group-addon-color,
+    --input-group-addon-bg: $input-group-addon-bg,
+    --input-group-addon-border-color: $input-group-addon-border-color,
+    --input-group-addon-border-radius: #{var-if-default($input-border-radius, var(--border-radius), '--btn-input-border-radius')},
+  ),
+  $input-group-tokens
+);
+// scss-docs-end input-group-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 // Addon tokens, in the names Bootstrap 6 uses. The addon sits next to the
 // control, not inside it, so it reads the `:root` scale rather than the
 // control's own `--control-*` tokens.
 .input-group {
-  // scss-docs-start input-group-css-vars
-  --input-group-addon-padding-y: #{var-if-default($input-group-addon-padding-y, $input-btn-padding-y, '--btn-input-padding-y')};
-  --input-group-addon-padding-x: #{var-if-default($input-group-addon-padding-x, $input-btn-padding-x, '--btn-input-padding-x')};
-  @include rfs(var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size'), --input-group-addon-font-size);
-  --input-group-addon-line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')};
-  --input-group-addon-color: #{$input-group-addon-color};
-  --input-group-addon-bg: #{$input-group-addon-bg};
-  --input-group-addon-border-color: #{$input-group-addon-border-color};
-  --input-group-addon-border-radius: #{var-if-default($input-border-radius, var(--border-radius), '--btn-input-border-radius')};
-  // scss-docs-end input-group-css-vars
+  @include tokens($input-group-tokens);
 
   position: relative;
   display: flex;

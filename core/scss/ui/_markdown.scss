@@ -3,14 +3,22 @@
 $markdown-font-size: var(--font-size-h3) !default;
 $markdown-line-height: var(--line-height-lg) !default;
 
+$markdown-tokens: () !default;
+$markdown-tokens: defaults(
+  (
+    --markdown-heading-margin-top: $markdown-heading-margin-top,
+    --markdown-blockquote-margin-y: $markdown-blockquote-margin-y,
+    --markdown-blockquote-padding-y: $markdown-blockquote-padding-y,
+    --markdown-blockquote-padding-x: $markdown-blockquote-padding-x,
+    --markdown-pre-max-height: $markdown-pre-max-height,
+  ),
+  $markdown-tokens
+);
+
 // Prose (formerly markdown)
 .prose,
 .markdown {
-  --markdown-heading-margin-top: #{$markdown-heading-margin-top};
-  --markdown-blockquote-margin-y: #{$markdown-blockquote-margin-y};
-  --markdown-blockquote-padding-y: #{$markdown-blockquote-padding-y};
-  --markdown-blockquote-padding-x: #{$markdown-blockquote-padding-x};
-  --markdown-pre-max-height: #{$markdown-pre-max-height};
+  @include tokens($markdown-tokens);
   font-size: $markdown-font-size;
   line-height: $markdown-line-height;
 

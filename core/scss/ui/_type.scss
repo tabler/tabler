@@ -292,7 +292,7 @@ $text-variants: (
   margin-bottom: var(--steps-margin-bottom);
   overflow: visible;
   counter-reset: step;
-  border-inline-start: 1px solid var(--border-color);
+  border-inline-start: var(--border-width) solid var(--border-color);
 
   h3 {
     counter-increment: step;
@@ -326,14 +326,22 @@ $text-variants: (
   margin-bottom: 0;
 }
 
+$callout-tokens: () !default;
+$callout-tokens: defaults(
+  (
+    --callout-margin-bottom: $callout-margin-bottom,
+    --callout-padding-y: $callout-padding-y,
+    --callout-padding-x: $callout-padding-x,
+  ),
+  $callout-tokens
+);
+
 .callout {
-  --callout-margin-bottom: #{$callout-margin-bottom};
-  --callout-padding-y: #{$callout-padding-y};
-  --callout-padding-x: #{$callout-padding-x};
+  @include tokens($callout-tokens);
   padding: var(--callout-padding-y) var(--callout-padding-x);
   margin-bottom: var(--callout-margin-bottom);
   background: var(--primary-lt);
-  border: 1px solid var(--primary-200);
+  border: var(--border-width) solid var(--primary-200);
   @include border-radius(var(--border-radius));
 
   > :last-child {

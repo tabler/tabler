@@ -1,12 +1,22 @@
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start rating-css-vars
+$rating-tokens: () !default;
+$rating-tokens: defaults(
+  (
+    --rating-size: $rating-size,
+    --rating-gap: $rating-gap,
+    --rating-color: $rating-color,
+    --rating-color-inactive: $rating-color-inactive,
+  ),
+  $rating-tokens
+);
+// scss-docs-end rating-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .rating {
-  // scss-docs-start rating-css-vars
-  --rating-size: #{$rating-size};
-  --rating-gap: #{$rating-gap};
-  --rating-color: #{$rating-color};
-  --rating-color-inactive: #{$rating-color-inactive};
-  // scss-docs-end rating-css-vars
+  @include tokens($rating-tokens);
   display: inline-flex;
   gap: var(--rating-gap);
   align-items: center;
@@ -75,7 +85,8 @@
 }
 
 .rating-star:has(.rating-star-input:disabled) .rating-star-icon {
-  background: var(--disabled-color);
+  // The fill reads `currentColor`, so the value stays visible
+  color: var(--disabled-color);
 }
 
 .rating-readonly {

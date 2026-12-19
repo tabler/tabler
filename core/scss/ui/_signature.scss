@@ -1,9 +1,17 @@
 @use '../config' as *;
 
+$signature-tokens: () !default;
+$signature-tokens: defaults(
+  (
+    --signature-padding: var(--spacer-1),
+    --signature-border-radius: var(--border-radius),
+    --signature-canvas-height: 12.5rem,
+  ),
+  $signature-tokens
+);
+
 .signature {
-  --signature-padding: var(--spacer-1);
-  --signature-border-radius: var(--border-radius);
-  --signature-canvas-height: 12.5rem;
+  @include tokens($signature-tokens);
   padding: var(--signature-padding);
   border: var(--border-width) solid var(--border-color);
   @include border-radius(var(--border-radius));

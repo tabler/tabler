@@ -318,12 +318,6 @@
 
 // Navbar
 .navbar {
-  --navbar-bg: var(--bg-surface);
-  --navbar-border-width: #{$navbar-border-width};
-  --navbar-active-border-color: #{$navbar-active-border-color};
-  --navbar-active-bg: #{$navbar-light-active-bg};
-  --navbar-border-color: #{$navbar-border-color};
-  --navbar-hover-color: #{$navbar-hover-color};
   align-items: stretch;
   min-height: $navbar-height;
   color: var(--navbar-color);
@@ -525,6 +519,16 @@
   margin: 0;
   font-weight: $navbar-brand-font-weight;
   line-height: 1;
+
+  // A brand that wraps its link (`<div class="navbar-brand"><a>`) has to pass
+  // its color down, or the title gets the link color.
+  > :where(a) {
+    color: inherit;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
 }
 
 .navbar-brand-image {
