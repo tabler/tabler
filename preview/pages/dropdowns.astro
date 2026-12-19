@@ -4,16 +4,93 @@ import DropdownMenu from '@components/demo/DropdownMenu.astro'
 import DropdownMenuAll from '@components/demo/DropdownMenuAll.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import countries from '@data/countries.json'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Icon from '@ui/Icon.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Flag from '@ui/Flag.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import { people } from '@shared/lib/people'
 
 const countryNames = (countries as { name: string }[]).slice(0, 15).map((country) => country.name)
+
+const user = people[0]!
+const assignees = people.slice(1, 6)
+const languages = [
+  { flag: 'us', name: 'English', active: true },
+  { flag: 'pl', name: 'Polski' },
+  { flag: 'de', name: 'Deutsch' },
+  { flag: 'fr', name: 'Français' },
+  { flag: 'es', name: 'Español' },
+] as const
+const statuses = [
+  { name: 'Backlog', color: 'secondary' },
+  { name: 'In progress', color: 'blue', active: true },
+  { name: 'In review', color: 'orange' },
+  { name: 'Done', color: 'green' },
+]
+const notifications = [
+  { person: people[6]!, text: 'commented on your pull request', time: '2 min ago' },
+  { person: people[7]!, text: 'assigned you to a task', time: '1 hour ago' },
+  { person: people[8]!, text: 'mentioned you in a reply', time: 'Yesterday' },
+]
+const menuDescriptions = [
+  { icon: 'world', title: 'Public', text: 'Anyone with the link can view' },
+  { icon: 'users', title: 'Team', text: 'Only members of your team' },
+  { icon: 'lock', title: 'Private', text: 'Only you can view' },
+]
+const menuPeople = people.slice(9, 12)
+const menuLabels = [
+  { name: 'Bug', color: 'red', count: 12 },
+  { name: 'Feature', color: 'blue', count: 8 },
+  { name: 'Design', color: 'purple', count: 5 },
+  { name: 'Docs', color: 'green', count: 3 },
+]
 ---
 
-<DefaultLayout title="Dropdowns" cssPlugins={['flags']} description="Dropdown menus for actions, filters, and selections, always shown open here for reference.">
+<DefaultLayout title="Dropdowns" cssPlugins={['flags']} description="Dropdown menus for actions, filters, and selections.">
   <DocsLink slot="page-header-actions" path="/ui/components/dropdown" />
 
   <div class="row">
     <div class="col-sm-6 col-lg-3">
       <DropdownMenuAll show />
+      <div class="dropdown-menu dropdown-menu-demo">
+        {menuDescriptions.map((item) => <button type="button" class="dropdown-item">
+          <Icon name={item.icon} class="dropdown-item-icon" />
+          <span>
+            <span class="d-block">{item.title}</span>
+            <span class="d-block small text-secondary">{item.text}</span>
+          </span>
+        </button>)}
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <div class="dropdown-item-text d-flex align-items-center gap-2">
+          <Avatar person={user} size="sm" />
+          <span>
+            <span class="d-block fw-medium">{user.full_name}</span>
+            <span class="d-block small text-secondary">{user.email}</span>
+          </span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item"><Icon name="user" class="dropdown-item-icon" /> Profile</button>
+        <button type="button" class="dropdown-item"><Icon name="settings" class="dropdown-item-icon" /> Settings</button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item"><Icon name="logout" class="dropdown-item-icon" /> Sign out</button>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Recent searches</span>
+        <span class="dropdown-item-text text-secondary">No recent searches yet.</span>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <button type="button" class="dropdown-item"><Icon name="edit" class="dropdown-item-icon" /> Edit</button>
+        <button type="button" class="dropdown-item"><Icon name="copy" class="dropdown-item-icon" /> Duplicate</button>
+        <button type="button" class="dropdown-item"><Icon name="archive" class="dropdown-item-icon" /> Archive</button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item text-danger"><Icon name="trash" class="dropdown-item-icon text-danger" /> Delete</button>
+      </div>
     </div>
     <div class="col-sm-6 col-lg-3">
       <DropdownMenu show />
@@ -23,30 +100,344 @@ const countryNames = (countries as { name: string }[]).slice(0, 15).map((country
       <DropdownMenu show header />
       <DropdownMenu show icons header />
       <DropdownMenu show arrow />
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Recent</span>
+        <button type="button" class="dropdown-item"><Icon name="file-text" class="dropdown-item-icon" /> Quarterly report.pdf</button>
+        <button type="button" class="dropdown-item"><Icon name="file-text" class="dropdown-item-icon" /> Roadmap 2027.docx</button>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-header">Shared with you</span>
+        <button type="button" class="dropdown-item"><Icon name="folder" class="dropdown-item-icon" /> Design assets</button>
+        <button type="button" class="dropdown-item"><Icon name="folder" class="dropdown-item-icon" /> Marketing</button>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Sort by</span>
+        <button type="button" class="dropdown-item active" aria-current="true">Newest first <Icon name="check" class="ms-auto" /></button>
+        <button type="button" class="dropdown-item">Oldest first</button>
+        <button type="button" class="dropdown-item">Name A–Z</button>
+      </div>
     </div>
     <div class="col-sm-6 col-lg-3">
-      <DropdownMenu show />
-      <DropdownMenu show separated />
-      <DropdownMenu show active />
-      <DropdownMenu show disabled />
-      <DropdownMenu show header />
       <DropdownMenu show icons />
       <DropdownMenu show badge />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenu show dark />
-      <DropdownMenu show dark separated />
-      <DropdownMenu show arrow right dark />
-      <DropdownMenu show arrow right dark icons />
       <DropdownMenu show check />
       <DropdownMenu show radio />
+      <div class="dropdown-menu dropdown-menu-demo">
+        {menuPeople.map((person) => <button type="button" class="dropdown-item">
+          <Avatar person={person} size="sm" />
+          <span>
+            <span class="d-block">{person.full_name}</span>
+            <span class="d-block small text-secondary">{person.job_title}</span>
+          </span>
+        </button>)}
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Labels</span>
+        {menuLabels.map((label) => <button type="button" class="dropdown-item">
+          <span class={`badge bg-${label.color}`} /> {label.name}
+          <span class="text-secondary ms-auto">{label.count}</span>
+        </button>)}
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <button type="button" class="dropdown-item"><Icon name="edit" class="dropdown-item-icon" /> Rename</button>
+        <div class="dropend">
+          <button type="button" class="dropdown-item dropdown-toggle"><Icon name="folder" class="dropdown-item-icon" /> Move to</button>
+        </div>
+        <div class="dropend">
+          <button type="button" class="dropdown-item dropdown-toggle"><Icon name="share" class="dropdown-item-icon" /> Share</button>
+        </div>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item"><Icon name="download" class="dropdown-item-icon" /> Download</button>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <button type="button" class="dropdown-item"><Icon name="refresh" class="dropdown-item-icon" /> Sync now</button>
+        <button type="button" class="dropdown-item"><Icon name="settings" class="dropdown-item-icon" /> Sync settings</button>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-item-text small text-secondary">Last synced 5 minutes ago</span>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <DropdownMenu show dark separated />
+      <DropdownMenu show arrow right dark icons />
+      <div class="dropdown-menu dropdown-menu-demo" data-bs-theme="dark">
+        <button type="button" class="dropdown-item"><Icon name="copy" class="dropdown-item-icon" /> Copy <kbd class="ms-auto">⌘C</kbd></button>
+        <button type="button" class="dropdown-item"><Icon name="clipboard" class="dropdown-item-icon" /> Paste <kbd class="ms-auto">⌘V</kbd></button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-item text-danger"><Icon name="trash" class="dropdown-item-icon text-danger" /> Delete <kbd class="ms-auto">⌫</kbd></button>
+      </div>
+      <div class="dropdown-menu dropdown-menu-demo">
+        <span class="dropdown-header">Preferences</span>
+        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" checked /> Email notifications</label>
+        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" /> Push notifications</label>
+        <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" role="switch" checked /> Weekly digest</label>
+      </div>
       <DropdownMenu show people />
       <DropdownMenu show flag />
-      <div class="dropdown-menu dropdown-menu-demo dropdown-menu-scrollable scroll-shadow-y">
-        {countryNames.map((name) => <a class="dropdown-item" href="#">
-          {name}
-        </a>)}
+      <div class="dropdown-menu dropdown-menu-demo">
+        <div class="dropdown-menu-scrollable scroll-shadow-y">
+          {countryNames.map((name) => <a class="dropdown-item" href="#">
+            {name}
+          </a>)}
+        </div>
       </div>
+    </div>
+  </div>
+
+  <div class="row row-cards mt-4">
+    <div class="col-12">
+      <h2 class="page-section-title">Examples</h2>
+      <p class="page-section-description">Common dropdowns with a working toggle. Click one to open its menu.</p>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Account menu</CardTitle>
+          <CardSubtitle>An avatar toggle with the user's name and email in a <code>dropdown-item-text</code>.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="border-0 bg-transparent p-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+              <Avatar person={user} size="sm" />
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-item-text">
+                <div class="fw-medium">{user.full_name}</div>
+                <div class="text-secondary small">{user.email}</div>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><Icon name="user" class="dropdown-item-icon" /> Profile</a>
+              <a class="dropdown-item" href="#"><Icon name="settings" class="dropdown-item-icon" /> Settings</a>
+              <a class="dropdown-item" href="#"><Icon name="bell" class="dropdown-item-icon" /> Notifications</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><Icon name="logout" class="dropdown-item-icon" /> Log out</a>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Row actions</CardTitle>
+          <CardSubtitle>An icon button with <code>dropdown-menu-end</code>, and a destructive action at the end.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn btn-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
+              <Icon name="dots-vertical" />
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <button type="button" class="dropdown-item"><Icon name="edit" class="dropdown-item-icon" /> Edit</button>
+              <button type="button" class="dropdown-item"><Icon name="copy" class="dropdown-item-icon" /> Duplicate</button>
+              <button type="button" class="dropdown-item"><Icon name="archive" class="dropdown-item-icon" /> Archive</button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item text-danger"><Icon name="trash" class="dropdown-item-icon text-danger" /> Delete</button>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Split button</CardTitle>
+          <CardSubtitle>The main action on the left, more options behind <code>dropdown-toggle-split</code>.</CardSubtitle>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary"><Icon name="download" /> Export</button>
+            <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More export options"></button>
+            <div class="dropdown-menu">
+              <button type="button" class="dropdown-item">Export as CSV</button>
+              <button type="button" class="dropdown-item">Export as Excel</button>
+              <button type="button" class="dropdown-item">Export as PDF</button>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Filter</CardTitle>
+          <CardSubtitle>Checkboxes with <code>data-bs-auto-close="outside"</code>, so the menu stays open while you pick.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><Icon name="filter" /> Filter</button>
+            <div class="dropdown-menu">
+              <span class="dropdown-header">Status</span>
+              <label class="dropdown-item"><input class="form-check-input m-0" type="checkbox" checked /> Open</label>
+              <label class="dropdown-item"><input class="form-check-input m-0" type="checkbox" /> Closed</label>
+              <label class="dropdown-item"><input class="form-check-input m-0" type="checkbox" checked /> Draft</label>
+              <div class="dropdown-divider"></div>
+              <div class="d-flex gap-2 px-2 py-1">
+                <button type="button" class="btn btn-sm flex-fill">Reset</button>
+                <button type="button" class="btn btn-sm btn-primary flex-fill">Apply</button>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Sort</CardTitle>
+          <CardSubtitle>One choice marked with <code>active</code> and a check at the end of the item.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><Icon name="arrows-sort" /> Newest first</button>
+            <div class="dropdown-menu">
+              <button type="button" class="dropdown-item active" aria-current="true">Newest first <Icon name="check" class="ms-auto" /></button>
+              <button type="button" class="dropdown-item">Oldest first</button>
+              <button type="button" class="dropdown-item">Name A–Z</button>
+              <button type="button" class="dropdown-item">Name Z–A</button>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Status picker</CardTitle>
+          <CardSubtitle>The current status as a badge in the toggle, and the same badges in the menu.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <Badge text="In progress" color="blue" light />
+            </button>
+            <div class="dropdown-menu">
+              {statuses.map((status) => <button type="button" class:list={['dropdown-item', status.active && 'active']}>
+                <Badge text={status.name} color={status.color} light />
+              </button>)}
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Language</CardTitle>
+          <CardSubtitle>Flags at the start of each item, with the current language marked.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><Flag flag="us" size="xs" class="me-2" /> English</button>
+            <div class="dropdown-menu">
+              {languages.map((language) => <button type="button" class:list={['dropdown-item', 'active' in language && 'active']}><Flag flag={language.flag} size="xs" /> {language.name}</button>)}
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Assignee</CardTitle>
+          <CardSubtitle>A search field at the top of a <code>dropdown-menu-scrollable</code> list of people.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><Icon name="user" /> Assign</button>
+            <div class="dropdown-menu">
+              <div class="px-1 pb-1">
+                <input type="search" class="form-control form-control-sm" placeholder="Search people…" aria-label="Search people" />
+              </div>
+              <div class="dropdown-menu-scrollable scroll-shadow-y">
+                {assignees.map((person) => <button type="button" class="dropdown-item"><Avatar person={person} size="xs" /> {person.full_name}</button>)}
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Notifications</CardTitle>
+          <CardSubtitle>A card inside the menu with <code>dropdown-menu-card</code>.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn btn-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Show notifications">
+              <Icon name="bell" />
+            </button>
+            <div class="dropdown-menu dropdown-menu-end dropdown-menu-card">
+              <div class="card">
+                <div class="card-header">
+                  <h4 class="card-title">Notifications</h4>
+                </div>
+                <div class="list-group list-group-flush">
+                  {notifications.map((notification) => <a href="#" class="list-group-item list-group-item-action d-flex gap-3">
+                    <Avatar person={notification.person} size="sm" />
+                    <div>
+                      <div><strong>{notification.person.full_name}</strong> {notification.text}</div>
+                      <div class="text-secondary small">{notification.time}</div>
+                    </div>
+                  </a>)}
+                </div>
+                <div class="card-footer text-center">
+                  <a href="#">View all</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Columns</CardTitle>
+          <CardSubtitle>Group a long menu into <code>dropdown-menu-columns</code>.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><Icon name="plus" /> Create</button>
+            <div class="dropdown-menu">
+              <div class="dropdown-menu-columns">
+                <div class="dropdown-menu-column">
+                  <span class="dropdown-header">Content</span>
+                  <button type="button" class="dropdown-item"><Icon name="file-text" class="dropdown-item-icon" /> Document</button>
+                  <button type="button" class="dropdown-item"><Icon name="folder" class="dropdown-item-icon" /> Folder</button>
+                  <button type="button" class="dropdown-item"><Icon name="pin" class="dropdown-item-icon" /> Note</button>
+                </div>
+                <div class="dropdown-menu-column">
+                  <span class="dropdown-header">Planning</span>
+                  <button type="button" class="dropdown-item"><Icon name="calendar" class="dropdown-item-icon" /> Event</button>
+                  <button type="button" class="dropdown-item"><Icon name="mail" class="dropdown-item-icon" /> Email</button>
+                  <button type="button" class="dropdown-item"><Icon name="star" class="dropdown-item-icon" /> Goal</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Keyboard shortcuts</CardTitle>
+          <CardSubtitle>Put a <code>kbd</code> at the end of each item with <code>ms-auto</code>.</CardSubtitle>
+          <div class="dropdown">
+            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Edit</button>
+            <div class="dropdown-menu">
+              <button type="button" class="dropdown-item">Copy <kbd class="ms-auto">⌘C</kbd></button>
+              <button type="button" class="dropdown-item">Paste <kbd class="ms-auto">⌘V</kbd></button>
+              <button type="button" class="dropdown-item">Duplicate <kbd class="ms-auto">⌘D</kbd></button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item">Select all <kbd class="ms-auto">⌘A</kbd></button>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Directions</CardTitle>
+          <CardSubtitle>Open the menu up, to the start or to the end with <code>dropup</code>, <code>dropstart</code> and <code>dropend</code>.</CardSubtitle>
+          <ButtonList>
+            {[
+              { cls: 'dropup', label: 'Dropup' },
+              { cls: 'dropstart', label: 'Dropstart' },
+              { cls: 'dropend', label: 'Dropend' },
+            ].map((direction) => <div class={`btn-group ${direction.cls}`}>
+              <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                {direction.label}
+              </button>
+              <div class="dropdown-menu">
+                <button type="button" class="dropdown-item">Action</button>
+                <button type="button" class="dropdown-item">Another action</button>
+              </div>
+            </div>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

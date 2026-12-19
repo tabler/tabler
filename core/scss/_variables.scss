@@ -857,6 +857,11 @@ $caret-width: 0.4em !default;
 $caret-border-width: 1.5px !default;
 $caret-vertical-align: $caret-width * 0.75 !default;
 $caret-spacing: 0.5em !default;
+$caret-transition: transform 0.2s ease-in-out !default;
+// The `chevron-down` icon from Tabler Icons, in a square viewBox centred on the
+// chevron, so turning it for the other directions keeps it in place. The
+// stroke follows `$caret-border-width`: 3 units draw about 1.5px at the default size.
+$caret-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{math.div($caret-border-width, 1.5px) * 3}' d='M6 9l6 6l6 -6'/></svg>") !default;
 
 // Sizing
 $page-padding: var(--spacer-3) !default;
@@ -971,9 +976,13 @@ $box-shadow: $box-shadow-md !default;
 $box-shadow-transparent: 0 0 0 0 transparent !default;
 $box-shadow-border: 0 0 0 1px light-dark(color-transparent(var(--shadow-color), 0.1), color-transparent(#fff, 0.12)) !default;
 $box-shadow-overlay: var(--box-shadow-lg), var(--shadow-border) !default;
+// A 1px white ring shown only in dark mode, where a shadow alone does not
+// separate a surface from the page. Add it to borderless surfaces only: on an
+// element with its own border it doubles the edge.
+$box-shadow-ring-dark: 0 0 0 1px light-dark(transparent, color-transparent(#fff, 0.12)) !default;
 $box-shadow-input: var(--box-shadow-xs) !default;
 $box-shadow-card: var(--box-shadow-xs) !default;
-$box-shadow-card-hover: var(--box-shadow-lg) !default;
+$box-shadow-card-hover: var(--box-shadow-md) !default;
 $box-shadow-dropdown: var(--shadow-overlay) !default;
 
 $hover-lift-transform: translateY(-0.25rem) !default;
@@ -1024,7 +1033,7 @@ $transition-accordion-details:
 $transition-time: 0.3s !default;
 
 // Overlay
-$overlay-gradient: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 100%) !default;
+$overlay-gradient: scrim-gradient(180deg, $black, 0.6) !default;
 
 // Alerts
 // scss-docs-start alert-variables
@@ -1512,7 +1521,8 @@ $dropdown-border-radius: var(--border-radius-lg) !default;
 $dropdown-border-width: var(--border-width) !default;
 $dropdown-inner-border-radius: calc(#{$dropdown-border-radius} - #{$dropdown-border-width}) !default; // stylelint-disable-line function-disallowed-list
 $dropdown-divider-bg: $dropdown-border-color !default;
-$dropdown-divider-margin-y: var(--spacer-2) !default;
+// The same gap as around the items, so the line sits evenly inside the menu.
+$dropdown-divider-margin-y: $dropdown-padding-y !default;
 $dropdown-box-shadow: var(--shadow-dropdown) !default;
 
 $dropdown-link-color: inherit !default;
@@ -1524,7 +1534,10 @@ $dropdown-link-disabled-color: var(--tertiary-color) !default;
 
 $dropdown-item-padding-y: 0.5rem !default;
 $dropdown-item-padding-x: 0.75rem !default;
-$dropdown-item-border-radius: var(--border-radius) !default; // The menu radius less its padding
+// A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
+$dropdown-item-spacing: 2px !default;
+// The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
+$dropdown-item-border-radius: calc(var(--dropdown-border-radius) - var(--dropdown-padding-x)) !default; // stylelint-disable-line function-disallowed-list
 
 $dropdown-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 $dropdown-header-padding-x: $dropdown-item-padding-x !default;
@@ -1600,8 +1613,8 @@ $modal-content-border-color: transparent !default;
 $modal-content-border-width: var(--border-width) !default;
 $modal-content-border-radius: var(--border-radius-lg) !default;
 $modal-content-inner-border-radius: subtract($modal-content-border-radius, $modal-content-border-width) !default;
-$modal-content-box-shadow-xs: var(--box-shadow-xl) !default;
-$modal-content-box-shadow-sm-up: var(--box-shadow-xl) !default;
+$modal-content-box-shadow-xs: var(--box-shadow-xl), $box-shadow-ring-dark !default;
+$modal-content-box-shadow-sm-up: var(--box-shadow-xl), $box-shadow-ring-dark !default;
 
 $modal-backdrop-bg: $backdrop-bg !default;
 $modal-backdrop-opacity: $backdrop-opacity !default;
@@ -1956,7 +1969,7 @@ $text-shimmer-loader-opacity: 0.25 !default;
 $mockup-browser-bg: var(--bg-surface) !default;
 $mockup-browser-border-color: var(--border-light-color) !default;
 $mockup-browser-border-radius: var(--border-radius-lg) !default;
-$mockup-browser-box-shadow: var(--shadow-lg) !default;
+$mockup-browser-box-shadow: var(--shadow-lg), $box-shadow-ring-dark !default;
 $mockup-browser-toolbar-min-height: 2rem !default;
 $mockup-browser-toolbar-padding-y: 0.5rem !default;
 $mockup-browser-toolbar-padding-x: 12.5% !default;
@@ -2093,6 +2106,9 @@ $table-sort-asc-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/
 $table-sort-desc-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' d='M5 7l3 3l3 -3'/></svg>") !default;
 $table-sort-icon-size: 1rem !default;
 $table-sort-icon-margin-start: 0.25rem !default;
+
+// Above the content of the rows, below dropdowns and a sticky navbar
+$table-sticky-zindex: 10 !default;
 // scss-docs-end table-variables
 
 // Toasts
@@ -2165,6 +2181,11 @@ $progressbg-padding-x: 0.5rem !default;
 $progressbg-value-padding-start: 2rem !default;
 $progress-separated-ring-width: 2px !default;
 $progress-steps-gap: 0.25rem !default;
+
+// Character counter
+// scss-docs-start char-count-variables
+$char-count-over-color: var(--red-text) !default;
+// scss-docs-end char-count-variables
 
 // Password strength
 // scss-docs-start strength-variables

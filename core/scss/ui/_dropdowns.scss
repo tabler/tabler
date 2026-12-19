@@ -15,6 +15,7 @@
 
 .dropdown-menu {
   --dropdown-item-gap: #{$dropdown-item-gap};
+  --dropdown-item-spacing: #{$dropdown-item-spacing};
   --dropdown-item-icon-size: #{$icon-size};
   --dropdown-item-icon-color: var(--tertiary);
   --dropdown-header-padding-bottom: #{$dropdown-header-padding-bottom};
@@ -99,6 +100,17 @@
     // Inside the item: a menu that scrolls would cut the ring off
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
+}
+
+.dropdown-menu .dropdown-item + .dropdown-item,
+.dropdown-menu li + li > .dropdown-item {
+  margin-top: var(--dropdown-item-spacing);
+}
+
+// A leading icon, control, avatar or flag gets the same gap on the side as above and below,
+// so the start padding reads the vertical padding on purpose.
+.dropdown-item:has(> :is(.dropdown-item-icon, .form-check-input, .avatar, .flag):first-child) {
+  padding-inline-start: var(--dropdown-item-padding-y, #{$dropdown-item-padding-y});
 }
 
 .dropdown-item-icon {
@@ -186,7 +198,8 @@
     margin-top: calc(-1 * var(--dropdown-padding-y) - 1px);
   }
 
-  .dropdown-toggle {
+  // Only a menu item pushes its caret to the end. A button keeps the caret next to its label.
+  .dropdown-item.dropdown-toggle {
     &::after {
       margin-inline-start: auto;
     }

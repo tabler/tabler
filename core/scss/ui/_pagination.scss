@@ -70,7 +70,7 @@
   color: var(--body-color);
 
   .page-link:hover & {
-    color: $link-color;
+    color: #{var-if-default($link-color, var(--primary), '--link-color')};
   }
 
   .page-item.disabled & {
@@ -81,7 +81,7 @@
 .pagination-outline {
   --pagination-border-color: var(--border-color);
   --pagination-disabled-border-color: var(--border-color);
-  --pagination-border-width: 1px;
+  --pagination-border-width: var(--border-width);
 }
 
 .pagination-circle {
