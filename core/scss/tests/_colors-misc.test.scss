@@ -63,8 +63,8 @@
 }
 
 @include describe('focus-ring-color') {
-  @include it('mixes with the page background, stronger in dark mode') {
-    @include assert-equal(meta.inspect(focus-ring-color(var(--primary))), 'light-dark(color-mix(in oklab, var(--primary) calc(var(--focus-ring-opacity) * 100%), var(--body-bg)), color-mix(in oklab, var(--primary) calc(var(--focus-ring-opacity-dark) * 100%), var(--body-bg)))');
+  @include it('mixes with the page background, tinted towards white in dark mode') {
+    @include assert-equal(meta.inspect(focus-ring-color(var(--primary))), 'light-dark(color-mix(in oklab, var(--primary) calc(var(--focus-ring-opacity) * 100%), var(--body-bg)), color-mix(in oklab, color-mix(in oklab, var(--white) 40%, var(--primary)) calc(var(--focus-ring-opacity-dark) * 100%), var(--body-bg)))');
   }
 }
 

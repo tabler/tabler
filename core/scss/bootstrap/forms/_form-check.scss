@@ -4,12 +4,20 @@
 
 @use '../../config' as *;
 
+// scss-docs-start form-check-css-vars
+$form-check-tokens: () !default;
+$form-check-tokens: defaults(
+  (
+    --form-check-min-height: $form-check-min-height,
+    --form-check-padding-start: $form-check-padding-start,
+    --form-check-margin-bottom: $form-check-margin-bottom,
+  ),
+  $form-check-tokens
+);
+// scss-docs-end form-check-css-vars
+
 .form-check {
-  // scss-docs-start form-check-css-vars
-  --form-check-min-height: #{$form-check-min-height};
-  --form-check-padding-start: #{$form-check-padding-start};
-  --form-check-margin-bottom: #{$form-check-margin-bottom};
-  // scss-docs-end form-check-css-vars
+  @include tokens($form-check-tokens);
 
   display: block;
   min-height: var(--form-check-min-height);
@@ -34,26 +42,36 @@
   }
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start form-check-input-css-vars
+$form-check-input-tokens: () !default;
+$form-check-input-tokens: defaults(
+  (
+    --form-check-input-width: $form-check-input-width,
+    --form-check-bg: $form-check-input-bg,
+    --form-check-border: $form-check-input-border,
+    --form-check-border-radius: $form-check-input-border-radius,
+    --form-check-box-shadow: $form-check-input-box-shadow,
+    --form-check-icon-color: $form-check-input-checked-color,
+    --form-check-focus-border-color: $form-check-input-focus-border,
+    --form-check-active-filter: $form-check-input-active-filter,
+    --form-check-checked-bg: #{var-if-default($form-check-input-checked-bg-color, var(--primary), '--control-checked-bg')},
+    --form-check-checked-border-color: #{var-if-default($form-check-input-checked-border-color, var(--border-color-translucent), '--control-checked-border-color')},
+    --form-check-indeterminate-bg: #{var-if-default($form-check-input-indeterminate-bg-color, var(--primary), '--control-checked-bg')},
+    --form-check-indeterminate-border-color: #{var-if-default($form-check-input-indeterminate-border-color, var(--primary), '--form-check-indeterminate-bg')},
+    --form-check-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
+    --form-check-transition: $form-check-transition,
+  ),
+  $form-check-input-tokens
+);
+// scss-docs-end form-check-input-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 // The checked, indeterminate and disabled tokens read the shared state colors
 // on `:root` (`--control-checked-bg` and friends) until the Sass variable is
 // configured, so one override retunes checks, radios and switches together.
 .form-check-input {
-  // scss-docs-start form-check-input-css-vars
-  --form-check-input-width: #{$form-check-input-width};
-  --form-check-bg: #{$form-check-input-bg};
-  --form-check-border: #{$form-check-input-border};
-  --form-check-border-radius: #{$form-check-input-border-radius};
-  --form-check-box-shadow: #{$form-check-input-box-shadow};
-  --form-check-icon-color: #{$form-check-input-checked-color};
-  --form-check-focus-border-color: #{$form-check-input-focus-border};
-  --form-check-active-filter: #{$form-check-input-active-filter};
-  --form-check-checked-bg: #{var-if-default($form-check-input-checked-bg-color, var(--primary), '--control-checked-bg')};
-  --form-check-checked-border-color: #{var-if-default($form-check-input-checked-border-color, var(--border-color-translucent), '--control-checked-border-color')};
-  --form-check-indeterminate-bg: #{var-if-default($form-check-input-indeterminate-bg-color, var(--primary), '--control-checked-bg')};
-  --form-check-indeterminate-border-color: #{var-if-default($form-check-input-indeterminate-border-color, var(--primary), '--form-check-indeterminate-bg')};
-  --form-check-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')};
-  --form-check-transition: #{$form-check-transition};
-  // scss-docs-end form-check-input-css-vars
+  @include tokens($form-check-input-tokens);
 
   position: relative;
   flex-shrink: 0;
@@ -155,18 +173,26 @@
 // Switch
 //
 
+// scss-docs-start form-switch-css-vars
+$form-switch-tokens: () !default;
+$form-switch-tokens: defaults(
+  (
+    --form-switch-width: $form-switch-width,
+    --form-switch-height: $form-switch-height,
+    --form-switch-padding-start: #{if(sass($form-switch-padding-start == $form-switch-width + 0.5rem): calc(var(--form-switch-width) + 0.5rem); else: $form-switch-padding-start)},
+    --form-switch-border-radius: #{if(sass($form-switch-border-radius == $form-switch-width): var(--form-switch-width); else: $form-switch-border-radius)},
+    --form-switch-bg: $form-switch-bg,
+    --form-switch-focus-color: $form-switch-focus-color,
+    --form-switch-checked-color: $form-switch-checked-color,
+    --form-switch-disabled-bg: #{var-if-default($form-switch-disabled-bg, var(--bg-forms-disabled), '--control-disabled-bg')},
+    --form-switch-disabled-color: $form-switch-disabled-color,
+  ),
+  $form-switch-tokens
+);
+// scss-docs-end form-switch-css-vars
+
 .form-switch {
-  // scss-docs-start form-switch-css-vars
-  --form-switch-width: #{$form-switch-width};
-  --form-switch-height: #{$form-switch-height};
-  --form-switch-padding-start: #{if(sass($form-switch-padding-start == $form-switch-width + 0.5rem): calc(var(--form-switch-width) + 0.5rem); else: $form-switch-padding-start)};
-  --form-switch-border-radius: #{if(sass($form-switch-border-radius == $form-switch-width): var(--form-switch-width); else: $form-switch-border-radius)};
-  --form-switch-bg: #{$form-switch-bg};
-  --form-switch-focus-color: #{$form-switch-focus-color};
-  --form-switch-checked-color: #{$form-switch-checked-color};
-  --form-switch-disabled-bg: #{var-if-default($form-switch-disabled-bg, var(--bg-forms-disabled), '--control-disabled-bg')};
-  --form-switch-disabled-color: #{$form-switch-disabled-color};
-  // scss-docs-end form-switch-css-vars
+  @include tokens($form-switch-tokens);
 
   padding-inline-start: var(--form-switch-padding-start);
 

@@ -22,8 +22,8 @@ Before writing markup for a component, fetch its `.md` page and copy the example
 Plain HTML, from the CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.3/dist/css/tabler.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.3/dist/js/tabler.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.4/dist/css/tabler.min.css" integrity="sha384-gshLz5eAQtwUlZfDSwboFHhHku0RgNjy7FdHZRXdOEjqSDVHzEa+evUK4cQDhj0o" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.4/dist/js/tabler.min.js" integrity="sha384-N/fjpVdsc0ozKU5ZhJwvVGDvKPDt5qYyHUsJK7CQ52qHUPv2aXpDIruH0PRR78ak" crossorigin="anonymous"></script>
 ```
 
 Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the same files:
@@ -37,7 +37,9 @@ import '@tabler/core/dist/css/tabler.min.css'
 import '@tabler/core/dist/js/tabler.min.js'
 ```
 
-Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`. Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `https://docs.tabler.io/ui/getting-started/frameworks`.
+Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`, `tabler-fonts.min.css` (since 1.9.0). Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `https://docs.tabler.io/ui/getting-started/frameworks`.
+
+Tabler uses the system fonts by default. Load `tabler-fonts.min.css` after the core stylesheet to set the page in Inter and JetBrains Mono from `dist/fonts`; keep `dist/fonts` next to `dist/css` when you host the files yourself. For another font, or a framework font loader such as `next/font`, leave that stylesheet out and set `--tblr-font-sans-serif` or `--tblr-font-monospace`. Details are at `https://docs.tabler.io/ui/getting-started/customize.md`.
 
 ## Page skeleton
 

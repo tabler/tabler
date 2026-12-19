@@ -16,13 +16,14 @@ const services = 'Instagram:3550,Twitter:1798,Facebook:1245,TikTok:986,Pinterest
     <thead>
       <tr>
         <th>Network</th>
-        <th colspan="2">Visitors</th>
+        <th class="text-end">Visitors</th>
+        <th><span class="visually-hidden">Share</span></th>
       </tr>
     </thead>
     <tbody>
       {services.map((service) => <tr>
         <td>{service.name}</td>
-        <td>{formatNumber(service.visitors)}</td>
+        <td class="text-end text-tabular">{formatNumber(service.visitors)}</td>
         <td class="w-50">
           <div class="progress progress-sm">
             <div class="progress-bar bg-primary" style={`width: ${(service.visitors / 5000.0) * 100}%`} />

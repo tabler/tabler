@@ -1,6 +1,6 @@
 # Tabler sizes and spacings
 
-Generated from the Sass source of `@tabler/core` v1.8.3. Do not edit by hand; the rules for choosing between these values are in the other files of this skill. Pixel values assume the browser default of 16px for `1rem`.
+Generated from the Sass source of `@tabler/core` v1.8.4. Do not edit by hand; the rules for choosing between these values are in the other files of this skill. Pixel values assume the browser default of 16px for `1rem`.
 
 ## Spacing scale
 
@@ -88,7 +88,7 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | `.card-body`, `.card-header`, `.card-footer` padding | 20px (1.25rem) |  |
 | `.card-sm` body padding | 16px (1rem) |  |
 | `.card-md` body padding, from `md` up | 40px (2.5rem) |  |
-| `.card-lg` body padding, from `md` up | 32px (2rem) |  |
+| `.card-lg` body padding, from `md` up | 48px (3rem) |  |
 | `.card-lg` body padding, from `lg` up | 64px (4rem) |  |
 | Below `.card-title` in a body | 16px (1rem) |  |
 | Between `.card-actions` items | 8px (0.5rem) |  |

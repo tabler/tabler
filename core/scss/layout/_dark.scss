@@ -34,7 +34,11 @@
     // later source wins) — this is what actually flips every light-dark() token to dark.
     color-scheme: dark;
 
-    --btn-color: #{$darken-dark};
+    // `:where()` keeps it below `.btn`, so a button with its own `data-bs-theme`
+    // keeps the color from `$btn-tokens`.
+    :where(&) {
+      --btn-color: #{$darken-dark};
+    }
 
     .navbar-brand-autodark {
       .navbar-brand-image {

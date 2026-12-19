@@ -3,13 +3,23 @@ Password strength meter
  */
 @use '../../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+$strength-tokens: () !default;
+$strength-tokens: defaults(
+  (
+    --strength-height: $strength-height,
+    --strength-gap: $strength-gap,
+    --strength-bg: $strength-bg,
+    --strength-border-radius: $strength-border-radius,
+    --strength-color: $strength-bg,
+    --strength-margin-top: $strength-margin-top,
+  ),
+  $strength-tokens
+);
+// stylelint-enable custom-property-no-missing-var-function
+
 .strength {
-  --strength-height: #{$strength-height};
-  --strength-gap: #{$strength-gap};
-  --strength-bg: #{$strength-bg};
-  --strength-border-radius: #{$strength-border-radius};
-  --strength-color: #{$strength-bg};
-  --strength-margin-top: #{$strength-margin-top};
+  @include tokens($strength-tokens);
 
   display: flex;
   gap: var(--strength-gap);
