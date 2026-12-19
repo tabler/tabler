@@ -5,22 +5,39 @@
 
 @use '../config' as *;
 
+// scss-docs-start nav-css-vars
+$nav-tokens: () !default;
+$nav-tokens: defaults(
+  (
+    --nav-link-padding-x: $nav-link-padding-x,
+    --nav-link-padding-y: $nav-link-padding-y,
+    --nav-link-font-size: #{rfs-token($nav-link-font-size)},
+    --nav-link-font-weight: $nav-link-font-weight,
+    --nav-link-color: $nav-link-color,
+    --nav-link-hover-color: $nav-link-hover-color,
+    --nav-link-disabled-color: $nav-link-disabled-color,
+    --nav-bordered-border-width: $nav-bordered-border-width,
+    --nav-bordered-border-color: $nav-bordered-border-color,
+    --nav-bordered-margin-x: $nav-bordered-margin-x,
+    --nav-bordered-link-active-color: $nav-bordered-link-active-color,
+    --nav-bordered-link-active-border-color: $nav-bordered-link-active-border-color,
+    --nav-bordered-link-active-border-width: $nav-bordered-link-active-border-width,
+    --nav-link-hover-bg: var(--hover-bg),
+    // Read by `.nav-vertical .nav-link.active` in `ui/_nav.scss`; without it that rule's
+    // color declaration was invalid and the active link fell back to the
+    // inherited color.
+    --nav-link-active-color: $nav-link-active-color,
+    --nav-vertical-nested-margin-start: $nav-vertical-nested-margin-start,
+    --nav-vertical-nested-padding-start: $nav-vertical-nested-padding-start,
+    --nav-link-toggle-padding-x: $nav-link-toggle-padding-x,
+    --nav-link-icon-margin-end: $nav-link-icon-margin-end,
+  ),
+  $nav-tokens
+);
+// scss-docs-end nav-css-vars
+
 .nav {
-  // scss-docs-start nav-css-vars
-  --nav-link-padding-x: #{$nav-link-padding-x};
-  --nav-link-padding-y: #{$nav-link-padding-y};
-  @include rfs($nav-link-font-size, --nav-link-font-size);
-  --nav-link-font-weight: #{$nav-link-font-weight};
-  --nav-link-color: #{$nav-link-color};
-  --nav-link-hover-color: #{$nav-link-hover-color};
-  --nav-link-disabled-color: #{$nav-link-disabled-color};
-  --nav-bordered-border-width: #{$nav-bordered-border-width};
-  --nav-bordered-border-color: #{$nav-bordered-border-color};
-  --nav-bordered-margin-x: #{$nav-bordered-margin-x};
-  --nav-bordered-link-active-color: #{$nav-bordered-link-active-color};
-  --nav-bordered-link-active-border-color: #{$nav-bordered-link-active-border-color};
-  --nav-bordered-link-active-border-width: #{$nav-bordered-link-active-border-width};
-  // scss-docs-end nav-css-vars
+  @include tokens($nav-tokens);
 
   display: flex;
   flex-wrap: wrap;
