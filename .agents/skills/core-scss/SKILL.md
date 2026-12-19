@@ -63,6 +63,7 @@ $badge-tokens: defaults(
 - **Only the root rule gets a map.** Put it directly above that rule. Modifiers and sub-elements set their custom properties inline.
 - Do not add a custom property that only `bootstrap/` sets, such as `--btn-padding-x`, to the map of the same class in `ui/`: that rule comes later, so it would also beat the size classes from `bootstrap/`.
 - Keep a map value bare (`$badge-font-size`). Wrap it in `#{…}` only for a function call that needs it (`#{color-transparent(…)}`). One entry per line, because `docs/lib/scss-docs.ts` reads the map line by line for the docs.
+- A font size that went through `@include rfs($size, --x-font-size)` becomes `--x-font-size: #{rfs-token($size)}`: a map holds values, not media queries.
 - When a modifier in the same file sets one of the keys, `custom-property-no-missing-var-function` reports the key. Wrap the map in a `stylelint-disable` / `stylelint-enable` pair, as in `ui/_badges.scss`.
 - Moving existing custom properties into a map must not change the compiled CSS. Keep their order, build before and after and compare `dist/css`. Add the map to the list in `tests/token-maps.test.mjs` and in `docs/content/ui/getting-started/customize.mdx`.
 - A value with no reason to be overridden can be a literal (`--badge-line-height: 1`).

@@ -1,21 +1,29 @@
 // Base class
 @use '../config' as *;
 
+// scss-docs-start tooltip-css-vars
+$tooltip-tokens: () !default;
+$tooltip-tokens: defaults(
+  (
+    --tooltip-zindex: $zindex-tooltip,
+    --tooltip-max-width: $tooltip-max-width,
+    --tooltip-padding-x: $tooltip-padding-x,
+    --tooltip-padding-y: $tooltip-padding-y,
+    --tooltip-margin: $tooltip-margin,
+    --tooltip-font-size: #{rfs-token($tooltip-font-size)},
+    --tooltip-color: $tooltip-color,
+    --tooltip-bg: $tooltip-bg,
+    --tooltip-border-radius: $tooltip-border-radius,
+    --tooltip-opacity: $tooltip-opacity,
+    --tooltip-arrow-width: $tooltip-arrow-width,
+    --tooltip-arrow-height: $tooltip-arrow-height,
+  ),
+  $tooltip-tokens
+);
+// scss-docs-end tooltip-css-vars
+
 .tooltip {
-  // scss-docs-start tooltip-css-vars
-  --tooltip-zindex: #{$zindex-tooltip};
-  --tooltip-max-width: #{$tooltip-max-width};
-  --tooltip-padding-x: #{$tooltip-padding-x};
-  --tooltip-padding-y: #{$tooltip-padding-y};
-  --tooltip-margin: #{$tooltip-margin};
-  @include rfs($tooltip-font-size, --tooltip-font-size);
-  --tooltip-color: #{$tooltip-color};
-  --tooltip-bg: #{$tooltip-bg};
-  --tooltip-border-radius: #{$tooltip-border-radius};
-  --tooltip-opacity: #{$tooltip-opacity};
-  --tooltip-arrow-width: #{$tooltip-arrow-width};
-  --tooltip-arrow-height: #{$tooltip-arrow-height};
-  // scss-docs-end tooltip-css-vars
+  @include tokens($tooltip-tokens);
 
   z-index: var(--tooltip-zindex);
   display: block;

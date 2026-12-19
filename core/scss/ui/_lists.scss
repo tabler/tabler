@@ -213,16 +213,24 @@
   }
 }
 
+// scss-docs-start list-icon-css-vars
+$list-icon-tokens: () !default;
+$list-icon-tokens: defaults(
+  (
+    --list-icon-gap: $list-icon-gap,
+    --list-icon-row-gap: $list-icon-row-gap,
+    --list-icon-inline-gap: $list-icon-inline-gap,
+    --list-icon-size: $list-icon-size,
+    --list-icon-color: $list-icon-color,
+  ),
+  $list-icon-tokens
+);
+// scss-docs-end list-icon-css-vars
+
 // Icon list: a list whose markers are icons instead of bullets, such as a
 // checklist of features. The first `.icon` in an entry is the marker.
 .list-icon {
-  // scss-docs-start list-icon-css-vars
-  --list-icon-gap: #{$list-icon-gap};
-  --list-icon-row-gap: #{$list-icon-row-gap};
-  --list-icon-inline-gap: #{$list-icon-inline-gap};
-  --list-icon-size: #{$list-icon-size};
-  --list-icon-color: #{$list-icon-color};
-  // scss-docs-end list-icon-css-vars
+  @include tokens($list-icon-tokens);
   display: flex;
   flex-direction: column;
   gap: var(--list-icon-row-gap);
@@ -252,17 +260,27 @@
   gap: var(--list-icon-row-gap) var(--list-icon-inline-gap);
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start list-marker-css-vars
+$list-marker-tokens: () !default;
+$list-marker-tokens: defaults(
+  (
+    --list-marker-gap: $list-marker-gap,
+    --list-marker-row-gap: $list-marker-row-gap,
+    --list-marker-size: $list-marker-size,
+    --list-marker-color: $list-marker-color,
+    --list-marker-icon: #{escape-svg(map.get($list-marker-icons, 'check'))},
+  ),
+  $list-marker-tokens
+);
+// scss-docs-end list-marker-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 // Marker list: like `.list-icon`, but the marker is a CSS mask, so the markup
 // holds only text. Entries are plain blocks, so bold text and links flow as a
 // paragraph without a wrapper.
 .list-marker {
-  // scss-docs-start list-marker-css-vars
-  --list-marker-gap: #{$list-marker-gap};
-  --list-marker-row-gap: #{$list-marker-row-gap};
-  --list-marker-size: #{$list-marker-size};
-  --list-marker-color: #{$list-marker-color};
-  --list-marker-icon: #{escape-svg(map.get($list-marker-icons, 'check'))};
-  // scss-docs-end list-marker-css-vars
+  @include tokens($list-marker-tokens);
   display: flex;
   flex-direction: column;
   gap: var(--list-marker-row-gap);

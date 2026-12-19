@@ -15,26 +15,74 @@ const maps = {
   'alert': '.alert',
   'avatar': '.avatar',
   'badge': '.badge',
+  'banner': '.banner',
   'breadcrumb': '.breadcrumb',
   'btn': '.btn',
   'btn-close': '.btn-close',
+  'btn-group': '.btn-group',
   'calendar': '.calendar',
   'callout': '.callout',
   'card': '.card',
+  'carousel-indicators': '.carousel-indicators',
   'chat': '.chat',
+  'code-block': '.code-block',
+  'colorpicker': '.colorpicker',
+  'colorpicker-panel': '.colorpicker-panel',
+  'control': '.form-control',
   'datagrid': '.datagrid',
   'dropdown': '.dropdown-menu',
+  'dropzone': '.dropzone',
   'empty': '.empty',
+  'file-icon': '.file-icon',
+  'form-check': '.form-check',
+  'form-check-input': '.form-check-input',
+  'form-floating': '.form-floating',
+  'form-imagecheck': '.form-imagecheck',
+  'form-select': '.form-select',
+  'form-switch': '.form-switch',
+  'hover-gallery': '.hover-gallery',
+  'img-label': '.img-label',
+  'input-group': '.input-group',
+  'input-icon': '.input-icon',
+  'kbd': '.kbd',
+  'legend': '.legend',
+  'list-icon': '.list-icon',
+  'list-marker': '.list-marker',
   'markdown': '.markdown',
+  'mockup-browser': '.mockup-browser',
   'nav': '.nav',
   'nav-segmented': '.nav-segmented',
+  'number-input': '.number-input',
+  'offcanvas': '.offcanvas',
+  'otp': '.otp',
   'pagination': '.pagination',
+  'placeholder': '.placeholder',
+  'popover': '.popover',
+  'pricing': '.pricing-card',
+  'progress': '.progress',
+  'range': '.form-range',
+  'range-slider': '.range-slider',
+  'rating': '.rating',
   'ribbon': '.ribbon',
+  'shape': '.shape',
+  'signal': '.signal',
   'signature': '.signature',
+  'sparkline': '.sparkline',
+  'spinner-border': '.spinner-border',
+  'spinner-grow': '.spinner-grow',
+  'stars': '.stars',
   'status': '.status',
   'steps': '.steps',
+  'strength': '.strength',
+  'switch-icon': '.switch-icon',
+  'table': '.table',
   'tag': '.tag',
+  'text-shimmer': '.text-shimmer',
+  'timeline': '.timeline',
+  'tooltip': '.tooltip',
   'tracking': '.tracking',
+  'trending': '.trending',
+  'vector-map': '.vector-map',
 }
 
 // custom properties of every rule for exactly this selector
@@ -48,6 +96,13 @@ function tokensOf(root, selector) {
   })
   return tokens
 }
+
+// maps of the components that ship in a stylesheet of their own: [name, selector, entry]
+const bundleMaps = [
+  ['flag', '.flag', 'tabler-flags'],
+  ['map-marker', '.map-marker', 'tabler-vendors'],
+  ['payment', '.payment', 'tabler-payments'],
+]
 
 describe('token maps of the components', () => {
   let root
@@ -70,5 +125,18 @@ describe('token maps of the components', () => {
     expect(tokens['--card-bg']).toBe('red')
     expect(tokens).not.toHaveProperty('--card-box-shadow')
     expect(tokens['--card-spacer-y']).toBe('1.25rem')
+  })
+
+  it.each(bundleMaps)('$%s-tokens is written on %s in %s.css', (name, selector, entry) => {
+    const { css } = compileString(`@use '${entry}' with ($${name}-tokens: (--probe: 1));`, { loadPaths: [scssDir, 'node_modules'] })
+    expect(tokensOf(postcss.parse(css), selector)).toHaveProperty('--probe', '1')
+  })
+
+  it('leaves `--progress-bar-color` out unless the Sass variable is set', () => {
+    expect(tokensOf(root, '.progress')).not.toHaveProperty('--progress-bar-color')
+    const { css } = compileString("@use 'tabler' with ($progress-bar-color: red, $progress-tokens: (--progress-bg: null));", { loadPaths: [scssDir, 'node_modules'] })
+    const tokens = tokensOf(postcss.parse(css), '.progress')
+    expect(tokens['--progress-bar-color']).toBe('red')
+    expect(tokens).not.toHaveProperty('--progress-bg')
   })
 })

@@ -2,22 +2,32 @@
 @use 'sass:map';
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start sparkline-css-vars
+$sparkline-tokens: () !default;
+$sparkline-tokens: defaults(
+  (
+    --sparkline-width: $sparkline-width,
+    --sparkline-height: $sparkline-height,
+    --sparkline-stroke: $sparkline-stroke,
+    --sparkline-negative: $sparkline-negative,
+    --sparkline-zero: $sparkline-zero,
+    --sparkline-threshold: $sparkline-threshold,
+    --sparkline-stroke-width: $sparkline-stroke-width,
+    --sparkline-fill: $sparkline-fill,
+    --sparkline-track: $sparkline-track,
+    --sparkline-spot: $sparkline-spot,
+    --sparkline-spot-size: $sparkline-spot-size,
+    --sparkline-label-font-size: $sparkline-label-font-size,
+    --sparkline-label-color: $sparkline-label-color,
+  ),
+  $sparkline-tokens
+);
+// scss-docs-end sparkline-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .sparkline {
-  // scss-docs-start sparkline-css-vars
-  --sparkline-width: #{$sparkline-width};
-  --sparkline-height: #{$sparkline-height};
-  --sparkline-stroke: #{$sparkline-stroke};
-  --sparkline-negative: #{$sparkline-negative};
-  --sparkline-zero: #{$sparkline-zero};
-  --sparkline-threshold: #{$sparkline-threshold};
-  --sparkline-stroke-width: #{$sparkline-stroke-width};
-  --sparkline-fill: #{$sparkline-fill};
-  --sparkline-track: #{$sparkline-track};
-  --sparkline-spot: #{$sparkline-spot};
-  --sparkline-spot-size: #{$sparkline-spot-size};
-  --sparkline-label-font-size: #{$sparkline-label-font-size};
-  --sparkline-label-color: #{$sparkline-label-color};
-  // scss-docs-end sparkline-css-vars
+  @include tokens($sparkline-tokens);
 
   position: relative;
   display: inline-block;
