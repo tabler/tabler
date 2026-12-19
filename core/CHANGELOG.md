@@ -1,5 +1,11 @@
 # @tabler/core
 
+## 1.8.5
+
+### Patch Changes
+
+- fd67272: Fixed `nav-overflow` items overlapping the navbar, and dead dropdowns, after the navbar collapses and expands again.
+
 ## 1.8.4
 
 ### Patch Changes
