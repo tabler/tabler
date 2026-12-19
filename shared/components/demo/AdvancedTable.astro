@@ -1,4 +1,6 @@
 ---
+import Check from '@ui/form/Check.astro'
+import Badge from '@ui/Badge.astro'
 import BadgeList from '@ui/BadgeList.astro'
 import { people } from '@shared/lib/people'
 import Icon from '@ui/Icon.astro'
@@ -11,6 +13,9 @@ import Pagination from '@ui/Pagination.astro'
 import tableProperties from '@data/table-properties.json'
 import CaptureScript from '../CaptureScript.astro'
 import { requireIndex } from '@shared/lib/array'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 
 interface Props {
@@ -44,9 +49,9 @@ const perPageDefault = requireIndex(perPage, 1)
 const sortKeys = headers.map((header) => header['data-sort'])
 ---
 
-<div class="card">
+<Card>
   <div class="card-table">
-    <div class="card-header">
+    <CardHeader>
       <div class="row w-full">
         <div class="col">
           <CardTitle class="mb-0">Employee</CardTitle>
@@ -66,11 +71,9 @@ const sortKeys = headers.map((header) => header['data-sort'])
               </span>
             </div>
 
-            <button type="button" class="btn btn-icon" aria-label="More actions">
-              <Icon name="dots" />
-            </button>
+            <Button icon="dots" iconOnly text="More actions" />
             <div class="dropdown">
-              <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Download</button>
+              <Button text="Download" dropdown class="dropdown-toggle" aria-expanded="false" />
               <div class="dropdown-menu">
                 <button type="button" class="dropdown-item">Action</button>
                 <button type="button" class="dropdown-item">Another action</button>
@@ -81,7 +84,7 @@ const sortKeys = headers.map((header) => header['data-sort'])
           </ButtonList>
         </div>
       </div>
-    </div>
+    </CardHeader>
 
     <div id={tableId}>
       <div class="table-responsive" tabindex="0">
@@ -106,7 +109,7 @@ const sortKeys = headers.map((header) => header['data-sort'])
               rows.map(({ person, status, itemTags, category, date }) => (
                 <tr>
                   <td>
-                    <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${person.full_name}`} value="true" />
+                    <Check ariaLabel={`Select ${person.full_name}`} value="true" class="table-selectable-check" />
                   </td>
                   <td class={requireIndex(headers, 0)['data-sort']}>
                     <Avatar person={person} size="xs" class="me-2" />
@@ -115,12 +118,12 @@ const sortKeys = headers.map((header) => header['data-sort'])
                   <td class={requireIndex(headers, 1)['data-sort']}>
                     {person.city}, {person.country}
                   </td>
-                  <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <span class="badge bg-success-lt">Active</span> : status === 'Inactive' ? <span class="badge bg-danger-lt">Inactive</span> : <span class="badge">Requested</span>}</td>
+                  <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <Badge text="Active" color="success" light /> : status === 'Inactive' ? <Badge text="Inactive" color="danger" light /> : <Badge text="Requested" />}</td>
                   <td class={requireIndex(headers, 3)['data-sort']}>{date}</td>
                   <td class={requireIndex(headers, 4)['data-sort']}>
                     <BadgeList>
                       {itemTags.map((tag) => (
-                        <span class="badge">{tag}</span>
+                        <Badge text={tag} />
                       ))}
                     </BadgeList>
                   </td>
@@ -138,12 +141,12 @@ const sortKeys = headers.map((header) => header['data-sort'])
           </tbody>
         </table>
       </div>
-      <div class="card-footer d-flex align-items-center">
+      <CardFooter class="d-flex align-items-center">
         <div class="dropdown" data-table-id={tableId}>
-          <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <Button dropdown class="dropdown-toggle" aria-expanded="false">
             <span id={`${tableId}-page-count`} class="me-1">{perPageDefault}</span>
             <span>records</span>
-          </button>
+          </Button>
           <div class="dropdown-menu">
             {
               perPage.map((record) => (
@@ -156,10 +159,10 @@ const sortKeys = headers.map((header) => header['data-sort'])
         </div>
 
         <Pagination count={10} activeItem={3} class="m-0 ms-auto" ariaLabel="Table pagination" />
-      </div>
+      </CardFooter>
     </div>
   </div>
-</div>
+</Card>
 
 <CaptureScript>
   <!-- BEGIN ADVANCED TABLE -->

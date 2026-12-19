@@ -1,6 +1,7 @@
 ---
 // Static inputs, plain selects, a TomSelect "states" multi-select, input groups
 // with dropdowns, icon/loader/separated inputs, and a help-icon input.
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import selects from '@data/selects.json'
@@ -35,40 +36,37 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
   <textarea class="form-control" id="fe1-textarea" name="example-textarea-input" rows="6" placeholder="Content.." maxlength="250">{textareaValue}</textarea>
 </FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Select</div>
+<FormGroup label="Select" associate={false}>
   <select class="form-select" aria-label="Select">
     <option value="1">One</option>
     <option value="2">Two</option>
     <option value="3">Three</option>
   </select>
-</div>
+</FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Select multiple</div>
+<FormGroup label="Select multiple" associate={false}>
   <select class="form-select" multiple aria-label="Select multiple">
     <option value="1">One</option>
     <option value="2">Two</option>
     <option value="3">Three</option>
   </select>
-</div>
+</FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Select multiple states</div>
+<FormGroup label="Select multiple states" associate={false}>
   <select class="form-select" id="select-states" value="" multiple aria-label="Select multiple states">
     {Object.entries(states).map(([code, { name, selected }]) => <option value={code} selected={selected}>
       {name}
     </option>)}
   </select>
-</div>
+</FormGroup>
 
 <FormGroup label="Input group" associate={false}>
   <div class="input-group mb-2">
     <input type="text" class="form-control" placeholder="Search for…" />
-    <button class="btn" type="button">Go!</button>
+    <Button text="Go!" />
   </div>
   <div class="input-group">
-    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Action</button>
+    <Button text="Action" dropdown class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
     <div class="dropdown-menu">
       <a class="dropdown-item" href="#"> Action </a>
       <a class="dropdown-item" href="#"> Another action </a>
@@ -79,8 +77,8 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
 <FormGroup label="Input group buttons" for="fe1-input-group-buttons">
   <div class="input-group">
     <input type="text" class="form-control" id="fe1-input-group-buttons" />
-    <button type="button" class="btn">Action</button>
-    <button data-bs-toggle="dropdown" type="button" class="btn dropdown-toggle dropdown-toggle-split" aria-label="Toggle dropdown"></button>
+    <Button text="Action" />
+    <Button dropdown class="dropdown-toggle dropdown-toggle-split" aria-label="Toggle dropdown" />
     <div class="dropdown-menu dropdown-menu-end">
       <a class="dropdown-item" href="#"> Action </a>
       <a class="dropdown-item" href="#"> Another action </a>
@@ -123,9 +121,7 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
       <input type="text" class="form-control" id="fe1-separated-input" placeholder="Search for…" />
     </div>
     <div class="col-auto">
-      <a href="#" class="btn btn-icon" aria-label="Button">
-        <Icon name="search" />
-      </a>
+      <Button href="#" icon="search" iconOnly text="Button" />
     </div>
   </div>
 </FormGroup>

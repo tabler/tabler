@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -130,7 +132,7 @@ const notifications = (notificationsData as { title: string; description: string
         </CardBody>
         <ListGroup flush>
           {folders.map((item) => <ListGroupItem title={item.title} description={item.description}>
-            <Icon slot="media" name={item.icon} class="text-secondary" />
+            <Icon slot="media" name={item.icon} color="secondary" />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
@@ -188,7 +190,7 @@ const notifications = (notificationsData as { title: string; description: string
         </CardBody>
         <ListGroup flush>
           {folders.map((item, index) => <ListGroupItem as="a" href={index === 3 ? undefined : '#'} action active={index === 0} disabled={index === 3} aria-current={index === 0 ? 'true' : undefined} title={item.title} description={item.description}>
-            <Icon slot="media" name={item.icon} class="text-secondary" />
+            <Icon slot="media" name={item.icon} color="secondary" />
             <Icon slot="meta" name="chevron-right" />
           </ListGroupItem>)}
         </ListGroup>
@@ -204,9 +206,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush hoverable>
           {team.map((person, index) => <ListGroupItem title={person.full_name} description={person.job_title} showActions={index === 1}>
             <Avatar slot="media" person={person} />
-            <button type="button" slot="actions" class="btn btn-action" aria-label={index === 1 ? 'Remove from favorites' : 'Add to favorites'}>
-              <Icon name="star" class={index === 1 ? 'text-yellow' : undefined} />
-            </button>
+            <Button slot="actions" icon="star" iconOnly text={index === 1 ? 'Remove from favorites' : 'Add to favorites'} iconColor={index === 1 ? 'yellow' : undefined} class="btn-action" />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
@@ -221,9 +221,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush>
           {team.map((person, index) => <ListGroupItem title={person.full_name} description={person.job_title}>
             <Avatar slot="media" person={person} />
-            <button type="button" slot="actions" class:list={['btn btn-sm', index === 0 && 'btn-primary']}>
-              {index === 0 ? 'Follow' : 'Following'}
-            </button>
+            <Button slot="actions" text={index === 0 ? 'Follow' : 'Following'} color={index === 0 ? 'primary' : undefined} size="sm" />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
@@ -238,7 +236,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush selectable>
           {team.map((person, index) => <ListGroupItem as="label" title={person.full_name} description={person.job_title}>
             <Fragment slot="media">
-              <input type="checkbox" class="form-check-input list-group-selectable-check m-0 me-3" checked={index % 2 === 0} />
+              <Check checked={index % 2 === 0} class="list-group-selectable-check me-3" />
               <Avatar person={person} />
             </Fragment>
           </ListGroupItem>)}
@@ -254,7 +252,7 @@ const notifications = (notificationsData as { title: string; description: string
         </CardBody>
         <ListGroup flush selectable>
           {plans.map((plan, index) => <ListGroupItem as="label" title={plan.title} description={plan.description}>
-            <input slot="media" type="radio" name="list-plan" value={plan.id} class="form-check-input list-group-selectable-check m-0" checked={index === 1} />
+            <Check type="radio" slot="media" name="list-plan" value={plan.id} checked={index === 1} class="list-group-selectable-check" />
             <Fragment slot="meta">{plan.price}</Fragment>
           </ListGroupItem>)}
         </ListGroup>
@@ -269,10 +267,8 @@ const notifications = (notificationsData as { title: string; description: string
         </CardBody>
         <ListGroup flush>
           {channels.map((channel) => <ListGroupItem as="label" title={channel.title} description={channel.description}>
-            <Icon slot="media" name={channel.icon} class="text-secondary" />
-            <span slot="actions" class="form-check form-switch m-0">
-              <input type="checkbox" role="switch" class="form-check-input" checked={channel.checked} />
-            </span>
+            <Icon slot="media" name={channel.icon} color="secondary" />
+            <Check switch slot="actions" checked={channel.checked} />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
@@ -304,7 +300,7 @@ const notifications = (notificationsData as { title: string; description: string
           {tree.map((group) => (
             <>
               <ListGroupItem as="button" type="button" action title={group.title} data-bs-toggle="collapse" data-bs-target={`#${group.id}`} aria-expanded={group.open ? 'true' : 'false'} aria-controls={group.id}>
-                <Icon slot="media" name={group.icon} class="text-secondary" />
+                <Icon slot="media" name={group.icon} color="secondary" />
                 <Icon slot="meta" name="chevron-down" class="list-group-item-toggle" />
               </ListGroupItem>
               <div class:list={['list-group-nested collapse', group.open && 'show']} id={group.id}>
@@ -315,7 +311,7 @@ const notifications = (notificationsData as { title: string; description: string
             </>
           ))}
           <ListGroupItem as="a" href="#" action title="Settings">
-            <Icon slot="media" name="settings" class="text-secondary" />
+            <Icon slot="media" name="settings" color="secondary" />
           </ListGroupItem>
         </ListGroup>
       </Card>
@@ -388,9 +384,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush>
           {files.map((file) => <ListGroupItem title={file.name} description={file.size}>
             <Avatar slot="media" icon={file.icon} />
-            <button type="button" slot="actions" class="btn btn-action" aria-label={`Download ${file.name}`}>
-              <Icon name="download" />
-            </button>
+            <Button slot="actions" icon="download" iconOnly text={`Download ${file.name}`} class="btn-action" />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
@@ -416,7 +410,7 @@ const notifications = (notificationsData as { title: string; description: string
           <CardSubtitle>Without <code>list-group-flush</code> the list keeps its own border and rounded corners.</CardSubtitle>
           <ListGroup>
             {files.slice(0, 3).map((file) => <ListGroupItem title={file.name}>
-              <Icon slot="media" name={file.icon} class="text-secondary" />
+              <Icon slot="media" name={file.icon} color="secondary" />
               <Fragment slot="meta">{file.size}</Fragment>
             </ListGroupItem>)}
           </ListGroup>
@@ -429,7 +423,7 @@ const notifications = (notificationsData as { title: string; description: string
         <CardHeader title="Loading" />
         <ListGroup flush class="placeholder-glow" aria-hidden="true">
           {team.map((_, index) => <ListGroupItem>
-            <span slot="media" class="avatar placeholder" />
+            <Avatar slot="media" loading />
             <div class:list={['placeholder', index % 2 ? 'col-5' : 'col-7']} />
             <div class:list={['placeholder placeholder-xs', index % 2 ? 'col-9' : 'col-8']} />
           </ListGroupItem>)}

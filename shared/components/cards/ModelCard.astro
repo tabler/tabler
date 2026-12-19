@@ -1,4 +1,5 @@
 ---
+import CardTitle from '@ui/CardTitle.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import AiLogo from '../parts/AiLogo.astro'
@@ -15,16 +16,16 @@ interface Props {
 const { name, brand, owner, description } = Astro.props
 ---
 
-<Card class="card-link h-100">
+<Card class="card-link">
   <CardBody>
     <div class="row g-3 align-items-center mb-3">
       <div class="col-auto">
         <AiLogo brand={brand} size="md" />
       </div>
       <div class="col text-truncate">
-        <h3 class="card-title text-truncate mb-0">
+        <CardTitle as="h3" class="text-truncate mb-0">
           <a href="#" class="text-reset stretched-link">{name}</a>
-        </h3>
+        </CardTitle>
         <div class="text-secondary font-monospace small text-truncate">{owner}</div>
       </div>
     </div>

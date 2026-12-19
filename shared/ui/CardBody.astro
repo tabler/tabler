@@ -2,12 +2,18 @@
 // Card body (.card-body).
 
 interface Props {
-  class?: string
+  /** 'none' for content that reaches the edges, such as a list or a grid; 'lg' for a centered message */
+  padding?: 'none' | 'lg' | undefined
+  /** .card-body-scrollable: scrolls inside a card with a fixed height, and can be scrolled with the keyboard; 'shadow' also fades the edges that have more content */
+  scrollable?: boolean | 'shadow'
+  /** the bar above a table with the bulk actions and the filters (.selection-toolbar) */
+  toolbar?: boolean
+  class?: string | undefined
 }
 
-const { class: className } = Astro.props
+const { padding, scrollable, toolbar, class: className } = Astro.props
 ---
 
-<div class:list={['card-body', className]}>
+<div class:list={['card-body', padding === 'none' && 'p-0', padding === 'lg' && 'p-5', scrollable && 'card-body-scrollable', scrollable === 'shadow' && 'scroll-shadow', toolbar && 'border-bottom py-3 selection-toolbar', className]} tabindex={scrollable ? '0' : undefined}>
   <slot />
 </div>

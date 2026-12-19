@@ -1,4 +1,12 @@
 ---
+import Check from '@ui/form/Check.astro'
+import Badge from '@ui/Badge.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Button from '@ui/Button.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
 import type { FlagCountry } from '@shared/lib/tokens'
 import Flag from '@ui/Flag.astro'
@@ -11,11 +19,11 @@ import countries from '@data/countries.json'
 const countryNames = Object.fromEntries((countries as { code: string; name: string }[]).map((c) => [c.code, c.name]))
 ---
 
-<div class="card" data-bs-toggle="select-all">
-  <div class="card-header">
+<Card data-bs-toggle="select-all">
+  <CardHeader>
     <CardTitle>Invoices</CardTitle>
-  </div>
-  <div class="card-body border-bottom py-2 selection-toolbar">
+  </CardHeader>
+  <CardBody toolbar>
     <div class="on-unchecked">
       <div class="text-secondary">
         Show
@@ -34,18 +42,18 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
     </div>
     <div class="on-checked">
       <span class="fw-medium" aria-live="polite"><span data-bs-select-all-count>0</span> of <span data-bs-select-all-total>8</span> selected</span>
-      <div class="btn-list ms-auto">
-        <button type="button" class="btn btn-sm">Mark as paid</button>
-        <button type="button" class="btn btn-sm btn-ghost-danger">Delete</button>
-      </div>
+      <ButtonList class="ms-auto">
+        <Button text="Mark as paid" size="sm" />
+        <Button text="Delete" color="danger" variant="ghost" size="sm" />
+      </ButtonList>
     </div>
-  </div>
+  </CardBody>
   <div class="table-responsive" tabindex="0">
     <table class="table table-selectable card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all invoices" data-bs-select-all-check /></th>
-          <th class="w-1">No. <Icon name="chevron-up" inline class="icon-sm" /></th>
+          <th class="w-1"><Check ariaLabel="Select all invoices" data-bs-select-all-check /></th>
+          <th class="w-1">No. <Icon name="chevron-up" inline size="sm" /></th>
           <th>Invoice Subject</th>
           <th>Client</th>
           <th>VAT No.</th>
@@ -59,7 +67,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       <tbody>
         {invoices.slice(0, 8).map((invoice, index) => <tr>
           <td>
-            <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select invoice 00${index + 1 + 1400}`} />
+            <Check ariaLabel={`Select invoice 00${index + 1 + 1400}`} class="table-selectable-check" />
           </td>
           <td>
             <span class="text-secondary text-tabular">00{index + 1 + 1400}</span>
@@ -75,12 +83,12 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
           </td>
           <td class="text-tabular">{invoice['vat-no']}</td>
           <td>{invoice.date}</td>
-          <td><span class={`badge bg-${invoice.status} me-1`} /> {invoice['status-name']}</td>
+          <td><Badge color={invoice.status} class="me-1" /> {invoice['status-name']}</td>
           <td class="text-end text-tabular">{invoice.price}</td>
 
           <td class="text-end">
             <div class="dropdown">
-              <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>Actions</button>
+              <Button text="Actions" dropdown class="dropdown-toggle" data-bs-popper-config='{"strategy":"fixed"}' />
               <DropdownMenu right={true} />
             </div>
           </td>
@@ -88,7 +96,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       </tbody>
     </table>
   </div>
-  <div class="card-footer">
+  <CardFooter>
     <div class="row g-2 justify-content-center justify-content-sm-between">
       <div class="col-auto d-flex align-items-center">
         <p class="m-0 text-secondary">Showing <strong>1 to 8</strong> of <strong>16 entries</strong></p>
@@ -97,5 +105,5 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
         <Pagination count={5} activeItem={3} class="m-0 ms-auto" ariaLabel="Invoices pagination" />
       </div>
     </div>
-  </div>
-</div>
+  </CardFooter>
+</Card>

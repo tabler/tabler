@@ -1,4 +1,7 @@
 ---
+import Check from '@ui/form/Check.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import { personById } from '@shared/lib/people'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -8,17 +11,17 @@ import { randomNumber, randomDate } from '@shared/lib/pseudo-random'
 import { formatLongDate } from '@shared/lib/date-format'
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>Tasks</CardTitle>
-  </div>
+  </CardHeader>
   <div class="table-responsive" tabindex="0">
     <table class="table table-selectable card-table table-vcenter">
       {tasksList.map((task, i) => {
         const index = i + 1
         return <tr>
           <td class="w-1 pe-0">
-            <input type="checkbox" class="form-check-input m-0 align-middle table-selectable-check" aria-label={`Select task ${task.name}`} checked={task.checked} />
+            <Check ariaLabel={`Select task ${task.name}`} checked={task.checked} class="table-selectable-check" />
           </td>
           <td class="w-100">
             <a href="#" class="text-reset">
@@ -45,4 +48,4 @@ import { formatLongDate } from '@shared/lib/date-format'
       })}
     </table>
   </div>
-</div>
+</Card>

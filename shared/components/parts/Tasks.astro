@@ -1,7 +1,10 @@
 ---
 import Icon from '@ui/Icon.astro'
 import PeopleAvatarList from '@shared/components/demo/PeopleAvatarList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import SwitchIcon from '@ui/SwitchIcon.astro'
 import tasksData from '@data/tasks.json'
 
 interface Column {
@@ -24,14 +27,14 @@ const data = tasksData as unknown as { columns: Column[] }
     <div class="mb-4">
       <div class="row row-cards">
         {column.tasks.map((task) => <div class="col-12">
-          <div class="card card-sm">
+          <Card size="sm">
             {task.color && <div class={`card-status-top bg-${task.color}`} />}
 
             {task.starred && <div class="ribbon ribbon-top ribbon-bookmark bg-yellow">
               <Icon name="star" />
             </div>}
 
-            <div class="card-body">
+            <CardBody>
               <CardTitle>{task.name}</CardTitle>
 
               {/* Description may contain markup (e.g. <a>#tag</a>) — rendered with set:html */}
@@ -53,14 +56,7 @@ const data = tasksData as unknown as { columns: Column[] }
                   </div>}
 
                   <div class="col-auto text-secondary">
-                    <button class={`switch-icon switch-icon-scale${task.favorite ? ' active' : ''}`} aria-label="Mark as favorite" data-bs-toggle="switch-icon">
-                      <span class="switch-icon-a text-muted">
-                        <Icon name="heart" />
-                      </span>
-                      <span class="switch-icon-b text-red">
-                        <Icon name="heart" class="icon-filled" />
-                      </span>
-                    </button>
+                    <SwitchIcon icon="heart" variant="scale" active={task.favorite} ariaLabel="Mark as favorite" />
                     {task.likes ? task.likes : ''}
                   </div>
 
@@ -85,7 +81,7 @@ const data = tasksData as unknown as { columns: Column[] }
                 {task.subtasks.map((subtask: { name: string; done?: boolean }) => <div>
                   {subtask.done ? (
                     <Fragment>
-                      <Icon name="check" inline color="muted" />
+                      <Icon name="check" inline color="secondary" />
                       <span class="text-secondary text-decoration-line-through">{subtask.name}</span>
                     </Fragment>
                   ) : (
@@ -96,8 +92,8 @@ const data = tasksData as unknown as { columns: Column[] }
                   )}
                 </div>)}
               </div>}
-            </div>
-          </div>
+            </CardBody>
+          </Card>
         </div>)}
       </div>
     </div>

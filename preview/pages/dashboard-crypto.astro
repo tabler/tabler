@@ -1,4 +1,5 @@
 ---
+import Button from '@ui/Button.astro'
 import CardActions from '@ui/CardActions.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -60,11 +61,11 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">${totalUsd}</span>
-                <span class="text-muted">{btcBalance} {btc.symbol}</span>
+                <span class="text-secondary">{btcBalance} {btc.symbol}</span>
               </div>
               <div class="mb-0">
                 <Trending value={btc.p24h} />
-                <span class="text-muted">Since last week</span>
+                <span class="text-secondary">Since last week</span>
               </div>
             </CardBody>
           </Card>
@@ -83,10 +84,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{usdBtc}</span>
-                <span class="text-muted">{btc.price}</span>
+                <span class="text-secondary">{btc.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {btc['volume-24h']}</span>
+                <span class="text-secondary">Volume: {btc['volume-24h']}</span>
               </div>
             </CardBody>
           </Card>
@@ -105,10 +106,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{ltcBtc}</span>
-                <span class="text-muted">{ltc.price}</span>
+                <span class="text-secondary">{ltc.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {ltc['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {ltc['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -127,10 +128,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{ethBtc}</span>
-                <span class="text-muted">{eth.price}</span>
+                <span class="text-secondary">{eth.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {eth['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {eth['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -149,10 +150,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{xmrBtc}</span>
-                <span class="text-muted">{xmr.price}</span>
+                <span class="text-secondary">{xmr.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {xmr['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {xmr['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -250,10 +251,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
 
               <div class="d-grid">
-                <button type="button" class="btn btn-primary mb-3">Process to wallet</button>
+                <Button text="Process to wallet" color="primary" class="mb-3" />
               </div>
 
-              <p class="text-muted mb-0 small">The final amount could change depending on current market conditions.</p>
+              <p class="text-secondary mb-0 small">The final amount could change depending on current market conditions.</p>
             </CardBody>
           </Card>
         </div>
@@ -263,7 +264,7 @@ const operationCurrencies = currencies.slice(0, 20)
             <CardHeader>
               <CardTitle class="mb-0">Sell Orders</CardTitle>
               <CardActions>
-                <button class="btn btn-sm">View all</button>
+                <Button text="View all" size="sm" />
               </CardActions>
             </CardHeader>
             <table class="table card-table table-striped">
@@ -290,7 +291,7 @@ const operationCurrencies = currencies.slice(0, 20)
             <CardHeader>
               <CardTitle class="mb-0">Buy Orders</CardTitle>
               <CardActions>
-                <button class="btn btn-sm">View all</button>
+                <Button text="View all" size="sm" />
               </CardActions>
             </CardHeader>
             <table class="table card-table table-striped">

@@ -85,44 +85,48 @@ const rows = [
         </CardBody>
         <CardFooter class="text-end">
           <div class="d-flex">
-            <a href="#" class="btn btn-link">Cancel</a>
-            <button type="submit" class="btn btn-primary ms-auto">Send data</button>
+            <Button href="#" text="Cancel" color="link" />
+            <Button type="submit" text="Send data" color="primary" class="ms-auto" />
           </div>
         </CardFooter>
       </Card>
     </div>
 
-    <div class="col-md-6">
-      <Card class="h-100">
-        <CardBody>
-          <CardTitle>Project ID</CardTitle>
-          <CardSubtitle>Used when interacting with the API.</CardSubtitle>
-          <InputIcon icon="files" value="prj_5ae74426fe935327a8fa178b07d84ad9" readonly />
-        </CardBody>
-        <CardFooter>
-          <div class="row align-items-center">
-            <div class="col">Learn more about <a href="#">Project ID</a></div>
-            <div class="col-auto"><Button text="Save" color="primary" /></div>
-          </div>
-        </CardFooter>
-      </Card>
+    <div class="col-12">
+      <div class="row row-deck row-cards">
+        <div class="col-md-6">
+          <Card>
+            <CardBody>
+              <CardTitle>Project ID</CardTitle>
+              <CardSubtitle>Used when interacting with the API.</CardSubtitle>
+              <InputIcon icon="files" value="prj_5ae74426fe935327a8fa178b07d84ad9" readonly />
+            </CardBody>
+            <CardFooter>
+              <div class="row align-items-center">
+                <div class="col">Learn more about <a href="#">Project ID</a></div>
+                <div class="col-auto"><Button text="Save" color="primary" /></div>
+              </div>
+            </CardFooter>
+          </Card>
+        </div>
+
+        <div class="col-md-6">
+          <Card>
+            <CardBody>
+              <CardTitle>Node.js Version</CardTitle>
+              <CardSubtitle> The version of Node.js that is used in the Build Step and for Serverless Functions. A new Deployment is required for your changes to take effect. </CardSubtitle>
+              <select class="form-select" aria-label="Node.js version">
+                <option>14.x</option>
+                <option>12.x</option>
+              </select>
+            </CardBody>
+            <CardFooter>Learn more about <a href="#">Node.js Version</a></CardFooter>
+          </Card>
+        </div>
+      </div>
     </div>
 
-    <div class="col-md-6">
-      <Card>
-        <CardBody>
-          <CardTitle>Node.js Version</CardTitle>
-          <CardSubtitle> The version of Node.js that is used in the Build Step and for Serverless Functions. A new Deployment is required for your changes to take effect. </CardSubtitle>
-          <select class="form-select" aria-label="Node.js version">
-            <option>14.x</option>
-            <option>12.x</option>
-          </select>
-        </CardBody>
-        <CardFooter>Learn more about <a href="#">Node.js Version</a></CardFooter>
-      </Card>
-    </div>
-
-    <div class="col-12 col-lg-4"><Layout /></div>
+    <div class="col-12 col-lg-4 d-flex"><Layout class="flex-fill" /></div>
 
     <div class="col-lg-8">
       <div class="row row-cards">
@@ -170,7 +174,7 @@ const rows = [
           </Card>
         </div>
         <div class="col-12 col-lg-6">
-          <Card as="form" class="h-100">
+          <Card as="form">
             <CardHeader title="My Profile" />
             <CardBody>
               <div class="mb-3">
@@ -200,7 +204,7 @@ const rows = [
     </div>
 
     <div class="col-lg-12">
-      <div class="row row-cards">
+      <div class="row row-deck row-cards">
         <div class="col-12 col-lg-6">
           <Card as="form">
             <CardBody>
@@ -244,11 +248,11 @@ const rows = [
                 </div>
               </div>
             </CardBody>
-            <CardFooter class="text-end"><button type="submit" class="btn btn-primary">Update Profile</button></CardFooter>
+            <CardFooter class="text-end"><Button type="submit" text="Update Profile" color="primary" /></CardFooter>
           </Card>
         </div>
         <div class="col-12 col-lg-6">
-          <Card class="h-100">
+          <Card>
             <CardHeader title="HTTP Request" />
             <CardBody>
               <div class="row row-cards">
@@ -261,45 +265,46 @@ const rows = [
                   <input name="url" type="text" class="form-control" value="https://content.googleapis.com/discovery/v1/apis/surveys/v2/rest" />
                 </FormGroup>
               </div>
-              <div class="form-label">Assertions</div>
-              <div class="table-responsive">
-                <table class="table mb-0">
-                  <thead>
-                    <tr>
-                      <th>Source</th>
-                      <th>Property</th>
-                      <th>Comparison</th>
-                      <th>Target</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => <tr>
-                      <td>
-                        <select class="form-select" aria-label="Source">
-                          {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
-                            {l}
-                          </option>)}
-                        </select>
-                      </td>
-                      <td>
-                        <input type="text" class="form-control" aria-label="Property" value={row.prop || undefined} />
-                      </td>
-                      <td>
-                        <select class="form-select" aria-label="Comparison">
-                          {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
-                            {l}
-                          </option>)}
-                        </select>
-                      </td>
-                      <td>
-                        <input type="text" class="form-control" aria-label="Target" value={row.target} />
-                      </td>
-                    </tr>)}
-                  </tbody>
-                </table>
-              </div>
+              <FormGroup label="Assertions" associate={false} class="mb-0">
+                <div class="table-responsive">
+                  <table class="table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Source</th>
+                        <th>Property</th>
+                        <th>Comparison</th>
+                        <th>Target</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => <tr>
+                        <td>
+                          <select class="form-select" aria-label="Source">
+                            {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
+                              {l}
+                            </option>)}
+                          </select>
+                        </td>
+                        <td>
+                          <input type="text" class="form-control" aria-label="Property" value={row.prop || undefined} />
+                        </td>
+                        <td>
+                          <select class="form-select" aria-label="Comparison">
+                            {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
+                              {l}
+                            </option>)}
+                          </select>
+                        </td>
+                        <td>
+                          <input type="text" class="form-control" aria-label="Target" value={row.target} />
+                        </td>
+                      </tr>)}
+                    </tbody>
+                  </table>
+                </div>
+              </FormGroup>
             </CardBody>
-            <CardFooter class="text-end"><button type="submit" class="btn btn-primary">Make request</button></CardFooter>
+            <CardFooter class="text-end"><Button type="submit" text="Make request" color="primary" /></CardFooter>
           </Card>
         </div>
       </div>

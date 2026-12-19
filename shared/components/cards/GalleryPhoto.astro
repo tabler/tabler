@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import { staticPath } from '@shared/lib/assets'
 import Avatar from '@ui/Avatar.astro'
 import Icon from '@ui/Icon.astro'
@@ -29,11 +31,11 @@ const { photo, person, index, hideLikes } = Astro.props
 const heartClass = (index > 2 && index < 9) || index === 10 ? 'icon-filled text-red' : undefined
 ---
 
-<div class="card card-sm">
+<Card size="sm">
   <a href="#" class="d-block"><img src={staticPath(`photos/${photo.file}`)} class="card-img-top" alt={photo.title} /></a>
-  <div class="card-body">
+  <CardBody>
     <div class="d-flex align-items-center">
-      <Avatar person={person} class="me-3 rounded" />
+      <Avatar person={person} shape="square" class="me-3" />
       <div>
         <div>{person.full_name}</div>
         <div class="text-secondary">{timeagoLabel(index, 10)}</div>
@@ -49,5 +51,5 @@ const heartClass = (index > 2 && index < 9) || index === 10 ? 'icon-filled text-
         </a>
       </div>}
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

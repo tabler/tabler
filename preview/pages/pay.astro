@@ -1,6 +1,7 @@
 ---
 import { personById } from '@shared/lib/people'
 import PayLayout from '@shared/layouts/PayLayout.astro'
+import Button from '@ui/Button.astro'
 import Avatar from '@ui/Avatar.astro'
 import Payment from '@ui/Payment.astro'
 import FormGroup from '@ui/FormGroup.astro'
@@ -20,7 +21,7 @@ import Icon from '@ui/Icon.astro'
     <div class="card rounded-top-0 border-top-0">
       <div class="card-body pt-0">
         <div class="mb-3 text-center">
-          <Avatar person={personById(1)} size="xl" class="avatar-cover rounded-circle mb-3" />
+          <Avatar person={personById(1)} size="xl" class="avatar-cover mb-3" />
           <div class="mb-4">
             <h1 class="h2">Front-End Learning</h1>
             <div class="text-secondary">Learn to build web apps with HTML & CSS. Get started quickly with included templates.</div>
@@ -69,7 +70,7 @@ import Icon from '@ui/Icon.astro'
                 </FormGroup>
 
                 <div>
-                  <button type="button" class="btn btn-primary w-100">Pay $253</button>
+                  <Button text="Pay $253" color="primary" block />
                   <div class="text-secondary text-center small mt-3">You'll be charged $253, including $48 for VAT in Poland</div>
                 </div>
               </div>
@@ -77,10 +78,7 @@ import Icon from '@ui/Icon.astro'
           </div>
 
           <div class="tab-pane" id="tab-paypal" role="tabpanel">
-            <button type="button" class="btn btn-primary w-100">
-              <Icon name="brand-paypal" />
-              <span class="ms-2">Pay with PayPal - $253</span>
-            </button>
+            <Button icon="brand-paypal" text="Pay with PayPal - $253" color="primary" block />
             <div class="text-secondary text-center small mt-3">You'll be charged $253, including $48 for VAT in Poland</div>
           </div>
         </div>

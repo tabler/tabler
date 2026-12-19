@@ -3,6 +3,11 @@
 // which drains to <body>).
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
@@ -180,12 +185,12 @@ const cardClass = 'position-relative rounded d-block bg-surface-backdrop py-6 w-
               <Modal modalId="stacked-team">
                 <ModalHeader title="Team settings" titleId="modal-stacked-team-title" />
                 <div class="modal-body">
-                  <div class="mb-3">
-                    <label class="form-label" for="stacked-team-name">Team name</label>
+                  <FormGroup label="Team name" for="stacked-team-name">
                     <input type="text" class="form-control" id="stacked-team-name" value="Design" />
-                  </div>
-                  <div class="form-label">Members</div>
-                  <p class="text-secondary">Three people have access to this team.</p>
+                  </FormGroup>
+                  <FormGroup label="Members" associate={false}>
+                    <div class="text-secondary">Three people have access to this team.</div>
+                  </FormGroup>
                   <Button modalId="stacked-invite" icon="plus" text="Invite member" />
                 </div>
                 <div class="modal-footer">
@@ -196,8 +201,9 @@ const cardClass = 'position-relative rounded d-block bg-surface-backdrop py-6 w-
               <Modal modalId="stacked-invite" size="sm" stacked>
                 <ModalHeader title="Invite member" titleId="modal-stacked-invite-title" />
                 <div class="modal-body">
-                  <label class="form-label" for="stacked-invite-email">Email address</label>
-                  <input type="email" class="form-control" id="stacked-invite-email" placeholder="name@example.com" />
+                  <FormGroup label="Email address" for="stacked-invite-email" class="mb-0">
+                    <input type="email" class="form-control" id="stacked-invite-email" placeholder="name@example.com" />
+                  </FormGroup>
                 </div>
                 <div class="modal-footer">
                   <Button modalId="stacked-discard" text="Cancel" class="me-auto" />
@@ -226,24 +232,25 @@ const cardClass = 'position-relative rounded d-block bg-surface-backdrop py-6 w-
                 <code>&lt;form method="dialog"&gt;</code> close the dialog without any script. The panel uses the card classes on a child element, because the modal classes read CSS variables set on <code>.modal</code>, and a <code>display</code> value on the dialog itself would keep it visible when closed.
               </p>
               <ButtonList>
+                {/* design-rules-allow too-many: each section of this demo page opens its own example */}
                 <Button element="button" color="primary" id="native-dialog-open" text="Open native dialog" />
                 <Button element="button" id="native-dialog-open-blur" text="Open with blur" />
               </ButtonList>
               <dialog id="native-dialog" class="p-0 border-0 bg-transparent" style="width: 28rem; max-width: calc(100% - 2rem)">
-                <form method="dialog" class="card">
-                  <div class="card-header">
-                    <h3 class="card-title">Native dialog</h3>
-                    <div class="card-actions">
+                <Card as="form" method="dialog">
+                  <CardHeader>
+                    <CardTitle as="h3">Native dialog</CardTitle>
+                    <CardActions>
                       <button type="submit" class="btn-close" aria-label="Close"></button>
-                    </div>
-                  </div>
-                  <div class="card-body">
+                    </CardActions>
+                  </CardHeader>
+                  <CardBody>
                     <p>The browser keeps the page behind this dialog inert, traps focus inside it and closes it on Esc.</p>
-                  </div>
-                  <div class="card-footer text-end">
+                  </CardBody>
+                  <CardFooter class="text-end">
                     <Button element="button" type="submit" color="primary" text="Close" />
-                  </div>
-                </form>
+                  </CardFooter>
+                </Card>
               </dialog>
             </div>
           </div>

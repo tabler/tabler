@@ -1,5 +1,9 @@
 ---
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import Card from '@ui/Card.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import Badge from '@ui/Badge.astro'
@@ -8,7 +12,6 @@ import ButtonList from '@ui/ButtonList.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import StatusDot from '@ui/StatusDot.astro'
-import { staticPath } from '@shared/lib/assets'
 import { formatPrice, productCategories, products, stockLevel, type ProductStatus, type StatusBadge, type StockLevel } from '@shared/lib/store'
 
 // The demo shows the first page of a longer list.
@@ -40,7 +43,7 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
   </ButtonList>
 
   <Card data-bs-toggle="select-all">
-    <div class="card-header">
+    <CardHeader>
       <ul class="nav nav-tabs card-header-tabs" aria-label="Product status">
         {tabs.map((tab, index) => <li class="nav-item">
           <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
@@ -49,8 +52,8 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
           </a>
         </li>)}
       </ul>
-    </div>
-    <div class="card-body border-bottom py-3 selection-toolbar">
+    </CardHeader>
+    <CardBody toolbar>
       <div class="on-unchecked flex-wrap">
         <div class="input-icon flex-fill">
           <span class="input-icon-addon">
@@ -73,18 +76,18 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
       </div>
       <div class="on-checked">
         <span class="fw-medium" aria-live="polite"><span data-bs-select-all-count>0</span> of <span data-bs-select-all-total>{products.length}</span> selected</span>
-        <div class="btn-list ms-auto">
-          <button type="button" class="btn btn-sm">Set as active</button>
-          <button type="button" class="btn btn-sm">Archive</button>
-          <button type="button" class="btn btn-sm btn-ghost-danger">Delete</button>
-        </div>
+        <ButtonList class="ms-auto">
+          <Button text="Set as active" size="sm" />
+          <Button text="Archive" size="sm" />
+          <Button text="Delete" size="sm" variant="ghost" color="danger" />
+        </ButtonList>
       </div>
-    </div>
+    </CardBody>
     <div class="table-responsive" tabindex="0">
       <table class="table table-selectable card-table table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all products" data-bs-select-all-check /></th>
+            <th class="w-1"><Check ariaLabel="Select all products" data-bs-select-all-check /></th>
             <th>Product</th>
             <th>SKU</th>
             <th>Category</th>
@@ -97,11 +100,11 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
         <tbody>
           {products.map((product) => <tr>
             <td>
-              <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${product.name}`} />
+              <Check ariaLabel={`Select ${product.name}`} class="table-selectable-check" />
             </td>
             <td>
               <div class="d-flex align-items-center gap-2">
-                <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
+                <Avatar src={`static/products/${product.image}`} size="sm" />
                 <a href="./store-product-edit.html" class="fw-medium text-reset">
                   {product.name}
                 </a>
@@ -121,9 +124,7 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
             <td class="text-end fw-medium text-tabular">{formatPrice(product.price)}</td>
             <td>
               <div class="dropdown">
-                <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${product.name}`}>
-                  <Icon name="dots-vertical" />
-                </button>
+                <Button icon="dots-vertical" iconOnly text={`Actions for ${product.name}`} dropdown class="btn-action" data-bs-popper-config='{"strategy":"fixed"}' />
                 <div class="dropdown-menu dropdown-menu-end">
                   <a class="dropdown-item" href="./store-product-edit.html"> Edit </a>
                   <a class="dropdown-item" href="./product.html"> View in store </a>

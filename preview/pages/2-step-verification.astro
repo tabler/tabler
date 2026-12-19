@@ -1,4 +1,6 @@
 ---
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import FormFooter from '@ui/FormFooter.astro'
 import SingleLayout from '@shared/layouts/SingleLayout.astro'
 import Button from '@ui/Button.astro'
@@ -8,8 +10,8 @@ import CardTitle from '@ui/CardTitle.astro'
 ---
 
 <SingleLayout title="2-Step Verification">
-  <form class="card card-md" action="./2-step-verification-code.html" method="get" novalidate>
-    <div class="card-body">
+  <Card as="form" size="md" action="./2-step-verification-code.html" method="get" novalidate>
+    <CardBody>
       <CardTitle as="h1" class="text-center mb-4">2-Step Verification</CardTitle>
 
       <FormGroup label="Country" for="verify-country">
@@ -30,6 +32,6 @@ import CardTitle from '@ui/CardTitle.astro'
       <FormFooter>
         <Button element="button" type="submit" text="Send code" block color="primary" />
       </FormFooter>
-    </div>
-  </form>
+    </CardBody>
+  </Card>
 </SingleLayout>

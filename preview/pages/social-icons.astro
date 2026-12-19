@@ -1,4 +1,5 @@
 ---
+import Button from '@ui/Button.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Trending from '@ui/Trending.astro'
@@ -59,10 +60,10 @@ const fillers = Array.from({ length: 21 })
           <CardTitle>Sign in with social media</CardTitle>
           <CardSubtitle>A button per provider, for a social sign-in screen.</CardSubtitle>
           <ButtonList>
-            {socialList.map((social) => <button class="btn">
+            {socialList.map((social) => <Button>
               <span class={`icon social social-app-${social.file}`} />
               Sign in with {social.name}
-            </button>)}
+            </Button>)}
           </ButtonList>
         </CardBody>
       </Card>
@@ -74,18 +75,17 @@ const fillers = Array.from({ length: 21 })
           <CardTitle>List of all social media icons</CardTitle>
           <CardSubtitle>Every brand icon shipped with the social icons plugin.</CardSubtitle>
         </CardBody>
-        <CardBody class="p-0">
-          <div class="demo-icons-list-wrap">
-            <div class="demo-icons-list">
-              {socialList.map((social) => <span class="demo-icons-list-item" title={social.name} data-bs-toggle="tooltip" data-bs-placement="top">
-                <span class={`social social-app-${social.file}`} />
-              </span>)}
-              {fillers.map(() => (
-                <div />
-              ))}
-            </div>
+
+        <div class="demo-icons-list-wrap">
+          <div class="demo-icons-list">
+            {socialList.map((social) => <span class="demo-icons-list-item" title={social.name} data-bs-toggle="tooltip" data-bs-placement="top">
+              <span class={`social social-app-${social.file}`} />
+            </span>)}
+            {fillers.map(() => (
+              <div />
+            ))}
           </div>
-        </CardBody>
+        </div>
       </Card>
     </div>
   </div>

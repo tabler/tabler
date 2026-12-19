@@ -1,5 +1,7 @@
 ---
+import CardFooter from '@ui/CardFooter.astro'
 import { people, personById } from '@shared/lib/people'
+import CardBody from '@ui/CardBody.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -14,7 +16,7 @@ const person = requireIndex(people, 0)
 ---
 
 <SettingsLayout active="settings">
-  <div class="card-body">
+  <CardBody>
     <CardTitle>Profile details</CardTitle>
 
     <div class="row align-items-center">
@@ -61,10 +63,10 @@ const person = requireIndex(people, 0)
     <div>
       <Check name="public-profile" title="Make my profile public" />
     </div>
-  </div>
-  <div class="card-footer bg-transparent mt-auto">
+  </CardBody>
+  <CardFooter class="bg-transparent">
     <ButtonList class="justify-content-end">
       <Button text="Save changes" color="primary" />
     </ButtonList>
-  </div>
+  </CardFooter>
 </SettingsLayout>

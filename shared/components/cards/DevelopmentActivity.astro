@@ -1,4 +1,6 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import { personById } from '@shared/lib/people'
 import Chart from '@shared/components/demo/Chart.astro'
 import Sparkline from '@ui/Sparkline.astro'
@@ -19,17 +21,17 @@ interface Commit {
 const rows = (commits as Commit[]).slice(0, 5)
 ---
 
-<div class="card">
-  <div class="card-header border-0">
+<Card>
+  <CardHeader borderless>
     <CardTitle>Development activity</CardTitle>
-  </div>
+  </CardHeader>
   <div class="position-relative">
     <div class="position-absolute top-0 start-0 px-3 mt-1 w-75">
       <div class="row g-2">
         <div class="col-auto"><Sparkline id="activity" type="circle" values={[35]} size="lg" color="primary" label="auto" ariaLabel="35% of today's goal" /></div>
         <div class="col">
           <div>Today's Earning: $4,262.40</div>
-          <div class="text-secondary"><Icon name="trending-up" color="green" class="icon-inline" /> +5% more than yesterday</div>
+          <div class="text-secondary"><Icon name="trending-up" color="green" inline /> +5% more than yesterday</div>
         </div>
       </div>
     </div>
@@ -58,4 +60,4 @@ const rows = (commits as Commit[]).slice(0, 5)
       </tbody>
     </table>
   </div>
-</div>
+</Card>

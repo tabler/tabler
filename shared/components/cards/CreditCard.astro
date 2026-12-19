@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
 
@@ -6,17 +8,15 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1)
 const years = Array.from({ length: 11 }, (_, i) => 2020 + i)
 ---
 
-<div class="card">
-  <div class="card-body">
-    <div class="mb-3">
-      <label class="form-label" for="credit-card-number">Card number</label>
+<Card>
+  <CardBody>
+    <FormGroup label="Card number" for="credit-card-number">
       <input type="text" name="input-mask" id="credit-card-number" class="form-control" data-mask="0000 0000 0000 0000" data-mask-visible="true" placeholder="0000 0000 0000 0000" autocomplete="cc-number" />
-    </div>
+    </FormGroup>
 
-    <div class="mb-3">
-      <label class="form-label" for="credit-card-name">Card name</label>
+    <FormGroup label="Card name" for="credit-card-name">
       <input type="text" id="credit-card-name" class="form-control" autocomplete="cc-name" />
-    </div>
+    </FormGroup>
 
     <div class="row">
       <div class="col-8">
@@ -36,15 +36,14 @@ const years = Array.from({ length: 11 }, (_, i) => 2020 + i)
         </FormGroup>
       </div>
       <div class="col">
-        <div class="mb-3">
-          <label class="form-label" for="credit-card-cvv">CVV</label>
+        <FormGroup label="CVV" for="credit-card-cvv">
           <input type="text" inputmode="numeric" id="credit-card-cvv" class="form-control" autocomplete="cc-csc" />
-        </div>
+        </FormGroup>
       </div>
     </div>
 
     <div class="mt-2">
       <Button text="Pay now" color="primary" block />
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

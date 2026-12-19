@@ -1,4 +1,6 @@
 ---
+import SwitchIcon from '@ui/SwitchIcon.astro'
+import Card from '@ui/Card.astro'
 import { staticPath } from '@shared/lib/assets'
 import Icon from '@ui/Icon.astro'
 import DropdownMenu from '@shared/components/demo/DropdownMenu.astro'
@@ -11,7 +13,7 @@ import { requireIndex } from '@shared/lib/array'
 const items = tracks.slice(0, 12)
 ---
 
-<div class="card">
+<Card>
   <ListGroup class="card-list-group">
     {items.map((track, index) => <ListGroupItem>
       <div class="row g-2 align-items-center">
@@ -25,14 +27,7 @@ const items = tracks.slice(0, 12)
         </div>
         <div class="col-auto text-secondary">{millisecondsToMinutes(track.duration_ms)}</div>
         <div class="col-auto">
-          <button class="switch-icon" data-bs-toggle="switch-icon" aria-label="Like">
-            <span class="switch-icon-a text-muted">
-              <Icon name="heart" />
-            </span>
-            <span class="switch-icon-b text-red">
-              <Icon name="heart" class="icon-filled" />
-            </span>
-          </button>
+          <SwitchIcon icon="heart" />
         </div>
         <div class="col-auto lh-1">
           <div class="dropdown">
@@ -45,4 +40,4 @@ const items = tracks.slice(0, 12)
       </div>
     </ListGroupItem>)}
   </ListGroup>
-</div>
+</Card>

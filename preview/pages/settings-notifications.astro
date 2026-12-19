@@ -1,5 +1,7 @@
 ---
+import Check from '@ui/form/Check.astro'
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
+import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
 import CardTitle from '@ui/CardTitle.astro'
 
@@ -53,7 +55,7 @@ const groups: NotificationGroup[] = [
 ---
 
 <SettingsLayout active="settings-notifications" title="Notification settings">
-  <div class="card-body">
+  <CardBody>
     <p class="text-secondary mb-3">Choose what you want to hear about and where we should send it. Changes are saved right away.</p>
 
     <div class="row row-cards">
@@ -75,9 +77,7 @@ const groups: NotificationGroup[] = [
                   <div class="text-secondary">{setting.description}</div>
                 </td>
                 {channels.map((channel) => <td class="text-center">
-                  <span class="form-check form-check-single form-switch d-inline-block align-middle ps-0">
-                    <input class="form-check-input" type="checkbox" role="switch" aria-label={`${setting.title}: ${channel.title}`} checked={setting[channel.key]} />
-                  </span>
+                  <Check switch ariaLabel={`${setting.title}: ${channel.title}`} checked={setting[channel.key]} />
                 </td>)}
               </tr>)}
             </tbody>
@@ -85,5 +85,5 @@ const groups: NotificationGroup[] = [
         </Card>
       </div>)}
     </div>
-  </div>
+  </CardBody>
 </SettingsLayout>

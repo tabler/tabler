@@ -1,4 +1,6 @@
 ---
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import CardActions from '@ui/CardActions.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -142,7 +144,7 @@ const [usageTop, ...usageRest] = usage
           </div>
           <CardActions>
             <div class="dropdown">
-              <a href="#" class="btn btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions"><Icon name="dots-vertical" /></a>
+              <Button icon="dots-vertical" iconOnly text="Actions" dropdown class="btn-action dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
               <div class="dropdown-menu dropdown-menu-end">
                 <a class="dropdown-item" href="#">Edit user</a>
                 <a class="dropdown-item" href="#">Change permissions</a>
@@ -163,10 +165,10 @@ const [usageTop, ...usageRest] = usage
             <CardSubtitle>A compact row of icon-only actions in the header.</CardSubtitle>
           </div>
           <CardActions class="btn-actions">
-            <a href="#" class="btn btn-action" aria-label="Refresh"><Icon name="refresh" /></a>
-            <a href="#" class="btn btn-action" aria-label="Collapse"><Icon name="chevron-up" /></a>
-            <a href="#" class="btn btn-action" aria-label="More actions"><Icon name="dots-vertical" /></a>
-            <a href="#" class="btn btn-action" aria-label="Close"><Icon name="x" /></a>
+            <Button href="#" icon="refresh" iconOnly text="Refresh" class="btn-action" />
+            <Button href="#" icon="chevron-up" iconOnly text="Collapse" class="btn-action" />
+            <Button href="#" icon="dots-vertical" iconOnly text="More actions" class="btn-action" />
+            <Button href="#" icon="x" iconOnly text="Close" class="btn-action" />
           </CardActions>
         </CardHeader>
         <BodyPlaceholder />
@@ -181,7 +183,7 @@ const [usageTop, ...usageRest] = usage
           </div>
           <CardActions class="btn-actions" fullscreen>
             <div class="dropdown">
-              <button type="button" class="btn btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><Icon name="dots-vertical" /></button>
+              <Button icon="dots-vertical" iconOnly text="More actions" dropdown class="btn-action dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
               <div class="dropdown-menu dropdown-menu-end">
                 <a class="dropdown-item" href="#">Export as CSV</a>
                 <a class="dropdown-item" href="#">Export as PNG</a>
@@ -191,7 +193,7 @@ const [usageTop, ...usageRest] = usage
         </CardHeader>
         <CardBody>
           <Chart chartId="demo-area" height={15} label="Site traffic" />
-          <button type="button" class="btn" data-bs-toggle="tooltip" title="Data from the last 30 days">About this data</button>
+          <Button text="About this data" data-bs-toggle="tooltip" title="Data from the last 30 days" />
         </CardBody>
       </Card>
     </div>
@@ -203,18 +205,22 @@ const [usageTop, ...usageRest] = usage
             <CardSubtitle>Add a <code>card-toggle</code> button to show and hide the rest of the card.</CardSubtitle>
           </div>
         </CardHeader>
-        <div class="list-group list-group-flush border-bottom-0">
-          {usageTop && <div class="list-group-item d-flex justify-content-between">
-            <span>{usageTop.name}</span>
-            <span>{usageTop.cost}</span>
-          </div>}
+        <div>
+          <ListGroup flush>
+            {usageTop && <ListGroupItem class="d-flex justify-content-between">
+              <span>{usageTop.name}</span>
+              <span>{usageTop.cost}</span>
+            </ListGroupItem>}
+          </ListGroup>
         </div>
         <div class="collapse" id="card-toggle-usage">
-          <div class="list-group list-group-flush border-top">
-            {usageRest.map((item) => <div class="list-group-item d-flex justify-content-between">
-              <span>{item.name}</span>
-              <span>{item.cost}</span>
-            </div>)}
+          <div class="border-top">
+            <ListGroup flush>
+              {usageRest.map((item) => <ListGroupItem class="d-flex justify-content-between">
+                <span>{item.name}</span>
+                <span>{item.cost}</span>
+              </ListGroupItem>)}
+            </ListGroup>
           </div>
         </div>
         <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-usage" aria-expanded="false" aria-controls="card-toggle-usage" aria-label="Toggle details">

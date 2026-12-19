@@ -1,7 +1,9 @@
 ---
+import Badge from '@ui/Badge.astro'
 import BadgeList from '@ui/BadgeList.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Icon from '@ui/Icon.astro'
+import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -13,7 +15,7 @@ import { ucFirst } from '@shared/lib/string-format'
 import DocsLink from '@ui/DocsLink.astro'
 
 const colors = [...Object.keys(site.colors), 'dark', 'light']
-const sizes = ['sm', 'md', 'lg']
+const sizes = ['sm', undefined, 'lg'] as const
 ---
 
 <DefaultLayout title="Badges" description="Badges highlight a count, status, or short label attached to text, buttons, or menu items.">
@@ -25,12 +27,12 @@ const sizes = ['sm', 'md', 'lg']
         <CardBody>
           <CardTitle>In headings</CardTitle>
           <CardSubtitle>A badge scales with the heading level it sits next to.</CardSubtitle>
-          <div class="h1">Example heading <span class="badge">New</span></div>
-          <div class="h2">Example heading <span class="badge">New</span></div>
-          <div class="h3">Example heading <span class="badge">New</span></div>
-          <div class="h4">Example heading <span class="badge">New</span></div>
-          <div class="h5">Example heading <span class="badge">New</span></div>
-          <div class="h6">Example heading <span class="badge">New</span></div>
+          <div class="h1">Example heading <Badge text="New" /></div>
+          <div class="h2">Example heading <Badge text="New" /></div>
+          <div class="h3">Example heading <Badge text="New" /></div>
+          <div class="h4">Example heading <Badge text="New" /></div>
+          <div class="h5">Example heading <Badge text="New" /></div>
+          <div class="h6">Example heading <Badge text="New" /></div>
         </CardBody>
       </Card>
     </div>
@@ -41,15 +43,12 @@ const sizes = ['sm', 'md', 'lg']
           <CardSubtitle>Three sizes, with an optional icon before or after the label.</CardSubtitle>
           <div class="space-y">
             {sizes.map((size) => <BadgeList>
-              <span class={`badge${size !== 'md' ? ` badge-${size}` : ''}`}>Default</span>
-              <span class={`badge${size !== 'md' ? ` badge-${size}` : ''}`}> <Icon name="check" /> Left icon </span>
-              <span class={`badge${size !== 'md' ? ` badge-${size}` : ''}`}>
-                Right icon
-                <Icon name="arrow-right" />
-              </span>
-              <span class={`badge badge-icononly${size !== 'md' ? ` badge-${size}` : ''}`}>
+              <Badge text="Default" size={size} />
+              <Badge text="Left icon" icon="check" size={size} />
+              <Badge text="Right icon" iconEnd="arrow-right" size={size} />
+              <Badge size={size} iconOnly>
                 <Icon name="star" filled />
-              </span>
+              </Badge>
             </BadgeList>)}
           </div>
         </CardBody>
@@ -61,35 +60,17 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>Positioned</CardTitle>
           <CardSubtitle>Attach a count or a dot to a button with <code>.badge-notification</code>.</CardSubtitle>
           <ButtonList>
-            <button type="button" class="btn">Notifications <span class="badge text-bg-secondary ms-2">4</span></button>
-
-            <button type="button" class="btn">
-              Inbox
-              <span class="badge bg-red badge-notification text-red-fg">
-                9+
+            <Button text="Notifications"><Badge slot="badge" text="4" color="secondary" class="ms-2" /></Button>
+            <Button text="Inbox">
+              <Fragment slot="badge">
+                <Badge text="9+" color="red" notification />
                 <span class="visually-hidden">unread messages</span>
-              </span>
-            </button>
-
-            <button type="button" class="btn">
-              Profile
-              <span class="badge badge-dot bg-red badge-notification"></span>
-            </button>
-
-            <button type="button" class="btn">
-              Settings
-              <span class="badge badge-dot bg-red badge-notification badge-blink"></span>
-            </button>
-
-            <button type="button" class="btn btn-icon">
-              <Icon name="bell" />
-              <span class="badge badge-dot bg-red badge-notification badge-blink"></span>
-            </button>
-
-            <button type="button" class="btn btn-icon btn-action" aria-label="Notifications">
-              <Icon name="bell" />
-              <span class="badge badge-dot bg-red badge-notification"></span>
-            </button>
+              </Fragment>
+            </Button>
+            <Button text="Profile"><Badge slot="badge" color="red" notification /></Button>
+            <Button text="Settings"><Badge slot="badge" color="red" notification blink /></Button>
+            <Button icon="bell" iconOnly text="New notifications"><Badge slot="badge" color="red" notification blink /></Button>
+            <Button icon="bell" iconOnly text="Notifications" class="btn-action"><Badge slot="badge" color="red" notification /></Button>
           </ButtonList>
         </CardBody>
       </Card>
@@ -109,7 +90,7 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>On buttons</CardTitle>
           <CardSubtitle>Pair any badge color with a button label.</CardSubtitle>
           <ButtonList>
-            {colors.map((color, index) => <button class="btn">{ucFirst(color)} badge <span class={`badge bg-${color} text-${color}-fg ms-2`}>{index + 1}</span></button>)}
+            {colors.map((color, index) => <Button text={`${ucFirst(color)} badge`}><Badge slot="badge" text={String(index + 1)} color={color} class="ms-2" /></Button>)}
           </ButtonList>
         </CardBody>
       </Card>
@@ -120,7 +101,7 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>Notification dot</CardTitle>
           <CardSubtitle>A pill-shaped counter positioned on the corner of a button.</CardSubtitle>
           <ButtonList>
-            {colors.map((color, index) => <button class="btn position-relative">{ucFirst(color)} badge <span class={`badge bg-${color} text-${color}-fg badge-notification badge-pill`}>{index + 1}</span></button>)}
+            {colors.map((color, index) => <Button text={`${ucFirst(color)} badge`} class="position-relative"><Badge slot="badge" text={String(index + 1)} color={color} notification pill /></Button>)}
           </ButtonList>
         </CardBody>
       </Card>
@@ -131,7 +112,7 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>Blinking notification</CardTitle>
           <CardSubtitle>Add <code>.badge-blink</code> to draw attention to unread activity.</CardSubtitle>
           <ButtonList>
-            {colors.map((color) => <button class="btn position-relative">{ucFirst(color)} badge <span class={`badge bg-${color} badge-notification badge-blink`} /></button>)}
+            {colors.map((color) => <Button text={`${ucFirst(color)} badge`} class="position-relative"><Badge slot="badge" color={color} notification blink /></Button>)}
           </ButtonList>
         </CardBody>
       </Card>
@@ -145,7 +126,9 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>Basic</CardTitle>
           <CardSubtitle>Fill a badge with a theme or extended color.</CardSubtitle>
           <BadgeList>
-            {colors.map((color) => <span class={`badge bg-${color} text-${color}-fg`}>{ucFirst(color)}</span>)}
+            {colors.map((color) => (
+              <Badge text={ucFirst(color)} color={color} />
+            ))}
           </BadgeList>
         </CardBody>
       </Card>
@@ -156,7 +139,9 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>Light</CardTitle>
           <CardSubtitle>A tinted background for a softer, secondary badge.</CardSubtitle>
           <BadgeList>
-            {colors.map((color) => <span class={`badge bg-${color}-lt`}>{ucFirst(color)}</span>)}
+            {colors.map((color) => (
+              <Badge text={ucFirst(color)} color={color} light />
+            ))}
           </BadgeList>
         </CardBody>
       </Card>
@@ -167,7 +152,9 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>Outline</CardTitle>
           <CardSubtitle>A colored border with a transparent background.</CardSubtitle>
           <BadgeList>
-            {colors.map((color) => <span class={`badge badge-outline text-${color}`}>{ucFirst(color)}</span>)}
+            {colors.map((color) => (
+              <Badge text={ucFirst(color)} color={color} variant="outline" />
+            ))}
           </BadgeList>
         </CardBody>
       </Card>
@@ -178,10 +165,10 @@ const sizes = ['sm', 'md', 'lg']
           <CardTitle>With icons</CardTitle>
           <CardSubtitle>Add an icon before the label to reinforce its meaning.</CardSubtitle>
           <BadgeList>
-            {colors.map((color) => <span class={`badge bg-${color} text-${color}-fg`}>
+            {colors.map((color) => <Badge color={color}>
               {' '}
               <Icon name="star" filled /> {ucFirst(color)}{' '}
-            </span>)}
+            </Badge>)}
           </BadgeList>
         </CardBody>
       </Card>

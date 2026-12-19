@@ -1,4 +1,6 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import Avatar from '@ui/Avatar.astro'
 import { people } from '@shared/lib/people'
 import ListGroup from '@ui/ListGroup.astro'
@@ -28,15 +30,15 @@ const rows = sorted.map((person, idx) => {
 })
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>{title}</CardTitle>
-  </div>
+  </CardHeader>
 
-  <ListGroup flush class="overflow-auto" style="max-height: 35rem">
+  <ListGroup flush scrollable style="max-height: 35rem">
     {rows.map((row) => (
       <>
-        {row.header && <ListGroupHeader class="sticky-top">{row.header}</ListGroupHeader>}
+        {row.header && <ListGroupHeader sticky>{row.header}</ListGroupHeader>}
         <ListGroupItem>
           <a href="#" slot="media" tabindex="-1" aria-hidden="true">
             <Avatar person={row.person} />
@@ -49,4 +51,4 @@ const rows = sorted.map((person, idx) => {
       </>
     ))}
   </ListGroup>
-</div>
+</Card>

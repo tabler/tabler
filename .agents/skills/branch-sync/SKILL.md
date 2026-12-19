@@ -92,6 +92,7 @@ Read both sides before editing: `git diff <merge-base> <source> -- <file>` shows
 | Changesets the source deleted in a release               | Delete them, also when the target edited them: they are published. Changesets only the target has stay.                                                          |
 | `bundlewatch` limits in `core/package.json`              | Keep the target's. If the build no longer fits, raise them by as much as the source raised its own, and report it. Growth beyond that is for the user to decide. |
 | `skills/**`, `docs/lib/agent-skills/**/tokens.md`        | Generated. Take the target's side, then run `pnpm run generate:agent-skills`.                                                                                    |
+| `DESIGN.md` front matter                                 | Generated. Take either side, then run `pnpm run generate:design`.                                                                                                |
 | `pnpm-lock.yaml`                                         | Take the target's, then run `pnpm install`.                                                                                                                      |
 | Anything on `v2-dev`                                     | Also `.agents/agents/dev-sync.md`, sections 3 and 4, and `.agents/rules/v2.mdc` on that branch.                                                                  |
 

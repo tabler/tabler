@@ -1,6 +1,9 @@
 ---
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
 import BaseLayout from '@shared/layouts/BaseLayout.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
+import Card from '@ui/Card.astro'
 import ProgressSteps from '@ui/ProgressSteps.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
@@ -19,7 +22,7 @@ import PageTitle from '@ui/PageTitle.astro'
           <ProgressSteps count={5} />
         </div>
         <div class="col text-end">
-          <a href="." class="btn btn-ghost">Skip<span class="d-none d-md-inline">&nbsp;to dashboard</span></a>
+          <Button href="." variant="ghost">Skip<span class="d-none d-md-inline">&nbsp;to dashboard</span></Button>
         </div>
       </div>
     </div>
@@ -30,95 +33,64 @@ import PageTitle from '@ui/PageTitle.astro'
       <div class="page-header">
         <PageTitle>Let's set up your account</PageTitle>
       </div>
-      <div class="card mt-5">
-        <div class="card-body space-y-4">
-          <FormGroup label="Full name" for="onboarding-full-name" class="">
-            <input type="text" class="form-control" id="onboarding-full-name" placeholder="Enter your full name" />
-          </FormGroup>
-          <FormGroup label="Company name" for="onboarding-company-name" class="">
-            <input type="text" class="form-control" id="onboarding-company-name" placeholder="Enter your company name" />
-          </FormGroup>
-          <FormGroup label="Role" for="onboarding-role" class="">
-            <select class="form-select" id="onboarding-role">
-              <option value="">Select your role</option>
-              <option value="developer">Developer</option>
-              <option value="designer">Designer</option>
-              <option value="manager">Manager</option>
-              <option value="founder">Founder</option>
-              <option value="other">Other</option>
-            </select>
-          </FormGroup>
-          <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label">Team size</legend>
-            <div class="form-selectgroup">
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="1" class="form-selectgroup-input" checked />
-                <span class="form-selectgroup-label">Just me</span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="2-10" class="form-selectgroup-input" />
-                <span class="form-selectgroup-label">2-10 people</span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="11-50" class="form-selectgroup-input" />
-                <span class="form-selectgroup-label">11-50 people</span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="team-size" value="50+" class="form-selectgroup-input" />
-                <span class="form-selectgroup-label">50+ people</span>
-              </label>
+      <Card class="mt-5">
+        <CardBody
+          ><div class="space-y-4">
+            <FormGroup label="Full name" for="onboarding-full-name" class="">
+              <input type="text" class="form-control" id="onboarding-full-name" placeholder="Enter your full name" />
+            </FormGroup>
+            <FormGroup label="Company name" for="onboarding-company-name" class="">
+              <input type="text" class="form-control" id="onboarding-company-name" placeholder="Enter your company name" />
+            </FormGroup>
+            <FormGroup label="Role" for="onboarding-role" class="">
+              <select class="form-select" id="onboarding-role">
+                <option value="">Select your role</option>
+                <option value="developer">Developer</option>
+                <option value="designer">Designer</option>
+                <option value="manager">Manager</option>
+                <option value="founder">Founder</option>
+                <option value="other">Other</option>
+              </select>
+            </FormGroup>
+            <FormGroup as="fieldset" label="Team size" class="">
+              <div class="form-selectgroup">
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="team-size" value="1" class="form-selectgroup-input" checked />
+                  <span class="form-selectgroup-label">Just me</span>
+                </label>
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="team-size" value="2-10" class="form-selectgroup-input" />
+                  <span class="form-selectgroup-label">2-10 people</span>
+                </label>
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="team-size" value="11-50" class="form-selectgroup-input" />
+                  <span class="form-selectgroup-label">11-50 people</span>
+                </label>
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="team-size" value="50+" class="form-selectgroup-input" />
+                  <span class="form-selectgroup-label">50+ people</span>
+                </label>
+              </div>
+            </FormGroup>
+            <FormGroup as="fieldset" label="What are you planning to use this for?" class="">
+              <Check title="Personal projects" type="radio" name="use-for" value="personal" checked />
+              <Check title="Business applications" type="radio" name="use-for" value="business" />
+              <Check title="Client work" type="radio" name="use-for" value="client" />
+              <Check title="Learning and experimentation" type="radio" name="use-for" value="learning" />
+            </FormGroup>
+            <FormGroup as="fieldset" label="How did you hear about us?" class="">
+              <Check title="Search engine" name="referral" value="search" />
+              <Check title="Social media" name="referral" value="social" />
+              <Check title="Friend or colleague" name="referral" value="friend" />
+              <Check title="Blog or article" name="referral" value="blog" />
+              <Check title="Other" name="referral" value="other" />
+            </FormGroup>
+            <div>
+              <Check title="Send me product updates and tips via email" switch checked />
             </div>
-          </fieldset>
-          <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label">What are you planning to use this for?</legend>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="personal" id="use-personal" checked />
-              <label class="form-check-label" for="use-personal"> Personal projects </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="business" id="use-business" />
-              <label class="form-check-label" for="use-business"> Business applications </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="client" id="use-client" />
-              <label class="form-check-label" for="use-client"> Client work </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="use-for" value="learning" id="use-learning" />
-              <label class="form-check-label" for="use-learning"> Learning and experimentation </label>
-            </div>
-          </fieldset>
-          <fieldset class="border-0 p-0 m-0">
-            <legend class="form-label">How did you hear about us?</legend>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="search" id="ref-search" />
-              <label class="form-check-label" for="ref-search"> Search engine </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="social" id="ref-social" />
-              <label class="form-check-label" for="ref-social"> Social media </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="friend" id="ref-friend" />
-              <label class="form-check-label" for="ref-friend"> Friend or colleague </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="blog" id="ref-blog" />
-              <label class="form-check-label" for="ref-blog"> Blog or article </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="referral" value="other" id="ref-other" />
-              <label class="form-check-label" for="ref-other"> Other </label>
-            </div>
-          </fieldset>
-          <div>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="notifications" checked />
-              <label class="form-check-label" for="notifications"> Send me product updates and tips via email </label>
-            </div>
-          </div>
-        </div>
-      </div>
+          </div></CardBody
+        >
+      </Card>
 
       <ButtonList class="justify-content-between mt-4">
         <Button text="Back" color="link link-secondary" />

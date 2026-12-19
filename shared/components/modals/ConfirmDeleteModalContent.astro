@@ -1,4 +1,7 @@
 ---
+import Check from '@ui/form/Check.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import Icon from '@ui/Icon.astro'
 import Button from '@ui/Button.astro'
 import ModalClose from './ModalClose.astro'
@@ -13,23 +16,22 @@ import ModalClose from './ModalClose.astro'
   <div class="text-secondary mb-4">
     <p id="confirm-delete-message">Do you really want to delete this item? This action cannot be undone.</p>
     <div id="confirm-delete-items" class="text-start d-none">
-      <div class="card card-sm mt-3">
-        <div class="card-body">
+      <Card size="sm" class="mt-3">
+        <CardBody>
           <div class="fw-bold mb-2">Items to be deleted:</div>
           <ul class="list-marker list-marker-x list-marker-red mb-0" id="confirm-delete-list">
             <li>Item 1</li>
             <li>Item 2</li>
             <li>Item 3</li>
           </ul>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   </div>
 
-  <label class="form-check text-start">
-    <input class="form-check-input" type="checkbox" id="confirm-delete-checkbox" />
-    <span class="form-check-label">I understand this action cannot be undone</span>
-  </label>
+  <div class="text-start">
+    <Check title="I understand this action cannot be undone" id="confirm-delete-checkbox" />
+  </div>
 </div>
 
 <div class="modal-footer">
@@ -37,7 +39,7 @@ import ModalClose from './ModalClose.astro'
     <div class="row">
       <div class="col"><Button text="Cancel" dismiss block /></div>
       <div class="col">
-        <button type="button" class="btn btn-danger w-100" data-bs-dismiss="modal" id="confirm-delete-button" disabled>Delete</button>
+        <Button text="Delete" color="danger" block dismiss disabled id="confirm-delete-button" />
       </div>
     </div>
   </div>

@@ -1,8 +1,11 @@
 ---
+import Button from '@ui/Button.astro'
 import ButtonGroup from '@ui/ButtonGroup.astro'
 import Icon from '@ui/Icon.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Avatar from '@ui/Avatar.astro'
+import Payment from '@ui/Payment.astro'
+import { paymentProviderName } from '@shared/lib/store'
 ---
 
 <FormGroup label="Simple selectgroup" associate={false}>
@@ -116,7 +119,7 @@ import Avatar from '@ui/Avatar.astro'
             <span class="form-selectgroup-check"></span>
           </div>
           <div>
-            <span class="payment payment-provider-visa payment-xs me-2"></span>
+            <Payment payment="visa" size="xs" ariaLabel={paymentProviderName('visa')} class="me-2" />
             ending in <strong>7998</strong>
           </div>
         </div>
@@ -128,7 +131,7 @@ import Avatar from '@ui/Avatar.astro'
             <span class="form-selectgroup-check"></span>
           </div>
           <div>
-            <span class="payment payment-provider-mastercard payment-xs me-2"></span>
+            <Payment payment="mastercard" size="xs" ariaLabel={paymentProviderName('mastercard')} class="me-2" />
             ending in <strong>1000</strong>
           </div>
         </div>
@@ -140,7 +143,7 @@ import Avatar from '@ui/Avatar.astro'
             <span class="form-selectgroup-check"></span>
           </div>
           <div>
-            <span class="payment payment-provider-paypal payment-xs me-2"></span>
+            <Payment payment="paypal" size="xs" ariaLabel={paymentProviderName('paypal')} class="me-2" />
           </div>
         </div>
       </label>
@@ -236,13 +239,13 @@ import Avatar from '@ui/Avatar.astro'
     <legend class="visually-hidden">Buttons group</legend>
     <ButtonGroup class="w-100">
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-1" autocomplete="off" checked />
-      <label for="btn-radio-basic-1" class="btn">1 min</label>
+      <Button element="label" for="btn-radio-basic-1" text="1 min" />
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-2" autocomplete="off" />
-      <label for="btn-radio-basic-2" class="btn">5 min</label>
+      <Button element="label" for="btn-radio-basic-2" text="5 min" />
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-3" autocomplete="off" />
-      <label for="btn-radio-basic-3" class="btn">10 min</label>
+      <Button element="label" for="btn-radio-basic-3" text="10 min" />
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-4" autocomplete="off" />
-      <label for="btn-radio-basic-4" class="btn">30 min</label>
+      <Button element="label" for="btn-radio-basic-4" text="30 min" />
     </ButtonGroup>
   </fieldset>
 </FormGroup>
@@ -252,11 +255,11 @@ import Avatar from '@ui/Avatar.astro'
     <legend class="visually-hidden">Buttons group with dropdown</legend>
     <ButtonGroup class="w-100">
       <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-1" autocomplete="off" checked />
-      <label for="btn-radio-dropdown-1" class="btn">Option 1</label>
+      <Button element="label" for="btn-radio-dropdown-1" text="Option 1" />
       <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-2" autocomplete="off" />
-      <label for="btn-radio-dropdown-2" class="btn">Option 2</label>
+      <Button element="label" for="btn-radio-dropdown-2" text="Option 2" />
       <ButtonGroup>
-        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Other</button>
+        <Button text="Other" dropdown class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
         <div class="dropdown-menu">
           <a class="dropdown-item" href="#"> Action </a>
           <a class="dropdown-item" href="#"> Another action </a>
@@ -277,15 +280,15 @@ import Avatar from '@ui/Avatar.astro'
         <legend class="visually-hidden">Vertical buttons group</legend>
         <ButtonGroup vertical={true} class="w-100">
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-1" autocomplete="off" checked />
-          <label for="btn-radio-vertical-1" class="btn">Button 1</label>
+          <Button element="label" for="btn-radio-vertical-1" text="Button 1" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-2" autocomplete="off" />
-          <label for="btn-radio-vertical-2" class="btn">Button 2</label>
+          <Button element="label" for="btn-radio-vertical-2" text="Button 2" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-3" autocomplete="off" />
-          <label for="btn-radio-vertical-3" class="btn">Button 3</label>
+          <Button element="label" for="btn-radio-vertical-3" text="Button 3" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-4" autocomplete="off" />
-          <label for="btn-radio-vertical-4" class="btn">Button 4</label>
+          <Button element="label" for="btn-radio-vertical-4" text="Button 4" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-5" autocomplete="off" />
-          <label for="btn-radio-vertical-5" class="btn">Button 5</label>
+          <Button element="label" for="btn-radio-vertical-5" text="Button 5" />
         </ButtonGroup>
       </fieldset>
     </FormGroup>
@@ -296,15 +299,15 @@ import Avatar from '@ui/Avatar.astro'
         <legend class="visually-hidden">Vertical with dropdown</legend>
         <ButtonGroup vertical={true} class="w-100">
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-1" autocomplete="off" checked />
-          <label for="btn-radio-vertical-dropdown-1" class="btn">Button 1</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-1" text="Button 1" />
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-2" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-2" class="btn">Button 2</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-2" text="Button 2" />
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-3" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-3" class="btn">Button 3</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-3" text="Button 3" />
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-4" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-4" class="btn">Button 4</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-4" text="Button 4" />
           <ButtonGroup>
-            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Other</button>
+            <Button text="Other" dropdown class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
             <div class="dropdown-menu">
               <a class="dropdown-item" href="#"> Action </a>
               <a class="dropdown-item" href="#"> Another action </a>
@@ -324,20 +327,20 @@ import Avatar from '@ui/Avatar.astro'
   <fieldset>
     <legend class="visually-hidden">Toolbar</legend>
     <ButtonGroup class="w-100">
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-1" autocomplete="off" checked />
-      <label for="btn-radio-toolbar-1" class="btn btn-icon"><Icon name="bold" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-2" autocomplete="off" />
-      <label for="btn-radio-toolbar-2" class="btn btn-icon"><Icon name="italic" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-3" autocomplete="off" />
-      <label for="btn-radio-toolbar-3" class="btn btn-icon"><Icon name="underline" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-4" autocomplete="off" />
-      <label for="btn-radio-toolbar-4" class="btn btn-icon"><Icon name="copy" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-5" autocomplete="off" />
-      <label for="btn-radio-toolbar-5" class="btn btn-icon"><Icon name="scissors" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-6" autocomplete="off" />
-      <label for="btn-radio-toolbar-6" class="btn btn-icon"><Icon name="file-plus" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-7" autocomplete="off" />
-      <label for="btn-radio-toolbar-7" class="btn btn-icon"><Icon name="file-minus" /></label>
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-1" autocomplete="off" aria-label="Bold" checked />
+      <Button element="label" for="btn-radio-toolbar-1" icon="bold" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-2" autocomplete="off" aria-label="Italic" />
+      <Button element="label" for="btn-radio-toolbar-2" icon="italic" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-3" autocomplete="off" aria-label="Underline" />
+      <Button element="label" for="btn-radio-toolbar-3" icon="underline" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-4" autocomplete="off" aria-label="Copy" />
+      <Button element="label" for="btn-radio-toolbar-4" icon="copy" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-5" autocomplete="off" aria-label="Cut" />
+      <Button element="label" for="btn-radio-toolbar-5" icon="scissors" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-6" autocomplete="off" aria-label="Add file" />
+      <Button element="label" for="btn-radio-toolbar-6" icon="file-plus" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-7" autocomplete="off" aria-label="Remove file" />
+      <Button element="label" for="btn-radio-toolbar-7" icon="file-minus" iconOnly />
     </ButtonGroup>
   </fieldset>
 </FormGroup>

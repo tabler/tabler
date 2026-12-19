@@ -1,4 +1,6 @@
 ---
+import Progress from '@ui/Progress.astro'
+import Card from '@ui/Card.astro'
 // Ranked list card: each row shows a label, a bar relative to the largest value and the value itself.
 import CardHeader from '@ui/CardHeader.astro'
 import { formatNumber } from '@shared/lib/string-format'
@@ -21,7 +23,7 @@ const { title, items, color = 'primary', class: className } = Astro.props
 const max = Math.max(...items.map((item) => item.value), 1)
 ---
 
-<div class:list={['card', className]}>
+<Card class={className}>
   <CardHeader title={title} />
   <div class="table-responsive">
     <table class="table card-table table-vcenter">
@@ -41,13 +43,11 @@ const max = Math.max(...items.map((item) => item.value), 1)
             {item.label}
           </td>
           <td>
-            <div class="progress progress-sm">
-              <div class:list={['progress-bar', color !== 'primary' && `bg-${color}`]} style={`width: ${(item.value / max) * 100}%`} role="progressbar" aria-valuenow={item.value} aria-valuemin="0" aria-valuemax={max} aria-label={item.label} />
-            </div>
+            <Progress size="sm" value={(item.value / max) * 100} color={color !== 'primary' ? color : undefined} label={item.label} />
           </td>
           <td class="text-end w-1 text-nowrap text-tabular">{formatNumber(item.value)}</td>
         </tr>)}
       </tbody>
     </table>
   </div>
-</div>
+</Card>

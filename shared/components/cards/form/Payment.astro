@@ -1,4 +1,7 @@
 ---
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import FormText from '@ui/FormText.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import Button from '@ui/Button.astro'
@@ -7,8 +10,8 @@ import CardTitle from '@ui/CardTitle.astro'
 import FormGroup from '@ui/FormGroup.astro'
 ---
 
-<form class="card">
-  <div class="card-body">
+<Card as="form">
+  <CardBody>
     <CardTitle>Payment Method</CardTitle>
     <CardSubtitle class="mb-4">All transactions are secure and encrypted</CardSubtitle>
 
@@ -69,10 +72,7 @@ import FormGroup from '@ui/FormGroup.astro'
     <CardSubtitle class="mb-4">The billing address associated with your payment method</CardSubtitle>
 
     <div class="mb-3">
-      <label class="form-check">
-        <input class="form-check-input" type="checkbox" checked />
-        <span class="form-check-label">Same as shipping address</span>
-      </label>
+      <Check title="Same as shipping address" checked />
     </div>
 
     <FormGroup label="Comments" for="payment-form-comments">
@@ -85,5 +85,5 @@ import FormGroup from '@ui/FormGroup.astro'
         <Button text="Cancel" />
       </ButtonList>
     </div>
-  </div>
-</form>
+  </CardBody>
+</Card>

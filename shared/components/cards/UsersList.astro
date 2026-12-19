@@ -1,4 +1,7 @@
 ---
+import Check from '@ui/form/Check.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import Avatar from '@ui/Avatar.astro'
 import { people } from '@shared/lib/people'
 import Icon from '@ui/Icon.astro'
@@ -40,14 +43,14 @@ const rows = people.slice(offset, offset + limit).map((person, idx) => {
 })
 ---
 
-<div class={`card${className ? ` ${className}` : ''}`}>
-  <div class="card-header">
+<Card class={className}>
+  <CardHeader>
     <CardTitle>{title}</CardTitle>
-  </div>
+  </CardHeader>
   <ListGroup flush hoverable={hoverable} selectable={checkbox}>
     {rows.map((row) => <ListGroupItem active={!checkbox && row.checked} showActions={row.checked}>
       <Fragment slot="media">
-        {checkbox ? <input type="checkbox" class="form-check-input list-group-selectable-check m-0" checked={row.checked} aria-label={`Select ${row.person.full_name}`} /> : <span class={`badge${row.color !== 'x' ? ` bg-${row.color}` : ''}`} />}
+        {checkbox ? <Check checked={row.checked} ariaLabel={`Select ${row.person.full_name}`} class="list-group-selectable-check" /> : <span class={`badge${row.color !== 'x' ? ` bg-${row.color}` : ''}`} />}
         <a href="#" class="ms-3" tabindex="-1" aria-hidden="true">
           <Avatar person={row.person} />
         </a>
@@ -61,4 +64,4 @@ const rows = people.slice(offset, offset + limit).map((person, idx) => {
       </a>}
     </ListGroupItem>)}
   </ListGroup>
-</div>
+</Card>

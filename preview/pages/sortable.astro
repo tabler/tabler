@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Subheader from '@ui/Subheader.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Avatar from '@ui/Avatar.astro'
 import Card from '@ui/Card.astro'
@@ -52,13 +53,13 @@ const sections = [
 
 <DefaultLayout title="Sortable" pageLibs={['sortablejs']} description="Drag and drop to reorder lists, table rows, grids and kanban boards with SortableJS.">
   <DocsLink slot="page-header-actions" path="/ui/plugins/sortable" />
-  <div class="row row-cards">
-    <div class="col-12">
+  <div class="row row-deck row-cards">
+    <div class="col-12 d-block">
       <h2 class="page-section-title">{sections[0]!.title}</h2>
       <p class="page-section-description">{sections[0]!.description}</p>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Basic usage</CardTitle>
@@ -76,7 +77,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Two lists with drag and drop</CardTitle>
@@ -104,7 +105,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Horizontal lists</CardTitle>
@@ -112,11 +113,11 @@ const sections = [
           </div>
         </CardHeader>
         <CardBody>
-          <div class="subheader mb-2">Selected</div>
+          <Subheader class="mb-2">Selected</Subheader>
           <div class="tag-list mb-4" data-sortable='{"group":"topics","animation":150,"direction":"horizontal","emptyInsertThreshold":40}'>
             {selectedTopics.map((topic) => <span class="tag cursor-move">{topic}</span>)}
           </div>
-          <div class="subheader mb-2">Available</div>
+          <Subheader class="mb-2">Available</Subheader>
           <div class="tag-list" data-sortable='{"group":"topics","animation":150,"direction":"horizontal","emptyInsertThreshold":40}'>
             {availableTopics.map((topic) => <span class="tag cursor-move">{topic}</span>)}
           </div>
@@ -124,7 +125,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Fixed items</CardTitle>
@@ -133,22 +134,26 @@ const sections = [
         </CardHeader>
         <CardBody>
           <ListGroup as="ul" data-sortable='{"animation":150,"filter":".sortable-fixed"}'>
-            <ListGroupItem as="li" class="sortable-fixed text-secondary d-flex align-items-center gap-2"> <Icon name="lock" /> Inbox (pinned) </ListGroupItem>
+            <ListGroupItem as="li" class="sortable-fixed"
+              ><span class="d-flex align-items-center gap-2 text-secondary"><Icon name="lock" /> Inbox (pinned)</span></ListGroupItem
+            >
             <ListGroupItem as="li">Projects</ListGroupItem>
             <ListGroupItem as="li">Reports</ListGroupItem>
             <ListGroupItem as="li">Archive</ListGroupItem>
-            <ListGroupItem as="li" class="sortable-fixed text-secondary d-flex align-items-center gap-2"> <Icon name="lock" /> Trash (pinned) </ListGroupItem>
+            <ListGroupItem as="li" class="sortable-fixed"
+              ><span class="d-flex align-items-center gap-2 text-secondary"><Icon name="lock" /> Trash (pinned)</span></ListGroupItem
+            >
           </ListGroup>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-12">
+    <div class="col-12 d-block">
       <h2 class="page-section-title">{sections[1]!.title}</h2>
       <p class="page-section-description">{sections[1]!.description}</p>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Drag handle</CardTitle>
@@ -180,7 +185,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Sortable table</CardTitle>
@@ -214,7 +219,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Grid of avatars</CardTitle>
@@ -223,18 +228,18 @@ const sections = [
         </CardHeader>
         <CardBody>
           <div class="d-flex flex-wrap gap-3" data-sortable='{"animation":150}'>
-            {gallery.map((person) => <div class="card card-sm cursor-move flex-fill">
-              <div class="card-body text-center">
+            {gallery.map((person) => <Card size="sm" class="cursor-move flex-fill">
+              <CardBody class="text-center">
                 <Avatar person={person} size="lg" class="mb-2" />
                 <div class="text-truncate">{person.first_name}</div>
-              </div>
-            </div>)}
+              </CardBody>
+            </Card>)}
           </div>
         </CardBody>
       </Card>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Disabled list</CardTitle>
@@ -243,15 +248,15 @@ const sections = [
         </CardHeader>
         <CardBody>
           <ListGroup as="ul" data-sortable='{"animation":150,"disabled":true}'>
-            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" class="text-secondary" /> Read-only item 1 </ListGroupItem>
-            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" class="text-secondary" /> Read-only item 2 </ListGroupItem>
-            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" class="text-secondary" /> Read-only item 3 </ListGroupItem>
+            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" color="secondary" /> Read-only item 1 </ListGroupItem>
+            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" color="secondary" /> Read-only item 2 </ListGroupItem>
+            <ListGroupItem as="li" class="d-flex align-items-center gap-2"> <Icon name="lock" color="secondary" /> Read-only item 3 </ListGroupItem>
           </ListGroup>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-12">
+    <div class="col-12 d-block">
       <h2 class="page-section-title">{sections[2]!.title}</h2>
       <p class="page-section-description">{sections[2]!.description}</p>
     </div>
@@ -268,8 +273,8 @@ const sections = [
             {board.map((column) => <div class="col-md-4">
               <h4 class="mb-2">{column.name}</h4>
               <div class="d-flex flex-column gap-2" data-sortable='{"group":"kanban","animation":150,"emptyInsertThreshold":40,"forceFallback":true}'>
-                {column.tasks.map((task) => <div class="card card-sm cursor-move">
-                  <div class="card-body">
+                {column.tasks.map((task) => <Card size="sm" class="cursor-move">
+                  <CardBody>
                     <div class="mb-3">{task.name}</div>
                     <div class="d-flex align-items-center justify-content-between">
                       <span class="d-flex align-items-center gap-2 text-secondary">
@@ -278,8 +283,8 @@ const sections = [
                       </span>
                       <Avatar person={personById(task.assigned_to)} size="xs" />
                     </div>
-                  </div>
-                </div>)}
+                  </CardBody>
+                </Card>)}
               </div>
             </div>)}
           </div>
@@ -287,7 +292,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6 col-xl-4">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Clone from a list</CardTitle>
@@ -297,7 +302,7 @@ const sections = [
         <CardBody>
           <div class="row g-3">
             <div class="col-sm-6">
-              <div class="subheader mb-2">Templates</div>
+              <Subheader class="mb-2">Templates</Subheader>
               <ListGroup as="ul" data-sortable='{"group":{"name":"clone","pull":"clone","put":false},"sort":false,"animation":150}'>
                 <ListGroupItem as="li">Heading</ListGroupItem>
                 <ListGroupItem as="li">Paragraph</ListGroupItem>
@@ -306,7 +311,7 @@ const sections = [
               </ListGroup>
             </div>
             <div class="col-sm-6">
-              <div class="subheader mb-2">Page</div>
+              <Subheader class="mb-2">Page</Subheader>
               <ListGroup as="ul" data-sortable='{"group":"clone","animation":150}'>
                 <ListGroupItem as="li">Paragraph</ListGroupItem>
               </ListGroup>
@@ -316,7 +321,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6 col-xl-4">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">One-way transfer</CardTitle>
@@ -326,7 +331,7 @@ const sections = [
         <CardBody>
           <div class="row g-3">
             <div class="col-sm-6">
-              <div class="subheader mb-2">Available</div>
+              <Subheader class="mb-2">Available</Subheader>
               <ListGroup as="ul" data-sortable='{"group":{"name":"transfer","put":false},"sort":false,"animation":150}'>
                 <ListGroupItem as="li">Email alerts</ListGroupItem>
                 <ListGroupItem as="li">SMS alerts</ListGroupItem>
@@ -335,7 +340,7 @@ const sections = [
               </ListGroup>
             </div>
             <div class="col-sm-6">
-              <div class="subheader mb-2">Selected</div>
+              <Subheader class="mb-2">Selected</Subheader>
               <ListGroup as="ul" data-sortable='{"group":"transfer","animation":150}'>
                 <ListGroupItem as="li">In-app messages</ListGroupItem>
               </ListGroup>
@@ -345,7 +350,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-12 col-xl-4">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Nested lists</CardTitle>
@@ -380,12 +385,12 @@ const sections = [
       </Card>
     </div>
 
-    <div class="col-12">
+    <div class="col-12 d-block">
       <h2 class="page-section-title">{sections[3]!.title}</h2>
       <p class="page-section-description">{sections[3]!.description}</p>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Multiple selection</CardTitle>
@@ -404,7 +409,7 @@ const sections = [
       </Card>
     </div>
     <div class="col-md-6">
-      <Card class="h-100">
+      <Card>
         <CardHeader>
           <div>
             <CardTitle as="h3">Swap</CardTitle>

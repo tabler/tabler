@@ -1,5 +1,9 @@
 ---
+import Check from '@ui/form/Check.astro'
+import Progress from '@ui/Progress.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Badge from '@ui/Badge.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -102,20 +106,20 @@ const alphaFormats = [
         <CardBody>
           <CardTitle>Button trigger</CardTitle>
           <CardSubtitle>Any element opens the picker on click. The value lives in a hidden input, and can be shown in the button.</CardSubtitle>
-          <div class="btn-list">
-            <button type="button" class="btn" data-bs-toggle="colorpicker">
+          <ButtonList>
+            <Button data-bs-toggle="colorpicker">
               <input type="hidden" name="brand-color" value="#066fd1" />
               <span class="colorpicker-preview"></span>
               Brand color
-            </button>
-            <button type="button" class="btn" data-bs-toggle="colorpicker" data-bs-value="#2fb344">
+            </Button>
+            <Button data-bs-toggle="colorpicker" data-bs-value="#2fb344">
               <span class="colorpicker-preview"></span>
               <span data-bs-colorpicker-display>Pick a color</span>
-            </button>
-            <button type="button" class="btn btn-icon" data-bs-toggle="colorpicker" data-bs-value="#d6336c" data-bs-swatches-only="true" aria-label="Tag color">
+            </Button>
+            <Button iconOnly text="Tag color" data-bs-toggle="colorpicker" data-bs-value="#d6336c" data-bs-swatches-only="true">
               <span class="colorpicker-preview"></span>
-            </button>
-          </div>
+            </Button>
+          </ButtonList>
         </CardBody>
       </Card>
     </div>
@@ -136,11 +140,10 @@ const alphaFormats = [
           <FormGroup label="Disabled" for="colorpicker-disabled">
             <Colorpicker value="#f59f00" disabled id="colorpicker-disabled" />
           </FormGroup>
-          <div class="mb-0">
-            <label class="form-label" for="colorpicker-invalid">Invalid</label>
+          <FormGroup label="Invalid" for="colorpicker-invalid" class="mb-0">
             <Colorpicker value="#d63939" invalid id="colorpicker-invalid" />
             <div class="invalid-feedback d-block">This color does not have enough contrast with the background.</div>
-          </div>
+          </FormGroup>
         </CardBody>
       </Card>
     </div>
@@ -162,16 +165,11 @@ const alphaFormats = [
             <Colorpicker value="#066fd1" id="colorpicker-live" />
           </FormGroup>
           <div class="d-flex flex-wrap align-items-center gap-3" id="colorpicker-live-preview">
-            <button type="button" class="btn btn-primary">Button</button>
-            <span class="badge bg-primary text-primary-fg">Badge</span>
+            <Button text="Button" color="primary" />
+            <Badge text="Badge" color="primary" />
             <span class="status status-primary">Status</span>
-            <label class="form-check form-switch m-0">
-              <input class="form-check-input" type="checkbox" checked />
-              <span class="form-check-label">Switch</span>
-            </label>
-            <div class="progress w-100">
-              <div class="progress-bar" style="width: 60%" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-label="60% complete"></div>
-            </div>
+            <Check title="Switch" switch checked class="m-0" />
+            <Progress value={60} class="w-100" />
           </div>
         </CardBody>
       </Card>
@@ -220,8 +218,8 @@ const alphaFormats = [
         </FormGroup>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save</button>
+        <Button text="Cancel" dismiss class="me-auto" />
+        <Button text="Save" color="primary" dismiss />
       </div>
     </Modal>
   </CaptureModal>

@@ -2,6 +2,9 @@
 // Masonry auto-inits from the data-masonry attribute (page-lib, no init script,
 // like cards-masonry.astro); fslightbox is a pure page-lib (no init script).
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import CardStamp from '@ui/CardStamp.astro'
 import Prose from '@ui/Prose.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
@@ -17,20 +20,20 @@ const emailEntries = Object.entries(emails)
 
   <div class="row row-cards">
     <div class="col-12">
-      <div class="card card-md">
+      <Card size="md">
         <CardStamp size="lg" icon="mail" color="primary" />
-        <div class="card-body">
+        <CardBody>
           <div class="row align-items-center">
             <div class="col-10">
               <h2 class="h1">Tabler Emails</h2>
-              <Prose class="text-secondary fs-3"> {emailEntries.length} eye-catching, customizable and responsive email templates to improve your email communication. No coding skills needed. </Prose>
+              <div class="text-secondary"><Prose> {emailEntries.length} eye-catching, customizable and responsive email templates to improve your email communication. No coding skills needed. </Prose></div>
               <div class="mt-3">
-                <a href={site.emails.buy_link} class="btn btn-primary" target="_blank">Buy all emails for {site.emails.price}</a>
+                <Button href={site.emails.buy_link} external text={`Buy all emails for ${site.emails.price}`} color="primary" />
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
     <div class="col-12">
       <div class="row row-cards" data-masonry={'{"percentPosition": true }'}>
@@ -62,7 +65,7 @@ const emailEntries = Object.entries(emails)
                 </Prose>
 
                 <div class="mt-6">
-                  <a href={site.emails.buy_link} class="btn btn-primary w-100" target="_blank">Buy all emails for {site.emails.price}</a>
+                  <Button href={site.emails.buy_link} external text={`Buy all emails for ${site.emails.price}`} color="primary" block />
                 </div>
               </div>
             </div>

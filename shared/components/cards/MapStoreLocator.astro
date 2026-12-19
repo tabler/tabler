@@ -1,4 +1,6 @@
 ---
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
 // A list of stores next to a map: picking a store moves the map and opens its popup.
 import Map from '../demo/Map.astro'
 import CaptureScript from '../CaptureScript.astro'
@@ -30,16 +32,16 @@ const stores = [
           <input type="search" class="form-control" id="stores-search" placeholder="Search stores…" aria-label="Search stores" />
         </div>
       </div>
-      <div class="list-group list-group-flush overflow-auto" id="stores-list" style="height: 24rem">
-        {stores.map((store, index) => <button type="button" class:list={['list-group-item list-group-item-action', index === 0 && 'active']}>
+      <ListGroup flush scrollable id="stores-list" style="height: 24rem">
+        {stores.map((store, index) => <ListGroupItem as="button" type="button" action active={index === 0}>
           <div class="d-flex align-items-center gap-2">
             <span class="fw-medium">{store.name}</span>
             <Badge color={store.open ? 'green' : 'secondary'} light class="ms-auto" text={store.open ? 'Open' : 'Closed'} />
           </div>
           <div class="text-secondary">{store.address}</div>
-          <div class="text-secondary small mt-1"><Icon name="map-pin" class="icon-inline" /> {store.distance}</div>
-        </button>)}
-      </div>
+          <div class="text-secondary small mt-1"><Icon name="map-pin" inline /> {store.distance}</div>
+        </ListGroupItem>)}
+      </ListGroup>
     </div>
     <div class="col-lg-8">
       <Map mapId="stores" title="Store locator" center={[52.519, 13.39]} zoom={11.3} height="28.5rem" rounded={false} controls>

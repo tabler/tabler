@@ -147,11 +147,13 @@ Add a test when you write a mixin whose output is easy to break silently — the
 pnpm --filter @tabler/core lint:scss       # stylelint (twbs config; prettier owns formatting)
 pnpm run lint:scss                         # + find-unused-sass-variables (`lint:scss:vars` in core)
 pnpm run check:tokens             # shared/lib/tokens.ts must match the Sass maps
+pnpm run check:design             # the token values in DESIGN.md must match the compiled css
 pnpm run lint:prettier                     # formatting
 pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tabler.min.css 75 kB)
 ```
 
 - A new entry in `$theme-colors`, `$avatar-sizes` and friends must be regenerated into `shared/lib/tokens.ts` with `pnpm run generate:tokens` — the check gate fails otherwise.
+- A changed colour, radius, spacing, type or shadow token must be regenerated into `DESIGN.md` with `pnpm run generate:design`.
 - An unused Sass variable fails `lint:scss`; delete it or use it.
 - Growth past a bundlewatch limit is a decision, not an accident: raise the number in `core/package.json` deliberately and say so in the PR.
 

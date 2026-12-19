@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -86,15 +87,13 @@ import Button from '@ui/Button.astro'
           <CardTitle>Any content</CardTitle>
           <CardSubtitle>The body takes any markup, not only an image, so a component can be shown as a page.</CardSubtitle>
           <MockupBrowser url="example.com/signup" secure bodyClass="p-4">
-            <h3 class="card-title">Create an account</h3>
-            <div class="mb-3">
-              <label class="form-label" for="mockup-browser-email">Email</label>
+            <CardTitle as="h3">Create an account</CardTitle>
+            <FormGroup label="Email" for="mockup-browser-email">
               <input type="email" class="form-control" id="mockup-browser-email" placeholder="you@example.com" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="mockup-browser-password">Password</label>
+            </FormGroup>
+            <FormGroup label="Password" for="mockup-browser-password">
               <input type="password" class="form-control" id="mockup-browser-password" placeholder="Password" />
-            </div>
+            </FormGroup>
             <Button color="primary" class="w-100" text="Sign up" />
           </MockupBrowser>
         </CardBody>

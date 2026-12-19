@@ -1,6 +1,10 @@
 ---
+import ButtonList from '@ui/ButtonList.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
-import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 import Progress from '@ui/Progress.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -9,20 +13,16 @@ import crmDashboard from '@data/crm-dashboard.json'
 const deals = crmDashboard.top_deals
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>Top deals</CardTitle>
-    <CardActions class="btn-list">
-      <button type="button" class="btn btn-sm">
-        <Icon name="filter" />
-        Filter
-      </button>
-      <button type="button" class="btn btn-sm">
-        <Icon name="plus" />
-        New deal
-      </button>
+    <CardActions>
+      <ButtonList>
+        <Button text="Filter" icon="filter" size="sm" />
+        <Button text="New deal" icon="plus" size="sm" />
+      </ButtonList>
     </CardActions>
-  </div>
+  </CardHeader>
 
   <div class="table-responsive" tabindex="0">
     <table class="table card-table table-vcenter">
@@ -43,7 +43,7 @@ const deals = crmDashboard.top_deals
             <div class="text-secondary">{item.contact}</div>
           </td>
           <td>
-            <span class={`badge bg-${item.stage_color}-lt`}>{item.stage}</span>
+            <Badge text={item.stage} color={item.stage_color} light />
           </td>
           <td class="text-end text-nowrap text-tabular">{item.value}</td>
           <td>
@@ -58,12 +58,10 @@ const deals = crmDashboard.top_deals
             <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
           </td>
           <td>
-            <button type="button" class="btn btn-action btn-sm" aria-label="Deal actions" data-bs-toggle="tooltip" title="Deal actions">
-              <Icon name="dots" />
-            </button>
+            <Button icon="dots" iconOnly text="Deal actions" size="sm" class="btn-action" data-bs-toggle="tooltip" title="Deal actions" />
           </td>
         </tr>)}
       </tbody>
     </table>
   </div>
-</div>
+</Card>

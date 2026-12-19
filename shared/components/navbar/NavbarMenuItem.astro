@@ -1,4 +1,5 @@
 ---
+import Badge from '@ui/Badge.astro'
 // Dropdown menu item, optionally with a nested dropend.
 import type { PreviewMenuEntry } from '@shared/lib/preview-menu'
 import { isExternal } from '@shared/lib/url'
@@ -29,11 +30,11 @@ const itemClasses = ['dropdown-item', hasChildren && 'dropdown-toggle', active &
 <!-- BEGIN NAVBAR ITEM -->{hasChildren ? (
   <div class="dropend">
     <a class:list={itemClasses} href="#" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false">
-      {item.icon && <Icon name={item.icon} class="icon-inline me-1" />}
+      {item.icon && <Icon name={item.icon} inline class="me-1" />}
 
       {item.title}
 
-      {item.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{item.badge}</span>}
+      {item.badge && <Badge text={String(item.badge)} size="sm" color="green" light class="text-uppercase ms-auto" />}
     </a>
 
     <div class="dropdown-menu">
@@ -42,18 +43,18 @@ const itemClasses = ['dropdown-item', hasChildren && 'dropdown-toggle', active &
         return <a href={relative(child.url)} class:list={['dropdown-item', childActive && 'active']} aria-current={childActive ? 'page' : undefined}>
           {child.title}
 
-          {child.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{child.badge}</span>}
+          {child.badge && <Badge text={String(child.badge)} size="sm" color="green" light class="text-uppercase ms-auto" />}
         </a>
       })}
     </div>
   </div>
 ) : (
   <a class:list={itemClasses} href={relative(item.url)} target={isExternal(item.url) ? '_blank' : undefined} rel={isExternal(item.url) ? 'noopener' : undefined} aria-current={isCurrentPage ? 'page' : undefined}>
-    {item.icon && <Icon name={item.icon} class="icon-inline me-1" />}
+    {item.icon && <Icon name={item.icon} inline class="me-1" />}
 
     {item.title}
 
-    {item.badge && <span class="badge badge-sm bg-green-lt text-uppercase ms-auto">{item.badge}</span>}
+    {item.badge && <Badge text={String(item.badge)} size="sm" color="green" light class="text-uppercase ms-auto" />}
   </a>
 )}
 <!-- END NAVBAR ITEM -->

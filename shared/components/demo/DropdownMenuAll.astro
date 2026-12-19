@@ -1,5 +1,6 @@
 ---
 import { people } from '@shared/lib/people'
+import Check from '@ui/form/Check.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 
@@ -19,14 +20,11 @@ const peopleItems = people.slice(0, 3)
 
   <div class="dropdown-item">
     <button type="button" class="text-reset border-0 bg-transparent p-0">My profile</button>
-    <label class="form-check m-0 ms-auto">
-      <input type="checkbox" class="form-check-input" />
-      Public
-    </label>
+    <Check title="Public" class="m-0 ms-auto" />
   </div>
-  <label class="dropdown-item"><input class="form-check-input m-0" type="radio" name="dropdown-menu-all-radio" /> Radio input</label>
-  <label class="dropdown-item"><input class="form-check-input m-0" type="checkbox" /> Checkbox input</label>
-  <label class="dropdown-item form-switch"><input class="form-check-input m-0" type="checkbox" /> Checkbox input</label>
+  <label class="dropdown-item"><Check type="radio" name="dropdown-menu-all-radio" /> Radio input</label>
+  <label class="dropdown-item"><Check /> Checkbox input</label>
+  <label class="dropdown-item form-switch"><Check role="switch" /> Checkbox input</label>
 
   <div class="dropdown-divider"></div>
 

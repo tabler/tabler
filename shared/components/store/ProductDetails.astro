@@ -1,14 +1,17 @@
 ---
+import Progress from '@ui/Progress.astro'
 // The product page body, shared by the preview page and its screenshot page.
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import Carousel from '@ui/Carousel.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
@@ -121,8 +124,7 @@ const tabs = [
       </CardBody>
 
       <CardBody>
-        <fieldset class="mb-3">
-          <legend class="form-label">Color</legend>
+        <FormGroup as="fieldset" label="Color">
           <div class="row g-2">
             {product.colors.map((color, index) => <div class="col-auto">
               <label class="form-colorinput">
@@ -131,27 +133,25 @@ const tabs = [
               </label>
             </div>)}
           </div>
-        </fieldset>
+        </FormGroup>
 
-        <fieldset class="mb-3">
-          <legend class="form-label">Size</legend>
+        <FormGroup as="fieldset" label="Size">
           <div class="form-selectgroup">
             {(product.sizes ?? []).map((size, index) => <label class="form-selectgroup-item">
               <input type="radio" name="size" value={size} class="form-selectgroup-input" checked={index === 1} />
               <span class="form-selectgroup-label">{size}</span>
             </label>)}
           </div>
-        </fieldset>
+        </FormGroup>
 
-        <label class="form-label" for="product-quantity">Quantity</label>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <NumberInput id="product-quantity" name="quantity" value={1} min={1} max={product.stock} />
-          <Button text="Add to cart" icon="shopping-cart-plus" color="primary" class="flex-fill" />
-          <button type="button" class="btn btn-icon" aria-label="Add to wishlist">
-            <Icon name="heart" />
-          </button>
-        </div>
-        <div class="d-flex align-items-center gap-2 mt-3">
+        <FormGroup label="Quantity" for="product-quantity">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <NumberInput id="product-quantity" name="quantity" value={1} min={1} max={product.stock} />
+            <Button text="Add to cart" icon="shopping-cart-plus" color="primary" class="flex-fill" />
+            <Button icon="heart" iconOnly text="Add to wishlist" />
+          </div>
+        </FormGroup>
+        <div class="d-flex align-items-center gap-2">
           <StatusDot color="green" />
           <span>In stock, ships within 24 hours</span>
         </div>
@@ -172,7 +172,7 @@ const tabs = [
 
   <div class="col-12">
     <Card id="product-reviews">
-      <div class="card-header">
+      <CardHeader>
         <ul class="nav nav-tabs card-header-tabs" role="tablist">
           {tabs.map((tab, index) => <li class="nav-item" role="presentation">
             <a href={`#product-tab-${tab.id}`} id={`product-tab-${tab.id}-link`} class:list={['nav-link', index === 0 && 'active']} data-bs-toggle="tab" data-bs-target={`#product-tab-${tab.id}`} role="tab" aria-controls={`product-tab-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'}>
@@ -180,7 +180,7 @@ const tabs = [
             </a>
           </li>)}
         </ul>
-      </div>
+      </CardHeader>
       <CardBody>
         <div class="tab-content">
           <div class="tab-pane active show" id="product-tab-description" role="tabpanel" aria-labelledby="product-tab-description-link" tabindex="0">
@@ -209,9 +209,7 @@ const tabs = [
                 <div class="d-flex flex-column gap-2 mt-3">
                   {ratingBreakdown.map((row) => <div class="d-flex align-items-center gap-2">
                     <span class="text-secondary text-nowrap">{row.stars} stars</span>
-                    <div class="progress progress-sm flex-fill">
-                      <div class="progress-bar bg-yellow" style={`width: ${row.share}%`} role="progressbar" aria-valuenow={row.share} aria-valuemin="0" aria-valuemax="100" aria-label={`${row.stars} stars: ${row.share}%`} />
-                    </div>
+                    <Progress size="sm" value={row.share} color="yellow" label={`${row.stars} stars: ${row.share}%`} class="flex-fill" />
                     <span class="text-secondary text-end text-tabular w-6">{row.share}%</span>
                   </div>)}
                 </div>
@@ -250,7 +248,7 @@ const tabs = [
 </div>
 
 <h2 class="mt-5 mb-3">Related products</h2>
-<div class="row row-cards">
+<div class="row row-deck row-cards">
   {related.map((item) => <div class="col-sm-6 col-lg-3">
     <ProductCard product={item} href="./product.html" />
   </div>)}

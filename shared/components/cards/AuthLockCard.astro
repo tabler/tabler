@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Button from '@ui/Button.astro'
 import Avatar from '@ui/Avatar.astro'
 import InputGroup from '@ui/InputGroup.astro'
@@ -9,8 +11,8 @@ import { requireIndex } from '@shared/lib/array'
 const person = requireIndex(people, 0)
 ---
 
-<form class="card card-md" action="./" method="get" novalidate>
-  <div class="card-body text-center">
+<Card as="form" size="md" action="./" method="get" novalidate>
+  <CardBody class="text-center">
     <div class="mb-4">
       <CardTitle as="h1">Account Locked</CardTitle>
       <p class="text-secondary">Please enter your password to unlock your account</p>
@@ -29,5 +31,5 @@ const person = requireIndex(people, 0)
     <div>
       <Button type="submit" color="primary" block icon="lock-open" text="Unlock" />
     </div>
-  </div>
-</form>
+  </CardBody>
+</Card>
