@@ -1,4 +1,5 @@
 ---
+import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
@@ -59,7 +60,7 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
       <table class="table table-selectable card-table table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all customers" data-bs-select-all-check /></th>
+            <th class="w-1"><Check ariaLabel="Select all customers" data-bs-select-all-check /></th>
             <th>Customer</th>
             <th>Country</th>
             <th class="text-end">Orders</th>
@@ -71,7 +72,7 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
         <tbody>
           {customers.map(({ person, orders, spent, lastOrder }) => <tr>
             <td>
-              <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${person.full_name}`} />
+              <Check ariaLabel={`Select ${person.full_name}`} class="table-selectable-check" />
             </td>
             <td>
               <div class="d-flex align-items-center gap-2">

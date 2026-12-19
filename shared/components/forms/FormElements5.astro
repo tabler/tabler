@@ -8,122 +8,60 @@ import Check from '@ui/form/Check.astro'
 <FormGroup label="Radios" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Radios</legend>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" name="radios" checked />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" name="radios" />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" disabled />
-      <span class="form-check-label">Option 3</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" checked disabled />
-      <span class="form-check-label">Option 4</span>
-    </label>
+    <Check title="Option 1" type="radio" name="radios" checked />
+    <Check title="Option 2" type="radio" name="radios" />
+    <Check title="Option 3" type="radio" disabled />
+    <Check title="Option 4" type="radio" checked disabled />
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Inline Radios" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Inline Radios</legend>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="radios-inline" checked />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="radios-inline" />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="radios-inline" disabled />
-      <span class="form-check-label">Option 3</span>
-    </label>
+    <Check title="Option 1" type="radio" inline name="radios-inline" checked />
+    <Check title="Option 2" type="radio" inline name="radios-inline" />
+    <Check title="Option 3" type="radio" inline name="radios-inline" disabled />
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Checkboxes" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Checkboxes</legend>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Checkbox input</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" disabled />
-      <span class="form-check-label">Disabled checkbox input</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" checked />
-      <span class="form-check-label">Checked checkbox input</span>
-    </label>
+    <Check title="Checkbox input" />
+    <Check title="Disabled checkbox input" disabled />
+    <Check title="Checked checkbox input" checked />
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Inline Checkboxes" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Inline Checkboxes</legend>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="checkbox" disabled />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="checkbox" checked />
-      <span class="form-check-label">Option 3</span>
-    </label>
+    <Check title="Option 1" inline />
+    <Check title="Option 2" inline disabled />
+    <Check title="Option 3" inline checked />
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Checkboxes with description" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Checkboxes with description</legend>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label"> Default checkbox </span>
-      <span class="form-check-description"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. </span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label"> Longer checkbox item that wraps on to two separate lines </span>
-      <span class="form-check-description"> Ab alias aut, consequuntur cumque esse eveniet incidunt laborum minus molestiae. </span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label"> Default checkbox without description </span>
-    </label>
+    <Check title="Default checkbox" description="Lorem ipsum dolor sit amet, consectetur adipisicing elit." />
+    <Check title="Longer checkbox item that wraps on to two separate lines" description="Ab alias aut, consequuntur cumque esse eveniet incidunt laborum minus molestiae." />
+    <Check title="Default checkbox without description" />
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Toggle switches" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Toggle switches</legend>
-    <label class="form-check form-switch">
-      <input class="form-check-input" type="checkbox" checked />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check form-switch">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check form-switch">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Option 3</span>
-    </label>
+    <Check title="Option 1" switch checked />
+    <Check title="Option 2" switch />
+    <Check title="Option 3" switch />
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Single switch" associate={false}>
-  <label class="form-check form-switch">
-    <input class="form-check-input" type="checkbox" />
-    <span class="form-check-label">I agree with terms and conditions</span>
-  </label>
+  <Check title="I agree with terms and conditions" switch />
 </FormGroup>
 
 <FormGroup label="Small checks" associate={false}>
@@ -143,9 +81,7 @@ import Check from '@ui/form/Check.astro'
         <label class="row">
           <span class="col">Push Notifications</span>
           <span class="col-auto">
-            <span class="form-check form-check-single form-switch">
-              <input class="form-check-input" type="checkbox" checked />
-            </span>
+            <Check switch checked />
           </span>
         </label>
       </div>
@@ -153,9 +89,7 @@ import Check from '@ui/form/Check.astro'
         <label class="row">
           <span class="col">SMS Notifications</span>
           <span class="col-auto">
-            <span class="form-check form-check-single form-switch">
-              <input class="form-check-input" type="checkbox" />
-            </span>
+            <Check switch />
           </span>
         </label>
       </div>
@@ -163,9 +97,7 @@ import Check from '@ui/form/Check.astro'
         <label class="row">
           <span class="col">Email Notifications</span>
           <span class="col-auto">
-            <span class="form-check form-check-single form-switch">
-              <input class="form-check-input" type="checkbox" checked />
-            </span>
+            <Check switch checked />
           </span>
         </label>
       </div>

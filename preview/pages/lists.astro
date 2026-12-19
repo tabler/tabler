@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
 import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -235,7 +236,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush selectable>
           {team.map((person, index) => <ListGroupItem as="label" title={person.full_name} description={person.job_title}>
             <Fragment slot="media">
-              <input type="checkbox" class="form-check-input list-group-selectable-check m-0 me-3" checked={index % 2 === 0} />
+              <Check checked={index % 2 === 0} class="list-group-selectable-check me-3" />
               <Avatar person={person} />
             </Fragment>
           </ListGroupItem>)}
@@ -251,7 +252,7 @@ const notifications = (notificationsData as { title: string; description: string
         </CardBody>
         <ListGroup flush selectable>
           {plans.map((plan, index) => <ListGroupItem as="label" title={plan.title} description={plan.description}>
-            <input slot="media" type="radio" name="list-plan" value={plan.id} class="form-check-input list-group-selectable-check m-0" checked={index === 1} />
+            <Check type="radio" slot="media" name="list-plan" value={plan.id} checked={index === 1} class="list-group-selectable-check" />
             <Fragment slot="meta">{plan.price}</Fragment>
           </ListGroupItem>)}
         </ListGroup>
@@ -267,9 +268,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush>
           {channels.map((channel) => <ListGroupItem as="label" title={channel.title} description={channel.description}>
             <Icon slot="media" name={channel.icon} color="secondary" />
-            <span slot="actions" class="form-check form-switch m-0">
-              <input type="checkbox" role="switch" class="form-check-input" checked={channel.checked} />
-            </span>
+            <Check switch slot="actions" checked={channel.checked} />
           </ListGroupItem>)}
         </ListGroup>
       </Card>

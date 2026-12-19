@@ -1,4 +1,5 @@
 ---
+import Check from '@ui/form/Check.astro'
 import Button from '@ui/Button.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
@@ -23,11 +24,7 @@ import CardTitle from '@ui/CardTitle.astro'
       <InputGroup type="password" passwordToggle flat placeholder="Password" id="signup-password" autocomplete="new-password" required />
       <Strength />
     </FormGroup>
-    <div class="mb-3 form-check">
-      <input type="checkbox" class="form-check-input" id="signup-terms" required />
-      <label class="form-check-label d-inline" for="signup-terms">Agree the</label>
-      <a href="./terms-of-service.html">terms and policy</a>.
-    </div>
+    <Check id="signup-terms" required class="mb-3">Agree the <a href="./terms-of-service.html">terms and policy</a>.</Check>
 
     <FormFooter>
       <Button type="submit" text="Create new account" color="primary" block />

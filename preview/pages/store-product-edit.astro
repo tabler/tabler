@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
 import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -146,10 +147,7 @@ const channels = [
                   <input type="number" class="form-control" id="product-low-stock" value="5" min="0" />
                 </FormGroup>
                 <div class="col-12">
-                  <label class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" name="backorders" />
-                    <span class="form-check-label">Keep selling when out of stock</span>
-                  </label>
+                  <Check title="Keep selling when out of stock" switch name="backorders" class="mb-0" />
                 </div>
               </div>
             </CardBody>
@@ -214,10 +212,9 @@ const channels = [
                 </select>
               </FormGroup>
               <FormGroup as="fieldset" label="Sales channels" class="mb-0">
-                {channels.map((channel) => <label class="form-check">
-                  <input class="form-check-input" type="checkbox" name={channel.name} checked={channel.checked} />
-                  <span class="form-check-label">{channel.label}</span>
-                </label>)}
+                {channels.map((channel) => (
+                  <Check title={channel.label} name={channel.name} checked={channel.checked} />
+                ))}
               </FormGroup>
             </CardBody>
           </Card>
@@ -259,10 +256,7 @@ const channels = [
                   <input type="text" class="form-control" id="product-origin" value="Italy" />
                 </FormGroup>
                 <div class="col-12">
-                  <label class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" name="physical" checked />
-                    <span class="form-check-label">This is a physical product</span>
-                  </label>
+                  <Check title="This is a physical product" switch name="physical" checked class="mb-0" />
                 </div>
               </div>
             </CardBody>

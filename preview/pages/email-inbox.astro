@@ -1,4 +1,5 @@
 ---
+import Check from '@ui/form/Check.astro'
 import Badge from '@ui/Badge.astro'
 import CardBody from '@ui/CardBody.astro'
 import Subheader from '@ui/Subheader.astro'
@@ -114,7 +115,7 @@ const labelColors: Record<string, string> = { Updates: 'info', Friends: 'warning
               mails.map((mail) => <ListGroupItem>
                 <div class="row align-items-center g-2">
                   <div class="col-auto">
-                    <input type="checkbox" class="form-check-input m-0" aria-label={`Select "${mail.subject}"`} />
+                    <Check ariaLabel={`Select "${mail.subject}"`} />
                   </div>
                   <div class="col-auto">
                     <a href="#" class:list={['list-group-item-actions', mail.starred && 'show']} aria-label={mail.starred ? 'Remove star' : 'Add star'}>

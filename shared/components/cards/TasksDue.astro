@@ -1,4 +1,5 @@
 ---
+import Check from '@ui/form/Check.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -27,7 +28,7 @@ const tasks = crmDashboard.tasks_due
     {tasks.items.map((item, index) => <ListGroupItem>
       <div class="row align-items-center g-2">
         <div class="col-auto">
-          <input type="checkbox" class="form-check-input m-0" id={`task-due-${index}`} />
+          <Check id={`task-due-${index}`} />
         </div>
         <div class="col">
           <label for={`task-due-${index}`}>{item.text}</label>

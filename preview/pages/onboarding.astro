@@ -1,4 +1,5 @@
 ---
+import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import BaseLayout from '@shared/layouts/BaseLayout.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
@@ -72,50 +73,20 @@ import PageTitle from '@ui/PageTitle.astro'
               </div>
             </FormGroup>
             <FormGroup as="fieldset" label="What are you planning to use this for?" class="">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="use-for" value="personal" id="use-personal" checked />
-                <label class="form-check-label" for="use-personal"> Personal projects </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="use-for" value="business" id="use-business" />
-                <label class="form-check-label" for="use-business"> Business applications </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="use-for" value="client" id="use-client" />
-                <label class="form-check-label" for="use-client"> Client work </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="use-for" value="learning" id="use-learning" />
-                <label class="form-check-label" for="use-learning"> Learning and experimentation </label>
-              </div>
+              <Check title="Personal projects" type="radio" name="use-for" value="personal" checked />
+              <Check title="Business applications" type="radio" name="use-for" value="business" />
+              <Check title="Client work" type="radio" name="use-for" value="client" />
+              <Check title="Learning and experimentation" type="radio" name="use-for" value="learning" />
             </FormGroup>
             <FormGroup as="fieldset" label="How did you hear about us?" class="">
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="referral" value="search" id="ref-search" />
-                <label class="form-check-label" for="ref-search"> Search engine </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="referral" value="social" id="ref-social" />
-                <label class="form-check-label" for="ref-social"> Social media </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="referral" value="friend" id="ref-friend" />
-                <label class="form-check-label" for="ref-friend"> Friend or colleague </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="referral" value="blog" id="ref-blog" />
-                <label class="form-check-label" for="ref-blog"> Blog or article </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="referral" value="other" id="ref-other" />
-                <label class="form-check-label" for="ref-other"> Other </label>
-              </div>
+              <Check title="Search engine" name="referral" value="search" />
+              <Check title="Social media" name="referral" value="social" />
+              <Check title="Friend or colleague" name="referral" value="friend" />
+              <Check title="Blog or article" name="referral" value="blog" />
+              <Check title="Other" name="referral" value="other" />
             </FormGroup>
             <div>
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="notifications" checked />
-                <label class="form-check-label" for="notifications"> Send me product updates and tips via email </label>
-              </div>
+              <Check title="Send me product updates and tips via email" switch checked />
             </div>
           </div></CardBody
         >

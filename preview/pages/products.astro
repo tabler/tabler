@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -51,10 +52,9 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
           </CardHeader>
           <CardBody>
             <FormGroup as="fieldset" label="Category" class="mb-0">
-              {categories.map((category, index) => <label class="form-check">
-                <input class="form-check-input" type="checkbox" name="category" value={category} checked={index === 0} />
-                <span class="form-check-label">{category}</span>
-              </label>)}
+              {categories.map((category, index) => (
+                <Check title={category} name="category" value={category} checked={index === 0} />
+              ))}
             </FormGroup>
           </CardBody>
           <CardBody>
@@ -84,17 +84,13 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
           </CardBody>
           <CardBody>
             <FormGroup as="fieldset" label="Rating" class="mb-0">
-              {ratings.map((rating) => <label class="form-check">
-                <input class="form-check-input" type="radio" name="rating" value={rating.value} checked={rating.checked} />
-                <span class="form-check-label">{rating.label}</span>
-              </label>)}
+              {ratings.map((rating) => (
+                <Check title={rating.label} type="radio" name="rating" value={rating.value} checked={rating.checked} />
+              ))}
             </FormGroup>
           </CardBody>
           <CardBody>
-            <label class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" name="in-stock" checked />
-              <span class="form-check-label">In stock only</span>
-            </label>
+            <Check title="In stock only" switch name="in-stock" checked class="mb-0" />
           </CardBody>
           <CardFooter class="d-flex gap-2">
             <Button text="Reset" type="reset" variant="ghost" />

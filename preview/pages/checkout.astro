@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
 import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -50,10 +51,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
               <input type="tel" class="form-control" id="checkout-phone" placeholder="+1 555 010 0199" autocomplete="tel" />
             </FormGroup>
             <div class="col-12">
-              <label class="form-check mb-0">
-                <input class="form-check-input" type="checkbox" name="newsletter" />
-                <span class="form-check-label">Email me about new products and offers</span>
-              </label>
+              <Check title="Email me about new products and offers" name="newsletter" class="mb-0" />
             </div>
           </div>
         </CardBody>
@@ -85,10 +83,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
               <input type="text" class="form-control" id="checkout-postal-code" value={shippingAddress.postalCode} autocomplete="postal-code" />
             </FormGroup>
             <div class="col-12">
-              <label class="form-check mb-0">
-                <input class="form-check-input" type="checkbox" name="billing-same" checked />
-                <span class="form-check-label">Use this address for billing</span>
-              </label>
+              <Check title="Use this address for billing" name="billing-same" checked class="mb-0" />
             </div>
           </div>
         </CardBody>

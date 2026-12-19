@@ -1,5 +1,6 @@
 ---
 import { people, personById } from '@shared/lib/people'
+import Check from '@ui/form/Check.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardActions from '@ui/CardActions.astro'
@@ -51,7 +52,7 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
             <thead>
               <tr>
                 <th class="w-1">
-                  <input type="checkbox" class="form-check-input align-middle table-selectable-check" aria-label="Select all tasks" data-bs-select-all-check />
+                  <Check ariaLabel="Select all tasks" data-bs-select-all-check class="table-selectable-check" />
                 </th>
                 <th class="w-50">Name</th>
                 <th class="d-none d-xl-table-cell">Assigned To</th>
@@ -65,7 +66,7 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
                 const person = task.assigned_to ? peopleList[task.assigned_to - 1] : undefined
                 return <tr>
                   <td>
-                    <input type="checkbox" class="form-check-input align-middle table-selectable-check" aria-label={`Select task ${task.name}`} />
+                    <Check ariaLabel={`Select task ${task.name}`} class="table-selectable-check" />
                   </td>
                   <td>{task.name}</td>
                   <td>
