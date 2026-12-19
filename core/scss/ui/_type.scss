@@ -326,10 +326,18 @@ $text-variants: (
   margin-bottom: 0;
 }
 
+$callout-tokens: () !default;
+$callout-tokens: defaults(
+  (
+    --callout-margin-bottom: $callout-margin-bottom,
+    --callout-padding-y: $callout-padding-y,
+    --callout-padding-x: $callout-padding-x,
+  ),
+  $callout-tokens
+);
+
 .callout {
-  --callout-margin-bottom: #{$callout-margin-bottom};
-  --callout-padding-y: #{$callout-padding-y};
-  --callout-padding-x: #{$callout-padding-x};
+  @include tokens($callout-tokens);
   padding: var(--callout-padding-y) var(--callout-padding-x);
   margin-bottom: var(--callout-margin-bottom);
   background: var(--primary-lt);

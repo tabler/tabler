@@ -6,19 +6,29 @@
 //
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+$btn-tokens: () !default;
+$btn-tokens: defaults(
+  (
+    --btn-icon-size: $input-btn-icon-size,
+    --btn-icon-color: inherit,
+    --btn-bg: var(--bg-surface),
+    --btn-color: var(--body-color),
+    --btn-border-color: $btn-border-color,
+    --btn-hover-bg: $btn-hover-bg,
+    --btn-hover-border-color: var(--border-active-color),
+    --btn-active-color: $active-color,
+    --btn-active-bg: $btn-active-bg,
+    --btn-active-border-color: $active-border-color,
+    --btn-active-scale: $btn-active-scale,
+    --btn-active-transition-timing: $btn-active-transition-timing,
+  ),
+  $btn-tokens
+);
+// stylelint-enable custom-property-no-missing-var-function
+
 .btn {
-  --btn-icon-size: #{$input-btn-icon-size};
-  --btn-icon-color: inherit;
-  --btn-bg: var(--bg-surface);
-  --btn-color: var(--body-color);
-  --btn-border-color: #{$btn-border-color};
-  --btn-hover-bg: #{$btn-hover-bg};
-  --btn-hover-border-color: var(--border-active-color);
-  --btn-active-color: #{$active-color};
-  --btn-active-bg: #{$btn-active-bg};
-  --btn-active-border-color: #{$active-border-color};
-  --btn-active-scale: #{$btn-active-scale};
-  --btn-active-transition-timing: #{$btn-active-transition-timing};
+  @include tokens($btn-tokens);
   position: relative;
 
   display: inline-flex;

@@ -1,15 +1,25 @@
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+$nav-tokens: () !default;
+$nav-tokens: defaults(
+  (
+    --nav-link-hover-bg: var(--hover-bg),
+    // Read by `.nav-vertical .nav-link.active` below; without it that rule's
+    // color declaration was invalid and the active link fell back to the
+    // inherited color.
+    --nav-link-active-color: $nav-link-active-color,
+    --nav-vertical-nested-margin-start: $nav-vertical-nested-margin-start,
+    --nav-vertical-nested-padding-start: $nav-vertical-nested-padding-start,
+    --nav-link-toggle-padding-x: $nav-link-toggle-padding-x,
+    --nav-link-icon-margin-end: $nav-link-icon-margin-end,
+  ),
+  $nav-tokens
+);
+// stylelint-enable custom-property-no-missing-var-function
+
 .nav {
-  --nav-link-hover-bg: var(--hover-bg);
-  // Read by `.nav-vertical .nav-link.active` below; without it that rule's
-  // color declaration was invalid and the active link fell back to the
-  // inherited color.
-  --nav-link-active-color: #{$nav-link-active-color};
-  --nav-vertical-nested-margin-start: #{$nav-vertical-nested-margin-start};
-  --nav-vertical-nested-padding-start: #{$nav-vertical-nested-padding-start};
-  --nav-link-toggle-padding-x: #{$nav-link-toggle-padding-x};
-  --nav-link-icon-margin-end: #{$nav-link-icon-margin-end};
+  @include tokens($nav-tokens);
   font-size: var(--body-font-size);
 }
 

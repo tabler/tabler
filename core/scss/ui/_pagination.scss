@@ -1,13 +1,21 @@
 @use '../config' as *;
 
+$pagination-tokens: () !default;
+$pagination-tokens: defaults(
+  (
+    --pagination-gap: $pagination-gap,
+    --pagination-link-min-width: $pagination-link-min-width,
+    --page-text-padding-x: $page-text-padding-x,
+  ),
+  $pagination-tokens
+);
+
 .pagination {
   gap: var(--pagination-gap);
   margin: 0;
   line-height: var(--body-line-height);
   user-select: none;
-  --pagination-gap: #{$pagination-gap};
-  --pagination-link-min-width: #{$pagination-link-min-width};
-  --page-text-padding-x: #{$page-text-padding-x};
+  @include tokens($pagination-tokens);
 
   @include media-print() {
     display: none;

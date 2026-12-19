@@ -207,4 +207,28 @@ export default {
 }
 ```
 
+### Component tokens
+
+Many components keep their CSS variables in a Sass map, named after the component: `$card-tokens`, `$btn-tokens`, `$alert-tokens`. Use the map to change a variable, add your own or remove one:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $card-tokens: (
+    --card-border-radius: 1rem,
+    --card-accent: #f11d46,
+    --card-box-shadow: null
+  )
+);
+```
+
+- Write the keys without the `tblr-` prefix. The PostCSS step adds it.
+- Keys you leave out keep their default value.
+- `null` removes the variable from the component.
+
+The map sets the variables on the main class of the component, such as `.card`. Sizes and colors, such as `.card-sm`, still set their own values.
+
+These components have a map: `$accordion-tokens`, `$alert-tokens`, `$avatar-tokens`, `$badge-tokens`, `$breadcrumb-tokens`, `$btn-tokens`, `$btn-close-tokens`, `$calendar-tokens`, `$callout-tokens`, `$card-tokens`, `$chat-tokens`, `$datagrid-tokens`, `$dropdown-tokens`, `$empty-tokens`, `$markdown-tokens`, `$nav-tokens`, `$nav-segmented-tokens`, `$pagination-tokens`, `$ribbon-tokens`, `$signature-tokens`, `$status-tokens`, `$steps-tokens`, `$tag-tokens` and `$tracking-tokens`.
+
+The maps for buttons, dropdowns, navs and pagination hold only the variables that Tabler adds. For a variable from Bootstrap, such as the button padding, set its Sass variable instead: `$btn-padding-x`. If you put it in the map, it also overrides the size classes, such as `.btn-sm`.
+
 If you don't want a Sass or PostCSS step, use the compiled `dist/css/tabler.min.css` and override the CSS variables as shown in [Custom font sizes](#custom-font-sizes) and [Custom primary color](#custom-primary-color).
