@@ -392,7 +392,7 @@ $icon-lg-size: 3.5rem !default;
 
 $font-size-root: null !default;
 $font-size-base: 0.875rem !default;
-$font-size-sm: $font-size-base * 0.875 !default;
+$font-size-sm: $font-size-base * math.div(6, 7) !default;
 $font-size-lg: $font-size-base * 1.25 !default;
 
 $spacing-wide: 0.04em !default;
@@ -454,7 +454,7 @@ $font-size-reative-xs: 0.71428571em !default;
 $font-size-reative-sm: 0.85714285em !default;
 $font-size-reative-md: 1em !default;
 
-$small-font-size: 0.875em !default;
+$small-font-size: $font-size-reative-sm !default;
 
 $font-sizes: (
   1: $h1-font-size,
@@ -1017,7 +1017,8 @@ $component-active-bg: var(--primary) !default;
 $focus-ring-width: 2px !default;
 $focus-ring-offset: 2px !default;
 $focus-ring-transition: outline-color 0.15s ease-in-out !default;
-$focus-ring-opacity: 0.5 !default;
+// With these values the ring reaches 3:1 on the page, a card and a hovered row
+$focus-ring-opacity: 0.85 !default;
 $focus-ring-opacity-dark: 0.75 !default;
 $focus-ring-color: focus-ring-color(var(--primary)) !default;
 
@@ -1125,11 +1126,12 @@ $btn-border-width: $input-btn-border-width !default;
 $btn-font-weight: var(--font-weight-medium) !default;
 $btn-box-shadow: var(--shadow-input) !default;
 // Inner edges of the filled color variants: the variant tinted towards white
-// along the top and shaded towards black along the bottom, over a faint white
-// gradient, so the button reads as slightly raised.
+// along the top and shaded towards black along the bottom, over a gradient that
+// darkens downwards, so the button reads as slightly raised. A white gradient
+// took the label of the primary and the danger button under 4.5:1.
 $btn-highlight-color: color-mix(in oklab, var(--btn-variant), var(--white) 30%) !default;
 $btn-shade-color: color-mix(in oklab, var(--btn-variant), var(--black) 4%) !default;
-$btn-gradient: linear-gradient(180deg, color-transparent(var(--white), 0.12), transparent) !default;
+$btn-gradient: linear-gradient(180deg, transparent, color-transparent(var(--black), 0.1)) !default;
 // Border of the filled color variants: the variant shaded a little towards black.
 $btn-variant-border-color: color-mix(in oklab, var(--btn-variant), var(--black) 10%) !default;
 $btn-disabled-opacity: 0.4 !default;
@@ -1341,7 +1343,7 @@ $card-title-line-height: 1.5rem !default;
 $card-subtitle-margin-start: 0.25rem !default;
 $card-body-padding-sm: 1rem !default;
 $card-body-padding-md: 2.5rem !default;
-$card-body-padding-lg: 2rem !default;
+$card-body-padding-lg: 3rem !default;
 $card-body-padding-lg-up: 4rem !default;
 $card-options-top: 1.5rem !default;
 $card-options-inset: 0.75rem !default;
@@ -2178,6 +2180,11 @@ $progressbg-padding-x: 0.5rem !default;
 $progressbg-value-padding-start: 2rem !default;
 $progress-separated-ring-width: 2px !default;
 $progress-steps-gap: 0.25rem !default;
+
+// Character counter
+// scss-docs-start char-count-variables
+$char-count-over-color: var(--red-text) !default;
+// scss-docs-end char-count-variables
 
 // Password strength
 // scss-docs-start strength-variables

@@ -12,7 +12,8 @@
 // Steps: { "move": selector, "duration"?: ms } glides the cursor to the element
 // (the duration follows the distance when left out),
 // { "click": selector } moves there and clicks, { "click": true } clicks where the
-// cursor is, { "wait": ms } holds.
+// cursor is, { "type": text } types into the focused field, { "press": key, "times"?: n }
+// presses a key, { "wait": ms } holds.
 
 import { chromium, type CDPSession, type Page } from 'playwright'
 import { execFileSync, spawn } from 'node:child_process'
@@ -32,7 +33,7 @@ const baseUrl = `http://localhost:${PORT}`
 const FPS = 30
 const SCALE = 2
 
-type Step = { move: string; duration?: number } | { click: string | true } | { wait: number }
+type Step = { move: string; duration?: number } | { click: string | true } | { type: string } | { press: string; times?: number } | { wait: number }
 
 type Frame = { data: Buffer; time: number }
 
@@ -215,12 +216,25 @@ async function clickAt(page: Page, to?: { x: number; y: number }): Promise<void>
   await page.mouse.up()
 }
 
+// Every third key comes a bit later, so the rhythm is not a machine's but stays the same in every recording.
+async function pressKeys(keys: number, press: (index: number) => Promise<void>): Promise<void> {
+  for (let index = 0; index < keys; index++) {
+    await press(index)
+    await sleep(index % 3 === 2 ? 110 : 65)
+  }
+}
+
 async function play(page: Page, steps: Step[]): Promise<void> {
   for (const step of steps) {
     if ('move' in step) {
       await moveCursor(page, await centerOf(page, step.move), step.duration)
     } else if ('click' in step) {
       await clickAt(page, step.click === true ? undefined : await centerOf(page, step.click))
+    } else if ('type' in step) {
+      const chars = [...step.type]
+      await pressKeys(chars.length, (index) => page.keyboard.type(chars[index]))
+    } else if ('press' in step) {
+      await pressKeys(step.times ?? 1, () => page.keyboard.press(step.press))
     } else {
       await sleep(step.wait)
     }

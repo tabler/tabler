@@ -81,6 +81,12 @@
   min-width: calc(var(--dropdown-min-width, #{$dropdown-min-width}) - 2 * var(--dropdown-padding-x, 0rem));
   margin: 0;
   line-height: $line-height-base;
+
+  &:focus-visible {
+    @include focus-ring();
+    // Inside the item: a menu that scrolls would cut the ring off
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
 }
 
 .dropdown-menu .dropdown-item + .dropdown-item,
