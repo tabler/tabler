@@ -1,4 +1,5 @@
 ---
+import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -71,7 +72,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
       <table class="table table-selectable card-table table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all orders" data-bs-select-all-check /></th>
+            <th class="w-1"><Check ariaLabel="Select all orders" data-bs-select-all-check /></th>
             <th>Order</th>
             <th>Date</th>
             <th>Customer</th>
@@ -85,7 +86,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
         <tbody>
           {orders.map((order) => <tr>
             <td>
-              <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select order ${order.id}`} />
+              <Check ariaLabel={`Select order ${order.id}`} class="table-selectable-check" />
             </td>
             <td>
               <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>

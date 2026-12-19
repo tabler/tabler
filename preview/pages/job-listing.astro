@@ -34,10 +34,9 @@ const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
     <div class="col-md-3">
       <form action="./" method="get" autocomplete="off" novalidate class="sticky-top">
         <FormGroup as="fieldset" label="Job Types" class="mb-3">
-          {types.map((type, i) => <label class="form-check">
-            <input type="checkbox" class="form-check-input" name="form-type[]" value={i + 1} checked={i + 1 <= 2} />
-            <span class="form-check-label">{type}</span>
-          </label>)}
+          {types.map((type, i) => (
+            <Check title={type} name="form-type[]" value={i + 1} checked={i + 1 <= 2} />
+          ))}
         </FormGroup>
 
         <FormGroup as="fieldset" label="Remote" class="mb-3">
@@ -45,10 +44,9 @@ const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
         </FormGroup>
 
         <FormGroup as="fieldset" label="Salary Range" class="mb-3">
-          {salaries.map((salary, i) => <label class="form-check">
-            <input type="radio" class="form-check-input" name="form-salary" value={i + 1} checked={i === 0} />
-            <span class="form-check-label">{salary}</span>
-          </label>)}
+          {salaries.map((salary, i) => (
+            <Check title={salary} type="radio" name="form-salary" value={i + 1} checked={i === 0} />
+          ))}
         </FormGroup>
 
         <FormGroup as="fieldset" label="Immigration" class="mb-4">

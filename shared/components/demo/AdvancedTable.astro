@@ -1,4 +1,5 @@
 ---
+import Check from '@ui/form/Check.astro'
 import Badge from '@ui/Badge.astro'
 import BadgeList from '@ui/BadgeList.astro'
 import { people } from '@shared/lib/people'
@@ -108,7 +109,7 @@ const sortKeys = headers.map((header) => header['data-sort'])
               rows.map(({ person, status, itemTags, category, date }) => (
                 <tr>
                   <td>
-                    <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${person.full_name}`} value="true" />
+                    <Check ariaLabel={`Select ${person.full_name}`} value="true" class="table-selectable-check" />
                   </td>
                   <td class={requireIndex(headers, 0)['data-sort']}>
                     <Avatar person={person} size="xs" class="me-2" />
