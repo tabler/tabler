@@ -15,14 +15,11 @@ describe('Modal', () => {
     document.body.classList.remove('modal-open')
     document.body.style.overflow = ''
     document.body.style.paddingRight = ''
-    for (const el of document.querySelectorAll('.modal-backdrop')) {
-      el.remove()
-    }
   })
 
   const createModalHTML = () =>
     [
-      '<div class="modal" tabindex="-1">',
+      '<dialog class="modal">',
       '  <div class="modal-dialog">',
       '    <div class="modal-content">',
       '      <div class="modal-header">',
@@ -32,8 +29,15 @@ describe('Modal', () => {
       '      <div class="modal-body"><p>Content</p></div>',
       '    </div>',
       '  </div>',
-      '</div>',
+      '</dialog>',
     ].join('')
+
+  const clickDialog = (element: Element) => {
+    element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  }
+
+  const dispatchCancel = (element: Element) => element.dispatchEvent(new Event('cancel', { cancelable: true, bubbles: true }))
 
   describe('VERSION', () => {
     it('should return plugin version', () => {
@@ -45,7 +49,6 @@ describe('Modal', () => {
     it('should return plugin default config', () => {
       expect(Modal.Default).toBeDefined()
       expect(Modal.Default.backdrop).toBe(true)
-      expect(Modal.Default.focus).toBe(true)
       expect(Modal.Default.keyboard).toBe(true)
     })
   })
@@ -86,11 +89,11 @@ describe('Modal', () => {
     it('should show when hidden', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
-          expect(modal._isShown).toBe(true)
+          expect(modalEl.open).toBe(true)
           resolve()
         })
 
@@ -101,12 +104,12 @@ describe('Modal', () => {
     it('should hide when shown', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modalEl.addEventListener('hidden.bs.modal', () => {
-            expect(modal._isShown).toBe(false)
+            expect(modalEl.open).toBe(false)
             resolve()
           })
 
@@ -122,14 +125,12 @@ describe('Modal', () => {
     it('should show modal', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
-          expect(modal._isShown).toBe(true)
+          expect(modalEl.open).toBe(true)
           expect(modalEl.classList.contains('show')).toBe(true)
-          expect(modalEl.getAttribute('aria-modal')).toBe('true')
-          expect(modalEl.getAttribute('role')).toBe('dialog')
           expect(document.body.classList.contains('modal-open')).toBe(true)
           resolve()
         })
@@ -141,13 +142,13 @@ describe('Modal', () => {
     it('should not show if already shown', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modal.show()
           setTimeout(() => {
-            expect(modal._isShown).toBe(true)
+            expect(modalEl.open).toBe(true)
             resolve()
           }, 30)
         })
@@ -159,13 +160,13 @@ describe('Modal', () => {
     it('should not show if show event is prevented', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('show.bs.modal', (event) => {
           event.preventDefault()
           setTimeout(() => {
-            expect(modal._isShown).toBe(false)
+            expect(modalEl.open).toBe(false)
             resolve()
           }, 30)
         })
@@ -339,29 +340,6 @@ describe('Modal', () => {
       expect(document.activeElement).toBe(trigger)
     })
 
-    it('should keep the new target when reopened during the backdrop hide', async () => {
-      fixtureEl.innerHTML = `<button id="trigger">Open</button><button id="other">Other</button>${createModalHTML().replace('class="modal"', 'class="modal fade"')}`
-      const el = fixtureEl.querySelector<HTMLElement>('.modal')!
-      const instance = new Modal(el)
-      const trigger = fixtureEl.querySelector<HTMLElement>('#trigger')!
-      const other = fixtureEl.querySelector<HTMLElement>('#other')!
-
-      await open(trigger, el, instance, 'active')
-      const reopened = new Promise<void>((resolve) => {
-        el.addEventListener('shown.bs.modal', () => resolve(), { once: true })
-      })
-      const hideBackdrop = instance._backdrop.hide.bind(instance._backdrop)
-      vi.spyOn(instance._backdrop, 'hide').mockImplementationOnce((callback) => {
-        hideBackdrop(callback)
-        instance.show(other)
-      })
-      instance.hide()
-      await reopened
-      await close(el, instance)
-
-      expect(document.activeElement).toBe(other)
-    })
-
     it('should focus the Data API trigger on hide', async () => {
       fixtureEl.innerHTML = `<button data-tblr-toggle="modal" data-tblr-target="#testModal">Open</button>${createModalHTML().replace('class="modal"', 'class="modal" id="testModal"')}`
       const el = fixtureEl.querySelector<HTMLElement>('#testModal')!
@@ -381,7 +359,7 @@ describe('Modal', () => {
     it('should hide modal', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
@@ -389,9 +367,8 @@ describe('Modal', () => {
         })
 
         modalEl.addEventListener('hidden.bs.modal', () => {
-          expect(modal._isShown).toBe(false)
-          expect(modalEl.style.display).toBe('none')
-          expect(modalEl.getAttribute('aria-hidden')).toBe('true')
+          expect(modalEl.open).toBe(false)
+          expect(modalEl.classList.contains('show')).toBe(false)
           resolve()
         })
 
@@ -401,24 +378,24 @@ describe('Modal', () => {
 
     it('should not hide if not shown', () => {
       fixtureEl.innerHTML = createModalHTML()
-      const modalEl = fixtureEl.querySelector('.modal')!
+      const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
       const modal = new Modal(modalEl)
 
       modal.hide()
-      expect(modal._isShown).toBe(false)
+      expect(modalEl.open).toBe(false)
     })
 
     it('should not hide if hide event is prevented', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modalEl.addEventListener('hide.bs.modal', (event) => {
             event.preventDefault()
             setTimeout(() => {
-              expect(modal._isShown).toBe(true)
+              expect(modalEl.open).toBe(true)
               resolve()
             }, 30)
           })
@@ -440,23 +417,39 @@ describe('Modal', () => {
       modal.dispose()
       expect(Modal.getInstance(modalEl)).toBeNull()
     })
+
+    it('should close the dialog and restore scroll when disposed while open', () => {
+      return new Promise<void>((resolve) => {
+        fixtureEl.innerHTML = createModalHTML()
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
+        const modal = new Modal(modalEl)
+
+        modalEl.addEventListener('shown.bs.modal', () => {
+          modal.dispose()
+          expect(modalEl.open).toBe(false)
+          expect(document.body.classList.contains('modal-open')).toBe(false)
+          expect(document.body.style.overflow).toBe('')
+          resolve()
+        })
+
+        modal.show()
+      })
+    })
   })
 
   describe('handleUpdate', () => {
-    it('should call _adjustDialog', () => {
+    it('should not throw', () => {
       fixtureEl.innerHTML = createModalHTML()
       const modalEl = fixtureEl.querySelector('.modal')!
       const modal = new Modal(modalEl)
 
-      const spy = vi.spyOn(modal, '_adjustDialog')
-      modal.handleUpdate()
-      expect(spy).toHaveBeenCalled()
+      expect(() => modal.handleUpdate()).not.toThrow()
     })
   })
 
   describe('_isAnimated', () => {
     it('should return true when fade class is present', () => {
-      fixtureEl.innerHTML = '<div class="modal fade"><div class="modal-dialog"></div></div>'
+      fixtureEl.innerHTML = '<dialog class="modal fade"><div class="modal-dialog"></div></dialog>'
       const modalEl = fixtureEl.querySelector('.modal')!
       const modal = new Modal(modalEl)
 
@@ -473,36 +466,36 @@ describe('Modal', () => {
   })
 
   describe('keyboard', () => {
-    it('should close on Escape when keyboard is true', () => {
+    it('should close on native cancel (Escape) when keyboard is true', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl, { keyboard: true })
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modalEl.addEventListener('hidden.bs.modal', () => {
-            expect(modal._isShown).toBe(false)
+            expect(modalEl.open).toBe(false)
             resolve()
           })
 
-          modalEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+          dispatchCancel(modalEl)
         })
 
         modal.show()
       })
     })
 
-    it('should not close on Escape when keyboard is false', () => {
+    it('should not close on cancel when keyboard is false', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl, { keyboard: false })
 
         modalEl.addEventListener('shown.bs.modal', () => {
-          modalEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+          dispatchCancel(modalEl)
 
           setTimeout(() => {
-            expect(modal._isShown).toBe(true)
+            expect(modalEl.open).toBe(true)
             resolve()
           }, 30)
         })
@@ -511,17 +504,44 @@ describe('Modal', () => {
       })
     })
 
-    it('should ignore non-Escape keys', () => {
+    it('should always preventDefault on cancel so the browser never closes the dialog itself', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
-          modalEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+          const cancelEvent = new Event('cancel', { cancelable: true, bubbles: true })
+          modalEl.dispatchEvent(cancelEvent)
+
+          expect(cancelEvent.defaultPrevented).toBe(true)
+          resolve()
+        })
+
+        modal.show()
+      })
+    })
+  })
+
+  describe('native close', () => {
+    it('should clean up show/modal-open state and fire hidden once when closed natively, bypassing hide()', () => {
+      return new Promise<void>((resolve) => {
+        fixtureEl.innerHTML = createModalHTML()
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
+        const modal = new Modal(modalEl)
+
+        let hiddenCount = 0
+        modalEl.addEventListener('hidden.bs.modal', () => {
+          hiddenCount += 1
+        })
+
+        modalEl.addEventListener('shown.bs.modal', () => {
+          modalEl.close()
 
           setTimeout(() => {
-            expect(modal._isShown).toBe(true)
+            expect(modalEl.classList.contains('show')).toBe(false)
+            expect(document.body.classList.contains('modal-open')).toBe(false)
+            expect(hiddenCount).toBe(1)
             resolve()
           }, 30)
         })
@@ -567,17 +587,19 @@ describe('Modal', () => {
     it('should add and remove modal-static class', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl, { keyboard: false })
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modalEl.addEventListener('hidePrevented.bs.modal', () => {
             setTimeout(() => {
+              expect(modalEl.classList.contains('modal-static')).toBe(false)
               resolve()
             }, 30)
           })
 
-          modalEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+          dispatchCancel(modalEl)
+          expect(modalEl.classList.contains('modal-static')).toBe(true)
         })
 
         modal.show()
@@ -587,65 +609,20 @@ describe('Modal', () => {
     it('should not transition if hidePrevented is prevented', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl, { keyboard: false })
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modalEl.addEventListener('hidePrevented.bs.modal', (event) => {
             event.preventDefault()
             setTimeout(() => {
-              expect(modal._isShown).toBe(true)
+              expect(modalEl.open).toBe(true)
+              expect(modalEl.classList.contains('modal-static')).toBe(false)
               resolve()
             }, 30)
           })
 
-          modalEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-        })
-
-        modal.show()
-      })
-    })
-
-    it('should early return if overflowY is hidden', () => {
-      return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
-        const modal = new Modal(modalEl, { keyboard: false })
-
-        modalEl.addEventListener('shown.bs.modal', () => {
-          modalEl.style.overflowY = 'hidden'
-
-          modalEl.addEventListener('hidePrevented.bs.modal', () => {
-            setTimeout(() => {
-              expect(modal._isShown).toBe(true)
-              resolve()
-            }, 30)
-          })
-
-          modalEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-        })
-
-        modal.show()
-      })
-    })
-
-    it('should early return if already has modal-static class', () => {
-      return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
-        const modal = new Modal(modalEl, { keyboard: false })
-
-        modalEl.addEventListener('shown.bs.modal', () => {
-          modalEl.classList.add('modal-static')
-
-          modalEl.addEventListener('hidePrevented.bs.modal', () => {
-            setTimeout(() => {
-              expect(modal._isShown).toBe(true)
-              resolve()
-            }, 30)
-          })
-
-          modalEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+          dispatchCancel(modalEl)
         })
 
         modal.show()
@@ -654,42 +631,37 @@ describe('Modal', () => {
   })
 
   describe('backdrop click', () => {
-    it('should hide when clicking outside dialog with backdrop true', () => {
+    it('should hide when the click targets the dialog itself (::backdrop click)', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl, { backdrop: true })
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modalEl.addEventListener('hidden.bs.modal', () => {
-            expect(modal._isShown).toBe(false)
+            expect(modalEl.open).toBe(false)
             resolve()
           })
 
-          modalEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
-          modalEl.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+          clickDialog(modalEl)
         })
 
         modal.show()
       })
     })
 
-    it('should not hide when click starts inside dialog', () => {
+    it('should not hide when the click targets content inside the dialog', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
-        const dialog = modalEl.querySelector('.modal-dialog')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
+        const content = modalEl.querySelector('.modal-content')!
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
-          const mousedownEvent = new MouseEvent('mousedown', { bubbles: true })
-          Object.defineProperty(mousedownEvent, 'target', { value: dialog })
-          modalEl.dispatchEvent(mousedownEvent)
-
-          modalEl.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+          clickDialog(content)
 
           setTimeout(() => {
-            expect(modal._isShown).toBe(true)
+            expect(modalEl.open).toBe(true)
             resolve()
           }, 50)
         })
@@ -701,17 +673,35 @@ describe('Modal', () => {
     it('should trigger backdrop transition with static backdrop', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const modal = new Modal(modalEl, { backdrop: 'static' })
 
         modalEl.addEventListener('shown.bs.modal', () => {
           modalEl.addEventListener('hidePrevented.bs.modal', () => {
-            expect(modal._isShown).toBe(true)
+            expect(modalEl.open).toBe(true)
             resolve()
           })
 
-          modalEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
-          modalEl.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+          clickDialog(modalEl)
+        })
+
+        modal.show()
+      })
+    })
+
+    it('should not hide when backdrop is false', () => {
+      return new Promise<void>((resolve) => {
+        fixtureEl.innerHTML = createModalHTML()
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
+        const modal = new Modal(modalEl, { backdrop: false })
+
+        modalEl.addEventListener('shown.bs.modal', () => {
+          clickDialog(modalEl)
+
+          setTimeout(() => {
+            expect(modalEl.open).toBe(true)
+            resolve()
+          }, 30)
         })
 
         modal.show()
@@ -719,11 +709,10 @@ describe('Modal', () => {
     })
   })
 
-  describe('_showElement', () => {
+  describe('show behavior', () => {
     it('should append to body if not already in DOM', () => {
-      const modalEl = document.createElement('div')
+      const modalEl = document.createElement('dialog')
       modalEl.classList.add('modal')
-      modalEl.setAttribute('tabindex', '-1')
       modalEl.innerHTML = '<div class="modal-dialog"><div class="modal-content"></div></div>'
 
       const modal = new Modal(modalEl)
@@ -740,14 +729,16 @@ describe('Modal', () => {
       })
     })
 
-    it('should scroll modal body to top', () => {
+    it('should scroll the modal and its body to top', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
+        const body = modalEl.querySelector('.modal-body') as HTMLElement
         const modal = new Modal(modalEl)
 
         modalEl.addEventListener('shown.bs.modal', () => {
           expect(modalEl.scrollTop).toBe(0)
+          expect(body.scrollTop).toBe(0)
           resolve()
         })
 
@@ -759,18 +750,18 @@ describe('Modal', () => {
   describe('stacked', () => {
     const createStackedHTML = () =>
       [
-        '<div class="modal" id="parentModal" tabindex="-1" style="z-index: 1055">',
+        '<dialog class="modal" id="parentModal">',
         '  <div class="modal-dialog"><div class="modal-content">',
         '    <button id="openChild" data-bs-toggle="modal" data-bs-target="#childModal">Open</button>',
         '    <button id="openOther" data-bs-toggle="modal" data-bs-target="#otherModal">Swap</button>',
         '  </div></div>',
-        '</div>',
-        '<div class="modal" id="childModal" tabindex="-1" data-bs-stacked="true">',
+        '</dialog>',
+        '<dialog class="modal" id="childModal" data-bs-stacked="true">',
         '  <div class="modal-dialog"><div class="modal-content"><button data-bs-dismiss="modal">Close</button></div></div>',
-        '</div>',
-        '<div class="modal" id="otherModal" tabindex="-1">',
+        '</dialog>',
+        '<dialog class="modal" id="otherModal">',
         '  <div class="modal-dialog"><div class="modal-content"></div></div>',
-        '</div>',
+        '</dialog>',
       ].join('')
 
     const openStack = () =>
@@ -803,16 +794,27 @@ describe('Modal', () => {
       expect(child._isShown).toBe(true)
       expect(parentEl.classList.contains('show')).toBe(true)
       expect(parentEl.classList.contains('modal-stacked')).toBe(true)
-      expect(childEl.style.zIndex).toBe('1065')
-      expect(child._backdrop._getElement().style.zIndex).toBe('1060')
-      expect(document.querySelectorAll('.modal-backdrop')).toHaveLength(2)
+      expect(parentEl.matches(':modal')).toBe(true)
+      expect(childEl.matches(':modal')).toBe(true)
     })
 
-    it('should move the focus trap to the stacked modal', async () => {
-      const { parent, child } = await openStack()
+    it('should move focus to the stacked modal', async () => {
+      const { childEl } = await openStack()
 
-      expect(parent._focustrap._isActive).toBe(false)
-      expect(child._focustrap._isActive).toBe(true)
+      expect(childEl.contains(document.activeElement)).toBe(true)
+    })
+
+    it('should stack a third modal on the top one', async () => {
+      const { parent, child } = await openStack()
+      const otherEl = fixtureEl.querySelector<HTMLElement>('#otherModal')!
+      const other = new Modal(otherEl, { stacked: true })
+
+      await other.show()
+      expect(other._parent).toBe(child)
+
+      await parent.hide()
+      expect(other._isShown).toBe(false)
+      expect(document.body.style.overflow).toBe('')
     })
 
     it('should return to the parent modal when the stacked modal is hidden', async () => {
@@ -825,8 +827,6 @@ describe('Modal', () => {
 
       expect(parent._isShown).toBe(true)
       expect(parentEl.classList.contains('modal-stacked')).toBe(false)
-      expect(parent._focustrap._isActive).toBe(true)
-      expect(childEl.style.zIndex).toBe('')
       expect(document.body.classList.contains('modal-open')).toBe(true)
       expect(document.body.style.overflow).toBe('hidden')
       expect(document.activeElement).toBe(fixtureEl.querySelector('#openChild'))
@@ -886,7 +886,6 @@ describe('Modal', () => {
 
         childEl.addEventListener('shown.bs.modal', () => {
           expect(child._parent).toBeNull()
-          expect(childEl.style.zIndex).toBe('')
           resolve()
         })
 
@@ -898,14 +897,13 @@ describe('Modal', () => {
   describe('data-tblr-toggle', () => {
     it('should open modal via data-tblr-toggle="modal"', () => {
       return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = ['<button data-tblr-toggle="modal" data-bs-target="#testModal">Open</button>', '<div class="modal" id="testModal" tabindex="-1">', '  <div class="modal-dialog"><div class="modal-content"></div></div>', '</div>'].join('')
+        fixtureEl.innerHTML = ['<button data-tblr-toggle="modal" data-bs-target="#testModal">Open</button>', '<dialog class="modal" id="testModal">', '  <div class="modal-dialog"><div class="modal-content"></div></div>', '</dialog>'].join('')
 
-        const modalEl = fixtureEl.querySelector('#testModal')!
+        const modalEl = fixtureEl.querySelector('#testModal')! as HTMLDialogElement
         const btn = fixtureEl.querySelector('[data-tblr-toggle="modal"]') as HTMLElement
 
         modalEl.addEventListener('shown.bs.modal', () => {
-          const modal = Modal.getInstance(modalEl) as Modal
-          expect(modal._isShown).toBe(true)
+          expect(modalEl.open).toBe(true)
           resolve()
         })
 
@@ -915,14 +913,13 @@ describe('Modal', () => {
 
     it('should open modal via data-tblr-toggle with data-tblr-target', () => {
       return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = ['<button data-tblr-toggle="modal" data-tblr-target="#testModal">Open</button>', '<div class="modal" id="testModal" tabindex="-1">', '  <div class="modal-dialog"><div class="modal-content"></div></div>', '</div>'].join('')
+        fixtureEl.innerHTML = ['<button data-tblr-toggle="modal" data-tblr-target="#testModal">Open</button>', '<dialog class="modal" id="testModal">', '  <div class="modal-dialog"><div class="modal-content"></div></div>', '</dialog>'].join('')
 
-        const modalEl = fixtureEl.querySelector('#testModal')!
+        const modalEl = fixtureEl.querySelector('#testModal')! as HTMLDialogElement
         const btn = fixtureEl.querySelector('[data-tblr-toggle="modal"]') as HTMLElement
 
         modalEl.addEventListener('shown.bs.modal', () => {
-          const modal = Modal.getInstance(modalEl) as Modal
-          expect(modal._isShown).toBe(true)
+          expect(modalEl.open).toBe(true)
           resolve()
         })
 
@@ -934,9 +931,9 @@ describe('Modal', () => {
   describe('data-tblr-dismiss', () => {
     it('should close modal via data-tblr-dismiss="modal"', () => {
       return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = ['<div class="modal" tabindex="-1">', '  <div class="modal-dialog">', '    <div class="modal-content">', '      <button type="button" class="btn-close" data-tblr-dismiss="modal"></button>', '    </div>', '  </div>', '</div>'].join('')
+        fixtureEl.innerHTML = ['<dialog class="modal">', '  <div class="modal-dialog">', '    <div class="modal-content">', '      <button type="button" class="btn-close" data-tblr-dismiss="modal"></button>', '    </div>', '  </div>', '</dialog>'].join('')
 
-        const modalEl = fixtureEl.querySelector('.modal')!
+        const modalEl = fixtureEl.querySelector('.modal')! as HTMLDialogElement
         const dismissBtn = fixtureEl.querySelector('[data-tblr-dismiss="modal"]') as HTMLElement
         const modal = new Modal(modalEl)
 
@@ -945,7 +942,7 @@ describe('Modal', () => {
         })
 
         modalEl.addEventListener('hidden.bs.modal', () => {
-          expect(modal._isShown).toBe(false)
+          expect(modalEl.open).toBe(false)
           resolve()
         })
 
@@ -954,103 +951,148 @@ describe('Modal', () => {
     })
   })
 
-  describe('_adjustDialog', () => {
-    afterEach(() => {
-      document.documentElement.dir = ''
-    })
-
-    const createModal = (scrollbarWidth: number, overflowing: boolean) => {
-      fixtureEl.innerHTML = createModalHTML()
-      const modalEl = fixtureEl.querySelector<HTMLElement>('.modal')!
-      const modal = new Modal(modalEl)
-      vi.spyOn(modal._scrollBar, 'getWidth').mockReturnValue(scrollbarWidth)
-      if (overflowing) {
-        modalEl.style.height = `${document.documentElement.clientHeight + 100}px`
-      }
-
-      return { modal, modalEl }
+  describe('native dialog', () => {
+    const setup = (markup = createModalHTML(), config = {}) => {
+      fixtureEl.innerHTML = markup
+      const el = fixtureEl.querySelector<HTMLDialogElement>('.modal')!
+      return { el, modal: new Modal(el, config) }
     }
 
-    it('should pad the modal on the scrollbar side when only the body overflows', () => {
-      const { modal, modalEl } = createModal(15, false)
+    const countHidden = (el: Element) => {
+      const listener = vi.fn()
+      el.addEventListener('hidden.bs.modal', listener)
+      return listener
+    }
 
-      modal._adjustDialog()
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 30))
 
-      expect(modalEl.style.paddingRight).toBe('15px')
-      expect(modalEl.style.paddingLeft).toBe('')
+    it('should throw on an element that is not a dialog', () => {
+      const { modal } = setup('<div class="modal"></div>')
+
+      expect(() => modal.show()).toThrow(TypeError)
+      expect(document.body.classList.contains('modal-open')).toBe(false)
     })
 
-    it('should pad the left side in RTL when only the body overflows', () => {
-      document.documentElement.dir = 'rtl'
-      const { modal, modalEl } = createModal(15, false)
+    it('should fire hidden once', async () => {
+      const { el, modal } = setup()
+      const hidden = countHidden(el)
 
-      modal._adjustDialog()
+      await modal.show()
+      await modal.hide()
+      await nextTask()
 
-      expect(modalEl.style.paddingLeft).toBe('15px')
-      expect(modalEl.style.paddingRight).toBe('')
+      expect(hidden).toHaveBeenCalledTimes(1)
     })
 
-    it('should set the opposite side when only the modal overflows', () => {
-      const { modal, modalEl } = createModal(0, true)
+    it('should stay open when a hidden listener opens it again', async () => {
+      const { el, modal } = setup()
 
-      modal._adjustDialog()
+      await modal.show()
+      el.addEventListener('hidden.bs.modal', () => void modal.show(), { once: true })
+      await modal.hide()
+      await nextTask()
 
-      expect(modalEl.style.paddingLeft).toBe('0px')
-      expect(modalEl.style.paddingRight).toBe('')
+      expect(el.open).toBe(true)
+      expect(modal._isShown).toBe(true)
+      expect(document.body.style.overflow).toBe('hidden')
     })
 
-    it('should set the right side in RTL when only the modal overflows', () => {
-      document.documentElement.dir = 'rtl'
-      const { modal, modalEl } = createModal(0, true)
+    it('should clean up when the browser closes it during the opening transition', async () => {
+      const { el, modal } = setup(createModalHTML().replace('"modal"', '"modal fade"'))
+      const shown = vi.fn()
+      const hidden = countHidden(el)
+      el.addEventListener('shown.bs.modal', shown)
+      el.querySelector<HTMLElement>('.modal-dialog')!.style.transition = 'transform 0.2s'
 
-      modal._adjustDialog()
+      const promise = modal.show()
+      el.close()
+      await promise
 
-      expect(modalEl.style.paddingRight).toBe('0px')
-      expect(modalEl.style.paddingLeft).toBe('')
+      expect(shown).not.toHaveBeenCalled()
+      expect(hidden).toHaveBeenCalledTimes(1)
+      expect(document.body.style.overflow).toBe('')
     })
 
-    it('should leave the padding alone when both or neither overflow', () => {
-      const both = createModal(15, true)
-      both.modal._adjustDialog()
-      expect(both.modalEl.style.paddingRight).toBe('')
+    const pressEscape = (target: Element) => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      target.dispatchEvent(event)
+      return event.defaultPrevented
+    }
 
-      const neither = createModal(0, false)
-      neither.modal._adjustDialog()
-      expect(neither.modalEl.style.paddingLeft).toBe('')
+    it('should hide on Escape and take the key from the browser', async () => {
+      const { el, modal } = setup()
+      await modal.show()
+
+      expect(pressEscape(el.querySelector('button')!)).toBe(true)
+      expect(modal._isShown).toBe(false)
+      expect(pressEscape(el)).toBe(false)
     })
 
-    it('should clear both sides in _resetAdjustments', () => {
-      const { modal, modalEl } = createModal(15, false)
-      modalEl.style.paddingLeft = '15px'
-      modalEl.style.paddingRight = '15px'
+    it('should stay open on every Escape when keyboard is false', async () => {
+      const { el, modal } = setup(undefined, { keyboard: false })
+      await modal.show()
+      ;(document.activeElement as HTMLElement).blur()
 
-      modal._resetAdjustments()
-
-      expect(modalEl.style.paddingLeft).toBe('')
-      expect(modalEl.style.paddingRight).toBe('')
+      expect(pressEscape(el)).toBe(true)
+      expect(pressEscape(el)).toBe(true)
+      expect(modal._isShown).toBe(true)
+      expect(el.contains(document.activeElement)).toBe(true)
     })
-  })
 
-  describe('resize', () => {
-    it('should adjust the dialog only while the modal is shown', () => {
-      return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = createModalHTML()
-        const modalEl = fixtureEl.querySelector('.modal')!
-        const modal = new Modal(modalEl)
-        const spy = vi.spyOn(modal, '_adjustDialog')
+    it('should leave Escape to a popup or a dialog inside it', async () => {
+      const { el, modal } = setup(createModalHTML().replace('<p>Content</p>', '<input><dialog open><button id="inner">Inner</button></dialog>'))
+      await modal.show()
+      const field = el.querySelector('input')!
+      field.addEventListener('keydown', (event) => event.preventDefault())
 
-        window.dispatchEvent(new Event('resize'))
-        expect(spy).not.toHaveBeenCalled()
+      pressEscape(field)
+      expect(pressEscape(el.querySelector('#inner')!)).toBe(false)
+      expect(modal._isShown).toBe(true)
+    })
 
-        modalEl.addEventListener('shown.bs.modal', () => {
-          spy.mockClear()
-          window.dispatchEvent(new Event('resize'))
-          expect(spy).toHaveBeenCalledTimes(1)
-          resolve()
-        })
+    it('should ignore the cancel event of a file input inside it', async () => {
+      const { el, modal } = setup(createModalHTML().replace('<p>Content</p>', '<input type="file">'))
+      await modal.show()
 
-        modal.show()
-      })
+      dispatchCancel(el.querySelector('input')!)
+
+      expect(modal._isShown).toBe(true)
+    })
+
+    it('should leave a dialog opened without the plugin alone', async () => {
+      const { el, modal } = setup()
+      el.show()
+
+      await modal.show()
+      expect(modal._isShown).toBe(false)
+
+      dispatchCancel(el)
+      expect(el.open).toBe(true)
+    })
+
+    it('should keep the page locked until the last modal is gone', async () => {
+      fixtureEl.innerHTML = createModalHTML() + createModalHTML()
+      const [first, second] = Array.from(fixtureEl.querySelectorAll('.modal'), (el) => new Modal(el as HTMLElement))
+
+      await first!.show()
+      await second!.show()
+      await first!.hide()
+      expect(document.body.classList.contains('modal-open')).toBe(true)
+      expect(document.body.style.overflow).toBe('hidden')
+
+      await second!.hide()
+      expect(document.body.classList.contains('modal-open')).toBe(false)
+      expect(document.body.style.overflow).toBe('')
+    })
+
+    it('should ignore an inline open dialog when it locks the page', async () => {
+      const { modal } = setup(createModalHTML() + '<dialog class="modal show" open></dialog>')
+
+      await modal.show()
+      expect(document.body.style.overflow).toBe('hidden')
+
+      await modal.hide()
+      expect(document.body.style.overflow).toBe('')
     })
   })
 
@@ -1063,7 +1105,7 @@ describe('Modal', () => {
 
     it('should hide an open modal before showing another one', () => {
       return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = ['<div class="modal" id="first" tabindex="-1"><div class="modal-dialog"><button data-bs-toggle="modal" data-bs-target="#second">Next</button></div></div>', '<div class="modal" id="second" tabindex="-1"><div class="modal-dialog"></div></div>'].join('')
+        fixtureEl.innerHTML = ['<dialog class="modal" id="first"><div class="modal-dialog"><button data-bs-toggle="modal" data-bs-target="#second">Next</button></div></dialog>', '<dialog class="modal" id="second"><div class="modal-dialog"></div></dialog>'].join('')
         const firstEl = fixtureEl.querySelector('#first')!
         const secondEl = fixtureEl.querySelector('#second')!
         const first = new Modal(firstEl)
@@ -1079,8 +1121,18 @@ describe('Modal', () => {
       })
     })
 
+    it('should hide the modal when the trigger inside it targets it', () => {
+      fixtureEl.innerHTML = '<dialog class="modal" id="self"><div class="modal-dialog"><button data-bs-toggle="modal" data-bs-target="#self">Close</button></div></dialog>'
+      const modal = new Modal(fixtureEl.querySelector<HTMLElement>('#self')!)
+
+      void modal.show()
+      click('button')
+
+      expect(modal._isShown).toBe(false)
+    })
+
     it('should not follow a link trigger', () => {
-      fixtureEl.innerHTML = '<a href="#linked" data-bs-toggle="modal">Open</a><div class="modal" id="linked" tabindex="-1"><div class="modal-dialog"></div></div>'
+      fixtureEl.innerHTML = '<a href="#linked" data-bs-toggle="modal">Open</a><dialog class="modal" id="linked"><div class="modal-dialog"></div></dialog>'
 
       expect(click('a').defaultPrevented).toBe(true)
       expect(Modal.getInstance(fixtureEl.querySelector('#linked')!)).not.toBeNull()
@@ -1090,7 +1142,6 @@ describe('Modal', () => {
       fixtureEl.innerHTML = '<button data-bs-toggle="modal" data-bs-target="#missing">Open</button>'
 
       expect(() => click('button')).not.toThrow()
-      expect(document.querySelector('.modal-backdrop')).toBeNull()
     })
   })
 })

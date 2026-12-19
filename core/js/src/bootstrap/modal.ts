@@ -8,10 +8,8 @@
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
-import Backdrop from './util/backdrop'
 import { enableDismissTrigger, registerPlugin } from './util/component-functions'
-import FocusTrap from './util/focustrap'
-import { defineJQueryPlugin, getFocusReturnTarget, isRTL, reflow, resolved, restoreFocus } from './util/index'
+import { defineJQueryPlugin, getFocusReturnTarget, isVisible, reflow, resolved } from './util/index'
 import ScrollBarHelper from './util/scrollbar'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
 import Manipulator from './dom/manipulator'
@@ -31,27 +29,30 @@ const EVENT_HIDE_PREVENTED = `hidePrevented${EVENT_KEY}`
 const EVENT_HIDDEN = `hidden${EVENT_KEY}`
 const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
-const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK_DISMISS = `click.dismiss${EVENT_KEY}`
 const EVENT_MOUSEDOWN_DISMISS = `mousedown.dismiss${EVENT_KEY}`
 const EVENT_KEYDOWN_DISMISS = `keydown.dismiss${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
+
+// Native events of the `<dialog>` element. They carry no namespace: `close` is
+// also the name of a custom event (`close.bs.alert`), so it can't be on the
+// list of native events `EventHandler` strips the namespace from.
+const EVENT_NATIVE_CANCEL = 'cancel'
+const EVENT_NATIVE_CLOSE = 'close'
 
 const CLASS_NAME_OPEN = 'modal-open'
 const CLASS_NAME_FADE = 'fade'
 const CLASS_NAME_SHOW = 'show'
 const CLASS_NAME_STATIC = 'modal-static'
 const CLASS_NAME_STACKED = 'modal-stacked'
-const STACK_ZINDEX_STEP = 10
 
-const OPEN_SELECTOR = '.modal.show'
+const OPEN_SELECTOR = '.modal[open]'
 const SELECTOR_DIALOG = '.modal-dialog'
 const SELECTOR_MODAL_BODY = '.modal-body'
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'modal')
 
 type ComponentConfig = {
   backdrop: boolean | 'static'
-  focus: boolean
   keyboard: boolean
   stacked: boolean
 }
@@ -60,14 +61,12 @@ type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
 
 const Default: ComponentConfig = {
   backdrop: true,
-  focus: true,
   keyboard: true,
   stacked: false,
 }
 
 const DefaultType: Record<keyof ComponentConfig, string> = {
   backdrop: '(boolean|string)',
-  focus: 'boolean',
   keyboard: 'boolean',
   stacked: 'boolean',
 }
@@ -77,28 +76,28 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
  */
 
 class Modal extends BaseComponent {
-  declare _element: HTMLElement
+  declare _element: HTMLDialogElement
   declare _config: ComponentConfig
   _dialog: HTMLElement | null
-  _backdrop: Backdrop
-  _focustrap: FocusTrap
   _isShown: boolean
   _isTransitioning: boolean
   _parent: Modal | null
   _returnFocusTarget: HTMLElement | SVGElement | null
   _scrollBar: ScrollBarHelper
+  _onCancel: (event: Event) => void
+  _onClose: () => void
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
 
     this._dialog = SelectorEngine.findOne(SELECTOR_DIALOG, this._element)
-    this._backdrop = this._initializeBackDrop()
-    this._focustrap = this._initializeFocusTrap()
     this._isShown = false
     this._isTransitioning = false
     this._parent = null
     this._returnFocusTarget = null
     this._scrollBar = new ScrollBarHelper()
+    this._onCancel = (event) => this._handleCancel(event)
+    this._onClose = () => this._handleClose()
 
     this._addEventListeners()
   }
@@ -120,8 +119,12 @@ class Modal extends BaseComponent {
   }
 
   show(relatedTarget?: HTMLElement): Promise<void> | void {
-    if (this._isShown || this._isTransitioning) {
+    if (this._isShown || this._isTransitioning || this._element.open) {
       return resolved()
+    }
+
+    if (typeof this._element.showModal !== 'function') {
+      throw new TypeError(`${NAME.toUpperCase()}: The modal has to be a <dialog> element.`)
     }
 
     const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, {
@@ -133,24 +136,19 @@ class Modal extends BaseComponent {
     }
 
     this._returnFocusTarget = getFocusReturnTarget(relatedTarget, this._element)
-    this._isShown = true
-    this._isTransitioning = true
-
     this._parent = this._config.stacked ? this._getParent() : null
+    this._parent?._element.classList.add(CLASS_NAME_STACKED)
 
-    if (this._parent) {
-      this._stackOnParent(this._parent)
-    } else {
+    if (this._getActiveModals().length === 0) {
       this._scrollBar.hide()
     }
 
+    this._isShown = true
+    this._isTransitioning = true
+
     document.body.classList.add(CLASS_NAME_OPEN)
 
-    this._adjustDialog()
-
-    return new Promise((resolve) => {
-      this._backdrop.show(() => resolve(this._element ? this._showElement(relatedTarget) : undefined))
-    })
+    return this._showElement(relatedTarget)
   }
 
   hide(): Promise<void> | void {
@@ -164,58 +162,38 @@ class Modal extends BaseComponent {
       return resolved()
     }
 
-    for (const child of this._getChildren()) {
-      void child.hide()
-    }
+    this._hideChildren()
 
     this._isShown = false
     this._isTransitioning = true
-    this._focustrap.deactivate()
 
     this._element.classList.remove(CLASS_NAME_SHOW)
 
-    const returnFocusTarget = this._returnFocusTarget
-    this._returnFocusTarget = null
-
-    return this._queueCallback(() => this._hideModal(returnFocusTarget), this._element, this._isAnimated())
+    return this._queueCallback(() => this._hideModal(), this._element, this._isAnimated())
   }
 
   dispose(): void {
-    EventHandler.off(window, EVENT_KEY)
-    EventHandler.off(this._dialog, EVENT_KEY)
+    EventHandler.off(this._element, EVENT_NATIVE_CANCEL, this._onCancel)
+    EventHandler.off(this._element, EVENT_NATIVE_CLOSE, this._onClose)
 
-    this._backdrop.dispose()
-    this._focustrap.deactivate()
+    if (this._isShown || this._isTransitioning) {
+      this._closeElement()
+    }
 
     super.dispose()
   }
 
   handleUpdate(): void {
-    this._adjustDialog()
-  }
-
-  _initializeBackDrop(): Backdrop {
-    return new Backdrop({
-      isVisible: Boolean(this._config.backdrop),
-      isAnimated: this._isAnimated(),
-    })
-  }
-
-  _initializeFocusTrap(): FocusTrap {
-    return new FocusTrap({
-      trapElement: this._element,
-    })
+    // Kept for API compatibility: the browser positions the dialog on its own.
   }
 
   _showElement(relatedTarget?: HTMLElement): Promise<void> {
-    if (!document.body.contains(this._element)) {
+    // showModal() throws on a dialog that isn't connected to the document
+    if (!this._element.isConnected) {
       document.body.append(this._element)
     }
 
-    this._element.style.display = 'block'
-    this._element.removeAttribute('aria-hidden')
-    this._element.setAttribute('aria-modal', 'true')
-    this._element.setAttribute('role', 'dialog')
+    this._element.showModal()
     this._element.scrollTop = 0
 
     const modalBody = this._dialog ? SelectorEngine.findOne(SELECTOR_MODAL_BODY, this._dialog) : null
@@ -228,8 +206,9 @@ class Modal extends BaseComponent {
     this._element.classList.add(CLASS_NAME_SHOW)
 
     const transitionComplete = () => {
-      if (this._config.focus) {
-        this._focustrap.activate()
+      // Closed by the browser while it was opening
+      if (!this._isShown) {
+        return
       }
 
       this._isTransitioning = false
@@ -238,29 +217,16 @@ class Modal extends BaseComponent {
       })
     }
 
-    return this._queueCallback(transitionComplete, this._dialog!, this._isAnimated())
+    return this._queueCallback(transitionComplete, this._dialog ?? this._element, this._isAnimated())
   }
 
   _addEventListeners(): void {
-    EventHandler.on(this._element, EVENT_KEYDOWN_DISMISS, (event: Event) => {
-      if ((event as KeyboardEvent).key !== ESCAPE_KEY) {
-        return
-      }
+    EventHandler.on(this._element, EVENT_NATIVE_CANCEL, this._onCancel)
+    EventHandler.on(this._element, EVENT_NATIVE_CLOSE, this._onClose)
+    EventHandler.on(this._element, EVENT_KEYDOWN_DISMISS, (event: Event) => this._handleKeydown(event as KeyboardEvent))
 
-      if (this._config.keyboard) {
-        void this.hide()
-        return
-      }
-
-      this._triggerBackdropTransition()
-    })
-
-    EventHandler.on(window, EVENT_RESIZE, () => {
-      if (this._isShown && !this._isTransitioning) {
-        this._adjustDialog()
-      }
-    })
-
+    // `.modal` fills the viewport and covers its own `::backdrop`, so a click
+    // outside `.modal-content` has the dialog itself as the target.
     EventHandler.on(this._element, EVENT_MOUSEDOWN_DISMISS, (event: Event) => {
       EventHandler.one(this._element, EVENT_CLICK_DISMISS, (event2: Event) => {
         if (this._element !== event.target || this._element !== event2.target) {
@@ -279,78 +245,111 @@ class Modal extends BaseComponent {
     })
   }
 
-  _hideModal(returnFocusTarget: HTMLElement | SVGElement | null): Promise<void> {
-    const element = this._element
-    const scrollBar = this._scrollBar
-
-    this._element.style.display = 'none'
-    this._element.setAttribute('aria-hidden', 'true')
-    this._element.removeAttribute('aria-modal')
-    this._element.removeAttribute('role')
-    this._isTransitioning = false
-
-    return new Promise((resolve) => {
-      this._backdrop.hide(() => {
-        const parent = this._parent
-        this._parent = null
-
-        if (this._element) {
-          this._resetAdjustments()
-        }
-
-        if (parent) {
-          this._unstackFromParent(parent)
-        } else {
-          document.body.classList.remove(CLASS_NAME_OPEN)
-          scrollBar.reset()
-        }
-
-        EventHandler.trigger(element, EVENT_HIDDEN)
-
-        if (!Modal.getInstance(element)?._isShown) {
-          restoreFocus(returnFocusTarget, parent ? parent._element : element)
-        }
-
-        resolve()
-      })
-    })
-  }
-
-  _getParent(): Modal | null {
-    const openModals = SelectorEngine.find(OPEN_SELECTOR)
-      .map((element) => Modal.getInstance(element))
-      .filter((modal): modal is Modal => Boolean(modal?._isShown) && modal !== this)
-
-    return openModals.pop() ?? null
-  }
-
-  _getChildren(): Modal[] {
-    return SelectorEngine.find(OPEN_SELECTOR)
-      .map((element) => Modal.getInstance(element))
-      .filter((modal): modal is Modal => modal?._parent === this)
-  }
-
-  _stackOnParent(parent: Modal): void {
-    parent._focustrap.deactivate()
-    parent._element.classList.add(CLASS_NAME_STACKED)
-
-    const zIndex = Number.parseInt(window.getComputedStyle(parent._element).zIndex, 10)
-    if (Number.isNaN(zIndex)) {
+  // Chrome lets the page cancel an Escape only once per user interaction. Cancel
+  // the key itself, so that `keyboard: false` and a prevented `hide` always hold.
+  _handleKeydown(event: KeyboardEvent): void {
+    if (event.key !== ESCAPE_KEY || event.defaultPrevented || event.isComposing || !this._isShown) {
       return
     }
 
-    this._element.style.zIndex = `${zIndex + STACK_ZINDEX_STEP}`
-    this._backdrop._getElement().style.zIndex = `${zIndex + STACK_ZINDEX_STEP / 2}`
+    // Another dialog inside this one
+    if ((event.target as Element).closest('dialog') !== this._element) {
+      return
+    }
+
+    event.preventDefault()
+    this._dismissByKeyboard()
   }
 
-  _unstackFromParent(parent: Modal): void {
-    this._element.style.zIndex = ''
-    this._backdrop._getElement().style.zIndex = ''
-    parent._element.classList.remove(CLASS_NAME_STACKED)
-
-    if (parent._isShown && parent._config.focus) {
-      parent._focustrap.activate()
+  // The browser fires `cancel` when it wants to close the dialog: the back gesture
+  // on Android, or Escape with the focus outside the modal. Stop it, so that `hide`
+  // fires and the exit transition runs.
+  _handleCancel(event: Event): void {
+    // A file input inside the modal fires a `cancel` event that bubbles up here
+    if (event.target !== this._element || !this._isShown) {
+      return
     }
+
+    event.preventDefault()
+    this._dismissByKeyboard()
+  }
+
+  _dismissByKeyboard(): void {
+    if (this._config.keyboard) {
+      void this.hide()
+      return
+    }
+
+    this._triggerBackdropTransition()
+  }
+
+  // `close` fires after every close. The ones that did not go through `hide()` are
+  // a `<form method="dialog">` submit, a direct `close()` call and an Escape the
+  // browser does not let the page cancel. They still need the cleanup.
+  _handleClose(): void {
+    // The event is queued: by the time it runs, a `hidden` listener may have
+    // opened the modal again.
+    if (!this._isShown || this._element.open) {
+      return
+    }
+
+    this._hideChildren()
+    this._hideModal()
+  }
+
+  _hideChildren(): void {
+    for (const child of this._getActiveModals().filter((modal) => modal._parent === this)) {
+      void child.hide()
+    }
+  }
+
+  _hideModal(): void {
+    const element = this._element
+
+    this._closeElement()
+
+    EventHandler.trigger(element, EVENT_HIDDEN)
+  }
+
+  _closeElement(): void {
+    const returnFocusTarget = this._returnFocusTarget
+
+    this._isShown = false
+    this._isTransitioning = false
+    this._returnFocusTarget = null
+
+    this._element.classList.remove(CLASS_NAME_SHOW)
+    this._element.close()
+
+    this._parent?._element?.classList.remove(CLASS_NAME_STACKED)
+    this._parent = null
+
+    if (this._getActiveModals().length === 0) {
+      document.body.classList.remove(CLASS_NAME_OPEN)
+      this._scrollBar.reset()
+    }
+
+    // close() returns focus to the element that had it before. That is not the
+    // trigger when a script passed another one, or when the browser does not
+    // focus a button on click (Safari).
+    if (returnFocusTarget && returnFocusTarget !== document.activeElement && isVisible(returnFocusTarget)) {
+      returnFocusTarget.focus()
+    }
+  }
+
+  // The other modals that hold the page locked: open ones and the ones still
+  // fading out. A `<dialog class="modal" open>` in the page content isn't one.
+  _getActiveModals(): Modal[] {
+    return SelectorEngine.find(OPEN_SELECTOR)
+      .map((element) => Modal.getInstance(element))
+      .filter((modal): modal is Modal => Boolean(modal?._isShown || modal?._isTransitioning) && modal !== this)
+  }
+
+  // The modal on top of the stack: the open one that has no modal above it
+  _getParent(): Modal | null {
+    const openModals = this._getActiveModals().filter((modal) => modal._isShown)
+
+    return openModals.find((modal) => !openModals.some((other) => other._parent === modal)) ?? null
   }
 
   _isAnimated(): boolean {
@@ -373,36 +372,21 @@ class Modal extends BaseComponent {
       this._element.style.overflowY = 'hidden'
     }
 
+    const transitionElement = this._dialog ?? this._element
+
     this._element.classList.add(CLASS_NAME_STATIC)
     void this._queueCallback(() => {
       this._element.classList.remove(CLASS_NAME_STATIC)
       void this._queueCallback(() => {
         this._element.style.overflowY = initialOverflowY
-      }, this._dialog!)
-    }, this._dialog!)
+      }, transitionElement)
+    }, transitionElement)
 
-    this._element.focus()
-  }
-
-  _adjustDialog(): void {
-    const isModalOverflowing = this._element.scrollHeight > document.documentElement.clientHeight
-    const scrollbarWidth = this._scrollBar.getWidth()
-    const isBodyOverflowing = scrollbarWidth > 0
-
-    if (isBodyOverflowing && !isModalOverflowing) {
-      const property = isRTL() ? 'paddingLeft' : 'paddingRight'
-      this._element.style[property] = `${scrollbarWidth}px`
+    // A click on plain text leaves the focus on `<body>`, where the next Escape
+    // would go past the keydown listener
+    if (!this._element.contains(document.activeElement)) {
+      SelectorEngine.focusableChildren(this._element)[0]?.focus()
     }
-
-    if (!isBodyOverflowing && isModalOverflowing) {
-      const property = isRTL() ? 'paddingRight' : 'paddingLeft'
-      this._element.style[property] = `${scrollbarWidth}px`
-    }
-  }
-
-  _resetAdjustments(): void {
-    this._element.style.paddingLeft = ''
-    this._element.style.paddingRight = ''
   }
 
   static jQueryInterface(this: JQueryCollectionLike, config?: unknown, relatedTarget?: unknown): unknown {
@@ -435,9 +419,10 @@ registerPlugin(Modal, {
       action: ({ trigger, target }) => {
         const data = Modal.getOrCreateInstance(target!)
 
-        const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
-        if (alreadyOpen && !(data._config.stacked && alreadyOpen !== target)) {
-          void Modal.getInstance(alreadyOpen)?.hide()
+        if (!data._config.stacked) {
+          // Hiding a modal also hides the ones stacked on it, so the bottom one is enough
+          const openModal = data._getActiveModals().find((modal) => modal._isShown && !modal._parent)
+          void openModal?.hide()
         }
 
         void data.toggle(trigger)

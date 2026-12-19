@@ -24,7 +24,7 @@ describe('transition promises', () => {
     clearBodyAndDocument()
     vi.restoreAllMocks()
     document.body.classList.remove('modal-open')
-    for (const el of document.querySelectorAll('.modal-backdrop, .tooltip, .popover')) {
+    for (const el of document.querySelectorAll('.tooltip, .popover')) {
       el.remove()
     }
   })
@@ -82,7 +82,7 @@ describe('transition promises', () => {
   })
 
   it('Modal show and hide resolve after shown and hidden', async () => {
-    fixtureEl.innerHTML = '<div class="modal fade"><div class="modal-dialog"></div></div>'
+    fixtureEl.innerHTML = '<dialog class="modal fade"><div class="modal-dialog"></div></dialog>'
     const el = fixtureEl.querySelector<HTMLElement>('.modal')!
     const modal = new Modal(el)
     const events: string[] = []
@@ -94,11 +94,10 @@ describe('transition promises', () => {
 
     await modal.hide()
     expect(events).toEqual(['shown', 'hidden'])
-    expect(document.querySelector('.modal-backdrop')).toBeNull()
   })
 
   it('Modal#toggle returns a promise', async () => {
-    fixtureEl.innerHTML = '<div class="modal"><div class="modal-dialog"></div></div>'
+    fixtureEl.innerHTML = '<dialog class="modal"><div class="modal-dialog"></div></dialog>'
     const modal = new Modal(fixtureEl.querySelector<HTMLElement>('.modal')!)
 
     await modal.toggle()
@@ -107,32 +106,19 @@ describe('transition promises', () => {
     expect(fixtureEl.querySelector('.modal')!.classList.contains('show')).toBe(false)
   })
 
-  it('Modal#show resolves when the modal is disposed while the backdrop opens', async () => {
-    fixtureEl.innerHTML = '<div class="modal fade"><div class="modal-dialog"></div></div>'
-    const modal = new Modal(fixtureEl.querySelector<HTMLElement>('.modal')!)
-    const backdrop = modal._backdrop
-    const show = backdrop.show.bind(backdrop)
-    vi.spyOn(backdrop, 'show').mockImplementation((callback) => {
-      modal.dispose()
-      show(callback)
-    })
-
-    expect(await settlesWithin(modal.show())).toBe(true)
-  })
-
-  it('Modal#hide resolves when the modal is disposed while the backdrop closes', async () => {
-    fixtureEl.innerHTML = '<div class="modal fade"><div class="modal-dialog"></div></div>'
-    const el = fixtureEl.querySelector<HTMLElement>('.modal')!
+  it.each(['show', 'hide'] as const)('Modal#%s resolves when the modal is disposed during the transition', async (method) => {
+    fixtureEl.innerHTML = '<dialog class="modal fade" style="transition: opacity 0.05s"><div class="modal-dialog" style="transition: transform 0.05s"></div></dialog>'
+    const el = fixtureEl.querySelector<HTMLDialogElement>('.modal')!
     const modal = new Modal(el)
-    await modal.show()
-    const backdrop = modal._backdrop
-    const hide = backdrop.hide.bind(backdrop)
-    vi.spyOn(backdrop, 'hide').mockImplementation((callback) => {
-      modal.dispose()
-      hide(callback)
-    })
+    if (method === 'hide') {
+      await modal.show()
+    }
 
-    expect(await settlesWithin(modal.hide())).toBe(true)
+    const promise = modal[method]()
+    modal.dispose()
+
+    expect(await settlesWithin(promise)).toBe(true)
+    expect(el.open).toBe(false)
     expect(document.body.classList.contains('modal-open')).toBe(false)
   })
 

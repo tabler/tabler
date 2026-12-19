@@ -1066,6 +1066,21 @@ describe('Dropdown', () => {
       })
     })
 
+    it('should cancel Escape only while the menu is open', async () => {
+      fixtureEl.innerHTML = '<div class="dropdown"><button data-bs-toggle="dropdown">Dropdown</button><div class="dropdown-menu"><a class="dropdown-item" href="#">Link</a></div></div>'
+      const btn = fixtureEl.querySelector<HTMLElement>('button')!
+      const dropdown = new Dropdown(btn)
+      const press = () => {
+        const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+        btn.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+
+      await dropdown.show()
+      expect(press()).toBe(true)
+      expect(press()).toBe(false)
+    })
+
     it('should allow Escape in input/textarea', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = ['<div class="dropdown">', '  <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>', '  <div class="dropdown-menu">', '    <textarea class="form-control"></textarea>', '  </div>', '</div>'].join('')
