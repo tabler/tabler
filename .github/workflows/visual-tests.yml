@@ -5,32 +5,29 @@ name: Visual tests
 # A difference does not fail the check: the report is there for the reviewer to
 # tell a regression from the change the pull request set out to make.
 #
-# Runs only when something that ends up in the rendered preview changed.
+# Runs on demand: add the `visual tests` label to a pull request to start it.
+# Every later push runs it again for as long as the label stays.
 on:
   pull_request:
-    paths:
-      - 'core/**'
-      - 'shared/**'
-      - 'preview/**'
-      - '.build/**'
-      - '.github/workflows/visual-tests.yml'
-      - '.github/actions/**'
-      - '.browserslistrc'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - 'turbo.json'
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - labeled
 
 permissions:
   contents: read
 
-# A new push makes the pictures of the previous one worthless.
+# A new push makes the pictures of the previous one worthless. Another label
+# starts a run too, only to skip the job; it gets a group of its own so it does
+# not cancel the pictures being taken.
 concurrency:
-  group: visual-tests-${{ github.event.pull_request.number }}
+  group: visual-tests-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled' && github.event.label.name != 'visual tests' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   visual-tests:
+    if: contains(github.event.pull_request.labels.*.name, 'visual tests') && (github.event.action != 'labeled' || github.event.label.name == 'visual tests')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

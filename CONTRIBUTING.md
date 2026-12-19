@@ -74,7 +74,7 @@ Two of these help with refactors:
 
 ### Visual tests
 
-Every pull request that can change the rendered preview is compared with its base branch: the **Visual tests** workflow builds both, takes a picture of every page (desktop, desktop in dark mode, mobile) and reports what differs. A difference does not fail the check. Open the report and make sure each change is one you meant to make. Open dropdowns, modals and hover states are not covered.
+Add the `visual tests` label to a pull request to compare its rendered preview with the base branch. The **Visual tests** workflow builds both, takes a picture of every page (desktop, desktop in dark mode, mobile) and reports what differs. It runs again on every push until the label is removed. Only people with triage access to the repository can add a label, so ask a maintainer if you cannot. A difference does not fail the check. Open the report and make sure each change is one you meant to make. Open dropdowns, modals and hover states are not covered.
 
 To do the same locally, take the first set of pictures before your change and the second one after it:
 
