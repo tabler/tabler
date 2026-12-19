@@ -339,7 +339,7 @@ async function main() {
           writeFileSync(path.join(outDir, `${name}-${second}s.jpg`), frame)
         }
 
-        await encode(bundled, sampled, ['-c:v', 'libvpx-vp9', '-b:v', '6M', '-deadline', 'good', '-cpu-used', '4', '-pix_fmt', 'yuv420p', '-auto-alt-ref', '0'], path.join(outDir, `${name}.webm`))
+        await encode(bundled, sampled, ['-c:v', 'libvpx-vp9', '-b:v', '6M', '-cpu-used', '4', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-auto-alt-ref', '0'], path.join(outDir, `${name}.webm`))
         console.log(`  ✓ ${name}.webm (${sampled.length} frames, ${(sampled.length / FPS).toFixed(1)} s)`)
 
         if (system) {

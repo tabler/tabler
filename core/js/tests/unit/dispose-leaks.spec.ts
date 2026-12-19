@@ -54,6 +54,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'dropzone': { markup: '<form><div class="dropzone" data-bs-toggle="dropzone"><label class="dropzone-area"><input class="dropzone-input" type="file" name="files" multiple></label></div></form>', element: '.dropzone' },
   'input-mask': { markup: '<input type="text" data-mask="(00) 0000-0000">', element: 'input' },
   'otpInput': { markup: '<div class="otp" data-bs-toggle="otp"><input type="text"></div>', element: '.otp' },
+  'password': { markup: '<form><div class="input-group"><input type="password"><button type="button" data-bs-toggle="password" aria-label="Show password"></button></div></form>', element: 'button', exercise: call('show') },
   'phoneInput': { markup: '<input type="tel" class="form-control">', element: 'input' },
   'sortable': { markup: '<ul data-sortable><li>a</li><li>b</li></ul>', element: 'ul' },
   'sparkline': { markup: '<span class="sparkline" data-bs-toggle="sparkline" data-bs-values="3,4,2,6"></span>', element: '.sparkline' },
