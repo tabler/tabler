@@ -13,16 +13,8 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
-import { collectChanges, compareImages, countByStatus, crop, cropToChanges, NOISE_PIXELS, renderPreview, renderReport, renderSummary, sortChanges, type Box, type Image, type Manifest } from './visual-compare'
-
-// The preview has to stay small enough to open in a browser tab.
-const PREVIEW_LIMIT = 40
-
-const encode = (image: Image): Buffer => {
-  const png = new PNG({ width: image.width, height: image.height })
-  png.data.set(image.data)
-  return PNG.sync.write(png)
-}
+import { collectChanges, compareImages, countByStatus, NOISE_PIXELS, renderSummary, type Manifest } from './visual-compare'
+import { encode, writeReport } from './visual-report'
 
 const readManifest = (dir: string): Manifest => {
   const file = join(dir, 'manifest.json')
@@ -55,8 +47,6 @@ const main = () => {
     copyFileSync(join(from, file), target)
   }
 
-  // the part of each changed picture the preview shows
-  const boxes = new Map<string, Box>()
   const result = collectChanges(readManifest(baseDir), readManifest(headDir), (file) => {
     const before = readFileSync(join(baseDir, file))
     const after = readFileSync(join(headDir, file))
@@ -67,7 +57,6 @@ const main = () => {
     const { pixels, diff } = compareImages(base, head)
     if (pixels <= NOISE_PIXELS) return null
     write('diff', file, encode(diff))
-    boxes.set(file, cropToChanges(diff))
     const resized = base.width !== head.width || base.height !== head.height ? `${base.width}×${base.height} → ${head.width}×${head.height}` : undefined
     return { pixels, ratio: pixels / (diff.width * diff.height), ...(resized ? { resized } : {}) }
   })
@@ -76,15 +65,7 @@ const main = () => {
     if (change.status !== 'added') copy(baseDir, 'base', change.file)
     if (change.status !== 'removed') copy(headDir, 'head', change.file)
   }
-  writeFileSync(join(reportDir, 'index.html'), renderReport(result))
-  const top = { x: 0, y: 0, width: 800, height: 600 }
-  const preview = renderPreview(result, sortChanges(result.changes).slice(0, PREVIEW_LIMIT), (folder, file) => {
-    const part = crop(PNG.sync.read(readFileSync(join(reportDir, folder, file))), boxes.get(file) ?? top)
-    return part && `data:image/png;base64,${encode(part).toString('base64')}`
-  })
-  writeFileSync(`${reportDir}-preview.html`, preview)
-  writeFileSync(join(reportDir, 'summary.md'), renderSummary(result))
-  writeFileSync(join(reportDir, 'result.json'), JSON.stringify({ compared: result.compared, ...countByStatus(result.changes), changes: result.changes }, null, 2) + '\n')
+  writeReport(reportDir, result)
 
   process.stdout.write(renderSummary(result, Infinity))
   const counts = countByStatus(result.changes)

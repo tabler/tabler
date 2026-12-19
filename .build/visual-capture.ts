@@ -12,6 +12,7 @@
 //
 // Run: pnpm run visual:capture preview/dist .cache/visual/head
 //      pnpm run visual:capture preview/dist .cache/visual/head --only=buttons,cards
+//      pnpm run visual:capture preview/dist .cache/visual/head --variant=mobile
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -137,8 +138,10 @@ const main = async () => {
     .find((a) => a.startsWith('--only='))
     ?.slice('--only='.length)
     .split(',')
-  if (!distArg || !outArg) {
-    console.error('Usage: tsx .build/visual-capture.ts <dist-dir> <out-dir> [--only=page,page]')
+  const variantArg = args.find((a) => a.startsWith('--variant='))?.slice('--variant='.length)
+  const variants = VARIANTS.filter(({ name }) => !variantArg || name === variantArg)
+  if (!distArg || !outArg || variants.length === 0) {
+    console.error(`Usage: tsx .build/visual-capture.ts <dist-dir> <out-dir> [--only=page,page] [--variant=${VARIANTS.map(({ name }) => name).join('|')}]`)
     process.exit(2)
   }
   const dist = resolve(distArg)
@@ -147,11 +150,11 @@ const main = async () => {
 
   const { server, base } = await serve(dist)
   const paths = (await sitemapPaths(base, dist)).sort().filter((path) => !only || only.includes(pictureName(path)))
-  const jobs: Job[] = paths.flatMap((path) => VARIANTS.map((variant) => ({ path, variant })))
+  const jobs: Job[] = paths.flatMap((path) => variants.map((variant) => ({ path, variant })))
 
   const browser = await chromium.launch()
   const contexts = new Map<string, BrowserContext>()
-  for (const variant of VARIANTS) {
+  for (const variant of variants) {
     const context = await browser.newContext({
       viewport: { width: variant.width, height: variant.height },
       colorScheme: variant.colorScheme,

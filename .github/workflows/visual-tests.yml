@@ -26,7 +26,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  visual-tests:
+  # One job per variant, so the slowest part of the work runs side by side.
+  # Each job builds both sites itself: a build takes less than a minute, about
+  # as long as handing it over from another job.
+  pictures:
+    name: Pictures (${{ matrix.variant }})
+    strategy:
+      matrix:
+        variant: [desktop, desktop-dark, mobile]
     if: contains(github.event.pull_request.labels.*.name, 'visual tests') && (github.event.action != 'labeled' || github.event.label.name == 'visual tests')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -48,7 +55,7 @@ jobs:
         run: pnpm exec turbo build --filter=@tabler/preview
 
       - name: Take the pictures of the pull request
-        run: pnpm run visual:capture preview/dist .cache/visual/head
+        run: pnpm run visual:capture preview/dist .cache/visual/head --variant=${{ matrix.variant }}
 
       - name: Read the base commit
         id: base
@@ -62,7 +69,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .cache/visual/base
-          key: ${{ runner.os }}-visual-base-${{ steps.base.outputs.sha }}-${{ hashFiles('.build/visual-capture.ts', '.build/visual-compare.ts', '.build/static-server.ts', 'pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-visual-base-${{ matrix.variant }}-${{ steps.base.outputs.sha }}-${{ hashFiles('.build/visual-capture.ts', '.build/visual-compare.ts', '.build/static-server.ts', 'pnpm-lock.yaml') }}
 
       - name: Build the preview of the base
         if: steps.base-pictures.outputs.cache-hit != 'true'
@@ -74,11 +81,40 @@ jobs:
 
       - name: Take the pictures of the base
         if: steps.base-pictures.outputs.cache-hit != 'true'
-        run: pnpm run visual:capture "$RUNNER_TEMP/base/preview/dist" .cache/visual/base
+        run: pnpm run visual:capture "$RUNNER_TEMP/base/preview/dist" .cache/visual/base --variant=${{ matrix.variant }}
 
       - name: Compare the pictures
+        run: pnpm run --silent visual:diff .cache/visual/base .cache/visual/head .cache/visual/part
+
+      # Only for the next job, which joins the parts into one report.
+      - name: Upload the part of the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-part-${{ matrix.variant }}
+          path: .cache/visual/part
+          retention-days: 1
+
+  report:
+    name: Report
+    needs: pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
+
+      - name: Download the parts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: visual-part-*
+          path: .cache/visual/parts
+
+      - name: Join the parts
         run: |
-          pnpm run --silent visual:diff .cache/visual/base .cache/visual/head .cache/visual/visual-report > /dev/null
+          pnpm exec tsx .build/visual-merge.ts .cache/visual/parts .cache/visual/visual-report
           cat .cache/visual/visual-report/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       # One HTML file with the biggest changes, uploaded as it is so it opens
