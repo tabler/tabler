@@ -30,20 +30,30 @@
   vertical-align: middle;
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start img-label-css-vars
+$img-label-tokens: () !default;
+$img-label-tokens: defaults(
+  (
+    --img-label-offset: $img-label-offset,
+    --img-label-padding-y: $img-label-padding-y,
+    --img-label-padding-x: $img-label-padding-x,
+    --img-label-gap: $img-label-gap,
+    --img-label-font-size: $img-label-font-size,
+    --img-label-font-weight: $img-label-font-weight,
+    --img-label-color: $img-label-color,
+    --img-label-bg: $img-label-bg,
+    --img-label-border-radius: $img-label-border-radius,
+    --img-label-backdrop-filter: $img-label-backdrop-filter,
+    --img-label-icon-size: $img-label-icon-size,
+  ),
+  $img-label-tokens
+);
+// scss-docs-end img-label-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .img-label {
-  // scss-docs-start img-label-css-vars
-  --img-label-offset: #{$img-label-offset};
-  --img-label-padding-y: #{$img-label-padding-y};
-  --img-label-padding-x: #{$img-label-padding-x};
-  --img-label-gap: #{$img-label-gap};
-  --img-label-font-size: #{$img-label-font-size};
-  --img-label-font-weight: #{$img-label-font-weight};
-  --img-label-color: #{$img-label-color};
-  --img-label-bg: #{$img-label-bg};
-  --img-label-border-radius: #{$img-label-border-radius};
-  --img-label-backdrop-filter: #{$img-label-backdrop-filter};
-  --img-label-icon-size: #{$img-label-icon-size};
-  // scss-docs-end img-label-css-vars
+  @include tokens($img-label-tokens);
   position: absolute;
   inset-block-end: var(--img-label-offset);
   inset-inline-end: var(--img-label-offset);

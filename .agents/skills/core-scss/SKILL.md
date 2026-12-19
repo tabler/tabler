@@ -61,8 +61,10 @@ $badge-tokens: defaults(
 - Every themeable value becomes a **custom property on the component's root rule**, seeded from a Sass variable (`$badge-font-size`). Declarations below read `var(--badge-*)`, never the Sass variable directly — that is what lets users retheme without recompiling.
 - The custom properties of the root rule live in **one token map**, `$<component>-tokens`, written out with `tokens()`. `defaults()` merges what a user passes with `@use 'tabler' with ($badge-tokens: (--badge-font-size: 1rem))`; a `null` there removes the property. Small components with one or two custom properties may still declare them inline.
 - **Only the root rule gets a map.** Put it directly above that rule. Modifiers and sub-elements set their custom properties inline.
-- Do not add a custom property that only `bootstrap/` sets, such as `--btn-padding-x`, to the map of the same class in `ui/`: that rule comes later, so it would also beat the size classes from `bootstrap/`.
+- When a component has rules in both `bootstrap/` and `ui/` (or `layout/`), keep one map with all custom properties above the rule in `bootstrap/`, as in `bootstrap/_modal.scss`. The size and color classes come after it and still win.
+- Do not set a custom property again on the same class in `ui/`: that rule comes later, so it would also beat the modifiers from `bootstrap/`, such as `.btn-link` and `.btn-sm`.
 - Keep a map value bare (`$badge-font-size`). Wrap it in `#{…}` only for a function call that needs it (`#{color-transparent(…)}`). One entry per line, because `docs/lib/scss-docs.ts` reads the map line by line for the docs.
+- A font size that went through `@include rfs($size, --x-font-size)` becomes `--x-font-size: #{rfs-token($size)}`: a map holds values, not media queries.
 - When a modifier in the same file sets one of the keys, `custom-property-no-missing-var-function` reports the key. Wrap the map in a `stylelint-disable` / `stylelint-enable` pair, as in `ui/_badges.scss`.
 - Moving existing custom properties into a map must not change the compiled CSS. Keep their order, build before and after and compare `dist/css`. Add the map to the list in `tests/token-maps.test.mjs` and in `docs/content/ui/getting-started/customize.mdx`.
 - A value with no reason to be overridden can be a literal (`--badge-line-height: 1`).

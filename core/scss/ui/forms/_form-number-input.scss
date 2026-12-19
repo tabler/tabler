@@ -4,15 +4,25 @@ Number input (a field with a decrease and an increase button)
 @use 'sass:map';
 @use '../../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start number-input-css-vars
+$number-input-tokens: () !default;
+$number-input-tokens: defaults(
+  (
+    --number-input-input-width: $number-input-input-width,
+    --number-input-bg: $number-input-bg,
+    --number-input-border-color: $number-input-border-color,
+    --number-input-border-radius: $number-input-border-radius,
+  ),
+  $number-input-tokens
+);
+// scss-docs-end number-input-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 // One bordered box, like a `.form-control`: the field in the middle and the
 // two buttons inside it have no border of their own.
 .number-input {
-  // scss-docs-start number-input-css-vars
-  --number-input-input-width: #{$number-input-input-width};
-  --number-input-bg: #{$number-input-bg};
-  --number-input-border-color: #{$number-input-border-color};
-  --number-input-border-radius: #{$number-input-border-radius};
-  // scss-docs-end number-input-css-vars
+  @include tokens($number-input-tokens);
   position: relative;
   display: inline-flex;
   align-items: stretch;

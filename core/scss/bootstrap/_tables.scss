@@ -6,33 +6,43 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start table-css-vars
+$table-tokens: () !default;
+$table-tokens: defaults(
+  (
+    // Reset needed for nesting tables
+    --table-color-type: initial,
+    --table-bg-type: initial,
+    --table-color-state: initial,
+    --table-bg-state: initial,
+    // End of reset
+    --table-color: $table-color,
+    --table-bg: $table-bg,
+    --table-border-color: $table-border-color,
+    --table-accent-bg: $table-accent-bg,
+    --table-striped-color: $table-striped-color,
+    --table-striped-bg: $table-striped-bg,
+    --table-active-color: $table-active-color,
+    --table-active-bg: $table-active-bg,
+    --table-hover-color: $table-hover-color,
+    --table-hover-bg: $table-hover-bg,
+    --table-cell-padding-x: $table-cell-padding-x,
+    --table-cell-padding-y: $table-cell-padding-y,
+    --table-border-width: $table-border-width,
+    --table-group-separator-color: $table-group-separator-color,
+    --table-th-padding-x: #{var-if-default($table-th-padding-x, $table-cell-padding-x, '--table-cell-padding-x')},
+    --table-th-padding-y: $table-th-padding-y,
+    --table-th-bg: $table-th-bg,
+    --table-th-color: var(--secondary-color),
+  ),
+  $table-tokens
+);
+// scss-docs-end table-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .table {
-  // Reset needed for nesting tables
-  // scss-docs-start table-css-vars
-  --table-color-type: initial;
-  --table-bg-type: initial;
-  --table-color-state: initial;
-  --table-bg-state: initial;
-  // End of reset
-  --table-color: #{$table-color};
-  --table-bg: #{$table-bg};
-  --table-border-color: #{$table-border-color};
-  --table-accent-bg: #{$table-accent-bg};
-  --table-striped-color: #{$table-striped-color};
-  --table-striped-bg: #{$table-striped-bg};
-  --table-active-color: #{$table-active-color};
-  --table-active-bg: #{$table-active-bg};
-  --table-hover-color: #{$table-hover-color};
-  --table-hover-bg: #{$table-hover-bg};
-  --table-cell-padding-x: #{$table-cell-padding-x};
-  --table-cell-padding-y: #{$table-cell-padding-y};
-  --table-border-width: #{$table-border-width};
-  --table-group-separator-color: #{$table-group-separator-color};
-  --table-th-padding-x: #{var-if-default($table-th-padding-x, $table-cell-padding-x, '--table-cell-padding-x')};
-  --table-th-padding-y: #{$table-th-padding-y};
-  --table-th-bg: #{$table-th-bg};
-  --table-th-color: var(--secondary-color);
-  // scss-docs-end table-css-vars
+  @include tokens($table-tokens);
 
   width: 100%;
   margin-bottom: $spacer;

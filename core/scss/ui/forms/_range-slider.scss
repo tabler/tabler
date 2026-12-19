@@ -1,22 +1,30 @@
 @use '../../config' as *;
 
+// scss-docs-start range-slider-css-vars
+$range-slider-tokens: () !default;
+$range-slider-tokens: defaults(
+  (
+    --range-slider-thumb-width: $form-range-thumb-width,
+    --range-slider-thumb-bg: $form-range-thumb-bg,
+    --range-slider-tooltip-bg: $range-slider-tooltip-bg,
+    --range-slider-tooltip-color: $range-slider-tooltip-color,
+    --range-slider-tooltip-font-size: $range-slider-tooltip-font-size,
+    --range-slider-tooltip-padding-y: $range-slider-tooltip-padding-y,
+    --range-slider-tooltip-padding-x: $range-slider-tooltip-padding-x,
+    --range-slider-tooltip-border-radius: $range-slider-tooltip-border-radius,
+    --range-slider-tooltip-offset: $range-slider-tooltip-offset,
+    --range-slider-tick-width: $range-slider-tick-width,
+    --range-slider-tick-height: $range-slider-tick-height,
+    --range-slider-tick-color: $range-slider-tick-color,
+    --range-slider-tick-font-size: $range-slider-tick-font-size,
+    --range-slider-tick-label-color: $range-slider-tick-label-color,
+  ),
+  $range-slider-tokens
+);
+// scss-docs-end range-slider-css-vars
+
 .range-slider {
-  // scss-docs-start range-slider-css-vars
-  --range-slider-thumb-width: #{$form-range-thumb-width};
-  --range-slider-thumb-bg: #{$form-range-thumb-bg};
-  --range-slider-tooltip-bg: #{$range-slider-tooltip-bg};
-  --range-slider-tooltip-color: #{$range-slider-tooltip-color};
-  --range-slider-tooltip-font-size: #{$range-slider-tooltip-font-size};
-  --range-slider-tooltip-padding-y: #{$range-slider-tooltip-padding-y};
-  --range-slider-tooltip-padding-x: #{$range-slider-tooltip-padding-x};
-  --range-slider-tooltip-border-radius: #{$range-slider-tooltip-border-radius};
-  --range-slider-tooltip-offset: #{$range-slider-tooltip-offset};
-  --range-slider-tick-width: #{$range-slider-tick-width};
-  --range-slider-tick-height: #{$range-slider-tick-height};
-  --range-slider-tick-color: #{$range-slider-tick-color};
-  --range-slider-tick-font-size: #{$range-slider-tick-font-size};
-  --range-slider-tick-label-color: #{$range-slider-tick-label-color};
-  // scss-docs-end range-slider-css-vars
+  @include tokens($range-slider-tokens);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
