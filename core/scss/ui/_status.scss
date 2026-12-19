@@ -41,18 +41,28 @@
   }
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start status-css-vars
+$status-tokens: () !default;
+$status-tokens: defaults(
+  (
+    --status-height: $status-height,
+    --status-color: $text-secondary,
+    --status-text-color: var(--status-color),
+    --status-padding-y: $status-padding-y,
+    --status-padding-x: $status-padding-x,
+    --status-gap: $status-gap,
+  ),
+  $status-tokens
+);
+// scss-docs-end status-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 //
 // Status
 //
 .status {
-  // scss-docs-start status-css-vars
-  --status-height: #{$status-height};
-  --status-color: #{$text-secondary};
-  --status-text-color: var(--status-color);
-  --status-padding-y: #{$status-padding-y};
-  --status-padding-x: #{$status-padding-x};
-  --status-gap: #{$status-gap};
-  // scss-docs-end status-css-vars
+  @include tokens($status-tokens);
 
   display: inline-flex;
   gap: var(--status-gap);
