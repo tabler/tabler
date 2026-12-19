@@ -1,5 +1,11 @@
 # @tabler/docs
 
+## 1.8.5
+
+### Patch Changes
+
+- ddc3eec: Added an MCP Server Card to the docs and listed the Tabler MCP server in `ai-catalog.json`.
+
 ## 1.8.4
 
 ### Patch Changes
