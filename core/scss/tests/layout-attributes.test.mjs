@@ -43,7 +43,9 @@ describe('navbar position', () => {
   })
 
   it('drops the sidebar offset from the page with no sidebar on it, including the two-row navbar menu row', () => {
-    expect(flat).toMatch(/html:not\(\[data-bs-navbar-position=vertical\]\):not\(\[data-bs-navbar-position=combined\]\) \.page:has\(> \[class\*=navbar-expand\]:not\(\.navbar-vertical\)\) > \.navbar,[^{]*> \.page-wrapper,[^{]*> \[class\*=navbar-expand\]:not\(\.navbar-vertical\) \{ --tblr-sidebar-width: 0px; --tblr-sidebar-gap: var\(--tblr-navbar-margin, 0px\); \}/)
+    expect(flat).toMatch(
+      /html:not\(\[data-bs-navbar-position=vertical\]\):not\(\[data-bs-navbar-position=combined\]\) \.page:has\(> \[class\*=navbar-expand\]:not\(\.navbar-vertical\)\) > \.navbar,[^{]*> \.page-wrapper,[^{]*> \[class\*=navbar-expand\]:not\(\.navbar-vertical\) \{ --tblr-sidebar-width: 0px; --tblr-sidebar-gap: var\(--tblr-navbar-margin, 0px\); \}/,
+    )
   })
 
   it('hides the horizontal navbar in the vertical position', () => {
@@ -59,7 +61,9 @@ describe('navbar position', () => {
   })
 
   it('gives the folded class route its own --sidebar-width copy on the menu row too', () => {
-    expect(flat).toContain('.navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .page, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .page-wrapper, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .navbar, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ [class*=navbar-expand]:not(.navbar-vertical) { --tblr-sidebar-width: var(--tblr-sidebar-folded-width); }')
+    expect(flat).toContain(
+      '.navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .page, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .page-wrapper, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .navbar, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ [class*=navbar-expand]:not(.navbar-vertical) { --tblr-sidebar-width: var(--tblr-sidebar-folded-width); }',
+    )
   })
 })
 

@@ -12,8 +12,10 @@ $text-opacity-reset: ();
   $text-opacity-reset: list.append($text-opacity-reset, '.text-#{$color}', comma);
 }
 
-#{$text-opacity-reset} {
-  --text-opacity: 1;
-}
+@layer utilities {
+  #{$text-opacity-reset} {
+    --text-opacity: 1;
+  }
 
-@include utilities-api($utilities);
+  @include utilities-api($utilities);
+}

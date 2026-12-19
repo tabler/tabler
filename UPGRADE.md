@@ -33,6 +33,31 @@ changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 + <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-top-margin="96px">
 ```
 
+### Cascade layers
+
+Every rule of `tabler.css` now sits in a cascade layer. The order is declared once, at the top of the file:
+
+```css
+@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;
+```
+
+Utility classes no longer carry `!important`. They win because `utilities` is the last layer.
+
+| Changed | What to do |
+| --- | --- |
+| Your CSS outside a layer wins over every Tabler rule, also over utilities | Check rules that share a property with a utility on the same element, for example `.my-box { display: flex }` next to `.d-none`. Before, the utility won. Now your rule wins. |
+| Your CSS inside a layer declared before Tabler's, or a reset loaded in a layer | Declare your layer after `tabler.css`, or use the empty `custom` layer. It sits between `components` and `helpers`. |
+| Your `!important` against a Tabler `!important` | A layered `!important` beats one outside a layer. Tabler keeps only a few, for example in print and forced-colors rules. Remove yours and use a plain rule. |
+| `$enable-important-utilities` | Removed. Delete the variable from your Sass config. |
+| A third-party stylesheet loaded without a layer | It now wins over Tabler's components and utilities. Import it into a layer before `reboot`, for example `@import url('lib.css') layer(vendor);` with `@layer vendor` declared first. |
+
+```diff
+- .my-toolbar .btn { margin: 0 !important; }
++ .my-toolbar .btn { margin: 0; }
+```
+
+The design tokens on `:root`, the dark mode switches and `tabler-vendors.css` stay outside the layers.
+
 ## Upgrading to Tabler 1.5
 
 The 1.4 to 1.5 upgrade guide lives in the documentation: [Upgrade to 1.5](https://docs.tabler.io/ui/getting-started/upgrade/).

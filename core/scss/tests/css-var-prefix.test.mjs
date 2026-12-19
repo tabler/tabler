@@ -47,8 +47,7 @@ describe('css custom-property prefixing', () => {
     const all = [...new Set(perEntry.flat())]
 
     for (const pattern of cssVarIgnore) {
-      const matches =
-        pattern instanceof RegExp ? all.some((name) => pattern.test(name)) : all.includes(pattern)
+      const matches = pattern instanceof RegExp ? all.some((name) => pattern.test(name)) : all.includes(pattern)
       expect(matches, `unused cssVarIgnore entry: ${pattern}`).toBe(true)
     }
   })

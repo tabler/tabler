@@ -2,8 +2,17 @@
 // (core/js/src/range-slider.ts). These styles stay for existing pages until 2.0.
 @use '../config' as *;
 
+// Vendor overrides stay unlayered, because the stylesheet of the library is
+// unlayered and may load before this file. The thumb color is a default of
+// Tabler, not something noUiSlider sets, so it sits in `components`. An
+// unlayered rule here would beat the `.text-*` utility that colors a slider.
+@layer components {
+  .noUi-target {
+    color: $form-range-thumb-bg;
+  }
+}
+
 .noUi-target {
-  color: $form-range-thumb-bg;
   background: none;
   border: 0;
   box-shadow: none;

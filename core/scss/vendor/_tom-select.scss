@@ -54,6 +54,14 @@
     &,
     &:not(.single) {
       background-image: var(--form-select-bg-img), var(--form-select-bg-icon, none);
+
+      // The preset also places the icons. The rule of `.form-select` is in a
+      // layer, so it no longer wins over the preset; the position is repeated here.
+
+      /* rtl:ignore */
+      background-position:
+        var(--control-select-bg-position),
+        dir-end(var(--control-select-indicator-padding)) center;
     }
   }
 

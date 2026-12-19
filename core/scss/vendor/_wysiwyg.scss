@@ -33,6 +33,12 @@
   }
 }
 
+// The editor skin sets `cursor: inherit` on everything inside `.tox`. It is not
+// in a layer, so it beats the pointer that the reboot gives to buttons.
+.tox .tox-tbtn:not(.tox-tbtn--disabled) {
+  cursor: pointer;
+}
+
 .tox-edit-area {
   &::before {
     border: none !important;

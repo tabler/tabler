@@ -14,10 +14,7 @@ postcss.parse(css).walkAtRules('media', (atRule) => {
   }
 })
 
-const printValues = (selector, prop) =>
-  printRules
-    .filter((rule) => rule.selectors.includes(selector))
-    .flatMap((rule) => rule.nodes.filter((node) => node.type === 'decl' && node.prop === prop).map((node) => node.value))
+const printValues = (selector, prop) => printRules.filter((rule) => rule.selectors.includes(selector)).flatMap((rule) => rule.nodes.filter((node) => node.type === 'decl' && node.prop === prop).map((node) => node.value))
 
 describe('card print styles', () => {
   // A card taller than a page cannot avoid a break: browsers move it to the

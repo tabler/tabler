@@ -6,6 +6,7 @@
 @use '../config' as *;
 @use '../deprecated-props' as *;
 
+// The tokens stay unlayered, like every other token.
 :root,
 :host {
   @include color-props($social-colors);
@@ -13,26 +14,32 @@
 
 @include deprecated-color-props($social-colors);
 
-@include button-color-variants(map.keys($social-colors));
+@layer components {
+  @include button-color-variants(map.keys($social-colors));
 
-@each $color, $value in $social-colors {
-  .bg-#{'' + $color} {
-    background-color: color-transparent(var(--#{$color}), calc(var(--bg-opacity, 1) * 100%)) !important;
+  @each $color, $value in $social-colors {
+    .legend-#{$color} {
+      --legend-color: var(--#{$color});
+    }
+
+    .status-#{$color} {
+      --status-color: var(--#{$color});
+
+      @if $enable-deprecated {
+        --status-color-rgb: var(--#{$color}-rgb);
+      }
+    }
   }
+}
 
-  .text-#{'' + $color}-fg {
-    color: var(--#{$color}-fg) !important;
-  }
+@layer utilities {
+  @each $color, $value in $social-colors {
+    .bg-#{'' + $color} {
+      background-color: color-transparent(var(--#{$color}), calc(var(--bg-opacity, 1) * 100%));
+    }
 
-  .legend-#{$color} {
-    --legend-color: var(--#{$color});
-  }
-
-  .status-#{$color} {
-    --status-color: var(--#{$color});
-
-    @if $enable-deprecated {
-      --status-color-rgb: var(--#{$color}-rgb);
+    .text-#{'' + $color}-fg {
+      color: var(--#{$color}-fg);
     }
   }
 }
