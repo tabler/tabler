@@ -79,7 +79,7 @@
   max-height: 100%;
   overflow: hidden;
   pointer-events: none;
-  border-start-end-radius: $border-radius;
+  border-start-end-radius: var(--card-border-radius, #{$card-border-radius});
   opacity: var(--card-stamp-opacity);
 }
 
@@ -207,7 +207,7 @@
 
   &:first-child,
   &:first-child::before {
-    @include border-radius($border-radius $border-radius 0 0);
+    @include border-radius(var(--card-border-radius, #{$card-border-radius}) var(--card-border-radius, #{$card-border-radius}) 0 0);
   }
 }
 
