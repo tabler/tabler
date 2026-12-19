@@ -7,28 +7,41 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start list-group-css-vars
+$list-group-tokens: () !default;
+$list-group-tokens: defaults(
+  (
+    --list-group-color: $list-group-color,
+    --list-group-bg: $list-group-bg,
+    --list-group-border-color: $list-group-border-color,
+    --list-group-border-width: $list-group-border-width,
+    --list-group-border-radius: $list-group-border-radius,
+    --list-group-item-padding-x: $list-group-item-padding-x,
+    --list-group-item-padding-y: $list-group-item-padding-y,
+    --list-group-action-color: $list-group-action-color,
+    --list-group-action-hover-color: $list-group-action-hover-color,
+    --list-group-action-hover-bg: $list-group-hover-bg,
+    --list-group-action-active-color: $list-group-action-active-color,
+    --list-group-action-active-bg: $list-group-action-active-bg,
+    --list-group-disabled-color: $list-group-disabled-color,
+    --list-group-disabled-bg: $list-group-disabled-bg,
+    --list-group-active-color: $list-group-active-color,
+    --list-group-active-bg: $list-group-active-bg,
+    --list-group-active-border-color: $list-group-active-border-color,
+    --list-group-header-color: $list-group-header-color,
+    --list-group-header-bg: $list-group-header-bg,
+    --list-group-header-padding-y: $list-group-header-padding-y,
+    --list-group-item-gap: $list-group-item-gap,
+    --list-group-nested-indent: $list-group-nested-indent,
+  ),
+  $list-group-tokens
+);
+// scss-docs-end list-group-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .list-group {
-  // scss-docs-start list-group-css-vars
-  --list-group-color: #{$list-group-color};
-  --list-group-bg: #{$list-group-bg};
-  --list-group-border-color: #{$list-group-border-color};
-  --list-group-border-width: #{$list-group-border-width};
-  --list-group-border-radius: #{$list-group-border-radius};
-  --list-group-item-padding-x: #{$list-group-item-padding-x};
-  --list-group-item-padding-y: #{$list-group-item-padding-y};
-  --list-group-action-color: #{$list-group-action-color};
-  --list-group-action-hover-color: #{$list-group-action-hover-color};
-  --list-group-action-hover-bg: #{$list-group-hover-bg};
-  --list-group-action-active-color: #{$list-group-action-active-color};
-  --list-group-action-active-bg: #{$list-group-action-active-bg};
-  --list-group-disabled-color: #{$list-group-disabled-color};
-  --list-group-disabled-bg: #{$list-group-disabled-bg};
-  --list-group-active-color: #{$list-group-active-color};
-  --list-group-active-bg: #{$list-group-active-bg};
-  --list-group-active-border-color: #{$list-group-active-border-color};
-  --list-group-header-color: #{$list-group-header-color};
-  --list-group-header-bg: #{$list-group-header-bg};
-  // scss-docs-end list-group-css-vars
+  @include tokens($list-group-tokens);
 
   display: flex;
   flex-direction: column;
