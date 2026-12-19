@@ -100,6 +100,7 @@ const SCENARIOS: Record<string, Scenario> = {
   },
   'toast': { markup: '<div class="toast"></div>', element: '.toast', exercise: call('show') },
   'toggler': { markup: '<div data-bs-toggle="toggler" data-bs-value="bg-warning" data-bs-attribute="class"></div>', element: 'div', exercise: call('toggle') },
+  'tree': { markup: '<ul class="tree" data-bs-toggle="tree"><li><label><input type="checkbox"></label></li></ul>', element: '.tree' },
   'tooltip': { markup: '<a href="#" title="Title">Trigger</a>', element: 'a', exercise: call('show') },
 }
 

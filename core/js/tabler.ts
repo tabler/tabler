@@ -27,6 +27,7 @@ import './src/number-input'
 import './src/range-slider'
 import './src/rating'
 import './src/select-all'
+import './src/tree'
 
 // Re-export everything from bootstrap.ts (single source of truth)
 export * from './src/bootstrap'
@@ -57,6 +58,7 @@ export { default as SelectAll } from './src/select-all'
 export { default as Strength } from './src/strength'
 export { default as SwitchIcon } from './src/switch-icon'
 export { default as TimeAgo } from './src/time-ago'
+export { default as Tree } from './src/tree'
 
 // Config types of Tabler's own components
 export type { ClipboardConfig, ClipboardConfigInput } from './src/clipboard'
@@ -73,6 +75,7 @@ export type { PhoneInputConfig, PhoneInputConfigInput } from './src/phone-input'
 export type { SelectAllConfig, SelectAllConfigInput } from './src/select-all'
 export type { SparklineConfig, SparklineConfigInput } from './src/sparkline'
 export type { StrengthConfig, StrengthConfigInput } from './src/strength'
+export type { TreeConfig, TreeConfigInput } from './src/tree'
 
 // deprecated(2.0): the `tabler` namespace with `getColor()`, `hexToRgba()` and `prefix`
 export * as tabler from './src/deprecated'
