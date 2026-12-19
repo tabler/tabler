@@ -1,11 +1,21 @@
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start trending-css-vars
+$trending-tokens: () !default;
+$trending-tokens: defaults(
+  (
+    --trending-color: $trending-color,
+    --trending-gap: $trending-gap,
+    --trending-icon-size: $trending-icon-size,
+  ),
+  $trending-tokens
+);
+// scss-docs-end trending-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .trending {
-  // scss-docs-start trending-css-vars
-  --trending-color: #{$trending-color};
-  --trending-gap: #{$trending-gap};
-  --trending-icon-size: #{$trending-icon-size};
-  // scss-docs-end trending-css-vars
+  @include tokens($trending-tokens);
   display: inline-flex;
   gap: var(--trending-gap);
   align-items: center;

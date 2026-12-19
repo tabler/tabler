@@ -37,10 +37,20 @@ The module graph uses `@use` / `@forward`: a partial starts with `@use '../confi
 ```scss
 @use '../config' as *;
 
+// scss-docs-start badge-css-vars
+$badge-tokens: () !default;
+$badge-tokens: defaults(
+  (
+    --badge-padding-x: $badge-padding-x,
+    --badge-font-size: $badge-font-size,
+    --badge-line-height: 1,
+  ),
+  $badge-tokens
+);
+// scss-docs-end badge-css-vars
+
 .badge {
-  --badge-padding-x: #{$badge-padding-x};
-  --badge-font-size: #{$badge-font-size};
-  --badge-line-height: 1;
+  @include tokens($badge-tokens);
   display: inline-flex;
   padding: var(--badge-padding-y) var(--badge-padding-x);
   font-size: var(--badge-font-size);
@@ -48,7 +58,15 @@ The module graph uses `@use` / `@forward`: a partial starts with `@use '../confi
 }
 ```
 
-- Every themeable value becomes a **custom property declared at the top of the component's root rule**, seeded from a Sass variable (`#{$badge-font-size}`). Declarations below read `var(--badge-*)`, never the Sass variable directly — that is what lets users retheme without recompiling.
+- Every themeable value becomes a **custom property on the component's root rule**, seeded from a Sass variable (`$badge-font-size`). Declarations below read `var(--badge-*)`, never the Sass variable directly — that is what lets users retheme without recompiling.
+- The custom properties of the root rule live in **one token map**, `$<component>-tokens`, written out with `tokens()`. `defaults()` merges what a user passes with `@use 'tabler' with ($badge-tokens: (--badge-font-size: 1rem))`; a `null` there removes the property. Small components with one or two custom properties may still declare them inline.
+- **Only the root rule gets a map.** Put it directly above that rule. Modifiers and sub-elements set their custom properties inline.
+- When a component has rules in both `bootstrap/` and `ui/` (or `layout/`), keep one map with all custom properties above the rule in `bootstrap/`, as in `bootstrap/_modal.scss`. The size and color classes come after it and still win.
+- Do not set a custom property again on the same class in `ui/`: that rule comes later, so it would also beat the modifiers from `bootstrap/`, such as `.btn-link` and `.btn-sm`.
+- Keep a map value bare (`$badge-font-size`). Wrap it in `#{…}` only for a function call that needs it (`#{color-transparent(…)}`). One entry per line, because `docs/lib/scss-docs.ts` reads the map line by line for the docs.
+- A font size that went through `@include rfs($size, --x-font-size)` becomes `--x-font-size: #{rfs-token($size)}`: a map holds values, not media queries.
+- When a modifier in the same file sets one of the keys, `custom-property-no-missing-var-function` reports the key. Wrap the map in a `stylelint-disable` / `stylelint-enable` pair, as in `ui/_badges.scss`.
+- Moving existing custom properties into a map must not change the compiled CSS. Keep their order, build before and after and compare `dist/css`. Add the map to the list in `tests/token-maps.test.mjs` and in `docs/content/ui/getting-started/customize.mdx`.
 - A value with no reason to be overridden can be a literal (`--badge-line-height: 1`).
 - Modifiers set custom properties rather than redeclaring properties: `.badge-sm { --badge-font-size: … }`.
 - Sass variables go to `_variables.scss` with `!default`, dark-mode counterparts to `_variables-dark.scss`.
@@ -140,7 +158,7 @@ pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tab
 ## 10. Checklist
 
 - [ ] Partial in the right directory and `@forward`ed from `_core.scss` or its bundle
-- [ ] Themeable values as custom properties at the top of the root rule, seeded from `!default` Sass variables
+- [ ] Themeable values as custom properties in the component's token map, seeded from `!default` Sass variables
 - [ ] Custom properties written bare; new foreign names added to `cssVarIgnore`
 - [ ] Dark mode via `light-dark()` or all three dark selectors, behind `$enable-dark-mode`
 - [ ] Selectors on user-written `data-bs-*` attributes also match `data-tblr-*`

@@ -207,4 +207,34 @@ export default {
 }
 ```
 
+### Component tokens
+
+Many components keep their CSS variables in a Sass map, named after the component: `$card-tokens`, `$btn-tokens`, `$alert-tokens`. Use the map to change a variable, add your own or remove one:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $card-tokens: (
+    --card-border-radius: 1rem,
+    --card-accent: #f11d46,
+    --card-box-shadow: null
+  )
+);
+```
+
+- Write the keys without the `tblr-` prefix. The PostCSS step adds it.
+- Keys you leave out keep their default value.
+- `null` removes the variable from the component.
+
+The map sets the variables on the main class of the component, such as `.card`. Sizes and colors, such as `.card-sm`, still set their own values.
+
+These maps are available:
+
+Group|Maps
+---|---
+Components|`$accordion-tokens`, `$alert-tokens`, `$avatar-tokens`, `$badge-tokens`, `$banner-tokens`, `$breadcrumb-tokens`, `$btn-tokens`, `$btn-close-tokens`, `$btn-group-tokens`, `$calendar-tokens`, `$callout-tokens`, `$card-tokens`, `$carousel-indicators-tokens`, `$chat-tokens`, `$code-block-tokens`, `$datagrid-tokens`, `$dropdown-tokens`, `$empty-tokens`, `$file-icon-tokens`, `$hover-gallery-tokens`, `$img-label-tokens`, `$kbd-tokens`, `$legend-tokens`, `$list-group-tokens`, `$list-icon-tokens`, `$list-marker-tokens`, `$markdown-tokens`, `$mockup-browser-tokens`, `$modal-tokens`, `$modal-backdrop-tokens`, `$nav-tokens`, `$nav-segmented-tokens`, `$navbar-tokens`, `$navbar-nav-tokens`, `$offcanvas-tokens`, `$pagination-tokens`, `$placeholder-tokens`, `$popover-tokens`, `$pricing-tokens`, `$progress-tokens`, `$rating-tokens`, `$ribbon-tokens`, `$shape-tokens`, `$signal-tokens`, `$signature-tokens`, `$sparkline-tokens`, `$spinner-border-tokens`, `$spinner-grow-tokens`, `$stars-tokens`, `$status-tokens`, `$steps-tokens`, `$switch-icon-tokens`, `$table-tokens`, `$tag-tokens`, `$text-shimmer-tokens`, `$timeline-tokens`, `$toast-tokens`, `$tooltip-tokens`, `$tracking-tokens`, `$trending-tokens`, `$vector-map-tokens`
+Forms|`$colorpicker-tokens`, `$colorpicker-panel-tokens`, `$control-tokens`, `$dropzone-tokens`, `$form-check-tokens`, `$form-check-input-tokens`, `$form-floating-tokens`, `$form-imagecheck-tokens`, `$form-select-tokens`, `$form-switch-tokens`, `$input-group-tokens`, `$input-icon-tokens`, `$number-input-tokens`, `$otp-tokens`, `$range-tokens`, `$range-slider-tokens`, `$strength-tokens`
+Other stylesheets|`$flag-tokens` in `tabler-flags`, `$map-marker-tokens` in `tabler-vendors`, `$payment-tokens` in `tabler-payments`
+
+Most maps have the name of the class. `$control-tokens` is the map of text inputs: `.form-control`, `.form-select` and `.form-control-plaintext`. `$range-tokens` belongs to `.form-range`, `$dropdown-tokens` to `.dropdown-menu` and `$pricing-tokens` to `.pricing-card`.
+
 If you don't want a Sass or PostCSS step, use the compiled `dist/css/tabler.min.css` and override the CSS variables as shown in [Custom font sizes](#custom-font-sizes) and [Custom primary color](#custom-primary-color).
