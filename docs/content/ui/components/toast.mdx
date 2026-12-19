@@ -26,9 +26,35 @@ import CodeDocs from '@components/CodeDocs.astro';
 
 ## Default markup
 
-The default toast has a header with the sender and the time, a body with the message, and a close button.
+The default toast has a short message in `.toast-body` and a close button. It hides by itself after 5 seconds.
 
-<Example>
+<Example centered>
+<div class="toast show" role="status" aria-live="polite" aria-atomic="true">
+  <div class="d-flex">
+    <div class="toast-body">Settings saved</div>
+    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+  </div>
+</div>
+</Example>
+
+## Toast with an action
+
+Add one link after the message, for example to undo the last step.
+
+<Example centered>
+<div class="toast show" role="status" aria-live="polite" aria-atomic="true">
+  <div class="d-flex">
+    <div class="toast-body">Invoice archived <a href="#" class="ms-2">Undo</a></div>
+    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+  </div>
+</div>
+</Example>
+
+## Toast with a header
+
+For a message from a person, add a `.toast-header` with the sender and the time. Keep this toast open until the user closes it, with `data-bs-autohide="false"`.
+
+<Example centered>
 <div class="toast show" role="status" aria-live="polite" aria-atomic="true" data-bs-autohide="false" data-bs-toggle="toast">
   <div class="toast-header">
     <span class="avatar avatar-xs me-2" style="background-image: url(/static/avatars/018f.jpg)"></span>
@@ -36,23 +62,7 @@ The default toast has a header with the sender and the time, a body with the mes
     <small>11 mins ago</small>
     <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
   </div>
-  <div class="toast-body">Hello, world! This is a toast message.</div>
-</div>
-</Example>
-
-## Translucent
-
-Toasts are translucent, so the page shows through them. In browsers that support `backdrop-filter`, the content under a toast is blurred.
-
-<Example>
-<div class="toast show" role="status" aria-live="polite" aria-atomic="true" data-bs-autohide="false" data-bs-toggle="toast">
-  <div class="toast-header">
-    <span class="avatar avatar-xs me-2" style="background-image: url(/static/avatars/029m.jpg)"></span>
-    <strong class="me-auto">Mallory Hulme</strong>
-    <small>11 mins ago</small>
-    <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-  </div>
-  <div class="toast-body">Hello, world! This is a toast message.</div>
+  <div class="toast-body">I have sent you the new invoice.</div>
 </div>
 </Example>
 
