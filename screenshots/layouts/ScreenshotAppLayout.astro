@@ -72,14 +72,14 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   layout: 'ScreenshotAppLayout',
   libs: pageLibs,
   cssPlugins,
-  alwaysCssPlugins: Object.keys(theme).length > 0 ? ['themes'] : [],
+  alwaysCssPlugins: Object.keys(theme).length > 0 ? ['fonts', 'themes'] : ['fonts'],
   minified: min !== '',
   url: (path) => `/${path}`,
 })
 ---
 
 <!doctype html>
-<html lang="en" class="web-fonts" {...themeAttributes}>
+<html lang="en" {...themeAttributes}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

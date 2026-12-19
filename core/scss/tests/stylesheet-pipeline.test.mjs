@@ -1,6 +1,7 @@
 // Guards the stylesheet pipeline (.build/stylesheet-pipeline.ts) on short
 // fixtures: each test is a break that once shipped because the stages were only
 // run together by the build, where nothing asserted on their output.
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 
@@ -101,11 +102,21 @@ describe('source maps', () => {
   })
 })
 
-describe('appended css', () => {
-  it('lands after the compiled entry, in every variant', async () => {
-    const append = "@font-face { font-family: 'A'; src: url('../fonts/a.woff2'); }"
-    const { ltr, rtl, min, rtlMin } = await buildStylesheet({ source: '.a { color: red; }', name: 'a' }, { rtl: true, minify: true, append })
-    for (const { css } of [ltr, rtl, min, rtlMin]) expect(css).toMatch(/\.a[\s\S]*@font-face[\s\S]*\.\.\/fonts\/a\.woff2/)
+describe('tabler-fonts.scss', () => {
+  const build = () => buildStylesheet(new URL('../tabler-fonts.scss', import.meta.url).pathname)
+
+  // The font files are in dist/fonts, next to dist/css.
+  it('points every @font-face at a file in core/fonts', async () => {
+    const { ltr } = await build()
+    const files = [...ltr.css.matchAll(/url\(["']?\.\.\/fonts\/([^"')]+)/g)].map(([, file]) => file)
+    expect(files).toHaveLength(8)
+    for (const file of files) expect(existsSync(new URL(`../../fonts/${file}`, import.meta.url)), file).toBe(true)
+  })
+
+  it('puts the fonts first in the font variables', async () => {
+    const { ltr } = await build()
+    expect(ltr.css).toMatch(/--tblr-font-sans-serif: 'Inter Variable', system-ui/)
+    expect(ltr.css).toMatch(/--tblr-font-monospace: 'JetBrains Mono Variable', ui-monospace/)
   })
 })
 
