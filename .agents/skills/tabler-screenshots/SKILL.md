@@ -72,6 +72,9 @@ Four files per page: `<slug>.png`, `<slug>@2x.png`, `<slug>-dark.png`, `<slug>-d
 the @2x picture is rasterized; the 1x one is downscaled from it, which keeps hairlines and text
 crisp.
 
+To show the pictures in a PR, upload them with `gh pr edit <number> --attach <file>` (`tabler-mr-description`,
+section 2).
+
 **The trap:** `capture` runs `turbo build` first, and a build while a dev server is running breaks
 the server's watchers. Stop the dev servers, or iterate with a throwaway Playwright script instead:
 
