@@ -14,7 +14,7 @@ interface Props {
   cssPlugins?: string[]
   /** title shown in the page header; defaults to `title`, pass false for no page header */
   pageHeader?: string | false | undefined
-  /** renders a layout/headers/{file} component instead of the title block */
+  /** renders a layout/headers/{file} component instead of the title block; a page with its own header markup fills the `page-header` slot instead */
   pageHeaderFile?: string | undefined
   /** small text above the page title */
   pretitle?: string | undefined
@@ -90,9 +90,13 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
     <div class:list={['page-wrapper', wrapperFull && 'page-wrapper-full']}>
       <main id="content" class="d-flex flex-column flex-fill">
         <!-- BEGIN PAGE HEADER -->
-        <PageHeader title={headerTitle} pretitle={pretitle} description={description} file={pageHeaderFile}>
-          <slot name="page-header-actions" slot="actions" />
-        </PageHeader>
+        {Astro.slots.has('page-header') ? (
+          <slot name="page-header" />
+        ) : (
+          <PageHeader title={headerTitle} pretitle={pretitle} description={description} file={pageHeaderFile}>
+            <slot name="page-header-actions" slot="actions" />
+          </PageHeader>
+        )}
         <!-- END PAGE HEADER -->
 
         <!-- BEGIN PAGE BODY -->

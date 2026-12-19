@@ -1,0 +1,43 @@
+---
+// Side card of an invoice detail page: the payment facts in a datagrid.
+import Avatar from '@ui/Avatar.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import type { Person } from '@shared/lib/people'
+
+interface Props {
+  /** formatted amount, e.g. "$21,027.60" */
+  amountDue: string
+  /** formatted date, e.g. "Jan 1, 2027" */
+  dueDate: string
+  /** e.g. "Bank transfer"; omitted shows "—" */
+  paymentMethod?: string | undefined
+  /** client contact person */
+  contact?: Person | undefined
+}
+
+const { amountDue, dueDate, paymentMethod, contact } = Astro.props
+---
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="card-title">Summary</h2>
+    <Datagrid as="dl">
+      <DatagridItem title="Amount due" list>{amountDue}</DatagridItem>
+      <DatagridItem title="Due date" list>{dueDate}</DatagridItem>
+      <DatagridItem title="Payment method" list>
+        {paymentMethod ?? <span class="text-secondary">—</span>}
+      </DatagridItem>
+      <DatagridItem title="Client contact" list>
+        {contact ? (
+          <div class="d-flex align-items-center">
+            <Avatar person={contact} size="xs" class="me-2" />
+            <a href={`mailto:${contact.email}`}>{contact.full_name}</a>
+          </div>
+        ) : (
+          <span class="text-secondary">—</span>
+        )}
+      </DatagridItem>
+    </Datagrid>
+  </div>
+</div>
