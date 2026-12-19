@@ -133,6 +133,20 @@ describe('token maps of the components', () => {
     expect(tokens['--card-spacer-y']).toBe('1.25rem')
   })
 
+  it('keeps the size and variant classes of a button stronger than the map', () => {
+    const { css } = compileString("@use 'tabler' with ($btn-tokens: (--btn-padding-x: 9rem, --btn-color: red));", { loadPaths: [scssDir, 'node_modules'] })
+    const result = postcss.parse(css)
+    const order = []
+    result.walkDecls(/^--btn-(padding-x|color)$/, (decl) => {
+      for (const selector of decl.parent.selectors) order.push(`${selector} ${decl.prop}`)
+    })
+    expect(tokensOf(result, '.btn')).toMatchObject({ '--btn-padding-x': '9rem', '--btn-color': 'red' })
+    for (const [modifier, prop] of [['.btn-sm', '--btn-padding-x'], ['.btn-link', '--btn-color']]) {
+      expect(order).toContain(`${modifier} ${prop}`)
+      expect(order.lastIndexOf(`.btn ${prop}`)).toBeLessThan(order.indexOf(`${modifier} ${prop}`))
+    }
+  })
+
   it.each(bundleMaps)('$%s-tokens is written on %s in %s.css', (name, selector, entry) => {
     const { css } = compileString(`@use '${entry}' with ($${name}-tokens: (--probe: 1));`, { loadPaths: [scssDir, 'node_modules'] })
     expect(tokensOf(postcss.parse(css), selector)).toHaveProperty('--probe', '1')
