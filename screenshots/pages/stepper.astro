@@ -1,0 +1,35 @@
+---
+// A sign-up wizard: a horizontal stepper on top of the form card, and a vertical stepper with a
+// description under each step. Two steps are done or current in both, so the colored track ends
+// halfway and the rest of the steps show the inactive color.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Stepper from '@ui/Stepper.astro'
+
+const steps = [
+  { title: 'Create account', description: 'Your name, email and password.' },
+  { title: 'Confirm email', description: 'Open the link we sent you.' },
+  { title: 'Update profile', description: 'Add a photo and a short bio.' },
+  { title: 'Finish', description: 'Invite your team and start.' },
+]
+---
+
+<ScreenshotLayout title="Stepper" columns={2}>
+  <div class="space-y">
+    <Card>
+      <CardBody>
+        <CardTitle>Create your account</CardTitle>
+        <CardSubtitle>Step 2 of 4</CardSubtitle>
+        <Stepper steps={steps.map((step) => step.title)} active={2} horizontal class="w-100" />
+      </CardBody>
+    </Card>
+    <Card>
+      <CardBody>
+        <Stepper steps={steps} active={2} style="--tblr-stepper-align-items: start;" />
+      </CardBody>
+    </Card>
+  </div>
+</ScreenshotLayout>

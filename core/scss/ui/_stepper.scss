@@ -1,0 +1,142 @@
+@use 'sass:map';
+@use '../config' as *;
+
+@mixin stepper-horizontal() {
+  display: inline-grid;
+  grid-auto-rows: auto;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+
+  .stepper-item {
+    grid-template-rows: var(--stepper-size) auto;
+    grid-template-columns: auto;
+    align-items: start;
+    justify-items: center;
+    text-align: center;
+
+    &::after {
+      inset-block: calc(var(--stepper-size) * 0.5 - var(--stepper-track-size) * 0.5) auto;
+      inset-inline-start: 50%;
+      width: calc(100% + var(--stepper-gap));
+      height: var(--stepper-track-size);
+    }
+  }
+}
+
+.stepper {
+  // scss-docs-start stepper-css-vars
+  --stepper-size: #{$stepper-size};
+  --stepper-gap: #{$stepper-gap};
+  --stepper-font-size: #{$stepper-font-size};
+  --stepper-font-weight: #{$stepper-font-weight};
+  --stepper-text-gap: #{$stepper-text-gap};
+  --stepper-track-size: #{$stepper-track-size};
+  --stepper-bg: #{$stepper-bg};
+  --stepper-color: #{$stepper-color};
+  --stepper-active-color: #{$stepper-active-color};
+  --stepper-active-bg: #{$stepper-active-bg};
+  // scss-docs-end stepper-css-vars
+  display: grid;
+  grid-auto-rows: 1fr;
+  grid-auto-flow: row;
+  gap: var(--stepper-gap);
+  padding-inline-start: 0;
+  margin-bottom: 0;
+  list-style-type: '';
+  counter-reset: stepper;
+}
+
+.stepper-item {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto;
+  grid-template-columns: var(--stepper-size) auto;
+  gap: var(--stepper-text-gap);
+  align-items: var(--stepper-align-items, center);
+  color: inherit;
+  text-decoration: none;
+
+  &::before {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--stepper-size);
+    height: var(--stepper-size);
+    font-size: var(--stepper-font-size);
+    font-weight: var(--stepper-font-weight);
+    line-height: 1;
+    color: var(--stepper-color);
+    text-align: center;
+    content: counter(stepper);
+    counter-increment: stepper;
+    background-color: var(--stepper-bg);
+    border-radius: 50%;
+  }
+
+  &::after {
+    position: absolute;
+    inset-block: 50% auto;
+    inset-inline-start: calc(var(--stepper-size) * 0.5 - var(--stepper-track-size) * 0.5);
+    width: var(--stepper-track-size);
+    height: calc(100% + var(--stepper-gap));
+    content: '';
+    background-color: var(--stepper-bg);
+  }
+
+  &:last-child::after {
+    display: none;
+  }
+
+  &.active {
+    &::before,
+    &::after {
+      color: var(--stepper-active-color);
+      background-color: var(--stepper-active-bg);
+    }
+  }
+
+  @at-root a#{&}:hover {
+    color: inherit;
+  }
+}
+
+.stepper-item.active:not(:has(+ .stepper-item.active))::after {
+  background-color: var(--stepper-bg);
+}
+
+.stepper-horizontal {
+  @include stepper-horizontal();
+}
+
+@each $breakpoint in map.keys($grid-breakpoints) {
+  $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+
+  @if $infix != '' {
+    @include media-breakpoint-up($breakpoint) {
+      .stepper-horizontal#{$infix} {
+        @include stepper-horizontal();
+      }
+    }
+  }
+}
+
+.stepper-overflow {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+
+  > .stepper {
+    width: max-content;
+    min-width: 100%;
+  }
+}
+
+@each $name, $color in $extra-colors {
+  .stepper-#{$name} {
+    --stepper-active-bg: var(--#{$name});
+    --stepper-active-color: var(--#{$name}-fg);
+  }
+}

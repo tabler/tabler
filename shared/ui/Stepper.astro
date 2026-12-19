@@ -1,0 +1,53 @@
+---
+type StepperBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
+
+interface StepperStep {
+  title: string
+  description?: string
+}
+
+interface Props {
+  steps: (string | StepperStep)[]
+  /** number of steps marked as done or current, counted from the first one */
+  active?: number
+  /** stepper-horizontal, or stepper-horizontal-{breakpoint} from that breakpoint up */
+  horizontal?: boolean | StepperBreakpoint
+  /** stepper-{color}: any base color for the active steps */
+  color?: string
+  /** wraps the stepper in .stepper-overflow so a long one scrolls sideways */
+  overflow?: boolean
+  class?: string
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { steps, active = 0, horizontal, color, overflow, class: className, ...rest } = Astro.props
+
+const horizontalClass = horizontal === true ? 'stepper-horizontal' : horizontal ? `stepper-horizontal-${horizontal}` : undefined
+
+const classes = ['stepper', horizontalClass, color && `stepper-${color}`, className]
+
+const Wrapper = overflow ? 'div' : Fragment
+const wrapperProps = overflow ? { class: 'stepper-overflow' } : {}
+
+const items = steps.map((step) => (typeof step === 'string' ? { title: step } : step))
+---
+
+<Wrapper {...wrapperProps}>
+  <ol class:list={classes} aria-label="Progress" {...rest}>
+    {
+      items.map((item, index) => (
+        <li class:list={['stepper-item', index < active && 'active']} aria-current={index === active - 1 ? 'step' : undefined}>
+          {item.description ? (
+            <div>
+              <div class="fw-medium">{item.title}</div>
+              <div class="text-secondary">{item.description}</div>
+            </div>
+          ) : (
+            item.title
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</Wrapper>
