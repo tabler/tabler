@@ -3,6 +3,7 @@ import Alert from '@ui/Alert.astro'
 import BackgroundPattern from '@ui/BackgroundPattern.astro'
 import Banner from '@ui/Banner.astro'
 import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -17,6 +18,9 @@ import Offcanvas from '@ui/Offcanvas.astro'
 import OffcanvasBody from '@ui/OffcanvasBody.astro'
 import OffcanvasHeader from '@ui/OffcanvasHeader.astro'
 import TextShimmer from '@ui/TextShimmer.astro'
+import Toast from '@ui/Toast.astro'
+import ToastContainer from '@ui/ToastContainer.astro'
+import { personById } from '@shared/lib/people'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
 ---
@@ -83,6 +87,16 @@ import Section from './Section.astro'
         <Button text="Close" data-bs-dismiss="offcanvas" />
       </OffcanvasBody>
     </Offcanvas>
+  </Cell>
+  <Cell title="Toast, ToastContainer">
+    <ButtonList>
+      <Button text="Archive invoice" toastId="ks-archived" />
+      <Button text="Receive message" toastId="ks-message" />
+    </ButtonList>
+    <ToastContainer>
+      <Toast toastId="ks-archived" text="Invoice archived" action="Undo" />
+      <Toast toastId="ks-message" person={personById(3)} time="11 mins ago" text="I have sent you the new invoice." />
+    </ToastContainer>
   </Cell>
   <Cell title="TextShimmer, BackgroundPattern">
     <TextShimmer class="text-secondary mb-3" as="div" loader>Reading the file</TextShimmer>

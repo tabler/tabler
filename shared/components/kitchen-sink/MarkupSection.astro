@@ -2,7 +2,6 @@
 // Parts of the framework that have classes but no component in shared/ui, written as plain markup.
 import CaptureModal from '@shared/components/CaptureModal.astro'
 import Accordion from '@shared/components/demo/Accordion.astro'
-import Toast from '@shared/components/demo/Toast.astro'
 import Modal from '@shared/components/modals/Modal.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
@@ -52,7 +51,7 @@ import Section from './Section.astro'
   <Cell title="Accordion">
     <Accordion id="ks" count={3} />
   </Cell>
-  <Cell title="Dropdown, modal, toast">
+  <Cell title="Dropdown, modal">
     <ButtonList>
       <div class="dropdown">
         <Button text="Order actions" dropdown class="dropdown-toggle" aria-expanded="false" />
@@ -64,9 +63,7 @@ import Section from './Section.astro'
         </div>
       </div>
       <Button text="Rename project" modalId="ks-rename" />
-      <Button text="Show toast" toastId="ks" />
     </ButtonList>
-    <div class="toast-container position-fixed bottom-0 end-0 p-3"><Toast toastId="ks" text="I have sent you the new invoice." /></div>
     <CaptureModal>
       <Modal modalId="ks-rename" size="sm">
         <div class="modal-header">
