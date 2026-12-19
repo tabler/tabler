@@ -41,7 +41,7 @@ colors:
     fill-quaternary: color-mix(in oklab, oklch(26.86% 0 0deg) 2%, transparent)
     body-color: "{colors.gray-800}"
     secondary: "{colors.gray-500}"
-    tertiary: "{colors.gray-500}"
+    tertiary: color-mix(in oklab, oklch(43.86% 0 0deg) 20%, oklch(55.55% 0 0deg))
     text-inverted: "{colors.gray-100}"
     border-color: "{colors.gray-200}"
     primary: "{colors.blue}"

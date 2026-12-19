@@ -99,7 +99,7 @@ $scrim-gradient-stops: (
 // instead of made transparent, so the ring is opaque and looks the same on any
 // surface, and stronger in dark mode, where a 50% mix is too faint.
 @function focus-ring-color($color) {
-  @return light-dark(color-transparent($color, calc(var(--focus-ring-opacity) * 100%), var(--body-bg)), color-transparent($color, calc(var(--focus-ring-opacity-dark) * 100%), var(--body-bg)));
+  @return light-dark(color-transparent($color, calc(var(--focus-ring-opacity) * 100%), var(--body-bg)), color-transparent(mix-color-css(var(--white), $color, 40%), calc(var(--focus-ring-opacity-dark) * 100%), var(--body-bg)));
 }
 
 // Paints a monochrome svg data uri (authored with `black`) in a Sass colour, for
@@ -131,6 +131,11 @@ $scrim-gradient-stops: (
     @return color-transparent(var(--#{$identifier}-color), calc(var(--#{$target}-opacity) * 100%));
   }
   @return color-transparent(var(--#{$identifier}), calc(var(--#{$target}-opacity) * 100%));
+}
+
+// The color of a `.focus-ring-*` helper, from the name of a theme color
+@function focus-ring-css-var($identifier) {
+  @return focus-ring-color(var(--#{$identifier}));
 }
 
 @function map-loop($map, $func, $args...) {
