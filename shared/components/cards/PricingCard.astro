@@ -1,4 +1,5 @@
 ---
+import Button from '@ui/Button.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
 // Feature names are a fixed list; the `features` string is split per-character into a 1/0 availability mask.
@@ -13,11 +14,13 @@ interface Props {
   features?: string
   /** ribbon + button color, e.g. "green" */
   featuredColor?: string
+  /** the plan the user already has: the button is disabled and says so */
+  current?: boolean
 }
 
-const { price = '79', users = 10, category = 'Enterprise', features = '1000', featuredColor } = Astro.props
+const { price = '79', users = 10, category = 'Enterprise', features = '1000', featuredColor, current = false } = Astro.props
 
-const featureNames = ['Sharing Tools', 'Design Tools', 'Private Messages', 'Twitter API']
+const featureNames = ['Sharing tools', 'Design tools', 'Private messages', 'Twitter API']
 const availableFeatures = features.split('')
 ---
 
@@ -33,7 +36,7 @@ const availableFeatures = features.split('')
 
     <IconList class="align-items-center">
       <IconListItem icon="users">
-        <span><strong>{users}</strong> Users</span>
+        <span><strong>{users}</strong> users</span>
       </IconListItem>
       {featureNames.map((feature, i) =>
         availableFeatures[i] === '1' ? (
@@ -47,7 +50,7 @@ const availableFeatures = features.split('')
     </IconList>
 
     <div class="text-center mt-4">
-      <a href="#" class={`btn${featuredColor ? ` btn-${featuredColor}` : ''} w-100`}>Choose plan</a>
+      {current ? <Button text="Current plan" block disabled /> : <Button href="#" text="Choose plan" color={featuredColor} block />}
     </div>
   </CardBody>
 </Card>
