@@ -1,5 +1,54 @@
 # @tabler/preview
 
+## 1.9.0-next.0
+
+### Minor Changes
+
+- 8fa42d8: Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+- 7fcc871: Added an AI models page with model cards, a provider picker and 57 logos in `static/ai-brands`.
+- 5ab8482: Added a card fullscreen toggle: `data-bs-toggle="card-fullscreen"`, the `.card-fullscreen` class and `CardFullscreen` plugin.
+- 761fe9c: Added `.card-toggle`: a chevron button on the bottom edge of a card that shows and hides a collapsed part of it.
+- b3ee8eb: Added a character counter for text fields: `data-bs-char-count`, the `.char-count` class and the `CharCount` plugin.
+- 30fd153: Added Web Analytics dashboard page with traffic charts, stat tiles and ranked `TopList` cards.
+- d4900a9: Added 12 dropdown examples and 12 open menus to the dropdowns page, and removed the repeated open menus.
+- 355da2f: Added an E-commerce menu group with eleven shop pages, from the catalog and checkout to orders, customers and a store dashboard.
+- 68ef555: Added `.form-check-sm` for small checkboxes, radios and switches, and `size="sm"` to the `Check` component.
+- de7d902: Added a Kitchen Sink page that shows the colors, type, shapes, motion and all shared components in one place.
+- e6ac4ea: Added the Combined layout demo page and a Both option in the theme settings for `data-bs-navbar-position="combined"`.
+- 858890b: Added `.list-marker` for lists with CSS markers, with four icons and `.list-marker-{color}` classes.
+- a5ee7d8: Added a built-in `Rating` plugin with half stars, clearable and readonly modes, replacing `star-rating.js`.
+- ee21bbe: Added a `PasswordToggle` component with `data-bs-toggle="password"` to show and hide password fields.
+- 85b3b77: Added `RangeSlider` plugin on native `.form-range` inputs with fill, two handles, tooltips and ticks, replacing noUiSlider.
+- cabd1f8: Added scroll shadow examples to the cards, tables and dropdowns pages, and the Scroll shadows utilities docs page.
+- ddf0c3f: Added an integrations settings page with connected apps, API keys and webhooks.
+- ddf0c3f: Added a notification settings page with email and in-app switches for each event.
+- 7da1827: Added `data-bs-segments` and `data-bs-segment-gap` options that split a circle sparkline into equal parts.
+- 2ca62f7: Added `.table-sticky` to keep the table header visible while the page or the table wrapper scrolls.
+- a303982: Added `.text-tabular` for digits of equal width, and used it by default in `.trending` and countup.
+- 2fd896d: Added `TimeAgo` plugin (`data-bs-toggle="time-ago"`) for relative dates; minified bundle size limits raised to 70 kB.
+- dedc615: Added a six-step shadow scale with `--tblr-shadow-strength`, `.shadow-{color}` and `.shadow-opacity-*` utilities.
+
+### Patch Changes
+
+- 5dbd3ce: Updated dismissible alerts to fade out with an ease-out curve when closed, with `$alert-transition-*` variables.
+- 9423ec0: Added `autoplay` and `ends` options and a `.carousel-control-play-pause` button to Carousel.
+- d02c880: Added `Colorpicker` plugin (`data-bs-toggle="colorpicker"`) to `tabler.js`, replacing Coloris, with `oklch()` and swatches.
+- 3ba7b79: Updated the Web Analytics dashboard KPI layout and number formats, and added an `inverted` prop to `Trending`.
+- de7d902: Added a `disabled` prop to `Check`, `Select`, `Datepicker`, `InputGroup`, `InputIcon` and `InputMask`.
+- 0da83dd: Added `.icon-flip-rtl` to mirror arrows and chevrons in RTL, used in pagination and buttons.
+- bb50cd0: Added `tabler-fonts.css` to turn on the Inter and JetBrains Mono variable fonts from `dist/fonts`.
+- 1e85ae8: Fixed the double edge in dark mode on the map cards in `MapDeliveryTracker` and `MapLiveUsers` with `.border-0`.
+- 5edea0b: Updated Prettier to v3.10.2 and `prettier-plugin-astro` to v1.1.2, and reformatted the `.astro` files.
+- 4561577: Fixed card and form spacing on the tasks list, users, progress, buttons, badges and illustrations pages and the payment card.
+- 59d4ff7: Removed the polar area and box plot examples from the charts preview page and the chart docs.
+- d4900a9: Fixed the scrollable dropdown example losing its shadow: `scroll-shadow-y` now goes on an inner `dropdown-menu-scrollable`.
+- 09d6333: Fixed cut-off text, duplicate titles, labels and the mobile divider on the settings pages, and added `aria-current` to their menu.
+- 79adbc7: Fixed the `settings-plan.html` page highlighting "Settings" instead of "Settings plan" in the menu.
+- a303982: Updated number columns in demo tables, such as `Invoices` and the store pages, to align right with `.text-tabular`.
+- 40b629c: Added `tabler.setTheme()`, `tabler.getTheme()` and the `data-bs-theme-value` attribute to switch the color mode without a reload.
+- 858890b: Updated the pricing, store and delete modal lists to use `.list-marker` and `.list-icon`.
+- de7d902: Fixed the blue text area of the dark `Wysiwyg` editor and the order status that repeated the Paid badge.
+
 ## 1.8.4
 
 ### Patch Changes
