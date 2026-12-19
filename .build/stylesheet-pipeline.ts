@@ -63,9 +63,6 @@ export interface StylesheetOptions {
   // which is for a stylesheet that inlines vendor css whose variables are set
   // at runtime (docs/scss/docs.scss).
   prefix?: boolean
-  // Plain css to put after the compiled entry, e.g. the `@font-face` rules of
-  // core/fonts, which the scss sources leave out on purpose.
-  append?: string
 }
 
 export interface StylesheetOutput {
@@ -154,14 +151,14 @@ async function minify(input: StylesheetOutput, warnings: string[]): Promise<Styl
 }
 
 export async function buildStylesheet(entry: StylesheetEntry, options: StylesheetOptions = {}): Promise<Stylesheet> {
-  const { outDir = '', rtl = false, minify: withMinify = false, banner = false, prefix = true, append = '' } = options
+  const { outDir = '', rtl = false, minify: withMinify = false, banner = false, prefix = true } = options
   const { name, css: compiled } = compileEntry(entry)
   const ltrFile = join(outDir, `${name}.css`)
 
   // The sass CLI ends its output files with a newline; the JS API's css string
   // does not. Keep the byte-identical CLI behavior (the annotation comment then
   // lands after a blank line, exactly like `postcss --replace` produced).
-  const css = `${compiled}\n${append}`
+  const css = `${compiled}\n`
   // Banner goes in before postcss runs, so the map it generates already counts
   // the banner's lines — and so does the rtl map chained onto it below (#2766).
   const input = banner ? addBanner(css, ltrFile) : css
