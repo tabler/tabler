@@ -1,10 +1,9 @@
+@use 'sass:map';
+@use 'sass:string';
+
 @use '../config' as *;
 
 .list-group {
-  --list-group-header-padding-y: #{$list-group-header-padding-y};
-  --list-group-item-gap: #{$list-group-item-gap};
-  --list-group-nested-indent: #{$list-group-nested-indent};
-
   margin-inline-start: 0;
   margin-inline-end: 0;
 }
@@ -210,16 +209,24 @@
   }
 }
 
+// scss-docs-start list-icon-css-vars
+$list-icon-tokens: () !default;
+$list-icon-tokens: defaults(
+  (
+    --list-icon-gap: $list-icon-gap,
+    --list-icon-row-gap: $list-icon-row-gap,
+    --list-icon-inline-gap: $list-icon-inline-gap,
+    --list-icon-size: $list-icon-size,
+    --list-icon-color: $list-icon-color,
+  ),
+  $list-icon-tokens
+);
+// scss-docs-end list-icon-css-vars
+
 // Icon list: a list whose markers are icons instead of bullets, such as a
 // checklist of features. The first `.icon` in an entry is the marker.
 .list-icon {
-  // scss-docs-start list-icon-css-vars
-  --list-icon-gap: #{$list-icon-gap};
-  --list-icon-row-gap: #{$list-icon-row-gap};
-  --list-icon-inline-gap: #{$list-icon-inline-gap};
-  --list-icon-size: #{$list-icon-size};
-  --list-icon-color: #{$list-icon-color};
-  // scss-docs-end list-icon-css-vars
+  @include tokens($list-icon-tokens);
   display: flex;
   flex-direction: column;
   gap: var(--list-icon-row-gap);
@@ -247,4 +254,66 @@
 .list-icon-inline {
   flex-flow: row wrap;
   gap: var(--list-icon-row-gap) var(--list-icon-inline-gap);
+}
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start list-marker-css-vars
+$list-marker-tokens: () !default;
+$list-marker-tokens: defaults(
+  (
+    --list-marker-gap: $list-marker-gap,
+    --list-marker-row-gap: $list-marker-row-gap,
+    --list-marker-size: $list-marker-size,
+    --list-marker-color: $list-marker-color,
+    --list-marker-icon: #{escape-svg(map.get($list-marker-icons, 'check'))},
+  ),
+  $list-marker-tokens
+);
+// scss-docs-end list-marker-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+// Marker list: like `.list-icon`, but the marker is a CSS mask, so the markup
+// holds only text. Entries are plain blocks, so bold text and links flow as a
+// paragraph without a wrapper.
+.list-marker {
+  @include tokens($list-marker-tokens);
+  display: flex;
+  flex-direction: column;
+  gap: var(--list-marker-row-gap);
+  padding-inline-start: 0;
+  list-style: none;
+
+  > * {
+    position: relative;
+    padding-inline-start: calc(var(--list-marker-size) + var(--list-marker-gap));
+
+    &::before {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      width: var(--list-marker-size);
+      // one line of text, so the mask centers the icon on the first line
+      height: 1lh;
+      content: '';
+      background-color: var(--list-marker-color);
+      transform: scaleX(var(--list-marker-scale-x, 1));
+      @include mask-icon(var(--list-marker-icon), var(--list-marker-size));
+    }
+  }
+}
+
+// The icon of the whole list, or of one entry when set on the entry
+@each $name, $icon in $list-marker-icons {
+  .list-marker-#{$name} {
+    // an arrow points along the text, so it turns over in RTL
+    --list-marker-scale-x: #{if(sass(string.index($name, 'arrow')): var(--dir); else: 1)};
+    --list-marker-icon: #{escape-svg($icon)};
+  }
+}
+
+// The color of the whole list, or of one entry when set on the entry
+@each $name, $color in $extra-colors {
+  .list-marker-#{$name} {
+    --list-marker-color: var(--#{$name});
+  }
 }

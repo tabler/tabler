@@ -3,12 +3,22 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start payment-css-vars
+$payment-tokens: () !default;
+$payment-tokens: defaults(
+  (
+    --payment-height: #{config.$avatar-size},
+    --payment-border-radius: var(--border-radius),
+    --payment-box-shadow: var(--shadow-border),
+  ),
+  $payment-tokens
+);
+// scss-docs-end payment-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .payment {
-  // scss-docs-start payment-css-vars
-  --payment-height: #{config.$avatar-size};
-  --payment-border-radius: var(--border-radius);
-  --payment-box-shadow: var(--shadow-border);
-  // scss-docs-end payment-css-vars
+  @include tokens($payment-tokens);
 
   display: inline-block;
   height: var(--payment-height);

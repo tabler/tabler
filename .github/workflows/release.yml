@@ -37,6 +37,26 @@ jobs:
       - name: Update npm # trusted publishing requires npm >= 11.5.1
         run: npm install -g npm@11.19.1
 
+      # A hotfix on `main` that `dev` lacks, or a conflict between the two, has to stop
+      # the release before npm: `release:main` merges them only afterwards. Every push to
+      # `dev` is checked, but a push that publishes nothing only gets a warning, so a
+      # hotfix does not block the version pull request. When npm cannot be reached the
+      # step fails. The check needs the full history to find the merge base, and the
+      # checkout is shallow.
+      - name: Check that dev merges into main
+        if: github.ref_name == 'dev'
+        run: |
+          git fetch --quiet --unshallow origin dev main
+          if pnpm run release:check "${GITHUB_SHA}"; then
+            exit 0
+          fi
+          version=$(node -p "require('./core/package.json').version")
+          if npm view "@tabler/core@${version}" version | grep -q .; then
+            echo "::warning title=release:check::dev is not ready for a release - merge main into dev before merging the version pull request"
+            exit 0
+          fi
+          exit 1
+
       - name: Build
         run: pnpm run build
 

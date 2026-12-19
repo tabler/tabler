@@ -110,7 +110,8 @@ const INSPECT = `(() => {
   const missingTargets = []
   const check = (attr, value) => {
     if (!value) return
-    for (const raw of value.split(/\\s+/)) {
+    // ids are separated by spaces, a selector list in data-bs-target by commas
+    for (const raw of value.split(/[\\s,]+/)) {
       const id = raw.replace(/^#/, '')
       if (!id) continue
       if (!document.getElementById(id)) missingTargets.push(attr + '="' + raw + '"')

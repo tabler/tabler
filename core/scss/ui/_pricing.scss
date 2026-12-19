@@ -13,16 +13,26 @@ $pricing-card-width: 22rem;
   }
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start pricing-css-vars
+$pricing-tokens: () !default;
+$pricing-tokens: defaults(
+  (
+    --pricing-card-width: $pricing-card-width,
+    --pricing-card-padding: 2rem,
+    --pricing-card-bg: var(--bg-surface),
+    --pricing-card-border-width: var(--border-width),
+    --pricing-card-border-color: var(--border-color),
+    --pricing-card-border-radius: $border-radius-lg,
+    --pricing-card-box-shadow: var(--shadow-card),
+  ),
+  $pricing-tokens
+);
+// scss-docs-end pricing-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .pricing-card {
-  // scss-docs-start pricing-css-vars
-  --pricing-card-width: #{$pricing-card-width};
-  --pricing-card-padding: 2rem;
-  --pricing-card-bg: var(--bg-surface);
-  --pricing-card-border-width: var(--border-width);
-  --pricing-card-border-color: var(--border-color);
-  --pricing-card-border-radius: #{$border-radius-lg};
-  --pricing-card-box-shadow: var(--shadow-card);
-  // scss-docs-end pricing-css-vars
+  @include tokens($pricing-tokens);
 
   position: relative;
   display: flex;
@@ -121,5 +131,10 @@ $pricing-card-width: 22rem;
 
   > li:not(:first-child) {
     margin-top: 0.25rem;
+  }
+
+  // these lists space their entries with `gap`
+  &:is(.list-marker, .list-icon) > li {
+    margin-top: 0;
   }
 }

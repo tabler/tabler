@@ -28,3 +28,13 @@
     @include assert-equal(rfs-fluid-value(3rem), 'calc(1.425rem + 2.1vw)');
   }
 }
+
+@include describe('rfs-token') {
+  @include it('gives a size at or below the base size as it is') {
+    @include assert-equal(rfs-token(1rem), '1rem');
+  }
+
+  @include it('stops the fluid size at the full size') {
+    @include assert-equal(rfs-token(3rem), 'min(3rem, calc(1.425rem + 2.1vw))');
+  }
+}

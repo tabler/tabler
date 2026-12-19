@@ -6,33 +6,7 @@
 //
 @use '../config' as *;
 
-// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
-
-// scss-docs-start btn-css-vars
-$btn-tokens: () !default;
-$btn-tokens: defaults(
-  (
-    --btn-icon-size: $input-btn-icon-size,
-    --btn-icon-color: inherit,
-    --btn-bg: var(--bg-surface),
-    --btn-color: var(--body-color),
-    --btn-border-color: $btn-border-color,
-    --btn-hover-bg: $btn-hover-bg,
-    --btn-hover-border-color: var(--border-active-color),
-    --btn-active-color: $active-color,
-    --btn-active-bg: $btn-active-bg,
-    --btn-active-border-color: $active-border-color,
-    --btn-active-scale: $btn-active-scale,
-    --btn-active-transition-timing: $btn-active-transition-timing,
-  ),
-  $btn-tokens
-);
-// scss-docs-end btn-css-vars
-
-// stylelint-enable custom-property-no-missing-var-function
-
 .btn {
-  @include tokens($btn-tokens);
   position: relative;
 
   display: inline-flex;
@@ -103,11 +77,6 @@ $btn-tokens: defaults(
 }
 
 .btn-link {
-  // Tokens, not just the plain properties below: the disabled state reads
-  // `--btn-bg` and `--btn-border-color`, so setting only `background-color`
-  // here would leave a disabled link button with the default surface and border.
-  --btn-bg: transparent;
-  --btn-border-color: transparent;
   color: #{$btn-link-color};
   background-color: transparent;
   border-color: transparent;
@@ -202,6 +171,8 @@ $btn-tokens: defaults(
 //
 .btn-list {
   @include elements-list();
+  // Buttons of different sizes keep their own height
+  align-items: center;
 }
 
 .btn-list-center {
@@ -310,14 +281,20 @@ $btn-tokens: defaults(
 
 .btn-animate-icon {
   .icon {
+    --btn-animate-icon-dir: var(--dir);
     transition: transform $transition-time ease;
+  }
+
+  // The mirrored icon mirrors its transform too, so the motion keeps its LTR value
+  .icon-flip-rtl {
+    --btn-animate-icon-dir: 1;
   }
 
   &:hover,
   &:focus-visible {
     .icon {
       /* rtl:ignore */
-      transform: translateX(dir-flip(4px));
+      transform: translateX(calc(var(--btn-animate-icon-dir) * 4px));
     }
   }
 
@@ -326,7 +303,7 @@ $btn-tokens: defaults(
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: rotate(dir-flip(90deg));
+        transform: rotate(calc(var(--btn-animate-icon-dir) * 90deg));
       }
     }
   }
@@ -336,7 +313,7 @@ $btn-tokens: defaults(
     &:focus-visible {
       .icon {
         /* rtl:ignore */
-        transform: translateX(dir-flip(-4px));
+        transform: translateX(calc(var(--btn-animate-icon-dir) * -4px));
       }
     }
   }

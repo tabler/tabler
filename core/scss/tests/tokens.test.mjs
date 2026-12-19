@@ -1,7 +1,7 @@
 // End-to-end check that a compile-time `$card-tokens` override reaches the
 // compiled `.card` rule. The sass-true suite in _tokens.test.scss covers
 // `defaults()` and `tokens()` in isolation; this one wires them together the
-// way ui/_cards.scss does and drives it through `@use … with ()`.
+// way bootstrap/_card.scss does and drives it through `@use … with ()`.
 import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,10 +10,10 @@ import { compileString } from 'sass'
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 function compileCardRule(overrides) {
-  const src = `@use 'ui/cards' with ($card-tokens: (${overrides}));`
+  const src = `@use 'bootstrap/card' with ($card-tokens: (${overrides}));`
   const { css } = compileString(src, { loadPaths: [scssDir, 'node_modules'], style: 'expanded' })
-  // The base `.card { … }` rule that ui/_cards.scss renders `$card-tokens` on.
-  return css.match(/\n\.card \{\n[\s\S]*?\n\}/)[0]
+  // The base `.card { … }` rule that bootstrap/_card.scss renders `$card-tokens` on.
+  return css.match(/(?:^|\n)\.card \{\n[\s\S]*?\n\}/)[0]
 }
 
 describe('$card-tokens compile-time override', () => {
