@@ -1,5 +1,6 @@
 ---
-"@tabler/core": minor
+'@tabler/core': minor
+'@tabler/docs': patch
 ---
 
-Added `defaults()` and `tokens()` Sass helpers and per-component `$card-tokens`, `$badge-tokens`, `$avatar-tokens` override maps.
+Added Sass token maps such as `$card-tokens` and `$btn-tokens` to 24 components, with the `defaults()` and `tokens()` helpers.

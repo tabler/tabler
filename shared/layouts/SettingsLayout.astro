@@ -8,29 +8,30 @@ import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 
 interface Props {
-  /** current page slug for the active nav item: 'settings' | 'settings-plan' */
+  /** current page slug for the active nav item: 'settings' | 'settings-notifications' | 'settings-integrations' | 'settings-plan' */
   active?: string
   /** <title> — falls back to "Settings" */
   title?: string
 }
 
 const { active, title = 'Settings' } = Astro.props
+
+const pages = [{ slug: 'settings', title: 'My account' }, { slug: 'settings-notifications', title: 'My notifications' }, { slug: 'settings-integrations', title: 'Integrations' }, { slug: 'settings-plan', title: 'Plans' }, { title: 'Billing & invoices' }].map((page) => ({
+  ...page,
+  active: page.slug !== undefined && page.slug === active,
+}))
 ---
 
 <DefaultLayout title={title} pageHeader="Account settings">
   <div class="card">
     <div class="row g-0">
       <!-- BEGIN SETTINGS NAV -->
-      <div class="col-12 col-md-3 border-end">
+      <div class="col-12 col-md-3">
         <div class="card-body">
           <Subheader as="h2">Business settings</Subheader>
 
           <ListGroup as="nav" aria-label="Business settings" transparent>
-            <ListGroupItem as="a" action active={active === 'settings'} class="d-flex align-items-center" href="./settings.html">My account</ListGroupItem>
-            <ListGroupItem as="a" action class="d-flex align-items-center" href="#">My notifications</ListGroupItem>
-            <ListGroupItem as="a" action class="d-flex align-items-center" href="#">Connected apps</ListGroupItem>
-            <ListGroupItem as="a" action active={active === 'settings-plan'} class="d-flex align-items-center" href="./settings-plan.html">Plans</ListGroupItem>
-            <ListGroupItem as="a" action class="d-flex align-items-center" href="#">Billing & invoices</ListGroupItem>
+            {pages.map((page) => <ListGroupItem as="a" action active={page.active} aria-current={page.active ? 'page' : undefined} class="d-flex align-items-center" href={page.slug ? `./${page.slug}.html` : '#'}>{page.title}</ListGroupItem>)}
           </ListGroup>
 
           <Subheader as="h2" class="mt-4">Experience</Subheader>
@@ -41,7 +42,9 @@ const { active, title = 'Settings' } = Astro.props
         </div>
       </div>
       <!-- END SETTINGS NAV -->
-      <div class="col-12 col-md-9 d-flex flex-column">
+      <hr class="m-0 d-md-none" />
+      <div class="vr p-0 d-none d-md-block"></div>
+      <div class="col-12 col-md d-flex flex-column">
         <slot />
       </div>
     </div>

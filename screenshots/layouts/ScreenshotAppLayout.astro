@@ -72,7 +72,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   layout: 'ScreenshotAppLayout',
   libs: pageLibs,
   cssPlugins,
-  alwaysCssPlugins: Object.keys(theme).length > 0 ? ['themes'] : [],
+  alwaysCssPlugins: Object.keys(theme).length > 0 ? ['fonts', 'themes'] : ['fonts'],
   minified: min !== '',
   url: (path) => `/${path}`,
 })
@@ -99,20 +99,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       <link href={href} rel="stylesheet" />
     ))}
 
-    <!-- Inter for the captures: Tabler ships system font stacks (no web font),
-    and the body's cv03/cv04/cv11 feature settings were tuned for Inter, so the
-    pictures show the face the design was drawn in — the same on every machine
-    that runs the capture. The serif and monospace theme variants keep their own
-    stacks; only the sans token is replaced. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
     <style is:inline>
-      :root {
-        --tblr-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      }
-
       /* Deterministic screenshots: no mid-capture animation/transition frames, no blinking caret. */
       *,
       *::before,

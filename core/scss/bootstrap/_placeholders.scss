@@ -1,12 +1,20 @@
 @use '../config' as *;
 
+// scss-docs-start placeholder-css-vars
+$placeholder-tokens: () !default;
+$placeholder-tokens: defaults(
+  (
+    --placeholder-bg: currentColor,
+    --placeholder-opacity-max: $placeholder-opacity-max,
+    --placeholder-opacity-min: $placeholder-opacity-min,
+  ),
+  $placeholder-tokens
+);
+// scss-docs-end placeholder-css-vars
+
 @layer components {
   .placeholder {
-    // scss-docs-start placeholder-css-vars
-    --placeholder-bg: currentColor;
-    --placeholder-opacity-max: #{$placeholder-opacity-max};
-    --placeholder-opacity-min: #{$placeholder-opacity-min};
-    // scss-docs-end placeholder-css-vars
+    @include tokens($placeholder-tokens);
 
     display: inline-block;
     min-height: 1em;

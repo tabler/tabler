@@ -7,7 +7,7 @@ description: >-
   a new component or variant in `core/scss/ui/` or `shared/ui/`, a demo page
   or docs example, a colour or size token, dark-mode styling. Also the
   checklist behind the `design-reviewer` agent. Not for the SCSS module
-  mechanics (that is `core-scss`) or page structure (`demo-pages`).
+  mechanics (that is `tabler-core-scss`) or page structure (`tabler-demo-pages`).
 ---
 
 # Tabler visual system
@@ -24,7 +24,7 @@ Section 9 lists where the code contradicts its own rules and what the maintainer
 Sources: `core/scss/_variables.scss`, `_variables-dark.scss`, `_settings.scss`, `_props.scss`,
 `layout/_root.scss`, `layout/_dark.scss`, `layout/_accessibility.scss`,
 `ui/_buttons.scss`, `ui/_icons.scss`, `ui/_type.scss`, `ui/_cards.scss`. The custom-property
-pattern itself (tokens on the root rule, the build-time `--tblr-` prefix) is in the `core-scss` skill.
+pattern itself (tokens on the root rule, the build-time `--tblr-` prefix) is in the `tabler-core-scss` skill.
 
 ---
 
@@ -362,7 +362,7 @@ Places where the code contradicts its own rules, found on 2026-09-08 and decided
 1. Colours, radii, shadows, spacing and font sizes come from the tables above. No new literal.
 2. A component declares its tokens on its root rule — on `v2-dev` through its `$<component>-tokens`
    map and the `tokens()` mixin — and reads them below; modifiers change tokens, not properties
-   (the mechanics are in `core-scss`).
+   (the mechanics are in `tabler-core-scss`).
 3. Every new colour token is a `light-dark()` pair on `:root` in `layout/_root.scss`.
 4. Controls are 40px tall by default, 6px radius, `xs` shadow, gray border; only the primary
    action is filled.

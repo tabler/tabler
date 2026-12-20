@@ -121,13 +121,31 @@ $utilities: map.merge(
       property: box-shadow,
       class: shadow,
       values: (
-        null: $box-shadow,
+        null: (
+          $box-shadow,
+          $box-shadow-ring-dark,
+        ),
         xs: $box-shadow-xs,
-        sm: $box-shadow-sm,
-        md: $box-shadow-md,
-        lg: $box-shadow-lg,
-        xl: $box-shadow-xl,
-        '2xl': $box-shadow-2xl,
+        sm: (
+          $box-shadow-sm,
+          $box-shadow-ring-dark,
+        ),
+        md: (
+          $box-shadow-md,
+          $box-shadow-ring-dark,
+        ),
+        lg: (
+          $box-shadow-lg,
+          $box-shadow-ring-dark,
+        ),
+        xl: (
+          $box-shadow-xl,
+          $box-shadow-ring-dark,
+        ),
+        '2xl': (
+          $box-shadow-2xl,
+          $box-shadow-ring-dark,
+        ),
         none: none,
       ),
     ),
@@ -153,7 +171,7 @@ $utilities: map.merge(
       css-var: true,
       css-variable-name: focus-ring-color,
       class: focus-ring,
-      values: map-loop($theme-colors, rgba-css-var, '$key', 'focus-ring'),
+      values: map-loop($theme-colors, focus-ring-css-var, '$key'),
     ),
     'position': (
       property: position,
@@ -843,6 +861,13 @@ $utilities: map.merge(
       property: text-transform,
       class: text,
       values: lowercase uppercase capitalize,
+    ),
+    'font-variant-numeric': (
+      property: font-variant-numeric,
+      class: text,
+      values: (
+        tabular: tabular-nums,
+      ),
     ),
     'white-space': (
       property: white-space,

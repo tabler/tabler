@@ -61,7 +61,7 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
             <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all customers" data-bs-select-all-check /></th>
             <th>Customer</th>
             <th>Country</th>
-            <th>Orders</th>
+            <th class="text-end">Orders</th>
             <th>Last order</th>
             <th class="text-end">Total spent</th>
             <th class="w-1"><span class="visually-hidden">Actions</span></th>
@@ -89,9 +89,9 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
                 {person.country}
               </div>
             </td>
-            <td class="text-secondary">{orders}</td>
+            <td class="text-end text-secondary text-tabular">{orders}</td>
             <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
-            <td class="text-end fw-medium">{formatPrice(spent)}</td>
+            <td class="text-end fw-medium text-tabular">{formatPrice(spent)}</td>
             <td>
               <div class="dropdown">
                 <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${person.full_name}`}>

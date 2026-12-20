@@ -37,7 +37,9 @@ import '@tabler/core/dist/css/tabler.min.css'
 import '@tabler/core'
 ```
 
-Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`. Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `https://docs.tabler.io/ui/getting-started/frameworks`.
+Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`, `tabler-fonts.min.css` (since 1.9.0). Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `https://docs.tabler.io/ui/getting-started/frameworks`.
+
+Tabler uses the system fonts by default. Load `tabler-fonts.min.css` after the core stylesheet to set the page in Inter and JetBrains Mono from `dist/fonts`; keep `dist/fonts` next to `dist/css` when you host the files yourself. For another font, or a framework font loader such as `next/font`, leave that stylesheet out and set `--tblr-font-sans-serif` or `--tblr-font-monospace`. Details are at `https://docs.tabler.io/ui/getting-started/customize.md`.
 
 ## Page skeleton
 

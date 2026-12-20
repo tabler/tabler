@@ -10,6 +10,8 @@ import Carousel from '@ui/Carousel.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
 import Icon from '@ui/Icon.astro'
+import IconList from '@ui/IconList.astro'
+import IconListItem from '@ui/IconListItem.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Payment from '@ui/Payment.astro'
 import StatusDot from '@ui/StatusDot.astro'
@@ -173,12 +175,9 @@ const reviewsLinkScript = `
       </CardBody>
 
       <CardBody>
-        <ul class="list-unstyled d-flex flex-column gap-2 mb-3">
-          {perks.map((perk) => <li class="d-flex align-items-center gap-2">
-            <Icon name={perk.icon} color="secondary" />
-            {perk.text}
-          </li>)}
-        </ul>
+        <IconList class="mb-3">
+          {perks.map((perk) => <IconListItem icon={perk.icon}>{perk.text}</IconListItem>)}
+        </IconList>
         <div class="d-flex align-items-center gap-2">
           {providers.map((provider) => (
             <Payment payment={provider} size="sm" ariaLabel={paymentProviderName(provider)} />
@@ -230,7 +229,7 @@ const reviewsLinkScript = `
                     <div class="progress progress-sm flex-fill">
                       <div class="progress-bar bg-yellow" style={`width: ${row.share}%`} role="progressbar" aria-valuenow={row.share} aria-valuemin="0" aria-valuemax="100" aria-label={`${row.stars} stars: ${row.share}%`} />
                     </div>
-                    <span class="text-secondary text-end w-6">{row.share}%</span>
+                    <span class="text-secondary text-end text-tabular w-6">{row.share}%</span>
                   </div>)}
                 </div>
                 <Button text="Write a review" class="w-100 mt-4" />

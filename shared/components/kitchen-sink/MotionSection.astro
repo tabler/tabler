@@ -1,0 +1,36 @@
+---
+// Most timings have no CSS variable, so they are read from the Sass source.
+import Button from '@ui/Button.astro'
+import { sassTiming } from '@shared/lib/kitchen-sink'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+const variables = Object.values(import.meta.glob<string>('../../../core/scss/_variables.scss', { query: '?raw', import: 'default', eager: true })).join('\n')
+
+const motions = [
+  { name: 'Button changes color', variables: ['btn-transition-duration', 'btn-transition-timing'] },
+  { name: 'Button is pressed', variables: ['btn-transition-duration', 'btn-active-transition-timing'] },
+  { name: 'Input gets focus', variables: ['input-transition'] },
+  { name: 'Dropdown opens', variables: ['dropdown-enter-duration', 'dropdown-enter-timing'] },
+  { name: 'Alert closes', variables: ['alert-transition-duration', 'alert-transition-timing'] },
+  { name: 'Switch moves', variables: ['control-transition-duration', 'control-transition-timing'] },
+  { name: 'Backdrop and tooltip fade', variables: ['transition-fade'] },
+  { name: 'Card lifts on hover', variables: ['hover-lift-transition-duration', 'hover-lift-transition-timing'] },
+  { name: 'Anything else', variables: ['transition-base'] },
+  { name: 'Toast shows', variables: ['toast-transition-duration', 'toast-transition-timing'] },
+  { name: 'Modal slides in', variables: ['modal-transition'] },
+  { name: 'Accordion opens', variables: ['transition-collapse'] },
+].map((motion) => ({ name: motion.name, ...sassTiming(variables, motion.variables) }))
+---
+
+<Section id="motion" title="Motion" description="Press play to see one duration and easing. Nothing moves on its own.">
+  {motions.map((motion) => <Cell title={motion.name} class="col-sm-6 col-lg-3">
+    <div class="d-flex align-items-center gap-3" data-ks-motion data-ks-duration={motion.duration} data-ks-easing={motion.easing}>
+      <Button text={`Play: ${motion.name}`} icon="player-play" iconOnly size="sm" />
+      <div class="bg-surface-secondary rounded-pill flex-fill" data-ks-track>
+        <span class="d-block bg-primary rounded-circle p-2" style="width: 0" data-ks-dot></span>
+      </div>
+    </div>
+    <div class="small text-secondary mt-2">{motion.duration} ms, {motion.easing}</div>
+  </Cell>)}
+</Section>

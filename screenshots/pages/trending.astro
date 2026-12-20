@@ -1,0 +1,35 @@
+---
+// Trending in context: a grid of metric cards where each value has a trend
+// indicator next to it. The six cards cover every state: a rise, a fall, no
+// change, and the inverted pair for metrics where less is better (errors,
+// response time), so green and red follow the meaning, not the arrow.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import Trending from '@ui/Trending.astro'
+
+const metrics = [
+  { label: 'Revenue', value: '$48,290', change: 12, inverted: false },
+  { label: 'New clients', value: '1,352', change: -4, inverted: false },
+  { label: 'Conversion rate', value: '3.6%', change: 0, inverted: false },
+  { label: 'Active users', value: '25,782', change: 7, inverted: false },
+  { label: 'Errors', value: '38', change: -85, inverted: true },
+  { label: 'Response time', value: '412 ms', change: 11, inverted: true },
+]
+---
+
+<ScreenshotLayout title="Trending" columns={2} zoom={1.4}>
+  <div class="row row-cards">
+    {metrics.map((metric) => <div class="col-6">
+      <Card>
+        <CardBody>
+          <div class="text-secondary">{metric.label}</div>
+          <div class="d-flex align-items-baseline">
+            <div class="h1 mb-0 me-2">{metric.value}</div>
+            <Trending value={metric.change} inverted={metric.inverted} />
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
+  </div>
+</ScreenshotLayout>

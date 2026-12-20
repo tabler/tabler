@@ -9,6 +9,8 @@ import Badge from '@ui/Badge.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
 import Icon from '@ui/Icon.astro'
+import IconList from '@ui/IconList.astro'
+import IconListItem from '@ui/IconListItem.astro'
 import Payment from '@ui/Payment.astro'
 import OrderSummary from '@shared/components/cards/OrderSummary.astro'
 import { requireIndex } from '@shared/lib/array'
@@ -79,16 +81,12 @@ const events = [
                 <div class="text-secondary">{customerOrders.length} orders · {formatPrice(customerSpent)} spent</div>
               </div>
             </div>
-            <ul class="list-unstyled d-flex flex-column gap-2 mt-3 mb-0">
-              <li class="d-flex align-items-center gap-2">
-                <Icon name="mail" color="secondary" />
+            <IconList class="mt-3 mb-0">
+              <IconListItem icon="mail">
                 <a href={`mailto:${customer.email}`} class="text-reset">{customer.email}</a>
-              </li>
-              <li class="d-flex align-items-center gap-2">
-                <Icon name="phone" color="secondary" />
-                +1 555 010 0199
-              </li>
-            </ul>
+              </IconListItem>
+              <IconListItem icon="phone">+1 555 010 0199</IconListItem>
+            </IconList>
           </CardBody>
         </Card>
       </div>

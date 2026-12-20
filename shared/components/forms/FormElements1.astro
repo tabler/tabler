@@ -7,6 +7,7 @@ import selects from '@data/selects.json'
 import CaptureScript from '../CaptureScript.astro'
 
 const states = (selects as { states: { options: Record<string, { name: string; selected?: boolean }> } }).states.options
+const textareaValue = "Oh! Come and see the violence inherent in the system! Help, help, I'm being repressed! We shall say 'Ni' again to you, if you do not appease us. I'm not a witch. I'm not a witch. Camelot!"
 ---
 
 <FormGroup label="Static" associate={false}>
@@ -30,8 +31,8 @@ const states = (selects as { states: { options: Record<string, { name: string; s
 <FormGroup label="Required" required for="fe1-required">
   <input type="text" class="form-control" id="fe1-required" name="example-required-input" placeholder="Required..." aria-required="true" />
 </FormGroup>
-<FormGroup label="Textarea" description="56/100" for="fe1-textarea">
-  <textarea class="form-control" id="fe1-textarea" name="example-textarea-input" rows="6" placeholder="Content..">Oh! Come and see the violence inherent in the system! Help, help, I'm being repressed! We shall say 'Ni' again to you, if you do not appease us. I'm not a witch. I'm not a witch. Camelot!</textarea>
+<FormGroup label="Textarea" charCount={{ value: textareaValue, max: 250 }} for="fe1-textarea">
+  <textarea class="form-control" id="fe1-textarea" name="example-textarea-input" rows="6" placeholder="Content.." maxlength="250">{textareaValue}</textarea>
 </FormGroup>
 
 <div class="mb-3">

@@ -67,7 +67,7 @@ additively instead of creating parallel variants.
 
 Component scripts and modals are captured with `CaptureScript` / `CaptureModal` and
 rendered at the end of `<body>` by `PageScripts` / `PageModals`; the registration must
-be synchronous in the frontmatter, before the first `await`. Follow the `astro-scripts`
+be synchronous in the frontmatter, before the first `await`. Follow the `tabler-astro-scripts`
 skill for the full route, the `define:vars` IIFE trap, init timing, and `pageLibs`.
 
 ## Data

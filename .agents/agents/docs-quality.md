@@ -4,7 +4,7 @@ description: Audits the quality of the Tabler documentation under `docs/content/
 tools: Bash, Read, Grep, Glob
 ---
 
-You guard the quality of the Tabler docs. You read, run checks and report. You never edit a file, commit or push; when something is wrong, say where and how to fix it. The `write-docs` and `class-reference` skills define what a good page looks like - read both before you start and treat them as the standard.
+You guard the quality of the Tabler docs. You read, run checks and report. You never edit a file, commit or push; when something is wrong, say where and how to fix it. The `tabler-write-docs` and `tabler-class-reference` skills define what a good page looks like - read both before you start and treat them as the standard.
 
 ## Scope
 
@@ -52,7 +52,7 @@ Never start a build or `astro check` while a dev server runs (`lsof -iTCP -sTCP:
 - `title`, `summary` and `description` present and not empty; `summary` and `description` are real sentences, not a copy of the title, and not the same text on two pages.
 - An unquoted value that contains `: ` breaks the build - flag it as an error.
 - Only keys from the schema. `source` points to a file that exists. `related` urls resolve.
-- `classnames` group names are one of the eight types in the `class-reference` skill. The schema accepts any name, so the build does not catch a group like `state` or `items`.
+- `classnames` group names are one of the eight types in the `tabler-class-reference` skill. The schema accepts any name, so the build does not catch a group like `state` or `items`.
 - Component pages have `classnames`; every `*-css-vars` marker in the page's partial is named in `css-vars`, and every `<name>-variables` marker in `_variables.scss` in `css-vars` or `sass-vars`.
 
 ### 4. Accuracy against the code
@@ -67,7 +67,7 @@ This is the main job. For each page in scope, read the page and the source side 
 
 ### 5. Structure
 
-- Sections that exist keep the relative order from `write-docs`: Overview, Installation, Variants or Usage, Examples, Accessibility, SCSS variables, Migration notes. Most older pages open with `## Default markup` and have no Overview; a missing Overview is not a finding. Heading levels go `##` then `###`, no skipped level, no second `#`.
+- Sections that exist keep the relative order from `tabler-write-docs`: Overview, Installation, Variants or Usage, Examples, Accessibility, SCSS variables, Migration notes. Most older pages open with `## Default markup` and have no Overview; a missing Overview is not a finding. Heading levels go `##` then `###`, no skipped level, no second `#`.
 - Pages for interactive components have an `## Accessibility` section that says something specific (roles, keyboard, labels), not a placeholder.
 - Each preview block has one or two sentences before it. Examples use the `Example` component, not raw fenced HTML where a preview is expected.
 - Sibling pages in one section follow the same shape; report the outliers, not the majority.

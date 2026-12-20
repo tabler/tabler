@@ -57,7 +57,7 @@ const deliveries = [
               </div>
               <div class="col-12 col-sm-auto d-flex align-items-center gap-3">
                 <NumberInput value={line.quantity} min={1} max={line.stock} ariaLabel={`Quantity of ${line.name}`} />
-                <div class="fw-medium text-nowrap text-end ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
+                <div class="fw-medium text-nowrap text-end text-tabular ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
                 <button type="button" class="btn btn-action" aria-label={`Remove ${line.name}`}>
                   <Icon name="trash" />
                 </button>
@@ -112,7 +112,7 @@ const deliveries = [
           </div>
         </CardBody>
         <CardBody>
-          <dl class="row mb-0">
+          <dl class="row mb-0 text-tabular">
             <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
             <dd class="col-5 text-end">{money(subtotal)}</dd>
             <dt class="col-7 fw-normal text-secondary">Discount</dt>
@@ -125,7 +125,7 @@ const deliveries = [
           <hr class="my-3" />
           <div class="d-flex align-items-baseline">
             <div class="h3 mb-0">Total</div>
-            <div class="h3 mb-0 ms-auto">{money(total)}</div>
+            <div class="h3 mb-0 ms-auto text-tabular">{money(total)}</div>
           </div>
           <div class="text-secondary mt-1">Includes {money(tax)} tax. Standard delivery is free on orders over {money(freeShippingFrom)}.</div>
         </CardBody>

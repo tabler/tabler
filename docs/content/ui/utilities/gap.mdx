@@ -1,0 +1,102 @@
+---
+title: Gap and stacks
+icon: spacing-horizontal
+summary: Gap utilities set the space between the children of a flex or grid container, and stacks put children in a row or a column with one class.
+description: Space out the children of a flex or grid container with gap utilities, and build simple rows and columns with hstack, vstack and the vr vertical rule.
+related: [/ui/utilities/flex, /ui/utilities/margins, /ui/utilities/grid-columns]
+---
+import Example from '@components/Example.astro';
+
+A gap adds space only between the children of a container, never before the first one or after the last one. Use it instead of a margin on every child.
+
+## Gap
+
+`.gap-*` sets the space between rows and columns. Use it with `.d-flex`, `.d-grid`, or a stack. The sizes are `0` to `6`, the same as for [margins](/ui/utilities/margins#margin-size). Sizes 7 to 12 are in `tabler-marketing.css`.
+
+<Example background="primary" centered vertical>
+<div class="d-flex gap-1 mb-3">
+  <div class="p-2 bg-primary-lt rounded">gap-1</div>
+  <div class="p-2 bg-primary-lt rounded">gap-1</div>
+  <div class="p-2 bg-primary-lt rounded">gap-1</div>
+</div>
+<div class="d-flex gap-3 mb-3">
+  <div class="p-2 bg-primary-lt rounded">gap-3</div>
+  <div class="p-2 bg-primary-lt rounded">gap-3</div>
+  <div class="p-2 bg-primary-lt rounded">gap-3</div>
+</div>
+<div class="d-flex gap-5">
+  <div class="p-2 bg-primary-lt rounded">gap-5</div>
+  <div class="p-2 bg-primary-lt rounded">gap-5</div>
+  <div class="p-2 bg-primary-lt rounded">gap-5</div>
+</div>
+</Example>
+
+## Row gap and column gap
+
+`.row-gap-*` sets only the space between rows, and `.column-gap-*` only the space between columns. Use them when the two should differ.
+
+<Example background="primary">
+<div class="d-grid grid-cols-3 row-gap-1 column-gap-5">
+  <div class="p-2 bg-primary-lt rounded">One</div>
+  <div class="p-2 bg-primary-lt rounded">Two</div>
+  <div class="p-2 bg-primary-lt rounded">Three</div>
+  <div class="p-2 bg-primary-lt rounded">Four</div>
+  <div class="p-2 bg-primary-lt rounded">Five</div>
+  <div class="p-2 bg-primary-lt rounded">Six</div>
+</div>
+</Example>
+
+## Responsive gap
+
+All gap classes have responsive variants, for example `.gap-md-4`, `.row-gap-lg-2`, or `.column-gap-sm-3`.
+
+```html
+<div class="d-flex gap-2 gap-md-4">...</div>
+```
+
+## Horizontal stack
+
+`.hstack` puts the children in a row and centers them vertically. It has no space of its own, so add a gap class.
+
+<Example background="primary">
+<div class="hstack gap-2">
+  <button type="button" class="btn btn-primary">Save</button>
+  <button type="button" class="btn">Cancel</button>
+  <button type="button" class="btn btn-ghost-danger ms-auto">Delete</button>
+</div>
+</Example>
+
+## Vertical stack
+
+`.vstack` puts the children in a column. They take the full width of the stack.
+
+<Example background="primary">
+<div class="vstack gap-2">
+  <div class="p-2 bg-primary-lt rounded">First item</div>
+  <div class="p-2 bg-primary-lt rounded">Second item</div>
+  <div class="p-2 bg-primary-lt rounded">Third item</div>
+</div>
+</Example>
+
+The stacks have no responsive variants. To switch between a column and a row, use the [flex direction](/ui/utilities/flex#responsive) classes.
+
+## Vertical rule
+
+`.vr` draws a thin vertical line in the current text color. In a flex container it is as tall as the row.
+
+<Example background="primary" centered>
+<div class="hstack gap-3">
+  <div>Drafts</div>
+  <div class="vr"></div>
+  <div>Published</div>
+  <div class="vr"></div>
+  <div>Archived</div>
+</div>
+</Example>
+
+For a horizontal line or a line with a label, use a [divider](/ui/components/divider).
+
+## Accessibility
+
+- Keep a gap between neighboring buttons and links, so users don't press the wrong one. Small targets need more space around them.
+- `.vr` is only a visual line, and screen readers skip an empty `div`. If the separation matters, show it in the markup too, for example with two lists.

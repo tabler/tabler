@@ -1,6 +1,7 @@
 // Guards the stylesheet pipeline (.build/stylesheet-pipeline.ts) on short
 // fixtures: each test is a break that once shipped because the stages were only
 // run together by the build, where nothing asserted on their output.
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 
@@ -98,5 +99,32 @@ describe('source maps', () => {
       expect(parsed.sourcesContent[0]).toContain('margin-left: 1px')
       expect(css.trimEnd().endsWith(`/*# sourceMappingURL=${name}.map */`)).toBe(true)
     }
+  })
+})
+
+describe('tabler-fonts.scss', () => {
+  const build = () => buildStylesheet(new URL('../tabler-fonts.scss', import.meta.url).pathname)
+
+  // The font files are in dist/fonts, next to dist/css.
+  it('points every @font-face at a file in core/fonts', async () => {
+    const { ltr } = await build()
+    const files = [...ltr.css.matchAll(/url\(["']?\.\.\/fonts\/([^"')]+)/g)].map(([, file]) => file)
+    expect(files).toHaveLength(8)
+    for (const file of files) expect(existsSync(new URL(`../../fonts/${file}`, import.meta.url)), file).toBe(true)
+  })
+
+  it('puts the fonts first in the font variables', async () => {
+    const { ltr } = await build()
+    expect(ltr.css).toMatch(/--tblr-font-sans-serif: 'Inter Variable', system-ui/)
+    expect(ltr.css).toMatch(/--tblr-font-monospace: 'JetBrains Mono Variable', ui-monospace/)
+  })
+})
+
+describe('tabler.scss', () => {
+  // A bundler resolves a url() in Sass from a folder we cannot know, so one
+  // file reference here fails the build of every project that compiles Tabler.
+  it('references no files', async () => {
+    const { ltr } = await buildStylesheet(new URL('../tabler.scss', import.meta.url).pathname)
+    expect(ltr.css.match(/url\((?!["']?(?:data:|#))[^)]*\)/g)).toBeNull()
   })
 })

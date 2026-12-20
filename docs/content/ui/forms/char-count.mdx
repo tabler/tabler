@@ -1,0 +1,153 @@
+---
+title: Character counter
+icon: text-size
+seoTitle: Character counter for form fields
+order: 13
+summary: A character counter shows how much of a field's limit is used, such as 42/200, and follows the text as the user types.
+description: Show how many characters a field holds next to its limit. The counter reads maxlength, supports soft limits and speaks up near the end.
+added-in: '1.9.0'
+related: [/ui/forms/helpers, /ui/forms/elements, /ui/forms/validation]
+source: core/js/src/char-count.ts
+classnames:
+  component:
+    - class: char-count
+      desc: The counter, with digits of one width so it does not shift while the user types
+  behavior:
+    - class: char-count-over
+      desc: Red text past a soft limit; set by the script, so write it only when the starting value is already too long
+---
+import Example from '@components/Example.astro';
+import CodeDocs from '@components/CodeDocs.astro';
+
+## Overview
+
+A field with `maxlength` stops taking text at the limit and doesn't say why. A character counter shows how much of the limit is used, so the end doesn't come as a surprise.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label class="form-label" for="char-count-overview">Bio <span class="char-count form-label-description" data-bs-char-count>42/200</span></label>
+  <textarea id="char-count-overview" class="form-control" rows="4" maxlength="200">Designer and developer based in Barcelona.</textarea>
+</div>
+</Example>
+
+## Usage
+
+Add `data-bs-char-count` to an empty element. Tabler finds it on page load, reads the limit from the field's `maxlength` and keeps the text up to date. Write the starting value yourself, as in the example above, if you don't want it to appear only after the script runs.
+
+The counter looks for its field in this order:
+
+1. the field that `data-bs-input` points at,
+2. the field of the label the counter sits in,
+3. the nearest text field in the counter's parent element.
+
+Without any limit the counter shows only the number of characters.
+
+### Under the field
+
+The counter doesn't have to sit in the label. Put it in a `form-text` to show it under the field.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label class="form-label" for="char-count-under">Page title</label>
+  <input type="text" id="char-count-under" class="form-control" maxlength="60" value="Pricing" />
+  <div class="char-count form-text text-end" data-bs-char-count>7/60</div>
+</div>
+</Example>
+
+### Soft limit
+
+`maxlength` blocks typing at the limit and cuts pasted text. To let users go over the limit and shorten the text later, leave `maxlength` out and set the limit with `data-bs-max`. The counter turns red when the limit is exceeded.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label class="form-label" for="char-count-soft">Summary <span class="char-count char-count-over form-label-description" data-bs-char-count data-bs-max="40">56/40</span></label>
+  <textarea id="char-count-soft" class="form-control" rows="3">A short text about the product that is a little too long</textarea>
+</div>
+</Example>
+
+The counter only informs. It doesn't mark the field as invalid or stop the form, so check the length in your [validation](/ui/forms/validation) and on the server.
+
+### Format
+
+Change the text with `data-bs-format`. It can use `{count}`, `{max}` and `{remaining}`. Over a soft limit, `{remaining}` is a negative number.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label class="form-label" for="char-count-format">Message <span class="char-count form-label-description" data-bs-char-count data-bs-format="{remaining} left">155 left</span></label>
+  <textarea id="char-count-format" class="form-control" rows="3" maxlength="160">Hello</textarea>
+</div>
+</Example>
+
+## Options
+
+Pass options as data attributes on the counter, or in the config object.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `input` | none | Selector of the field. |
+| `max` | none | The limit. It wins over `maxlength`, which is used when `max` isn't set. |
+| `format` | `{count}/{max}` | Text of the counter. Ignored when there is no limit. |
+| `threshold` | `0.1` | The part of the limit that has to be left before screen readers hear the count. `0.1` is the last 10%. |
+| `messages` | English text | What screen readers hear: `remaining` near the limit and `over` past it. |
+
+The counter counts like `maxlength` does, in UTF-16 code units. Most characters are one unit, and an emoji is two or more. A server that counts in another way can give a different number.
+
+## JavaScript
+
+Tabler ships a `CharCount` component that works like the Bootstrap components. It's created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-char-count`. This is the code that runs:
+
+<CodeDocs name="char-count-init" file="core/js/src/char-count.ts" />
+
+Create the component yourself for a form added later:
+
+```js
+import { CharCount } from '@tabler/core'
+
+const counter = CharCount.getOrCreateInstance(document.getElementById('counter'), {
+  input: '#bio',
+  max: 200,
+});
+```
+
+The counter follows typing and a form reset. Browsers send no event when a script sets `value`, so call `update()` after that:
+
+```js
+document.getElementById('bio').value = 'New text';
+counter.update();
+```
+
+Every change of the count fires `change.bs.char-count` on the counter. `max` and `remaining` are `null` when there is no limit:
+
+```js
+document.getElementById('counter').addEventListener('change.bs.char-count', (event) => {
+  console.log(event.count, event.max, event.remaining);
+});
+```
+
+| Method | Description |
+| --- | --- |
+| `update()` | Counts the field again and reads `maxlength` again. |
+| `dispose()` | Stops counting and removes the component from the element. |
+| `getInstance(element)` | Static. Returns the component for the element, or `null`. |
+| `getOrCreateInstance(element, config)` | Static. Returns the component for the element and creates it when needed. |
+
+## Accessibility
+
+- The visible counter gets `aria-hidden`. Inside a label it would become a part of the field's name, and it would change with every key.
+- Screen readers hear the count from a separate, visually hidden live region. It speaks only near the limit or past it, one second after the last key.
+- Screen readers don't hear the limit before that. If users need to know it from the start, write it in a `form-text` and point the field at it with `aria-describedby`.
+- Color alone doesn't carry the result. The numbers show that the limit is exceeded.
+
+## Translations
+
+Set the spoken text with `data-bs-messages`. It can use `{count}`, `{max}`, `{remaining}` and `{over}`:
+
+```html
+<span class="char-count" data-bs-char-count data-bs-messages='{"remaining":"Pozostało znaków: {remaining}","over":"Znaków ponad limit: {over}"}'></span>
+```
+
+## Variables
+
+Use this SCSS variable to change the color of an exceeded limit. The default value is:
+
+<CodeDocs name="char-count-variables" file="core/scss/_variables.scss" />
