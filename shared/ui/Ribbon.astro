@@ -2,13 +2,7 @@
 import Icon from './Icon.astro'
 
 // A corner tag on a Card, such as "New" or a star. Put it first inside the Card.
-interface Props {
-  /** short text; without it the ribbon shows `icon` */
-  text?: string | undefined
-  /** icon when there is no text */
-  icon?: string | undefined
-  /** what the icon means, for screen readers; needed when there is no text */
-  label?: string | undefined
+interface BaseProps {
   /** ribbon-top — hang from the top edge instead of the right side */
   top?: boolean | undefined
   /** ribbon-start — the left side, or the left of the top edge */
@@ -23,6 +17,24 @@ interface Props {
   /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
+
+// A ribbon always needs words: its text, or for an icon what the icon means, for screen readers
+type Props = BaseProps &
+  (
+    | {
+        /** short text, such as "New" */
+        text: string
+        icon?: undefined
+        label?: undefined
+      }
+    | {
+        text?: undefined
+        /** icon instead of text; a star by default */
+        icon?: string | undefined
+        /** what the icon means, read by screen readers */
+        label: string
+      }
+  )
 
 const { text, icon = 'star', label, top, start, bottom, bookmark, color, class: className, ...rest } = Astro.props
 
