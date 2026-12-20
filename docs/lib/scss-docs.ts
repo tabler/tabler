@@ -5,6 +5,7 @@
 // to know which headings exist for the table of contents, and by DocsCssVars,
 // which renders them.
 import { extractMarkedSnippet } from '@shared/lib/code-example'
+import { tokenMapDeclarations, tokenMapName } from '@shared/lib/scss-token-map'
 
 // Vite inlines the sources at build time — `node:fs` paths would break once
 // this module is bundled into dist/.prerender during `astro build`.
@@ -41,14 +42,23 @@ export async function scssDocsBlock(name: string): Promise<ScssDocsBlock | undef
   if (!file) return undefined
   const snippet = extractMarkedSnippet(file.source.replaceAll(' !default', ''), 'scss-docs', name)
   if (snippet === null) throw new Error(`"${name}" has no matching scss-docs-end marker in ${file.path}`)
-  const code = snippet
-    .split('\n')
-    .filter((line) => !/^\s*\/\//.test(line))
-    .join('\n')
-  // the rule the block sits in: the nearest non-comment lines above the marker,
-  // joined when the selector list spans several lines (`.a,\n.b {`)
-  const above = file.source
-    .slice(0, file.source.indexOf(`// scss-docs-start ${name}`))
+  const lines = snippet.split('\n').filter((line) => !/^\s*\/\//.test(line))
+  // a token map is shown as the declarations it turns into, on the rule that includes it
+  const map = tokenMapName(snippet)
+  return {
+    path: file.path,
+    code: (map ? tokenMapDeclarations(lines) : lines).join('\n'),
+    selector: enclosingRule(file.source, map ? `@include tokens(${map})` : `// scss-docs-start ${name}`),
+  }
+}
+
+/**
+ * The rule `text` sits in: the nearest non-comment lines above it, joined when
+ * the selector list spans several lines (`.a,\n.b {`).
+ */
+function enclosingRule(source: string, text: string): string | undefined {
+  const above = source
+    .slice(0, source.indexOf(text))
     .split('\n')
     .slice(0, -1)
     .map((line) => line.trim())
@@ -60,8 +70,7 @@ export async function scssDocsBlock(name: string): Promise<ScssDocsBlock | undef
     if (!line.endsWith(',')) break
     parts.unshift(line.slice(0, -1).trim())
   }
-  const selector = parts.length ? parts.join(', ') : undefined
-  return { path: file.path, code, selector }
+  return parts.length ? parts.join(', ') : undefined
 }
 
 /** `spinner` has no `spinner-css-vars`; Bootstrap's marker is `spinner-border-css-vars`. */

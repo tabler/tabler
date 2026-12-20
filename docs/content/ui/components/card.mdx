@@ -27,6 +27,8 @@ classnames:
       desc: Slot for controls on the trailing edge of the header
     - class: card-btn
       desc: Full width action along the bottom edge
+    - class: card-toggle
+      desc: Round chevron button on the bottom edge that shows and hides a collapsed part
     - class: card-img-top
       desc: Image above the body, while card-img-end rounds the trailing corners instead
     - class: card-img-overlay
@@ -688,6 +690,27 @@ Add one of the `card-rotate-*` classes to tilt a card slightly. Use it for a sta
 </Example>
 
 Use it instead of `card-body`, not next to it.
+
+## Card toggle
+
+Add a `card-toggle` button to let users show and hide a part of the card. It sits in the middle of the bottom edge and works with the collapse plugin (`data-bs-toggle="collapse"`): point `data-bs-target` at the element to show. The chevron turns when `aria-expanded` is `true`.
+
+<Example>
+<div class="card">
+  <div class="card-body">
+    <h3 class="card-title">Usage</h3>
+    <p class="text-secondary">You used $99.03 of your $200 budget this month.</p>
+    <div class="collapse" id="card-toggle-example">
+      <p class="text-secondary mb-0">CDN requests cost $53.04, build minutes $38.70 and everything else $7.29.</p>
+    </div>
+  </div>
+  <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-example" aria-expanded="false" aria-controls="card-toggle-example" aria-label="Toggle details">
+    <Icon name="chevron-down" />
+  </button>
+</div>
+</Example>
+
+Put the button directly inside `card`, after the content. To start with the card expanded, add `show` to the collapsed element and set `aria-expanded="true"` on the button.
 
 ## Fullscreen
 

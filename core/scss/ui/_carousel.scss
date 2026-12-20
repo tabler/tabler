@@ -1,15 +1,23 @@
 @use '../config' as *;
 
+// scss-docs-start carousel-css-vars
+$carousel-indicators-tokens: () !default;
+$carousel-indicators-tokens: defaults(
+  (
+    --carousel-indicator-width: $carousel-indicator-width,
+    --carousel-indicator-height: $carousel-indicator-height,
+    --carousel-indicator-spacer: $carousel-indicator-spacer,
+    --carousel-indicator-hit-area-height: $carousel-indicator-hit-area-height,
+    --carousel-indicator-dot-width: $carousel-indicator-dot-width,
+    --carousel-indicator-thumb-width: $carousel-indicator-thumb-width,
+    --carousel-indicator-thumb-opacity: $carousel-indicator-thumb-opacity,
+  ),
+  $carousel-indicators-tokens
+);
+// scss-docs-end carousel-css-vars
+
 .carousel-indicators {
-  // scss-docs-start carousel-css-vars
-  --carousel-indicator-width: #{$carousel-indicator-width};
-  --carousel-indicator-height: #{$carousel-indicator-height};
-  --carousel-indicator-spacer: #{$carousel-indicator-spacer};
-  --carousel-indicator-hit-area-height: #{$carousel-indicator-hit-area-height};
-  --carousel-indicator-dot-width: #{$carousel-indicator-dot-width};
-  --carousel-indicator-thumb-width: #{$carousel-indicator-thumb-width};
-  --carousel-indicator-thumb-opacity: #{$carousel-indicator-thumb-opacity};
-  // scss-docs-end carousel-css-vars
+  @include tokens($carousel-indicators-tokens);
 }
 
 .carousel-indicators-vertical {
@@ -90,7 +98,7 @@
   inset-inline-end: 0;
   bottom: 0;
   height: 90%;
-  background: linear-gradient(0deg, color-transparent(var(--dark), 0.9), color-transparent(var(--dark), 0));
+  background: scrim-gradient(180deg, var(--dark), 0.9);
 }
 
 .carousel-control-play-pause {

@@ -1,0 +1,6 @@
+---
+"@tabler/preview": patch
+"@tabler/docs": patch
+---
+
+Updated Tabler Icons to v3.60.0.

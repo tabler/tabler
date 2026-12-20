@@ -1,0 +1,121 @@
+---
+title: Position
+icon: pin
+summary: Position utilities set how an element is positioned, where it sits inside its container, and which element is on top.
+description: Place elements with utility classes for position, edges, centering and z-index, or keep them in view with the fixed and sticky helpers.
+related: [/ui/utilities/display, /ui/utilities/overflow, /ui/layout/navbars]
+---
+import Example from '@components/Example.astro';
+
+## Position values
+
+Use `.position-{value}` to set the `position` property.
+
+- `.position-static` - the default, the element stays in the normal flow
+- `.position-relative` - stays in the flow and becomes the reference for absolute children
+- `.position-absolute` - leaves the flow and is placed against the nearest positioned parent
+- `.position-fixed` - is placed against the viewport and doesn't scroll
+- `.position-sticky` - scrolls with the page until it reaches a set edge
+
+These classes have no responsive variants.
+
+## Edges
+
+`.top-*`, `.bottom-*`, `.start-*`, and `.end-*` set the distance from an edge of the container. Each one takes `0`, `50`, or `100`, in percent. In a left-to-right layout, start is the left edge and end is the right edge.
+
+<Example background="primary">
+<div class="position-relative border rounded" style="height: 10rem">
+  <div class="position-absolute top-0 start-0 p-2 bg-primary-lt rounded">top-0 start-0</div>
+  <div class="position-absolute top-0 end-0 p-2 bg-primary-lt rounded">top-0 end-0</div>
+  <div class="position-absolute bottom-0 start-0 p-2 bg-primary-lt rounded">bottom-0 start-0</div>
+  <div class="position-absolute bottom-0 end-0 p-2 bg-primary-lt rounded">bottom-0 end-0</div>
+</div>
+</Example>
+
+An edge class needs a position other than `static` to have an effect.
+
+## Center an element
+
+`.top-50` and `.start-50` place the corner of the element in the middle of the container, not the element itself. Add `.translate-middle` to move it back by half of its own size.
+
+<Example background="primary">
+<div class="position-relative border rounded" style="height: 10rem">
+  <div class="position-absolute top-50 start-50 translate-middle p-2 bg-primary-lt rounded">Centered</div>
+</div>
+</Example>
+
+Use `.translate-middle-x` or `.translate-middle-y` to center on one axis only.
+
+<Example background="primary">
+<div class="position-relative border rounded" style="height: 10rem">
+  <div class="position-absolute bottom-0 start-50 translate-middle-x p-2 bg-primary-lt rounded">translate-middle-x</div>
+  <div class="position-absolute top-50 end-0 translate-middle-y p-2 bg-primary-lt rounded">translate-middle-y</div>
+</div>
+</Example>
+
+The same classes place a counter on the corner of a button.
+
+<Example background="primary" centered>
+<button type="button" class="btn position-relative">
+  Inbox
+  <span class="badge bg-red text-red-fg position-absolute top-0 start-100 translate-middle">4<span class="visually-hidden"> unread messages</span></span>
+</button>
+</Example>
+
+## Fixed top and bottom
+
+`.fixed-top` and `.fixed-bottom` attach an element to the top or bottom of the viewport, across its full width. They also set `z-index: 1030`.
+
+```html
+<div class="fixed-bottom">...</div>
+```
+
+A fixed element covers the content under it. Add padding to the page so the first or last lines stay visible.
+
+## Sticky top and bottom
+
+`.sticky-top` keeps an element at the top of its scroll container once the user scrolls to it. `.sticky-bottom` does the same at the bottom. They also set `z-index: 1020`.
+
+Scroll the box to see the heading stay in place.
+
+<Example background="primary">
+<div class="overflow-auto border rounded" style="height: 10rem" tabindex="0" role="region" aria-label="Team members">
+  <div class="sticky-top p-2 bg-primary text-primary-fg">Team members</div>
+  <div class="p-2">Anna Brown</div>
+  <div class="p-2">James Miller</div>
+  <div class="p-2">Olivia Davis</div>
+  <div class="p-2">Lucas Wilson</div>
+  <div class="p-2">Emma Taylor</div>
+  <div class="p-2">Noah Clark</div>
+</div>
+</Example>
+
+The sticky helpers have responsive variants, for example `.sticky-md-top` or `.sticky-lg-bottom`. The element is sticky from that breakpoint up.
+
+```html
+<div class="sticky-lg-top">...</div>
+```
+
+If an element doesn't stick, check its parents. A parent with `overflow` set to `hidden`, `auto` or `scroll` becomes the scroll container, and the element sticks to that parent instead of the page.
+
+## Z-index
+
+`.z-*` sets which of the overlapping elements is on top. The levels are `n1` (`-1`), `0`, `1`, `2`, and `3`.
+
+<Example background="primary" centered>
+<div class="position-relative" style="width: 9rem; height: 8rem">
+  <div class="position-absolute z-3 p-3 bg-primary text-primary-fg rounded" style="top: 0; inset-inline-start: 0">z-3</div>
+  <div class="position-absolute z-2 p-3 bg-azure text-azure-fg rounded" style="top: 1.5rem; inset-inline-start: 2.5rem">z-2</div>
+  <div class="position-absolute z-1 p-3 bg-teal text-teal-fg rounded" style="top: 3rem; inset-inline-start: 5rem">z-1</div>
+</div>
+</Example>
+
+The levels are low on purpose. They order elements inside a component, and they stay below dropdowns, modals and tooltips, which start at `1000`.
+
+`z-index` works on positioned elements and on the children of a flex or grid container.
+
+## Accessibility
+
+- Positioning changes only where an element appears. Screen readers and keyboard focus still follow the order in the markup.
+- A fixed or sticky bar can hide the element that has focus. Set `scroll-padding-top` or `scroll-padding-bottom` on the page to the height of the bar.
+- On a small screen or at high zoom, a sticky element can take most of the view. Use a responsive variant to make it sticky only on larger screens.

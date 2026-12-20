@@ -116,20 +116,22 @@ Use `scroll-shadow-x` on `table-responsive`, or on one of its breakpoint variant
 
 ### Scrollable dropdown
 
-Add `scroll-shadow-y` to a `dropdown-menu-scrollable`.
+Put the items in a `dropdown-menu-scrollable` inside the menu, and add `scroll-shadow-y` to it. The fade is a mask, and a mask also hides the shadow and the background of the element it is on, so it goes on the inner element and the menu keeps its shadow.
 
 <Example centered height="18rem">
-<div class="dropdown-menu dropdown-menu-scrollable scroll-shadow-y show position-static">
-  <a class="dropdown-item" href="#">Germany</a>
-  <a class="dropdown-item" href="#">France</a>
-  <a class="dropdown-item" href="#">Poland</a>
-  <a class="dropdown-item" href="#">Spain</a>
-  <a class="dropdown-item" href="#">Italy</a>
-  <a class="dropdown-item" href="#">Canada</a>
-  <a class="dropdown-item" href="#">Brazil</a>
-  <a class="dropdown-item" href="#">Japan</a>
-  <a class="dropdown-item" href="#">Norway</a>
-  <a class="dropdown-item" href="#">Portugal</a>
+<div class="dropdown-menu show position-static">
+  <div class="dropdown-menu-scrollable scroll-shadow-y">
+    <a class="dropdown-item" href="#">Germany</a>
+    <a class="dropdown-item" href="#">France</a>
+    <a class="dropdown-item" href="#">Poland</a>
+    <a class="dropdown-item" href="#">Spain</a>
+    <a class="dropdown-item" href="#">Italy</a>
+    <a class="dropdown-item" href="#">Canada</a>
+    <a class="dropdown-item" href="#">Brazil</a>
+    <a class="dropdown-item" href="#">Japan</a>
+    <a class="dropdown-item" href="#">Norway</a>
+    <a class="dropdown-item" href="#">Portugal</a>
+  </div>
 </div>
 </Example>
 
@@ -154,8 +156,8 @@ The top fade covers the first `--tblr-scroll-shadow-size` of the container, so i
 
 ```html
 <div class="table-responsive scroll-shadow-y" style="max-height: 20rem; --tblr-scroll-shadow-offset-top: 2.5rem">
-  <table class="table">
-    <thead class="sticky-top">
+  <table class="table table-sticky">
+    <thead>
       ...
     </thead>
     ...

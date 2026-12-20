@@ -18,12 +18,22 @@ Color picker
 // Field
 //
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+$colorpicker-tokens: () !default;
+$colorpicker-tokens: defaults(
+  (
+    --colorpicker-swatch-size: $colorpicker-swatch-size,
+    --colorpicker-swatch-border-radius: $colorpicker-swatch-border-radius,
+    --colorpicker-checkerboard: $colorpicker-checkerboard,
+    --colorpicker-checkerboard-size: $colorpicker-checkerboard-size,
+    --colorpicker-disabled-opacity: $colorpicker-disabled-opacity,
+  ),
+  $colorpicker-tokens
+);
+// stylelint-enable custom-property-no-missing-var-function
+
 .colorpicker {
-  --colorpicker-swatch-size: #{$colorpicker-swatch-size};
-  --colorpicker-swatch-border-radius: #{$colorpicker-swatch-border-radius};
-  --colorpicker-checkerboard: #{$colorpicker-checkerboard};
-  --colorpicker-checkerboard-size: #{$colorpicker-checkerboard-size};
-  --colorpicker-disabled-opacity: #{$colorpicker-disabled-opacity};
+  @include tokens($colorpicker-tokens);
   position: relative;
   display: block;
 
@@ -92,26 +102,36 @@ Color picker
 // Panel
 //
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start colorpicker-css-vars
+$colorpicker-panel-tokens: () !default;
+$colorpicker-panel-tokens: defaults(
+  (
+    --colorpicker-width: $colorpicker-width,
+    --colorpicker-padding: $colorpicker-padding,
+    --colorpicker-gap: $colorpicker-gap,
+    --colorpicker-bg: $colorpicker-bg,
+    --colorpicker-border-radius: $colorpicker-border-radius,
+    --colorpicker-box-shadow: $colorpicker-box-shadow,
+    --colorpicker-zindex: $zindex-dropdown,
+    --colorpicker-area-height: $colorpicker-area-height,
+    --colorpicker-marker-size: $colorpicker-marker-size,
+    --colorpicker-swatch-size: $colorpicker-swatch-size,
+    --colorpicker-swatch-border-radius: $colorpicker-swatch-border-radius,
+    --colorpicker-checkerboard: $colorpicker-checkerboard,
+    --colorpicker-checkerboard-size: $colorpicker-checkerboard-size,
+    // Set by the plugin: the hue in degrees, the colour, and the colour without alpha
+    --colorpicker-hue: 0,
+    --colorpicker-value: transparent,
+    --colorpicker-color: transparent,
+  ),
+  $colorpicker-panel-tokens
+);
+// scss-docs-end colorpicker-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .colorpicker-panel {
-  // scss-docs-start colorpicker-css-vars
-  --colorpicker-width: #{$colorpicker-width};
-  --colorpicker-padding: #{$colorpicker-padding};
-  --colorpicker-gap: #{$colorpicker-gap};
-  --colorpicker-bg: #{$colorpicker-bg};
-  --colorpicker-border-radius: #{$colorpicker-border-radius};
-  --colorpicker-box-shadow: #{$colorpicker-box-shadow};
-  --colorpicker-zindex: #{$zindex-dropdown};
-  --colorpicker-area-height: #{$colorpicker-area-height};
-  --colorpicker-marker-size: #{$colorpicker-marker-size};
-  --colorpicker-swatch-size: #{$colorpicker-swatch-size};
-  --colorpicker-swatch-border-radius: #{$colorpicker-swatch-border-radius};
-  --colorpicker-checkerboard: #{$colorpicker-checkerboard};
-  --colorpicker-checkerboard-size: #{$colorpicker-checkerboard-size};
-  // Set by the plugin: the hue in degrees, the colour, and the colour without alpha
-  --colorpicker-hue: 0;
-  --colorpicker-value: transparent;
-  --colorpicker-color: transparent;
-  // scss-docs-end colorpicker-css-vars
+  @include tokens($colorpicker-panel-tokens);
   position: absolute;
   z-index: var(--colorpicker-zindex);
   display: none;

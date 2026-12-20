@@ -15,11 +15,12 @@ interface Props {
 	placeholder?: string | undefined;
 	ariaLabel?: string | undefined;
 	multiple?: boolean | undefined;
+	disabled?: boolean | undefined;
 	options?: SelectOption[];
 	optgroups?: SelectOptgroup[];
 }
 
-const { id, class: className, state, placeholder, ariaLabel, multiple, options = [], optgroups = [] } = Astro.props;
+const { id, class: className, state, placeholder, ariaLabel, multiple, disabled, options = [], optgroups = [] } = Astro.props;
 
 const selectClass = [
 	'form-select',
@@ -36,6 +37,7 @@ const selectId = `select-${id}`;
 	aria-label={ariaLabel}
 	id={selectId}
 	multiple={multiple ? '' : undefined}
+	disabled={disabled}
 >
 	{
 		optgroups.map((group) => (

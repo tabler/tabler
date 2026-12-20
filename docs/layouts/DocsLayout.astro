@@ -143,14 +143,14 @@ const editFilePath =
 	editPath ?? (docsUrl === '/' ? 'docs/content/index.mdx' : `docs/content${docsUrl.replace(/\/$/, '')}.mdx`);
 
 // docs-libs for this page. Library file names stay unchanged in dev
-// (e.g. dist/plyr.min.js keeps .min). `themes` and `vendors` load on every
+// (e.g. dist/plyr.min.js keeps .min). `fonts`, `themes` and `vendors` load on every
 // page; the heavy demo-only sheets (flags, payments, socials) are opt-in per
 // page via the `css-plugins` frontmatter key.
 const pageLibs = resolvePageLibs({
 	layout: 'DocsLayout',
 	libs: docsLibs,
 	cssPlugins,
-	alwaysCssPlugins: ['themes', 'vendors'],
+	alwaysCssPlugins: ['fonts', 'themes', 'vendors'],
 	minified: min !== '',
 	url: (path) => asset(`/${path}`),
 });

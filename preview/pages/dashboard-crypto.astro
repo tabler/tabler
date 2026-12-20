@@ -176,8 +176,8 @@ const operationCurrencies = currencies.slice(0, 20)
                     <SwitchIcon icon="star" activeColor="yellow" variant="slide-up" />
                   </th>
                   <th>Coin</th>
-                  <th>Price</th>
-                  <th class="d-none d-xl-table-cell">Volume</th>
+                  <th class="text-end">Price</th>
+                  <th class="d-none d-xl-table-cell text-end">Volume</th>
                   <th class="d-none d-xl-table-cell text-end">Change</th>
                 </tr>
               </thead>
@@ -187,8 +187,8 @@ const operationCurrencies = currencies.slice(0, 20)
                     <SwitchIcon icon="star" activeColor="yellow" variant="slide-up" />
                   </td>
                   <td>{market.coin}</td>
-                  <td class="">{market.price}</td>
-                  <td class="d-none d-xl-table-cell">{market.volume}</td>
+                  <td class="text-end text-tabular">{Number(market.price).toFixed(8)}</td>
+                  <td class="d-none d-xl-table-cell text-end text-tabular">{market.volume}</td>
                   <td class="d-none d-xl-table-cell text-end">
                     <Trending value={market.change} />
                   </td>
@@ -270,15 +270,15 @@ const operationCurrencies = currencies.slice(0, 20)
               <thead>
                 <tr>
                   <th>Price</th>
-                  <th class="d-none d-xl-table-cell">BTC</th>
-                  <th>Sum(BTC)</th>
+                  <th class="d-none d-xl-table-cell text-end">BTC</th>
+                  <th class="text-end">Sum(BTC)</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.sell_orders.map((order) => <tr>
-                  <td>{order.price}</td>
-                  <td class="d-none d-xl-table-cell">{order.btc}</td>
-                  <td>{order.sum}</td>
+                  <td class="text-tabular">{Number(order.price).toFixed(8)}</td>
+                  <td class="d-none d-xl-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
+                  <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>
             </table>
@@ -297,15 +297,15 @@ const operationCurrencies = currencies.slice(0, 20)
               <thead>
                 <tr>
                   <th>Price</th>
-                  <th class="d-none d-xl-table-cell">BTC</th>
-                  <th>Sum(BTC)</th>
+                  <th class="d-none d-xl-table-cell text-end">BTC</th>
+                  <th class="text-end">Sum(BTC)</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.buy_orders.map((order) => <tr>
-                  <td>{order.price}</td>
-                  <td class="d-none d-xl-table-cell">{order.btc}</td>
-                  <td>{order.sum}</td>
+                  <td class="text-tabular">{Number(order.price).toFixed(8)}</td>
+                  <td class="d-none d-xl-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
+                  <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>
             </table>

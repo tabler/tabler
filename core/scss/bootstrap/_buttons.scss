@@ -4,37 +4,54 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start btn-css-vars
+$btn-tokens: () !default;
+$btn-tokens: defaults(
+  (
+    --btn-padding-x: $btn-padding-x,
+    --btn-padding-y: $btn-padding-y,
+    --btn-font-family: $btn-font-family,
+    --btn-font-size: #{rfs-token($btn-font-size)},
+    --btn-font-weight: $btn-font-weight,
+    --btn-line-height: $btn-line-height,
+    --btn-color: $btn-color,
+    --btn-bg: var(--bg-surface),
+    --btn-border-width: $btn-border-width,
+    --btn-border-color: $btn-border-color,
+    --btn-border-radius: $btn-border-radius,
+    --btn-hover-color: var(--btn-color),
+    --btn-active-color: $active-color,
+    --btn-hover-border-color: var(--border-active-color),
+    --btn-box-shadow: $btn-box-shadow,
+    --btn-disabled-opacity: $btn-disabled-opacity,
+    // Disabled reuses the button's own colors, dimmed by the opacity above.
+    // Without these the `:disabled` rule reads tokens only the color variants
+    // set, so a plain button fell back to `currentColor` for the border.
+    --btn-disabled-color: var(--btn-color),
+    --btn-disabled-bg: var(--btn-bg),
+    --btn-disabled-border-color: var(--btn-border-color),
+    // Zero-size shadow, not `none`: the active state is combined with the focus
+    // ring in one `box-shadow` list, where `none` would negate every other shadow
+    --btn-active-shadow: 0 0 0 #000,
+    --btn-transition-property: $btn-transition-property,
+    --btn-transition-duration: $btn-transition-duration,
+    --btn-transition-timing: $btn-transition-timing,
+    --btn-icon-size: $input-btn-icon-size,
+    --btn-icon-color: inherit,
+    --btn-hover-bg: $btn-hover-bg,
+    --btn-active-bg: $btn-active-bg,
+    --btn-active-border-color: $active-border-color,
+    --btn-active-scale: $btn-active-scale,
+    --btn-active-transition-timing: $btn-active-transition-timing,
+  ),
+  $btn-tokens
+);
+// scss-docs-end btn-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .btn {
-  // scss-docs-start btn-css-vars
-  --btn-padding-x: #{$btn-padding-x};
-  --btn-padding-y: #{$btn-padding-y};
-  --btn-font-family: #{$btn-font-family};
-  @include rfs($btn-font-size, --btn-font-size);
-  --btn-font-weight: #{$btn-font-weight};
-  --btn-line-height: #{$btn-line-height};
-  --btn-color: #{$btn-color};
-  --btn-bg: transparent;
-  --btn-border-width: #{$btn-border-width};
-  --btn-border-color: transparent;
-  --btn-border-radius: #{$btn-border-radius};
-  --btn-hover-color: var(--btn-color);
-  --btn-active-color: var(--btn-color);
-  --btn-hover-border-color: transparent;
-  --btn-box-shadow: #{$btn-box-shadow};
-  --btn-disabled-opacity: #{$btn-disabled-opacity};
-  // Disabled reuses the button's own colors, dimmed by the opacity above.
-  // Without these the `:disabled` rule reads tokens only the color variants
-  // set, so a plain button fell back to `currentColor` for the border.
-  --btn-disabled-color: var(--btn-color);
-  --btn-disabled-bg: var(--btn-bg);
-  --btn-disabled-border-color: var(--btn-border-color);
-  // Zero-size shadow, not `none`: the active state is combined with the focus
-  // ring in one `box-shadow` list, where `none` would negate every other shadow
-  --btn-active-shadow: 0 0 0 #000;
-  --btn-transition-property: #{$btn-transition-property};
-  --btn-transition-duration: #{$btn-transition-duration};
-  --btn-transition-timing: #{$btn-transition-timing};
-  // scss-docs-end btn-css-vars
+  @include tokens($btn-tokens);
 
   display: inline-block;
   padding: var(--btn-padding-y) var(--btn-padding-x);

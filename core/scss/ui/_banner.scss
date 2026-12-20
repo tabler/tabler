@@ -3,17 +3,27 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start banner-css-vars
+$banner-tokens: () !default;
+$banner-tokens: defaults(
+  (
+    --banner-variant-color: var(--dark),
+    --banner-bg: var(--banner-variant-color),
+    --banner-color: var(--dark-fg),
+    --banner-padding-x: $banner-padding-x,
+    --banner-padding-y: $banner-padding-y,
+    --banner-font-size: $banner-font-size,
+    --banner-link-font-weight: $banner-link-font-weight,
+    --banner-icon-gap: $banner-icon-gap,
+  ),
+  $banner-tokens
+);
+// scss-docs-end banner-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .banner {
-  // scss-docs-start banner-css-vars
-  --banner-variant-color: var(--dark);
-  --banner-bg: var(--banner-variant-color);
-  --banner-color: var(--dark-fg);
-  --banner-padding-x: #{$banner-padding-x};
-  --banner-padding-y: #{$banner-padding-y};
-  --banner-font-size: #{$banner-font-size};
-  --banner-link-font-weight: #{$banner-link-font-weight};
-  --banner-icon-gap: #{$banner-icon-gap};
-  // scss-docs-end banner-css-vars
+  @include tokens($banner-tokens);
   position: relative;
   padding: var(--banner-padding-y) var(--banner-padding-x);
   font-size: var(--banner-font-size);

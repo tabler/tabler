@@ -17,15 +17,25 @@
   @include border-radius($legend-border-radius);
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+$legend-tokens: () !default;
+$legend-tokens: defaults(
+  (
+    --legend-color: $legend-bg,
+    --legend-gap: $legend-gap,
+    --legend-padding-y: $legend-padding-y,
+    --legend-padding-x: $legend-padding-x,
+    --legend-hover-bg: #{color-transparent(var(--legend-color), 0.1)},
+  ),
+  $legend-tokens
+);
+// stylelint-enable custom-property-no-missing-var-function
+
 //
 // Legend
 //
 .legend {
-  --legend-color: #{$legend-bg};
-  --legend-gap: #{$legend-gap};
-  --legend-padding-y: #{$legend-padding-y};
-  --legend-padding-x: #{$legend-padding-x};
-  --legend-hover-bg: #{color-transparent(var(--legend-color), 0.1)};
+  @include tokens($legend-tokens);
   display: inline-flex;
   gap: var(--legend-gap);
   align-items: center;

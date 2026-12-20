@@ -1,28 +1,38 @@
 @use 'sass:list';
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start mockup-browser-css-vars
+$mockup-browser-tokens: () !default;
+$mockup-browser-tokens: defaults(
+  (
+    --mockup-browser-bg: $mockup-browser-bg,
+    --mockup-browser-border-color: $mockup-browser-border-color,
+    --mockup-browser-border-radius: $mockup-browser-border-radius,
+    --mockup-browser-box-shadow: $mockup-browser-box-shadow,
+    --mockup-browser-toolbar-min-height: $mockup-browser-toolbar-min-height,
+    --mockup-browser-toolbar-padding-y: $mockup-browser-toolbar-padding-y,
+    --mockup-browser-toolbar-padding-x: $mockup-browser-toolbar-padding-x,
+    --mockup-browser-toolbar-color: $mockup-browser-toolbar-color,
+    --mockup-browser-toolbar-bg: $mockup-browser-toolbar-bg,
+    --mockup-browser-control-offset: $mockup-browser-control-offset,
+    --mockup-browser-control-size: $mockup-browser-control-size,
+    --mockup-browser-control-gap: $mockup-browser-control-gap,
+    --mockup-browser-control-color-1: #{list.nth($mockup-browser-control-colors, 1)},
+    --mockup-browser-control-color-2: #{list.nth($mockup-browser-control-colors, 2)},
+    --mockup-browser-control-color-3: #{list.nth($mockup-browser-control-colors, 3)},
+    --mockup-browser-url-font-size: $mockup-browser-url-font-size,
+    --mockup-browser-url-line-height: $mockup-browser-url-line-height,
+    --mockup-browser-url-icon-size: $mockup-browser-url-icon-size,
+  ),
+  $mockup-browser-tokens
+);
+// scss-docs-end mockup-browser-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 // A frame that looks like a browser window, to show a page preview or a screenshot
 .mockup-browser {
-  // scss-docs-start mockup-browser-css-vars
-  --mockup-browser-bg: #{$mockup-browser-bg};
-  --mockup-browser-border-color: #{$mockup-browser-border-color};
-  --mockup-browser-border-radius: #{$mockup-browser-border-radius};
-  --mockup-browser-box-shadow: #{$mockup-browser-box-shadow};
-  --mockup-browser-toolbar-min-height: #{$mockup-browser-toolbar-min-height};
-  --mockup-browser-toolbar-padding-y: #{$mockup-browser-toolbar-padding-y};
-  --mockup-browser-toolbar-padding-x: #{$mockup-browser-toolbar-padding-x};
-  --mockup-browser-toolbar-color: #{$mockup-browser-toolbar-color};
-  --mockup-browser-toolbar-bg: #{$mockup-browser-toolbar-bg};
-  --mockup-browser-control-offset: #{$mockup-browser-control-offset};
-  --mockup-browser-control-size: #{$mockup-browser-control-size};
-  --mockup-browser-control-gap: #{$mockup-browser-control-gap};
-  --mockup-browser-control-color-1: #{list.nth($mockup-browser-control-colors, 1)};
-  --mockup-browser-control-color-2: #{list.nth($mockup-browser-control-colors, 2)};
-  --mockup-browser-control-color-3: #{list.nth($mockup-browser-control-colors, 3)};
-  --mockup-browser-url-font-size: #{$mockup-browser-url-font-size};
-  --mockup-browser-url-line-height: #{$mockup-browser-url-line-height};
-  --mockup-browser-url-icon-size: #{$mockup-browser-url-icon-size};
-  // scss-docs-end mockup-browser-css-vars
+  @include tokens($mockup-browser-tokens);
   display: flex;
   flex-direction: column;
   overflow: hidden;

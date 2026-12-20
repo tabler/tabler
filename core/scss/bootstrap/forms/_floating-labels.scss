@@ -1,24 +1,32 @@
 @use '../../config' as *;
 
+// scss-docs-start form-floating-css-vars
+$form-floating-tokens: () !default;
+$form-floating-tokens: defaults(
+  (
+    --form-floating-height: $form-floating-height,
+    --form-floating-line-height: $form-floating-line-height,
+    --form-floating-padding-x: #{var-if-default($form-floating-padding-x, $input-btn-padding-x, '--btn-input-padding-x')},
+    --form-floating-padding-y: $form-floating-padding-y,
+    --form-floating-input-padding-t: $form-floating-input-padding-t,
+    --form-floating-input-padding-b: $form-floating-input-padding-b,
+    --form-floating-label-height: $form-floating-label-height,
+    // The textarea label masks the text under it. It is a sibling of the control,
+    // so it cannot read the control's `--control-bg` and mirrors the scale instead.
+    --form-floating-label-bg: #{var-if-default($input-bg, var(--bg-forms), '--btn-input-bg')},
+    --form-floating-label-disabled-bg: $input-disabled-bg,
+    --form-floating-label-border-radius: #{var-if-default($input-border-radius, var(--border-radius), '--btn-input-border-radius')},
+    --form-floating-label-opacity: $form-floating-label-opacity,
+    --form-floating-label-transform: $form-floating-label-transform,
+    --form-floating-label-disabled-color: $form-floating-label-disabled-color,
+    --form-floating-transition: $form-floating-transition,
+  ),
+  $form-floating-tokens
+);
+// scss-docs-end form-floating-css-vars
+
 .form-floating {
-  // scss-docs-start form-floating-css-vars
-  --form-floating-height: #{$form-floating-height};
-  --form-floating-line-height: #{$form-floating-line-height};
-  --form-floating-padding-x: #{var-if-default($form-floating-padding-x, $input-btn-padding-x, '--btn-input-padding-x')};
-  --form-floating-padding-y: #{$form-floating-padding-y};
-  --form-floating-input-padding-t: #{$form-floating-input-padding-t};
-  --form-floating-input-padding-b: #{$form-floating-input-padding-b};
-  --form-floating-label-height: #{$form-floating-label-height};
-  // The textarea label masks the text under it. It is a sibling of the control,
-  // so it cannot read the control's `--control-bg` and mirrors the scale instead.
-  --form-floating-label-bg: #{var-if-default($input-bg, var(--bg-forms), '--btn-input-bg')};
-  --form-floating-label-disabled-bg: #{$input-disabled-bg};
-  --form-floating-label-border-radius: #{var-if-default($input-border-radius, var(--border-radius), '--btn-input-border-radius')};
-  --form-floating-label-opacity: #{$form-floating-label-opacity};
-  --form-floating-label-transform: #{$form-floating-label-transform};
-  --form-floating-label-disabled-color: #{$form-floating-label-disabled-color};
-  --form-floating-transition: #{$form-floating-transition};
-  // scss-docs-end form-floating-css-vars
+  @include tokens($form-floating-tokens);
 
   position: relative;
 

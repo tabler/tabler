@@ -3,13 +3,21 @@
 // Loaded for the `@extend .btn-sm/.btn-lg` targets below.
 @use 'buttons';
 
+// scss-docs-start btn-group-css-vars
+$btn-group-tokens: () !default;
+$btn-group-tokens: defaults(
+  (
+    --btn-group-border-width: $btn-border-width,
+    --btn-group-border-radius: $btn-border-radius,
+    --btn-group-box-shadow: $input-box-shadow,
+  ),
+  $btn-group-tokens
+);
+// scss-docs-end btn-group-css-vars
+
 .btn-group,
 .btn-group-vertical {
-  // scss-docs-start btn-group-css-vars
-  --btn-group-border-width: #{$btn-border-width};
-  --btn-group-border-radius: #{$btn-border-radius};
-  --btn-group-box-shadow: #{$input-box-shadow};
-  // scss-docs-end btn-group-css-vars
+  @include tokens($btn-group-tokens);
 
   position: relative;
   display: inline-flex;

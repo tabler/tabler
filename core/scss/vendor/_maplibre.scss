@@ -159,18 +159,26 @@
   display: none;
 }
 
+// scss-docs-start map-marker-css-vars
+$map-marker-tokens: () !default;
+$map-marker-tokens: defaults(
+  (
+    --map-marker-size: $map-marker-size,
+    --map-marker-bg: $map-marker-bg,
+    --map-marker-color: $map-marker-color,
+    --map-marker-border-width: $map-marker-border-width,
+    --map-marker-border-color: $map-marker-border-color,
+    --map-marker-font-size: $map-marker-font-size,
+    --map-marker-icon-size: $map-marker-icon-size,
+  ),
+  $map-marker-tokens
+);
+// scss-docs-end map-marker-css-vars
+
 // Marker drawn in HTML. MapLibre moves the marker with `transform`, so the
 // shape is drawn by the pseudo-element and the root keeps no transform.
 .map-marker {
-  // scss-docs-start map-marker-css-vars
-  --map-marker-size: #{$map-marker-size};
-  --map-marker-bg: #{$map-marker-bg};
-  --map-marker-color: #{$map-marker-color};
-  --map-marker-border-width: #{$map-marker-border-width};
-  --map-marker-border-color: #{$map-marker-border-color};
-  --map-marker-font-size: #{$map-marker-font-size};
-  --map-marker-icon-size: #{$map-marker-icon-size};
-  // scss-docs-end map-marker-css-vars
+  @include tokens($map-marker-tokens);
   position: relative;
   z-index: 0;
   display: inline-flex;

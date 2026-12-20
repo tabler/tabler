@@ -10,36 +10,49 @@
 // Container that the modal scrolls within
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start modal-css-vars
+$modal-tokens: () !default;
+$modal-tokens: defaults(
+  (
+    --modal-zindex: $zindex-modal,
+    --modal-width: $modal-md,
+    --modal-padding: $modal-inner-padding,
+    --modal-margin: $modal-dialog-margin,
+    --modal-color: $modal-content-color,
+    --modal-bg: $modal-content-bg,
+    --modal-border-color: $modal-content-border-color,
+    --modal-border-width: $modal-content-border-width,
+    --modal-border-radius: $modal-content-border-radius,
+    --modal-box-shadow: $modal-content-box-shadow-xs,
+    --modal-inner-border-radius: $modal-content-inner-border-radius,
+    --modal-header-padding-x: $modal-header-padding-x,
+    --modal-header-padding-y: $modal-header-padding-y,
+    --modal-header-padding: $modal-header-padding,
+    --modal-header-height: $modal-header-height,
+    --modal-header-bg: $modal-header-bg,
+    --modal-header-border-color: $modal-header-border-color,
+    --modal-header-border-width: $modal-header-border-width,
+    --modal-title-line-height: $modal-title-line-height,
+    --modal-footer-gap: $modal-footer-margin-between,
+    --modal-footer-bg: $modal-footer-bg,
+    --modal-footer-border-color: $modal-footer-border-color,
+    --modal-footer-border-width: $modal-footer-border-width,
+    --modal-status-size: $modal-status-size,
+    --modal-backdrop-bg: $modal-backdrop-bg,
+    --modal-backdrop-opacity: $modal-backdrop-opacity,
+    --modal-backdrop-blur: $modal-backdrop-blur,
+    --modal-body-title-margin-bottom: $modal-body-title-margin-bottom,
+    --modal-footer-padding-y: $modal-footer-padding-y,
+    --modal-stacked-transform: $modal-stacked-transform,
+  ),
+  $modal-tokens
+);
+// scss-docs-end modal-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .modal {
-  // scss-docs-start modal-css-vars
-  --modal-zindex: #{$zindex-modal};
-  --modal-width: #{$modal-md};
-  --modal-padding: #{$modal-inner-padding};
-  --modal-margin: #{$modal-dialog-margin};
-  --modal-color: #{$modal-content-color};
-  --modal-bg: #{$modal-content-bg};
-  --modal-border-color: #{$modal-content-border-color};
-  --modal-border-width: #{$modal-content-border-width};
-  --modal-border-radius: #{$modal-content-border-radius};
-  --modal-box-shadow: #{$modal-content-box-shadow-xs};
-  --modal-inner-border-radius: #{$modal-content-inner-border-radius};
-  --modal-header-padding-x: #{$modal-header-padding-x};
-  --modal-header-padding-y: #{$modal-header-padding-y};
-  --modal-header-padding: #{$modal-header-padding}; // Todo in v6: Split this padding into x and y
-  --modal-header-height: #{$modal-header-height};
-  --modal-header-bg: #{$modal-header-bg};
-  --modal-header-border-color: #{$modal-header-border-color};
-  --modal-header-border-width: #{$modal-header-border-width};
-  --modal-title-line-height: #{$modal-title-line-height};
-  --modal-footer-gap: #{$modal-footer-margin-between};
-  --modal-footer-bg: #{$modal-footer-bg};
-  --modal-footer-border-color: #{$modal-footer-border-color};
-  --modal-footer-border-width: #{$modal-footer-border-width};
-  --modal-status-size: #{$modal-status-size};
-  --modal-backdrop-bg: #{$modal-backdrop-bg};
-  --modal-backdrop-opacity: #{$modal-backdrop-opacity};
-  --modal-backdrop-blur: #{$modal-backdrop-blur};
-  // scss-docs-end modal-css-vars
+  @include tokens($modal-tokens);
 
   position: fixed;
   inset-inline-start: 0;

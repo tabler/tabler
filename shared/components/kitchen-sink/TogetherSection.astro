@@ -1,0 +1,33 @@
+---
+// The order page of the demo shop, the same body as on store-order.astro.
+import OrderDetails from '@shared/components/store/OrderDetails.astro'
+import { requireIndex } from '@shared/lib/array'
+import { orders } from '@shared/lib/store'
+import Breadcrumb from '@ui/Breadcrumb.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import PageTitle from '@ui/PageTitle.astro'
+
+const order = requireIndex(orders, 0)
+---
+
+<section id="together" aria-labelledby="together-title">
+  <h2 class="mb-1" id="together-title">Together</h2>
+  <p class="text-secondary">One screen of the product, the order page. Parts that look right alone have to look right here too.</p>
+  <div class="border-top pt-4">
+    <div class="row g-2 align-items-center mb-4">
+      <div class="col">
+        <Breadcrumb pages={['Store', 'Orders', `#${order.id}`]} class="mb-1" />
+        <PageTitle as="div">Order #{order.id}</PageTitle>
+      </div>
+      <div class="col-auto">
+        <ButtonList>
+          <Button text="Print" icon="printer" />
+          <Button text="Refund" icon="receipt-refund" />
+          <Button text="Mark as shipped" icon="truck" color="primary" />
+        </ButtonList>
+      </div>
+    </div>
+    <OrderDetails />
+  </div>
+</section>

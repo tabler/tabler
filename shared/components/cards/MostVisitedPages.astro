@@ -15,8 +15,8 @@ import { formatNumber } from '@shared/lib/string-format'
       <thead>
         <tr>
           <th>Page name</th>
-          <th>Visitors</th>
-          <th>Unique</th>
+          <th class="text-end">Visitors</th>
+          <th class="text-end">Unique</th>
           <th colspan="2">Bounce rate</th>
         </tr>
       </thead>
@@ -28,9 +28,9 @@ import { formatNumber } from '@shared/lib/string-format'
             <Icon name="link" inline />
           </a>
         </td>
-        <td class="text-secondary">{formatNumber(url.visitors)}</td>
-        <td class="text-secondary">{formatNumber(url.unique)}</td>
-        <td class="text-secondary">{url.bounce}</td>
+        <td class="text-end text-secondary text-tabular">{formatNumber(url.visitors)}</td>
+        <td class="text-end text-secondary text-tabular">{formatNumber(url.unique)}</td>
+        <td class="text-secondary text-tabular">{url.bounce}</td>
         <td class="text-end w-1">
           <Sparkline values={url.data} id={`bounce-rate-${index + 1}`} size="sm" color="primary" ariaLabel={`Bounce rate trend for ${url.uri}`} />
         </td>

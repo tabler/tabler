@@ -3,6 +3,8 @@
 // When `for` is omitted and associate is true (default), the control is nested
 // inside the label for implicit association. Set associate={false} for groups
 // with multiple controls.
+import type { ComponentProps } from 'astro/types'
+import CharCount from './CharCount.astro'
 import FormText from './FormText.astro'
 
 interface Props {
@@ -11,6 +13,8 @@ interface Props {
   required?: boolean
   /** .form-label-description at the inline end of the label */
   description?: string
+  /** character counter in place of `description`; its limit is the control's `maxlength` or `max`. Needs `for` or a nested control. */
+  charCount?: boolean | ComponentProps<typeof CharCount>
   /** .form-text under the control */
   hint?: string
   /** for attribute of the label — must match the slotted control's id */
@@ -27,13 +31,14 @@ interface Props {
   associate?: boolean
 }
 
-const { label, required, description, hint, for: htmlFor, labelClass, class: className = 'mb-3', invalid, error, associate = true } = Astro.props
+const { label, required, description, charCount, hint, for: htmlFor, labelClass, class: className = 'mb-3', invalid, error, associate = true } = Astro.props
 
 // Hint/error ids exist only when the caller provides `for` — an auto-derived
 // id is unreferenceable by the slotted control anyway, and label-based slugs
 // collide between same-label groups on one page.
 const hintId = hint && htmlFor ? `${htmlFor}-hint` : undefined
 const errorId = error && htmlFor ? `${htmlFor}-error` : undefined
+const counter = charCount === true ? {} : charCount || undefined
 const wrapLabel = Boolean(label && !htmlFor && associate)
 ---
 
@@ -41,7 +46,7 @@ const wrapLabel = Boolean(label && !htmlFor && associate)
   {label && htmlFor && <label class:list={['form-label', required && 'required', labelClass]} for={htmlFor}>
     {label}
     {required && <span class="visually-hidden"> (required)</span>}
-    {description && <span class="form-label-description">{description}</span>}
+    {counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}
   </label>}
   {label && !htmlFor && !associate && <div class:list={['form-label', required && 'required', labelClass]}>
     {label}
@@ -52,7 +57,7 @@ const wrapLabel = Boolean(label && !htmlFor && associate)
       <span class:list={['form-label', required && 'required', labelClass]}>
         {label}
         {required && <span class="visually-hidden"> (required)</span>}
-        {description && <span class="form-label-description">{description}</span>}
+        {counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}
       </span>
       <slot />
     </label>

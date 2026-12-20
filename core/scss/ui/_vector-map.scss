@@ -7,28 +7,36 @@
   }
 }
 
+// scss-docs-start vector-map-css-vars
+$vector-map-tokens: () !default;
+$vector-map-tokens: defaults(
+  (
+    --vector-map-color: $vector-map-color,
+    --vector-map-region-fill: $vector-map-region-fill,
+    --vector-map-region-stroke: $vector-map-region-stroke,
+    --vector-map-region-stroke-width: $vector-map-region-stroke-width,
+    --vector-map-value-min: $vector-map-value-min,
+    --vector-map-point-size: $vector-map-point-size,
+    --vector-map-selected-stroke: $vector-map-selected-stroke,
+    --vector-map-selected-stroke-width: $vector-map-selected-stroke-width,
+    --vector-map-marker-size: $vector-map-marker-size,
+    --vector-map-marker-color: $vector-map-marker-color,
+    --vector-map-marker-halo-color: $vector-map-marker-halo-color,
+    --vector-map-marker-halo-width: $vector-map-marker-halo-width,
+    --vector-map-line-color: $vector-map-line-color,
+    --vector-map-line-width: $vector-map-line-width,
+    --vector-map-line-dash: $vector-map-line-dash,
+    --vector-map-line-duration: $vector-map-line-duration,
+    --vector-map-controls-offset: $vector-map-controls-offset,
+    --vector-map-legend-width: $vector-map-legend-width,
+    --vector-map-legend-height: $vector-map-legend-height,
+  ),
+  $vector-map-tokens
+);
+// scss-docs-end vector-map-css-vars
+
 .vector-map {
-  // scss-docs-start vector-map-css-vars
-  --vector-map-color: #{$vector-map-color};
-  --vector-map-region-fill: #{$vector-map-region-fill};
-  --vector-map-region-stroke: #{$vector-map-region-stroke};
-  --vector-map-region-stroke-width: #{$vector-map-region-stroke-width};
-  --vector-map-value-min: #{$vector-map-value-min};
-  --vector-map-point-size: #{$vector-map-point-size};
-  --vector-map-selected-stroke: #{$vector-map-selected-stroke};
-  --vector-map-selected-stroke-width: #{$vector-map-selected-stroke-width};
-  --vector-map-marker-size: #{$vector-map-marker-size};
-  --vector-map-marker-color: #{$vector-map-marker-color};
-  --vector-map-marker-halo-color: #{$vector-map-marker-halo-color};
-  --vector-map-marker-halo-width: #{$vector-map-marker-halo-width};
-  --vector-map-line-color: #{$vector-map-line-color};
-  --vector-map-line-width: #{$vector-map-line-width};
-  --vector-map-line-dash: #{$vector-map-line-dash};
-  --vector-map-line-duration: #{$vector-map-line-duration};
-  --vector-map-controls-offset: #{$vector-map-controls-offset};
-  --vector-map-legend-width: #{$vector-map-legend-width};
-  --vector-map-legend-height: #{$vector-map-legend-height};
-  // scss-docs-end vector-map-css-vars
+  @include tokens($vector-map-tokens);
 
   position: relative;
   display: block;

@@ -73,7 +73,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
             <th>Order</th>
             <th>Date</th>
             <th>Customer</th>
-            <th>Items</th>
+            <th class="text-end">Items</th>
             <th>Payment</th>
             <th>Status</th>
             <th class="text-end">Total</th>
@@ -95,7 +95,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
                 {order.customer.full_name}
               </div>
             </td>
-            <td class="text-secondary">{order.units}</td>
+            <td class="text-end text-secondary text-tabular">{order.units}</td>
             <td>
               <div class="d-flex align-items-center gap-2">
                 <Payment payment={order.payment_method} size="xs" ariaLabel={paymentProviderName(order.payment_method)} />
@@ -105,7 +105,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
             <td>
               <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
             </td>
-            <td class="text-end fw-medium">{formatPrice(order.totals.total)}</td>
+            <td class="text-end fw-medium text-tabular">{formatPrice(order.totals.total)}</td>
             <td>
               <div class="dropdown">
                 <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for order ${order.id}`}>

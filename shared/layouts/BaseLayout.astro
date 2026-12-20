@@ -43,13 +43,14 @@ const isProduction = process.env.VERCEL_ENV === 'production'
 // RTL swaps tabler/plugin stylesheets for their .rtl.css variants (demo stays LTR)
 const rtlSuffix = rtl ? '.rtl' : ''
 
-// Plugin stylesheets load per page: `themes` always (the theme settings panel
-// is on every page), the rest only when the page asks for them.
+// Plugin stylesheets load per page: `fonts` and `themes` always (the demo is set
+// in Inter, and the theme settings panel is on every page), the rest only when
+// the page asks for them.
 const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   layout: 'BaseLayout',
   libs: pageLibs,
   cssPlugins,
-  alwaysCssPlugins: ['themes'],
+  alwaysCssPlugins: ['fonts', 'themes'],
   minified: !isDevelopment,
   rtl,
   url: (path) => `${base}/${path}`,

@@ -1,0 +1,38 @@
+---
+// Character counter in a form for publishing an article, with its three looks:
+// a hard limit from `maxlength`, a soft limit that is exceeded, so the counter
+// is red, and a custom format under the field.
+//
+// The capture never types, so every field gets its text as a value and the
+// plugin counts it on load.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CharCount from '@ui/CharCount.astro'
+import FormGroup from '@ui/FormGroup.astro'
+
+const title = 'Ten small habits that keep a codebase healthy'
+const excerpt = 'Good code stays good when the team looks after it every day. These ten habits take a few minutes each and save hours later.'
+const message = 'New on the blog: ten habits for a healthy codebase.'
+---
+
+<ScreenshotLayout title="Character counter" columns={1.8}>
+  <Card>
+    <CardBody class="p-4">
+      <CardTitle>Publish article</CardTitle>
+      <FormGroup label="Title" for="shot-count-title" charCount={{ value: title, max: 60 }}>
+        <input type="text" id="shot-count-title" class="form-control" maxlength="60" value={title} />
+      </FormGroup>
+      <FormGroup label="Excerpt" for="shot-count-excerpt" charCount={{ value: excerpt, max: 110 }}>
+        <textarea id="shot-count-excerpt" class="form-control" rows="3">{excerpt}</textarea>
+      </FormGroup>
+      <FormGroup label="Social post" for="shot-count-social" class="mb-0">
+        <textarea id="shot-count-social" class="form-control" rows="2" maxlength="280">{message}</textarea>
+        <div class="form-text text-end">
+          <CharCount value={message} max={280} input="#shot-count-social" format="{remaining} characters left" />
+        </div>
+      </FormGroup>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

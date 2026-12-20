@@ -6,27 +6,35 @@
 
 @use '../../config' as *;
 
+// scss-docs-start range-css-vars
+$range-tokens: () !default;
+$range-tokens: defaults(
+  (
+    --range-track-width: $form-range-track-width,
+    --range-track-height: $form-range-track-height,
+    --range-track-cursor: $form-range-track-cursor,
+    --range-track-bg: $form-range-track-bg,
+    --range-track-border-radius: $form-range-track-border-radius,
+    --range-track-box-shadow: $form-range-track-box-shadow,
+    --range-thumb-width: $form-range-thumb-width,
+    --range-thumb-height: $form-range-thumb-height,
+    --range-thumb-bg: $form-range-thumb-bg,
+    --range-thumb-border: $form-range-thumb-border,
+    --range-thumb-border-radius: $form-range-thumb-border-radius,
+    --range-thumb-box-shadow: $form-range-thumb-box-shadow,
+    --range-thumb-active-bg: $form-range-thumb-active-bg,
+    --range-thumb-disabled-bg: $form-range-thumb-disabled-bg,
+    --range-thumb-transition: $form-range-thumb-transition,
+    --range-fill-bg: $form-range-fill-bg,
+    --range-fill-from: 0%,
+    --range-fill-to: 0%,
+  ),
+  $range-tokens
+);
+// scss-docs-end range-css-vars
+
 .form-range {
-  // scss-docs-start range-css-vars
-  --range-track-width: #{$form-range-track-width};
-  --range-track-height: #{$form-range-track-height};
-  --range-track-cursor: #{$form-range-track-cursor};
-  --range-track-bg: #{$form-range-track-bg};
-  --range-track-border-radius: #{$form-range-track-border-radius};
-  --range-track-box-shadow: #{$form-range-track-box-shadow};
-  --range-thumb-width: #{$form-range-thumb-width};
-  --range-thumb-height: #{$form-range-thumb-height};
-  --range-thumb-bg: #{$form-range-thumb-bg};
-  --range-thumb-border: #{$form-range-thumb-border};
-  --range-thumb-border-radius: #{$form-range-thumb-border-radius};
-  --range-thumb-box-shadow: #{$form-range-thumb-box-shadow};
-  --range-thumb-active-bg: #{$form-range-thumb-active-bg};
-  --range-thumb-disabled-bg: #{$form-range-thumb-disabled-bg};
-  --range-thumb-transition: #{$form-range-thumb-transition};
-  --range-fill-bg: #{$form-range-fill-bg};
-  --range-fill-from: 0%;
-  --range-fill-to: 0%;
-  // scss-docs-end range-css-vars
+  @include tokens($range-tokens);
 
   width: 100%;
   height: calc(var(--range-thumb-height) + #{$form-range-thumb-focus-box-shadow-width * 2});

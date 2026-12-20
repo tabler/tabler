@@ -24,15 +24,25 @@
 }
 // scss-docs-end spinner-border-keyframes
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start spinner-border-css-vars
+$spinner-border-tokens: () !default;
+$spinner-border-tokens: defaults(
+  (
+    --spinner-width: $spinner-width,
+    --spinner-height: $spinner-height,
+    --spinner-vertical-align: $spinner-vertical-align,
+    --spinner-border-width: $spinner-border-width,
+    --spinner-animation-speed: $spinner-animation-speed,
+    --spinner-animation-name: spinner-border,
+  ),
+  $spinner-border-tokens
+);
+// scss-docs-end spinner-border-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .spinner-border {
-  // scss-docs-start spinner-border-css-vars
-  --spinner-width: #{$spinner-width};
-  --spinner-height: #{$spinner-height};
-  --spinner-vertical-align: #{$spinner-vertical-align};
-  --spinner-border-width: #{$spinner-border-width};
-  --spinner-animation-speed: #{$spinner-animation-speed};
-  --spinner-animation-name: spinner-border;
-  // scss-docs-end spinner-border-css-vars
+  @include tokens($spinner-border-tokens);
 
   border: var(--spinner-border-width) solid currentColor;
   border-inline-end-color: transparent;
@@ -62,14 +72,24 @@
 }
 // scss-docs-end spinner-grow-keyframes
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start spinner-grow-css-vars
+$spinner-grow-tokens: () !default;
+$spinner-grow-tokens: defaults(
+  (
+    --spinner-width: $spinner-width,
+    --spinner-height: $spinner-height,
+    --spinner-vertical-align: $spinner-vertical-align,
+    --spinner-animation-speed: $spinner-animation-speed,
+    --spinner-animation-name: spinner-grow,
+  ),
+  $spinner-grow-tokens
+);
+// scss-docs-end spinner-grow-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .spinner-grow {
-  // scss-docs-start spinner-grow-css-vars
-  --spinner-width: #{$spinner-width};
-  --spinner-height: #{$spinner-height};
-  --spinner-vertical-align: #{$spinner-vertical-align};
-  --spinner-animation-speed: #{$spinner-animation-speed};
-  --spinner-animation-name: spinner-grow;
-  // scss-docs-end spinner-grow-css-vars
+  @include tokens($spinner-grow-tokens);
 
   background-color: currentColor;
   opacity: 0;

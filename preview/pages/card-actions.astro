@@ -17,6 +17,16 @@ import Chart from '@components/demo/Chart.astro'
 
 const person0 = requireIndex(people, 0)
 const person3 = requireIndex(people, 3)
+
+const usage = [
+  { name: 'CDN requests', cost: '$53.04' },
+  { name: 'Build CPU minutes', cost: '$38.70' },
+  { name: 'Active CPU', cost: '$6.21' },
+  { name: 'Origin transfer', cost: '$5.72' },
+  { name: 'Blob data transfer', cost: '$2.77' },
+  { name: 'Function invocations', cost: '$2.34' },
+]
+const [usageTop, ...usageRest] = usage
 ---
 
 <DefaultLayout title="Card actions" pageLibs={['apexcharts']}>
@@ -183,6 +193,33 @@ const person3 = requireIndex(people, 3)
           <Chart chartId="demo-area" height={15} label="Site traffic" />
           <button type="button" class="btn" data-bs-toggle="tooltip" title="Data from the last 30 days">About this data</button>
         </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Toggle</CardTitle>
+            <CardSubtitle>Add a <code>card-toggle</code> button to show and hide the rest of the card.</CardSubtitle>
+          </div>
+        </CardHeader>
+        <div class="list-group list-group-flush border-bottom-0">
+          {usageTop && <div class="list-group-item d-flex justify-content-between">
+            <span>{usageTop.name}</span>
+            <span>{usageTop.cost}</span>
+          </div>}
+        </div>
+        <div class="collapse" id="card-toggle-usage">
+          <div class="list-group list-group-flush border-top">
+            {usageRest.map((item) => <div class="list-group-item d-flex justify-content-between">
+              <span>{item.name}</span>
+              <span>{item.cost}</span>
+            </div>)}
+          </div>
+        </div>
+        <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-usage" aria-expanded="false" aria-controls="card-toggle-usage" aria-label="Toggle details">
+          <Icon name="chevron-down" />
+        </button>
       </Card>
     </div>
   </div>

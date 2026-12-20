@@ -1,0 +1,29 @@
+// Inter and JetBrains Mono, the fonts in dist/fonts. A stylesheet of its own,
+// loaded after tabler.css: a project that wants the system fonts, or loads its
+// fonts another way (`next/font`, a font service), leaves it out, and then no
+// stylesheet of that project has a `url()` to a font file.
+@use 'sass:meta';
+@use 'config' as *;
+
+@forward 'fonts/inter';
+@forward 'fonts/jetbrains-mono';
+
+:root,
+:host {
+  --font-sans-serif: 'Inter Variable', #{meta.inspect($font-family-sans-serif)};
+  --font-monospace: 'JetBrains Mono Variable', #{meta.inspect($font-family-monospace)};
+}
+
+// The ligatures of JetBrains Mono are in `calt`. They turn `!=` or `=>` into one
+// sign, which hides the characters to type. `body` is here for the monospace
+// theme font of tabler-themes.css.
+pre,
+code,
+samp,
+.font-monospace,
+[data-bs-theme-font='monospace'] body,
+[data-theme-font='monospace'] body {
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}

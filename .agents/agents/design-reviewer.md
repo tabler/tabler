@@ -47,7 +47,7 @@ The greps are a first pass and miss classes assembled in frontmatter; when a com
 Then check by reading, because grep cannot:
 
 - **Sizes.** A new control, avatar, tag or icon size lands on the ladder in SKILL.md section 4 (24 / 28 / 32 / 40 / 48 / 56). Compare against its neighbours: a `-sm` next to another `-sm` must be the same height.
-- **Tokens.** A new component declares `--component-*` on its root rule and reads them below; modifiers set tokens, not properties (the `core-scss` pattern). Every colour token is a `light-dark()` pair, in `layout/_root.scss` if global.
+- **Tokens.** A new component declares `--component-*` on its root rule and reads them below; modifiers set tokens, not properties (the `tabler-core-scss` pattern). Every colour token is a `light-dark()` pair, in `layout/_root.scss` if global.
 - **States.** Hover, active, focus and disabled use the five recipes in section 6 (`$hover-bg`, `--active-bg`, `@include focus-ring()`). Any bespoke `:hover` colour or a second focus style is a finding.
 - **Surfaces.** Flat surface: 1px translucent border + `xs` shadow. Floating surface: `overlay` (dropdown) or `lg` / `md`. Radius: control 6px, container 8px, small control 4px.
 - **Type.** Content text 14px; weights only 400 / 500 / 600; sentence case; no `letter-spacing`.

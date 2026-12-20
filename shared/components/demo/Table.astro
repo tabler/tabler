@@ -10,23 +10,27 @@ interface Props {
   card?: boolean
   limit?: number
   striped?: boolean
+  /** Keeps the header visible: while the page scrolls, or inside the table when `maxHeight` is set. */
+  sticky?: boolean
+  /** Limits the height of the table, for example `20rem`, so its rows scroll. */
+  maxHeight?: string
   offset?: number
   avatars?: boolean
   mobile?: boolean
   buttons?: boolean
 }
 
-const { card, limit = 5, striped, offset, avatars, mobile, buttons } = Astro.props
+const { card, limit = 5, striped, sticky, maxHeight, offset, avatars, mobile, buttons } = Astro.props
 
 const roles = ['User', 'Admin', 'Owner']
 
 const start = offset ?? 0
 const rows = people.slice(start, start + limit)
 
-const tableClasses = ['table', 'table-vcenter', mobile && 'table-mobile-md', card && 'card-table', striped && 'table-striped']
+const tableClasses = ['table', 'table-vcenter', mobile && 'table-mobile-md', card && 'card-table', striped && 'table-striped', sticky && 'table-sticky']
 ---
 
-<div class="table-responsive" tabindex="0">
+<div class="table-responsive" tabindex="0" style={maxHeight && `max-height: ${maxHeight}`}>
   <table class:list={tableClasses}>
     <thead>
       <tr>

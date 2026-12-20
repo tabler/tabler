@@ -4,24 +4,34 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start offcanvas-css-vars
+$offcanvas-tokens: () !default;
+$offcanvas-tokens: defaults(
+  (
+    --offcanvas-zindex: $zindex-offcanvas,
+    --offcanvas-width: $offcanvas-horizontal-width,
+    --offcanvas-height: $offcanvas-vertical-height,
+    --offcanvas-padding-x: $offcanvas-padding-x,
+    --offcanvas-padding-y: $offcanvas-padding-y,
+    --offcanvas-margin: $offcanvas-margin,
+    --offcanvas-inset: var(--offcanvas-margin),
+    --offcanvas-color: $offcanvas-color,
+    --offcanvas-bg: $offcanvas-bg-color,
+    --offcanvas-border-width: $offcanvas-border-width,
+    --offcanvas-border-color: $offcanvas-border-color,
+    --offcanvas-box-shadow: $offcanvas-box-shadow,
+    --offcanvas-transition: #{transform $offcanvas-transition-duration ease-in-out},
+    --offcanvas-title-line-height: $offcanvas-title-line-height,
+    --offcanvas-border-radius: $offcanvas-border-radius,
+  ),
+  $offcanvas-tokens
+);
+// scss-docs-end offcanvas-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 %offcanvas-css-vars {
-  // scss-docs-start offcanvas-css-vars
-  --offcanvas-zindex: #{$zindex-offcanvas};
-  --offcanvas-width: #{$offcanvas-horizontal-width};
-  --offcanvas-height: #{$offcanvas-vertical-height};
-  --offcanvas-padding-x: #{$offcanvas-padding-x};
-  --offcanvas-padding-y: #{$offcanvas-padding-y};
-  --offcanvas-margin: #{$offcanvas-margin};
-  --offcanvas-inset: var(--offcanvas-margin);
-  --offcanvas-color: #{$offcanvas-color};
-  --offcanvas-bg: #{$offcanvas-bg-color};
-  --offcanvas-border-width: #{$offcanvas-border-width};
-  --offcanvas-border-color: #{$offcanvas-border-color};
-  --offcanvas-box-shadow: #{$offcanvas-box-shadow};
-  --offcanvas-transition: #{transform $offcanvas-transition-duration ease-in-out};
-  --offcanvas-title-line-height: #{$offcanvas-title-line-height};
-  --offcanvas-border-radius: #{$offcanvas-border-radius};
-  // scss-docs-end offcanvas-css-vars
+  @include tokens($offcanvas-tokens);
 }
 
 @each $breakpoint in map.keys($grid-breakpoints) {

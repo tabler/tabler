@@ -2,12 +2,22 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start shape-css-vars
+$shape-tokens: () !default;
+$shape-tokens: defaults(
+  (
+    --shape-size: $avatar-size,
+    --shape-icon-size: $avatar-icon-size,
+    --shape-border-radius: 35%,
+  ),
+  $shape-tokens
+);
+// scss-docs-end shape-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .shape {
-  // scss-docs-start shape-css-vars
-  --shape-size: #{$avatar-size};
-  --shape-icon-size: #{$avatar-icon-size};
-  --shape-border-radius: 35%;
-  // scss-docs-end shape-css-vars
+  @include tokens($shape-tokens);
   display: inline-flex;
   align-items: center;
   justify-content: center;

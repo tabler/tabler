@@ -593,7 +593,7 @@ class NavOverflow extends BaseComponent {
   }
 
   _restoreRelocatedMenus(): void {
-    for (const { menu, parent, nextSibling } of this._relocatedMenus.values()) {
+    for (const [item, { menu, parent, nextSibling }] of this._relocatedMenus) {
       const toggle = menu.previousElementSibling as HTMLElement | null
 
       if (toggle?.matches(SELECTOR_MENU_TOGGLE)) {
@@ -604,6 +604,12 @@ class NavOverflow extends BaseComponent {
         nextSibling.before(menu)
       } else {
         parent.append(menu)
+      }
+
+      // A Dropdown started while the menu was away has no menu, so let the next click start a new one
+      const link = SelectorEngine.findOne(SELECTOR_NAV_LINK, item)
+      if (link) {
+        Dropdown.getInstance(link)?.dispose()
       }
     }
 

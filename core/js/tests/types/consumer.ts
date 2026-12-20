@@ -8,8 +8,8 @@
  * declaration or a wrong `exports` entry fails the second run.
  */
 
-import { Colorpicker, Combobox, Datepicker, Dropdown, Modal, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
-import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, ModalConfig, ModalConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
+import { Colorpicker, Combobox, Datepicker, Dropdown, Modal, PasswordToggle, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
+import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, ModalConfig, ModalConfigInput, PasswordToggleConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 const expectType = <Expected>(value: Expected): Expected => value
@@ -51,6 +51,7 @@ new Tooltip(element, { title: 'Hello', placement: 'top' } satisfies TooltipConfi
 new Combobox(element, {} satisfies ComboboxConfigInput)
 new Colorpicker(element, {} satisfies ColorpickerConfigInput)
 new Datepicker(element)
+new PasswordToggle(element, { target: '#password' } satisfies PasswordToggleConfigInput).show()
 
 // @ts-expect-error `keyboard` is a boolean
 expectType<ModalConfigInput>({ keyboard: 'yes' })

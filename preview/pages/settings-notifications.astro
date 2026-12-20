@@ -1,0 +1,89 @@
+---
+import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
+import Card from '@ui/Card.astro'
+import CardTitle from '@ui/CardTitle.astro'
+
+interface NotificationSetting {
+  title: string
+  description: string
+  email: boolean
+  inApp: boolean
+}
+
+interface NotificationGroup {
+  id: string
+  title: string
+  settings: NotificationSetting[]
+}
+
+const channels = [
+  { key: 'email', title: 'Email' },
+  { key: 'inApp', title: 'In-app' },
+] as const
+
+const groups: NotificationGroup[] = [
+  {
+    id: 'payments',
+    title: 'Payments',
+    settings: [
+      { title: 'Payment received', description: 'When a client pays a request', email: true, inApp: true },
+      { title: 'Payment failed', description: 'A transfer bounced or was rejected', email: true, inApp: true },
+      { title: 'Request overdue', description: 'The day after the due date', email: true, inApp: true },
+    ],
+  },
+  {
+    id: 'wallet',
+    title: 'Wallet',
+    settings: [
+      { title: 'Large outgoing transfer', description: 'Anything above €10,000', email: true, inApp: true },
+      { title: 'Low balance', description: 'Main account below €500', email: true, inApp: false },
+      { title: 'New device sign-in', description: 'Someone signs in from a new device', email: true, inApp: true },
+    ],
+  },
+  {
+    id: 'summaries',
+    title: 'Summaries',
+    settings: [
+      { title: 'Weekly summary', description: 'Every Monday at 09:00', email: true, inApp: false },
+      { title: 'Monthly statement', description: 'PDF on the 1st of the month', email: true, inApp: false },
+      { title: 'Product updates', description: 'New features and improvements', email: false, inApp: false },
+    ],
+  },
+]
+---
+
+<SettingsLayout active="settings-notifications" title="Notification settings">
+  <div class="card-body">
+    <p class="text-secondary mb-3">Choose what you want to hear about and where we should send it. Changes are saved right away.</p>
+
+    <div class="row row-cards">
+      {groups.map((group) => <div class="col-12">
+        <Card>
+          <table class="table table-vcenter table-transparent card-table" aria-labelledby={`notifications-${group.id}`}>
+            <thead>
+              <tr>
+                <td class="w-100 py-3">
+                  <CardTitle id={`notifications-${group.id}`} class="m-0">{group.title}</CardTitle>
+                </td>
+                {channels.map((channel) => <th scope="col" class="text-center align-middle">{channel.title}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {group.settings.map((setting) => <tr>
+                <td>
+                  <div class="fw-medium">{setting.title}</div>
+                  <div class="text-secondary">{setting.description}</div>
+                </td>
+                {channels.map((channel) => <td class="text-center">
+                  <span class="form-check form-check-single form-switch d-inline-block align-middle ps-0">
+                    <input class="form-check-input" type="checkbox" role="switch" aria-label={`${setting.title}: ${channel.title}`} checked={setting[channel.key]} />
+                  </span>
+                </td>)}
+              </tr>)}
+            </tbody>
+          </table>
+        </Card>
+      </div>)}
+    </div>
+  </div>
+</SettingsLayout>

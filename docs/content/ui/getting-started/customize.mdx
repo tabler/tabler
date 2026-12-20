@@ -133,6 +133,45 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
 </style>
 ```
 
+## Font
+
+Tabler uses the system fonts of the device by default, so no font files are downloaded. To use the fonts that ship with Tabler, load `tabler-fonts.css` after `tabler.css`:
+
+```html
+<link rel="stylesheet" href="dist/css/tabler.min.css" />
+<link rel="stylesheet" href="dist/css/tabler-fonts.min.css" />
+```
+
+- [Inter](https://rsms.me/inter/) sets the text.
+- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) sets code, `.font-monospace` and the monospace theme font.
+
+Both are variable fonts, and `tabler-fonts.css` loads them from the `dist/fonts` folder, next to `dist/css`. If you host the files yourself, copy both folders. Without the font files the page falls back to the system fonts.
+
+With a bundler, import the stylesheet in your JavaScript entry file. This also works when you compile Tabler from Sass:
+
+```js
+import '@tabler/core/dist/css/tabler.css'
+import '@tabler/core/dist/css/tabler-fonts.css'
+```
+
+To use another font, leave `tabler-fonts.css` out, load the font and set `--tblr-font-sans-serif` or `--tblr-font-monospace`:
+
+```html
+<style>
+  :root {
+    --tblr-font-sans-serif: 'Roboto', system-ui, sans-serif;
+  }
+</style>
+```
+
+A framework with its own font loader works the same way. With `next/font`, give the font a CSS variable and point Tabler at it:
+
+```css
+:root {
+  --tblr-font-sans-serif: var(--font-inter), system-ui, sans-serif;
+}
+```
+
 ## Customize with Sass
 
 If CSS variables aren't enough, you can compile Tabler from its Sass sources and change the Sass variables. Install Sass and the PostCSS plugin that adds the `--tblr-` prefix:
@@ -167,5 +206,35 @@ export default {
   ],
 }
 ```
+
+### Component tokens
+
+Many components keep their CSS variables in a Sass map, named after the component: `$card-tokens`, `$btn-tokens`, `$alert-tokens`. Use the map to change a variable, add your own or remove one:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $card-tokens: (
+    --card-border-radius: 1rem,
+    --card-accent: #f11d46,
+    --card-box-shadow: null
+  )
+);
+```
+
+- Write the keys without the `tblr-` prefix. The PostCSS step adds it.
+- Keys you leave out keep their default value.
+- `null` removes the variable from the component.
+
+The map sets the variables on the main class of the component, such as `.card`. Sizes and colors, such as `.card-sm`, still set their own values.
+
+These maps are available:
+
+Group|Maps
+---|---
+Components|`$accordion-tokens`, `$alert-tokens`, `$avatar-tokens`, `$badge-tokens`, `$banner-tokens`, `$breadcrumb-tokens`, `$btn-tokens`, `$btn-close-tokens`, `$btn-group-tokens`, `$calendar-tokens`, `$callout-tokens`, `$card-tokens`, `$carousel-indicators-tokens`, `$chat-tokens`, `$code-block-tokens`, `$datagrid-tokens`, `$dropdown-tokens`, `$empty-tokens`, `$file-icon-tokens`, `$hover-gallery-tokens`, `$img-label-tokens`, `$kbd-tokens`, `$legend-tokens`, `$list-group-tokens`, `$list-icon-tokens`, `$list-marker-tokens`, `$markdown-tokens`, `$mockup-browser-tokens`, `$modal-tokens`, `$nav-tokens`, `$nav-segmented-tokens`, `$navbar-tokens`, `$navbar-nav-tokens`, `$offcanvas-tokens`, `$pagination-tokens`, `$placeholder-tokens`, `$popover-tokens`, `$pricing-tokens`, `$progress-tokens`, `$rating-tokens`, `$ribbon-tokens`, `$shape-tokens`, `$signal-tokens`, `$signature-tokens`, `$sparkline-tokens`, `$spinner-border-tokens`, `$spinner-grow-tokens`, `$stars-tokens`, `$status-tokens`, `$steps-tokens`, `$switch-icon-tokens`, `$table-tokens`, `$tag-tokens`, `$text-shimmer-tokens`, `$timeline-tokens`, `$toast-tokens`, `$tooltip-tokens`, `$tracking-tokens`, `$trending-tokens`, `$vector-map-tokens`
+Forms|`$colorpicker-tokens`, `$colorpicker-panel-tokens`, `$control-tokens`, `$dropzone-tokens`, `$form-check-tokens`, `$form-check-input-tokens`, `$form-floating-tokens`, `$form-imagecheck-tokens`, `$form-select-tokens`, `$form-switch-tokens`, `$input-group-tokens`, `$input-icon-tokens`, `$number-input-tokens`, `$otp-tokens`, `$range-tokens`, `$range-slider-tokens`, `$strength-tokens`
+Other stylesheets|`$flag-tokens` in `tabler-flags`, `$map-marker-tokens` in `tabler-vendors`, `$payment-tokens` in `tabler-payments`
+
+Most maps have the name of the class. `$control-tokens` is the map of text inputs: `.form-control`, `.form-select` and `.form-control-plaintext`. `$range-tokens` belongs to `.form-range`, `$dropdown-tokens` to `.dropdown-menu` and `$pricing-tokens` to `.pricing-card`.
 
 If you don't want a Sass or PostCSS step, use the compiled `dist/css/tabler.min.css` and override the CSS variables as shown in [Custom font sizes](#custom-font-sizes) and [Custom primary color](#custom-primary-color).

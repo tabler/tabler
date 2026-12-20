@@ -1,31 +1,5 @@
 @use '../config' as *;
 
-// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
-
-// scss-docs-start dropdown-css-vars
-$dropdown-tokens: () !default;
-$dropdown-tokens: defaults(
-  (
-    --dropdown-item-gap: $dropdown-item-gap,
-    --dropdown-item-icon-size: $icon-size,
-    --dropdown-item-icon-color: var(--tertiary),
-    --dropdown-header-padding-bottom: $dropdown-header-padding-bottom,
-    --dropdown-menu-columns-gap: $dropdown-menu-columns-gap,
-    --dropdown-arrow-size: $dropdown-arrow-size,
-    --dropdown-arrow-offset: $dropdown-arrow-offset,
-    --dropdown-arrow-inset: $dropdown-arrow-inset,
-    --dropdown-dropend-offset: $dropdown-dropend-offset,
-    --dropdown-menu-card-min-width: $dropdown-menu-card-min-width,
-    --dropdown-enter-duration: $dropdown-enter-duration,
-    --dropdown-enter-timing: $dropdown-enter-timing,
-    --dropdown-enter-scale: $dropdown-enter-scale,
-  ),
-  $dropdown-tokens
-);
-// scss-docs-end dropdown-css-vars
-
-// stylelint-enable custom-property-no-missing-var-function
-
 @keyframes dropdown-enter {
   from {
     opacity: 0;
@@ -40,7 +14,6 @@ $dropdown-tokens: defaults(
 }
 
 .dropdown-menu {
-  @include tokens($dropdown-tokens);
   user-select: none;
   background-clip: border-box;
 
@@ -108,6 +81,23 @@ $dropdown-tokens: defaults(
   min-width: calc(var(--dropdown-min-width, #{$dropdown-min-width}) - 2 * var(--dropdown-padding-x, 0rem));
   margin: 0;
   line-height: $line-height-base;
+
+  &:focus-visible {
+    @include focus-ring();
+    // Inside the item: a menu that scrolls would cut the ring off
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}
+
+.dropdown-menu .dropdown-item + .dropdown-item,
+.dropdown-menu li + li > .dropdown-item {
+  margin-top: var(--dropdown-item-spacing);
+}
+
+// A leading icon, control, avatar or flag gets the same gap on the side as above and below,
+// so the start padding reads the vertical padding on purpose.
+.dropdown-item:has(> :is(.dropdown-item-icon, .form-check-input, .avatar, .flag):first-child) {
+  padding-inline-start: var(--dropdown-item-padding-y, #{$dropdown-item-padding-y});
 }
 
 .dropdown-item-icon {
@@ -195,7 +185,8 @@ $dropdown-tokens: defaults(
     margin-top: calc(-1 * var(--dropdown-padding-y) - 1px);
   }
 
-  .dropdown-toggle {
+  // Only a menu item pushes its caret to the end. A button keeps the caret next to its label.
+  .dropdown-item.dropdown-toggle {
     &::after {
       margin-inline-start: auto;
     }

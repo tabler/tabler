@@ -1,10 +1,18 @@
 // Image check
 @use '../../config' as *;
 
+$form-imagecheck-tokens: () !default;
+$form-imagecheck-tokens: defaults(
+  (
+    --form-imagecheck-radius: var(--border-radius),
+    --form-imagecheck-check-offset: $form-imagecheck-check-offset,
+    --form-imagecheck-caption-padding: $form-imagecheck-caption-padding,
+  ),
+  $form-imagecheck-tokens
+);
+
 .form-imagecheck {
-  --form-imagecheck-radius: var(--border-radius);
-  --form-imagecheck-check-offset: #{$form-imagecheck-check-offset};
-  --form-imagecheck-caption-padding: #{$form-imagecheck-caption-padding};
+  @include tokens($form-imagecheck-tokens);
   position: relative;
   margin: 0;
   cursor: pointer;

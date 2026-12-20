@@ -63,6 +63,67 @@ $table-sticky-header-selector: ();
   }
 }
 
+// Sticks to the nearest scroll container: a wrapper with a limited height, or the page.
+.table-sticky {
+  --table-sticky-top: 0px;
+  --table-sticky-zindex: #{$table-sticky-zindex};
+  // Collapsed borders belong to the table, not to the cells, so the line under a stuck header
+  // would scroll away with the rows.
+  border-spacing: 0;
+  border-collapse: separate;
+
+  > thead {
+    position: sticky;
+    top: var(--table-sticky-top);
+    z-index: var(--table-sticky-zindex);
+
+    @include media-print() {
+      position: static;
+    }
+
+    // The same opaque surface as under a `.sticky-top` header
+    > * > th,
+    > * > td {
+      background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+
+      @include media-print() {
+        background: transparent;
+      }
+    }
+  }
+
+  // An approximation, as for `.sticky-top` above: CSS cannot read the real height of the header,
+  // so a header taller than one line of labels needs its own `scroll-margin-top` on the rows.
+  > tbody > tr,
+  > tbody > tr > :is(td, th) {
+    scroll-margin-top: calc(var(--table-sticky-top) + #{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
+  }
+
+  // Separate borders are not drawn on rows and row groups, so the cells take over the group
+  // divider and the grid of `.table-bordered`. `:where()` keeps the specificity below the rules
+  // that drop the outer borders in a `.card-table`.
+  // stylelint-disable selector-max-universal
+  > .table-group-divider > tr:first-child > * {
+    border-top: var(--table-border-width) solid var(--table-group-separator-color);
+  }
+
+  &.table-bordered {
+    > :not(caption) > * > * {
+      border-width: 0 0 var(--table-border-width);
+      border-inline-end-width: var(--table-border-width);
+
+      &:where(:first-child) {
+        border-inline-start-width: var(--table-border-width);
+      }
+    }
+
+    > thead > :where(:first-child) > * {
+      border-top-width: var(--table-border-width);
+    }
+  }
+  // stylelint-enable selector-max-universal
+}
+
 // A scroll container only clips absolutely positioned descendants when it is their containing
 // block. Without this, content like a `.visually-hidden` header label escapes the scroll area and
 // makes the whole page scroll horizontally on small screens.

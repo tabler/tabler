@@ -1,18 +1,28 @@
 @use '../../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start otp-css-vars
+$otp-tokens: () !default;
+$otp-tokens: defaults(
+  (
+    --otp-size: $otp-size,
+    --otp-font-size: $otp-font-size,
+    --otp-gap: $otp-gap,
+    --otp-slot-color: $otp-slot-color,
+    --otp-slot-bg: $otp-slot-bg,
+    --otp-slot-border-width: $otp-slot-border-width,
+    --otp-slot-border-color: $otp-slot-border-color,
+    --otp-slot-border-radius: $otp-slot-border-radius,
+    --otp-slot-box-shadow: $otp-slot-box-shadow,
+    --otp-separator-color: $otp-separator-color,
+  ),
+  $otp-tokens
+);
+// scss-docs-end otp-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .otp {
-  // scss-docs-start otp-css-vars
-  --otp-size: #{$otp-size};
-  --otp-font-size: #{$otp-font-size};
-  --otp-gap: #{$otp-gap};
-  --otp-slot-color: #{$otp-slot-color};
-  --otp-slot-bg: #{$otp-slot-bg};
-  --otp-slot-border-width: #{$otp-slot-border-width};
-  --otp-slot-border-color: #{$otp-slot-border-color};
-  --otp-slot-border-radius: #{$otp-slot-border-radius};
-  --otp-slot-box-shadow: #{$otp-slot-box-shadow};
-  --otp-separator-color: #{$otp-separator-color};
-  // scss-docs-end otp-css-vars
+  @include tokens($otp-tokens);
   position: relative;
   display: inline-flex;
   gap: var(--otp-gap);

@@ -1,19 +1,27 @@
 @use '../config' as *;
 
+// scss-docs-start text-shimmer-css-vars
+$text-shimmer-tokens: () !default;
+$text-shimmer-tokens: defaults(
+  (
+    --text-shimmer-duration: $text-shimmer-duration,
+    --text-shimmer-opacity: $text-shimmer-opacity,
+    --text-shimmer-width: $text-shimmer-width,
+    --text-shimmer-fade-duration: $text-shimmer-fade-duration,
+    --text-shimmer-fade-easing: $text-shimmer-fade-easing,
+    --text-shimmer-loader-size: $text-shimmer-loader-size,
+    --text-shimmer-loader-border-width: $text-shimmer-loader-border-width,
+    --text-shimmer-loader-margin: $text-shimmer-loader-margin,
+    --text-shimmer-loader-duration: $text-shimmer-loader-duration,
+    --text-shimmer-loader-opacity: $text-shimmer-loader-opacity,
+  ),
+  $text-shimmer-tokens
+);
+// scss-docs-end text-shimmer-css-vars
+
 // A highlight that sweeps across the text, for "Thinking…" or "Generating…" labels
 .text-shimmer {
-  // scss-docs-start text-shimmer-css-vars
-  --text-shimmer-duration: #{$text-shimmer-duration};
-  --text-shimmer-opacity: #{$text-shimmer-opacity};
-  --text-shimmer-width: #{$text-shimmer-width};
-  --text-shimmer-fade-duration: #{$text-shimmer-fade-duration};
-  --text-shimmer-fade-easing: #{$text-shimmer-fade-easing};
-  --text-shimmer-loader-size: #{$text-shimmer-loader-size};
-  --text-shimmer-loader-border-width: #{$text-shimmer-loader-border-width};
-  --text-shimmer-loader-margin: #{$text-shimmer-loader-margin};
-  --text-shimmer-loader-duration: #{$text-shimmer-loader-duration};
-  --text-shimmer-loader-opacity: #{$text-shimmer-loader-opacity};
-  // scss-docs-end text-shimmer-css-vars
+  @include tokens($text-shimmer-tokens);
   display: inline-block;
 
   @media (prefers-reduced-motion: no-preference) {

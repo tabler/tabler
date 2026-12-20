@@ -1,7 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import DocsLink from '@ui/DocsLink.astro'
-import Icon from '@ui/Icon.astro'
 import PricingCard from '@shared/components/cards/PricingCard.astro'
 import PricingCardEnterprise from '@shared/components/cards/PricingCardEnterprise.astro'
 
@@ -46,11 +45,8 @@ const plans = [
               <div>per month</div>
             </div>
           </div>
-          <ul class="pricing-features my-4">
-            {plan.features.map((feature) => <li>
-              <Icon name="check" color="green" class="icon-inline me-1" />
-              {feature}
-            </li>)}
+          <ul class="pricing-features list-marker list-marker-green my-4">
+            {plan.features.map((feature) => <li>{feature}</li>)}
           </ul>
           <div class="pricing-btn">
             <a href="#" class:list={[plan.buttonClass, 'w-100']}>

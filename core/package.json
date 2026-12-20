@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm run watch",
-    "dev:prepare": "pnpm run clean && concurrently \"pnpm run css:dev\" \"pnpm run js:build\" \"pnpm run copy:libs\" && pnpm run copy:img",
+    "dev:prepare": "pnpm run clean && concurrently \"pnpm run css:dev\" \"pnpm run js:build\" \"pnpm run copy:libs\" \"pnpm run copy:fonts\" && pnpm run copy:img",
     "build": "pnpm run clean && pnpm run build:assets && pnpm run copy",
     "build:assets": "concurrently \"pnpm run css\" \"pnpm run js\"",
     "clean": "shx rm -rf dist",
@@ -20,8 +20,9 @@
     "js:types": "tsc -p tsconfig.types.json && tsx .build/strip-private-types.ts",
     "js:build": "tsx .build/build-js.ts build",
     "js:min": "tsx .build/build-js.ts min",
-    "copy": "concurrently \"pnpm run copy:img\" \"pnpm run copy:libs\"",
+    "copy": "concurrently \"pnpm run copy:img\" \"pnpm run copy:libs\" \"pnpm run copy:fonts\"",
     "copy:img": "tsx .build/copy-img.ts",
+    "copy:fonts": "shx mkdir -p dist/fonts && shx cp -rf fonts/* dist/fonts",
     "copy:libs": "tsx .build/copy-libs.ts",
     "watch": "concurrently \"pnpm run watch:css\" \"pnpm run watch:js\"",
     "watch:css": "nodemon --watch scss/ --ext scss --exec \"pnpm run css:dev\"",
@@ -122,19 +123,19 @@
     "files": [
       {
         "path": "./dist/css/tabler.css",
-        "maxSize": "102 kB"
+        "maxSize": "104 kB"
       },
       {
         "path": "./dist/css/tabler.min.css",
-        "maxSize": "95.5 kB"
+        "maxSize": "97.5 kB"
       },
       {
         "path": "./dist/css/tabler.rtl.css",
-        "maxSize": "101.5 kB"
+        "maxSize": "103.5 kB"
       },
       {
         "path": "./dist/css/tabler.rtl.min.css",
-        "maxSize": "95.5 kB"
+        "maxSize": "97.5 kB"
       },
       {
         "path": "./dist/css/tabler-flags.css",
@@ -151,6 +152,22 @@
       {
         "path": "./dist/css/tabler-flags.rtl.min.css",
         "maxSize": "2.5 kB"
+      },
+      {
+        "path": "./dist/css/tabler-fonts.css",
+        "maxSize": "1.1 kB"
+      },
+      {
+        "path": "./dist/css/tabler-fonts.min.css",
+        "maxSize": "1.1 kB"
+      },
+      {
+        "path": "./dist/css/tabler-fonts.rtl.css",
+        "maxSize": "1.1 kB"
+      },
+      {
+        "path": "./dist/css/tabler-fonts.rtl.min.css",
+        "maxSize": "1.1 kB"
       },
       {
         "path": "./dist/css/tabler-marketing.css",
@@ -234,7 +251,7 @@
       },
       {
         "path": "./dist/css/tabler-vendors.css",
-        "maxSize": "5.5 kB"
+        "maxSize": "5.6 kB"
       },
       {
         "path": "./dist/css/tabler-vendors.min.css",
@@ -242,7 +259,7 @@
       },
       {
         "path": "./dist/css/tabler-vendors.rtl.css",
-        "maxSize": "5.5 kB"
+        "maxSize": "5.6 kB"
       },
       {
         "path": "./dist/css/tabler-vendors.rtl.min.css",
@@ -250,11 +267,11 @@
       },
       {
         "path": "./dist/js/tabler.js",
-        "maxSize": "114 kB"
+        "maxSize": "116 kB"
       },
       {
         "path": "./dist/js/tabler.min.js",
-        "maxSize": "78 kB"
+        "maxSize": "79.5 kB"
       },
       {
         "path": "./dist/js/tabler-map.js",

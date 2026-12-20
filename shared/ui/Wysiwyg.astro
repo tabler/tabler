@@ -10,7 +10,7 @@ const { id, content = 'Hello, <b>Tabler</b>!' } = Astro.props
 const selector = `#hugerte-${id}`
 ---
 
-<textarea id={`hugerte-${id}`}>{content}</textarea>
+<textarea id={`hugerte-${id}`} class="form-control">{content}</textarea>
 <CaptureScript>
   <!-- BEGIN WYSIWYG -->
   <script is:inline define:vars={{ selector }}>
@@ -38,6 +38,9 @@ const selector = `#hugerte-${id}`
       if (theme === 'dark') {
         options.skin = 'oxide-dark'
         options.content_css = 'dark'
+        // The dark content CSS is blue, so the text area takes the colors of a form field.
+        const { backgroundColor, color } = getComputedStyle(document.querySelector(selector))
+        options.content_style += ` body { background-color: ${backgroundColor}; color: ${color}; }`
       }
 
       hugeRTE.init(options)

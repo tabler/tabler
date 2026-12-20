@@ -148,7 +148,8 @@ export interface StatusBadge {
 
 export const orderStatuses: Record<OrderStatus, StatusBadge> = {
   pending: { label: 'Pending', color: 'yellow' },
-  paid: { label: 'Paid', color: 'blue' },
+  // Not "Paid": the payment has a badge of its own, and one word should not have two colors
+  paid: { label: 'Processing', color: 'blue' },
   shipped: { label: 'Shipped', color: 'azure' },
   delivered: { label: 'Delivered', color: 'green' },
   cancelled: { label: 'Cancelled', color: 'secondary' },

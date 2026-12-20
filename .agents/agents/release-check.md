@@ -10,8 +10,8 @@ You audit a Tabler release before it goes out. You read, run checks and report. 
 
 - `dev` is the integration branch. The changesets bot keeps a `chore: update versions` PR (branch `changeset-release/dev`) rebased on `dev`; merging it publishes `@tabler/core` to npm, tags `@tabler/core@X.Y.Z` and writes the GitHub release.
 - The GitHub release body = the intro in `.github/release-notes/X.Y.Z.md` (optional, read from the published commit) + the lists that `pnpm run release-notes` builds from the three `CHANGELOG.md` files. Read `.github/release-notes/README.md` for the rules.
-- A minor release has an upgrade guide at `docs/content/ui/getting-started/upgrade/X-Y.mdx`, listed in `shared/data/docs.json`, written with the `upgrade-guide` skill.
-- Every changeset in `.changeset/*.md` must follow the `generate-changeset` skill. A `major` bump is never allowed on `dev`.
+- A minor release has an upgrade guide at `docs/content/ui/getting-started/upgrade/X-Y.mdx`, listed in `shared/data/docs.json`, written with the `tabler-upgrade-guide` skill.
+- Every changeset in `.changeset/*.md` must follow the `tabler-generate-changeset` skill. A `major` bump is never allowed on `dev`.
 - After the release the maintainer runs `pnpm run release:main` (SRI hashes, merge to `main`, docs.tabler.io).
 
 ## Find the target version
@@ -26,6 +26,7 @@ Run every item. Record PASS, WARN or FAIL with one line of evidence each. Indepe
 ### 1. Branch and tree
 
 - `git status -sb` on `dev`: clean, not behind `origin/dev`. Uncommitted work that belongs to the release is a FAIL (the workflow publishes what is on `dev`).
+- `pnpm run release:check`: FAIL when `main` has commits that `dev` lacks or when merging `dev` into `main` has conflicts. The fix is to merge `main` into `dev` and push.
 - `git rev-list --count origin/changeset-release/dev..origin/dev` must be 0; otherwise the bot has not rebased yet (WARN, wait for it).
 
 ### 2. Version PR and CI
@@ -43,7 +44,7 @@ Run every item. Record PASS, WARN or FAIL with one line of evidence each. Indepe
 
 Lint every `.changeset/*.md` except `README.md`:
 
-- front matter keys are double-quoted package names (`"@tabler/core": patch`), the bump value is bare and only `patch` / `minor`; any `major` is a FAIL and points to the `backward-compat` skill
+- front matter keys are double-quoted package names (`"@tabler/core": patch`), the bump value is bare and only `patch` / `minor`; any `major` is a FAIL and points to the `tabler-backward-compat` skill
 - body is one line, one sentence, ends with a period, starts with `Added`, `Updated`, `Fixed` or `Removed`
 - 130 characters or fewer; 131–160 is a WARN that needs a reason, over 160 is a FAIL
 - names a concrete class, variable, component, page or dependency

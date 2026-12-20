@@ -20,38 +20,62 @@
 }
 
 // The dropdown menu
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start dropdown-css-vars
+$dropdown-tokens: () !default;
+$dropdown-tokens: defaults(
+  (
+    --dropdown-zindex: $zindex-dropdown,
+    --dropdown-min-width: $dropdown-min-width,
+    --dropdown-padding-x: $dropdown-padding-x,
+    --dropdown-padding-y: $dropdown-padding-y,
+    --dropdown-spacer: $dropdown-spacer,
+    --dropdown-font-size: #{rfs-token($dropdown-font-size)},
+    --dropdown-color: $dropdown-color,
+    --dropdown-bg: $dropdown-bg,
+    --dropdown-border-color: $dropdown-border-color,
+    --dropdown-border-radius: $dropdown-border-radius,
+    --dropdown-border-width: $dropdown-border-width,
+    --dropdown-inner-border-radius: $dropdown-inner-border-radius,
+    --dropdown-divider-bg: $dropdown-divider-bg,
+    --dropdown-divider-margin-y: $dropdown-divider-margin-y,
+    --dropdown-box-shadow: $dropdown-box-shadow,
+    --dropdown-link-color: $dropdown-link-color,
+    --dropdown-link-hover-color: $dropdown-link-hover-color,
+    --dropdown-link-hover-bg: $dropdown-link-hover-bg,
+    --dropdown-link-active-color: $dropdown-link-active-color,
+    --dropdown-link-active-bg: $dropdown-link-active-bg,
+    --dropdown-link-disabled-color: $dropdown-link-disabled-color,
+    --dropdown-item-padding-x: $dropdown-item-padding-x,
+    --dropdown-item-padding-y: $dropdown-item-padding-y,
+    --dropdown-item-border-radius: $dropdown-item-border-radius,
+    --dropdown-header-color: $dropdown-header-color,
+    --dropdown-header-padding-x: $dropdown-header-padding-x,
+    --dropdown-header-padding-y: $dropdown-header-padding-y,
+    --dropdown-max-width: $dropdown-max-width,
+    --dropdown-scrollable-height: $dropdown-scrollable-height,
+    --dropdown-item-gap: $dropdown-item-gap,
+    --dropdown-item-spacing: $dropdown-item-spacing,
+    --dropdown-item-icon-size: $icon-size,
+    --dropdown-item-icon-color: var(--tertiary),
+    --dropdown-header-padding-bottom: $dropdown-header-padding-bottom,
+    --dropdown-menu-columns-gap: $dropdown-menu-columns-gap,
+    --dropdown-arrow-size: $dropdown-arrow-size,
+    --dropdown-arrow-offset: $dropdown-arrow-offset,
+    --dropdown-arrow-inset: $dropdown-arrow-inset,
+    --dropdown-dropend-offset: $dropdown-dropend-offset,
+    --dropdown-menu-card-min-width: $dropdown-menu-card-min-width,
+    --dropdown-enter-duration: $dropdown-enter-duration,
+    --dropdown-enter-timing: $dropdown-enter-timing,
+    --dropdown-enter-scale: $dropdown-enter-scale,
+  ),
+  $dropdown-tokens
+);
+// scss-docs-end dropdown-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .dropdown-menu {
-  // scss-docs-start dropdown-css-vars
-  --dropdown-zindex: #{$zindex-dropdown};
-  --dropdown-min-width: #{$dropdown-min-width};
-  --dropdown-padding-x: #{$dropdown-padding-x};
-  --dropdown-padding-y: #{$dropdown-padding-y};
-  --dropdown-spacer: #{$dropdown-spacer};
-  @include rfs($dropdown-font-size, --dropdown-font-size);
-  --dropdown-color: #{$dropdown-color};
-  --dropdown-bg: #{$dropdown-bg};
-  --dropdown-border-color: #{$dropdown-border-color};
-  --dropdown-border-radius: #{$dropdown-border-radius};
-  --dropdown-border-width: #{$dropdown-border-width};
-  --dropdown-inner-border-radius: #{$dropdown-inner-border-radius};
-  --dropdown-divider-bg: #{$dropdown-divider-bg};
-  --dropdown-divider-margin-y: #{$dropdown-divider-margin-y};
-  --dropdown-box-shadow: #{$dropdown-box-shadow};
-  --dropdown-link-color: #{$dropdown-link-color};
-  --dropdown-link-hover-color: #{$dropdown-link-hover-color};
-  --dropdown-link-hover-bg: #{$dropdown-link-hover-bg};
-  --dropdown-link-active-color: #{$dropdown-link-active-color};
-  --dropdown-link-active-bg: #{$dropdown-link-active-bg};
-  --dropdown-link-disabled-color: #{$dropdown-link-disabled-color};
-  --dropdown-item-padding-x: #{$dropdown-item-padding-x};
-  --dropdown-item-padding-y: #{$dropdown-item-padding-y};
-  --dropdown-item-border-radius: #{$dropdown-item-border-radius};
-  --dropdown-header-color: #{$dropdown-header-color};
-  --dropdown-header-padding-x: #{$dropdown-header-padding-x};
-  --dropdown-header-padding-y: #{$dropdown-header-padding-y};
-  --dropdown-max-width: #{$dropdown-max-width};
-  --dropdown-scrollable-height: #{$dropdown-scrollable-height};
-  // scss-docs-end dropdown-css-vars
+  @include tokens($dropdown-tokens);
 
   position: absolute;
   z-index: var(--dropdown-zindex);

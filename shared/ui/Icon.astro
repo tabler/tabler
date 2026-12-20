@@ -1,5 +1,5 @@
 ---
-import { iconSvg, iconSourceComment } from '@shared/lib/svg'
+import { iconSvg, iconSourceComment, isDirectionalIcon } from '@shared/lib/svg'
 
 /** core/scss/ui/_icons.scss `.icon-{size}` modifier classes */
 export type IconSize = 'sm' | 'md' | 'lg'
@@ -16,7 +16,7 @@ interface Props {
 
 const { name, filled, class: className, color, size, inline } = Astro.props
 
-const classes = ['icon', className, color && `text-${color}`, inline && 'icon-inline', size && `icon-${size}`].filter(Boolean).join(' ')
+const classes = ['icon', className, color && `text-${color}`, inline && 'icon-inline', size && `icon-${size}`, isDirectionalIcon(name) && 'icon-flip-rtl'].filter(Boolean).join(' ')
 
 const svg = iconSvg(name, { filled, classes })
 ---

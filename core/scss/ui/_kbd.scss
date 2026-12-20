@@ -3,20 +3,30 @@
 //
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start kbd-css-vars
+$kbd-tokens: () !default;
+$kbd-tokens: defaults(
+  (
+    --kbd-height: $kbd-height,
+    --kbd-padding-x: $kbd-padding-x,
+    --kbd-padding-y: $kbd-padding-y,
+    --kbd-gap: $kbd-gap,
+    --kbd-font-size: $kbd-font-size,
+    --kbd-font-weight: $kbd-font-weight,
+    --kbd-color: $kbd-color,
+    --kbd-bg: $kbd-bg,
+    --kbd-border: $kbd-border,
+    --kbd-border-radius: $kbd-border-radius,
+  ),
+  $kbd-tokens
+);
+// scss-docs-end kbd-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 kbd,
 .kbd {
-  // scss-docs-start kbd-css-vars
-  --kbd-height: #{$kbd-height};
-  --kbd-padding-x: #{$kbd-padding-x};
-  --kbd-padding-y: #{$kbd-padding-y};
-  --kbd-gap: #{$kbd-gap};
-  --kbd-font-size: #{$kbd-font-size};
-  --kbd-font-weight: #{$kbd-font-weight};
-  --kbd-color: #{$kbd-color};
-  --kbd-bg: #{$kbd-bg};
-  --kbd-border: #{$kbd-border};
-  --kbd-border-radius: #{$kbd-border-radius};
-  // scss-docs-end kbd-css-vars
+  @include tokens($kbd-tokens);
   box-sizing: border-box;
   display: inline-flex;
   gap: var(--kbd-gap);

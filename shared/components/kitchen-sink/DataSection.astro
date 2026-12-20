@@ -1,0 +1,158 @@
+---
+import Avatar from '@ui/Avatar.astro'
+import AvatarList from '@ui/AvatarList.astro'
+import Badge from '@ui/Badge.astro'
+import BadgeList from '@ui/BadgeList.astro'
+import ChartRadial from '@ui/ChartRadial.astro'
+import ChartSparkline from '@ui/ChartSparkline.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import FileIcon from '@ui/FileIcon.astro'
+import Flag from '@ui/Flag.astro'
+import Fullcalendar from '@ui/Fullcalendar.astro'
+import IconList from '@ui/IconList.astro'
+import IconListItem from '@ui/IconListItem.astro'
+import Legend from '@ui/Legend.astro'
+import LegendList from '@ui/LegendList.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupHeader from '@ui/ListGroupHeader.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import Payment from '@ui/Payment.astro'
+import Progress from '@ui/Progress.astro'
+import ProgressBg from '@ui/ProgressBg.astro'
+import ProgressDescription from '@ui/ProgressDescription.astro'
+import Signal from '@ui/Signal.astro'
+import Sparkline from '@ui/Sparkline.astro'
+import TimeAgo from '@ui/TimeAgo.astro'
+import Trending from '@ui/Trending.astro'
+import { people } from '@shared/lib/people'
+import { paymentProviderName } from '@shared/lib/store'
+import { avatarSizes } from '@shared/lib/tokens'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+const team = people.slice(0, 5)
+const payments = ['visa', 'mastercard', 'paypal', 'applepay'] as const
+---
+
+<Section id="data" title="Data and status" description="Components that show values people read but do not edit.">
+  <Cell title="Badge, BadgeList">
+    <BadgeList class="mb-2">
+      <Badge text="Delivered" color="success" light />
+      <Badge text="Low stock" color="warning" light />
+      <Badge text="Payment failed" color="danger" light />
+      <Badge text="In progress" color="info" light icon="clock" />
+      <Badge text="Draft" />
+    </BadgeList>
+    <BadgeList>
+      <Badge text="3" color="danger" />
+      <Badge text="New" color="primary" size="sm" />
+      <Badge text="Awaiting payment" color="warning" light size="lg" />
+    </BadgeList>
+  </Cell>
+  <Cell title="Avatar, AvatarList">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {avatarSizes.map((size) => (
+        <Avatar person={people[0]} size={size} />
+      ))}
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <Avatar placeholder="JK" />
+      <Avatar icon="user" shape="square" />
+      <Avatar person={people[1]} status="success" statusLabel="Online" />
+      <AvatarList stacked
+        >{team.map((person) => (
+          <Avatar person={person} size="sm" />
+        ))}<Avatar placeholder="+8" size="sm"
+      /></AvatarList>
+    </div>
+  </Cell>
+  <Cell title="Progress" class="col-md-6 col-lg-4">
+    <div class="d-grid gap-3">
+      <Progress value={38} />
+      <Progress size="sm" indeterminate />
+      <Progress size="lg" values={[45, 20, 10]} colors={['primary', 'info', 'success']} />
+    </div>
+  </Cell>
+  <Cell title="ProgressBg, ProgressDescription" class="col-md-6 col-lg-4">
+    <ProgressBg value={65} text="/docs/getting-started/installation" showValue class="mb-1" />
+    <ProgressBg value={12} text="/pricing" showValue class="mb-3" />
+    <ProgressDescription label="Storage" description="4.7 GB of 5 GB" value={94} color="danger" size="sm" />
+  </Cell>
+  <Cell title="Trending, Signal, TimeAgo" class="col-md-6 col-lg-4">
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+      <Trending value={9} />
+      <Trending value={-3} />
+      <Trending value={0} />
+      <Trending value={4} inverted />
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <span><Signal value={3} color="danger" /> Urgent</span>
+      <span><Signal value={1} /> Low</span>
+      <TimeAgo date="2026-12-05T09:00:00Z" class="text-secondary" />
+    </div>
+  </Cell>
+  <Cell title="Sparkline" class="col-md-6 col-lg-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <Sparkline values="12,14,9,18,16,22,20" color="primary" fill spot="last" ariaLabel="Orders this week" />
+      <Sparkline values="3,5,2,6,4,7,5" type="bar" color="success" ariaLabel="Refunds this week" />
+    </div>
+  </Cell>
+  <Cell title="ChartSparkline" class="col-md-6 col-lg-4">
+    <ChartSparkline id="ks-line" type="line" color="green" data="4,9,6,10,7,12,8" />
+    <ChartSparkline id="ks-donut" type="donut" percentage={72} />
+  </Cell>
+  <Cell title="Legend, LegendList" class="col-md-6 col-lg-4">
+    <LegendList class="mb-2">
+      <Legend color="primary" text="This year" value="1,284" button />
+      <Legend color="secondary" text="Last year" value="986" button off />
+    </LegendList>
+  </Cell>
+  <Cell title="ChartRadial" class="col-md-6 col-lg-4">
+    <ChartRadial id="ks-radial" title="Quarterly goal" value={72} height={220} />
+  </Cell>
+  <Cell title="IconList, IconListItem" class="col-md-6 col-lg-4">
+    <IconList class="mb-0">
+      <IconListItem icon="check" color="success">Unlimited projects</IconListItem>
+      <IconListItem icon="check" color="success">Invoices in your own currency, with the tax of each customer’s country</IconListItem>
+      <IconListItem icon="x" color="secondary">Priority support</IconListItem>
+    </IconList>
+  </Cell>
+  <Cell title="Flag, Payment, FileIcon" class="col-md-6 col-lg-4">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {(['pl', 'de', 'jp', 'br'] as const).map((flag) => (
+        <Flag flag={flag} size="sm" ariaLabel={flag.toUpperCase()} />
+      ))}
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {payments.map((payment) => (
+        <Payment payment={payment} size="sm" ariaLabel={paymentProviderName(payment)} />
+      ))}
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      {['pdf', 'xls', 'zip', 'png'].map((type) => (
+        <FileIcon type={type} ariaLabel={`${type.toUpperCase()} file`} />
+      ))}
+    </div>
+  </Cell>
+  <Cell title="Datagrid, DatagridItem">
+    <Datagrid as="dl" class="mb-0">
+      <DatagridItem title="Order date" list>June 2, 2026</DatagridItem>
+      <DatagridItem title="Tracking number" list><span class="text-secondary">Not shipped yet</span></DatagridItem>
+      <DatagridItem title="Shipping address" list>Plac Defilad 1, 00-901 Warszawa, Poland</DatagridItem>
+      <DatagridItem title="Payment" list><Badge text="Paid" color="success" light /></DatagridItem>
+    </Datagrid>
+  </Cell>
+  <Cell title="ListGroup, ListGroupHeader, ListGroupItem">
+    <ListGroup hoverable>
+      <ListGroupHeader>Today</ListGroupHeader>
+      {team.slice(0, 3).map((person, index) => <ListGroupItem as="a" href="#" action active={index === 0} title={person.full_name} description={index === 1 ? 'Could you send the invoice again, this time with the new company address and the VAT number from the contract?' : 'Thanks, the parcel has arrived.'}>
+        <Avatar slot="media" person={person} size="sm" />
+      </ListGroupItem>)}
+      <ListGroupItem disabled title="Archived conversation" description="You can no longer reply." />
+    </ListGroup>
+  </Cell>
+  <Cell title="Fullcalendar" class="col-12">
+    <Fullcalendar id="ks-calendar" sampleEvents />
+  </Cell>
+</Section>

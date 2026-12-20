@@ -1,0 +1,133 @@
+---
+import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+
+interface Integration {
+  name: string
+  description: string
+  /** file name in shared/static/brands, without the extension */
+  brand: string
+  connected?: boolean
+}
+
+interface IntegrationGroup {
+  title: string
+  description: string
+  integrations: Integration[]
+}
+
+const groups: IntegrationGroup[] = [
+  {
+    title: 'Payments',
+    description: 'Accept payments and sync them with your orders',
+    integrations: [
+      { name: 'Stripe', description: 'Syncs every hour · last sync 12 min ago', brand: 'stripe', connected: true },
+      { name: 'PayPal', description: 'Accept PayPal balance and cards', brand: 'paypal' },
+      { name: 'Shopify', description: 'Import orders and refunds automatically', brand: 'shopify' },
+    ],
+  },
+  {
+    title: 'Team tools',
+    description: 'Send updates and files to the apps your team uses',
+    integrations: [
+      { name: 'Slack', description: 'Posts to #payments · 3 alerts turned on', brand: 'slack', connected: true },
+      { name: 'Google Drive', description: 'Save invoices and statements to a folder', brand: 'google-drive' },
+      { name: 'Trello', description: 'Create a card when a payment fails', brand: 'trello' },
+    ],
+  },
+]
+
+const apiKeys = [
+  { name: 'Production', key: 'sk_live_••••8f2k', description: 'Production · created Oct 3 by Paweł · last used 2 min ago' },
+  { name: 'Sandbox', key: 'sk_test_••••a91c', description: 'Sandbox · created Sep 12 by Emma' },
+]
+
+const webhooks = [
+  { url: 'https://api.example.com/webhooks', description: 'payment.received, request.overdue · 99.8% delivered', status: 'Active', color: 'success', action: 'Edit' },
+  { url: 'https://hooks.example.com/4821', description: 'transfer.sent · paused after 5 failures', status: 'Failing', color: 'danger', action: 'Retry' },
+]
+---
+
+<SettingsLayout active="settings-integrations" title="Integrations">
+  <div class="card-body">
+    <p class="text-secondary mb-3">Connect other apps, manage API keys and choose where webhooks are sent.</p>
+
+    <div class="row row-cards">
+      {groups.map((group) => <div class="col-12">
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>{group.title}</CardTitle>
+              <CardSubtitle>{group.description}</CardSubtitle>
+            </div>
+          </CardHeader>
+          <ListGroup flush>
+            {group.integrations.map((integration) => <ListGroupItem>
+              <Avatar slot="media" shape="square" src={`static/brands/${integration.brand}.svg`} />
+              <div class="list-group-item-title fw-medium">{integration.name}</div>
+              <div class="list-group-item-description text-wrap">{integration.description}</div>
+              {integration.connected && <Badge slot="meta" text="Connected" color="success" light class="d-none d-sm-inline-flex" />}
+              <Button slot="actions" size="sm" text={integration.connected ? 'Configure' : 'Connect'} aria-label={`${integration.connected ? 'Configure' : 'Connect'} ${integration.name}`} />
+            </ListGroupItem>)}
+          </ListGroup>
+        </Card>
+      </div>)}
+
+      <div class="col-12">
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>API keys</CardTitle>
+              <CardSubtitle>Use these to call the API from your own systems</CardSubtitle>
+            </div>
+            <CardActions>
+              <Button text="Create key" color="primary" size="sm" icon="plus" />
+            </CardActions>
+          </CardHeader>
+          <ListGroup flush>
+            {apiKeys.map((apiKey) => <ListGroupItem>
+              <div class="list-group-item-title font-monospace">{apiKey.key}</div>
+              <div class="list-group-item-description text-wrap">{apiKey.description}</div>
+              <ButtonList slot="actions">
+                <Button size="sm" text="Reveal" aria-label={`Reveal the ${apiKey.name} key`} />
+                <Button size="sm" text="Roll" aria-label={`Roll the ${apiKey.name} key`} />
+              </ButtonList>
+            </ListGroupItem>)}
+          </ListGroup>
+        </Card>
+      </div>
+
+      <div class="col-12">
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Webhooks</CardTitle>
+              <CardSubtitle>We POST events to these endpoints</CardSubtitle>
+            </div>
+            <CardActions>
+              <Button text="Add endpoint" size="sm" />
+            </CardActions>
+          </CardHeader>
+          <ListGroup flush>
+            {webhooks.map((webhook) => <ListGroupItem>
+              <div class="list-group-item-title font-monospace text-wrap text-break">{webhook.url}</div>
+              <div class="list-group-item-description text-wrap">{webhook.description}</div>
+              <Badge slot="meta" text={webhook.status} color={webhook.color} light class="d-none d-sm-inline-flex" />
+              <Button slot="actions" size="sm" text={webhook.action} aria-label={`${webhook.action} ${webhook.url}`} />
+            </ListGroupItem>)}
+          </ListGroup>
+        </Card>
+      </div>
+    </div>
+  </div>
+</SettingsLayout>

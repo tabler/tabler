@@ -6,6 +6,38 @@
 
 @use '../../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start control-css-vars
+$control-tokens: () !default;
+$control-tokens: defaults(
+  (
+    --control-min-height: calc(var(--control-line-height) + var(--control-padding-y) * 2 + var(--control-border-width) * 2),
+    --control-padding-y: #{var-if-default($input-padding-y, $input-btn-padding-y, '--btn-input-padding-y')},
+    --control-padding-x: #{var-if-default($input-padding-x, $input-btn-padding-x, '--btn-input-padding-x')},
+    --control-font-size: #{rfs-token(var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size'))},
+    --control-line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')},
+    --control-fg: #{var-if-default($input-color, var(--body-color), '--btn-input-fg')},
+    --control-bg: #{var-if-default($input-bg, var(--bg-forms), '--btn-input-bg')},
+    --control-border-width: $input-border-width,
+    --control-border-color: $input-border-color,
+    --control-border-radius: #{var-if-default($input-border-radius, var(--border-radius), '--btn-input-border-radius')},
+    --control-box-shadow: $input-box-shadow,
+    --control-focus-fg: #{var-if-default($input-focus-color, $input-color, '--control-fg')},
+    --control-focus-bg: #{var-if-default($input-focus-bg, $input-bg, '--control-bg')},
+    --control-focus-border-color: $input-focus-border-color,
+    --control-placeholder-color: $input-placeholder-color,
+    --control-disabled-color: #{if(sass($input-disabled-color): $input-disabled-color; else: $form-secondary-color)},
+    --control-disabled-bg: $input-disabled-bg,
+    --control-disabled-border-color: #{if(sass($input-disabled-border-color): $input-disabled-border-color; else: var(--control-border-color))},
+    --control-action-bg: $form-file-button-bg,
+    --control-action-hover-bg: $form-file-button-hover-bg,
+    --control-transition: $input-transition,
+  ),
+  $control-tokens
+);
+// scss-docs-end control-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 // The control tokens, in the names Bootstrap 6 uses. One block serves every
 // text-like control: `.form-select` and `.form-control-plaintext` stand alone
 // (no `.form-control`), so they need the same declarations. A token seeded from
@@ -13,29 +45,7 @@
 .form-select,
 .form-control-plaintext,
 .form-control {
-  // scss-docs-start control-css-vars
-  --control-min-height: calc(var(--control-line-height) + var(--control-padding-y) * 2 + var(--control-border-width) * 2);
-  --control-padding-y: #{var-if-default($input-padding-y, $input-btn-padding-y, '--btn-input-padding-y')};
-  --control-padding-x: #{var-if-default($input-padding-x, $input-btn-padding-x, '--btn-input-padding-x')};
-  @include rfs(var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size'), --control-font-size);
-  --control-line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')};
-  --control-fg: #{var-if-default($input-color, var(--body-color), '--btn-input-fg')};
-  --control-bg: #{var-if-default($input-bg, var(--bg-forms), '--btn-input-bg')};
-  --control-border-width: #{$input-border-width};
-  --control-border-color: #{$input-border-color};
-  --control-border-radius: #{var-if-default($input-border-radius, var(--border-radius), '--btn-input-border-radius')};
-  --control-box-shadow: #{$input-box-shadow};
-  --control-focus-fg: #{var-if-default($input-focus-color, $input-color, '--control-fg')};
-  --control-focus-bg: #{var-if-default($input-focus-bg, $input-bg, '--control-bg')};
-  --control-focus-border-color: #{$input-focus-border-color};
-  --control-placeholder-color: #{$input-placeholder-color};
-  --control-disabled-color: #{if(sass($input-disabled-color): $input-disabled-color; else: $form-secondary-color)};
-  --control-disabled-bg: #{$input-disabled-bg};
-  --control-disabled-border-color: #{if(sass($input-disabled-border-color): $input-disabled-border-color; else: var(--control-border-color))};
-  --control-action-bg: #{$form-file-button-bg};
-  --control-action-hover-bg: #{$form-file-button-hover-bg};
-  --control-transition: #{$input-transition};
-  // scss-docs-end control-css-vars
+  @include tokens($control-tokens);
 }
 
 .form-control {

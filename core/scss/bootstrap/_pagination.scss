@@ -1,27 +1,38 @@
 @use '../config' as *;
 
+// scss-docs-start pagination-css-vars
+$pagination-tokens: () !default;
+$pagination-tokens: defaults(
+  (
+    --pagination-padding-x: $pagination-padding-x,
+    --pagination-padding-y: $pagination-padding-y,
+    --pagination-font-size: #{rfs-token($pagination-font-size)},
+    --pagination-color: $pagination-color,
+    --pagination-bg: $pagination-bg,
+    --pagination-border-width: $pagination-border-width,
+    --pagination-border-color: $pagination-border-color,
+    --pagination-border-radius: $pagination-border-radius,
+    --pagination-hover-color: $pagination-hover-color,
+    --pagination-hover-bg: $pagination-hover-bg,
+    --pagination-hover-border-color: $pagination-hover-border-color,
+    --pagination-focus-color: $pagination-focus-color,
+    --pagination-focus-bg: $pagination-focus-bg,
+    --pagination-active-color: $pagination-active-color,
+    --pagination-active-bg: $pagination-active-bg,
+    --pagination-active-border-color: $pagination-active-border-color,
+    --pagination-disabled-color: $pagination-disabled-color,
+    --pagination-disabled-bg: $pagination-disabled-bg,
+    --pagination-disabled-border-color: $pagination-disabled-border-color,
+    --pagination-gap: $pagination-gap,
+    --pagination-link-min-width: $pagination-link-min-width,
+    --page-text-padding-x: $page-text-padding-x,
+  ),
+  $pagination-tokens
+);
+// scss-docs-end pagination-css-vars
+
 .pagination {
-  // scss-docs-start pagination-css-vars
-  --pagination-padding-x: #{$pagination-padding-x};
-  --pagination-padding-y: #{$pagination-padding-y};
-  @include rfs($pagination-font-size, --pagination-font-size);
-  --pagination-color: #{$pagination-color};
-  --pagination-bg: #{$pagination-bg};
-  --pagination-border-width: #{$pagination-border-width};
-  --pagination-border-color: #{$pagination-border-color};
-  --pagination-border-radius: #{$pagination-border-radius};
-  --pagination-hover-color: #{$pagination-hover-color};
-  --pagination-hover-bg: #{$pagination-hover-bg};
-  --pagination-hover-border-color: #{$pagination-hover-border-color};
-  --pagination-focus-color: #{$pagination-focus-color};
-  --pagination-focus-bg: #{$pagination-focus-bg};
-  --pagination-active-color: #{$pagination-active-color};
-  --pagination-active-bg: #{$pagination-active-bg};
-  --pagination-active-border-color: #{$pagination-active-border-color};
-  --pagination-disabled-color: #{$pagination-disabled-color};
-  --pagination-disabled-bg: #{$pagination-disabled-bg};
-  --pagination-disabled-border-color: #{$pagination-disabled-border-color};
-  // scss-docs-end pagination-css-vars
+  @include tokens($pagination-tokens);
 
   display: flex;
   @include list-unstyled();

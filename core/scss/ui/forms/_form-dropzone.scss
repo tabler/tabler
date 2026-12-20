@@ -1,22 +1,30 @@
 @use '../../config' as *;
 
+// scss-docs-start dropzone-css-vars
+$dropzone-tokens: () !default;
+$dropzone-tokens: defaults(
+  (
+    --dropzone-gap: $dropzone-gap,
+    --dropzone-padding-y: $dropzone-padding-y,
+    --dropzone-padding-x: $dropzone-padding-x,
+    --dropzone-color: $dropzone-color,
+    --dropzone-bg: $dropzone-bg,
+    --dropzone-border-width: $dropzone-border-width,
+    --dropzone-border-color: $dropzone-border-color,
+    --dropzone-border-radius: $dropzone-border-radius,
+    --dropzone-active-color: $dropzone-active-color,
+    --dropzone-active-bg: $dropzone-active-bg,
+    --dropzone-active-border-color: $dropzone-active-border-color,
+    --dropzone-item-padding-y: $dropzone-item-padding-y,
+    --dropzone-item-padding-x: $dropzone-item-padding-x,
+    --dropzone-item-bg: $dropzone-item-bg,
+  ),
+  $dropzone-tokens
+);
+// scss-docs-end dropzone-css-vars
+
 .dropzone {
-  // scss-docs-start dropzone-css-vars
-  --dropzone-gap: #{$dropzone-gap};
-  --dropzone-padding-y: #{$dropzone-padding-y};
-  --dropzone-padding-x: #{$dropzone-padding-x};
-  --dropzone-color: #{$dropzone-color};
-  --dropzone-bg: #{$dropzone-bg};
-  --dropzone-border-width: #{$dropzone-border-width};
-  --dropzone-border-color: #{$dropzone-border-color};
-  --dropzone-border-radius: #{$dropzone-border-radius};
-  --dropzone-active-color: #{$dropzone-active-color};
-  --dropzone-active-bg: #{$dropzone-active-bg};
-  --dropzone-active-border-color: #{$dropzone-active-border-color};
-  --dropzone-item-padding-y: #{$dropzone-item-padding-y};
-  --dropzone-item-padding-x: #{$dropzone-item-padding-x};
-  --dropzone-item-bg: #{$dropzone-item-bg};
-  // scss-docs-end dropzone-css-vars
+  @include tokens($dropzone-tokens);
   display: flex;
   flex-direction: column;
   gap: var(--dropzone-gap);

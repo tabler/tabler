@@ -1,0 +1,20 @@
+---
+import { aiLogo } from '@shared/lib/ai-brands'
+import type { IconSize } from '@ui/Icon.astro'
+
+// Logo of an AI model or provider. Decorative: the name always stands next to it.
+
+interface Props {
+  /** slug from @data/ai-brands.json without ".svg" */
+  brand: string
+  /** core/scss/ui/_icons.scss `.icon-{size}` modifier classes */
+  size?: IconSize | undefined
+  class?: string
+}
+
+const { brand, size, class: className } = Astro.props
+
+const classes = ['icon', size && `icon-${size}`, className].filter(Boolean).join(' ')
+---
+
+<Fragment set:html={aiLogo(brand, classes)} />

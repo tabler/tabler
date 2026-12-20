@@ -106,9 +106,14 @@ $breadcrumb-tokens: defaults(
       // The empty alternative text keeps screen readers from reading "slash"
       content: var(--breadcrumb-divider, escape-svg($breadcrumb-divider)) / '';
 
-      /* rtl:raw:
-      transform: scaleX(-1);
-      */
+      // The whole box is mirrored in RTL, padding included. A fixed `ltr` keeps the
+      // padding on the right before the flip and stops the browser from mirroring `›` by itself.
+
+      /* rtl:ignore */
+      direction: ltr;
+
+      /* rtl:ignore */
+      transform: scaleX(var(--dir));
     }
   }
 }

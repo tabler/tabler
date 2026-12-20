@@ -73,6 +73,7 @@ TypeScript declarations are included in `dist/types`.
 | File                   | Adds                                                 |
 | ---------------------- | ---------------------------------------------------- |
 | `tabler-flags.css`     | Country flag icons                                   |
+| `tabler-fonts.css`     | Inter and JetBrains Mono from `dist/fonts`           |
 | `tabler-payments.css`  | Payment provider logos                               |
 | `tabler-socials.css`   | Social media icons                                   |
 | `tabler-marketing.css` | Landing page and marketing layouts                   |
@@ -108,7 +109,7 @@ The third-party libraries used by the demo pages (ApexCharts, Tom Select, Vanill
 │   ├── js/        tabler.js (ESM, load with <script type="module">), plus the standalone tabler-theme.js
 │   ├── libs/      bundled third-party plugins
 │   ├── types/     TypeScript declarations
-│   ├── fonts/
+│   ├── fonts/     Inter and JetBrains Mono, used by tabler-fonts.css
 │   └── img/
 ├── scss/          Sass sources
 ├── js/            TypeScript sources

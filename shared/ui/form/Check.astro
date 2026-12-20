@@ -12,11 +12,11 @@ interface Props {
   size?: 'sm' | 'lg' | undefined
   titleOn?: string
   titleOff?: string
+  disabled?: boolean
   class?: string
 }
 
-const { type = 'checkbox', checked = false, switch: isSwitch = false, title: titleProp = false, name, size, titleOn, titleOff, class: className } = Astro.props
-const disabled = false
+const { type = 'checkbox', checked = false, switch: isSwitch = false, title: titleProp = false, name, size, titleOn, titleOff, disabled = false, class: className } = Astro.props
 
 let title = titleProp
 if (!title) {
