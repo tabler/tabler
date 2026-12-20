@@ -24,7 +24,6 @@ $accordion-tokens: defaults(
     --accordion-body-padding-x: var(--accordion-padding-x),
     --accordion-body-padding-y: $accordion-body-padding-y,
     --accordion-btn-gap: $accordion-btn-gap,
-    --accordion-header-gap: $accordion-header-gap,
     --accordion-btn-focus-box-shadow: $accordion-btn-focus-box-shadow,
   ),
   $accordion-tokens
@@ -41,6 +40,46 @@ $accordion-tokens: defaults(
     gap: var(--accordion-gap);
   }
 
+  // The item is a `<details>` element and the button is its `<summary>`.
+  .accordion-item {
+    color: var(--accordion-color);
+    border: var(--border-width) solid var(--accordion-border-color);
+
+    &:first-of-type {
+      @include border-top-radius(var(--accordion-border-radius));
+
+      > .accordion-button {
+        @include border-top-radius(var(--accordion-inner-border-radius));
+      }
+    }
+
+    &:not(:first-of-type) {
+      border-top: 0;
+    }
+
+    &:last-of-type {
+      @include border-bottom-radius(var(--accordion-border-radius));
+
+      &:not([open]) > .accordion-button {
+        @include border-bottom-radius(var(--accordion-inner-border-radius));
+      }
+    }
+
+    &::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      @include transition($transition-accordion-details);
+    }
+
+    &[open]::details-content {
+      block-size: auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      interpolate-size: allow-keywords;
+    }
+  }
+
   .accordion-button {
     position: relative;
     display: flex;
@@ -51,17 +90,20 @@ $accordion-tokens: defaults(
     font-size: var(--accordion-btn-font-size);
     font-weight: var(--accordion-btn-font-weight);
     line-height: var(--accordion-btn-line-height);
-    color: inherit;
-    text-align: inherit;
+    color: var(--accordion-btn-color);
+    text-align: start;
+    list-style: none;
+    cursor: pointer;
     background-color: var(--accordion-btn-bg);
-    border: 0;
     @include focus-ring-transition(transform $transition-time);
     overflow-anchor: none;
 
-    &:not(.collapsed) {
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .accordion-item[open] > & {
       color: var(--accordion-active-color);
-      border-bottom-color: transparent;
-      box-shadow: none;
     }
 
     &:hover {
@@ -73,19 +115,6 @@ $accordion-tokens: defaults(
       @include focus-ring();
       outline-offset: -1px;
     }
-  }
-
-  .accordion-header {
-    position: relative;
-    display: flex;
-    gap: var(--accordion-header-gap);
-    align-items: center;
-    width: 100%;
-    margin: 0;
-    color: var(--accordion-btn-color);
-    text-align: start;
-    background-color: transparent;
-    border: 0;
   }
 
   .accordion-button-icon {
@@ -102,7 +131,7 @@ $accordion-tokens: defaults(
     color: var(--secondary);
     transition: $transition-time transform;
 
-    .accordion-button:not(.collapsed) & {
+    .accordion-item[open] > .accordion-button & {
       color: var(--accordion-active-color);
       transform: rotate(-180deg);
     }
@@ -112,73 +141,8 @@ $accordion-tokens: defaults(
   // toggle instead of hiding an svg path works with every icon source — inline
   // svg, a sprite `<use>`, an icon font (#2606).
   .accordion-button-toggle-plus {
-    .accordion-button:not(.collapsed) & {
+    .accordion-item[open] > .accordion-button & {
       transform: rotate(45deg);
-    }
-  }
-
-  .accordion-item {
-    color: var(--accordion-color);
-    border: var(--border-width) solid var(--accordion-border-color);
-
-    &:first-of-type {
-      @include border-top-radius(var(--accordion-border-radius));
-
-      > .accordion-header,
-      > summary.accordion-button {
-        @include border-top-radius(var(--accordion-inner-border-radius));
-      }
-    }
-
-    &:not(:first-of-type) {
-      border-top: 0;
-    }
-
-    &:last-of-type {
-      @include border-bottom-radius(var(--accordion-border-radius));
-
-      > .accordion-header:has(> .accordion-button.collapsed),
-      &:not([open]) > summary.accordion-button {
-        @include border-bottom-radius(var(--accordion-inner-border-radius));
-      }
-
-      > .accordion-collapse {
-        @include border-bottom-radius(var(--accordion-border-radius));
-      }
-    }
-  }
-
-  summary.accordion-button {
-    list-style: none;
-    cursor: pointer;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-  }
-
-  details.accordion-item {
-    &:not([open]) > .accordion-button {
-      color: inherit;
-
-      .accordion-button-toggle {
-        color: var(--secondary);
-        transform: none;
-      }
-    }
-
-    &::details-content {
-      block-size: 0;
-      overflow-y: clip;
-      @include transition($transition-accordion-details);
-    }
-
-    &[open]::details-content {
-      block-size: auto;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      interpolate-size: allow-keywords;
     }
   }
 
@@ -204,9 +168,7 @@ $accordion-tokens: defaults(
         border-bottom: 0;
       }
 
-      > .accordion-collapse,
-      > .accordion-header .accordion-button,
-      > summary.accordion-button {
+      > .accordion-button {
         @include border-radius(0);
       }
     }
