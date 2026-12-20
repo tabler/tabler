@@ -28,6 +28,8 @@ interface Props {
   iconColor?: string | undefined
   iconEnd?: string
   iconOnly?: boolean
+  /** btn-action: a small, quiet icon button for card headers, toolbars and table rows */
+  action?: boolean | undefined
   /** btn-animate-icon: how the icon moves on hover and focus; 'move' goes towards the end of the line */
   iconAnimation?: 'move' | 'move-start' | 'rotate' | 'shake' | 'pulse' | 'tada' | undefined
   /** data-bs-toggle="modal" data-bs-target="#modal-{modalId}" */
@@ -38,12 +40,14 @@ interface Props {
   dismiss?: boolean
   /** data-bs-toggle="dropdown" */
   dropdown?: boolean
+  /** dropdown-toggle: an arrow at the end that says the button opens a menu */
+  caret?: boolean | undefined
   /** remaining attributes (data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
 // `slot` places the button in a parent component, such as ListGroupItem; it is not an attribute to forward
-const { text, href, external, element, type, id, color, variant, size, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, iconAnimation, modalId, toastId, dismiss, dropdown, slot: _slot, ...rest } = Astro.props
+const { text, href, external, element, type, id, color, variant, size, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, action, iconAnimation, modalId, toastId, dismiss, dropdown, caret, slot: _slot, ...rest } = Astro.props
 
 // The default slot is for content a string cannot hold: an element a plugin looks for, such as `.clipboard-label`
 // or `[data-bs-datepicker-display]`, a brand logo, or `<code>`. Pass a plain label in `text`. The slot comes after
@@ -60,6 +64,8 @@ const classes = [
   'btn',
   color ? `btn-${variant ? `${variant}-` : ''}${color}` : variant && `btn-${variant}`,
   size && size !== 'md' && `btn-${size}`,
+  action && 'btn-action',
+  caret && 'dropdown-toggle',
   className,
   block && 'w-100',
   iconOnly && 'btn-icon',

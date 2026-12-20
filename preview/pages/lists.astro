@@ -206,7 +206,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush hoverable>
           {team.map((person, index) => <ListGroupItem title={person.full_name} description={person.job_title} showActions={index === 1}>
             <Avatar slot="media" person={person} />
-            <Button slot="actions" icon="star" iconOnly text={index === 1 ? 'Remove from favorites' : 'Add to favorites'} iconColor={index === 1 ? 'yellow' : undefined} class="btn-action" />
+            <Button slot="actions" icon="star" iconOnly text={index === 1 ? 'Remove from favorites' : 'Add to favorites'} iconColor={index === 1 ? 'yellow' : undefined} action />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
@@ -384,7 +384,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush>
           {files.map((file) => <ListGroupItem title={file.name} description={file.size}>
             <Avatar slot="media" icon={file.icon} />
-            <Button slot="actions" icon="download" iconOnly text={`Download ${file.name}`} class="btn-action" />
+            <Button slot="actions" icon="download" iconOnly text={`Download ${file.name}`} action />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
