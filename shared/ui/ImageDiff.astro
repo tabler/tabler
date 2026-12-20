@@ -13,6 +13,12 @@ interface Props {
   before?: ImageDiffImage | undefined
   /** image of `.image-diff-after`, shown on the right of the divider; use the `after` slot for other content */
   after?: ImageDiffImage | undefined
+  /** `aria-label` of the component */
+  label?: string
+  /** `aria-label` of `.image-diff-before` */
+  beforeLabel?: string
+  /** `aria-label` of `.image-diff-after` */
+  afterLabel?: string
   /** sets `--tblr-image-diff-aspect-ratio`, e.g. "4 / 3" */
   aspectRatio?: string | undefined
   class?: string
@@ -20,14 +26,14 @@ interface Props {
   [key: string]: unknown
 }
 
-const { before, after, aspectRatio, class: className, ...rest } = Astro.props
+const { before, after, label = 'Image comparison', beforeLabel = 'Before', afterLabel = 'After', aspectRatio, class: className, ...rest } = Astro.props
 ---
 
-<figure class:list={['image-diff', className]} style={aspectRatio ? `--tblr-image-diff-aspect-ratio: ${aspectRatio}` : undefined} tabindex="0" {...rest}>
-  <div class="image-diff-before" tabindex="0">
+<figure class:list={['image-diff', className]} style={aspectRatio ? `--tblr-image-diff-aspect-ratio: ${aspectRatio}` : undefined} role="group" aria-label={label} tabindex="0" {...rest}>
+  <div class="image-diff-before" role="group" aria-label={beforeLabel} tabindex="0">
     <slot name="before">{before && <img src={before.src} alt={before.alt ?? ''} style={before.style} />}</slot>
   </div>
-  <div class="image-diff-after">
+  <div class="image-diff-after" role="group" aria-label={afterLabel}>
     <slot name="after">{after && <img src={after.src} alt={after.alt ?? ''} style={after.style} />}</slot>
   </div>
   <div class="image-diff-resizer"></div>
