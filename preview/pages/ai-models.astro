@@ -37,12 +37,12 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
       <ComboboxToggle id="model-provider" name="provider" aria-label="Provider" />
       <DropdownMenu>
         <DropdownItem selected data-bs-value="all">
-          <span class="dropdown-item-indicator"><Icon name="apps" /></span>
+          <Icon slot="indicator" name="apps" />
           <span class="dropdown-item-label">All providers</span>
           <Icon name="check" class="dropdown-item-check" />
         </DropdownItem>
         {providers.map((provider) => <DropdownItem data-bs-value={provider.slug}>
-          <span class="dropdown-item-indicator"><AiLogo brand={provider.slug} /></span>
+          <AiLogo slot="indicator" brand={provider.slug} />
           <span class="dropdown-item-label">{provider.name}</span>
           <Icon name="check" class="dropdown-item-check" />
         </DropdownItem>)}

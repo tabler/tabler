@@ -15,7 +15,7 @@ export const dropdownItemMeta = {
     },
   ],
   aliases: ['menu item'],
-  replaces: ['.dropdown-item'],
+  replaces: ['.dropdown-item', '.dropdown-item-indicator'],
   example: '<DropdownItem icon="trash" text="Delete" color="danger" />',
   allowedClasses: ['form-switch', 'dropdown-toggle'],
 } satisfies ComponentMeta
