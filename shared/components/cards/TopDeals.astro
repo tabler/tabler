@@ -9,6 +9,7 @@ import Avatar from '@ui/Avatar.astro'
 import Progress from '@ui/Progress.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import crmDashboard from '@data/crm-dashboard.json'
+import Table from '@ui/Table.astro'
 
 const deals = crmDashboard.top_deals
 ---
@@ -24,44 +25,42 @@ const deals = crmDashboard.top_deals
     </CardActions>
   </CardHeader>
 
-  <div class="table-responsive" tabindex="0">
-    <table class="table card-table table-vcenter">
-      <thead>
-        <tr>
-          <th>Company</th>
-          <th>Stage</th>
-          <th class="text-end">Value</th>
-          <th>Probability</th>
-          <th>Owner</th>
-          <th class="w-1"><span class="visually-hidden">Actions</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        {deals.items.map((item) => <tr>
-          <td>
-            <div class="fw-medium">{item.company}</div>
-            <div class="text-secondary">{item.contact}</div>
-          </td>
-          <td>
-            <Badge text={item.stage} color={item.stage_color} light />
-          </td>
-          <td class="text-end text-nowrap text-tabular">{item.value}</td>
-          <td>
-            <div class="row g-2 align-items-center">
-              <div class="col">
-                <Progress size="sm" value={item.probability} aria-label={`${item.company} win probability`} />
-              </div>
-              <div class="col-auto text-secondary">{item.probability}%</div>
+  <Table label="Top deals" card>
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Stage</th>
+        <th class="text-end">Value</th>
+        <th>Probability</th>
+        <th>Owner</th>
+        <th class="w-1"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {deals.items.map((item) => <tr>
+        <td>
+          <div class="fw-medium">{item.company}</div>
+          <div class="text-secondary">{item.contact}</div>
+        </td>
+        <td>
+          <Badge text={item.stage} color={item.stage_color} light />
+        </td>
+        <td class="text-end text-nowrap text-tabular">{item.value}</td>
+        <td>
+          <div class="row g-2 align-items-center">
+            <div class="col">
+              <Progress size="sm" value={item.probability} aria-label={`${item.company} win probability`} />
             </div>
-          </td>
-          <td>
-            <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
-          </td>
-          <td>
-            <Button icon="dots" iconOnly text="Deal actions" size="sm" class="btn-action" data-bs-toggle="tooltip" title="Deal actions" />
-          </td>
-        </tr>)}
-      </tbody>
-    </table>
-  </div>
+            <div class="col-auto text-secondary">{item.probability}%</div>
+          </div>
+        </td>
+        <td>
+          <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
+        </td>
+        <td>
+          <Button icon="dots" iconOnly text="Deal actions" size="sm" class="btn-action" data-bs-toggle="tooltip" title="Deal actions" />
+        </td>
+      </tr>)}
+    </tbody>
+  </Table>
 </Card>

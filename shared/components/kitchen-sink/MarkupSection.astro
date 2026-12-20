@@ -1,5 +1,5 @@
 ---
-// Parts of the framework that have classes but no component in shared/ui, written as plain markup.
+// Parts that do not belong to the sections above. The dropdown, tooltip and spinner are still plain markup.
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import CaptureModal from '@shared/components/CaptureModal.astro'
@@ -20,32 +20,31 @@ import Nav from '@ui/Nav.astro'
 import NavItem from '@ui/NavItem.astro'
 import TabContent from '@ui/TabContent.astro'
 import TabPane from '@ui/TabPane.astro'
+import Table from '@ui/Table.astro'
 ---
 
-<Section id="markup" title="Classes without a component" description="These parts exist in the CSS, but no reusable component wraps them, so every page writes them by hand.">
+<Section id="markup" title="More parts" description="A table, tabs, an accordion, a dialog and the small parts that open or load.">
   <Cell title="Table" class="col-12">
-    <div class="table-responsive" tabindex="0">
-      <table class="table table-vcenter table-hover mb-0">
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>Customer</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th class="text-end">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.slice(0, 5).map((order) => <tr>
-            <td><a href="#">#{order.id}</a></td>
-            <td>{order.customer.full_name}</td>
-            <td class="text-secondary">{formatOrderDate(order.date)}</td>
-            <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
-            <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
-          </tr>)}
-        </tbody>
-      </table>
-    </div>
+    <Table label="Recent orders" hover>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th class="text-end">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.slice(0, 5).map((order) => <tr>
+          <td><a href="#">#{order.id}</a></td>
+          <td>{order.customer.full_name}</td>
+          <td class="text-secondary">{formatOrderDate(order.date)}</td>
+          <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
+          <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
+        </tr>)}
+      </tbody>
+    </Table>
   </Cell>
   <Cell title="Tabs">
     <Nav variant="tabs" tabs class="mb-3">

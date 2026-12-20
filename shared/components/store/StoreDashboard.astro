@@ -15,6 +15,7 @@ import Chart from '@shared/components/demo/Chart.astro'
 import CrmStats from '@shared/components/cards/CrmStats.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses, salesByCountry, salesSummary, topProducts } from '@shared/lib/store'
 import type { FlagCountry } from '@shared/lib/tokens'
+import Table from '@ui/Table.astro'
 
 const summary = salesSummary(orders)
 
@@ -86,34 +87,32 @@ const recentOrders = orders.slice(0, 6)
           <a href="./store-products.html">View all</a>
         </CardActions>
       </CardHeader>
-      <div class="table-responsive" tabindex="0">
-        <table class="table card-table table-vcenter text-nowrap">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th class="text-end">Sold</th>
-              <th class="text-end">Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bestSellers.map(({ product, units, revenue }) => <tr>
-              <td>
-                <div class="d-flex align-items-center gap-2">
-                  <Avatar src={`static/products/${product.image}`} size="sm" />
-                  <div>
-                    <a href="./store-product-edit.html" class="fw-medium text-reset">
-                      {product.name}
-                    </a>
-                    <div class="text-secondary">{product.category}</div>
-                  </div>
+      <Table label="Top products" card nowrap>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="text-end">Sold</th>
+            <th class="text-end">Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bestSellers.map(({ product, units, revenue }) => <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <Avatar src={`static/products/${product.image}`} size="sm" />
+                <div>
+                  <a href="./store-product-edit.html" class="fw-medium text-reset">
+                    {product.name}
+                  </a>
+                  <div class="text-secondary">{product.category}</div>
                 </div>
-              </td>
-              <td class="text-end text-secondary text-tabular">{units}</td>
-              <td class="text-end fw-medium text-tabular">{formatPrice(revenue)}</td>
-            </tr>)}
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </td>
+            <td class="text-end text-secondary text-tabular">{units}</td>
+            <td class="text-end fw-medium text-tabular">{formatPrice(revenue)}</td>
+          </tr>)}
+        </tbody>
+      </Table>
     </Card>
   </div>
 
@@ -125,37 +124,35 @@ const recentOrders = orders.slice(0, 6)
           <a href="./store-orders.html">View all</a>
         </CardActions>
       </CardHeader>
-      <div class="table-responsive" tabindex="0">
-        <table class="table card-table table-vcenter text-nowrap">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Customer</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th class="text-end">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {recentOrders.map((order) => <tr>
-              <td>
-                <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
-              </td>
-              <td>
-                <div class="d-flex align-items-center gap-2">
-                  <Avatar person={order.customer} size="xs" />
-                  {order.customer.full_name}
-                </div>
-              </td>
-              <td class="text-secondary">{formatOrderDate(order.date)}</td>
-              <td>
-                <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
-              </td>
-              <td class="text-end fw-medium text-tabular">{formatPrice(order.totals.total)}</td>
-            </tr>)}
-          </tbody>
-        </table>
-      </div>
+      <Table label="Recent orders" card nowrap>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {recentOrders.map((order) => <tr>
+            <td>
+              <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <Avatar person={order.customer} size="xs" />
+                {order.customer.full_name}
+              </div>
+            </td>
+            <td class="text-secondary">{formatOrderDate(order.date)}</td>
+            <td>
+              <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
+            </td>
+            <td class="text-end fw-medium text-tabular">{formatPrice(order.totals.total)}</td>
+          </tr>)}
+        </tbody>
+      </Table>
     </Card>
   </div>
 </div>

@@ -22,6 +22,7 @@ import CardTitle from '@ui/CardTitle.astro'
 import Input from '@ui/form/Input.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import InputGroupText from '@ui/InputGroupText.astro'
+import Table from '@ui/Table.astro'
 
 interface Props {
   id: string
@@ -92,60 +93,58 @@ const sortKeys = headers.map((header) => header['data-sort'])
     </CardHeader>
 
     <div id={tableId}>
-      <div class="table-responsive" tabindex="0">
-        <table class="table table-vcenter table-selectable">
-          <thead>
-            <tr>
-              <th class="w-1"><span class="visually-hidden">Select</span></th>
-              {
-                headers.map((header) => (
-                  <th>
-                    <button type="button" class="table-sort d-flex justify-content-between" data-sort={header['data-sort']}>
-                      {header.name}
-                    </button>
-                  </th>
-                ))
-              }
-            </tr>
-          </thead>
-
-          <tbody class="table-tbody">
+      <Table label="Advanced table" selectable>
+        <thead>
+          <tr>
+            <th class="w-1"><span class="visually-hidden">Select</span></th>
             {
-              rows.map(({ person, status, itemTags, category, date }) => (
-                <tr>
-                  <td>
-                    <Check ariaLabel={`Select ${person.full_name}`} value="true" class="table-selectable-check" />
-                  </td>
-                  <td class={requireIndex(headers, 0)['data-sort']}>
-                    <Avatar person={person} size="xs" class="me-2" />
-                    {person.full_name}
-                  </td>
-                  <td class={requireIndex(headers, 1)['data-sort']}>
-                    {person.city}, {person.country}
-                  </td>
-                  <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <Badge text="Active" color="success" light /> : status === 'Inactive' ? <Badge text="Inactive" color="danger" light /> : <Badge text="Requested" />}</td>
-                  <td class={requireIndex(headers, 3)['data-sort']}>{date}</td>
-                  <td class={requireIndex(headers, 4)['data-sort']}>
-                    <BadgeList>
-                      {itemTags.map((tag) => (
-                        <Badge text={tag} />
-                      ))}
-                    </BadgeList>
-                  </td>
-                  <td class={`${requireIndex(headers, 5)['data-sort']} py-0`}>
-                    <span class="on-unchecked">{category}</span>
-                    <div class="on-checked">
-                      <div class="d-flex justify-content-end">
-                        <Button icon="dots" iconOnly text="Actions" />
-                      </div>
-                    </div>
-                  </td>
-                </tr>
+              headers.map((header) => (
+                <th>
+                  <button type="button" class="table-sort d-flex justify-content-between" data-sort={header['data-sort']}>
+                    {header.name}
+                  </button>
+                </th>
               ))
             }
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        </thead>
+
+        <tbody class="table-tbody">
+          {
+            rows.map(({ person, status, itemTags, category, date }) => (
+              <tr>
+                <td>
+                  <Check ariaLabel={`Select ${person.full_name}`} value="true" class="table-selectable-check" />
+                </td>
+                <td class={requireIndex(headers, 0)['data-sort']}>
+                  <Avatar person={person} size="xs" class="me-2" />
+                  {person.full_name}
+                </td>
+                <td class={requireIndex(headers, 1)['data-sort']}>
+                  {person.city}, {person.country}
+                </td>
+                <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <Badge text="Active" color="success" light /> : status === 'Inactive' ? <Badge text="Inactive" color="danger" light /> : <Badge text="Requested" />}</td>
+                <td class={requireIndex(headers, 3)['data-sort']}>{date}</td>
+                <td class={requireIndex(headers, 4)['data-sort']}>
+                  <BadgeList>
+                    {itemTags.map((tag) => (
+                      <Badge text={tag} />
+                    ))}
+                  </BadgeList>
+                </td>
+                <td class={`${requireIndex(headers, 5)['data-sort']} py-0`}>
+                  <span class="on-unchecked">{category}</span>
+                  <div class="on-checked">
+                    <div class="d-flex justify-content-end">
+                      <Button icon="dots" iconOnly text="Actions" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </Table>
       <CardFooter class="d-flex align-items-center">
         <div class="dropdown" data-table-id={tableId}>
           <Button dropdown class="dropdown-toggle" aria-expanded="false">

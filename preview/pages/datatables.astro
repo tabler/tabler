@@ -9,6 +9,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import Progress from '@ui/Progress.astro'
 import TablerList from '@shared/components/js/TablerList.astro'
 import rollercoasters from '@data/rollercoasters.json'
+import Table from '@ui/Table.astro'
 
 interface Rollercoaster {
   name: string
@@ -44,8 +45,8 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
       </div>
     </CardHeader>
 
-    <div id={`table-${id}`} class="table-responsive">
-      <table class="table">
+    <div id={`table-${id}`}>
+      <Table label="Sortable table" align="top">
         <thead>
           <tr>
             <th><button class="table-sort" data-sort="sort-name">Name</button></th>
@@ -77,7 +78,7 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
             </td>
           </tr>)}
         </tbody>
-      </table>
+      </Table>
     </div>
   </Card>
 

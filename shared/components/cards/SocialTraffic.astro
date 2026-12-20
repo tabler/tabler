@@ -4,6 +4,7 @@ import CardHeader from '@ui/CardHeader.astro'
 import Card from '@ui/Card.astro'
 import { formatNumber } from '@shared/lib/string-format'
 import CardTitle from '@ui/CardTitle.astro'
+import Table from '@ui/Table.astro'
 
 const services = 'Instagram:3550,Twitter:1798,Facebook:1245,TikTok:986,Pinterest:854,VK:650,LinkedIn:420'.split(',').map((service) => {
   const [name, visitors] = service.split(':')
@@ -15,7 +16,7 @@ const services = 'Instagram:3550,Twitter:1798,Facebook:1245,TikTok:986,Pinterest
   <CardHeader>
     <CardTitle>Social Media Traffic</CardTitle>
   </CardHeader>
-  <table class="table card-table table-vcenter">
+  <Table label="Social media traffic" card>
     <thead>
       <tr>
         <th>Network</th>
@@ -32,5 +33,5 @@ const services = 'Instagram:3550,Twitter:1798,Facebook:1245,TikTok:986,Pinterest
         </td>
       </tr>)}
     </tbody>
-  </table>
+  </Table>
 </Card>

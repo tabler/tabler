@@ -18,6 +18,7 @@ import InputIcon from '@ui/form/InputIcon.astro'
 import Nav from '@ui/Nav.astro'
 import NavItem from '@ui/NavItem.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses, paymentProviderName, paymentStatuses, type OrderStatus } from '@shared/lib/store'
+import Table from '@ui/Table.astro'
 
 // The demo shows the first page of a longer list.
 const totalOrders = 148
@@ -66,62 +67,60 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
         </ButtonList>
       </div>
     </CardBody>
-    <div class="table-responsive" tabindex="0">
-      <table class="table table-selectable card-table table-vcenter text-nowrap">
-        <thead>
-          <tr>
-            <th class="w-1"><Check ariaLabel="Select all orders" data-bs-select-all-check /></th>
-            <th>Order</th>
-            <th>Date</th>
-            <th>Customer</th>
-            <th class="text-end">Items</th>
-            <th>Payment</th>
-            <th>Status</th>
-            <th class="text-end">Total</th>
-            <th class="w-1"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.map((order) => <tr>
-            <td>
-              <Check ariaLabel={`Select order ${order.id}`} class="table-selectable-check" />
-            </td>
-            <td>
-              <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
-            </td>
-            <td class="text-secondary">{formatOrderDate(order.date)}</td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <Avatar person={order.customer} size="xs" />
-                {order.customer.full_name}
-              </div>
-            </td>
-            <td class="text-end text-secondary text-tabular">{order.units}</td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <Payment payment={order.payment_method} size="xs" ariaLabel={paymentProviderName(order.payment_method)} />
-                <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
-              </div>
-            </td>
-            <td>
-              <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
-            </td>
-            <td class="text-end fw-medium text-tabular">{formatPrice(order.totals.total)}</td>
-            <td>
-              <div class="dropdown">
-                <Button icon="dots-vertical" iconOnly text={`Actions for order ${order.id}`} dropdown class="btn-action" data-bs-popper-config='{"strategy":"fixed"}' />
-                <DropdownMenu align="end">
-                  <DropdownItem text="View order" href="./store-order.html" />
-                  <DropdownItem text="Print invoice" />
-                  <div class="dropdown-divider"></div>
-                  <DropdownItem text="Cancel order" color="danger" />
-                </DropdownMenu>
-              </div>
-            </td>
-          </tr>)}
-        </tbody>
-      </table>
-    </div>
+    <Table label="Orders" card selectable nowrap>
+      <thead>
+        <tr>
+          <th class="w-1"><Check ariaLabel="Select all orders" data-bs-select-all-check /></th>
+          <th>Order</th>
+          <th>Date</th>
+          <th>Customer</th>
+          <th class="text-end">Items</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th class="text-end">Total</th>
+          <th class="w-1"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.map((order) => <tr>
+          <td>
+            <Check ariaLabel={`Select order ${order.id}`} class="table-selectable-check" />
+          </td>
+          <td>
+            <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
+          </td>
+          <td class="text-secondary">{formatOrderDate(order.date)}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Avatar person={order.customer} size="xs" />
+              {order.customer.full_name}
+            </div>
+          </td>
+          <td class="text-end text-secondary text-tabular">{order.units}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Payment payment={order.payment_method} size="xs" ariaLabel={paymentProviderName(order.payment_method)} />
+              <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
+            </div>
+          </td>
+          <td>
+            <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
+          </td>
+          <td class="text-end fw-medium text-tabular">{formatPrice(order.totals.total)}</td>
+          <td>
+            <div class="dropdown">
+              <Button icon="dots-vertical" iconOnly text={`Actions for order ${order.id}`} dropdown class="btn-action" data-bs-popper-config='{"strategy":"fixed"}' />
+              <DropdownMenu align="end">
+                <DropdownItem text="View order" href="./store-order.html" />
+                <DropdownItem text="Print invoice" />
+                <div class="dropdown-divider"></div>
+                <DropdownItem text="Cancel order" color="danger" />
+              </DropdownMenu>
+            </div>
+          </td>
+        </tr>)}
+      </tbody>
+    </Table>
     <CardFooter>
       <div class="row g-2 justify-content-center justify-content-sm-between">
         <div class="col-auto d-flex align-items-center">

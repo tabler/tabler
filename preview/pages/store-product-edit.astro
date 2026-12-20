@@ -19,6 +19,7 @@ import NativeSelect from '@ui/form/NativeSelect.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import { requireIndex } from '@shared/lib/array'
 import { productCategories, products, stockLevel } from '@shared/lib/store'
+import Table from '@ui/Table.astro'
 
 const product = requireIndex(products, 12)
 
@@ -156,37 +157,35 @@ const channels = [
                 <Button text="Add variant" icon="plus" size="sm" />
               </CardActions>
             </CardHeader>
-            <div class="table-responsive" tabindex="0">
-              <table class="table card-table table-vcenter text-nowrap">
-                <thead>
-                  <tr>
-                    <th>Variant</th>
-                    <th>SKU</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th>Availability</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {variants.map((variant) => <tr>
-                    <td>
-                      <div class="d-flex align-items-center gap-2">
-                        <span class={`avatar avatar-xs rounded-circle bg-${variant.color}`} />
-                        <span class="fw-medium"> {variant.colorName}, {variant.size} </span>
-                      </div>
-                    </td>
-                    <td class="text-secondary">{variant.sku}</td>
-                    <td>
-                      <Input type="number" value={product.price.toFixed(2)} min="0" step="0.01" aria-label={`Price of ${variant.colorName}, ${variant.size}`} class="w-8" />
-                    </td>
-                    <td>
-                      <Input type="number" value={variant.stock} min="0" aria-label={`Stock of ${variant.colorName}, ${variant.size}`} class="w-8" />
-                    </td>
-                    <td>{stockLevel(variant.stock) === 'low-stock' ? <Badge text="Low stock" color="orange" light /> : <Badge text="In stock" color="green" light />}</td>
-                  </tr>)}
-                </tbody>
-              </table>
-            </div>
+            <Table label="Variants" card nowrap>
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th>SKU</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Availability</th>
+                </tr>
+              </thead>
+              <tbody>
+                {variants.map((variant) => <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class={`avatar avatar-xs rounded-circle bg-${variant.color}`} />
+                      <span class="fw-medium"> {variant.colorName}, {variant.size} </span>
+                    </div>
+                  </td>
+                  <td class="text-secondary">{variant.sku}</td>
+                  <td>
+                    <Input type="number" value={product.price.toFixed(2)} min="0" step="0.01" aria-label={`Price of ${variant.colorName}, ${variant.size}`} class="w-8" />
+                  </td>
+                  <td>
+                    <Input type="number" value={variant.stock} min="0" aria-label={`Stock of ${variant.colorName}, ${variant.size}`} class="w-8" />
+                  </td>
+                  <td>{stockLevel(variant.stock) === 'low-stock' ? <Badge text="Low stock" color="orange" light /> : <Badge text="In stock" color="green" light />}</td>
+                </tr>)}
+              </tbody>
+            </Table>
           </Card>
         </div>
       </div>

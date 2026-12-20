@@ -9,6 +9,7 @@ import DocsLink from '@ui/DocsLink.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Input from '@ui/form/Input.astro'
+import Table from '@ui/Table.astro'
 
 const cart = [
   { name: 'Hex nut M8 DIN 934, zinc plated', code: '8-934-8-ZN', price: '12.40', quantity: 2, max: 50 },
@@ -160,33 +161,31 @@ const cart = [
         <CardBody>
           <CardTitle>In a cart</CardTitle>
           <CardSubtitle>The usual place for a number input: a quantity per line, with <code>max</code> set to the stock.</CardSubtitle>
-          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th class="text-end">Price</th>
-                  <th>Quantity</th>
-                  <th class="w-1"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {cart.map((item) => <tr>
-                  <td>
-                    <div>{item.name}</div>
-                    <div class="text-secondary">{item.code}</div>
-                  </td>
-                  <td class="text-nowrap text-end text-tabular">${item.price}</td>
-                  <td>
-                    <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
-                  </td>
-                  <td>
-                    <Button icon="trash" iconOnly text={`Remove ${item.name}`} class="btn-action" />
-                  </td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
+          <Table label="Cart" card>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="text-end">Price</th>
+                <th>Quantity</th>
+                <th class="w-1"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {cart.map((item) => <tr>
+                <td>
+                  <div>{item.name}</div>
+                  <div class="text-secondary">{item.code}</div>
+                </td>
+                <td class="text-nowrap text-end text-tabular">${item.price}</td>
+                <td>
+                  <NumberInput value={item.quantity} min={1} max={item.max} ariaLabel={`Quantity of ${item.name}`} />
+                </td>
+                <td>
+                  <Button icon="trash" iconOnly text={`Remove ${item.name}`} class="btn-action" />
+                </td>
+              </tr>)}
+            </tbody>
+          </Table>
         </CardBody>
       </Card>
     </div>

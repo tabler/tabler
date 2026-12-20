@@ -12,6 +12,7 @@ import CardTitle from '@ui/CardTitle.astro'
 import StatusDot from '@ui/StatusDot.astro'
 import StatCard from '@components/cards/StatCard.astro'
 import SystemStatus from '@components/cards/SystemStatus.astro'
+import Table from '@ui/Table.astro'
 
 const incidents = [
   { color: 'red', title: 'Email delivery outage', date: 'Aug 24, 2026', duration: '42 minutes', resolved: true },
@@ -93,30 +94,28 @@ const periods = [
         <CardHeader>
           <CardTitle>Availability</CardTitle>
         </CardHeader>
-        <div class="card-table table-responsive">
-          <table class="table table-vcenter">
-            <thead>
-              <tr>
-                <th>Time period</th>
-                <th class="text-end">Availability</th>
-                <th class="text-end">Downtime</th>
-                <th class="text-end">Incidents</th>
-                <th class="text-end">Longest incident</th>
-                <th class="text-end">Avg. incident</th>
-              </tr>
-            </thead>
-            <tbody>
-              {periods.map((row) => <tr>
-                <td>{row.period}</td>
-                <td class="text-end fw-medium text-tabular">{row.availability}</td>
-                <td class="text-end text-secondary text-tabular">{row.downtime}</td>
-                <td class="text-end text-secondary text-tabular">{row.incidents}</td>
-                <td class="text-end text-secondary text-tabular">{row.longest}</td>
-                <td class="text-end text-secondary text-tabular">{row.average}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
+        <Table label="Availability" card>
+          <thead>
+            <tr>
+              <th>Time period</th>
+              <th class="text-end">Availability</th>
+              <th class="text-end">Downtime</th>
+              <th class="text-end">Incidents</th>
+              <th class="text-end">Longest incident</th>
+              <th class="text-end">Avg. incident</th>
+            </tr>
+          </thead>
+          <tbody>
+            {periods.map((row) => <tr>
+              <td>{row.period}</td>
+              <td class="text-end fw-medium text-tabular">{row.availability}</td>
+              <td class="text-end text-secondary text-tabular">{row.downtime}</td>
+              <td class="text-end text-secondary text-tabular">{row.incidents}</td>
+              <td class="text-end text-secondary text-tabular">{row.longest}</td>
+              <td class="text-end text-secondary text-tabular">{row.average}</td>
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
   </div>

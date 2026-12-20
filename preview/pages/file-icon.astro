@@ -7,6 +7,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import FileIcon from '@ui/FileIcon.astro'
 import { extraColors } from '@shared/lib/tokens'
+import Table from '@ui/Table.astro'
 
 const formats = ['pdf', 'doc', 'txt', 'xls', 'csv', 'ppt', 'zip', 'jpg', 'png', 'svg', 'mp3', 'mp4', 'json', 'html']
 
@@ -105,24 +106,22 @@ const files = [
 
     <div class="col-12">
       <Card>
-        <div class="table-responsive">
-          <table class="table table-vcenter card-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th class="text-end">Size</th>
-                <th>Modified</th>
-              </tr>
-            </thead>
-            <tbody>
-              {files.map((file) => <tr>
-                <td><FileIcon type={file.type} size="sm" class="me-2" /> {file.name}</td>
-                <td class="text-end text-secondary text-tabular">{file.size}</td>
-                <td class="text-secondary">{file.date}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
+        <Table label="Files" card>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="text-end">Size</th>
+              <th>Modified</th>
+            </tr>
+          </thead>
+          <tbody>
+            {files.map((file) => <tr>
+              <td><FileIcon type={file.type} size="sm" class="me-2" /> {file.name}</td>
+              <td class="text-end text-secondary text-tabular">{file.size}</td>
+              <td class="text-secondary">{file.date}</td>
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
   </div>
