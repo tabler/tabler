@@ -9,6 +9,8 @@ import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import PageTitle from '@ui/PageTitle.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 ---
 
 <BaseLayout title="Onboarding">
@@ -37,20 +39,20 @@ import PageTitle from '@ui/PageTitle.astro'
         <CardBody
           ><div class="space-y-4">
             <FormGroup label="Full name" for="onboarding-full-name" class="">
-              <input type="text" class="form-control" id="onboarding-full-name" placeholder="Enter your full name" />
+              <Input id="onboarding-full-name" placeholder="Enter your full name" />
             </FormGroup>
             <FormGroup label="Company name" for="onboarding-company-name" class="">
-              <input type="text" class="form-control" id="onboarding-company-name" placeholder="Enter your company name" />
+              <Input id="onboarding-company-name" placeholder="Enter your company name" />
             </FormGroup>
             <FormGroup label="Role" for="onboarding-role" class="">
-              <select class="form-select" id="onboarding-role">
+              <NativeSelect id="onboarding-role">
                 <option value="">Select your role</option>
                 <option value="developer">Developer</option>
                 <option value="designer">Designer</option>
                 <option value="manager">Manager</option>
                 <option value="founder">Founder</option>
                 <option value="other">Other</option>
-              </select>
+              </NativeSelect>
             </FormGroup>
             <FormGroup as="fieldset" label="Team size" class="">
               <div class="form-selectgroup">

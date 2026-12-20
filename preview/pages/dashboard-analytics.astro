@@ -9,6 +9,7 @@ import Subheader from '@ui/Subheader.astro'
 import Trending from '@ui/Trending.astro'
 import Legend from '@ui/Legend.astro'
 import LegendList from '@ui/LegendList.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import Chart from '@components/demo/Chart.astro'
 import TopList from '@components/cards/TopList.astro'
 
@@ -200,9 +201,9 @@ const lists: Record<string, TopListItem[]> = {
         <CardHeader title="Requests over time">
           <CardActions
             ><FormGroup label="Group by" for="requests-group-by" labelClass="mb-0 text-secondary" class="d-flex align-items-center gap-2">
-              <select id="requests-group-by" class="form-select form-select-sm w-auto">
+              <NativeSelect id="requests-group-by" size="sm" class="w-auto">
                 {groupBy.map((option) => <option>{option}</option>)}
-              </select>
+              </NativeSelect>
             </FormGroup></CardActions
           >
         </CardHeader>
@@ -216,9 +217,9 @@ const lists: Record<string, TopListItem[]> = {
         <CardHeader title="Data transfer">
           <CardActions
             ><FormGroup label="Group by" for="transfer-group-by" labelClass="mb-0 text-secondary" class="d-flex align-items-center gap-2">
-              <select id="transfer-group-by" class="form-select form-select-sm w-auto">
+              <NativeSelect id="transfer-group-by" size="sm" class="w-auto">
                 {groupBy.map((option) => <option>{option}</option>)}
-              </select>
+              </NativeSelect>
             </FormGroup></CardActions
           >
         </CardHeader>

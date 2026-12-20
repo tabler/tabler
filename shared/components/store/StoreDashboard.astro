@@ -10,6 +10,7 @@ import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Flag from '@ui/Flag.astro'
 import Progress from '@ui/Progress.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import Chart from '@shared/components/demo/Chart.astro'
 import CrmStats from '@shared/components/cards/CrmStats.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses, salesByCountry, salesSummary, topProducts } from '@shared/lib/store'
@@ -43,11 +44,11 @@ const recentOrders = orders.slice(0, 6)
           <CardSubtitle>Paid orders per day, May 26 – Jun 2, 2026</CardSubtitle>
         </div>
         <CardActions>
-          <select class="form-select form-select-sm" aria-label="Period">
+          <NativeSelect aria-label="Period" size="sm">
             <option selected>Last 8 days</option>
             <option>Last 30 days</option>
             <option>This year</option>
-          </select>
+          </NativeSelect>
         </CardActions>
       </CardHeader>
       <CardBody>

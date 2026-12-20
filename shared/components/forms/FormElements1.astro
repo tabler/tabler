@@ -6,6 +6,9 @@ import DropdownItem from '@ui/DropdownItem.astro'
 import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
 import selects from '@data/selects.json'
 import CaptureScript from '../CaptureScript.astro'
 
@@ -18,53 +21,53 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
 </FormGroup>
 
 <FormGroup label="Text" for="fe1-text">
-  <input type="text" class="form-control" id="fe1-text" name="example-text-input" placeholder="Input placeholder" />
+  <Input id="fe1-text" name="example-text-input" placeholder="Input placeholder" />
 </FormGroup>
 
 <FormGroup label="Password" for="fe1-password">
-  <input type="password" class="form-control" id="fe1-password" name="example-password-input" placeholder="Input placeholder" autocomplete="current-password" />
+  <Input type="password" id="fe1-password" name="example-password-input" placeholder="Input placeholder" autocomplete="current-password" />
 </FormGroup>
 
 <FormGroup label="Disabled" for="fe1-disabled">
-  <input type="text" class="form-control" id="fe1-disabled" name="example-disabled-input" placeholder="Disabled..." value="Well, she turned me into a newt." disabled />
+  <Input id="fe1-disabled" name="example-disabled-input" placeholder="Disabled..." value="Well, she turned me into a newt." disabled />
 </FormGroup>
 <FormGroup label="Readonly" for="fe1-readonly">
-  <input type="text" class="form-control" id="fe1-readonly" name="example-disabled-input" placeholder="Readonly..." value="Well, how'd you become king, then?" readonly />
+  <Input id="fe1-readonly" name="example-disabled-input" placeholder="Readonly..." value="Well, how'd you become king, then?" readonly />
 </FormGroup>
 <FormGroup label="Required" required for="fe1-required">
-  <input type="text" class="form-control" id="fe1-required" name="example-required-input" placeholder="Required..." aria-required="true" />
+  <Input id="fe1-required" name="example-required-input" placeholder="Required..." aria-required="true" />
 </FormGroup>
 <FormGroup label="Textarea" charCount={{ value: textareaValue, max: 250 }} for="fe1-textarea">
-  <textarea class="form-control" id="fe1-textarea" name="example-textarea-input" rows="6" placeholder="Content.." maxlength="250">{textareaValue}</textarea>
+  <Textarea id="fe1-textarea" name="example-textarea-input" rows="6" placeholder="Content.." maxlength="250" value={textareaValue} />
 </FormGroup>
 
 <FormGroup label="Select" associate={false}>
-  <select class="form-select" aria-label="Select">
+  <NativeSelect aria-label="Select">
     <option value="1">One</option>
     <option value="2">Two</option>
     <option value="3">Three</option>
-  </select>
+  </NativeSelect>
 </FormGroup>
 
 <FormGroup label="Select multiple" associate={false}>
-  <select class="form-select" multiple aria-label="Select multiple">
+  <NativeSelect multiple aria-label="Select multiple">
     <option value="1">One</option>
     <option value="2">Two</option>
     <option value="3">Three</option>
-  </select>
+  </NativeSelect>
 </FormGroup>
 
 <FormGroup label="Select multiple states" associate={false}>
-  <select class="form-select" id="select-states" value="" multiple aria-label="Select multiple states">
+  <NativeSelect id="select-states" value="" multiple aria-label="Select multiple states">
     {Object.entries(states).map(([code, { name, selected }]) => <option value={code} selected={selected}>
       {name}
     </option>)}
-  </select>
+  </NativeSelect>
 </FormGroup>
 
 <FormGroup label="Input group" associate={false}>
   <div class="input-group mb-2">
-    <input type="text" class="form-control" placeholder="Search for…" />
+    <Input placeholder="Search for…" aria-label="Search" />
     <Button text="Go!" />
   </div>
   <div class="input-group">
@@ -73,12 +76,12 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
       <DropdownItem text="Action" />
       <DropdownItem text="Another action" />
     </DropdownMenu>
-    <input type="text" class="form-control" aria-label="Text input with dropdown button" />
+    <Input aria-label="Text input with dropdown button" />
   </div>
 </FormGroup>
 <FormGroup label="Input group buttons" for="fe1-input-group-buttons">
   <div class="input-group">
-    <input type="text" class="form-control" id="fe1-input-group-buttons" />
+    <Input id="fe1-input-group-buttons" />
     <Button text="Action" />
     <Button dropdown class="dropdown-toggle dropdown-toggle-split" aria-label="Toggle dropdown" />
     <DropdownMenu align="end">
@@ -90,7 +93,7 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
 
 <FormGroup label="Icon input" associate={false}>
   <div class="input-icon mb-3">
-    <input type="text" value="" class="form-control" placeholder="Search…" />
+    <Input value="" placeholder="Search…" aria-label="Search" />
     <span class="input-icon-addon">
       <Icon name="search" />
     </span>
@@ -99,13 +102,13 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
     <span class="input-icon-addon">
       <Icon name="user" />
     </span>
-    <input type="text" value="" class="form-control" placeholder="Username" />
+    <Input value="" placeholder="Username" aria-label="Username" />
   </div>
 </FormGroup>
 
 <FormGroup label="Loader input" associate={false}>
   <div class="input-icon mb-3">
-    <input type="text" value="" class="form-control" placeholder="Loading…" />
+    <Input value="" placeholder="Loading…" aria-label="Field with a spinner at the end" />
     <span class="input-icon-addon">
       <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
     </span>
@@ -114,13 +117,13 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
     <span class="input-icon-addon">
       <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
     </span>
-    <input type="text" value="" class="form-control" placeholder="Loading…" />
+    <Input value="" placeholder="Loading…" aria-label="Field with a spinner at the start" />
   </div>
 </FormGroup>
 <FormGroup label="Separated inputs" for="fe1-separated-input">
   <div class="row g-2">
     <div class="col">
-      <input type="text" class="form-control" id="fe1-separated-input" placeholder="Search for…" />
+      <Input id="fe1-separated-input" placeholder="Search for…" />
     </div>
     <div class="col-auto">
       <Button href="#" icon="search" iconOnly text="Button" />
@@ -131,7 +134,7 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
 <FormGroup label="Input with help icon" for="fe1-help-icon-input">
   <div class="row g-2">
     <div class="col">
-      <input type="text" class="form-control" id="fe1-help-icon-input" placeholder="Search for…" />
+      <Input id="fe1-help-icon-input" placeholder="Search for…" />
     </div>
     <div class="col-auto align-self-center">
       <button

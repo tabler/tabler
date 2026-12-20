@@ -6,6 +6,8 @@ import Datepicker from '@ui/Datepicker.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import ModalBody from '@ui/ModalBody.astro'
 import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
+import Textarea from '@ui/form/Textarea.astro'
 ---
 
 <ModalHeader title="Edit profile" titleId="modal-edit-profile-title" />
@@ -26,32 +28,32 @@ import ModalHeader from '@ui/ModalHeader.astro'
     <div class="row">
       <div class="col-md-6">
         <FormGroup label="First name" for="profile-first-name" class="mb-4">
-          <input class="form-control" id="profile-first-name" type="text" placeholder="John" />
+          <Input id="profile-first-name" placeholder="John" />
         </FormGroup>
       </div>
       <div class="col-md-6">
         <FormGroup label="Last name" for="profile-last-name" class="mb-4">
-          <input class="form-control" id="profile-last-name" type="text" placeholder="Doe" />
+          <Input id="profile-last-name" placeholder="Doe" />
         </FormGroup>
       </div>
     </div>
 
     <FormGroup label="Email" for="profile-email" class="mb-4">
-      <input class="form-control" id="profile-email" type="email" placeholder="john.doe@example.com" />
+      <Input id="profile-email" type="email" placeholder="john.doe@example.com" />
     </FormGroup>
 
     <FormGroup label="Phone" for="profile-phone" class="mb-4">
-      <input class="form-control" id="profile-phone" type="tel" placeholder="+1 (555) 123-4567" />
+      <Input id="profile-phone" type="tel" placeholder="+1 (555) 123-4567" />
     </FormGroup>
 
     <FormGroup label="Bio" for="profile-bio" class="mb-4">
-      <textarea class="form-control" id="profile-bio" rows="4" placeholder="Tell us about yourself..."></textarea>
+      <Textarea id="profile-bio" rows="4" placeholder="Tell us about yourself..." />
     </FormGroup>
 
     <div class="row">
       <div class="col-md-6">
         <FormGroup label="Location" for="profile-location" class="mb-4">
-          <input class="form-control" id="profile-location" type="text" placeholder="City, Country" />
+          <Input id="profile-location" placeholder="City, Country" />
         </FormGroup>
       </div>
       <div class="col-md-6">
@@ -66,19 +68,19 @@ import ModalHeader from '@ui/ModalHeader.astro'
         <div class="col-12">
           <div class="input-group">
             <span class="input-group-text"><Icon name="brand-twitter" /></span>
-            <input type="text" class="form-control" placeholder="twitter.com/username" />
+            <Input placeholder="twitter.com/username" aria-label="Twitter" />
           </div>
         </div>
         <div class="col-12">
           <div class="input-group">
             <span class="input-group-text"><Icon name="brand-github" /></span>
-            <input type="text" class="form-control" placeholder="github.com/username" />
+            <Input placeholder="github.com/username" aria-label="GitHub" />
           </div>
         </div>
         <div class="col-12">
           <div class="input-group">
             <span class="input-group-text"><Icon name="brand-linkedin" /></span>
-            <input type="text" class="form-control" placeholder="linkedin.com/in/username" />
+            <Input placeholder="linkedin.com/in/username" aria-label="LinkedIn" />
           </div>
         </div>
       </div>

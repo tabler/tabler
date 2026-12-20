@@ -15,6 +15,7 @@ import ModalBody from '@ui/ModalBody.astro'
 import ModalClose from '@ui/ModalClose.astro'
 import ModalFooter from '@ui/ModalFooter.astro'
 import ModalTitle from '@ui/ModalTitle.astro'
+import Input from '@ui/form/Input.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 
 const signatureImage =
@@ -31,10 +32,10 @@ const signatureImage =
           <CardSubtitle>Please confirm the transfer of funds by signing below.</CardSubtitle>
           <form>
             <FormGroup label="First name" required for="signature-first-name">
-              <input type="text" class="form-control" id="signature-first-name" name="first_name" />
+              <Input id="signature-first-name" name="first_name" />
             </FormGroup>
             <FormGroup label="Last name" required for="signature-last-name">
-              <input type="text" class="form-control" id="signature-last-name" name="last_name" />
+              <Input id="signature-last-name" name="last_name" />
             </FormGroup>
             <FormGroup label="Signature" required associate={false}>
               <Signature id="default" clear />
@@ -64,7 +65,7 @@ const signatureImage =
               <div class="mt-4">
                 <div class="row">
                   <FormGroup label="Pen color" for="signature-advanced-color" labelClass="visually-hidden" class="col">
-                    <input type="color" id="signature-advanced-color" class="w-100 form-control form-control-color" />
+                    <Input type="color" id="signature-advanced-color" class="w-100" />
                   </FormGroup>
                   <div class="col">
                     <Button text="Download SVG" block id="signature-advanced-svg" />

@@ -34,6 +34,7 @@ import Modal from '@ui/Modal.astro'
 import ModalBody from '@ui/ModalBody.astro'
 import ModalFooter from '@ui/ModalFooter.astro'
 import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
 <DefaultLayout title="Modals" pageLibs={['signature_pad', 'hugerte', 'vanilla-calendar-pro', 'tom-select']} description="Modals interrupt the page to ask for input, confirmation, or a focused action.">
@@ -184,7 +185,7 @@ import ModalHeader from '@ui/ModalHeader.astro'
                 <ModalHeader title="Team settings" titleId="modal-stacked-team-title" />
                 <ModalBody>
                   <FormGroup label="Team name" for="stacked-team-name">
-                    <input type="text" class="form-control" id="stacked-team-name" value="Design" />
+                    <Input id="stacked-team-name" value="Design" />
                   </FormGroup>
                   <FormGroup label="Members" associate={false}>
                     <div class="text-secondary">Three people have access to this team.</div>
@@ -200,7 +201,7 @@ import ModalHeader from '@ui/ModalHeader.astro'
                 <ModalHeader title="Invite member" titleId="modal-stacked-invite-title" />
                 <ModalBody>
                   <FormGroup label="Email address" for="stacked-invite-email" class="mb-0">
-                    <input type="email" class="form-control" id="stacked-invite-email" placeholder="name@example.com" />
+                    <Input type="email" id="stacked-invite-email" placeholder="name@example.com" />
                   </FormGroup>
                 </ModalBody>
                 <ModalFooter>

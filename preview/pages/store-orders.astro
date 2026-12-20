@@ -14,6 +14,8 @@ import ButtonList from '@ui/ButtonList.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import Payment from '@ui/Payment.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses, paymentProviderName, paymentStatuses, type OrderStatus } from '@shared/lib/store'
 
 // The demo shows the first page of a longer list.
@@ -47,18 +49,18 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
           <span class="input-icon-addon">
             <Icon name="search" />
           </span>
-          <input type="search" class="form-control" placeholder="Search orders…" aria-label="Search orders" />
+          <Input type="search" placeholder="Search orders…" aria-label="Search orders" />
         </div>
         <div class="d-flex gap-2">
-          <select class="form-select w-auto" aria-label="Date range">
+          <NativeSelect aria-label="Date range" class="w-auto">
             <option selected>Last 30 days</option>
             <option>Last 7 days</option>
             <option>This year</option>
-          </select>
-          <select class="form-select w-auto" aria-label="Payment status">
+          </NativeSelect>
+          <NativeSelect aria-label="Payment status" class="w-auto">
             <option selected>Any payment</option>
             {Object.values(paymentStatuses).map((status) => <option>{status.label}</option>)}
-          </select>
+          </NativeSelect>
         </div>
       </div>
       <div class="on-checked">

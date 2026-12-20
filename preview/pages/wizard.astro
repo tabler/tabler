@@ -9,6 +9,7 @@ import HrText from '@ui/HrText.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import Illustration from '@ui/Illustration.astro'
 import Progress from '@ui/Progress.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import { site } from '@shared/lib/site'
 import timezones from '@data/timezones.json'
 ---
@@ -29,11 +30,11 @@ import timezones from '@data/timezones.json'
       </FormGroup>
 
       <FormGroup label="Timezone" for="wizard-timezone" class="">
-        <select class="form-select mb-0" id="wizard-timezone">
+        <NativeSelect id="wizard-timezone" class="mb-0">
           {timezones.map((timezone) => <option value={timezone.abbr} selected={timezone.abbr === 'CEDT'}>
             {timezone.text}
           </option>)}
-        </select>
+        </NativeSelect>
       </FormGroup>
     </CardBody>
   </Card>

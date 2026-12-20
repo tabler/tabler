@@ -7,6 +7,8 @@ import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import flags from '@data/flags.json'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 ---
 
 <SingleLayout title="2-Step Verification">
@@ -15,15 +17,15 @@ import CardTitle from '@ui/CardTitle.astro'
       <CardTitle as="h1" class="text-center mb-4">2-Step Verification</CardTitle>
 
       <FormGroup label="Country" for="verify-country">
-        <select class="form-select" id="verify-country" autocomplete="country-name">
+        <NativeSelect id="verify-country" autocomplete="country-name">
           {flags.map((country) => <option value={country.name}>{country.name}</option>)}
-        </select>
+        </NativeSelect>
       </FormGroup>
 
       <FormGroup label="Your Phone Number" for="verify-phone" class="mb-4">
         <div class="input-group">
           <span class="input-group-text">+1</span>
-          <input type="tel" class="form-control" id="verify-phone" placeholder="Enter phone number" autocomplete="tel" />
+          <Input type="tel" id="verify-phone" placeholder="Enter phone number" autocomplete="tel" />
         </div>
       </FormGroup>
 

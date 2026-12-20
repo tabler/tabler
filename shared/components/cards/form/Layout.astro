@@ -7,6 +7,8 @@ import CardFooter from '@ui/CardFooter.astro'
 import CardBody from '@ui/CardBody.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 
 interface Props {
   horizontal?: boolean
@@ -27,15 +29,15 @@ const idSuffix = horizontal ? '-horizontal' : ''
   </CardHeader>
   <CardBody>
     <FormGroup label="Email address" required for={`form-layout-email${idSuffix}`} hint="We'll never share your email with anyone else." horizontal={horizontal}>
-      <input type="email" id={`form-layout-email${idSuffix}`} class="form-control" aria-describedby={`form-layout-email${idSuffix}-hint`} aria-required="true" placeholder="Enter email" autocomplete="email" />
+      <Input type="email" id={`form-layout-email${idSuffix}`} aria-describedby={`form-layout-email${idSuffix}-hint`} aria-required="true" placeholder="Enter email" autocomplete="email" />
     </FormGroup>
 
     <FormGroup label="Password" required for={`form-layout-password${idSuffix}`} hint="Your password must be 8-20 characters long, contain letters and numbers, and must not contain spaces, special characters, or emoji." horizontal={horizontal}>
-      <input type="password" id={`form-layout-password${idSuffix}`} class="form-control" aria-describedby={`form-layout-password${idSuffix}-hint`} aria-required="true" placeholder="Password" autocomplete="new-password" />
+      <Input type="password" id={`form-layout-password${idSuffix}`} aria-describedby={`form-layout-password${idSuffix}-hint`} aria-required="true" placeholder="Password" autocomplete="new-password" />
     </FormGroup>
 
     <FormGroup label="Select" for={`form-layout-select${idSuffix}`} horizontal={horizontal}>
-      <select class="form-select" id={`form-layout-select${idSuffix}`}>
+      <NativeSelect id={`form-layout-select${idSuffix}`}>
         <option>Option 1</option>
         <optgroup label="Optgroup 1">
           <option>Option 1</option>
@@ -52,7 +54,7 @@ const idSuffix = horizontal ? '-horizontal' : ''
         </optgroup>
         <option>Option 3</option>
         <option>Option 4</option>
-      </select>
+      </NativeSelect>
     </FormGroup>
 
     <FormGroup as="fieldset" label="Checkboxes" horizontal={horizontal} labelClass={horizontal ? 'pt-0' : undefined} class={horizontal ? '' : 'mb-3'}>

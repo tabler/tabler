@@ -10,6 +10,7 @@ import ButtonList from '@ui/ButtonList.astro'
 import Check from '@ui/form/Check.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
 import { requireIndex } from '@shared/lib/array'
 
 const person = requireIndex(people, 0)
@@ -33,13 +34,13 @@ const person = requireIndex(people, 0)
 
     <div class="row g-3">
       <FormGroup label="Business name" for="business-name" class="col-md">
-        <input type="text" class="form-control" id="business-name" name="business-name" value={person.company} />
+        <Input id="business-name" name="business-name" value={person.company} />
       </FormGroup>
       <FormGroup label="Business ID" for="business-id" class="col-md">
-        <input type="text" class="form-control" id="business-id" name="business-id" value="560afc32" />
+        <Input id="business-id" name="business-id" value="560afc32" />
       </FormGroup>
       <FormGroup label="Location" for="location" class="col-md">
-        <input type="text" class="form-control" id="location" name="location" value={`${person.city}, ${person.country}`} />
+        <Input id="location" name="location" value={`${person.city}, ${person.country}`} />
       </FormGroup>
     </div>
 
@@ -48,7 +49,7 @@ const person = requireIndex(people, 0)
 
     <div class="row">
       <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-12 col-md-5">
-        <input type="email" class="form-control" id="email" name="email" value={person.email} autocomplete="email" />
+        <Input type="email" id="email" name="email" value={person.email} autocomplete="email" />
       </FormGroup>
     </div>
 

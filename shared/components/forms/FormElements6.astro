@@ -6,13 +6,14 @@ import Range from '@ui/Range.astro'
 import Datepicker from '@ui/Datepicker.astro'
 import Progress from '@ui/Progress.astro'
 import Button from '@ui/Button.astro'
+import Input from '@ui/form/Input.astro'
 import DataSelect from '@shared/components/demo/DataSelect.astro'
 
 const datalistCountries = (flags as { name: string }[]).slice(0, 10)
 ---
 
 <FormGroup label="Datalist example" for="fe6-datalist">
-  <input class="form-control" id="fe6-datalist" list="datalistOptions" placeholder="Type to search..." />
+  <Input id="fe6-datalist" list="datalistOptions" placeholder="Type to search..." />
   <datalist id="datalistOptions">
     {datalistCountries.map((country) => (
       <option value={country.name} />

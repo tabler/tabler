@@ -14,6 +14,8 @@ import ButtonList from '@ui/ButtonList.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import StatusDot from '@ui/StatusDot.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import { formatPrice, productCategories, products, stockLevel, type ProductStatus, type StatusBadge, type StockLevel } from '@shared/lib/store'
 
 // The demo shows the first page of a longer list.
@@ -61,19 +63,19 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
           <span class="input-icon-addon">
             <Icon name="search" />
           </span>
-          <input type="search" class="form-control" placeholder="Search products…" aria-label="Search products" />
+          <Input type="search" placeholder="Search products…" aria-label="Search products" />
         </div>
         <div class="d-flex gap-2">
-          <select class="form-select w-auto" aria-label="Category">
+          <NativeSelect aria-label="Category" class="w-auto">
             <option selected>All categories</option>
             {productCategories(products).map((category) => <option>{category}</option>)}
-          </select>
-          <select class="form-select w-auto" aria-label="Stock">
+          </NativeSelect>
+          <NativeSelect aria-label="Stock" class="w-auto">
             <option selected>Any stock</option>
             <option>In stock</option>
             <option>Low stock</option>
             <option>Out of stock</option>
-          </select>
+          </NativeSelect>
         </div>
       </div>
       <div class="on-checked">
