@@ -6,13 +6,15 @@ import Icon from './Icon.astro'
 interface Props {
   /** appends a `data-bs-toggle="card-fullscreen"` button that expands the card */
   fullscreen?: boolean
+  /** btn-actions — a tight row of `action` buttons, with no gap between them */
+  compact?: boolean | undefined
   class?: string
 }
 
-const { fullscreen, class: className } = Astro.props
+const { fullscreen, compact, class: className } = Astro.props
 ---
 
-<div class:list={['card-actions', className]}>
+<div class:list={['card-actions', compact && 'btn-actions', className]}>
   <slot />
   {fullscreen && <button type="button" class="btn btn-action" data-bs-toggle="card-fullscreen" aria-label="Expand" aria-pressed="false">
     <Icon name="maximize" class="card-fullscreen-icon-expand" />

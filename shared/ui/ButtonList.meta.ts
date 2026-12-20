@@ -10,6 +10,6 @@ export const buttonListMeta = {
     },
   ],
   aliases: ['button row', 'actions'],
-  replaces: ['.btn-list'],
+  replaces: ['.btn-list', '.btn-actions'],
   example: '<ButtonList><Button type="submit" text="Submit" color="primary" /><Button text="Cancel" /></ButtonList>',
 } satisfies ComponentMeta
