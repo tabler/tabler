@@ -100,14 +100,15 @@ describe('themeStyles', () => {
     expect(shapes.size).toBe(1)
   })
 
-  it('only uses values the settings panel offers, or a style font', () => {
-    const styleFonts = themeStyleFonts.map((font) => font.value)
-
+  it('only uses values the settings panel offers', () => {
     for (const style of themeStyles) {
       for (const [key, value] of Object.entries(style.values)) {
-        const offered = themeSettings.find((s) => s.key === key)?.options.map((option) => option.value) ?? []
+        const setting = themeSettings.find((s) => s.key === key)
 
-        expect(key === 'theme-font' ? [...offered, ...styleFonts] : offered, `${style.value}.${key}`).toContain(value)
+        expect(
+          setting?.options.map((option) => option.value),
+          `${style.value}.${key}`,
+        ).toContain(value)
       }
     }
   })

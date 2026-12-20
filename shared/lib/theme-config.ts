@@ -61,6 +61,17 @@ function autoOptions(values: readonly string[]): ThemeOption[] {
   return values.map((value) => ({ value, label: ucFirst(value) }))
 }
 
+/**
+ * Web fonts of the demo, on top of the four font stacks of @tabler/core. The
+ * value goes into `data-bs-theme-font` like any other font; preview/scss/_fonts.scss declares
+ * the family and maps the value to it. The files are in shared/static/fonts.
+ */
+export const themeStyleFonts: ThemeOption[] = [
+  { value: 'open-sans', label: 'Open Sans' },
+  { value: 'stix-two-text', label: 'STIX Two Text' },
+  { value: 'shantell-sans', label: 'Shantell Sans' },
+]
+
 export const themeSections: ThemeSection[] = [
   {
     title: 'Appearance',
@@ -90,7 +101,7 @@ export const themeSections: ThemeSection[] = [
         legend: 'Font family',
         hint: 'The typeface used across the app.',
         control: 'font',
-        options: autoOptions(site.themeFonts),
+        options: [...autoOptions(site.themeFonts), ...themeStyleFonts],
       },
       {
         key: 'theme-base',
@@ -174,17 +185,6 @@ export const themeSections: ThemeSection[] = [
       },
     ],
   },
-]
-
-/**
- * Web fonts that only the navbar's theme styles use. The value goes into
- * `data-bs-theme-font` like any other font; preview/scss/_fonts.scss declares
- * the family and maps the value to it. The files are in shared/static/fonts.
- */
-export const themeStyleFonts: ThemeOption[] = [
-  { value: 'open-sans', label: 'Open Sans' },
-  { value: 'stix-two-text', label: 'STIX Two Text' },
-  { value: 'shantell-sans', label: 'Shantell Sans' },
 ]
 
 /**
