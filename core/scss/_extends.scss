@@ -56,29 +56,31 @@
 .prose > table,
 .markdown > table {
   @extend .table;
-  font-size: var(--body-font-size);
 
-  th:first-child,
-  td:first-child {
-    padding-inline-start: 0;
-  }
+  // An `@extend` cannot cross into a layer, so only the declarations are layered.
+  @layer content {
+    font-size: var(--body-font-size);
 
-  th:last-child,
-  td:last-child {
-    padding-inline-end: 0;
-  }
+    th:first-child,
+    td:first-child {
+      padding-inline-start: 0;
+    }
 
-  tr:last-child > * {
-    border-bottom: 0;
-  }
+    th:last-child,
+    td:last-child {
+      padding-inline-end: 0;
+    }
 
-  th {
-    --fill-quaternary: transparent;
+    tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    th {
+      --fill-quaternary: transparent;
+    }
   }
 }
 
-// Light-scoped subtrees inside a dark body inherit the dark styles
-// (from `layout/_dark.scss`)
 @if $enable-dark-mode {
   // The `i` flag makes this a different simple selector for Sass, so the navbar
   // `@extend` below does not extend it into `body.navbar` selectors that never match.

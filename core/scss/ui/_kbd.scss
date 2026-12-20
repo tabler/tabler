@@ -24,70 +24,72 @@ $kbd-tokens: defaults(
 // scss-docs-end kbd-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-kbd,
-.kbd {
-  @include tokens($kbd-tokens);
-  box-sizing: border-box;
-  display: inline-flex;
-  gap: var(--kbd-gap);
-  align-items: center;
-  justify-content: center;
-  min-width: var(--kbd-height);
-  max-width: 100%;
-  height: var(--kbd-height);
-  padding: var(--kbd-padding-y) var(--kbd-padding-x);
-  font-family: var(--font-sans-serif);
-  font-size: var(--kbd-font-size);
-  font-weight: var(--kbd-font-weight);
-  line-height: 1;
-  color: var(--kbd-color);
-  white-space: nowrap;
-  vertical-align: baseline;
-  background-color: var(--kbd-bg);
-  border: var(--kbd-border);
-  @include border-radius(var(--kbd-border-radius));
-
-  .icon {
-    --icon-size: 0.75rem;
-  }
-}
-
-// On a coloured surface the key takes the colour of the text around it
-.btn,
-.tooltip,
-.badge {
+@layer components {
   kbd,
   .kbd {
-    --kbd-color: inherit;
-  }
-}
-
-.btn,
-.badge {
-  > kbd,
-  > .kbd {
-    margin-inline-start: 0.5em;
-  }
-}
-
-//
-// Group of keys
-//
-.kbd-group {
-  display: inline-flex;
-  gap: var(--kbd-gap, #{$kbd-gap});
-  align-items: center;
-  min-width: 0;
-  height: auto;
-  padding: 0;
-  font-weight: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-
-  // Reboot removes the padding of a nested `kbd`
-  > kbd {
+    @include tokens($kbd-tokens);
+    box-sizing: border-box;
+    display: inline-flex;
+    gap: var(--kbd-gap);
+    align-items: center;
+    justify-content: center;
+    min-width: var(--kbd-height);
+    max-width: 100%;
+    height: var(--kbd-height);
     padding: var(--kbd-padding-y) var(--kbd-padding-x);
+    font-family: var(--font-sans-serif);
     font-size: var(--kbd-font-size);
+    font-weight: var(--kbd-font-weight);
+    line-height: 1;
+    color: var(--kbd-color);
+    white-space: nowrap;
+    vertical-align: baseline;
+    background-color: var(--kbd-bg);
+    border: var(--kbd-border);
+    @include border-radius(var(--kbd-border-radius));
+
+    .icon {
+      --icon-size: 0.75rem;
+    }
+  }
+
+  // On a coloured surface the key takes the colour of the text around it
+  .btn,
+  .tooltip,
+  .badge {
+    kbd,
+    .kbd {
+      --kbd-color: inherit;
+    }
+  }
+
+  .btn,
+  .badge {
+    > kbd,
+    > .kbd {
+      margin-inline-start: 0.5em;
+    }
+  }
+
+  //
+  // Group of keys
+  //
+  .kbd-group {
+    display: inline-flex;
+    gap: var(--kbd-gap, #{$kbd-gap});
+    align-items: center;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    font-weight: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+
+    // Reboot removes the padding of a nested `kbd`
+    > kbd {
+      padding: var(--kbd-padding-y) var(--kbd-padding-x);
+      font-size: var(--kbd-font-size);
+    }
   }
 }

@@ -25,7 +25,7 @@ describe('neutral fills', () => {
   })
 
   it('ships .bg-fill as an alias of .bg-fill-primary', () => {
-    expect(flat).toContain('.bg-fill { background-color: var(--tblr-fill) !important; }')
-    expect(flat).toContain('.bg-fill-quaternary { background-color: var(--tblr-fill-quaternary) !important; }')
+    expect(flat).toContain('.bg-fill { background-color: var(--tblr-fill); }')
+    expect(flat).toContain('.bg-fill-quaternary { background-color: var(--tblr-fill-quaternary); }')
   })
 })

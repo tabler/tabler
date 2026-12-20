@@ -16,7 +16,7 @@ describe('rtl variant', () => {
 
   // The prefix pass used to drop a comment that trails a value, and with it
   // the marker rtlcss reads.
-  it("leaves a declaration marked `/*rtl:ignore*/` alone, also when it reads a custom property", async () => {
+  it('leaves a declaration marked `/*rtl:ignore*/` alone, also when it reads a custom property', async () => {
     const source = ".a { text-align: left #{'/*rtl:ignore*/'}; margin-left: var(--gap) #{'/*rtl:ignore*/'}; }"
     const { rtl } = await buildStylesheet({ source }, { rtl: true })
     expect(flat(rtl.css)).toContain('text-align: left')

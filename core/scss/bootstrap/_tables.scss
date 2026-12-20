@@ -41,158 +41,160 @@ $table-tokens: defaults(
 // scss-docs-end table-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.table {
-  @include tokens($table-tokens);
+@layer content {
+  .table {
+    @include tokens($table-tokens);
 
-  width: 100%;
-  margin-bottom: $spacer;
-  vertical-align: $table-cell-vertical-align;
-  border-color: var(--table-border-color);
+    width: 100%;
+    margin-bottom: $spacer;
+    vertical-align: $table-cell-vertical-align;
+    border-color: var(--table-border-color);
 
-  // Target th & td
-  // We need the child combinator to prevent styles leaking to nested tables which doesn't have a `.table` class.
-  // We use the universal selectors here to simplify the selector (else we would need 6 different selectors).
-  // Another advantage is that this generates less code and makes the selector less specific making it easier to override.
-  // stylelint-disable-next-line selector-max-universal
-  > :not(caption) > * > * {
-    padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
-    // Following the precept of cascades: https://codepen.io/miriamsuzanne/full/vYNgodb
-    color: var(--table-color-state, var(--table-color-type, var(--table-color)));
-    background-color: var(--table-bg);
-    border-bottom-width: var(--table-border-width);
-    box-shadow: inset 0 0 0 9999px var(--table-bg-state, var(--table-bg-type, var(--table-accent-bg)));
-  }
-
-  > tbody {
-    vertical-align: inherit;
-  }
-
-  > thead {
-    vertical-align: bottom;
-  }
-}
-
-.table-group-divider {
-  border-top: calc(var(--table-border-width) * 2) solid var(--table-group-separator-color);
-}
-
-//
-// Change placement of captions with a class
-//
-
-.caption-top {
-  caption-side: top;
-}
-
-//
-// Condensed table w/ half padding
-//
-
-.table-sm {
-  --table-cell-padding-x: #{$table-cell-padding-x-sm};
-  --table-cell-padding-y: #{$table-cell-padding-y-sm};
-}
-
-// Border versions
-//
-// Add or remove borders all around the table and between all the columns.
-//
-// When borders are added on all sides of the cells, the corners can render odd when
-// these borders do not have the same color or if they are semi-transparent.
-// Therefore we add top and border bottoms to the `tr`s and left and right borders
-// to the `td`s or `th`s
-
-.table-bordered {
-  // Opaque by default: the translucent color doubles up where two cell
-  // borders overlap. A configured `$table-border-color` and the contextual
-  // variants below keep their own color.
-  --table-border-color: #{var-if-default($table-border-color, var(--border-color-translucent), '--border-color')};
-
-  > :not(caption) > * {
-    border-width: var(--table-border-width) 0;
-
+    // Target th & td
+    // We need the child combinator to prevent styles leaking to nested tables which doesn't have a `.table` class.
+    // We use the universal selectors here to simplify the selector (else we would need 6 different selectors).
+    // Another advantage is that this generates less code and makes the selector less specific making it easier to override.
     // stylelint-disable-next-line selector-max-universal
-    > * {
-      border-width: 0 var(--table-border-width);
+    > :not(caption) > * > * {
+      padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+      // Following the precept of cascades: https://codepen.io/miriamsuzanne/full/vYNgodb
+      color: var(--table-color-state, var(--table-color-type, var(--table-color)));
+      background-color: var(--table-bg);
+      border-bottom-width: var(--table-border-width);
+      box-shadow: inset 0 0 0 9999px var(--table-bg-state, var(--table-bg-type, var(--table-accent-bg)));
+    }
+
+    > tbody {
+      vertical-align: inherit;
+    }
+
+    > thead {
+      vertical-align: bottom;
     }
   }
-}
 
-.table-borderless {
-  // stylelint-disable-next-line selector-max-universal
-  > :not(caption) > * > * {
-    border-bottom-width: 0;
+  .table-group-divider {
+    border-top: calc(var(--table-border-width) * 2) solid var(--table-group-separator-color);
   }
 
-  > :not(:first-child) {
-    border-top-width: 0;
+  //
+  // Change placement of captions with a class
+  //
+
+  .caption-top {
+    caption-side: top;
   }
-}
 
-// Zebra-striping
-//
-// Default zebra-stripe styles (alternating gray and transparent backgrounds)
-//
-// A row or cell that declares its own background wins over the stripe, so
-// `.bg-*`, `.table-*`, `.text-bg-*` and inline backgrounds stay visible.
+  //
+  // Condensed table w/ half padding
+  //
 
-// For rows
-.table-striped {
-  > tbody > tr:nth-of-type(#{$table-striped-order}):not(:is(#{$table-striped-exclude-selector})) > *:not(:is(#{$table-striped-exclude-selector})) {
-    --table-color-type: var(--table-striped-color);
-    --table-bg-type: var(--table-striped-bg);
+  .table-sm {
+    --table-cell-padding-x: #{$table-cell-padding-x-sm};
+    --table-cell-padding-y: #{$table-cell-padding-y-sm};
   }
-}
 
-// For columns
-.table-striped-columns {
-  > :not(caption) > tr:not(:is(#{$table-striped-exclude-selector})) > :nth-child(#{$table-striped-columns-order}):not(:is(#{$table-striped-exclude-selector})) {
-    --table-color-type: var(--table-striped-color);
-    --table-bg-type: var(--table-striped-bg);
+  // Border versions
+  //
+  // Add or remove borders all around the table and between all the columns.
+  //
+  // When borders are added on all sides of the cells, the corners can render odd when
+  // these borders do not have the same color or if they are semi-transparent.
+  // Therefore we add top and border bottoms to the `tr`s and left and right borders
+  // to the `td`s or `th`s
+
+  .table-bordered {
+    // Opaque by default: the translucent color doubles up where two cell
+    // borders overlap. A configured `$table-border-color` and the contextual
+    // variants below keep their own color.
+    --table-border-color: #{var-if-default($table-border-color, var(--border-color-translucent), '--border-color')};
+
+    > :not(caption) > * {
+      border-width: var(--table-border-width) 0;
+
+      // stylelint-disable-next-line selector-max-universal
+      > * {
+        border-width: 0 var(--table-border-width);
+      }
+    }
   }
-}
 
-// Active table
-//
-// The `.table-active` class can be added to highlight rows or cells
+  .table-borderless {
+    // stylelint-disable-next-line selector-max-universal
+    > :not(caption) > * > * {
+      border-bottom-width: 0;
+    }
 
-.table-active {
-  --table-color-state: var(--table-active-color);
-  --table-bg-state: var(--table-active-bg);
-}
-
-// Hover effect
-//
-// Placed here since it has to come after the potential zebra striping
-
-.table-hover {
-  > tbody > tr:hover > * {
-    --table-color-state: var(--table-hover-color);
-    --table-bg-state: var(--table-hover-bg);
+    > :not(:first-child) {
+      border-top-width: 0;
+    }
   }
-}
 
-// Table variants
-//
-// Table variants set the table cell backgrounds, border colors
-// and the colors of the striped, hovered & active tables
+  // Zebra-striping
+  //
+  // Default zebra-stripe styles (alternating gray and transparent backgrounds)
+  //
+  // A row or cell that declares its own background wins over the stripe, so
+  // `.bg-*`, `.table-*`, `.text-bg-*` and inline backgrounds stay visible.
 
-@each $color, $value in $table-variants {
-  @include table-variant($color, $value);
-}
+  // For rows
+  .table-striped {
+    > tbody > tr:nth-of-type(#{$table-striped-order}):not(:is(#{$table-striped-exclude-selector})) > *:not(:is(#{$table-striped-exclude-selector})) {
+      --table-color-type: var(--table-striped-color);
+      --table-bg-type: var(--table-striped-bg);
+    }
+  }
 
-// Responsive tables
-//
-// Generate series of `.table-responsive-*` classes for configuring the screen
-// size of where your table will overflow.
+  // For columns
+  .table-striped-columns {
+    > :not(caption) > tr:not(:is(#{$table-striped-exclude-selector})) > :nth-child(#{$table-striped-columns-order}):not(:is(#{$table-striped-exclude-selector})) {
+      --table-color-type: var(--table-striped-color);
+      --table-bg-type: var(--table-striped-bg);
+    }
+  }
 
-@each $breakpoint in map.keys($grid-breakpoints) {
-  $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+  // Active table
+  //
+  // The `.table-active` class can be added to highlight rows or cells
 
-  @include media-breakpoint-down($breakpoint) {
-    .table-responsive#{$infix} {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+  .table-active {
+    --table-color-state: var(--table-active-color);
+    --table-bg-state: var(--table-active-bg);
+  }
+
+  // Hover effect
+  //
+  // Placed here since it has to come after the potential zebra striping
+
+  .table-hover {
+    > tbody > tr:hover > * {
+      --table-color-state: var(--table-hover-color);
+      --table-bg-state: var(--table-hover-bg);
+    }
+  }
+
+  // Table variants
+  //
+  // Table variants set the table cell backgrounds, border colors
+  // and the colors of the striped, hovered & active tables
+
+  @each $color, $value in $table-variants {
+    @include table-variant($color, $value);
+  }
+
+  // Responsive tables
+  //
+  // Generate series of `.table-responsive-*` classes for configuring the screen
+  // size of where your table will overflow.
+
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+
+    @include media-breakpoint-down($breakpoint) {
+      .table-responsive#{$infix} {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
     }
   }
 }

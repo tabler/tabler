@@ -3,45 +3,47 @@
 
 @use '../config' as *;
 
-.table {
-  font: inherit;
+@layer content {
+  .table {
+    font: inherit;
 
-  @include media-print() {
-    thead {
-      display: table-header-group;
-    }
+    @include media-print() {
+      thead {
+        display: table-header-group;
+      }
 
-    tr {
-      break-inside: avoid;
-    }
-  }
-
-  thead {
-    th {
-      padding: var(--table-th-padding-y) var(--table-th-padding-x);
-      color: var(--table-th-color);
-      white-space: nowrap;
-      @include subheader($include-color: false);
-    }
-
-    // A `td` in the header, like an empty corner cell, continues the tint of the `th`s beside it.
-    // Direct children only, so the cells of a table nested in the header stay plain.
-    th,
-    > * > td {
-      background: var(--table-th-bg);
-
-      @include media-print() {
-        background: transparent;
+      tr {
+        break-inside: avoid;
       }
     }
 
-    // The header tint is translucent, so a sticky header needs an opaque surface under it,
-    // otherwise rows scrolling beneath show through the column labels.
-    &.sticky-top th,
-    th.sticky-top,
-    &.sticky-top > * > td,
-    > * > td.sticky-top {
-      background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+    thead {
+      th {
+        padding: var(--table-th-padding-y) var(--table-th-padding-x);
+        color: var(--table-th-color);
+        white-space: nowrap;
+        @include subheader($include-color: false);
+      }
+
+      // A `td` in the header, like an empty corner cell, continues the tint of the `th`s beside it.
+      // Direct children only, so the cells of a table nested in the header stay plain.
+      th,
+      > * > td {
+        background: var(--table-th-bg);
+
+        @include media-print() {
+          background: transparent;
+        }
+      }
+
+      // The header tint is translucent, so a sticky header needs an opaque surface under it,
+      // otherwise rows scrolling beneath show through the column labels.
+      &.sticky-top th,
+      th.sticky-top,
+      &.sticky-top > * > td,
+      > * > td.sticky-top {
+        background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+      }
     }
   }
 }
@@ -51,288 +53,295 @@
 // vertical padding and the bottom border.
 $table-sticky-header-selector: ();
 
-@each $breakpoint in map.keys($grid-breakpoints) {
-  $table-sticky-header-selector: list.append($table-sticky-header-selector, '> thead.sticky#{breakpoint-infix($breakpoint)}-top', $separator: comma);
-}
-
-.table:has(#{$table-sticky-header-selector}) > tbody > tr {
-  &,
-  > td,
-  > th {
-    scroll-margin-top: calc(#{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
+@layer content {
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $table-sticky-header-selector: list.append($table-sticky-header-selector, '> thead.sticky#{breakpoint-infix($breakpoint)}-top', $separator: comma) !global;
   }
-}
 
-// Sticks to the nearest scroll container: a wrapper with a limited height, or the page.
-.table-sticky {
-  --table-sticky-top: 0px;
-  --table-sticky-zindex: #{$table-sticky-zindex};
-  // Collapsed borders belong to the table, not to the cells, so the line under a stuck header
-  // would scroll away with the rows.
-  border-spacing: 0;
-  border-collapse: separate;
-
-  > thead {
-    position: sticky;
-    top: var(--table-sticky-top);
-    z-index: var(--table-sticky-zindex);
-
-    @include media-print() {
-      position: static;
+  .table:has(#{$table-sticky-header-selector}) > tbody > tr {
+    &,
+    > td,
+    > th {
+      scroll-margin-top: calc(#{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
     }
+  }
 
-    // The same opaque surface as under a `.sticky-top` header
-    > * > th,
-    > * > td {
-      background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+  // Sticks to the nearest scroll container: a wrapper with a limited height, or the page.
+  .table-sticky {
+    --table-sticky-top: 0px;
+    --table-sticky-zindex: #{$table-sticky-zindex};
+    // Collapsed borders belong to the table, not to the cells, so the line under a stuck header
+    // would scroll away with the rows.
+    border-spacing: 0;
+    border-collapse: separate;
+
+    > thead {
+      position: sticky;
+      top: var(--table-sticky-top);
+      z-index: var(--table-sticky-zindex);
 
       @include media-print() {
-        background: transparent;
+        position: static;
       }
+
+      // The same opaque surface as under a `.sticky-top` header
+      > * > th,
+      > * > td {
+        background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+
+        @include media-print() {
+          background: transparent;
+        }
+      }
+    }
+
+    // An approximation, as for `.sticky-top` above: CSS cannot read the real height of the header,
+    // so a header taller than one line of labels needs its own `scroll-margin-top` on the rows.
+    > tbody > tr,
+    > tbody > tr > :is(td, th) {
+      scroll-margin-top: calc(var(--table-sticky-top) + #{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
+    }
+
+    // Separate borders are not drawn on rows and row groups, so the cells take over the group
+    // divider and the grid of `.table-bordered`. `:where()` keeps the specificity below the rules
+    // that drop the outer borders in a `.card-table`.
+    // stylelint-disable selector-max-universal
+    > .table-group-divider > tr:first-child > * {
+      border-top: var(--table-border-width) solid var(--table-group-separator-color);
+    }
+
+    &.table-bordered {
+      > :not(caption) > * > * {
+        border-width: 0 0 var(--table-border-width);
+        border-inline-end-width: var(--table-border-width);
+
+        &:where(:first-child) {
+          border-inline-start-width: var(--table-border-width);
+        }
+      }
+
+      > thead > :where(:first-child) > * {
+        border-top-width: var(--table-border-width);
+      }
+    }
+    // stylelint-enable selector-max-universal
+  }
+
+  // A scroll container only clips absolutely positioned descendants when it is their containing
+  // block. Without this, content like a `.visually-hidden` header label escapes the scroll area and
+  // makes the whole page scroll horizontally on small screens.
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    .table-responsive#{breakpoint-infix($breakpoint)} {
+      position: relative;
     }
   }
 
-  // An approximation, as for `.sticky-top` above: CSS cannot read the real height of the header,
-  // so a header taller than one line of labels needs its own `scroll-margin-top` on the rows.
-  > tbody > tr,
-  > tbody > tr > :is(td, th) {
-    scroll-margin-top: calc(var(--table-sticky-top) + #{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
+  .table-responsive {
+    .table {
+      margin-bottom: 0;
+    }
+
+    &:focus-visible {
+      --focus-ring-offset: -2px;
+      @include focus-ring(true);
+    }
   }
 
-  // Separate borders are not drawn on rows and row groups, so the cells take over the group
-  // divider and the grid of `.table-bordered`. `:where()` keeps the specificity below the rules
-  // that drop the outer borders in a `.card-table`.
+  .table-transparent {
+    --table-th-bg: transparent;
+  }
+
+  // Matches Bootstrap's own `.table > :not(caption) > * > *` idiom for targeting every
+  // cell regardless of thead/tbody/tfoot wrapping.
   // stylelint-disable selector-max-universal
-  > .table-group-divider > tr:first-child > * {
-    border-top: var(--table-border-width) solid var(--table-group-separator-color);
+  .table-nowrap {
+    > :not(caption) > * > * {
+      white-space: nowrap;
+    }
   }
 
-  &.table-bordered {
+  .table-vcenter {
     > :not(caption) > * > * {
-      border-width: 0 0 var(--table-border-width);
-      border-inline-end-width: var(--table-border-width);
-
-      &:where(:first-child) {
-        border-inline-start-width: var(--table-border-width);
-      }
+      vertical-align: middle;
     }
+  }
 
-    > thead > :where(:first-child) > * {
-      border-top-width: var(--table-border-width);
+  .table-center {
+    > :not(caption) > * > * {
+      text-align: center;
     }
   }
   // stylelint-enable selector-max-universal
-}
 
-// A scroll container only clips absolutely positioned descendants when it is their containing
-// block. Without this, content like a `.visually-hidden` header label escapes the scroll area and
-// makes the whole page scroll horizontally on small screens.
-@each $breakpoint in map.keys($grid-breakpoints) {
-  .table-responsive#{breakpoint-infix($breakpoint)} {
-    position: relative;
+  .td-truncate {
+    width: 100%;
+    max-width: 1px;
   }
 }
 
-.table-responsive {
-  .table {
-    margin-bottom: 0;
-  }
+// Restyles `.btn` inside the table, so it has to sit in `components`.
+@layer components {
+  // Generate a series of `.table-mobile-*` classes for configuring the screen
+  // size below which the table stacks into rows. Mirrors `.table-responsive-*`:
+  // the infix names the breakpoint the layout applies *below*.
+  .table-mobile {
+    @each $breakpoint in map.keys($grid-breakpoints) {
+      $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
 
-  &:focus-visible {
-    --focus-ring-offset: -2px;
-    @include focus-ring(true);
-  }
-}
-
-.table-transparent {
-  --table-th-bg: transparent;
-}
-
-// Matches Bootstrap's own `.table > :not(caption) > * > *` idiom for targeting every
-// cell regardless of thead/tbody/tfoot wrapping.
-// stylelint-disable selector-max-universal
-.table-nowrap {
-  > :not(caption) > * > * {
-    white-space: nowrap;
-  }
-}
-
-.table-vcenter {
-  > :not(caption) > * > * {
-    vertical-align: middle;
-  }
-}
-
-.table-center {
-  > :not(caption) > * > * {
-    text-align: center;
-  }
-}
-// stylelint-enable selector-max-universal
-
-.td-truncate {
-  width: 100%;
-  max-width: 1px;
-}
-
-// Generate a series of `.table-mobile-*` classes for configuring the screen
-// size below which the table stacks into rows. Mirrors `.table-responsive-*`:
-// the infix names the breakpoint the layout applies *below*.
-.table-mobile {
-  @each $breakpoint in map.keys($grid-breakpoints) {
-    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
-
-    &#{$infix} {
-      @include media-breakpoint-down($breakpoint) {
-        display: block;
-
-        thead {
-          display: none;
-        }
-
-        tbody,
-        tr {
-          display: flex;
-          flex-direction: column;
-        }
-
-        td {
+      &#{$infix} {
+        @include media-breakpoint-down($breakpoint) {
           display: block;
-          padding: var(--table-cell-padding-y) var(--table-cell-padding-x) !important;
-          color: var(--body-color) !important;
-          border: none;
 
-          &[data-label] {
-            &::before {
-              @include subheader();
-              display: block;
-              content: attr(data-label);
+          thead {
+            display: none;
+          }
+
+          tbody,
+          tr {
+            display: flex;
+            flex-direction: column;
+          }
+
+          td {
+            display: block;
+            padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+            color: var(--body-color);
+            border: none;
+
+            &[data-label] {
+              &::before {
+                @include subheader();
+                display: block;
+                content: attr(data-label);
+              }
             }
           }
-        }
 
-        tr {
-          border-bottom: var(--border-width) var(--border-style) var(--table-border-color);
-        }
+          tr {
+            border-bottom: var(--border-width) var(--border-style) var(--table-border-color);
+          }
 
-        .btn {
-          display: block;
+          .btn {
+            display: block;
+          }
         }
       }
     }
   }
 }
 
-// Table sort
-.table-sort {
-  --table-sort-icon-size: #{$table-sort-icon-size};
-  --table-sort-icon-margin-start: #{$table-sort-icon-margin-start};
-  display: block;
-  // The negative margins pull the button into the header padding: its width takes that padding
-  // back, so it fills the cell (100% alone is the width of the cell content).
-  width: calc(100% + 2 * var(--table-th-padding-x));
-  padding: var(--table-th-padding-y) var(--table-th-padding-x);
-  margin: calc(-1 * var(--table-th-padding-y)) calc(-1 * var(--table-th-padding-x));
+@layer content {
+  // Table sort
+  .table-sort {
+    --table-sort-icon-size: #{$table-sort-icon-size};
+    --table-sort-icon-margin-start: #{$table-sort-icon-margin-start};
+    display: block;
+    // The negative margins pull the button into the header padding: its width takes that padding
+    // back, so it fills the cell (100% alone is the width of the cell content).
+    width: calc(100% + 2 * var(--table-th-padding-x));
+    padding: var(--table-th-padding-y) var(--table-th-padding-x);
+    margin: calc(-1 * var(--table-th-padding-y)) calc(-1 * var(--table-th-padding-x));
 
-  font: inherit;
-  color: inherit;
-  text-align: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
-  background: inherit;
-  border: 0;
-  @include transition(color $transition-time);
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    background: inherit;
+    border: 0;
+    @include transition(color $transition-time);
 
-  &:hover,
-  &.asc,
-  &.desc {
-    color: var(--body-color);
-  }
-
-  &::after {
-    // Centred on the capitals of the label, whatever the icon size (bottom-aligned, it moved up
-    // or down with the size). The negative margins collapse its margin box to its centre, which
-    // is the baseline of an empty inline-block in every engine (an empty inline-flex differs),
-    // and keep it out of the line height, so a sortable label stays level with the plain headers.
-    display: inline-block;
-    // In a flex button (`.table-sort.d-flex`) the icon is a flex item: `vertical-align` does not
-    // apply and the collapsed margin box sits on the top edge, so centre it on the cross axis.
-    align-self: center;
-    width: var(--table-sort-icon-size);
-    height: var(--table-sort-icon-size);
-    margin-block: calc(var(--table-sort-icon-size) / -2);
-    margin-inline-start: var(--table-sort-icon-margin-start);
-    vertical-align: 0.5cap;
-    content: '';
-    background: currentColor;
-    mask-image: $table-sort-bg-image;
-    // The icons are 16px SVGs: scale them to the icon size, or they are cropped below 16px
-    mask-size: 100% 100%;
-  }
-
-  &.asc::after {
-    mask-image: $table-sort-asc-bg-image;
-  }
-
-  &.desc::after {
-    mask-image: $table-sort-desc-bg-image;
-  }
-}
-
-.table-borderless {
-  --table-th-bg: transparent;
-}
-
-//
-// Table selectable
-//
-.table-selectable {
-  tbody tr {
-    .on-checked {
-      display: none;
+    &:hover,
+    &.asc,
+    &.desc {
+      color: var(--body-color);
     }
 
-    .on-unchecked {
-      display: initial;
+    &::after {
+      // Centred on the capitals of the label, whatever the icon size (bottom-aligned, it moved up
+      // or down with the size). The negative margins collapse its margin box to its centre, which
+      // is the baseline of an empty inline-block in every engine (an empty inline-flex differs),
+      // and keep it out of the line height, so a sortable label stays level with the plain headers.
+      display: inline-block;
+      // In a flex button (`.table-sort.d-flex`) the icon is a flex item: `vertical-align` does not
+      // apply and the collapsed margin box sits on the top edge, so centre it on the cross axis.
+      align-self: center;
+      width: var(--table-sort-icon-size);
+      height: var(--table-sort-icon-size);
+      margin-block: calc(var(--table-sort-icon-size) / -2);
+      margin-inline-start: var(--table-sort-icon-margin-start);
+      vertical-align: 0.5cap;
+      content: '';
+      background: currentColor;
+      mask-image: $table-sort-bg-image;
+      // The icons are 16px SVGs: scale them to the icon size, or they are cropped below 16px
+      mask-size: 100% 100%;
     }
 
-    &:has(.table-selectable-check:checked) {
-      // stylelint-disable selector-max-type
-      > td,
-      > th {
-        --table-bg-state: var(--table-active-bg);
-      }
-      // stylelint-enable selector-max-type
+    &.asc::after {
+      mask-image: $table-sort-asc-bg-image;
+    }
 
+    &.desc::after {
+      mask-image: $table-sort-desc-bg-image;
+    }
+  }
+
+  .table-borderless {
+    --table-th-bg: transparent;
+  }
+
+  //
+  // Table selectable
+  //
+  .table-selectable {
+    tbody tr {
       .on-checked {
-        display: initial;
+        display: none;
       }
 
       .on-unchecked {
-        display: none;
+        display: initial;
+      }
+
+      &:has(.table-selectable-check:checked) {
+        // stylelint-disable selector-max-type
+        > td,
+        > th {
+          --table-bg-state: var(--table-active-bg);
+        }
+        // stylelint-enable selector-max-type
+
+        .on-checked {
+          display: initial;
+        }
+
+        .on-unchecked {
+          display: none;
+        }
       }
     }
   }
-}
 
-//
-// Selection toolbar
-//
-.selection-toolbar {
-  --selection-toolbar-gap: #{$selection-toolbar-gap};
+  //
+  // Selection toolbar
+  //
+  .selection-toolbar {
+    --selection-toolbar-gap: #{$selection-toolbar-gap};
 
-  > .on-checked,
-  > .on-unchecked {
-    display: flex;
-    gap: var(--selection-toolbar-gap);
-    align-items: center;
-  }
+    > .on-checked,
+    > .on-unchecked {
+      display: flex;
+      gap: var(--selection-toolbar-gap);
+      align-items: center;
+    }
 
-  &:not(:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked)) .on-checked {
-    display: none;
-  }
+    &:not(:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked)) .on-checked {
+      display: none;
+    }
 
-  &:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked) .on-unchecked {
-    display: none;
+    &:has(~ * :is(.table-selectable-check, .list-group-selectable-check):checked) .on-unchecked {
+      display: none;
+    }
   }
 }

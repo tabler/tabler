@@ -4,22 +4,24 @@
 
 @use '../config' as *;
 
-.spinner-grow,
-.spinner-border {
-  display: inline-block;
-  flex-shrink: 0;
-  width: var(--spinner-width);
-  height: var(--spinner-height);
-  vertical-align: var(--spinner-vertical-align);
-  // stylelint-disable-next-line property-disallowed-list
-  border-radius: 50%;
-  animation: var(--spinner-animation-speed) linear infinite var(--spinner-animation-name);
-}
+@layer components {
+  .spinner-grow,
+  .spinner-border {
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--spinner-width);
+    height: var(--spinner-height);
+    vertical-align: var(--spinner-vertical-align);
+    // stylelint-disable-next-line property-disallowed-list
+    border-radius: 50%;
+    animation: var(--spinner-animation-speed) linear infinite var(--spinner-animation-name);
+  }
 
-// scss-docs-start spinner-border-keyframes
-@keyframes spinner-border {
-  to {
-    transform: rotate(360deg) #{'/* rtl:ignore */'};
+  // scss-docs-start spinner-border-keyframes
+  @keyframes spinner-border {
+    to {
+      transform: rotate(360deg) #{'/* rtl:ignore */'};
+    }
   }
 }
 // scss-docs-end spinner-border-keyframes
@@ -41,33 +43,35 @@ $spinner-border-tokens: defaults(
 // scss-docs-end spinner-border-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.spinner-border {
-  @include tokens($spinner-border-tokens);
+@layer components {
+  .spinner-border {
+    @include tokens($spinner-border-tokens);
 
-  border: var(--spinner-border-width) solid currentColor;
-  border-inline-end-color: transparent;
-}
-
-.spinner-border-sm {
-  // scss-docs-start spinner-border-sm-css-vars
-  --spinner-width: #{$spinner-width-sm};
-  --spinner-height: #{$spinner-height-sm};
-  --spinner-border-width: #{$spinner-border-width-sm};
-  // scss-docs-end spinner-border-sm-css-vars
-}
-
-//
-// Growing circle
-//
-
-// scss-docs-start spinner-grow-keyframes
-@keyframes spinner-grow {
-  0% {
-    transform: scale(0);
+    border: var(--spinner-border-width) solid currentColor;
+    border-inline-end-color: transparent;
   }
-  50% {
-    opacity: 1;
-    transform: none;
+
+  .spinner-border-sm {
+    // scss-docs-start spinner-border-sm-css-vars
+    --spinner-width: #{$spinner-width-sm};
+    --spinner-height: #{$spinner-height-sm};
+    --spinner-border-width: #{$spinner-border-width-sm};
+    // scss-docs-end spinner-border-sm-css-vars
+  }
+
+  //
+  // Growing circle
+  //
+
+  // scss-docs-start spinner-grow-keyframes
+  @keyframes spinner-grow {
+    0% {
+      transform: scale(0);
+    }
+    50% {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 // scss-docs-end spinner-grow-keyframes
@@ -88,23 +92,25 @@ $spinner-grow-tokens: defaults(
 // scss-docs-end spinner-grow-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.spinner-grow {
-  @include tokens($spinner-grow-tokens);
+@layer components {
+  .spinner-grow {
+    @include tokens($spinner-grow-tokens);
 
-  background-color: currentColor;
-  opacity: 0;
-}
+    background-color: currentColor;
+    opacity: 0;
+  }
 
-.spinner-grow-sm {
-  --spinner-width: #{$spinner-width-sm};
-  --spinner-height: #{$spinner-height-sm};
-}
+  .spinner-grow-sm {
+    --spinner-width: #{$spinner-width-sm};
+    --spinner-height: #{$spinner-height-sm};
+  }
 
-@if $enable-reduced-motion {
-  @media (prefers-reduced-motion: reduce) {
-    .spinner-border,
-    .spinner-grow {
-      --spinner-animation-speed: #{$spinner-animation-speed * 2};
+  @if $enable-reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+      .spinner-border,
+      .spinner-grow {
+        --spinner-animation-speed: #{$spinner-animation-speed * 2};
+      }
     }
   }
 }
