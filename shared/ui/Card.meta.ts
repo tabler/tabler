@@ -12,6 +12,6 @@ export const cardMeta = {
   aliases: ['panel', 'box', 'tile'],
   replaces: ['.card'],
   example: '<Card><CardHeader title="Base info" /><CardBody><DatagridDemo /></CardBody></Card>',
-  allowedClasses: ['card-stacked', 'card-link', 'bg-pattern-*', 'timeline-event-card', 'shadow', 'cursor-*', 'overflow-hidden', 'bg-surface-*', 'placeholder-glow'],
+  allowedClasses: ['card-stacked', 'card-link', 'bg-pattern-*', 'shadow', 'cursor-*', 'overflow-hidden', 'bg-surface-*', 'placeholder-glow'],
   allowedStyles: ['height', 'width'],
 } satisfies ComponentMeta

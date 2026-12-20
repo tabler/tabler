@@ -1,4 +1,5 @@
 ---
+import Ribbon from '@ui/Ribbon.astro'
 import Icon from '@ui/Icon.astro'
 import PeopleAvatarList from '@shared/components/demo/PeopleAvatarList.astro'
 import Card from '@ui/Card.astro'
@@ -30,9 +31,7 @@ const data = tasksData as unknown as { columns: Column[] }
           <Card size="sm">
             {task.color && <div class={`card-status-top bg-${task.color}`} />}
 
-            {task.starred && <div class="ribbon ribbon-top ribbon-bookmark bg-yellow">
-              <Icon name="star" />
-            </div>}
+            {task.starred && <Ribbon top bookmark color="yellow" label="Starred" />}
 
             <CardBody>
               <CardTitle>{task.name}</CardTitle>

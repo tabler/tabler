@@ -1,9 +1,9 @@
 ---
+import Ribbon from '@ui/Ribbon.astro'
 import Button from '@ui/Button.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
 // Feature names are a fixed list; the `features` string is split per-character into a 1/0 availability mask.
-import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 
@@ -25,9 +25,7 @@ const availableFeatures = features.split('')
 ---
 
 <Card size="md">
-  {featuredColor && <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
-    <Icon name="star" />
-  </div>}
+  {featuredColor && <Ribbon top bookmark color={featuredColor} label="Featured" />}
 
   <CardBody class="text-center">
     <div class="text-uppercase text-secondary fw-medium">{category}</div>

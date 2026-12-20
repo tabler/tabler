@@ -10,5 +10,6 @@ export const breadcrumbMeta = {
     },
   ],
   aliases: ['path'],
+  replaces: ['.breadcrumb', '.breadcrumb-item'],
   example: "<Breadcrumb pages={['Home', 'Library', 'Data']} separator=\"arrows\" />",
 } satisfies ComponentMeta
