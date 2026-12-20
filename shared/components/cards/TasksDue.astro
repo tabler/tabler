@@ -1,4 +1,5 @@
 ---
+import LegendDot from '@ui/LegendDot.astro'
 import Check from '@ui/form/Check.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
@@ -34,7 +35,7 @@ const tasks = crmDashboard.tasks_due
           <label for={`task-due-${index}`}>{item.text}</label>
         </div>
         <div class="col-auto">
-          <span class={`legend-dot bg-${item.color} me-2`} />
+          <LegendDot color={item.color} class="me-2" />
           <span class="text-secondary">{item.due}</span>
         </div>
       </div>
