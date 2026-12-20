@@ -118,6 +118,16 @@ export const themeSections: ThemeSection[] = [
         options: site.themeRadiuses.map((value) => ({ value, label: value })),
       },
       {
+        key: 'theme-border-width',
+        legend: 'Border width',
+        hint: 'How thick the lines around cards, inputs and buttons are.',
+        control: 'tile',
+        options: [
+          { value: '1', label: 'Thin' },
+          { value: '2', label: 'Thick' },
+        ],
+      },
+      {
         key: 'theme-shadow',
         legend: 'Shadows',
         hint: 'How much depth cards and menus get.',
@@ -200,19 +210,19 @@ export const themeSections: ThemeSection[] = [
 
 /**
  * Ready-made looks for the navbar's theme picker: each one sets the accent
- * color, the gray base, the font, the corner radius and the shadows together. They live
+ * color, the gray base, the font, the corner radius, the shadows and the border width together. They live
  * outside `themeSections` because the panel already owns each of these keys.
  */
 export const themeStyles: ThemePreset[] = [
-  { value: 'modern', label: 'Modern', values: { 'theme-primary': 'blue', 'theme-base': 'neutral', 'theme-font': 'sans-serif', 'theme-radius': '1', 'theme-shadow': 'default' } },
-  { value: 'minimal', label: 'Minimal', values: { 'theme-primary': 'inverted', 'theme-base': 'zinc', 'theme-font': 'open-sans', 'theme-radius': '0.5', 'theme-shadow': 'none' } },
-  { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'stix-two-text', 'theme-radius': '0', 'theme-shadow': 'default' } },
-  { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'shantell-sans', 'theme-radius': '2', 'theme-shadow': 'hard' } },
-  { value: 'mono', label: 'Mono', values: { 'theme-primary': 'indigo', 'theme-base': 'gray', 'theme-font': 'monospace', 'theme-radius': '0', 'theme-shadow': 'none' } },
-  { value: 'ocean', label: 'Ocean', values: { 'theme-primary': 'azure', 'theme-base': 'slate', 'theme-font': 'sans-serif', 'theme-radius': '2', 'theme-shadow': 'default' } },
-  { value: 'forest', label: 'Forest', values: { 'theme-primary': 'green', 'theme-base': 'mist', 'theme-font': 'open-sans', 'theme-radius': '1.5', 'theme-shadow': 'default' } },
-  { value: 'sunset', label: 'Sunset', values: { 'theme-primary': 'orange', 'theme-base': 'stone', 'theme-font': 'sans-serif', 'theme-radius': '0.5', 'theme-shadow': 'hard' } },
-  { value: 'royal', label: 'Royal', values: { 'theme-primary': 'purple', 'theme-base': 'zinc', 'theme-font': 'stix-two-text', 'theme-radius': '1', 'theme-shadow': 'default' } },
+  { value: 'modern', label: 'Modern', values: { 'theme-primary': 'blue', 'theme-base': 'neutral', 'theme-font': 'sans-serif', 'theme-radius': '1', 'theme-shadow': 'default', 'theme-border-width': '1' } },
+  { value: 'minimal', label: 'Minimal', values: { 'theme-primary': 'inverted', 'theme-base': 'zinc', 'theme-font': 'open-sans', 'theme-radius': '0.5', 'theme-shadow': 'none', 'theme-border-width': '1' } },
+  { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'stix-two-text', 'theme-radius': '0', 'theme-shadow': 'default', 'theme-border-width': '1' } },
+  { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'shantell-sans', 'theme-radius': '2', 'theme-shadow': 'hard', 'theme-border-width': '2' } },
+  { value: 'mono', label: 'Mono', values: { 'theme-primary': 'indigo', 'theme-base': 'gray', 'theme-font': 'monospace', 'theme-radius': '0', 'theme-shadow': 'none', 'theme-border-width': '2' } },
+  { value: 'ocean', label: 'Ocean', values: { 'theme-primary': 'azure', 'theme-base': 'slate', 'theme-font': 'sans-serif', 'theme-radius': '2', 'theme-shadow': 'default', 'theme-border-width': '1' } },
+  { value: 'forest', label: 'Forest', values: { 'theme-primary': 'green', 'theme-base': 'mist', 'theme-font': 'open-sans', 'theme-radius': '1.5', 'theme-shadow': 'default', 'theme-border-width': '1' } },
+  { value: 'sunset', label: 'Sunset', values: { 'theme-primary': 'orange', 'theme-base': 'stone', 'theme-font': 'sans-serif', 'theme-radius': '0.5', 'theme-shadow': 'hard', 'theme-border-width': '1' } },
+  { value: 'royal', label: 'Royal', values: { 'theme-primary': 'purple', 'theme-base': 'zinc', 'theme-font': 'stix-two-text', 'theme-radius': '1', 'theme-shadow': 'default', 'theme-border-width': '1' } },
 ]
 
 /** Every setting, in panel order. */

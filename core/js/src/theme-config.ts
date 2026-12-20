@@ -8,6 +8,7 @@
 export const themeDefaults = {
   'theme': 'auto',
   'theme-base': 'neutral',
+  'theme-border-width': '1',
   'theme-font': 'sans-serif',
   'theme-primary': 'blue',
   'theme-radius': '1',

@@ -2,4 +2,4 @@
 "@tabler/preview": minor
 ---
 
-Added a theme style picker to the navbar with nine presets and a Shadows setting to the theme settings panel.
+Added a theme style picker to the navbar with nine presets, and Shadows and Border width groups to the theme settings panel.
