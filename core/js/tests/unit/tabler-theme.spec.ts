@@ -247,4 +247,13 @@ describe('tabler-theme', () => {
       expect(attribute('theme')).toBe('dark')
     })
   })
+
+  it('applies a fractional radius from the URL', async () => {
+    history.replaceState(null, '', '?theme-radius=0.5')
+
+    await runThemeScript()
+
+    expect(attribute('theme-radius')).toBe('0.5')
+    expect(localStorage.getItem('tabler-theme-radius')).toBe('0.5')
+  })
 })

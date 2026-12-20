@@ -308,10 +308,16 @@ class Combobox extends BaseComponent {
 
     this._buildMenu()
     this._syncInitialSelection()
+    // The items are new: filter them again and drop the highlight of an old one.
+    this._filterItems(this._searchInput?.value ?? '')
   }
 
   dispose(): void {
     this._popper?.destroy()
+    this._highlight(null)
+    this._menu.classList.remove(CLASS_NAME_SHOW)
+    this._toggle.classList.remove(CLASS_NAME_SHOW)
+    this._toggle.setAttribute('aria-expanded', 'false')
     this._removeOutsideListeners()
     this._hiddenInput?.remove()
     this._hiddenInput = null
@@ -330,6 +336,10 @@ class Combobox extends BaseComponent {
       this._select.removeAttribute('tabindex')
       this._toggle.remove()
       this._menu.remove()
+    } else if (this._config.container) {
+      // Back next to the toggle, where a new instance looks for it
+      this._menu.remove()
+      this._toggle.after(this._menu)
     }
 
     super.dispose()
@@ -1002,6 +1012,13 @@ class Combobox extends BaseComponent {
 
   _handleToggleKeydown(event: KeyboardEvent): void {
     const { key } = event
+
+    if (key === ESCAPE_KEY && this._isShown()) {
+      event.preventDefault()
+      event.stopPropagation()
+      this.hide()
+      return
+    }
 
     if (key === ARROW_DOWN_KEY || key === ARROW_UP_KEY) {
       event.preventDefault()
