@@ -39,14 +39,10 @@ const rows = sorted.map((person, idx) => {
     {rows.map((row) => (
       <>
         {row.header && <ListGroupHeader sticky>{row.header}</ListGroupHeader>}
-        <ListGroupItem>
+        <ListGroupItem title={row.person.full_name} titleHref="#" description={row.description}>
           <a href="#" slot="media" tabindex="-1" aria-hidden="true">
             <Avatar person={row.person} />
           </a>
-          <a href="#" class="list-group-item-title">
-            {row.person.full_name}
-          </a>
-          <div class="list-group-item-description">{row.description}</div>
         </ListGroupItem>
       </>
     ))}

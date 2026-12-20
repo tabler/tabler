@@ -10,7 +10,7 @@ export const progressMeta = {
     },
   ],
   aliases: ['progress bar'],
-  replaces: ['.progress'],
+  replaces: ['.progress', '.card-progress'],
   example: '<Progress size="sm" value={item.progress} aria-label={`${item.name} quota attainment`} />',
-  allowedClasses: ['card-progress', 'progress-separated'],
+  allowedClasses: ['progress-separated'],
 } satisfies ComponentMeta

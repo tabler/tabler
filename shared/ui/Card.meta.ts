@@ -10,7 +10,7 @@ export const cardMeta = {
     },
   ],
   aliases: ['panel', 'box', 'tile'],
-  replaces: ['.card'],
+  replaces: ['.card', '.card-status-top', '.card-status-bottom', '.card-status-start'],
   example: '<Card><CardHeader title="Base info" /><CardBody><DatagridDemo /></CardBody></Card>',
   allowedClasses: ['card-stacked', 'card-link', 'bg-pattern-*', 'shadow', 'cursor-*', 'overflow-hidden', 'bg-surface-*', 'placeholder-glow'],
   allowedStyles: ['height', 'width'],

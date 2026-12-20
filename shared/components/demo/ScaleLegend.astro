@@ -1,4 +1,5 @@
 ---
+import LegendDot from '@ui/LegendDot.astro'
 // "Less -> More" gradient legend, e.g. for a choropleth map's color scale.
 import { range } from '@shared/lib/array'
 
@@ -18,7 +19,7 @@ const items = range(1, steps)
 <div class:list={['d-flex align-items-center gap-2', className]}>
   <div class="text-secondary">{minLabel}</div>
   <div class="d-flex gap-1">
-    {items.map((step) => <span class="legend-dot" style={`background: color-mix(in srgb, transparent, var(--tblr-${color}) ${(step / steps) * 100}%);`} />)}
+    {items.map((step) => <LegendDot fill={`color-mix(in srgb, transparent, var(--tblr-${color}) ${(step / steps) * 100}%)`} />)}
   </div>
   <div class="text-secondary">{maxLabel}</div>
 </div>

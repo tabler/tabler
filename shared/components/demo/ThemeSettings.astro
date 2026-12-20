@@ -1,4 +1,5 @@
 ---
+import CloseButton from '@ui/CloseButton.astro'
 // Offcanvas behavior script lives in BaseLayout (after global scripts).
 import FormGroup from '@ui/FormGroup.astro'
 import FormText from '@ui/FormText.astro'
@@ -105,7 +106,9 @@ const tileSvg = (key: string, value: string): string => {
   <Button icon="brush" iconOnly text="Customize" color="primary" class="btn-floating" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-settings" aria-controls="offcanvas-settings" />
 
   <form class="offcanvas offcanvas-start offcanvas-floating" tabindex="-1" id="offcanvas-settings" role="dialog" aria-modal="true" aria-labelledby="offcanvas-settings-title">
-    <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-1" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <div class="position-absolute top-0 end-0 m-3 z-1">
+      <CloseButton label="Close" dismiss="offcanvas" />
+    </div>
 
     {/* The body is the only scrolling area, so the actions below stay reachable. */}
     <div class="offcanvas-body p-0">

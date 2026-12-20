@@ -1,4 +1,5 @@
 ---
+import LabeledImage from '@ui/LabeledImage.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import Button from '@ui/Button.astro'
@@ -24,11 +25,11 @@ const soldOut = level === 'out-of-stock'
 ---
 
 <Card>
-  <a href={href} class="img-labeled d-block" tabindex="-1" aria-hidden="true">
+  <LabeledImage as="a" href={href} tabindex="-1" aria-hidden="true" class="d-block">
     <img src={staticPath(`products/${product.image}`)} class="card-img-top" alt="" width="1088" height="1088" loading="lazy" />
     {discount > 0 && !soldOut && <ImageLabel position="top-start" color="red"> −{discount}% </ImageLabel>}
     {soldOut && <ImageLabel position="top-start">Sold out</ImageLabel>}
-  </a>
+  </LabeledImage>
   <CardBody class="d-flex flex-column">
     <Subheader>{product.category}</Subheader>
     <a href={href} class="fw-medium text-reset mt-1">{product.name}</a>

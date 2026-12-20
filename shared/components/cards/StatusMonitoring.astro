@@ -1,15 +1,11 @@
 ---
+import Tracking, { type TrackingItem } from '@ui/Tracking.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
 import Subheader from '@ui/Subheader.astro'
 import Trending from '@ui/Trending.astro'
-
-interface TrackingItem {
-  status?: 'success' | 'warning' | 'danger'
-  label: string
-}
 
 // Mirrors the uptime history shown in docs/content/ui/components/tracking.mdx.
 const uptime: TrackingItem[] = [
@@ -68,11 +64,7 @@ const uptime: TrackingItem[] = [
       </div>
     </div>
     <div class="mt-2">
-      <div class="tracking">
-        {uptime.map((item) => (
-          <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label} />
-        ))}
-      </div>
+      <Tracking items={uptime} aria-label="Uptime, current month" />
     </div>
   </CardBody>
 </Card>

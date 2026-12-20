@@ -10,6 +10,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import socialTiles from '@data/social-tiles.json'
 import socials from '@data/socials.json'
 import DocsLink from '@ui/DocsLink.astro'
+import SocialIcon from '@ui/SocialIcon.astro'
 
 interface SocialTile {
   icon: string
@@ -39,7 +40,7 @@ const fillers = Array.from({ length: 21 })
             <CardBody>
               <div class="row align-items-center">
                 <div class="col-auto">
-                  <span class={`social social-md social-app-${tile.icon}`} />
+                  <SocialIcon app={tile.icon} size="md" />
                 </div>
                 <div class="col">
                   <div>{tile.title}</div>
@@ -61,7 +62,7 @@ const fillers = Array.from({ length: 21 })
           <CardSubtitle>A button per provider, for a social sign-in screen.</CardSubtitle>
           <ButtonList>
             {socialList.map((social) => <Button>
-              <span class={`icon social social-app-${social.file}`} />
+              <SocialIcon app={social.file} inline />
               Sign in with {social.name}
             </Button>)}
           </ButtonList>
@@ -79,7 +80,7 @@ const fillers = Array.from({ length: 21 })
         <div class="demo-icons-list-wrap">
           <div class="demo-icons-list">
             {socialList.map((social) => <span class="demo-icons-list-item" title={social.name} data-bs-toggle="tooltip" data-bs-placement="top">
-              <span class={`social social-app-${social.file}`} />
+              <SocialIcon app={social.file} />
             </span>)}
             {fillers.map(() => (
               <div />

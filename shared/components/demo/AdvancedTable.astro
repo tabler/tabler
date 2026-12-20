@@ -1,4 +1,5 @@
 ---
+import TableSort from '@ui/TableSort.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import Check from '@ui/form/Check.astro'
@@ -100,9 +101,7 @@ const sortKeys = headers.map((header) => header['data-sort'])
             {
               headers.map((header) => (
                 <th>
-                  <button type="button" class="table-sort d-flex justify-content-between" data-sort={header['data-sort']}>
-                    {header.name}
-                  </button>
+                  <TableSort text={header.name} sort={header['data-sort']} class="d-flex justify-content-between" />
                 </th>
               ))
             }
