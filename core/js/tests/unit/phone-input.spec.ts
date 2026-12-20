@@ -392,4 +392,26 @@ describe('PhoneInput', () => {
       expect(toggle().textContent).toContain('+48')
     })
   })
+
+  describe('page language', () => {
+    const { lang } = document.documentElement
+
+    afterEach(() => {
+      document.documentElement.lang = lang
+    })
+
+    it.each(['en_US', 'not a locale', 'en_US.UTF-8'])('should start with lang="%s"', (value) => {
+      document.documentElement.lang = value
+      const { input } = setup('data-bs-country="pl"')
+
+      expect(input.parentElement!.classList.contains('phone-input-group')).toBe(true)
+      expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Poland')
+    })
+
+    it('should read a locale written with an underscore', () => {
+      setup('data-bs-country="pl"', { locale: 'pl_PL' })
+
+      expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Polska')
+    })
+  })
 })

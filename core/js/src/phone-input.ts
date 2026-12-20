@@ -76,6 +76,15 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
 // A list of country codes as an array or as a string like "de,at,ch"
 const toCodes = (value: string[] | string): string[] => (Array.isArray(value) ? value : value.split(',')).map((code) => String(code).trim().toLowerCase()).filter(Boolean)
 
+// Servers often write `en_US`, which `Intl` rejects
+const toLocale = (value: string): string => {
+  try {
+    return Intl.getCanonicalLocales(value.replace(/_/g, '-'))[0] ?? 'en'
+  } catch {
+    return 'en'
+  }
+}
+
 /**
  * Class definition
  *
@@ -204,7 +213,7 @@ class PhoneInput extends BaseComponent {
   _listCountries(): PhoneCountry[] {
     const only = this._config.onlyCountries === null ? null : toCodes(this._config.onlyCountries)
     const preferred = toCodes(this._config.preferredCountries)
-    const locale = this._config.locale || document.documentElement.lang || 'en'
+    const locale = toLocale(this._config.locale || document.documentElement.lang)
     let display: Intl.DisplayNames | null
 
     try {
