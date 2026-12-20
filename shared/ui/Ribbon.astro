@@ -1,20 +1,39 @@
 ---
 import Icon from './Icon.astro'
 
+// A corner tag on a Card, such as "New" or a star. Put it first inside the Card.
 interface Props {
-  text?: string
-  top?: boolean
-  color?: string
-  class?: string
+  /** short text; without it the ribbon shows `icon` */
+  text?: string | undefined
+  /** icon when there is no text */
+  icon?: string | undefined
+  /** what the icon means, for screen readers; needed when there is no text */
+  label?: string | undefined
+  /** ribbon-top — hang from the top edge instead of the right side */
+  top?: boolean | undefined
+  /** ribbon-start — the left side, or the left of the top edge */
+  start?: boolean | undefined
+  /** ribbon-bottom — the bottom of the side */
+  bottom?: boolean | undefined
+  /** ribbon-bookmark — a notched end like a bookmark */
+  bookmark?: boolean | undefined
+  /** bg-{color} */
+  color?: string | undefined
+  class?: string | undefined
   /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
-const { text, top, color, class: className, ...rest } = Astro.props
+const { text, icon = 'star', label, top, start, bottom, bookmark, color, class: className, ...rest } = Astro.props
 
-const classes = ['ribbon', top && 'ribbon-top', color && `bg-${color}`, className]
+const classes = ['ribbon', top && 'ribbon-top', start && 'ribbon-start', bottom && 'ribbon-bottom', bookmark && 'ribbon-bookmark', color && `bg-${color}`, className]
 ---
 
 <div class:list={classes} {...rest}>
-  {text ? text : <Icon name="star" />}
+  {text ?? (
+    <>
+      <Icon name={icon} />
+      {label && <span class="visually-hidden">{label}</span>}
+    </>
+  )}
 </div>

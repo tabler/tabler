@@ -265,7 +265,7 @@ These files in the folder are not part of the system and have no metadata:
 
 - `StatusDot`: the `.status` component is going away.
 - `Tag`, `TagList`: `Chip` replaces them.
-- `Ribbon`, `Spinner`: nothing uses them.
+- `Spinner`: nothing uses it.
 - `DocsLink`: a link from a demo page to its docs page, not an interface element.
 
 ### What a caller may add
