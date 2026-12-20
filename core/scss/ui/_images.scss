@@ -2,32 +2,38 @@
 
 @use '../config' as *;
 
-.img-responsive {
-  --img-responsive-ratio: #{math.percentage(0.75)};
-  padding-top: var(--img-responsive-ratio);
-  background: no-repeat center/cover;
-}
-
-.img-responsive-grid {
-  padding-top: calc(var(--img-responsive-ratio) - calc(var(--gutter-y, 0px) / 2));
-}
-
-@each $key, $ratio in $aspect-ratios {
-  .img-responsive-#{$key} {
-    --img-responsive-ratio: #{$ratio};
+@layer content {
+  .img-responsive {
+    --img-responsive-ratio: #{math.percentage(0.75)};
+    padding-top: var(--img-responsive-ratio);
+    background: no-repeat center/cover;
   }
+
+  .img-responsive-grid {
+    padding-top: calc(var(--img-responsive-ratio) - calc(var(--gutter-y, 0px) / 2));
+  }
+
+  @each $key, $ratio in $aspect-ratios {
+    .img-responsive-#{$key} {
+      --img-responsive-ratio: #{$ratio};
+    }
+  }
+
+  .img-bg {
+    background: no-repeat center/cover;
+  }
+
+  // A label pinned to a corner of an image, such as "AI", "New" or a video length
 }
 
-.img-bg {
-  background: no-repeat center/cover;
-}
-
-// A label pinned to a corner of an image, such as "AI", "New" or a video length
-.img-labeled {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
-  vertical-align: middle;
+// A component: it sizes the `.icon` inside, which lives in `components`.
+@layer components {
+  .img-labeled {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+  }
 }
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
@@ -52,43 +58,45 @@ $img-label-tokens: defaults(
 // scss-docs-end img-label-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.img-label {
-  @include tokens($img-label-tokens);
-  position: absolute;
-  inset-block-end: var(--img-label-offset);
-  inset-inline-end: var(--img-label-offset);
-  z-index: 1;
-  display: inline-flex;
-  gap: var(--img-label-gap);
-  align-items: center;
-  max-width: calc(100% - 2 * var(--img-label-offset));
-  padding: var(--img-label-padding-y) var(--img-label-padding-x);
-  font-size: var(--img-label-font-size);
-  font-weight: var(--img-label-font-weight);
-  line-height: 1;
-  color: var(--img-label-color);
-  white-space: nowrap;
-  pointer-events: none;
-  background: var(--img-label-bg);
-  backdrop-filter: var(--img-label-backdrop-filter);
-  @include border-radius(var(--img-label-border-radius));
+@layer content {
+  .img-label {
+    @include tokens($img-label-tokens);
+    position: absolute;
+    inset-block-end: var(--img-label-offset);
+    inset-inline-end: var(--img-label-offset);
+    z-index: 1;
+    display: inline-flex;
+    gap: var(--img-label-gap);
+    align-items: center;
+    max-width: calc(100% - 2 * var(--img-label-offset));
+    padding: var(--img-label-padding-y) var(--img-label-padding-x);
+    font-size: var(--img-label-font-size);
+    font-weight: var(--img-label-font-weight);
+    line-height: 1;
+    color: var(--img-label-color);
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--img-label-bg);
+    backdrop-filter: var(--img-label-backdrop-filter);
+    @include border-radius(var(--img-label-border-radius));
 
-  .icon {
-    --icon-size: var(--img-label-icon-size);
+    .icon {
+      --icon-size: var(--img-label-icon-size);
+    }
   }
-}
 
-// A label that holds only an icon: equal padding on all sides makes it a square
-.img-label-icon {
-  --img-label-padding-x: var(--img-label-padding-y);
-}
+  // A label that holds only an icon: equal padding on all sides makes it a square
+  .img-label-icon {
+    --img-label-padding-x: var(--img-label-padding-y);
+  }
 
-.img-label-top-start,
-.img-label-top-end {
-  inset-block: var(--img-label-offset) auto;
-}
+  .img-label-top-start,
+  .img-label-top-end {
+    inset-block: var(--img-label-offset) auto;
+  }
 
-.img-label-top-start,
-.img-label-bottom-start {
-  inset-inline: var(--img-label-offset) auto;
+  .img-label-top-start,
+  .img-label-bottom-start {
+    inset-inline: var(--img-label-offset) auto;
+  }
 }

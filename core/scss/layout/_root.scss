@@ -86,3 +86,12 @@
     --page-padding: #{$page-padding-sm};
   }
 }
+
+// Folded sidebar set on <html> (see `layout/_navbar.scss`). Unlayered like the
+// :root declaration of --sidebar-width above, which it has to beat on the same
+// element: html[…] is more specific than :root.
+@if $enable-navbar-vertical {
+  html[data-bs-sidebar^='folded'] {
+    --sidebar-width: var(--sidebar-folded-width);
+  }
+}

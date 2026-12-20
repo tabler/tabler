@@ -37,7 +37,8 @@ if (!(maxBudgetUsd > 0)) {
 }
 
 function ghJson(path) {
-  return JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', path], { encoding: 'utf8' })).flat()
+  // The file list of a large pull request (with patches) is bigger than Node's default 1 MB buffer.
+  return JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', path], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })).flat()
 }
 
 function ghSend(method, path, payload) {

@@ -18,49 +18,51 @@ $flag-tokens: defaults(
 // scss-docs-end flag-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.flag {
-  @include tokens($flag-tokens);
+@layer components {
+  .flag {
+    @include tokens($flag-tokens);
 
-  position: relative;
-  display: inline-block;
-  // explicit height, not `aspect-ratio`: a flex container with the default
-  // `align-items: stretch` would override the ratio and stretch every flag
-  // to the tallest one
-  width: var(--flag-width);
-  height: var(--flag-height);
-  vertical-align: bottom;
-  background: no-repeat center/cover;
-  box-shadow: var(--flag-box-shadow);
-  @include config.border-radius(var(--flag-border-radius));
+    position: relative;
+    display: inline-block;
+    // explicit height, not `aspect-ratio`: a flex container with the default
+    // `align-items: stretch` would override the ratio and stretch every flag
+    // to the tallest one
+    width: var(--flag-width);
+    height: var(--flag-height);
+    vertical-align: bottom;
+    background: no-repeat center/cover;
+    box-shadow: var(--flag-box-shadow);
+    @include config.border-radius(var(--flag-border-radius));
 
-  &.flag-country-np {
-    --flag-border-radius: 0;
-    --flag-box-shadow: none;
-  }
-}
-
-@each $country in config.$flag-countries {
-  .flag-country-#{$country} {
-    background-image: url('#{config.$assets-base}/img/flags/#{$country}.svg');
-  }
-}
-
-// deprecated(2.0): the old flag codes keep working, each with its own copy
-// of the image, see `$flag-country-aliases`
-@if config.$enable-deprecated {
-  @each $old, $new in config.$flag-country-aliases {
-    .flag-country-#{$old} {
-      background-image: url('#{config.$assets-base}/img/flags/#{$old}.svg');
+    &.flag-country-np {
+      --flag-border-radius: 0;
+      --flag-box-shadow: none;
     }
   }
-}
 
-@each $flag-size, $size in config.$flag-sizes {
-  .flag-#{$flag-size} {
-    --flag-width: #{map.get($size, size)};
+  @each $country in config.$flag-countries {
+    .flag-country-#{$country} {
+      background-image: url('#{config.$assets-base}/img/flags/#{$country}.svg');
+    }
+  }
 
-    @if map.has-key($size, border-radius) {
-      --flag-border-radius: #{map.get($size, border-radius)};
+  // deprecated(2.0): the old flag codes keep working, each with its own copy
+  // of the image, see `$flag-country-aliases`
+  @if config.$enable-deprecated {
+    @each $old, $new in config.$flag-country-aliases {
+      .flag-country-#{$old} {
+        background-image: url('#{config.$assets-base}/img/flags/#{$old}.svg');
+      }
+    }
+  }
+
+  @each $flag-size, $size in config.$flag-sizes {
+    .flag-#{$flag-size} {
+      --flag-width: #{map.get($size, size)};
+
+      @if map.has-key($size, border-radius) {
+        --flag-border-radius: #{map.get($size, border-radius)};
+      }
     }
   }
 }

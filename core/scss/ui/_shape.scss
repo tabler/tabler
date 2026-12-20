@@ -16,33 +16,35 @@ $shape-tokens: defaults(
 // scss-docs-end shape-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.shape {
-  @include tokens($shape-tokens);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--shape-size);
-  height: var(--shape-size);
-  color: var(--primary-text);
-  background-color: var(--primary-lt);
-  @include border-radius(var(--shape-border-radius));
+@layer components {
+  .shape {
+    @include tokens($shape-tokens);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--shape-size);
+    height: var(--shape-size);
+    color: var(--primary-text);
+    background-color: var(--primary-lt);
+    @include border-radius(var(--shape-border-radius));
 
-  .icon {
-    width: var(--shape-icon-size);
-    height: var(--shape-icon-size);
+    .icon {
+      width: var(--shape-icon-size);
+      height: var(--shape-icon-size);
+    }
   }
-}
 
-@each $avatar-size, $size in $avatar-sizes {
-  .shape-#{$avatar-size} {
-    --shape-size: #{map.get($size, size)};
-    --shape-icon-size: #{map.get($size, icon-size)};
+  @each $avatar-size, $size in $avatar-sizes {
+    .shape-#{$avatar-size} {
+      --shape-size: #{map.get($size, size)};
+      --shape-icon-size: #{map.get($size, icon-size)};
+    }
   }
-}
 
-@each $name, $color in $colors {
-  .shape-#{$name} {
-    color: var(--#{$name}#{if(sass(map.has-key($theme-colors, $name)): '-text'; else: '')});
-    background: var(--#{$name}-lt);
+  @each $name, $color in $colors {
+    .shape-#{$name} {
+      color: var(--#{$name}#{if(sass(map.has-key($theme-colors, $name)): '-text'; else: '')});
+      background: var(--#{$name}-lt);
+    }
   }
 }

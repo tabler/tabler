@@ -40,161 +40,163 @@ $list-group-tokens: defaults(
 // scss-docs-end list-group-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.list-group {
-  @include tokens($list-group-tokens);
+@layer components {
+  .list-group {
+    @include tokens($list-group-tokens);
 
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 
-  // No need to set list-style: none; since .list-group-item is block level
-  padding-inline-start: 0; // reset padding because ul and ol
-  margin-bottom: 0;
-  @include border-radius(var(--list-group-border-radius));
-}
-
-.list-group-numbered {
-  list-style-type: none;
-  counter-reset: section;
-
-  > .list-group-item::before {
-    // Increments only this instance of the section counter
-    content: counters(section, '.') '. ';
-    counter-increment: section;
-  }
-}
-
-// Individual list items
-//
-// Use on `li`s or `div`s within the `.list-group` parent.
-
-.list-group-item {
-  position: relative;
-  display: block;
-  padding: var(--list-group-item-padding-y) var(--list-group-item-padding-x);
-  color: var(--list-group-color);
-  text-decoration: if(sass($link-decoration == none): null; else: none);
-  background-color: var(--list-group-bg);
-  border: var(--list-group-border-width) solid var(--list-group-border-color);
-
-  &:first-child {
-    @include border-top-radius(inherit);
+    // No need to set list-style: none; since .list-group-item is block level
+    padding-inline-start: 0; // reset padding because ul and ol
+    margin-bottom: 0;
+    @include border-radius(var(--list-group-border-radius));
   }
 
-  &:last-child {
-    @include border-bottom-radius(inherit);
+  .list-group-numbered {
+    list-style-type: none;
+    counter-reset: section;
+
+    > .list-group-item::before {
+      // Increments only this instance of the section counter
+      content: counters(section, '.') '. ';
+      counter-increment: section;
+    }
   }
 
-  &.disabled,
-  &:disabled {
-    color: var(--list-group-disabled-color);
-    pointer-events: none;
-    background-color: var(--list-group-disabled-bg);
-  }
+  // Individual list items
+  //
+  // Use on `li`s or `div`s within the `.list-group` parent.
 
-  // Include both here for `<a>`s and `<button>`s
-  &.active {
-    z-index: 2; // Place active items above their siblings for proper border styling
-    color: var(--list-group-active-color);
-    background-color: var(--list-group-active-bg);
-    border-color: var(--list-group-active-border-color);
-  }
+  .list-group-item {
+    position: relative;
+    display: block;
+    padding: var(--list-group-item-padding-y) var(--list-group-item-padding-x);
+    color: var(--list-group-color);
+    text-decoration: if(sass($link-decoration == none): null; else: none);
+    background-color: var(--list-group-bg);
+    border: var(--list-group-border-width) solid var(--list-group-border-color);
 
-  // stylelint-disable-next-line scss/selector-no-redundant-nesting-selector
-  & + .list-group-item {
-    border-top-width: 0;
+    &:first-child {
+      @include border-top-radius(inherit);
+    }
 
+    &:last-child {
+      @include border-bottom-radius(inherit);
+    }
+
+    &.disabled,
+    &:disabled {
+      color: var(--list-group-disabled-color);
+      pointer-events: none;
+      background-color: var(--list-group-disabled-bg);
+    }
+
+    // Include both here for `<a>`s and `<button>`s
     &.active {
-      margin-top: calc(-1 * var(--list-group-border-width)); // stylelint-disable-line function-disallowed-list
-      border-top-width: var(--list-group-border-width);
-    }
-  }
-}
-
-// Interactive list items
-//
-// Use anchor or button elements instead of `li`s or `div`s to create interactive
-// list items. Includes an extra `.active` modifier class for selected items.
-
-.list-group-item-action {
-  width: 100%; // For `<button>`s (anchors become 100% by default though)
-  color: var(--list-group-action-color);
-  text-align: inherit; // For `<button>`s (anchors inherit)
-
-  // Outside `:not(.active)`: an active link item must not get the underline either.
-  &:hover {
-    text-decoration: none;
-  }
-
-  &:not(.active) {
-    // :focus-visible, not :focus: a clicked item keeps focus, and the hover
-    // colors would stay until focus moved elsewhere.
-    &:hover,
-    &:focus-visible {
-      z-index: 1; // Place hover/focus items above their siblings for proper border styling
-      color: var(--list-group-action-hover-color);
-      background-color: var(--list-group-action-hover-bg);
+      z-index: 2; // Place active items above their siblings for proper border styling
+      color: var(--list-group-active-color);
+      background-color: var(--list-group-active-bg);
+      border-color: var(--list-group-active-border-color);
     }
 
-    &:active {
-      color: var(--list-group-action-active-color);
-      background-color: var(--list-group-action-active-bg);
+    // stylelint-disable-next-line scss/selector-no-redundant-nesting-selector
+    & + .list-group-item {
+      border-top-width: 0;
+
+      &.active {
+        margin-top: calc(-1 * var(--list-group-border-width)); // stylelint-disable-line function-disallowed-list
+        border-top-width: var(--list-group-border-width);
+      }
     }
   }
-}
 
-// Horizontal
-//
-// Change the layout of list group items from vertical (default) to horizontal.
+  // Interactive list items
+  //
+  // Use anchor or button elements instead of `li`s or `div`s to create interactive
+  // list items. Includes an extra `.active` modifier class for selected items.
 
-@each $breakpoint in map.keys($grid-breakpoints) {
-  @include media-breakpoint-up($breakpoint) {
-    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+  .list-group-item-action {
+    width: 100%; // For `<button>`s (anchors become 100% by default though)
+    color: var(--list-group-action-color);
+    text-align: inherit; // For `<button>`s (anchors inherit)
 
-    .list-group-horizontal#{$infix} {
-      flex-direction: row;
+    // Outside `:not(.active)`: an active link item must not get the underline either.
+    &:hover {
+      text-decoration: none;
+    }
 
-      > .list-group-item {
-        &:first-child:not(:last-child) {
-          @include border-bottom-start-radius(var(--list-group-border-radius));
-          @include border-top-end-radius(0);
-        }
+    &:not(.active) {
+      // :focus-visible, not :focus: a clicked item keeps focus, and the hover
+      // colors would stay until focus moved elsewhere.
+      &:hover,
+      &:focus-visible {
+        z-index: 1; // Place hover/focus items above their siblings for proper border styling
+        color: var(--list-group-action-hover-color);
+        background-color: var(--list-group-action-hover-bg);
+      }
 
-        &:last-child:not(:first-child) {
-          @include border-top-end-radius(var(--list-group-border-radius));
-          @include border-bottom-start-radius(0);
-        }
+      &:active {
+        color: var(--list-group-action-active-color);
+        background-color: var(--list-group-action-active-bg);
+      }
+    }
+  }
 
-        &.active {
-          margin-top: 0;
-        }
+  // Horizontal
+  //
+  // Change the layout of list group items from vertical (default) to horizontal.
 
-        + .list-group-item {
-          border-top-width: var(--list-group-border-width);
-          border-inline-start-width: 0;
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    @include media-breakpoint-up($breakpoint) {
+      $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+
+      .list-group-horizontal#{$infix} {
+        flex-direction: row;
+
+        > .list-group-item {
+          &:first-child:not(:last-child) {
+            @include border-bottom-start-radius(var(--list-group-border-radius));
+            @include border-top-end-radius(0);
+          }
+
+          &:last-child:not(:first-child) {
+            @include border-top-end-radius(var(--list-group-border-radius));
+            @include border-bottom-start-radius(0);
+          }
 
           &.active {
-            margin-inline-start: calc(-1 * var(--list-group-border-width)); // stylelint-disable-line function-disallowed-list
-            border-inline-start-width: var(--list-group-border-width);
+            margin-top: 0;
+          }
+
+          + .list-group-item {
+            border-top-width: var(--list-group-border-width);
+            border-inline-start-width: 0;
+
+            &.active {
+              margin-inline-start: calc(-1 * var(--list-group-border-width)); // stylelint-disable-line function-disallowed-list
+              border-inline-start-width: var(--list-group-border-width);
+            }
           }
         }
       }
     }
   }
-}
 
-// Flush list items
-//
-// Remove borders and border-radius to keep list group items edge-to-edge. Most
-// useful within other components (e.g., cards).
+  // Flush list items
+  //
+  // Remove borders and border-radius to keep list group items edge-to-edge. Most
+  // useful within other components (e.g., cards).
 
-.list-group-flush {
-  @include border-radius(0);
+  .list-group-flush {
+    @include border-radius(0);
 
-  > .list-group-item {
-    border-width: 0 0 var(--list-group-border-width);
+    > .list-group-item {
+      border-width: 0 0 var(--list-group-border-width);
 
-    &:last-child {
-      border-bottom-width: 0;
+      &:last-child {
+        border-bottom-width: 0;
+      }
     }
   }
 }
@@ -216,30 +218,32 @@ $list-group-tokens: defaults(
 // list is written once instead of once per color.
 $list-group-variant-selectors: ();
 
-@each $state in map.keys($theme-colors) {
-  $list-group-variant-selectors: list.append($list-group-variant-selectors, '.list-group-item-#{$state}', $separator: comma);
+@layer components {
+  @each $state in map.keys($theme-colors) {
+    $list-group-variant-selectors: list.append($list-group-variant-selectors, '.list-group-item-#{$state}', $separator: comma) !global;
 
-  .list-group-item-#{$state} {
-    --list-group-variant: var(--#{$state});
-    --list-group-variant-lt: var(--#{$state}-lt);
-    --list-group-variant-fg: var(--#{$state}-fg);
+    .list-group-item-#{$state} {
+      --list-group-variant: var(--#{$state});
+      --list-group-variant-lt: var(--#{$state}-lt);
+      --list-group-variant-fg: var(--#{$state}-fg);
+    }
   }
-}
 
-#{$list-group-variant-selectors} {
-  --list-group-color: var(--list-group-variant);
-  --list-group-bg: var(--list-group-variant-lt);
-  --list-group-border-color: #{color-transparent(var(--list-group-variant), $list-group-variant-border-alpha)};
-  --list-group-action-color: var(--list-group-variant);
-  --list-group-action-hover-color: var(--list-group-variant);
-  --list-group-action-hover-bg: #{color-transparent(var(--list-group-variant), $list-group-variant-hover-alpha)};
-  --list-group-action-active-color: var(--list-group-variant-fg);
-  --list-group-action-active-bg: var(--list-group-variant);
-  // The selected row keeps the tint: `.list-group-item.active` paints its own
-  // neutral highlight, so a solid fill here would only show through as text
-  // on a background it was never matched against.
-  --list-group-active-color: var(--list-group-variant);
-  --list-group-active-bg: var(--list-group-variant-lt);
-  --list-group-active-border-color: #{color-transparent(var(--list-group-variant), $list-group-variant-border-alpha)};
+  #{$list-group-variant-selectors} {
+    --list-group-color: var(--list-group-variant);
+    --list-group-bg: var(--list-group-variant-lt);
+    --list-group-border-color: #{color-transparent(var(--list-group-variant), $list-group-variant-border-alpha)};
+    --list-group-action-color: var(--list-group-variant);
+    --list-group-action-hover-color: var(--list-group-variant);
+    --list-group-action-hover-bg: #{color-transparent(var(--list-group-variant), $list-group-variant-hover-alpha)};
+    --list-group-action-active-color: var(--list-group-variant-fg);
+    --list-group-action-active-bg: var(--list-group-variant);
+    // The selected row keeps the tint: `.list-group-item.active` paints its own
+    // neutral highlight, so a solid fill here would only show through as text
+    // on a background it was never matched against.
+    --list-group-active-color: var(--list-group-variant);
+    --list-group-active-bg: var(--list-group-variant-lt);
+    --list-group-active-border-color: #{color-transparent(var(--list-group-variant), $list-group-variant-border-alpha)};
+  }
 }
 // scss-docs-end list-group-modifiers

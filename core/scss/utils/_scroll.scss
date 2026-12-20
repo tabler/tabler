@@ -3,68 +3,70 @@ Scrollable
 */
 @use '../config' as *;
 
-.scrollable {
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+@layer utilities {
+  .scrollable {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
 
-  &.hover {
-    overflow-y: hidden;
+    &.hover {
+      overflow-y: hidden;
 
-    > * {
-      margin-top: -1px;
+      > * {
+        margin-top: -1px;
+      }
+
+      &:hover,
+      &:focus,
+      &:active {
+        overflow: visible;
+        overflow-y: auto;
+      }
     }
 
-    &:hover,
-    &:focus,
-    &:active {
-      overflow: visible;
+    .touch & {
       overflow-y: auto;
     }
   }
 
-  .touch & {
-    overflow-y: auto !important;
+  .scroll-x,
+  .scroll-y {
+    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
   }
-}
 
-.scroll-x,
-.scroll-y {
-  overflow: hidden;
-  -webkit-overflow-scrolling: touch;
-}
+  .scroll-y {
+    overflow-y: auto;
+  }
 
-.scroll-y {
-  overflow-y: auto;
-}
+  .scroll-x {
+    overflow-x: auto;
+  }
 
-.scroll-x {
-  overflow-x: auto;
-}
+  .no-scroll {
+    overflow: hidden;
+  }
 
-.no-scroll {
-  overflow: hidden;
-}
-
-/*
+  /*
 Scroll shadows
 */
-@each $edge in top, bottom, start, end {
-  @property --scroll-shadow-#{$edge} {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0;
-  }
-
-  $grows: $edge == top or $edge == start;
-
-  @keyframes scroll-shadow-#{$edge} {
-    from {
-      --scroll-shadow-#{$edge}: #{if(sass($grows): 0px; else: var(--scroll-shadow-size))};
+  @each $edge in top, bottom, start, end {
+    @property --scroll-shadow-#{$edge} {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0;
     }
 
-    to {
-      --scroll-shadow-#{$edge}: #{if(sass($grows): var(--scroll-shadow-size); else: 0px)};
+    $grows: $edge == top or $edge == start;
+
+    @keyframes scroll-shadow-#{$edge} {
+      from {
+        --scroll-shadow-#{$edge}: #{if(sass($grows): 0px; else: var(--scroll-shadow-size))};
+      }
+
+      to {
+        --scroll-shadow-#{$edge}: #{if(sass($grows): var(--scroll-shadow-size); else: 0px)};
+      }
     }
   }
 }
@@ -81,46 +83,48 @@ $scroll-shadow-range:
   0 var(--scroll-shadow-size),
   calc(100% - var(--scroll-shadow-size)) 100%;
 
-.scroll-shadow,
-.scroll-shadow-x,
-.scroll-shadow-y {
-  // scss-docs-start scroll-shadow-css-vars
-  --scroll-shadow-size: #{$scroll-shadow-size};
-  --scroll-shadow-offset-top: 0px;
-  // scss-docs-end scroll-shadow-css-vars
-}
-
-@supports (animation-timeline: scroll()) {
-  .scroll-shadow-y {
-    /* rtl:ignore */
-    mask-image: $scroll-shadow-mask-y;
-    animation: $scroll-shadow-animation-y;
-    animation-timeline: scroll(self block);
-    animation-range: $scroll-shadow-range;
-  }
-
-  .scroll-shadow-x {
-    /* rtl:ignore */
-    mask-image: $scroll-shadow-mask-x;
-    animation: $scroll-shadow-animation-x;
-    animation-timeline: scroll(self inline);
-    animation-range: $scroll-shadow-range;
-  }
-
-  .scroll-shadow {
-    /* rtl:ignore */
-    mask-image: $scroll-shadow-mask-y, $scroll-shadow-mask-x;
-    mask-composite: intersect;
-    animation: $scroll-shadow-animation-y, $scroll-shadow-animation-x;
-    animation-timeline: scroll(self block), scroll(self block), scroll(self inline), scroll(self inline);
-    animation-range: $scroll-shadow-range, $scroll-shadow-range;
-  }
-
+@layer utilities {
   .scroll-shadow,
   .scroll-shadow-x,
   .scroll-shadow-y {
-    &:focus-visible {
-      mask-image: none;
+    // scss-docs-start scroll-shadow-css-vars
+    --scroll-shadow-size: #{$scroll-shadow-size};
+    --scroll-shadow-offset-top: 0px;
+    // scss-docs-end scroll-shadow-css-vars
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .scroll-shadow-y {
+      /* rtl:ignore */
+      mask-image: $scroll-shadow-mask-y;
+      animation: $scroll-shadow-animation-y;
+      animation-timeline: scroll(self block);
+      animation-range: $scroll-shadow-range;
+    }
+
+    .scroll-shadow-x {
+      /* rtl:ignore */
+      mask-image: $scroll-shadow-mask-x;
+      animation: $scroll-shadow-animation-x;
+      animation-timeline: scroll(self inline);
+      animation-range: $scroll-shadow-range;
+    }
+
+    .scroll-shadow {
+      /* rtl:ignore */
+      mask-image: $scroll-shadow-mask-y, $scroll-shadow-mask-x;
+      mask-composite: intersect;
+      animation: $scroll-shadow-animation-y, $scroll-shadow-animation-x;
+      animation-timeline: scroll(self block), scroll(self block), scroll(self inline), scroll(self inline);
+      animation-range: $scroll-shadow-range, $scroll-shadow-range;
+    }
+
+    .scroll-shadow,
+    .scroll-shadow-x,
+    .scroll-shadow-y {
+      &:focus-visible {
+        mask-image: none;
+      }
     }
   }
 }
