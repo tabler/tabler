@@ -1,4 +1,5 @@
 ---
+import Dropdown from '@ui/Dropdown.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -139,12 +140,12 @@ const menuLabels = [
       </DropdownMenu>
       <DropdownMenu class="dropdown-menu-demo">
         <DropdownItem icon="edit" text="Rename" />
-        <div class="dropend">
+        <Dropdown direction="end">
           <DropdownItem icon="folder" text="Move to" class="dropdown-toggle" />
-        </div>
-        <div class="dropend">
+        </Dropdown>
+        <Dropdown direction="end">
           <DropdownItem icon="share" text="Share" class="dropdown-toggle" />
-        </div>
+        </Dropdown>
         <div class="dropdown-divider"></div>
         <DropdownItem icon="download" text="Download" />
       </DropdownMenu>
@@ -172,12 +173,10 @@ const menuLabels = [
       </DropdownMenu>
       <DropdownMenuExample show people />
       <DropdownMenuExample show flag />
-      <DropdownMenu class="dropdown-menu-demo">
-        <div class="dropdown-menu-scrollable scroll-shadow-y">
-          {countryNames.map((name) => (
-            <DropdownItem text={name} href="#" />
-          ))}
-        </div>
+      <DropdownMenu class="dropdown-menu-demo" scrollable>
+        {countryNames.map((name) => (
+          <DropdownItem text={name} href="#" />
+        ))}
       </DropdownMenu>
     </div>
   </div>
@@ -321,16 +320,14 @@ const menuLabels = [
       <Card>
         <CardBody>
           <CardTitle as="h3">Assignee</CardTitle>
-          <CardSubtitle>A search field at the top of a <code>dropdown-menu-scrollable</code> list of people.</CardSubtitle>
+          <CardSubtitle>A search field above a scrollable list of people.</CardSubtitle>
           <div class="dropdown">
             <Button dropdown icon="user" text="Assign" caret data-bs-auto-close="outside" aria-expanded="false" />
-            <DropdownMenu>
-              <div class="px-1 pb-1">
+            <DropdownMenu scrollable>
+              <div slot="header" class="px-1 pb-1">
                 <Input type="search" placeholder="Search people…" aria-label="Search people" size="sm" />
               </div>
-              <div class="dropdown-menu-scrollable scroll-shadow-y">
-                {assignees.map((person) => <DropdownItem><Avatar person={person} size="xs" /> {person.full_name}</DropdownItem>)}
-              </div>
+              {assignees.map((person) => <DropdownItem><Avatar person={person} size="xs" /> {person.full_name}</DropdownItem>)}
             </DropdownMenu>
           </div>
         </CardBody>
@@ -413,19 +410,21 @@ const menuLabels = [
       <Card>
         <CardBody>
           <CardTitle as="h3">Directions</CardTitle>
-          <CardSubtitle>Open the menu up, to the start or to the end with <code>dropup</code>, <code>dropstart</code> and <code>dropend</code>.</CardSubtitle>
+          <CardSubtitle>Open the menu up, to the start or to the end with <code>direction</code> on a <code>Dropdown</code>.</CardSubtitle>
           <ButtonList>
-            {[
-              { cls: 'dropup', label: 'Dropup' },
-              { cls: 'dropstart', label: 'Dropstart' },
-              { cls: 'dropend', label: 'Dropend' },
-            ].map((direction) => <div class={direction.cls}>
-              <Button dropdown text={direction.label} caret aria-expanded="false" />
+            {(
+              [
+                { direction: 'up', label: 'Dropup' },
+                { direction: 'start', label: 'Dropstart' },
+                { direction: 'end', label: 'Dropend' },
+              ] as const
+            ).map((item) => <Dropdown direction={item.direction}>
+              <Button dropdown text={item.label} caret aria-expanded="false" />
               <DropdownMenu>
                 <DropdownItem text="Action" />
                 <DropdownItem text="Another action" />
               </DropdownMenu>
-            </div>)}
+            </Dropdown>)}
           </ButtonList>
         </CardBody>
       </Card>

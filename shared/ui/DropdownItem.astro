@@ -1,5 +1,6 @@
 ---
-// One item of a DropdownMenu. Content goes in this order: the `start` slot, `icon`, `text` with
+// One item of a DropdownMenu. Content goes in this order: the `indicator` slot (an avatar, logo or
+// status dot in a .dropdown-item-indicator box), the `start` slot, `icon`, `text` with
 // `description`, the default slot, `shortcut`. Leave `text` out to write the whole content in the
 // default slot, for example a Check or a Flag with its label.
 import Icon from './Icon.astro'
@@ -45,6 +46,7 @@ const current = ('aria-current' in Astro.props ? _current : active ? 'true' : un
   aria-selected={selected ? 'true' : undefined}
   {...rest}
 >
+  {Astro.slots.has('indicator') && <span class="dropdown-item-indicator"><slot name="indicator" /></span>}
   <slot name="start" />
   {icon && <Icon name={icon} color={color} class="dropdown-item-icon" />}
   {description ? (

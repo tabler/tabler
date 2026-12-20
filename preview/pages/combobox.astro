@@ -256,9 +256,7 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
           <FormGroup label="Person" labelId="combobox-details-label" class="mb-0">
             <ComboboxToggle name="person" placeholder="Select a person…" aria-labelledby="combobox-details-label" />
             <DropdownMenu>
-              {team.slice(0, 5).map((person) => <DropdownItem text={person.full_name} description={person.email} data-bs-value={String(person.id)}
-                ><span class="dropdown-item-indicator" slot="start"><Avatar person={person} size="xs" /></span><Fragment set:html={checkIcon}
-              /></DropdownItem>)}
+              {team.slice(0, 5).map((person) => <DropdownItem text={person.full_name} description={person.email} data-bs-value={String(person.id)}><Avatar slot="indicator" person={person} size="xs" /><Fragment set:html={checkIcon} /></DropdownItem>)}
             </DropdownMenu>
           </FormGroup>
         </CardBody>
@@ -292,9 +290,7 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
             <ComboboxToggle placeholder="Set status…" aria-labelledby="combobox-status-label" />
             <DropdownMenu>
               {statuses.map(([value, label, color]) => <DropdownItem data-bs-value={value}>
-                <span class="dropdown-item-indicator">
-                  <Badge color={color} />
-                </span>
+                <Badge slot="indicator" color={color} />
                 <span class="dropdown-item-label">{label}</span>
               </DropdownItem>)}
             </DropdownMenu>
