@@ -198,6 +198,10 @@ export const themeStyles: ThemePreset[] = [
   { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'stix-two-text', 'theme-radius': '0' } },
   { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'shantell-sans', 'theme-radius': '2' } },
   { value: 'mono', label: 'Mono', values: { 'theme-primary': 'indigo', 'theme-base': 'gray', 'theme-font': 'monospace', 'theme-radius': '0' } },
+  { value: 'ocean', label: 'Ocean', values: { 'theme-primary': 'azure', 'theme-base': 'slate', 'theme-font': 'sans-serif', 'theme-radius': '2' } },
+  { value: 'forest', label: 'Forest', values: { 'theme-primary': 'green', 'theme-base': 'mist', 'theme-font': 'open-sans', 'theme-radius': '1.5' } },
+  { value: 'sunset', label: 'Sunset', values: { 'theme-primary': 'orange', 'theme-base': 'stone', 'theme-font': 'sans-serif', 'theme-radius': '0.5' } },
+  { value: 'royal', label: 'Royal', values: { 'theme-primary': 'purple', 'theme-base': 'zinc', 'theme-font': 'stix-two-text', 'theme-radius': '1' } },
 ]
 
 /** Every setting, in panel order. */

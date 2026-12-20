@@ -113,6 +113,11 @@ describe('themeStyles', () => {
     }
   })
 
+  it('gives every style its own name and its own look', () => {
+    expect(new Set(themeStyles.map((style) => style.value)).size).toBe(themeStyles.length)
+    expect(new Set(themeStyles.map((style) => JSON.stringify(style.values))).size).toBe(themeStyles.length)
+  })
+
   it('uses every style font', () => {
     const used = themeStyles.map((style) => style.values['theme-font'])
 
