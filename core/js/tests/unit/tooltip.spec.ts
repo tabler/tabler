@@ -945,6 +945,18 @@ describe('Tooltip', () => {
       tooltip.dispose()
     })
 
+    it('should append the tip to the offcanvas', async () => {
+      fixtureEl.innerHTML = '<dialog class="offcanvas offcanvas-end"><a href="#" title="Tooltip">Trigger</a></dialog>'
+      fixtureEl.querySelector('dialog')!.showModal()
+      const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
+
+      await tooltip.show()
+
+      expect(tooltip.tip!.parentElement).toBe(fixtureEl.querySelector('dialog'))
+      tooltip.dispose()
+      fixtureEl.querySelector('dialog')!.close()
+    })
+
     it('should hide when the modal hides', () => {
       fixtureEl.innerHTML = '<div class="modal"><a href="#" title="Tooltip">Trigger</a></div>'
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })

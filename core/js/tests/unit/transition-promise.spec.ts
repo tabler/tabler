@@ -123,7 +123,7 @@ describe('transition promises', () => {
   })
 
   it('Offcanvas show and hide resolve after shown and hidden', async () => {
-    fixtureEl.innerHTML = '<div class="offcanvas"></div>'
+    fixtureEl.innerHTML = '<dialog class="offcanvas"></dialog>'
     const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
     const offcanvas = new Offcanvas(el)
 

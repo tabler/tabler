@@ -33,8 +33,9 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
-const SELECTOR_FOCUS_TRAP = '.offcanvas'
-const SELECTOR_MODAL = '.modal'
+// The dialogs that open in the top layer: a modal, and an offcanvas while it is
+// open. A responsive offcanvas above its breakpoint is closed and part of the page.
+const SELECTOR_MODAL = '.modal, dialog[class*="offcanvas"][open]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
@@ -238,9 +239,6 @@ class Datepicker extends BaseComponent {
   _themeObserver: MutationObserver | null = null
   _onFocusIn: ((event: Event) => void) | null = null
   _onResize = (): void => this._positionPopup()
-  // The popup sits on <body>, outside an offcanvas. Its focus trap would pull
-  // the focus back and close the popup before a click on a day lands.
-  _onPopupFocusIn = (event: Event): void => event.stopPropagation()
   // The plugin closes the popup on Escape, in a listener on the document. This one
   // runs before it, in the capture phase. Without it the browser would also
   // close the `<dialog>` around it.
@@ -571,10 +569,10 @@ class Datepicker extends BaseComponent {
     return this._element.closest<HTMLElement>(SELECTOR_MODAL)
   }
 
-  // The plugin appends the popup to <body>. A modal is a `<dialog>` in the top
-  // layer, where everything outside it is covered and inert, so the popup has to
-  // live inside it. It goes into `.modal` and not into `.modal-dialog`, which has
-  // a `transform` while the modal opens.
+  // The plugin appends the popup to <body>. A modal or an open offcanvas is a
+  // `<dialog>` in the top layer, where everything outside it is covered and inert,
+  // so the popup has to live inside it. It goes into `.modal` and not into
+  // `.modal-dialog`, which has a `transform` while the modal opens.
   _reparentIntoModal(element: HTMLElement | undefined): void {
     // Before the first show, mainElement is the input
     if (!element || element === this._element) {
@@ -673,10 +671,6 @@ class Datepicker extends BaseComponent {
 
     const wasShown = this._isShown
     this._isShown = true
-    if (this._element.closest(SELECTOR_FOCUS_TRAP)) {
-      calendar.context.mainElement.addEventListener('focusin', this._onPopupFocusIn)
-    }
-
     const { mainElement } = calendar.context
     this._syncThemeAttribute(mainElement)
     this._reparentIntoModal(mainElement)

@@ -3,7 +3,6 @@ import * as VanillaCalendarPro from 'vanilla-calendar-pro'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Datepicker from '../../src/datepicker'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
-import FocusTrap from '../../src/bootstrap/util/focustrap'
 
 describe('Datepicker', () => {
   let fixtureEl: HTMLElement
@@ -600,24 +599,34 @@ describe('Datepicker', () => {
       expect(instance._buildCalendarOptions().openOnFocus).toBe(true)
     })
 
-    it('stays open when the focus moves into the popup of a field inside an offcanvas', async () => {
-      fixtureEl.innerHTML = '<div class="offcanvas" tabindex="-1" style="display: block"><button type="button" id="first">First</button><input type="text"></div>'
+    it('moves the popup into an open offcanvas and stays open when the focus moves into it', async () => {
+      fixtureEl.innerHTML = '<dialog class="offcanvas offcanvas-end"><button type="button" id="first">First</button><input type="text"></dialog>'
+      const dialog = fixtureEl.querySelector('dialog')!
       const first = fixtureEl.querySelector<HTMLElement>('#first')!
-      const trap = new FocusTrap({ trapElement: fixtureEl.querySelector<HTMLElement>('.offcanvas')! })
-      trap.activate()
+      dialog.showModal()
 
       try {
         const instance = new Datepicker(input())
         await instance.show()
-        const day = instance.calendar!.context.mainElement.querySelector<HTMLElement>('[data-vc-date-btn]')!
+        const popup = instance.calendar!.context.mainElement
+        const day = popup.querySelector<HTMLElement>('[data-vc-date-btn]')!
         day.focus()
-        day.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
 
+        expect(popup.parentElement).toBe(dialog)
         expect(document.activeElement).not.toBe(first)
         expect(instance._isShown).toBe(true)
       } finally {
-        trap.deactivate()
+        dialog.close()
       }
+    })
+
+    it('leaves the popup on the body for a responsive offcanvas that is part of the page', async () => {
+      fixtureEl.innerHTML = '<dialog class="offcanvas-lg offcanvas-end" style="display: block"><input type="text"></dialog>'
+
+      const instance = new Datepicker(input())
+      await instance.show()
+
+      expect(instance.calendar!.context.mainElement.parentElement).toBe(document.body)
     })
 
     it('opens on the month of an initial value', () => {
