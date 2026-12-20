@@ -35,12 +35,15 @@ import TopDeals from '@shared/components/cards/TopDeals.astro'
 
       window.tabler.Offcanvas.getOrCreateInstance(panel, { backdrop: false, scroll: true }).show()
 
-      // Its own backdrop, not the framework's: Bootstrap appends that one to
-      // <body>, outside the transformed capture frame, where it would cover the
-      // panel too. Rendered as a sibling of the panel it dims the page behind
-      // it and stays under it, the way an opened panel really looks.
+      // Its own backdrop, not the browser's: a modal <dialog> and its ::backdrop
+      // go to the top layer, outside the transformed capture frame. Opened as a
+      // non-modal panel with a sibling that dims the page behind it, it stays in
+      // the frame and looks the way an opened panel really does.
+      const panelStyle = getComputedStyle(panel)
       const backdrop = document.createElement('div')
-      backdrop.className = 'offcanvas-backdrop show'
+      backdrop.style.cssText = 'position: fixed; inset: 0; z-index: 1040;'
+      backdrop.style.backgroundColor = panelStyle.getPropertyValue('--tblr-offcanvas-backdrop-bg')
+      backdrop.style.opacity = panelStyle.getPropertyValue('--tblr-offcanvas-backdrop-opacity')
       panel.parentElement?.insertBefore(backdrop, panel)
 
       // The layout settings are the 1.5 addition and they sit below the fold of

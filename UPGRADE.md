@@ -39,6 +39,27 @@ The modal is a native `<dialog>` element. Change the `.modal` element in your ma
 | Popups appended to `<body>` | Append them to the modal. An open modal covers everything outside it. |
 | Markup with `.modal.show` and `display: block` to show a modal in the page | Use `<dialog class="modal show" open>`. |
 
+### Offcanvas
+
+The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` element, and the responsive `.offcanvas-{sm|md|lg|xl|xxl}` ones, and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+
+```diff
+- <div class="offcanvas offcanvas-start" id="example" tabindex="-1" aria-labelledby="example-title">
++ <dialog class="offcanvas offcanvas-start" id="example" aria-labelledby="example-title">
+    <div class="offcanvas-header">...</div>
+- </div>
++ </dialog>
+```
+
+| Removed or changed | What to do |
+| --- | --- |
+| `.offcanvas` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
+| `.offcanvas-backdrop`, `$zindex-offcanvas-backdrop` | Style `.offcanvas::backdrop`, or set `--tblr-offcanvas-backdrop-bg`, `--tblr-offcanvas-backdrop-opacity` and `--tblr-offcanvas-backdrop-blur` on `.offcanvas`. |
+| `backdrop: false` | The page is not dimmed, but it can't be used while the panel is open. Add `scroll: true` to keep the page usable next to the panel. |
+| `tabindex="-1"` on the panel | Remove it. The browser moves focus into an open panel, to the first control or the one with `autofocus`. |
+| Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
+| Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
+
 ### ScrollSpy
 
 `ScrollSpy` now marks the section that crosses one activation line, 12% below the top of the scroll area.

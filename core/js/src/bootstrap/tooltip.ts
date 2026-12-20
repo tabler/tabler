@@ -28,6 +28,8 @@ const CLASS_NAME_SHOW = 'show'
 
 const SELECTOR_TOOLTIP_INNER = '.tooltip-inner'
 const SELECTOR_MODAL = `.${CLASS_NAME_MODAL}`
+// The components built on `<dialog>`, which open in the top layer
+const SELECTOR_DIALOG = `${SELECTOR_MODAL}, .offcanvas`
 
 const PLACEMENT_AUTO = 'auto'
 
@@ -601,8 +603,8 @@ class Tooltip extends BaseComponent {
   }
 
   _configAfterMerge(config: ComponentConfig): ComponentConfig {
-    // A modal is a `<dialog>` in the top layer: a tip on `<body>` would be under it
-    config.container = config.container === false ? (this._element.closest<HTMLElement>(SELECTOR_MODAL) ?? document.body) : (getElement(config.container) as HTMLElement)
+    // A modal or an offcanvas is a `<dialog>` in the top layer: a tip on `<body>` would be under it
+    config.container = config.container === false ? (this._element.closest<HTMLElement>(SELECTOR_DIALOG) ?? document.body) : (getElement(config.container) as HTMLElement)
 
     if (typeof config.delay === 'number') {
       config.delay = {

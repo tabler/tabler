@@ -84,11 +84,11 @@
 //
 // Make the backdrop of a plain `<dialog>` match the backdrop used by modals
 // and offcanvases, and fade the dialog in and out like a modal. `.modal` is a
-// `<dialog>` too, but its plugin runs the transitions.
+// `<dialog>` too, and so is an offcanvas, but their plugins run the transitions.
 //
 // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
 // blurs the page instead of blending a blurred copy over the sharp one.
-dialog:where(:not(.modal)) {
+dialog:where(:not(.modal, [class*='offcanvas'])) {
   @include transition(opacity $dialog-transition-duration linear, translate $dialog-transition-duration ease-out, overlay $dialog-transition-duration allow-discrete, display $dialog-transition-duration allow-discrete);
 
   @starting-style {
