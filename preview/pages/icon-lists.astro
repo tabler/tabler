@@ -1,4 +1,6 @@
 ---
+import MarkerListItem from '@ui/MarkerListItem.astro'
+import MarkerList from '@ui/MarkerList.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
@@ -27,7 +29,7 @@ const overview = [
   ['Dark mode', 'RTL mode', 'Navbar sticky', 'Navbar overlap', 'Folded sidebar', 'Auto color mode'],
 ]
 
-const markers = ['check', 'x', 'minus', 'arrow-right']
+const markers = ['check', 'x', 'minus', 'arrow-right'] as const
 
 const pros = ['Fast to set up', 'No vendor lock-in', 'Great documentation']
 const cons = ['No built-in auth', 'Smaller community']
@@ -284,12 +286,12 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>CSS markers</CardTitle>
-          <CardSubtitle>Add <code>.list-marker-*</code> to the list to change the icon of all entries. No icon in the markup.</CardSubtitle>
+          <CardSubtitle>Set <code>marker</code> on the list to change the icon of all entries. No icon in the markup.</CardSubtitle>
           <div class="row g-3">
             {markers.map((marker) => <div class="col-6">
-              <ul class:list={['list-marker', `list-marker-${marker}`]}>
+              <MarkerList marker={marker}>
                 {features.slice(0, 3).map((text) => <li>{text}</li>)}
-              </ul>
+              </MarkerList>
             </div>)}
           </div>
         </CardBody>
@@ -300,13 +302,13 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>Mixed CSS markers</CardTitle>
-          <CardSubtitle>Add an icon class and a color class, such as <code>.list-marker-x</code> and <code>.list-marker-red</code>, to one entry.</CardSubtitle>
-          <ul class="list-marker list-marker-green">
+          <CardSubtitle>Give one entry its own <code>marker</code> and <code>color</code> with <code>MarkerListItem</code>.</CardSubtitle>
+          <MarkerList color="green">
             <li><strong>The 5 out of 7 days pass</strong> is valid for evening skiing</li>
-            <li class="list-marker-x list-marker-red"><strong>The 3 out of 5 days pass</strong> is not valid for evening skiing</li>
-            <li class="list-marker-minus list-marker-orange"><strong>The season pass</strong> needs an evening add-on</li>
-            <li class="list-marker-arrow-right list-marker-blue">See the <a href="#">full price list</a></li>
-          </ul>
+            <MarkerListItem marker="x" color="red"><strong>The 3 out of 5 days pass</strong> is not valid for evening skiing</MarkerListItem>
+            <MarkerListItem marker="minus" color="orange"><strong>The season pass</strong> needs an evening add-on</MarkerListItem>
+            <MarkerListItem marker="arrow-right" color="blue">See the <a href="#">full price list</a></MarkerListItem>
+          </MarkerList>
         </CardBody>
       </Card>
     </div>
@@ -315,10 +317,10 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>Long entries in an accordion</CardTitle>
-          <CardSubtitle><code>.list-marker</code> draws the icon with CSS, so bold text and links need no wrapper.</CardSubtitle>
+          <CardSubtitle><code>MarkerList</code> draws the icon with CSS, so bold text and links need no wrapper.</CardSubtitle>
           <Accordion id="price-list">
             <AccordionItem id="price-list-notes" group="price-list" title="Price list notes" open details>
-              <ul class="list-marker list-marker-blue">
+              <MarkerList color="blue">
                 <li><strong>The 4-hour pass</strong> is <strong>non-transferable</strong> and runs for 4 hours in a row from the first time you go through the gate. It is valid for day skiing only.</li>
                 <li>
                   <strong>The 8-hour flexible pass</strong> – the first time you go through the gate, 1 hour is taken off the pass, and you can ride as often as you like during that hour. The other 7 hours can be used at any time while the lifts are running, by day or in the evening. The next hour is taken off only
@@ -329,7 +331,7 @@ const steps = [
                 <li>There is no refund for a lost or forgotten pass.</li>
                 <li>Every passenger has to follow the transport rules, the price list and the <a href="#">safety code</a>, and do what the lift staff ask. By entering the lift area with a valid pass, you confirm that you have read them.</li>
                 <li>Skiers under 18 have to wear a properly fastened helmet.</li>
-              </ul>
+              </MarkerList>
             </AccordionItem>
           </Accordion>
         </CardBody>
