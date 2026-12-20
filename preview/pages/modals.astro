@@ -1,6 +1,6 @@
 ---
-// Every modal is rendered inline via ModalInline (in place, unlike Modal.astro
-// which drains to <body>).
+// Most modals are rendered inline via ModalInline, to show them all at once. The
+// stacked one and the one with popups open for real.
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import Button from '@ui/Button.astro'
@@ -26,6 +26,10 @@ import ConfirmDeleteModalContent from '@shared/components/modals/ConfirmDeleteMo
 import DeleteRepositoryModalContent from '@shared/components/modals/DeleteRepositoryModalContent.astro'
 import ChangePasswordModalContent from '@shared/components/modals/ChangePasswordModalContent.astro'
 import AddTaskModalContent from '@shared/components/modals/AddTaskModalContent.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Datepicker from '@ui/Datepicker.astro'
+import DataSelect from '@components/demo/DataSelect.astro'
+import Icon from '@ui/Icon.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Modal from '@shared/components/modals/Modal.astro'
 import ModalHeader from '@shared/components/modals/ModalHeader.astro'
@@ -77,6 +81,7 @@ const stackedModalsScript = `
             <a href="#modal-change-password" class="nav-link">Change password modal</a>
             <a href="#modal-add-task" class="nav-link">Add task modal</a>
             <a href="#modal-stacked" class="nav-link">Stacked modals</a>
+            <a href="#modal-popups" class="nav-link">Popups in a modal</a>
             <a href="#modal-native" class="nav-link">Native dialog</a>
           </div>
         </div>
@@ -233,6 +238,27 @@ const stackedModalsScript = `
                       <div class="col"><Button text="Discard" color="danger" id="stacked-discard-confirm" block /></div>
                     </div>
                   </div>
+                </div>
+              </Modal>
+            </div>
+            <div id="modal-popups">
+              <h2>Popups in a modal</h2>
+              <p class="text-secondary">An open modal covers everything outside it, so the menu of a select, the calendar and a tooltip are placed inside the modal.</p>
+              <Button modalId="popups-task" color="primary" text="Assign task" />
+              <Modal modalId="popups-task">
+                <ModalHeader title="Assign task" titleId="modal-popups-task-title" />
+                <div class="modal-body">
+                  <FormGroup label="Assignee" for="select-popups-assignee">
+                    <DataSelect id="popups-assignee" values={['Alice', 'Bob', 'Carol']} />
+                  </FormGroup>
+                  <FormGroup label="Due date" for="datepicker-popups-date">
+                    <Datepicker id="popups-date" />
+                  </FormGroup>
+                  <button type="button" class="btn" data-bs-toggle="tooltip" title="Sends an email to everyone on the project"><Icon name="bell" /> Notify the team</button>
+                </div>
+                <div class="modal-footer">
+                  <Button text="Cancel" dismiss class="me-auto" />
+                  <Button text="Assign" color="primary" dismiss />
                 </div>
               </Modal>
             </div>

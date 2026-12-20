@@ -54,6 +54,27 @@ The accordion is now built on the native `<details>` and `<summary>` elements. I
 
 The panel height animates only in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
 
+### Modal
+
+The modal is a native `<dialog>` element. Change the `.modal` element in your markup and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+
+```diff
+- <div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
++ <dialog class="modal fade" id="example" aria-labelledby="example-title">
+    <div class="modal-dialog">...</div>
+- </div>
++ </dialog>
+```
+
+| Removed or changed | What to do |
+| --- | --- |
+| `.modal` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
+| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.modal::backdrop`, or set `--tblr-modal-backdrop-bg`, `--tblr-modal-backdrop-opacity` and `--tblr-modal-backdrop-blur` on `.modal`. |
+| The `focus` option | Remove it. The browser always moves focus into an open modal, to the first control or the one with `autofocus`. |
+| `backdrop: false` | It still turns off closing on an outside click, but the page behind the modal is dimmed and can't be used. |
+| Popups appended to `<body>` | Append them to the modal. An open modal covers everything outside it. |
+| Markup with `.modal.show` and `display: block` to show a modal in the page | Use `<dialog class="modal show" open>`. |
+
 ### ScrollSpy
 
 `ScrollSpy` now marks the section that crosses one activation line, 12% below the top of the scroll area.
