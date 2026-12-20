@@ -6,7 +6,7 @@ import PageScripts from '@shared/components/PageScripts.astro'
 import Analytics from '@shared/components/Analytics.astro'
 import PromoBanner from '@shared/components/PromoBanner.astro'
 import { resolvePageLibs } from '@shared/lib/page-libs'
-import { themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
+import { themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
 
 interface Props {
   title?: string | undefined
@@ -133,7 +133,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     <PageScripts />
 
     <!-- BEGIN PAGE SCRIPTS -->
-    <script is:inline define:vars={{ themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys }}>
+    <script is:inline define:vars={{ themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys }}>
       /*
 			This script handles the theme settings offcanvas functionality
 			It saves the selected settings to localStorage and applies them to the document
@@ -226,8 +226,38 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
             })
           }
 
+          // The navbar's style picker: a style is active while all its keys match.
+          document.querySelectorAll('[data-theme-style]').forEach(function (item) {
+            var style = themeStyles.find(function (candidate) {
+              return candidate.value === item.getAttribute('data-theme-style')
+            })
+
+            item.classList.toggle('active', !!style && presetMatches(style.values))
+          })
+
           toggleSidebarSettings()
         }
+
+        document.addEventListener('click', function (event) {
+          var item = event.target.closest('[data-theme-style]')
+          var style =
+            item &&
+            themeStyles.find(function (candidate) {
+              return candidate.value === item.getAttribute('data-theme-style')
+            })
+
+          if (!style) {
+            return
+          }
+
+          for (var key in style.values) {
+            setValue(key, style.values[key])
+          }
+
+          checkItems()
+          window.dispatchEvent(new Event('resize'))
+          window.history.pushState({}, '', url)
+        })
 
         form.addEventListener('change', function (event) {
           var target = event.target,
@@ -244,7 +274,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
             setValue(name, value)
           }
 
-          toggleSidebarSettings()
+          checkItems()
           // Plugins that measured the old width (charts, maps) need a nudge.
           window.dispatchEvent(new Event('resize'))
           window.history.pushState({}, '', url)

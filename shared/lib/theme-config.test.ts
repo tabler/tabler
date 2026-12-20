@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { themeDefaults, themeSections, themeSettings, themePresets, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey, type ThemePreset } from './theme-config'
+import { themeDefaults, themeSections, themeSettings, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey, type ThemePreset } from './theme-config'
 
 describe('themeSettings', () => {
   it('covers every key the switcher knows, exactly once', () => {
@@ -82,5 +82,32 @@ describe('themeDataAttributes', () => {
       'data-bs-navbar': 'sticky',
       'data-bs-navbar-theme': 'primary',
     })
+  })
+})
+
+describe('themeStyles', () => {
+  it('has one style that is exactly the defaults', () => {
+    const matching = themeStyles.filter((style) => Object.entries(style.values).every(([key, value]) => themeDefaults[key as ThemeKey] === value))
+
+    expect(matching).toHaveLength(1)
+  })
+
+  it('sets the same keys in every style', () => {
+    const shapes = new Set(themeStyles.map((style) => Object.keys(style.values).sort().join(',')))
+
+    expect(shapes.size).toBe(1)
+  })
+
+  it('only uses values the settings panel offers', () => {
+    for (const style of themeStyles) {
+      for (const [key, value] of Object.entries(style.values)) {
+        const setting = themeSettings.find((s) => s.key === key)
+
+        expect(
+          setting?.options.map((option) => option.value),
+          `${style.value}.${key}`,
+        ).toContain(value)
+      }
+    }
   })
 })

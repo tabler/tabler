@@ -176,6 +176,19 @@ export const themeSections: ThemeSection[] = [
   },
 ]
 
+/**
+ * Ready-made looks for the navbar's theme picker: each one sets the accent
+ * color, the gray base, the font and the corner radius together. They live
+ * outside `themeSections` because the panel already owns each of these keys.
+ */
+export const themeStyles: ThemePreset[] = [
+  { value: 'modern', label: 'Modern', values: { 'theme-primary': 'blue', 'theme-base': 'neutral', 'theme-font': 'sans-serif', 'theme-radius': '1' } },
+  { value: 'minimal', label: 'Minimal', values: { 'theme-primary': 'inverted', 'theme-base': 'zinc', 'theme-font': 'sans-serif', 'theme-radius': '0.5' } },
+  { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'sans-serif', 'theme-radius': '0' } },
+  { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'comic', 'theme-radius': '2' } },
+  { value: 'mono', label: 'Mono', values: { 'theme-primary': 'indigo', 'theme-base': 'gray', 'theme-font': 'monospace', 'theme-radius': '0' } },
+]
+
 /** Every setting, in panel order. */
 export const themeSettings: ThemeSetting[] = themeSections.flatMap((section) => section.settings)
 
