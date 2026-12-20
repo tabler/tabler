@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import Check from '@ui/form/Check.astro'
 import Badge from '@ui/Badge.astro'
 import BadgeList from '@ui/BadgeList.astro'
@@ -74,11 +76,11 @@ const sortKeys = headers.map((header) => header['data-sort'])
             <Button icon="dots" iconOnly text="More actions" />
             <div class="dropdown">
               <Button text="Download" dropdown class="dropdown-toggle" aria-expanded="false" />
-              <div class="dropdown-menu">
-                <button type="button" class="dropdown-item">Action</button>
-                <button type="button" class="dropdown-item">Another action</button>
-                <button type="button" class="dropdown-item">Third action</button>
-              </div>
+              <DropdownMenu>
+                <DropdownItem text="Action" />
+                <DropdownItem text="Another action" />
+                <DropdownItem text="Third action" />
+              </DropdownMenu>
             </div>
             <Button text="Button" />
           </ButtonList>
@@ -147,15 +149,15 @@ const sortKeys = headers.map((header) => header['data-sort'])
             <span id={`${tableId}-page-count`} class="me-1">{perPageDefault}</span>
             <span>records</span>
           </Button>
-          <div class="dropdown-menu">
+          <DropdownMenu>
             {
               perPage.map((record) => (
-                <button type="button" class="dropdown-item" onclick="setPageListItems(this)" data-value={record}>
+                <DropdownItem onclick="setPageListItems(this)" data-value={record}>
                   {record} records
-                </button>
+                </DropdownItem>
               ))
             }
-          </div>
+          </DropdownMenu>
         </div>
 
         <Pagination count={10} activeItem={3} class="m-0 ms-auto" ariaLabel="Table pagination" />

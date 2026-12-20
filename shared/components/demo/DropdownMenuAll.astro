@@ -1,7 +1,8 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import { people } from '@shared/lib/people'
 import Check from '@ui/form/Check.astro'
-import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 
 interface Props {
@@ -13,37 +14,37 @@ const { show } = Astro.props
 const peopleItems = people.slice(0, 3)
 ---
 
-<div class={`dropdown-menu${show ? ' dropdown-menu-demo' : ''}`}>
+<DropdownMenu class={show ? 'dropdown-menu-demo' : undefined}>
   <span class="dropdown-header">Dropdown header</span>
-  <button type="button" class="dropdown-item"><Icon name="activity" class="dropdown-item-icon" /> Item 1</button>
-  <button type="button" class="dropdown-item"><Icon name="edit" class="dropdown-item-icon" /> Item 2</button>
+  <DropdownItem icon="activity" text="Item 1" />
+  <DropdownItem icon="edit" text="Item 2" />
 
-  <div class="dropdown-item">
+  <DropdownItem element="div">
     <button type="button" class="text-reset border-0 bg-transparent p-0">My profile</button>
     <Check title="Public" class="m-0 ms-auto" />
-  </div>
-  <label class="dropdown-item"><Check type="radio" name="dropdown-menu-all-radio" /> Radio input</label>
-  <label class="dropdown-item"><Check /> Checkbox input</label>
-  <label class="dropdown-item form-switch"><Check role="switch" /> Checkbox input</label>
+  </DropdownItem>
+  <DropdownItem element="label"><Check type="radio" name="dropdown-menu-all-radio" /> Radio input</DropdownItem>
+  <DropdownItem element="label"><Check /> Checkbox input</DropdownItem>
+  <DropdownItem element="label" class="form-switch"><Check role="switch" /> Checkbox input</DropdownItem>
 
   <div class="dropdown-divider"></div>
 
-  <button type="button" class="dropdown-item">Dropdown item 1</button>
-  <button type="button" class="dropdown-item">Dropdown item 2</button>
-  <button type="button" class="dropdown-item disabled" disabled>Dropdown disabled</button>
-  <button type="button" class="dropdown-item active">Dropdown active</button>
+  <DropdownItem text="Dropdown item 1" />
+  <DropdownItem text="Dropdown item 2" />
+  <DropdownItem text="Dropdown disabled" disabled />
+  <DropdownItem text="Dropdown active" active />
 
   <div class="dropdown-divider"></div>
 
   {
     peopleItems.map((person) => (
-      <button type="button" class="dropdown-item">
+      <DropdownItem>
         <Avatar person={person} size="xs" /> {person.full_name}
-      </button>
+      </DropdownItem>
     ))
   }
 
   <div class="dropdown-divider"></div>
 
-  <button type="button" class="dropdown-item"><Icon name="logout" class="dropdown-item-icon" /> Logout</button>
-</div>
+  <DropdownItem icon="logout" text="Logout" />
+</DropdownMenu>

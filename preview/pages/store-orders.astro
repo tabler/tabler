@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -112,11 +114,12 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
             <td>
               <div class="dropdown">
                 <Button icon="dots-vertical" iconOnly text={`Actions for order ${order.id}`} dropdown class="btn-action" data-bs-popper-config='{"strategy":"fixed"}' />
-                <div class="dropdown-menu dropdown-menu-end">
-                  <a class="dropdown-item" href="./store-order.html"> View order </a>
-                  <a class="dropdown-item" href="#"> Print invoice </a>
-                  <a class="dropdown-item text-danger" href="#"> Cancel order </a>
-                </div>
+                <DropdownMenu align="end">
+                  <DropdownItem text="View order" href="./store-order.html" />
+                  <DropdownItem text="Print invoice" />
+                  <div class="dropdown-divider"></div>
+                  <DropdownItem text="Cancel order" color="danger" />
+                </DropdownMenu>
               </div>
             </td>
           </tr>)}
