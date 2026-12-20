@@ -177,23 +177,15 @@ export const themeSections: ThemeSection[] = [
 ]
 
 /**
- * A web font that only the navbar's theme styles use. The value goes into
- * `data-bs-theme-font` like any other font; `demo.scss` maps it to the family
- * and the layout loads the files from Google Fonts.
+ * Web fonts that only the navbar's theme styles use. The value goes into
+ * `data-bs-theme-font` like any other font; preview/scss/_fonts.scss declares
+ * the family and maps the value to it. The files are in shared/static/fonts.
  */
-export interface ThemeStyleFont extends ThemeOption {
-  /** the `family` parameter of the Google Fonts stylesheet */
-  google: string
-}
-
-export const themeStyleFonts: ThemeStyleFont[] = [
-  { value: 'open-sans', label: 'Open Sans', google: 'Open+Sans:wght@300..800' },
-  { value: 'stix-two-text', label: 'STIX Two Text', google: 'STIX+Two+Text:wght@400..700' },
-  { value: 'shantell-sans', label: 'Shantell Sans', google: 'Shantell+Sans:wght@300..800' },
+export const themeStyleFonts: ThemeOption[] = [
+  { value: 'open-sans', label: 'Open Sans' },
+  { value: 'stix-two-text', label: 'STIX Two Text' },
+  { value: 'shantell-sans', label: 'Shantell Sans' },
 ]
-
-/** One Google Fonts stylesheet for every style font; a browser downloads a file only when a style uses it. */
-export const themeStyleFontsUrl = `https://fonts.googleapis.com/css2?${themeStyleFonts.map((font) => `family=${font.google}`).join('&')}&display=swap`
 
 /**
  * Ready-made looks for the navbar's theme picker: each one sets the accent

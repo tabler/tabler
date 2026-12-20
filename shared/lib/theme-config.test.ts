@@ -1,5 +1,7 @@
+import { readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { themeDefaults, themeSections, themeSettings, themePresets, themeStyles, themeStyleFonts, themeStyleFontsUrl, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey, type ThemePreset } from './theme-config'
+import { themeDefaults, themeSections, themeSettings, themePresets, themeStyles, themeStyleFonts, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey, type ThemePreset } from './theme-config'
 
 describe('themeSettings', () => {
   it('covers every key the switcher knows, exactly once', () => {
@@ -118,7 +120,12 @@ describe('themeStyles', () => {
     }
   })
 
-  it('asks Google Fonts for every style font in one stylesheet', () => {
-    expect(themeStyleFontsUrl).toBe('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&family=STIX+Two+Text:wght@400..700&family=Shantell+Sans:wght@300..800&display=swap')
+  it('has the files of every style font, with the license', () => {
+    for (const font of themeStyleFonts) {
+      const dir = fileURLToPath(new URL(`../static/fonts/${font.value}/`, import.meta.url))
+      const files = readdirSync(dir).sort()
+
+      expect(files, font.value).toEqual(['LICENSE.txt', ...['latin-ext-wght-italic', 'latin-ext-wght-normal', 'latin-wght-italic', 'latin-wght-normal'].map((file) => `${font.value}-${file}.woff2`)])
+    }
   })
 })

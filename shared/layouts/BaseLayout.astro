@@ -6,7 +6,7 @@ import PageScripts from '@shared/components/PageScripts.astro'
 import Analytics from '@shared/components/Analytics.astro'
 import PromoBanner from '@shared/components/PromoBanner.astro'
 import { resolvePageLibs } from '@shared/lib/page-libs'
-import { themeDefaults, themePresets, themeStyles, themeStyleFontsUrl, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
+import { themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
 
 interface Props {
   title?: string | undefined
@@ -91,10 +91,6 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
     <!-- BEGIN DEMO STYLES -->
     <link href={`${base}/preview/css/demo${min}.css`} rel="stylesheet" />
-    {/* Fonts of the navbar's theme styles. The stylesheet only declares them: a file is fetched when a style uses it. */}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={themeStyleFontsUrl} rel="stylesheet" />
     <!-- END DEMO STYLES -->
 
     <Analytics />
