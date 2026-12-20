@@ -555,4 +555,74 @@ describe('NumberInput', () => {
       expect(input().value).toBe('2')
     })
   })
+
+  describe('form reset', () => {
+    it('should refresh the buttons, the ARIA value and the last value', async () => {
+      fixtureEl.innerHTML = `<form>${markup()}</form>`
+      const instance = new NumberInput(numberInput())
+      instance.setValue(5)
+      expect(incrementButton().disabled).toBe(true)
+
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      expect(input().value).toBe('1')
+      expect(incrementButton().disabled).toBe(false)
+      expect(input().getAttribute('aria-valuenow')).toBe('1')
+
+      change('abc')
+      expect(input().value).toBe('1')
+    })
+  })
+
+  describe('decimals without a fractional step', () => {
+    it('should not round with step="any"', () => {
+      fixtureEl.innerHTML = markup('value="1.5" step="any"')
+      const instance = new NumberInput(numberInput())
+      expect(input().value).toBe('1.5')
+      expect(input().getAttribute('inputmode')).toBe('decimal')
+
+      change('1.1')
+      instance.decrement()
+      expect(input().value).toBe('0.1')
+
+      change('0.0000001')
+      expect(input().value).toBe('0.0000001')
+    })
+
+    it('should let the step option win over step="any"', () => {
+      fixtureEl.innerHTML = markup('value="1.26" step="any"')
+      new NumberInput(numberInput(), { step: 0.5 })
+      expect(input().value).toBe('1.3')
+    })
+
+    it('should never round past a fractional bound', () => {
+      fixtureEl.innerHTML = markup('value="1" max="2.5"')
+      const instance = new NumberInput(numberInput())
+      change('9')
+      expect(input().value).toBe('2.5')
+      expect(incrementButton().disabled).toBe(true)
+      expect(input().getAttribute('aria-valuemax')).toBe('2.5')
+
+      fixtureEl.innerHTML = markup('value="1" max="1.7"')
+      new NumberInput(numberInput())
+      change('1.6')
+      expect(input().value).toBe('1.7')
+      expect(instance.getValue()).toBe(2.5)
+    })
+
+    it('should count the steps from a fractional min', () => {
+      fixtureEl.innerHTML = markup('value="0.5" min="0.5"')
+      const instance = new NumberInput(numberInput())
+      instance.increment()
+      expect(input().value).toBe('1.5')
+    })
+
+    it('should keep the precision of a step written with an exponent', () => {
+      fixtureEl.innerHTML = markup('value="0.000001" step="0.0000001"')
+      const instance = new NumberInput(numberInput())
+      instance.increment()
+      expect(input().value).toBe('0.0000011')
+    })
+  })
 })

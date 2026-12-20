@@ -1265,4 +1265,35 @@ describe('InputMask', () => {
       expect(second).toBe(first)
     })
   })
+
+  describe('form reset', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+
+    it('should clear the unmasked value', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-mask="(00) 0000"></form>'
+      const instance = new InputMask(input())
+      type(input(), '123456')
+      expect(instance.isComplete).toBe(true)
+
+      await reset()
+
+      expect(input().value).toBe('')
+      expect(instance.unmaskedValue).toBe('')
+      expect(instance.isComplete).toBe(false)
+    })
+
+    it('should mask the initial value again', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-mask="00/00/0000" value="31122026"></form>'
+      const instance = new InputMask(input())
+      type(input(), '01012020')
+
+      await reset()
+
+      expect(input().value).toBe('31/12/2026')
+      expect(instance.unmaskedValue).toBe('31122026')
+    })
+  })
 })
