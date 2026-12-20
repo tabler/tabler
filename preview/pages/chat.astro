@@ -11,6 +11,8 @@ import Input from '@ui/form/Input.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import InputGroupText from '@ui/InputGroupText.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
+import Nav from '@ui/Nav.astro'
+import NavLink from '@ui/NavLink.astro'
 import Chat from '@components/demo/Chat.astro'
 import chats from '@data/chats.json'
 
@@ -31,10 +33,10 @@ const messages = chats as Message[]
           <InputIcon icon="search" prepend ariaLabel="Search" />
         </CardHeader>
         <CardBody padding="none" scrollable class="flex-fill">
-          <div class="nav flex-column nav-pills">
+          <Nav variant="pills" list={false} class="flex-column">
             {sidebarPeople.map((person, i) => {
               const index = i + 1
-              return <a href="#" class:list={['nav-link text-start mw-100 p-3', index === 1 && 'active']} aria-current={index === 1 ? 'page' : undefined}>
+              return <NavLink active={index === 1} class="text-start mw-100 p-3">
                 <div class="row align-items-center flex-fill">
                   <div class="col-auto">
                     <Avatar person={person} />
@@ -45,9 +47,9 @@ const messages = chats as Message[]
                   </div>
                   {index === 7 && <div class="col-auto">🌴</div>}
                 </div>
-              </a>
+              </NavLink>
             })}
-          </div>
+          </Nav>
         </CardBody>
       </div>
       <div class="col-12 col-lg-7 col-xl-9 d-flex flex-column">

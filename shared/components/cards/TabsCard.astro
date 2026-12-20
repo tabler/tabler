@@ -3,6 +3,10 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
 import DropdownMenuExample from '@shared/components/demo/DropdownMenuExample.astro'
 
 interface Props {
@@ -18,64 +22,46 @@ interface Props {
 }
 
 const { id, icons, reverse = false, justified, activity, disabled, dropdown, settings, animation } = Astro.props
-
-const navClass = `nav nav-tabs card-header-tabs${reverse ? ' flex-row-reverse' : ''}${justified ? ' nav-fill' : ''}`
-const paneClass = `tab-pane${animation ? ' fade' : ''}`
 ---
 
 <Card>
   <CardHeader>
-    <ul class={navClass} role="tablist">
-      <li class="nav-item" role="presentation">
-        <a href={`#tabs-home-${id}`} id={`tabs-home-${id}-tab`} class="nav-link active" data-bs-toggle="tab" data-bs-target={`#tabs-home-${id}`} role="tab" aria-controls={`tabs-home-${id}`} aria-selected="true">{icons && <Icon name="home" class="me-2" />}Home</a>
-      </li>
-      <li class="nav-item" role="presentation">
-        <a href={`#tabs-profile-${id}`} id={`tabs-profile-${id}-tab`} class="nav-link" data-bs-toggle="tab" data-bs-target={`#tabs-profile-${id}`} role="tab" aria-controls={`tabs-profile-${id}`} aria-selected="false">{icons && <Icon name="user" class="me-2" />}Profile</a>
-      </li>
+    <Nav variant="tabs" tabs card fill={justified} class={reverse ? 'flex-row-reverse' : undefined}>
+      <NavItem tab={`tabs-home-${id}`} active>{icons && <Icon name="home" class="me-2" />}Home</NavItem>
+      <NavItem tab={`tabs-profile-${id}`}>{icons && <Icon name="user" class="me-2" />}Profile</NavItem>
 
-      {activity && <li class="nav-item" role="presentation">
-        <a href={`#tabs-activity-${id}`} id={`tabs-activity-${id}-tab`} class="nav-link" data-bs-toggle="tab" data-bs-target={`#tabs-activity-${id}`} role="tab" aria-controls={`tabs-activity-${id}`} aria-selected="false">
-          {icons && <Icon name="activity" class="me-2" />}
-          Activity
-        </a>
-      </li>}
+      {activity && <NavItem tab={`tabs-activity-${id}`}>
+        {icons && <Icon name="activity" class="me-2" />}
+        Activity
+      </NavItem>}
 
-      {disabled && <li class="nav-item" role="presentation">
-        <a href="#" class="nav-link disabled" data-bs-toggle="tab" role="tab" aria-selected="false" aria-disabled="true" tabindex="-1">
-          {icons && <Icon name="x" class="me-2" />}
-          Disabled
-        </a>
-      </li>}
+      {disabled && <NavItem tab disabled>
+        {icons && <Icon name="x" class="me-2" />}
+        Disabled
+      </NavItem>}
 
-      {dropdown && <li class="nav-item dropdown">
-        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"> Dropdown </a>
-        <DropdownMenuExample />
-      </li>}
-      {settings && <li class={`nav-item ${reverse ? 'me-auto' : 'ms-auto'}`} role="presentation">
-        <a href={`#tabs-settings-${id}`} id={`tabs-settings-${id}-tab`} class="nav-link" title="Settings" data-bs-toggle="tab" data-bs-target={`#tabs-settings-${id}`} role="tab" aria-controls={`tabs-settings-${id}`} aria-selected="false">
-          <Icon name="settings" />
-        </a>
-      </li>}
-    </ul>
+      {dropdown && <NavItem text="Dropdown"><DropdownMenuExample slot="menu" /></NavItem>}
+      {settings && <NavItem tab={`tabs-settings-${id}`} title="Settings" class={reverse ? 'me-auto' : 'ms-auto'}><Icon name="settings" /></NavItem>}
+    </Nav>
   </CardHeader>
   <CardBody>
-    <div class="tab-content">
-      <div class={`${paneClass} active show`} id={`tabs-home-${id}`} role="tabpanel" aria-labelledby={`tabs-home-${id}-tab`}>
+    <TabContent>
+      <TabPane id={`tabs-home-${id}`} active fade={animation}>
         <h2>Home tab</h2>
         <div>Cursus turpis vestibulum, dui in pharetra vulputate id sed non turpis ultricies fringilla at sed facilisis lacus pellentesque purus nibh</div>
-      </div>
-      <div class={paneClass} id={`tabs-profile-${id}`} role="tabpanel" aria-labelledby={`tabs-profile-${id}-tab`}>
+      </TabPane>
+      <TabPane id={`tabs-profile-${id}`} fade={animation}>
         <h2>Profile tab</h2>
         <div>Fringilla egestas nunc quis tellus diam rhoncus ultricies tristique enim at diam, sem nunc amet, pellentesque id egestas velit sed</div>
-      </div>
-      {settings && <div class={paneClass} id={`tabs-settings-${id}`} role="tabpanel" aria-labelledby={`tabs-settings-${id}-tab`}>
+      </TabPane>
+      {settings && <TabPane id={`tabs-settings-${id}`} fade={animation}>
         <h2>Settings tab</h2>
         <div>Donec ac vitae diam amet vel leo egestas consequat rhoncus in luctus amet, facilisi sit mauris accumsan nibh habitant senectus</div>
-      </div>}
-      {activity && <div class={paneClass} id={`tabs-activity-${id}`} role="tabpanel" aria-labelledby={`tabs-activity-${id}-tab`}>
+      </TabPane>}
+      {activity && <TabPane id={`tabs-activity-${id}`} fade={animation}>
         <h2>Activity tab</h2>
         <div>Donec ac vitae diam amet vel leo egestas consequat rhoncus in luctus amet, facilisi sit mauris accumsan nibh habitant senectus</div>
-      </div>}
-    </div>
+      </TabPane>}
+    </TabContent>
   </CardBody>
 </Card>

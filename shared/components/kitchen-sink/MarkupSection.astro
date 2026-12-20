@@ -16,6 +16,10 @@ import Input from '@ui/form/Input.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses } from '@shared/lib/store'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
 ---
 
 <Section id="markup" title="Classes without a component" description="These parts exist in the CSS, but no reusable component wraps them, so every page writes them by hand.">
@@ -44,15 +48,15 @@ import Section from './Section.astro'
     </div>
   </Cell>
   <Cell title="Tabs">
-    <ul class="nav nav-tabs mb-3" role="tablist">
-      <li class="nav-item" role="presentation"><button type="button" class="nav-link active" id="ks-tab-details" data-bs-toggle="tab" data-bs-target="#ks-pane-details" role="tab" aria-controls="ks-pane-details" aria-selected="true">Details</button></li>
-      <li class="nav-item" role="presentation"><button type="button" class="nav-link" id="ks-tab-activity" data-bs-toggle="tab" data-bs-target="#ks-pane-activity" role="tab" aria-controls="ks-pane-activity" aria-selected="false">Activity</button></li>
-      <li class="nav-item" role="presentation"><button type="button" class="nav-link disabled" role="tab" aria-selected="false" disabled>Refunds</button></li>
-    </ul>
-    <div class="tab-content">
-      <div class="tab-pane active show" id="ks-pane-details" role="tabpanel" aria-labelledby="ks-tab-details">Paid on June 2, waiting for the courier.</div>
-      <div class="tab-pane" id="ks-pane-activity" role="tabpanel" aria-labelledby="ks-tab-activity">The warehouse packed the parcel at 1:40 PM.</div>
-    </div>
+    <Nav variant="tabs" tabs class="mb-3">
+      <NavItem tab="ks-pane-details" text="Details" active />
+      <NavItem tab="ks-pane-activity" text="Activity" />
+      <NavItem tab text="Refunds" disabled />
+    </Nav>
+    <TabContent>
+      <TabPane id="ks-pane-details" active>Paid on June 2, waiting for the courier.</TabPane>
+      <TabPane id="ks-pane-activity">The warehouse packed the parcel at 1:40 PM.</TabPane>
+    </TabContent>
   </Cell>
   <Cell title="Accordion">
     <Accordion id="ks" count={3} />

@@ -19,7 +19,7 @@ interface Props {
   [key: string]: unknown
 }
 
-const { align, arrow, card, width, show, class: className, ...rest } = Astro.props
+const { align, arrow, card, width, show, class: className, slot: _slot, ...rest } = Astro.props
 ---
 
 <div class:list={['dropdown-menu', align === 'end' && 'dropdown-menu-end', arrow && 'dropdown-menu-arrow', card && 'dropdown-menu-card', show && 'show', className]} style={width && `width: ${width}`} {...rest}>

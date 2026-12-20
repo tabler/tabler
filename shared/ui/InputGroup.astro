@@ -1,6 +1,7 @@
 ---
 // A field joined with a text, an icon or a button (.input-group). The props cover one field with a text on either side.
-// For anything else put the parts inside: InputGroupText, Input, NativeSelect, Button, DropdownMenu.
+// For anything else put the parts inside: InputGroupText, Input, NativeSelect, Button, DropdownMenu. The props of the
+// field (type, value, disabled, invalid, …) then go on the Input, and the group takes only id, class and attributes.
 import Icon from './Icon.astro'
 import InputGroupText from './InputGroupText.astro'
 import Input from './form/Input.astro'
@@ -31,7 +32,7 @@ const { type, placeholder, value, flat, class: className, inputClass, id, prepen
 const hasContent = Astro.slots.has('default')
 ---
 
-<div class:list={['input-group', flat && 'input-group-flat', className]} {...(hasContent ? rest : {})}>
+<div class:list={['input-group', flat && 'input-group-flat', className]} {...(hasContent ? { id, ...rest } : {})}>
   {hasContent ? (
     <slot />
   ) : (

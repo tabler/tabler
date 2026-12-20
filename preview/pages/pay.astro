@@ -9,6 +9,10 @@ import Icon from '@ui/Icon.astro'
 import Input from '@ui/form/Input.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import InputGroupText from '@ui/InputGroupText.astro'
+import Nav from '@ui/Nav.astro'
+import NavLink from '@ui/NavLink.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
 ---
 
 <PayLayout title="Pay" cssPlugins={['payments']}>
@@ -31,19 +35,19 @@ import InputGroupText from '@ui/InputGroupText.astro'
           </div>
         </div>
 
-        <nav class="nav nav-segmented w-100 mb-4" role="tablist">
-          <button data-bs-target="#tab-card" class="nav-link active" data-bs-toggle="tab" role="tab" aria-controls="tab-card" aria-selected="true">
+        <Nav variant="segmented" tabs class="w-100 mb-4">
+          <NavLink tab="tab-card" active>
             <Icon name="credit-card" />
             <span>Pay With Card</span>
-          </button>
-          <button data-bs-target="#tab-paypal" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="tab-paypal" aria-selected="false">
+          </NavLink>
+          <NavLink tab="tab-paypal">
             <Icon name="brand-paypal" />
             <span>Pay With PayPal</span>
-          </button>
-        </nav>
+          </NavLink>
+        </Nav>
 
-        <div class="tab-content">
-          <div class="tab-pane active show" id="tab-card" role="tabpanel">
+        <TabContent>
+          <TabPane id="tab-card" active>
             <form>
               <div class="space-y">
                 <FormGroup label="Card Number" for="card-number" class="">
@@ -78,13 +82,13 @@ import InputGroupText from '@ui/InputGroupText.astro'
                 </div>
               </div>
             </form>
-          </div>
+          </TabPane>
 
-          <div class="tab-pane" id="tab-paypal" role="tabpanel">
+          <TabPane id="tab-paypal">
             <Button icon="brand-paypal" text="Pay with PayPal - $253" color="primary" block />
             <div class="text-secondary text-center small mt-3">You'll be charged $253, including $48 for VAT in Poland</div>
-          </div>
-        </div>
+          </TabPane>
+        </TabContent>
       </div>
     </div>
   </div>

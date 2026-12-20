@@ -15,6 +15,8 @@ import Pagination from '@ui/Pagination.astro'
 import Payment from '@ui/Payment.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses, paymentProviderName, paymentStatuses, type OrderStatus } from '@shared/lib/store'
 
 // The demo shows the first page of a longer list.
@@ -33,14 +35,12 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
 
   <Card data-bs-toggle="select-all">
     <CardHeader>
-      <ul class="nav nav-tabs card-header-tabs" aria-label="Order status">
-        {tabs.map((tab, index) => <li class="nav-item">
-          <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
-            {tab.title}
-            <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
-          </a>
-        </li>)}
-      </ul>
+      <Nav variant="tabs" card aria-label="Order status">
+        {tabs.map((tab, index) => <NavItem active={index === 0} aria-current={index === 0 ? 'true' : undefined}>
+          {tab.title}
+          <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+        </NavItem>)}
+      </Nav>
     </CardHeader>
     <CardBody toolbar>
       <div class="on-unchecked flex-wrap">
