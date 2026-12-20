@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
@@ -145,11 +147,12 @@ const [usageTop, ...usageRest] = usage
           <CardActions>
             <div class="dropdown">
               <Button icon="dots-vertical" iconOnly text="Actions" dropdown class="btn-action dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
-              <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item" href="#">Edit user</a>
-                <a class="dropdown-item" href="#">Change permissions</a>
-                <a class="dropdown-item text-danger" href="#">Delete user</a>
-              </div>
+              <DropdownMenu align="end">
+                <DropdownItem text="Edit user" />
+                <DropdownItem text="Change permissions" />
+                <div class="dropdown-divider"></div>
+                <DropdownItem text="Delete user" color="danger" />
+              </DropdownMenu>
             </div>
           </CardActions>
         </CardHeader>
@@ -184,10 +187,10 @@ const [usageTop, ...usageRest] = usage
           <CardActions class="btn-actions" fullscreen>
             <div class="dropdown">
               <Button icon="dots-vertical" iconOnly text="More actions" dropdown class="btn-action dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
-              <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item" href="#">Export as CSV</a>
-                <a class="dropdown-item" href="#">Export as PNG</a>
-              </div>
+              <DropdownMenu align="end">
+                <DropdownItem text="Export as CSV" />
+                <DropdownItem text="Export as PNG" />
+              </DropdownMenu>
             </div>
           </CardActions>
         </CardHeader>

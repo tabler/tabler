@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -97,11 +99,12 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
             <td>
               <div class="dropdown">
                 <Button icon="dots-vertical" iconOnly text={`Actions for ${person.full_name}`} dropdown class="btn-action" data-bs-popper-config='{"strategy":"fixed"}' />
-                <div class="dropdown-menu dropdown-menu-end">
-                  <a class="dropdown-item" href="./store-orders.html"> View orders </a>
-                  <a class="dropdown-item" href={`mailto:${person.email}`}> Send email </a>
-                  <a class="dropdown-item text-danger" href="#"> Delete </a>
-                </div>
+                <DropdownMenu align="end">
+                  <DropdownItem text="View orders" href="./store-orders.html" />
+                  <DropdownItem text="Send email" href={`mailto:${person.email}`} />
+                  <div class="dropdown-divider"></div>
+                  <DropdownItem text="Delete" color="danger" />
+                </DropdownMenu>
               </div>
             </td>
           </tr>)}

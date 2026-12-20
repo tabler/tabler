@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -89,19 +91,19 @@ const navbarLinks = [
               <li class="nav-item"><a class="nav-link" href="#">Services</a></li>
               <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">Products</a>
-                <div class="dropdown-menu">
-                  <a class="dropdown-item" href="#">Laptops</a>
-                  <a class="dropdown-item" href="#">Phones</a>
-                  <a class="dropdown-item" href="#">Tablets</a>
-                </div>
+                <DropdownMenu>
+                  <DropdownItem text="Laptops" href="#" />
+                  <DropdownItem text="Phones" href="#" />
+                  <DropdownItem text="Tablets" href="#" />
+                </DropdownMenu>
               </li>
               <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">Company</a>
-                <div class="dropdown-menu">
-                  <a class="dropdown-item" href="#">About</a>
-                  <a class="dropdown-item" href="#">Careers</a>
-                  <a class="dropdown-item" href="#">Press</a>
-                </div>
+                <DropdownMenu>
+                  <DropdownItem text="About" href="#" />
+                  <DropdownItem text="Careers" href="#" />
+                  <DropdownItem text="Press" href="#" />
+                </DropdownMenu>
               </li>
               <li class="nav-item"><a class="nav-link" href="#">Help</a></li>
             </ul>
@@ -151,11 +153,11 @@ const navbarLinks = [
                       </span>
                       <span class="nav-link-title">Help</span>
                     </a>
-                    <div class="dropdown-menu">
-                      <a class="dropdown-item" href="#">Documentation</a>
-                      <a class="dropdown-item" href="#">Changelog</a>
-                      <a class="dropdown-item" href="#">Support</a>
-                    </div>
+                    <DropdownMenu>
+                      <DropdownItem text="Documentation" href="#" />
+                      <DropdownItem text="Changelog" href="#" />
+                      <DropdownItem text="Support" href="#" />
+                    </DropdownMenu>
                   </li>
                 </ul>
               </nav>

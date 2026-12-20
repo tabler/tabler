@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -13,7 +15,6 @@ import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
-import Icon from '@ui/Icon.astro'
 import Payment from '@ui/Payment.astro'
 import Progress from '@ui/Progress.astro'
 import NumberInput from '@ui/NumberInput.astro'
@@ -156,20 +157,12 @@ const invoiceStatus = {
                     </label>
                     <div class="dropdown">
                       <Button icon="dots-vertical" iconOnly text={`Actions for ${method.title}`} size="sm" dropdown class="btn-action" aria-expanded="false" />
-                      <div class="dropdown-menu dropdown-menu-end">
-                        {!method.isDefault && <button type="button" class="dropdown-item">
-                          <Icon name="star" class="dropdown-item-icon" />
-                          Set as default
-                        </button>}
-                        <button type="button" class="dropdown-item">
-                          <Icon name="pencil" class="dropdown-item-icon" />
-                          Edit
-                        </button>
-                        <button type="button" class="dropdown-item text-danger">
-                          <Icon name="trash" class="dropdown-item-icon" />
-                          Remove
-                        </button>
-                      </div>
+                      <DropdownMenu align="end">
+                        {!method.isDefault && <DropdownItem icon="star" text="Set as default" />}
+                        <DropdownItem icon="pencil" text="Edit" />
+                        <div class="dropdown-divider"></div>
+                        <DropdownItem icon="trash" text="Remove" color="danger" />
+                      </DropdownMenu>
                     </div>
                   </div>
                 </div>)}

@@ -1,5 +1,7 @@
 ---
 // Parts of the framework that have classes but no component in shared/ui, written as plain markup.
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import CaptureModal from '@shared/components/CaptureModal.astro'
 import Accordion from '@shared/components/demo/Accordion.astro'
 import Modal from '@shared/components/modals/Modal.astro'
@@ -55,12 +57,12 @@ import Section from './Section.astro'
     <ButtonList>
       <div class="dropdown">
         <Button text="Order actions" dropdown class="dropdown-toggle" aria-expanded="false" />
-        <div class="dropdown-menu">
-          <button type="button" class="dropdown-item">Print label</button>
-          <button type="button" class="dropdown-item disabled" disabled>Refund</button>
+        <DropdownMenu>
+          <DropdownItem text="Print label" />
+          <DropdownItem text="Refund" disabled />
           <div class="dropdown-divider"></div>
-          <button type="button" class="dropdown-item text-danger">Cancel order</button>
-        </div>
+          <DropdownItem text="Cancel order" color="danger" />
+        </DropdownMenu>
       </div>
       <Button text="Rename project" modalId="ks-rename" />
     </ButtonList>

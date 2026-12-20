@@ -1,0 +1,27 @@
+---
+// The menu of a dropdown (core/scss/ui/_dropdowns.scss). It follows its toggle inside a `.dropdown`:
+// <Button dropdown … class="dropdown-toggle" />. Also the menu of a combobox written as markup.
+// Headers, dividers and columns have no variants, so they stay plain elements: `.dropdown-header`,
+// `.dropdown-divider`, `.dropdown-menu-columns`.
+interface Props {
+  /** dropdown-menu-end: lines the menu up with the end edge of its toggle */
+  align?: 'end' | undefined
+  /** dropdown-menu-arrow */
+  arrow?: boolean | undefined
+  /** dropdown-menu-card: the menu holds one Card instead of items */
+  card?: boolean | undefined
+  /** a fixed CSS width: "24rem"; without it the menu is as wide as its items */
+  width?: string | undefined
+  /** open when the page loads */
+  show?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (data-bs-theme, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { align, arrow, card, width, show, class: className, ...rest } = Astro.props
+---
+
+<div class:list={['dropdown-menu', align === 'end' && 'dropdown-menu-end', arrow && 'dropdown-menu-arrow', card && 'dropdown-menu-card', show && 'show', className]} style={width && `width: ${width}`} {...rest}>
+  <slot />
+</div>

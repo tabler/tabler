@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import Button from '@ui/Button.astro'
 import ButtonGroup from '@ui/ButtonGroup.astro'
 import Icon from '@ui/Icon.astro'
@@ -260,14 +262,14 @@ import { paymentProviderName } from '@shared/lib/store'
       <Button element="label" for="btn-radio-dropdown-2" text="Option 2" />
       <ButtonGroup>
         <Button text="Other" dropdown class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
-        <div class="dropdown-menu">
-          <a class="dropdown-item" href="#"> Action </a>
-          <a class="dropdown-item" href="#"> Another action </a>
+        <DropdownMenu>
+          <DropdownItem text="Action" />
+          <DropdownItem text="Another action" />
           <div class="dropdown-divider"></div>
-          <a class="dropdown-item" href="#"> Option 4 </a>
-          <a class="dropdown-item" href="#"> Option 5 </a>
-          <a class="dropdown-item" href="#"> Option 6 </a>
-        </div>
+          <DropdownItem text="Option 4" />
+          <DropdownItem text="Option 5" />
+          <DropdownItem text="Option 6" />
+        </DropdownMenu>
       </ButtonGroup>
     </ButtonGroup>
   </fieldset>
@@ -308,14 +310,14 @@ import { paymentProviderName } from '@shared/lib/store'
           <Button element="label" for="btn-radio-vertical-dropdown-4" text="Button 4" />
           <ButtonGroup>
             <Button text="Other" dropdown class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
-            <div class="dropdown-menu">
-              <a class="dropdown-item" href="#"> Action </a>
-              <a class="dropdown-item" href="#"> Another action </a>
+            <DropdownMenu>
+              <DropdownItem text="Action" />
+              <DropdownItem text="Another action" />
               <div class="dropdown-divider"></div>
-              <a class="dropdown-item" href="#"> Option 4 </a>
-              <a class="dropdown-item" href="#"> Option 5 </a>
-              <a class="dropdown-item" href="#"> Option 6 </a>
-            </div>
+              <DropdownItem text="Option 4" />
+              <DropdownItem text="Option 5" />
+              <DropdownItem text="Option 6" />
+            </DropdownMenu>
           </ButtonGroup>
         </ButtonGroup>
       </fieldset>

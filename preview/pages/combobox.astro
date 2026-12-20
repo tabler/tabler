@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import { assetRoot } from '@shared/lib/assets'
 import { people } from '@shared/lib/people'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -131,29 +133,11 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
             <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-name="role" data-bs-placeholder="Choose a role…" aria-labelledby="combobox-markup-label">
               <span class="combobox-value"></span>
             </button>
-            <div class="dropdown-menu">
-              <button class="dropdown-item" type="button" data-bs-value="admin">
-                <span class="dropdown-item-content">
-                  <span>Admin</span>
-                  <small class="dropdown-item-description">Full access to all resources</small>
-                </span>
-                <Fragment set:html={checkIcon} />
-              </button>
-              <button class="dropdown-item" type="button" data-bs-value="editor">
-                <span class="dropdown-item-content">
-                  <span>Editor</span>
-                  <small class="dropdown-item-description">Can edit and publish content</small>
-                </span>
-                <Fragment set:html={checkIcon} />
-              </button>
-              <button class="dropdown-item" type="button" data-bs-value="viewer">
-                <span class="dropdown-item-content">
-                  <span>Viewer</span>
-                  <small class="dropdown-item-description">Read-only access</small>
-                </span>
-                <Fragment set:html={checkIcon} />
-              </button>
-            </div>
+            <DropdownMenu>
+              <DropdownItem text="Admin" description="Full access to all resources" data-bs-value="admin"><Fragment set:html={checkIcon} /></DropdownItem>
+              <DropdownItem text="Editor" description="Can edit and publish content" data-bs-value="editor"><Fragment set:html={checkIcon} /></DropdownItem>
+              <DropdownItem text="Viewer" description="Read-only access" data-bs-value="viewer"><Fragment set:html={checkIcon} /></DropdownItem>
+            </DropdownMenu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -168,12 +152,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
             <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-multiple="true" data-bs-name="skills" data-bs-placeholder="Select skills…" aria-labelledby="combobox-list-label">
               <span class="combobox-value"></span>
             </button>
-            <div class="dropdown-menu">
-              {['HTML', 'CSS', 'JavaScript', 'Python', 'Ruby', 'Go', 'PHP', 'Java'].map((skill, index) => <button class={`dropdown-item${index < 4 ? ' selected' : ''}`} type="button" data-bs-value={skill.toLowerCase()} aria-selected={index < 4 ? 'true' : undefined}>
+            <DropdownMenu>
+              {['HTML', 'CSS', 'JavaScript', 'Python', 'Ruby', 'Go', 'PHP', 'Java'].map((skill, index) => <DropdownItem selected={index < 4} data-bs-value={skill.toLowerCase()}>
                 {skill}
                 <Fragment set:html={checkIcon} />
-              </button>)}
-            </div>
+              </DropdownItem>)}
+            </DropdownMenu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -275,18 +259,11 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
             <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-name="person" data-bs-placeholder="Select a person…" aria-labelledby="combobox-details-label">
               <span class="combobox-value"></span>
             </button>
-            <div class="dropdown-menu">
-              {team.slice(0, 5).map((person) => <button class="dropdown-item" type="button" data-bs-value={String(person.id)}>
-                <span class="dropdown-item-indicator">
-                  <Avatar person={person} size="xs" />
-                </span>
-                <span class="dropdown-item-content">
-                  <span>{person.full_name}</span>
-                  <small class="dropdown-item-description">{person.email}</small>
-                </span>
-                <Fragment set:html={checkIcon} />
-              </button>)}
-            </div>
+            <DropdownMenu>
+              {team.slice(0, 5).map((person) => <DropdownItem text={person.full_name} description={person.email} data-bs-value={String(person.id)}
+                ><span class="dropdown-item-indicator" slot="start"><Avatar person={person} size="xs" /></span><Fragment set:html={checkIcon}
+              /></DropdownItem>)}
+            </DropdownMenu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -301,12 +278,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
             <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-name="action" data-bs-placeholder="Choose an action…" aria-labelledby="combobox-shortcuts-label">
               <span class="combobox-value"></span>
             </button>
-            <div class="dropdown-menu">
-              {shortcuts.map(([value, label, keys]) => <button class="dropdown-item" type="button" data-bs-value={value}>
+            <DropdownMenu>
+              {shortcuts.map(([value, label, keys]) => <DropdownItem data-bs-value={value}>
                 <span class="dropdown-item-label">{label}</span>
                 <kbd class="ms-auto">{keys}</kbd>
-              </button>)}
-            </div>
+              </DropdownItem>)}
+            </DropdownMenu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -321,14 +298,14 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
             <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Set status…" aria-labelledby="combobox-status-label">
               <span class="combobox-value"></span>
             </button>
-            <div class="dropdown-menu">
-              {statuses.map(([value, label, color]) => <button class="dropdown-item" type="button" data-bs-value={value}>
+            <DropdownMenu>
+              {statuses.map(([value, label, color]) => <DropdownItem data-bs-value={value}>
                 <span class="dropdown-item-indicator">
                   <Badge color={color} />
                 </span>
                 <span class="dropdown-item-label">{label}</span>
-              </button>)}
-            </div>
+              </DropdownItem>)}
+            </DropdownMenu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -343,12 +320,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
             <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Priority…" aria-labelledby="combobox-badges-label">
               <span class="combobox-value"></span>
             </button>
-            <div class="dropdown-menu">
-              {priorities.map(([value, label, color, count]) => <button class="dropdown-item" type="button" data-bs-value={value}>
+            <DropdownMenu>
+              {priorities.map(([value, label, color, count]) => <DropdownItem data-bs-value={value}>
                 <span class="dropdown-item-label">{label}</span>
                 <Badge text={String(count)} color={color} light class="ms-auto" />
-              </button>)}
-            </div>
+              </DropdownItem>)}
+            </DropdownMenu>
           </FormGroup>
         </CardBody>
       </Card>

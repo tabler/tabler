@@ -1,6 +1,8 @@
 ---
 // Static inputs, plain selects, a TomSelect "states" multi-select, input groups
 // with dropdowns, icon/loader/separated inputs, and a help-icon input.
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import FormGroup from '@ui/FormGroup.astro'
@@ -67,10 +69,10 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
   </div>
   <div class="input-group">
     <Button text="Action" dropdown class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
-    <div class="dropdown-menu">
-      <a class="dropdown-item" href="#"> Action </a>
-      <a class="dropdown-item" href="#"> Another action </a>
-    </div>
+    <DropdownMenu>
+      <DropdownItem text="Action" />
+      <DropdownItem text="Another action" />
+    </DropdownMenu>
     <input type="text" class="form-control" aria-label="Text input with dropdown button" />
   </div>
 </FormGroup>
@@ -79,10 +81,10 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
     <input type="text" class="form-control" id="fe1-input-group-buttons" />
     <Button text="Action" />
     <Button dropdown class="dropdown-toggle dropdown-toggle-split" aria-label="Toggle dropdown" />
-    <div class="dropdown-menu dropdown-menu-end">
-      <a class="dropdown-item" href="#"> Action </a>
-      <a class="dropdown-item" href="#"> Another action </a>
-    </div>
+    <DropdownMenu align="end">
+      <DropdownItem text="Action" />
+      <DropdownItem text="Another action" />
+    </DropdownMenu>
   </div>
 </FormGroup>
 
