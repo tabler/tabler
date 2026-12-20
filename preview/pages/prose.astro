@@ -6,6 +6,7 @@ import CardBody from '@ui/CardBody.astro'
 import Prose from '@ui/Prose.astro'
 import Avatar from '@ui/Avatar.astro'
 import DocsLink from '@ui/DocsLink.astro'
+import Steps from '@ui/Steps.astro'
 ---
 
 <DefaultLayout title="Prose" description="Wrap long-form content in .prose to style headings, paragraphs, lists, and tables without adding classes to every element.">
@@ -85,12 +86,7 @@ import DocsLink from '@ui/DocsLink.astro'
 
             <h4>A visual checklist</h4>
             <p>For a status readers can scan at a glance, drop in the steps component instead of a plain list:</p>
-            <ul class="steps steps-vertical steps-counter my-4">
-              <li class="step-item">Draft</li>
-              <li class="step-item">Review</li>
-              <li class="step-item active">Publish</li>
-              <li class="step-item">Announce</li>
-            </ul>
+            <Steps steps={['Draft', 'Review', 'Publish', 'Announce']} active={3} numbers vertical class="my-4" aria-label="Publishing progress" />
 
             <hr />
 
