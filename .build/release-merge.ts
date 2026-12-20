@@ -19,8 +19,8 @@ export const run = (command: string, args: string[], cwd = repoRoot): void => {
   execFileSync(command, args, { cwd, stdio: 'inherit' })
 }
 
-export const coreVersion = (): string => {
-  const { version } = JSON.parse(readFileSync(join(repoRoot, 'core', 'package.json'), 'utf8')) as { version: string }
+export const coreVersion = (root = repoRoot): string => {
+  const { version } = JSON.parse(readFileSync(join(root, 'core', 'package.json'), 'utf8')) as { version: string }
   return version
 }
 
@@ -63,21 +63,50 @@ export const commitSriHashes = (script: string, version: string): void => {
 // changelog gets the entry from the GitHub release), so the merge keeps the target's side.
 const versionFiles = /(^|\/)(package\.json|CHANGELOG\.md)$/
 
+// Files a script writes. Each branch lists its own bundles and skills in them, so neither side of
+// a conflict is right: the merge takes the target's side and `regenerate` writes them again.
+const generatedFiles = /^(shared\/data\/sri\.json$|skills\/|docs\/lib\/agent-skills\/.*\/tokens\.md$)/
+
+/**
+ * Writes the generated files again with the scripts of the merged branch, and adds them to the
+ * merge commit. Needed without a conflict too: a new version in core/package.json is quoted in
+ * files that only the target branch has.
+ */
+const regenerate = (script: string, worktree: string): void => {
+  run('pnpm', ['install', '--frozen-lockfile'], worktree)
+  // Only for the version that was just released, which is on the CDN. A branch with a version of
+  // its own keeps its hashes; the docs ignore them when they belong to another version.
+  if (coreVersion(worktree) === coreVersion()) {
+    run('pnpm', ['run', 'generate:sri'], worktree)
+  }
+  run('pnpm', ['run', 'generate:agent-skills'], worktree)
+
+  // `--all`, so a file the scripts create is added too. The worktree is a fresh checkout, and what
+  // the install writes is in .gitignore.
+  git(['add', '--all'], worktree)
+  const changed = git(['diff', '--cached', '--name-only'], worktree).split('\n').filter(Boolean)
+  if (changed.length === 0) return
+  git(['commit', '--amend', '--no-edit'], worktree)
+  console.log(`${script}: regenerated ${changed.join(', ')}`)
+}
+
 /**
  * Merges the local branch `source` into `origin/<target>` in a temporary worktree and pushes
- * the result to `target`. Conflicts in version files are resolved for the target; any other
- * conflict aborts the merge and throws before anything is pushed.
+ * the result to `target`. Conflicts in version files are resolved for the target, generated
+ * files are written again; any other conflict aborts the merge and throws before anything is
+ * pushed.
  */
 export const mergeAndPush = (script: string, source: string, target: string, message: string): void => {
   const worktree = mkdtempSync(join(tmpdir(), `tabler-${target.replace(/\//g, '-')}-`))
 
   try {
     git(['worktree', 'add', '--detach', worktree, `origin/${target}`])
+    const before = git(['rev-parse', 'HEAD'], worktree)
     try {
       git(['merge', '--no-edit', '-m', message, source], worktree)
     } catch {
       const conflicts = git(['diff', '--name-only', '--diff-filter=U'], worktree).split('\n').filter(Boolean)
-      const other = conflicts.filter((file) => !versionFiles.test(file))
+      const other = conflicts.filter((file) => !versionFiles.test(file) && !generatedFiles.test(file))
       if (other.length > 0) {
         git(['merge', '--abort'], worktree)
         throw new Error(`${script}: merging ${source} into ${target} has conflicts in ${other.join(', ')} - merge \`origin/${source}\` into \`${target}\` by hand, keep the version and the changelog of \`${target}\`, and push it`)
@@ -86,6 +115,16 @@ export const mergeAndPush = (script: string, source: string, target: string, mes
       git(['checkout', '--ours', '--', ...conflicts], worktree)
       git(['add', '--', ...conflicts], worktree)
       git(['commit', '--no-edit', '-m', message], worktree)
+    }
+
+    const after = git(['rev-parse', 'HEAD'], worktree)
+    if (after === before) {
+      console.log(`${script}: ${target} already has everything from ${source}`)
+      return
+    }
+    // After a fast-forward the branch is `source` itself, whose generated files are up to date.
+    if (after !== git(['rev-parse', source])) {
+      regenerate(script, worktree)
     }
     run('git', ['push', 'origin', `HEAD:${target}`], worktree)
   } finally {
