@@ -1,4 +1,5 @@
 ---
+import ListGroupItemActions from './ListGroupItemActions.astro'
 import type { HTMLTag } from 'astro/types'
 
 // List group item (.list-group-item). With a title, a description or a named
@@ -59,9 +60,9 @@ const titleClasses = ['list-group-item-title', titleHref && stretched && 'stretc
       {hasMeta && <div class="list-group-item-meta">
         <slot name="meta" />
       </div>}
-      {hasActions && <div class:list={['list-group-item-actions', showActions && 'show']}>
+      {hasActions && <ListGroupItemActions show={showActions}>
         <slot name="actions" />
-      </div>}
+      </ListGroupItemActions>}
     </>
   ) : (
     <slot />
