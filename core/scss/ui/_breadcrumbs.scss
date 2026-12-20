@@ -27,99 +27,101 @@ $breadcrumb-tokens: defaults(
 
 // stylelint-enable custom-property-no-missing-var-function
 
-.breadcrumb {
-  @include tokens($breadcrumb-tokens);
-  display: flex;
-  flex-wrap: wrap;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  background: transparent;
-  background-color: var(--breadcrumb-bg);
-  @include font-size(var(--breadcrumb-font-size));
-  @include border-radius(var(--breadcrumb-border-radius));
-
-  a {
-    color: var(--breadcrumb-link-color);
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  .dropdown-item {
-    color: var(--dropdown-link-color);
-
-    &:hover,
-    &:focus {
-      color: var(--dropdown-link-hover-color);
-      text-decoration: none;
-    }
-
-    &.active,
-    &:active {
-      color: var(--dropdown-link-active-color);
-    }
-
-    &.disabled,
-    &:disabled {
-      color: var(--dropdown-link-disabled-color);
-    }
-  }
-}
-
-.breadcrumb-muted {
-  --breadcrumb-link-color: var(--secondary);
-}
-
-.breadcrumb-item {
-  &.active {
-    font-weight: var(--breadcrumb-item-active-font-weight);
-    color: var(--breadcrumb-item-active-color);
+@layer components {
+  .breadcrumb {
+    @include tokens($breadcrumb-tokens);
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    background: transparent;
+    background-color: var(--breadcrumb-bg);
+    @include font-size(var(--breadcrumb-font-size));
+    @include border-radius(var(--breadcrumb-border-radius));
 
     a {
-      color: inherit;
-      pointer-events: none;
+      color: var(--breadcrumb-link-color);
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    .dropdown-item {
+      color: var(--dropdown-link-color);
+
+      &:hover,
+      &:focus {
+        color: var(--dropdown-link-hover-color);
+        text-decoration: none;
+      }
+
+      &.active,
+      &:active {
+        color: var(--dropdown-link-active-color);
+      }
+
+      &.disabled,
+      &:disabled {
+        color: var(--dropdown-link-disabled-color);
+      }
     }
   }
 
-  &.disabled {
-    color: var(--breadcrumb-item-disabled-color);
+  .breadcrumb-muted {
+    --breadcrumb-link-color: var(--secondary);
+  }
 
-    &::before {
-      color: inherit;
+  .breadcrumb-item {
+    &.active {
+      font-weight: var(--breadcrumb-item-active-font-weight);
+      color: var(--breadcrumb-item-active-color);
+
+      a {
+        color: inherit;
+        pointer-events: none;
+      }
     }
 
-    a {
-      color: inherit;
-      pointer-events: none;
+    &.disabled {
+      color: var(--breadcrumb-item-disabled-color);
+
+      &::before {
+        color: inherit;
+      }
+
+      a {
+        color: inherit;
+        pointer-events: none;
+      }
+    }
+
+    & + & {
+      padding-inline-start: var(--breadcrumb-item-padding-x);
+
+      &::before {
+        float: inline-start;
+        padding-inline-end: var(--breadcrumb-item-padding-x);
+        color: var(--breadcrumb-divider-color);
+        // The empty alternative text keeps screen readers from reading "slash"
+        content: var(--breadcrumb-divider, escape-svg($breadcrumb-divider)) / '';
+
+        // The whole box is mirrored in RTL, padding included. A fixed `ltr` keeps the
+        // padding on the right before the flip and stops the browser from mirroring `›` by itself.
+
+        /* rtl:ignore */
+        direction: ltr;
+
+        /* rtl:ignore */
+        transform: scaleX(var(--dir));
+      }
     }
   }
 
-  & + & {
-    padding-inline-start: var(--breadcrumb-item-padding-x);
-
-    &::before {
-      float: inline-start;
-      padding-inline-end: var(--breadcrumb-item-padding-x);
-      color: var(--breadcrumb-divider-color);
-      // The empty alternative text keeps screen readers from reading "slash"
-      content: var(--breadcrumb-divider, escape-svg($breadcrumb-divider)) / '';
-
-      // The whole box is mirrored in RTL, padding included. A fixed `ltr` keeps the
-      // padding on the right before the flip and stops the browser from mirroring `›` by itself.
-
-      /* rtl:ignore */
-      direction: ltr;
-
-      /* rtl:ignore */
-      transform: scaleX(var(--dir));
+  @each $name, $symbol in $breadcrumb-variants {
+    .breadcrumb-#{$name} {
+      --breadcrumb-divider: '#{string.quote($symbol)}';
     }
-  }
-}
-
-@each $name, $symbol in $breadcrumb-variants {
-  .breadcrumb-#{$name} {
-    --breadcrumb-divider: '#{string.quote($symbol)}';
   }
 }

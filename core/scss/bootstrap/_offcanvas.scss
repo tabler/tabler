@@ -32,170 +32,172 @@ $offcanvas-tokens: defaults(
 // scss-docs-end offcanvas-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-%offcanvas-css-vars {
-  @include tokens($offcanvas-tokens);
-}
-
-@each $breakpoint in map.keys($grid-breakpoints) {
-  $next: breakpoint-next($breakpoint, $grid-breakpoints);
-  $infix: breakpoint-infix($next, $grid-breakpoints);
-
-  .offcanvas#{$infix} {
-    @extend %offcanvas-css-vars;
+@layer components {
+  %offcanvas-css-vars {
+    @include tokens($offcanvas-tokens);
   }
-}
 
-@each $breakpoint in map.keys($grid-breakpoints) {
-  $next: breakpoint-next($breakpoint, $grid-breakpoints);
-  $infix: breakpoint-infix($next, $grid-breakpoints);
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+    $infix: breakpoint-infix($next, $grid-breakpoints);
 
-  .offcanvas#{$infix} {
-    @include media-breakpoint-down($next) {
-      // The panel is a native `<dialog>`. These reset what the browser gives it:
-      // the centered box, its padding and border, and the size limits of a modal one.
-      position: fixed;
-      inset: auto;
-      z-index: var(--offcanvas-zindex);
-      display: flex;
-      flex-direction: column;
-      width: auto;
-      max-width: 100%;
-      height: auto;
-      max-height: 100%;
-      padding: 0;
-      margin: 0;
-      overflow: visible;
-      color: var(--offcanvas-color);
-      background-color: var(--offcanvas-bg);
-      background-clip: padding-box;
-      border: 0;
-      outline: 0;
-      @include box-shadow(var(--offcanvas-box-shadow));
-      @include transition(var(--offcanvas-transition));
-
-      &:not([open]) {
-        display: none;
-      }
-
-      // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
-      // blurs the page instead of blending a blurred copy over the sharp one.
-      &::backdrop {
-        background-color: transparent;
-        @include transition(background-color $offcanvas-transition-duration ease-in-out, backdrop-filter $offcanvas-transition-duration ease-in-out);
-      }
-
-      // The plugin sets `.offcanvas-no-backdrop` for `backdrop: false`. With the page
-      // scroll locked the panel is still modal, but nothing dims the page.
-      &.showing:not(.offcanvas-no-backdrop)::backdrop,
-      &.show:not(.hiding, .offcanvas-no-backdrop)::backdrop {
-        background-color: color-transparent(var(--offcanvas-backdrop-bg), calc(var(--offcanvas-backdrop-opacity) * 100%));
-        // No token of its own: the fallback lets `--offcanvas-backdrop-blur` come from `:root`.
-        backdrop-filter: blur(var(--offcanvas-backdrop-blur, #{$offcanvas-backdrop-blur}));
-      }
-
-      &.offcanvas-start {
-        top: 0;
-        bottom: 0;
-        inset-inline-start: 0;
-        width: var(--offcanvas-width);
-        border-inline-end: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
-
-        /* rtl:ignore */
-        transform: translateX(dir-flip(-100%));
-      }
-
-      &.offcanvas-end {
-        top: 0;
-        bottom: 0;
-        inset-inline-end: 0;
-        width: var(--offcanvas-width);
-        border-inline-start: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
-
-        /* rtl:ignore */
-        transform: translateX(dir-flip(100%));
-      }
-
-      &.offcanvas-top {
-        top: 0;
-        inset-inline: 0;
-        height: var(--offcanvas-height);
-        max-height: 100%;
-        border-bottom: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
-        transform: translateY(-100%);
-      }
-
-      &.offcanvas-bottom {
-        bottom: 0;
-        inset-inline: 0;
-        height: var(--offcanvas-height);
-        max-height: 100%;
-        border-top: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
-        transform: translateY(100%);
-      }
-
-      &.showing,
-      &.show:not(.hiding) {
-        transform: none;
-      }
+    .offcanvas#{$infix} {
+      @extend %offcanvas-css-vars;
     }
+  }
 
-    @if not($infix == '') {
-      @include media-breakpoint-up($next) {
-        --offcanvas-height: auto;
-        --offcanvas-border-width: 0;
-        --offcanvas-margin: 0px;
-        // Part of the page here, open or not: undo the box of a closed `<dialog>`.
-        position: static;
-        display: block;
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+    $infix: breakpoint-infix($next, $grid-breakpoints);
+
+    .offcanvas#{$infix} {
+      @include media-breakpoint-down($next) {
+        // The panel is a native `<dialog>`. These reset what the browser gives it:
+        // the centered box, its padding and border, and the size limits of a modal one.
+        position: fixed;
+        inset: auto;
+        z-index: var(--offcanvas-zindex);
+        display: flex;
+        flex-direction: column;
         width: auto;
-        max-width: none;
+        max-width: 100%;
         height: auto;
-        max-height: none;
+        max-height: 100%;
         padding: 0;
         margin: 0;
-        color: inherit;
-        background-color: transparent !important; // stylelint-disable-line declaration-no-important
+        overflow: visible;
+        color: var(--offcanvas-color);
+        background-color: var(--offcanvas-bg);
+        background-clip: padding-box;
         border: 0;
+        outline: 0;
+        @include box-shadow(var(--offcanvas-box-shadow));
+        @include transition(var(--offcanvas-transition));
 
-        .offcanvas-header {
+        &:not([open]) {
           display: none;
         }
 
-        .offcanvas-body {
-          display: flex;
-          flex-grow: 0;
+        // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
+        // blurs the page instead of blending a blurred copy over the sharp one.
+        &::backdrop {
+          background-color: transparent;
+          @include transition(background-color $offcanvas-transition-duration ease-in-out, backdrop-filter $offcanvas-transition-duration ease-in-out);
+        }
+
+        // The plugin sets `.offcanvas-no-backdrop` for `backdrop: false`. With the page
+        // scroll locked the panel is still modal, but nothing dims the page.
+        &.showing:not(.offcanvas-no-backdrop)::backdrop,
+        &.show:not(.hiding, .offcanvas-no-backdrop)::backdrop {
+          background-color: color-transparent(var(--offcanvas-backdrop-bg), calc(var(--offcanvas-backdrop-opacity) * 100%));
+          // No token of its own: the fallback lets `--offcanvas-backdrop-blur` come from `:root`.
+          backdrop-filter: blur(var(--offcanvas-backdrop-blur, #{$offcanvas-backdrop-blur}));
+        }
+
+        &.offcanvas-start {
+          top: 0;
+          bottom: 0;
+          inset-inline-start: 0;
+          width: var(--offcanvas-width);
+          border-inline-end: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
+
+          /* rtl:ignore */
+          transform: translateX(dir-flip(-100%));
+        }
+
+        &.offcanvas-end {
+          top: 0;
+          bottom: 0;
+          inset-inline-end: 0;
+          width: var(--offcanvas-width);
+          border-inline-start: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
+
+          /* rtl:ignore */
+          transform: translateX(dir-flip(100%));
+        }
+
+        &.offcanvas-top {
+          top: 0;
+          inset-inline: 0;
+          height: var(--offcanvas-height);
+          max-height: 100%;
+          border-bottom: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
+          transform: translateY(-100%);
+        }
+
+        &.offcanvas-bottom {
+          bottom: 0;
+          inset-inline: 0;
+          height: var(--offcanvas-height);
+          max-height: 100%;
+          border-top: var(--offcanvas-border-width) solid var(--offcanvas-border-color);
+          transform: translateY(100%);
+        }
+
+        &.showing,
+        &.show:not(.hiding) {
+          transform: none;
+        }
+      }
+
+      @if not($infix == '') {
+        @include media-breakpoint-up($next) {
+          --offcanvas-height: auto;
+          --offcanvas-border-width: 0;
+          --offcanvas-margin: 0px;
+          // Part of the page here, open or not: undo the box of a closed `<dialog>`.
+          position: static;
+          display: block;
+          width: auto;
+          max-width: none;
+          height: auto;
+          max-height: none;
           padding: 0;
-          overflow-y: visible;
-          // Reset `background-color` in case `.bg-*` classes are used in offcanvas
+          margin: 0;
+          color: inherit;
           background-color: transparent !important; // stylelint-disable-line declaration-no-important
+          border: 0;
+
+          .offcanvas-header {
+            display: none;
+          }
+
+          .offcanvas-body {
+            display: flex;
+            flex-grow: 0;
+            padding: 0;
+            overflow-y: visible;
+            // Reset `background-color` in case `.bg-*` classes are used in offcanvas
+            background-color: transparent !important; // stylelint-disable-line declaration-no-important
+          }
         }
       }
     }
   }
-}
 
-.offcanvas-header {
-  display: flex;
-  align-items: center;
-  padding: var(--offcanvas-padding-y) var(--offcanvas-padding-x);
+  .offcanvas-header {
+    display: flex;
+    align-items: center;
+    padding: var(--offcanvas-padding-y) var(--offcanvas-padding-x);
 
-  .btn-close {
-    padding: calc(var(--offcanvas-padding-y) * 0.5) calc(var(--offcanvas-padding-x) * 0.5);
-    // Split properties to avoid invalid calc() function if value is 0
-    margin-top: calc(-0.5 * var(--offcanvas-padding-y));
-    margin-inline-end: calc(-0.5 * var(--offcanvas-padding-x));
-    margin-bottom: calc(-0.5 * var(--offcanvas-padding-y));
-    margin-inline-start: auto;
+    .btn-close {
+      padding: calc(var(--offcanvas-padding-y) * 0.5) calc(var(--offcanvas-padding-x) * 0.5);
+      // Split properties to avoid invalid calc() function if value is 0
+      margin-top: calc(-0.5 * var(--offcanvas-padding-y));
+      margin-inline-end: calc(-0.5 * var(--offcanvas-padding-x));
+      margin-bottom: calc(-0.5 * var(--offcanvas-padding-y));
+      margin-inline-start: auto;
+    }
   }
-}
 
-.offcanvas-title {
-  margin-bottom: 0;
-  line-height: var(--offcanvas-title-line-height);
-}
+  .offcanvas-title {
+    margin-bottom: 0;
+    line-height: var(--offcanvas-title-line-height);
+  }
 
-.offcanvas-body {
-  flex-grow: 1;
-  padding: var(--offcanvas-padding-y) var(--offcanvas-padding-x);
-  overflow-y: auto;
+  .offcanvas-body {
+    flex-grow: 1;
+    padding: var(--offcanvas-padding-y) var(--offcanvas-padding-x);
+    overflow-y: auto;
+  }
 }

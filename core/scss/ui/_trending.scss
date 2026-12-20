@@ -14,38 +14,40 @@ $trending-tokens: defaults(
 // scss-docs-end trending-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.trending {
-  @include tokens($trending-tokens);
-  display: inline-flex;
-  gap: var(--trending-gap);
-  align-items: center;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--trending-color);
-  white-space: nowrap;
+@layer components {
+  .trending {
+    @include tokens($trending-tokens);
+    display: inline-flex;
+    gap: var(--trending-gap);
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--trending-color);
+    white-space: nowrap;
 
-  .icon {
-    --icon-size: var(--trending-icon-size);
-    flex-shrink: 0;
-    stroke-width: 1.5;
+    .icon {
+      --icon-size: var(--trending-icon-size);
+      flex-shrink: 0;
+      stroke-width: 1.5;
+    }
   }
-}
 
-.trending-up {
-  --trending-color: #{$trending-up-color};
-}
+  .trending-up {
+    --trending-color: #{$trending-up-color};
+  }
 
-.trending-down {
-  --trending-color: #{$trending-down-color};
-}
-
-// A fall is good news: the colors swap, the icon still follows the direction
-.trending-inverted {
-  &.trending-up {
+  .trending-down {
     --trending-color: #{$trending-down-color};
   }
 
-  &.trending-down {
-    --trending-color: #{$trending-up-color};
+  // A fall is good news: the colors swap, the icon still follows the direction
+  .trending-inverted {
+    &.trending-up {
+      --trending-color: #{$trending-down-color};
+    }
+
+    &.trending-down {
+      --trending-color: #{$trending-up-color};
+    }
   }
 }

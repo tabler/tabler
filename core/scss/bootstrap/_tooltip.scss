@@ -22,152 +22,154 @@ $tooltip-tokens: defaults(
 );
 // scss-docs-end tooltip-css-vars
 
-.tooltip {
-  @include tokens($tooltip-tokens);
+@layer components {
+  .tooltip {
+    @include tokens($tooltip-tokens);
 
-  z-index: var(--tooltip-zindex);
-  display: block;
-  margin: var(--tooltip-margin);
-  @include deprecate('`$tooltip-margin`', 'v5', 'v5.x', true);
-  // Our parent element can be arbitrary since tooltips are by default inserted as a sibling of their target element.
-  // So reset our font and text properties to avoid inheriting weird values.
-  @include reset-text();
-  @include font-size(var(--tooltip-font-size));
-  // Allow breaking very long words so they don't overflow the tooltip's bounds
-  word-wrap: break-word;
-  opacity: 0;
-
-  &.show {
-    opacity: var(--tooltip-opacity);
-  }
-
-  &.bs-tooltip-hoverable::before {
-    position: absolute;
-    content: '';
-  }
-
-  .tooltip-arrow {
-    // Popper sets this inline; a tooltip placed without it needs it here.
-    position: absolute;
+    z-index: var(--tooltip-zindex);
     display: block;
-    width: var(--tooltip-arrow-width);
-    height: var(--tooltip-arrow-height);
+    margin: var(--tooltip-margin);
+    @include deprecate('`$tooltip-margin`', 'v5', 'v5.x', true);
+    // Our parent element can be arbitrary since tooltips are by default inserted as a sibling of their target element.
+    // So reset our font and text properties to avoid inheriting weird values.
+    @include reset-text();
+    @include font-size(var(--tooltip-font-size));
+    // Allow breaking very long words so they don't overflow the tooltip's bounds
+    word-wrap: break-word;
+    opacity: 0;
 
-    &::before {
+    &.show {
+      opacity: var(--tooltip-opacity);
+    }
+
+    &.bs-tooltip-hoverable::before {
       position: absolute;
       content: '';
-      border-color: transparent;
-      border-style: solid;
+    }
+
+    .tooltip-arrow {
+      // Popper sets this inline; a tooltip placed without it needs it here.
+      position: absolute;
+      display: block;
+      width: var(--tooltip-arrow-width);
+      height: var(--tooltip-arrow-height);
+
+      &::before {
+        position: absolute;
+        content: '';
+        border-color: transparent;
+        border-style: solid;
+      }
     }
   }
-}
 
-.bs-tooltip-top .tooltip-arrow {
-  bottom: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
+  .bs-tooltip-top .tooltip-arrow {
+    bottom: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
 
-  &::before {
-    top: -1px;
-    border-width: var(--tooltip-arrow-height) calc(var(--tooltip-arrow-width) * 0.5) 0; // stylelint-disable-line function-disallowed-list
-    border-top-color: var(--tooltip-bg);
-  }
-}
-
-/* rtl:begin:ignore */
-.bs-tooltip-end .tooltip-arrow {
-  left: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
-  width: var(--tooltip-arrow-height);
-  height: var(--tooltip-arrow-width);
-
-  &::before {
-    right: -1px;
-    border-width: calc(var(--tooltip-arrow-width) * 0.5) var(--tooltip-arrow-height) calc(var(--tooltip-arrow-width) * 0.5) 0; // stylelint-disable-line function-disallowed-list
-    border-right-color: var(--tooltip-bg);
-  }
-}
-
-/* rtl:end:ignore */
-
-.bs-tooltip-bottom .tooltip-arrow {
-  top: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
-
-  &::before {
-    bottom: -1px;
-    border-width: 0 calc(var(--tooltip-arrow-width) * 0.5) var(--tooltip-arrow-height); // stylelint-disable-line function-disallowed-list
-    border-bottom-color: var(--tooltip-bg);
-  }
-}
-
-/* rtl:begin:ignore */
-.bs-tooltip-start .tooltip-arrow {
-  right: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
-  width: var(--tooltip-arrow-height);
-  height: var(--tooltip-arrow-width);
-
-  &::before {
-    left: -1px;
-    border-width: calc(var(--tooltip-arrow-width) * 0.5) 0 calc(var(--tooltip-arrow-width) * 0.5) var(--tooltip-arrow-height); // stylelint-disable-line function-disallowed-list
-    border-left-color: var(--tooltip-bg);
-  }
-}
-
-/* rtl:end:ignore */
-
-.bs-tooltip-auto {
-  &[data-popper-placement^='top'] {
-    @extend .bs-tooltip-top;
-  }
-  &[data-popper-placement^='right'] {
-    @extend .bs-tooltip-end;
-  }
-  &[data-popper-placement^='bottom'] {
-    @extend .bs-tooltip-bottom;
-  }
-  &[data-popper-placement^='left'] {
-    @extend .bs-tooltip-start;
-  }
-}
-
-// Wrapper for the tooltip content
-.tooltip-inner {
-  max-width: var(--tooltip-max-width);
-  padding: var(--tooltip-padding-y) var(--tooltip-padding-x);
-  // The tooltip inverts the page's surface, where the page's link color has too
-  // little contrast. Links take the text color and an underline instead.
-  --link-color: var(--tooltip-color);
-  --link-hover-color: var(--tooltip-color);
-  color: var(--tooltip-color);
-  text-align: center;
-  background-color: var(--tooltip-bg);
-  @include border-radius(var(--tooltip-border-radius));
-
-  a:where(:not(.btn)) {
-    text-decoration: underline;
+    &::before {
+      top: -1px;
+      border-width: var(--tooltip-arrow-height) calc(var(--tooltip-arrow-width) * 0.5) 0; // stylelint-disable-line function-disallowed-list
+      border-top-color: var(--tooltip-bg);
+    }
   }
 
-  > :last-child {
-    margin-bottom: 0;
+  /* rtl:begin:ignore */
+  .bs-tooltip-end .tooltip-arrow {
+    left: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
+    width: var(--tooltip-arrow-height);
+    height: var(--tooltip-arrow-width);
+
+    &::before {
+      right: -1px;
+      border-width: calc(var(--tooltip-arrow-width) * 0.5) var(--tooltip-arrow-height) calc(var(--tooltip-arrow-width) * 0.5) 0; // stylelint-disable-line function-disallowed-list
+      border-right-color: var(--tooltip-bg);
+    }
   }
-}
 
-.bs-tooltip-top::before {
-  inset: 100% 0 auto;
-  height: var(--tooltip-bridge, 6px);
-}
+  /* rtl:end:ignore */
 
-.bs-tooltip-bottom::before {
-  inset: auto 0 100%;
-  height: var(--tooltip-bridge, 6px);
-}
+  .bs-tooltip-bottom .tooltip-arrow {
+    top: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
 
-/* rtl:begin:ignore */
-.bs-tooltip-start::before {
-  inset: 0 auto 0 100%;
-  width: var(--tooltip-bridge, 6px);
-}
+    &::before {
+      bottom: -1px;
+      border-width: 0 calc(var(--tooltip-arrow-width) * 0.5) var(--tooltip-arrow-height); // stylelint-disable-line function-disallowed-list
+      border-bottom-color: var(--tooltip-bg);
+    }
+  }
 
-.bs-tooltip-end::before {
-  inset: 0 100% 0 auto;
-  width: var(--tooltip-bridge, 6px);
-}
+  /* rtl:begin:ignore */
+  .bs-tooltip-start .tooltip-arrow {
+    right: calc(-1 * var(--tooltip-arrow-height)); // stylelint-disable-line function-disallowed-list
+    width: var(--tooltip-arrow-height);
+    height: var(--tooltip-arrow-width);
 
-/* rtl:end:ignore */
+    &::before {
+      left: -1px;
+      border-width: calc(var(--tooltip-arrow-width) * 0.5) 0 calc(var(--tooltip-arrow-width) * 0.5) var(--tooltip-arrow-height); // stylelint-disable-line function-disallowed-list
+      border-left-color: var(--tooltip-bg);
+    }
+  }
+
+  /* rtl:end:ignore */
+
+  .bs-tooltip-auto {
+    &[data-popper-placement^='top'] {
+      @extend .bs-tooltip-top;
+    }
+    &[data-popper-placement^='right'] {
+      @extend .bs-tooltip-end;
+    }
+    &[data-popper-placement^='bottom'] {
+      @extend .bs-tooltip-bottom;
+    }
+    &[data-popper-placement^='left'] {
+      @extend .bs-tooltip-start;
+    }
+  }
+
+  // Wrapper for the tooltip content
+  .tooltip-inner {
+    max-width: var(--tooltip-max-width);
+    padding: var(--tooltip-padding-y) var(--tooltip-padding-x);
+    // The tooltip inverts the page's surface, where the page's link color has too
+    // little contrast. Links take the text color and an underline instead.
+    --link-color: var(--tooltip-color);
+    --link-hover-color: var(--tooltip-color);
+    color: var(--tooltip-color);
+    text-align: center;
+    background-color: var(--tooltip-bg);
+    @include border-radius(var(--tooltip-border-radius));
+
+    a:where(:not(.btn)) {
+      text-decoration: underline;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .bs-tooltip-top::before {
+    inset: 100% 0 auto;
+    height: var(--tooltip-bridge, 6px);
+  }
+
+  .bs-tooltip-bottom::before {
+    inset: auto 0 100%;
+    height: var(--tooltip-bridge, 6px);
+  }
+
+  /* rtl:begin:ignore */
+  .bs-tooltip-start::before {
+    inset: 0 auto 0 100%;
+    width: var(--tooltip-bridge, 6px);
+  }
+
+  .bs-tooltip-end::before {
+    inset: 0 100% 0 auto;
+    width: var(--tooltip-bridge, 6px);
+  }
+
+  /* rtl:end:ignore */
+}

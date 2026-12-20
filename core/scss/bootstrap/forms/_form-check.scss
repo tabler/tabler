@@ -16,29 +16,31 @@ $form-check-tokens: defaults(
 );
 // scss-docs-end form-check-css-vars
 
-.form-check {
-  @include tokens($form-check-tokens);
+@layer forms {
+  .form-check {
+    @include tokens($form-check-tokens);
 
-  display: block;
-  min-height: var(--form-check-min-height);
-  padding-inline-start: var(--form-check-padding-start);
-  margin-bottom: var(--form-check-margin-bottom);
+    display: block;
+    min-height: var(--form-check-min-height);
+    padding-inline-start: var(--form-check-padding-start);
+    margin-bottom: var(--form-check-margin-bottom);
 
-  .form-check-input {
-    float: inline-start;
-    margin-inline-start: calc(var(--form-check-padding-start) * -1);
+    .form-check-input {
+      float: inline-start;
+      margin-inline-start: calc(var(--form-check-padding-start) * -1);
+    }
   }
-}
 
-.form-check-reverse {
-  padding-inline-end: var(--form-check-padding-start);
-  padding-inline-start: 0;
-  text-align: end;
+  .form-check-reverse {
+    padding-inline-end: var(--form-check-padding-start);
+    padding-inline-start: 0;
+    text-align: end;
 
-  .form-check-input {
-    float: inline-end;
-    margin-inline-end: calc(var(--form-check-padding-start) * -1);
-    margin-inline-start: 0;
+    .form-check-input {
+      float: inline-end;
+      margin-inline-end: calc(var(--form-check-padding-start) * -1);
+      margin-inline-start: 0;
+    }
   }
 }
 
@@ -67,106 +69,108 @@ $form-check-input-tokens: defaults(
 // scss-docs-end form-check-input-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-// The checked, indeterminate and disabled tokens read the shared state colors
-// on `:root` (`--control-checked-bg` and friends) until the Sass variable is
-// configured, so one override retunes checks, radios and switches together.
-.form-check-input {
-  @include tokens($form-check-input-tokens);
+@layer forms {
+  // The checked, indeterminate and disabled tokens read the shared state colors
+  // on `:root` (`--control-checked-bg` and friends) until the Sass variable is
+  // configured, so one override retunes checks, radios and switches together.
+  .form-check-input {
+    @include tokens($form-check-input-tokens);
 
-  position: relative;
-  flex-shrink: 0;
-  width: var(--form-check-input-width);
-  height: var(--form-check-input-width);
-  margin-top: ($line-height-base - $form-check-input-width) * 0.5; // line-height minus check height
-  vertical-align: top;
-  appearance: none;
-  background-color: var(--form-check-bg);
-  border: var(--form-check-border);
-  print-color-adjust: exact; // Keep themed appearance for print
-  @include transition(var(--form-check-transition));
-  // Start the focus ring's `outline-color` transition from transparent, not `currentcolor`.
-  outline-color: transparent;
+    position: relative;
+    flex-shrink: 0;
+    width: var(--form-check-input-width);
+    height: var(--form-check-input-width);
+    margin-top: ($line-height-base - $form-check-input-width) * 0.5; // line-height minus check height
+    vertical-align: top;
+    appearance: none;
+    background-color: var(--form-check-bg);
+    border: var(--form-check-border);
+    print-color-adjust: exact; // Keep themed appearance for print
+    @include transition(var(--form-check-transition));
+    // Start the focus ring's `outline-color` transition from transparent, not `currentcolor`.
+    outline-color: transparent;
 
-  // The check, dash or dot is a pseudo-element painted through a CSS mask, so
-  // its colour comes from `--form-check-icon-color` instead of a colour baked
-  // into the svg. Hidden until the input is checked or indeterminate.
-  &::before {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    content: '';
-    background-color: var(--form-check-icon-color);
-    opacity: 0;
-    transform: scale(0.5);
-    @include mask-icon(var(--form-check-icon));
-    @include transition-tokens($form-check-mark-transition-property, var(--control-transition-duration), $form-check-mark-transition-timing);
-  }
-
-  &[type='checkbox'] {
-    --form-check-icon: #{escape-svg($form-check-input-checked-bg-image)};
-
-    @include border-radius(var(--form-check-border-radius));
-  }
-
-  &[type='radio'] {
-    --form-check-icon: #{escape-svg($form-check-radio-checked-bg-image)};
-
-    // stylelint-disable-next-line property-disallowed-list
-    border-radius: $form-check-radio-border-radius;
-  }
-
-  &:active {
-    filter: var(--form-check-active-filter);
-  }
-
-  &:focus-visible {
-    border-color: var(--form-check-focus-border-color);
-    @include focus-ring(true);
-  }
-
-  &:checked {
-    background-color: var(--form-check-checked-bg);
-    border-color: var(--form-check-checked-border-color);
-
+    // The check, dash or dot is a pseudo-element painted through a CSS mask, so
+    // its colour comes from `--form-check-icon-color` instead of a colour baked
+    // into the svg. Hidden until the input is checked or indeterminate.
     &::before {
-      opacity: 1;
-      transform: scale(1);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: '';
+      background-color: var(--form-check-icon-color);
+      opacity: 0;
+      transform: scale(0.5);
+      @include mask-icon(var(--form-check-icon));
+      @include transition-tokens($form-check-mark-transition-property, var(--control-transition-duration), $form-check-mark-transition-timing);
+    }
+
+    &[type='checkbox'] {
+      --form-check-icon: #{escape-svg($form-check-input-checked-bg-image)};
+
+      @include border-radius(var(--form-check-border-radius));
+    }
+
+    &[type='radio'] {
+      --form-check-icon: #{escape-svg($form-check-radio-checked-bg-image)};
+
+      // stylelint-disable-next-line property-disallowed-list
+      border-radius: $form-check-radio-border-radius;
+    }
+
+    &:active {
+      filter: var(--form-check-active-filter);
+    }
+
+    &:focus-visible {
+      border-color: var(--form-check-focus-border-color);
+      @include focus-ring(true);
+    }
+
+    &:checked {
+      background-color: var(--form-check-checked-bg);
+      border-color: var(--form-check-checked-border-color);
+
+      &::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    &[type='checkbox']:indeterminate {
+      --form-check-icon: #{escape-svg($form-check-input-indeterminate-bg-image)};
+      --form-check-icon-color: #{$form-check-input-indeterminate-color};
+
+      background-color: var(--form-check-indeterminate-bg);
+      border-color: var(--form-check-indeterminate-border-color);
+
+      &::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    &:disabled {
+      pointer-events: none;
+      filter: none;
+      opacity: var(--form-check-disabled-opacity);
+    }
+
+    // Use disabled attribute in addition of :disabled pseudo-class
+    // See: https://github.com/twbs/bootstrap/issues/28247
+    &[disabled],
+    &:disabled {
+      ~ .form-check-label {
+        cursor: default;
+        opacity: $form-check-label-disabled-opacity;
+      }
     }
   }
 
-  &[type='checkbox']:indeterminate {
-    --form-check-icon: #{escape-svg($form-check-input-indeterminate-bg-image)};
-    --form-check-icon-color: #{$form-check-input-indeterminate-color};
-
-    background-color: var(--form-check-indeterminate-bg);
-    border-color: var(--form-check-indeterminate-border-color);
-
-    &::before {
-      opacity: 1;
-      transform: scale(1);
-    }
+  .form-check-label {
+    color: $form-check-label-color;
+    cursor: $form-check-label-cursor;
   }
-
-  &:disabled {
-    pointer-events: none;
-    filter: none;
-    opacity: var(--form-check-disabled-opacity);
-  }
-
-  // Use disabled attribute in addition of :disabled pseudo-class
-  // See: https://github.com/twbs/bootstrap/issues/28247
-  &[disabled],
-  &:disabled {
-    ~ .form-check-label {
-      cursor: default;
-      opacity: $form-check-label-disabled-opacity;
-    }
-  }
-}
-
-.form-check-label {
-  color: $form-check-label-color;
-  cursor: $form-check-label-cursor;
 }
 
 //
@@ -191,91 +195,93 @@ $form-switch-tokens: defaults(
 );
 // scss-docs-end form-switch-css-vars
 
-.form-switch {
-  @include tokens($form-switch-tokens);
+@layer forms {
+  .form-switch {
+    @include tokens($form-switch-tokens);
 
-  padding-inline-start: var(--form-switch-padding-start);
+    padding-inline-start: var(--form-switch-padding-start);
 
-  .form-check-input {
-    --form-switch-color: #{$form-switch-color};
-    // The knob is a circle with the same gap to the outer edge of the track on
-    // every side. The gap is a whole number of pixels, so the knob stays round.
-    --form-switch-knob-offset: 0.125rem;
-    --form-switch-knob-size: calc(var(--form-switch-height) - var(--form-switch-knob-offset) * 2);
-    // The knob is positioned inside the border, the gap is measured from outside it.
-    --form-switch-knob-inset: calc(var(--form-switch-knob-offset) - var(--border-width));
-    --form-switch-knob-travel: calc(var(--form-switch-width) - var(--form-switch-knob-size) - var(--form-switch-knob-offset) * 2);
+    .form-check-input {
+      --form-switch-color: #{$form-switch-color};
+      // The knob is a circle with the same gap to the outer edge of the track on
+      // every side. The gap is a whole number of pixels, so the knob stays round.
+      --form-switch-knob-offset: 0.125rem;
+      --form-switch-knob-size: calc(var(--form-switch-height) - var(--form-switch-knob-offset) * 2);
+      // The knob is positioned inside the border, the gap is measured from outside it.
+      --form-switch-knob-inset: calc(var(--form-switch-knob-offset) - var(--border-width));
+      --form-switch-knob-travel: calc(var(--form-switch-width) - var(--form-switch-knob-size) - var(--form-switch-knob-offset) * 2);
 
-    width: var(--form-switch-width);
-    margin-inline-start: calc(var(--form-switch-padding-start) * -1);
-    @include border-radius(var(--form-switch-border-radius), 0);
-    @include transition($form-switch-transition);
+      width: var(--form-switch-width);
+      margin-inline-start: calc(var(--form-switch-padding-start) * -1);
+      @include border-radius(var(--form-switch-border-radius), 0);
+      @include transition($form-switch-transition);
 
-    // The knob replaces the masked check icon: a plain circle that slides.
-    &::before {
-      inset-block: 0;
-      inset-inline: var(--form-switch-knob-inset) auto;
-      width: var(--form-switch-knob-size);
-      height: var(--form-switch-knob-size);
-      margin-block: auto;
-      background-color: var(--form-switch-color);
-      // stylelint-disable-next-line property-disallowed-list
-      border-radius: 50%;
-      opacity: 1;
-      transform: none;
-      mask-image: none;
-      @include transition($form-switch-knob-transition);
-    }
-
-    // An off switch is a filled track with no outline, so it reads as a
-    // switch and not as an empty input. `:where()` keeps the specificity
-    // under the validation states, whose border has to show.
-    &:where(:not(:checked, :disabled)) {
-      background-color: var(--form-switch-bg);
-      border-color: transparent;
-    }
-
-    &:focus {
-      --form-switch-color: var(--form-switch-focus-color);
-    }
-
-    &:checked {
-      --form-switch-color: var(--form-switch-checked-color);
-
+      // The knob replaces the masked check icon: a plain circle that slides.
       &::before {
-        /* rtl:ignore */
-        translate: calc(var(--dir) * var(--form-switch-knob-travel)) 0;
+        inset-block: 0;
+        inset-inline: var(--form-switch-knob-inset) auto;
+        width: var(--form-switch-knob-size);
+        height: var(--form-switch-knob-size);
+        margin-block: auto;
+        background-color: var(--form-switch-color);
+        // stylelint-disable-next-line property-disallowed-list
+        border-radius: 50%;
+        opacity: 1;
+        transform: none;
+        mask-image: none;
+        @include transition($form-switch-knob-transition);
+      }
+
+      // An off switch is a filled track with no outline, so it reads as a
+      // switch and not as an empty input. `:where()` keeps the specificity
+      // under the validation states, whose border has to show.
+      &:where(:not(:checked, :disabled)) {
+        background-color: var(--form-switch-bg);
+        border-color: transparent;
+      }
+
+      &:focus {
+        --form-switch-color: var(--form-switch-focus-color);
+      }
+
+      &:checked {
+        --form-switch-color: var(--form-switch-checked-color);
+
+        &::before {
+          /* rtl:ignore */
+          translate: calc(var(--dir) * var(--form-switch-knob-travel)) 0;
+        }
+      }
+    }
+
+    &.form-check-reverse {
+      padding-inline-end: var(--form-switch-padding-start);
+      padding-inline-start: 0;
+
+      .form-check-input {
+        margin-inline-end: calc(var(--form-switch-padding-start) * -1);
+        margin-inline-start: 0;
       }
     }
   }
 
-  &.form-check-reverse {
-    padding-inline-end: var(--form-switch-padding-start);
-    padding-inline-start: 0;
-
-    .form-check-input {
-      margin-inline-end: calc(var(--form-switch-padding-start) * -1);
-      margin-inline-start: 0;
-    }
+  .form-check-inline {
+    display: inline-block;
+    margin-inline-end: $form-check-inline-margin-end;
   }
-}
 
-.form-check-inline {
-  display: inline-block;
-  margin-inline-end: $form-check-inline-margin-end;
-}
+  .btn-check {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    pointer-events: none;
 
-.btn-check {
-  position: absolute;
-  clip: rect(0, 0, 0, 0);
-  pointer-events: none;
-
-  &[disabled],
-  &:disabled {
-    + .btn {
-      pointer-events: none;
-      filter: none;
-      opacity: $form-check-btn-check-disabled-opacity;
+    &[disabled],
+    &:disabled {
+      + .btn {
+        pointer-events: none;
+        filter: none;
+        opacity: $form-check-btn-check-disabled-opacity;
+      }
     }
   }
 }

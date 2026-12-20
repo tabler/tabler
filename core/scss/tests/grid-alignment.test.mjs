@@ -23,7 +23,8 @@ describe('justify-self utilities', () => {
       expect(rule).toBeDefined()
       const declaration = rule.nodes.find((node) => node.type === 'decl' && node.prop === 'justify-self')
       expect(declaration?.value).toBe(value)
-      expect(declaration?.important).toBe(true)
+      // The `utilities` cascade layer wins by order, so there is no `!important`
+      expect(declaration?.important).toBeFalsy()
       const parentMedia = rule.parent.type === 'atrule' && rule.parent.name === 'media' ? rule.parent.params : null
       expect(parentMedia).toBe(media)
     }

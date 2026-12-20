@@ -17,31 +17,33 @@ $payment-tokens: defaults(
 // scss-docs-end payment-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-.payment {
-  @include tokens($payment-tokens);
+@layer components {
+  .payment {
+    @include tokens($payment-tokens);
 
-  display: inline-block;
-  height: var(--payment-height);
-  aspect-ratio: 1.66666;
-  font-style: normal;
-  vertical-align: bottom;
-  background: no-repeat center/100% 100%;
-  box-shadow: var(--payment-box-shadow);
-  @include config.border-radius(var(--payment-border-radius));
-}
-
-@each $payment in config.$payment-providers {
-  .payment-provider-#{$payment} {
-    background-image: url('#{config.$assets-base}/img/payments/#{$payment}.svg');
+    display: inline-block;
+    height: var(--payment-height);
+    aspect-ratio: 1.66666;
+    font-style: normal;
+    vertical-align: bottom;
+    background: no-repeat center/100% 100%;
+    box-shadow: var(--payment-box-shadow);
+    @include config.border-radius(var(--payment-border-radius));
   }
 
-  .payment-provider-#{$payment}-dark {
-    background-image: url('#{config.$assets-base}/img/payments/#{$payment}-dark.svg');
-  }
-}
+  @each $payment in config.$payment-providers {
+    .payment-provider-#{$payment} {
+      background-image: url('#{config.$assets-base}/img/payments/#{$payment}.svg');
+    }
 
-@each $payment-size, $size in config.$payment-sizes {
-  .payment-#{$payment-size} {
-    --payment-height: #{map.get($size, size)};
+    .payment-provider-#{$payment}-dark {
+      background-image: url('#{config.$assets-base}/img/payments/#{$payment}-dark.svg');
+    }
+  }
+
+  @each $payment-size, $size in config.$payment-sizes {
+    .payment-#{$payment-size} {
+      --payment-height: #{map.get($size, size)};
+    }
   }
 }
