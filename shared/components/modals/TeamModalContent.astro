@@ -1,13 +1,15 @@
 ---
 import Button from '@ui/Button.astro'
-import ModalHeader from './ModalHeader.astro'
 import AvatarUpload from '@ui/AvatarUpload.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 import InputColor from '../parts/form/InputColor.astro'
 ---
 
 <ModalHeader title="Add a new team" titleId="modal-team-title" />
-<div class="modal-body">
+<ModalBody>
   <div class="row mb-3 align-items-end">
     <div class="col-auto">
       <AvatarUpload shape="square" size="xl" />
@@ -22,9 +24,9 @@ import InputColor from '../parts/form/InputColor.astro'
   <FormGroup label="Additional info" for="team-additional-info" class="">
     <textarea id="team-additional-info" class="form-control"></textarea>
   </FormGroup>
-</div>
+</ModalBody>
 
-<div class="modal-footer">
+<ModalFooter>
   <Button text="Close" dismiss class="me-auto" />
   <Button text="Add Team" color="primary" dismiss />
-</div>
+</ModalFooter>

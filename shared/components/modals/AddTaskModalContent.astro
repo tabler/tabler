@@ -1,18 +1,18 @@
 ---
 import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
 
 const selectedPeople = ['5', '6', '2', '3'].map((idStr) => requireIndex(people, Number(idStr) - 1))
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-add-task-title">Add task</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="Add task" titleId="modal-add-task-title" />
 
-<div class="modal-body">
+<ModalBody>
   <form>
     <FormGroup label="Name" for="add-task-name">
       <input type="text" class="form-control" id="add-task-name" placeholder="Task name" />
@@ -34,9 +34,9 @@ const selectedPeople = ['5', '6', '2', '3'].map((idStr) => requireIndex(people, 
       <textarea class="form-control" id="add-task-description" rows="3" placeholder="Task description"></textarea>
     </FormGroup>
   </form>
-</div>
+</ModalBody>
 
-<div class="modal-footer">
-  <Button text="Cancel" dismiss />
-  <Button text="Save" color="primary" dismiss class="ms-auto" />
-</div>
+<ModalFooter>
+  <Button text="Cancel" dismiss class="me-auto" />
+  <Button text="Save" color="primary" dismiss />
+</ModalFooter>

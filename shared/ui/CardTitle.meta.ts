@@ -8,6 +8,11 @@ export const cardTitleMeta = {
       why: 'The card header already removes the margin of the title.',
       instead: 'No class',
     },
+    {
+      when: 'The title of a modal',
+      why: 'A modal title has its own size and spacing, and the modal is labelled by it.',
+      instead: '<ModalHeader title="…" titleId="…" />, or <ModalTitle id="…"> when the modal has no header',
+    },
   ],
   aliases: ['card heading'],
   replaces: ['.card-title'],

@@ -1,0 +1,16 @@
+---
+// The header of a modal (.modal-header): the title and the close button.
+interface Props {
+  title: string
+  /** `modal-{modalId}-title`, the id the modal is labelled by */
+  titleId: string
+  class?: string | undefined
+}
+
+const { title, titleId, class: className } = Astro.props
+---
+
+<div class:list={['modal-header', className]}>
+  <h2 class="modal-title" id={titleId}>{title}</h2>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>

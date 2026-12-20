@@ -2,14 +2,14 @@
 import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Wysiwyg from '@ui/Wysiwyg.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-new-email-title">New Message</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="New Message" titleId="modal-new-email-title" />
 
-<div class="modal-body">
+<ModalBody>
   <form>
     <FormGroup label="To" for="new-email-to">
       <input type="text" id="new-email-to" class="form-control" placeholder="Example@email.com" />
@@ -21,8 +21,8 @@ import Wysiwyg from '@ui/Wysiwyg.astro'
       <Wysiwyg id="email-message" />
     </FormGroup>
   </form>
-</div>
-<div class="modal-footer">
-  <Button text="Cancel" dismiss />
-  <Button text="Send Message" icon="send" color="primary" dismiss class="ms-auto" />
-</div>
+</ModalBody>
+<ModalFooter>
+  <Button text="Cancel" dismiss class="me-auto" />
+  <Button text="Send Message" icon="send" color="primary" dismiss />
+</ModalFooter>

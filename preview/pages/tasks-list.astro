@@ -9,12 +9,15 @@ import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
-import Modal from '@shared/components/modals/Modal.astro'
 import CaptureModal from '@shared/components/CaptureModal.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import tasks from '@data/tasks.json'
 import { requireIndex } from '@shared/lib/array'
 import CardTitle from '@ui/CardTitle.astro'
+import Modal from '@ui/Modal.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 
 interface Task {
   'name'?: string
@@ -109,12 +112,9 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
 
   <CaptureModal>
     <Modal modalId="add-task">
-      <div class="modal-header">
-        <h2 class="modal-title" id="modal-add-task-title">Add task</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
+      <ModalHeader title="Add task" titleId="modal-add-task-title" />
 
-      <div class="modal-body">
+      <ModalBody>
         <form>
           <FormGroup label="Name" for="tasks-list-add-task-name">
             <input type="text" class="form-control" id="tasks-list-add-task-name" placeholder="Task name" />
@@ -136,12 +136,12 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
             <textarea class="form-control" id="tasks-list-add-task-description" rows="3" placeholder="Task description"></textarea>
           </FormGroup>
         </form>
-      </div>
+      </ModalBody>
 
-      <div class="modal-footer">
-        <Button text="Cancel" dismiss />
-        <Button text="Save" color="primary" dismiss class="ms-auto" />
-      </div>
+      <ModalFooter>
+        <Button text="Cancel" dismiss class="me-auto" />
+        <Button text="Save" color="primary" dismiss />
+      </ModalFooter>
     </Modal>
   </CaptureModal>
 </DefaultLayout>
