@@ -693,4 +693,54 @@ describe('OtpInput', () => {
       expect(OtpInput.getInstance(otp())).toBeNull()
     })
   })
+
+  describe('form reset', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+
+    it('should empty the slots', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form>'
+      const instance = new OtpInput(otp())
+      instance.setValue('1234')
+
+      await reset()
+
+      expect(instance.getValue()).toBe('')
+      expect(slots().map((slot) => slot.textContent)).toEqual(['', '', '', ''])
+    })
+
+    it('should fire the complete event again after a reset', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form>'
+      const instance = new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+      instance.setValue('1234')
+      const calls = spy.mock.calls.length
+
+      await reset()
+      instance.setValue('5678')
+
+      expect(spy.mock.calls.length).toBe(calls + 1)
+    })
+
+    it('should ignore a prevented reset, another form and a disposed instance', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form><form id="other"></form>'
+      const instance = new OtpInput(otp())
+      instance.setValue('1234')
+      const spy = vi.spyOn(instance, '_render')
+
+      fixtureEl.querySelector<HTMLFormElement>('#other')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      fixtureEl.querySelector('form')!.addEventListener('reset', (event) => event.preventDefault(), { once: true })
+      await reset()
+      expect(spy).not.toHaveBeenCalled()
+
+      fixtureEl.querySelector('form')!.reset()
+      instance.dispose()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      expect(spy).not.toHaveBeenCalled()
+    })
+  })
 })

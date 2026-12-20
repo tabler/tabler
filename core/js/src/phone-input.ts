@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import Combobox from './combobox'
 import { countryOfDial, formatNumber, formatOfCountry, KEEP_ZERO, PHONE_COUNTRIES, TRUNK_ZERO } from './phone-countries'
+import { onFormReset } from './util/form-reset'
 import type { PhoneCountry } from './phone-countries'
 
 type ComponentConfig = {
@@ -94,6 +95,8 @@ class PhoneInput extends BaseComponent {
   _combobox: Combobox
   _wrapper: HTMLElement
   _hidden: HTMLInputElement | null
+  _initialCountry: PhoneCountry
+  _offFormReset: () => void
 
   constructor(element: HTMLInputElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -101,6 +104,7 @@ class PhoneInput extends BaseComponent {
     this._names = new Map()
     this._countries = this._listCountries()
     this._country = this._countries.find((country) => country.iso === this._config.country.toLowerCase()) ?? this._countries[0]
+    this._initialCountry = this._country
     this._hidden = null
 
     this._select = this._createSelect()
@@ -114,6 +118,13 @@ class PhoneInput extends BaseComponent {
 
     this._select.addEventListener('change', this._onCountryChange)
     this._element.addEventListener('input', this._onInput)
+    this._offFormReset = onFormReset(
+      (form) => form === this._element.form,
+      () => {
+        this._applyCountry(this._initialCountry)
+        this._onInput()
+      },
+    )
 
     this._onInput()
   }
@@ -179,6 +190,7 @@ class PhoneInput extends BaseComponent {
   }
 
   dispose(): void {
+    this._offFormReset()
     this._select.removeEventListener('change', this._onCountryChange)
     this._element.removeEventListener('input', this._onInput)
     this._combobox.dispose()

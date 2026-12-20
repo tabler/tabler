@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 
 type OtpInputType = 'numeric' | 'alphanumeric' | 'alpha'
@@ -106,6 +107,7 @@ class OtpInput extends BaseComponent {
   // `input` again.
   _dispatching = false
   _valueAtFocus: string | null = null
+  _offFormReset: (() => void) | null = null
 
   _onInput = (event: Event): void => {
     if (this._dispatching || (event as InputEvent).isComposing) {
@@ -172,6 +174,10 @@ class OtpInput extends BaseComponent {
     this._addEventListeners()
     this._render()
     this._wasComplete = this._input.value.length === this._length
+    this._offFormReset = onFormReset(
+      (form) => form === this._input.form,
+      () => this._handleFormReset(),
+    )
   }
 
   // Getters
@@ -218,6 +224,7 @@ class OtpInput extends BaseComponent {
       return
     }
 
+    this._offFormReset?.()
     this._input.removeEventListener('input', this._onInput)
     this._input.removeEventListener('beforeinput', this._onBeforeInput)
     this._input.removeEventListener('paste', this._onPaste)
@@ -335,6 +342,19 @@ class OtpInput extends BaseComponent {
     for (const type of SYNC_EVENTS) {
       this._input.addEventListener(type, this._onSync)
     }
+  }
+
+  // The browser put the initial value back without an event
+  _handleFormReset(): void {
+    this._input.value = this._sanitize(this._input.value)
+    this._composedValue = null
+    this._wasComplete = this._input.value.length === this._length
+
+    if (this._valueAtFocus !== null) {
+      this._valueAtFocus = this._input.value
+    }
+
+    this._render()
   }
 
   _handleFocus(): void {

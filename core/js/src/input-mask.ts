@@ -8,6 +8,7 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 
 type MaskFunction = (unmaskedValue: string) => string
@@ -375,6 +376,7 @@ class InputMask extends BaseComponent {
   _number: NumberOptions | null = null
   _mask: string | MaskFunction = ''
   _segments: Segment[] = []
+  _offFormReset: (() => void) | null = null
   _onBlur = (): void => this._finish()
   _onInput = (event: Event): void => this._handleInput(event)
 
@@ -384,6 +386,11 @@ class InputMask extends BaseComponent {
     if (!this._element) {
       return
     }
+
+    this._offFormReset = onFormReset(
+      (form) => form === this._element.form,
+      () => this.update(),
+    )
 
     if (this._config.type === 'number') {
       this._number = numberOptions(this._config)
@@ -500,6 +507,7 @@ class InputMask extends BaseComponent {
   }
 
   dispose(): void {
+    this._offFormReset?.()
     this._legacy?.destroy()
     this._element.removeEventListener('input', this._onInput)
     this._element.removeEventListener('compositionend', this._onInput)
