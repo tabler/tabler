@@ -18,6 +18,9 @@ import NumberInput from '@ui/NumberInput.astro'
 import Tag from '@ui/Tag.astro'
 import TagList from '@ui/TagList.astro'
 import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import { cartLines as lines, cartPricing, cartTotals, formatPrice as money, paymentProviderName } from '@shared/lib/store'
 import { staticPath } from '@shared/lib/assets'
 import type { PaymentProvider } from '@shared/lib/tokens'
@@ -82,10 +85,10 @@ const deliveries = [
         </CardHeader>
         <CardBody>
           <FormGroup label="Discount code" for="cart-promo">
-            <div class="input-group">
+            <InputGroup>
               <Input id="cart-promo" placeholder="Enter a code" aria-describedby="cart-promo-applied" />
               <Button text="Apply" />
-            </div>
+            </InputGroup>
           </FormGroup>
           <div class="d-flex align-items-center gap-2" id="cart-promo-applied">
             <span class="text-secondary">Applied:</span>
@@ -96,21 +99,9 @@ const deliveries = [
         </CardBody>
         <CardBody>
           <FormGroup as="fieldset" label="Delivery" class="mb-0">
-            <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-              {deliveries.map((delivery) => <label class="form-selectgroup-item flex-fill">
-                <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
-                <div class="form-selectgroup-label d-flex align-items-center p-3">
-                  <div class="me-3">
-                    <span class="form-selectgroup-check" />
-                  </div>
-                  <div class="form-selectgroup-label-content">
-                    <span class="form-selectgroup-title strong">{delivery.title}</span>
-                    <span class="d-block text-secondary">{delivery.description}</span>
-                  </div>
-                  <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : money(delivery.price)}</div>
-                </div>
-              </label>)}
-            </div>
+            <SelectGroup variant="boxes">
+              {deliveries.map((delivery) => <SelectGroupItem box name="delivery" value={delivery.id} checked={delivery.checked} title={delivery.title} description={delivery.description}><div slot="end" class="fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : money(delivery.price)}</div></SelectGroupItem>)}
+            </SelectGroup>
           </FormGroup>
         </CardBody>
         <CardBody>

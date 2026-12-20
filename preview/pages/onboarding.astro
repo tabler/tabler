@@ -11,6 +11,8 @@ import FormGroup from '@ui/FormGroup.astro'
 import PageTitle from '@ui/PageTitle.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 ---
 
 <BaseLayout title="Onboarding">
@@ -55,24 +57,12 @@ import NativeSelect from '@ui/form/NativeSelect.astro'
               </NativeSelect>
             </FormGroup>
             <FormGroup as="fieldset" label="Team size" class="">
-              <div class="form-selectgroup">
-                <label class="form-selectgroup-item">
-                  <input type="radio" name="team-size" value="1" class="form-selectgroup-input" checked />
-                  <span class="form-selectgroup-label">Just me</span>
-                </label>
-                <label class="form-selectgroup-item">
-                  <input type="radio" name="team-size" value="2-10" class="form-selectgroup-input" />
-                  <span class="form-selectgroup-label">2-10 people</span>
-                </label>
-                <label class="form-selectgroup-item">
-                  <input type="radio" name="team-size" value="11-50" class="form-selectgroup-input" />
-                  <span class="form-selectgroup-label">11-50 people</span>
-                </label>
-                <label class="form-selectgroup-item">
-                  <input type="radio" name="team-size" value="50+" class="form-selectgroup-input" />
-                  <span class="form-selectgroup-label">50+ people</span>
-                </label>
-              </div>
+              <SelectGroup>
+                <SelectGroupItem name="team-size" value="1" checked title="Just me" />
+                <SelectGroupItem name="team-size" value="2-10" title="2-10 people" />
+                <SelectGroupItem name="team-size" value="11-50" title="11-50 people" />
+                <SelectGroupItem name="team-size" value="50+" title="50+ people" />
+              </SelectGroup>
             </FormGroup>
             <FormGroup as="fieldset" label="What are you planning to use this for?" class="">
               <Check title="Personal projects" type="radio" name="use-for" value="personal" checked />

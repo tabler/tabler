@@ -11,11 +11,10 @@ import CardFooter from '@ui/CardFooter.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
-import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import StatusDot from '@ui/StatusDot.astro'
-import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
 import { formatPrice, productCategories, products, stockLevel, type ProductStatus, type StatusBadge, type StockLevel } from '@shared/lib/store'
 
 // The demo shows the first page of a longer list.
@@ -59,12 +58,7 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
     </CardHeader>
     <CardBody toolbar>
       <div class="on-unchecked flex-wrap">
-        <div class="input-icon flex-fill">
-          <span class="input-icon-addon">
-            <Icon name="search" />
-          </span>
-          <Input type="search" placeholder="Search products…" aria-label="Search products" />
-        </div>
+        <InputIcon icon="search" prepend type="search" placeholder="Search products…" ariaLabel="Search products" class="flex-fill" />
         <div class="d-flex gap-2">
           <NativeSelect aria-label="Category" class="w-auto">
             <option selected>All categories</option>

@@ -4,7 +4,6 @@ import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
 import Check from '@ui/form/Check.astro'
-import Icon from '@ui/Icon.astro'
 import Datepicker from '@ui/Datepicker.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
@@ -110,10 +109,10 @@ const countries = flags as { name: string }[]
             </CardHeader>
             <CardBody>
               <form class="space-y">
-                <div><InputIcon icon="user" placeholder="Username" prepend /></div>
-                <div><InputIcon icon="mail" placeholder="Email address" prepend type="email" /></div>
-                <div><InputIcon icon="lock" placeholder="Password" prepend type="password" autocomplete="new-password" /></div>
-                <div><InputIcon icon="lock" placeholder="Confirm Password" prepend type="password" autocomplete="new-password" /></div>
+                <div><InputIcon icon="user" placeholder="Username" ariaLabel="Username" prepend /></div>
+                <div><InputIcon icon="mail" placeholder="Email address" ariaLabel="Email address" prepend type="email" /></div>
+                <div><InputIcon icon="lock" placeholder="Password" ariaLabel="Password" prepend type="password" autocomplete="new-password" /></div>
+                <div><InputIcon icon="lock" placeholder="Confirm Password" ariaLabel="Confirm password" prepend type="password" autocomplete="new-password" /></div>
                 <div>
                   <div class="row align-items-center">
                     <div class="col"><Check title="Remember me" class="m-0" /></div>
@@ -136,18 +135,10 @@ const countries = flags as { name: string }[]
             <CardBody>
               <form class="space-y">
                 <div>
-                  <div class="input-icon">
-                    <span class="input-icon-addon"><Icon name="user" /></span>
-                    <Input value="" placeholder="Username" aria-label="Username" aria-describedby="username-invalid-feedback" state="invalid" />
-                    <div class="invalid-feedback" id="username-invalid-feedback">This throws the icon out of bounds when input element contains `is-invalid` class.</div>
-                  </div>
+                  <InputIcon icon="user" prepend placeholder="Username" ariaLabel="Username" aria-describedby="username-invalid-feedback" state="invalid"><div class="invalid-feedback" id="username-invalid-feedback">This throws the icon out of bounds when input element contains `is-invalid` class.</div></InputIcon>
                 </div>
                 <div>
-                  <div class="input-icon">
-                    <span class="input-icon-addon"><Icon name="mail" /></span>
-                    <Input type="email" value="" placeholder="Email" aria-label="Email" aria-invalid="false" aria-describedby="email-valid-feedback" state="valid" />
-                    <div class="valid-feedback" id="email-valid-feedback">This email looks good!</div>
-                  </div>
+                  <InputIcon icon="mail" prepend type="email" placeholder="Email" ariaLabel="Email" aria-invalid="false" aria-describedby="email-valid-feedback" state="valid"><div class="valid-feedback" id="email-valid-feedback">This email looks good!</div></InputIcon>
                 </div>
               </form>
             </CardBody>

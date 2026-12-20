@@ -18,6 +18,8 @@ import IconListItem from '@ui/IconListItem.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Payment from '@ui/Payment.astro'
 import StatusDot from '@ui/StatusDot.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import ProductCard from '@shared/components/cards/ProductCard.astro'
 import { range, requireIndex } from '@shared/lib/array'
 import { staticPath } from '@shared/lib/assets'
@@ -136,12 +138,11 @@ const tabs = [
         </FormGroup>
 
         <FormGroup as="fieldset" label="Size">
-          <div class="form-selectgroup">
-            {(product.sizes ?? []).map((size, index) => <label class="form-selectgroup-item">
-              <input type="radio" name="size" value={size} class="form-selectgroup-input" checked={index === 1} />
-              <span class="form-selectgroup-label">{size}</span>
-            </label>)}
-          </div>
+          <SelectGroup>
+            {(product.sizes ?? []).map((size, index) => (
+              <SelectGroupItem name="size" value={size} checked={index === 1} title={size} />
+            ))}
+          </SelectGroup>
         </FormGroup>
 
         <FormGroup label="Quantity" for="product-quantity">

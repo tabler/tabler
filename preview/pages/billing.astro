@@ -18,6 +18,8 @@ import ListGroupItem from '@ui/ListGroupItem.astro'
 import Payment from '@ui/Payment.astro'
 import Progress from '@ui/Progress.astro'
 import NumberInput from '@ui/NumberInput.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import type { PaymentProvider } from '@shared/lib/tokens'
 
 const usage = { used: 7420, limit: 10000 }
@@ -140,33 +142,27 @@ const invoiceStatus = {
               </CardActions>
             </CardHeader>
             <CardBody>
-              <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-                {paymentMethods.map((method) => <div class="form-selectgroup-item flex-fill">
-                  <input type="radio" id={`payment-method-${method.provider}`} name="payment-method" value={method.provider} class="form-selectgroup-input" checked={method.isDefault} />
-                  <div class="form-selectgroup-label d-flex align-items-center p-3">
-                    <label for={`payment-method-${method.provider}`} class="d-flex align-items-center flex-fill mb-0">
-                      <div class="me-3">
-                        <span class="form-selectgroup-check" />
-                      </div>
-                      <Payment payment={method.provider} size="sm" class="me-3" />
-                      <div class="me-auto">
-                        <div class="fw-medium">{method.title}</div>
-                        <div class="text-secondary">{method.description}</div>
-                      </div>
-                      {method.isDefault && <Badge text="Default" color="primary" light class="me-2" />}
-                    </label>
-                    <div class="dropdown">
-                      <Button icon="dots-vertical" iconOnly text={`Actions for ${method.title}`} size="sm" dropdown class="btn-action" aria-expanded="false" />
-                      <DropdownMenu align="end">
-                        {!method.isDefault && <DropdownItem icon="star" text="Set as default" />}
-                        <DropdownItem icon="pencil" text="Edit" />
-                        <div class="dropdown-divider"></div>
-                        <DropdownItem icon="trash" text="Remove" color="danger" />
-                      </DropdownMenu>
+              <SelectGroup variant="boxes" ariaLabel="Payment methods">
+                {paymentMethods.map((method) => <SelectGroupItem box id={`payment-method-${method.provider}`} name="payment-method" value={method.provider} checked={method.isDefault}>
+                  <div class="d-flex align-items-center">
+                    <Payment payment={method.provider} size="sm" class="me-3" />
+                    <div>
+                      <div class="fw-medium">{method.title}</div>
+                      <div class="text-secondary">{method.description}</div>
                     </div>
                   </div>
-                </div>)}
-              </div>
+                  {method.isDefault && <Badge slot="end" text="Default" color="primary" light class="me-2" />}
+                  <div slot="actions" class="dropdown">
+                    <Button icon="dots-vertical" iconOnly text={`Actions for ${method.title}`} size="sm" dropdown class="btn-action" aria-expanded="false" />
+                    <DropdownMenu align="end">
+                      {!method.isDefault && <DropdownItem icon="star" text="Set as default" />}
+                      <DropdownItem icon="pencil" text="Edit" />
+                      <div class="dropdown-divider"></div>
+                      <DropdownItem icon="trash" text="Remove" color="danger" />
+                    </DropdownMenu>
+                  </div>
+                </SelectGroupItem>)}
+              </SelectGroup>
             </CardBody>
           </Card>
         </div>

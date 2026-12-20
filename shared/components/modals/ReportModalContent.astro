@@ -8,6 +8,8 @@ import ModalHeader from '@ui/ModalHeader.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 
 const reports = [
   { title: 'Simple', description: 'Provide only basic data needed for the report' },
@@ -24,22 +26,11 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
   </FormGroup>
 
   <FormGroup as="fieldset" label="Report type">
-    <div class="form-selectgroup-boxes row">
+    <SelectGroup variant="grid">
       {reports.map((report, index) => <div class="col-lg-6">
-        <label class="form-selectgroup-item">
-          <input type="radio" name="report-type" value={index + 1} class="form-selectgroup-input" checked={index === 0} />
-          <span class="form-selectgroup-label d-flex align-items-center p-3">
-            <span class="me-3">
-              <span class="form-selectgroup-check" />
-            </span>
-            <span class="form-selectgroup-label-content">
-              <span class="form-selectgroup-title strong mb-1">{report.title}</span>
-              <span class="d-block text-secondary">{report.description}</span>
-            </span>
-          </span>
-        </label>
+        <SelectGroupItem box name="report-type" value={index + 1} checked={index === 0} title={report.title} description={report.description} />
       </div>)}
-    </div>
+    </SelectGroup>
   </FormGroup>
 
   <div class="row">

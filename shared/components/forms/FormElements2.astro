@@ -5,17 +5,14 @@ import FormGroup from '@ui/FormGroup.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
 ---
 
 <FormGroup label="Form control rounded" associate={false}>
   <Input name="Form control rounded" placeholder="Text.." rounded class="mb-2" aria-label="Rounded field" />
 
-  <div class="input-icon">
-    <Input value="" placeholder="Search…" rounded aria-label="Search" />
-    <span class="input-icon-addon">
-      <Icon name="search" />
-    </span>
-  </div>
+  <InputIcon icon="search" rounded ariaLabel="Search" />
 </FormGroup>
 
 <FormGroup label="Form control flush" for="fe2-form-control-flush">
@@ -23,51 +20,35 @@ import NativeSelect from '@ui/form/NativeSelect.astro'
 </FormGroup>
 
 <FormGroup label="Input group" associate={false}>
-  <div class="input-group mb-2">
-    <span class="input-group-text">@</span>
-    <Input placeholder="username" autocomplete="off" aria-label="Username" />
-  </div>
+  <InputGroup prepend="@" placeholder="username" autocomplete="off" aria-label="Username" class="mb-2" />
 
-  <div class="input-group mb-2">
-    <Input placeholder="subdomain" autocomplete="off" aria-label="Subdomain" />
-    <span class="input-group-text">.tabler.io</span>
-  </div>
+  <InputGroup append=".tabler.io" placeholder="subdomain" autocomplete="off" aria-label="Subdomain" class="mb-2" />
 
-  <div class="input-group">
-    <span class="input-group-text">https://</span>
-    <Input placeholder="subdomain" autocomplete="off" aria-label="Subdomain with a protocol" />
-    <span class="input-group-text">.tabler.io</span>
-  </div>
+  <InputGroup prepend="https://" append=".tabler.io" placeholder="subdomain" autocomplete="off" aria-label="Subdomain with a protocol" />
 </FormGroup>
 
 <FormGroup label="Input with checkbox or radios" associate={false}>
-  <div class="input-group mb-2">
-    <span class="input-group-text">
+  <InputGroup class="mb-2">
+    <InputGroupText>
       <Check ariaLabel="Enable input" checked />
-    </span>
+    </InputGroupText>
     <Input autocomplete="off" aria-label="Field with a checkbox" />
-  </div>
+  </InputGroup>
 
-  <div class="input-group">
+  <InputGroup>
     <Input autocomplete="off" aria-label="Field with a radio button" />
-    <span class="input-group-text">
+    <InputGroupText>
       <Check type="radio" ariaLabel="Enable input" checked />
-    </span>
-  </div>
+    </InputGroupText>
+  </InputGroup>
 </FormGroup>
 
 <FormGroup label="Input with prepended text" for="fe2-prepended-text">
-  <div class="input-group input-group-flat">
-    <span class="input-group-text">https://tabler.io/users/</span>
-    <Input id="fe2-prepended-text" value="yourfancyusername" autocomplete="off" class="ps-0" />
-  </div>
+  <InputGroup flat prepend="https://tabler.io/users/" id="fe2-prepended-text" value="yourfancyusername" autocomplete="off" inputClass="ps-0" />
 </FormGroup>
 
 <FormGroup label="Input with appended text" for="fe2-appended-text">
-  <div class="input-group input-group-flat">
-    <Input id="fe2-appended-text" value="yourfancydomain" autocomplete="off" class="text-end pe-0" />
-    <span class="input-group-text">.tabler.io</span>
-  </div>
+  <InputGroup flat append=".tabler.io" id="fe2-appended-text" value="yourfancydomain" autocomplete="off" inputClass="text-end pe-0" />
 </FormGroup>
 
 <FormGroup label="Input with appended link" for="fe2-appended-link">
@@ -75,18 +56,18 @@ import NativeSelect from '@ui/form/NativeSelect.astro'
 </FormGroup>
 
 <FormGroup label="Input with appended kbd" for="fe2-appended-kbd">
-  <div class="input-group input-group-flat">
+  <InputGroup flat>
     <Input id="fe2-appended-kbd" autocomplete="off" />
-    <span class="input-group-text">
+    <InputGroupText>
       <kbd class="kbd-group"><kbd>⌘</kbd><kbd>K</kbd></kbd>
-    </span>
-  </div>
+    </InputGroupText>
+  </InputGroup>
 </FormGroup>
 
 <FormGroup label="Input with appended icon links" for="fe2-appended-icon-links">
-  <div class="input-group input-group-flat">
+  <InputGroup flat>
     <Input id="fe2-appended-icon-links" autocomplete="off" />
-    <span class="input-group-text">
+    <InputGroupText>
       <button type="button" class="link-secondary border-0 bg-transparent p-0" title="Clear search" aria-label="Clear search" data-bs-toggle="tooltip">
         <Icon name="x" />
       </button>
@@ -96,8 +77,8 @@ import NativeSelect from '@ui/form/NativeSelect.astro'
       <button type="button" class="link-secondary ms-2 border-0 bg-transparent p-0" title="Add notification" aria-label="Add notification" data-bs-toggle="tooltip" disabled>
         <Icon name="bell" />
       </button>
-    </span>
-  </div>
+    </InputGroupText>
+  </InputGroup>
 </FormGroup>
 
 <FormGroup label="Floating inputs" associate={false}>

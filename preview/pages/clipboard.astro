@@ -9,6 +9,8 @@ import FormGroup from '@ui/FormGroup.astro'
 import Icon from '@ui/Icon.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
 
 const apiKey = 'tblr_live_8f2c41d0a7'
 const inviteLink = 'https://tabler.io/invite/9fbc2e'
@@ -24,13 +26,13 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <CardTitle>Button with a label</CardTitle>
           <CardSubtitle>The button reads <code>data-bs-target</code> and swaps <code>clipboard-label</code> for <code>clipboard-feedback</code>.</CardSubtitle>
           <FormGroup label="API key" for="clipboard-key" class="mb-0">
-            <div class="input-group">
+            <InputGroup>
               <Input id="clipboard-key" value={apiKey} readonly />
               <Button data-bs-toggle="clipboard" data-bs-target="#clipboard-key">
                 <span class="clipboard-label">Copy</span>
                 <span class="clipboard-feedback">Copied</span>
               </Button>
-            </div>
+            </InputGroup>
           </FormGroup>
         </CardBody>
       </Card>
@@ -42,14 +44,14 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <CardTitle>Button with an icon</CardTitle>
           <CardSubtitle>An icon-only button needs an <code>aria-label</code> and a hidden word for the announcement.</CardSubtitle>
           <FormGroup label="API key" for="clipboard-key-icon" class="mb-0">
-            <div class="input-group">
+            <InputGroup>
               <Input id="clipboard-key-icon" value={apiKey} readonly />
               <Button iconOnly text="Copy the API key" data-bs-toggle="clipboard" data-bs-target="#clipboard-key-icon">
                 <Icon name="clipboard" class="clipboard-label" />
                 <Icon name="check" class="clipboard-feedback" />
                 <span class="clipboard-feedback visually-hidden">Copied</span>
               </Button>
-            </div>
+            </InputGroup>
           </FormGroup>
         </CardBody>
       </Card>
@@ -61,16 +63,16 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <CardTitle>Icon inside the field</CardTitle>
           <CardSubtitle>With <code>input-group-flat</code> the button sits in an <code>input-group-text</code>, so it looks like part of the field.</CardSubtitle>
           <FormGroup label="Invite link" for="clipboard-invite" class="mb-0">
-            <div class="input-group input-group-flat">
+            <InputGroup flat>
               <Input id="clipboard-invite" value={inviteLink} readonly />
-              <span class="input-group-text">
+              <InputGroupText>
                 <button type="button" class="link-secondary input-group-link" data-bs-toggle="clipboard" data-bs-target="#clipboard-invite" aria-label="Copy the invite link">
                   <Icon name="clipboard" class="clipboard-label" />
                   <Icon name="check" class="clipboard-feedback" />
                   <span class="clipboard-feedback visually-hidden">Copied</span>
                 </button>
-              </span>
-            </div>
+              </InputGroupText>
+            </InputGroup>
           </FormGroup>
         </CardBody>
       </Card>
@@ -82,16 +84,16 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
           <CardTitle>Green confirmation</CardTitle>
           <CardSubtitle>The feedback element takes any utility, so a <code>text-green</code> check confirms the copy in colour.</CardSubtitle>
           <FormGroup label="API key" for="clipboard-key-green" class="mb-0">
-            <div class="input-group input-group-flat">
+            <InputGroup flat>
               <Input id="clipboard-key-green" value={apiKey} readonly />
-              <span class="input-group-text">
+              <InputGroupText>
                 <button type="button" class="link-secondary input-group-link" data-bs-toggle="clipboard" data-bs-target="#clipboard-key-green" aria-label="Copy the API key">
                   <Icon name="clipboard" class="clipboard-label" />
                   <Icon name="check" class="clipboard-feedback" color="green" />
                   <span class="clipboard-feedback visually-hidden">Copied</span>
                 </button>
-              </span>
-            </div>
+              </InputGroupText>
+            </InputGroup>
           </FormGroup>
         </CardBody>
       </Card>
