@@ -1,0 +1,92 @@
+---
+title: Image diff
+icon: layers-difference
+summary: Two versions of an image in one box, split by a divider that users drag to compare them.
+description: Compare two images side by side with the image diff component. Users drag a divider to see more of one version or the other.
+added-in: '1.9.0'
+related: [/ui/components/hover-gallery, /ui/components/carousel]
+source: core/scss/ui/_image-diff.scss
+css-vars: image-diff
+classnames:
+  component:
+    - class: image-diff
+      desc: Container element with a fixed aspect ratio, always laid out from left to right
+  part:
+    - class: image-diff-before
+      desc: First item, shown on the left of the divider
+    - class: image-diff-after
+      desc: Second item, shown on the right of the divider; it also draws the handle
+    - class: image-diff-resizer
+      desc: Empty element that makes the handle draggable and sets where the split is
+---
+import Example from '@components/Example.astro';
+
+## Overview
+
+An image diff puts two items over each other and splits them with a divider. The first item shows on the left of the divider and the second on the right. Users drag the handle to move the split. It works without JavaScript.
+
+Use it to compare two versions of the same picture, for example a photo before and after an edit.
+
+## Basic example
+
+Put the first image in `.image-diff-before` and the second in `.image-diff-after`. Add an empty `.image-diff-resizer` as the last element. Add `tabindex="0"` to the component and to the first item, so keyboard users can reach both.
+
+<Example background="primary" centered>
+<figure class="image-diff rounded w-66" tabindex="0">
+  <div class="image-diff-before" tabindex="0"><img src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" alt="Living room with a blue sofa, in color" /></div>
+  <div class="image-diff-after"><img src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" alt="Living room with a blue sofa, in black and white" style="filter: grayscale(1)" /></div>
+  <div class="image-diff-resizer"></div>
+</figure>
+</Example>
+
+Both images are cropped to fill the component, so use two images of the same size. The split starts in the middle.
+
+## Other content
+
+The items take any content, not only images. The direct child of each item fills the whole component.
+
+<Example background="primary" centered>
+<figure class="image-diff rounded w-66" tabindex="0">
+  <div class="image-diff-before" tabindex="0"><div class="bg-primary text-primary-fg d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div></div>
+  <div class="image-diff-after"><div class="bg-surface-secondary d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div></div>
+  <div class="image-diff-resizer"></div>
+</figure>
+</Example>
+
+## Aspect ratio
+
+The component has a 16:9 shape by default. Set `--tblr-image-diff-aspect-ratio` to change it.
+
+<Example background="primary" centered>
+<figure class="image-diff rounded w-66" style="--tblr-image-diff-aspect-ratio: 21 / 9" tabindex="0">
+  <div class="image-diff-before" tabindex="0"><img src="/static/photos/colorful-exotic-flowers-and-greenery.jpg" alt="Exotic flowers and greenery, in color" /></div>
+  <div class="image-diff-after"><img src="/static/photos/colorful-exotic-flowers-and-greenery.jpg" alt="Exotic flowers and greenery, in sepia" style="filter: sepia(1)" /></div>
+  <div class="image-diff-resizer"></div>
+</figure>
+</Example>
+
+## Divider and handle
+
+The divider and the handle are white. Use `--tblr-image-diff-divider-width` and `--tblr-image-diff-divider-color` to change the divider. Use `--tblr-image-diff-handle-bg`, `--tblr-image-diff-handle-width` and `--tblr-image-diff-handle-height` to change the handle.
+
+<Example background="primary" centered>
+<figure class="image-diff rounded w-66" style="--tblr-image-diff-divider-width: 4px; --tblr-image-diff-divider-color: var(--tblr-primary); --tblr-image-diff-handle-bg: var(--tblr-primary)" tabindex="0">
+  <div class="image-diff-before" tabindex="0"><img src="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" alt="City lights reflected in the water, sharp" /></div>
+  <div class="image-diff-after"><img src="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" alt="City lights reflected in the water, blurred" style="filter: blur(8px)" /></div>
+  <div class="image-diff-resizer"></div>
+</figure>
+</Example>
+
+## Touch devices
+
+Most touch browsers let users drag the handle. Safari on iOS and Firefox for Android cannot drag it. There, the handle is hidden and a tap switches between the two items.
+
+## Right-to-left
+
+The component always goes from left to right, also on a right-to-left page. The first item stays on the left.
+
+## Accessibility
+
+- Give each image an `alt` text that says what is different in this version, for example "in color" and "in black and white".
+- Keep `tabindex="0"` on `.image-diff` and on `.image-diff-before`. These are two tab stops, and each one shows almost all of one item. Without them, keyboard users see only the half-and-half view.
+- The handle has no role and no value for screen readers. Don't put information in one item that is missing elsewhere on the page.
