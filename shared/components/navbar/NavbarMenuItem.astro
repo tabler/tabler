@@ -1,8 +1,9 @@
 ---
+import Dropdown from '@ui/Dropdown.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import Badge from '@ui/Badge.astro'
-// Dropdown menu item, optionally with a nested dropend.
+// Dropdown menu item, optionally with a nested menu that opens to the end.
 import type { PreviewMenuEntry } from '@shared/lib/preview-menu'
 import { isExternal } from '@shared/lib/url'
 import Icon from '@ui/Icon.astro'
@@ -28,7 +29,7 @@ const isCurrentPage = active && !hasChildren
 ---
 
 <!-- BEGIN NAVBAR ITEM -->{hasChildren ? (
-  <div class="dropend">
+  <Dropdown direction="end">
     <DropdownItem href="#" text={item.title} color={item.color} {active} aria-current={undefined} class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false">
       {item.icon && <Icon slot="start" name={item.icon} inline class="me-1" />}
       {item.badge && <Badge text={String(item.badge)} size="sm" color="green" light class="text-uppercase ms-auto" />}
@@ -42,7 +43,7 @@ const isCurrentPage = active && !hasChildren
         </DropdownItem>
       })}
     </DropdownMenu>
-  </div>
+  </Dropdown>
 ) : (
   <DropdownItem href={relative(item.url)} text={item.title} color={item.color} {active} target={isExternal(item.url) ? '_blank' : undefined} rel={isExternal(item.url) ? 'noopener' : undefined} aria-current={isCurrentPage ? 'page' : undefined}>
     {item.icon && <Icon slot="start" name={item.icon} inline class="me-1" />}
