@@ -49,13 +49,13 @@
 
 // Density
 .list-group-sm {
-  --list-group-item-padding-y: #{$list-group-item-padding-y-sm};
-  --list-group-item-gap: #{$list-group-item-gap-sm};
+  --list-group-item-padding-y: #{spacer-var($list-group-item-padding-y-sm)};
+  --list-group-item-gap: #{spacer-var($list-group-item-gap-sm)};
 }
 
 .list-group-lg {
-  --list-group-item-padding-y: #{$list-group-item-padding-y-lg};
-  --list-group-item-gap: #{$list-group-item-gap-lg};
+  --list-group-item-padding-y: #{spacer-var($list-group-item-padding-y-lg)};
+  --list-group-item-gap: #{spacer-var($list-group-item-gap-lg)};
 }
 
 // Item slots: media, content (title + description), meta and actions.
@@ -213,9 +213,9 @@
 $list-icon-tokens: () !default;
 $list-icon-tokens: defaults(
   (
-    --list-icon-gap: $list-icon-gap,
-    --list-icon-row-gap: $list-icon-row-gap,
-    --list-icon-inline-gap: $list-icon-inline-gap,
+    --list-icon-gap: spacer-var($list-icon-gap),
+    --list-icon-row-gap: spacer-var($list-icon-row-gap),
+    --list-icon-inline-gap: spacer-var($list-icon-inline-gap),
     --list-icon-size: $list-icon-size,
     --list-icon-color: $list-icon-color,
   ),
@@ -261,8 +261,8 @@ $list-icon-tokens: defaults(
 $list-marker-tokens: () !default;
 $list-marker-tokens: defaults(
   (
-    --list-marker-gap: $list-marker-gap,
-    --list-marker-row-gap: $list-marker-row-gap,
+    --list-marker-gap: spacer-var($list-marker-gap),
+    --list-marker-row-gap: spacer-var($list-marker-row-gap),
     --list-marker-size: $list-marker-size,
     --list-marker-color: $list-marker-color,
     --list-marker-icon: #{escape-svg(map.get($list-marker-icons, 'check'))},

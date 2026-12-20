@@ -15,11 +15,11 @@
     --nav-link-icon-width: #{$sidebar-nav-icon-width};
     --nav-link-icon-height: #{$sidebar-nav-icon-height};
     --sidebar-inset: #{$sidebar-inset};
-    --sidebar-nav-padding-y: #{$sidebar-nav-padding-y};
-    --sidebar-nav-padding-x: #{$sidebar-nav-padding-x};
+    --sidebar-nav-padding-y: #{spacer-var($sidebar-nav-padding-y)};
+    --sidebar-nav-padding-x: #{spacer-var($sidebar-nav-padding-x)};
     --sidebar-nav-indent: #{$sidebar-nav-indent};
     --sidebar-section-title-font-size: #{$sidebar-section-title-font-size};
-    --sidebar-section-title-margin-top: #{$sidebar-section-title-margin-top};
+    --sidebar-section-title-margin-top: #{spacer-var($sidebar-section-title-margin-top)};
     // Inset the list so the rounded hover/active pills never touch the
     // sidebar edges. The same inset and link padding apply in the folded
     // state, so icons keep their exact position when the sidebar folds.
@@ -342,7 +342,7 @@
   }
 
   .navbar-nav {
-    --nav-link-icon-margin-end: #{$nav-link-icon-margin-end};
+    --nav-link-icon-margin-end: #{spacer-var($nav-link-icon-margin-end)};
     min-height: subtract($navbar-height, 2 * $navbar-padding-y);
 
     // Section labels only make sense in a vertical list — the vertical
@@ -783,7 +783,7 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
               // logo mark and the nav icons share one center axis and nothing
               // moves when the sidebar folds.
               .navbar-brand {
-                --sidebar-brand-padding-x: #{$sidebar-brand-padding-x};
+                --sidebar-brand-padding-x: #{spacer-var($sidebar-brand-padding-x)};
                 justify-content: space-between;
                 padding: (($navbar-height - $navbar-brand-image-height) * 0.5) var(--sidebar-brand-padding-x);
                 margin-inline-end: 0;
@@ -833,8 +833,8 @@ html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
                 // own bulk. Overrides the variables the nav-link padding reads,
                 // so it wins regardless of rule order.
                 .navbar-nav {
-                  --sidebar-nav-padding-y: 0.5rem;
-                  --sidebar-nav-padding-x: 0.5rem;
+                  --sidebar-nav-padding-y: var(--spacer-2);
+                  --sidebar-nav-padding-x: var(--spacer-2);
                   flex-grow: 0;
                 }
 
@@ -971,7 +971,7 @@ $navbar-floating-attr: "html[data-bs-navbar-style='floating'] .page >";
   @include media-breakpoint-up($next) {
     .navbar-floating.navbar-expand#{$infix},
     #{$navbar-floating-attr} .navbar-expand#{$infix} {
-      --navbar-margin: #{$navbar-floating-margin};
+      --navbar-margin: #{spacer-var($navbar-floating-margin)};
       --navbar-border-radius: #{$navbar-floating-border-radius};
       --navbar-outline-width: var(--navbar-border-width);
     }

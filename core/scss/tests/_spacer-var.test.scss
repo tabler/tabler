@@ -1,0 +1,24 @@
+// Tests for `spacer-var()` in scss/mixins/_spacers.scss: a spacing value that
+// sits on the scale is emitted as the matching `:root` token.
+
+@use 'sass:meta';
+@use '../config' as *;
+
+@include describe('spacer-var') {
+  @include it('reads the root token for a value on the scale') {
+    @include assert-equal(meta.inspect(spacer-var(1rem)), 'var(--spacer-3)');
+    @include assert-equal(meta.inspect(spacer-var(4rem)), 'var(--spacer-8)');
+  }
+
+  @include it('keeps a value outside the scale') {
+    @include assert-equal(spacer-var(1.25rem), 1.25rem);
+    @include assert-equal(spacer-var(-0.25rem), -0.25rem);
+    @include assert-equal(spacer-var(0), 0);
+    @include assert-equal(spacer-var(null), null);
+    @include assert-equal(meta.inspect(spacer-var(var(--page-padding))), 'var(--page-padding)');
+  }
+
+  @include it('converts a list item by item') {
+    @include assert-equal(meta.inspect(spacer-var(0.25rem 0.375rem)), 'var(--spacer-1) 0.375rem');
+  }
+}

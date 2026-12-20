@@ -23,9 +23,9 @@ $legend-tokens: () !default;
 $legend-tokens: defaults(
   (
     --legend-color: $legend-bg,
-    --legend-gap: $legend-gap,
-    --legend-padding-y: $legend-padding-y,
-    --legend-padding-x: $legend-padding-x,
+    --legend-gap: spacer-var($legend-gap),
+    --legend-padding-y: spacer-var($legend-padding-y),
+    --legend-padding-x: spacer-var($legend-padding-x),
     --legend-hover-bg: #{color-transparent(var(--legend-color), 0.1)},
   ),
   $legend-tokens
@@ -127,7 +127,7 @@ button.legend {
 // Legend list
 //
 .legend-list {
-  --legend-list-gap: #{$legend-list-gap};
+  --legend-list-gap: #{spacer-var($legend-list-gap)};
   display: flex;
   flex-wrap: wrap;
   gap: var(--legend-list-gap);
@@ -135,7 +135,7 @@ button.legend {
 
   // Links and buttons carry their own horizontal padding, so the list can be tighter
   &:has(> a.legend, > button.legend) {
-    --legend-list-gap: #{$legend-list-gap-interactive};
+    --legend-list-gap: #{spacer-var($legend-list-gap-interactive)};
   }
 }
 
@@ -148,7 +148,7 @@ button.legend {
 .legend-list-divided {
   &,
   &:has(> a.legend, > button.legend) {
-    --legend-list-gap: 0.5rem 1.5rem;
+    --legend-list-gap: var(--spacer-2) var(--spacer-4);
   }
 
   > .legend {

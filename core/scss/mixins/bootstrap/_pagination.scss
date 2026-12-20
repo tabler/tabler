@@ -3,11 +3,12 @@
 @use '../../variables' as *;
 @use '../functions' as *;
 @use 'breakpoints' as *;
+@use '../spacers' as *;
 // Pagination
 
 @mixin pagination-size($padding-y, $padding-x, $font-size, $border-radius) {
-  --pagination-padding-x: #{$padding-x};
-  --pagination-padding-y: #{$padding-y};
+  --pagination-padding-x: #{spacer-var($padding-x)};
+  --pagination-padding-y: #{spacer-var($padding-y)};
   @include rfs($font-size, --pagination-font-size);
   --pagination-border-radius: #{$border-radius};
 }

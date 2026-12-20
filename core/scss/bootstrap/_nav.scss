@@ -9,8 +9,8 @@
 $nav-tokens: () !default;
 $nav-tokens: defaults(
   (
-    --nav-link-padding-x: $nav-link-padding-x,
-    --nav-link-padding-y: $nav-link-padding-y,
+    --nav-link-padding-x: spacer-var($nav-link-padding-x),
+    --nav-link-padding-y: spacer-var($nav-link-padding-y),
     --nav-link-font-size: #{rfs-token($nav-link-font-size)},
     --nav-link-font-weight: $nav-link-font-weight,
     --nav-link-color: $nav-link-color,
@@ -18,7 +18,7 @@ $nav-tokens: defaults(
     --nav-link-disabled-color: $nav-link-disabled-color,
     --nav-bordered-border-width: $nav-bordered-border-width,
     --nav-bordered-border-color: $nav-bordered-border-color,
-    --nav-bordered-margin-x: $nav-bordered-margin-x,
+    --nav-bordered-margin-x: spacer-var($nav-bordered-margin-x),
     --nav-bordered-link-active-color: $nav-bordered-link-active-color,
     --nav-bordered-link-active-border-color: $nav-bordered-link-active-border-color,
     --nav-bordered-link-active-border-width: $nav-bordered-link-active-border-width,
@@ -27,10 +27,10 @@ $nav-tokens: defaults(
     // color declaration was invalid and the active link fell back to the
     // inherited color.
     --nav-link-active-color: $nav-link-active-color,
-    --nav-vertical-nested-margin-start: $nav-vertical-nested-margin-start,
-    --nav-vertical-nested-padding-start: $nav-vertical-nested-padding-start,
-    --nav-link-toggle-padding-x: $nav-link-toggle-padding-x,
-    --nav-link-icon-margin-end: $nav-link-icon-margin-end,
+    --nav-vertical-nested-margin-start: spacer-var($nav-vertical-nested-margin-start),
+    --nav-vertical-nested-padding-start: spacer-var($nav-vertical-nested-padding-start),
+    --nav-link-toggle-padding-x: spacer-var($nav-link-toggle-padding-x),
+    --nav-link-icon-margin-end: spacer-var($nav-link-icon-margin-end),
   ),
   $nav-tokens
 );
@@ -150,7 +150,7 @@ $nav-tokens: defaults(
 
 .nav-underline {
   // scss-docs-start nav-underline-css-vars
-  --nav-underline-gap: #{$nav-underline-gap};
+  --nav-underline-gap: #{spacer-var($nav-underline-gap)};
   --nav-underline-border-width: #{$nav-underline-border-width};
   --nav-underline-link-active-color: #{$nav-underline-link-active-color};
   // scss-docs-end nav-underline-css-vars

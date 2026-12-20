@@ -9,21 +9,21 @@ $accordion-tokens: defaults(
     --accordion-border-color: var(--border-color),
     --accordion-border-radius: $accordion-border-radius,
     --accordion-inner-border-radius: $accordion-inner-border-radius,
-    --accordion-padding-x: $accordion-body-padding-x,
+    --accordion-padding-x: spacer-var($accordion-body-padding-x),
     --accordion-gap: 0,
     --accordion-active-color: $accordion-button-active-color,
     --accordion-btn-color: var(--accordion-color),
     --accordion-btn-bg: $accordion-button-bg,
     --accordion-btn-toggle-width: $accordion-btn-toggle-width,
     --accordion-btn-padding-x: var(--accordion-padding-x),
-    --accordion-btn-padding-y: $accordion-button-padding-y,
+    --accordion-btn-padding-y: spacer-var($accordion-button-padding-y),
     --accordion-btn-font-size: $accordion-button-font-size,
     --accordion-btn-font-weight: var(--font-weight-medium),
     --accordion-btn-line-height: $accordion-button-line-height,
     --accordion-body-padding-x: var(--accordion-padding-x),
-    --accordion-body-padding-y: $accordion-body-padding-y,
-    --accordion-btn-gap: $accordion-btn-gap,
-    --accordion-header-gap: $accordion-header-gap,
+    --accordion-body-padding-y: spacer-var($accordion-body-padding-y),
+    --accordion-btn-gap: spacer-var($accordion-btn-gap),
+    --accordion-header-gap: spacer-var($accordion-header-gap),
   ),
   $accordion-tokens
 );
@@ -210,7 +210,7 @@ details.accordion-item {
 }
 
 .accordion-tabs {
-  --accordion-gap: #{$accordion-tabs-gap};
+  --accordion-gap: #{spacer-var($accordion-tabs-gap)};
 
   > .accordion-item {
     border: var(--border-width) solid var(--accordion-border-color);

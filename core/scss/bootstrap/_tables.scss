@@ -27,12 +27,12 @@ $table-tokens: defaults(
     --table-active-bg: $table-active-bg,
     --table-hover-color: $table-hover-color,
     --table-hover-bg: $table-hover-bg,
-    --table-cell-padding-x: $table-cell-padding-x,
-    --table-cell-padding-y: $table-cell-padding-y,
+    --table-cell-padding-x: spacer-var($table-cell-padding-x),
+    --table-cell-padding-y: spacer-var($table-cell-padding-y),
     --table-border-width: $table-border-width,
     --table-group-separator-color: $table-group-separator-color,
     --table-th-padding-x: #{var-if-default($table-th-padding-x, $table-cell-padding-x, '--table-cell-padding-x')},
-    --table-th-padding-y: $table-th-padding-y,
+    --table-th-padding-y: spacer-var($table-th-padding-y),
     --table-th-bg: $table-th-bg,
     --table-th-color: var(--secondary-color),
   ),
@@ -89,8 +89,8 @@ $table-tokens: defaults(
 //
 
 .table-sm {
-  --table-cell-padding-x: #{$table-cell-padding-x-sm};
-  --table-cell-padding-y: #{$table-cell-padding-y-sm};
+  --table-cell-padding-x: #{spacer-var($table-cell-padding-x-sm)};
+  --table-cell-padding-y: #{spacer-var($table-cell-padding-y-sm)};
 }
 
 // Border versions

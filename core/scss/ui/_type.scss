@@ -83,8 +83,8 @@ b {
 }
 
 blockquote {
-  --blockquote-padding: #{$blockquote-padding};
-  --blockquote-paragraph-margin-bottom: #{$blockquote-paragraph-margin-bottom};
+  --blockquote-padding: #{spacer-var($blockquote-padding)};
+  --blockquote-paragraph-margin-bottom: #{spacer-var($blockquote-paragraph-margin-bottom)};
   padding: var(--blockquote-padding) var(--blockquote-padding) var(--blockquote-padding);
   border-inline-start: 2px var(--border-style) var(--border-color);
 
@@ -108,12 +108,12 @@ blockquote {
 
 ul,
 ol {
-  --list-padding-start: #{$list-padding-start};
+  --list-padding-start: #{spacer-var($list-padding-start)};
   padding-inline-start: var(--list-padding-start);
 }
 
 hr {
-  --hr-margin-y: #{$hr-margin-y};
+  --hr-margin-y: #{spacer-var($hr-margin-y)};
   margin: var(--hr-margin-y) 0;
 }
 
@@ -280,11 +280,11 @@ $text-variants: (
 // unqualified `.steps` rule still applies here though, so the layout it sets up
 // (flex row, full width, scrollable below `sm`) has to be undone.
 .steps:not(:has(> .step-item)) {
-  --steps-padding: #{$steps-padding};
+  --steps-padding: #{spacer-var($steps-padding)};
   --steps-item-size: #{$steps-item-size};
-  --steps-margin-start: #{$steps-margin-start};
-  --steps-margin-bottom: #{$steps-margin-bottom};
-  --steps-heading-margin-top: #{$steps-heading-margin-top};
+  --steps-margin-start: #{spacer-var($steps-margin-start)};
+  --steps-margin-bottom: #{spacer-var($steps-margin-bottom)};
+  --steps-heading-margin-top: #{spacer-var($steps-heading-margin-top)};
   display: block;
   width: auto;
   padding-inline-start: var(--steps-padding);
@@ -329,9 +329,9 @@ $text-variants: (
 $callout-tokens: () !default;
 $callout-tokens: defaults(
   (
-    --callout-margin-bottom: $callout-margin-bottom,
-    --callout-padding-y: $callout-padding-y,
-    --callout-padding-x: $callout-padding-x,
+    --callout-margin-bottom: spacer-var($callout-margin-bottom),
+    --callout-padding-y: spacer-var($callout-padding-y),
+    --callout-padding-x: spacer-var($callout-padding-x),
   ),
   $callout-tokens
 );

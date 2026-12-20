@@ -1,0 +1,27 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use '../variables' as *;
+
+// Seeds a component token from a spacing variable. A value that sits on the
+// spacer scale is emitted as the matching `:root` token (`1rem` becomes
+// `var(--spacer-3)`), so it follows the scale at runtime; any other value is
+// returned unchanged. The Sass variable itself stays a number, so projects can
+// keep doing math on it. Lists are converted item by item.
+@function spacer-var($value) {
+  @if meta.type-of($value) == 'list' {
+    $result: ();
+    @each $item in $value {
+      $result: list.append($result, spacer-var($item), $separator: list.separator($value));
+    }
+    @return $result;
+  }
+  @if meta.type-of($value) == 'number' and $value != 0 {
+    @each $name, $spacer in map.merge($spacers, $spacers-extra) {
+      @if $value == $spacer {
+        @return var(--spacer-#{$name});
+      }
+    }
+  }
+  @return $value;
+}

@@ -3,6 +3,7 @@
 @use '../../variables' as *;
 @use '../functions' as *;
 @use 'breakpoints' as *;
+@use '../spacers' as *;
 // Button variants
 //
 // Tabler overrides Bootstrap's button-variant and button-outline-variant with empty mixins
@@ -17,8 +18,8 @@
 }
 
 @mixin button-size($padding-y, $padding-x, $font-size, $border-radius) {
-  --btn-padding-y: #{$padding-y};
-  --btn-padding-x: #{$padding-x};
+  --btn-padding-y: #{spacer-var($padding-y)};
+  --btn-padding-x: #{spacer-var($padding-x)};
   @include rfs($font-size, --btn-font-size);
   --btn-border-radius: #{$border-radius};
 }
