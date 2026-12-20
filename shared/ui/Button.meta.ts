@@ -18,6 +18,16 @@ export const buttonMeta = {
       why: 'The component has a prop for it, so one spelling covers every full-width button.',
       instead: '`block`',
     },
+    {
+      when: '`class="btn-action"` for a quiet icon button',
+      why: 'The component has a prop for it, so every quiet icon button is written the same way.',
+      instead: '`action`',
+    },
+    {
+      when: '`class="dropdown-toggle"` for the arrow of a menu button',
+      why: 'The component has a prop for it, so every menu button is written the same way.',
+      instead: '`caret`',
+    },
   ],
   limits: {
     maxLabelChars: 24,
@@ -26,5 +36,5 @@ export const buttonMeta = {
   aliases: ['btn', 'CTA', 'action'],
   replaces: ['.btn'],
   example: '<Button text="Save changes" color="primary" dismiss />',
-  allowedClasses: ['btn-pill', 'btn-square', 'btn-action', 'btn-floating', 'dropdown-toggle', 'dropdown-toggle-split', 'placeholder'],
+  allowedClasses: ['btn-pill', 'btn-square', 'btn-floating', 'dropdown-toggle-split', 'placeholder'],
 } satisfies ComponentMeta

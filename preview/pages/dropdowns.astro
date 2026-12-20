@@ -218,7 +218,7 @@ const menuLabels = [
           <CardTitle as="h3">Row actions</CardTitle>
           <CardSubtitle>An icon button with <code>dropdown-menu-end</code>, and a destructive action at the end.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown icon="dots-vertical" iconOnly text="More actions" class="btn-action" aria-expanded="false" />
+            <Button dropdown icon="dots-vertical" iconOnly text="More actions" action aria-expanded="false" />
             <DropdownMenu align="end">
               <DropdownItem icon="edit" text="Edit" />
               <DropdownItem icon="copy" text="Duplicate" />
@@ -238,7 +238,7 @@ const menuLabels = [
           <ButtonGroup>
             <Button icon="download" text="Export" color="primary" />
             {/* design-rules-allow too-many: the two halves of a split button are one action */}
-            <Button dropdown color="primary" class="dropdown-toggle dropdown-toggle-split" aria-expanded="false" aria-label="More export options" />
+            <Button dropdown color="primary" caret class="dropdown-toggle-split" aria-expanded="false" aria-label="More export options" />
             <DropdownMenu>
               <DropdownItem text="Export as CSV" />
               <DropdownItem text="Export as Excel" />
@@ -254,7 +254,7 @@ const menuLabels = [
           <CardTitle as="h3">Filter</CardTitle>
           <CardSubtitle>Checkboxes with <code>data-bs-auto-close="outside"</code>, so the menu stays open while you pick.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown icon="filter" text="Filter" class="dropdown-toggle" data-bs-auto-close="outside" aria-expanded="false" />
+            <Button dropdown icon="filter" text="Filter" caret data-bs-auto-close="outside" aria-expanded="false" />
             <DropdownMenu>
               <span class="dropdown-header">Status</span>
               <DropdownItem element="label"><Check checked /> Open</DropdownItem>
@@ -276,7 +276,7 @@ const menuLabels = [
           <CardTitle as="h3">Sort</CardTitle>
           <CardSubtitle>One choice marked with <code>active</code> and a check at the end of the item.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown icon="arrows-sort" text="Newest first" class="dropdown-toggle" aria-expanded="false" />
+            <Button dropdown icon="arrows-sort" text="Newest first" caret aria-expanded="false" />
             <DropdownMenu>
               <DropdownItem text="Newest first" active><Icon name="check" class="ms-auto" /></DropdownItem>
               <DropdownItem text="Oldest first" />
@@ -293,7 +293,7 @@ const menuLabels = [
           <CardTitle as="h3">Status picker</CardTitle>
           <CardSubtitle>The current status as a badge in the toggle, and the same badges in the menu.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown class="dropdown-toggle" aria-expanded="false"><Badge text="In progress" color="blue" light /></Button>
+            <Button dropdown caret aria-expanded="false"><Badge text="In progress" color="blue" light /></Button>
             <DropdownMenu>
               {statuses.map((status) => <DropdownItem active={status.active}>
                 <Badge text={status.name} color={status.color} light />
@@ -309,7 +309,7 @@ const menuLabels = [
           <CardTitle as="h3">Language</CardTitle>
           <CardSubtitle>Flags at the start of each item, with the current language marked.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown class="dropdown-toggle" aria-expanded="false"><Flag flag="us" size="xs" class="me-2" /> English</Button>
+            <Button dropdown caret aria-expanded="false"><Flag flag="us" size="xs" class="me-2" /> English</Button>
             <DropdownMenu>
               {languages.map((language) => <DropdownItem active={'active' in language}><Flag flag={language.flag} size="xs" /> {language.name}</DropdownItem>)}
             </DropdownMenu>
@@ -323,7 +323,7 @@ const menuLabels = [
           <CardTitle as="h3">Assignee</CardTitle>
           <CardSubtitle>A search field at the top of a <code>dropdown-menu-scrollable</code> list of people.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown icon="user" text="Assign" class="dropdown-toggle" data-bs-auto-close="outside" aria-expanded="false" />
+            <Button dropdown icon="user" text="Assign" caret data-bs-auto-close="outside" aria-expanded="false" />
             <DropdownMenu>
               <div class="px-1 pb-1">
                 <Input type="search" placeholder="Search people…" aria-label="Search people" size="sm" />
@@ -342,7 +342,7 @@ const menuLabels = [
           <CardTitle as="h3">Notifications</CardTitle>
           <CardSubtitle>A card inside the menu with <code>dropdown-menu-card</code>.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown icon="bell" iconOnly text="Show notifications" class="btn-action" aria-expanded="false" />
+            <Button dropdown icon="bell" iconOnly text="Show notifications" action aria-expanded="false" />
             <DropdownMenu align="end" card>
               <Card>
                 <CardHeader title="Notifications" as="h4" />
@@ -370,7 +370,7 @@ const menuLabels = [
           <CardTitle as="h3">Columns</CardTitle>
           <CardSubtitle>Group a long menu into <code>dropdown-menu-columns</code>.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown icon="plus" text="Create" class="dropdown-toggle" aria-expanded="false" />
+            <Button dropdown icon="plus" text="Create" caret aria-expanded="false" />
             <DropdownMenu>
               <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
@@ -397,7 +397,7 @@ const menuLabels = [
           <CardTitle as="h3">Keyboard shortcuts</CardTitle>
           <CardSubtitle>Put a <code>kbd</code> at the end of each item with <code>ms-auto</code>.</CardSubtitle>
           <div class="dropdown">
-            <Button dropdown text="Edit" class="dropdown-toggle" aria-expanded="false" />
+            <Button dropdown text="Edit" caret aria-expanded="false" />
             <DropdownMenu>
               <DropdownItem text="Copy" shortcut="⌘C" />
               <DropdownItem text="Paste" shortcut="⌘V" />
@@ -420,7 +420,7 @@ const menuLabels = [
               { cls: 'dropstart', label: 'Dropstart' },
               { cls: 'dropend', label: 'Dropend' },
             ].map((direction) => <div class={direction.cls}>
-              <Button dropdown text={direction.label} class="dropdown-toggle" aria-expanded="false" />
+              <Button dropdown text={direction.label} caret aria-expanded="false" />
               <DropdownMenu>
                 <DropdownItem text="Action" />
                 <DropdownItem text="Another action" />
