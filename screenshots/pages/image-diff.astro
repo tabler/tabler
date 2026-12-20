@@ -1,0 +1,25 @@
+---
+// Image diff for the stills and the video recorder (`pnpm run record image-diff`): a photo in
+// color on the left of the divider and in black and white on the right. As a still it shows the
+// split in the middle with the handle on it; steps/image-diff.json moves the split with the
+// keyboard, because the recorder cannot drag.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import ImageDiff from '@ui/ImageDiff.astro'
+import { staticPath } from '@shared/lib/assets'
+
+const living = staticPath('photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg')
+---
+
+<ScreenshotLayout title="Image diff" columns={2}>
+  <Card>
+    <ImageDiff class="card-img-top" before={{ src: living, alt: 'Living room with a blue sofa, in color' }} after={{ src: living, alt: 'Living room with a blue sofa, in black and white', style: 'filter: grayscale(1)' }} />
+    <CardBody>
+      <CardTitle>Color and black and white</CardTitle>
+      <CardSubtitle>Drag the handle to compare the two versions of the photo.</CardSubtitle>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

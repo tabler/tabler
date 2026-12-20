@@ -41,6 +41,7 @@ const maps = {
   'form-select': '.form-select',
   'form-switch': '.form-switch',
   'hover-gallery': '.hover-gallery',
+  'image-diff': '.image-diff',
   'img-label': '.img-label',
   'input-group': '.input-group',
   'input-icon': '.input-icon',
