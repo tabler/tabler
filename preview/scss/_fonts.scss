@@ -49,7 +49,10 @@ $-fonts: (
     }
   }
 
-  $stack: "'#{$family}', var(--tblr-font-#{list.nth($font, 3)})";
+  // The generic family is the last resort, if the core font variable is missing.
+  $fallback: list.nth($font, 3);
+  $generic: if($fallback == comic, cursive, $fallback);
+  $stack: "'#{$family}', var(--tblr-font-#{$fallback}, #{$generic})";
 
   [data-bs-theme-font='#{$name}'] {
     --tblr-body-font-family: #{$stack};

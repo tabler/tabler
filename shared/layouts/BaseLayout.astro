@@ -232,7 +232,16 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
               return candidate.value === item.getAttribute('data-theme-style')
             })
 
-            item.classList.toggle('active', !!style && presetMatches(style.values))
+            var active = !!style && presetMatches(style.values)
+
+            item.classList.toggle('active', active)
+
+            // The class alone says nothing to a screen reader.
+            if (active) {
+              item.setAttribute('aria-current', 'true')
+            } else {
+              item.removeAttribute('aria-current')
+            }
           })
 
           toggleSidebarSettings()
