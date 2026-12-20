@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro'
+
+// A round button on the bottom edge of a Card that shows and hides a `.collapse` part of it (.card-toggle).
+interface Props {
+  /** the id of the `.collapse` element it toggles */
+  target: string
+  /** what the button does, for screen readers */
+  label: string
+  /** open when the page loads */
+  expanded?: boolean | undefined
+  class?: string | undefined
+}
+
+const { target, label, expanded = false, class: className } = Astro.props
+---
+
+<button type="button" class:list={['card-toggle', className]} data-bs-toggle="collapse" data-bs-target={`#${target}`} aria-expanded={expanded ? 'true' : 'false'} aria-controls={target} aria-label={label}>
+  <Icon name="chevron-down" />
+</button>

@@ -1,4 +1,5 @@
 ---
+import CardToggle from '@ui/CardToggle.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import ListGroup from '@ui/ListGroup.astro'
@@ -12,7 +13,6 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Button from '@ui/Button.astro'
 import Avatar from '@ui/Avatar.astro'
-import Icon from '@ui/Icon.astro'
 import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
 import DocsLink from '@ui/DocsLink.astro'
@@ -205,7 +205,7 @@ const [usageTop, ...usageRest] = usage
         <CardHeader>
           <div>
             <CardTitle>Toggle</CardTitle>
-            <CardSubtitle>Add a <code>card-toggle</code> button to show and hide the rest of the card.</CardSubtitle>
+            <CardSubtitle>Add a <code>CardToggle</code> to show and hide the rest of the card.</CardSubtitle>
           </div>
         </CardHeader>
         <div>
@@ -226,9 +226,7 @@ const [usageTop, ...usageRest] = usage
             </ListGroup>
           </div>
         </div>
-        <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-usage" aria-expanded="false" aria-controls="card-toggle-usage" aria-label="Toggle details">
-          <Icon name="chevron-down" />
-        </button>
+        <CardToggle target="card-toggle-usage" label="Toggle details" />
       </Card>
     </div>
   </div>
