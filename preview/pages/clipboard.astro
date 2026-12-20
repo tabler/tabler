@@ -1,4 +1,5 @@
 ---
+import InputGroupLink from '@ui/InputGroupLink.astro'
 import Button from '@ui/Button.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
@@ -66,11 +67,11 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
             <InputGroup flat>
               <Input id="clipboard-invite" value={inviteLink} readonly />
               <InputGroupText>
-                <button type="button" class="link-secondary input-group-link" data-bs-toggle="clipboard" data-bs-target="#clipboard-invite" aria-label="Copy the invite link">
+                <InputGroupLink secondary data-bs-toggle="clipboard" data-bs-target="#clipboard-invite" aria-label="Copy the invite link">
                   <Icon name="clipboard" class="clipboard-label" />
                   <Icon name="check" class="clipboard-feedback" />
                   <span class="clipboard-feedback visually-hidden">Copied</span>
-                </button>
+                </InputGroupLink>
               </InputGroupText>
             </InputGroup>
           </FormGroup>
@@ -87,11 +88,11 @@ const inviteLink = 'https://tabler.io/invite/9fbc2e'
             <InputGroup flat>
               <Input id="clipboard-key-green" value={apiKey} readonly />
               <InputGroupText>
-                <button type="button" class="link-secondary input-group-link" data-bs-toggle="clipboard" data-bs-target="#clipboard-key-green" aria-label="Copy the API key">
+                <InputGroupLink secondary data-bs-toggle="clipboard" data-bs-target="#clipboard-key-green" aria-label="Copy the API key">
                   <Icon name="clipboard" class="clipboard-label" />
                   <Icon name="check" class="clipboard-feedback" color="green" />
                   <span class="clipboard-feedback visually-hidden">Copied</span>
-                </button>
+                </InputGroupLink>
               </InputGroupText>
             </InputGroup>
           </FormGroup>
