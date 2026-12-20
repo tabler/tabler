@@ -1,4 +1,6 @@
 ---
+import InlineListItem from '@ui/InlineListItem.astro'
+import InlineList from '@ui/InlineList.astro'
 import Badge from '@ui/Badge.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Button from '@ui/Button.astro'
@@ -92,11 +94,11 @@ const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
                   </div>
                   <div class="row">
                     <div class="col-md">
-                      <div class="mt-3 list-inline list-inline-dots mb-0 text-secondary d-sm-block d-none">
-                        <div class="list-inline-item"><Icon name="building-community" inline /> {job.company}</div>
-                        <div class="list-inline-item"><Icon name="license" inline /> {job.type}</div>
-                        <div class="list-inline-item"><Icon name="map-pin" inline /> {job.location}</div>
-                      </div>
+                      <InlineList dots secondary as="div" class="mt-3 mb-0 d-sm-block d-none">
+                        <InlineListItem as="div"><Icon name="building-community" inline /> {job.company}</InlineListItem>
+                        <InlineListItem as="div"><Icon name="license" inline /> {job.type}</InlineListItem>
+                        <InlineListItem as="div"><Icon name="map-pin" inline /> {job.location}</InlineListItem>
+                      </InlineList>
                       <div class="mt-3 list mb-0 text-secondary d-block d-sm-none">
                         <div class="list-item"><Icon name="building-community" inline /> {job.company}</div>
                         <div class="list-item"><Icon name="license" inline /> {job.type}</div>
