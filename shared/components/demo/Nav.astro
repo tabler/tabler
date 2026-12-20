@@ -1,5 +1,7 @@
 ---
 import Icon from '@ui/Icon.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
 
 interface Props {
   pills?: boolean
@@ -11,25 +13,11 @@ interface Props {
 
 const { pills, tabs, class: className, ...rest } = Astro.props
 
-const classes = ['nav', pills ? 'nav-pills' : tabs ? 'nav-tabs' : undefined, className]
 ---
 
-<ul class:list={classes} {...rest}>
-  <li class="nav-item">
-    <a class="nav-link active" href="#"> Active </a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="#">
-      <Icon name="star" class="nav-link-icon" />
-      Link
-    </a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true"> Disabled </a>
-  </li>
-  <li class="nav-item ms-auto">
-    <a class="nav-link" href="#" aria-label="Settings">
-      <Icon name="settings" />
-    </a>
-  </li>
-</ul>
+<Nav variant={pills ? 'pills' : tabs ? 'tabs' : undefined} class={className} {...rest}>
+<NavItem text="Active" active />
+  <NavItem icon="star" text="Link" />
+  <NavItem text="Disabled" disabled />
+  <NavItem class="ms-auto" aria-label="Settings"><Icon name="settings" /></NavItem>
+</Nav>

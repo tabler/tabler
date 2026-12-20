@@ -298,7 +298,7 @@ const words = (strings: string[]) => strings.flatMap((text) => text.split(/\s+/)
  * A view is what a person sees at one time: a card, a dialog, a side panel or a tab. A limit such as one primary
  * button counts per view, so a page of separate demo cards is not one long form. Outside them it counts per file.
  */
-const VIEW_COMPONENTS = ['Card', 'Modal', 'Offcanvas']
+const VIEW_COMPONENTS = ['Card', 'Modal', 'Offcanvas', 'TabPane']
 const VIEW_CLASSES = ['card', 'modal', 'offcanvas', 'tab-pane']
 
 const COLOR = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgb|hsl|oklch)a?\([^)]*\)/gi

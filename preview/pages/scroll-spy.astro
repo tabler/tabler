@@ -3,6 +3,8 @@ import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import { slugify as slug } from '@shared/lib/string-format'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import Nav from '@ui/Nav.astro'
+import NavLink from '@ui/NavLink.astro'
 
 const articles: [string, string[]][] = [
   [
@@ -70,11 +72,11 @@ const articles: [string, string[]][] = [
     <div class="col-sm-2">
       <div class="sticky-top">
         <h2>Menu</h2>
-        <nav class="nav nav-vertical nav-pills" id="pills">
-          {articles.map(([header]) => <a class="nav-link" href={`#pills-${slug(header)}`}>
-            {header}
-          </a>)}
-        </nav>
+        <Nav variant="pills" vertical id="pills" aria-label="Menu">
+          {articles.map(([header]) => (
+            <NavLink href={`#pills-${slug(header)}`} text={header} />
+          ))}
+        </Nav>
       </div>
     </div>
     <div class="col-sm" data-bs-spy="scroll" data-bs-target="#pills" data-bs-offset="0">
