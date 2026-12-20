@@ -1,36 +1,40 @@
 ---
 title: Color modes
 icon: moon
-summary: The theme script switches between light, dark and auto color modes, plus the base gray, font, primary color, corner radius and the page layout, without a page reload.
-description: Set up Tabler's light, dark, and auto color modes, and learn the theme attributes for base color, font, primary color, corner radius and layout.
+summary: The theme script switches between light, dark and auto color modes, plus the base gray, font, primary color, corner radius, shadows and the page layout, without a page reload.
+description: Set up Tabler's light, dark, and auto color modes, and learn the theme attributes for base color, font, primary color, corner radius, shadows and layout.
 related: [/ui/getting-started/customize, /ui/plugins/theme-base-colors]
 ---
 
-import Code from '@components/Code.astro';
-import { cdnThemeJsTag } from '@shared/lib/cdn-snippets.ts';
+import Code from '@components/Code.astro'
+import { cdnThemeJsTag } from '@shared/lib/cdn-snippets.ts'
 
 ## Overview
 
-Tabler includes a small script, [`tabler-theme.js`](https://github.com/tabler/tabler/blob/dev/core/js/tabler-theme.ts), that controls the settings below. Each setting is read from a URL query parameter or `localStorage`, then applied as a `data-bs-*` attribute on `<html>`. Tabler's CSS reads these attributes to switch styles instantly, with no page reload.
+Tabler includes a small script, [`tabler-theme.js`](https://github.com/tabler/tabler/blob/dev/core/js/tabler-theme.ts), that controls the settings below. Each setting is read from a URL query parameter or `localStorage`, then applied as a `data-bs-*` attribute on `<html>`. Tabler's CSS reads these attributes to switch
+styles instantly, with no page reload.
 
-| Setting | Attribute | Default | Allowed values |
-| --- | --- | --- | --- |
-| Color mode | `data-bs-theme` | `auto` | `light`, `dark`, `auto` |
-| Base gray shade | `data-bs-theme-base` | `neutral` | `slate`, `gray`, `zinc`, `neutral`, `stone`, `mist` |
-| Font family | `data-bs-theme-font` | `sans-serif` | `sans-serif`, `serif`, `monospace`, `comic` |
-| Primary color | `data-bs-theme-primary` | `blue` | `blue`, `azure`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `cyan`, `inverted` |
-| Corner radius | `data-bs-theme-radius` | `1` | `0`, `0.5`, `1`, `1.5`, `2` |
-| Navigation position | `data-bs-navbar-position` | `horizontal` | `horizontal`, `vertical`, `combined` |
-| Container width | `data-bs-layout` | `default` | `default`, `fluid`, `boxed` |
-| Navbar behavior | `data-bs-navbar` | `default` | `default`, `sticky` |
-| Navigation style | `data-bs-navbar-style` | `default` | `default`, `floating` |
-| Navigation theme | `data-bs-navbar-theme` | `default` | `default`, `dark`, `primary` |
-| Offcanvas style | `data-bs-offcanvas-style` | `default` | `default`, `floating` |
-| Sidebar | `data-bs-sidebar` | `default` | `default`, `folded`, `folded-hover` |
+| Setting             | Attribute                 | Default      | Allowed values                                                                                                      |
+| ------------------- | ------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Color mode          | `data-bs-theme`           | `auto`       | `light`, `dark`, `auto`                                                                                             |
+| Base gray shade     | `data-bs-theme-base`      | `neutral`    | `slate`, `gray`, `zinc`, `neutral`, `stone`, `mist`                                                                 |
+| Font family         | `data-bs-theme-font`      | `sans-serif` | `sans-serif`, `serif`, `monospace`, `comic`                                                                         |
+| Primary color       | `data-bs-theme-primary`   | `blue`       | `blue`, `azure`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `cyan`, `inverted` |
+| Corner radius       | `data-bs-theme-radius`    | `1`          | `0`, `0.5`, `1`, `1.5`, `2`                                                                                         |
+| Shadows             | `data-bs-theme-shadow`    | `default`    | `none`, `default`, `hard`                                                                                           |
+| Navigation position | `data-bs-navbar-position` | `horizontal` | `horizontal`, `vertical`, `combined`                                                                                |
+| Container width     | `data-bs-layout`          | `default`    | `default`, `fluid`, `boxed`                                                                                         |
+| Navbar behavior     | `data-bs-navbar`          | `default`    | `default`, `sticky`                                                                                                 |
+| Navigation style    | `data-bs-navbar-style`    | `default`    | `default`, `floating`                                                                                               |
+| Navigation theme    | `data-bs-navbar-theme`    | `default`    | `default`, `dark`, `primary`                                                                                        |
+| Offcanvas style     | `data-bs-offcanvas-style` | `default`    | `default`, `floating`                                                                                               |
+| Sidebar             | `data-bs-sidebar`         | `default`    | `default`, `folded`, `folded-hover`                                                                                 |
 
 The `data-bs-theme-base` colors are the gray palettes that back every other color mode. See [Theme base colors](/ui/plugins/theme-base-colors) for every shade of every palette. This page only covers the script that switches between them.
 
 The four `data-bs-theme-font` values are also available as utilities (`.font-sans-serif`, `.font-serif`, `.font-monospace` and `.font-comic`). Use them to set a font family on a single element, whatever the page-wide setting is.
+
+`data-bs-theme-shadow="none"` turns every shadow off, so borders alone separate cards, dropdowns and modals. `hard` replaces the soft shadows with a solid one, offset down and to the side. Both change the variables described in [Shadows](/ui/utilities/shadows), so set the attribute on `<html>`, not on a single element.
 
 Each setting only appears on `<html>` when it differs from its default. For example, `data-bs-theme-primary="blue"` is never written because `blue` is already the default. The browser falls back to Tabler's built-in styles instead.
 
@@ -38,13 +42,16 @@ Each setting only appears on `<html>` when it differs from its default. For exam
 
 The last seven settings change the page layout rather than its colors, and they need the markup described in [Page layouts](/ui/layout/page-layouts):
 
-- `data-bs-navbar-position` only does something on a page that renders both navigations, a vertical `aside.navbar-vertical` and a horizontal navbar, as direct children of `.page`. The CSS shows one and hides the other, and `combined` keeps both on screen. A page with a single navbar keeps it, whatever the stored value says, so a stale choice can never leave a page with no navigation.
+- `data-bs-navbar-position` only does something on a page that renders both navigations, a vertical `aside.navbar-vertical` and a horizontal navbar, as direct children of `.page`. The CSS shows one and hides the other, and `combined` keeps both on screen. A page with a single navbar keeps it, whatever the stored value
+  says, so a stale choice can never leave a page with no navigation.
 - `data-bs-layout` is the attribute form of the `.layout-fluid` and `.layout-boxed` body classes. Use one route or the other, not both.
 - `data-bs-navbar="sticky"` makes the top navbar stick to the top of the viewport while the page scrolls. On the two-row navbar only the top row sticks.
 - `data-bs-navbar-style="floating"` keeps a gap between the navigation and the edges around it, and gives it rounded corners. See [Floating navigation](/ui/layout/page-layouts#floating-navigation).
-- `data-bs-navbar-theme` colors whichever navigation the page shows, since the vertical sidebar is a navbar too. `default` means "follow the page color mode", not "always light". `dark` gives it the dark palette on a light page. That's the same result as putting `data-bs-theme="dark"` on the element in your markup. `primary` paints it in the primary color with the dark text palette.
+- `data-bs-navbar-theme` colors whichever navigation the page shows, since the vertical sidebar is a navbar too. `default` means "follow the page color mode", not "always light". `dark` gives it the dark palette on a light page. That's the same result as putting `data-bs-theme="dark"` on the element in your markup.
+  `primary` paints it in the primary color with the dark text palette.
 - `data-bs-offcanvas-style="floating"` gives every offcanvas panel on the page a gap from the viewport edges. See [Floating offcanvas](/ui/layout/page-layouts#floating-offcanvas).
-- `data-bs-sidebar="folded"` folds every vertical navbar on the page into a narrow, icon-only rail. `folded-hover` starts folded too, but unfolds when the user hovers over it or moves keyboard focus into it. See [Folded sidebar](/ui/layout/page-layouts#folded-sidebar) for the markup and the `tabler:sidebar-folded` event.
+- `data-bs-sidebar="folded"` folds every vertical navbar on the page into a narrow, icon-only rail. `folded-hover` starts folded too, but unfolds when the user hovers over it or moves keyboard focus into it. See [Folded sidebar](/ui/layout/page-layouts#folded-sidebar) for the markup and the `tabler:sidebar-folded`
+  event.
 
 ## Setup
 
@@ -58,7 +65,8 @@ Load the theme script right after the opening `<body>` tag, and don't add `defer
 </body>`}
 />
 
-The script has to run and set `data-bs-theme` on `<html>` before the browser paints anything. If you defer it, or place it in `<head>`, the page paints with the light theme first and then flips to dark a moment later. That's a visible flash of the wrong theme (FOUC). Loading it inline, first thing in `<body>`, prevents that flash.
+The script has to run and set `data-bs-theme` on `<html>` before the browser paints anything. If you defer it, or place it in `<head>`, the page paints with the light theme first and then flips to dark a moment later. That's a visible flash of the wrong theme (FOUC). Loading it inline, first thing in `<body>`, prevents
+that flash.
 
 The theme script is separate from Tabler's main [`tabler.min.js`](/ui/getting-started/installation) bundle, which still goes at the end of `<body>` as usual.
 
@@ -69,9 +77,9 @@ The theme script is separate from Tabler's main [`tabler.min.js`](/ui/getting-st
 ```html
 <!-- Force dark mode -->
 <html data-bs-theme="dark">
-
-<!-- Follow the OS setting -->
-<html data-bs-theme="auto">
+  <!-- Follow the OS setting -->
+  <html data-bs-theme="auto"></html>
+</html>
 ```
 
 With `auto`, the script checks the `prefers-color-scheme` media query once on load, and resolves it to `light` or `dark` right away. `data-bs-theme` is set to the resolved value, never to the literal string `auto`.
@@ -135,13 +143,13 @@ Tabler's own demo pages ship two working examples you can copy:
 - [`shared/components/navbar/NavbarSideTheme.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/navbar/NavbarSideTheme.astro) is a simple light/dark toggle in the navbar. It's just two links:
 
   ```html
-  <a href="?theme=dark" data-bs-theme-value="dark" class="hide-theme-dark">Enable dark mode</a>
-  <a href="?theme=light" data-bs-theme-value="light" class="hide-theme-light">Enable light mode</a>
+  <a href="?theme=dark" data-bs-theme-value="dark" class="hide-theme-dark">Enable dark mode</a> <a href="?theme=light" data-bs-theme-value="light" class="hide-theme-light">Enable light mode</a>
   ```
 
   `.hide-theme-dark` and `.hide-theme-light` show only the relevant link for the current mode.
 
-- [`shared/components/demo/ThemeSettings.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/demo/ThemeSettings.astro) is a full settings panel, opened from a floating button, with radios and color swatches for every key. It only builds the form markup. The behavior lives in a page-level script in [`shared/layouts/BaseLayout.astro`](https://github.com/tabler/tabler/blob/dev/shared/layouts/BaseLayout.astro), which does this on every `change` event:
+- [`shared/components/demo/ThemeSettings.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/demo/ThemeSettings.astro) is a full settings panel, opened from a floating button, with radios and color swatches for every key. It only builds the form markup. The behavior lives in a page-level script in
+  [`shared/layouts/BaseLayout.astro`](https://github.com/tabler/tabler/blob/dev/shared/layouts/BaseLayout.astro), which does this on every `change` event:
 
   ```js
   document.documentElement.setAttribute('data-bs-' + key, value)
@@ -176,14 +184,14 @@ Use them for an element that needs a different scheme than the page, for example
 An `<iframe>` uses `light dark` by default, so the embedded page follows the operating system setting, not `data-bs-theme`. If that page has no background of its own, its dark text can be hard to read on a dark page. Add `.bg-white` to the `<iframe>` in that case.
 
 ```html
-<iframe class="color-scheme-light" src="https://example.com"></iframe>
-<input type="date" class="form-control color-scheme-dark">
+<iframe class="color-scheme-light" src="https://example.com"></iframe> <input type="date" class="form-control color-scheme-dark" />
 ```
 
 The class also changes the Tabler colors inside the element that are defined with `light-dark()`. To switch a whole section to the other theme, with every component, use `data-bs-theme` on it instead.
 
 ## Accessibility
 
-`auto` mode respects the visitor's OS-level `prefers-color-scheme` setting instead of forcing a choice on them, which is the accessible default when you don't have a stronger reason to pick one. If you do force `light` or `dark`, still offer a visible way to switch modes rather than only reading the OS preference once. Some visitors change their preference based on time of day or lighting conditions.
+`auto` mode respects the visitor's OS-level `prefers-color-scheme` setting instead of forcing a choice on them, which is the accessible default when you don't have a stronger reason to pick one. If you do force `light` or `dark`, still offer a visible way to switch modes rather than only reading the OS preference once.
+Some visitors change their preference based on time of day or lighting conditions.
 
 Switching `theme-primary`, `theme-base`, or `theme-radius` can change color contrast across the page. Re-check contrast for any custom combination you offer, since some primary colors don't clear WCAG AA contrast with white text at their default shade.

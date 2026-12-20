@@ -107,6 +107,24 @@
   }
 }
 
+// Shadow depth. `none` turns every shadow off through its strength, so borders
+// alone separate the surfaces. `hard` swaps the soft layers for one solid,
+// offset shadow per size.
+[data-bs-theme-shadow='none'],
+[data-theme-shadow='none'] {
+  --shadow-strength: 0;
+  --shadow-strength-dark: 0;
+}
+
+[data-bs-theme-shadow='hard'],
+[data-theme-shadow='hard'] {
+  @each $name, $offset in (xs: 0.125rem, sm: 0.1875rem, md: 0.25rem, lg: 0.375rem, xl: 0.5rem, '2xl': 0.75rem) {
+    --box-shadow-#{$name}: #{$offset} #{$offset} 0 #{shadow-color(0.2)};
+  }
+
+  --box-shadow: var(--box-shadow-md);
+}
+
 [data-bs-theme-primary='inverted'],
 [data-theme-primary='inverted'] {
   --primary: var(--gray-800);

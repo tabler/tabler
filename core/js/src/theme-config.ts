@@ -11,6 +11,7 @@ export const themeDefaults = {
   'theme-font': 'sans-serif',
   'theme-primary': 'blue',
   'theme-radius': '1',
+  'theme-shadow': 'default',
   'layout': 'default',
   'navbar': 'default',
   'navbar-position': 'horizontal',

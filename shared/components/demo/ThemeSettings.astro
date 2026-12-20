@@ -90,6 +90,11 @@ const tileSvg = (key: string, value: string): string => {
       const r = Number(value) * 10
       return svg(frame(page) + `<rect x="28" y="12" width="40" height="40" rx="${r}" fill="${primary}" />`)
     }
+    case 'theme-shadow': {
+      // One card on the page: no shadow, a soft blurred one, or a solid offset one.
+      const shadow = value === 'hard' ? `<rect x="31" y="19" width="40" height="32" rx="4" fill="var(--tblr-gray-900)" opacity="0.3" />` : value === 'default' ? `<rect x="28" y="18" width="40" height="32" rx="4" fill="var(--tblr-gray-900)" opacity="0.25" filter="blur(4px)" />` : ''
+      return svg(frame(page) + shadow + `<rect x="28" y="16" width="40" height="32" rx="4" fill="${surface}" stroke="${border}" />` + lines(34, 24, [20, 28], border, 9) + outline)
+    }
     default:
       return svg(frame(page) + outline)
   }
