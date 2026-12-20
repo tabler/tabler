@@ -3,7 +3,7 @@
 @use 'sass:map';
 
 // .modal-open      - body class for killing the scroll
-// .modal           - container to scroll within
+// .modal           - the native `<dialog>`: container to scroll within, with its own `::backdrop`
 // .modal-dialog    - positioning shell for the actual modal
 // .modal-content   - actual modal w/ bg and corners and stuff
 
@@ -39,6 +39,8 @@ $modal-tokens: defaults(
     --modal-footer-border-color: $modal-footer-border-color,
     --modal-footer-border-width: $modal-footer-border-width,
     --modal-status-size: $modal-status-size,
+    --modal-backdrop-bg: $modal-backdrop-bg,
+    --modal-backdrop-opacity: $modal-backdrop-opacity,
     --modal-backdrop-blur: $modal-backdrop-blur,
     --modal-body-title-margin-bottom: $modal-body-title-margin-bottom,
     --modal-footer-padding-y: $modal-footer-padding-y,
@@ -57,17 +59,45 @@ $modal-tokens: defaults(
     inset-inline-start: 0;
     top: 0;
     z-index: var(--modal-zindex);
-    display: none;
     width: 100%;
+    max-width: none;
     height: 100%;
+    max-height: none;
+    padding: 0;
+    margin: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    color: inherit;
+    background-color: transparent;
+    border: 0;
     // Prevent Chrome on Windows from adding a focus outline. For details, see
     // https://github.com/twbs/bootstrap/pull/10951.
     outline: 0;
     // We deliberately don't use `-webkit-overflow-scrolling: touch;` due to a
     // gnarly iOS Safari bug: https://bugs.webkit.org/show_bug.cgi?id=158342
     // See also https://github.com/twbs/bootstrap/issues/17695
+
+    &:not([open]) {
+      display: none;
+    }
+
+    // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
+    // blurs the page instead of blending a blurred copy over the sharp one.
+    &::backdrop {
+      background-color: transparent;
+    }
+
+    &.fade::backdrop {
+      @include transition(background-color $modal-backdrop-transition, backdrop-filter $modal-backdrop-transition);
+    }
+
+    &.show::backdrop {
+      background-color: color-transparent(var(--modal-backdrop-bg), calc(var(--modal-backdrop-opacity) * 100%));
+    }
+
+    &.modal-blur.show::backdrop {
+      backdrop-filter: blur(var(--modal-backdrop-blur));
+    }
   }
 
   // Shell div to position the modal with bottom padding
@@ -128,27 +158,6 @@ $modal-tokens: defaults(
     @include box-shadow(var(--modal-box-shadow));
     // Remove focus outline from opened modal
     outline: 0;
-  }
-}
-
-// scss-docs-start modal-backdrop-css-vars
-$modal-backdrop-tokens: () !default;
-$modal-backdrop-tokens: defaults(
-  (
-    --backdrop-zindex: $zindex-modal-backdrop,
-    --backdrop-bg: $modal-backdrop-bg,
-    --backdrop-opacity: $modal-backdrop-opacity,
-  ),
-  $modal-backdrop-tokens
-);
-// scss-docs-end modal-backdrop-css-vars
-
-@layer components {
-  // Modal background
-  .modal-backdrop {
-    @include tokens($modal-backdrop-tokens);
-
-    @include overlay-backdrop(var(--backdrop-zindex), var(--backdrop-bg), var(--backdrop-opacity));
   }
 
   // Modal header
@@ -263,5 +272,5 @@ $modal-backdrop-tokens: defaults(
       }
     }
   }
-  // scss-docs-end modal-fullscreen-loop
 }
+// scss-docs-end modal-fullscreen-loop

@@ -52,7 +52,6 @@ const maps = {
   'markdown': '.markdown',
   'mockup-browser': '.mockup-browser',
   'modal': '.modal',
-  'modal-backdrop': '.modal-backdrop',
   'nav': '.nav',
   'nav-segmented': '.nav-segmented',
   'navbar': '.navbar',

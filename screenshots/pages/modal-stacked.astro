@@ -4,10 +4,9 @@
 // rendered inline (ModalInline + `show`), so a static capture shows the open
 // state: the page, blurred under the first backdrop, the Team settings modal with `.modal-stacked`,
 // which steps it back, under the second backdrop, and the Invite member modal
-// on top. In a real page the blur comes from `.modal-blur` on the full-screen
-// `.modal`. Here that element is only as big as the dialog, so its filter is off
-// and a full-size layer under each backdrop blurs the scene instead. The layer is
-// separate from the backdrop, because the backdrop's opacity would fade the blur.
+// on top. In a real page the browser paints the backdrop of the `<dialog>`, which
+// an inline one does not have. Two full-size layers stand in for it: one blurs the
+// scene, the other dims it, because its opacity would fade the blur.
 import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
 import ModalInline from '@shared/components/modals/ModalInline.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -33,6 +32,7 @@ const projects = ['Website redesign', 'Mobile app', 'Billing migration', 'Design
 
 const layer = 'position: absolute; inset: 0;'
 const blur = `${layer} -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);`
+const dim = `${layer} background: var(--tblr-backdrop-bg); opacity: var(--tblr-backdrop-opacity);`
 ---
 
 <ScreenshotLayout title="Stacked modals" columns={3}>
@@ -65,8 +65,8 @@ const blur = `${layer} -webkit-backdrop-filter: blur(4px); backdrop-filter: blur
       </div>
     </div>
     <div style={`${blur} z-index: 0;`}></div>
-    <div class="modal-backdrop show" style={`${layer} z-index: 0;`}></div>
-    <ModalInline class="position-relative d-block h-auto z-1 modal-stacked" style="width: 34rem; backdrop-filter: none;" modalId="team-settings" show>
+    <div style={`${dim} z-index: 0;`}></div>
+    <ModalInline class="position-relative d-block h-auto z-1 modal-stacked" style="width: 34rem;" modalId="team-settings" show>
       <div class="modal-header">
         <h5 class="modal-title" id="modal-team-settings-title">Team settings</h5>
         <button type="button" class="btn-close" aria-label="Close"></button>
@@ -92,8 +92,8 @@ const blur = `${layer} -webkit-backdrop-filter: blur(4px); backdrop-filter: blur
       </div>
     </ModalInline>
     <div style={`${blur} z-index: 2;`}></div>
-    <div class="modal-backdrop show" style={`${layer} z-index: 2;`}></div>
-    <ModalInline class="position-absolute top-50 start-50 translate-middle d-block h-auto z-3" style="width: 24rem; backdrop-filter: none;" modalId="invite" size="sm" show>
+    <div style={`${dim} z-index: 2;`}></div>
+    <ModalInline class="position-absolute top-50 start-50 translate-middle d-block h-auto z-3" style="width: 24rem;" modalId="invite" size="sm" show>
       <div class="modal-header">
         <h5 class="modal-title" id="modal-invite-title">Invite member</h5>
         <button type="button" class="btn-close" aria-label="Close"></button>

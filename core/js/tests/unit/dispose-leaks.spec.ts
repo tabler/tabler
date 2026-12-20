@@ -87,7 +87,7 @@ const SCENARIOS: Record<string, Scenario> = {
     element: '[data-bs-toggle="dropdown"]',
     exercise: call('show'),
   },
-  'modal': { markup: '<div class="modal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><button type="button" data-bs-dismiss="modal">Close</button></div></div></div>', element: '.modal', exercise: call('show') },
+  'modal': { markup: '<dialog class="modal"><div class="modal-dialog"><div class="modal-content"><button type="button" data-bs-dismiss="modal">Close</button></div></div></dialog>', element: '.modal', exercise: call('show') },
   'navoverflow': { markup: '<div class="nav-overflow"><ul class="nav"><li class="nav-item"><a class="nav-link" href="#">Link</a></li></ul></div>', element: '.nav-overflow' },
   'offcanvas': { markup: '<div class="offcanvas offcanvas-start" tabindex="-1"><button type="button" data-bs-dismiss="offcanvas">Close</button></div>', element: '.offcanvas', exercise: call('show') },
   'popover': { markup: '<a href="#" title="Title" data-bs-content="Body">Trigger</a>', element: 'a', exercise: call('show') },
@@ -142,7 +142,7 @@ describe('dispose', () => {
     clearFixture()
     document.body.classList.remove('modal-open')
     document.body.removeAttribute('style')
-    for (const backdrop of document.querySelectorAll('.modal-backdrop, .offcanvas-backdrop')) {
+    for (const backdrop of document.querySelectorAll('.offcanvas-backdrop')) {
       backdrop.remove()
     }
   })

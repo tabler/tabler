@@ -361,18 +361,20 @@ class Dropdown extends BaseComponent {
       return
     }
 
-    event.preventDefault()
-
     const instance = Dropdown.getOrCreateInstance(getToggleButton)
 
     if (isUpOrDownEvent) {
+      event.preventDefault()
       event.stopPropagation()
       void instance.show()
       instance._selectMenuItem(event)
       return
     }
 
+    // Keep the default action of Escape while the menu is closed: in a modal it
+    // closes the `<dialog>`.
     if (instance._isShown()) {
+      event.preventDefault()
       event.stopPropagation()
       void instance.hide()
       getToggleButton.focus()

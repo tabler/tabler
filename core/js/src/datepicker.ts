@@ -33,7 +33,8 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
-const SELECTOR_FOCUS_TRAP = '.modal, .offcanvas'
+const SELECTOR_FOCUS_TRAP = '.offcanvas'
+const SELECTOR_MODAL = '.modal'
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
@@ -236,10 +237,18 @@ class Datepicker extends BaseComponent {
   _displayElement: HTMLElement | false | null = null
   _themeObserver: MutationObserver | null = null
   _onFocusIn: ((event: Event) => void) | null = null
-  _onResize = (): void => this._alignToPositionElement()
-  // The popup sits on <body>, outside a modal or offcanvas. Their focus trap
-  // would pull the focus back and close the popup before a click on a day lands.
+  _onResize = (): void => this._positionPopup()
+  // The popup sits on <body>, outside an offcanvas. Its focus trap would pull
+  // the focus back and close the popup before a click on a day lands.
   _onPopupFocusIn = (event: Event): void => event.stopPropagation()
+  // The plugin closes the popup on Escape, in a listener on the document. This one
+  // runs before it, in the capture phase. Without it the browser would also
+  // close the `<dialog>` around it.
+  _onModalKeydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+    }
+  }
   _onInputChange = (event: Event): void => this._handleInputChange(event)
   // The plugin builds a popup lazily, so its context has no selection until
   // the first show; this mirror answers `getSelectedDates()` before that.
@@ -353,6 +362,7 @@ class Datepicker extends BaseComponent {
     window.clearTimeout(this._hideTimeout)
     this._themeObserver?.disconnect()
     window.removeEventListener('resize', this._onResize)
+    document.removeEventListener('keydown', this._onModalKeydown, true)
     this._element.removeEventListener('change', this._onInputChange)
 
     if (this._onFocusIn) {
@@ -557,6 +567,47 @@ class Datepicker extends BaseComponent {
     }
   }
 
+  _getModal(): HTMLElement | null {
+    return this._element.closest<HTMLElement>(SELECTOR_MODAL)
+  }
+
+  // The plugin appends the popup to <body>. A modal is a `<dialog>` in the top
+  // layer, where everything outside it is covered and inert, so the popup has to
+  // live inside it. It goes into `.modal` and not into `.modal-dialog`, which has
+  // a `transform` while the modal opens.
+  _reparentIntoModal(element: HTMLElement | undefined): void {
+    // Before the first show, mainElement is the input
+    if (!element || element === this._element) {
+      return
+    }
+
+    const modal = this._getModal()
+    if (modal && element.parentElement !== modal) {
+      modal.append(element)
+    }
+  }
+
+  _positionPopup(): void {
+    this._alignToPositionElement()
+    this._adjustPositionForModal()
+  }
+
+  // The plugin and `_alignToPositionElement()` give the popup a position on the
+  // page. Inside a modal it has to be a position within the modal's scroll area.
+  _adjustPositionForModal(): void {
+    const mainElement = this._calendar?.context?.mainElement
+    const modal = this._getModal()
+    if (!mainElement || !modal || this._isInline) {
+      return
+    }
+
+    const { top, left } = modal.getBoundingClientRect()
+    const { style } = mainElement
+
+    style.top = `${Number.parseFloat(style.top) - window.scrollY - top - modal.clientTop + modal.scrollTop}px`
+    style.left = `${Number.parseFloat(style.left) - window.scrollX - left - modal.clientLeft + modal.scrollLeft}px`
+  }
+
   _setupThemeObserver(): void {
     if (this._isInline || this._config.datepickerTheme) {
       return
@@ -626,10 +677,15 @@ class Datepicker extends BaseComponent {
       calendar.context.mainElement.addEventListener('focusin', this._onPopupFocusIn)
     }
 
-    this._syncThemeAttribute(calendar.context.mainElement)
-    this._alignToPositionElement()
+    const { mainElement } = calendar.context
+    this._syncThemeAttribute(mainElement)
+    this._reparentIntoModal(mainElement)
+    this._positionPopup()
     window.removeEventListener('resize', this._onResize)
     window.addEventListener('resize', this._onResize)
+    if (this._getModal()) {
+      document.addEventListener('keydown', this._onModalKeydown, true)
+    }
     if (this._onFocusIn) {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
       EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
@@ -657,6 +713,7 @@ class Datepicker extends BaseComponent {
 
     this._isShown = false
     window.removeEventListener('resize', this._onResize)
+    document.removeEventListener('keydown', this._onModalKeydown, true)
     if (this._onFocusIn) {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
     }
@@ -709,6 +766,7 @@ class Datepicker extends BaseComponent {
       onClickDate: (self, event) => this._handleDateClick(self, event),
       onInit: (self) => {
         this._syncThemeAttribute(self.context.mainElement)
+        this._reparentIntoModal(self.context.mainElement)
       },
       onShow: () => this._handlePluginShow(),
       onHide: () => this._handlePluginHide(),
