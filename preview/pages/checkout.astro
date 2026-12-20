@@ -14,6 +14,8 @@ import Icon from '@ui/Icon.astro'
 import Payment from '@ui/Payment.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
 import OrderSummary from '@shared/components/cards/OrderSummary.astro'
 import countries from '@shared/data/countries.json'
@@ -93,46 +95,24 @@ const paymentMethods: { id: string; title: string; description: string; provider
         <CardBody>
           <fieldset>
             <CardTitle as="legend">Delivery method</CardTitle>
-            <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-              {deliveries.map((delivery) => <label class="form-selectgroup-item flex-fill">
-                <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
-                <div class="form-selectgroup-label d-flex align-items-center p-3">
-                  <div class="me-3">
-                    <span class="form-selectgroup-check" />
-                  </div>
-                  <div class="form-selectgroup-label-content">
-                    <span class="form-selectgroup-title strong">{delivery.title}</span>
-                    <span class="d-block text-secondary">{delivery.description}</span>
-                  </div>
-                  <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : formatPrice(delivery.price)}</div>
-                </div>
-              </label>)}
-            </div>
+            <SelectGroup variant="boxes">
+              {deliveries.map((delivery) => <SelectGroupItem box name="delivery" value={delivery.id} checked={delivery.checked} title={delivery.title} description={delivery.description}><div slot="end" class="fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : formatPrice(delivery.price)}</div></SelectGroupItem>)}
+            </SelectGroup>
           </fieldset>
         </CardBody>
 
         <CardBody>
           <fieldset>
             <CardTitle as="legend">Payment</CardTitle>
-            <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-              {paymentMethods.map((method) => <label class="form-selectgroup-item flex-fill">
-                <input type="radio" name="payment" value={method.id} class="form-selectgroup-input" checked={method.checked} />
-                <div class="form-selectgroup-label d-flex align-items-center p-3">
-                  <div class="me-3">
-                    <span class="form-selectgroup-check" />
-                  </div>
-                  <div class="form-selectgroup-label-content">
-                    <span class="form-selectgroup-title strong">{method.title}</span>
-                    <span class="d-block text-secondary">{method.description}</span>
-                  </div>
-                  <div class="ms-auto d-flex align-items-center gap-1">
-                    {method.providers.map((provider) => (
-                      <Payment payment={provider} size="sm" />
-                    ))}
-                  </div>
-                </div>
-              </label>)}
-            </div>
+            <SelectGroup variant="boxes">
+              {paymentMethods.map((method) => <SelectGroupItem box name="payment" value={method.id} checked={method.checked} title={method.title} description={method.description}
+                ><div slot="end" class="d-flex align-items-center gap-1">
+                  {method.providers.map((provider) => (
+                    <Payment payment={provider} size="sm" />
+                  ))}
+                </div></SelectGroupItem
+              >)}
+            </SelectGroup>
           </fieldset>
           <div class="row g-3 mt-1">
             <FormGroup label="Card number" for="checkout-card-number" class="col-12">

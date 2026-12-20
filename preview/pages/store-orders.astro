@@ -11,11 +11,10 @@ import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
-import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import Payment from '@ui/Payment.astro'
-import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses, paymentProviderName, paymentStatuses, type OrderStatus } from '@shared/lib/store'
 
 // The demo shows the first page of a longer list.
@@ -45,12 +44,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
     </CardHeader>
     <CardBody toolbar>
       <div class="on-unchecked flex-wrap">
-        <div class="input-icon flex-fill">
-          <span class="input-icon-addon">
-            <Icon name="search" />
-          </span>
-          <Input type="search" placeholder="Search orders…" aria-label="Search orders" />
-        </div>
+        <InputIcon icon="search" prepend type="search" placeholder="Search orders…" ariaLabel="Search orders" class="flex-fill" />
         <div class="d-flex gap-2">
           <NativeSelect aria-label="Date range" class="w-auto">
             <option selected>Last 30 days</option>

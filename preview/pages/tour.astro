@@ -10,6 +10,8 @@ import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Badge from '@ui/Badge.astro'
 import Icon from '@ui/Icon.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 ---
 
 <DefaultLayout title="Driver Tour" pageLibs={['driver.js']}>
@@ -44,16 +46,10 @@ import Icon from '@ui/Icon.astro'
         <CardHeader title="Features Section" />
         <CardBody>
           <p>This card shows additional features and demonstrates the tour's ability to navigate between different elements.</p>
-          <div class="form-selectgroup">
-            <label class="form-selectgroup-item">
-              <input type="radio" name="options" value="1" class="form-selectgroup-input" checked />
-              <span class="form-selectgroup-label">Option 1</span>
-            </label>
-            <label class="form-selectgroup-item">
-              <input type="radio" name="options" value="2" class="form-selectgroup-input" />
-              <span class="form-selectgroup-label">Option 2</span>
-            </label>
-          </div>
+          <SelectGroup ariaLabel="Options">
+            <SelectGroupItem name="options" value="1" checked title="Option 1" />
+            <SelectGroupItem name="options" value="2" title="Option 2" />
+          </SelectGroup>
         </CardBody>
       </Card>
     </div>

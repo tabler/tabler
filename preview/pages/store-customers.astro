@@ -10,10 +10,9 @@ import Avatar from '@ui/Avatar.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Flag from '@ui/Flag.astro'
-import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
-import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
 import { customers, formatOrderDate, formatPrice } from '@shared/lib/store'
 import type { FlagCountry } from '@shared/lib/tokens'
 
@@ -33,12 +32,7 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
   <Card data-bs-toggle="select-all">
     <CardBody toolbar>
       <div class="on-unchecked flex-wrap">
-        <div class="input-icon flex-fill">
-          <span class="input-icon-addon">
-            <Icon name="search" />
-          </span>
-          <Input type="search" placeholder="Search customers…" aria-label="Search customers" />
-        </div>
+        <InputIcon icon="search" prepend type="search" placeholder="Search customers…" ariaLabel="Search customers" class="flex-fill" />
         <div class="d-flex gap-2">
           <NativeSelect aria-label="Country" class="w-auto">
             <option selected>All countries</option>

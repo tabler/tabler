@@ -7,6 +7,8 @@ import Payment from '@ui/Payment.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Icon from '@ui/Icon.astro'
 import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
 ---
 
 <PayLayout title="Pay" cssPlugins={['payments']}>
@@ -45,12 +47,12 @@ import Input from '@ui/form/Input.astro'
             <form>
               <div class="space-y">
                 <FormGroup label="Card Number" for="card-number" class="">
-                  <div class="input-group input-group-flat">
-                    <span class="input-group-text">
+                  <InputGroup flat>
+                    <InputGroupText>
                       <Payment payment="visa" size="xs" />
-                    </span>
+                    </InputGroupText>
                     <Input placeholder="0000 0000 0000 0000" autocomplete="cc-number" id="card-number" aria-required="true" />
-                  </div>
+                  </InputGroup>
                 </FormGroup>
 
                 <div class="row g-3">

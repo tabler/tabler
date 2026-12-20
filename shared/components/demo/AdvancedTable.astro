@@ -20,6 +20,8 @@ import CardFooter from '@ui/CardFooter.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
 
 interface Props {
   id: string
@@ -62,17 +64,17 @@ const sortKeys = headers.map((header) => header['data-sort'])
         </div>
         <div class="col-md-auto col-sm-12">
           <ButtonList class="ms-auto d-flex flex-wrap">
-            <div class="input-group input-group-flat w-auto">
-              <span class="input-group-text">
+            <InputGroup flat class="w-auto">
+              <InputGroupText>
                 <Icon name="search" />
-              </span>
+              </InputGroupText>
 
               <Input id={`${tableId}-search`} autocomplete="off" aria-label="Search" />
 
-              <span class="input-group-text">
+              <InputGroupText>
                 <kbd>ctrl + K</kbd>
-              </span>
-            </div>
+              </InputGroupText>
+            </InputGroup>
 
             <Button icon="dots" iconOnly text="More actions" />
             <div class="dropdown">

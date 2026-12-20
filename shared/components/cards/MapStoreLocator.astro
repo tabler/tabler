@@ -9,7 +9,7 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Icon from '@ui/Icon.astro'
-import Input from '@ui/form/Input.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
 
 const stores = [
   { name: 'Tabler Store Mitte', address: 'Friedrichstraße 112, 10117 Berlin', distance: '0.4 km', open: true, lng: 13.3889, lat: 52.5246 },
@@ -28,10 +28,7 @@ const stores = [
   <div class="row g-0">
     <div class="col-lg-4 border-end">
       <div class="p-3 border-bottom">
-        <div class="input-icon">
-          <span class="input-icon-addon"><Icon name="search" /></span>
-          <Input type="search" id="stores-search" placeholder="Search stores…" aria-label="Search stores" />
-        </div>
+        <InputIcon icon="search" prepend type="search" id="stores-search" placeholder="Search stores…" ariaLabel="Search stores" />
       </div>
       <ListGroup flush scrollable id="stores-list" style="height: 24rem">
         {stores.map((store, index) => <ListGroupItem as="button" type="button" action active={index === 0}>

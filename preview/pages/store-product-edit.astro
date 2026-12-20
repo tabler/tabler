@@ -16,6 +16,7 @@ import Select from '@ui/Select.astro'
 import Wysiwyg from '@ui/Wysiwyg.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputGroup from '@ui/InputGroup.astro'
 import { requireIndex } from '@shared/lib/array'
 import { productCategories, products, stockLevel } from '@shared/lib/store'
 
@@ -100,22 +101,13 @@ const channels = [
             <CardBody>
               <div class="row g-3">
                 <FormGroup label="Price" for="product-price" class="col-6">
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <Input type="number" id="product-price" value={product.price.toFixed(2)} min="0" step="0.01" />
-                  </div>
+                  <InputGroup prepend="$" type="number" id="product-price" value={product.price.toFixed(2)} min="0" step="0.01" />
                 </FormGroup>
                 <FormGroup label="Compare-at price" for="product-old-price" class="col-6">
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <Input type="number" id="product-old-price" value={product.old_price?.toFixed(2)} min="0" step="0.01" />
-                  </div>
+                  <InputGroup prepend="$" type="number" id="product-old-price" value={product.old_price?.toFixed(2)} min="0" step="0.01" />
                 </FormGroup>
                 <FormGroup label="Cost per item" for="product-cost" class="col-6">
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <Input type="number" id="product-cost" value="21.50" min="0" step="0.01" />
-                  </div>
+                  <InputGroup prepend="$" type="number" id="product-cost" value="21.50" min="0" step="0.01" />
                 </FormGroup>
                 <FormGroup label="Tax class" for="product-tax" class="col-6">
                   <NativeSelect id="product-tax">
@@ -249,10 +241,7 @@ const channels = [
             <CardBody>
               <div class="row g-3">
                 <FormGroup label="Weight" for="product-weight" class="col-6">
-                  <div class="input-group">
-                    <Input type="number" id="product-weight" value="0.08" min="0" step="0.01" />
-                    <span class="input-group-text">kg</span>
-                  </div>
+                  <InputGroup append="kg" type="number" id="product-weight" value="0.08" min="0" step="0.01" />
                 </FormGroup>
                 <FormGroup label="Country of origin" for="product-origin" class="col-6">
                   <Input id="product-origin" value="Italy" />

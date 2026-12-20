@@ -5,6 +5,8 @@ import FormText from '@ui/FormText.astro'
 import Button from '@ui/Button.astro'
 import Illustration from '@ui/Illustration.astro'
 import Subheader from '@ui/Subheader.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import { site } from '@shared/lib/site'
 import { themeDefaults, themeSections, type ThemeKey, type ThemePreset } from '@shared/lib/theme-config'
 
@@ -184,14 +186,11 @@ const tileSvg = (key: string, value: string): string => {
                       ))}
                     </div>
                   ) : (
-                    <div class="form-selectgroup">
+                    <SelectGroup>
                       {setting.options.map((option) => (
-                        <label class="form-selectgroup-item">
-                          <input type="radio" name={setting.key} value={option.value} class="form-selectgroup-input" checked={option.value === themeDefaults[setting.key as ThemeKey]} />
-                          <span class="form-selectgroup-label">{option.label}</span>
-                        </label>
+                        <SelectGroupItem name={setting.key} value={option.value} checked={option.value === themeDefaults[setting.key as ThemeKey]} title={option.label} />
                       ))}
-                    </div>
+                    </SelectGroup>
                   )}
                 </FormGroup>
               ))}

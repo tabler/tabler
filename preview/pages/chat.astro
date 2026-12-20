@@ -8,6 +8,9 @@ import CardHeader from '@ui/CardHeader.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
 import Chat from '@components/demo/Chat.astro'
 import chats from '@data/chats.json'
 
@@ -25,10 +28,7 @@ const messages = chats as Message[]
     <div class="row g-0 flex-fill">
       <div class="col-12 col-lg-5 col-xl-3 border-end d-flex flex-column">
         <CardHeader class="d-none d-md-block">
-          <div class="input-icon">
-            <span class="input-icon-addon"> <Icon name="search" /> </span>
-            <Input value="" placeholder="Search…" aria-label="Search" />
-          </div>
+          <InputIcon icon="search" prepend ariaLabel="Search" />
         </CardHeader>
         <CardBody padding="none" scrollable class="flex-fill">
           <div class="nav flex-column nav-pills">
@@ -53,15 +53,15 @@ const messages = chats as Message[]
       <div class="col-12 col-lg-7 col-xl-9 d-flex flex-column">
         <CardBody scrollable><Chat wide /></CardBody>
         <CardFooter>
-          <div class="input-group input-group-flat">
+          <InputGroup flat>
             <Input autocomplete="off" placeholder="Type message" aria-label="Type message" />
 
-            <span class="input-group-text">
+            <InputGroupText>
               <a href="#" class="link-secondary" data-bs-toggle="tooltip" aria-label="Insert emoji" title="Insert emoji"> <Icon name="mood-smile" /> </a>
 
               <a href="#" class="link-secondary ms-2" data-bs-toggle="tooltip" aria-label="Attach file" title="Attach file"> <Icon name="paperclip" /> </a>
-            </span>
-          </div>
+            </InputGroupText>
+          </InputGroup>
         </CardFooter>
       </div>
     </div>

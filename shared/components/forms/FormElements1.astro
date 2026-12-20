@@ -4,11 +4,12 @@
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import Button from '@ui/Button.astro'
-import Icon from '@ui/Icon.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
 import selects from '@data/selects.json'
 import CaptureScript from '../CaptureScript.astro'
 
@@ -66,21 +67,21 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
 </FormGroup>
 
 <FormGroup label="Input group" associate={false}>
-  <div class="input-group mb-2">
+  <InputGroup class="mb-2">
     <Input placeholder="Search for…" aria-label="Search" />
     <Button text="Go!" />
-  </div>
-  <div class="input-group">
+  </InputGroup>
+  <InputGroup>
     <Button text="Action" dropdown class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" />
     <DropdownMenu>
       <DropdownItem text="Action" />
       <DropdownItem text="Another action" />
     </DropdownMenu>
     <Input aria-label="Text input with dropdown button" />
-  </div>
+  </InputGroup>
 </FormGroup>
 <FormGroup label="Input group buttons" for="fe1-input-group-buttons">
-  <div class="input-group">
+  <InputGroup>
     <Input id="fe1-input-group-buttons" />
     <Button text="Action" />
     <Button dropdown class="dropdown-toggle dropdown-toggle-split" aria-label="Toggle dropdown" />
@@ -88,37 +89,17 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
       <DropdownItem text="Action" />
       <DropdownItem text="Another action" />
     </DropdownMenu>
-  </div>
+  </InputGroup>
 </FormGroup>
 
 <FormGroup label="Icon input" associate={false}>
-  <div class="input-icon mb-3">
-    <Input value="" placeholder="Search…" aria-label="Search" />
-    <span class="input-icon-addon">
-      <Icon name="search" />
-    </span>
-  </div>
-  <div class="input-icon mb-3">
-    <span class="input-icon-addon">
-      <Icon name="user" />
-    </span>
-    <Input value="" placeholder="Username" aria-label="Username" />
-  </div>
+  <InputIcon icon="search" ariaLabel="Search" class="mb-3" />
+  <InputIcon icon="user" prepend placeholder="Username" ariaLabel="Username" class="mb-3" />
 </FormGroup>
 
 <FormGroup label="Loader input" associate={false}>
-  <div class="input-icon mb-3">
-    <Input value="" placeholder="Loading…" aria-label="Field with a spinner at the end" />
-    <span class="input-icon-addon">
-      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
-    </span>
-  </div>
-  <div class="input-icon mb-3">
-    <span class="input-icon-addon">
-      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
-    </span>
-    <Input value="" placeholder="Loading…" aria-label="Field with a spinner at the start" />
-  </div>
+  <InputIcon loader placeholder="Loading…" ariaLabel="Field with a spinner at the end" class="mb-3" />
+  <InputIcon loader prepend placeholder="Loading…" ariaLabel="Field with a spinner at the start" class="mb-3" />
 </FormGroup>
 <FormGroup label="Separated inputs" for="fe1-separated-input">
   <div class="row g-2">
