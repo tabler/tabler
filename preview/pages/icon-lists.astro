@@ -6,8 +6,9 @@ import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
+import Accordion from '@ui/Accordion.astro'
+import AccordionItem from '@ui/AccordionItem.astro'
 import DocsLink from '@ui/DocsLink.astro'
-import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 import Input from '@ui/form/Input.astro'
@@ -315,30 +316,22 @@ const steps = [
         <CardBody>
           <CardTitle>Long entries in an accordion</CardTitle>
           <CardSubtitle><code>.list-marker</code> draws the icon with CSS, so bold text and links need no wrapper.</CardSubtitle>
-          <div class="accordion">
-            <details class="accordion-item" open>
-              <summary class="accordion-button">
-                Price list notes
-                <span class="accordion-button-toggle">
-                  <Icon name="chevron-down" />
-                </span>
-              </summary>
-              <div class="accordion-body">
-                <ul class="list-marker list-marker-blue">
-                  <li><strong>The 4-hour pass</strong> is <strong>non-transferable</strong> and runs for 4 hours in a row from the first time you go through the gate. It is valid for day skiing only.</li>
-                  <li>
-                    <strong>The 8-hour flexible pass</strong> – the first time you go through the gate, 1 hour is taken off the pass, and you can ride as often as you like during that hour. The other 7 hours can be used at any time while the lifts are running, by day or in the evening. The next hour is taken off only
-                    when you go through the gate more than 60 minutes later. <strong>This pass is transferable</strong> and <strong>also valid for evening skiing</strong>.
-                  </li>
-                  <li><strong>The 3 out of 5 days pass</strong> – ski on any three days within five days in a row, weekends included. The pass is not valid for evening skiing.</li>
-                  <li><strong>Passes bought outside the official sales points are invalid and will be blocked.</strong></li>
-                  <li>There is no refund for a lost or forgotten pass.</li>
-                  <li>Every passenger has to follow the transport rules, the price list and the <a href="#">safety code</a>, and do what the lift staff ask. By entering the lift area with a valid pass, you confirm that you have read them.</li>
-                  <li>Skiers under 18 have to wear a properly fastened helmet.</li>
-                </ul>
-              </div>
-            </details>
-          </div>
+          <Accordion id="price-list">
+            <AccordionItem id="price-list-notes" group="price-list" title="Price list notes" open details>
+              <ul class="list-marker list-marker-blue">
+                <li><strong>The 4-hour pass</strong> is <strong>non-transferable</strong> and runs for 4 hours in a row from the first time you go through the gate. It is valid for day skiing only.</li>
+                <li>
+                  <strong>The 8-hour flexible pass</strong> – the first time you go through the gate, 1 hour is taken off the pass, and you can ride as often as you like during that hour. The other 7 hours can be used at any time while the lifts are running, by day or in the evening. The next hour is taken off only
+                  when you go through the gate more than 60 minutes later. <strong>This pass is transferable</strong> and <strong>also valid for evening skiing</strong>.
+                </li>
+                <li><strong>The 3 out of 5 days pass</strong> – ski on any three days within five days in a row, weekends included. The pass is not valid for evening skiing.</li>
+                <li><strong>Passes bought outside the official sales points are invalid and will be blocked.</strong></li>
+                <li>There is no refund for a lost or forgotten pass.</li>
+                <li>Every passenger has to follow the transport rules, the price list and the <a href="#">safety code</a>, and do what the lift staff ask. By entering the lift area with a valid pass, you confirm that you have read them.</li>
+                <li>Skiers under 18 have to wear a properly fastened helmet.</li>
+              </ul>
+            </AccordionItem>
+          </Accordion>
         </CardBody>
       </Card>
     </div>
