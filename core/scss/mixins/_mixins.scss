@@ -172,7 +172,7 @@
 // map): the color, its foreground, a darker shade and two tints.
 @mixin color-props($colors) {
   @each $name, $color in $colors {
-    $brand: map.has-key($social-colors, $name) or $color == $light or $color == $dark;
+    $brand: $color == $light or $color == $dark;
     // `--secondary` and `--muted` switch to the lighter gray in dark mode (see `layout/_root.scss`).
     // Their derived tokens take both grays as plain colors: Safari before 18 does
     // not take `light-dark()` as the origin of a relative color.
