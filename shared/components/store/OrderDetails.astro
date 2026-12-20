@@ -1,4 +1,6 @@
 ---
+import Timeline from '@ui/Timeline.astro'
+import TimelineEvent from '@ui/TimelineEvent.astro'
 // The order page body, shared by the preview page and its screenshot page.
 import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
@@ -9,7 +11,6 @@ import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
-import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 import Payment from '@ui/Payment.astro'
@@ -49,20 +50,11 @@ const events = [
       </div>
       <div class="col-12">
         <CardTitle class="mb-3">Timeline</CardTitle>
-        <ul class="timeline">
-          {events.map((event) => <li class="timeline-event">
-            <div class:list={['timeline-event-icon', event.done && 'bg-green-lt']}>
-              <Icon name={event.icon} />
-            </div>
-            <Card class="timeline-event-card">
-              <CardBody>
-                <div class="text-secondary float-end">{event.time}</div>
-                <h3 class:list={['h4', !event.done && 'text-secondary']}>{event.title}</h3>
-                <p class="text-secondary mb-0">{event.text}</p>
-              </CardBody>
-            </Card>
-          </li>)}
-        </ul>
+        <Timeline>
+          {events.map((event) => <TimelineEvent icon={event.icon} color={event.done ? 'green-lt' : undefined} title={event.title} titleAs="h3" time={event.time} pending={!event.done}>
+            <p class="text-secondary mb-0">{event.text}</p>
+          </TimelineEvent>)}
+        </Timeline>
       </div>
     </div>
   </div>

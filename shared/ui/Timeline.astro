@@ -1,0 +1,16 @@
+---
+// A list of TimelineEvents, newest first, with a line joining their icons.
+interface Props {
+  /** timeline-simple — the icons sit on the line without the cards' indent */
+  simple?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { simple, class: className, ...rest } = Astro.props
+---
+
+<ul class:list={['timeline', simple && 'timeline-simple', className]} {...rest}>
+  <slot />
+</ul>
