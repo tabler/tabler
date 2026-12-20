@@ -2,14 +2,13 @@
 import Button from '@ui/Button.astro'
 import Datepicker from '@ui/Datepicker.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-new-event-title">New event</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="New event" titleId="modal-new-event-title" />
 
-<div class="modal-body">
+<ModalBody>
   <form>
     <FormGroup label="Title" for="event-title" class="mb-4">
       <input class="form-control" id="event-title" type="text" placeholder="Event title" />
@@ -31,4 +30,4 @@ import FormGroup from '@ui/FormGroup.astro'
     </div>
     <Button type="submit" text="Create event" color="primary" block class="mt-4" />
   </form>
-</div>
+</ModalBody>

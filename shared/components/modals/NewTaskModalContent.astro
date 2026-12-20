@@ -2,15 +2,14 @@
 import Button from '@ui/Button.astro'
 import Datepicker from '@ui/Datepicker.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 import DataSelect from '@shared/components/demo/DataSelect.astro'
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-new-task-title">New task</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="New task" titleId="modal-new-task-title" />
 
-<div class="modal-body">
+<ModalBody>
   <form>
     <FormGroup label="Task name" for="task-name" class="mb-4">
       <input class="form-control" id="task-name" type="text" placeholder="Enter task name" />
@@ -48,4 +47,4 @@ import DataSelect from '@shared/components/demo/DataSelect.astro'
     </div>
     <Button type="submit" text="Create task" color="primary" block class="mt-4" />
   </form>
-</div>
+</ModalBody>

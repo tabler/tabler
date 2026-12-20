@@ -1,15 +1,17 @@
 ---
 import Button from '@ui/Button.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
-import ModalClose from './ModalClose.astro'
-import CardTitle from '@ui/CardTitle.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Signature from '@ui/Signature.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalClose from '@ui/ModalClose.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalTitle from '@ui/ModalTitle.astro'
 ---
 
 <ModalClose />
-<div class="modal-body">
-  <CardTitle id="modal-signature-title">Confirm transfer</CardTitle>
+<ModalBody>
+  <ModalTitle id="modal-signature-title">Confirm transfer</ModalTitle>
   <CardSubtitle>Please confirm the transfer of funds by signing below.</CardSubtitle>
   <form>
     <FormGroup label="Signature" required associate={false}>
@@ -19,9 +21,9 @@ import Signature from '@ui/Signature.astro'
     </FormGroup>
   </form>
   <div class="text-secondary fs-5">I agree that the signature and initials will be the electronic representation of my signature and initials for all purposes when I (or my agent) use them on documents, including legally binding contracts - just the same as a pen-and-paper signature or initial.</div>
-</div>
+</ModalBody>
 
-<div class="modal-footer">
-  <Button text="Cancel" dismiss />
-  <Button text="Confirm transfer" color="primary" dismiss class="ms-auto" />
-</div>
+<ModalFooter>
+  <Button text="Cancel" dismiss class="me-auto" />
+  <Button text="Confirm transfer" color="primary" dismiss />
+</ModalFooter>

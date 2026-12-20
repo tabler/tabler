@@ -4,12 +4,13 @@ import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import Icon from '@ui/Icon.astro'
 import Button from '@ui/Button.astro'
-import ModalClose from './ModalClose.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalClose from '@ui/ModalClose.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
 ---
 
 <ModalClose />
-<div class="modal-status bg-danger"></div>
-<div class="modal-body text-center py-4">
+<ModalBody align="center">
   <Icon name="alert-triangle" color="danger" size="lg" class="mb-2" />
 
   <h3 id="modal-confirm-delete-title">Are you sure?</h3>
@@ -32,9 +33,9 @@ import ModalClose from './ModalClose.astro'
   <div class="text-start">
     <Check title="I understand this action cannot be undone" id="confirm-delete-checkbox" />
   </div>
-</div>
+</ModalBody>
 
-<div class="modal-footer">
+<ModalFooter>
   <div class="w-100">
     <div class="row">
       <div class="col"><Button text="Cancel" dismiss block /></div>
@@ -43,7 +44,7 @@ import ModalClose from './ModalClose.astro'
       </div>
     </div>
   </div>
-</div>
+</ModalFooter>
 <!-- BEGIN CONFIRM DELETE -->
 <script is:inline>
   function initConfirmDelete() {

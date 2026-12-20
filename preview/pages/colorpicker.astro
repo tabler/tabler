@@ -13,7 +13,10 @@ import FormGroup from '@ui/FormGroup.astro'
 import site from '@data/site.json'
 import DocsLink from '@ui/DocsLink.astro'
 import Button from '@ui/Button.astro'
-import Modal from '@shared/components/modals/Modal.astro'
+import Modal from '@ui/Modal.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 import CaptureModal from '@shared/components/CaptureModal.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 
@@ -205,22 +208,19 @@ const alphaFormats = [
 
   <CaptureModal>
     <Modal modalId="colorpicker">
-      <div class="modal-header">
-        <h4 class="modal-title" id="modal-colorpicker-title">Edit label</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
+      <ModalHeader title="Edit label" titleId="modal-colorpicker-title" />
+      <ModalBody>
         <FormGroup label="Name" for="colorpicker-modal-name">
           <input type="text" class="form-control" id="colorpicker-modal-name" value="Bug" />
         </FormGroup>
         <FormGroup label="Color" for="colorpicker-modal-color" class="mb-0">
           <Colorpicker value="#d63939" id="colorpicker-modal-color" />
         </FormGroup>
-      </div>
-      <div class="modal-footer">
+      </ModalBody>
+      <ModalFooter>
         <Button text="Cancel" dismiss class="me-auto" />
         <Button text="Save" color="primary" dismiss />
-      </div>
+      </ModalFooter>
     </Modal>
   </CaptureModal>
 </DefaultLayout>

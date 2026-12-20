@@ -2,6 +2,9 @@
 import Button from '@ui/Button.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 
 const reports = [
   { title: 'Simple', description: 'Provide only basic data needed for the report' },
@@ -10,12 +13,9 @@ const reports = [
 const visibilityOptions = ['Private', 'Public', 'Hidden']
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-report-title">New report</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="New report" titleId="modal-report-title" />
 
-<div class="modal-body">
+<ModalBody>
   <FormGroup label="Name" for="report-name">
     <input type="text" id="report-name" class="form-control" name="example-text-input" placeholder="Your report name" />
   </FormGroup>
@@ -55,9 +55,9 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
       </FormGroup>
     </div>
   </div>
-</div>
+</ModalBody>
 
-<div class="modal-body">
+<ModalBody>
   <div class="row">
     <div class="col-lg-6">
       <FormGroup label="Client name" for="report-client-name">
@@ -75,9 +75,9 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
       </FormGroup>
     </div>
   </div>
-</div>
+</ModalBody>
 
-<div class="modal-footer">
-  <Button text="Cancel" color="link link-secondary" dismiss />
-  <Button text="Create new report" icon="plus" color="primary" dismiss class="ms-auto" />
-</div>
+<ModalFooter>
+  <Button text="Cancel" color="link link-secondary" dismiss class="me-auto" />
+  <Button text="Create new report" icon="plus" color="primary" dismiss />
+</ModalFooter>

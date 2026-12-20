@@ -4,11 +4,14 @@ import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import CaptureModal from '@shared/components/CaptureModal.astro'
 import Accordion from '@shared/components/demo/Accordion.astro'
-import Modal from '@shared/components/modals/Modal.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Modal from '@ui/Modal.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses } from '@shared/lib/store'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
@@ -68,17 +71,14 @@ import Section from './Section.astro'
     </ButtonList>
     <CaptureModal>
       <Modal modalId="ks-rename" size="sm">
-        <div class="modal-header">
-          <h2 class="modal-title" id="modal-ks-rename-title">Rename project</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
+        <ModalHeader title="Rename project" titleId="modal-ks-rename-title" />
+        <ModalBody>
           <FormGroup label="Project name" for="ks-project" class="mb-0"><input type="text" class="form-control" id="ks-project" value="Website redesign" /></FormGroup>
-        </div>
-        <div class="modal-footer">
-          <Button text="Cancel" dismiss />
+        </ModalBody>
+        <ModalFooter>
+          <Button text="Cancel" dismiss class="me-auto" />
           <Button text="Rename" color="primary" dismiss />
-        </div>
+        </ModalFooter>
       </Modal>
     </CaptureModal>
   </Cell>
