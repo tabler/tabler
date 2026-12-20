@@ -7,6 +7,7 @@ import CaptureScript from '@components/CaptureScript.astro'
 import ModelCard from '@components/cards/ModelCard.astro'
 import AiLogo from '@components/parts/AiLogo.astro'
 import Icon from '@ui/Icon.astro'
+import ComboboxToggle from '@ui/form/ComboboxToggle.astro'
 import models from '@data/ai-models.json'
 
 const latest = models.slice(0, 3)
@@ -33,9 +34,7 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
       <h2 class="mb-0">All models</h2>
     </div>
     <div class="col-7 col-sm-5 col-md-4 col-lg-3">
-      <button class="form-select combobox-toggle" type="button" id="model-provider" data-bs-toggle="combobox" data-bs-name="provider" aria-label="Provider">
-        <span class="combobox-value"></span>
-      </button>
+      <ComboboxToggle id="model-provider" name="provider" aria-label="Provider" />
       <DropdownMenu>
         <DropdownItem selected data-bs-value="all">
           <span class="dropdown-item-indicator"><Icon name="apps" /></span>

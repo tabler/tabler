@@ -11,6 +11,7 @@ import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Icon from '@ui/Icon.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
 <Card>
@@ -21,18 +22,18 @@ import Icon from '@ui/Icon.astro'
     <div class="col-lg-5 border-end">
       <CardBody>
         <FormGroup label="Street" for="address-street">
-          <input type="text" class="form-control" id="address-street" value="Karl-Liebknecht-Straße 9" />
+          <Input id="address-street" value="Karl-Liebknecht-Straße 9" />
         </FormGroup>
         <div class="row g-2 mb-3">
           <FormGroup label="Postal code" for="address-postcode" class="col-4">
-            <input type="text" class="form-control" id="address-postcode" value="10178" />
+            <Input id="address-postcode" value="10178" />
           </FormGroup>
           <FormGroup label="City" for="address-city" class="col-8">
-            <input type="text" class="form-control" id="address-city" value="Berlin" />
+            <Input id="address-city" value="Berlin" />
           </FormGroup>
         </div>
         <FormGroup label="Position" for="address-position">
-          <input type="text" class="form-control" id="address-position" value="52.52190, 13.40940" readonly />
+          <Input id="address-position" value="52.52190, 13.40940" readonly />
           <FormText as="small">Drag the pin on the map to the entrance.</FormText>
         </FormGroup>
         <Button text="Save address" color="primary" />

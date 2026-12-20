@@ -17,6 +17,7 @@ import Payment from '@ui/Payment.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Tag from '@ui/Tag.astro'
 import TagList from '@ui/TagList.astro'
+import Input from '@ui/form/Input.astro'
 import { cartLines as lines, cartPricing, cartTotals, formatPrice as money, paymentProviderName } from '@shared/lib/store'
 import { staticPath } from '@shared/lib/assets'
 import type { PaymentProvider } from '@shared/lib/tokens'
@@ -82,7 +83,7 @@ const deliveries = [
         <CardBody>
           <FormGroup label="Discount code" for="cart-promo">
             <div class="input-group">
-              <input type="text" class="form-control" id="cart-promo" placeholder="Enter a code" aria-describedby="cart-promo-applied" />
+              <Input id="cart-promo" placeholder="Enter a code" aria-describedby="cart-promo-applied" />
               <Button text="Apply" />
             </div>
           </FormGroup>

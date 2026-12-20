@@ -13,6 +13,7 @@ import Flag from '@ui/Flag.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import DropdownMenuExample from '@shared/components/demo/DropdownMenuExample.astro'
 import Pagination from '@ui/Pagination.astro'
+import Input from '@ui/form/Input.astro'
 import invoices from '@data/invoices.json'
 import countries from '@data/countries.json'
 
@@ -28,7 +29,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       <div class="text-secondary">
         Show
         <div class="mx-2 d-inline-block">
-          <input type="text" class="form-control form-control-sm" value="8" size="3" aria-label="Invoices count" />
+          <Input value="8" htmlSize={3} aria-label="Invoices count" size="sm" />
         </div>
         entries
       </div>
@@ -36,7 +37,7 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       <div class="ms-auto text-secondary">
         Search:
         <div class="ms-2 d-inline-block">
-          <input type="text" class="form-control form-control-sm" aria-label="Search invoice" />
+          <Input aria-label="Search invoice" size="sm" />
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import InputGroup from '@ui/InputGroup.astro'
 import Button from '@ui/Button.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import { randomNumber } from '@shared/lib/pseudo-random'
 
 const categories = ['Games', 'Clothing', 'Jewelery', 'Toys']
@@ -48,13 +49,13 @@ const tags = ['business', 'evening', 'leisure', 'party']
 
   <Subheader class="mb-2">Shipping</Subheader>
   <div>
-    <select name="shipping-country" class="form-select">
+    <NativeSelect name="shipping-country" aria-label="Shipping country">
       <option>United Kingdom</option>
       <option>USA</option>
       <option>Germany</option>
       <option>Poland</option>
       <option>Other…</option>
-    </select>
+    </NativeSelect>
   </div>
 
   <div class="mt-5">

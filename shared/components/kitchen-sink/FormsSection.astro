@@ -21,6 +21,9 @@ import Select from '@ui/Select.astro'
 import Signature from '@ui/Signature.astro'
 import Strength from '@ui/Strength.astro'
 import Wysiwyg from '@ui/Wysiwyg.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
 
@@ -41,40 +44,40 @@ const tags = [
 <Section id="forms" title="Forms" description="Each control with its error, its disabled state and the control it sits next to in the product.">
   <Cell title="FormGroup, FormText">
     <FormGroup label="Company name" required for="ks-company" hint="It shows on every invoice you send.">
-      <input type="text" class="form-control" id="ks-company" value="Tabler" required aria-describedby="ks-company-hint" />
+      <Input id="ks-company" value="Tabler" required aria-describedby="ks-company-hint" />
     </FormGroup>
     <FormGroup label="Email address" for="ks-email" invalid error="Enter a full address, such as anna@example.com." class="mb-3">
-      <input type="email" class="form-control is-invalid" id="ks-email" value="anna@example" aria-invalid="true" aria-describedby="ks-email-error" />
+      <Input type="email" id="ks-email" value="anna@example" aria-describedby="ks-email-error" state="invalid" />
     </FormGroup>
     <FormGroup label="Notes" description="Optional" for="ks-notes">
-      <textarea class="form-control" id="ks-notes" rows="3" placeholder="Anything the warehouse should know"></textarea>
+      <Textarea id="ks-notes" rows="3" placeholder="Anything the warehouse should know" />
     </FormGroup>
     <FormGroup label="Workspace URL" for="ks-url" class="mb-0">
-      <input type="text" class="form-control" id="ks-url" value="tabler.io/acme" disabled />
+      <Input id="ks-url" value="tabler.io/acme" disabled />
       <FormText>Only the owner can change it.</FormText>
     </FormGroup>
   </Cell>
   <Cell title="Input beside a button">
     <div class="d-flex gap-2 mb-3">
-      <div class="flex-fill"><input type="email" class="form-control" placeholder="Invite by email" aria-label="Invite by email" /></div>
+      <div class="flex-fill"><Input type="email" placeholder="Invite by email" aria-label="Invite by email" /></div>
       <Button text="Send invite" color="primary" />
     </div>
     <div class="d-flex gap-2 mb-3">
-      <div class="flex-fill"><input type="text" class="form-control form-control-sm" placeholder="Promo code" aria-label="Promo code" /></div>
+      <div class="flex-fill"><Input placeholder="Promo code" aria-label="Promo code" size="sm" /></div>
       <Button text="Apply" size="sm" />
     </div>
     <div class="d-flex gap-2 mb-3">
-      <div class="flex-fill"><input type="text" class="form-control form-control-lg" placeholder="Search products" aria-label="Search products" /></div>
+      <div class="flex-fill"><Input placeholder="Search products" aria-label="Search products" size="lg" /></div>
       <Button text="Search" size="lg" />
     </div>
     <div class="d-flex gap-2">
-      <select class="form-select" aria-label="Country">
+      <NativeSelect aria-label="Country">
         <option>All countries</option>
         <option>Poland</option>
-      </select>
-      <select class="form-select" aria-label="Sort by" disabled>
+      </NativeSelect>
+      <NativeSelect aria-label="Sort by" disabled>
         <option>Highest spend</option>
-      </select>
+      </NativeSelect>
     </div>
   </Cell>
   <Cell title="InputGroup">
@@ -142,7 +145,7 @@ const tags = [
   </Cell>
   <Cell title="Strength" class="col-md-6 col-lg-4">
     <FormGroup label="New password" class="mb-0">
-      <input type="password" class="form-control mb-2" autocomplete="new-password" value="tabler12" />
+      <Input type="password" autocomplete="new-password" value="tabler12" class="mb-2" />
       <Strength>Use 8 characters or more, with letters and numbers.</Strength>
     </FormGroup>
   </Cell>

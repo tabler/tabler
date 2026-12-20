@@ -6,6 +6,7 @@ import site from '@data/site.json'
 import InputColor from '../parts/form/InputColor.astro'
 import Check from '@ui/form/Check.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Input from '@ui/form/Input.astro'
 
 const horizontal = (photos as { file: string; title: string; horizontal?: boolean }[]).filter((p) => p.horizontal)
 // input-image: limit 6, offset 0; input-image-radio: offset 10
@@ -57,28 +58,28 @@ const blueHex = (site as { colors: { blue: { hex: string } } }).colors.blue.hex
 <InputColor label="Color Input Radio" name="color-rounded" rounded />
 
 <FormGroup label="Color picker" for="fe3-color-picker">
-  <input type="color" id="fe3-color-picker" class="form-control form-control-color" value={blueHex} title="Choose your color" />
+  <Input type="color" id="fe3-color-picker" value={blueHex} title="Choose your color" />
 </FormGroup>
 
 {[false, true].map((lite) => <FormGroup label={`Validation States${lite ? ' (lite)' : ''}`} associate={false}>
-  <input type="text" class:list={['form-control is-valid', lite && 'is-valid-lite', 'mb-2']} placeholder="Valid State.." aria-invalid="false" />
-  <input type="text" class:list={['form-control is-invalid', lite && 'is-invalid-lite']} placeholder="Invalid State.." aria-label="Invalid state" aria-invalid="true" aria-describedby={!lite ? 'validation-invalid-feedback' : undefined} />
+  <Input placeholder="Valid State.." aria-invalid="false" state="valid" lite={lite} class="mb-2" aria-label="Valid state" />
+  <Input placeholder="Invalid State.." aria-label="Invalid state" aria-describedby={!lite ? 'validation-invalid-feedback' : undefined} state="invalid" lite={lite} />
   {!lite && <div class="invalid-feedback" id="validation-invalid-feedback">Invalid feedback</div>}
 </FormGroup>)}
 
 <FormGroup label="Form fieldset" associate={false}>
   <fieldset class="form-fieldset">
     <FormGroup label="Full name" required for="fe3-fieldset-name">
-      <input type="text" id="fe3-fieldset-name" class="form-control" autocomplete="name" aria-required="true" />
+      <Input id="fe3-fieldset-name" autocomplete="name" aria-required="true" />
     </FormGroup>
     <FormGroup label="Company" required for="fe3-fieldset-company">
-      <input type="text" id="fe3-fieldset-company" class="form-control" autocomplete="organization" aria-required="true" />
+      <Input id="fe3-fieldset-company" autocomplete="organization" aria-required="true" />
     </FormGroup>
     <FormGroup label="Email" required for="fe3-fieldset-email">
-      <input type="email" id="fe3-fieldset-email" class="form-control" autocomplete="email" aria-required="true" />
+      <Input type="email" id="fe3-fieldset-email" autocomplete="email" aria-required="true" />
     </FormGroup>
     <FormGroup label="Phone number" for="fe3-fieldset-phone">
-      <input type="tel" id="fe3-fieldset-phone" class="form-control" autocomplete="tel" />
+      <Input type="tel" id="fe3-fieldset-phone" autocomplete="tel" />
     </FormGroup>
     <Check title="I agree to the Terms & Conditions" required showRequired />
   </fieldset>

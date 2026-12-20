@@ -5,6 +5,9 @@ import FormGroup from '@ui/FormGroup.astro'
 import ModalBody from '@ui/ModalBody.astro'
 import ModalFooter from '@ui/ModalFooter.astro'
 import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
 
 const reports = [
   { title: 'Simple', description: 'Provide only basic data needed for the report' },
@@ -17,7 +20,7 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
 
 <ModalBody>
   <FormGroup label="Name" for="report-name">
-    <input type="text" id="report-name" class="form-control" name="example-text-input" placeholder="Your report name" />
+    <Input id="report-name" name="example-text-input" placeholder="Your report name" />
   </FormGroup>
 
   <FormGroup as="fieldset" label="Report type">
@@ -47,11 +50,11 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
     </div>
     <div class="col-lg-4">
       <FormGroup label="Visibility" for="report-visibility">
-        <select id="report-visibility" class="form-select">
+        <NativeSelect id="report-visibility">
           {visibilityOptions.map((option, index) => <option value={index + 1} selected={index === 0}>
             {option}
           </option>)}
-        </select>
+        </NativeSelect>
       </FormGroup>
     </div>
   </div>
@@ -61,17 +64,17 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
   <div class="row">
     <div class="col-lg-6">
       <FormGroup label="Client name" for="report-client-name">
-        <input type="text" id="report-client-name" class="form-control" />
+        <Input id="report-client-name" />
       </FormGroup>
     </div>
     <div class="col-lg-6">
       <FormGroup label="Reporting period" for="report-reporting-period">
-        <input type="date" id="report-reporting-period" class="form-control" />
+        <Input type="date" id="report-reporting-period" />
       </FormGroup>
     </div>
     <div class="col-lg-12">
       <FormGroup label="Additional information" for="report-additional-info" class="">
-        <textarea id="report-additional-info" class="form-control" rows="3"></textarea>
+        <Textarea id="report-additional-info" rows="3" />
       </FormGroup>
     </div>
   </div>

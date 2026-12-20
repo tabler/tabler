@@ -8,6 +8,7 @@ import InputGroup from '@ui/InputGroup.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Strength from '@ui/Strength.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
 <Card as="form" size="md" action="./" method="get" novalidate>
@@ -15,10 +16,10 @@ import CardTitle from '@ui/CardTitle.astro'
     <CardTitle as="h1" class="text-center mb-4">Create new account</CardTitle>
 
     <FormGroup label="Name" for="signup-name">
-      <input type="text" class="form-control" placeholder="Enter name" id="signup-name" autocomplete="name" required />
+      <Input placeholder="Enter name" id="signup-name" autocomplete="name" required />
     </FormGroup>
     <FormGroup label="Email address" for="signup-email">
-      <input type="email" class="form-control" placeholder="Enter email" id="signup-email" autocomplete="email" required />
+      <Input type="email" placeholder="Enter email" id="signup-email" autocomplete="email" required />
     </FormGroup>
     <FormGroup label="Password" for="signup-password">
       <InputGroup type="password" passwordToggle flat placeholder="Password" id="signup-password" autocomplete="new-password" required />

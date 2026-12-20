@@ -7,6 +7,7 @@ import CardFooter from '@ui/CardFooter.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
+import Input from '@ui/form/Input.astro'
 import Chat from '@components/demo/Chat.astro'
 import chats from '@data/chats.json'
 
@@ -26,7 +27,7 @@ const messages = chats as Message[]
         <CardHeader class="d-none d-md-block">
           <div class="input-icon">
             <span class="input-icon-addon"> <Icon name="search" /> </span>
-            <input type="text" value="" class="form-control" placeholder="Search…" aria-label="Search" />
+            <Input value="" placeholder="Search…" aria-label="Search" />
           </div>
         </CardHeader>
         <CardBody padding="none" scrollable class="flex-fill">
@@ -53,7 +54,7 @@ const messages = chats as Message[]
         <CardBody scrollable><Chat wide /></CardBody>
         <CardFooter>
           <div class="input-group input-group-flat">
-            <input type="text" class="form-control" autocomplete="off" placeholder="Type message" aria-label="Type message" />
+            <Input autocomplete="off" placeholder="Type message" aria-label="Type message" />
 
             <span class="input-group-text">
               <a href="#" class="link-secondary" data-bs-toggle="tooltip" aria-label="Insert emoji" title="Insert emoji"> <Icon name="mood-smile" /> </a>

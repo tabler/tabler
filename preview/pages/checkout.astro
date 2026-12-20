@@ -12,6 +12,8 @@ import FormGroup from '@ui/FormGroup.astro'
 import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Payment from '@ui/Payment.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
 import OrderSummary from '@shared/components/cards/OrderSummary.astro'
 import countries from '@shared/data/countries.json'
@@ -45,10 +47,10 @@ const paymentMethods: { id: string; title: string; description: string; provider
           <CardSubtitle class="mb-3">We send the order confirmation and delivery updates here.</CardSubtitle>
           <div class="row g-3">
             <FormGroup label="Email address" for="checkout-email" class="col-md-6">
-              <input type="email" class="form-control" id="checkout-email" value={customer.email} autocomplete="email" />
+              <Input type="email" id="checkout-email" value={customer.email} autocomplete="email" />
             </FormGroup>
             <FormGroup label="Phone number" for="checkout-phone" class="col-md-6">
-              <input type="tel" class="form-control" id="checkout-phone" placeholder="+1 555 010 0199" autocomplete="tel" />
+              <Input type="tel" id="checkout-phone" placeholder="+1 555 010 0199" autocomplete="tel" />
             </FormGroup>
             <div class="col-12">
               <Check title="Email me about new products and offers" name="newsletter" class="mb-0" />
@@ -60,27 +62,27 @@ const paymentMethods: { id: string; title: string; description: string; provider
           <CardTitle>Shipping address</CardTitle>
           <div class="row g-3">
             <FormGroup label="First name" for="checkout-first-name" class="col-md-6">
-              <input type="text" class="form-control" id="checkout-first-name" value={customer.first_name} autocomplete="given-name" />
+              <Input id="checkout-first-name" value={customer.first_name} autocomplete="given-name" />
             </FormGroup>
             <FormGroup label="Last name" for="checkout-last-name" class="col-md-6">
-              <input type="text" class="form-control" id="checkout-last-name" value={customer.last_name} autocomplete="family-name" />
+              <Input id="checkout-last-name" value={customer.last_name} autocomplete="family-name" />
             </FormGroup>
             <FormGroup label="Address" for="checkout-address" class="col-12">
-              <input type="text" class="form-control" id="checkout-address" value={shippingAddress.street} autocomplete="address-line1" />
+              <Input id="checkout-address" value={shippingAddress.street} autocomplete="address-line1" />
             </FormGroup>
             <FormGroup label="Apartment, suite, etc." description="Optional" for="checkout-address-2" class="col-12">
-              <input type="text" class="form-control" id="checkout-address-2" autocomplete="address-line2" />
+              <Input id="checkout-address-2" autocomplete="address-line2" />
             </FormGroup>
             <FormGroup label="City" for="checkout-city" class="col-md-5">
-              <input type="text" class="form-control" id="checkout-city" value={shippingAddress.city} autocomplete="address-level2" />
+              <Input id="checkout-city" value={shippingAddress.city} autocomplete="address-level2" />
             </FormGroup>
             <FormGroup label="Country" for="checkout-country" class="col-md-4">
-              <select class="form-select" id="checkout-country" autocomplete="country-name">
+              <NativeSelect id="checkout-country" autocomplete="country-name">
                 {countries.map((country, index) => <option selected={index === 0}>{country.name}</option>)}
-              </select>
+              </NativeSelect>
             </FormGroup>
             <FormGroup label="Postal code" for="checkout-postal-code" class="col-md-3">
-              <input type="text" class="form-control" id="checkout-postal-code" value={shippingAddress.postalCode} autocomplete="postal-code" />
+              <Input id="checkout-postal-code" value={shippingAddress.postalCode} autocomplete="postal-code" />
             </FormGroup>
             <div class="col-12">
               <Check title="Use this address for billing" name="billing-same" checked class="mb-0" />
@@ -134,16 +136,16 @@ const paymentMethods: { id: string; title: string; description: string; provider
           </fieldset>
           <div class="row g-3 mt-1">
             <FormGroup label="Card number" for="checkout-card-number" class="col-12">
-              <input type="text" class="form-control" id="checkout-card-number" placeholder="1234 5678 9012 3456" inputmode="numeric" autocomplete="cc-number" />
+              <Input id="checkout-card-number" placeholder="1234 5678 9012 3456" inputmode="numeric" autocomplete="cc-number" />
             </FormGroup>
             <FormGroup label="Name on card" for="checkout-card-name" class="col-md-6">
-              <input type="text" class="form-control" id="checkout-card-name" value={customer.full_name} autocomplete="cc-name" />
+              <Input id="checkout-card-name" value={customer.full_name} autocomplete="cc-name" />
             </FormGroup>
             <FormGroup label="Expiry date" for="checkout-card-expiry" class="col-6 col-md-3">
-              <input type="text" class="form-control" id="checkout-card-expiry" placeholder="MM / YY" inputmode="numeric" autocomplete="cc-exp" />
+              <Input id="checkout-card-expiry" placeholder="MM / YY" inputmode="numeric" autocomplete="cc-exp" />
             </FormGroup>
             <FormGroup label="Security code" for="checkout-card-cvc" class="col-6 col-md-3">
-              <input type="text" class="form-control" id="checkout-card-cvc" placeholder="CVC" inputmode="numeric" autocomplete="cc-csc" />
+              <Input id="checkout-card-cvc" placeholder="CVC" inputmode="numeric" autocomplete="cc-csc" />
             </FormGroup>
           </div>
         </CardBody>

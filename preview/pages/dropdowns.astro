@@ -22,6 +22,7 @@ import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Flag from '@ui/Flag.astro'
 import ButtonList from '@ui/ButtonList.astro'
+import Input from '@ui/form/Input.astro'
 import { people } from '@shared/lib/people'
 
 const countryNames = (countries as { name: string }[]).slice(0, 15).map((country) => country.name)
@@ -325,7 +326,7 @@ const menuLabels = [
             <Button dropdown icon="user" text="Assign" class="dropdown-toggle" data-bs-auto-close="outside" aria-expanded="false" />
             <DropdownMenu>
               <div class="px-1 pb-1">
-                <input type="search" class="form-control form-control-sm" placeholder="Search people…" aria-label="Search people" />
+                <Input type="search" placeholder="Search people…" aria-label="Search people" size="sm" />
               </div>
               <div class="dropdown-menu-scrollable scroll-shadow-y">
                 {assignees.map((person) => <DropdownItem><Avatar person={person} size="xs" /> {person.full_name}</DropdownItem>)}

@@ -6,6 +6,7 @@ import SectionDivider from '@shared/components/marketing/SectionDivider.astro'
 import Icon from '@ui/Icon.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import Input from '@ui/form/Input.astro'
 import realEstate from '@data/real-estate.json'
 
 interface Building {
@@ -30,7 +31,7 @@ const buildings = realEstate as Building[]
           <div class="col-xl-6 col-lg-8 text-center">
             <form novalidate="" class="row row-cols-1 row-cols-md-auto g-3 align-items-center">
               <div class="col flex-grow-1">
-                <input id="inputEmail" type="text" placeholder="Search properties near you..." class="form-control" aria-label="Search properties near you" />
+                <Input id="inputEmail" placeholder="Search properties near you..." aria-label="Search properties near you" />
               </div>
               <div class="col"><Button type="submit" text="Search" color="teal" /></div>
             </form>

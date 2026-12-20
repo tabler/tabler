@@ -18,6 +18,9 @@ import Modal from '@ui/Modal.astro'
 import ModalBody from '@ui/ModalBody.astro'
 import ModalFooter from '@ui/ModalFooter.astro'
 import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
 
 interface Task {
   'name'?: string
@@ -117,23 +120,23 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
       <ModalBody>
         <form>
           <FormGroup label="Name" for="tasks-list-add-task-name">
-            <input type="text" class="form-control" id="tasks-list-add-task-name" placeholder="Task name" />
+            <Input id="tasks-list-add-task-name" placeholder="Task name" />
           </FormGroup>
           <FormGroup label="Assigned To" for="tasks-list-add-task-assigned">
-            <select class="form-select" id="tasks-list-add-task-assigned">
+            <NativeSelect id="tasks-list-add-task-assigned">
               <option value="">Select person</option>
               {selectedPeople.map((person) => <option value={person.id}>{person.full_name}</option>)}
-            </select>
+            </NativeSelect>
           </FormGroup>
           <FormGroup label="Priority" for="tasks-list-add-task-priority">
-            <select class="form-select" id="tasks-list-add-task-priority">
+            <NativeSelect id="tasks-list-add-task-priority">
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
               <option value="High">High</option>
-            </select>
+            </NativeSelect>
           </FormGroup>
           <FormGroup label="Description" for="tasks-list-add-task-description">
-            <textarea class="form-control" id="tasks-list-add-task-description" rows="3" placeholder="Task description"></textarea>
+            <Textarea id="tasks-list-add-task-description" rows="3" placeholder="Task description" />
           </FormGroup>
         </form>
       </ModalBody>

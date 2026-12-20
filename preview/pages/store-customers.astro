@@ -12,6 +12,8 @@ import ButtonList from '@ui/ButtonList.astro'
 import Flag from '@ui/Flag.astro'
 import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import { customers, formatOrderDate, formatPrice } from '@shared/lib/store'
 import type { FlagCountry } from '@shared/lib/tokens'
 
@@ -35,18 +37,18 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
           <span class="input-icon-addon">
             <Icon name="search" />
           </span>
-          <input type="search" class="form-control" placeholder="Search customers…" aria-label="Search customers" />
+          <Input type="search" placeholder="Search customers…" aria-label="Search customers" />
         </div>
         <div class="d-flex gap-2">
-          <select class="form-select w-auto" aria-label="Country">
+          <NativeSelect aria-label="Country" class="w-auto">
             <option selected>All countries</option>
             {countries.map((country) => <option>{country}</option>)}
-          </select>
-          <select class="form-select w-auto" aria-label="Sort by">
+          </NativeSelect>
+          <NativeSelect aria-label="Sort by" class="w-auto">
             <option selected>Highest spend</option>
             <option>Most orders</option>
             <option>Last order</option>
-          </select>
+          </NativeSelect>
         </div>
       </div>
       <div class="on-checked">
