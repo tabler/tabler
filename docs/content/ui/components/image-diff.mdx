@@ -20,6 +20,7 @@ classnames:
       desc: Empty element that makes the handle draggable and sets where the split is
 ---
 import Example from '@components/Example.astro';
+import ImageDiff from '@ui/ImageDiff.astro';
 
 ## Overview
 
@@ -32,11 +33,7 @@ Use it to compare two versions of the same picture, for example a photo before a
 Put the first image in `.image-diff-before` and the second in `.image-diff-after`. Add an empty `.image-diff-resizer` as the last element. Add `tabindex="0"` to the component and to the first item, so keyboard users can reach both. Give the component and both items `role="group"` with an `aria-label`, so screen readers can name them.
 
 <Example background="primary" centered>
-<figure class="image-diff rounded w-66" role="group" aria-label="Image comparison" tabindex="0">
-  <div class="image-diff-before" role="group" aria-label="Before" tabindex="0"><img src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" alt="Living room with a blue sofa, in color" /></div>
-  <div class="image-diff-after" role="group" aria-label="After"><img src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" alt="Living room with a blue sofa, in black and white" style="filter: grayscale(1)" /></div>
-  <div class="image-diff-resizer"></div>
-</figure>
+<ImageDiff class="rounded w-66" before={{ src: '/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', alt: 'Living room with a blue sofa, in color' }} after={{ src: '/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', alt: 'Living room with a blue sofa, in black and white', style: 'filter: grayscale(1)' }} />
 </Example>
 
 Both images are cropped to fill the component, so use two images of the same size. The split starts in the middle.
@@ -46,11 +43,10 @@ Both images are cropped to fill the component, so use two images of the same siz
 The items take any content, not only images. The direct child of each item fills the whole component.
 
 <Example background="primary" centered>
-<figure class="image-diff rounded w-66" role="group" aria-label="Image comparison" tabindex="0">
-  <div class="image-diff-before" role="group" aria-label="Before" tabindex="0"><div class="bg-primary text-primary-fg d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div></div>
-  <div class="image-diff-after" role="group" aria-label="After"><div class="bg-surface-secondary d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div></div>
-  <div class="image-diff-resizer"></div>
-</figure>
+<ImageDiff class="rounded w-66">
+  <div slot="before" class="bg-primary text-primary-fg d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div>
+  <div slot="after" class="bg-surface-secondary d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div>
+</ImageDiff>
 </Example>
 
 ## Aspect ratio
@@ -58,11 +54,7 @@ The items take any content, not only images. The direct child of each item fills
 The component has a 16:9 shape by default. Set `--tblr-image-diff-aspect-ratio` to change it.
 
 <Example background="primary" centered>
-<figure class="image-diff rounded w-66" style="--tblr-image-diff-aspect-ratio: 21 / 9" role="group" aria-label="Image comparison" tabindex="0">
-  <div class="image-diff-before" role="group" aria-label="Before" tabindex="0"><img src="/static/photos/colorful-exotic-flowers-and-greenery.jpg" alt="Exotic flowers and greenery, in color" /></div>
-  <div class="image-diff-after" role="group" aria-label="After"><img src="/static/photos/colorful-exotic-flowers-and-greenery.jpg" alt="Exotic flowers and greenery, in sepia" style="filter: sepia(1)" /></div>
-  <div class="image-diff-resizer"></div>
-</figure>
+<ImageDiff class="rounded w-66" aspectRatio="21 / 9" before={{ src: '/static/photos/colorful-exotic-flowers-and-greenery.jpg', alt: 'Exotic flowers and greenery, in color' }} after={{ src: '/static/photos/colorful-exotic-flowers-and-greenery.jpg', alt: 'Exotic flowers and greenery, in sepia', style: 'filter: sepia(1)' }} />
 </Example>
 
 ## Divider and handle
@@ -70,11 +62,7 @@ The component has a 16:9 shape by default. Set `--tblr-image-diff-aspect-ratio` 
 The divider and the handle are white. Use `--tblr-image-diff-divider-width` and `--tblr-image-diff-divider-color` to change the divider. Use `--tblr-image-diff-handle-bg`, `--tblr-image-diff-handle-width` and `--tblr-image-diff-handle-height` to change the handle.
 
 <Example background="primary" centered>
-<figure class="image-diff rounded w-66" style="--tblr-image-diff-divider-width: 4px; --tblr-image-diff-divider-color: var(--tblr-primary); --tblr-image-diff-handle-bg: var(--tblr-primary)" role="group" aria-label="Image comparison" tabindex="0">
-  <div class="image-diff-before" role="group" aria-label="Before" tabindex="0"><img src="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" alt="City lights reflected in the water, sharp" /></div>
-  <div class="image-diff-after" role="group" aria-label="After"><img src="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" alt="City lights reflected in the water, blurred" style="filter: blur(8px)" /></div>
-  <div class="image-diff-resizer"></div>
-</figure>
+<ImageDiff class="rounded w-66" style="--tblr-image-diff-divider-width: 4px; --tblr-image-diff-divider-color: var(--tblr-primary); --tblr-image-diff-handle-bg: var(--tblr-primary)" before={{ src: '/static/photos/city-lights-reflected-in-the-water-at-night.jpg', alt: 'City lights reflected in the water, sharp' }} after={{ src: '/static/photos/city-lights-reflected-in-the-water-at-night.jpg', alt: 'City lights reflected in the water, blurred', style: 'filter: blur(8px)' }} />
 </Example>
 
 ## Touch devices

@@ -21,15 +21,19 @@ interface Props {
   afterLabel?: string
   /** sets `--tblr-image-diff-aspect-ratio`, e.g. "4 / 3" */
   aspectRatio?: string | undefined
+  /** inline style of the root element, e.g. other `--tblr-image-diff-*` properties */
+  style?: string | undefined
   class?: string
   /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
-const { before, after, label = 'Image comparison', beforeLabel = 'Before', afterLabel = 'After', aspectRatio, class: className, ...rest } = Astro.props
+const { before, after, label = 'Image comparison', beforeLabel = 'Before', afterLabel = 'After', aspectRatio, style, class: className, ...rest } = Astro.props
+
+const rootStyle = [aspectRatio && `--tblr-image-diff-aspect-ratio: ${aspectRatio}`, style].filter(Boolean).join('; ') || undefined
 ---
 
-<figure class:list={['image-diff', className]} style={aspectRatio ? `--tblr-image-diff-aspect-ratio: ${aspectRatio}` : undefined} role="group" aria-label={label} tabindex="0" {...rest}>
+<figure class:list={['image-diff', className]} style={rootStyle} role="group" aria-label={label} tabindex="0" {...rest}>
   <div class="image-diff-before" role="group" aria-label={beforeLabel} tabindex="0">
     <slot name="before">{before && <img src={before.src} alt={before.alt ?? ''} style={before.style} />}</slot>
   </div>
