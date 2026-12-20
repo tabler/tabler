@@ -281,9 +281,8 @@ const notifications = (notificationsData as { title: string; description: string
           <CardSubtitle>Add <code>align-items-start</code> to the item and <code>text-wrap</code> to the description for longer text.</CardSubtitle>
         </CardBody>
         <ListGroup flush>
-          {comments.map((comment, index) => <ListGroupItem class="align-items-start" title={team[index]?.full_name}>
+          {comments.map((comment, index) => <ListGroupItem class="align-items-start" title={team[index]?.full_name} description={comment.text} wrap>
             <Avatar slot="media" person={team[index]} />
-            <div class="list-group-item-description text-wrap">{comment.text}</div>
             <Fragment slot="meta">{comment.time}</Fragment>
           </ListGroupItem>)}
         </ListGroup>
