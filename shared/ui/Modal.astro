@@ -17,7 +17,7 @@ interface Props {
   scrollable?: boolean | undefined
   /** open when the page loads */
   show?: boolean | undefined
-  /** an open modal shown as an example in the page, on its own backdrop */
+  /** an open modal shown as an example in the page, on its own backdrop; it is not a dialog for screen readers, so the page around it stays readable */
   inline?: boolean | undefined
   /** the largest height of an `inline` modal: "30rem" */
   height?: string | undefined
@@ -36,9 +36,9 @@ const open = show || inline
   style={height && `max-height: ${height}`}
   id={`modal-${modalId}`}
   tabindex="-1"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby={`modal-${modalId}-title`}
+  role={inline ? undefined : 'dialog'}
+  aria-modal={inline ? undefined : 'true'}
+  aria-labelledby={inline ? undefined : `modal-${modalId}-title`}
   aria-hidden={open ? undefined : 'true'}
   data-bs-stacked={stacked ? 'true' : undefined}
   {...rest}
