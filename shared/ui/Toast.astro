@@ -4,6 +4,7 @@
 // open it with <Button toastId="…">.
 import type { Person } from '@shared/lib/people'
 import Avatar from './Avatar.astro'
+import CloseButton from './CloseButton.astro'
 
 interface Props {
   /** the element gets the id `toast-{toastId}`, the same one Button's `toastId` points at */
@@ -33,14 +34,14 @@ const { toastId, text, action, href = '#', person, time, class: className, ...re
         <Avatar person={person} class="me-2" size="xs" />
         <strong class="me-auto">{person.full_name}</strong>
         {time && <small>{time}</small>}
-        <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        <CloseButton dismiss="toast" label="Close" class="ms-2" />
       </div>
       <div class="toast-body">{text}{action && <a href={href} class="ms-2">{action}</a>}</div>
     </Fragment>
   ) : (
     <div class="d-flex">
       <div class="toast-body">{text}{action && <a href={href} class="ms-2">{action}</a>}</div>
-      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      <CloseButton dismiss="toast" label="Close" class="me-2 m-auto" />
     </div>
   )}
 </div>
