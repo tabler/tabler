@@ -131,7 +131,7 @@ describe('token maps of the components', () => {
     const tokens = tokensOf(root, '.card')
     expect(tokens['--card-bg']).toBe('red')
     expect(tokens).not.toHaveProperty('--card-box-shadow')
-    expect(tokens['--card-spacer-y']).toBe('1.25rem')
+    expect(tokens['--card-spacer-y']).toBe('var(--spacer-4)')
   })
 
   it('keeps the size and variant classes of a button stronger than the map', () => {

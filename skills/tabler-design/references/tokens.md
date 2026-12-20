@@ -14,12 +14,12 @@ Steps `0` to `6` exist as `m-*`, `p-*`, `g-*`, `gap-*` and `space-y-*` / `space-
 | `4` | 24px (1.5rem) | `--tblr-spacer-4` |
 | `5` | 32px (2rem) | `--tblr-spacer-5` |
 | `6` | 40px (2.5rem) | `--tblr-spacer-6` |
-| `7` | 48px (3rem) | marketing only |
-| `8` | 64px (4rem) | marketing only |
-| `9` | 80px (5rem) | marketing only |
-| `10` | 96px (6rem) | marketing only |
-| `11` | 112px (7rem) | marketing only |
-| `12` | 128px (8rem) | marketing only |
+| `7` | 48px (3rem) | `--tblr-spacer-7`, utilities in marketing only |
+| `8` | 64px (4rem) | `--tblr-spacer-8`, utilities in marketing only |
+| `9` | 80px (5rem) | `--tblr-spacer-9`, utilities in marketing only |
+| `10` | 96px (6rem) | `--tblr-spacer-10`, utilities in marketing only |
+| `11` | 112px (7rem) | `--tblr-spacer-11`, utilities in marketing only |
+| `12` | 128px (8rem) | `--tblr-spacer-12`, utilities in marketing only |
 
 ## Page
 
@@ -85,7 +85,7 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 
 | What | Value | Notes |
 | --- | --- | --- |
-| `.card-body`, `.card-header`, `.card-footer` padding | 20px (1.25rem) |  |
+| `.card-body`, `.card-header`, `.card-footer` padding | 24px (1.5rem) |  |
 | `.card-sm` body padding | 16px (1rem) |  |
 | `.card-md` body padding, from `md` up | 40px (2.5rem) |  |
 | `.card-lg` body padding, from `md` up | 48px (3rem) |  |
@@ -102,7 +102,7 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | Table header cell vertical padding | 8px (0.5rem) |  |
 | `.table-sm` cell padding | 4px (0.25rem) |  |
 | `.list-group-item` vertical padding | 16px (1rem) |  |
-| `.list-group-item` horizontal padding | 20px (1.25rem) |  |
+| `.list-group-item` horizontal padding | 24px (1.5rem) |  |
 | `.dropdown-item` padding, vertical | 8px (0.5rem) |  |
 | `.dropdown-item` padding, horizontal | 12px (0.75rem) |  |
 | Dropdown minimum width | 176px (11rem) |  |

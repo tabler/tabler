@@ -33,7 +33,7 @@ const TABLES: Table[] = [
   {
     title: 'Spacing scale',
     intro: 'Steps `0` to `6` exist as `m-*`, `p-*`, `g-*`, `gap-*` and `space-y-*` / `space-x-*` utilities. Steps `7` to `12` exist only in `tabler-marketing.css`.',
-    rows: [...[1, 2, 3, 4, 5, 6].map((step) => ({ label: `\`${step}\``, value: `v.$spacer-${step}`, note: `\`--tblr-spacer-${step}\`` })), ...[7, 8, 9, 10, 11, 12].map((step) => ({ label: `\`${step}\``, value: `v.$spacer-${step}`, note: 'marketing only' }))],
+    rows: [...[1, 2, 3, 4, 5, 6].map((step) => ({ label: `\`${step}\``, value: `v.$spacer-${step}`, note: `\`--tblr-spacer-${step}\`` })), ...[7, 8, 9, 10, 11, 12].map((step) => ({ label: `\`${step}\``, value: `v.$spacer-${step}`, note: `\`--tblr-spacer-${step}\`, utilities in marketing only` }))],
   },
   {
     title: 'Page',
@@ -208,7 +208,10 @@ export function renderDesignTokens(version: string): string {
   const raw = new Map(rows.map((row, index) => [row, evaluated[index] ?? '']))
 
   // `var(--spacer-3)` and the like point at another value in the same file
-  const customProperties = new Map<string, string>([...[1, 2, 3, 4, 5, 6].map((step): [string, string] => [`--spacer-${step}`, raw.get(rows.find((row) => row.value === `v.$spacer-${step}`) as Row) ?? '']), ['--page-padding', raw.get(rows.find((row) => row.value === 'v.$page-padding') as Row) ?? '']])
+  const customProperties = new Map<string, string>([
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((step): [string, string] => [`--spacer-${step}`, raw.get(rows.find((row) => row.value === `v.$spacer-${step}`) as Row) ?? '']),
+    ['--page-padding', raw.get(rows.find((row) => row.value === 'v.$page-padding') as Row) ?? ''],
+  ])
 
   const resolve = (value: string, depth = 0): string => {
     const reference = value.match(/^var\((--[\w-]+)\)$/)

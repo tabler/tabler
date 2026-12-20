@@ -50,7 +50,7 @@ Steps `5` and `6` are rare inside an app page. If you reach for `mb-5` between o
 | Button, input, select | 40px, no size class | 32px `btn-sm`, `form-control-sm`, `form-select-sm`: every control in a card header, a toolbar over a table, an action in a table row | 48px `btn-lg`, `form-control-lg`: one main action on an auth or onboarding screen |
 | Icon | 20px `icon` | 16px `icon-sm`, or `icon-inline` inside a line of text | 40px `icon-md`, 56px `icon-lg`: empty states and feature tiles only |
 | Avatar | 40px `avatar` | 32px `avatar-sm` in dense lists, 20px `avatar-xs` inline with text | 48px `avatar-lg`, 80px `avatar-xl` in a profile header |
-| Card | `card`, 20px padding | `card-sm`, 16px: small repeated tiles | `card-md`: one focused card on a page (sign in, checkout). `card-lg`: a document (FAQ, licence, terms) |
+| Card | `card`, 24px padding | `card-sm`, 16px: small repeated tiles | `card-md`: one focused card on a page (sign in, checkout). `card-lg`: a document (FAQ, licence, terms) |
 | Modal | 540px | `modal-sm` 380px: a confirmation | `modal-lg` 720px, `modal-xl` 1140px: a form with columns, a table |
 | Page width | `container-xl` | `container-tight` 512px: sign in and other auth pages. `container-narrow` 990px: a reading page | `container-fluid`: full-width tools |
 

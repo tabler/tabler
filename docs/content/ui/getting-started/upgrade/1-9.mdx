@@ -76,6 +76,7 @@ Nothing here breaks a page, but it looks different:
 - **Focus.** The focus ring is stronger, so it reaches a contrast of 3:1 in light and dark mode. To get the old one back in light mode, set `--tblr-focus-ring-opacity: 0.5`. Links and dropdown items show a 2px ring too, instead of the one of the browser. On a link it has the color of the text.
 - **Small text.** `.small` and `$font-size-sm` are 12px instead of 12.25px.
 - **Tertiary text.** `--tblr-tertiary` is a little darker in light mode.
+- **Card padding.** Cards, list groups inside them and select group boxes have 24px of padding instead of 20px. To get the old padding back, set `$card-spacer-x` and `$card-spacer-y` to `1.25rem`.
 - **Button lists.** Buttons of different sizes in a `.btn-list` keep their own height. Add `.align-items-stretch` to make them equal again.
 - **Card actions.** `.card-actions` is a flex container, so its items sit in one row. With `.btn-list` or `.btn-actions` on the same element nothing changes.
 - **Large cards.** The body of a `.card-lg` has 3rem of padding between 768px and 991px, not 2rem, which was less than `.card-md`.
@@ -118,7 +119,13 @@ Variable|1.8|1.9
 `$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * 6 / 7`
 `$small-font-size`|`0.875em`|`0.85714285em`
 `$dropdown-item-border-radius`|`var(--border-radius-sm)`|`calc(var(--dropdown-border-radius) - var(--dropdown-padding-x))`
-`$card-body-padding-lg`|`2rem`|`3rem`
+`$card-spacer-x`, `$card-spacer-y`|`1.25rem`|`var(--spacer-4)`
+`$card-body-padding-sm`|`1rem`|`var(--spacer-3)`
+`$card-body-padding-md`|`2.5rem`|`var(--spacer-6)`
+`$card-body-padding-lg`|`2rem`|`var(--spacer-7)`
+`$card-body-padding-lg-up`|`4rem`|`var(--spacer-8)`
+
+The card variables in this table are now CSS variables, not numbers. If your Sass does math on one of them, such as `$card-spacer-x * 2`, use `calc()` or set the variable to a `rem` value.
 
 ## What is new in 1.9
 

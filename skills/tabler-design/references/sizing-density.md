@@ -99,9 +99,9 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 | Class | Body padding | Use it for |
 | --- | --- | --- |
 | `card card-sm` | 16px | small repeated tiles: a KPI with an icon, a photo, a draggable item |
-| `card` | 20px | the default for every card in the page grid |
+| `card` | 24px | the default for every card in the page grid |
 | `card card-md` | 40px from `md` up | one focused card on a page: sign in, checkout, a banner |
-| `card card-lg` | 32px from `md`, 64px from `lg` up | a document: FAQ, licence, terms, an invoice |
+| `card card-lg` | 48px from `md`, 64px from `lg` up | a document: FAQ, licence, terms, an invoice |
 
 - All cards in one `.row-cards` have the same size class.
 - Do not use `card-md` or `card-lg` to make a dashboard card "more spacious". Dashboards use the default.
