@@ -40,7 +40,7 @@ const cardId = `system-status-${id}`
         <div class="fw-medium">{service}</div>
         <div class="ms-auto text-secondary"><span data-uptime-value>–</span> uptime</div>
       </div>
-      <Tracking data-uptime={service} aria-label={`${service} uptime`} />
+      <Tracking data-uptime={service} label={`${service} uptime`} />
     </ListGroupItem>)}
   </ListGroup>
   <CardFooter>
@@ -96,6 +96,11 @@ const cardId = `system-status-${id}`
           const bar = document.createElement('div')
           bar.className = 'tracking-block ' + STATUSES[status].color
           bar.title = date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' – ' + STATUSES[status].label
+          // The same hidden text the Tracking component writes, so a screen reader reads the day, not only the tooltip
+          const text = document.createElement('span')
+          text.className = 'visually-hidden'
+          text.textContent = bar.title
+          bar.appendChild(text)
           container.appendChild(bar)
 
           score += status === 'up' ? 1 : status === 'degraded' ? DEGRADED_WEIGHT : 0

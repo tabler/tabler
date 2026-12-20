@@ -8,19 +8,21 @@ export interface TrackingItem {
 }
 
 interface Props {
-  /** the blocks, oldest first; leave empty when a script fills them in */
+  /** what the row shows, such as "Uptime, last 30 days": the name of the group for screen readers */
+  label: string
+  /** the blocks, oldest first; leave empty when a script fills them in (it should add the same hidden text) */
   items?: TrackingItem[] | undefined
   /** tracking-squares — square, evenly spaced blocks */
   squares?: boolean | undefined
   class?: string | undefined
-  /** remaining attributes (aria-label, id, data-*, …) are forwarded to the root element */
+  /** remaining attributes (id, data-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
-const { items = [], squares, class: className, ...rest } = Astro.props
+const { label, items = [], squares, class: className, ...rest } = Astro.props
 ---
 
-<div class:list={['tracking', squares && 'tracking-squares', className]} role="group" {...rest}>
+<div class:list={['tracking', squares && 'tracking-squares', className]} role="group" aria-label={label} {...rest}>
   {items.map((item) => <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label}>
     <span class="visually-hidden">{item.label}</span>
   </div>)}

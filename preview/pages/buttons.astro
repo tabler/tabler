@@ -43,14 +43,14 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
       <Card>
         <CardBody>
           <CardTitle>Shapes</CardTitle>
-          <CardSubtitle>Round the corners with <code>.btn-pill</code>, or square them off with <code>.btn-square</code>.</CardSubtitle>
+          <CardSubtitle>Round the ends with <code>shape="pill"</code>, or square them off with <code>shape="square"</code>.</CardSubtitle>
           <ButtonList>
             <Button text="Default" />
-            <Button text="Pill" class="btn-pill" />
-            <Button text="Square" class="btn-square" />
+            <Button text="Pill" shape="pill" />
+            <Button text="Square" shape="square" />
             <Button iconOnly icon="star" text="Star" />
-            <Button iconOnly icon="star" text="Star (pill)" class="btn-pill" />
-            <Button iconOnly icon="star" text="Star (square)" class="btn-square" />
+            <Button iconOnly icon="star" text="Star (pill)" shape="pill" />
+            <Button iconOnly icon="star" text="Star (square)" shape="square" />
           </ButtonList>
         </CardBody>
       </Card>
@@ -60,11 +60,11 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
         <CardBody>
           <CardTitle>Action buttons</CardTitle>
           <CardSubtitle>Compact, icon-only buttons for card headers and toolbars.</CardSubtitle>
-          <div class="btn-actions">
+          <ButtonList actions>
             {actions.map((action) => (
               <Button href="#" icon={action} iconOnly text={ucFirst(action)} action />
             ))}
-          </div>
+          </ButtonList>
         </CardBody>
       </Card>
     </div>
@@ -146,10 +146,10 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
       <Card>
         <CardBody>
           <CardTitle>Pill</CardTitle>
-          <CardSubtitle>Combine <code>.btn-pill</code> with a theme color.</CardSubtitle>
+          <CardSubtitle>Combine <code>shape="pill"</code> with a theme color.</CardSubtitle>
           <ButtonList>
             {themeColors.map(([name, color]) => (
-              <Button text={color.title} icon={color.icon} color={name} class="btn-pill" />
+              <Button text={color.title} icon={color.icon} color={name} shape="pill" />
             ))}
           </ButtonList>
         </CardBody>
@@ -159,10 +159,10 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
       <Card>
         <CardBody>
           <CardTitle>Square</CardTitle>
-          <CardSubtitle>Combine <code>.btn-square</code> with a theme color.</CardSubtitle>
+          <CardSubtitle>Combine <code>shape="square"</code> with a theme color.</CardSubtitle>
           <ButtonList>
             {themeColors.map(([name, color]) => (
-              <Button text={color.title} icon={color.icon} color={name} class="btn-square" />
+              <Button text={color.title} icon={color.icon} color={name} shape="square" />
             ))}
           </ButtonList>
         </CardBody>

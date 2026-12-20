@@ -5,5 +5,5 @@ export const trackingMeta = {
   whenNotToUse: [],
   aliases: ['uptime', 'status history'],
   replaces: ['.tracking', '.tracking-block'],
-  example: "<Tracking items={[{ status: 'success', label: 'Operational' }, { status: 'danger', label: 'Downtime' }]} aria-label=\"Uptime, last 30 days\" />",
+  example: "<Tracking items={[{ status: 'success', label: 'Operational' }, { status: 'danger', label: 'Downtime' }]} label=\"Uptime, last 30 days\" />",
 } satisfies ComponentMeta

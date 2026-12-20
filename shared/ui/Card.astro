@@ -26,7 +26,9 @@ interface Props extends PolymorphicProps {
   state?: 'active' | 'inactive' | undefined
   /** .card-rotate-{start|end}: a slightly tilted card, for a stack of cards */
   rotate?: 'start' | 'end' | undefined
-  /** .card-link with .card-link-{rotate|pop}: how a card that is a link moves on hover */
+  /** .card-link: the hover lift of a card that is a link, or that holds a stretched link */
+  link?: boolean | undefined
+  /** .card-link with .card-link-{rotate|pop}: how a card that is a link moves on hover; implies `link` */
   linkEffect?: 'rotate' | 'pop' | undefined
   /** a solid background: `bg-{color} text-{color}-fg`; with `light`, the tinted `bg-{color}-lt` */
   color?: string | undefined
@@ -40,7 +42,7 @@ interface Props extends PolymorphicProps {
   [key: string]: unknown
 }
 
-const { as: Element = 'div', size, gradient, gradientPosition, gradientAnimated, borderless, dashed, transparent, state, rotate, linkEffect, color, light, status, statusPosition = 'top', class: className, slot: _slot, ...rest }: Props = Astro.props
+const { as: Element = 'div', size, gradient, gradientPosition, gradientAnimated, borderless, dashed, transparent, state, rotate, link, linkEffect, color, light, status, statusPosition = 'top', class: className, slot: _slot, ...rest }: Props = Astro.props
 
 // `slot` places the card in a parent component, such as the overlay of a map; it is not an attribute to forward
 const classes = [
@@ -55,7 +57,8 @@ const classes = [
   transparent && 'card-transparent',
   state && `card-${state}`,
   rotate && `card-rotate-${rotate}`,
-  linkEffect && ['card-link', `card-link-${linkEffect}`],
+  (link || linkEffect) && 'card-link',
+  linkEffect && `card-link-${linkEffect}`,
   color && (light ? `bg-${color}-lt` : [`bg-${color}`, `text-${color}-fg`]),
   className,
 ]
