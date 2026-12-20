@@ -107,6 +107,16 @@
   }
 }
 
+// Density. Sizes and spacing are in `rem`, so the root font size scales the
+// whole interface: text, controls, paddings and gaps keep their proportions.
+// It only works on the root element.
+@each $name, $size in (compact: 90%, comfortable: 110%) {
+  :root[data-bs-theme-density='#{$name}'],
+  :root[data-theme-density='#{$name}'] {
+    font-size: $size;
+  }
+}
+
 // Border width, in pixels. Components read `--border-width`, so cards, inputs,
 // buttons, dropdowns and tables follow at once.
 [data-bs-theme-border-width='2'],

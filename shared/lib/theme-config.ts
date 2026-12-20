@@ -118,6 +118,17 @@ export const themeSections: ThemeSection[] = [
         options: site.themeRadiuses.map((value) => ({ value, label: value })),
       },
       {
+        key: 'theme-density',
+        legend: 'Density',
+        hint: 'How much fits on the screen: text, controls and spacing scale together.',
+        control: 'tile',
+        options: [
+          { value: 'compact', label: 'Compact' },
+          { value: 'default', label: 'Default' },
+          { value: 'comfortable', label: 'Comfortable' },
+        ],
+      },
+      {
         key: 'theme-border-width',
         legend: 'Border width',
         hint: 'How thick the lines around cards, inputs and buttons are.',
@@ -210,19 +221,19 @@ export const themeSections: ThemeSection[] = [
 
 /**
  * Ready-made looks for the navbar's theme picker: each one sets the accent
- * color, the gray base, the font, the corner radius, the shadows and the border width together. They live
+ * color, the gray base, the font, the corner radius, the shadows, the border width and the density together. They live
  * outside `themeSections` because the panel already owns each of these keys.
  */
 export const themeStyles: ThemePreset[] = [
-  { value: 'modern', label: 'Modern', values: { 'theme-primary': 'blue', 'theme-base': 'neutral', 'theme-font': 'sans-serif', 'theme-radius': '1', 'theme-shadow': 'default', 'theme-border-width': '1' } },
-  { value: 'minimal', label: 'Minimal', values: { 'theme-primary': 'inverted', 'theme-base': 'zinc', 'theme-font': 'open-sans', 'theme-radius': '0.5', 'theme-shadow': 'none', 'theme-border-width': '1' } },
-  { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'stix-two-text', 'theme-radius': '0', 'theme-shadow': 'default', 'theme-border-width': '1' } },
-  { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'shantell-sans', 'theme-radius': '2', 'theme-shadow': 'hard', 'theme-border-width': '2' } },
-  { value: 'mono', label: 'Mono', values: { 'theme-primary': 'indigo', 'theme-base': 'gray', 'theme-font': 'monospace', 'theme-radius': '0', 'theme-shadow': 'none', 'theme-border-width': '2' } },
-  { value: 'ocean', label: 'Ocean', values: { 'theme-primary': 'azure', 'theme-base': 'slate', 'theme-font': 'sans-serif', 'theme-radius': '2', 'theme-shadow': 'default', 'theme-border-width': '1' } },
-  { value: 'forest', label: 'Forest', values: { 'theme-primary': 'green', 'theme-base': 'mist', 'theme-font': 'open-sans', 'theme-radius': '1.5', 'theme-shadow': 'default', 'theme-border-width': '1' } },
-  { value: 'sunset', label: 'Sunset', values: { 'theme-primary': 'orange', 'theme-base': 'stone', 'theme-font': 'sans-serif', 'theme-radius': '0.5', 'theme-shadow': 'hard', 'theme-border-width': '1' } },
-  { value: 'royal', label: 'Royal', values: { 'theme-primary': 'purple', 'theme-base': 'zinc', 'theme-font': 'stix-two-text', 'theme-radius': '1', 'theme-shadow': 'default', 'theme-border-width': '1' } },
+  { value: 'modern', label: 'Modern', values: { 'theme-primary': 'blue', 'theme-base': 'neutral', 'theme-font': 'sans-serif', 'theme-radius': '1', 'theme-shadow': 'default', 'theme-border-width': '1', 'theme-density': 'default' } },
+  { value: 'minimal', label: 'Minimal', values: { 'theme-primary': 'inverted', 'theme-base': 'zinc', 'theme-font': 'open-sans', 'theme-radius': '0.5', 'theme-shadow': 'none', 'theme-border-width': '1', 'theme-density': 'default' } },
+  { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'stix-two-text', 'theme-radius': '0', 'theme-shadow': 'default', 'theme-border-width': '1', 'theme-density': 'compact' } },
+  { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'shantell-sans', 'theme-radius': '2', 'theme-shadow': 'hard', 'theme-border-width': '2', 'theme-density': 'comfortable' } },
+  { value: 'mono', label: 'Mono', values: { 'theme-primary': 'indigo', 'theme-base': 'gray', 'theme-font': 'monospace', 'theme-radius': '0', 'theme-shadow': 'none', 'theme-border-width': '2', 'theme-density': 'compact' } },
+  { value: 'ocean', label: 'Ocean', values: { 'theme-primary': 'azure', 'theme-base': 'slate', 'theme-font': 'sans-serif', 'theme-radius': '2', 'theme-shadow': 'default', 'theme-border-width': '1', 'theme-density': 'default' } },
+  { value: 'forest', label: 'Forest', values: { 'theme-primary': 'green', 'theme-base': 'mist', 'theme-font': 'open-sans', 'theme-radius': '1.5', 'theme-shadow': 'default', 'theme-border-width': '1', 'theme-density': 'default' } },
+  { value: 'sunset', label: 'Sunset', values: { 'theme-primary': 'orange', 'theme-base': 'stone', 'theme-font': 'sans-serif', 'theme-radius': '0.5', 'theme-shadow': 'hard', 'theme-border-width': '1', 'theme-density': 'default' } },
+  { value: 'royal', label: 'Royal', values: { 'theme-primary': 'purple', 'theme-base': 'zinc', 'theme-font': 'stix-two-text', 'theme-radius': '1', 'theme-shadow': 'default', 'theme-border-width': '1', 'theme-density': 'comfortable' } },
 ]
 
 /** Every setting, in panel order. */
