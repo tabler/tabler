@@ -12,14 +12,14 @@ classnames:
       desc: Container element
   part:
     - class: accordion-item
-      desc: One collapsible section, a div or a details element
-    - class: accordion-header
-      desc: Heading that holds the toggle button
+      desc: One collapsible section, a details element
     - class: accordion-button
-      desc: The toggle itself, a button or a summary element
+      desc: The toggle itself, a summary element
     - class: accordion-body
       desc: Panel revealed when the section opens
   style:
+    - class: accordion-button-icon
+      desc: Small icon before the label
     - class: accordion-button-toggle
       desc: Chevron indicator on the toggle
     - class: accordion-button-toggle-plus
@@ -37,40 +37,30 @@ import Icon from '@ui/Icon.astro';
 
 ## Overview
 
-Use `.accordion` as the wrapper and `.accordion-item` for each section. Inside each item, use `.accordion-header`, `.accordion-button`, `.accordion-button-toggle`, and `.accordion-body`.
+The accordion is built on the native `<details>` and `<summary>` elements. It opens and closes without JavaScript.
 
-Accordion interaction uses Bootstrap Collapse. Add `data-bs-toggle="collapse"` and `data-bs-target="#panel-id"` to each `.accordion-button`, then use `.accordion-collapse.collapse` on the target panel. Use `.show` on the panel that should be open by default.
+Use `.accordion` as the wrapper. Use `<details class="accordion-item">` for each section and `<summary class="accordion-button">` for its toggle. Put `.accordion-body` right after the summary. Add `.accordion-button-toggle` with an icon to show the open state.
 
-The button keeps the base text size inside any heading, from `h2` to `h6`. Set `--tblr-accordion-btn-font-size` on the `.accordion` to change it.
+Add `open` to the item that should start open. Give every item the same `name` to keep one panel open at a time.
+
+The button keeps the base text size. Set `--tblr-accordion-btn-font-size` on the `.accordion` to change it.
 
 This preview shows the base structure with one expanded section.
 
 <Example>
-<div class="accordion" id="accordion-overview">
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#overview-item-1" aria-expanded="true" aria-controls="overview-item-1"> Account details <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="overview-item-1" class="accordion-collapse collapse show" data-bs-parent="#accordion-overview">
-      <div class="accordion-body">Update profile fields, contact details, and team role settings in this section.</div>
-    </div>
-  </div>
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#overview-item-2" aria-expanded="false" aria-controls="overview-item-2"> Security settings <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="overview-item-2" class="accordion-collapse collapse" data-bs-parent="#accordion-overview">
-      <div class="accordion-body">Configure password policy, two-factor requirements, and active device sessions.</div>
-    </div>
-  </div>
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#overview-item-3" aria-expanded="false" aria-controls="overview-item-3"> Notification preferences <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="overview-item-3" class="accordion-collapse collapse" data-bs-parent="#accordion-overview">
-      <div class="accordion-body"> Choose which updates to receive by email, browser push, and weekly digest. You can set separate rules for account alerts and product announcements. </div>
-    </div>
-  </div>
+<div class="accordion">
+  <details class="accordion-item bg-surface" name="accordion-overview" open>
+    <summary class="accordion-button"> Account details <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Update profile fields, contact details, and team role settings in this section.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-overview">
+    <summary class="accordion-button"> Security settings <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Configure password policy, two-factor requirements, and active device sessions.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-overview">
+    <summary class="accordion-button"> Notification preferences <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Choose which updates to receive by email, browser push, and weekly digest. You can set separate rules for account alerts and product announcements.</div>
+  </details>
 </div>
 </Example>
 
@@ -83,15 +73,11 @@ Each variant below adds one class to the default accordion markup. The classes c
 Use `.accordion-button-toggle-plus` with a `plus` icon. When the section opens, the toggle rotates 45 degrees and the plus becomes a close icon. It rotates the whole toggle, so it works with an inline SVG, a sprite `<use>` or an icon font.
 
 <Example>
-<div class="accordion" id="accordion-plus">
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#plus-item-1" aria-expanded="true" aria-controls="plus-item-1"> Billing details <span class="accordion-button-toggle accordion-button-toggle-plus"> <Icon name="plus" /> </span> </button>
-    </h3>
-    <div id="plus-item-1" class="accordion-collapse collapse show" data-bs-parent="#accordion-plus">
-      <div class="accordion-body">View invoices, payment method status, and tax details.</div>
-    </div>
-  </div>
+<div class="accordion">
+  <details class="accordion-item bg-surface" open>
+    <summary class="accordion-button"> Billing details <span class="accordion-button-toggle accordion-button-toggle-plus"><Icon name="plus" /></span></summary>
+    <div class="accordion-body">View invoices, payment method status, and tax details.</div>
+  </details>
 </div>
 </Example>
 
@@ -100,18 +86,11 @@ Use `.accordion-button-toggle-plus` with a `plus` icon. When the section opens, 
 Use `.accordion-button-icon` when a row needs a small icon before the label. The icon color uses the secondary token.
 
 <Example>
-<div class="accordion" id="accordion-icon">
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#icon-item-1" aria-expanded="true" aria-controls="icon-item-1">
-        <span class="accordion-button-icon"><Icon name="user" /></span> Team profile
-        <span class="accordion-button-toggle"><Icon name="chevron-down" /></span>
-      </button>
-    </h3>
-    <div id="icon-item-1" class="accordion-collapse collapse show" data-bs-parent="#accordion-icon">
-      <div class="accordion-body">Manage member names, avatars, and workspace profile details.</div>
-    </div>
-  </div>
+<div class="accordion">
+  <details class="accordion-item bg-surface" open>
+    <summary class="accordion-button"> <span class="accordion-button-icon"><Icon name="user" /></span> Team profile <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Manage member names, avatars, and workspace profile details.</div>
+  </details>
 </div>
 </Example>
 
@@ -120,23 +99,15 @@ Use `.accordion-button-icon` when a row needs a small icon before the label. The
 Use `.accordion-flush` to remove side borders and border radius. The first and last items also remove top and bottom borders.
 
 <Example>
-<div class="accordion accordion-flush" id="accordion-flush">
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#flush-item-1" aria-expanded="true" aria-controls="flush-item-1"> API access <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="flush-item-1" class="accordion-collapse collapse show" data-bs-parent="#accordion-flush">
-      <div class="accordion-body">Generate tokens and control access scopes.</div>
-    </div>
-  </div>
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-item-2" aria-expanded="false" aria-controls="flush-item-2"> Webhooks <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="flush-item-2" class="accordion-collapse collapse" data-bs-parent="#accordion-flush">
-      <div class="accordion-body">Manage delivery URLs, retry policy, and event subscriptions.</div>
-    </div>
-  </div>
+<div class="accordion accordion-flush">
+  <details class="accordion-item bg-surface" name="accordion-flush" open>
+    <summary class="accordion-button"> API access <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Generate tokens and control access scopes.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-flush">
+    <summary class="accordion-button"> Webhooks <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Manage delivery URLs, retry policy, and event subscriptions.</div>
+  </details>
 </div>
 </Example>
 
@@ -149,23 +120,15 @@ The examples below change the layout of the whole accordion with a modifier clas
 Use `.accordion-tabs` to add a gap between items and keep full borders around each item.
 
 <Example>
-<div class="accordion accordion-tabs" id="accordion-tabs">
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#tabs-item-1" aria-expanded="true" aria-controls="tabs-item-1"> Workspace <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="tabs-item-1" class="accordion-collapse collapse show" data-bs-parent="#accordion-tabs">
-      <div class="accordion-body">Configure workspace name, slug, and timezone.</div>
-    </div>
-  </div>
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#tabs-item-2" aria-expanded="false" aria-controls="tabs-item-2"> Notifications <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="tabs-item-2" class="accordion-collapse collapse" data-bs-parent="#accordion-tabs">
-      <div class="accordion-body">Control email, push, and digest notification preferences.</div>
-    </div>
-  </div>
+<div class="accordion accordion-tabs">
+  <details class="accordion-item bg-surface" name="accordion-tabs" open>
+    <summary class="accordion-button"> Workspace <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Configure workspace name, slug, and timezone.</div>
+  </details>
+  <details class="accordion-item bg-surface" name="accordion-tabs">
+    <summary class="accordion-button"> Notifications <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Control email, push, and digest notification preferences.</div>
+  </details>
 </div>
 </Example>
 
@@ -174,64 +137,56 @@ Use `.accordion-tabs` to add a gap between items and keep full borders around ea
 Use `.accordion-inverted` to move the toggle to the start of the button row.
 
 <Example>
-<div class="accordion accordion-inverted" id="accordion-inverted">
-  <div class="accordion-item bg-surface">
-    <h3 class="accordion-header">
-      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#inverted-item-1" aria-expanded="true" aria-controls="inverted-item-1"> Access policy <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </button>
-    </h3>
-    <div id="inverted-item-1" class="accordion-collapse collapse show" data-bs-parent="#accordion-inverted">
-      <div class="accordion-body">Set default policy, invite flow, and sign-in restrictions.</div>
-    </div>
-  </div>
+<div class="accordion accordion-inverted">
+  <details class="accordion-item bg-surface" open>
+    <summary class="accordion-button"> Access policy <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Set default policy, invite flow, and sign-in restrictions.</div>
+  </details>
 </div>
 </Example>
 
-## Native details
+### Several panels open
 
-Build the items on `<details>` and `<summary>` to get an accordion that works without JavaScript. Use `<details class="accordion-item">` for each item and `<summary class="accordion-button">` for its header. Put `.accordion-body` right after the summary.
-
-Give every item the same `name` to keep one panel open at a time. Add `open` to the item that should start open. The panel height animates in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
+Leave out `name` to let every item open and close on its own.
 
 <Example>
 <div class="accordion">
-  <details class="accordion-item bg-surface" name="accordion-details" open>
-    <summary class="accordion-button"> Account details <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
-    <div class="accordion-body">Update profile fields, contact details, and team role settings in this section.</div>
+  <details class="accordion-item bg-surface" open>
+    <summary class="accordion-button"> Workspace <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Configure workspace name, slug, and timezone.</div>
   </details>
-  <details class="accordion-item bg-surface" name="accordion-details">
-    <summary class="accordion-button"> Security settings <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
-    <div class="accordion-body">Configure password policy, two-factor requirements, and active device sessions.</div>
-  </details>
-  <details class="accordion-item bg-surface" name="accordion-details">
-    <summary class="accordion-button"> Notification preferences <span class="accordion-button-toggle"><Icon name="chevron-down" /></span> </summary>
-    <div class="accordion-body">Choose which updates to receive by email, browser push, and weekly digest.</div>
+  <details class="accordion-item bg-surface" open>
+    <summary class="accordion-button"> Notifications <span class="accordion-button-toggle"><Icon name="chevron-down" /></span></summary>
+    <div class="accordion-body">Control email, push, and digest notification preferences.</div>
   </details>
 </div>
 </Example>
 
-The modifiers `.accordion-flush`, `.accordion-tabs` and `.accordion-inverted`, and the plus toggle, work the same way. `data-bs-toggle`, `data-bs-parent` and the Collapse events do not apply here. Listen for the `toggle` event of `<details>` instead.
+## Animation
+
+The panel height animates in browsers that support `interpolate-size`. Other browsers open and close the panel at once. The animation is off when the user asks for reduced motion.
 
 Set `$transition-accordion-details` to change the animation, or to `null` to turn it off.
 
 ## JavaScript
 
-`show()`, `hide()` and `toggle()` of `Collapse` return a Promise that resolves after the height transition ends, right after `shown.bs.collapse` or `hidden.bs.collapse` fires. Use it to run code after the item has finished opening or closing:
+The accordion has no JavaScript of its own. Set the `open` property of an item to open or close it, and listen for the native `toggle` event to react to a change:
 
 ```js
-import { Collapse } from '@tabler/core';
+const item = document.querySelector('.accordion-item');
 
-const item = Collapse.getOrCreateInstance(el, { toggle: false });
-await item.show();
-el.scrollIntoView({ block: 'nearest' });
+item.addEventListener('toggle', () => {
+  console.log(item.open ? 'opened' : 'closed');
+});
+
+item.open = true;
 ```
 
-The Promise never rejects. It also resolves, without doing anything, when the call has no effect: the item is already open or closed, it or a sibling in the same `data-bs-parent` group is still moving, or a listener called `preventDefault()` on `show.bs.collapse` or `hide.bs.collapse`. To act only when the item has changed state, listen for `shown.bs.collapse` or `hidden.bs.collapse` instead.
+`data-bs-toggle="collapse"`, `data-bs-parent` and the Collapse events do not apply to the accordion.
 
 ## Accessibility
 
-- Use a real `<button>` element for `.accordion-button`, or a `<summary>` in a `<details>` item.
-- Keep heading structure with `.accordion-header` so sections are easy to scan.
-- Use `aria-expanded` and `aria-controls` on toggle buttons when wiring interactive behavior.
-- Keep `data-bs-target` and panel `id` values in sync for every toggle.
-- Keep visible focus styles. The header and button styles include focus handling.
+- Use `<details>` for `.accordion-item` and `<summary>` for `.accordion-button`. The browser handles the keyboard, the expanded state and find-in-page.
+- Do not add `aria-expanded` or `aria-controls`. The elements expose the state on their own.
+- Keep visible focus styles. The button styles include focus handling.
 - Add meaningful text labels, not only icons.

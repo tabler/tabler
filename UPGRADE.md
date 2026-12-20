@@ -18,6 +18,42 @@ changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 + <span class="badge bg-secondary-lt">Label</span>
 ```
 
+### Accordion
+
+The accordion is now built on the native `<details>` and `<summary>` elements. It no longer uses Collapse, so it works without JavaScript.
+
+| Changed | Use instead |
+| --- | --- |
+| `<div class="accordion-item">` | `<details class="accordion-item">`. Add `open` to the item that starts open. |
+| `.accordion-header` with a `<button class="accordion-button">` | Removed. Use `<summary class="accordion-button">` as the first child of the item. |
+| `.accordion-collapse.collapse` | Removed. Put `.accordion-body` right after the summary. |
+| `.collapsed` on the button, `.show` on the panel | The `open` attribute of the item. |
+| `data-bs-parent` | The same `name` attribute on every item of the group. |
+| `data-bs-toggle`, `data-bs-target`, `aria-expanded`, `aria-controls` | Removed. The browser handles them. |
+| `show.bs.collapse`, `shown.bs.collapse`, `hide.bs.collapse`, `hidden.bs.collapse` | The native `toggle` event of the item. |
+| `--tblr-accordion-header-gap`, `$accordion-header-gap` | Removed. `--tblr-accordion-btn-gap` sets the gap inside the button. |
+
+```diff
+- <div class="accordion" id="faq">
+-   <div class="accordion-item">
+-     <h2 class="accordion-header">
+-       <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1" aria-expanded="true" aria-controls="faq-1">Question</button>
+-     </h2>
+-     <div id="faq-1" class="accordion-collapse collapse show" data-bs-parent="#faq">
+-       <div class="accordion-body">Answer</div>
+-     </div>
+-   </div>
+- </div>
++ <div class="accordion">
++   <details class="accordion-item" name="faq" open>
++     <summary class="accordion-button">Question</summary>
++     <div class="accordion-body">Answer</div>
++   </details>
++ </div>
+```
+
+The panel height animates only in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
+
 ### Modal
 
 The modal is a native `<dialog>` element. Change the `.modal` element in your markup and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
