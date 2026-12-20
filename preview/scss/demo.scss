@@ -99,3 +99,11 @@ html[data-bs-navbar-position='combined'] .page:has(> .navbar-vertical) {
     }
   }
 }
+
+// Fonts of the navbar's theme styles (`themeStyleFonts` in shared/lib/theme-config.ts).
+// The files come from Google Fonts; until one loads, the matching Tabler font shows.
+@each $name, $family, $fallback in ((open-sans, 'Open Sans', sans-serif), (stix-two-text, 'STIX Two Text', serif), (shantell-sans, 'Shantell Sans', comic)) {
+  [data-bs-theme-font='#{$name}'] {
+    --tblr-body-font-family: '#{$family}', var(--tblr-font-#{$fallback});
+  }
+}

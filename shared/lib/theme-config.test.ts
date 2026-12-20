@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { themeDefaults, themeSections, themeSettings, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey, type ThemePreset } from './theme-config'
+import { themeDefaults, themeSections, themeSettings, themePresets, themeStyles, themeStyleFonts, themeStyleFontsUrl, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey, type ThemePreset } from './theme-config'
 
 describe('themeSettings', () => {
   it('covers every key the switcher knows, exactly once', () => {
@@ -98,16 +98,27 @@ describe('themeStyles', () => {
     expect(shapes.size).toBe(1)
   })
 
-  it('only uses values the settings panel offers', () => {
+  it('only uses values the settings panel offers, or a style font', () => {
+    const styleFonts = themeStyleFonts.map((font) => font.value)
+
     for (const style of themeStyles) {
       for (const [key, value] of Object.entries(style.values)) {
-        const setting = themeSettings.find((s) => s.key === key)
+        const offered = themeSettings.find((s) => s.key === key)?.options.map((option) => option.value) ?? []
 
-        expect(
-          setting?.options.map((option) => option.value),
-          `${style.value}.${key}`,
-        ).toContain(value)
+        expect(key === 'theme-font' ? [...offered, ...styleFonts] : offered, `${style.value}.${key}`).toContain(value)
       }
     }
+  })
+
+  it('uses every style font', () => {
+    const used = themeStyles.map((style) => style.values['theme-font'])
+
+    for (const font of themeStyleFonts) {
+      expect(used, font.value).toContain(font.value)
+    }
+  })
+
+  it('asks Google Fonts for every style font in one stylesheet', () => {
+    expect(themeStyleFontsUrl).toBe('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&family=STIX+Two+Text:wght@400..700&family=Shantell+Sans:wght@300..800&display=swap')
   })
 })

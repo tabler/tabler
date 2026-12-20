@@ -177,15 +177,34 @@ export const themeSections: ThemeSection[] = [
 ]
 
 /**
+ * A web font that only the navbar's theme styles use. The value goes into
+ * `data-bs-theme-font` like any other font; `demo.scss` maps it to the family
+ * and the layout loads the files from Google Fonts.
+ */
+export interface ThemeStyleFont extends ThemeOption {
+  /** the `family` parameter of the Google Fonts stylesheet */
+  google: string
+}
+
+export const themeStyleFonts: ThemeStyleFont[] = [
+  { value: 'open-sans', label: 'Open Sans', google: 'Open+Sans:wght@300..800' },
+  { value: 'stix-two-text', label: 'STIX Two Text', google: 'STIX+Two+Text:wght@400..700' },
+  { value: 'shantell-sans', label: 'Shantell Sans', google: 'Shantell+Sans:wght@300..800' },
+]
+
+/** One Google Fonts stylesheet for every style font; a browser downloads a file only when a style uses it. */
+export const themeStyleFontsUrl = `https://fonts.googleapis.com/css2?${themeStyleFonts.map((font) => `family=${font.google}`).join('&')}&display=swap`
+
+/**
  * Ready-made looks for the navbar's theme picker: each one sets the accent
  * color, the gray base, the font and the corner radius together. They live
  * outside `themeSections` because the panel already owns each of these keys.
  */
 export const themeStyles: ThemePreset[] = [
   { value: 'modern', label: 'Modern', values: { 'theme-primary': 'blue', 'theme-base': 'neutral', 'theme-font': 'sans-serif', 'theme-radius': '1' } },
-  { value: 'minimal', label: 'Minimal', values: { 'theme-primary': 'inverted', 'theme-base': 'zinc', 'theme-font': 'sans-serif', 'theme-radius': '0.5' } },
-  { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'sans-serif', 'theme-radius': '0' } },
-  { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'comic', 'theme-radius': '2' } },
+  { value: 'minimal', label: 'Minimal', values: { 'theme-primary': 'inverted', 'theme-base': 'zinc', 'theme-font': 'open-sans', 'theme-radius': '0.5' } },
+  { value: 'enterprise', label: 'Enterprise', values: { 'theme-primary': 'teal', 'theme-base': 'slate', 'theme-font': 'stix-two-text', 'theme-radius': '0' } },
+  { value: 'playful', label: 'Playful', values: { 'theme-primary': 'pink', 'theme-base': 'stone', 'theme-font': 'shantell-sans', 'theme-radius': '2' } },
   { value: 'mono', label: 'Mono', values: { 'theme-primary': 'indigo', 'theme-base': 'gray', 'theme-font': 'monospace', 'theme-radius': '0' } },
 ]
 
