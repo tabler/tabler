@@ -16,6 +16,7 @@ import Pagination from '@ui/Pagination.astro'
 import Input from '@ui/form/Input.astro'
 import invoices from '@data/invoices.json'
 import countries from '@data/countries.json'
+import Table from '@ui/Table.astro'
 
 const countryNames = Object.fromEntries((countries as { code: string; name: string }[]).map((c) => [c.code, c.name]))
 ---
@@ -49,54 +50,52 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
       </ButtonList>
     </div>
   </CardBody>
-  <div class="table-responsive" tabindex="0">
-    <table class="table table-selectable card-table table-vcenter text-nowrap datatable">
-      <thead>
-        <tr>
-          <th class="w-1"><Check ariaLabel="Select all invoices" data-bs-select-all-check /></th>
-          <th class="w-1">No. <Icon name="chevron-up" inline size="sm" /></th>
-          <th>Invoice Subject</th>
-          <th>Client</th>
-          <th>VAT No.</th>
-          <th>Created</th>
-          <th>Status</th>
-          <th class="text-end">Price</th>
-          <th><span class="visually-hidden">Actions</span></th>
-        </tr>
-      </thead>
+  <Table label="Invoices" card selectable nowrap>
+    <thead>
+      <tr>
+        <th class="w-1"><Check ariaLabel="Select all invoices" data-bs-select-all-check /></th>
+        <th class="w-1">No. <Icon name="chevron-up" inline size="sm" /></th>
+        <th>Invoice Subject</th>
+        <th>Client</th>
+        <th>VAT No.</th>
+        <th>Created</th>
+        <th>Status</th>
+        <th class="text-end">Price</th>
+        <th><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
 
-      <tbody>
-        {invoices.slice(0, 8).map((invoice, index) => <tr>
-          <td>
-            <Check ariaLabel={`Select invoice 00${index + 1 + 1400}`} class="table-selectable-check" />
-          </td>
-          <td>
-            <span class="text-secondary text-tabular">00{index + 1 + 1400}</span>
-          </td>
-          <td>
-            <a href="invoice.html" class="text-reset">
-              {invoice.name}
-            </a>
-          </td>
-          <td>
-            <Flag flag={invoice.country as FlagCountry} size="xs" class="me-2" ariaLabel={countryNames[invoice.country] ?? invoice.country.toUpperCase()} />
-            {invoice.client}
-          </td>
-          <td class="text-tabular">{invoice['vat-no']}</td>
-          <td>{invoice.date}</td>
-          <td><Badge color={invoice.status} class="me-1" /> {invoice['status-name']}</td>
-          <td class="text-end text-tabular">{invoice.price}</td>
+    <tbody>
+      {invoices.slice(0, 8).map((invoice, index) => <tr>
+        <td>
+          <Check ariaLabel={`Select invoice 00${index + 1 + 1400}`} class="table-selectable-check" />
+        </td>
+        <td>
+          <span class="text-secondary text-tabular">00{index + 1 + 1400}</span>
+        </td>
+        <td>
+          <a href="invoice.html" class="text-reset">
+            {invoice.name}
+          </a>
+        </td>
+        <td>
+          <Flag flag={invoice.country as FlagCountry} size="xs" class="me-2" ariaLabel={countryNames[invoice.country] ?? invoice.country.toUpperCase()} />
+          {invoice.client}
+        </td>
+        <td class="text-tabular">{invoice['vat-no']}</td>
+        <td>{invoice.date}</td>
+        <td><Badge color={invoice.status} class="me-1" /> {invoice['status-name']}</td>
+        <td class="text-end text-tabular">{invoice.price}</td>
 
-          <td class="text-end">
-            <div class="dropdown">
-              <Button text="Actions" dropdown class="dropdown-toggle" data-bs-popper-config='{"strategy":"fixed"}' />
-              <DropdownMenuExample right={true} />
-            </div>
-          </td>
-        </tr>)}
-      </tbody>
-    </table>
-  </div>
+        <td class="text-end">
+          <div class="dropdown">
+            <Button text="Actions" dropdown class="dropdown-toggle" data-bs-popper-config='{"strategy":"fixed"}' />
+            <DropdownMenuExample right={true} />
+          </div>
+        </td>
+      </tr>)}
+    </tbody>
+  </Table>
   <CardFooter>
     <div class="row g-2 justify-content-center justify-content-sm-between">
       <div class="col-auto d-flex align-items-center">

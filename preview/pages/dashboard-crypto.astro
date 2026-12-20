@@ -20,6 +20,7 @@ import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import InputGroupText from '@ui/InputGroupText.astro'
+import Table from '@ui/Table.astro'
 
 interface Currency {
   'symbol': string
@@ -174,7 +175,7 @@ const operationCurrencies = currencies.slice(0, 20)
                 <CardDropdown />
               </CardActions>
             </CardHeader>
-            <table class="table card-table table-striped">
+            <Table label="Markets" card striped align="top">
               <thead>
                 <tr>
                   <th>
@@ -199,7 +200,7 @@ const operationCurrencies = currencies.slice(0, 20)
                   </td>
                 </tr>)}
               </tbody>
-            </table>
+            </Table>
           </Card>
         </div>
 
@@ -271,7 +272,7 @@ const operationCurrencies = currencies.slice(0, 20)
                 <Button text="View all" size="sm" />
               </CardActions>
             </CardHeader>
-            <table class="table card-table table-striped">
+            <Table label="Sell orders" card striped align="top">
               <thead>
                 <tr>
                   <th>Price</th>
@@ -286,7 +287,7 @@ const operationCurrencies = currencies.slice(0, 20)
                   <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>
-            </table>
+            </Table>
           </Card>
         </div>
 
@@ -298,7 +299,7 @@ const operationCurrencies = currencies.slice(0, 20)
                 <Button text="View all" size="sm" />
               </CardActions>
             </CardHeader>
-            <table class="table card-table table-striped">
+            <Table label="Buy orders" card striped align="top">
               <thead>
                 <tr>
                   <th>Price</th>
@@ -313,7 +314,7 @@ const operationCurrencies = currencies.slice(0, 20)
                   <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>
-            </table>
+            </Table>
           </Card>
         </div>
       </div>

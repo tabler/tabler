@@ -15,6 +15,7 @@ import NativeSelect from '@ui/form/NativeSelect.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
 import { customers, formatOrderDate, formatPrice } from '@shared/lib/store'
 import type { FlagCountry } from '@shared/lib/tokens'
+import Table from '@ui/Table.astro'
 
 // The demo shows the first page of a longer list.
 const totalCustomers = 1284
@@ -54,59 +55,57 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
         </ButtonList>
       </div>
     </CardBody>
-    <div class="table-responsive" tabindex="0">
-      <table class="table table-selectable card-table table-vcenter text-nowrap">
-        <thead>
-          <tr>
-            <th class="w-1"><Check ariaLabel="Select all customers" data-bs-select-all-check /></th>
-            <th>Customer</th>
-            <th>Country</th>
-            <th class="text-end">Orders</th>
-            <th>Last order</th>
-            <th class="text-end">Total spent</th>
-            <th class="w-1"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {customers.map(({ person, orders, spent, lastOrder }) => <tr>
-            <td>
-              <Check ariaLabel={`Select ${person.full_name}`} class="table-selectable-check" />
-            </td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <Avatar person={person} size="sm" />
-                <div>
-                  <div class="fw-medium">{person.full_name}</div>
-                  <a href={`mailto:${person.email}`} class="text-secondary">
-                    {person.email}
-                  </a>
-                </div>
+    <Table label="Customers" card selectable nowrap>
+      <thead>
+        <tr>
+          <th class="w-1"><Check ariaLabel="Select all customers" data-bs-select-all-check /></th>
+          <th>Customer</th>
+          <th>Country</th>
+          <th class="text-end">Orders</th>
+          <th>Last order</th>
+          <th class="text-end">Total spent</th>
+          <th class="w-1"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {customers.map(({ person, orders, spent, lastOrder }) => <tr>
+          <td>
+            <Check ariaLabel={`Select ${person.full_name}`} class="table-selectable-check" />
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Avatar person={person} size="sm" />
+              <div>
+                <div class="fw-medium">{person.full_name}</div>
+                <a href={`mailto:${person.email}`} class="text-secondary">
+                  {person.email}
+                </a>
               </div>
-            </td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <Flag flag={(person.country_code ?? '').toLowerCase() as FlagCountry} size="xs" />
-                {person.country}
-              </div>
-            </td>
-            <td class="text-end text-secondary text-tabular">{orders}</td>
-            <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
-            <td class="text-end fw-medium text-tabular">{formatPrice(spent)}</td>
-            <td>
-              <div class="dropdown">
-                <Button icon="dots-vertical" iconOnly text={`Actions for ${person.full_name}`} dropdown class="btn-action" data-bs-popper-config='{"strategy":"fixed"}' />
-                <DropdownMenu align="end">
-                  <DropdownItem text="View orders" href="./store-orders.html" />
-                  <DropdownItem text="Send email" href={`mailto:${person.email}`} />
-                  <div class="dropdown-divider"></div>
-                  <DropdownItem text="Delete" color="danger" />
-                </DropdownMenu>
-              </div>
-            </td>
-          </tr>)}
-        </tbody>
-      </table>
-    </div>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Flag flag={(person.country_code ?? '').toLowerCase() as FlagCountry} size="xs" />
+              {person.country}
+            </div>
+          </td>
+          <td class="text-end text-secondary text-tabular">{orders}</td>
+          <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
+          <td class="text-end fw-medium text-tabular">{formatPrice(spent)}</td>
+          <td>
+            <div class="dropdown">
+              <Button icon="dots-vertical" iconOnly text={`Actions for ${person.full_name}`} dropdown class="btn-action" data-bs-popper-config='{"strategy":"fixed"}' />
+              <DropdownMenu align="end">
+                <DropdownItem text="View orders" href="./store-orders.html" />
+                <DropdownItem text="Send email" href={`mailto:${person.email}`} />
+                <div class="dropdown-divider"></div>
+                <DropdownItem text="Delete" color="danger" />
+              </DropdownMenu>
+            </div>
+          </td>
+        </tr>)}
+      </tbody>
+    </Table>
     <CardFooter>
       <div class="row g-2 justify-content-center justify-content-sm-between">
         <div class="col-auto d-flex align-items-center">

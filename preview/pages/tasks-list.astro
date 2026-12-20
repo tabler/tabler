@@ -21,6 +21,7 @@ import ModalHeader from '@ui/ModalHeader.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
+import Table from '@ui/Table.astro'
 
 interface Task {
   'name'?: string
@@ -53,62 +54,60 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
             <Button text="New Task" icon="plus" modalId="add-task" size="sm" />
           </CardActions>
         </CardHeader>
-        <div class="table-responsive">
-          <table class="table table-vcenter card-table table-selectable" data-bs-toggle="select-all">
-            <thead>
-              <tr>
-                <th class="w-1">
-                  <Check ariaLabel="Select all tasks" data-bs-select-all-check class="table-selectable-check" />
-                </th>
-                <th class="w-50">Name</th>
-                <th class="d-none d-xl-table-cell">Assigned To</th>
-                <th class="d-none d-xxl-table-cell">Due Date</th>
-                <th>Priority</th>
-                <th class="text-end">Actions</th>
+        <Table label={section.name} card selectable data-bs-toggle="select-all">
+          <thead>
+            <tr>
+              <th class="w-1">
+                <Check ariaLabel="Select all tasks" data-bs-select-all-check class="table-selectable-check" />
+              </th>
+              <th class="w-50">Name</th>
+              <th class="d-none d-xl-table-cell">Assigned To</th>
+              <th class="d-none d-xxl-table-cell">Due Date</th>
+              <th>Priority</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {section.tasks.map((task) => {
+              const person = task.assigned_to ? peopleList[task.assigned_to - 1] : undefined
+              return <tr>
+                <td>
+                  <Check ariaLabel={`Select task ${task.name}`} class="table-selectable-check" />
+                </td>
+                <td>{task.name}</td>
+                <td>
+                  {task.assigned_to && person ? (
+                    <div class="d-flex align-items-center">
+                      <Avatar person={personById(task.assigned_to)} size="xs" class="me-2" />
+                      <span>{person.full_name}</span>
+                    </div>
+                  ) : (
+                    <span class="text-secondary">Unassigned</span>
+                  )}
+                </td>
+                <td class="text-secondary">
+                  {task.due_date ? (
+                    <Fragment>
+                      <Icon name="calendar" inline class="me-1" />
+                      {task.due_date}
+                    </Fragment>
+                  ) : task['due-date'] ? (
+                    <Fragment>
+                      <Icon name="calendar" inline class="me-1" />
+                      {task['due-date']}
+                    </Fragment>
+                  ) : (
+                    <span class="text-secondary">—</span>
+                  )}
+                </td>
+                <td>{task.priority === 'High' ? <Badge text="High" color="red" light /> : task.priority === 'Medium' ? <Badge text="Medium" color="yellow" light /> : task.priority === 'Low' ? <Badge text="Low" color="blue" light /> : <Badge text="—" light />}</td>
+                <td class="text-end">
+                  <Button text="View" size="sm" />
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {section.tasks.map((task) => {
-                const person = task.assigned_to ? peopleList[task.assigned_to - 1] : undefined
-                return <tr>
-                  <td>
-                    <Check ariaLabel={`Select task ${task.name}`} class="table-selectable-check" />
-                  </td>
-                  <td>{task.name}</td>
-                  <td>
-                    {task.assigned_to && person ? (
-                      <div class="d-flex align-items-center">
-                        <Avatar person={personById(task.assigned_to)} size="xs" class="me-2" />
-                        <span>{person.full_name}</span>
-                      </div>
-                    ) : (
-                      <span class="text-secondary">Unassigned</span>
-                    )}
-                  </td>
-                  <td class="text-secondary">
-                    {task.due_date ? (
-                      <Fragment>
-                        <Icon name="calendar" inline class="me-1" />
-                        {task.due_date}
-                      </Fragment>
-                    ) : task['due-date'] ? (
-                      <Fragment>
-                        <Icon name="calendar" inline class="me-1" />
-                        {task['due-date']}
-                      </Fragment>
-                    ) : (
-                      <span class="text-secondary">—</span>
-                    )}
-                  </td>
-                  <td>{task.priority === 'High' ? <Badge text="High" color="red" light /> : task.priority === 'Medium' ? <Badge text="Medium" color="yellow" light /> : task.priority === 'Low' ? <Badge text="Low" color="blue" light /> : <Badge text="—" light />}</td>
-                  <td class="text-end">
-                    <Button text="View" size="sm" />
-                  </td>
-                </tr>
-              })}
-            </tbody>
-          </table>
-        </div>
+            })}
+          </tbody>
+        </Table>
       </Card>
     </div>)}
   </div>

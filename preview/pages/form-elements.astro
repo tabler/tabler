@@ -26,6 +26,7 @@ import DocsLink from '@ui/DocsLink.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
+import Table from '@ui/Table.astro'
 
 const httpMethods = ['GET', 'POST', 'PUT', 'HEAD', 'DELETE', 'PATCH']
 const comparisons = [
@@ -269,42 +270,40 @@ const rows = [
                 </FormGroup>
               </div>
               <FormGroup label="Assertions" associate={false} class="mb-0">
-                <div class="table-responsive">
-                  <table class="table mb-0">
-                    <thead>
-                      <tr>
-                        <th>Source</th>
-                        <th>Property</th>
-                        <th>Comparison</th>
-                        <th>Target</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((row) => <tr>
-                        <td>
-                          <NativeSelect aria-label="Source">
-                            {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
-                              {l}
-                            </option>)}
-                          </NativeSelect>
-                        </td>
-                        <td>
-                          <Input aria-label="Property" value={row.prop || undefined} />
-                        </td>
-                        <td>
-                          <NativeSelect aria-label="Comparison">
-                            {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
-                              {l}
-                            </option>)}
-                          </NativeSelect>
-                        </td>
-                        <td>
-                          <Input aria-label="Target" value={row.target} />
-                        </td>
-                      </tr>)}
-                    </tbody>
-                  </table>
-                </div>
+                <Table label="Assertions" align="top">
+                  <thead>
+                    <tr>
+                      <th>Source</th>
+                      <th>Property</th>
+                      <th>Comparison</th>
+                      <th>Target</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => <tr>
+                      <td>
+                        <NativeSelect aria-label="Source">
+                          {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
+                            {l}
+                          </option>)}
+                        </NativeSelect>
+                      </td>
+                      <td>
+                        <Input aria-label="Property" value={row.prop || undefined} />
+                      </td>
+                      <td>
+                        <NativeSelect aria-label="Comparison">
+                          {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
+                            {l}
+                          </option>)}
+                        </NativeSelect>
+                      </td>
+                      <td>
+                        <Input aria-label="Target" value={row.target} />
+                      </td>
+                    </tr>)}
+                  </tbody>
+                </Table>
               </FormGroup>
             </CardBody>
             <CardFooter class="text-end"><Button type="submit" text="Make request" color="primary" /></CardFooter>

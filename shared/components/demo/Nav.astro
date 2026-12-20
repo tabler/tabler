@@ -12,11 +12,10 @@ interface Props {
 }
 
 const { pills, tabs, class: className, ...rest } = Astro.props
-
 ---
 
 <Nav variant={pills ? 'pills' : tabs ? 'tabs' : undefined} class={className} {...rest}>
-<NavItem text="Active" active />
+  <NavItem text="Active" active />
   <NavItem icon="star" text="Link" />
   <NavItem text="Disabled" disabled />
   <NavItem class="ms-auto" aria-label="Settings"><Icon name="settings" /></NavItem>

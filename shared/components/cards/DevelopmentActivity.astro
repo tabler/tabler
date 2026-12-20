@@ -9,6 +9,7 @@ import Avatar from '@ui/Avatar.astro'
 import commits from '@data/commits.json'
 import { formatCommitDate } from '@shared/lib/date-format'
 import CardTitle from '@ui/CardTitle.astro'
+import Table from '@ui/Table.astro'
 
 interface Commit {
   hash: string
@@ -38,26 +39,24 @@ const rows = (commits as Commit[]).slice(0, 5)
     <Chart chartId="development-activity" height={12} label="Development activity" />
   </div>
 
-  <div class="card-table table-responsive" tabindex="0">
-    <table class="table table-vcenter">
-      <thead>
-        <tr>
-          <th>User</th>
-          <th>Commit</th>
-          <th>Date</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((commit, index) => <tr>
-          <td class="w-1">
-            <Avatar person={personById(index + 1)} size="sm" />
-          </td>
-          <td class="td-truncate">
-            <div class="text-truncate">{commit.description}</div>
-          </td>
-          <td class="text-nowrap text-secondary">{formatCommitDate(commit.date)}</td>
-        </tr>)}
-      </tbody>
-    </table>
-  </div>
+  <Table label="Development activity" card>
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>Commit</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((commit, index) => <tr>
+        <td class="w-1">
+          <Avatar person={personById(index + 1)} size="sm" />
+        </td>
+        <td class="td-truncate">
+          <div class="text-truncate">{commit.description}</div>
+        </td>
+        <td class="text-nowrap text-secondary">{formatCommitDate(commit.date)}</td>
+      </tr>)}
+    </tbody>
+  </Table>
 </Card>

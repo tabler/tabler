@@ -2,6 +2,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { navMeta } from '../../shared/ui/Nav.meta.ts'
+import { navLinkMeta } from '../../shared/ui/NavLink.meta.ts'
+import { tableMeta } from '../../shared/ui/Table.meta.ts'
+import type { ComponentMeta } from '../../shared/lib/component-meta.ts'
 import { checkedPath, checkSource, type DesignSystem, type Finding, listFiles, newFindings, parseDesign, rolesFor, shrinkBaseline, toBaseline } from '../design-rules.mts'
 
 const system: DesignSystem = {
@@ -77,6 +81,29 @@ describe('hand-written components', () => {
     expect(page('<button class={`btn-${size}`}>A</button>')).toEqual([])
     expect(page("<button class={`my-${a ? 'btn' : 'x'}`}>A</button>")).toEqual([])
     expect(page("<button class={a === 'btn' ? 'x' : 'y'}>A</button>")).toEqual([])
+  })
+})
+
+describe('the metadata of navs and tables', () => {
+  const real = {
+    ...system,
+    components: new Map<string, ComponentMeta>([
+      ['Nav', navMeta],
+      ['NavLink', navLinkMeta],
+      ['Table', tableMeta],
+    ]),
+  }
+  const check = (markup: string) => keys(checkSource('preview/pages/a.astro', `---\nimport NavLink from '@ui/NavLink.astro'\nimport Table from '@ui/Table.astro'\n---\n\n${markup}\n`, real))
+
+  it('reports a nav or a table written by hand, but not a link of the navbar or a plain table', () => {
+    expect(check('<ul class="nav nav-tabs"></ul>')).toEqual(['raw-element ul.nav'])
+    expect(check('<div class="table-responsive"><table class="table card-table"></table></div>')).toEqual(['raw-element div.table-responsive', 'raw-element table.table'])
+    expect(check('<a class="nav-link">A</a><table></table>')).toEqual([])
+  })
+
+  it('allows only the classes the metadata lists', () => {
+    expect(check('<NavLink class="p-3 text-start" /><Table label="A" class="text-tabular mb-3" />')).toEqual([])
+    expect(check('<NavLink class="p-4" /><Table label="A" class="text-nowrap" />')).toEqual(['component-class NavLink.p-4', 'component-class Table.text-nowrap'])
   })
 })
 

@@ -14,6 +14,7 @@ import ListGroupItem from '@ui/ListGroupItem.astro'
 import Signal from '@ui/Signal.astro'
 import { people, personById } from '@shared/lib/people'
 import tasks from '@data/tasks.json'
+import Table from '@ui/Table.astro'
 
 interface Task {
   name: string
@@ -192,30 +193,28 @@ const sections = [
             <CardSubtitle>Put <code>data-sortable</code> on the <code>tbody</code> to reorder rows.</CardSubtitle>
           </div>
         </CardHeader>
-        <div class="table-responsive">
-          <table class="table table-vcenter card-table">
-            <thead>
-              <tr>
-                <th class="w-1"><span class="visually-hidden">Drag</span></th>
-                <th>Name</th>
-                <th>Title</th>
-                <th>Country</th>
-              </tr>
-            </thead>
-            <tbody data-sortable='{"animation":150,"handle":".sortable-handle"}'>
-              {team.map((person) => <tr>
-                <td>
-                  <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
-                    <Icon name="grip-vertical" />
-                  </span>
-                </td>
-                <td>{person.full_name}</td>
-                <td class="text-secondary">{person.job_title}</td>
-                <td class="text-secondary">{person.country}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
+        <Table label="Sortable table" card>
+          <thead>
+            <tr>
+              <th class="w-1"><span class="visually-hidden">Drag</span></th>
+              <th>Name</th>
+              <th>Title</th>
+              <th>Country</th>
+            </tr>
+          </thead>
+          <tbody data-sortable='{"animation":150,"handle":".sortable-handle"}'>
+            {team.map((person) => <tr>
+              <td>
+                <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
+                  <Icon name="grip-vertical" />
+                </span>
+              </td>
+              <td>{person.full_name}</td>
+              <td class="text-secondary">{person.job_title}</td>
+              <td class="text-secondary">{person.country}</td>
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
     <div class="col-md-6">
