@@ -13,6 +13,9 @@ interface Props {
   lt?: boolean
   title?: string | number
   description?: string
+  /** card-gradient in this color, starting at `gradientPosition` */
+  gradient?: string | undefined
+  gradientPosition?: 'start' | 'end' | 'bottom' | undefined
   class?: string
   id?: string
   personId?: number
@@ -25,13 +28,13 @@ interface Props {
   descriptionValueColor?: string
 }
 
-const { icon, color, lt, title, description, class: className, id, personId, chartType = 'line', chartPosition = 'right', chartData, smallIcon, descriptionValue, descriptionValueColor } = Astro.props
+const { icon, color, lt, title, description, class: className, id, personId, chartType = 'line', chartPosition = 'right', chartData, smallIcon, descriptionValue, descriptionValueColor, gradient, gradientPosition } = Astro.props
 
 const chartColor = color ?? 'primary'
 const avatarClass = [color ? `bg-${color}${lt ? '-lt' : ' text-white'}` : '', 'avatar', 'avatar-square']
 ---
 
-<Card size="sm" class={className}>
+<Card size="sm" gradient={gradient} gradientPosition={gradientPosition} class={className}>
   <CardBody>
     <div class="row align-items-center">
       {icon ? (
