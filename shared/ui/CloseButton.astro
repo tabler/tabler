@@ -1,0 +1,18 @@
+---
+// A button with a cross (.btn-close) that closes or removes what it sits in.
+interface Props {
+  /** what the button does, read by screen readers: "Close", "Remove file" */
+  label: string
+  /** data-bs-dismiss: the component it closes */
+  dismiss?: 'modal' | 'offcanvas' | 'alert' | 'toast' | undefined
+  /** `submit` closes a native <dialog> through its form */
+  type?: 'button' | 'submit' | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the button */
+  [key: string]: unknown
+}
+
+const { label, dismiss, type = 'button', class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<button type={type} class:list={['btn-close', className]} data-bs-dismiss={dismiss} aria-label={label} {...rest}></button>

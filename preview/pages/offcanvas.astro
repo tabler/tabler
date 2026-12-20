@@ -1,4 +1,5 @@
 ---
+import CloseButton from '@ui/CloseButton.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import { ucFirst as capitalize } from '@shared/lib/string-format'
 import Button from '@ui/Button.astro'
@@ -42,7 +43,7 @@ const variants = [
   {variants.map((variant) =>
     directions.map((direction) => <Offcanvas direction={direction} floating={variant.floating} tabindex="-1" id={`${variant.id}${capitalize(direction)}`} aria-labelledby={`${variant.id}${capitalize(direction)}Label`}>
       <OffcanvasHeader title={`${capitalize(direction)} offcanvas`} titleId={`${variant.id}${capitalize(direction)}Label`}>
-        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close" />
+        <CloseButton label="Close" dismiss="offcanvas" />
       </OffcanvasHeader>
       <OffcanvasBody>
         <div>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ab assumenda ea est, eum exercitationem fugiat illum itaque laboriosam magni necessitatibus, nemo nisi numquam quae reiciendis repellat sit soluta unde. Aut!</div>
