@@ -36,5 +36,5 @@ export const buttonMeta = {
   aliases: ['btn', 'CTA', 'action'],
   replaces: ['.btn'],
   example: '<Button text="Save changes" color="primary" dismiss />',
-  allowedClasses: ['btn-pill', 'btn-square', 'btn-floating', 'dropdown-toggle-split', 'placeholder'],
+  allowedClasses: ['btn-floating', 'dropdown-toggle-split', 'placeholder'],
 } satisfies ComponentMeta

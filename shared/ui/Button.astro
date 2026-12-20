@@ -19,6 +19,8 @@ interface Props {
   /** btn-outline-{color} / btn-ghost-{color} style variants */
   variant?: 'outline' | 'ghost'
   size?: ButtonSize | undefined
+  /** btn-pill — fully rounded ends; btn-square — no rounded corners */
+  shape?: 'pill' | 'square' | undefined
   block?: boolean
   disabled?: boolean
   /** .btn-loading — CSS-only spinner replacing the button content */
@@ -47,7 +49,7 @@ interface Props {
 }
 
 // `slot` places the button in a parent component, such as ListGroupItem; it is not an attribute to forward
-const { text, href, external, element, type, id, color, variant, size, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, action, iconAnimation, modalId, toastId, dismiss, dropdown, caret, slot: _slot, ...rest } = Astro.props
+const { text, href, external, element, type, id, color, variant, size, shape, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, action, iconAnimation, modalId, toastId, dismiss, dropdown, caret, slot: _slot, ...rest } = Astro.props
 
 // The default slot is for content a string cannot hold: an element a plugin looks for, such as `.clipboard-label`
 // or `[data-bs-datepicker-display]`, a brand logo, or `<code>`. Pass a plain label in `text`. The slot comes after
@@ -64,6 +66,7 @@ const classes = [
   'btn',
   color ? `btn-${variant ? `${variant}-` : ''}${color}` : variant && `btn-${variant}`,
   size && size !== 'md' && `btn-${size}`,
+  shape && `btn-${shape}`,
   action && 'btn-action',
   caret && 'dropdown-toggle',
   className,
