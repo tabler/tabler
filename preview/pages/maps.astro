@@ -1,4 +1,5 @@
 ---
+import BackgroundImage from '@ui/BackgroundImage.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Map from '@components/demo/Map.astro'
@@ -128,7 +129,7 @@ const places = [
             {places.map((place) => <span class="map-marker map-marker-pin" data-bs-lng={place.lng} data-bs-lat={place.lat} data-bs-anchor="bottom" data-bs-popup-open={place.open ? 'true' : undefined}>
               <Icon name="map-pin" />
               <template class="map-popup-card" data-bs-close-button="true">
-                <div class="img-responsive img-responsive-21x9" style={`background-image: url(${staticPath(`photos/${place.photo}`)})`} />
+                <BackgroundImage src={staticPath(`photos/${place.photo}`)} ratio="21x9" />
                 <div class="p-3">
                   <div class="fw-medium">{place.name}</div>
                   <div class="text-secondary mb-3">{place.text}</div>

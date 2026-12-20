@@ -1,4 +1,5 @@
 ---
+import BackgroundImage from '@ui/BackgroundImage.astro'
 import CardUI from '@ui/Card.astro'
 import Check from '@ui/form/Check.astro'
 import ButtonList from '@ui/ButtonList.astro'
@@ -83,10 +84,7 @@ const imgBottomPhoto = requireIndex(photos as { file: string; title: string }[],
 				{imgTop && (
 					<Fragment>
 						<!-- Photo -->
-						<div
-							class="img-responsive img-responsive-21x9 card-img-top"
-							style={`background-image: url(${staticPath(`photos/${imgTopPhoto.file}`)})`}
-						/>
+						<BackgroundImage src={staticPath(`photos/${imgTopPhoto.file}`)} ratio="21x9" edge="top" />
 					</Fragment>
 				)}
 
@@ -153,10 +151,7 @@ const imgBottomPhoto = requireIndex(photos as { file: string; title: string }[],
 				{imgBottom && (
 					<Fragment>
 						<!-- Photo -->
-						<div
-							class="img-responsive img-responsive-21x9 card-img-bottom"
-							style={`background-image: url(${staticPath(`photos/${imgBottomPhoto.file}`)})`}
-						/>
+						<BackgroundImage src={staticPath(`photos/${imgBottomPhoto.file}`)} ratio="21x9" edge="bottom" />
 					</Fragment>
 				)}
 
