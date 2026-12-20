@@ -9,6 +9,8 @@ interface Props {
   colors?: string[]
   color?: string | undefined
   size?: ProgressSize | undefined
+  /** card-progress — a thin bar along the bottom edge of a Card */
+  card?: boolean | undefined
   class?: string
   width?: string
   id?: string
@@ -24,7 +26,7 @@ interface Props {
   [key: string]: unknown
 }
 
-const { value, values, colors: colorsProp, color, size, class: className, width, id, indeterminate, striped, animated, showValue, label, labels, ...rest } = Astro.props
+const { value, values, colors: colorsProp, color, size, card, class: className, width, id, indeterminate, striped, animated, showValue, label, labels, ...rest } = Astro.props
 
 const percentage = value ?? 0
 
@@ -33,7 +35,7 @@ const valueList = values
 
 const barLabel = label ?? `${percentage}% Complete`
 
-const classes = ['progress', size && `progress-${size}`, className]
+const classes = ['progress', size && `progress-${size}`, card && 'card-progress', className]
 ---
 
 <div class:list={classes} style={width ? `width: ${width}` : undefined} id={id} {...rest}>

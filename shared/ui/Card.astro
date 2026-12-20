@@ -31,12 +31,16 @@ interface Props extends PolymorphicProps {
   /** a solid background: `bg-{color} text-{color}-fg`; with `light`, the tinted `bg-{color}-lt` */
   color?: string | undefined
   light?: boolean
+  /** a colored stripe on one edge (.card-status-{position}), such as the color of a task's label */
+  status?: string | undefined
+  /** the edge of the `status` stripe; the top by default */
+  statusPosition?: 'top' | 'bottom' | 'start' | undefined
   class?: string | undefined
   /** remaining attributes (id, action, data-*, …) are forwarded to the element */
   [key: string]: unknown
 }
 
-const { as: Element = 'div', size, gradient, gradientPosition, gradientAnimated, borderless, dashed, transparent, state, rotate, linkEffect, color, light, class: className, slot: _slot, ...rest }: Props = Astro.props
+const { as: Element = 'div', size, gradient, gradientPosition, gradientAnimated, borderless, dashed, transparent, state, rotate, linkEffect, color, light, status, statusPosition = 'top', class: className, slot: _slot, ...rest }: Props = Astro.props
 
 // `slot` places the card in a parent component, such as the overlay of a map; it is not an attribute to forward
 const classes = [
@@ -62,5 +66,6 @@ const style = color && !light ? (typeof callerStyle === 'object' && callerStyle 
 ---
 
 <Element class:list={classes} {...rest} style={style}>
+  {status && <div class={`card-status-${statusPosition} bg-${status}`} />}
   <slot />
 </Element>

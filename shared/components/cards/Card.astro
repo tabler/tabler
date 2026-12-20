@@ -1,4 +1,5 @@
 ---
+import CardUI from '@ui/Card.astro'
 import Check from '@ui/form/Check.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Button from '@ui/Button.astro'
@@ -51,7 +52,8 @@ const {
 	progress,
 }: Props = Astro.props;
 
-const classes = ['card', className]
+// One stripe at most: top wins over bottom, bottom over start
+const status = statusTop ? { color: statusTop, position: 'top' as const } : statusBottom ? { color: statusBottom, position: 'bottom' as const } : statusStart ? { color: statusStart, position: 'start' as const } : undefined
 
 // footer-elements parsing — `right` is never reset once set across iterations.
 let right = false;
@@ -72,7 +74,7 @@ const imgTopPhoto = requireIndex(photos as { file: string; title: string }[], 7)
 const imgBottomPhoto = requireIndex(photos as { file: string; title: string }[], 11);
 ---
 
-<div class:list={classes}>
+<CardUI class={className} status={status?.color} statusPosition={status?.position}>
 	{
 		empty ? (
 			<Empty illustration="not-found" height={160} title="No results found" description="Try adjusting your search or filter to find what you're looking for." buttonText="Search again" buttonIcon="search" />
@@ -87,14 +89,6 @@ const imgBottomPhoto = requireIndex(photos as { file: string; title: string }[],
 						/>
 					</Fragment>
 				)}
-
-				{statusTop ? (
-					<div class={`card-status-top bg-${statusTop}`} />
-				) : statusBottom ? (
-					<div class={`card-status-bottom bg-${statusBottom}`} />
-				) : statusStart ? (
-					<div class={`card-status-start bg-${statusStart}`} />
-				) : null}
 
 				{hasHeader && (
 					<CardHeader>
@@ -166,8 +160,8 @@ const imgBottomPhoto = requireIndex(photos as { file: string; title: string }[],
 					</Fragment>
 				)}
 
-				{progress && <Progress value={38} size="sm" class="card-progress" />}
+				{progress && <Progress value={38} size="sm" card />}
 			</Fragment>
 		)
 	}
-</div>
+</CardUI>
