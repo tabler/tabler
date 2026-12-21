@@ -103,8 +103,10 @@ Every finding needs \`file\`, the path from the repository root, and \`line\`, a
 Set \`complete\` to false if you could not read the whole diff. Give the verdict "approve" only when you read the whole diff and found no blocking problems. Otherwise give "comment". Put a short summary in \`body\`, in GitHub Markdown, and do not repeat the findings there.`
 
 // GitHub returns no diff for a pull request with more than 300 files, so the
-// model can also diff the checkout against the base branch.
-const gitDiff = `git diff origin/${baseRef}...${headSha}`
+// model can also diff the checkout against the base branch. The rule allows any
+// arguments after this prefix, so the prefix itself turns off the external diff
+// and textconv programs that a git config could name.
+const gitDiff = `git diff --no-ext-diff --no-textconv origin/${baseRef}...${headSha}`
 
 const prompt = `Review pull request #${prNumber} in ${repo}. It targets \`${baseRef}\`.
 Read the diff with \`gh pr diff ${prNumber}\` and the description with \`gh pr view ${prNumber}\`, and open the changed files for context.
