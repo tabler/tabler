@@ -10,6 +10,9 @@ import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Badge from '@ui/Badge.astro'
 import Icon from '@ui/Icon.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+import Table from '@ui/Table.astro'
 ---
 
 <DefaultLayout title="Driver Tour" pageLibs={['driver.js']}>
@@ -44,16 +47,10 @@ import Icon from '@ui/Icon.astro'
         <CardHeader title="Features Section" />
         <CardBody>
           <p>This card shows additional features and demonstrates the tour's ability to navigate between different elements.</p>
-          <div class="form-selectgroup">
-            <label class="form-selectgroup-item">
-              <input type="radio" name="options" value="1" class="form-selectgroup-input" checked />
-              <span class="form-selectgroup-label">Option 1</span>
-            </label>
-            <label class="form-selectgroup-item">
-              <input type="radio" name="options" value="2" class="form-selectgroup-input" />
-              <span class="form-selectgroup-label">Option 2</span>
-            </label>
-          </div>
+          <SelectGroup ariaLabel="Options">
+            <SelectGroupItem name="options" value="1" checked title="Option 1" />
+            <SelectGroupItem name="options" value="2" title="Option 2" />
+          </SelectGroup>
         </CardBody>
       </Card>
     </div>
@@ -62,36 +59,34 @@ import Icon from '@ui/Icon.astro'
         <CardHeader title="Navigation Example" />
         <CardBody>
           <p>This is a full-width card that demonstrates how the tour works with larger elements.</p>
-          <div class="table-responsive">
-            <table class="table table-vcenter">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Status</th>
-                  <th>Role</th>
-                  <th class="w-1"><span class="visually-hidden">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>John Doe</td>
-                  <td><Badge text="Active" color="success" /></td>
-                  <td>Developer</td>
-                  <td>
-                    <Button text="Edit" size="sm" href="#" />
-                  </td>
-                </tr>
-                <tr>
-                  <td>Jane Smith</td>
-                  <td><Badge text="Pending" color="warning" /></td>
-                  <td>Designer</td>
-                  <td>
-                    <Button text="Edit" size="sm" href="#" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <Table label="Navigation example">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Role</th>
+                <th class="w-1"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>John Doe</td>
+                <td><Badge text="Active" color="success" /></td>
+                <td>Developer</td>
+                <td>
+                  <Button text="Edit" size="sm" href="#" />
+                </td>
+              </tr>
+              <tr>
+                <td>Jane Smith</td>
+                <td><Badge text="Pending" color="warning" /></td>
+                <td>Designer</td>
+                <td>
+                  <Button text="Edit" size="sm" href="#" />
+                </td>
+              </tr>
+            </tbody>
+          </Table>
         </CardBody>
       </Card>
     </div>

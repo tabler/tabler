@@ -40,14 +40,14 @@ A variant, size or option added to an existing component needs an update to the 
 
 Later steps use the output of earlier ones, so keep the order.
 
-1. **Shared component** (`ui-component` skill; `astro-scripts` when it needs client-side JavaScript). Only when the markup is more than one element with classes, or when the demo page would repeat it. Extend an existing component before adding a new file.
-2. **Demo page** (`demo-pages`, `page-layouts`). Show every variant, size, colour and state the inventory found. Compose from `@ui` components; fixed data only.
-3. **Preview menu** (`navigation`). Add the entry with `"badge": "New"` for a new component; the url ends in `.html`; `pageMenu` equals the dot-path of the keys.
-4. **Docs page** (`write-docs`). Simple English, the default section order, examples through `Example`. Set `added-in` to the next version when nearby pages use it. Quote any front matter value that contains `: `.
-5. **Class reference** (`class-reference`). Every class from the inventory, generated families collapsed, `source` set. Check that every listed class exists in the SCSS.
-6. **Docs menu and links** (`navigation`). Entry in `docs.json` with an absolute url without extension; `<DocsLink>` on the demo page; `related:` on sibling docs pages when it helps.
-7. **Screenshot page** (`screenshots`). Only for a new component or plugin, not for a variant. Write the page with the interesting state visible on load. Capture the PNG files only when no dev server is running, because `capture` starts a build; otherwise leave the page and say so.
-8. **Changeset** (`generate-changeset`). Write the file only when the caller asked for one. Otherwise put the proposed packages, bump levels and the one-line text in the report.
+1. **Shared component** (`tabler-ui-component` skill; `tabler-astro-scripts` when it needs client-side JavaScript). Only when the markup is more than one element with classes, or when the demo page would repeat it. Extend an existing component before adding a new file.
+2. **Demo page** (`tabler-demo-pages`, `tabler-page-layouts`). Show every variant, size, colour and state the inventory found. Compose from `@ui` components; fixed data only.
+3. **Preview menu** (`tabler-navigation`). Add the entry with `"badge": "New"` for a new component; the url ends in `.html`; `pageMenu` equals the dot-path of the keys.
+4. **Docs page** (`tabler-write-docs`). Simple English, the default section order, examples through `Example`. Set `added-in` to the next version when nearby pages use it. Quote any front matter value that contains `: `.
+5. **Class reference** (`tabler-class-reference`). Every class from the inventory, generated families collapsed, `source` set. Check that every listed class exists in the SCSS.
+6. **Docs menu and links** (`tabler-navigation`). Entry in `docs.json` with an absolute url without extension; `<DocsLink>` on the demo page; `related:` on sibling docs pages when it helps.
+7. **Screenshot page** (`tabler-screenshots`). Only for a new component or plugin, not for a variant. Write the page with the interesting state visible on load. Capture the PNG files only when no dev server is running, because `capture` starts a build; otherwise leave the page and say so.
+8. **Changeset** (`tabler-generate-changeset`). Write the file only when the caller asked for one. Otherwise put the proposed packages, bump levels and the one-line text in the report.
 
 ## 3. Limits
 
@@ -59,7 +59,7 @@ Later steps use the output of earlier ones, so keep the order.
 
 ## 4. Verify
 
-Follow the `astro-dev` skill. Check first whether a server is already up (`lsof -iTCP -sTCP:LISTEN -P | grep -E ':30[0-9]{2}\b'`) and attach to it instead of starting a second one. Never run a build next to a dev server.
+Follow the `tabler-astro-dev` skill. Check first whether a server is already up (`lsof -iTCP -sTCP:LISTEN -P | grep -E ':30[0-9]{2}\b'`) and attach to it instead of starting a second one. Never run a build next to a dev server.
 
 - Demo page on `:3000`: console clean, the menu entry highlighted, every interactive variant exercised, light and dark mode. Check RTL when the component has a direction.
 - Docs page on `:3010`: the page renders, examples render, the class table is at the end. A page added after the docs server started answers 404 until the server is restarted; that is not a defect in the page.

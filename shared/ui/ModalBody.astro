@@ -1,0 +1,16 @@
+---
+// The content of a modal (.modal-body). Two bodies in a row are separated by a line.
+interface Props {
+  /** 'center' for a short message with an icon */
+  align?: 'center' | undefined
+  /** 'none' for content that reaches the edges, such as an image or a grid */
+  padding?: 'none' | undefined
+  class?: string | undefined
+}
+
+const { align, padding, class: className } = Astro.props
+---
+
+<div class:list={['modal-body', align === 'center' && 'text-center py-4', padding === 'none' && 'p-0', className]}>
+  <slot />
+</div>

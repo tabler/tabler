@@ -1,37 +1,47 @@
 ---
-import Icon from '@ui/Icon.astro'
+import MarkerList from '@ui/MarkerList.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Avatar from '@ui/Avatar.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Button from '@ui/Button.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalTitle from '@ui/ModalTitle.astro'
+import Input from '@ui/form/Input.astro'
 
 const repository = 'acme/payments-api'
 
 const affected = ['3 environments, including production', '412 build records and their logs', '8 API tokens scoped to this repo']
 ---
 
-<div class="modal-body">
+<ModalBody>
   <div class="d-flex align-items-start gap-3 mb-4">
-    <span class="avatar avatar-lg bg-danger-lt flex-shrink-0"><Icon name="exclamation-mark" /></span>
+    <Avatar icon="exclamation-mark" color="danger" size="lg" class="flex-shrink-0" />
     <div>
-      <h3 class="modal-title mb-1" id="modal-delete-repository-title">Delete {repository}</h3>
+      <ModalTitle as="h3" class="mb-1" id="modal-delete-repository-title">Delete {repository}</ModalTitle>
       <p class="text-secondary mb-0">This removes the repository and everything attached to it. It cannot be undone.</p>
     </div>
   </div>
 
-  <ul class="list-marker list-marker-x list-marker-red bg-surface-secondary border rounded p-3 mb-4">
-    {affected.map((item) => <li>{item}</li>)}
-  </ul>
+  <div class="bg-surface-secondary border rounded p-3 mb-4">
+    <MarkerList marker="x" color="red" class="mb-0">
+      {affected.map((item) => <li>{item}</li>)}
+    </MarkerList>
+  </div>
 
   <form id="delete-repository-form" novalidate>
-    <label class="form-label" for="delete-repository-input">Type <code>{repository}</code> to confirm</label>
-    <input type="text" class="form-control font-monospace" id="delete-repository-input" data-repository={repository} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={repository} />
-    <div class="invalid-feedback" id="delete-repository-feedback">The name does not match <code>{repository}</code>.</div>
+    <FormGroup for="delete-repository-input" class="">
+      <Fragment slot="label">Type <code>{repository}</code> to confirm</Fragment>
+      <Input id="delete-repository-input" data-repository={repository} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={repository} class="font-monospace" />
+      <div class="invalid-feedback" id="delete-repository-feedback">The name does not match <code>{repository}</code>.</div>
+    </FormGroup>
   </form>
 
-  <div class="btn-list justify-content-end mt-4">
+  <ButtonList class="justify-content-end mt-4">
     <Button text="Cancel" dismiss id="delete-repository-cancel" />
-    <button type="submit" form="delete-repository-form" class="btn btn-danger" id="delete-repository-submit" disabled>Delete repository</button>
-  </div>
+    <Button type="submit" form="delete-repository-form" text="Delete repository" color="danger" id="delete-repository-submit" disabled />
+  </ButtonList>
   <div class="text-secondary small text-center mt-3">This action is recorded in the audit log with your account and IP.</div>
-</div>
+</ModalBody>
 <!-- BEGIN DELETE REPOSITORY -->
 <script is:inline>
   function initDeleteRepository() {

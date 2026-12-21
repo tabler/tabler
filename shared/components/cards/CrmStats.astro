@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Subheader from '@ui/Subheader.astro'
 import Icon from '@ui/Icon.astro'
 import Trending from '@ui/Trending.astro'
@@ -24,8 +26,8 @@ const { color, icon, lt, title = '1700', description = 'Users', changeValue, cha
 const avatarClass = [color ? `bg-${color}${lt ? '-lt' : ' text-white'}` : '', 'avatar', 'avatar-square']
 ---
 
-<div class:list={['card card-sm', className]}>
-  <div class="card-body">
+<Card size="sm" class={className}>
+  <CardBody>
     <div class="row align-items-center">
       {icon && <div class="col-auto">
         <span class:list={avatarClass}>
@@ -46,5 +48,5 @@ const avatarClass = [color ? `bg-${color}${lt ? '-lt' : ' text-white'}` : '', 'a
         <Trending value={changeValue} unit={changeValueUnit} inverted={changeInverted} />
       </div>}
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

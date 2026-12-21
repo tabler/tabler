@@ -1,28 +1,29 @@
 ---
+import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import Icon from '@ui/Icon.astro'
 import Wysiwyg from '@ui/Wysiwyg.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-new-email-title">New Message</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="New Message" titleId="modal-new-email-title" />
 
-<div class="modal-body">
+<ModalBody>
   <form>
     <FormGroup label="To" for="new-email-to">
-      <input type="text" id="new-email-to" class="form-control" placeholder="Example@email.com" />
+      <Input id="new-email-to" placeholder="Example@email.com" />
     </FormGroup>
     <FormGroup label="Subject" for="new-email-subject">
-      <input type="text" id="new-email-subject" class="form-control" placeholder="Your subject" />
+      <Input id="new-email-subject" placeholder="Your subject" />
     </FormGroup>
     <FormGroup label="Message" for="hugerte-email-message" class="">
       <Wysiwyg id="email-message" />
     </FormGroup>
   </form>
-</div>
-<div class="modal-footer">
-  <button type="button" class="btn" data-bs-dismiss="modal">Cancel</button>
-  <button type="button" class="btn btn-primary ms-auto" data-bs-dismiss="modal"><Icon name="send" /> Send Message</button>
-</div>
+</ModalBody>
+<ModalFooter>
+  <Button text="Cancel" dismiss class="me-auto" />
+  <Button text="Send Message" icon="send" color="primary" dismiss />
+</ModalFooter>

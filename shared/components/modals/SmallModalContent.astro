@@ -1,11 +1,15 @@
 ---
+import Button from '@ui/Button.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalTitle from '@ui/ModalTitle.astro'
 ---
 
-<div class="modal-body">
-  <div class="modal-title" id="modal-small-title">Are you sure?</div>
+<ModalBody>
+  <ModalTitle id="modal-small-title">Are you sure?</ModalTitle>
   <div>If you proceed, you will lose all your personal data.</div>
-</div>
-<div class="modal-footer">
-  <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">Cancel</button>
-  <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Yes, delete all my data</button>
-</div>
+</ModalBody>
+<ModalFooter>
+  <Button text="Cancel" color="link link-secondary" dismiss class="me-auto" />
+  <Button text="Yes, delete all my data" color="danger" dismiss />
+</ModalFooter>

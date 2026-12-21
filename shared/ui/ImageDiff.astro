@@ -1,0 +1,44 @@
+---
+// Image diff (.image-diff): two items over each other, split by a divider that can be dragged.
+
+export interface ImageDiffImage {
+  src: string
+  alt?: string
+  /** inline style of the image, e.g. a CSS filter */
+  style?: string
+}
+
+interface Props {
+  /** image of `.image-diff-before`, shown on the left of the divider; use the `before` slot for other content */
+  before?: ImageDiffImage | undefined
+  /** image of `.image-diff-after`, shown on the right of the divider; use the `after` slot for other content */
+  after?: ImageDiffImage | undefined
+  /** `aria-label` of the component */
+  label?: string
+  /** `aria-label` of `.image-diff-before` */
+  beforeLabel?: string
+  /** `aria-label` of `.image-diff-after` */
+  afterLabel?: string
+  /** sets `--tblr-image-diff-aspect-ratio`, e.g. "4 / 3" */
+  aspectRatio?: string | undefined
+  /** inline style of the root element, e.g. other `--tblr-image-diff-*` properties */
+  style?: string | undefined
+  class?: string
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { before, after, label = 'Image comparison', beforeLabel = 'Before', afterLabel = 'After', aspectRatio, style, class: className, ...rest } = Astro.props
+
+const rootStyle = [aspectRatio && `--tblr-image-diff-aspect-ratio: ${aspectRatio}`, style].filter(Boolean).join('; ') || undefined
+---
+
+<figure class:list={['image-diff', className]} style={rootStyle} role="group" aria-label={label} tabindex="0" {...rest}>
+  <div class="image-diff-before" role="group" aria-label={beforeLabel} tabindex="0">
+    <slot name="before">{before && <img src={before.src} alt={before.alt ?? ''} style={before.style} />}</slot>
+  </div>
+  <div class="image-diff-after" role="group" aria-label={afterLabel}>
+    <slot name="after">{after && <img src={after.src} alt={after.alt ?? ''} style={after.style} />}</slot>
+  </div>
+  <div class="image-diff-resizer"></div>
+</figure>

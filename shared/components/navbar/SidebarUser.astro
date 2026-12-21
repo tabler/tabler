@@ -1,6 +1,7 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import { people, personById } from '@shared/lib/people'
-import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 import { requireIndex } from '@shared/lib/array'
 
@@ -24,14 +25,14 @@ const person = requireIndex(people, personId - 1)
           <div class="small text-secondary">{person.job_title}</div>
         </div>
       </a>
-      <div class="dropdown-menu">
-        <a class="dropdown-item" href="./profile.html"><Icon name="user" class="dropdown-item-icon" /> Profile</a>
-        <a class="dropdown-item" href="#"><Icon name="chart-pie" class="dropdown-item-icon" /> Analytics</a>
+      <DropdownMenu>
+        <DropdownItem icon="user" text="Profile" href="./profile.html" />
+        <DropdownItem icon="chart-pie" text="Analytics" href="#" />
         <div class="dropdown-divider"></div>
-        <a class="dropdown-item" href="./settings.html">Settings &amp; Privacy</a>
-        <a class="dropdown-item" href="#">Help</a>
-        <a class="dropdown-item" href="./sign-in.html">Sign out</a>
-      </div>
+        <DropdownItem text="Settings & Privacy" href="./settings.html" />
+        <DropdownItem text="Help" href="#" />
+        <DropdownItem text="Sign out" href="./sign-in.html" />
+      </DropdownMenu>
     </li>
   </ul>
 </div>

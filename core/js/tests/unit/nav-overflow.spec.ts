@@ -470,6 +470,48 @@ describe('NavOverflow', () => {
       expect(menu.previousElementSibling!.id).toEqual('products')
       expect(fixtureEl.querySelector('.nav-overflow-menu .dropstart')).toBeNull()
     })
+
+    // The bundle starts Dropdown on every toggle after NavOverflow has moved the menus away
+    const startDropdowns = (): void => {
+      for (const toggle of fixtureEl.querySelectorAll<HTMLElement>('[data-bs-toggle="dropdown"]')) {
+        Dropdown.getOrCreateInstance(toggle)
+      }
+    }
+
+    it('should move the items again after the navbar collapses and expands', async () => {
+      const nextFrames = (): Promise<unknown> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      fixtureEl.innerHTML = `${STYLE}<style>.collapsed { display: none; } .collapsed .nav { flex-direction: column; }</style><div class="parent">${nav(260, links(4, { 3: DROPDOWN_ITEM }))}</div>`
+      const parent = fixtureEl.querySelector('.parent')!
+
+      new NavOverflow(wrapper())
+      startDropdowns()
+      await nextFrames()
+      expect(hidden()).toHaveLength(2)
+
+      parent.classList.add('collapsed')
+      await nextFrames()
+      expect(hidden()).toHaveLength(0)
+
+      parent.classList.remove('collapsed')
+      await nextFrames()
+      expect(hidden()).toHaveLength(2)
+      expect(toggleItem()).not.toHaveClass('d-none')
+      expect(fixtureEl.querySelector('.nav-overflow-menu > .dropstart > #products-menu')).not.toBeNull()
+      expect(wrapper().scrollWidth).toEqual(wrapper().clientWidth)
+    })
+
+    it('should open a restored dropdown that was started while its menu was moved', () => {
+      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+
+      const navOverflow = new NavOverflow(wrapper())
+      startDropdowns()
+      wrapper().style.width = '1000px'
+      navOverflow.update()
+
+      fixtureEl.querySelector<HTMLElement>('#products')!.click()
+
+      expect(fixtureEl.querySelector('#products-menu')).toHaveClass('show')
+    })
   })
 
   describe('proxy links', () => {

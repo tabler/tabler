@@ -1,6 +1,11 @@
 ---
+import LegendDot from '@ui/LegendDot.astro'
+import Check from '@ui/form/Check.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
-import Icon from '@ui/Icon.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import crmDashboard from '@data/crm-dashboard.json'
@@ -9,34 +14,31 @@ import CardTitle from '@ui/CardTitle.astro'
 const tasks = crmDashboard.tasks_due
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>
       {tasks.title}
-      <span class="badge bg-secondary-lt ms-2">{tasks.items.length}</span>
+      <Badge text={String(tasks.items.length)} color="secondary" light class="ms-2" />
     </CardTitle>
     <CardActions>
-      <button type="button" class="btn btn-sm">
-        <Icon name="plus" />
-        {tasks.button_text}
-      </button>
+      <Button text={tasks.button_text} icon="plus" size="sm" />
     </CardActions>
-  </div>
+  </CardHeader>
 
   <ListGroup flush hoverable>
     {tasks.items.map((item, index) => <ListGroupItem>
       <div class="row align-items-center g-2">
         <div class="col-auto">
-          <input type="checkbox" class="form-check-input m-0" id={`task-due-${index}`} />
+          <Check id={`task-due-${index}`} />
         </div>
         <div class="col">
           <label for={`task-due-${index}`}>{item.text}</label>
         </div>
         <div class="col-auto">
-          <span class={`legend-dot bg-${item.color} me-2`} />
+          <LegendDot color={item.color} class="me-2" />
           <span class="text-secondary">{item.due}</span>
         </div>
       </div>
     </ListGroupItem>)}
   </ListGroup>
-</div>
+</Card>

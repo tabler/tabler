@@ -1,0 +1,63 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import ImageDiff from '@ui/ImageDiff.astro'
+import { staticPath } from '@shared/lib/assets'
+
+const living = staticPath('photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg')
+const city = staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg')
+const flowers = staticPath('photos/colorful-exotic-flowers-and-greenery.jpg')
+---
+
+<DefaultLayout title="Image diff" description="Image diffs put two versions of an image over each other, split by a divider you can drag.">
+  <DocsLink slot="page-header-actions" path="/ui/components/image-diff" />
+
+  <div class="row row-cards">
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Put the two versions in <code>.image-diff-before</code> and <code>.image-diff-after</code>, then drag the handle.</CardSubtitle>
+          <ImageDiff class="rounded" before={{ src: living, alt: 'Living room with a blue sofa, in color' }} after={{ src: living, alt: 'Living room with a blue sofa, in black and white', style: 'filter: grayscale(1)' }} />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Blur</CardTitle>
+          <CardSubtitle>Any two images of the same size work, for example a photo before and after an effect.</CardSubtitle>
+          <ImageDiff class="rounded" before={{ src: city, alt: 'City lights reflected in the water, sharp' }} after={{ src: city, alt: 'City lights reflected in the water, blurred', style: 'filter: blur(8px)' }} />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Text</CardTitle>
+          <CardSubtitle>The items take any content, not only images.</CardSubtitle>
+          <ImageDiff class="rounded">
+            <div slot="before" class="bg-primary text-primary-fg d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div>
+            <div slot="after" class="bg-surface-secondary d-flex align-items-center justify-content-center display-3 fw-bold">TABLER</div>
+          </ImageDiff>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Aspect ratio</CardTitle>
+          <CardSubtitle>Set <code>--tblr-image-diff-aspect-ratio</code> to change the shape.</CardSubtitle>
+          <ImageDiff class="rounded" aspectRatio="21 / 9" before={{ src: flowers, alt: 'Exotic flowers and greenery, in color' }} after={{ src: flowers, alt: 'Exotic flowers and greenery, in sepia', style: 'filter: sepia(1)' }} />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

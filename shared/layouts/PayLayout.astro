@@ -2,6 +2,7 @@
 // Minimal navbar (small logo + close button) then a .page with the content.
 import BaseLayout from './BaseLayout.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
+import Button from '@ui/Button.astro'
 
 interface Props {
   title?: string
@@ -23,7 +24,7 @@ const { title, pageLibs, cssPlugins, bodyClass } = Astro.props
       <Logo smallLogo />
 
       <div>
-        <a href="." class="btn btn-close" aria-label="Close"></a>
+        <Button href="." icon="x" iconOnly text="Close" action />
       </div>
     </div>
   </header>

@@ -1,6 +1,9 @@
 ---
+import Ribbon from '@ui/Ribbon.astro'
+import Button from '@ui/Button.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 // Feature names are a fixed list; the `features` string is split per-character into a 1/0 availability mask.
-import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 
@@ -21,12 +24,10 @@ const featureNames = ['Sharing tools', 'Design tools', 'Private messages', 'Twit
 const availableFeatures = features.split('')
 ---
 
-<div class="card card-md">
-  {featuredColor && <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
-    <Icon name="star" />
-  </div>}
+<Card size="md">
+  {featuredColor && <Ribbon top bookmark color={featuredColor} label="Featured" />}
 
-  <div class="card-body text-center">
+  <CardBody class="text-center">
     <div class="text-uppercase text-secondary fw-medium">{category}</div>
 
     <div class="display-5 fw-bold my-3">${price}</div>
@@ -47,7 +48,7 @@ const availableFeatures = features.split('')
     </IconList>
 
     <div class="text-center mt-4">
-      {current ? <button type="button" class="btn w-100" disabled>Current plan</button> : <a href="#" class={`btn${featuredColor ? ` btn-${featuredColor}` : ''} w-100`}>Choose plan</a>}
+      {current ? <Button text="Current plan" block disabled /> : <Button href="#" text="Choose plan" color={featuredColor} block />}
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

@@ -1,85 +1,88 @@
 ---
-// Parts of the framework that have classes but no component in shared/ui, written as plain markup.
+// Parts that do not belong to the sections above. The dropdown, tooltip and spinner are still plain markup.
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import CaptureModal from '@shared/components/CaptureModal.astro'
 import Accordion from '@shared/components/demo/Accordion.astro'
-import Toast from '@shared/components/demo/Toast.astro'
-import Modal from '@shared/components/modals/Modal.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Modal from '@ui/Modal.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses } from '@shared/lib/store'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
+import Table from '@ui/Table.astro'
 ---
 
-<Section id="markup" title="Classes without a component" description="These parts exist in the CSS, but no reusable component wraps them, so every page writes them by hand.">
+<Section id="markup" title="More parts" description="A table, tabs, an accordion, a dialog and the small parts that open or load.">
   <Cell title="Table" class="col-12">
-    <div class="table-responsive" tabindex="0">
-      <table class="table table-vcenter table-hover mb-0">
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>Customer</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th class="text-end">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.slice(0, 5).map((order) => <tr>
-            <td><a href="#">#{order.id}</a></td>
-            <td>{order.customer.full_name}</td>
-            <td class="text-secondary">{formatOrderDate(order.date)}</td>
-            <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
-            <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
-          </tr>)}
-        </tbody>
-      </table>
-    </div>
+    <Table label="Recent orders" hover>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th class="text-end">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.slice(0, 5).map((order) => <tr>
+          <td><a href="#">#{order.id}</a></td>
+          <td>{order.customer.full_name}</td>
+          <td class="text-secondary">{formatOrderDate(order.date)}</td>
+          <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
+          <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
+        </tr>)}
+      </tbody>
+    </Table>
   </Cell>
   <Cell title="Tabs">
-    <ul class="nav nav-tabs mb-3" role="tablist">
-      <li class="nav-item" role="presentation"><button type="button" class="nav-link active" id="ks-tab-details" data-bs-toggle="tab" data-bs-target="#ks-pane-details" role="tab" aria-controls="ks-pane-details" aria-selected="true">Details</button></li>
-      <li class="nav-item" role="presentation"><button type="button" class="nav-link" id="ks-tab-activity" data-bs-toggle="tab" data-bs-target="#ks-pane-activity" role="tab" aria-controls="ks-pane-activity" aria-selected="false">Activity</button></li>
-      <li class="nav-item" role="presentation"><button type="button" class="nav-link disabled" role="tab" aria-selected="false" disabled>Refunds</button></li>
-    </ul>
-    <div class="tab-content">
-      <div class="tab-pane active show" id="ks-pane-details" role="tabpanel" aria-labelledby="ks-tab-details">Paid on June 2, waiting for the courier.</div>
-      <div class="tab-pane" id="ks-pane-activity" role="tabpanel" aria-labelledby="ks-tab-activity">The warehouse packed the parcel at 1:40 PM.</div>
-    </div>
+    <Nav variant="tabs" tabs class="mb-3">
+      <NavItem tab="ks-pane-details" text="Details" active />
+      <NavItem tab="ks-pane-activity" text="Activity" />
+      <NavItem tab text="Refunds" disabled />
+    </Nav>
+    <TabContent>
+      <TabPane id="ks-pane-details" active>Paid on June 2, waiting for the courier.</TabPane>
+      <TabPane id="ks-pane-activity">The warehouse packed the parcel at 1:40 PM.</TabPane>
+    </TabContent>
   </Cell>
   <Cell title="Accordion">
     <Accordion id="ks" count={3} />
   </Cell>
-  <Cell title="Dropdown, modal, toast">
+  <Cell title="Dropdown, modal">
     <ButtonList>
       <div class="dropdown">
-        <Button text="Order actions" dropdown class="dropdown-toggle" aria-expanded="false" />
-        <div class="dropdown-menu">
-          <button type="button" class="dropdown-item">Print label</button>
-          <button type="button" class="dropdown-item disabled" disabled>Refund</button>
+        <Button text="Order actions" dropdown caret aria-expanded="false" />
+        <DropdownMenu>
+          <DropdownItem text="Print label" />
+          <DropdownItem text="Refund" disabled />
           <div class="dropdown-divider"></div>
-          <button type="button" class="dropdown-item text-danger">Cancel order</button>
-        </div>
+          <DropdownItem text="Cancel order" color="danger" />
+        </DropdownMenu>
       </div>
       <Button text="Rename project" modalId="ks-rename" />
-      <Button text="Show toast" toastId="ks" />
     </ButtonList>
-    <div class="toast-container position-fixed bottom-0 end-0 p-3"><Toast toastId="ks" text="I have sent you the new invoice." /></div>
     <CaptureModal>
       <Modal modalId="ks-rename" size="sm">
-        <div class="modal-header">
-          <h2 class="modal-title" id="modal-ks-rename-title">Rename project</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <FormGroup label="Project name" for="ks-project" class="mb-0"><input type="text" class="form-control" id="ks-project" value="Website redesign" /></FormGroup>
-        </div>
-        <div class="modal-footer">
-          <Button text="Cancel" dismiss />
+        <ModalHeader title="Rename project" titleId="modal-ks-rename-title" />
+        <ModalBody>
+          <FormGroup label="Project name" for="ks-project" class="mb-0"><Input id="ks-project" value="Website redesign" /></FormGroup>
+        </ModalBody>
+        <ModalFooter>
+          <Button text="Cancel" dismiss class="me-auto" />
           <Button text="Rename" color="primary" dismiss />
-        </div>
+        </ModalFooter>
       </Modal>
     </CaptureModal>
   </Cell>

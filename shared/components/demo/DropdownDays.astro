@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 interface Props {
   id?: string
   label?: string
@@ -10,9 +12,9 @@ const value = 'Last 7 days'
 
 <div class="dropdown">
   <button type="button" class="dropdown-toggle text-secondary border-0 bg-transparent p-0" id={id ? `${id}-dropdown` : undefined} data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title={label}>{value}</button>
-  <div class="dropdown-menu dropdown-menu-end" aria-labelledby={id ? `${id}-dropdown` : undefined}>
-    <button type="button" class="dropdown-item active" aria-current="true">Last 7 days</button>
-    <button type="button" class="dropdown-item">Last 30 days</button>
-    <button type="button" class="dropdown-item">Last 3 months</button>
-  </div>
+  <DropdownMenu align="end" aria-labelledby={id ? `${id}-dropdown` : undefined}>
+    <DropdownItem text="Last 7 days" active />
+    <DropdownItem text="Last 30 days" />
+    <DropdownItem text="Last 3 months" />
+  </DropdownMenu>
 </div>

@@ -1,4 +1,6 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Subheader from '@ui/Subheader.astro'
 import Avatar from '@ui/Avatar.astro'
 import { countupOptions } from '@shared/lib/countup'
@@ -16,8 +18,8 @@ const { title = 'Title', value = '', icon = 'user', countup = false } = Astro.pr
 const countupAttr = countup ? countupOptions(value) : null
 ---
 
-<div class="card">
-  <div class="card-body">
+<Card>
+  <CardBody>
     <div class="row align-items-center">
       <div class="col">
         <Subheader as="h2" class="mb-1">{title}</Subheader>
@@ -27,5 +29,5 @@ const countupAttr = countup ? countupOptions(value) : null
         <Avatar icon={icon} size="lg" />
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>
