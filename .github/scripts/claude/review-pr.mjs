@@ -1,8 +1,8 @@
 // Reviews a pull request with the Claude Agent SDK.
 //
-// The model can read the checkout and run `gh pr diff`, `gh pr view` and a
-// `git diff` against the base branch, nothing else. It answers with a verdict
-// and a list of findings that must match a JSON schema. This script submits them as one review: a finding on a
+// The model can read the checkout and run `gh pr diff` and `gh pr view`,
+// nothing else. It answers with a verdict and a list of findings that must
+// match a JSON schema. This script submits them as one review: a finding on a
 // line that the diff shows becomes a comment on that line, the rest go into the
 // review body. Run by .github/workflows/claude-review.yml.
 //
@@ -11,6 +11,9 @@
 // sets the cost limit of one run. Runs in the root of the checkout.
 
 import { execFileSync } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { query } from '@anthropic-ai/claude-agent-sdk'
 
 const MODEL = 'claude-sonnet-5-5'
@@ -103,14 +106,25 @@ Every finding needs \`file\`, the path from the repository root, and \`line\`, a
 Set \`complete\` to false if you could not read the whole diff. Give the verdict "approve" only when you read the whole diff and found no blocking problems. Otherwise give "comment". Put a short summary in \`body\`, in GitHub Markdown, and do not repeat the findings there.`
 
 // GitHub returns no diff for a pull request with more than 300 files, so the
-// model can also diff the checkout against the base branch. The rule allows any
-// arguments after this prefix, so the prefix itself turns off the external diff
-// and textconv programs that a git config could name.
-const gitDiff = `git diff --no-ext-diff --no-textconv origin/${baseRef}...${headSha}`
+// script writes the diff of the checkout against the base branch to files the
+// model can read. The model gets no `git` command: its arguments could write
+// files or run programs.
+const diffFile = join(tmpdir(), `pr-${prNumber}.diff`)
+const statFile = join(tmpdir(), `pr-${prNumber}.stat`)
+
+function gitDiff(...args) {
+  return execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', ...args, `origin/${baseRef}...${headSha}`], {
+    encoding: 'utf8',
+    maxBuffer: MAX_BUFFER,
+  })
+}
+
+writeFileSync(statFile, gitDiff('--stat=200'))
+writeFileSync(diffFile, gitDiff())
 
 const prompt = `Review pull request #${prNumber} in ${repo}. It targets \`${baseRef}\`.
 Read the diff with \`gh pr diff ${prNumber}\` and the description with \`gh pr view ${prNumber}\`, and open the changed files for context.
-If \`gh pr diff\` fails because the pull request is too large, use \`${gitDiff}\` instead: start with \`${gitDiff} --stat\`, then read it one path at a time with \`${gitDiff} -- <path>\`.`
+If \`gh pr diff\` fails because the pull request is too large, read the same diff from files: \`${statFile}\` lists the changed files, and \`${diffFile}\` has the whole diff. Read the diff in parts with the offset and limit of the Read tool.`
 
 const schema = {
   type: 'object',
@@ -181,14 +195,7 @@ for await (const message of query({
     model: MODEL,
     systemPrompt,
     tools: ['Read', 'Grep', 'Glob', 'Bash'],
-    allowedTools: [
-      'Read',
-      'Grep',
-      'Glob',
-      `Bash(gh pr diff ${prNumber}:*)`,
-      `Bash(gh pr view ${prNumber}:*)`,
-      `Bash(${gitDiff}:*)`,
-    ],
+    allowedTools: ['Read', 'Grep', 'Glob', `Bash(gh pr diff ${prNumber}:*)`, `Bash(gh pr view ${prNumber}:*)`],
     // Anything not allowed above is refused instead of waiting for a prompt.
     permissionMode: 'dontAsk',
     maxTurns: 30,
