@@ -1,13 +1,6 @@
----
-description: Tabler Project Rules
-globs:
-alwaysApply: true
----
-
-
 # Tabler — project rules
 
-Shared instructions for all AI agents (Claude Code, Cursor, etc.). Canonical agent configuration lives in `.agents/` (`rules/` + `skills/` + `agents/`); `.claude/{skills,agents}` and `.cursor/{rules,skills,agents}` are symlinks into it.
+Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This file is the single source of the project rules: agents that follow the `AGENTS.md` convention read it directly, and Claude Code loads it through `CLAUDE.md`, which only imports it. The rest of the agent configuration lives in `.agents/` (`rules/` + `skills/` + `agents/`); `.claude/{skills,agents}` and `.cursor/{rules,skills,agents}` are symlinks into it.
 
 ## Project structure
 
