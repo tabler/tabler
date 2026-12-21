@@ -81,7 +81,7 @@ $markdown-tokens: defaults(
 
   // Bleed: media steps out of the text column by `--prose-bleed` on each
   // side. The value is 0 by default, because `.prose` often sits in a narrow
-  // box; set it where the column has room around it.
+  // box; `.prose-bleed` turns it on.
   > :is(figure, img, video, iframe, picture),
   > p:has(> img:only-child),
   > p:has(> video:only-child),
@@ -126,9 +126,9 @@ $markdown-tokens: defaults(
   }
 }
 
-// A large card has 3rem of padding or more from `md` up, so the bleed fits.
-.card-lg > .card-body > :is(.prose, .markdown),
-.card-lg > .card-body:is(.prose, .markdown) {
+// Turns the bleed on from `md` up, where a text column usually has room
+// around it.
+.prose-bleed {
   @include media-breakpoint-up(md) {
     --prose-bleed: #{$markdown-bleed-max};
   }
