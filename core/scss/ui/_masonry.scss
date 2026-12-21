@@ -37,13 +37,14 @@ $masonry-tokens: defaults(
   }
 }
 
-// With grid lanes tiles go in markup order, each into the lane that ends highest
+// With grid lanes tiles go in markup order, each into the lane that ends highest.
+// `grid-template-columns` defines the lanes; the multi-column properties above do not apply
+// to a grid lanes container, so they need no reset.
 @supports (display: grid-lanes) {
   .masonry {
     display: grid-lanes;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--masonry-min)), 1fr));
     gap: var(--masonry-gap);
-    columns: auto;
   }
 
   .masonry-item + .masonry-item {
