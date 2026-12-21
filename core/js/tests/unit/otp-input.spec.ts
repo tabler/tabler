@@ -684,6 +684,64 @@ describe('OtpInput', () => {
     })
   })
 
+  describe('paste of a text longer than the code', () => {
+    const paste = (text: string): ClipboardEvent => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', text)
+      const event = new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
+      input().dispatchEvent(event)
+      return event
+    }
+
+    it('should take the code from a whole SMS that holds another digit', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      paste('Your code is valid for 5 minutes: 548392')
+
+      expect(input().value).toBe('548392')
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(spy.mock.calls[0][0].value).toBe('548392')
+    })
+
+    it('should take an alphanumeric code from a sentence', () => {
+      otp().setAttribute('data-bs-type', 'alphanumeric')
+      new OtpInput(otp())
+
+      paste('Your code is AB12CD.')
+
+      expect(input().value).toBe('AB12CD')
+    })
+
+    it('should not fill the field when the text holds no run of the code length', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+      const onInput = vi.fn()
+      const complete = vi.fn()
+      otp().addEventListener('input.bs.otpInput', onInput)
+      otp().addEventListener('complete.bs.otpInput', complete)
+
+      expect(paste('Code 123-456, valid for 5 minutes').defaultPrevented).toBe(true)
+      expect(paste('12345678').defaultPrevented).toBe(true)
+
+      expect(input().value).toBe('12')
+      expect(onInput).not.toHaveBeenCalled()
+      expect(complete).not.toHaveBeenCalled()
+    })
+
+    it('should not fill the field when two runs have the code length', () => {
+      new OtpInput(otp())
+      const complete = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', complete)
+
+      paste('Order 771203, code 548392')
+
+      expect(input().value).toBe('')
+      expect(complete).not.toHaveBeenCalled()
+    })
+  })
+
   describe('dispose without an inner input', () => {
     it('should remove the instance and not throw', () => {
       fixtureEl.innerHTML = '<div class="otp"></div>'
