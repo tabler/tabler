@@ -136,6 +136,22 @@ Use ordered lists for steps and unordered lists for related points.
 </Prose>
 </Example>
 
+## Bleed
+
+Media can step out of the text column, so an image is wider than the paragraphs around it. The `--tblr-prose-bleed` variable sets how far it goes on each side. It applies to `figure`, `img`, `video`, `iframe` and `picture` elements that are direct children of `.prose`, and to a paragraph that holds only an image.
+
+The default is `0`, because `.prose` often sits in a narrow box. Inside a large card (`.card-lg`) the bleed is `2rem` from the `md` breakpoint up, and it is always `0` in print. Set the variable yourself when the column has free space around it:
+
+```css
+@media (min-width: 768px) {
+  .article .prose {
+    --tblr-prose-bleed: 2rem;
+  }
+}
+```
+
+Keep the value smaller than the space next to the column, or the page gets a horizontal scrollbar. To change the default for every `.prose`, set the `$markdown-bleed` Sass variable.
+
 ## Accessibility
 
 - `prose` styles content you don't control, so the headings inside it have to keep a sensible order. Don't jump from `h2` to `h4`.

@@ -4,6 +4,7 @@ $markdown-font-size: var(--font-size-h3) !default;
 $markdown-line-height: var(--line-height-lg) !default;
 
 $markdown-tokens: () !default;
+// stylelint-disable custom-property-no-missing-var-function
 $markdown-tokens: defaults(
   (
     --markdown-heading-margin-top: $markdown-heading-margin-top,
@@ -11,9 +12,11 @@ $markdown-tokens: defaults(
     --markdown-blockquote-padding-y: $markdown-blockquote-padding-y,
     --markdown-blockquote-padding-x: $markdown-blockquote-padding-x,
     --markdown-pre-max-height: $markdown-pre-max-height,
+    --prose-bleed: $markdown-bleed,
   ),
   $markdown-tokens
 );
+// stylelint-enable custom-property-no-missing-var-function
 
 // Prose (formerly markdown)
 .prose,
@@ -76,6 +79,43 @@ $markdown-tokens: defaults(
     border: var(--border-width) var(--border-style) var(--border-color);
   }
 
+  // Bleed: media steps out of the text column by `--prose-bleed` on each
+  // side. The value is 0 by default, because `.prose` often sits in a narrow
+  // box; set it where the column has room around it.
+  > :is(figure, img, video, iframe, picture),
+  > p:has(> img:only-child),
+  > p:has(> video:only-child),
+  > p:has(> picture:only-child),
+  > p:has(> a:only-child > img:only-child) {
+    margin-inline: calc(var(--prose-bleed) * -1);
+  }
+
+  > picture,
+  > p > a:only-child:has(> img:only-child) {
+    display: block;
+  }
+
+  // `min-width` stretches the media to the bled width only when the bleed is
+  // not 0: with 0 the second value wins and the media keeps its own size.
+  > :is(img, video, iframe) {
+    min-width: min(calc(100% + var(--prose-bleed) * 2), calc(var(--prose-bleed) * 9999));
+    max-width: calc(100% + var(--prose-bleed) * 2);
+  }
+
+  > :is(figure, p, picture) :is(img, video) {
+    min-width: min(100%, calc(var(--prose-bleed) * 9999));
+    max-width: 100%;
+  }
+
+  > :is(img, video),
+  > :is(figure, p, picture) :is(img, video) {
+    height: auto;
+  }
+
+  @include media-print() {
+    --prose-bleed: 0rem;
+  }
+
   pre {
     max-height: var(--markdown-pre-max-height);
     font-size: $markdown-pre-font-size;
@@ -83,5 +123,17 @@ $markdown-tokens: defaults(
 
   > .code-block:not(:last-child) {
     margin-bottom: 1rem;
+  }
+}
+
+// A large card has 3rem of padding or more from `md` up, so the bleed fits.
+.card-lg > .card-body > :is(.prose, .markdown),
+.card-lg > .card-body:is(.prose, .markdown) {
+  @include media-breakpoint-up(md) {
+    --prose-bleed: #{$markdown-bleed-max};
+  }
+
+  @include media-print() {
+    --prose-bleed: 0rem;
   }
 }
