@@ -28,6 +28,33 @@ export interface DesignSystem {
   roles: Map<string, string[]>
   /** path inside the component folder, without `.astro` → metadata */
   components: Map<string, ComponentMeta>
+  /** path → the element a component renders, for those with an `as` prop */
+  tags?: Map<string, ComponentTag>
+}
+
+export interface ComponentTag {
+  /** the element rendered without `as` */
+  default: string
+  /** the elements `as` accepts; `any` for an `HTMLTag` */
+  accepts: string[] | 'any'
+}
+
+/** What the `as` prop of a component accepts, read from its source; undefined without one, or when `as` sets an element inside it */
+export function componentTag(source: string): ComponentTag | undefined {
+  const [, frontmatter = '', ...rest] = source.split(/^---$/m)
+  const prop = /\bas\?:\s*([^\n]+)/.exec(frontmatter)
+  const fallback = /\bas:\s*(\w+)\s*=\s*'([a-z][a-z0-9]*)'/.exec(frontmatter)
+  const root = /<([A-Za-z][\w.]*)/.exec(rest.join('---').replace(/<!--[\s\S]*?-->/g, ''))
+  if (!prop || !fallback?.[2] || root?.[1] !== fallback[1]) return undefined
+  const literals = [...(prop[1] ?? '').matchAll(/'([a-z][a-z0-9]*)'/g)].map((match) => match[1] ?? '')
+  return { default: fallback[2], accepts: literals.length > 0 ? literals : 'any' }
+}
+
+/** The fix for `<name class="…">` written in place of a component */
+export function rawElementFix(name: string, component: string, tag: ComponentTag | undefined): string {
+  if (!tag || name === tag.default) return `Use <${component}>`
+  if (tag.accepts === 'any' || tag.accepts.includes(name)) return `Use <${component} as="${name}">`
+  return `Use <${component}> inside or around the <${name}>, because ${component} has no as="${name}"`
 }
 
 export interface Finding {
@@ -95,14 +122,19 @@ export async function loadDesignSystem(root: string): Promise<DesignSystem> {
   const design = parseDesign(readFileSync(join(root, 'DESIGN.md'), 'utf8'))
   const folder = join(root, design.componentFolder)
   const components = new Map<string, ComponentMeta>()
+  const tags = new Map<string, ComponentTag>()
   for (const file of globSync('**/*.meta.ts', { cwd: folder }).sort()) {
     const exported = Object.values((await import(pathToFileURL(join(folder, file)).href)) as Record<string, unknown>)
     const meta = exported.find((item): item is ComponentMeta => typeof item === 'object' && item !== null && 'component' in item && 'whenNotToUse' in item)
     if (!meta) throw new Error(`${design.componentFolder}/${file} exports no component metadata.`)
-    components.set(toPosix(file).replace(/\.meta\.ts$/, ''), meta)
+    const path = toPosix(file).replace(/\.meta\.ts$/, '')
+    components.set(path, meta)
+    const source = join(folder, `${path}.astro`)
+    const tag = existsSync(source) ? componentTag(readFileSync(source, 'utf8')) : undefined
+    if (tag) tags.set(path, tag)
   }
   if (components.size === 0) throw new Error(`No *.meta.ts file in ${design.componentFolder}.`)
-  return { ...design, components }
+  return { ...design, components, tags }
 }
 
 // ── Colors ──────────────────────────────────────────────────────────────────
@@ -384,7 +416,7 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
     if (/^[a-z]/.test(name)) {
       for (const item of classes) {
         const owner = owners.get(item)
-        if (owner) report(offset, 'raw-element', `${name}.${item}`, `<${name} class="${item}"> writes ${owner.meta.component} by hand. Use <${owner.meta.component}> from ${system.componentFolder}/${owner.path}.astro, for example ${owner.meta.example}`)
+        if (owner) report(offset, 'raw-element', `${name}.${item}`, `<${name} class="${item}"> writes ${owner.meta.component} by hand. ${rawElementFix(name, owner.meta.component, system.tags?.get(owner.path))} from ${system.componentFolder}/${owner.path}.astro, for example ${owner.meta.example}`)
       }
     }
     if (!meta) continue

@@ -7,7 +7,7 @@ import { navMeta } from '../../shared/ui/Nav.meta.ts'
 import { navLinkMeta } from '../../shared/ui/NavLink.meta.ts'
 import { tableMeta } from '../../shared/ui/Table.meta.ts'
 import type { ComponentMeta } from '../../shared/lib/component-meta.ts'
-import { checkedPath, checkSource, type DesignSystem, type Finding, listFiles, newFindings, parseDesign, rolesFor, shrinkBaseline, toBaseline } from '../design-rules.mts'
+import { checkedPath, checkSource, componentTag, type DesignSystem, type Finding, listFiles, newFindings, parseDesign, rolesFor, shrinkBaseline, toBaseline } from '../design-rules.mts'
 
 const system: DesignSystem = {
   componentFolder: 'shared/ui',
@@ -82,6 +82,29 @@ describe('hand-written components', () => {
     expect(page('<button class={`btn-${size}`}>A</button>')).toEqual([])
     expect(page("<button class={`my-${a ? 'btn' : 'x'}`}>A</button>")).toEqual([])
     expect(page("<button class={a === 'btn' ? 'x' : 'y'}>A</button>")).toEqual([])
+  })
+})
+
+describe('the element a component renders', () => {
+  const card = { component: 'Card', whenNotToUse: [], replaces: ['.card'], example: '<Card />' }
+  const withTag = (tag: ReturnType<typeof componentTag>) => ({ ...system, components: new Map<string, ComponentMeta>([['Card', card]]), tags: new Map(tag ? [['Card', tag]] : []) })
+  const message = (markup: string, tag: ReturnType<typeof componentTag>) => checkSource('preview/pages/a.astro', `---\n---\n\n${markup}\n`, withTag(tag))[0]?.message ?? ''
+
+  it('reads the `as` prop when it sets the outer element', () => {
+    expect(componentTag('---\ntype P = { as?: HTMLTag }\nconst { as: Element = \'div\' } = Astro.props\n---\n\n<!-- BEGIN -->\n<Element class="card"><slot /></Element>\n')).toEqual({ default: 'div', accepts: 'any' })
+    expect(componentTag("---\ninterface Props { as?: 'div' | 'form' | undefined }\nconst { as: Element = 'div' } = Astro.props\n---\n\n<Element class=\"offcanvas\" />\n")).toEqual({ default: 'div', accepts: ['div', 'form'] })
+  })
+
+  it('ignores an `as` that sets an element inside the component, and a component without one', () => {
+    expect(componentTag('---\ntype P = { as?: HTMLTag }\nconst { as: TitleTag = \'h2\' } = Astro.props\n---\n\n<div class="card-header"><TitleTag /></div>\n')).toBeUndefined()
+    expect(componentTag('---\nconst { title } = Astro.props\n---\n\n<div class="card" />\n')).toBeUndefined()
+  })
+
+  it('suggests `as` when the hand-written element is another tag', () => {
+    expect(message('<form class="card"></form>', { default: 'div', accepts: 'any' })).toContain('Use <Card as="form">')
+    expect(message('<div class="card"></div>', { default: 'div', accepts: 'any' })).toContain('Use <Card> from')
+    expect(message('<section class="card"></section>', { default: 'div', accepts: ['div', 'form'] })).toContain('Use <Card> inside or around the <section>, because Card has no as="section"')
+    expect(message('<form class="card"></form>', undefined)).toContain('Use <Card> from')
   })
 })
 
