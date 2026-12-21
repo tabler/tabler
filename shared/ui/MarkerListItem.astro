@@ -6,9 +6,11 @@ interface Props {
   marker?: ListMarker | undefined
   color?: string | undefined
   class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
 }
 
-const { marker, color, class: className } = Astro.props
+const { marker, color, class: className, slot: _slot, ...rest } = Astro.props
 ---
 
-<li class:list={[marker && `list-marker-${marker}`, color && `list-marker-${color}`, className]}><slot /></li>
+<li class:list={[marker && `list-marker-${marker}`, color && `list-marker-${color}`, className]} {...rest}><slot /></li>
