@@ -459,6 +459,36 @@ describe('NavOverflow', () => {
       expect(fixtureEl.querySelector('#products-menu')).toHaveClass('show')
     })
 
+    it('should open the nested dropdown with Enter and Space', () => {
+      for (const key of ['Enter', ' ']) {
+        fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+
+        new NavOverflow(wrapper())
+
+        const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .dropstart > .dropdown-toggle')!
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        toggle.dispatchEvent(event)
+
+        // Space must not scroll the page
+        expect(event.defaultPrevented).toBe(true)
+        expect(fixtureEl.querySelector('#products-menu')).toHaveClass('show')
+        expect(toggle.getAttribute('aria-expanded')).toEqual('true')
+      }
+    })
+
+    it('should leave other keys on the nested dropdown toggle alone', () => {
+      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+
+      new NavOverflow(wrapper())
+
+      const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .dropstart > .dropdown-toggle')!
+      const event = new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true })
+      toggle.dispatchEvent(event)
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(fixtureEl.querySelector('#products-menu')).not.toHaveClass('show')
+    })
+
     it('should move the menu back to its nav item on restore', () => {
       fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
 

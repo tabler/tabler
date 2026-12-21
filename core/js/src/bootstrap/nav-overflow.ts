@@ -46,6 +46,7 @@ const EVENT_UPDATE = `update${EVENT_KEY}`
 const EVENT_OVERFLOW = `overflow${EVENT_KEY}`
 const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
+const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_TAB_SHOWN = 'shown.bs.tab'
 
 const CLASS_NAME_OVERFLOW = 'nav-overflow'
@@ -554,6 +555,14 @@ class NavOverflow extends BaseComponent {
         if (!clonedLink.hasAttribute('tabindex')) {
           clonedLink.setAttribute('tabindex', '0')
         }
+
+        // A link without `href` is not activated by the keyboard, so act like a button
+        EventHandler.on(clonedLink, EVENT_KEYDOWN, (event: KeyboardEvent) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            clonedLink.click()
+          }
+        })
       }
     }
 
