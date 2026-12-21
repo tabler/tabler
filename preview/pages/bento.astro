@@ -1,0 +1,168 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import AvatarList from '@ui/AvatarList.astro'
+import Bento from '@ui/Bento.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Icon from '@ui/Icon.astro'
+import Progress from '@ui/Progress.astro'
+import Subheader from '@ui/Subheader.astro'
+import Trending from '@ui/Trending.astro'
+import { staticPath } from '@shared/lib/assets'
+
+const team = ['avatars/000m.jpg', 'avatars/002m.jpg', 'avatars/003f.jpg', 'avatars/004m.jpg']
+
+const box = 'd-flex align-items-center justify-content-center border rounded bg-surface-secondary font-monospace p-2'
+
+// One box per size class, in an order that leaves no hole on four columns
+const sizes = [
+  { class: 'bento-large', label: '.bento-large' },
+  { class: 'bento-tall', label: '.bento-tall' },
+  { class: undefined, label: 'no class' },
+  { class: undefined, label: 'no class' },
+  { class: 'bento-wide', label: '.bento-wide' },
+  { class: undefined, label: 'no class' },
+  { class: undefined, label: 'no class' },
+  { class: 'bento-full', label: '.bento-full' },
+]
+
+// The second wide tile does not fit next to the first row, so it leaves a hole behind
+const ordered = [{ wide: true }, { wide: false }, { wide: true }, { wide: false }, { wide: false }]
+
+const columns = [
+  { class: 'col-md-4', title: 'Narrow column' },
+  { class: 'col-md-8', title: 'Wide column' },
+]
+---
+
+<DefaultLayout title="Bento" description="A bento is a grid of tiles in a few named sizes. It sets its own columns from its own width.">
+  <DocsLink slot="page-header-actions" path="/ui/layout/bento" />
+
+  <div class="space-y-5">
+    <Bento>
+      <Card class="bento-large">
+        <CardBody class="d-flex flex-column">
+          <CardTitle>Plan the week together</CardTitle>
+          <CardSubtitle>One board for tasks, notes and files, shared with the whole team.</CardSubtitle>
+          <div class="flex-fill position-relative">
+            <img src={staticPath('photos/group-of-people-brainstorming-and-taking-notes.jpg')} class="position-absolute top-0 start-0 w-100 h-100 object-cover rounded" alt="People taking notes at a table" />
+          </div>
+        </CardBody>
+      </Card>
+      <Card class="bento-tall">
+        <CardBody class="d-flex flex-column">
+          <span class="avatar bg-azure-lt mb-3"><Icon name="users" /></span>
+          <CardTitle>Built for teams</CardTitle>
+          <CardSubtitle>Invite people, give them a role and see who works on what.</CardSubtitle>
+          <div class="d-flex align-items-center gap-2 mt-auto">
+            <AvatarList stacked>
+              {team.map((photo) => (
+                <Avatar src={`static/${photo}`} />
+              ))}
+            </AvatarList>
+            <span class="text-secondary">and 12 more</span>
+          </div>
+        </CardBody>
+      </Card>
+      <Card>
+        <CardBody>
+          <Subheader>Tasks done</Subheader>
+          <div class="h1 mb-1">1,284</div>
+          <Trending value={12} unit="%" />
+        </CardBody>
+      </Card>
+      <Card>
+        <CardBody class="d-flex flex-column">
+          <span class="avatar bg-yellow-lt"><Icon name="bolt" /></span>
+          <CardTitle class="mt-auto mb-0">Fast by default</CardTitle>
+        </CardBody>
+      </Card>
+      <Card class="bento-wide">
+        <CardBody class="d-flex flex-column">
+          <CardTitle>Storage</CardTitle>
+          <CardSubtitle>7.2 GB of 10 GB used by files and attachments.</CardSubtitle>
+          <div class="mt-auto">
+            <div class="d-flex justify-content-between mb-2">
+              <span>Used space</span>
+              <span class="text-secondary">72%</span>
+            </div>
+            <Progress value={72} aria-label="72% of the storage is used" />
+          </div>
+        </CardBody>
+      </Card>
+      <Card class="bento-wide bg-primary text-primary-fg">
+        <CardBody class="d-flex flex-column align-items-start">
+          <CardTitle>Start a free trial</CardTitle>
+          <p>Try every feature for 14 days. You do not need a credit card.</p>
+          <Button text="Create an account" iconEnd="arrow-right" class="mt-auto" />
+        </CardBody>
+      </Card>
+    </Bento>
+
+    <div class="row row-cards">
+      <div class="col-12">
+        <Card>
+          <CardBody>
+            <CardTitle>Tiles</CardTitle>
+            <CardSubtitle>A tile takes one cell. Add <code>.bento-wide</code>, <code>.bento-tall</code>, <code>.bento-large</code> or <code>.bento-full</code> to make it bigger.</CardSubtitle>
+            <Bento rowHeight="4rem">
+              {sizes.map((size) => <div class:list={[size.class, box]}>{size.label}</div>)}
+            </Bento>
+          </CardBody>
+        </Card>
+      </div>
+
+      <div class="col-12">
+        <Card>
+          <CardBody>
+            <CardTitle>Order</CardTitle>
+            <CardSubtitle>Tiles keep the order of the markup. A wide tile that does not fit in the row leaves a hole.</CardSubtitle>
+            <Bento rowHeight="4rem">
+              {ordered.map((tile, index) => <div class:list={[tile.wide && 'bento-wide', box]}>{index + 1}</div>)}
+            </Bento>
+          </CardBody>
+        </Card>
+      </div>
+
+      <div class="col-12">
+        <Card>
+          <CardBody>
+            <CardTitle>Dense order</CardTitle>
+            <CardSubtitle>Add <code>.bento-dense</code> and later tiles move up into the holes.</CardSubtitle>
+            <Bento dense rowHeight="4rem">
+              {ordered.map((tile, index) => <div class:list={[tile.wide && 'bento-wide', box]}>{index + 1}</div>)}
+            </Bento>
+          </CardBody>
+        </Card>
+      </div>
+
+      <div class="col-12">
+        <Card>
+          <CardBody>
+            <CardTitle>Columns follow the container</CardTitle>
+            <CardSubtitle>The same bento in two columns of a row. Each one counts its columns from its own width, not from the width of the screen.</CardSubtitle>
+            <div class="row g-3">
+              {columns.map((column) => <div class={column.class}>
+                <Subheader class="mb-2">{column.title}</Subheader>
+                <Bento rowHeight="4rem">
+                  <div class:list={['bento-wide', box]}>.bento-wide</div>
+                  <div class={box}>1</div>
+                  <div class={box}>2</div>
+                  <div class={box}>3</div>
+                  <div class={box}>4</div>
+                  <div class={box}>5</div>
+                  <div class={box}>6</div>
+                </Bento>
+              </div>)}
+            </div>
+          </CardBody>
+        </Card>
+      </div>
+    </div>
+  </div>
+</DefaultLayout>

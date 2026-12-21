@@ -16,6 +16,7 @@ const maps = {
   'avatar': '.avatar',
   'badge': '.badge',
   'banner': '.banner',
+  'bento': '.bento',
   'breadcrumb': '.breadcrumb',
   'btn': '.btn',
   'btn-close': '.btn-close',

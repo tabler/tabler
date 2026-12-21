@@ -1,0 +1,182 @@
+---
+title: Bento
+icon: layout-dashboard
+summary: A bento is a grid of tiles in a few named sizes. It sets its own number of columns from its own width.
+description: Build a bento layout with the bento class. Size the tiles with named classes and let the grid pick four, two or one column from its own width.
+added-in: '1.9.0'
+related: [/ui/layout/bento-grid, /ui/components/card]
+source: core/scss/ui/_bento.scss
+css-vars: bento
+classnames:
+  component:
+    - class: bento
+      desc: Grid of tiles with four, two or one column, set by its own width
+  modifier:
+    - class: bento-dense
+      desc: Lets later tiles move up into the holes that wide tiles leave
+  size:
+    - class: bento-wide
+      desc: Tile that spans two columns
+    - class: bento-tall
+      desc: Tile that spans two rows
+    - class: bento-large
+      desc: Tile that spans two columns and two rows
+    - class: bento-full
+      desc: Tile that spans the whole row at every width
+---
+import Example from '@components/Example.astro';
+import Bento from '@ui/Bento.astro';
+
+## Overview
+
+A bento shows tiles of different sizes in one block. Some tiles are wide, some are tall, and the edges still line up. Use it for feature sections on landing pages and for dashboard overviews.
+
+The bento sets its own columns. It has four columns when it is wide, two when it is narrower and one when it is small. It looks at its own width, not at the width of the screen, so it works the same in a sidebar, in a card and on a full page. You need no breakpoint classes.
+
+Use `.bento` when a few named tile sizes are enough. Use the [bento grid](/ui/layout/bento-grid) when you want exact control over 12 columns with `.g-col-*` and `.g-row-*` classes.
+
+## Usage
+
+Add `.bento` to the wrapper and put the tiles in it as direct children. The bento draws no background and no border, so a tile is a card or any other box. A tile with no size class takes one cell.
+
+<Example background="primary">
+<Bento>
+  <div class="card bento-wide">
+    <div class="card-body">Wide tile</div>
+  </div>
+  <div class="card">
+    <div class="card-body">Tile</div>
+  </div>
+  <div class="card">
+    <div class="card-body">Tile</div>
+  </div>
+</Bento>
+</Example>
+
+### Tile sizes
+
+Add one size class to a tile to make it bigger. The classes are `.bento-wide` for two columns, `.bento-tall` for two rows, `.bento-large` for two columns and two rows, and `.bento-full` for the whole row.
+
+<Example background="primary">
+<Bento rowHeight="4rem">
+  <div class="bento-large bg-primary-lt rounded p-3">.bento-large</div>
+  <div class="bento-tall bg-primary-lt rounded p-3">.bento-tall</div>
+  <div class="bg-primary-lt rounded p-3">No class</div>
+  <div class="bg-primary-lt rounded p-3">No class</div>
+  <div class="bento-wide bg-primary-lt rounded p-3">.bento-wide</div>
+  <div class="bg-primary-lt rounded p-3">No class</div>
+  <div class="bg-primary-lt rounded p-3">No class</div>
+  <div class="bento-full bg-primary-lt rounded p-3">.bento-full</div>
+</Bento>
+</Example>
+
+When the bento has only one column, `.bento-wide`, `.bento-tall` and `.bento-large` tiles take one cell, like every other tile.
+
+### Row height
+
+Each row is at least `10rem` high. Set `--tblr-bento-row-height` on the bento to change it. A tile with more content than fits grows taller, and the rest of its row grows with it.
+
+<Example background="primary">
+<Bento rowHeight="5rem">
+  <div class="card bento-tall">
+    <div class="card-body">Two rows of 5rem</div>
+  </div>
+  <div class="card bento-tall">
+    <div class="card-body">Two rows of 5rem</div>
+  </div>
+  <div class="card">
+    <div class="card-body">One row</div>
+  </div>
+  <div class="card">
+    <div class="card-body">One row</div>
+  </div>
+  <div class="card">
+    <div class="card-body">One row</div>
+  </div>
+  <div class="card">
+    <div class="card-body">One row</div>
+  </div>
+</Bento>
+</Example>
+
+### Gap
+
+The space between tiles is the same as between cards in a row of cards. Set `--tblr-bento-gap` on the bento to change it.
+
+<Example background="primary">
+<Bento rowHeight="5rem" gap="0.5rem">
+  <div class="card bento-wide">
+    <div class="card-body">Wide tile</div>
+  </div>
+  <div class="card">
+    <div class="card-body">Tile</div>
+  </div>
+  <div class="card">
+    <div class="card-body">Tile</div>
+  </div>
+</Bento>
+</Example>
+
+### Order
+
+Tiles keep the order of the markup. A wide tile that does not fit in the row moves to the next one and leaves a hole. In this example, tile 3 leaves a hole after tile 2.
+
+<Example background="primary">
+<Bento rowHeight="4rem">
+  <div class="bento-wide bg-primary-lt rounded p-3">1</div>
+  <div class="bg-primary-lt rounded p-3">2</div>
+  <div class="bento-wide bg-primary-lt rounded p-3">3</div>
+  <div class="bg-primary-lt rounded p-3">4</div>
+  <div class="bg-primary-lt rounded p-3">5</div>
+</Bento>
+</Example>
+
+Add `.bento-dense` to the bento and later tiles move up into the holes. Here, tile 4 moves in front of tile 3. The order on the screen is then different from the order of the markup.
+
+<Example background="primary">
+<Bento dense rowHeight="4rem">
+  <div class="bento-wide bg-primary-lt rounded p-3">1</div>
+  <div class="bg-primary-lt rounded p-3">2</div>
+  <div class="bento-wide bg-primary-lt rounded p-3">3</div>
+  <div class="bg-primary-lt rounded p-3">4</div>
+  <div class="bg-primary-lt rounded p-3">5</div>
+</Bento>
+</Example>
+
+### Columns
+
+The bento has four columns when it is at least `48rem` wide, two columns from `28rem` and one column below that. The width is the width of the bento itself. The same markup gives a different layout in a narrow place and in a wide one.
+
+The examples on this page are narrower than `48rem`, so they show two columns. On a full page, the same markup shows four.
+
+This bento sits in a box that is `24rem` wide, so it has one column.
+
+<Example background="primary" centered>
+<div class="w-100" style="max-width: 24rem">
+  <Bento rowHeight="4rem">
+    <div class="bento-wide bg-primary-lt rounded p-3">.bento-wide</div>
+    <div class="bg-primary-lt rounded p-3">Tile</div>
+    <div class="bg-primary-lt rounded p-3">Tile</div>
+  </Bento>
+</div>
+</Example>
+
+The same bento in a box that is `32rem` wide has two columns.
+
+<Example background="primary" centered>
+<div class="w-100" style="max-width: 32rem">
+  <Bento rowHeight="4rem">
+    <div class="bento-wide bg-primary-lt rounded p-3">.bento-wide</div>
+    <div class="bg-primary-lt rounded p-3">Tile</div>
+    <div class="bg-primary-lt rounded p-3">Tile</div>
+  </Bento>
+</div>
+</Example>
+
+The two widths are the Sass variables `$bento-breakpoint-md` and `$bento-breakpoint-lg`. Change them before you compile the styles.
+
+## Accessibility
+
+- The tiles are read in the order of the markup, not the order on the screen. Put the most important tile first.
+- With `.bento-dense`, the order on the screen can differ from the order of the markup. Keyboard and screen reader users still follow the markup. Don't use it when the order of the tiles carries meaning, for example for steps.
+- The bento adds no role. When the tiles are a list of items, use `<ul class="bento">` with `<li>` tiles.
