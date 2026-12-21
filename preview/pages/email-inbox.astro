@@ -1,4 +1,5 @@
 ---
+import ListGroupItemActions from '@ui/ListGroupItemActions.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import Check from '@ui/form/Check.astro'
@@ -122,9 +123,9 @@ const labelColors: Record<string, string> = { Updates: 'info', Friends: 'warning
                     <Check ariaLabel={`Select "${mail.subject}"`} />
                   </div>
                   <div class="col-auto">
-                    <a href="#" class:list={['list-group-item-actions', mail.starred && 'show']} aria-label={mail.starred ? 'Remove star' : 'Add star'}>
+                    <ListGroupItemActions as="a" href="#" show={mail.starred} aria-label={mail.starred ? 'Remove star' : 'Add star'}>
                       <Icon name="star" color={mail.starred ? 'yellow' : 'secondary'} />
-                    </a>
+                    </ListGroupItemActions>
                   </div>
                   <div class="col-3 col-lg-2 text-truncate">
                     <a href="#" class="text-body">
@@ -143,7 +144,7 @@ const labelColors: Record<string, string> = { Updates: 'info', Friends: 'warning
                     ))}
                   </div>
                   <div class="col-auto d-none d-md-block">
-                    <div class="list-group-item-actions d-flex gap-2">
+                    <ListGroupItemActions class="d-flex gap-2">
                       <a href="#" class="text-secondary" aria-label="Archive">
                         <Icon name="archive" />
                       </a>
@@ -156,7 +157,7 @@ const labelColors: Record<string, string> = { Updates: 'info', Friends: 'warning
                       <a href="#" class="text-secondary" aria-label="Snooze">
                         <Icon name="clock" />
                       </a>
-                    </div>
+                    </ListGroupItemActions>
                   </div>
                   <div class="col-auto text-secondary text-end">{formatShortDate(new Date(mail.date))}</div>
                 </div>
