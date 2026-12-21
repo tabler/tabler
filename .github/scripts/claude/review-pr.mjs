@@ -1,8 +1,8 @@
 // Reviews a pull request with the Claude Agent SDK.
 //
-// The model can read the checkout and run `gh pr diff` and `gh pr view`,
-// nothing else. It answers with a verdict and a list of findings that must
-// match a JSON schema. This script submits them as one review: a finding on a
+// The model can read the checkout and run `gh pr diff`, `gh pr view` and a
+// `git diff` against the base branch, nothing else. It answers with a verdict
+// and a list of findings that must match a JSON schema. This script submits them as one review: a finding on a
 // line that the diff shows becomes a comment on that line, the rest go into the
 // review body. Run by .github/workflows/claude-review.yml.
 //
@@ -36,8 +36,14 @@ if (!(maxBudgetUsd > 0)) {
   throw new Error('MAX_BUDGET_USD must be a positive number')
 }
 
+// The files of a large pull request, with their patches, are far over the 1 MB
+// that execFileSync buffers by default.
+const MAX_BUFFER = 256 * 1024 * 1024
+
 function ghJson(path) {
-  return JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', path], { encoding: 'utf8' })).flat()
+  return JSON.parse(
+    execFileSync('gh', ['api', '--paginate', '--slurp', path], { encoding: 'utf8', maxBuffer: MAX_BUFFER }),
+  ).flat()
 }
 
 function ghSend(method, path, payload) {
@@ -96,8 +102,13 @@ Every finding needs \`file\`, the path from the repository root, and \`line\`, a
 
 Set \`complete\` to false if you could not read the whole diff. Give the verdict "approve" only when you read the whole diff and found no blocking problems. Otherwise give "comment". Put a short summary in \`body\`, in GitHub Markdown, and do not repeat the findings there.`
 
+// GitHub returns no diff for a pull request with more than 300 files, so the
+// model can also diff the checkout against the base branch.
+const gitDiff = `git diff origin/${baseRef}...${headSha}`
+
 const prompt = `Review pull request #${prNumber} in ${repo}. It targets \`${baseRef}\`.
-Read the diff with \`gh pr diff ${prNumber}\` and the description with \`gh pr view ${prNumber}\`, and open the changed files for context.`
+Read the diff with \`gh pr diff ${prNumber}\` and the description with \`gh pr view ${prNumber}\`, and open the changed files for context.
+If \`gh pr diff\` fails because the pull request is too large, use \`${gitDiff}\` instead: start with \`${gitDiff} --stat\`, then read it one path at a time with \`${gitDiff} -- <path>\`.`
 
 const schema = {
   type: 'object',
@@ -168,7 +179,14 @@ for await (const message of query({
     model: MODEL,
     systemPrompt,
     tools: ['Read', 'Grep', 'Glob', 'Bash'],
-    allowedTools: ['Read', 'Grep', 'Glob', `Bash(gh pr diff ${prNumber}:*)`, `Bash(gh pr view ${prNumber}:*)`],
+    allowedTools: [
+      'Read',
+      'Grep',
+      'Glob',
+      `Bash(gh pr diff ${prNumber}:*)`,
+      `Bash(gh pr view ${prNumber}:*)`,
+      `Bash(${gitDiff}:*)`,
+    ],
     // Anything not allowed above is refused instead of waiting for a prompt.
     permissionMode: 'dontAsk',
     maxTurns: 30,
