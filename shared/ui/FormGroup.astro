@@ -72,27 +72,17 @@ const controlAttrs = horizontal ? { class: 'col' } : {}
 <Element class:list={[className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
   {hasLabel && htmlFor && <LabelRow {...labelRowAttrs}
     ><label class:list={[labelBase, required && 'required', labelClass]} for={htmlFor} id={labelId}>
-      <slot name="label">{label}</slot>
-      {required && <span class="visually-hidden"> (required)</span>}
-      {counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}
-    </label
+      <slot name="label">{label}</slot>{required && <span class="visually-hidden"> (required)</span>}{counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}</label
     ><slot name="labelEnd"
   /></LabelRow>}
   {hasLabel && !htmlFor && !wrapLabel && <LabelRow {...labelRowAttrs}
-    ><Label class:list={[labelBase, required && 'required', labelClass]} id={labelId}>
-      <slot name="label">{label}</slot>
-      {description && <span class="form-label-description">{description}</span>}
-    </Label
-    ><slot name="labelEnd"
+    ><Label class:list={[labelBase, required && 'required', labelClass]} id={labelId}><slot name="label">{label}</slot>{description && <span class="form-label-description">{description}</span>}</Label><slot name="labelEnd"
   /></LabelRow>}
   <Control {...controlAttrs}>
     {wrapLabel ? (
       <label class="d-block">
         <span class:list={[labelBase, required && 'required', labelClass]}>
-          <slot name="label">{label}</slot>
-          {required && <span class="visually-hidden"> (required)</span>}
-          {counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}
-        </span>
+          <slot name="label">{label}</slot>{required && <span class="visually-hidden"> (required)</span>}{counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}</span>
         <slot />
       </label>
     ) : (
