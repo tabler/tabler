@@ -1,4 +1,5 @@
 ---
+import MarkerList from '@ui/MarkerList.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Avatar from '@ui/Avatar.astro'
 import ButtonList from '@ui/ButtonList.astro'
@@ -21,9 +22,11 @@ const affected = ['3 environments, including production', '412 build records and
     </div>
   </div>
 
-  <ul class="list-marker list-marker-x list-marker-red bg-surface-secondary border rounded p-3 mb-4">
-    {affected.map((item) => <li>{item}</li>)}
-  </ul>
+  <div class="bg-surface-secondary border rounded p-3 mb-4">
+    <MarkerList marker="x" color="red" class="mb-0">
+      {affected.map((item) => <li>{item}</li>)}
+    </MarkerList>
+  </div>
 
   <form id="delete-repository-form" novalidate>
     <FormGroup for="delete-repository-input" class="">

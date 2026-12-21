@@ -1,4 +1,5 @@
 ---
+import BackgroundImage from '@ui/BackgroundImage.astro'
 import Button from '@ui/Button.astro'
 // Asset base is "../" for the one-level-deep marketing pages.
 import MarketingLayout from '@shared/layouts/MarketingLayout.astro'
@@ -22,7 +23,7 @@ const buildings = realEstate as Building[]
 ---
 
 <MarketingLayout>
-  <header class="img-bg" style="background-image: url(../static/marketing/photo-1564013799919-ab600027ffc6.jpg)">
+  <BackgroundImage as="header" src="../static/marketing/photo-1564013799919-ab600027ffc6.jpg">
     <div class="hero position-relative bg-primary py-12" style="--tblr-bg-opacity: 0.9">
       <div class="container-narrow">
         <h1 class="hero-title text-white">Find your forever home</h1>
@@ -39,7 +40,7 @@ const buildings = realEstate as Building[]
         </div>
       </div>
     </div>
-  </header>
+  </BackgroundImage>
 
   <section class="section section-white">
     <SectionDivider divider="arc" />
@@ -48,7 +49,7 @@ const buildings = realEstate as Building[]
         {buildings.map((building) => <div class="col-md-6 col-lg-4">
           <Card>
             <a href="#" aria-label={building.name}>
-              <div class="img-bg ratio ratio-4x3 card-img-top" style={`background-image: url(../static/marketing/${building.image})`} />
+              <BackgroundImage src={`../static/marketing/${building.image}`} ratio="4x3" edge="top" />
             </a>
 
             <CardBody>
