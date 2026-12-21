@@ -2,6 +2,8 @@
 // Side card of an invoice detail page: what happened to the invoice, newest
 // first, as list-group rows with a relative time in the meta slot.
 import Avatar from '@ui/Avatar.astro'
+import Card from '@ui/Card.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 
@@ -25,20 +27,17 @@ interface Props {
 const { events } = Astro.props
 ---
 
-<div class="card">
-  <div class="card-header">
-    <h2 class="card-title">Activity</h2>
-  </div>
+<Card>
+  <CardHeader title="Activity" />
   <ListGroup flush>
-    {events.map((event) => <ListGroupItem>
+    {events.map((event) => <ListGroupItem description={event.description}>
       <Fragment slot="media">
         <Avatar icon={event.icon} size="sm" />
       </Fragment>
-      <div class="list-group-item-title fw-medium">{event.title}</div>
-      <div class="list-group-item-description">{event.description}</div>
+      <span slot="title" class="fw-medium">{event.title}</span>
       <time slot="meta" datetime={event.datetime} data-bs-toggle="tooltip" title={event.full}>
         {event.relative}
       </time>
     </ListGroupItem>)}
   </ListGroup>
-</div>
+</Card>

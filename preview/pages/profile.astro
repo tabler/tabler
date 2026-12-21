@@ -12,7 +12,13 @@ import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
 import Progress from '@ui/Progress.astro'
+import Subheader from '@ui/Subheader.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
+import Table from '@ui/Table.astro'
 import ProfileHeader from '@shared/components/profile/ProfileHeader.astro'
 import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
@@ -79,7 +85,7 @@ const accounts = [
         {stats.map((stat) => <div class="col-sm-4">
           <Card>
             <CardBody>
-              <div class="subheader">{stat.label}</div>
+              <Subheader>{stat.label}</Subheader>
               <div class="h1 mb-0">{stat.value}</div>
               <div class="text-secondary">{stat.note}</div>
             </CardBody>
@@ -87,100 +93,90 @@ const accounts = [
         </div>)}
         <div class="col-12">
           <Card>
-            <div class="card-header">
-              <ul class="nav nav-tabs card-header-tabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                  <a href="#profile-activity" id="profile-activity-tab" class="nav-link active" data-bs-toggle="tab" role="tab" aria-controls="profile-activity" aria-selected="true">Activity</a>
-                </li>
-                <li class="nav-item" role="presentation">
-                  <a href="#profile-projects" id="profile-projects-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="profile-projects" aria-selected="false" tabindex="-1">
-                    Projects
-                    <span class="badge bg-secondary-lt ms-2">{projects.length}</span>
-                  </a>
-                </li>
-                <li class="nav-item" role="presentation">
-                  <a href="#profile-team" id="profile-team-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="profile-team" aria-selected="false" tabindex="-1">
-                    Team
-                    <span class="badge bg-secondary-lt ms-2">{team.length}</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div class="tab-content">
-              <div class="tab-pane active show" id="profile-activity" role="tabpanel" aria-labelledby="profile-activity-tab">
+            <CardHeader>
+              <Nav variant="tabs" tabs card>
+                <NavItem tab="profile-activity" text="Activity" active />
+                <NavItem tab="profile-projects">
+                  Projects
+                  <Badge text={String(projects.length)} color="secondary" light class="ms-2" />
+                </NavItem>
+                <NavItem tab="profile-team">
+                  Team
+                  <Badge text={String(team.length)} color="secondary" light class="ms-2" />
+                </NavItem>
+              </Nav>
+            </CardHeader>
+            <TabContent>
+              <TabPane id="profile-activity" active>
                 <ListGroup flush>
-                  {activity.map((item) => <ListGroupItem>
+                  {activity.map((item) => <ListGroupItem description={item.detail}>
                     <Avatar slot="media" icon={item.icon} />
-                    <div class="list-group-item-title fw-medium">
+                    <span slot="title" class="fw-medium">
                       {item.action}{' '}
                       <a href="#" class="text-reset">
                         {item.target}
                       </a>
-                    </div>
-                    <div class="list-group-item-description">{item.detail}</div>
+                    </span>
                     <time slot="meta" datetime={item.time} data-bs-toggle="tooltip" title={formatDateTime(item.time)}>
                       {item.ago}
                     </time>
                   </ListGroupItem>)}
                 </ListGroup>
-              </div>
-              <div class="tab-pane" id="profile-projects" role="tabpanel" aria-labelledby="profile-projects-tab">
-                <div class="table-responsive">
-                  <table class="table card-table table-vcenter">
-                    <thead>
-                      <tr>
-                        <th>Project</th>
-                        <th>Role</th>
-                        <th>Members</th>
-                        <th>Due date</th>
-                        <th class="w-25">Progress</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {projects.map((project) => <tr>
-                        <td>
-                          <a href="#" class="text-reset">
-                            {project.name}
-                          </a>
-                        </td>
-                        <td class="text-secondary">{project.role}</td>
-                        <td>
-                          <AvatarList stacked>
-                            {project.members.map((index) => {
-                              const member = requireIndex(people, index)
-                              return <Avatar person={member} size="xs" data-bs-toggle="tooltip" title={member.full_name} />
-                            })}
-                          </AvatarList>
-                        </td>
-                        <td class="text-secondary text-nowrap">{formatDate(project.due)}</td>
-                        <td>
-                          {project.progress === 100 ? (
-                            <Badge color="success" light text="Done" />
-                          ) : (
-                            <div class="row g-2 align-items-center">
-                              <div class="col">
-                                <Progress value={project.progress} size="sm" />
-                              </div>
-                              <div class="col-auto text-secondary">{project.progress}%</div>
+              </TabPane>
+              <TabPane id="profile-projects">
+                <Table label="Projects" card>
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Role</th>
+                      <th>Members</th>
+                      <th>Due date</th>
+                      <th class="w-25">Progress</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projects.map((project) => <tr>
+                      <td>
+                        <a href="#" class="text-reset">
+                          {project.name}
+                        </a>
+                      </td>
+                      <td class="text-secondary">{project.role}</td>
+                      <td>
+                        <AvatarList stacked>
+                          {project.members.map((index) => {
+                            const member = requireIndex(people, index)
+                            return <Avatar person={member} size="xs" data-bs-toggle="tooltip" title={member.full_name} />
+                          })}
+                        </AvatarList>
+                      </td>
+                      <td class="text-secondary text-nowrap">{formatDate(project.due)}</td>
+                      <td>
+                        {project.progress === 100 ? (
+                          <Badge color="success" light text="Done" />
+                        ) : (
+                          <div class="row g-2 align-items-center">
+                            <div class="col">
+                              <Progress value={project.progress} size="sm" />
                             </div>
-                          )}
-                        </td>
-                      </tr>)}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="tab-pane" id="profile-team" role="tabpanel" aria-labelledby="profile-team-tab">
+                            <div class="col-auto text-secondary">{project.progress}%</div>
+                          </div>
+                        )}
+                      </td>
+                    </tr>)}
+                  </tbody>
+                </Table>
+              </TabPane>
+              <TabPane id="profile-team">
                 <ListGroup flush>
-                  {team.map((member) => <ListGroupItem as="a" href="#" action>
+                  {team.map((member) => <ListGroupItem as="a" href="#" action description={member.role}>
                     <Avatar slot="media" person={member.person} />
-                    <div class="list-group-item-title fw-medium">{member.person.full_name}</div>
-                    <div class="list-group-item-description">{member.role}</div>
+                    <span slot="title" class="fw-medium">{member.person.full_name}</span>
                     <span slot="meta"> {member.person.city}, {member.person.country} </span>
                   </ListGroupItem>)}
                 </ListGroup>
-              </div>
-            </div>
+              </TabPane>
+            </TabContent>
           </Card>
         </div>
       </div>
@@ -228,10 +224,9 @@ const accounts = [
           <Card>
             <CardHeader title="Connected accounts" />
             <ListGroup flush>
-              {accounts.map((account) => <ListGroupItem as="a" href="#" action>
+              {accounts.map((account) => <ListGroupItem as="a" href="#" action description={account.handle}>
                 <Avatar slot="media" icon={account.icon} />
-                <div class="list-group-item-title fw-medium">{account.name}</div>
-                <div class="list-group-item-description">{account.handle}</div>
+                <span slot="title" class="fw-medium">{account.name}</span>
               </ListGroupItem>)}
             </ListGroup>
           </Card>

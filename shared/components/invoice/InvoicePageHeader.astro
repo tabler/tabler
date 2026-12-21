@@ -4,8 +4,13 @@
 // slot of DefaultLayout, because the layout title takes plain text only. The
 // actions take a row of their own below `md`.
 import Badge from '@ui/Badge.astro'
+import Breadcrumb from '@ui/Breadcrumb.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import InlineList from '@ui/InlineList.astro'
+import InlineListItem from '@ui/InlineListItem.astro'
 import PageTitle from '@ui/PageTitle.astro'
 
 interface Props {
@@ -17,7 +22,7 @@ interface Props {
   statusColor?: string
   /** facts under the title: client, issued date, due date */
   facts?: string[]
-  /** parent pages shown in the breadcrumb, without the current page */
+  /** parent pages shown in the breadcrumb; the invoice itself is added as the current page */
   breadcrumb?: string[]
 }
 
@@ -27,13 +32,7 @@ const { number, status, statusColor = 'warning', facts = [], breadcrumb = ['Bill
 <div class="page-header d-print-none">
   <div class="container-xl">
     {breadcrumb.length > 0 && <div class="mb-1">
-      <nav aria-label="Breadcrumb">
-        <ol class="breadcrumb breadcrumb-muted">
-          {breadcrumb.map((page) => <li class="breadcrumb-item">
-            <a href="#">{page}</a>
-          </li>)}
-        </ol>
-      </nav>
+      <Breadcrumb pages={[...breadcrumb, number]} muted />
     </div>}
     <div class="row g-2 align-items-center">
       <div class="col">
@@ -41,21 +40,21 @@ const { number, status, statusColor = 'warning', facts = [], breadcrumb = ['Bill
           Invoice {number}
           <Badge text={status} color={statusColor} light class="ms-2" />
         </PageTitle>
-        {facts.length > 0 && <ul class="list-inline list-inline-dots text-secondary mt-1 mb-0">
-          {facts.map((fact) => <li class="list-inline-item">{fact}</li>)}
-        </ul>}
+        {facts.length > 0 && <InlineList dots secondary class="mt-1 mb-0">
+          {facts.map((fact) => <InlineListItem>{fact}</InlineListItem>)}
+        </InlineList>}
       </div>
       <div class="col-12 col-md-auto ms-auto">
         <ButtonList>
           <div class="dropdown">
             <Button icon="dots" iconOnly text="More actions" dropdown aria-expanded="false" />
-            <div class="dropdown-menu dropdown-menu-end">
-              <button type="button" class="dropdown-item">Send reminder</button>
-              <button type="button" class="dropdown-item">Duplicate</button>
-              <button type="button" class="dropdown-item">Download PDF</button>
+            <DropdownMenu align="end">
+              <DropdownItem text="Send reminder" />
+              <DropdownItem text="Duplicate" />
+              <DropdownItem text="Download PDF" />
               <div class="dropdown-divider"></div>
-              <button type="button" class="dropdown-item text-danger">Delete</button>
-            </div>
+              <DropdownItem text="Delete" color="danger" />
+            </DropdownMenu>
           </div>
           <Button text="Print" onclick="window.print()" />
           <Button text="Record payment" color="primary" />

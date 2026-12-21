@@ -6,10 +6,18 @@ import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
-import Icon from '@ui/Icon.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import Check from '@ui/form/Check.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import Pagination from '@ui/Pagination.astro'
 import Subheader from '@ui/Subheader.astro'
+import Table from '@ui/Table.astro'
 import Trending from '@ui/Trending.astro'
 
 type Status = 'Active' | 'Invited' | 'Suspended'
@@ -55,8 +63,8 @@ const users = people.slice(0, 20).map((person, index) => {
 
   <div class="row row-deck row-cards">
     {kpis.map((kpi) => <div class="col-sm-6 col-lg-3">
-      <div class="card">
-        <div class="card-body">
+      <Card>
+        <CardBody>
           <Subheader>{kpi.label}</Subheader>
           <div class="d-flex align-items-baseline">
             <div class="h1 mb-0 me-2">{kpi.value}</div>
@@ -65,31 +73,31 @@ const users = people.slice(0, 20).map((person, index) => {
             </div>
           </div>
           <div class="text-secondary mt-2">{kpi.note}</div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>)}
 
     <div class="col-12">
-      <div class="card" data-bs-toggle="select-all">
-        <div class="card-header selection-toolbar">
+      <Card data-bs-toggle="select-all">
+        <CardBody toolbar>
           <div class="on-unchecked flex-fill flex-wrap">
             <CardTitle>All users</CardTitle>
             <div class="ms-auto">
               <div class="row g-2">
                 <div class="col-12 col-sm">
-                  <input type="search" class="form-control form-control-sm" placeholder="Search" aria-label="Search users" />
+                  <Input type="search" size="sm" placeholder="Search" aria-label="Search users" />
                 </div>
                 <div class="col-auto">
-                  <select class="form-select form-select-sm" aria-label="Role">
+                  <NativeSelect size="sm" aria-label="Role">
                     <option>All roles</option>
                     {roles.map((role) => <option>{role}</option>)}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div class="col-auto">
-                  <select class="form-select form-select-sm" aria-label="Status">
+                  <NativeSelect size="sm" aria-label="Status">
                     <option>All statuses</option>
                     {statuses.map((status) => <option>{status}</option>)}
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
             </div>
@@ -98,61 +106,55 @@ const users = people.slice(0, 20).map((person, index) => {
             <CardTitle>
               <span aria-live="polite"><span data-bs-select-all-count>0</span> selected</span>
             </CardTitle>
-            <div class="btn-list ms-auto">
-              <button type="button" class="btn btn-sm">Change role</button>
-              <button type="button" class="btn btn-sm btn-ghost-danger">Suspend</button>
-            </div>
+            <ButtonList class="ms-auto">
+              <Button text="Change role" size="sm" />
+              <Button text="Suspend" size="sm" variant="ghost" color="danger" />
+            </ButtonList>
           </div>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-selectable card-table table-vcenter">
-            <thead>
-              <tr>
-                <th class="w-1">
-                  <input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all users" data-bs-select-all-check />
-                </th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Last active</th>
-                <th class="w-1"><span class="visually-hidden">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map(({ person, status, role, lastActive }) => <tr>
-                <td>
-                  <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${person.full_name}`} />
-                </td>
-                <td>
-                  <div class="d-flex align-items-center">
-                    <Avatar person={person} size="xs" class="flex-shrink-0 me-2" />
-                    <a href="profile.html" class="text-reset">{person.full_name}</a>
-                  </div>
-                </td>
-                <td class="text-secondary">{person.email}</td>
-                <td class="text-secondary">{role}</td>
-                <td><Badge text={status} color={statusColors[status]} light /></td>
-                <td class="text-secondary text-nowrap">{lastActive ?? '—'}</td>
-                <td>
-                  <div class="dropdown">
-                    <button type="button" class="btn btn-action btn-sm" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label={`Actions for ${person.full_name}`}>
-                      <Icon name="dots-vertical" />
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                      <a class="dropdown-item" href="profile.html">View profile</a>
-                      <button type="button" class="dropdown-item">Change role</button>
-                      {status === 'Invited' && <button type="button" class="dropdown-item">Resend invite</button>}
-                      <div class="dropdown-divider"></div>
-                      <button type="button" class="dropdown-item text-danger">{status === 'Suspended' ? 'Remove user' : 'Suspend user'}</button>
-                    </div>
-                  </div>
-                </td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
-        <div class="card-footer">
+        </CardBody>
+        <Table label="Users" card selectable>
+          <thead>
+            <tr>
+              <th class="w-1"><Check ariaLabel="Select all users" data-bs-select-all-check /></th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Last active</th>
+              <th class="w-1"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map(({ person, status, role, lastActive }) => <tr>
+              <td>
+                <Check ariaLabel={`Select ${person.full_name}`} class="table-selectable-check" />
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <Avatar person={person} size="xs" class="flex-shrink-0 me-2" />
+                  <a href="profile.html" class="text-reset">{person.full_name}</a>
+                </div>
+              </td>
+              <td class="text-secondary">{person.email}</td>
+              <td class="text-secondary">{role}</td>
+              <td><Badge text={status} color={statusColors[status]} light /></td>
+              <td class="text-secondary text-nowrap">{lastActive ?? '—'}</td>
+              <td>
+                <div class="dropdown">
+                  <Button icon="dots-vertical" iconOnly text={`Actions for ${person.full_name}`} size="sm" dropdown action aria-expanded="false" data-bs-popper-config='{"strategy":"fixed"}' />
+                  <DropdownMenu align="end">
+                    <DropdownItem text="View profile" href="profile.html" />
+                    <DropdownItem text="Change role" />
+                    {status === 'Invited' && <DropdownItem text="Resend invite" />}
+                    <div class="dropdown-divider"></div>
+                    <DropdownItem text={status === 'Suspended' ? 'Remove user' : 'Suspend user'} color="danger" />
+                  </DropdownMenu>
+                </div>
+              </td>
+            </tr>)}
+          </tbody>
+        </Table>
+        <CardFooter>
           <div class="row g-2 justify-content-center justify-content-sm-between">
             <div class="col-auto d-flex align-items-center">
               <p class="m-0 text-secondary">Showing 1 to 20 of 413 entries</p>
@@ -161,8 +163,8 @@ const users = people.slice(0, 20).map((person, index) => {
               <Pagination count={21} offset={2} class="m-0" ariaLabel="Users pagination" />
             </div>
           </div>
-        </div>
-      </div>
+        </CardFooter>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

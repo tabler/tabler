@@ -8,7 +8,10 @@ import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Check from '@ui/form/Check.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import { requireIndex } from '@shared/lib/array'
@@ -52,7 +55,7 @@ const sessions = [
 
 <SettingsLayout active="settings">
   <form class="d-flex flex-column flex-fill">
-    <div class="card-body">
+    <CardBody>
       <CardTitle>Profile details</CardTitle>
 
       <div class="row g-3 align-items-center">
@@ -69,13 +72,13 @@ const sessions = [
 
       <div class="row g-3">
         <FormGroup label="Business name" for="business-name" class="col-md">
-          <input type="text" class="form-control" id="business-name" name="business-name" value={person.company} />
+          <Input id="business-name" name="business-name" value={person.company} />
         </FormGroup>
         <FormGroup label="Business ID" for="business-id" class="col-md">
-          <input type="text" class="form-control" id="business-id" name="business-id" value="560afc32" />
+          <Input id="business-id" name="business-id" value="560afc32" />
         </FormGroup>
         <FormGroup label="Location" for="location" class="col-md">
-          <input type="text" class="form-control" id="location" name="location" value={`${person.city}, ${person.country}`} />
+          <Input id="location" name="location" value={`${person.city}, ${person.country}`} />
         </FormGroup>
       </div>
 
@@ -84,43 +87,40 @@ const sessions = [
 
       <div class="row g-2">
         <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-sm-6">
-          <input type="email" class="form-control" id="email" name="email" value={person.email} autocomplete="email" />
+          <Input type="email" id="email" name="email" value={person.email} autocomplete="email" />
         </FormGroup>
         <div class="col-auto"><Button text="Change email" /></div>
       </div>
 
       <CardTitle class="mt-4">Security</CardTitle>
       <CardSubtitle class="mb-0">Keep your account safe with a strong password and a second sign-in step.</CardSubtitle>
-    </div>
+    </CardBody>
 
-    <ListGroup flush class="card-list-group">
-      <ListGroupItem>
-        <div class="list-group-item-title fw-medium">Password</div>
-        <div class="list-group-item-description text-wrap">Last changed Sep 14, 2026</div>
+    <ListGroup flush card>
+      <ListGroupItem description="Last changed Sep 14, 2026" wrap>
+        <span slot="title" class="fw-medium">Password</span>
         <Button slot="actions" text="Change password" size="sm" />
       </ListGroupItem>
-      <ListGroupItem>
-        <div class="list-group-item-title fw-medium">Two-factor authentication</div>
-        <div class="list-group-item-description text-wrap">Ask for a code from an authenticator app when you sign in.</div>
-        <label slot="actions" class="form-check form-switch m-0">
-          <input class="form-check-input" type="checkbox" name="two-factor" aria-label="Two-factor authentication" checked />
-        </label>
+      <ListGroupItem description="Ask for a code from an authenticator app when you sign in." wrap>
+        <span slot="title" class="fw-medium">Two-factor authentication</span>
+        <Check slot="actions" switch name="two-factor" ariaLabel="Two-factor authentication" checked class="m-0" />
       </ListGroupItem>
     </ListGroup>
 
-    <div class="card-body border-top">
-      <CardTitle>Active sessions</CardTitle>
-      <CardSubtitle class="mb-0">Devices that are signed in to your account. Sign out of any you do not recognize.</CardSubtitle>
+    <div class="border-top">
+      <CardBody>
+        <CardTitle>Active sessions</CardTitle>
+        <CardSubtitle class="mb-0">Devices that are signed in to your account. Sign out of any you do not recognize.</CardSubtitle>
+      </CardBody>
     </div>
 
-    <ListGroup flush class="card-list-group">
-      {sessions.map((session) => <ListGroupItem>
+    <ListGroup flush card>
+      {sessions.map((session) => <ListGroupItem description={session.location} wrap titleWrap>
         <Avatar slot="media" icon={session.icon} />
-        <div class="list-group-item-title fw-medium text-wrap">
+        <span slot="title" class="fw-medium">
           {session.device} · {session.browser}
           {session.current && <Badge text="Current session" color="success" light class="ms-2" />}
-        </div>
-        <div class="list-group-item-description text-wrap">{session.location}</div>
+        </span>
         <time slot="meta" datetime={session.datetime} data-bs-toggle="tooltip" title={session.title}>
           {session.lastActive}
         </time>
@@ -128,20 +128,22 @@ const sessions = [
       </ListGroupItem>)}
     </ListGroup>
 
-    <div class="card-body border-top">
-      <CardTitle>Public profile</CardTitle>
-      <CardSubtitle class="mb-3">Making your profile public means that anyone can find you.</CardSubtitle>
-      <Check name="public-profile" title="Make my profile public" checked />
+    <div class="border-top">
+      <CardBody>
+        <CardTitle>Public profile</CardTitle>
+        <CardSubtitle class="mb-3">Making your profile public means that anyone can find you.</CardSubtitle>
+        <Check name="public-profile" title="Make my profile public" checked />
 
-      <CardTitle class="mt-4">Delete account</CardTitle>
-      <CardSubtitle class="mb-3">Your profile, projects and invoices are removed for good. This cannot be undone.</CardSubtitle>
-      <Button text="Delete account" color="danger" variant="ghost" />
+        <CardTitle class="mt-4">Delete account</CardTitle>
+        <CardSubtitle class="mb-3">Your profile, projects and invoices are removed for good. This cannot be undone.</CardSubtitle>
+        <Button text="Delete account" color="danger" variant="ghost" />
+      </CardBody>
     </div>
 
-    <div class="card-footer">
+    <CardFooter>
       <ButtonList class="justify-content-end">
         <Button type="submit" text="Save changes" color="primary" />
       </ButtonList>
-    </div>
+    </CardFooter>
   </form>
 </SettingsLayout>

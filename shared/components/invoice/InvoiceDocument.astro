@@ -2,6 +2,10 @@
 // The printable invoice document: sender and client addresses, line items,
 // totals and payment notes, in a card-lg (the card size for documents).
 import { formatPrice, type OrderTotals } from '@shared/lib/store'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import Subheader from '@ui/Subheader.astro'
+import Table from '@ui/Table.astro'
 
 export interface InvoiceParty {
   name: string
@@ -42,8 +46,8 @@ const parties = [
 ]
 ---
 
-<div class="card card-lg">
-  <div class="card-body">
+<Card size="lg">
+  <CardBody>
     <div class="row g-3 mb-4">
       <div class="col-sm-6">
         <h2 class="h3 mb-1">Invoice {number}</h2>
@@ -58,7 +62,7 @@ const parties = [
 
     <div class="row g-3 mb-4">
       {parties.map(({ label, party }) => <div class="col-sm-6">
-        <div class="subheader mb-2">{label}</div>
+        <Subheader class="mb-2">{label}</Subheader>
         <address class="mb-0">
           <div class="fw-medium">{party.name}</div>
           {party.address.map((line) => <div>{line}</div>)}
@@ -67,49 +71,47 @@ const parties = [
       </div>)}
     </div>
 
-    <div class="table-responsive">
-      <table class="table table-transparent text-tabular mb-0">
-        <thead>
-          <tr>
-            <th>Description</th>
-            <th class="text-end">Qty</th>
-            <th class="text-end">Rate</th>
-            <th class="text-end">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => <tr>
-            <td>
-              <div class="fw-medium">{item.name}</div>
-              {item.description && <div class="text-secondary">{item.description}</div>}
-            </td>
-            <td class="text-end">{item.quantity}</td>
-            <td class="text-end">{formatPrice(item.price)}</td>
-            <td class="text-end">{formatPrice(item.quantity * item.price)}</td>
-          </tr>)}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3" class="text-end">Subtotal</td>
-            <td class="text-end">{formatPrice(totals.subtotal)}</td>
-          </tr>
-          <tr>
-            <td colspan="3" class="text-end">Tax ({taxRate}%)</td>
-            <td class="text-end">{formatPrice(totals.tax)}</td>
-          </tr>
-          <tr>
-            <td colspan="3" class="text-end fw-bold">Total</td>
-            <td class="text-end fw-bold">{formatPrice(totals.total)}</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+    <Table label={`Items of invoice ${number}`} transparent align="top" class="text-tabular mb-0">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th class="text-end">Qty</th>
+          <th class="text-end">Rate</th>
+          <th class="text-end">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((item) => <tr>
+          <td>
+            <div class="fw-medium">{item.name}</div>
+            {item.description && <div class="text-secondary">{item.description}</div>}
+          </td>
+          <td class="text-end">{item.quantity}</td>
+          <td class="text-end">{formatPrice(item.price)}</td>
+          <td class="text-end">{formatPrice(item.quantity * item.price)}</td>
+        </tr>)}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="text-end">Subtotal</td>
+          <td class="text-end">{formatPrice(totals.subtotal)}</td>
+        </tr>
+        <tr>
+          <td colspan="3" class="text-end">Tax ({taxRate}%)</td>
+          <td class="text-end">{formatPrice(totals.tax)}</td>
+        </tr>
+        <tr>
+          <td colspan="3" class="text-end fw-bold">Total</td>
+          <td class="text-end fw-bold">{formatPrice(totals.total)}</td>
+        </tr>
+      </tfoot>
+    </Table>
 
     {notes.length > 0 && <div class="mt-4">
-      <div class="subheader mb-2">Notes</div>
+      <Subheader class="mb-2">Notes</Subheader>
       <div class="text-secondary space-y-2">
         {notes.map((note) => <p class="mb-0">{note}</p>)}
       </div>
     </div>}
-  </div>
-</div>
+  </CardBody>
+</Card>
