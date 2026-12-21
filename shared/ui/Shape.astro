@@ -1,6 +1,7 @@
 ---
 import type { AvatarSize } from './Avatar.astro'
 import Icon from './Icon.astro'
+import type { ExtraColor } from '@shared/lib/tokens'
 
 // An icon on a tinted, rounded square (.shape), for a feature list or an empty state.
 // Set `--tblr-shape-border-radius` in `style` to change the corners.
@@ -10,7 +11,7 @@ interface Props {
   /** shape-{size}, from `$avatar-sizes` */
   size?: AvatarSize | undefined
   /** shape-{color}: the tint and the icon color; primary when left out */
-  color?: string | undefined
+  color?: ExtraColor | undefined
   as?: 'span' | 'div' | undefined
   class?: string | undefined
   /** remaining attributes (style with --tblr-*, aria-*, …) are forwarded to the element */
