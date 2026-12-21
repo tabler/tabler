@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro'
+
+// A full-width link or button along the bottom edge of a Card (.card-btn). Put two in a `d-flex` row to split the edge.
+interface Props {
+  text: string
+  /** makes it a link; a button otherwise */
+  href?: string | undefined
+  /** a secondary icon before the text */
+  icon?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (aria-*, data-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { text, href, icon, class: className, ...rest } = Astro.props
+const Element = href ? 'a' : 'button'
+---
+
+<Element class:list={['card-btn', className]} href={href} type={href ? undefined : 'button'} {...rest}>
+  {icon && <Icon name={icon} color="secondary" class="me-2" />}
+  {text}
+</Element>

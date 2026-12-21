@@ -1,4 +1,9 @@
 ---
+import TableSort from '@ui/TableSort.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Check from '@ui/form/Check.astro'
+import Badge from '@ui/Badge.astro'
 import BadgeList from '@ui/BadgeList.astro'
 import { people } from '@shared/lib/people'
 import Icon from '@ui/Icon.astro'
@@ -11,7 +16,14 @@ import Pagination from '@ui/Pagination.astro'
 import tableProperties from '@data/table-properties.json'
 import CaptureScript from '../CaptureScript.astro'
 import { requireIndex } from '@shared/lib/array'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import Table from '@ui/Table.astro'
 
 interface Props {
   id: string
@@ -44,9 +56,9 @@ const perPageDefault = requireIndex(perPage, 1)
 const sortKeys = headers.map((header) => header['data-sort'])
 ---
 
-<div class="card">
+<Card>
   <div class="card-table">
-    <div class="card-header">
+    <CardHeader>
       <div class="row w-full">
         <div class="col">
           <CardTitle class="mb-0">Employee</CardTitle>
@@ -54,112 +66,106 @@ const sortKeys = headers.map((header) => header['data-sort'])
         </div>
         <div class="col-md-auto col-sm-12">
           <ButtonList class="ms-auto d-flex flex-wrap">
-            <div class="input-group input-group-flat w-auto">
-              <span class="input-group-text">
+            <InputGroup flat class="w-auto">
+              <InputGroupText>
                 <Icon name="search" />
-              </span>
+              </InputGroupText>
 
-              <input id={`${tableId}-search`} type="text" class="form-control" autocomplete="off" aria-label="Search" />
+              <Input id={`${tableId}-search`} autocomplete="off" aria-label="Search" />
 
-              <span class="input-group-text">
+              <InputGroupText>
                 <kbd>ctrl + K</kbd>
-              </span>
-            </div>
+              </InputGroupText>
+            </InputGroup>
 
-            <button type="button" class="btn btn-icon" aria-label="More actions">
-              <Icon name="dots" />
-            </button>
+            <Button icon="dots" iconOnly text="More actions" />
             <div class="dropdown">
-              <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Download</button>
-              <div class="dropdown-menu">
-                <button type="button" class="dropdown-item">Action</button>
-                <button type="button" class="dropdown-item">Another action</button>
-                <button type="button" class="dropdown-item">Third action</button>
-              </div>
+              <Button text="Download" dropdown caret aria-expanded="false" />
+              <DropdownMenu>
+                <DropdownItem text="Action" />
+                <DropdownItem text="Another action" />
+                <DropdownItem text="Third action" />
+              </DropdownMenu>
             </div>
             <Button text="Button" />
           </ButtonList>
         </div>
       </div>
-    </div>
+    </CardHeader>
 
     <div id={tableId}>
-      <div class="table-responsive" tabindex="0">
-        <table class="table table-vcenter table-selectable">
-          <thead>
-            <tr>
-              <th class="w-1"><span class="visually-hidden">Select</span></th>
-              {
-                headers.map((header) => (
-                  <th>
-                    <button type="button" class="table-sort d-flex justify-content-between" data-sort={header['data-sort']}>
-                      {header.name}
-                    </button>
-                  </th>
-                ))
-              }
-            </tr>
-          </thead>
-
-          <tbody class="table-tbody">
+      <Table label="Advanced table" selectable>
+        <thead>
+          <tr>
+            <th class="w-1"><span class="visually-hidden">Select</span></th>
             {
-              rows.map(({ person, status, itemTags, category, date }) => (
-                <tr>
-                  <td>
-                    <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${person.full_name}`} value="true" />
-                  </td>
-                  <td class={requireIndex(headers, 0)['data-sort']}>
-                    <Avatar person={person} size="xs" class="me-2" />
-                    {person.full_name}
-                  </td>
-                  <td class={requireIndex(headers, 1)['data-sort']}>
-                    {person.city}, {person.country}
-                  </td>
-                  <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <span class="badge bg-success-lt">Active</span> : status === 'Inactive' ? <span class="badge bg-danger-lt">Inactive</span> : <span class="badge">Requested</span>}</td>
-                  <td class={requireIndex(headers, 3)['data-sort']}>{date}</td>
-                  <td class={requireIndex(headers, 4)['data-sort']}>
-                    <BadgeList>
-                      {itemTags.map((tag) => (
-                        <span class="badge">{tag}</span>
-                      ))}
-                    </BadgeList>
-                  </td>
-                  <td class={`${requireIndex(headers, 5)['data-sort']} py-0`}>
-                    <span class="on-unchecked">{category}</span>
-                    <div class="on-checked">
-                      <div class="d-flex justify-content-end">
-                        <Button icon="dots" iconOnly text="Actions" />
-                      </div>
-                    </div>
-                  </td>
-                </tr>
+              headers.map((header) => (
+                <th>
+                  <TableSort text={header.name} sort={header['data-sort']} class="d-flex justify-content-between" />
+                </th>
               ))
             }
-          </tbody>
-        </table>
-      </div>
-      <div class="card-footer d-flex align-items-center">
+          </tr>
+        </thead>
+
+        <tbody class="table-tbody">
+          {
+            rows.map(({ person, status, itemTags, category, date }) => (
+              <tr>
+                <td>
+                  <Check ariaLabel={`Select ${person.full_name}`} value="true" class="table-selectable-check" />
+                </td>
+                <td class={requireIndex(headers, 0)['data-sort']}>
+                  <Avatar person={person} size="xs" class="me-2" />
+                  {person.full_name}
+                </td>
+                <td class={requireIndex(headers, 1)['data-sort']}>
+                  {person.city}, {person.country}
+                </td>
+                <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <Badge text="Active" color="success" light /> : status === 'Inactive' ? <Badge text="Inactive" color="danger" light /> : <Badge text="Requested" />}</td>
+                <td class={requireIndex(headers, 3)['data-sort']}>{date}</td>
+                <td class={requireIndex(headers, 4)['data-sort']}>
+                  <BadgeList>
+                    {itemTags.map((tag) => (
+                      <Badge text={tag} />
+                    ))}
+                  </BadgeList>
+                </td>
+                <td class={`${requireIndex(headers, 5)['data-sort']} py-0`}>
+                  <span class="on-unchecked">{category}</span>
+                  <div class="on-checked">
+                    <div class="d-flex justify-content-end">
+                      <Button icon="dots" iconOnly text="Actions" />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </Table>
+      <CardFooter class="d-flex align-items-center">
         <div class="dropdown" data-table-id={tableId}>
-          <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <Button dropdown caret aria-expanded="false">
             <span id={`${tableId}-page-count`} class="me-1">{perPageDefault}</span>
             <span>records</span>
-          </button>
-          <div class="dropdown-menu">
+          </Button>
+          <DropdownMenu>
             {
               perPage.map((record) => (
-                <button type="button" class="dropdown-item" onclick="setPageListItems(this)" data-value={record}>
+                <DropdownItem onclick="setPageListItems(this)" data-value={record}>
                   {record} records
-                </button>
+                </DropdownItem>
               ))
             }
-          </div>
+          </DropdownMenu>
         </div>
 
         <Pagination count={10} activeItem={3} class="m-0 ms-auto" ariaLabel="Table pagination" />
-      </div>
+      </CardFooter>
     </div>
   </div>
-</div>
+</Card>
 
 <CaptureScript>
   <!-- BEGIN ADVANCED TABLE -->

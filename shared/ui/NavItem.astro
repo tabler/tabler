@@ -1,0 +1,29 @@
+---
+// One item of a Nav list: an <li> (.nav-item) with its NavLink. A DropdownMenu in the `menu` slot makes the link open it.
+import type { ComponentProps } from 'astro/types'
+import NavLink from './NavLink.astro'
+
+interface Props {
+  text?: string | undefined
+  href?: string | undefined
+  icon?: string | undefined
+  active?: boolean | undefined
+  disabled?: boolean | undefined
+  /** id of the TabPane this tab opens; `true` for a disabled tab that has no panel */
+  tab?: ComponentProps<typeof NavLink>['tab']
+  /** nav-overflow-keep: the item never moves to the "More" menu */
+  keep?: boolean | undefined
+  /** classes of the <li> */
+  class?: string | undefined
+  /** remaining attributes (title, data-*, aria-*, …) are forwarded to the link */
+  [key: string]: unknown
+}
+
+const { text, tab, keep = false, class: className, slot: _slot, ...rest } = Astro.props
+const hasMenu = Astro.slots.has('menu')
+---
+
+<li class:list={['nav-item', hasMenu && 'dropdown', keep && 'nav-overflow-keep', className]} role={tab ? 'presentation' : undefined}>
+  <NavLink tab={tab} dropdown={hasMenu} {...rest}><slot>{text}</slot></NavLink>
+  <slot name="menu" />
+</li>

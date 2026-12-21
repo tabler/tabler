@@ -1,0 +1,23 @@
+---
+// A list of options drawn by the browser (.form-select). The <option> elements go inside. Use Select for options with
+// avatars, flags or tags. Put it in a FormGroup, which gives it its label.
+import type { FormValidationState } from '@shared/lib/tokens'
+
+interface Props {
+  /** form-select-{size} */
+  size?: 'sm' | 'lg' | undefined
+  /** is-{state}; 'invalid' also sets `aria-invalid` */
+  state?: FormValidationState | undefined
+  multiple?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, name, data-*, aria-*, …) are forwarded to the list */
+  [key: string]: unknown
+}
+
+const { size, state, multiple, class: className, ...rest } = Astro.props
+const attrs: Record<string, unknown> = { 'multiple': multiple ? '' : undefined, 'aria-invalid': state === 'invalid' ? 'true' : undefined, ...rest }
+---
+
+<select class:list={['form-select', size && `form-select-${size}`, state && `is-${state}`, className]} {...attrs}>
+  <slot />
+</select>

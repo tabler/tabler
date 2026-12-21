@@ -1,8 +1,7 @@
 ---
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
-import Icon from '@ui/Icon.astro'
-import Modal from '../modals/Modal.astro'
+import Modal from '@ui/Modal.astro'
 import CaptureModal from '../CaptureModal.astro'
 import ReportModalContent from '../modals/ReportModalContent.astro'
 
@@ -19,13 +18,9 @@ const { dark } = Astro.props
   <span class="d-none d-sm-inline">
     <Button text="New view" color={dark ? 'dark' : undefined} />
   </span>
-  <a href="#" class="btn btn-primary d-none d-sm-inline-block" data-bs-toggle="modal" data-bs-target="#modal-report">
-    <Icon name="plus" />
-    Create new report
-  </a>
-  <a href="#" class="btn btn-primary d-sm-none btn-icon" data-bs-toggle="modal" data-bs-target="#modal-report" aria-label="Create new report">
-    <Icon name="plus" />
-  </a>
+  <Button icon="plus" text="Create new report" color="primary" modalId="report" class="d-none d-sm-inline-flex" />
+  {/* design-rules-allow too-many: the same button on a phone, only one of the two is visible */}
+  <Button icon="plus" iconOnly text="Create new report" color="primary" modalId="report" class="d-sm-none" />
 </ButtonList>
 <!-- END HEADER ACTIONS -->
 

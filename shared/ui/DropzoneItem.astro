@@ -3,6 +3,7 @@
 // Written by hand it shows a state without an upload; goes into the default slot of Dropzone.astro.
 
 import FileIcon from './FileIcon.astro'
+import CloseButton from './CloseButton.astro'
 
 /** core/scss/ui/forms/_form-dropzone.scss `.dropzone-item-{status}` modifier classes */
 type DropzoneItemStatus = 'uploading' | 'success' | 'error'
@@ -36,5 +37,5 @@ const { title, type = /\.([a-z0-9]{1,4})$/i.exec(title)?.[1], description, statu
       <div class="progress-bar" style={`width: ${value}%`} role="progressbar" aria-label={title} aria-valuenow={value} aria-valuemin="0" aria-valuemax="100" />
     </div>}
   </div>
-  <button type="button" class="btn-close dropzone-item-remove" aria-label={removeLabel}></button>
+  <CloseButton label={removeLabel} class="dropzone-item-remove" />
 </div>

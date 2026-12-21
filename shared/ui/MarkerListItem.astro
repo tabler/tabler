@@ -1,0 +1,16 @@
+---
+import type { ListMarker } from './MarkerList.astro'
+
+// An entry of a MarkerList with its own icon or color, such as an "x" in a list of checks.
+interface Props {
+  marker?: ListMarker | undefined
+  color?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { marker, color, class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<li class:list={[marker && `list-marker-${marker}`, color && `list-marker-${color}`, className]} {...rest}><slot /></li>
