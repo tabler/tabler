@@ -2,6 +2,14 @@
 import Button from '@ui/Button.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 
 const reports = [
   { title: 'Simple', description: 'Provide only basic data needed for the report' },
@@ -10,35 +18,20 @@ const reports = [
 const visibilityOptions = ['Private', 'Public', 'Hidden']
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-report-title">New report</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="New report" titleId="modal-report-title" />
 
-<div class="modal-body">
+<ModalBody>
   <FormGroup label="Name" for="report-name">
-    <input type="text" id="report-name" class="form-control" name="example-text-input" placeholder="Your report name" />
+    <Input id="report-name" name="example-text-input" placeholder="Your report name" />
   </FormGroup>
 
-  <fieldset class="border-0 p-0 mb-3">
-    <legend class="form-label">Report type</legend>
-    <div class="form-selectgroup-boxes row">
+  <FormGroup as="fieldset" label="Report type">
+    <SelectGroup variant="grid">
       {reports.map((report, index) => <div class="col-lg-6">
-        <label class="form-selectgroup-item">
-          <input type="radio" name="report-type" value={index + 1} class="form-selectgroup-input" checked={index === 0} />
-          <span class="form-selectgroup-label d-flex align-items-center p-3">
-            <span class="me-3">
-              <span class="form-selectgroup-check" />
-            </span>
-            <span class="form-selectgroup-label-content">
-              <span class="form-selectgroup-title strong mb-1">{report.title}</span>
-              <span class="d-block text-secondary">{report.description}</span>
-            </span>
-          </span>
-        </label>
+        <SelectGroupItem box name="report-type" value={index + 1} checked={index === 0} title={report.title} description={report.description} />
       </div>)}
-    </div>
-  </fieldset>
+    </SelectGroup>
+  </FormGroup>
 
   <div class="row">
     <div class="col-lg-8">
@@ -48,37 +41,37 @@ const visibilityOptions = ['Private', 'Public', 'Hidden']
     </div>
     <div class="col-lg-4">
       <FormGroup label="Visibility" for="report-visibility">
-        <select id="report-visibility" class="form-select">
+        <NativeSelect id="report-visibility">
           {visibilityOptions.map((option, index) => <option value={index + 1} selected={index === 0}>
             {option}
           </option>)}
-        </select>
+        </NativeSelect>
       </FormGroup>
     </div>
   </div>
-</div>
+</ModalBody>
 
-<div class="modal-body">
+<ModalBody>
   <div class="row">
     <div class="col-lg-6">
       <FormGroup label="Client name" for="report-client-name">
-        <input type="text" id="report-client-name" class="form-control" />
+        <Input id="report-client-name" />
       </FormGroup>
     </div>
     <div class="col-lg-6">
       <FormGroup label="Reporting period" for="report-reporting-period">
-        <input type="date" id="report-reporting-period" class="form-control" />
+        <Input type="date" id="report-reporting-period" />
       </FormGroup>
     </div>
     <div class="col-lg-12">
       <FormGroup label="Additional information" for="report-additional-info" class="">
-        <textarea id="report-additional-info" class="form-control" rows="3"></textarea>
+        <Textarea id="report-additional-info" rows="3" />
       </FormGroup>
     </div>
   </div>
-</div>
+</ModalBody>
 
-<div class="modal-footer">
-  <Button text="Cancel" color="link link-secondary" dismiss />
-  <Button text="Create new report" icon="plus" color="primary" dismiss class="ms-auto" />
-</div>
+<ModalFooter>
+  <Button text="Cancel" color="link link-secondary" dismiss class="me-auto" />
+  <Button text="Create new report" icon="plus" color="primary" dismiss />
+</ModalFooter>

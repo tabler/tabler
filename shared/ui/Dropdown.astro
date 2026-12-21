@@ -1,0 +1,20 @@
+---
+import type { HTMLTag } from 'astro/types'
+
+// The wrapper of a dropdown toggle and its menu, for a menu that opens up, to the start or to the end
+// (.dropup, .dropstart, .dropend). A menu that opens down can stay a plain `<div class="dropdown">`.
+interface Props {
+  /** where the menu opens; down when left out (.dropdown) */
+  direction?: 'up' | 'start' | 'end' | undefined
+  as?: HTMLTag | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { direction, as: Element = 'div', class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<Element class:list={[direction ? `drop${direction}` : 'dropdown', className]} {...rest}>
+  <slot />
+</Element>

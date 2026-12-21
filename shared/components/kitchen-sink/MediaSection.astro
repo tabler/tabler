@@ -1,4 +1,5 @@
 ---
+import LabeledImage from '@ui/LabeledImage.astro'
 import Carousel from '@ui/Carousel.astro'
 import CodeBlock from '@ui/CodeBlock.astro'
 import HoverGallery from '@ui/HoverGallery.astro'
@@ -38,10 +39,10 @@ const code = `<div class="card">
   </Cell>
   <Cell title="HoverGallery, ImageLabel" class="col-md-6 col-lg-4">
     <HoverGallery images={backpack} showIndicators aspectRatio="3 / 2" class="rounded mb-3" />
-    <div class="img-labeled">
+    <LabeledImage>
       <img class="rounded" src={backpack[0]!.src} alt={backpack[0]!.alt} width="160" />
       <ImageLabel position="top-end"><Icon name="tag" /> Sale</ImageLabel>
-    </div>
+    </LabeledImage>
   </Cell>
   <Cell title="InlinePlayer" class="col-md-6 col-lg-4">
     <InlinePlayer id="ks-player" type="vimeo" embedId={707012696} />

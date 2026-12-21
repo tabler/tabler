@@ -1,0 +1,12 @@
+---
+// Wraps the TabPane panels of a Nav with `tabs` (.tab-content).
+interface Props {
+  class?: string | undefined
+}
+
+const { class: className } = Astro.props
+---
+
+<div class:list={['tab-content', className]}>
+  <slot />
+</div>

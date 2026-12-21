@@ -1,0 +1,20 @@
+---
+// Items in a row (.list-inline), such as the links of a footer or the facts under a title.
+// Put InlineListItem in it; with `dots` a middle dot separates the items.
+interface Props {
+  /** list-inline-dots — a middle dot between the items, hidden from screen readers */
+  dots?: boolean | undefined
+  /** text-secondary — gray text, for facts under a title */
+  secondary?: boolean | undefined
+  as?: 'ul' | 'ol' | 'div' | undefined
+  class?: string | undefined
+  /** remaining attributes (id, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { dots, secondary, as: Element = 'ul', class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<Element class:list={['list-inline', dots && 'list-inline-dots', secondary && 'text-secondary', className]} {...rest}>
+  <slot />
+</Element>

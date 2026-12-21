@@ -2,21 +2,17 @@
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Tasks from '@shared/components/parts/Tasks.astro'
 import HeaderActionsAddBoard from '@shared/components/layout/HeaderActionsAddBoard.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
 ---
 
 <DefaultLayout title="Tasks" pageHeader="Tabler Inc. Tasks">
   <HeaderActionsAddBoard slot="page-header-actions" />
-  <ul class="nav nav-bordered mb-4">
-    <li class="nav-item">
-      <a class="nav-link active" aria-current="page" href="#">View all</a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" href="#">Marketing</a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" href="#">Development</a>
-    </li>
-  </ul>
+  <Nav variant="bordered" class="mb-4">
+    <NavItem text="View all" active />
+    <NavItem text="Marketing" />
+    <NavItem text="Development" />
+  </Nav>
 
   <Tasks />
 </DefaultLayout>

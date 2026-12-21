@@ -1,0 +1,29 @@
+---
+// An uptime or activity history as a row of colored blocks (.tracking).
+export interface TrackingItem {
+  /** bg-{status}; a block without one is gray, for no data */
+  status?: 'success' | 'warning' | 'danger' | undefined
+  /** what the block means, shown in a tooltip and read by screen readers */
+  label: string
+}
+
+interface Props {
+  /** what the row shows, such as "Uptime, last 30 days": the name of the group for screen readers */
+  label: string
+  /** the blocks, oldest first; leave empty when a script fills them in (it should add the same hidden text) */
+  items?: TrackingItem[] | undefined
+  /** tracking-squares — square, evenly spaced blocks */
+  squares?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { label, items = [], squares, class: className, ...rest } = Astro.props
+---
+
+<div class:list={['tracking', squares && 'tracking-squares', className]} role="group" aria-label={label} {...rest}>
+  {items.map((item) => <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label}>
+    <span class="visually-hidden">{item.label}</span>
+  </div>)}
+</div>

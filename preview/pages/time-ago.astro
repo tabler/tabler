@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -188,7 +189,7 @@ const languages = [
           <CardTitle>Update the date</CardTitle>
           <CardSubtitle>Call <code>update(date)</code> when the record changes. The text keeps itself current every 15 seconds.</CardSubtitle>
           <div class="d-flex align-items-center gap-3">
-            <button type="button" class="btn" id="time-ago-save">Save</button>
+            <Button text="Save" id="time-ago-save" />
             <span class="text-secondary">Last saved <TimeAgo date={at(-2 * HOUR)} id="time-ago-saved" /></span>
           </div>
         </CardBody>

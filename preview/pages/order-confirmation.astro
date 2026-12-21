@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -8,7 +9,6 @@ import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
-import Icon from '@ui/Icon.astro'
 import Payment from '@ui/Payment.astro'
 import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
 import OrderSummary from '@shared/components/cards/OrderSummary.astro'
@@ -26,9 +26,7 @@ const { customer } = order
     <div class="col-12">
       <Card>
         <CardBody class="d-flex flex-column flex-md-row align-items-md-center gap-3">
-          <span class="avatar avatar-lg rounded-circle bg-green-lt">
-            <Icon name="check" />
-          </span>
+          <Avatar icon="check" color="green" size="lg" />
           <div>
             <h2 class="h2 mb-1">Thank you, your order is confirmed</h2>
             <div class="text-secondary">We sent the confirmation of order <span class="text-body fw-medium">#{order.id}</span> to {customer.email}. You will get another email when it ships.</div>
