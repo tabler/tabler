@@ -68,7 +68,6 @@ const KEY_END = 'End'
 // A held button stops repeating on any of these, so a drag off the button or
 // a cancelled touch never leaves the timer running.
 const POINTER_END_EVENTS = ['pointerup', 'pointercancel', 'pointerleave']
-const POINTER_ABORT_EVENTS = new Set(['pointercancel', 'pointerleave'])
 
 const Default: ComponentConfig = {
   min: null,
@@ -132,6 +131,10 @@ class NumberInput extends BaseComponent {
   // Set once a held button has stepped on its own, so the `click` that ends
   // the hold does not add one more step.
   _held = false
+  // Tracks whether a pointer press is still active on a step button so a
+  // synthetic `pointerleave` fired right after touch `pointerup` is not
+  // treated as a drag-away abort.
+  _pointerActive = false
   // The last value the field held, restored after an edit that is not a number
   _lastValue = ''
   _offFormReset: (() => void) | null = null
@@ -374,10 +377,13 @@ class NumberInput extends BaseComponent {
 
     this._stopRepeat()
     this._held = false
+    this._pointerActive = false
 
     if (!this._config.repeat || !action || isDisabled(button) || this._isLocked()) {
       return
     }
+
+    this._pointerActive = true
 
     // Keep the focus on the field being edited; the step itself happens on
     // `click`, which also covers keyboard activation.
@@ -403,7 +409,10 @@ class NumberInput extends BaseComponent {
   _handlePointerEnd(event: Event): void {
     this._stopRepeat()
 
-    if (POINTER_ABORT_EVENTS.has(event.type)) {
+    const wasActive = this._pointerActive
+    this._pointerActive = false
+
+    if (event.type === 'pointercancel' || (event.type === 'pointerleave' && wasActive)) {
       this._held = false
     }
   }

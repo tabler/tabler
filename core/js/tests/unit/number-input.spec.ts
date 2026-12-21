@@ -183,6 +183,25 @@ describe('NumberInput', () => {
       expect(input().value).toBe('5')
     })
 
+    it('should not add an extra step on touch release when pointerleave follows pointerup', () => {
+      vi.useFakeTimers()
+      new NumberInput(numberInput(), { max: 100 })
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+      vi.advanceTimersByTime(400 + 80 * 3)
+      expect(input().value).toBe('5')
+
+      // Touch browsers emit pointerleave right after pointerup before click
+      incrementButton().dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+      incrementButton().dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerType: 'touch' }))
+      incrementButton().click()
+      expect(input().value).toBe('5')
+
+      // Subsequent taps still step normally
+      incrementButton().click()
+      expect(input().value).toBe('6')
+    })
+
     it('should stop a hold at a bound', () => {
       vi.useFakeTimers()
       const instance = new NumberInput(numberInput(), { max: 3 })
