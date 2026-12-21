@@ -15,7 +15,6 @@ const themeColorNames = ['primary', 'secondary', 'success', 'info', 'warning', '
 const themeColors = (Object.entries(site.themeColors) as ColorEntry[]).filter(([name]) => themeColorNames.includes(name))
 const colors = Object.entries(site.colors) as ColorEntry[]
 const grayColors = Object.entries(site.grayColors) as ColorEntry[]
-const socialColors = Object.entries(site.socialColors) as ColorEntry[]
 
 const fillLevels = ['primary', 'secondary', 'tertiary', 'quaternary']
 
@@ -71,11 +70,6 @@ const sections: Section[] = [
     title: 'Fill colors',
     subtitle: 'Translucent fills made from the text color, for hover states, tracks, and subtle backgrounds. Use them with <code>.bg-fill-*</code>.',
     tiles: fillLevels.map((level) => ({ title: `Fill ${level}`, code: `var(--tblr-fill-${level})`, class: `bg-fill-${level}` })),
-  },
-  {
-    title: 'Social colors',
-    subtitle: 'Brand colors for social networks. They are the same in light and dark mode.',
-    tiles: socialColors.map(([name, color]) => ({ title: color.title, code: `var(${color.prop})`, class: `bg-${name}` })),
   },
   {
     title: 'Gradient fade',

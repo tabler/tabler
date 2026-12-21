@@ -15,7 +15,6 @@ type ColorEntry = [string, { title: string; icon?: string }]
 
 const themeColors = Object.entries(site.themeColors) as ColorEntry[]
 const colors = Object.entries(site.colors) as ColorEntry[]
-const socialColors = Object.entries(site.socialColors) as ColorEntry[]
 
 const actions = ['edit', 'copy', 'settings', 'clipboard', 'x']
 const sizes = ['sm', 'md', 'lg', 'xl'] as const
@@ -167,30 +166,6 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
           <ButtonList>
             {colors.map(([name, color]) => <button type="button" class={`btn btn-${name}`}>{color.icon && <Icon name={color.icon} />} {color.title}</button>)}
           </ButtonList>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-12">
-      <Card>
-        <CardBody>
-          <CardTitle>Social colors</CardTitle>
-          <CardSubtitle>Brand colors for linking out to social networks.</CardSubtitle>
-          <ButtonList>
-            {socialColors.map(([name, app]) => <button type="button" class={`btn btn-${name}`}>{app.icon && <Icon name={app.icon} />} {app.title}</button>)}
-          </ButtonList>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-12">
-      <Card>
-        <CardBody>
-          <CardTitle>Icon buttons</CardTitle>
-          <CardSubtitle>Social brand colors without a label, for compact toolbars.</CardSubtitle>
-          <ButtonList
-            >{socialColors.map(([name, app]) => (
-              <Button iconOnly icon={app.icon} text={app.title} color={name} />
-            ))}</ButtonList
-          >
         </CardBody>
       </Card>
     </div>

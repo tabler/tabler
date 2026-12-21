@@ -40,7 +40,7 @@ Markup and states:
 - After a copy, the button itself changes to a check icon and "Copied" for two seconds. No toast.
 - After a save that worked, show a toast ("Settings saved"). An alert above the form is for an error that belongs to no field. No "Saved" text in the footer.
 - A toggle in a toolbar (bold, pin) is a `btn btn-icon` that gets `active` and `aria-pressed="true"` when it is on. Not `btn-primary`.
-- Sign in with an external account is a plain `btn w-100` with the brand icon. Brand-coloured buttons (`btn-github`) are for marketing pages.
+- Sign in with an external account is a plain `btn w-100` with the brand icon.
 
 Menus, counts and small actions:
 

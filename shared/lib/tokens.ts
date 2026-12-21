@@ -13,10 +13,6 @@ export type SemanticColor = (typeof semanticColors)[number]
 export const extraColors = ['blue', 'azure', 'indigo', 'purple', 'pink', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan'] as const
 export type ExtraColor = (typeof extraColors)[number]
 
-/** Keys of `$social-colors` (core/scss/_variables.scss). */
-export const socialColors = ['x', 'facebook', 'twitter', 'linkedin', 'google', 'youtube', 'vimeo', 'dribbble', 'github', 'instagram', 'pinterest', 'vk', 'rss', 'flickr', 'bitbucket', 'tabler'] as const
-export type SocialColor = (typeof socialColors)[number]
-
 /** Keys of `$avatar-sizes` (core/scss/_variables.scss). */
 export const avatarSizes = ['xxs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 export type AvatarSize = (typeof avatarSizes)[number]
