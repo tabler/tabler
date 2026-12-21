@@ -2,18 +2,21 @@
 // Card body (.card-body).
 
 interface Props {
-  /** 'none' for content that reaches the edges, such as a list or a grid; 'lg' for a centered message */
-  padding?: 'none' | 'lg' | undefined
+  /** 'none' for content that reaches the edges, such as a list or a grid; 'lg' for a centered message; 'xl' for a centered profile with more room above and below */
+  padding?: 'none' | 'lg' | 'xl' | undefined
   /** .card-body-scrollable: scrolls inside a card with a fixed height, and can be scrolled with the keyboard; 'shadow' also fades the edges that have more content */
   scrollable?: boolean | 'shadow'
-  /** the bar above a table with the bulk actions and the filters (.selection-toolbar) */
-  toolbar?: boolean
+  /** the bar above a table with the bulk actions and the filters (.selection-toolbar); 'sm' for a compact bar inside a dashboard card */
+  toolbar?: boolean | 'sm'
   class?: string | undefined
 }
 
 const { padding, scrollable, toolbar, class: className } = Astro.props
 ---
 
-<div class:list={['card-body', padding === 'none' && 'p-0', padding === 'lg' && 'p-5', scrollable && 'card-body-scrollable', scrollable === 'shadow' && 'scroll-shadow', toolbar && 'border-bottom py-3 selection-toolbar', className]} tabindex={scrollable ? '0' : undefined}>
+<div
+  class:list={['card-body', padding === 'none' && 'p-0', padding === 'lg' && 'p-5', padding === 'xl' && 'py-6', scrollable && 'card-body-scrollable', scrollable === 'shadow' && 'scroll-shadow', toolbar && 'border-bottom selection-toolbar', toolbar === true && 'py-3', toolbar === 'sm' && 'py-2', className]}
+  tabindex={scrollable ? '0' : undefined}
+>
   <slot />
 </div>
