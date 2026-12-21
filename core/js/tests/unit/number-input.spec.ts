@@ -183,6 +183,39 @@ describe('NumberInput', () => {
       expect(input().value).toBe('5')
     })
 
+    it('should not add a step when a touch hold is released', () => {
+      vi.useFakeTimers()
+      new NumberInput(numberInput(), { max: 100 })
+      const touch = { bubbles: true, pointerType: 'touch' }
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', touch))
+      vi.advanceTimersByTime(400 + 80 * 3)
+      expect(input().value).toBe('5')
+
+      // A touch pointer leaves the button as soon as the finger is lifted
+      incrementButton().dispatchEvent(new PointerEvent('pointerup', touch))
+      incrementButton().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }))
+      incrementButton().click()
+      expect(input().value).toBe('5')
+
+      incrementButton().click()
+      expect(input().value).toBe('6')
+    })
+
+    it('should step on the next click after a touch hold that the browser cancelled', () => {
+      vi.useFakeTimers()
+      new NumberInput(numberInput(), { max: 100 })
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+      vi.advanceTimersByTime(400)
+      expect(input().value).toBe('2')
+      incrementButton().dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }))
+      incrementButton().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }))
+
+      incrementButton().click()
+      expect(input().value).toBe('3')
+    })
+
     it('should stop a hold at a bound', () => {
       vi.useFakeTimers()
       const instance = new NumberInput(numberInput(), { max: 3 })

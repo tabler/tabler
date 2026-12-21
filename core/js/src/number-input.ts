@@ -401,9 +401,12 @@ class NumberInput extends BaseComponent {
   }
 
   _handlePointerEnd(event: Event): void {
+    const pressed = this._holdTimer !== null || this._repeatTimer !== null
     this._stopRepeat()
 
-    if (POINTER_ABORT_EVENTS.has(event.type)) {
+    // Only a press that is still down is aborted: a touch fires `pointerleave`
+    // right after `pointerup`, and the `click` that follows must stay swallowed.
+    if (pressed && POINTER_ABORT_EVENTS.has(event.type)) {
       this._held = false
     }
   }
