@@ -52,6 +52,7 @@ const maps = {
   'list-icon': '.list-icon',
   'list-marker': '.list-marker',
   'markdown': '.markdown',
+  'masonry': '.masonry',
   'mockup-browser': '.mockup-browser',
   'modal': '.modal',
   'modal-backdrop': '.modal-backdrop',
