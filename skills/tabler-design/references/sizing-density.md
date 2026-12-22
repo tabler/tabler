@@ -147,9 +147,10 @@ Radius is part of each component. You should almost never write a radius class.
 
 | Radius | Used by |
 | --- | --- |
-| 4px | small controls, `kbd` |
-| 6px | default controls, badges, dropdowns, tooltips, toasts |
-| 8px | cards, modals, popovers, large controls |
+| 4px | badges, checkboxes, `kbd` |
+| 6px | small controls, dropdown items |
+| 8px | default and large controls, tooltips, toasts |
+| 12px | cards, modals, dropdowns, popovers |
 
 - Inside a rounded surface, a nested element has a smaller radius than the surface, never a larger one.
 - An image at the top or bottom of a card uses `card-img-top` or `card-img-bottom`, which round only the outer corners.

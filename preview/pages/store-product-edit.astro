@@ -1,6 +1,8 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
 import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -9,10 +11,15 @@ import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Dropzone from '@ui/Dropzone.astro'
 import DropzoneItem from '@ui/DropzoneItem.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Select from '@ui/Select.astro'
 import Wysiwyg from '@ui/Wysiwyg.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputGroup from '@ui/InputGroup.astro'
 import { requireIndex } from '@shared/lib/array'
 import { productCategories, products, stockLevel } from '@shared/lib/store'
+import Table from '@ui/Table.astro'
 
 const product = requireIndex(products, 12)
 
@@ -55,21 +62,19 @@ const channels = [
 
   <form class="row row-cards">
     <div class="col-lg-8">
-      <div class="row row-cards">
+      <div class="row row-deck row-cards">
         <div class="col-12">
           <Card>
             <CardHeader>
               <CardTitle>General</CardTitle>
             </CardHeader>
             <CardBody>
-              <div class="mb-3">
-                <label class="form-label" for="product-name">Name</label>
-                <input type="text" class="form-control" id="product-name" value={product.name} />
-              </div>
-              <div>
-                <label class="form-label" for="hugerte-product-description">Description</label>
+              <FormGroup label="Name" for="product-name">
+                <Input id="product-name" value={product.name} />
+              </FormGroup>
+              <FormGroup label="Description" for="hugerte-product-description" class="mb-0">
                 <Wysiwyg id="product-description" content={description} />
-              </div>
+              </FormGroup>
             </CardBody>
           </Card>
         </div>
@@ -90,74 +95,54 @@ const channels = [
         </div>
 
         <div class="col-md-6">
-          <Card class="h-100">
+          <Card>
             <CardHeader>
               <CardTitle>Pricing</CardTitle>
             </CardHeader>
             <CardBody>
               <div class="row g-3">
-                <div class="col-6">
-                  <label class="form-label" for="product-price">Price</label>
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <input type="number" class="form-control" id="product-price" value={product.price.toFixed(2)} min="0" step="0.01" />
-                  </div>
-                </div>
-                <div class="col-6">
-                  <label class="form-label" for="product-old-price">Compare-at price</label>
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <input type="number" class="form-control" id="product-old-price" value={product.old_price?.toFixed(2)} min="0" step="0.01" />
-                  </div>
-                </div>
-                <div class="col-6">
-                  <label class="form-label" for="product-cost">Cost per item</label>
-                  <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <input type="number" class="form-control" id="product-cost" value="21.50" min="0" step="0.01" />
-                  </div>
-                </div>
-                <div class="col-6">
-                  <label class="form-label" for="product-tax">Tax class</label>
-                  <select class="form-select" id="product-tax">
+                <FormGroup label="Price" for="product-price" class="col-6">
+                  <InputGroup prepend="$" type="number" id="product-price" value={product.price.toFixed(2)} min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Compare-at price" for="product-old-price" class="col-6">
+                  <InputGroup prepend="$" type="number" id="product-old-price" value={product.old_price?.toFixed(2)} min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Cost per item" for="product-cost" class="col-6">
+                  <InputGroup prepend="$" type="number" id="product-cost" value="21.50" min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Tax class" for="product-tax" class="col-6">
+                  <NativeSelect id="product-tax">
                     <option selected>Standard, 8%</option>
                     <option>Reduced, 4%</option>
                     <option>Tax exempt</option>
-                  </select>
-                </div>
+                  </NativeSelect>
+                </FormGroup>
               </div>
             </CardBody>
           </Card>
         </div>
 
         <div class="col-md-6">
-          <Card class="h-100">
+          <Card>
             <CardHeader>
               <CardTitle>Inventory</CardTitle>
             </CardHeader>
             <CardBody>
               <div class="row g-3">
-                <div class="col-6">
-                  <label class="form-label" for="product-sku">SKU</label>
-                  <input type="text" class="form-control" id="product-sku" value={product.sku} />
-                </div>
-                <div class="col-6">
-                  <label class="form-label" for="product-barcode">Barcode</label>
-                  <input type="text" class="form-control" id="product-barcode" value="5901234123457" inputmode="numeric" />
-                </div>
-                <div class="col-6">
-                  <label class="form-label" for="product-stock">Stock</label>
-                  <input type="number" class="form-control" id="product-stock" value={product.stock} min="0" />
-                </div>
-                <div class="col-6">
-                  <label class="form-label" for="product-low-stock">Low stock alert</label>
-                  <input type="number" class="form-control" id="product-low-stock" value="5" min="0" />
-                </div>
+                <FormGroup label="SKU" for="product-sku" class="col-6">
+                  <Input id="product-sku" value={product.sku} />
+                </FormGroup>
+                <FormGroup label="Barcode" for="product-barcode" class="col-6">
+                  <Input id="product-barcode" value="5901234123457" inputmode="numeric" />
+                </FormGroup>
+                <FormGroup label="Stock" for="product-stock" class="col-6">
+                  <Input type="number" id="product-stock" value={product.stock} min="0" />
+                </FormGroup>
+                <FormGroup label="Low stock alert" for="product-low-stock" class="col-6">
+                  <Input type="number" id="product-low-stock" value="5" min="0" />
+                </FormGroup>
                 <div class="col-12">
-                  <label class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" name="backorders" />
-                    <span class="form-check-label">Keep selling when out of stock</span>
-                  </label>
+                  <Check title="Keep selling when out of stock" switch name="backorders" class="mb-0" />
                 </div>
               </div>
             </CardBody>
@@ -168,41 +153,39 @@ const channels = [
           <Card>
             <CardHeader>
               <CardTitle>Variants</CardTitle>
-              <div class="card-actions">
+              <CardActions>
                 <Button text="Add variant" icon="plus" size="sm" />
-              </div>
+              </CardActions>
             </CardHeader>
-            <div class="table-responsive" tabindex="0">
-              <table class="table card-table table-vcenter text-nowrap">
-                <thead>
-                  <tr>
-                    <th>Variant</th>
-                    <th>SKU</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th>Availability</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {variants.map((variant) => <tr>
-                    <td>
-                      <div class="d-flex align-items-center gap-2">
-                        <span class={`avatar avatar-xs rounded-circle bg-${variant.color}`} />
-                        <span class="fw-medium"> {variant.colorName}, {variant.size} </span>
-                      </div>
-                    </td>
-                    <td class="text-secondary">{variant.sku}</td>
-                    <td>
-                      <input type="number" class="form-control w-8" value={product.price.toFixed(2)} min="0" step="0.01" aria-label={`Price of ${variant.colorName}, ${variant.size}`} />
-                    </td>
-                    <td>
-                      <input type="number" class="form-control w-8" value={variant.stock} min="0" aria-label={`Stock of ${variant.colorName}, ${variant.size}`} />
-                    </td>
-                    <td>{stockLevel(variant.stock) === 'low-stock' ? <Badge text="Low stock" color="orange" light /> : <Badge text="In stock" color="green" light />}</td>
-                  </tr>)}
-                </tbody>
-              </table>
-            </div>
+            <Table label="Variants" card nowrap>
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th>SKU</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Availability</th>
+                </tr>
+              </thead>
+              <tbody>
+                {variants.map((variant) => <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class={`avatar avatar-xs rounded-circle bg-${variant.color}`} />
+                      <span class="fw-medium"> {variant.colorName}, {variant.size} </span>
+                    </div>
+                  </td>
+                  <td class="text-secondary">{variant.sku}</td>
+                  <td>
+                    <Input type="number" value={product.price.toFixed(2)} min="0" step="0.01" aria-label={`Price of ${variant.colorName}, ${variant.size}`} class="w-8" />
+                  </td>
+                  <td>
+                    <Input type="number" value={variant.stock} min="0" aria-label={`Stock of ${variant.colorName}, ${variant.size}`} class="w-8" />
+                  </td>
+                  <td>{stockLevel(variant.stock) === 'low-stock' ? <Badge text="Low stock" color="orange" light /> : <Badge text="In stock" color="green" light />}</td>
+                </tr>)}
+              </tbody>
+            </Table>
           </Card>
         </div>
       </div>
@@ -216,19 +199,16 @@ const channels = [
               <CardTitle>Status</CardTitle>
             </CardHeader>
             <CardBody>
-              <div class="mb-3">
-                <label class="form-label" for="product-status">Product status</label>
-                <select class="form-select" id="product-status">
+              <FormGroup label="Product status" for="product-status">
+                <NativeSelect id="product-status">
                   {statuses.map((status) => <option selected={status.toLowerCase() === product.status}>{status}</option>)}
-                </select>
-              </div>
-              <fieldset>
-                <legend class="form-label">Sales channels</legend>
-                {channels.map((channel) => <label class="form-check">
-                  <input class="form-check-input" type="checkbox" name={channel.name} checked={channel.checked} />
-                  <span class="form-check-label">{channel.label}</span>
-                </label>)}
-              </fieldset>
+                </NativeSelect>
+              </FormGroup>
+              <FormGroup as="fieldset" label="Sales channels" class="mb-0">
+                {channels.map((channel) => (
+                  <Check title={channel.label} name={channel.name} checked={channel.checked} />
+                ))}
+              </FormGroup>
             </CardBody>
           </Card>
         </div>
@@ -239,18 +219,15 @@ const channels = [
               <CardTitle>Organization</CardTitle>
             </CardHeader>
             <CardBody>
-              <div class="mb-3">
-                <label class="form-label" for="select-product-categories">Categories</label>
+              <FormGroup label="Categories" for="select-product-categories">
                 <Select id="product-categories" multiple options={categoryOptions} placeholder="Choose categories" />
-              </div>
-              <div class="mb-3">
-                <label class="form-label" for="select-product-tags">Tags</label>
+              </FormGroup>
+              <FormGroup label="Tags" for="select-product-tags">
                 <Select id="product-tags" multiple options={tagOptions} placeholder="Add tags" />
-              </div>
-              <div>
-                <label class="form-label" for="product-vendor">Vendor</label>
-                <input type="text" class="form-control" id="product-vendor" value="Tabler Goods" />
-              </div>
+              </FormGroup>
+              <FormGroup label="Vendor" for="product-vendor" class="mb-0">
+                <Input id="product-vendor" value="Tabler Goods" />
+              </FormGroup>
             </CardBody>
           </Card>
         </div>
@@ -262,22 +239,14 @@ const channels = [
             </CardHeader>
             <CardBody>
               <div class="row g-3">
-                <div class="col-6">
-                  <label class="form-label" for="product-weight">Weight</label>
-                  <div class="input-group">
-                    <input type="number" class="form-control" id="product-weight" value="0.08" min="0" step="0.01" />
-                    <span class="input-group-text">kg</span>
-                  </div>
-                </div>
-                <div class="col-6">
-                  <label class="form-label" for="product-origin">Country of origin</label>
-                  <input type="text" class="form-control" id="product-origin" value="Italy" />
-                </div>
+                <FormGroup label="Weight" for="product-weight" class="col-6">
+                  <InputGroup append="kg" type="number" id="product-weight" value="0.08" min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Country of origin" for="product-origin" class="col-6">
+                  <Input id="product-origin" value="Italy" />
+                </FormGroup>
                 <div class="col-12">
-                  <label class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" name="physical" checked />
-                    <span class="form-check-label">This is a physical product</span>
-                  </label>
+                  <Check title="This is a physical product" switch name="physical" checked class="mb-0" />
                 </div>
               </div>
             </CardBody>

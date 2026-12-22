@@ -1,0 +1,19 @@
+---
+// A small text or icon button inside an InputGroupText (.input-group-link), such as "Show" for a password or a copy icon.
+interface Props {
+  /** link-secondary: gray until hovered, for an icon that should not draw the eye */
+  secondary?: boolean | undefined
+  /** makes it a link instead of a button */
+  href?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (aria-label, data-bs-*, …) are forwarded to the button */
+  [key: string]: unknown
+}
+
+const { secondary, href, class: className, ...rest } = Astro.props
+const Element = href ? 'a' : 'button'
+---
+
+<Element type={href ? undefined : 'button'} href={href} class:list={[secondary && 'link-secondary', 'input-group-link', className]} {...rest}>
+  <slot />
+</Element>

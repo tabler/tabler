@@ -1,16 +1,16 @@
 ---
-// The New task modal added in 1.5. Rendered inline (ModalInline + `show`) so a
+// The New task modal added in 1.5. Rendered inline (Modal + `show`) so a
 // static capture shows the open dialog; the datepicker and tom-select back the due
 // date and the assignee/tags selects.
 import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
-import ModalInline from '@shared/components/modals/ModalInline.astro'
 import NewTaskModalContent from '@shared/components/modals/NewTaskModalContent.astro'
+import Modal from '@ui/Modal.astro'
 ---
 
 <ScreenshotLayout title="New task modal" columns={2} pageLibs={['vanilla-calendar-pro', 'tom-select']}>
-  <ModalInline class="position-relative rounded d-block w-auto h-auto z-0" modalId="new-task" size="lg" show>
+  <Modal class="position-relative rounded d-block w-auto h-auto z-0" modalId="new-task" size="lg" show>
     <NewTaskModalContent />
-  </ModalInline>
+  </Modal>
   <!-- An empty form makes a poor screenshot: fill the text fields and the tags
   in once the modal and its plugins are in the DOM. -->
   <script is:inline>

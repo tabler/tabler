@@ -1,0 +1,14 @@
+---
+// The place for the Toasts of a page: the bottom end corner of the window, the newest one at the bottom.
+interface Props {
+  class?: string
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { class: className, ...rest } = Astro.props
+---
+
+<div class:list={['toast-container position-fixed bottom-0 end-0 p-3', className]} {...rest}>
+  <slot />
+</div>

@@ -1,5 +1,6 @@
 ---
-import Icon from '@ui/Icon.astro'
+import Button from '@ui/Button.astro'
+import Input from '@ui/form/Input.astro'
 
 interface Props {
   class?: string
@@ -21,10 +22,10 @@ const sectionClass = ['section', className]
   <div class="container-tight">
     <form class="row" action="./" method="get" novalidate>
       <div class="col">
-        <input class="w-100 form-control" name="email" placeholder="Your Email" type="email" />
+        <Input name="email" placeholder="Your Email" type="email" class="w-100" aria-label="Email address" />
       </div>
       <div class="col-auto">
-        <button type="submit" class="btn btn-primary"><Icon name="mail" /> Subscribe</button>
+        <Button type="submit" text="Subscribe" icon="mail" color="primary" />
       </div>
     </form>
   </div>

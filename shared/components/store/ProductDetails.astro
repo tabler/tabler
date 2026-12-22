@@ -1,20 +1,29 @@
 ---
+import Progress from '@ui/Progress.astro'
 // The product page body, shared by the preview page and its screenshot page.
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import Carousel from '@ui/Carousel.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Payment from '@ui/Payment.astro'
 import StatusDot from '@ui/StatusDot.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
 import ProductCard from '@shared/components/cards/ProductCard.astro'
 import { range, requireIndex } from '@shared/lib/array'
 import { staticPath } from '@shared/lib/assets'
@@ -121,8 +130,7 @@ const tabs = [
       </CardBody>
 
       <CardBody>
-        <fieldset class="mb-3">
-          <legend class="form-label">Color</legend>
+        <FormGroup as="fieldset" label="Color">
           <div class="row g-2">
             {product.colors.map((color, index) => <div class="col-auto">
               <label class="form-colorinput">
@@ -131,27 +139,24 @@ const tabs = [
               </label>
             </div>)}
           </div>
-        </fieldset>
+        </FormGroup>
 
-        <fieldset class="mb-3">
-          <legend class="form-label">Size</legend>
-          <div class="form-selectgroup">
-            {(product.sizes ?? []).map((size, index) => <label class="form-selectgroup-item">
-              <input type="radio" name="size" value={size} class="form-selectgroup-input" checked={index === 1} />
-              <span class="form-selectgroup-label">{size}</span>
-            </label>)}
+        <FormGroup as="fieldset" label="Size">
+          <SelectGroup>
+            {(product.sizes ?? []).map((size, index) => (
+              <SelectGroupItem name="size" value={size} checked={index === 1} title={size} />
+            ))}
+          </SelectGroup>
+        </FormGroup>
+
+        <FormGroup label="Quantity" for="product-quantity">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <NumberInput id="product-quantity" name="quantity" value={1} min={1} max={product.stock} />
+            <Button text="Add to cart" icon="shopping-cart-plus" color="primary" class="flex-fill" />
+            <Button icon="heart" iconOnly text="Add to wishlist" />
           </div>
-        </fieldset>
-
-        <label class="form-label" for="product-quantity">Quantity</label>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <NumberInput id="product-quantity" name="quantity" value={1} min={1} max={product.stock} />
-          <Button text="Add to cart" icon="shopping-cart-plus" color="primary" class="flex-fill" />
-          <button type="button" class="btn btn-icon" aria-label="Add to wishlist">
-            <Icon name="heart" />
-          </button>
-        </div>
-        <div class="d-flex align-items-center gap-2 mt-3">
+        </FormGroup>
+        <div class="d-flex align-items-center gap-2">
           <StatusDot color="green" />
           <span>In stock, ships within 24 hours</span>
         </div>
@@ -172,18 +177,16 @@ const tabs = [
 
   <div class="col-12">
     <Card id="product-reviews">
-      <div class="card-header">
-        <ul class="nav nav-tabs card-header-tabs" role="tablist">
-          {tabs.map((tab, index) => <li class="nav-item" role="presentation">
-            <a href={`#product-tab-${tab.id}`} id={`product-tab-${tab.id}-link`} class:list={['nav-link', index === 0 && 'active']} data-bs-toggle="tab" data-bs-target={`#product-tab-${tab.id}`} role="tab" aria-controls={`product-tab-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'}>
-              {tab.title}
-            </a>
-          </li>)}
-        </ul>
-      </div>
+      <CardHeader>
+        <Nav variant="tabs" tabs card>
+          {tabs.map((tab, index) => (
+            <NavItem tab={`product-tab-${tab.id}`} text={tab.title} active={index === 0} />
+          ))}
+        </Nav>
+      </CardHeader>
       <CardBody>
-        <div class="tab-content">
-          <div class="tab-pane active show" id="product-tab-description" role="tabpanel" aria-labelledby="product-tab-description-link" tabindex="0">
+        <TabContent>
+          <TabPane id="product-tab-description" tabindex="0" active>
             <p>Each bow tie is cut from a single piece of woven silk and finished by hand. The pattern is woven into the fabric, not printed, so it keeps its color after years of wear.</p>
             <p>The band adjusts from 28 to 50 cm and closes with a metal hook. It fits standard and wing collars, and it comes in a gift box.</p>
             <ul class="mb-0">
@@ -191,15 +194,15 @@ const tabs = [
               <li>Woven polka dot pattern</li>
               <li>Gift box included</li>
             </ul>
-          </div>
-          <div class="tab-pane" id="product-tab-specifications" role="tabpanel" aria-labelledby="product-tab-specifications-link" tabindex="0">
+          </TabPane>
+          <TabPane id="product-tab-specifications" tabindex="0">
             <Datagrid as="dl">
               {specifications.map((item) => <DatagridItem title={item.title} list>
                 {item.value}
               </DatagridItem>)}
             </Datagrid>
-          </div>
-          <div class="tab-pane" id="product-tab-reviews" role="tabpanel" aria-labelledby="product-tab-reviews-link" tabindex="0">
+          </TabPane>
+          <TabPane id="product-tab-reviews" tabindex="0">
             <div class="row g-4">
               <div class="col-md-4">
                 <div class="d-flex align-items-baseline gap-2">
@@ -209,9 +212,7 @@ const tabs = [
                 <div class="d-flex flex-column gap-2 mt-3">
                   {ratingBreakdown.map((row) => <div class="d-flex align-items-center gap-2">
                     <span class="text-secondary text-nowrap">{row.stars} stars</span>
-                    <div class="progress progress-sm flex-fill">
-                      <div class="progress-bar bg-yellow" style={`width: ${row.share}%`} role="progressbar" aria-valuenow={row.share} aria-valuemin="0" aria-valuemax="100" aria-label={`${row.stars} stars: ${row.share}%`} />
-                    </div>
+                    <Progress size="sm" value={row.share} color="yellow" label={`${row.stars} stars: ${row.share}%`} class="flex-fill" />
                     <span class="text-secondary text-end text-tabular w-6">{row.share}%</span>
                   </div>)}
                 </div>
@@ -242,15 +243,15 @@ const tabs = [
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </TabPane>
+        </TabContent>
       </CardBody>
     </Card>
   </div>
 </div>
 
 <h2 class="mt-5 mb-3">Related products</h2>
-<div class="row row-cards">
+<div class="row row-deck row-cards">
   {related.map((item) => <div class="col-sm-6 col-lg-3">
     <ProductCard product={item} href="./product.html" />
   </div>)}

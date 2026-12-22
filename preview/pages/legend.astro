@@ -1,4 +1,6 @@
 ---
+import LegendDot from '@ui/LegendDot.astro'
+import Progress from '@ui/Progress.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import Card from '@ui/Card.astro'
@@ -127,7 +129,7 @@ const storage = [
           <CardSubtitle>Use a bare <code>legend-dot</code> when the label lives elsewhere.</CardSubtitle>
           <div class="d-flex align-items-center gap-2">
             {colors.map((color) => (
-              <span class:list={['legend-dot', `legend-${color}`]} />
+              <LegendDot color={color} />
             ))}
           </div>
         </CardBody>
@@ -156,11 +158,13 @@ const storage = [
           <CardSubtitle>A legend row explains the split behind a single number.</CardSubtitle>
           <Subheader>Requests</Subheader>
           <div class="h1 mb-3">341.0k</div>
-          <LegendList class="border-top pt-3">
-            {requests.map((item) => (
-              <Legend color={item.color} text={item.name} value={item.value} />
-            ))}
-          </LegendList>
+          <div class="border-top pt-3">
+            <LegendList>
+              {requests.map((item) => (
+                <Legend color={item.color} text={item.name} value={item.value} />
+              ))}
+            </LegendList>
+          </div>
         </CardBody>
       </Card>
     </div>
@@ -242,15 +246,12 @@ const storage = [
         <CardBody>
           <CardTitle>Loading</CardTitle>
           <CardSubtitle>Use <code>placeholder</code> blocks for the label and the value while the data loads.</CardSubtitle>
-          <div class="legend-list legend-list-divided placeholder-glow" aria-hidden="true">
-            {[1, 2].map(() => <span class="legend legend-lg">
-              <span class="legend-dot" />
+          <LegendList divided class="placeholder-glow" aria-hidden="true">
+            {[1, 2].map(() => <Legend size="lg">
               <span class="placeholder col-9" />
-              <span class="legend-value">
-                <span class="placeholder col-6" />
-              </span>
-            </span>)}
-          </div>
+              <span slot="value" class="placeholder col-6" />
+            </Legend>)}
+          </LegendList>
         </CardBody>
       </Card>
     </div>
@@ -312,13 +313,9 @@ const storage = [
       <Card>
         <CardBody>
           <CardTitle>With a progress bar</CardTitle>
-          <CardSubtitle>Label the segments of a <code>progress-separated</code> bar.</CardSubtitle>
+          <CardSubtitle>Label the segments of a separated progress bar.</CardSubtitle>
           <p class="mb-3">Using <strong>5.7 GB</strong> of 8 GB</p>
-          <div class="progress progress-separated mb-3">
-            {storage.map((item) => (
-              <div class:list={['progress-bar', `bg-${item.color}`]} role="progressbar" style={`width: ${item.width}%`} aria-label={item.name} />
-            ))}
-          </div>
+          <Progress values={storage.map((item) => item.width)} colors={storage.map((item) => item.color)} labels={storage.map((item) => item.name)} separated class="mb-3" />
           <LegendList>
             {storage.map((item) => (
               <Legend color={item.color} text={item.name} value={item.value} />

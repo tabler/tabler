@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro'
+
+// One section of an Accordion: a heading button and a panel that opens under it.
+interface Props {
+  /** the text of the heading button */
+  title: string
+  /** id of the panel; the button gets `{id}-button` */
+  id: string
+  /** id of the Accordion; opening this item closes the others */
+  group: string
+  /** open when the page loads */
+  open?: boolean | undefined
+  /** native details and summary instead of Bootstrap Collapse; works without JavaScript */
+  details?: boolean | undefined
+  /** heading level around the button, to fit the page outline; not used with `details` */
+  headingAs?: 'h2' | 'h3' | 'h4' | undefined
+  /** icon before the title (accordion-button-icon) */
+  icon?: string | undefined
+  /** a plus that turns into a cross when open, instead of a chevron */
+  plus?: boolean | undefined
+  class?: string | undefined
+}
+
+const { title, id, group, open = false, details = false, headingAs: Heading = 'h2', icon, plus = false, class: className } = Astro.props
+
+const toggle = { class: ['accordion-button-toggle', plus && 'accordion-button-toggle-plus'], icon: plus ? 'plus' : 'chevron-down' }
+---
+
+{details ? (
+  <details class:list={['accordion-item', className]} name={group} open={open}>
+    <summary class="accordion-button">
+      {icon && <span class="accordion-button-icon">
+        <Icon name={icon} />
+      </span>}
+      {title}
+      <span class:list={toggle.class}>
+        <Icon name={toggle.icon} />
+      </span>
+    </summary>
+    <div class="accordion-body">
+      <slot />
+    </div>
+  </details>
+) : (
+  <div class:list={['accordion-item', className]}>
+    <Heading class="accordion-header">
+      <button id={`${id}-button`} class:list={['accordion-button', !open && 'collapsed']} type="button" data-bs-toggle="collapse" data-bs-target={`#${id}`} aria-expanded={open ? 'true' : 'false'} aria-controls={id}>
+        {icon && <span class="accordion-button-icon">
+          <Icon name={icon} />
+        </span>}
+        {title}
+        <span class:list={toggle.class}>
+          <Icon name={toggle.icon} />
+        </span>
+      </button>
+    </Heading>
+    <div id={id} class:list={['accordion-collapse collapse', open && 'show']} data-bs-parent={`#${group}`} role="region" aria-labelledby={`${id}-button`}>
+      <div class="accordion-body">
+        <slot />
+      </div>
+    </div>
+  </div>
+)}

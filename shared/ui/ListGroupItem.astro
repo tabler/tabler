@@ -1,8 +1,10 @@
 ---
+import ListGroupItemActions from './ListGroupItemActions.astro'
 import type { HTMLTag } from 'astro/types'
 
 // List group item (.list-group-item). With a title, a description or a named
 // slot it renders the slot layout: media, content, meta and actions in a row.
+// The `title` and `description` slots take rich content, such as bold text or a monospace key.
 
 type PolymorphicProps = { as?: HTMLTag }
 
@@ -13,8 +15,18 @@ interface Props extends PolymorphicProps {
   disabled?: boolean
   /** first line of the content slot (.list-group-item-title) */
   title?: string | undefined
+  /** makes the title a link (a.list-group-item-title) */
+  titleHref?: string | undefined
+  /** stretched-link on the title link: the whole item is clickable */
+  stretched?: boolean | undefined
+  /** text-{color} on the title link: `reset` keeps the text color on hover, `secondary` for an item already read */
+  titleColor?: 'reset' | 'secondary' | undefined
+  /** the title wraps onto more lines and breaks long words, such as a URL */
+  titleWrap?: boolean | undefined
   /** second line of the content slot (.list-group-item-description) */
   description?: string | undefined
+  /** the description wraps onto more lines instead of being cut off */
+  wrap?: boolean | undefined
   /** keeps the actions slot visible in a hoverable list (.show) */
   showActions?: boolean
   class?: string
@@ -22,12 +34,16 @@ interface Props extends PolymorphicProps {
   [key: string]: unknown
 }
 
-const { as: Element = 'div', action, active, disabled, title, description, showActions, class: className, ...rest }: Props = Astro.props
+const { as: Element = 'div', action, active, disabled, title, titleHref, stretched, titleColor, titleWrap, description, wrap, showActions, class: className, ...rest }: Props = Astro.props
 
 const hasMedia = Astro.slots.has('media')
 const hasMeta = Astro.slots.has('meta')
 const hasActions = Astro.slots.has('actions')
-const hasSlots = Boolean(title || description || hasMedia || hasMeta || hasActions)
+const hasTitle = Boolean(title || Astro.slots.has('title'))
+const hasDescription = Boolean(description || Astro.slots.has('description'))
+const hasSlots = Boolean(hasTitle || hasDescription || hasMedia || hasMeta || hasActions)
+const TitleElement = titleHref ? 'a' : 'div'
+const titleClasses = ['list-group-item-title', titleHref && stretched && 'stretched-link', titleHref && titleColor && `text-${titleColor}`, titleWrap && 'text-wrap text-break']
 ---
 
 <Element class:list={['list-group-item', action && 'list-group-item-action', active && 'active', disabled && 'disabled', className]} aria-disabled={disabled ? 'true' : undefined} tabindex={Element === 'a' && disabled ? -1 : undefined} {...rest}>
@@ -37,16 +53,16 @@ const hasSlots = Boolean(title || description || hasMedia || hasMeta || hasActio
         <slot name="media" />
       </div>}
       <div class="list-group-item-content">
-        {title && <div class="list-group-item-title">{title}</div>}
-        {description && <div class="list-group-item-description">{description}</div>}
+        {hasTitle && <TitleElement class:list={titleClasses} href={titleHref}>{title}<slot name="title" /></TitleElement>}
+        {hasDescription && <div class:list={['list-group-item-description', wrap && 'text-wrap']}>{description}<slot name="description" /></div>}
         <slot />
       </div>
       {hasMeta && <div class="list-group-item-meta">
         <slot name="meta" />
       </div>}
-      {hasActions && <div class:list={['list-group-item-actions', showActions && 'show']}>
+      {hasActions && <ListGroupItemActions show={showActions}>
         <slot name="actions" />
-      </div>}
+      </ListGroupItemActions>}
     </>
   ) : (
     <slot />
