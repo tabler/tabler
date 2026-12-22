@@ -309,6 +309,8 @@ class Signature extends BaseComponent {
     this._strokes = []
     this._image = null
     this._current = null
+    this._pointer = null
+    this._widths = []
 
     super.dispose()
   }
