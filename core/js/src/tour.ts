@@ -330,7 +330,7 @@ class Tour extends BaseComponent {
       }
     })
 
-    EventHandler.on(document, EVENT_KEYDOWN, (event: KeyboardEvent) => this._onKeydown(event))
+    EventHandler.on(document, EVENT_KEYDOWN, this._onKeydown)
 
     window.addEventListener('resize', this._update)
     // Captured, so that a scroll inside any container moves the highlight too
@@ -341,7 +341,8 @@ class Tour extends BaseComponent {
     this._focustrap.activate()
   }
 
-  _onKeydown(event: KeyboardEvent): void {
+  // An arrow function, so the same one can be taken off again
+  _onKeydown = (event: KeyboardEvent): void => {
     if (!this._config.keyboard || event.defaultPrevented) {
       return
     }
@@ -549,7 +550,7 @@ class Tour extends BaseComponent {
     cancelAnimationFrame(this._frame)
     window.removeEventListener('resize', this._update)
     document.removeEventListener('scroll', this._update, true)
-    EventHandler.off(document, EVENT_KEYDOWN)
+    EventHandler.off(document, EVENT_KEYDOWN, this._onKeydown)
 
     this._observer?.disconnect()
     this._observer = null

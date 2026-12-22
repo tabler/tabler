@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach } from 'vitest'
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import Tour from '../../src/tour'
+import EventHandler from '../../src/bootstrap/dom/event-handler'
 import { clearFixture, getFixture } from '../helpers/fixture'
 
 const MARKUP = `
@@ -190,6 +191,19 @@ describe('Tour', () => {
       tour.start()
 
       expect(tour.isActive()).toBe(false)
+    })
+
+    it('should leave other keydown listeners in its namespace on the document', () => {
+      const spy = vi.fn()
+      EventHandler.on(document, 'keydown.bs.tour', spy)
+
+      const tour = create()
+      tour.start()
+      tour.end()
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
+      EventHandler.off(document, 'keydown.bs.tour', spy)
+
+      expect(spy).toHaveBeenCalledTimes(1)
     })
 
     it('should end a tour that runs when another one starts', () => {
