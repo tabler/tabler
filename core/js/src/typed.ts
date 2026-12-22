@@ -135,7 +135,7 @@ class Typed extends BaseComponent {
 
     // Users who asked for less motion get the first text, whole and still.
     if (prefersReducedMotion()) {
-      this._length = this._strings[0]!.length
+      this._length = this._strings[0].length
       this._print()
       return
     }
@@ -199,7 +199,7 @@ class Typed extends BaseComponent {
     // An empty element would leave screen readers with nothing, as the typed text is hidden from them.
     if (!this._label.textContent?.trim()) {
       this._labelFilled = true
-      this._label.textContent = this._strings[0]!.join('')
+      this._label.textContent = this._strings[0].join('')
     }
 
     this._output = document.createElement('span')
@@ -213,7 +213,7 @@ class Typed extends BaseComponent {
     this._index = 0
     this._complete = false
     this._deleting = this._prefilled
-    this._length = this._prefilled ? this._strings[0]!.length : 0
+    this._length = this._prefilled ? this._strings[0].length : 0
     this._print()
   }
 
@@ -223,12 +223,12 @@ class Typed extends BaseComponent {
 
   _tick(): void {
     const { typeSpeed, backSpeed, backDelay, loop, smartBackspace } = this._config
-    const chars = this._strings[this._index]!
+    const chars = this._strings[this._index]
     const nextIndex = (this._index + 1) % this._strings.length
 
     if (this._deleting) {
       // The same text again has nothing in common to keep, or it would never be deleted.
-      const keep = smartBackspace && nextIndex !== this._index ? commonPrefix(chars, this._strings[nextIndex]!) : 0
+      const keep = smartBackspace && nextIndex !== this._index ? commonPrefix(chars, this._strings[nextIndex]) : 0
 
       if (this._length > keep) {
         this._length--
@@ -273,7 +273,7 @@ class Typed extends BaseComponent {
 
   _print(): void {
     if (this._output) {
-      this._output.textContent = this._strings[this._index]!.slice(0, this._length).join('')
+      this._output.textContent = this._strings[this._index].slice(0, this._length).join('')
     }
   }
 }
