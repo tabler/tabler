@@ -84,7 +84,8 @@ const SELECTOR_PAGE = Manipulator.dataSelector(`${NAME}-page`)
 const SELECTOR_PAGINATION = Manipulator.dataSelector(`${NAME}-pagination`)
 const SELECTOR_SHOW = Manipulator.dataSelector(`${NAME}-show`)
 const SELECTOR_EMPTY = Manipulator.dataSelector(`${NAME}-empty`)
-const SELECTOR_BODY = `${Manipulator.dataSelector(`${NAME}-body`)}, .table-tbody, tbody`
+// Tried in this order: the marked body, the class Tabler's tables have used, the first `tbody`
+const SELECTORS_BODY = [Manipulator.dataSelector(`${NAME}-body`), '.table-tbody', 'tbody']
 
 const ICON_PREVIOUS = '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg>'
 const ICON_NEXT = '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg>'
@@ -102,7 +103,7 @@ const Default: ComponentConfig = {
 
 const DefaultType: Record<keyof ComponentConfig, string> = {
   perPage: 'number',
-  sort: 'string',
+  sort: '(string|number)',
   order: 'string',
   search: 'string',
   pageWindow: 'number',
@@ -160,13 +161,19 @@ class Datatable extends BaseComponent {
       return
     }
 
-    this._body = SelectorEngine.findOne(SELECTOR_BODY, this._element)
+    for (const selector of SELECTORS_BODY) {
+      this._body = SelectorEngine.findOne(selector, this._element)
+      if (this._body) {
+        break
+      }
+    }
+
     if (!this._body) {
       return
     }
 
     this._perPage = Math.max(0, Math.trunc(this._config.perPage) || 0)
-    this._sort = this._config.sort
+    this._sort = String(this._config.sort)
     this._order = this._config.order === 'desc' ? 'desc' : 'asc'
     this._rows = Array.from(this._body.children, (row, index) => ({ element: row as HTMLElement, index, text: null }))
     this._shown = this._rows.map((row) => row.element)
@@ -459,8 +466,18 @@ class Datatable extends BaseComponent {
     }
 
     for (const element of SelectorEngine.find(SELECTOR_PAGINATION, this._element)) {
+      // The links are built again, so the one that had focus is found again by its target
+      const active = document.activeElement
+      const focused = active && element.contains(active) ? Manipulator.getAttribute(active, `${NAME}-page`) : null
+
       element.hidden = state.pages < 2
       element.replaceChildren(...this._pageItems(state.page, state.pages))
+
+      if (focused !== null) {
+        const links = SelectorEngine.find(SELECTOR_PAGE, element)
+        const link = links.find((item) => Manipulator.getAttribute(item, `${NAME}-page`) === focused && item.getAttribute('aria-disabled') !== 'true')
+        ;(link ?? links.find((item) => item.hasAttribute('aria-current')))?.focus()
+      }
     }
   }
 

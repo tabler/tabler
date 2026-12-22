@@ -106,6 +106,14 @@ describe('Datatable', () => {
       expect(fired).toBe(false)
     })
 
+    it('should prefer the marked body to a tbody before it, and take a number as the sort key', () => {
+      fixtureEl.innerHTML = '<div id="table" data-bs-sort="2024"><button class="table-sort" data-sort="2024">Year</button><table><tbody><tr><td>keep</td></tr></tbody></table><ul data-bs-datatable-body><li><span class="2024">b</span></li><li><span class="2024">a</span></li></ul></div>'
+      const table = new Datatable(el())
+
+      expect(table.getState()).toMatchObject({ total: 2, sort: '2024' })
+      expect(Array.from(fixtureEl.querySelectorAll('li'), (item) => item.textContent)).toEqual(['a', 'b'])
+    })
+
     it('should use a body marked with the class or the attribute', () => {
       fixtureEl.innerHTML = '<div id="table"><button class="table-sort" data-sort="name">Name</button><ul data-bs-datatable-body><li><span class="name">b</span></li><li><span class="name">a</span></li></ul></div>'
       new Datatable(el()).sort('name')
@@ -315,6 +323,19 @@ describe('Datatable', () => {
 
       fixtureEl.querySelector<HTMLElement>('[data-bs-datatable-page="previous"]')!.click()
       expect(names()).toEqual(['Item 1', 'Item 3'])
+    })
+
+    it('should keep focus on the page link that was used', () => {
+      const table = create('data-bs-per-page="2"')
+      const next = (): HTMLElement => fixtureEl.querySelector<HTMLElement>('[data-bs-datatable-page="next"]')!
+      next().focus()
+      next().click()
+      expect(document.activeElement).toBe(next())
+
+      // On the last page "next" is disabled, so focus goes to the current page
+      next().click()
+      expect(table.getState().page).toBe(3)
+      expect(document.activeElement).toBe(fixtureEl.querySelector('[aria-current="page"]'))
     })
 
     it('should hide the page links when there is one page', () => {

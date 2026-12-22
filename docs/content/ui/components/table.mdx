@@ -3,7 +3,7 @@ title: Table
 icon: table
 summary: Tables lay out rows of data, with variants for responsive, sortable, selectable and sticky-header tables.
 description: Present data in responsive tables. Add hover states, striped rows, sorting, and other options.
-related: [/ui/components/datagrid, /ui/components/pagination]
+related: [/ui/components/datagrid, /ui/components/pagination, /ui/plugins/datatable]
 source: core/scss/ui/_tables.scss
 css-vars: table
 classnames:
@@ -376,7 +376,7 @@ To turn the sticky header on from a breakpoint only, use `.sticky-md-top` or ano
 
 Put a `.table-sort` button inside a `th` to get a sortable-looking header. The button shows a neutral arrow, and adding `.asc` or `.desc` marks the current direction.
 
-Sorting itself is up to you. The classes only style the header. Tabler's own demo uses [List.js](https://listjs.com) and passes the field through `data-sort`.
+The classes only style the header. To sort the rows, wrap the table in an element with `data-bs-toggle="datatable"`: the [Datatable plugin](/ui/plugins/datatable) then sorts by the column on a click, sets `.asc` or `.desc` on the button and can add a search field and pagination. Without the plugin the classes still work alone, so you can wire them to your own sorting, for example on the server.
 
 <Example>
 <table class="table">
@@ -620,5 +620,5 @@ A table is read cell by cell, so the structure has to say what each cell means.
 - Use `th` with `scope="col"` or `scope="row"` for headers. Without a scope, a screen reader can't tie a value back to its column.
 - Add a `caption` when the table needs a title. It's announced first and stays tied to the table, unlike a heading above it.
 - In a selectable table, give every checkbox its own `aria-label`. "Select task" is enough, and "Select all rows" for the one in the header.
-- `.table-sort` is a real `button`, so it's reachable by keyboard. Once you wire up sorting, also set `aria-sort` on the `th` to `ascending`, `descending` or `none`.
+- `.table-sort` is a real `button`, so it's reachable by keyboard. The [Datatable plugin](/ui/plugins/datatable) sets `aria-sort` on the `th` of the sorted column. When you write the sorting yourself, set `aria-sort` to `ascending` or `descending` on that `th` too.
 - A stacked `.table-mobile-*` still keeps its header cells in the markup, so the reading order stays correct while the `data-label` text carries the column name visually.

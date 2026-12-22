@@ -1,0 +1,62 @@
+---
+// A table driven by the Datatable plugin, for the video recorder (`pnpm run
+// record datatable-animation`): a column is sorted both ways, a search narrows
+// the rows and the pagination moves to the next page. Driven by
+// steps/datatable-animation.json; the still shows the untouched table.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Icon from '@ui/Icon.astro'
+import Table from '@ui/Table.astro'
+import TableSort from '@ui/TableSort.astro'
+import rollercoasters from '@data/rollercoasters.json'
+
+interface Rollercoaster {
+  name: string
+  city: string
+  type: string
+  ratings: number
+}
+
+const rows = (rollercoasters as Rollercoaster[]).slice(0, 24)
+---
+
+<ScreenshotLayout title="Datatable" columns={2.5}>
+  <Card data-bs-toggle="datatable" data-bs-per-page="6">
+    <CardHeader>
+      <CardTitle>Roller coasters</CardTitle>
+      <div class="ms-auto">
+        <div class="input-icon">
+          <span class="input-icon-addon"><Icon name="search" /></span>
+          <input type="search" id="shot-search" class="form-control" placeholder="Search…" aria-label="Search" autocomplete="off" data-bs-datatable-search />
+        </div>
+      </div>
+    </CardHeader>
+    <Table label="Roller coasters">
+      <thead>
+        <tr>
+          <th><TableSort text="Name" sort="name" id="shot-sort-name" /></th>
+          <th><TableSort text="Park" sort="city" /></th>
+          <th><TableSort text="Type" sort="type" /></th>
+          <th class="text-end"><TableSort text="Ratings" sort="ratings" id="shot-sort-ratings" /></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => <tr>
+          <td>{row.name}</td>
+          <td class="text-secondary">{row.city}</td>
+          <td class="text-secondary">{row.type}</td>
+          <td class="text-end text-tabular">{row.ratings}</td>
+        </tr>)}
+      </tbody>
+    </Table>
+    <CardFooter class="d-flex align-items-center">
+      <p class="m-0 text-secondary">Showing <span data-bs-datatable-show="from">1</span> to <span data-bs-datatable-show="to">6</span> of <span data-bs-datatable-show="matched">{rows.length}</span> entries</p>
+      <nav class="ms-auto" aria-label="Pagination">
+        <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+      </nav>
+    </CardFooter>
+  </Card>
+</ScreenshotLayout>
