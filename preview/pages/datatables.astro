@@ -8,7 +8,6 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import Progress from '@ui/Progress.astro'
-import TablerList from '@shared/components/js/TablerList.astro'
 import rollercoasters from '@data/rollercoasters.json'
 import Table from '@ui/Table.astro'
 
@@ -33,11 +32,9 @@ const rows = (rollercoasters as Rollercoaster[]).map((rc, i) => {
     dateLabel: formatLongDate(date),
   }
 })
-
-const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr: 'data-date', name: 'sort-date' }, { attr: 'data-progress', name: 'sort-progress' }, 'sort-quantity']
 ---
 
-<DefaultLayout title="Datatables" pageLibs={['lists']}>
+<DefaultLayout title="Datatables">
   <Card>
     <CardHeader>
       <div>
@@ -46,7 +43,7 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
       </div>
     </CardHeader>
 
-    <div id={`table-${id}`}>
+    <div id={`table-${id}`} data-bs-toggle="datatable">
       <Table label="Sortable table" align="top">
         <thead>
           <tr>
@@ -65,11 +62,11 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
             <td class="sort-city">{rc.city}</td>
             <td class="sort-type">{rc.type}</td>
             <td class="sort-score text-end text-tabular">{rc.score}</td>
-            <td class="sort-date" data-date={dateSeconds}>
+            <td class="sort-date" data-bs-datatable-value={dateSeconds}>
               {dateLabel}
             </td>
             <td class="sort-quantity text-end text-tabular">{quantity}</td>
-            <td class="sort-progress" data-progress={progress}>
+            <td class="sort-progress" data-bs-datatable-value={progress}>
               <div class="row align-items-center">
                 <div class="col-12 col-lg-auto">{progress}%</div>
                 <div class="col">
@@ -82,6 +79,4 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
       </Table>
     </div>
   </Card>
-
-  <TablerList id={id} valueNames={valueNames} />
 </DefaultLayout>
