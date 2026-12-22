@@ -1,0 +1,159 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Typed from '@ui/Typed.astro'
+
+const roles = ['designers', 'developers', 'product teams']
+const plans = ['Deploy to staging', 'Deploy to production', 'Deploy to every region']
+const steps = ['Connect your repository', 'Pick a template', 'Ship your dashboard']
+---
+
+<DefaultLayout title="Typed" description="Typed writes a text one character at a time, deletes it and writes the next one, like a typewriter.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/typed" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Single text</CardTitle>
+          <CardSubtitle>Add <code>data-bs-toggle="typed"</code> to an element. Its own text is typed once.</CardSubtitle>
+          <p class="mb-0"><Typed text="Dashboards that people like to use." /></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Several texts</CardTitle>
+          <CardSubtitle>Put a JSON array in <code>data-bs-strings</code>. Each text is typed and deleted, and the last one stays.</CardSubtitle>
+          <p class="mb-0">Made for <Typed strings={roles} /></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Loop</CardTitle>
+          <CardSubtitle>With <code>data-bs-loop="true"</code> the first text follows the last one, without an end.</CardSubtitle>
+          <p class="mb-0">Made for <Typed strings={roles} loop /></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Smart backspace</CardTitle>
+          <CardSubtitle>Only the part that differs from the next text is deleted. <code>data-bs-smart-backspace="false"</code> deletes all of it.</CardSubtitle>
+          <dl class="row mb-0">
+            <dt class="col-4 fw-normal text-secondary">Smart</dt>
+            <dd class="col-8 mb-1"><Typed strings={plans} loop /></dd>
+            <dt class="col-4 fw-normal text-secondary">Off</dt>
+            <dd class="col-8 mb-0"><Typed strings={plans} loop smartBackspace={false} /></dd>
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Speed</CardTitle>
+          <CardSubtitle><code>data-bs-type-speed</code> and <code>data-bs-back-speed</code> set the milliseconds per character, <code>data-bs-back-delay</code> the pause before deleting.</CardSubtitle>
+          <dl class="row mb-0">
+            <dt class="col-4 fw-normal text-secondary">Default</dt>
+            <dd class="col-8 mb-1"><Typed strings={roles} loop /></dd>
+            <dt class="col-4 fw-normal text-secondary">Fast</dt>
+            <dd class="col-8 mb-1"><Typed strings={roles} loop typeSpeed={40} backSpeed={20} backDelay={500} /></dd>
+            <dt class="col-4 fw-normal text-secondary">Slow</dt>
+            <dd class="col-8 mb-0"><Typed strings={roles} loop typeSpeed={250} backSpeed={120} backDelay={2000} /></dd>
+          </dl>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Start delay</CardTitle>
+          <CardSubtitle><code>data-bs-start-delay</code> waits before the first character. Here the second line starts two seconds later.</CardSubtitle>
+          <p class="mb-1"><Typed text="This line starts at once." /></p>
+          <p class="mb-0"><Typed text="This line waits two seconds." startDelay={2000} /></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>No caret</CardTitle>
+          <CardSubtitle><code>data-bs-cursor="false"</code> hides the blinking caret after the text.</CardSubtitle>
+          <p class="mb-0">Made for <Typed strings={roles} loop cursor={false} /></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>In a heading</CardTitle>
+          <CardSubtitle>The caret takes the size and the color of the text, so it fits a heading and a color utility.</CardSubtitle>
+          <p class="h1 mb-0">Tabler is made for <Typed class="text-primary" strings={roles} loop /></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Methods and events</CardTitle>
+          <CardSubtitle><code>stop()</code> pauses and <code>start()</code> goes on, or starts again after the end. <code>typed.bs.typed</code> fires after each text, <code>complete.bs.typed</code> after the last one.</CardSubtitle>
+          <p><Typed strings={steps} id="typed-api" /></p>
+          <ButtonList>
+            <Button text="Start" id="typed-api-start" />
+            <Button text="Stop" id="typed-api-stop" />
+          </ButtonList>
+          <p class="text-secondary mt-3 mb-0" id="typed-api-status">No text finished yet</p>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <CaptureScript>
+    <!-- BEGIN TYPED DEMO -->
+    <script is:inline>
+      function initTypedDemo() {
+        const element = document.getElementById('typed-api')
+        const status = document.getElementById('typed-api-status')
+        const start = document.getElementById('typed-api-start')
+        const stop = document.getElementById('typed-api-stop')
+        if (!element || !status || !start || !stop || !window.tabler) return
+
+        window.tabler_typed ??= {}
+        const typed = (window.tabler_typed['typed-api'] = window.tabler.Typed.getOrCreateInstance(element))
+
+        element.addEventListener('typed.bs.typed', (event) => {
+          status.textContent = 'Text ' + (event.index + 1) + ' finished'
+        })
+        element.addEventListener('complete.bs.typed', () => {
+          status.textContent = 'All texts finished'
+        })
+
+        start.addEventListener('click', () => typed.start())
+        stop.addEventListener('click', () => typed.stop())
+      }
+
+      document.readyState !== 'loading' ? initTypedDemo() : document.addEventListener('DOMContentLoaded', initTypedDemo, { once: true })
+    </script>
+    <!-- END TYPED DEMO -->
+  </CaptureScript>
+</DefaultLayout>
