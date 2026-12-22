@@ -66,6 +66,15 @@ const PATTERN_VIMEO = /vimeo\.com\/(?:video\/)?(\d+)/
 const ICON_PREVIOUS = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg>'
 const ICON_NEXT = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg>'
 
+// An embed runs what its address says, so only web addresses go into an <iframe>
+const isWebUrl = (src: string): boolean => {
+  try {
+    return /^https?:$/.test(new URL(src, document.baseURI).protocol)
+  } catch {
+    return false
+  }
+}
+
 const Default: ComponentConfig = {
   gallery: '',
   src: '',
@@ -368,7 +377,7 @@ class Lightbox extends BaseComponent {
     const vimeo = PATTERN_VIMEO.exec(src)
 
     if (type === 'image' || type === 'video' || type === 'iframe') {
-      return { type, src, caption, alt }
+      return { type: type === 'iframe' && !isWebUrl(src) ? 'image' : type, src, caption, alt }
     }
 
     if (youtube) {

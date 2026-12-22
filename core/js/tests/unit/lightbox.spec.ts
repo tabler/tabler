@@ -187,10 +187,17 @@ describe('Lightbox', () => {
     })
 
     it('should follow data-bs-type when the address says nothing', () => {
-      const frame = open('href="about:blank" data-bs-type="iframe" aria-label="Map"') as HTMLIFrameElement
+      const frame = open(`href="${location.origin}/embed" data-bs-type="iframe" aria-label="Map"`) as HTMLIFrameElement
 
       expect(frame.tagName).toBe('IFRAME')
       expect(frame.title).toBe('Map')
+    })
+
+    it('should not put an address that is not http(s) into an iframe', () => {
+      for (const url of ['javascript:alert(1)', 'data:text/html,<p>x</p>', 'about:blank']) {
+        expect(open(`href="${url}" data-bs-type="iframe"`).tagName).toBe('IMG')
+        Lightbox.getInstance(el('a'))!.hide()
+      }
     })
 
     it('should remove a video when the viewer closes', () => {
