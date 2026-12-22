@@ -70,6 +70,10 @@ const SCENARIOS: Record<string, Scenario> = {
     markup: '<div class="rating" data-bs-toggle="rating"><input type="hidden" value="3"></div>',
     element: '.rating',
   },
+  'signature': {
+    markup: '<div class="signature" data-bs-toggle="signature"><button type="button" data-bs-signature-action="clear"></button><canvas></canvas><input type="hidden"></div>',
+    element: '.signature',
+  },
   'selectAll': {
     markup: '<div data-bs-toggle="select-all"><table class="table-selectable"><thead><tr><th><input type="checkbox" class="table-selectable-check" data-bs-select-all-check></th></tr></thead><tbody><tr><td><input type="checkbox" class="table-selectable-check"></td></tr></tbody></table></div>',
     element: '[data-bs-toggle="select-all"]',
