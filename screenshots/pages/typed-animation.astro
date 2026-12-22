@@ -1,0 +1,30 @@
+---
+// Typed for the video recorder (`pnpm run record typed-animation`): the same
+// headline as typed.astro, but with the live plugin, so the text is typed,
+// deleted back to the shared part and typed again. steps/typed-animation.json
+// only waits, long enough for one full loop through the three texts, so the
+// GIF ends where it starts. Without ?motion the layout freezes the caret blink.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import Typed from '@ui/Typed.astro'
+---
+
+<ScreenshotLayout title="Typed animation" columns={2}>
+  <Card>
+    <CardBody class="p-5">
+      <div class="subheader mb-2">Tabler Emails</div>
+      <div class="h1">
+        Better email communication,<br />
+        <Typed class="text-primary" strings={['more efficient', 'more effective', 'more engaging']} loop />
+      </div>
+      <p class="text-secondary">Responsive email templates that look right in every inbox. No coding skills needed.</p>
+      <ButtonList>
+        <Button text="Get started" color="primary" />
+        <Button text="Browse gallery" />
+      </ButtonList>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>
