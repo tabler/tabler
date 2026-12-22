@@ -107,6 +107,9 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   labelProgress: 'string',
 }
 
+// The CSS `zoom` in effect on an element; 1 where the browser cannot tell
+const cssZoom = (element: Element): number => (element as Element & { currentCSSZoom?: number }).currentCSSZoom || 1
+
 // Only one tour runs at a time
 const state: { running: Tour | null } = { running: null }
 let uid = 0
@@ -441,9 +444,52 @@ class Tour extends BaseComponent {
       placement: [sides[side] ?? side, align].filter(Boolean).join('-') as Popper.Placement,
       strategy: 'fixed',
       modifiers: [
-        { name: 'offset', options: { offset: [0, padding + offset] } },
+        // Popper measures the popover in its own pixels and everything else in viewport pixels.
+        // Under a CSS `zoom` the two differ, so the popover's size is brought to viewport pixels
+        // first, and the result is scaled back at the end (`tourZoom`).
+        {
+          name: 'tourZoomRects',
+          enabled: true,
+          phase: 'beforeRead',
+          fn: ({ state }) => {
+            const zoom = cssZoom(state.elements.popper)
+            state.rects.popper.width *= zoom
+            state.rects.popper.height *= zoom
+          },
+        },
+        { name: 'offset', options: { offset: () => [0, (padding + offset) * (this._popover ? cssZoom(this._popover) : 1)] } },
+        // Always `top` and `left`, so one translation places it
+        { name: 'computeStyles', options: { adaptive: false } },
         { name: 'preventOverflow', options: { padding: 8 } },
         { name: 'arrow', options: { element: '.popover-arrow', padding: 8 } },
+        {
+          // Popper's result is in viewport pixels, and the popover is moved in its own. The arrow
+          // is worked out again here, because Popper mixes the two units for it.
+          name: 'tourZoom',
+          enabled: true,
+          phase: 'afterMain',
+          fn: ({ state }) => {
+            const zoom = cssZoom(state.elements.popper)
+            const { popperOffsets, arrow } = state.modifiersData as { popperOffsets?: { x: number; y: number }; arrow?: { x?: number; y?: number } }
+
+            if (zoom === 1 || !popperOffsets) {
+              return
+            }
+
+            if (arrow && state.elements.arrow) {
+              const axis = /^(top|bottom)/.test(state.placement) ? 'x' : 'y'
+              const length = axis === 'x' ? 'width' : 'height'
+              const size = state.elements.arrow.getBoundingClientRect()[length]
+              const middle = state.rects.reference[axis] + state.rects.reference[length] / 2 - popperOffsets[axis] - size / 2
+              const edge = 8 * zoom
+
+              arrow[axis] = Math.max(edge, Math.min(middle, state.rects.popper[length] - size - edge)) / zoom
+            }
+
+            popperOffsets.x /= zoom
+            popperOffsets.y /= zoom
+          },
+        },
       ],
     }
   }
@@ -469,12 +515,13 @@ class Tour extends BaseComponent {
 
     const { padding } = this._config
     const rect = target.getBoundingClientRect()
+    const zoom = cssZoom(highlight)
 
     Object.assign(highlight.style, {
-      top: `${rect.top - padding}px`,
-      left: `${rect.left - padding}px`,
-      width: `${rect.width + 2 * padding}px`,
-      height: `${rect.height + 2 * padding}px`,
+      top: `${rect.top / zoom - padding}px`,
+      left: `${rect.left / zoom - padding}px`,
+      width: `${rect.width / zoom + 2 * padding}px`,
+      height: `${rect.height / zoom + 2 * padding}px`,
     })
 
     void this._popper?.update()

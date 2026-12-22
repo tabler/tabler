@@ -273,7 +273,8 @@ async function recordOne(page: Page, client: CDPSession, slug: string, theme: 'l
       sprite.className = 'cursor'
       sprite.style.cssText = 'position: static; translate: none; transform-origin: 2px 2px'
       el.append(sprite)
-      document.getElementById('screenshot')!.append(el)
+      // on <body>, so it is also above what a component adds there (a popover, a backdrop)
+      document.body.append(el)
       el.dataset.x = String(w / 2)
       el.dataset.y = String(h + 40)
     },

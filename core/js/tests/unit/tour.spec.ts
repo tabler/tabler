@@ -121,6 +121,34 @@ describe('Tour', () => {
       expect(Number.parseFloat(highlight.style.height)).toBeCloseTo(rect.height + 20, 0)
     })
 
+    it('should stay on the element in a zoomed document', async () => {
+      // The unit tests load no stylesheet, and the parts of a tour are fixed to the viewport
+      const style = document.createElement('style')
+      style.textContent = '.tour-highlight, .tour-popover { position: fixed; top: 0; left: 0; }'
+      document.head.append(style)
+      document.documentElement.style.zoom = '2'
+
+      try {
+        const tour = create({ padding: 0, scroll: false })
+        tour.start()
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+
+        const rect = fixtureEl.querySelector('#one')!.getBoundingClientRect()
+        const highlight = document.querySelector<HTMLElement>('.tour-highlight')!.getBoundingClientRect()
+        const dialog = popover()!.getBoundingClientRect()
+
+        expect(highlight.top).toBeCloseTo(rect.top, 0)
+        expect(highlight.left).toBeCloseTo(rect.left, 0)
+        expect(highlight.width).toBeCloseTo(rect.width, 0)
+        // The popover is under the element, not twice as far down
+        expect(dialog.top).toBeGreaterThanOrEqual(rect.bottom)
+        expect(dialog.top - rect.bottom).toBeLessThan(60)
+      } finally {
+        document.documentElement.style.zoom = ''
+        style.remove()
+      }
+    })
+
     it('should not start with no steps, or when the start event is prevented', () => {
       fixtureEl.innerHTML = '<div id="area"></div>'
       const empty = new Tour(area(), { steps: [] })
