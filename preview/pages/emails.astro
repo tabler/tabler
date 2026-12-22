@@ -1,11 +1,12 @@
 ---
-// Masonry auto-inits from the data-masonry attribute (page-lib, no init script,
-// like cards-masonry.astro).
+// The templates sit in a CSS-only Masonry (no library, no script).
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardStamp from '@ui/CardStamp.astro'
+import Masonry from '@ui/Masonry.astro'
+import MasonryItem from '@ui/MasonryItem.astro'
 import Prose from '@ui/Prose.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import { site } from '@shared/lib/site'
@@ -18,7 +19,7 @@ import ModalClose from '@ui/ModalClose.astro'
 const emailEntries = Object.entries(emails)
 ---
 
-<DefaultLayout pageHeader="Email templates" pageLibs={['masonry']} cssPlugins={['marketing']}>
+<DefaultLayout pageHeader="Email templates" cssPlugins={['marketing']}>
   <DocsLink slot="page-header-actions" path="/emails" />
 
   <div class="row row-cards">
@@ -39,13 +40,13 @@ const emailEntries = Object.entries(emails)
       </Card>
     </div>
     <div class="col-12">
-      <div class="row row-cards" data-masonry={'{"percentPosition": true }'}>
-        {emailEntries.map(([key, email]) => <div class="col-4">
+      <Masonry as="div" min="20rem">
+        {emailEntries.map(([key, email]) => <MasonryItem as="div">
           <a href={`./static/emails/${key}.jpg`} data-bs-toggle="modal" data-bs-target="#modal-email" data-bs-title={email.descriptionShort} data-bs-description={email.descriptionLong} data-bs-image={`./static/emails/${key}.jpg`}>
             <img src={`./static/emails/${key}.jpg`} class="img-fluid rounded" alt={email.descriptionShort} width={email.width} height={email.height} />
           </a>
-        </div>)}
-      </div>
+        </MasonryItem>)}
+      </Masonry>
     </div>
   </div>
 

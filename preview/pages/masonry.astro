@@ -1,0 +1,164 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Masonry from '@ui/Masonry.astro'
+import MasonryItem from '@ui/MasonryItem.astro'
+import { staticPath } from '@shared/lib/assets'
+import { personById } from '@shared/lib/people'
+
+interface Photo {
+  file: string
+  alt: string
+  /** the photos are 1280 px wide; the height gives the browser the shape before the file loads */
+  height: number
+}
+
+const photos: Photo[] = [
+  { file: 'a-woman-works-on-a-laptop-at-home.jpg', alt: 'Woman working on a laptop at home', height: 1920 },
+  { file: 'book-on-the-grass.jpg', alt: 'Book on the grass', height: 853 },
+  { file: 'city-lights-reflected-in-the-water-at-night.jpg', alt: 'City lights reflected in the water at night', height: 853 },
+  { file: 'elegant-home-office-with-golden-accessories.jpg', alt: 'Home office with golden accessories', height: 1920 },
+  { file: 'colorful-exotic-flowers-and-greenery.jpg', alt: 'Exotic flowers and greenery', height: 853 },
+  { file: 'geometric-decoration-on-yellow-background.jpg', alt: 'Geometric decoration on a yellow background', height: 1920 },
+  { file: 'cup-of-coffee-and-an-open-book.jpg', alt: 'Cup of coffee and an open book', height: 853 },
+  { file: 'fairy-lights-at-the-beach-in-bulgaria.jpg', alt: 'Fairy lights at the beach', height: 853 },
+  { file: 'contemporary-black-and-white-home-decor.jpg', alt: 'Black and white home decor', height: 1920 },
+  { file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', alt: 'Living room with a blue sofa', height: 853 },
+  { file: 'sweet-buns-with-cream-cheese-inside.jpg', alt: 'Sweet buns with cream cheese', height: 1920 },
+  { file: 'everything-you-need-to-work-from-your-bed.jpg', alt: 'Laptop, notebook and coffee on a bed', height: 875 },
+  { file: 'stone-texture-high-resolution-background.jpg', alt: 'Stone texture', height: 1920 },
+  { file: 'books-and-purple-flowers-on-a-wooden-stool-by-the-bed.jpg', alt: 'Books and purple flowers on a wooden stool', height: 853 },
+]
+
+// Heights in rem of the numbered tiles, in markup order
+const order = [8, 5, 11, 6, 9, 4, 7, 12, 5, 8, 6, 10]
+
+const author = personById(4)
+---
+
+<DefaultLayout title="Masonry" description="Masonry packs tiles of different heights into equal lanes, with no JavaScript.">
+  <DocsLink slot="page-header-actions" path="/ui/components/masonry" />
+
+  <div class="row row-cards">
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Photo gallery</CardTitle>
+          <CardSubtitle>Set <code>--tblr-masonry-min</code> to <code>9rem</code> for narrow lanes that suit pictures.</CardSubtitle>
+          <Masonry min="9rem">
+            {photos.map((photo) => <MasonryItem>
+              <img src={staticPath(`photos/${photo.file}`)} class="img-fluid rounded d-block w-100" alt={photo.alt} width="1280" height={photo.height} loading="lazy" />
+            </MasonryItem>)}
+          </Masonry>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Order</CardTitle>
+          <CardSubtitle>With grid lanes each tile goes into the lane that ends highest. Other browsers fill the first column, then the next.</CardSubtitle>
+          <Masonry as="ol" min="8rem" gap="0.5rem">
+            {order.map((height, index) => <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center" style={`height: ${height}rem`}>
+              <span class="h2 mb-0">{index + 1}</span>
+            </MasonryItem>)}
+          </Masonry>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <h2 class="page-section-title">Mixed tiles</h2>
+      <p class="page-section-description">A tile takes any content. Use a wider lane, <code>16rem</code> or more, for cards with text.</p>
+    </div>
+
+    <div class="col-12">
+      <Masonry min="16rem">
+        <MasonryItem>
+          <Card>
+            <img src={staticPath('photos/cup-of-coffee-and-an-open-book.jpg')} class="card-img-top" alt="Cup of coffee and an open book" width="1280" height="853" loading="lazy" />
+            <CardBody>
+              <CardTitle as="h3">Slow mornings</CardTitle>
+              <p class="text-secondary mb-0">A short reading list for the first coffee of the day.</p>
+            </CardBody>
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <CardBody>
+              <CardTitle as="h3">Release notes</CardTitle>
+              <p class="text-secondary mb-0">The new gallery view is live. Tiles keep their shape, the page finds the number of lanes by itself and nothing jumps when the window changes its size.</p>
+            </CardBody>
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <CardBody>
+              <figure class="mb-0">
+                <blockquote class="blockquote">
+                  <p>Good design is as little design as possible.</p>
+                </blockquote>
+                <figcaption class="blockquote-footer mb-0">Dieter Rams</figcaption>
+              </figure>
+            </CardBody>
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <img src={staticPath('photos/geometric-decoration-on-yellow-background.jpg')} class="card-img" alt="Geometric decoration on a yellow background" width="1280" height="1920" loading="lazy" />
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <CardBody>
+              <div class="d-flex align-items-center mb-3">
+                <Avatar person={author} class="me-3" />
+                <div>
+                  <div class="fw-medium">{author?.full_name}</div>
+                  <div class="text-secondary">{author?.job_title}</div>
+                </div>
+              </div>
+              <p class="text-secondary mb-0">We moved the whole photo archive to the new layout in one afternoon.</p>
+            </CardBody>
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <CardBody>
+              <CardTitle as="h3">Weekly digest</CardTitle>
+              <p class="text-secondary mb-0">Twelve new photos, three stories and one long read.</p>
+            </CardBody>
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <img src={staticPath('photos/colorful-exotic-flowers-and-greenery.jpg')} class="card-img-top" alt="Exotic flowers and greenery" width="1280" height="853" loading="lazy" />
+            <CardBody>
+              <CardTitle as="h3">Botanical garden</CardTitle>
+              <p class="text-secondary mb-0">Open every day from 9 to 5. The greenhouse is the warmest place in town in winter, and the quietest one on a weekday morning.</p>
+            </CardBody>
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <CardBody>
+              <CardTitle as="h3">Note</CardTitle>
+              <p class="text-secondary mb-0">Short tiles fill the gaps that tall tiles leave.</p>
+            </CardBody>
+          </Card>
+        </MasonryItem>
+        <MasonryItem>
+          <Card>
+            <img src={staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg')} class="card-img" alt="City lights reflected in the water at night" width="1280" height="853" loading="lazy" />
+          </Card>
+        </MasonryItem>
+      </Masonry>
+    </div>
+  </div>
+</DefaultLayout>
