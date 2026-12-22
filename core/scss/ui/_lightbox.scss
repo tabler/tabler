@@ -13,6 +13,8 @@ $lightbox-tokens: defaults(
     --lightbox-nav-bg: $lightbox-nav-bg,
     --lightbox-nav-hover-bg: $lightbox-nav-hover-bg,
     --lightbox-media-border-radius: $lightbox-media-border-radius,
+    --lightbox-slide-duration: $lightbox-slide-duration,
+    --lightbox-slide-offset: $lightbox-slide-offset,
   ),
   $lightbox-tokens
 );
@@ -125,16 +127,61 @@ $lightbox-tokens: defaults(
   height: 100%;
   min-height: 0;
   margin: 0;
+
+  // Where a new slide comes from: the end side when the user moves forward
+  --lightbox-slide-from: var(--lightbox-slide-offset);
 }
 
+.lightbox-stage-backward {
+  --lightbox-slide-from: calc(var(--lightbox-slide-offset) * -1);
+}
+
+// The leaving and the entering picture share one cell while they cross
 .lightbox-media {
   display: block;
+  grid-area: 1 / 1;
   max-width: 100%;
   max-height: 100%;
   @include border-radius(var(--lightbox-media-border-radius));
 
-  .lightbox-loading > & {
+  // The newest slide is the first child. The picture under it stays until that one has loaded
+  .lightbox-loading > &:first-child {
     opacity: 0;
+  }
+}
+
+.lightbox-media-leave {
+  pointer-events: none;
+}
+
+// A step in the gallery: the old picture moves out to one side and the new one comes in
+// from the other. The plugin picks the side from the reading direction, so the RTL build
+// must leave both `translate` values alone.
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox-media-enter {
+    animation: lightbox-enter var(--lightbox-slide-duration) $lightbox-slide-easing both;
+  }
+
+  .lightbox-media-leave {
+    animation: lightbox-leave var(--lightbox-slide-duration) $lightbox-slide-easing both;
+  }
+}
+
+@keyframes lightbox-enter {
+  from {
+    opacity: 0;
+
+    /* rtl:ignore */
+    translate: var(--lightbox-slide-from) 0;
+  }
+}
+
+@keyframes lightbox-leave {
+  to {
+    opacity: 0;
+
+    /* rtl:ignore */
+    translate: calc(var(--lightbox-slide-from) * -1) 0;
   }
 }
 
@@ -147,11 +194,13 @@ iframe.lightbox-media {
 }
 
 .lightbox-caption {
+  grid-row: 2;
   max-width: 40rem;
   text-align: center;
 }
 
-// A spinner in the middle of the stage until the picture has loaded
+// A spinner in the middle of the stage until the picture has loaded. It waits a moment
+// before it shows, so a picture that is already in the cache does not flash it.
 .lightbox-loading::before {
   position: absolute;
   inset-block-start: calc(50% - 1rem);
@@ -161,9 +210,19 @@ iframe.lightbox-media {
   content: '';
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
+  opacity: 0;
+  animation: lightbox-spinner-show 0s linear $lightbox-spinner-delay forwards;
   @include border-radius(var(--border-radius-pill));
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: rotate-360 0.6s linear infinite;
+    animation:
+      lightbox-spinner-show 0s linear $lightbox-spinner-delay forwards,
+      rotate-360 0.6s linear infinite;
+  }
+}
+
+@keyframes lightbox-spinner-show {
+  to {
+    opacity: 1;
   }
 }

@@ -5,7 +5,9 @@ import { dispose } from '../../src/init'
 
 // A 1x1 GIF, so the pictures load without a request
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
-const src = (name: string): string => `${PIXEL}#${name}`
+// A picture of its own for every call, so none of them is in the memory cache and each one has to load
+let serial = 0
+const src = (name: string): string => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C!--${serial++}--%3E%3C/svg%3E#${name}`
 
 const link = (id: string, attributes = ''): string => `<a id="${id}" href="${src(id)}" data-bs-toggle="lightbox" ${attributes}>${id}</a>`
 
@@ -30,6 +32,10 @@ describe('Lightbox', () => {
   const dialog = (): HTMLDialogElement | null => document.querySelector<HTMLDialogElement>('dialog.lightbox')
   const media = (): HTMLElement | null => dialog()!.querySelector<HTMLElement>('.lightbox-media')
   const shown = (): string => media()!.getAttribute('src')!.split('#')[1]
+  const loaded = async (): Promise<void> => {
+    await (media() as HTMLImageElement).decode()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
   const counter = (): string => dialog()!.querySelector('.lightbox-counter')!.textContent!
   const button = (name: string): HTMLButtonElement => dialog()!.querySelector<HTMLButtonElement>(`.lightbox-${name}`)!
   const key = (name: string): void => {
@@ -270,6 +276,64 @@ describe('Lightbox', () => {
 
       key('ArrowLeft')
       expect(shown()).toBe('two')
+    })
+
+    it('should keep the old picture until the new one has loaded, then slide', async () => {
+      // Without a loop only the second picture is loaded ahead, so the third one has to load
+      const instance = new Lightbox(el('one'), { loop: false })
+      instance.show()
+      const stage = dialog()!.querySelector('.lightbox-stage')!
+      const first = media()!
+      await loaded()
+      expect(first.classList.contains('lightbox-media-enter')).toBe(false)
+
+      instance.to(2)
+      expect(shown()).toBe('three')
+      expect(first.isConnected).toBe(true)
+      expect(first.classList.contains('lightbox-media-leave')).toBe(false)
+
+      await loaded()
+      expect(media()!.classList.contains('lightbox-media-enter')).toBe(true)
+      expect(stage.classList.contains('lightbox-stage-backward')).toBe(false)
+      // No stylesheet here, so there is no animation to wait for
+      expect(stage.querySelectorAll('.lightbox-media')).toHaveLength(1)
+
+      instance.prev()
+      expect(stage.classList.contains('lightbox-stage-backward')).toBe(true)
+    })
+
+    it('should slide at once to a picture that was loaded ahead', async () => {
+      const instance = new Lightbox(el('one'))
+      instance.show()
+      const first = media()!
+      await loaded()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+
+      instance.next()
+      expect(first.classList.contains('lightbox-media-leave')).toBe(true)
+      expect(media()!.classList.contains('lightbox-media-enter')).toBe(true)
+    })
+
+    it('should drop a picture that did not load before the next step', async () => {
+      const instance = new Lightbox(el('one'), { loop: false })
+      instance.show()
+      await loaded()
+
+      instance.to(2)
+      instance.to(1)
+      await loaded()
+
+      expect(shown()).toBe('two')
+      expect(dialog()!.querySelectorAll('.lightbox-media')).toHaveLength(1)
+    })
+
+    it('should turn the slide around in RTL', () => {
+      document.documentElement.dir = 'rtl'
+      const instance = new Lightbox(el('one'))
+      instance.show()
+      instance.next()
+
+      expect(dialog()!.querySelector('.lightbox-stage')!.classList.contains('lightbox-stage-backward')).toBe(true)
     })
 
     it('should fire slid with the indexes and the link of the new slide', () => {

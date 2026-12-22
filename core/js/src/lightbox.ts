@@ -56,6 +56,9 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}.data-api`
 const CLASS_NAME_LIGHTBOX = 'lightbox'
 const CLASS_NAME_LOADING = 'lightbox-loading'
 const CLASS_NAME_MEDIA = 'lightbox-media'
+const CLASS_NAME_ENTER = 'lightbox-media-enter'
+const CLASS_NAME_LEAVE = 'lightbox-media-leave'
+const CLASS_NAME_BACKWARD = 'lightbox-stage-backward'
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
@@ -222,12 +225,38 @@ const removeViewer = (): void => {
   viewer = null
 }
 
-const removeMedia = (): void => {
-  for (const media of SelectorEngine.find(`.${CLASS_NAME_MEDIA}`, viewer?.stage)) {
-    EventHandler.off(media, 'load')
-    EventHandler.off(media, 'error')
-    media.remove()
+const removeMedia = (media: HTMLElement): void => {
+  EventHandler.off(media, 'load')
+  EventHandler.off(media, 'error')
+  media.remove()
+}
+
+// Takes the media off the stage, but leaves the picture the user is looking at
+// when the next slide is going to slide in over it, and returns that picture.
+// It is the second one while the first is still loading under `.lightbox-loading`.
+// A video or an embed must stop playing, so it never stays.
+const clearStage = (stage: HTMLElement, keep: boolean): HTMLElement | null => {
+  const all = SelectorEngine.find(`.${CLASS_NAME_MEDIA}`, stage)
+  const visible = all[stage.classList.contains(CLASS_NAME_LOADING) && all.length > 1 ? 1 : 0]
+  const kept = keep && visible?.tagName === 'IMG' && !visible.classList.contains(CLASS_NAME_LEAVE) ? visible : null
+
+  for (const media of all) {
+    if (media !== kept) {
+      removeMedia(media)
+    }
   }
+
+  return kept
+}
+
+// Moves the old picture out. It leaves the page when the animation that the
+// stylesheet gives `.lightbox-media-leave` has ended; with no animation
+// (reduced motion, no stylesheet) that is at once.
+const leave = (media: HTMLElement): void => {
+  media.classList.remove(CLASS_NAME_ENTER)
+  media.classList.add(CLASS_NAME_LEAVE)
+  const remove = (): void => removeMedia(media)
+  void Promise.all(media.getAnimations().map((animation) => animation.finished)).then(remove, remove)
 }
 
 /**
@@ -334,7 +363,8 @@ class Lightbox extends BaseComponent {
     }
 
     open.index = target
-    this._render()
+    // The new slide comes from the side the user moved to, as the page reads
+    this._render((index > from ? 1 : -1) * (isRTL() ? -1 : 1))
     EventHandler.trigger(this._element, EVENT_SLID, { from, to: target, relatedTarget: items[target]._element })
   }
 
@@ -391,7 +421,7 @@ class Lightbox extends BaseComponent {
     return { type: PATTERN_VIDEO.test(src) ? 'video' : 'image', src, caption, alt }
   }
 
-  _render(): void {
+  _render(direction = 0): void {
     if (!viewer || !open) {
       return
     }
@@ -401,33 +431,53 @@ class Lightbox extends BaseComponent {
     const slide = items[index]._slide()
     const single = items.length < 2
 
-    removeMedia()
+    const old = clearStage(stage, direction !== 0)
+    stage.classList.toggle(CLASS_NAME_BACKWARD, direction < 0)
+    stage.classList.toggle(CLASS_NAME_LOADING, slide.type === 'image')
 
     let media: HTMLImageElement | HTMLVideoElement | HTMLIFrameElement
+
+    // The step starts when the new slide can be shown, so the old picture never
+    // moves away from an empty stage.
+    const enter = (): void => {
+      if (media.tagName === 'IMG') {
+        stage.classList.remove(CLASS_NAME_LOADING)
+      }
+
+      if (old?.isConnected) {
+        leave(old)
+      }
+
+      if (direction) {
+        media.classList.add(CLASS_NAME_ENTER)
+      }
+    }
 
     if (slide.type === 'image') {
       media = document.createElement('img')
       media.alt = slide.alt
-      stage.classList.add(CLASS_NAME_LOADING)
-      EventHandler.one(media, 'load', () => stage.classList.remove(CLASS_NAME_LOADING))
-      EventHandler.one(media, 'error', () => stage.classList.remove(CLASS_NAME_LOADING))
     } else if (slide.type === 'video') {
       media = document.createElement('video')
       media.controls = true
       media.autoplay = true
       media.playsInline = true
-      stage.classList.remove(CLASS_NAME_LOADING)
     } else {
       media = document.createElement('iframe')
       media.allow = 'autoplay; fullscreen; picture-in-picture'
       media.allowFullscreen = true
       media.title = slide.alt || this._config.label
-      stage.classList.remove(CLASS_NAME_LOADING)
     }
 
     media.className = CLASS_NAME_MEDIA
     media.src = slide.src
     stage.prepend(media)
+
+    if (media instanceof HTMLImageElement && !media.complete) {
+      EventHandler.one(media, 'load', enter)
+      EventHandler.one(media, 'error', enter)
+    } else {
+      enter()
+    }
 
     caption.textContent = slide.caption
     caption.hidden = !slide.caption

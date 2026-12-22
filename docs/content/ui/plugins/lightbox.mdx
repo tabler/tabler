@@ -31,6 +31,12 @@ classnames:
     - class: lightbox-caption
       desc: Centered text under the picture
   behavior:
+    - class: lightbox-stage-backward
+      desc: Turns the slide animation around for a step back; set by the plugin
+    - class: lightbox-media-enter
+      desc: Slides and fades the new picture in after a step; set by the plugin
+    - class: lightbox-media-leave
+      desc: Slides and fades the old picture out after a step; set by the plugin
     - class: lightbox-loading
       desc: Hides the picture and shows a spinner on the stage until the picture has loaded; set by the plugin
 ---
@@ -64,7 +70,7 @@ A link without a gallery opens alone. The viewer shows no arrows and no counter.
 
 ### Gallery
 
-Give the same `data-bs-gallery` value to several links. They become one gallery, in the order they have on the page. Users move between the slides with the arrow buttons, the arrow keys or a swipe. The toolbar shows the position, for example "2 / 4".
+Give the same `data-bs-gallery` value to several links. They become one gallery, in the order they have on the page. Users move between the slides with the arrow buttons, the arrow keys or a swipe. The toolbar shows the position, for example "2 / 4". On each step the old picture slides out and the new one slides in from the side the user moved to. Set the speed with `--tblr-lightbox-slide-duration` and the distance with `--tblr-lightbox-slide-offset`.
 
 <Example background="primary">
 <div class="row row-cols-2 row-cols-md-4 g-3">
@@ -331,6 +337,7 @@ document.getElementById('my-photo').addEventListener('slid.bs.lightbox', (event)
 - The viewer is a native modal `<dialog>`. Focus moves into it and stays there, the page behind it cannot be reached, and focus returns to the link when it closes.
 - The counter is a live region, so screen readers say the new position after each step.
 - Translate `data-bs-label`, `data-bs-label-close`, `data-bs-label-previous` and `data-bs-label-next` on pages that are not in English.
+- With `prefers-reduced-motion` the slides change at once, with no slide animation.
 - Videos start with sound when their slide opens. Tell users that a link plays a video, in the link text or with an icon.
 
 ### Keyboard
