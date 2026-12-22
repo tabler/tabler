@@ -18,6 +18,7 @@ import './src/switch-icon'
 import './src/tab'
 import './src/theme'
 import './src/time-ago'
+import './src/tour'
 import './src/toast'
 import './src/sortable'
 import './src/otp-input'
@@ -61,6 +62,7 @@ export { default as SelectAll } from './src/select-all'
 export { default as Strength } from './src/strength'
 export { default as SwitchIcon } from './src/switch-icon'
 export { default as TimeAgo } from './src/time-ago'
+export { default as Tour } from './src/tour'
 
 // Config types of Tabler's own components
 export type { CharCountConfig, CharCountConfigInput } from './src/char-count'
@@ -79,6 +81,7 @@ export type { PhoneInputConfig, PhoneInputConfigInput } from './src/phone-input'
 export type { SelectAllConfig, SelectAllConfigInput } from './src/select-all'
 export type { SparklineConfig, SparklineConfigInput } from './src/sparkline'
 export type { StrengthConfig, StrengthConfigInput } from './src/strength'
+export type { TourConfig, TourConfigInput, TourStep } from './src/tour'
 
 // deprecated(2.0): the `tabler` namespace with `getColor()`, `hexToRgba()` and `prefix`
 export * as tabler from './src/deprecated'
