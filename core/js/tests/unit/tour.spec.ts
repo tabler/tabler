@@ -217,6 +217,24 @@ describe('Tour', () => {
       expect(document.querySelectorAll('.tour-popover')).toHaveLength(1)
       expect(text('.tour-title')).toBe('Other')
     })
+
+    it('should not start when the running tour refuses to end', () => {
+      const first = create()
+      first.start()
+      area().addEventListener('end.bs.tour', (event) => event.preventDefault())
+      fixtureEl.insertAdjacentHTML('beforeend', '<div id="other"><p data-bs-tour-step data-bs-tour-title="Other">x</p></div>')
+      const other = fixtureEl.querySelector<HTMLElement>('#other')!
+      const started = vi.fn()
+      other.addEventListener('start.bs.tour', started)
+      const second = new Tour(other)
+      second.start()
+
+      expect(first.isActive()).toBe(true)
+      expect(second.isActive()).toBe(false)
+      expect(started).not.toHaveBeenCalled()
+      expect(document.querySelectorAll('.tour-popover')).toHaveLength(1)
+      expect(text('.tour-title')).toBe('First')
+    })
   })
 
   describe('steps option', () => {

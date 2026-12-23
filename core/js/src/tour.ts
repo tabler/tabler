@@ -162,12 +162,17 @@ class Tour extends BaseComponent {
       return
     }
 
+    // A handler of `end` can keep the other tour open. Then this one does not start.
+    state.running?.end()
+    if (state.running?.isActive()) {
+      return
+    }
+
     const startEvent = EventHandler.trigger(this._element, EVENT_START)
     if (startEvent?.defaultPrevented) {
       return
     }
 
-    state.running?.end()
     state.running = this
 
     this._steps = steps
