@@ -15,6 +15,10 @@ describe('Offcanvas', () => {
     for (const el of document.querySelectorAll('.offcanvas-backdrop')) {
       el.remove()
     }
+    // A test may end with its offcanvas open, so the page is still locked
+    document.body.removeAttribute('style')
+    document.body.removeAttribute('data-bs-overflow')
+    document.body.removeAttribute('data-bs-padding-right')
   })
 
   const createOffcanvasHTML = () =>
@@ -636,6 +640,23 @@ describe('Offcanvas', () => {
       expect(swipeDismisses('offcanvas-top', [0, 200], [0, 50])).toBe(true)
     })
 
+    it('should stay open on a mouse click that follows a cancelled touch scroll', () => {
+      Object.defineProperty(document.documentElement, 'ontouchstart', { value: () => {}, configurable: true })
+      fixtureEl.innerHTML = createOffcanvasHTML().replace('offcanvas-start', 'offcanvas-end')
+      const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
+      const offcanvas = new Offcanvas(el)
+      const hide = vi.spyOn(offcanvas, 'hide')
+      offcanvas._isShown = true
+
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: 300, clientY: 200 }))
+      el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch', clientX: 300, clientY: 60 }))
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', clientX: 300, clientY: 100 }))
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', clientX: 300, clientY: 100 }))
+
+      delete (document.documentElement as Record<string, unknown>).ontouchstart
+      expect(hide).not.toHaveBeenCalled()
+    })
+
     it('should mirror horizontal placements in RTL', () => {
       expect(swipeDismisses('offcanvas-start', [50, 0], [200, 0], 'rtl')).toBe(true)
       expect(swipeDismisses('offcanvas-end', [200, 0], [50, 0], 'rtl')).toBe(true)
@@ -789,6 +810,46 @@ describe('Offcanvas', () => {
       expect(hide).toHaveBeenCalledTimes(1)
       expect(Offcanvas.getInstance(fixtureEl.querySelector('#inline')!)).not.toBeNull()
       expect(Offcanvas.getInstance(fixtureEl.querySelector('#overlay')!)).toBeNull()
+    })
+  })
+
+  describe('edge cases', () => {
+    it('should unlock the page when an open offcanvas is disposed', async () => {
+      fixtureEl.innerHTML = createOffcanvasHTML()
+      const instance = new Offcanvas(fixtureEl.querySelector('.offcanvas')!)
+      await instance.show()
+      expect(document.body.style.overflow).toBe('hidden')
+
+      instance.dispose()
+
+      expect(document.body.style.overflow).toBe('')
+      expect(document.querySelector('.offcanvas-backdrop')).toBeNull()
+    })
+
+    it('should leave the page alone when a closed offcanvas is disposed', async () => {
+      fixtureEl.innerHTML = createOffcanvasHTML() + createOffcanvasHTML()
+      const [first, second] = fixtureEl.querySelectorAll('.offcanvas')
+      const closed = new Offcanvas(first)
+      const open = new Offcanvas(second)
+      await open.show()
+
+      closed.dispose()
+      expect(document.body.style.overflow).toBe('hidden')
+
+      open.dispose()
+    })
+
+    it('should open next to a shown offcanvas without an instance', () => {
+      fixtureEl.innerHTML = `
+        <div class="offcanvas show" id="static"></div>
+        <button data-bs-toggle="offcanvas" data-bs-target="#target"></button>
+        <div class="offcanvas" id="target" tabindex="-1"></div>`
+
+      fixtureEl.querySelector('button')!.click()
+
+      const instance = Offcanvas.getInstance(fixtureEl.querySelector('#target')!) as Offcanvas
+      expect(instance._isShown).toBe(true)
+      instance.dispose()
     })
   })
 })

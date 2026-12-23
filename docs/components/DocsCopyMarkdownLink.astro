@@ -54,6 +54,8 @@ const askClaudeUrl = prompt && `https://claude.ai/new?q=${encodeURIComponent(pro
 </div>
 
 <script>
+  import { createFlash, fetchText } from '@shared/lib/copy-feedback'
+
   // Wire every instance on the page and read each one's url from its own attribute.
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-docs-copy-markdown-link]')
 
@@ -61,26 +63,22 @@ const askClaudeUrl = prompt && `https://claude.ai/new?q=${encodeURIComponent(pro
     const label = button.querySelector<HTMLElement>('[data-docs-copy-markdown-link-label]')
     const [clipboardIcon, checkIcon] = button.querySelectorAll<HTMLElement>('svg')
 
+    const original = label?.textContent ?? ''
+    const flash = createFlash((copied) => {
+      if (label) label.textContent = copied ? 'Copied' : original
+      clipboardIcon?.classList.toggle('d-none', copied)
+      checkIcon?.classList.toggle('d-none', !copied)
+    })
+
     button.addEventListener('click', async () => {
       const url = button.dataset.docsCopyMarkdownLink
       if (!url || !label) return
 
       try {
-        const response = await fetch(url)
-        await navigator.clipboard.writeText(await response.text())
-
-        const original = label.textContent
-        label.textContent = 'Copied'
-        clipboardIcon?.classList.add('d-none')
-        checkIcon?.classList.remove('d-none')
-
-        setTimeout(() => {
-          label.textContent = original
-          clipboardIcon?.classList.remove('d-none')
-          checkIcon?.classList.add('d-none')
-        }, 2000)
+        await navigator.clipboard.writeText(await fetchText(url))
+        flash()
       } catch {
-        // clipboard permission refused — leave the label alone
+        // page not found or clipboard permission refused — leave the label alone
       }
     })
   })

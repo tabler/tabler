@@ -17,6 +17,7 @@ const EVENT_TOUCHMOVE = `touchmove${EVENT_KEY}`
 const EVENT_TOUCHEND = `touchend${EVENT_KEY}`
 const EVENT_POINTERDOWN = `pointerdown${EVENT_KEY}`
 const EVENT_POINTERUP = `pointerup${EVENT_KEY}`
+const EVENT_POINTERCANCEL = `pointercancel${EVENT_KEY}`
 const POINTER_TYPE_TOUCH = 'touch'
 const POINTER_TYPE_PEN = 'pen'
 const CLASS_NAME_POINTER_EVENT = 'pointer-event'
@@ -101,10 +102,19 @@ class Swipe extends Config {
     if (this._eventIsPointerPenTouch(event as PointerEvent)) {
       this._deltaX = (event as PointerEvent).clientX - this._deltaX
       this._deltaY = (event as PointerEvent).clientY - this._deltaY
+    } else if (this._supportPointerEvents) {
+      // A mouse never swipes, and must not end a touch that was cancelled
+      this._cancel()
     }
 
     this._handleSwipe()
     execute(this._config.endCallback)
+  }
+
+  // The browser took the touch over, for example to scroll: it is not a swipe
+  _cancel(): void {
+    this._deltaX = 0
+    this._deltaY = 0
   }
 
   _move(event: Event): void {
@@ -147,6 +157,7 @@ class Swipe extends Config {
     if (this._supportPointerEvents) {
       EventHandler.on(this._element, EVENT_POINTERDOWN, (event: Event) => this._start(event))
       EventHandler.on(this._element, EVENT_POINTERUP, (event: Event) => this._end(event))
+      EventHandler.on(this._element, EVENT_POINTERCANCEL, () => this._cancel())
 
       this._element.classList.add(CLASS_NAME_POINTER_EVENT)
     } else {

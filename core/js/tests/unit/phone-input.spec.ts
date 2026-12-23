@@ -356,4 +356,62 @@ describe('PhoneInput', () => {
       expect(PhoneInput.getInstance(fixtureEl.querySelector<HTMLElement>('#tblr')!)).not.toBeNull()
     })
   })
+
+  describe('form reset', () => {
+    it('should clear the hidden input and go back to the first country', async () => {
+      fixtureEl.innerHTML = '<form><input type="tel" data-bs-country="pl" data-bs-hidden-input="full" /></form>'
+      const form = fixtureEl.querySelector('form')!
+      const input = fixtureEl.querySelector<HTMLInputElement>('input[type="tel"]')!
+      const phone = new PhoneInput(input)
+      type(input, '+49 1512 3456789')
+      expect(phone.getCountry()).toBe('de')
+      expect(new FormData(form).get('full')).toBe('+4915123456789')
+
+      form.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(new FormData(form).get('full')).toBe('')
+      expect(phone.getCountry()).toBe('pl')
+      expect(toggle().textContent).toContain('+48')
+    })
+
+    it('should read the initial number again', async () => {
+      fixtureEl.innerHTML = '<form><input type="tel" value="+48 600 100 200" data-bs-hidden-input="full" /></form>'
+      const form = fixtureEl.querySelector('form')!
+      const input = fixtureEl.querySelector<HTMLInputElement>('input[type="tel"]')!
+      const phone = new PhoneInput(input)
+      const text = input.value
+      type(input, '+49 1512 3456789')
+
+      form.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(input.value).toBe(text)
+      expect(phone.getCountry()).toBe('pl')
+      expect(new FormData(form).get('full')).toBe('+48600100200')
+      expect(toggle().textContent).toContain('+48')
+    })
+  })
+
+  describe('page language', () => {
+    const { lang } = document.documentElement
+
+    afterEach(() => {
+      document.documentElement.lang = lang
+    })
+
+    it.each(['en_US', 'not a locale', 'en_US.UTF-8'])('should start with lang="%s"', (value) => {
+      document.documentElement.lang = value
+      const { input } = setup('data-bs-country="pl"')
+
+      expect(input.parentElement!.classList.contains('phone-input-group')).toBe(true)
+      expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Poland')
+    })
+
+    it('should read a locale written with an underscore', () => {
+      setup('data-bs-country="pl"', { locale: 'pl_PL' })
+
+      expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Polska')
+    })
+  })
 })

@@ -84,6 +84,7 @@ class Modal extends BaseComponent {
   _focustrap: FocusTrap
   _isShown: boolean
   _isTransitioning: boolean
+  _holdsPage: boolean
   _parent: Modal | null
   _returnFocusTarget: HTMLElement | SVGElement | null
   _scrollBar: ScrollBarHelper
@@ -96,6 +97,7 @@ class Modal extends BaseComponent {
     this._focustrap = this._initializeFocusTrap()
     this._isShown = false
     this._isTransitioning = false
+    this._holdsPage = false
     this._parent = null
     this._returnFocusTarget = null
     this._scrollBar = new ScrollBarHelper()
@@ -136,6 +138,7 @@ class Modal extends BaseComponent {
     this._isShown = true
     this._isTransitioning = true
 
+    this._holdsPage = true
     this._parent = this._config.stacked ? this._getParent() : null
 
     if (this._parent) {
@@ -186,6 +189,16 @@ class Modal extends BaseComponent {
 
     this._backdrop.dispose()
     this._focustrap.deactivate()
+
+    // A modal stacked on this one keeps the page locked until it closes
+    const children = this._getChildren()
+    for (const child of children) {
+      child._parent = this._parent
+    }
+
+    if (children.length === 0) {
+      this._releasePage()
+    }
 
     super.dispose()
   }
@@ -281,7 +294,6 @@ class Modal extends BaseComponent {
 
   _hideModal(returnFocusTarget: HTMLElement | SVGElement | null): Promise<void> {
     const element = this._element
-    const scrollBar = this._scrollBar
 
     this._element.style.display = 'none'
     this._element.setAttribute('aria-hidden', 'true')
@@ -292,28 +304,39 @@ class Modal extends BaseComponent {
     return new Promise((resolve) => {
       this._backdrop.hide(() => {
         const parent = this._parent
-        this._parent = null
 
         if (this._element) {
           this._resetAdjustments()
-        }
-
-        if (parent) {
-          this._unstackFromParent(parent)
-        } else {
-          document.body.classList.remove(CLASS_NAME_OPEN)
-          scrollBar.reset()
+          this._releasePage()
         }
 
         EventHandler.trigger(element, EVENT_HIDDEN)
 
         if (!Modal.getInstance(element)?._isShown) {
-          restoreFocus(returnFocusTarget, parent ? parent._element : element)
+          restoreFocus(returnFocusTarget, parent?._element ?? element)
         }
 
         resolve()
       })
     })
+  }
+
+  // Gives back what `show()` took: the parent modal, or the scroll of the page
+  _releasePage(): void {
+    if (!this._holdsPage) {
+      return
+    }
+
+    const parent = this._parent
+    this._holdsPage = false
+    this._parent = null
+
+    if (parent?._element) {
+      this._unstackFromParent(parent)
+    } else {
+      document.body.classList.remove(CLASS_NAME_OPEN)
+      this._scrollBar.reset()
+    }
   }
 
   _getParent(): Modal | null {
