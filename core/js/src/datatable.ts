@@ -119,8 +119,17 @@ const compare = (a: string, b: string): number => {
   const numberA = a === '' ? Number.NaN : Number(a)
   const numberB = b === '' ? Number.NaN : Number(b)
 
-  if (!Number.isNaN(numberA) && !Number.isNaN(numberB)) {
+  const isNumberA = !Number.isNaN(numberA)
+  const isNumberB = !Number.isNaN(numberB)
+
+  if (isNumberA && isNumberB) {
     return numberA - numberB
+  }
+
+  // Numbers come before text. Comparing a number with text as text would give an order with no end:
+  // "2" < "1e3" as numbers, "1e3" < "1f" and "1f" < "2" as text.
+  if (isNumberA !== isNumberB) {
+    return isNumberA ? -1 : 1
   }
 
   return collator.compare(a, b)
@@ -391,7 +400,17 @@ class Datatable extends BaseComponent {
     const direction = this._order === 'desc' ? -1 : 1
     const values = new Map(rows.map((row) => [row, this._value(row, key, column)]))
 
-    return [...rows].sort((a, b) => direction * compare(values.get(a) ?? '', values.get(b) ?? '') || a.index - b.index)
+    return [...rows].sort((a, b) => {
+      const valueA = values.get(a) ?? ''
+      const valueB = values.get(b) ?? ''
+
+      // Rows with no value stay at the end in both orders
+      if ((valueA === '') !== (valueB === '')) {
+        return valueA === '' ? 1 : -1
+      }
+
+      return direction * compare(valueA, valueB) || a.index - b.index
+    })
   }
 
   _render(notify = true): void {

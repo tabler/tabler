@@ -153,6 +153,22 @@ describe('Datatable', () => {
       expect(names()).toEqual(['item 2', 'Item 1', 'Item 10', 'Item 20', 'Item 3'])
     })
 
+    it('should put numbers before text, and rows with no value last in both orders', () => {
+      const values = ['1f', '', '2', '1e3', 'b', '-3x', '-5', '-3']
+      fixtureEl.innerHTML = `<div id="table"><button class="table-sort" data-sort="v">V</button><ul data-bs-datatable-body>${values.map((value) => `<li><span class="v">${value}</span></li>`).join('')}</ul></div>`
+      const read = (): string[] => Array.from(fixtureEl.querySelectorAll('.v'), (cell) => cell.textContent ?? '')
+      const table = new Datatable(el())
+
+      table.sort('v', 'asc')
+      const ascending = read()
+      expect(ascending.slice(0, 4)).toEqual(['-5', '-3', '2', '1e3'])
+      expect(ascending.at(-1)).toBe('')
+      expect(ascending.slice(4, 7).sort()).toEqual(['-3x', '1f', 'b'])
+
+      table.sort('v', 'desc')
+      expect(read()).toEqual([...ascending.slice(0, 7).reverse(), ''])
+    })
+
     it('should sort by the value attribute of a cell', () => {
       create().sort('date')
 
