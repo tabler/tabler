@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement } from './bootstrap/util/index'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -99,6 +100,7 @@ class Strength extends BaseComponent {
   // so a form can keep its password rules there until a level replaces them.
   _emptyText = ''
   _level: StrengthLevel | null = null
+  _offFormReset: (() => void) | null = null
   _onInput = (): void => this.evaluate()
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
@@ -120,6 +122,10 @@ class Strength extends BaseComponent {
     }
 
     this._input.addEventListener('input', this._onInput)
+    this._offFormReset = onFormReset(
+      (form) => form === this._input!.form,
+      () => this.evaluate(),
+    )
     this.evaluate()
   }
 
@@ -162,6 +168,7 @@ class Strength extends BaseComponent {
   }
 
   dispose(): void {
+    this._offFormReset?.()
     this._input?.removeEventListener('input', this._onInput)
     super.dispose()
   }

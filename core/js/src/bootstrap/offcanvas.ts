@@ -75,6 +75,7 @@ class Offcanvas extends BaseComponent {
   declare _element: HTMLElement
   declare _config: ComponentConfig
   _isShown: boolean
+  _locksScroll: boolean
   _backdrop: Backdrop
   _focustrap: FocusTrap
   _returnFocusTarget: HTMLElement | SVGElement | null
@@ -84,6 +85,7 @@ class Offcanvas extends BaseComponent {
     super(element, config)
 
     this._isShown = false
+    this._locksScroll = false
     this._returnFocusTarget = null
     this._swipeHelper = null
     this._backdrop = this._initializeBackDrop()
@@ -125,6 +127,7 @@ class Offcanvas extends BaseComponent {
 
     if (!this._config.scroll) {
       new ScrollBarHelper().hide()
+      this._locksScroll = true
     }
 
     this._element.setAttribute('aria-modal', 'true')
@@ -170,9 +173,7 @@ class Offcanvas extends BaseComponent {
       this._element.removeAttribute('aria-modal')
       this._element.removeAttribute('role')
 
-      if (!this._config.scroll) {
-        new ScrollBarHelper().reset()
-      }
+      this._unlockScroll()
 
       EventHandler.trigger(element, EVENT_HIDDEN)
 
@@ -188,7 +189,15 @@ class Offcanvas extends BaseComponent {
     this._backdrop.dispose()
     this._focustrap.deactivate()
     this._swipeHelper?.dispose()
+    this._unlockScroll()
     super.dispose()
+  }
+
+  _unlockScroll(): void {
+    if (this._locksScroll) {
+      this._locksScroll = false
+      new ScrollBarHelper().reset()
+    }
   }
 
   _initializeBackDrop(): Backdrop {
@@ -294,7 +303,7 @@ registerPlugin(Offcanvas, {
       action: ({ trigger, target }) => {
         const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
         if (alreadyOpen && alreadyOpen !== target) {
-          void Offcanvas.getInstance(alreadyOpen)!.hide()
+          void Offcanvas.getInstance(alreadyOpen)?.hide()
         }
 
         void Offcanvas.getOrCreateInstance(target!).toggle(trigger)

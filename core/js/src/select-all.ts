@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -63,6 +64,7 @@ class SelectAll extends BaseComponent {
   _lastItem: HTMLInputElement | null = null
   _silent = false
   _observer: MutationObserver | null = null
+  _offFormReset: (() => void) | null = null
 
   _onChange = (event: Event): void => this._handleChange(event)
   _onClick = (event: Event): void => this._handleClick(event as MouseEvent)
@@ -78,6 +80,10 @@ class SelectAll extends BaseComponent {
     this._element.addEventListener('click', this._onClick)
     this._observer = new MutationObserver((records) => this._handleMutations(records))
     this._observer.observe(this._element, { childList: true, subtree: true })
+    this._offFormReset = onFormReset(
+      (form) => this._items().some((item) => item.form === form),
+      () => this.update(),
+    )
     this.update()
   }
 
@@ -131,6 +137,7 @@ class SelectAll extends BaseComponent {
   dispose(): void {
     this._element.removeEventListener('change', this._onChange)
     this._element.removeEventListener('click', this._onClick)
+    this._offFormReset?.()
     this._observer?.disconnect()
     this._observer = null
     super.dispose()
