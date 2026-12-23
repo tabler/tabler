@@ -317,11 +317,11 @@ class Signature extends BaseComponent {
 
   // Private
   _action(event: DelegatedEvent): void {
-    const action = Manipulator.getDataAttribute(event.delegateTarget, `${NAME}-action`)
-
     if (this._config.disabled) {
       return
     }
+
+    const action = Manipulator.getDataAttribute(event.delegateTarget, `${NAME}-action`)
 
     if (action === 'clear') {
       this.clear()
