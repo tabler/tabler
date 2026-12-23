@@ -25,6 +25,12 @@ export interface JsBundle {
   cdn: boolean
   /** The release that added it. An older version does not have the file on the CDN. */
   addedIn?: string
+  /**
+   * Plugin bundles whose plugin this one uses, by name: `tabler-combobox`. The
+   * bundle does not carry a copy of that plugin, so a page loads those bundles
+   * before it. Its ES module build imports them itself.
+   */
+  needs?: string[]
 }
 
 export interface StylesheetBundle {

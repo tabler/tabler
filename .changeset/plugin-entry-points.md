@@ -3,4 +3,4 @@
 "@tabler/docs": patch
 ---
 
-Added `tabler-core.js` and `tabler-datepicker.js` bundles for loading Tabler JavaScript without the plugins a page does not use.
+Added `tabler-core.js` and one bundle per plugin, such as `tabler-datepicker.js`, to load only the JavaScript a page uses.

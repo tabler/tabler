@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { createViteConfig } from '../../.build/vite.config.helper.mts'
 import getBanner from '../../shared/banner/index.mjs'
 import { bundles, sharedJsModule } from '../../shared/lib/bundles.ts'
+import { neededPlugins } from './needed-plugins.mts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -19,6 +20,8 @@ const banner = getBanner()
 // - the name of a bundle: that bundle alone. A bundle of the run above only
 //   gets its UMD build here.
 const shared = bundles.jsShared().map((bundle) => bundle.name)
+const coreBundle = bundles.js.find((bundle) => bundle.kind === 'core')?.name
+const jsDir = path.resolve(__dirname, '../js')
 
 const config =
   baseName === sharedJsModule
@@ -30,6 +33,7 @@ const config =
         outDir,
         banner,
         minify: false,
+        plugins: [neededPlugins(jsDir, bundles.jsShared(), 'es')],
       })
     : createViteConfig({
         entry: entryOf(baseName),
@@ -43,6 +47,7 @@ const config =
         banner,
         minify: false,
         extend: bundles.jsGlobal(baseName).extend,
+        plugins: [neededPlugins(jsDir, [bundles.jsBundle(baseName)], 'umd', bundles.jsBundle(baseName).kind === 'plugin' ? coreBundle : undefined)],
       })
 
 export default config

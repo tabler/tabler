@@ -31,6 +31,8 @@ const vite = (name: string): Promise<void> => run('vite', ['build', '--bypass-lo
 
 const build = (): Promise<unknown> => Promise.all([...bundles.js.map((bundle) => vite(bundle.name)), ...(shared.length ? [vite(sharedJsModule)] : [])])
 
+// The values of --source-map are quoted: terser reads the option as JavaScript,
+// and a bare `tabler-switch-icon.js.map` stops it at the keyword `switch`.
 /**
  * `source` replaces the content of `file`: terser then reads it from stdin.
  * The source map still starts from the map of `file`, so `source` may only
@@ -38,11 +40,16 @@ const build = (): Promise<unknown> => Promise.all([...bundles.js.map((bundle) =>
  */
 const terser = (file: string, module: boolean, source?: string): Promise<void> => {
   const min = file.replace(/\.js$/, '.min.js')
-  return run('terser', [...(source === undefined ? [file] : []), ...(module ? ['--module'] : []), '--compress', 'passes=2,ecma=2020', '--ecma', '2020', '--mangle', '--source-map', `content=${file}.map,filename=${min}.map,url=${basename(min)}.map`, '-o', min], {}, source)
+  return run('terser', [...(source === undefined ? [file] : []), ...(module ? ['--module'] : []), '--compress', 'passes=2,ecma=2020', '--ecma', '2020', '--mangle', '--source-map', `content="${file}.map",filename="${min}.map",url="${basename(min)}.map"`, '-o', min], {}, source)
 }
 
-/** A minified bundle imports the minified shared file, so the import is rewritten before terser runs. */
-const minifiedImports = (file: string): string => readFileSync(file, 'utf8').replaceAll(`"./${sharedFile}"`, `"./${sharedFile.replace(/\.js$/, '.min.js')}"`)
+/**
+ * A minified bundle imports minified files: the shared file, and the bundles
+ * it needs (`needs` in the manifest). So those imports are rewritten before
+ * terser runs.
+ */
+const imported = new Set([sharedFile, ...shared.map((name) => `${name}.esm.js`)])
+const minifiedImports = (file: string): string => readFileSync(file, 'utf8').replace(/(from\s*")\.\/([\w-]+\.esm\.js)(")/g, (match, before: string, name: string, after: string) => (imported.has(name) ? `${before}./${name.replace(/\.js$/, '.min.js')}${after}` : match))
 
 const minifyModule = (name: string): Promise<void> => {
   const file = `dist/js/${name}.esm.js`

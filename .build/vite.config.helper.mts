@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { defineConfig, type UserConfig } from 'vite'
+import { defineConfig, type PluginOption, type UserConfig } from 'vite'
 
 interface CreateViteConfigOptions {
   /** One entry file, or several by output name: an ES module build then moves the modules they share into one file */
@@ -14,12 +14,13 @@ interface CreateViteConfigOptions {
   extend?: boolean
   /** Several entries only: the name of the file that holds the modules they share */
   sharedFileName?: string
+  plugins?: PluginOption[]
 }
 
 /**
  * Creates a Vite configuration for building libraries
  */
-export function createViteConfig({ entry, name, fileName, formats, outDir, banner, minify = false, extend = false, sharedFileName }: CreateViteConfigOptions): UserConfig {
+export function createViteConfig({ entry, name, fileName, formats, outDir, banner, minify = false, extend = false, sharedFileName, plugins = [] }: CreateViteConfigOptions): UserConfig {
   // Vite 8 (Rolldown) always emits const bindings and no longer accepts the
   // Rollup-only generatedCode.constBindings option
   const rollupOutput: { banner?: string; extend?: boolean; chunkFileNames?: string; advancedChunks?: { groups: { name: string; minShareCount: number }[] } } = {}
@@ -42,6 +43,7 @@ export function createViteConfig({ entry, name, fileName, formats, outDir, banne
   const config: UserConfig = {
     // Library builds: never copy <root>/public into outDir (see copy-assets.ts).
     publicDir: false,
+    plugins,
     build: {
       lib: {
         entry: typeof entry === 'string' ? path.resolve(entry) : entry,

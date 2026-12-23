@@ -53,7 +53,7 @@ _Avoid_: bundle for a stylesheet (that is an Entry), package, chunk
 _Avoid_: base bundle, slim build
 
 **Plugin bundle**:
-A Bundle that holds one plugin `tabler.js` also has, such as `tabler-datepicker.js`. It is loaded after the Core bundle and adds its class to the `tabler` global.
+A Bundle that holds one plugin `tabler.js` also has, such as `tabler-datepicker.js`. It is loaded after the Core bundle and adds its class to the `tabler` global. Every plugin has one. A Plugin bundle that uses the plugin of another lists it under `needs` in the Bundle manifest and does not carry a copy.
 _Avoid_: add-on (that is a Bundle for a component `tabler.js` does not have, such as `tabler-map.js`)
 
 **Shared module**:
