@@ -1,0 +1,38 @@
+---
+// Masonry for the stills and the video recorder (`pnpm run record masonry`): a photo wall in a
+// card, portrait and landscape photos packed into three equal lanes. The component has no
+// state to switch, so the still is the whole story; steps/masonry.json only walks the cursor
+// across a few tiles.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Masonry from '@ui/Masonry.astro'
+import MasonryItem from '@ui/MasonryItem.astro'
+import { staticPath } from '@shared/lib/assets'
+
+const photos = [
+  { file: 'elegant-home-office-with-golden-accessories.jpg', alt: 'Home office with golden accessories', height: 1920 },
+  { file: 'book-on-the-grass.jpg', alt: 'Book on the grass', height: 853 },
+  { file: 'city-lights-reflected-in-the-water-at-night.jpg', alt: 'City lights reflected in the water at night', height: 853 },
+  { file: 'geometric-decoration-on-yellow-background.jpg', alt: 'Geometric decoration on a yellow background', height: 1920 },
+  { file: 'colorful-exotic-flowers-and-greenery.jpg', alt: 'Exotic flowers and greenery', height: 853 },
+  { file: 'cup-of-coffee-and-an-open-book.jpg', alt: 'Cup of coffee and an open book', height: 853 },
+  { file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', alt: 'Living room with a blue sofa', height: 853 },
+]
+---
+
+<ScreenshotLayout title="Masonry" columns={2}>
+  <Card>
+    <CardBody>
+      <CardTitle>Photo wall</CardTitle>
+      <CardSubtitle>Photos of different heights in equal lanes.</CardSubtitle>
+      <Masonry min="9rem" gap="0.5rem">
+        {photos.map((photo) => <MasonryItem>
+          <img src={staticPath(`photos/${photo.file}`)} class="img-fluid rounded d-block w-100" alt={photo.alt} width="1280" height={photo.height} />
+        </MasonryItem>)}
+      </Masonry>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

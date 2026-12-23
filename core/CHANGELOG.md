@@ -1,5 +1,25 @@
 # @tabler/core
 
+## 1.8.5
+
+### Patch Changes
+
+- d204b5d: Fixed `.btn-link` showing the default button background on hover, focus and press.
+- da67505: Fixed the carousel with `data-bs-interval="false"`, with no active indicator, and after `dispose()` on touch screens.
+- da67505: Fixed the combobox: Escape on the toggle, `refresh()` of a filtered menu, and `dispose()` with the `container` option.
+- da67505: Fixed `start()` and `reset()` of the countup replacing a text without a number, such as `N/A`, with `0`.
+- 257a6f1: Fixed the datepicker accepting typed dates outside `data-bs-date-min` and `data-bs-date-max`.
+- 257a6f1: Fixed datepicker, phone, OTP, number and masked inputs, `select-all` and `strength` keeping old values after a form reset.
+- da67505: Fixed `onStyle()` of the map not running its callback while the map tiles are still loading.
+- da67505: Fixed the page scroll staying locked after `dispose()` of an open modal or offcanvas.
+- fd67272: Fixed `nav-overflow` items overlapping the navbar, and dead dropdowns, after the navbar collapses and expands again.
+- 257a6f1: Fixed the number input rounding values with `step="any"`, fractional bounds and very small steps.
+- da67505: Fixed an error when an offcanvas opens next to a `.show` offcanvas that has no instance.
+- da67505: Fixed the phone input not starting on a page with an invalid language code such as `lang="en_US"`.
+- 4c98c34: Fixed round elements (notification dots, avatars, status dots, pill buttons and badges) turning square with `data-bs-theme-radius="0"`. The pill radius is no longer multiplied by the theme radius scale. Switches, range inputs, the password strength meter and step progress now use `--tblr-border-radius-xl`,
+  so they follow the theme radius like the progress bar does.
+- da67505: Fixed the `theme-radius` URL parameter ignoring `0.5` and `1.5`.
+
 ## 1.8.4
 
 ### Patch Changes
