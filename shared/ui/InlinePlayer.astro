@@ -1,38 +1,35 @@
 ---
-// Renders nothing unless both id and embedId are provided.
-import CaptureScript from '../components/CaptureScript.astro';
+// The Player plugin of tabler.js: a `<video>` or an `<audio>` with Tabler's own
+// controls, or a YouTube / Vimeo video that is loaded after a click on its
+// poster. Renders nothing without a `src` or an `embedId`.
 interface Props {
 	id?: string;
+	/** `youtube` or `vimeo`, with `embedId` */
 	type?: string;
 	embedId?: string | number;
+	/** a video or audio file, instead of an embedded video */
+	src?: string;
+	/** renders an `<audio>` for `src` */
+	audio?: boolean;
+	/** the picture shown before the media starts */
+	poster?: string;
+	/** the name of the media, read by screen readers */
+	title?: string;
+	class?: string;
+	[key: string]: any;
 }
 
-const { id, type = 'youtube', embedId } = Astro.props;
+const { id, type = 'youtube', embedId, src, audio = false, poster, title, class: className, ...rest } = Astro.props;
 
-const enabled = Boolean(id && embedId);
-const playerId = `player-${id}`;
-const playerSelector = `#player-${id}`;
+const playerId = id ? `player-${id}` : undefined;
 ---
 
 {
-	enabled && (
-		<div id={playerId} data-plyr-provider={type} data-plyr-embed-id={embedId} />
-	)
-}
-{
-	enabled && (
-		<CaptureScript>
-			<!-- BEGIN PLAYER -->
-			<script is:inline define:vars={{ playerId, playerSelector }}>
-				window.tabler_player ??= {};
-
-				function initPlayer() {
-					window.Plyr && (window.tabler_player[playerId] = new Plyr(playerSelector));
-				}
-
-				document.readyState !== 'loading' ? initPlayer() : document.addEventListener('DOMContentLoaded', initPlayer, { once: true });
-			</script>
-			<!-- END PLAYER -->
-		</CaptureScript>
-	)
+	src ? (
+		<div id={playerId} class:list={['player', className]} data-bs-toggle="player" {...rest}>
+			{audio ? <audio src={src} controls preload="metadata" aria-label={title} /> : <video src={src} poster={poster} controls playsinline preload="metadata" aria-label={title} />}
+		</div>
+	) : embedId ? (
+		<div id={playerId} class:list={['player', className]} data-bs-toggle="player" data-bs-provider={type} data-bs-embed-id={embedId} data-bs-poster={poster} data-bs-title={title} {...rest} />
+	) : null
 }

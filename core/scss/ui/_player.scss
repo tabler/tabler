@@ -1,0 +1,246 @@
+@use '../config' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start player-css-vars
+$player-tokens: () !default;
+$player-tokens: defaults(
+  (
+    --player-ratio: $player-ratio,
+    --player-border-radius: $player-border-radius,
+    --player-bg: $player-bg,
+    --player-color: $player-color,
+    --player-accent: $player-accent,
+    --player-track-bg: $player-track-bg,
+    --player-thumb-bg: $player-thumb-bg,
+    --player-controls-padding: $player-controls-padding,
+    --player-controls-gap: $player-controls-gap,
+    --player-button-size: $player-button-size,
+    --player-overlay-size: $player-overlay-size,
+    --player-volume-width: $player-volume-width,
+    --player-value: 0%,
+  ),
+  $player-tokens
+);
+// scss-docs-end player-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+.player {
+  @include tokens($player-tokens);
+  position: relative;
+  overflow: hidden;
+  color: var(--player-color);
+  background: var(--player-bg);
+  border-radius: var(--player-border-radius);
+
+  > video,
+  > audio {
+    display: block;
+    inline-size: 100%;
+  }
+
+  &:fullscreen {
+    border-radius: 0;
+
+    > video {
+      block-size: 100%;
+    }
+  }
+}
+
+.player-embed {
+  aspect-ratio: var(--player-ratio);
+}
+
+.player-frame,
+.player-poster,
+.player-poster-image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.player-poster {
+  color: inherit;
+  cursor: pointer;
+  background: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--player-accent);
+    outline-offset: -2px;
+  }
+}
+
+.player-poster-image {
+  object-fit: cover;
+}
+
+// The round play button in the middle of a video or a poster
+.player-overlay {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--player-overlay-size);
+  block-size: var(--player-overlay-size);
+  padding: 0;
+  color: var(--white);
+  pointer-events: none;
+  background: var(--player-accent);
+  border: 0;
+  border-radius: var(--border-radius-pill);
+  box-shadow: var(--shadow-lg);
+  translate: -50% -50%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity $transition-time,
+      scale $transition-time;
+  }
+
+  [dir='rtl'] & {
+    translate: 50% -50%;
+  }
+
+  .player-poster:hover > & {
+    scale: 1.08;
+  }
+
+  .player-playing > & {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+
+.player-controls {
+  display: flex;
+  gap: var(--player-controls-gap);
+  align-items: center;
+  padding: var(--player-controls-padding);
+  // The time runs left to right in every language
+  direction: ltr;
+
+  .player-video > & {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    padding-block-start: calc(var(--player-controls-padding) * 3);
+    background: linear-gradient(to top, color-transparent(var(--black), 70%), transparent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity $transition-time;
+    }
+  }
+
+  // A video that plays hides the bar until the pointer or the keyboard is on it
+  .player-video.player-playing:not(:hover, :has(:focus-visible)) > & {
+    opacity: 0;
+  }
+}
+
+.player-audio {
+  --player-bg: var(--bg-surface);
+  --player-color: var(--body-color);
+  --player-track-bg: var(--border-color);
+  --player-thumb-bg: var(--player-accent);
+  border: var(--border-width) var(--border-style) var(--border-color);
+}
+
+.player-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--player-button-size);
+  block-size: var(--player-button-size);
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--border-radius);
+
+  &:hover {
+    background: color-transparent(currentColor, 12%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  .icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+}
+
+.player-time {
+  flex: none;
+  font-size: var(--font-size-h5);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-range {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: var(--player-button-size);
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  appearance: none;
+  cursor: pointer;
+  background: none;
+
+  &::-webkit-slider-runnable-track {
+    block-size: 0.25rem;
+    background: linear-gradient(to right, var(--player-accent) var(--player-value), var(--player-track-bg) var(--player-value));
+    border-radius: var(--border-radius-pill);
+  }
+
+  &::-moz-range-track {
+    block-size: 0.25rem;
+    background: linear-gradient(to right, var(--player-accent) var(--player-value), var(--player-track-bg) var(--player-value));
+    border-radius: var(--border-radius-pill);
+  }
+
+  &::-webkit-slider-thumb {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-block-start: -0.25rem;
+    appearance: none;
+    background: var(--player-thumb-bg);
+    border: 0;
+    border-radius: var(--border-radius-pill);
+    box-shadow: var(--shadow);
+  }
+
+  &::-moz-range-thumb {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    background: var(--player-thumb-bg);
+    border: 0;
+    border-radius: var(--border-radius-pill);
+    box-shadow: var(--shadow);
+  }
+
+  &:focus-visible {
+    border-radius: var(--border-radius);
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+}
+
+.player-volume {
+  flex: none;
+  inline-size: var(--player-volume-width);
+
+  // No room for it on a phone, and the phone has its own volume keys
+  @include media-breakpoint-down(sm) {
+    display: none;
+  }
+}
