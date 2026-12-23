@@ -220,6 +220,23 @@ describe('Typed', () => {
       expect(output().textContent).toBe('abcdefghij')
     })
 
+    it('should not wait backDelay again when a deletion is resumed', async () => {
+      const instance = quick({ strings: ['abcdefghij', 'x'], typeSpeed: 1, backSpeed: 30, backDelay: 400, smartBackspace: false })
+      await once(element(), 'typed.bs.typed')
+      // past the hold, in the middle of the deletion
+      await wait(500)
+      instance.stop()
+      const stopped = output().textContent ?? ''
+      expect(stopped.length).toBeGreaterThan(0)
+      expect(stopped.length).toBeLessThan(10)
+
+      instance.start()
+      await wait(150)
+      instance.stop()
+
+      expect((output().textContent ?? '').length).toBeLessThan(stopped.length)
+    })
+
     it('should type from the beginning when started after the end', async () => {
       const instance = quick({ strings: ['ab', 'cd'] })
       await once(element(), 'complete.bs.typed')

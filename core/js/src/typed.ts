@@ -170,7 +170,9 @@ class Typed extends BaseComponent {
     this._running = true
     this._output.classList.toggle(CLASS_NAME_CARET, this._config.cursor)
     // `startDelay` is for the first start only; going on after stop() is immediate.
-    this._schedule((this._started ? 0 : this._config.startDelay) + (this._deleting ? this._config.backDelay : 0))
+    // `backDelay` holds a whole text before it is deleted, not a deletion that stop() cut short.
+    const holding = this._deleting && this._length === this._strings[this._index].length
+    this._schedule((this._started ? 0 : this._config.startDelay) + (holding ? this._config.backDelay : 0))
     this._started = true
   }
 
