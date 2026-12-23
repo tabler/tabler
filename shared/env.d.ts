@@ -5,5 +5,3 @@
 
 /** list.js, used by TablerList.astro / AdvancedTable.astro */
 declare var List: new (idOrElement: string | Element, options: Record<string, unknown>) => { search(query: string): void; page: number; update(): void }
-/** tom-select, used by ui/Select.astro / FormElements1.astro */
-declare var TomSelect: (new (element: Element | null, options: Record<string, unknown>) => unknown) | undefined
