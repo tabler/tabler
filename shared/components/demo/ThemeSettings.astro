@@ -95,6 +95,21 @@ const tileSvg = (key: string, value: string): string => {
       const r = Number(value) * 10
       return svg(frame(page) + `<rect x="28" y="12" width="40" height="40" rx="${r}" fill="${primary}" />`)
     }
+    case 'theme-density': {
+      // The same card at three scales: more, thinner rows when compact; fewer, thicker ones when comfortable.
+      const rows = value === 'compact' ? { count: 5, height: 3, step: 8 } : value === 'comfortable' ? { count: 3, height: 6, step: 14 } : { count: 4, height: 4, step: 10 }
+      const widths = [44, 56, 36, 50, 40].slice(0, rows.count)
+      const top = 32 - ((rows.count - 1) * rows.step + rows.height) / 2
+      return svg(frame(page) + `<rect x="12" y="8" width="72" height="48" rx="4" fill="${surface}" stroke="${border}" />` + widths.map((w, i) => `<rect x="20" y="${top + i * rows.step}" width="${w}" height="${rows.height}" rx="${rows.height / 2}" fill="${border}" />`).join('') + outline)
+    }
+    case 'theme-border-width':
+      // One card, outlined in the width the value stands for (doubled, so the difference reads at this size).
+      return svg(frame(page) + `<rect x="28" y="16" width="40" height="32" rx="4" fill="${surface}" stroke="${border}" stroke-width="${Number(value) * 2}" />` + lines(35, 25, [18, 26], border, 9) + outline)
+    case 'theme-shadow': {
+      // One card on the page: no shadow, a soft blurred one, or a solid offset one.
+      const shadow = value === 'hard' ? `<rect x="31" y="19" width="40" height="32" rx="4" fill="var(--tblr-gray-900)" opacity="0.3" />` : value === 'default' ? `<rect x="28" y="18" width="40" height="32" rx="4" fill="var(--tblr-gray-900)" opacity="0.25" filter="blur(4px)" />` : ''
+      return svg(frame(page) + shadow + `<rect x="28" y="16" width="40" height="32" rx="4" fill="${surface}" stroke="${border}" />` + lines(34, 24, [20, 28], border, 9) + outline)
+    }
     default:
       return svg(frame(page) + outline)
   }
