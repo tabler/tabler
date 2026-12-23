@@ -155,8 +155,11 @@ const min = import.meta.env.DEV ? '' : '.min'
       // The links target the iframe, so the browser's back button and a modified
       // click (new tab) work on their own; the list follows whatever page loaded.
       viewer.addEventListener('load', () => {
-        const { document: page, location: pageLocation } = viewer.contentWindow!
-        const slug = pageLocation.pathname.slice(1).replace(/\.html$/, '')
+        // null when a link inside the preview led to another site
+        const page = viewer.contentDocument
+        if (!page) return
+
+        const slug = page.location.pathname.replace(/^\/|(\.html|\/)$/g, '')
         const link = links.find((item) => item.dataset.slug === slug)
 
         if (!link) return
