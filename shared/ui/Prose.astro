@@ -2,14 +2,16 @@
 // Prose container (.prose) for long-form / markdown-like content.
 
 interface Props {
+  /** lets images and other media step out of the text column (`.prose-bleed`) */
+  bleed?: boolean
   class?: string
   /** remaining attributes (data-*, tabindex, …) are forwarded to the element */
   [key: string]: unknown
 }
 
-const { class: className, ...rest } = Astro.props
+const { bleed, class: className, ...rest } = Astro.props
 ---
 
-<div class:list={['prose', className]} {...rest}>
+<div class:list={['prose', bleed && 'prose-bleed', className]} {...rest}>
   <slot />
 </div>

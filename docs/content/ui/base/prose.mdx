@@ -4,6 +4,13 @@ icon: article
 summary: Use the `.prose` wrapper to style long-form content without adding classes to every element.
 description: Style long-form content with the prose class. Headings, paragraphs, lists and tables get typography styles without extra classes.
 related: [/ui/base/typography]
+classnames:
+  component:
+    - class: prose
+      desc: Wrapper that styles the long-form content inside it
+  modifier:
+    - class: prose-bleed
+      desc: Lets images and other media step out of the text column from the `md` breakpoint up
 ---
 import Example from '@components/Example.astro';
 import Prose from '@ui/Prose.astro';
@@ -135,6 +142,27 @@ Use ordered lists for steps and unordered lists for related points.
   </table>
 </Prose>
 </Example>
+
+## Bleed
+
+Media can step out of the text column, so an image is wider than the paragraphs around it. The `--tblr-prose-bleed` variable sets how far it goes on each side. It applies to `figure`, `img`, `video`, `iframe` and `picture` elements that are direct children of `.prose`, and to a paragraph that holds only an image.
+
+The default is `0`, because `.prose` often sits in a narrow box. Add the `.prose-bleed` class to turn it on: the bleed is then `2rem` from the `md` breakpoint up. It is always `0` in print.
+
+```html
+<div class="prose prose-bleed">
+  <p>…</p>
+  <img src="photo.jpg" alt="…" />
+</div>
+```
+
+Use it only when the column has at least `2rem` of free space on each side, for example inside a `.card-lg`. Otherwise the page gets a horizontal scrollbar. For another value, set the variable yourself:
+
+```css
+.article .prose {
+  --tblr-prose-bleed: 1rem;
+}
+```
 
 ## Accessibility
 
