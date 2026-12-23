@@ -1,0 +1,148 @@
+---
+title: Masonry
+icon: layout-dashboard
+summary: Tiles of different heights packed into equal lanes, with no JavaScript.
+description: Lay out photos and cards of different heights in equal lanes with the masonry component. The number of lanes follows the space, with no JavaScript and no media queries.
+added-in: '1.9.0'
+related: [/ui/components/hover-gallery, /ui/components/image-diff, /ui/components/card]
+source: core/scss/ui/_masonry.scss
+css-vars: masonry
+classnames:
+  component:
+    - class: masonry
+      desc: Container element that splits its width into equal lanes; it draws nothing itself
+  part:
+    - class: masonry-item
+      desc: One tile; it takes the width of a lane and is never split across lanes
+---
+import Example from '@components/Example.astro';
+import Masonry from '@ui/Masonry.astro';
+import MasonryItem from '@ui/MasonryItem.astro';
+
+## Overview
+
+A masonry puts tiles of different heights into lanes of the same width. Each tile sits right under the tile above it, so short and tall tiles leave no empty rows. It works without JavaScript and without media queries.
+
+Use it for content where the order is not important, for example a photo gallery or a wall of cards.
+
+## Basic example
+
+Add `.masonry` to a list and `.masonry-item` to each tile. A tile takes any content. The masonry draws no background and no border, so the look comes from the content.
+
+<Example background="primary" centered>
+<Masonry class="w-100" min="9rem">
+  <MasonryItem><img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" class="img-fluid rounded d-block w-100" alt="Woman working on a laptop at home" width="1280" height="1920" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src="/static/photos/book-on-the-grass.jpg" class="img-fluid rounded d-block w-100" alt="Book on the grass" width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" class="img-fluid rounded d-block w-100" alt="City lights reflected in the water at night" width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src="/static/photos/elegant-home-office-with-golden-accessories.jpg" class="img-fluid rounded d-block w-100" alt="Home office with golden accessories" width="1280" height="1920" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src="/static/photos/colorful-exotic-flowers-and-greenery.jpg" class="img-fluid rounded d-block w-100" alt="Exotic flowers and greenery" width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src="/static/photos/geometric-decoration-on-yellow-background.jpg" class="img-fluid rounded d-block w-100" alt="Geometric decoration on a yellow background" width="1280" height="1920" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src="/static/photos/cup-of-coffee-and-an-open-book.jpg" class="img-fluid rounded d-block w-100" alt="Cup of coffee and an open book" width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src="/static/photos/fairy-lights-at-the-beach-in-bulgaria.jpg" class="img-fluid rounded d-block w-100" alt="Fairy lights at the beach" width="1280" height="853" loading="lazy" /></MasonryItem>
+</Masonry>
+</Example>
+
+Give each image its `width` and `height`. The browser then knows the shape of a tile before the file loads, and the tiles do not jump.
+
+## Lane size
+
+The masonry makes as many lanes as fit in its width. Set `--tblr-masonry-min` to the narrowest a lane can be. The default is `14rem`. A smaller value gives more lanes, and the number of lanes drops as the masonry gets narrower.
+
+- Use `9rem` to `10rem` for pictures.
+- Use `16rem` or more for cards with text.
+
+<Example>
+<Masonry class="w-100" min="16rem">
+  <MasonryItem>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">Release notes</h3>
+        <p class="text-secondary mb-0">The new gallery view is live. Tiles keep their shape and the page finds the number of lanes by itself.</p>
+      </div>
+    </div>
+  </MasonryItem>
+  <MasonryItem>
+    <div class="card">
+      <div class="card-body">
+        <figure class="mb-0">
+          <blockquote class="blockquote"><p>Good design is as little design as possible.</p></blockquote>
+          <figcaption class="blockquote-footer mb-0">Dieter Rams</figcaption>
+        </figure>
+      </div>
+    </div>
+  </MasonryItem>
+  <MasonryItem>
+    <div class="card">
+      <img src="/static/photos/colorful-exotic-flowers-and-greenery.jpg" class="card-img-top" alt="Exotic flowers and greenery" />
+      <div class="card-body">
+        <h3 class="card-title">Botanical garden</h3>
+        <p class="text-secondary mb-0">Open every day from 9 to 5.</p>
+      </div>
+    </div>
+  </MasonryItem>
+  <MasonryItem>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">Note</h3>
+        <p class="text-secondary mb-0">Short tiles fill the gaps that tall tiles leave.</p>
+      </div>
+    </div>
+  </MasonryItem>
+  <MasonryItem>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">Weekly digest</h3>
+        <p class="text-secondary mb-0">Twelve new photos, three stories and one long read. This week we also look back at the first year of the archive.</p>
+      </div>
+    </div>
+  </MasonryItem>
+</Masonry>
+</Example>
+
+## Gap
+
+Set `--tblr-masonry-gap` to change the space between the tiles. The same value is used between the lanes and between the tiles in a lane. The default is `1rem`.
+
+<Example background="primary" centered>
+<Masonry class="w-100" min="6rem" gap="0.25rem">
+  <MasonryItem class="bg-primary-lt rounded" style="height: 6rem"></MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded" style="height: 4rem"></MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded" style="height: 8rem"></MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded" style="height: 5rem"></MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded" style="height: 7rem"></MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded" style="height: 4rem"></MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded" style="height: 6rem"></MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded" style="height: 5rem"></MasonryItem>
+</Masonry>
+</Example>
+
+## Order
+
+The order of the tiles on the screen depends on the browser.
+
+- Browsers with grid lanes (`display: grid-lanes`) place the tiles in markup order. Each tile goes into the lane that ends highest, so the tiles read across the lanes.
+- Other browsers use a multi-column layout. The tiles fill the first column from top to bottom, then the next one, so the tiles read down each column.
+
+Grid lanes is a new CSS feature with limited browser support. At the time of writing only Safari ships it, so most visitors get the multi-column layout.
+
+The numbers below show the markup order. Use the masonry where the order does not matter. For a ranked list or a list of steps, use a [list group](/ui/components/list-group) or a grid instead.
+
+<Example background="primary" centered>
+<Masonry as="ol" class="w-100" min="6rem" gap="0.5rem">
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 6rem">1</MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 4rem">2</MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 8rem">3</MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 5rem">4</MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 7rem">5</MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 4rem">6</MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 6rem">7</MasonryItem>
+  <MasonryItem class="bg-primary-lt rounded d-flex align-items-center justify-content-center h2 mb-0" style="height: 5rem">8</MasonryItem>
+</Masonry>
+</Example>
+
+## Accessibility
+
+- The markup order is the reading order. Screen readers and the Tab key follow it, also when the tiles look different on the screen. Put the most important tile first.
+- Use a `<ul>` with `<li>` tiles for items of the same kind, for example photos or cards. Screen readers then say how many items there are. Use an `<ol>` only when the items are numbered.
+- Give each image an `alt` text that says what the picture shows.
+- Do not use the place of a tile to carry meaning, for example "the photo on the right". The place changes with the width and with the browser.

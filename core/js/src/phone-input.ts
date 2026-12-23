@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import Combobox from './combobox'
 import { countryOfDial, formatNumber, formatOfCountry, KEEP_ZERO, PHONE_COUNTRIES, TRUNK_ZERO } from './phone-countries'
+import { onFormReset } from './util/form-reset'
 import type { PhoneCountry } from './phone-countries'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -76,6 +77,15 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
 // A list of country codes as an array or as a string like "de,at,ch"
 const toCodes = (value: string[] | string): string[] => (Array.isArray(value) ? value : value.split(',')).map((code) => String(code).trim().toLowerCase()).filter(Boolean)
 
+// Servers often write `en_US`, which `Intl` rejects
+const toLocale = (value: string): string => {
+  try {
+    return Intl.getCanonicalLocales(value.replace(/_/g, '-'))[0] ?? 'en'
+  } catch {
+    return 'en'
+  }
+}
+
 /**
  * Class definition
  *
@@ -95,6 +105,8 @@ class PhoneInput extends BaseComponent {
   _combobox: Combobox
   _wrapper: HTMLElement
   _hidden: HTMLInputElement | null
+  _initialCountry: PhoneCountry
+  _offFormReset: () => void
 
   constructor(element: HTMLInputElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -102,6 +114,7 @@ class PhoneInput extends BaseComponent {
     this._names = new Map()
     this._countries = this._listCountries()
     this._country = this._countries.find((country) => country.iso === this._config.country.toLowerCase()) ?? this._countries[0]
+    this._initialCountry = this._country
     this._hidden = null
 
     this._select = this._createSelect()
@@ -115,6 +128,13 @@ class PhoneInput extends BaseComponent {
 
     this._select.addEventListener('change', this._onCountryChange)
     this._element.addEventListener('input', this._onInput)
+    this._offFormReset = onFormReset(
+      (form) => form === this._element.form,
+      () => {
+        this._applyCountry(this._initialCountry)
+        this._onInput()
+      },
+    )
 
     this._onInput()
   }
@@ -180,6 +200,7 @@ class PhoneInput extends BaseComponent {
   }
 
   dispose(): void {
+    this._offFormReset()
     this._select.removeEventListener('change', this._onCountryChange)
     this._element.removeEventListener('input', this._onInput)
     this._combobox.dispose()
@@ -193,7 +214,7 @@ class PhoneInput extends BaseComponent {
   _listCountries(): PhoneCountry[] {
     const only = this._config.onlyCountries === null ? null : toCodes(this._config.onlyCountries)
     const preferred = toCodes(this._config.preferredCountries)
-    const locale = this._config.locale || document.documentElement.lang || 'en'
+    const locale = toLocale(this._config.locale || document.documentElement.lang)
     let display: Intl.DisplayNames | null
 
     try {

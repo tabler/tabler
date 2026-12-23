@@ -984,4 +984,66 @@ describe('Carousel', () => {
       carousel.dispose()
     })
   })
+
+  describe('edge cases', () => {
+    const slides = (attributes = '', indicators = ''): string => `
+      <div class="carousel" ${attributes}>
+        ${indicators}
+        <div class="carousel-inner">
+          <div class="carousel-item active">1</div>
+          <div class="carousel-item">2</div>
+          <div class="carousel-item">3</div>
+        </div>
+      </div>`
+    const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+    const carouselEl = (): HTMLElement => fixtureEl.querySelector('.carousel')!
+
+    it('should not cycle with interval="false"', async () => {
+      fixtureEl.innerHTML = slides('data-bs-ride="carousel" data-bs-interval="false"')
+      const carousel = new Carousel(carouselEl())
+      const spy = vi.spyOn(carousel, 'nextWhenVisible')
+
+      await wait(60)
+      expect(carousel._interval).toBeNull()
+      expect(spy).not.toHaveBeenCalled()
+
+      carousel.next()
+      expect(carouselEl().querySelector('.active')!.textContent).toBe('2')
+      carousel.dispose()
+    })
+
+    it('should still use the interval of a single slide', () => {
+      fixtureEl.innerHTML = slides('data-bs-interval="false"').replace('carousel-item active"', 'carousel-item active" data-bs-interval="4000"')
+      const carousel = new Carousel(carouselEl())
+
+      carousel.cycle()
+
+      expect(carousel._interval).not.toBeNull()
+      expect(carousel._config.interval).toBe(4000)
+      carousel.dispose()
+    })
+
+    it('should clear the touch timer on dispose', () => {
+      const clear = vi.spyOn(window, 'clearTimeout')
+      fixtureEl.innerHTML = slides()
+      const carousel = new Carousel(carouselEl())
+      const timer = setTimeout(() => {}, 10000)
+      carousel.touchTimeout = timer
+
+      carousel.dispose()
+
+      expect(clear).toHaveBeenCalledWith(timer)
+    })
+
+    it('should slide when no indicator is active', () => {
+      fixtureEl.innerHTML = slides('', '<div class="carousel-indicators"><button data-bs-slide-to="0"></button><button data-bs-slide-to="1"></button></div>')
+      const carousel = new Carousel(carouselEl())
+
+      carousel.next()
+
+      expect(carouselEl().querySelector('.carousel-item.active')!.textContent).toBe('2')
+      expect(carouselEl().querySelector('[data-bs-slide-to="1"]')!.getAttribute('aria-current')).toBe('true')
+      carousel.dispose()
+    })
+  })
 })

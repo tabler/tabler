@@ -1809,4 +1809,101 @@ describe('Combobox', () => {
       expect(fixtureEl.querySelector('.dropdown-menu')).toBeNull()
     })
   })
+
+  describe('open menu', () => {
+    const search = (menu: HTMLElement, value: string): HTMLInputElement => {
+      const input = menu.querySelector<HTMLInputElement>('.combobox-search-input')!
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return input
+    }
+
+    const setupSelect = (config: Record<string, unknown> = {}): { select: HTMLSelectElement; menu: HTMLElement; combobox: Combobox } => {
+      fixtureEl.innerHTML = '<select><option value="a">Alpha</option><option value="b">Bravo</option><option value="br">Brazil</option></select>'
+      const select = fixtureEl.querySelector('select')!
+      const combobox = new Combobox(select, config)
+      return { select, menu: combobox._menu, combobox }
+    }
+
+    it('should close on Escape while the toggle has the focus', () => {
+      const { toggle, menu, combobox } = setup()
+      const outer = vi.fn()
+      fixtureEl.addEventListener('keydown', outer)
+      combobox.show()
+      toggle.focus()
+
+      key(toggle, 'Escape')
+      expect(menu.classList.contains('show')).toBe(false)
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+      expect(outer).not.toHaveBeenCalled()
+
+      // A closed menu leaves the key to the page, for example to a modal
+      key(toggle, 'Escape')
+      expect(outer).toHaveBeenCalledTimes(1)
+      fixtureEl.removeEventListener('keydown', outer)
+    })
+
+    it('should keep the filter and drop a removed option on refresh()', () => {
+      const { select, menu, combobox } = setupSelect()
+      const spy = vi.fn()
+      select.addEventListener('change', spy)
+      combobox.show()
+      const input = search(menu, 'br')
+      expect(input.getAttribute('aria-activedescendant')).toBe(menu.querySelector('[data-bs-value="b"]')!.id)
+
+      select.querySelector('[value="b"]')!.remove()
+      combobox.refresh()
+
+      expect(menu.querySelector<HTMLElement>('[data-bs-value="a"]')!.style.display).toBe('none')
+      key(input, 'Enter')
+      expect(select.value).toBe('br')
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should pick nothing with Enter when refresh() leaves no match', () => {
+      const { select, menu, combobox } = setupSelect()
+      const spy = vi.fn()
+      combobox.show()
+      const input = search(menu, 'bravo')
+      select.addEventListener('change', spy)
+
+      select.querySelector('[value="b"]')!.remove()
+      combobox.refresh()
+      key(input, 'Enter')
+
+      expect(spy).not.toHaveBeenCalled()
+      expect(menu.querySelector('.combobox-no-results')!.classList.contains('d-none')).toBe(false)
+    })
+
+    it('should close the menu and put it back on dispose() with a container', () => {
+      fixtureEl.innerHTML = markup()
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+      const combobox = new Combobox(toggle, { container: 'body' })
+      const menu = combobox._menu
+      combobox.show()
+
+      combobox.dispose()
+
+      expect(menu.classList.contains('show')).toBe(false)
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+      expect(toggle.nextElementSibling).toBe(menu)
+
+      const again = new Combobox(toggle, { container: 'body' })
+      again.show()
+      expect(menu.classList.contains('show')).toBe(true)
+      again.dispose()
+    })
+
+    it('should leave no menu in the container when the toggle is gone', () => {
+      fixtureEl.innerHTML = markup()
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+      const combobox = new Combobox(toggle, { container: 'body' })
+      const menu = combobox._menu
+      toggle.remove()
+
+      combobox.dispose()
+
+      expect(menu.isConnected).toBe(false)
+    })
+  })
 })

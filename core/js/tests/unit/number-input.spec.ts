@@ -183,6 +183,39 @@ describe('NumberInput', () => {
       expect(input().value).toBe('5')
     })
 
+    it('should not add a step when a touch hold is released', () => {
+      vi.useFakeTimers()
+      new NumberInput(numberInput(), { max: 100 })
+      const touch = { bubbles: true, pointerType: 'touch' }
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', touch))
+      vi.advanceTimersByTime(400 + 80 * 3)
+      expect(input().value).toBe('5')
+
+      // A touch pointer leaves the button as soon as the finger is lifted
+      incrementButton().dispatchEvent(new PointerEvent('pointerup', touch))
+      incrementButton().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }))
+      incrementButton().click()
+      expect(input().value).toBe('5')
+
+      incrementButton().click()
+      expect(input().value).toBe('6')
+    })
+
+    it('should step on the next click after a touch hold that the browser cancelled', () => {
+      vi.useFakeTimers()
+      new NumberInput(numberInput(), { max: 100 })
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+      vi.advanceTimersByTime(400)
+      expect(input().value).toBe('2')
+      incrementButton().dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }))
+      incrementButton().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }))
+
+      incrementButton().click()
+      expect(input().value).toBe('3')
+    })
+
     it('should stop a hold at a bound', () => {
       vi.useFakeTimers()
       const instance = new NumberInput(numberInput(), { max: 3 })
@@ -553,6 +586,76 @@ describe('NumberInput', () => {
       new NumberInput(numberInput())
       fixtureEl.querySelector<HTMLButtonElement>('[data-tblr-number-input-action="increment"]')!.click()
       expect(input().value).toBe('2')
+    })
+  })
+
+  describe('form reset', () => {
+    it('should refresh the buttons, the ARIA value and the last value', async () => {
+      fixtureEl.innerHTML = `<form>${markup()}</form>`
+      const instance = new NumberInput(numberInput())
+      instance.setValue(5)
+      expect(incrementButton().disabled).toBe(true)
+
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      expect(input().value).toBe('1')
+      expect(incrementButton().disabled).toBe(false)
+      expect(input().getAttribute('aria-valuenow')).toBe('1')
+
+      change('abc')
+      expect(input().value).toBe('1')
+    })
+  })
+
+  describe('decimals without a fractional step', () => {
+    it('should not round with step="any"', () => {
+      fixtureEl.innerHTML = markup('value="1.5" step="any"')
+      const instance = new NumberInput(numberInput())
+      expect(input().value).toBe('1.5')
+      expect(input().getAttribute('inputmode')).toBe('decimal')
+
+      change('1.1')
+      instance.decrement()
+      expect(input().value).toBe('0.1')
+
+      change('0.0000001')
+      expect(input().value).toBe('0.0000001')
+    })
+
+    it('should let the step option win over step="any"', () => {
+      fixtureEl.innerHTML = markup('value="1.26" step="any"')
+      new NumberInput(numberInput(), { step: 0.5 })
+      expect(input().value).toBe('1.3')
+    })
+
+    it('should never round past a fractional bound', () => {
+      fixtureEl.innerHTML = markup('value="1" max="2.5"')
+      const instance = new NumberInput(numberInput())
+      change('9')
+      expect(input().value).toBe('2.5')
+      expect(incrementButton().disabled).toBe(true)
+      expect(input().getAttribute('aria-valuemax')).toBe('2.5')
+
+      fixtureEl.innerHTML = markup('value="1" max="1.7"')
+      new NumberInput(numberInput())
+      change('1.6')
+      expect(input().value).toBe('1.7')
+      expect(instance.getValue()).toBe(2.5)
+    })
+
+    it('should count the steps from a fractional min', () => {
+      fixtureEl.innerHTML = markup('value="0.5" min="0.5"')
+      const instance = new NumberInput(numberInput())
+      instance.increment()
+      expect(input().value).toBe('1.5')
+    })
+
+    it('should keep the precision of a step written with an exponent', () => {
+      fixtureEl.innerHTML = markup('value="0.000001" step="0.0000001"')
+      const instance = new NumberInput(numberInput())
+      instance.increment()
+      expect(input().value).toBe('0.0000011')
     })
   })
 })
