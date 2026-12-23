@@ -14,6 +14,8 @@ $player-tokens: defaults(
     --player-thumb-bg: $player-thumb-bg,
     --player-controls-padding: $player-controls-padding,
     --player-controls-gap: $player-controls-gap,
+    --player-scrim: $player-scrim,
+    --player-scrim-size: $player-scrim-size,
     --player-button-size: $player-button-size,
     --player-overlay-size: $player-overlay-size,
     --player-volume-width: $player-volume-width,
@@ -133,8 +135,21 @@ $player-tokens: defaults(
     position: absolute;
     inset-block-end: 0;
     inset-inline: 0;
-    padding-block-start: calc(var(--player-controls-padding) * 3);
-    background: linear-gradient(to top, color-transparent(var(--black), 70%), transparent);
+    // Keeps the scrim under the controls without a z-index on each of them
+    isolation: isolate;
+
+    // The scrim is taller than the bar and eased, so it has no visible start on
+    // a light picture. It takes no clicks: the picture above the bar still does.
+    &::before {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: -1;
+      block-size: var(--player-scrim-size);
+      pointer-events: none;
+      content: '';
+      background: var(--player-scrim);
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       transition: opacity $transition-time;
