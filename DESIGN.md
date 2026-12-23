@@ -272,7 +272,7 @@ These files in the folder are not part of the system and have no metadata:
 
 A component owns its look. A caller only places it, so these are the only classes and styles it adds:
 
-- Classes: `m-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `mx-*`, `my-*`, `w-*`, `mw-100`, `d-*`, `flex-*`, `align-self-*`, `align-items-*`, `justify-content-*`, `gap-*`, `order-*`, `col`, `col-*`, `g-col-*`, `g-row-*`, `float-*`, `position-*`, `sticky-*`, `top-*`, `bottom-*`, `start-*`, `end-*`
+- Classes: `m-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `mx-*`, `my-*`, `w-*`, `mw-100`, `d-*`, `flex-*`, `align-self-*`, `align-items-*`, `justify-content-*`, `gap-*`, `order-*`, `col`, `col-*`, `g-col-*`, `g-row-*`, `bento-wide`, `bento-tall`, `bento-large`, `bento-full`, `float-*`, `position-*`, `sticky-*`, `top-*`, `bottom-*`, `start-*`, `end-*`
 - Styles: `--tblr-*`
 
 Everything else is a prop. A component that has to take more lists it in `allowedClasses` or `allowedStyles` in its metadata.

@@ -3,24 +3,73 @@ import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
 import InlinePlayer from '@ui/InlinePlayer.astro'
 import players from '@data/inline-players.json'
 import DocsLink from '@ui/DocsLink.astro'
+import { staticPath } from '@shared/lib/assets'
 
-type Provider = { 'title': string; 'type': string; 'id': string; 'embed-id': string | number }
+type Provider = { 'title': string; 'type': string; 'id': string; 'embed-id': string | number; 'name': string }
+
+const [youtube, vimeo] = players as [Provider, Provider]
+const video = staticPath('videos/hover-gallery.mp4')
+const poster = staticPath('videos/hover-gallery.jpg')
+const audio = staticPath('audio/chime.mp3')
+const photo = staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg')
 ---
 
-<DefaultLayout title="Inline Player" pageLibs={['plyr']}>
+<DefaultLayout title="Inline player" description="Inline players play a video or audio file with Tabler's own controls, or load a YouTube or Vimeo video after a click on its poster.">
   <DocsLink slot="page-header-actions" path="/ui/plugins/inline-player" />
+
   <div class="row row-cards">
-    {(players as Provider[]).map((provider) => <div class="col-lg-6">
+    <div class="col-lg-6">
       <Card>
         <CardBody>
-          <CardTitle>{provider.title}</CardTitle>
-
-          <InlinePlayer id={provider.id} type={provider.type} embedId={provider['embed-id']} />
+          <CardTitle>Video file</CardTitle>
+          <CardSubtitle>Wrap a <code>&lt;video&gt;</code> in <code>.player</code> and add <code>data-bs-toggle="player"</code>.</CardSubtitle>
+          <InlinePlayer id="clip" src={video} poster={poster} title="Hover gallery" />
         </CardBody>
       </Card>
-    </div>)}
+    </div>
+
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Audio file</CardTitle>
+          <CardSubtitle>An <code>&lt;audio&gt;</code> in the same wrapper gets a bar with the same controls.</CardSubtitle>
+          <InlinePlayer id="chime" src={audio} audio title="Chime" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>{youtube.title}</CardTitle>
+          <CardSubtitle>Set <code>data-bs-provider="youtube"</code> and <code>data-bs-embed-id</code>. The frame loads after a click on the poster.</CardSubtitle>
+          <InlinePlayer id={youtube.id} type={youtube.type} embedId={youtube['embed-id']} title={youtube.name} />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>{vimeo.title} with a poster</CardTitle>
+          <CardSubtitle>Vimeo has no automatic poster, so set <code>data-bs-poster</code> to load the frame after a click.</CardSubtitle>
+          <InlinePlayer id={`${vimeo.id}-poster`} type={vimeo.type} embedId={vimeo['embed-id']} poster={photo} title={vimeo.name} />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>{vimeo.title} without a poster</CardTitle>
+          <CardSubtitle>Without <code>data-bs-poster</code> the Vimeo frame is on the page from the start.</CardSubtitle>
+          <InlinePlayer id={vimeo.id} type={vimeo.type} embedId={vimeo['embed-id']} title={vimeo.name} />
+        </CardBody>
+      </Card>
+    </div>
   </div>
 </DefaultLayout>
