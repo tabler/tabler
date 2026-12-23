@@ -52,6 +52,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'countup': { markup: '<h1 data-countup>300</h1>', element: 'h1' },
   'datepicker': { markup: '<input type="text" data-bs-toggle="datepicker">', element: 'input', exercise: call('show') },
   'dropzone': { markup: '<form><div class="dropzone" data-bs-toggle="dropzone"><label class="dropzone-area"><input class="dropzone-input" type="file" name="files" multiple></label></div></form>', element: '.dropzone' },
+  'lightbox': { markup: '<a href="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-bs-toggle="lightbox">Photo</a>', element: 'a', exercise: call('show') },
   'input-mask': { markup: '<input type="text" data-mask="(00) 0000-0000">', element: 'input' },
   'otpInput': { markup: '<div class="otp" data-bs-toggle="otp"><input type="text"></div>', element: '.otp' },
   'password': { markup: '<form><div class="input-group"><input type="password"><button type="button" data-bs-toggle="password" aria-label="Show password"></button></div></form>', element: 'button', exercise: call('show') },
