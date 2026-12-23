@@ -1,230 +1,231 @@
 ---
 title: Lightbox
 icon: photo
-summary: A lightbox opens images and videos in a fullscreen overlay above the page. Use it for galleries, photo grids, and media previews.
-docs-libs: [fslightbox]
-description: Open images and videos in a fullscreen lightbox with the fslightbox plugin, for single images, galleries, videos and YouTube links.
+summary: A lightbox opens pictures and videos in a full-screen viewer above the page. Use it for galleries, photo grids and media previews.
+description: Open pictures and videos in a full-screen viewer with the Lightbox plugin, for single pictures, galleries with captions, video files, YouTube and Vimeo links.
+added-in: '1.9.0'
 related: [/ui/components/carousel, /ui/components/hover-gallery]
+source: core/scss/ui/_lightbox.scss
+css-vars: lightbox
+classnames:
+  component:
+    - class: lightbox
+      desc: The viewer, a native dialog that covers the page; rendered by the plugin
+  part:
+    - class: lightbox-toolbar
+      desc: Top row with the counter and the close button
+    - class: lightbox-counter
+      desc: Position in the gallery, for example 2 / 8
+    - class: lightbox-close
+      desc: Close button, placed at the end of the toolbar
+    - class: lightbox-nav
+      desc: Round button that moves to another slide
+    - class: lightbox-previous
+      desc: Puts the navigation button before the stage
+    - class: lightbox-next
+      desc: Puts the navigation button after the stage
+    - class: lightbox-stage
+      desc: Area between the navigation buttons that holds the picture and the caption
+    - class: lightbox-media
+      desc: The picture, video or iframe, scaled down to fit the stage
+    - class: lightbox-caption
+      desc: Centered text under the picture
+  behavior:
+    - class: lightbox-stage-backward
+      desc: Turns the slide animation around for a step back; set by the plugin
+    - class: lightbox-media-enter
+      desc: Slides and fades the new picture in after a step; set by the plugin
+    - class: lightbox-media-leave
+      desc: Slides and fades the old picture out after a step; set by the plugin
+    - class: lightbox-loading
+      desc: Hides the picture and shows a spinner on the stage until the picture has loaded; set by the plugin
 ---
+
 import Example from '@components/Example.astro';
-import Code from '@components/Code.astro';
-import { site } from '@shared/lib/site.ts';
+import CodeDocs from '@components/CodeDocs.astro';
 
 ## Overview
 
-The lightbox shows a full size image or video above the page. The user can move between slides, open the overlay in fullscreen, and close it.
+The lightbox shows a full-size picture or a video above the page. Add `data-bs-toggle="lightbox"` to a link and set `href` to the file. A click opens the viewer instead of following the link.
 
-Tabler uses the [fslightbox](https://fslightbox.com/) library and styles the overlay to match the theme. The backdrop uses the theme backdrop color and blur, so the lightbox looks the same in light and dark mode.
+<Example background="primary" centered>
+<a data-bs-toggle="lightbox" href="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" data-bs-caption="Blue sofa with pillows in a designer living room">
+  <img src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" class="rounded border" width="240" alt="Blue sofa with pillows in a designer living room" />
+</a>
+</Example>
 
-## Installation
-
-The lightbox isn't part of the Tabler CSS bundle. You need to add the fslightbox script to your page.
-
-Install it with npm:
-
-```shell
-npm install fslightbox
-```
-
-You can also include the script from a CDN. Add it at the end of the `<body>` tag:
-
-<Code
-	lang="html"
-	code={`<script src="${site.cdnUrl}/dist/libs/fslightbox/index.js"></script>`}
-/>
-
-The script runs on load. It reads all `<a>` tags with the `data-fslightbox` attribute and handles their clicks. You don't need to write any init code.
+The Lightbox plugin is part of `tabler.js`, so it needs no extra script or stylesheet. The viewer is one native `<dialog>` that the plugin builds on the first open and shares between all links. It is dark in both color modes. Users close it with the close button, the <kbd>Escape</kbd> key or a click beside the picture.
 
 ## Usage
 
-The sections below show how to open a single image, a gallery, separate galleries, text links, videos and custom sources, and how to open the lightbox from JavaScript or for dynamic content.
+### Single picture
 
-### Single image
+A link without a gallery opens alone. The viewer shows no arrows and no counter. The link content can be anything, for example a thumbnail.
 
-Add `data-fslightbox` to a link and set `href` to the full size image. The link content can be anything, for example a thumbnail.
-
-<Example centered>
-<a data-fslightbox="single" href="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg">
-  <div class="img-responsive img-responsive-4x3 rounded border" style="background-image: url(/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg); width: 15rem;"></div>
+<Example background="primary" centered>
+<a data-bs-toggle="lightbox" href="/static/photos/making-magic-with-fairy-lights.jpg">
+  <img src="/static/photos/making-magic-with-fairy-lights.jpg" class="rounded border" width="240" alt="Hands holding fairy lights" />
 </a>
 </Example>
 
 ### Gallery
 
-Give the same `data-fslightbox` value to several links. They become one gallery, and the user can move between the slides with the arrows or arrow keys.
+Give the same `data-bs-gallery` value to several links. They become one gallery, in the order they have on the page. Users move between the slides with the arrow buttons, the arrow keys or a swipe. The toolbar shows the position, for example "2 / 4". On each step the old picture slides out and the new one slides in from the side the user moved to. Set the speed with `--tblr-lightbox-slide-duration` and the distance with `--tblr-lightbox-slide-offset`.
 
-<Example>
+<Example background="primary">
 <div class="row row-cols-2 row-cols-md-4 g-3">
   <div class="col">
-    <a data-fslightbox="gallery" href="/static/photos/young-woman-working-in-a-cafe.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/young-woman-working-in-a-cafe.jpg" aria-label="Young woman working in a cafe">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/young-woman-working-in-a-cafe.jpg)"></div>
     </a>
   </div>
   <div class="col">
-    <a data-fslightbox="gallery" href="/static/photos/home-office-desk-with-macbook-iphone-calendar-watch-and-organizer.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/home-office-desk-with-macbook-iphone-calendar-watch-and-organizer.jpg" aria-label="Home office desk with a laptop, a phone and a calendar">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/home-office-desk-with-macbook-iphone-calendar-watch-and-organizer.jpg)"></div>
     </a>
   </div>
   <div class="col">
-    <a data-fslightbox="gallery" href="/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg" aria-label="US dollars and bitcoins">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg)"></div>
     </a>
   </div>
   <div class="col">
-    <a data-fslightbox="gallery" href="/static/photos/brainstorming-session-with-creative-designers.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/brainstorming-session-with-creative-designers.jpg" aria-label="Brainstorming session with designers">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/brainstorming-session-with-creative-designers.jpg)"></div>
     </a>
   </div>
 </div>
 </Example>
 
+The plugin reads the links of a gallery on every open. Links that you add or remove later are picked up without any refresh call.
+
 ### Separate galleries
 
-Use a different `data-fslightbox` value for each group. Each value creates its own lightbox instance, so slides from one group never mix with another.
+Use a different `data-bs-gallery` value for each group. Slides from one group never mix with another.
 
-<Example>
+<Example background="primary">
 <div class="row row-cols-2 row-cols-md-4 g-3">
   <div class="col">
-    <a data-fslightbox="places" href="/static/photos/a-visit-to-the-bookstore.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="places" href="/static/photos/a-visit-to-the-bookstore.jpg" aria-label="A visit to the bookstore">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/a-visit-to-the-bookstore.jpg)"></div>
     </a>
   </div>
   <div class="col">
-    <a data-fslightbox="places" href="/static/photos/cup-of-coffee-on-table-in-cafe-2.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="places" href="/static/photos/cup-of-coffee-on-table-in-cafe-2.jpg" aria-label="Cup of coffee on a table in a cafe">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/cup-of-coffee-on-table-in-cafe-2.jpg)"></div>
     </a>
   </div>
   <div class="col">
-    <a data-fslightbox="desks" href="/static/photos/stylish-workspace-with-macbook-pro.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="desks" href="/static/photos/stylish-workspace-with-macbook-pro.jpg" aria-label="Stylish workspace with a laptop">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/stylish-workspace-with-macbook-pro.jpg)"></div>
     </a>
   </div>
   <div class="col">
-    <a data-fslightbox="desks" href="/static/photos/workplace-with-laptop-on-table-at-home-4.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="desks" href="/static/photos/workplace-with-laptop-on-table-at-home-4.jpg" aria-label="Workplace with a laptop on a table at home">
       <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/workplace-with-laptop-on-table-at-home-4.jpg)"></div>
     </a>
   </div>
 </div>
 </Example>
 
-### Text links
+### Captions
 
-The link doesn't have to be an image. Any link with `data-fslightbox` opens the lightbox.
+Set `data-bs-caption` to show a text under the picture. The caption is plain text. It is also the `alt` text of the picture in the viewer.
 
-<Example centered>
-<a class="btn btn-primary" data-fslightbox="text-links" href="/static/photos/making-magic-with-fairy-lights.jpg"> Open photo </a>
-<a class="link-primary" data-fslightbox="text-links" href="/static/photos/man-looking-out-to-sea.jpg"> Open second photo </a>
+<Example background="primary" centered>
+<a data-bs-toggle="lightbox" href="/static/photos/man-looking-out-to-sea.jpg" data-bs-caption="A man looking out to sea on a cloudy day">
+  <img src="/static/photos/man-looking-out-to-sea.jpg" class="rounded border" width="240" alt="A man looking out to sea" />
+</a>
 </Example>
 
-### Videos and YouTube
+### Text links and buttons
 
-A link to a video file or to a YouTube URL opens a player inside the lightbox. The library reads the source type from the URL.
+The link doesn't have to hold a picture. Any link with `data-bs-toggle="lightbox"` opens the viewer.
 
-<Example centered>
-<a class="btn btn-primary" data-fslightbox="video" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"> Play YouTube video </a>
+<Example background="primary" centered>
+<a class="btn btn-primary" data-bs-toggle="lightbox" data-bs-gallery="text-links" href="/static/photos/making-magic-with-fairy-lights.jpg" data-bs-caption="Hands holding fairy lights">Open photo</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="text-links" href="/static/photos/man-looking-out-to-sea.jpg" data-bs-caption="A man looking out to sea">Open second photo</a>
 </Example>
 
-Use these attributes to control the media:
+### Videos
 
-| Attribute | Description |
+A link to a video file opens a `<video>` player with controls. A YouTube or Vimeo link opens the embedded player of that service. The video starts when its slide opens and stops when the user leaves the slide or closes the viewer.
+
+<Example background="primary" centered>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="videos" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" data-bs-caption="A video from YouTube">Play YouTube video</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="videos" href="https://vimeo.com/22439234" data-bs-caption="A video from Vimeo">Play Vimeo video</a>
+</Example>
+
+The plugin reads the kind of source from the URL:
+
+| URL | Shown as |
 | --- | --- |
-| `data-type` | Sets the source type when the URL has no file extension. Use `image`, `video`, `youtube`, or `custom`. |
-| `data-video-poster` | Sets the poster image of a video slide. |
-| `data-autoplay` | Plays the video when its slide opens. |
+| Ends with `.mp4`, `.webm`, `.ogv`, `.ogg`, `.mov` or `.m4v` | `<video>` with controls |
+| `youtube.com/watch?v=…`, `youtube.com/embed/…`, `youtube.com/shorts/…` or `youtu.be/…` | YouTube player from `youtube-nocookie.com` |
+| `vimeo.com/…` or `player.vimeo.com/video/…` | Vimeo player |
+| Anything else | Picture |
+
+### Source type
+
+Set `data-bs-type` when the URL does not say what the file is, for example a video without a file extension. Use `image`, `video` or `iframe`. With `iframe` the viewer loads the URL as it is, so you can show a map or another embed. Only `http` and `https` addresses go into an iframe. Any other address is shown as a picture.
 
 ```html
-<a
-  data-fslightbox="video"
-  data-type="video"
-  data-video-poster="/static/photos/man-looking-out-to-sea.jpg"
-  data-autoplay
-  href="/media/clip"
->
-  Play video
+<a data-bs-toggle="lightbox" data-bs-type="video" href="/media/clip">Play video</a>
+<a data-bs-toggle="lightbox" data-bs-type="iframe" href="https://www.openstreetmap.org/export/embed.html?bbox=20.9,52.2,21.1,52.3">Open map</a>
+```
+
+### Separate link and source
+
+Use `data-bs-src` when the link should point somewhere else than the file. The viewer shows `data-bs-src`, and `href` stays the normal link target. It is used when the page loads without JavaScript, or when the user opens the link in a new tab.
+
+```html
+<a data-bs-toggle="lightbox" data-bs-gallery="gallery" data-bs-src="/static/photos/book-on-the-grass.jpg" href="/photos/12">
+  <img src="/static/photos/book-on-the-grass.jpg" class="rounded" alt="A book on the grass" />
 </a>
 ```
 
-### Separate thumbnail and source
+### Without a loop
 
-Use `data-href` when the link should point somewhere else than the lightbox slide. The lightbox uses `data-href`, and `href` stays the normal link target.
+A gallery goes around: the next slide after the last one is the first. Set `data-bs-loop="false"` to stop at both ends. The arrow buttons are then disabled on the first and the last slide. The option is read from the link that opened the viewer, so set it on every link of the gallery.
 
-```html
-<a data-fslightbox="gallery" data-href="/static/photos/book-on-the-grass.jpg" href="/photos/12">
-  <img src="/static/photos/book-on-the-grass.jpg" class="rounded" alt="Photo" />
-</a>
-```
-
-### Custom sources
-
-Set `href` to the id of an element on the page. The lightbox clones that element and shows it as a slide. Use it for iframes, maps, or any custom markup.
-
-```html
-<a data-fslightbox="custom" href="#vimeo-player">Open Vimeo video</a>
-<iframe
-  id="vimeo-player"
-  src="https://player.vimeo.com/video/22439234"
-  width="1920"
-  height="1080"
-  allow="autoplay; fullscreen"
-  allowfullscreen
-></iframe>
-```
-
-### Open from JavaScript
-
-Every gallery is stored in the global `fsLightboxInstances` object under its `data-fslightbox` value. Use `open()` with a slide index to open it, and `close()` to hide it.
-
-```js
-// open the second slide of the "gallery" group
-fsLightboxInstances['gallery'].open(1)
-
-// close it
-fsLightboxInstances['gallery'].close()
-```
-
-### Dynamic content
-
-The script reads the links only once. Call `refreshFsLightbox()` after you add or remove links, for example after loading more photos.
-
-```js
-document.querySelector('#photos').insertAdjacentHTML('beforeend', newPhotoHtml)
-refreshFsLightbox()
-```
+<Example background="primary" centered>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href="/static/photos/book-on-the-grass.jpg" data-bs-caption="A book on the grass">First photo</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href="/static/photos/coffee-on-a-table-with-other-items.jpg" data-bs-caption="Coffee on a table">Second photo</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" data-bs-caption="City lights reflected in the water at night">Third photo</a>
+</Example>
 
 ## Examples
 
-The examples below use the lightbox in larger layouts: a photo grid and a gallery inside a card.
-
 ### Photo grid
 
-Mix column sizes to build a photo grid. All links share one `data-fslightbox` value, so the whole grid is a single gallery.
+Mix column sizes to build a photo grid. All links share one `data-bs-gallery` value, so the whole grid is a single gallery.
 
-<Example>
+<Example background="primary">
 <div class="row g-3">
   <div class="col-6">
-    <a data-fslightbox="grid" href="/static/photos/beautiful-blonde-woman-relaxing-with-a-can-of-coke-on-a-tree-stump-by-the-beach.jpg">
+    <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/beautiful-blonde-woman-relaxing-with-a-can-of-coke-on-a-tree-stump-by-the-beach.jpg" aria-label="Woman relaxing on a tree stump by the beach">
       <div class="img-responsive img-responsive-4x3 rounded border" style="background-image: url(/static/photos/beautiful-blonde-woman-relaxing-with-a-can-of-coke-on-a-tree-stump-by-the-beach.jpg)"></div>
     </a>
   </div>
   <div class="col-6">
     <div class="row g-3">
       <div class="col-6">
-        <a data-fslightbox="grid" href="/static/photos/book-on-the-grass.jpg">
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/book-on-the-grass.jpg" aria-label="A book on the grass">
           <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/book-on-the-grass.jpg)"></div>
         </a>
       </div>
       <div class="col-6">
-        <a data-fslightbox="grid" href="/static/photos/coffee-on-a-table-with-other-items.jpg">
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/coffee-on-a-table-with-other-items.jpg" aria-label="Coffee on a table">
           <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/coffee-on-a-table-with-other-items.jpg)"></div>
         </a>
       </div>
       <div class="col-6">
-        <a data-fslightbox="grid" href="/static/photos/city-lights-reflected-in-the-water-at-night.jpg">
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" aria-label="City lights reflected in the water at night">
           <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/city-lights-reflected-in-the-water-at-night.jpg)"></div>
         </a>
       </div>
       <div class="col-6">
-        <a data-fslightbox="grid" href="/static/photos/tropical-palm-leaves-floral-pattern-background.jpg">
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/tropical-palm-leaves-floral-pattern-background.jpg" aria-label="Tropical palm leaves">
           <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/tropical-palm-leaves-floral-pattern-background.jpg)"></div>
         </a>
       </div>
@@ -243,17 +244,17 @@ Put the gallery inside a card to show it next to other page content.
   <div class="card-body">
     <div class="row row-cols-3 g-2">
       <div class="col">
-        <a data-fslightbox="card" href="/static/photos/group-of-people-sightseeing-in-the-city.jpg">
+        <a data-bs-toggle="lightbox" data-bs-gallery="card" href="/static/photos/group-of-people-sightseeing-in-the-city.jpg" aria-label="Group of people sightseeing in the city">
           <div class="img-responsive img-responsive-1x1 rounded" style="background-image: url(/static/photos/group-of-people-sightseeing-in-the-city.jpg)"></div>
         </a>
       </div>
       <div class="col">
-        <a data-fslightbox="card" href="/static/photos/people-by-a-banquet-table-full-with-food.jpg">
+        <a data-bs-toggle="lightbox" data-bs-gallery="card" href="/static/photos/people-by-a-banquet-table-full-with-food.jpg" aria-label="People by a banquet table full of food">
           <div class="img-responsive img-responsive-1x1 rounded" style="background-image: url(/static/photos/people-by-a-banquet-table-full-with-food.jpg)"></div>
         </a>
       </div>
       <div class="col">
-        <a data-fslightbox="card" href="/static/photos/cup-of-coffee-and-an-open-book.jpg">
+        <a data-bs-toggle="lightbox" data-bs-gallery="card" href="/static/photos/cup-of-coffee-and-an-open-book.jpg" aria-label="Cup of coffee and an open book">
           <div class="img-responsive img-responsive-1x1 rounded" style="background-image: url(/static/photos/cup-of-coffee-and-an-open-book.jpg)"></div>
         </a>
       </div>
@@ -262,10 +263,126 @@ Put the gallery inside a card to show it next to other page content.
 </div>
 </Example>
 
+## JavaScript
+
+### Via data attributes
+
+Add `data-bs-toggle="lightbox"` to a link and Tabler does the rest. The instance is created on the first click. A click with <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Shift</kbd>, or with the middle button, follows the link as usual. Every option below can be set as a `data-bs-*` attribute, for example `data-bs-label-close="Zamknij"`.
+
+<CodeDocs name="lightbox-init" file="core/js/src/lightbox.ts" />
+
+### Via JavaScript
+
+Create the instance yourself to open the viewer from code:
+
+```js
+const link = document.getElementById('my-photo');
+const lightbox = tabler.Lightbox.getOrCreateInstance(link, { caption: 'Summer 2026' });
+
+lightbox.show();
+```
+
+### Options
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `gallery` | string | `''` | Name of the gallery. Links with the same value open as one gallery. |
+| `src` | string | `''` | Source the viewer shows. When empty, the `href` of the link. |
+| `type` | string | `''` | Kind of source: `'image'`, `'video'` or `'iframe'`. When empty, it is read from the URL. |
+| `caption` | string | `''` | Text under the picture, also used as its `alt` text. |
+| `loop` | boolean | `true` | Go from the last slide to the first and back. Read from the link that opened the viewer. |
+| `label` | string | `'Lightbox'` | Accessible name of the viewer dialog. |
+| `labelClose` | string | `'Close'` | Accessible name of the close button. |
+| `labelPrevious` | string | `'Previous'` | Accessible name of the previous button. |
+| `labelNext` | string | `'Next'` | Accessible name of the next button. |
+
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `show()` | Opens the viewer on this link. When the viewer is already open for another link, it switches to this one. |
+| `hide()` | Closes the viewer. |
+| `next()` | Moves to the next slide of the gallery. |
+| `prev()` | Moves to the previous slide of the gallery. |
+| `to(index)` | Moves to the slide with this index, counted from 0. |
+| `dispose()` | Closes the viewer if this link opened it, and removes the instance. |
+| `Lightbox.getInstance(element)` | Returns the instance for a link, or `null`. |
+| `Lightbox.getOrCreateInstance(element)` | Returns the instance, or creates one. |
+
+`hide()`, `next()`, `prev()` and `to()` work only on the instance that opened the viewer. On any other instance they do nothing.
+
+### Events
+
+All events fire on the link that opened the viewer, also after the user moved to another slide of the gallery.
+
+| Event | Description |
+| --- | --- |
+| `show.bs.lightbox` | Fires before the viewer opens. Call `preventDefault()` to keep it closed. |
+| `shown.bs.lightbox` | Fires once the viewer is open. |
+| `slid.bs.lightbox` | Fires after the viewer moved to another slide. The event has `from` and `to`, the two indexes, and `relatedTarget`, the link of the new slide. |
+| `hide.bs.lightbox` | Fires before the viewer closes. Call `preventDefault()` to keep it open. |
+| `hidden.bs.lightbox` | Fires once the viewer is closed, or when another link took the viewer over. |
+
+```js
+document.getElementById('my-photo').addEventListener('slid.bs.lightbox', (event) => {
+  console.log(event.to, event.relatedTarget.href);
+});
+```
+
 ## Accessibility
 
-- Keep a real `href` on every link, so the image opens even when JavaScript fails.
-- Add `alt` text to thumbnail images. For a background image, add a text label inside the link and hide it with `visually-hidden`.
-- The lightbox can be closed with the `Escape` key. Slides change with the left and right arrow keys, and `F11` toggles fullscreen.
-- On touch devices the user can swipe left and right to change slides.
-- Don't use `data-autoplay` for long videos with sound, because it starts without user action.
+- Keep a real `href` on every link, so the picture opens even when JavaScript fails.
+- Give every picture a text. The viewer takes the `alt` text from `data-bs-caption`, then from the `aria-label` of the link, then from the `alt` of the thumbnail inside the link.
+- A link with a background image has no text of its own. Add `aria-label` to it, as in the gallery examples above.
+- The viewer is a native modal `<dialog>`. Focus moves into it and stays there, the page behind it cannot be reached, and focus returns to the link when it closes.
+- The counter is a live region, so screen readers say the new position after each step.
+- Translate `data-bs-label`, `data-bs-label-close`, `data-bs-label-previous` and `data-bs-label-next` on pages that are not in English.
+- With `prefers-reduced-motion` the slides change at once, with no slide animation.
+- Videos start with sound when their slide opens. Tell users that a link plays a video, in the link text or with an icon.
+
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>→</kbd> | Moves to the next slide. On a right-to-left page, to the previous one. |
+| <kbd>←</kbd> | Moves to the previous slide. On a right-to-left page, to the next one. |
+| <kbd>Home</kbd> | Moves to the first slide. |
+| <kbd>End</kbd> | Moves to the last slide. |
+| <kbd>Tab</kbd> | Moves between the buttons of the viewer and the video controls. |
+| <kbd>Escape</kbd> | Closes the viewer. |
+
+On touch screens, a swipe to the left or to the right changes the slide.
+
+## Migrating from fslightbox
+
+Until version 1.8 the lightbox was the [fslightbox](https://fslightbox.com/) library, restyled in `tabler-vendors.css`. It still ships in `dist/libs` and keeps working, but it will be removed in 2.0. To move a page to the plugin, drop the fslightbox script and rename the attributes:
+
+| fslightbox | Lightbox plugin |
+| --- | --- |
+| `data-fslightbox` | `data-bs-toggle="lightbox"` |
+| `data-fslightbox="name"` | `data-bs-toggle="lightbox" data-bs-gallery="name"` |
+| `data-href` | `data-bs-src` |
+| `data-type="image"`, `data-type="video"` | `data-bs-type="image"`, `data-bs-type="video"` |
+| `data-type="youtube"` | Not needed, YouTube links are found by their URL |
+| `fsLightboxInstances['name'].open(1)` | `tabler.Lightbox.getOrCreateInstance(link).show()` on the link to open |
+| `fsLightboxInstances['name'].close()` | `hide()` on the same instance |
+| `refreshFsLightbox()` | Not needed, the links are read on every open |
+
+```html
+<!-- Before -->
+<a data-fslightbox="gallery" href="/static/photos/book-on-the-grass.jpg">…</a>
+<script src="dist/libs/fslightbox/index.js"></script>
+
+<!-- After -->
+<a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/book-on-the-grass.jpg">…</a>
+```
+
+A link with `data-fslightbox` and no value was part of one shared gallery. To keep that, give those links the same `data-bs-gallery` value.
+
+The plugin does not have these fslightbox features:
+
+- Custom sources, where `href="#id"` shows a copy of an element from the page. Use `data-bs-type="iframe"` with the URL of the embed instead.
+- `data-video-poster`. A video slide has no poster image.
+- `data-autoplay`. A video always starts when its slide opens.
+- The fullscreen button.
+- The global `fsLightboxInstances` object and `refreshFsLightbox()`.

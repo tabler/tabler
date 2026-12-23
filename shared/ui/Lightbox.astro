@@ -1,0 +1,29 @@
+---
+// Lightbox: a link that core/js/src/lightbox.ts opens in the full-screen viewer.
+// The slot is what the user clicks: a thumbnail, text or an icon. `href` stays a
+// real link to the file, so the picture still opens without JavaScript.
+
+interface Props {
+  /** the full-size picture, a video file, or a YouTube or Vimeo link */
+  href: string
+  /** data-bs-src: what the viewer shows when `href` has to stay a normal link, e.g. to a photo page */
+  src?: string | undefined
+  /** data-bs-gallery: links with the same value form one gallery */
+  gallery?: string | undefined
+  /** data-bs-caption: text under the picture, also its `alt` text */
+  caption?: string | undefined
+  /** data-bs-type: set it when the kind of source cannot be read from the url */
+  type?: 'image' | 'video' | 'iframe' | undefined
+  /** data-bs-loop: `false` stops the gallery at its first and last item */
+  loop?: boolean | undefined
+  /** data-bs-label: accessible name of the viewer dialog, "Lightbox" by default */
+  label?: string | undefined
+  class?: string
+  /** remaining attributes (id, aria-label, data-bs-label-close, …) are forwarded to the link */
+  [key: string]: unknown
+}
+
+const { href, src, gallery, caption, type, loop, label, class: className, ...rest } = Astro.props
+---
+
+<a class={className} href={href} data-bs-toggle="lightbox" data-bs-src={src} data-bs-gallery={gallery} data-bs-caption={caption} data-bs-type={type} data-bs-loop={loop === undefined ? undefined : String(loop)} data-bs-label={label} {...rest}><slot /></a>
