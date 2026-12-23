@@ -1093,4 +1093,87 @@ describe('Modal', () => {
       expect(document.querySelector('.modal-backdrop')).toBeNull()
     })
   })
+
+  describe('dispose of an open modal', () => {
+    const shown = (el: Element, modal: Modal): Promise<void> =>
+      new Promise((resolve) => {
+        el.addEventListener('shown.bs.modal', () => resolve(), { once: true })
+        void modal.show()
+      })
+    const isLocked = (): boolean => document.body.classList.contains('modal-open') && document.body.style.overflow === 'hidden'
+    const isFree = (): boolean => !document.body.classList.contains('modal-open') && document.body.style.overflow === ''
+
+    it('should unlock the page', async () => {
+      fixtureEl.innerHTML = createModalHTML()
+      const el = fixtureEl.querySelector('.modal')!
+      const modal = new Modal(el)
+      await shown(el, modal)
+      expect(isLocked()).toBe(true)
+
+      modal.dispose()
+
+      expect(isFree()).toBe(true)
+      expect(document.querySelector('.modal-backdrop')).toBeNull()
+    })
+
+    it('should unlock the page while the modal is closing', async () => {
+      fixtureEl.innerHTML = createModalHTML()
+      const el = fixtureEl.querySelector<HTMLElement>('.modal')!
+      el.classList.add('fade')
+      el.style.transition = 'opacity 50ms'
+      const modal = new Modal(el)
+      await shown(el, modal)
+
+      void modal.hide()
+      modal.dispose()
+
+      expect(isFree()).toBe(true)
+    })
+
+    it('should not unlock the page for another modal', async () => {
+      fixtureEl.innerHTML = createModalHTML() + createModalHTML()
+      const [first, second] = fixtureEl.querySelectorAll('.modal')
+      const closed = new Modal(first)
+      const open = new Modal(second)
+      await shown(second, open)
+
+      closed.dispose()
+      expect(isLocked()).toBe(true)
+
+      open.dispose()
+      expect(isFree()).toBe(true)
+    })
+
+    it('should keep the page locked for a modal stacked on it', async () => {
+      fixtureEl.innerHTML = createModalHTML() + createModalHTML()
+      const [parentEl, childEl] = fixtureEl.querySelectorAll('.modal')
+      const parent = new Modal(parentEl)
+      const child = new Modal(childEl, { stacked: true })
+      await shown(parentEl, parent)
+      await shown(childEl, child)
+
+      parent.dispose()
+      expect(isLocked()).toBe(true)
+
+      await child.hide()
+      expect(isFree()).toBe(true)
+      child.dispose()
+    })
+
+    it('should give the focus back to the parent when a stacked modal is disposed', async () => {
+      fixtureEl.innerHTML = createModalHTML() + createModalHTML()
+      const [parentEl, childEl] = fixtureEl.querySelectorAll('.modal')
+      const parent = new Modal(parentEl)
+      const child = new Modal(childEl, { stacked: true })
+      await shown(parentEl, parent)
+      await shown(childEl, child)
+
+      child.dispose()
+
+      expect(isLocked()).toBe(true)
+      expect(parentEl.classList.contains('modal-stacked')).toBe(false)
+      expect(parent._focustrap._isActive).toBe(true)
+      parent.dispose()
+    })
+  })
 })
