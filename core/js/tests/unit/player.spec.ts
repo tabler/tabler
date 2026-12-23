@@ -103,7 +103,7 @@ describe('Player', () => {
       media().click()
       expect(pause).toHaveBeenCalledTimes(1)
       // The focus goes into the player, so the keys work after a click on the picture
-      expect(document.activeElement).toBe(action('toggle'))
+      expect(document.activeElement).toBe(root())
 
       player.toggle()
       expect(pause).toHaveBeenCalledTimes(2)
@@ -246,6 +246,7 @@ describe('Player', () => {
 
       expect(root().children).toHaveLength(1)
       expect(root().className).toBe('player')
+      expect(root().hasAttribute('tabindex')).toBe(false)
       expect(media().controls).toBe(true)
       media().click()
       expect(play).not.toHaveBeenCalled()

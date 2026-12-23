@@ -157,6 +157,7 @@ class Player extends BaseComponent {
   _parts: HTMLElement[] = []
   // the media had the browser's controls in the markup
   _hadControls = false
+  _hadTabindex = true
   _abort: AbortController | null = null
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
@@ -250,6 +251,10 @@ class Player extends BaseComponent {
       this._media.controls = true
     }
 
+    if (!this._hadTabindex) {
+      this._element.removeAttribute('tabindex')
+    }
+
     this._element.classList.remove(CLASS_NAME_VIDEO, CLASS_NAME_AUDIO, CLASS_NAME_EMBED, CLASS_NAME_READY, CLASS_NAME_PLAYING)
     super.dispose()
   }
@@ -300,7 +305,13 @@ class Player extends BaseComponent {
 
     this._media = media
     this._hadControls = media.controls
+    this._hadTabindex = this._element.hasAttribute('tabindex')
     media.controls = false
+
+    if (!this._hadTabindex) {
+      this._element.tabIndex = -1
+    }
+
     this._element.classList.add(isVideo ? CLASS_NAME_VIDEO : CLASS_NAME_AUDIO, CLASS_NAME_READY)
 
     const overlay = isVideo ? this._button(this._element, 'toggle', 'player-overlay') : null
@@ -363,8 +374,9 @@ class Player extends BaseComponent {
       'click',
       () => {
         this.toggle()
-        // The keys work only with the focus inside the player
-        toggle.focus({ preventScroll: true })
+        // The keys work only with the focus inside the player. The box takes it, not a
+        // button: a button would show its focus ring after a click with the mouse.
+        this._element.focus({ preventScroll: true })
       },
       { signal },
     )
