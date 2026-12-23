@@ -202,14 +202,22 @@ describe('Component Functions', () => {
       fixtureEl.innerHTML = '<button class="init-copy" data-bs-toggle="test-copy"></button>'
       const button = fixtureEl.querySelector<HTMLElement>('button')!
 
+      const spyWarn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
       registerPlugin(First, { selector: '.init-copy', triggers: [trigger] })
       registerPlugin(Second, { selector: '.init-copy', triggers: [trigger] })
+      registerPlugin(Second)
       button.dispatchEvent(createEvent('click'))
 
       expect(First.getInstance(button)).toBeInstanceOf(First)
       expect(getRegistry().some((entry) => entry.Plugin === Second)).toBe(false)
       expect(getTriggers().some((entry) => entry.Plugin === Second)).toBe(false)
       expect(action).toHaveBeenCalledTimes(1)
+      // Told once, however many registrations the second copy makes
+      expect(spyWarn).toHaveBeenCalledTimes(1)
+      expect(spyWarn.mock.calls[0][0]).toContain('carry the "test-copy" plugin')
+
+      spyWarn.mockRestore()
     })
 
     it('should wait for the document to be parsed when `when` is ready', () => {
