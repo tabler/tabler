@@ -157,6 +157,8 @@ class Player extends BaseComponent {
   _parts: HTMLElement[] = []
   // the media had the browser's controls in the markup
   _hadControls = false
+  // the last volume above zero, for unmuting after the slider was moved to zero
+  _volume = 1
   _hadTabindex = true
   _abort: AbortController | null = null
 
@@ -221,8 +223,15 @@ class Player extends BaseComponent {
 
   /** Mutes or unmutes; with no argument it switches. */
   mute(muted?: boolean): void {
-    if (this._media) {
-      this._media.muted = muted ?? !this._media.muted
+    const media = this._media
+
+    if (media) {
+      media.muted = muted ?? !(media.muted || media.volume === 0)
+
+      // A volume of zero is silent too: unmuting brings back the last volume that was heard
+      if (!media.muted && media.volume === 0) {
+        media.volume = this._volume
+      }
     }
   }
 
@@ -389,6 +398,7 @@ class Player extends BaseComponent {
       () => {
         media.volume = Number(volume.value)
         media.muted = media.volume === 0
+        this._volume = media.volume || this._volume
       },
       { signal },
     )

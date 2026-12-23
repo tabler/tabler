@@ -184,6 +184,31 @@ describe('Player', () => {
       expect(media().muted).toBe(true)
     })
 
+    it('should bring the last volume back when unmuting after the slider went to zero', () => {
+      const player = video()
+      const volume = fixtureEl.querySelector<HTMLInputElement>('.player-volume')!
+      const set = (value: string): void => {
+        volume.value = value
+        volume.dispatchEvent(new Event('input'))
+        media().dispatchEvent(new Event('volumechange'))
+      }
+
+      set('0.4')
+      set('0')
+      expect(action('mute').getAttribute('aria-label')).toBe('Unmute')
+
+      action('mute').click()
+      media().dispatchEvent(new Event('volumechange'))
+      expect(media().muted).toBe(false)
+      expect(media().volume).toBeCloseTo(0.4)
+      expect(action('mute').getAttribute('aria-label')).toBe('Mute')
+
+      // A volume of zero set from outside, with nothing to go back to
+      media().volume = 0
+      player.mute(false)
+      expect(media().volume).toBeCloseTo(0.4)
+    })
+
     it('should take the keyboard: k, the arrows and m', () => {
       video('controls data-x')
       const play = vi.spyOn(media(), 'play').mockResolvedValue()
