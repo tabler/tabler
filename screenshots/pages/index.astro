@@ -1,22 +1,190 @@
 ---
+// The browser for this app: the list of screenshot pages on the left, the
+// picked page on the right, scaled to fit the window. It is not a picture
+// itself (the capture skips index), so it does not use a screenshot layout —
+// the fixed 1024x768 frame cannot hold a list this long.
+//
 // Every other page under pages/ is a screenshot target. Listing them via a
 // glob (instead of a hand-maintained array) means adding a new component
 // page is the only step needed for it to show up here.
-import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Logo from '@shared/components/navbar/Logo.astro'
 
-const pageModules = import.meta.glob('./*.astro')
-const pages = Object.keys(pageModules)
-  .map((path) => path.replace(/^\.\//, '').replace(/\.astro$/, ''))
-  .filter((slug) => slug !== 'index')
-  .sort()
+const sources = import.meta.glob<string>('./*.astro', { query: '?raw', import: 'default', eager: true })
+const pages = Object.entries(sources)
+  .map(([path, source]) => ({
+    slug: path.replace(/^\.\//, '').replace(/\.astro$/, ''),
+    // whole app screens fill the capture viewport, the rest is a 1024x768 card frame
+    app: source.includes('<ScreenshotAppLayout'),
+  }))
+  .filter(({ slug }) => slug !== 'index')
+  .sort((a, b) => a.slug.localeCompare(b.slug))
+
+const min = import.meta.env.DEV ? '' : '.min'
 ---
 
-<ScreenshotLayout title="Components" columns={2}>
-  <div class="card">
-    <div class="card-body">
-      {pages.map((slug) => <a href={`/${slug}`} class="d-block">
-        {slug.replace(/-/g, ' ')}
-      </a>)}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <title>Tabler screenshots</title>
+
+    <link rel="icon" href="./favicon-dev.ico" type="image/x-icon" />
+    <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
+
+    <style is:inline>
+      .browser {
+        display: grid;
+        grid-template: minmax(0, 1fr) / 17rem minmax(0, 1fr);
+        height: 100vh;
+      }
+
+      @media (max-width: 767.98px) {
+        .browser {
+          grid-template: 40vh minmax(0, 1fr) / minmax(0, 1fr);
+        }
+      }
+
+      .browser-stage {
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Shows exactly the captured area: the iframe keeps the capture viewport
+         (1708x1281), so media queries match the picture, and is cropped to the
+         frame that sits in its center. */
+      .browser-frame {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        overflow: hidden;
+        transform: translate(-50%, -50%) scale(var(--scale, 0.5));
+      }
+
+      .browser-frame iframe {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 1708px;
+        height: 1281px;
+        border: 0;
+        transform: translate(-50%, -50%);
+      }
+    </style>
+
+    <script is:inline src={`/dist/js/tabler-theme${min}.js`}></script>
+  </head>
+  <body>
+    <div class="browser">
+      <aside class="d-flex flex-column border-end bg-surface overflow-hidden">
+        <div class="p-3 border-bottom">
+          <h1 class="mb-3"><Logo /></h1>
+          <input type="search" class="form-control" id="filter" placeholder="Filter pages…" aria-label="Filter pages" autocomplete="off" />
+        </div>
+        <nav class="nav nav-pills flex-column flex-nowrap flex-fill overflow-auto p-2" id="pages" aria-label="Screenshot pages">
+          {pages.map(({ slug, app }) => <a href={`/${slug}`} target="viewer" class="nav-link" data-slug={slug} data-app={app ? '' : undefined}>
+            {slug.replace(/-/g, ' ')}
+          </a>)}
+          <p class="text-secondary p-2 mb-0" id="no-results" hidden>No pages found</p>
+        </nav>
+      </aside>
+
+      <main class="d-flex flex-column overflow-hidden">
+        <div class="d-flex align-items-center gap-3 p-3 border-bottom bg-surface">
+          <h2 class="mb-0 me-auto text-truncate" id="current"></h2>
+          <div class="nav nav-segmented" role="group" aria-label="Color mode">
+            <button type="button" class="nav-link" data-mode="light">Light</button>
+            <button type="button" class="nav-link" data-mode="dark">Dark</button>
+          </div>
+          <a class="btn" id="open" target="_blank">Open page</a>
+        </div>
+        <div class="browser-stage flex-fill" id="stage">
+          <div class="browser-frame" id="frame">
+            <iframe name="viewer" id="viewer" title="Screenshot preview"></iframe>
+          </div>
+        </div>
+      </main>
     </div>
-  </div>
-</ScreenshotLayout>
+
+    <script>
+      const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-slug]')]
+      const themeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-mode]')]
+      const filter = byId<HTMLInputElement>('filter')
+      const stage = byId('stage')
+      const frame = byId('frame')
+      const viewer = byId<HTMLIFrameElement>('viewer')
+
+      let current = links.find((link) => link.dataset.slug === location.hash.slice(1)) ?? links[0]!
+      let theme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
+
+      const fit = () => {
+        const width = current.dataset.app === undefined ? 1024 : 1708
+        const height = current.dataset.app === undefined ? 768 : 1281
+        const scale = Math.min((stage.clientWidth - 48) / width, (stage.clientHeight - 48) / height, 1)
+
+        frame.style.width = `${width}px`
+        frame.style.height = `${height}px`
+        frame.style.setProperty('--scale', String(scale))
+      }
+
+      const update = () => {
+        const url = `/${current.dataset.slug}?theme=${theme}`
+
+        links.forEach((link) => {
+          link.href = `/${link.dataset.slug}?theme=${theme}`
+          link.classList.toggle('active', link === current)
+          if (link === current) link.setAttribute('aria-current', 'page')
+          else link.removeAttribute('aria-current')
+        })
+        themeButtons.forEach((button) => {
+          button.classList.toggle('active', button.dataset.mode === theme)
+          button.setAttribute('aria-pressed', String(button.dataset.mode === theme))
+        })
+        document.documentElement.setAttribute('data-bs-theme', theme)
+        byId('current').textContent = current.textContent!.trim()
+        byId<HTMLAnchorElement>('open').href = url
+        history.replaceState(null, '', `#${current.dataset.slug}`)
+        fit()
+        return url
+      }
+
+      const show = () => viewer.contentWindow!.location.replace(update())
+
+      // The links target the iframe, so the browser's back button and a modified
+      // click (new tab) work on their own; the list follows whatever page loaded.
+      viewer.addEventListener('load', () => {
+        const { document: page, location: pageLocation } = viewer.contentWindow!
+        const slug = pageLocation.pathname.slice(1).replace(/\.html$/, '')
+        const link = links.find((item) => item.dataset.slug === slug)
+
+        if (!link) return
+
+        // Same as the capture: the page's own light/dark toggle is not in the picture.
+        const style = page.createElement('style')
+        style.textContent = '[data-screenshot-chrome] { display: none !important; }'
+        page.head.append(style)
+        current = link
+        update()
+      })
+
+      themeButtons.forEach((button) =>
+        button.addEventListener('click', () => {
+          theme = button.dataset.mode!
+          show()
+        }),
+      )
+
+      filter.addEventListener('input', () => {
+        const words = filter.value.toLowerCase().split(/[\s-]+/)
+        links.forEach((link) => (link.hidden = !words.every((word) => link.dataset.slug!.includes(word))))
+        byId('no-results').hidden = links.some((link) => !link.hidden)
+      })
+
+      new ResizeObserver(fit).observe(stage)
+      show()
+      current.scrollIntoView({ block: 'center' })
+    </script>
+  </body>
+</html>
