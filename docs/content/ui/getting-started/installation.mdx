@@ -94,6 +94,32 @@ import { Modal, Offcanvas } from '@tabler/core'
 
 If you need your own copy of Bootstrap's JavaScript, load only Tabler's CSS and leave `tabler.js` out.
 
+## Load only the plugins you use
+
+`tabler.js` holds every plugin, so one file covers every page. If you'd rather send less JavaScript, load `tabler-core.js` instead and add the plugins the page uses, each from its own file.
+
+`tabler-core.js` holds Bootstrap's components, the theme and `init()` / `dispose()`. A plugin file is loaded after it and adds its class to the `tabler` object:
+
+```html
+<script src="dist/js/tabler-core.min.js"></script>
+<script src="dist/js/tabler-datepicker.min.js"></script>
+```
+
+With a bundler, import the same two entry points:
+
+```js
+import { Modal, init } from '@tabler/core/core'
+import { Datepicker } from '@tabler/core/datepicker'
+```
+
+Both imports use one copy of the code they share. The same goes for the ES module files in `dist/js`, such as `tabler-core.esm.js` and `tabler-datepicker.esm.js`: they import `tabler-base.esm.js`, so keep that file next to them.
+
+The date picker is the first plugin with its own file. The others are only in `tabler.js` for now.
+
+<Warning title="Don't mix the two setups">
+  Load either `tabler.js` or `tabler-core.js` with plugin files, not both. A plugin that arrives twice is set up once, but `tabler.Datepicker.getInstance()` may then return `null` for an element that has a date picker.
+</Warning>
+
 ## Markup added after page load
 
 The script sets up the Tabler plugins (autosize, countup, date picker, OTP input, sparklines and the others) for the elements that exist when the page loads.

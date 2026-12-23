@@ -11,15 +11,24 @@ metadata:
 
 `core/js` builds the bundles listed in `core/bundles.json`, the Bundle manifest. Everything here is public API and is bound by a size budget.
 
-## 1. Three entry points
+## 1. Entry points
 
 | Entry                | Ships as                           | Holds                                                                        |
 | -------------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
 | `js/tabler.ts`       | `tabler.js` / `.esm.js` (+ `.min`) | plugin initialisers, the Bootstrap components, the `tabler` helper namespace |
 | `js/tabler-theme.ts` | `tabler-theme.js` (+ variants)     | the colour-mode/theme switcher only                                          |
 | `js/tabler-map.ts`   | `tabler-map.js` (+ variants)       | the `MapView` component, as an add-on that extends the `tabler` global       |
+| `js/tabler-core.ts`  | `tabler-core.js` (+ variants)      | the Core bundle: `tabler.js` without the plugins                             |
+| `js/tabler-datepicker.ts` | `tabler-datepicker.js` (+ variants) | a Plugin bundle: one plugin of `tabler.js` as its own file              |
 
 `tabler-map.js` is loaded after `tabler.js`, and only on pages with a map: a component that few pages use goes in an add-on bundle like this one, not in `tabler.js`. Its row in `core/bundles.json` has `kind: addon`, so its UMD build adds its exports to the existing `tabler` global instead of creating one.
+
+A page loads either `tabler.js`, or `tabler-core.js` and the Plugin bundles it needs. `tabler.js` stays the sum of the two, and `js/tests/unit/entry-points.spec.ts` checks that every export of the Core bundle and of a Plugin bundle is the same object `tabler.ts` exports.
+
+- **The Core bundle only grows.** Nothing may leave `js/tabler-core.ts` once it has shipped: a page that loads it alone would lose that export. So it holds the Bootstrap components, their Tabler defaults (`dropdown`, `tooltip`, `popover`, `tab`, `toast`, `sidebar`), the theme and `init()` / `dispose()`, and no plugin class.
+- **A Plugin bundle** is an entry file that imports the module and re-exports its class and config types (`js/tabler-datepicker.ts`), a row with `kind: plugin` in `core/bundles.json`, an `exports` entry in `core/package.json` (`./datepicker`) and a line in `core/.build/check-exports.mjs`. The module stays imported from `js/tabler.ts` too.
+- **Two copies of one plugin.** The UMD build of an add-on or a Plugin bundle carries its own copy of the base (`BaseComponent`, `EventHandler`), and `tabler.js` carries every plugin. When two bundles bring the same plugin, `registerPlugin` keeps the first copy and skips the second, by `NAME`. So two different plugins must never share a `NAME`.
+- **The Shared module.** The ES module builds of the Core bundle and the Plugin bundles come from one vite run with several entries, which moves the modules they share into `tabler-base.esm.js`. Each of them imports it; the `.esm.min.js` files import `tabler-base.esm.min.js`. The add-ons and `tabler.esm.js` stay single files.
 
 `tabler-theme.js` is loaded right after `<body>` and **not deferred**, so the chosen theme applies before the first paint. It stays tiny on purpose (bundlewatch: 1 kB raw, 800 B minified) — do not add anything to it that is not needed before paint.
 
@@ -98,7 +107,7 @@ pnpm --filter @tabler/core test:js:coverage
 
 ## 8. Build and budget
 
-`core/.build/build-js.ts` builds every bundle of `core/bundles.json`: `vite` builds the entry as a library in `es` + `umd`, then terser produces the `.min` variants with source maps.
+`core/.build/build-js.ts` builds every bundle of `core/bundles.json`: `vite` builds the entry as a library in `es` + `umd`, then terser produces the `.min` variants with source maps. The Core bundle and the Plugin bundles get only their UMD build from that run; one more run builds their ES modules together with the Shared module (section 1).
 
 A new bundle is one row in `core/bundles.json` (`name`, `kind`, `cdn`, `addedIn`), an entry file `js/<name>.ts`, four size limits in `core/package.json` and, for a `cdn` bundle, `pnpm run generate:sri` after the release that ships it. `pnpm run test:build` fails when one of these is missing. Only a `cdn` bundle can be handed out as a CDN tag in the docs (`shared/lib/cdn-snippets.ts`).
 
@@ -119,7 +128,7 @@ Prefer a small dependency-free implementation over pulling a package in: every k
 
 ## 9. Checklist
 
-- [ ] New module imported from `js/tabler.ts` (or deliberately kept out of the bundle)
+- [ ] New module imported from `js/tabler.ts` (or deliberately kept out of the bundle); nothing removed from `js/tabler-core.ts`
 - [ ] `data-bs-*` attribute API unchanged, and every new selector or attribute read also accepts `data-tblr-*`, with a test; accessible state updated with the class
 - [ ] No export, option or event removed or renamed, and no new throw on input that used to work (`tabler-backward-compat`)
 - [ ] Bootstrap-port changes stay close to upstream and come with a `js/tests/unit` spec

@@ -45,6 +45,8 @@ const legacy = {
 }
 
 const entries = {
+  '/core': 'dist/js/tabler-core.js',
+  '/datepicker': 'dist/js/tabler-datepicker.js',
   '/theme': 'dist/js/tabler-theme.js',
   '/map': 'dist/js/tabler-map.js',
   '/vector-map': 'dist/js/tabler-vector-map.js',

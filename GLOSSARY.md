@@ -48,6 +48,18 @@ _Avoid_: CSS build, compile step
 A JavaScript file `@tabler/core` ships in `dist/js`, built from one entry file under `core/js`. Each Bundle comes in four variants: UMD and ES module, each also minified.
 _Avoid_: bundle for a stylesheet (that is an Entry), package, chunk
 
+**Core bundle**:
+`tabler-core.js`: the main Bundle without the plugins. It holds the Bootstrap components, the theme and `init()` / `dispose()`. A page loads it instead of `tabler.js`.
+_Avoid_: base bundle, slim build
+
+**Plugin bundle**:
+A Bundle that holds one plugin `tabler.js` also has, such as `tabler-datepicker.js`. It is loaded after the Core bundle and adds its class to the `tabler` global.
+_Avoid_: add-on (that is a Bundle for a component `tabler.js` does not have, such as `tabler-map.js`)
+
+**Shared module**:
+`tabler-base.esm.js`: the code the ES module builds of the Core bundle and the Plugin bundles have in common. They import it. It is not an entry point and has no UMD build.
+_Avoid_: chunk, base bundle
+
 **Bundle manifest**:
 The list of Bundles and Entries the package ships, in `core/bundles.json`. The build, the size budget, the SRI hashes and the CDN tags in the docs all read it.
 _Avoid_: bundle list, build config

@@ -261,6 +261,15 @@ const startOnInteraction = (registration: Registration, events: readonly string[
  */
 const registerPlugin = (Plugin: RegisteredPlugin, options: RegistrationOptions = {}): void => {
   const { when = 'import', events = [], triggers: declared = [], ...rest } = options
+
+  // A page can load two bundles that each carry a copy of the plugin, for
+  // example `tabler.js` and `tabler-datepicker.js`. The copies do not share
+  // their instances, so the second one would create the plugin again on every
+  // element and answer every trigger twice. The first copy wins.
+  if (registry.some((entry) => entry.Plugin !== Plugin && entry.Plugin.NAME === Plugin.NAME)) {
+    return
+  }
+
   for (const trigger of declared) {
     registerTrigger(Plugin, trigger)
   }
