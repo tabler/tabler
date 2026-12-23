@@ -23,6 +23,10 @@ import FormGroup from '@ui/FormGroup.astro'
 import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
 import DocsLink from '@ui/DocsLink.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import Table from '@ui/Table.astro'
 
 const httpMethods = ['GET', 'POST', 'PUT', 'HEAD', 'DELETE', 'PATCH']
 const comparisons = [
@@ -85,44 +89,48 @@ const rows = [
         </CardBody>
         <CardFooter class="text-end">
           <div class="d-flex">
-            <a href="#" class="btn btn-link">Cancel</a>
-            <button type="submit" class="btn btn-primary ms-auto">Send data</button>
+            <Button href="#" text="Cancel" color="link" />
+            <Button type="submit" text="Send data" color="primary" class="ms-auto" />
           </div>
         </CardFooter>
       </Card>
     </div>
 
-    <div class="col-md-6">
-      <Card class="h-100">
-        <CardBody>
-          <CardTitle>Project ID</CardTitle>
-          <CardSubtitle>Used when interacting with the API.</CardSubtitle>
-          <InputIcon icon="files" value="prj_5ae74426fe935327a8fa178b07d84ad9" readonly />
-        </CardBody>
-        <CardFooter>
-          <div class="row align-items-center">
-            <div class="col">Learn more about <a href="#">Project ID</a></div>
-            <div class="col-auto"><Button text="Save" color="primary" /></div>
-          </div>
-        </CardFooter>
-      </Card>
+    <div class="col-12">
+      <div class="row row-deck row-cards">
+        <div class="col-md-6">
+          <Card>
+            <CardBody>
+              <CardTitle>Project ID</CardTitle>
+              <CardSubtitle>Used when interacting with the API.</CardSubtitle>
+              <InputIcon icon="files" ariaLabel="Project ID" value="prj_5ae74426fe935327a8fa178b07d84ad9" readonly />
+            </CardBody>
+            <CardFooter>
+              <div class="row align-items-center">
+                <div class="col">Learn more about <a href="#">Project ID</a></div>
+                <div class="col-auto"><Button text="Save" color="primary" /></div>
+              </div>
+            </CardFooter>
+          </Card>
+        </div>
+
+        <div class="col-md-6">
+          <Card>
+            <CardBody>
+              <CardTitle>Node.js version</CardTitle>
+              <CardSubtitle> The version of Node.js that is used in the Build Step and for Serverless Functions. A new Deployment is required for your changes to take effect. </CardSubtitle>
+              <NativeSelect aria-label="Node.js version">
+                <option>14.x</option>
+                <option>12.x</option>
+              </NativeSelect>
+            </CardBody>
+            <CardFooter>Learn more about <a href="#">Node.js version</a></CardFooter>
+          </Card>
+        </div>
+      </div>
     </div>
 
-    <div class="col-md-6">
-      <Card>
-        <CardBody>
-          <CardTitle>Node.js version</CardTitle>
-          <CardSubtitle> The version of Node.js that is used in the Build Step and for Serverless Functions. A new Deployment is required for your changes to take effect. </CardSubtitle>
-          <select class="form-select" aria-label="Node.js version">
-            <option>14.x</option>
-            <option>12.x</option>
-          </select>
-        </CardBody>
-        <CardFooter>Learn more about <a href="#">Node.js version</a></CardFooter>
-      </Card>
-    </div>
-
-    <div class="col-12 col-lg-4"><Layout /></div>
+    <div class="col-12 col-lg-4 d-flex"><Layout class="flex-fill" /></div>
 
     <div class="col-lg-8">
       <div class="row row-cards">
@@ -170,7 +178,7 @@ const rows = [
           </Card>
         </div>
         <div class="col-12 col-lg-6">
-          <Card as="form" class="h-100">
+          <Card as="form">
             <CardHeader title="My profile" />
             <CardBody>
               <div class="mb-3">
@@ -178,19 +186,19 @@ const rows = [
                   <div class="col-auto"><Avatar person={requireIndex(people, 2)} size="md" /></div>
                   <div class="col">
                     <FormGroup label="Email-Address">
-                      <input class="form-control" placeholder="your-email@domain.com" />
+                      <Input placeholder="your-email@domain.com" />
                     </FormGroup>
                   </div>
                 </div>
               </div>
               <FormGroup label="Bio">
-                <textarea class="form-control" rows="5">Big belly rude boy, million dollar hustler. Unemployed.</textarea>
+                <Textarea rows="5" value="Big belly rude boy, million dollar hustler. Unemployed." />
               </FormGroup>
               <FormGroup label="Email-Address">
-                <input class="form-control" placeholder="your-email@domain.com" />
+                <Input placeholder="your-email@domain.com" />
               </FormGroup>
               <FormGroup label="Password">
-                <input type="password" class="form-control" value="password" autocomplete="current-password" />
+                <Input type="password" value="password" autocomplete="current-password" />
               </FormGroup>
             </CardBody>
             <CardFooter class="text-end"><Button type="submit" text="Save" color="primary" /></CardFooter>
@@ -200,106 +208,104 @@ const rows = [
     </div>
 
     <div class="col-lg-12">
-      <div class="row row-cards">
+      <div class="row row-deck row-cards">
         <div class="col-12 col-lg-6">
           <Card as="form">
             <CardBody>
               <CardTitle>Edit profile</CardTitle>
               <div class="row row-cards">
                 <div class="col-md-5">
-                  <FormGroup label="Company"><input type="text" class="form-control" disabled="" placeholder="Company" value="Creative Code Inc." /></FormGroup>
+                  <FormGroup label="Company"><Input disabled placeholder="Company" value="Creative Code Inc." /></FormGroup>
                 </div>
                 <div class="col-sm-6 col-md-3">
-                  <FormGroup label="Username"><input type="text" class="form-control" placeholder="Username" value="michael23" /></FormGroup>
+                  <FormGroup label="Username"><Input placeholder="Username" value="michael23" /></FormGroup>
                 </div>
                 <div class="col-sm-6 col-md-4">
-                  <FormGroup label="Email address"><input type="email" class="form-control" placeholder="Email" /></FormGroup>
+                  <FormGroup label="Email address"><Input type="email" placeholder="Email" /></FormGroup>
                 </div>
                 <div class="col-sm-6 col-md-6">
-                  <FormGroup label="First name"><input type="text" class="form-control" placeholder="Company" value="Chet" /></FormGroup>
+                  <FormGroup label="First name"><Input placeholder="Company" value="Chet" /></FormGroup>
                 </div>
                 <div class="col-sm-6 col-md-6">
-                  <FormGroup label="Last name"><input type="text" class="form-control" placeholder="Last name" value="Faker" /></FormGroup>
+                  <FormGroup label="Last name"><Input placeholder="Last name" value="Faker" /></FormGroup>
                 </div>
                 <div class="col-md-12">
-                  <FormGroup label="Address"><input type="text" class="form-control" placeholder="Home address" value="Melbourne, Australia" /></FormGroup>
+                  <FormGroup label="Address"><Input placeholder="Home address" value="Melbourne, Australia" /></FormGroup>
                 </div>
                 <div class="col-sm-6 col-md-4">
-                  <FormGroup label="City"><input type="text" class="form-control" placeholder="City" value="Melbourne" /></FormGroup>
+                  <FormGroup label="City"><Input placeholder="City" value="Melbourne" /></FormGroup>
                 </div>
                 <div class="col-sm-6 col-md-3">
-                  <FormGroup label="Postal code"><input type="text" class="form-control" placeholder="ZIP code" /></FormGroup>
+                  <FormGroup label="Postal code"><Input placeholder="ZIP code" /></FormGroup>
                 </div>
                 <div class="col-md-5">
                   <FormGroup label="Country"
-                    ><select class="form-control form-select" aria-label="Country">
+                    ><NativeSelect aria-label="Country">
                       <option value="">Germany</option>
-                    </select></FormGroup
+                    </NativeSelect></FormGroup
                   >
                 </div>
                 <div class="col-md-12">
                   <FormGroup label="About me" class="mb-0">
-                    <textarea rows="5" class="form-control" placeholder="Here can be your description">Oh so, your weak rhyme You doubt I'll bother, reading into it I'll probably won't, left to my own devices But that's the difference in our opinions.</textarea>
+                    <Textarea rows="5" placeholder="Here can be your description" value="Oh so, your weak rhyme You doubt I'll bother, reading into it I'll probably won't, left to my own devices But that's the difference in our opinions." />
                   </FormGroup>
                 </div>
               </div>
             </CardBody>
-            <CardFooter class="text-end"><button type="submit" class="btn btn-primary">Update profile</button></CardFooter>
+            <CardFooter class="text-end"><Button type="submit" text="Update profile" color="primary" /></CardFooter>
           </Card>
         </div>
         <div class="col-12 col-lg-6">
-          <Card class="h-100">
+          <Card>
             <CardHeader title="HTTP request" />
             <CardBody>
               <div class="row row-cards">
                 <FormGroup label="Method" required class="col-sm-4 col-md-2">
-                  <select class="form-select" aria-label="Method">
+                  <NativeSelect aria-label="Method">
                     {httpMethods.map((m) => <option value={m}>{m}</option>)}
-                  </select>
+                  </NativeSelect>
                 </FormGroup>
                 <FormGroup label="URL" required class="col-sm-8 col-md-10">
-                  <input name="url" type="text" class="form-control" value="https://content.googleapis.com/discovery/v1/apis/surveys/v2/rest" />
+                  <Input name="url" value="https://content.googleapis.com/discovery/v1/apis/surveys/v2/rest" />
                 </FormGroup>
               </div>
-              <div class="form-label">Assertions</div>
+              <FormGroup label="Assertions" associate={false} class="mb-0" />
             </CardBody>
-            <div class="table-responsive">
-              <table class="table card-table">
-                <thead>
-                  <tr>
-                    <th>Source</th>
-                    <th>Property</th>
-                    <th>Comparison</th>
-                    <th>Target</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => <tr>
-                    <td>
-                      <select class="form-select" aria-label="Source">
-                        {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
-                          {l}
-                        </option>)}
-                      </select>
-                    </td>
-                    <td>
-                      <input type="text" class="form-control" aria-label="Property" value={row.prop || undefined} />
-                    </td>
-                    <td>
-                      <select class="form-select" aria-label="Comparison">
-                        {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
-                          {l}
-                        </option>)}
-                      </select>
-                    </td>
-                    <td>
-                      <input type="text" class="form-control" aria-label="Target" value={row.target} />
-                    </td>
-                  </tr>)}
-                </tbody>
-              </table>
-            </div>
-            <CardFooter class="text-end"><button type="submit" class="btn btn-primary">Make request</button></CardFooter>
+            <Table label="Assertions" card align="top">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>Property</th>
+                  <th>Comparison</th>
+                  <th>Target</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => <tr>
+                  <td>
+                    <NativeSelect aria-label="Source">
+                      {sources.map(([v, l]) => <option value={v} selected={v === row.source || undefined}>
+                        {l}
+                      </option>)}
+                    </NativeSelect>
+                  </td>
+                  <td>
+                    <Input aria-label="Property" value={row.prop || undefined} />
+                  </td>
+                  <td>
+                    <NativeSelect aria-label="Comparison">
+                      {comparisons.map(([v, l]) => <option value={v} selected={v === row.comparison || undefined}>
+                        {l}
+                      </option>)}
+                    </NativeSelect>
+                  </td>
+                  <td>
+                    <Input aria-label="Target" value={row.target} />
+                  </td>
+                </tr>)}
+              </tbody>
+            </Table>
+            <CardFooter class="text-end"><Button type="submit" text="Make request" color="primary" /></CardFooter>
           </Card>
         </div>
       </div>

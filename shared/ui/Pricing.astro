@@ -1,0 +1,14 @@
+---
+// A row of PricingTiers that share one frame, the featured one raised.
+interface Props {
+  class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { class: className, ...rest } = Astro.props
+---
+
+<div class:list={['pricing', className]} {...rest}>
+  <slot />
+</div>

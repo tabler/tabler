@@ -176,8 +176,17 @@ class Modal extends BaseComponent {
     EventHandler.off(this._element, EVENT_NATIVE_CANCEL, this._onCancel)
     EventHandler.off(this._element, EVENT_NATIVE_CLOSE, this._onClose)
 
+    // A modal stacked on this one stays open, on top of the modal below this one
+    const parent = this._parent
+    const children = this._getActiveModals().filter((modal) => modal._parent === this)
+
     if (this._isShown || this._isTransitioning) {
       this._closeElement()
+    }
+
+    for (const child of children) {
+      child._parent = parent
+      parent?._element.classList.add(CLASS_NAME_STACKED)
     }
 
     super.dispose()

@@ -1,4 +1,7 @@
 ---
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
@@ -35,22 +38,21 @@ const groups = feed as { title: string; items: Notification[] }[]
 const unreadCount = groups.flatMap((group) => group.items).filter((item) => item.unread).length
 ---
 
-<div class:list={['card', className]} {...rest}>
-  <div class="card-header gap-2">
+<Card class={className} {...rest}>
+  <CardHeader class="gap-2">
     <CardTitle>Notifications</CardTitle>
     {unreadCount > 0 && <Badge color="primary" light text={`${unreadCount} new`} />}
     <Button href="#" variant="ghost" size="sm" class="ms-auto" text="Mark all as read" />
-  </div>
+  </CardHeader>
   <div class="scrollable" style={`max-height: ${height}`}>
     <ListGroup flush hoverable>
       {groups.map((group) => <Fragment>
-        <ListGroupHeader class="sticky-top bg-surface-secondary">{group.title}</ListGroupHeader>
+        <ListGroupHeader sticky>{group.title}</ListGroupHeader>
         {group.items.map((item) => {
           const person = item.person ? personById(item.person) : undefined
-          return <ListGroupItem>
+          return <ListGroupItem titleHref="#" stretched titleColor={item.unread ? 'reset' : 'secondary'} description={item.description}>
             <Avatar slot="media" size="sm" person={person} icon={item.icon} color={item.color} />
-            <a href="#" class:list={['list-group-item-title stretched-link', item.unread ? 'text-reset' : 'text-secondary']}> <strong>{person?.full_name ?? item.actor}</strong> {item.action} </a>
-            <div class="list-group-item-description">{item.description}</div>
+            <Fragment slot="title"> <strong>{person?.full_name ?? item.actor}</strong> {item.action} </Fragment>
             <div slot="meta" class="d-flex align-items-center gap-2 small">
               {item.time}
               {item.unread ? <StatusDot color="primary" ariaLabel="Unread" /> : <StatusDot class="invisible" ariaLabel="Read" />}
@@ -60,5 +62,5 @@ const unreadCount = groups.flatMap((group) => group.items).filter((item) => item
       </Fragment>)}
     </ListGroup>
   </div>
-  <a href="#" class="card-footer text-center">View all notifications</a>
-</div>
+  <CardFooter as="a" href="#" class="text-center">View all notifications</CardFooter>
+</Card>

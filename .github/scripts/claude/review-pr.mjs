@@ -11,6 +11,9 @@
 // sets the cost limit of one run. Runs in the root of the checkout.
 
 import { execFileSync } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { query } from '@anthropic-ai/claude-agent-sdk'
 
 const MODEL = 'claude-sonnet-5-5'
@@ -36,9 +39,14 @@ if (!(maxBudgetUsd > 0)) {
   throw new Error('MAX_BUDGET_USD must be a positive number')
 }
 
+// The files of a large pull request, with their patches, are far over the 1 MB
+// that execFileSync buffers by default.
+const MAX_BUFFER = 256 * 1024 * 1024
+
 function ghJson(path) {
-  // The file list of a large pull request (with patches) is bigger than Node's default 1 MB buffer.
-  return JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', path], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })).flat()
+  return JSON.parse(
+    execFileSync('gh', ['api', '--paginate', '--slurp', path], { encoding: 'utf8', maxBuffer: MAX_BUFFER }),
+  ).flat()
 }
 
 function ghSend(method, path, payload) {
@@ -97,8 +105,26 @@ Every finding needs \`file\`, the path from the repository root, and \`line\`, a
 
 Set \`complete\` to false if you could not read the whole diff. Give the verdict "approve" only when you read the whole diff and found no blocking problems. Otherwise give "comment". Put a short summary in \`body\`, in GitHub Markdown, and do not repeat the findings there.`
 
+// GitHub returns no diff for a pull request with more than 300 files, so the
+// script writes the diff of the checkout against the base branch to files the
+// model can read. The model gets no `git` command: its arguments could write
+// files or run programs.
+const diffFile = join(tmpdir(), `pr-${prNumber}.diff`)
+const statFile = join(tmpdir(), `pr-${prNumber}.stat`)
+
+function gitDiff(...args) {
+  return execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', ...args, `origin/${baseRef}...${headSha}`], {
+    encoding: 'utf8',
+    maxBuffer: MAX_BUFFER,
+  })
+}
+
+writeFileSync(statFile, gitDiff('--stat=200'))
+writeFileSync(diffFile, gitDiff())
+
 const prompt = `Review pull request #${prNumber} in ${repo}. It targets \`${baseRef}\`.
-Read the diff with \`gh pr diff ${prNumber}\` and the description with \`gh pr view ${prNumber}\`, and open the changed files for context.`
+Read the diff with \`gh pr diff ${prNumber}\` and the description with \`gh pr view ${prNumber}\`, and open the changed files for context.
+If \`gh pr diff\` fails because the pull request is too large, read the same diff from files: \`${statFile}\` lists the changed files, and \`${diffFile}\` has the whole diff. Read the diff in parts with the offset and limit of the Read tool.`
 
 const schema = {
   type: 'object',

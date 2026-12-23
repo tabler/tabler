@@ -282,4 +282,19 @@ describe('Strength', () => {
       expect(instance._config.weights.special).toBe(3)
     })
   })
+
+  describe('form reset', () => {
+    it('should empty the meter', async () => {
+      fixtureEl.innerHTML = `<form>${METER}</form>`
+      const instance = new Strength(meter())
+      type('Sup3rSecret!Pass')
+      expect(instance.level).toBe('strong')
+
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      expect(instance.level).toBeNull()
+      expect(filled()).toBe(0)
+    })
+  })
 })

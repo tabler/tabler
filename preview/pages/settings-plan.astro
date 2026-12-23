@@ -2,12 +2,13 @@
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
 import PricingCard from '@shared/components/cards/PricingCard.astro'
 import PricingCardEnterprise from '@shared/components/cards/PricingCardEnterprise.astro'
+import CardBody from '@ui/CardBody.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import FormGroup from '@ui/FormGroup.astro'
 ---
 
 <SettingsLayout active="settings-plan" title="Plans">
-  <div class="card-body">
+  <CardBody>
     <p class="text-secondary mb-3">This workspace is on the Free plan, which includes 3 users.</p>
 
     <FormGroup label="Users" for="plan-users" hint="Each plan is billed per user. Pick how many people need access." class="mb-4"><NumberInput id="plan-users" value={3} min={1} max={100} /></FormGroup>
@@ -26,5 +27,5 @@ import FormGroup from '@ui/FormGroup.astro'
         <PricingCardEnterprise />
       </div>
     </div>
-  </div>
+  </CardBody>
 </SettingsLayout>

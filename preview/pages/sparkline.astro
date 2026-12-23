@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -11,6 +12,7 @@ import Sparkline from '@ui/Sparkline.astro'
 import type { SparklineType } from '@ui/Sparkline.astro'
 import site from '@data/site.json'
 import { ucFirst } from '@shared/lib/string-format'
+import Table from '@ui/Table.astro'
 import { tablerJsPath } from '@shared/lib/assets'
 
 const colors = Object.keys(site.colors)
@@ -251,7 +253,7 @@ const progress = [
           <CardSubtitle>Call <code>update(values)</code> on the instance. It writes <code>data-bs-values</code> back, tweens the chart for <code>data-bs-animation</code> milliseconds and fires <code>updated.bs.sparkline</code>.</CardSubtitle>
           <div class="d-flex align-items-center gap-3">
             <Sparkline id="sparkline-orders" values="3,4,2,6,5,8,7,9,6,8" color="primary" size="lg" fill spot="last" ariaLabel="Orders" />
-            <button id="sparkline-update" type="button" class="btn btn-sm btn-outline-primary">Randomize</button>
+            <Button text="Randomize" size="sm" variant="outline" color="primary" id="sparkline-update" />
             <Badge id="sparkline-updates" color="secondary" light text="0 updates" />
           </div>
           <CaptureScript>
@@ -268,26 +270,24 @@ const progress = [
         <CardBody>
           <CardTitle>In a table</CardTitle>
           <CardSubtitle>A sparkline sits inline with text, so it works in table cells and stat rows.</CardSubtitle>
-          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
-              <thead>
-                <tr>
-                  <th>Metric</th>
-                  <th class="text-end">Value</th>
-                  <th class="text-end">Trend</th>
-                </tr>
-              </thead>
-              <tbody>
-                {metrics.map((metric) => <tr>
-                  <td>{metric.name}</td>
-                  <td class="text-end text-tabular">{metric.value}</td>
-                  <td class="text-end">
-                    <Sparkline values={metric.values} type={metric.type} color={metric.color} fill={metric.fill === 'auto'} ariaLabel={`${metric.name} trend`} />
-                  </td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
+          <Table label="Metrics" card>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th class="text-end">Value</th>
+                <th class="text-end">Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              {metrics.map((metric) => <tr>
+                <td>{metric.name}</td>
+                <td class="text-end text-tabular">{metric.value}</td>
+                <td class="text-end">
+                  <Sparkline values={metric.values} type={metric.type} color={metric.color} fill={metric.fill === 'auto'} ariaLabel={`${metric.name} trend`} />
+                </td>
+              </tr>)}
+            </tbody>
+          </Table>
         </CardBody>
       </Card>
     </div>

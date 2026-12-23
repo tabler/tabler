@@ -203,8 +203,9 @@ $form-switch-tokens: defaults(
 
     .form-check-input {
       --form-switch-color: #{$form-switch-color};
-      // The knob is a circle with the same gap to the outer edge of the track on
-      // every side. The gap is a whole number of pixels, so the knob stays round.
+      // The knob has the same gap to the outer edge of the track on every side,
+      // and its corners run parallel to the track's, so both follow the theme
+      // radius: round by default, square at `data-bs-theme-radius="0"`.
       --form-switch-knob-offset: 0.125rem;
       --form-switch-knob-size: calc(var(--form-switch-height) - var(--form-switch-knob-offset) * 2);
       // The knob is positioned inside the border, the gap is measured from outside it.
@@ -216,7 +217,7 @@ $form-switch-tokens: defaults(
       @include border-radius(var(--form-switch-border-radius), 0);
       @include transition($form-switch-transition);
 
-      // The knob replaces the masked check icon: a plain circle that slides.
+      // The knob replaces the masked check icon: a plain shape that slides.
       &::before {
         inset-block: 0;
         inset-inline: var(--form-switch-knob-inset) auto;
@@ -225,7 +226,7 @@ $form-switch-tokens: defaults(
         margin-block: auto;
         background-color: var(--form-switch-color);
         // stylelint-disable-next-line property-disallowed-list
-        border-radius: 50%;
+        border-radius: calc(var(--form-switch-border-radius) - var(--form-switch-knob-offset));
         opacity: 1;
         transform: none;
         mask-image: none;

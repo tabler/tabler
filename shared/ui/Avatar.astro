@@ -12,6 +12,8 @@ export type { AvatarSize }
 interface Props {
   src?: string
   placeholder?: string | undefined
+  /** loading skeleton: an empty avatar with `.placeholder`, for a list that is still loading */
+  loading?: boolean
   /** person object (photo → src, initials → placeholder); resolve demo ids with personById() from @shared/lib/people */
   person?: Person | undefined
   link?: boolean
@@ -32,7 +34,8 @@ interface Props {
   [key: string]: unknown
 }
 
-const { src: srcProp, placeholder: placeholderProp, person, link: linkProp = false, href: hrefProp, size, class: className, shape, color, status, statusLabel, brand, icon, base = assetRoot, ...rest } = Astro.props
+// `slot` places the avatar in a parent component, such as ListGroupItem; it is not an attribute to forward
+const { src: srcProp, placeholder: placeholderProp, loading, person, link: linkProp = false, href: hrefProp, size, class: className, shape, color, status, statusLabel, brand, icon, base = assetRoot, slot: _slot, ...rest } = Astro.props
 
 let src = srcProp
 let placeholder = placeholderProp
@@ -47,11 +50,11 @@ if (person) {
 const El = linkProp ? 'a' : 'span'
 const linkAttrs = linkProp ? { href: hrefProp ?? '#' } : {}
 
-const classes = ['avatar', size && `avatar-${size}`, className, shape && `avatar-${shape}`, color && `bg-${color}-lt`]
+const classes = ['avatar', size && `avatar-${size}`, loading && 'placeholder', className, shape && `avatar-${shape}`, color && `bg-${color}-lt`]
 ---
 
 <El {...linkAttrs} class:list={classes} style={src ? `background-image: url(${base}/${src})` : undefined} {...rest}
-  >{status && <span class={`badge bg-${status}`} role={statusLabel ? 'img' : undefined} aria-label={statusLabel} />}{brand && <span class="avatar-brand" style={`background-image: url(${base}/static/brands/${brand}.svg);`} />}{src ? null : placeholder ? (
+  >{status && <span class={`badge bg-${status}`} role={statusLabel ? 'img' : undefined} aria-label={statusLabel} />}{brand && <span class="avatar-brand" style={`background-image: url(${base}/static/brands/${brand}.svg);`} />}{src || loading ? null : placeholder ? (
     placeholder
   ) : icon ? (
     <Icon name={icon} />

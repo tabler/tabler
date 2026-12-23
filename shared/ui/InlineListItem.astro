@@ -1,0 +1,13 @@
+---
+// One item of an InlineList (.list-inline-item). It is an <li>; use `as="div"` in an InlineList that is a <div>.
+interface Props {
+  as?: 'li' | 'div' | undefined
+  class?: string | undefined
+  /** remaining attributes are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { as: Element = 'li', class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<Element class:list={['list-inline-item', className]} {...rest}><slot /></Element>

@@ -1,9 +1,11 @@
 ---
+import LabeledImage from '@ui/LabeledImage.astro'
 import Carousel from '@ui/Carousel.astro'
 import CodeBlock from '@ui/CodeBlock.astro'
 import HoverGallery from '@ui/HoverGallery.astro'
 import Icon from '@ui/Icon.astro'
 import Illustration from '@ui/Illustration.astro'
+import ImageDiff from '@ui/ImageDiff.astro'
 import ImageLabel from '@ui/ImageLabel.astro'
 import InlinePlayer from '@ui/InlinePlayer.astro'
 import MockupBrowser from '@ui/MockupBrowser.astro'
@@ -25,21 +27,22 @@ const code = `<div class="card">
 ---
 
 <Section id="media" title="Media and content" description="Pictures, video, code and longer text.">
-  <Cell title="Carousel" class="col-md-6 col-lg-4">
-    <Carousel id="ks-carousel" interval={false} aria-roledescription="carousel" aria-label="Living room ideas">
+  <Cell title="Carousel, ImageDiff" class="col-md-6 col-lg-4">
+    <Carousel id="ks-carousel" interval={false} aria-roledescription="carousel" aria-label="Living room ideas" class="mb-3">
       {slides.map((slide, index) => <div class:list={['carousel-item', index === 0 && 'active']}><img class="d-block w-100" src={staticPath(`photos/${slide.file}`)} alt={slide.alt} /></div>)}
       <Fragment slot="controls">
         <button type="button" class="carousel-control-prev" data-bs-target="#ks-carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
         <button type="button" class="carousel-control-next" data-bs-target="#ks-carousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
       </Fragment>
     </Carousel>
+    <ImageDiff class="rounded" before={{ src: staticPath(`photos/${slides[1]!.file}`), alt: `${slides[1]!.alt}, in color` }} after={{ src: staticPath(`photos/${slides[1]!.file}`), alt: `${slides[1]!.alt}, in black and white`, style: 'filter: grayscale(1)' }} />
   </Cell>
   <Cell title="HoverGallery, ImageLabel" class="col-md-6 col-lg-4">
     <HoverGallery images={backpack} showIndicators aspectRatio="3 / 2" class="rounded mb-3" />
-    <div class="img-labeled">
+    <LabeledImage>
       <img class="rounded" src={backpack[0]!.src} alt={backpack[0]!.alt} width="160" />
       <ImageLabel position="top-end"><Icon name="tag" /> Sale</ImageLabel>
-    </div>
+    </LabeledImage>
   </Cell>
   <Cell title="InlinePlayer" class="col-md-6 col-lg-4">
     <InlinePlayer id="ks-player" type="vimeo" embedId={707012696} />

@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { isDisabled } from './bootstrap/util/index'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -91,6 +92,12 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   incrementLabel: 'string',
 }
 
+// Counted from the exponent as well: 0.0000001 is written as `1e-7`
+const decimalsOf = (value: number): number => {
+  const [mantissa, exponent = '0'] = String(value).split('e')
+  return Math.min(100, Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent)))
+}
+
 /**
  * Class definition
  *
@@ -115,6 +122,8 @@ class NumberInput extends BaseComponent {
   _max = Number.POSITIVE_INFINITY
   _step = 1
   _precision = 0
+  // `step="any"` allows every number, so nothing is rounded
+  _rounds = true
   // Characters the field accepts: digits, plus a minus sign and a decimal
   // separator only when the bounds and the step call for them.
   _disallowed = /[^0-9]/g
@@ -125,6 +134,7 @@ class NumberInput extends BaseComponent {
   _held = false
   // The last value the field held, restored after an edit that is not a number
   _lastValue = ''
+  _offFormReset: (() => void) | null = null
 
   _onClick = (event: Event): void => this._handleClick(event)
   _onPointerDown = (event: Event): void => this._handlePointerDown(event)
@@ -196,6 +206,7 @@ class NumberInput extends BaseComponent {
 
   dispose(): void {
     this._stopRepeat()
+    this._offFormReset?.()
 
     if (this._input) {
       this._input.removeEventListener('keydown', this._onKeyDown)
@@ -266,13 +277,19 @@ class NumberInput extends BaseComponent {
     const step = this._config.step ?? attribute('step')
     this._step = step !== null && step > 0 ? step : 1
 
-    // `0.25` has two decimals: every result is rounded to the same precision,
-    // so repeated steps never drift into `0.30000000000000004`.
-    const decimals = String(this._step).split('.')[1]
-    this._precision = decimals ? decimals.length : 0
+    this._rounds = !(this._config.step === null && input.getAttribute('step')?.trim().toLowerCase() === 'any')
 
-    const allowed = `0-9${this._min < 0 ? '-' : ''}${this._precision > 0 ? '.,' : ''}`
+    // `0.25` has two decimals: every result is rounded to the same precision,
+    // so repeated steps never drift into `0.30000000000000004`. The steps are
+    // counted from `min`, so its decimals stay as well.
+    this._precision = Math.max(decimalsOf(this._step), decimalsOf(this._min))
+
+    const allowed = `0-9${this._min < 0 ? '-' : ''}${this._allowsDecimals() ? '.,' : ''}`
     this._disallowed = new RegExp(`[^${allowed}]`, 'g')
+  }
+
+  _allowsDecimals(): boolean {
+    return !this._rounds || this._precision > 0 || decimalsOf(this._max) > 0
   }
 
   _setUpInput(): void {
@@ -283,10 +300,17 @@ class NumberInput extends BaseComponent {
     if (input.type !== 'number') {
       input.setAttribute('role', 'spinbutton')
       if (!input.hasAttribute('inputmode')) {
-        input.setAttribute('inputmode', this._precision > 0 ? 'decimal' : 'numeric')
+        input.setAttribute('inputmode', this._allowsDecimals() ? 'decimal' : 'numeric')
       }
     }
 
+    this._readInput()
+  }
+
+  // Takes over a value written without an event: the one in the markup, or
+  // the one a form reset puts back
+  _readInput(): void {
+    const input = this._input!
     const current = this._parse(input.value)
     if (current !== null) {
       input.value = this._format(this._clamp(current))
@@ -304,6 +328,13 @@ class NumberInput extends BaseComponent {
     // left fires no `change`, and the clamp must still happen.
     input.addEventListener('change', this._onInputChange)
     input.addEventListener('blur', this._onInputChange)
+    this._offFormReset = onFormReset(
+      (form) => form === input.form,
+      () => {
+        this._readInput()
+        this._update()
+      },
+    )
 
     for (const button of this._buttons) {
       button.addEventListener('click', this._onClick)
@@ -368,9 +399,12 @@ class NumberInput extends BaseComponent {
   }
 
   _handlePointerEnd(event: Event): void {
+    const pressed = this._holdTimer !== null || this._repeatTimer !== null
     this._stopRepeat()
 
-    if (POINTER_ABORT_EVENTS.has(event.type)) {
+    // Only a press that is still down is aborted: a touch fires `pointerleave`
+    // right after `pointerup`, and the `click` that follows must stay swallowed.
+    if (pressed && POINTER_ABORT_EVENTS.has(event.type)) {
       this._held = false
     }
   }
@@ -540,7 +574,13 @@ class NumberInput extends BaseComponent {
   }
 
   _format(value: number): string {
-    return value.toFixed(this._precision)
+    // A bound is shown as it is: `max="2.5"` with a step of 1 is 2.5, not 3
+    if (value !== this._min && value !== this._max) {
+      // 15 digits hide the noise of a sum such as 1.1 - 1
+      value = this._clamp(Number(this._rounds ? value.toFixed(this._precision) : value.toPrecision(15)))
+    }
+
+    return value.toFixed(Math.min(100, Math.max(this._precision, decimalsOf(value))))
   }
 
   // Buttons go inert at a bound or while the field is locked, and the

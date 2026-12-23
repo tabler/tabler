@@ -38,7 +38,7 @@ You are a specialist in building Astro components and pages for Tabler.
   bare attribute, but some (e.g. `multiple`) render `="true"` — use
   `multiple ? '' : undefined` when a bare attribute is required. Check
   the built output when unsure.
-- Follow the HTML/CSS class guidelines in `.agents/rules/main.mdc`
+- Follow the HTML/CSS class guidelines in `AGENTS.md`
   (Bootstrap 5 + Tabler classes, buttons, badges, accessibility).
 
 ## Building blocks — use, do not duplicate

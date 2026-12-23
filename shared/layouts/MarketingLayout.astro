@@ -1,8 +1,11 @@
 ---
+import InlineListItem from '@ui/InlineListItem.astro'
+import InlineList from '@ui/InlineList.astro'
 import Subheader from '@ui/Subheader.astro'
 import BaseLayout from './BaseLayout.astro'
 import MarketingNavbar from '@shared/components/marketing/MarketingNavbar.astro'
 import Payment from '@ui/Payment.astro'
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import { site } from '@shared/lib/site'
 import { relativeBase } from '@shared/lib/url'
@@ -83,38 +86,38 @@ const cssPlugins = ['payments', 'marketing']
         <div class="row g-lg-4 justify-content-between mt-0 mt-md-2">
           <div class="col-sm-7 col-md-6 col-lg-4">
             <Subheader as="h2">Payment &amp; Security</Subheader>
-            <ul class="list-inline mb-0 mt-3">
-              <li class="list-inline-item">
+            <InlineList class="mb-0 mt-3">
+              <InlineListItem>
                 <a href="#"><Payment payment="paypal" ariaLabel="PayPal" /></a>
-              </li>
-              <li class="list-inline-item">
+              </InlineListItem>
+              <InlineListItem>
                 <a href="#"><Payment payment="visa" ariaLabel="Visa" /></a>
-              </li>
-              <li class="list-inline-item">
+              </InlineListItem>
+              <InlineListItem>
                 <a href="#"><Payment payment="mastercard" ariaLabel="Mastercard" /></a>
-              </li>
-              <li class="list-inline-item">
+              </InlineListItem>
+              <InlineListItem>
                 <a href="#"><Payment payment="americanexpress" ariaLabel="American Express" /></a>
-              </li>
-            </ul>
+              </InlineListItem>
+            </InlineList>
           </div>
 
           <div class="col-sm-5 col-md-6 col-lg-3 text-sm-end">
             <Subheader as="h2">Follow us on</Subheader>
-            <ul class="list-inline mb-0 mt-3">
-              <li class="list-inline-item">
-                <a class="btn btn-icon" href="#" aria-label="Facebook"><Icon name="brand-facebook" /></a>
-              </li>
-              <li class="list-inline-item">
-                <a class="btn btn-icon" href="#" aria-label="Instagram"><Icon name="brand-instagram" /></a>
-              </li>
-              <li class="list-inline-item">
-                <a class="btn btn-icon" href="#" aria-label="Twitter"><Icon name="brand-twitter" /></a>
-              </li>
-              <li class="list-inline-item">
-                <a class="btn btn-icon" href="#" aria-label="LinkedIn"><Icon name="brand-linkedin" /></a>
-              </li>
-            </ul>
+            <InlineList class="mb-0 mt-3">
+              <InlineListItem>
+                <Button href="#" icon="brand-facebook" iconOnly text="Facebook" />
+              </InlineListItem>
+              <InlineListItem>
+                <Button href="#" icon="brand-instagram" iconOnly text="Instagram" />
+              </InlineListItem>
+              <InlineListItem>
+                <Button href="#" icon="brand-twitter" iconOnly text="Twitter" />
+              </InlineListItem>
+              <InlineListItem>
+                <Button href="#" icon="brand-linkedin" iconOnly text="LinkedIn" />
+              </InlineListItem>
+            </InlineList>
           </div>
         </div>
       </div>
@@ -129,14 +132,14 @@ const cssPlugins = ['payments', 'marketing']
             <div class="row justify-content-center">
               <div class="col-auto">©<a href="https://codecalm.net" class="link-secondary" target="_blank" rel="noopener noreferrer">codecalm.net</a></div>
               <div class="col-auto">
-                <ul class="list-inline list-inline-dots">
-                  <li class="list-inline-item">
+                <InlineList dots>
+                  <InlineListItem>
                     <a class="link-secondary" href="/terms-of-service.html">Terms of service</a>
-                  </li>
-                  <li class="list-inline-item">
+                  </InlineListItem>
+                  <InlineListItem>
                     <a class="link-secondary" href="#">Privacy policy</a>
-                  </li>
-                </ul>
+                  </InlineListItem>
+                </InlineList>
               </div>
             </div>
           </div>

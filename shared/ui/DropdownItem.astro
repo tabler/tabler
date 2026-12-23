@@ -1,0 +1,64 @@
+---
+// One item of a DropdownMenu. Content goes in this order: the `indicator` slot (an avatar, logo or
+// status dot in a .dropdown-item-indicator box), the `start` slot, `icon`, `text` with
+// `description`, the default slot, `shortcut`. Leave `text` out to write the whole content in the
+// default slot, for example a Check or a Flag with its label.
+import Icon from './Icon.astro'
+
+interface Props {
+  text?: string | undefined
+  /** a second line under the text */
+  description?: string | undefined
+  icon?: string | undefined
+  /** keys at the end of the item: "⌘C" */
+  shortcut?: string | undefined
+  /** text-{color}; 'danger' for a destructive action */
+  color?: string | undefined
+  /** the current choice or page: also sets `aria-current`, unless the caller passes its own */
+  active?: boolean | undefined
+  /** the chosen option of a combobox: also sets `aria-selected` */
+  selected?: boolean | undefined
+  disabled?: boolean | undefined
+  /** renders a link; an action has no address, so leave it out and the item is a button */
+  href?: string | undefined
+  /** 'label' is for a Check; 'div' for an item that holds controls of its own */
+  element?: 'a' | 'button' | 'label' | 'div'
+  class?: string | undefined
+  /** remaining attributes (data-*, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { text, description, icon, shortcut, color, active, selected, disabled, href, element, 'class': className, 'aria-current': _current, 'slot': _slot, ...rest } = Astro.props
+
+const Element = element ?? (href ? 'a' : 'button')
+// `in`, so a caller can turn the attribute off: a menu group is active when a page inside it is
+const current = ('aria-current' in Astro.props ? _current : active ? 'true' : undefined) as 'true' | 'page' | undefined
+---
+
+<Element
+  class:list={['dropdown-item', active && 'active', selected && 'selected', disabled && 'disabled', color && `text-${color}`, className]}
+  type={Element === 'button' ? 'button' : undefined}
+  href={Element === 'a' ? href : undefined}
+  disabled={Element === 'button' && disabled ? true : undefined}
+  aria-disabled={Element === 'a' && disabled ? 'true' : undefined}
+  tabindex={Element === 'a' && disabled ? -1 : undefined}
+  aria-current={current}
+  aria-selected={selected ? 'true' : undefined}
+  {...rest}
+>
+  {Astro.slots.has('indicator') && <span class="dropdown-item-indicator"><slot name="indicator" /></span>}
+  <slot name="start" />
+  {icon && <Icon name={icon} color={color} class="dropdown-item-icon" />}
+  {description ? (
+    <span class="dropdown-item-content">
+      <span>{text}</span>
+      <small class="dropdown-item-description">{description}</small>
+    </span>
+  ) : (
+    text
+  )}
+  {/* keeps the words apart for a screen reader: "Inbox 12", not "Inbox12" */}
+  {text && ' '}
+  <slot />
+  {shortcut && <kbd class="ms-auto">{shortcut}</kbd>}
+</Element>

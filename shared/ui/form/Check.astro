@@ -1,49 +1,63 @@
 ---
-import { capitalize } from '@shared/lib/string-format'
+/** core/scss/ui/forms/_form-check.scss: 'sm' is `.form-check-sm` for every type, 'lg' is `.form-switch-lg` and needs `switch` */
+type CheckSize = 'sm' | 'lg'
 
 interface Props {
   type?: 'checkbox' | 'radio'
   checked?: boolean
-  /** Switch mode (prop name isSwitch; `switch` is reserved). */
+  /** .form-switch with role="switch" */
   switch?: boolean
-  title?: string | false
-  name?: string
-  /** core/scss/ui/forms/_form-check.scss: 'sm' is `.form-check-sm` for every type, 'lg' is `.form-switch-lg` and needs `switch` */
-  size?: 'sm' | 'lg' | undefined
+  /** visible label; use the default slot for a label with markup, such as a link */
+  title?: string | undefined
+  /** .form-check-description under the label */
+  description?: string | undefined
+  /** label that depends on the state: both .form-check-label-on and .form-check-label-off are rendered */
   titleOn?: string
   titleOff?: string
+  /** accessible name of a check without a visible label, as in a table cell */
+  ariaLabel?: string | undefined
+  id?: string | undefined
+  name?: string | undefined
+  value?: string | number | undefined
   disabled?: boolean
-  class?: string
+  required?: boolean
+  /** .required asterisk after the label */
+  showRequired?: boolean
+  /** .form-check-inline: checks next to each other on one line */
+  inline?: boolean
+  size?: CheckSize | undefined
+  class?: string | undefined
+  /** remaining attributes (data-*, aria-*, …) are forwarded to the <input> */
+  [key: string]: unknown
 }
 
-const { type = 'checkbox', checked = false, switch: isSwitch = false, title: titleProp = false, name, size, titleOn, titleOff, disabled = false, class: className } = Astro.props
+// `slot` places the check in a parent component, such as ListGroupItem; it is not an attribute to forward
+const { type = 'checkbox', checked = false, switch: isSwitch = false, title, description, titleOn, titleOff, ariaLabel, id, name, value, disabled = false, required = false, showRequired = false, inline = false, size, class: className, slot: _slot, ...rest } = Astro.props
 
-let title = titleProp
-if (!title) {
-  let t = ''
-  if (disabled) t += ' disabled'
-  if (checked) t += ' checked'
-  if (isSwitch) t += ' switch'
-  t += ' ' + type
-  t += ' input'
-  t = t.replace(/^\s+/, '')
-  t = capitalize(t)
-  title = t
-}
+const hasStateLabel = Boolean(titleOn && titleOff)
+const hasLabel = Boolean(title || hasStateLabel || Astro.slots.has('default'))
+// Without a label the name comes from `ariaLabel` or from a <label> around the component, so the root is not a
+// <label>. A switch and a size are set on a wrapper; a plain check needs none.
+const hasWrapper = hasLabel || isSwitch || Boolean(size)
+const Root = hasLabel ? 'label' : hasWrapper ? 'span' : Fragment
 
-const labelClasses = ['form-check', isSwitch && 'form-switch', size === 'sm' && 'form-check-sm', isSwitch && size === 'lg' && 'form-switch-lg', className]
-
-const inputClasses = ['form-check-input']
+const rootClasses = ['form-check', !hasLabel && 'form-check-single d-inline-block align-top ps-0', inline && 'form-check-inline', isSwitch && 'form-switch', size === 'sm' && 'form-check-sm', isSwitch && size === 'lg' && 'form-switch-lg', className]
+const rootAttrs = hasWrapper ? { 'class:list': rootClasses } : {}
+const labelClasses = ['form-check-label', showRequired && 'required']
+const inputClasses = ['form-check-input', !hasWrapper && 'm-0', !hasWrapper && className]
 ---
 
-<label class:list={labelClasses}>
-  <input class:list={inputClasses} type={type} name={name || undefined} checked={checked} disabled={disabled} />
-  {titleOn && titleOff ? (
+<Root {...rootAttrs}>
+  <input class:list={inputClasses} type={type} role={isSwitch ? 'switch' : undefined} id={id} name={name || undefined} value={value} checked={checked} disabled={disabled} required={required} aria-label={ariaLabel} {...rest} />
+  {hasStateLabel ? (
     <Fragment>
       <span class="form-check-label form-check-label-on">{titleOn}</span>
       <span class="form-check-label form-check-label-off">{titleOff}</span>
     </Fragment>
   ) : (
-    <span class="form-check-label">{title}</span>
+    hasLabel && <span class:list={labelClasses}>
+      <slot>{title}</slot>
+    </span>
   )}
-</label>
+  {description && <span class="form-check-description">{description}</span>}
+</Root>

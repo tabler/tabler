@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CardActions from '@ui/CardActions.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -7,6 +9,7 @@ import Subheader from '@ui/Subheader.astro'
 import Trending from '@ui/Trending.astro'
 import Legend from '@ui/Legend.astro'
 import LegendList from '@ui/LegendList.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import Chart from '@components/demo/Chart.astro'
 import TopList from '@components/cards/TopList.astro'
 
@@ -196,12 +199,13 @@ const lists: Record<string, TopListItem[]> = {
     <div class="col-lg-6">
       <Card>
         <CardHeader title="Requests over time">
-          <div class="card-actions d-flex align-items-center gap-2">
-            <label for="requests-group-by" class="form-label mb-0 text-secondary">Group by</label>
-            <select id="requests-group-by" class="form-select form-select-sm w-auto">
-              {groupBy.map((option) => <option>{option}</option>)}
-            </select>
-          </div>
+          <CardActions
+            ><FormGroup label="Group by" for="requests-group-by" labelClass="mb-0 text-secondary" class="d-flex align-items-center gap-2">
+              <NativeSelect id="requests-group-by" size="sm" class="w-auto">
+                {groupBy.map((option) => <option>{option}</option>)}
+              </NativeSelect>
+            </FormGroup></CardActions
+          >
         </CardHeader>
         <CardBody>
           <Chart chartId="analytics-requests" height={15} label="Requests over time" />
@@ -211,12 +215,13 @@ const lists: Record<string, TopListItem[]> = {
     <div class="col-lg-6">
       <Card>
         <CardHeader title="Data transfer">
-          <div class="card-actions d-flex align-items-center gap-2">
-            <label for="transfer-group-by" class="form-label mb-0 text-secondary">Group by</label>
-            <select id="transfer-group-by" class="form-select form-select-sm w-auto">
-              {groupBy.map((option) => <option>{option}</option>)}
-            </select>
-          </div>
+          <CardActions
+            ><FormGroup label="Group by" for="transfer-group-by" labelClass="mb-0 text-secondary" class="d-flex align-items-center gap-2">
+              <NativeSelect id="transfer-group-by" size="sm" class="w-auto">
+                {groupBy.map((option) => <option>{option}</option>)}
+              </NativeSelect>
+            </FormGroup></CardActions
+          >
         </CardHeader>
         <CardBody>
           <Chart chartId="analytics-transfer" height={15} label="Data transfer over time" />

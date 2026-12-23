@@ -1,4 +1,5 @@
 ---
+import TableSort from '@ui/TableSort.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import { toUnixSeconds, formatLongDate } from '@shared/lib/date-format'
 import { randomNumber, randomDate } from '@shared/lib/pseudo-random'
@@ -9,6 +10,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import Progress from '@ui/Progress.astro'
 import TablerList from '@shared/components/js/TablerList.astro'
 import rollercoasters from '@data/rollercoasters.json'
+import Table from '@ui/Table.astro'
 
 interface Rollercoaster {
   name: string
@@ -43,17 +45,18 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
         <CardSubtitle>Click a column header to sort the rows by that value.</CardSubtitle>
       </div>
     </CardHeader>
-    <div id={`table-${id}`} class="table-responsive">
-      <table class="table card-table">
+
+    <div id={`table-${id}`}>
+      <Table label="Sortable table" card align="top">
         <thead>
           <tr>
-            <th><button class="table-sort" data-sort="sort-name">Name</button></th>
-            <th><button class="table-sort" data-sort="sort-city">City</button></th>
-            <th><button class="table-sort" data-sort="sort-type">Type</button></th>
-            <th class="text-end"><button class="table-sort" data-sort="sort-score">Score</button></th>
-            <th><button class="table-sort" data-sort="sort-date">Date</button></th>
-            <th class="text-end"><button class="table-sort" data-sort="sort-quantity">Quantity</button></th>
-            <th><button class="table-sort" data-sort="sort-progress">Progress</button></th>
+            <th><TableSort text="Name" sort="sort-name" /></th>
+            <th><TableSort text="City" sort="sort-city" /></th>
+            <th><TableSort text="Type" sort="sort-type" /></th>
+            <th class="text-end"><TableSort text="Score" sort="sort-score" /></th>
+            <th><TableSort text="Date" sort="sort-date" /></th>
+            <th class="text-end"><TableSort text="Quantity" sort="sort-quantity" /></th>
+            <th><TableSort text="Progress" sort="sort-progress" /></th>
           </tr>
         </thead>
         <tbody class="table-tbody">
@@ -76,7 +79,7 @@ const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr:
             </td>
           </tr>)}
         </tbody>
-      </table>
+      </Table>
     </div>
   </Card>
 

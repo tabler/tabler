@@ -11,6 +11,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled } from './bootstrap/util/index'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -251,6 +252,10 @@ class Datepicker extends BaseComponent {
   // The plugin builds a popup lazily, so its context has no selection until
   // the first show; this mirror answers `getSelectedDates()` before that.
   _selectedDates: string[] = []
+  // What the markup held before the plugin wrote to it, for a form reset
+  _initialBoundValue = ''
+  _initialText = ''
+  _offFormReset: (() => void) | null = null
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
     super(element, config)
@@ -362,6 +367,7 @@ class Datepicker extends BaseComponent {
     window.removeEventListener('resize', this._onResize)
     document.removeEventListener('keydown', this._onModalKeydown, true)
     this._element.removeEventListener('change', this._onInputChange)
+    this._offFormReset?.()
 
     if (this._onFocusIn) {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
@@ -413,6 +419,8 @@ class Datepicker extends BaseComponent {
     this._positionElement = this._resolvePositionElement()
     this._displayElement = this._resolveDisplayElement()
     this._selectedDates = [...this._config.selectedDates]
+    this._initialBoundValue = this._boundInput?.value ?? ''
+    this._initialText = this._displayElement ? (this._displayElement.textContent ?? '') : ''
 
     // The calendar always attaches to the element itself. The plugin closes on
     // any click whose target is not exactly its input, so handing it a wrapper
@@ -435,6 +443,34 @@ class Datepicker extends BaseComponent {
       this._element.addEventListener('change', this._onInputChange)
     }
 
+    this._offFormReset = onFormReset(
+      (form) => form === this._form(),
+      () => this._handleFormReset(),
+    )
+
+    this._readInitialSelection()
+  }
+
+  _form(): HTMLFormElement | null {
+    return this._boundInput?.form ?? (this._isInput ? (this._element as unknown as HTMLInputElement).form : this._element.closest('form'))
+  }
+
+  // A hidden input keeps its value on a form reset and the calendar its
+  // selection, so both go back to what the page started with.
+  _handleFormReset(): void {
+    if (this._boundInput) {
+      this._boundInput.value = this._initialBoundValue
+    }
+
+    if (this._displayElement) {
+      this._displayElement.textContent = this._initialText
+    }
+
+    this._select(this._config.selectedDates)
+    this._readInitialSelection()
+  }
+
+  _readInitialSelection(): void {
     if (this._isInput && this._element.value) {
       this._parseInputValue()
     }
@@ -932,12 +968,15 @@ class Datepicker extends BaseComponent {
   // A date typed or pasted into the field becomes the selection, like a
   // picked one. Text that cannot be read goes back to the selection when a
   // bound input submits it, so the form never sends another date than shown.
+  // So does a date outside `dateMin` and `dateMax`, which cannot be picked.
   _handleInputChange(event: Event): void {
     const value = this._element.value.trim()
     const dates = value ? (this._readDates(value, this._formatPattern() ?? this._localePattern()) ?? this._readDates(value, ISO_FORMAT)) : []
 
-    if (!dates) {
-      if (this._boundInput) {
+    const outOfRange = dates?.some((date) => !this._isInRange(date))
+
+    if (!dates || outOfRange) {
+      if (this._boundInput || outOfRange) {
         this._writeSelection(this._selectedDates)
       }
 
@@ -949,6 +988,25 @@ class Datepicker extends BaseComponent {
 
     const args: ChangeEventArgs = { dates, event }
     EventHandler.trigger(this._element, EVENT_CHANGE, args)
+  }
+
+  _isInRange(date: string): boolean {
+    const { dateMin, dateMax } = this._config
+    const vcpOptions = this._config.vcpOptions as Options
+    const min = this._limit(dateMin ?? vcpOptions.dateMin)
+    const max = this._limit(dateMax ?? vcpOptions.dateMax)
+
+    return (!min || date >= min) && (!max || date <= max)
+  }
+
+  // A limit as `YYYY-MM-DD`; the plugin reads `today` as well
+  _limit(value: DateAny | null | undefined): string | null {
+    if (value === null || value === undefined) {
+      return null
+    }
+
+    const date = this._toIsoDate(value === 'today' ? new Date() : value)
+    return DATE_PATTERN.test(date) ? date : null
   }
 
   _select(dates: string[]): void {

@@ -90,7 +90,13 @@
   // Border radiuses
   --border-radius-scale: 1;
   @each $name, $value in $radii {
-    --radius-#{$name}: calc(#{$value} * var(--border-radius-scale, 1));
+    @if $name == pill {
+      // A pill is a shape, not a step of the scale: dots, avatars and pill
+      // buttons stay round whatever the theme radius is.
+      --radius-#{$name}: #{$value};
+    } @else {
+      --radius-#{$name}: calc(#{$value} * var(--border-radius-scale, 1));
+    }
   }
   @each $name, $value in $border-radiuses {
     @if $name {

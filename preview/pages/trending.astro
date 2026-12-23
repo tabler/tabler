@@ -6,6 +6,7 @@ import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Trending from '@ui/Trending.astro'
+import Table from '@ui/Table.astro'
 
 const directions = [
   { label: 'Up', value: 25 },
@@ -116,26 +117,24 @@ const plans = [
 
     <div class="col-12">
       <Card>
-        <div class="table-responsive">
-          <table class="table table-vcenter card-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th class="text-end">Sales</th>
-                <th class="text-end">Change</th>
-              </tr>
-            </thead>
-            <tbody>
-              {plans.map((plan) => <tr>
-                <td>{plan.name}</td>
-                <td class="text-end text-tabular">{plan.sales}</td>
-                <td class="text-end">
-                  <Trending value={plan.change} />
-                </td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
+        <Table label="Products by change" card>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="text-end">Sales</th>
+              <th class="text-end">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plans.map((plan) => <tr>
+              <td>{plan.name}</td>
+              <td class="text-end text-tabular">{plan.sales}</td>
+              <td class="text-end">
+                <Trending value={plan.change} />
+              </td>
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
   </div>

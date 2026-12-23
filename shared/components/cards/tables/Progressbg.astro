@@ -1,29 +1,30 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import ProgressBg from '@ui/ProgressBg.astro'
 import urls from '@data/urls.json'
+import Table from '@ui/Table.astro'
 ---
 
-<div class="card">
-  <div class="card-body">
+<Card>
+  <CardBody>
     <CardTitle class="mb-0">Top pages</CardTitle>
-  </div>
-  <div class="table-responsive">
-    <table class="table card-table table-sm table-borderless">
-      <thead>
-        <tr>
-          <th>Page</th>
-          <th class="text-end">Visitors</th>
-        </tr>
-      </thead>
-      <tbody>
-        {urls.slice(0, 8).map((url) => <tr>
-          <td>
-            <ProgressBg value={parseFloat(url.bounce)} text={url.uri} />
-          </td>
-          <td class="w-1 fw-medium text-end text-tabular">{url.visitors}</td>
-        </tr>)}
-      </tbody>
-    </table>
-  </div>
-</div>
+  </CardBody>
+  <Table label="Top pages" card size="sm" borderless align="top">
+    <thead>
+      <tr>
+        <th>Page</th>
+        <th class="text-end">Visitors</th>
+      </tr>
+    </thead>
+    <tbody>
+      {urls.slice(0, 8).map((url) => <tr>
+        <td>
+          <ProgressBg value={parseFloat(url.bounce)} text={url.uri} />
+        </td>
+        <td class="w-1 fw-medium text-end text-tabular">{url.visitors}</td>
+      </tr>)}
+    </tbody>
+  </Table>
+</Card>

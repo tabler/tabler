@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -89,7 +90,7 @@ import DocsLink from '@ui/DocsLink.astro'
           <CardSubtitle>Stack several segments in one bar to compare parts of a whole.</CardSubtitle>
           <div class="space-y">
             <Progress values={[20, 30, 10]} colors={['blue', 'red', 'green']} />
-            <Progress values={[10, 20, 30, 40]} colors={['blue', 'red', 'green', 'yellow']} class="progress-separated" />
+            <Progress values={[10, 20, 30, 40]} colors={['blue', 'red', 'green', 'yellow']} separated />
           </div>
         </CardBody>
       </Card>
@@ -135,14 +136,14 @@ import DocsLink from '@ui/DocsLink.astro'
           </div>
           <div class="d-flex flex-wrap gap-3 mt-3">
             <ButtonList>
-              <button class="btn btn-sm" id="progress-animated-0">0%</button>
-              <button class="btn btn-sm" id="progress-animated-10">10%</button>
-              <button class="btn btn-sm" id="progress-animated-50">50%</button>
-              <button class="btn btn-sm" id="progress-animated-100">100%</button>
+              <Button text="0%" size="sm" id="progress-animated-0" />
+              <Button text="10%" size="sm" id="progress-animated-10" />
+              <Button text="50%" size="sm" id="progress-animated-50" />
+              <Button text="100%" size="sm" id="progress-animated-100" />
             </ButtonList>
             <ButtonList>
-              <button class="btn btn-sm" id="progress-animated-minus-10">-10%</button>
-              <button class="btn btn-sm" id="progress-animated-add-10">+10%</button>
+              <Button text="-10%" size="sm" id="progress-animated-minus-10" />
+              <Button text="+10%" size="sm" id="progress-animated-add-10" />
             </ButtonList>
           </div>
           <CaptureScript>

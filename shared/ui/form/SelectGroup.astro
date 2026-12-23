@@ -1,0 +1,24 @@
+---
+// Radios or checkboxes drawn as tiles (.form-selectgroup), each one a SelectGroupItem. Put it in a
+// <FormGroup as="fieldset">, which names the group, or pass `ariaLabel` when there is no visible name.
+interface Props {
+  /**
+   * form-selectgroup-{variant}: 'boxes' is a column of wide tiles for items with `box`, 'pills' has round ends.
+   * 'grid' is boxes in a row: wrap each item in a column, such as <div class="col-lg-6">.
+   */
+  variant?: 'boxes' | 'pills' | 'grid' | undefined
+  /** names the group: role="group" with an aria-label */
+  ariaLabel?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the group */
+  [key: string]: unknown
+}
+
+const { variant, ariaLabel, class: className, ...rest } = Astro.props
+// 'grid' leaves out .form-selectgroup on purpose: its gap and inline-flex would replace the layout of .row
+const variantClasses = { boxes: 'form-selectgroup form-selectgroup-boxes d-flex flex-column', pills: 'form-selectgroup form-selectgroup-pills', grid: 'form-selectgroup-boxes row' }
+---
+
+<div class:list={[variant ? variantClasses[variant] : 'form-selectgroup', className]} role={ariaLabel ? 'group' : undefined} aria-label={ariaLabel} {...rest}>
+  <slot />
+</div>

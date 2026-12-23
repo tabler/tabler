@@ -1,10 +1,12 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import Icon from '@ui/Icon.astro'
 import NavSegmented from '@ui/NavSegmented.astro'
+import Input from '@ui/form/Input.astro'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
 
@@ -27,7 +29,7 @@ const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'inp
     <div data-ks-nested=".card, .card-body, .form-control">
       <Card>
         <CardBody>
-          <FormGroup label="Company name" class="mb-0"><input type="text" class="form-control" value="Tabler" /></FormGroup>
+          <FormGroup label="Company name" class="mb-0"><Input value="Tabler" /></FormGroup>
         </CardBody>
       </Card>
       <div class="small text-secondary mt-2" data-ks-nested-readout></div>
@@ -35,11 +37,11 @@ const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'inp
   </Cell>
   <Cell title="Item in a dropdown" class="col-md-4">
     <div data-ks-nested=".dropdown-menu, .dropdown-menu, .dropdown-item">
-      <div class="dropdown-menu dropdown-menu-demo">
-        <button type="button" class="dropdown-item active"><Icon name="edit" class="dropdown-item-icon" />Edit</button>
-        <button type="button" class="dropdown-item"><Icon name="copy" class="dropdown-item-icon" />Duplicate</button>
-        <button type="button" class="dropdown-item"><Icon name="archive" class="dropdown-item-icon" />Archive</button>
-      </div>
+      <DropdownMenu class="dropdown-menu-demo">
+        <DropdownItem icon="edit" text="Edit" active />
+        <DropdownItem icon="copy" text="Duplicate" />
+        <DropdownItem icon="archive" text="Archive" />
+      </DropdownMenu>
       <div class="small text-secondary mt-2" data-ks-nested-readout></div>
     </div>
   </Cell>
@@ -60,7 +62,7 @@ const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'inp
 
   <Cell title="Corners side by side" class="col-12">
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <div><input type="text" class="form-control" placeholder="Invite by email" aria-label="Invite by email" /></div>
+      <div><Input placeholder="Invite by email" aria-label="Invite by email" /></div>
       <Button text="Send invite" />
       <Button text="Copy link" icon="link" iconOnly />
       <NavSegmented items={['List', 'Board']} />

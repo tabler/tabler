@@ -1,20 +1,21 @@
 ---
-// The masonry library is loaded via page-libs=[masonry] (BaseLayout emits the
-// CDN <script> from core/libs.json); auto-init is triggered by the
-// data-masonry attribute, so there is no page-level init script.
+// The Masonry component puts the cards into lanes with CSS only; the number
+// of lanes follows the width of the page, so there is no library and no script.
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
+import Masonry from '@ui/Masonry.astro'
+import MasonryItem from '@ui/MasonryItem.astro'
 import BodyPlaceholder from '@shared/components/cards/BodyPlaceholder.astro'
 
 const heights = [200, 150, 400, 300, 350, 600, 700, 200, 150, 250, 50, 400, 300, 200]
 ---
 
-<DefaultLayout title="Cards masonry" pageLibs={['masonry']}>
-  <div class="row row-cards" data-masonry={'{"percentPosition": true }'}>
-    {heights.map((height) => <div class="col-sm-6 col-lg-4">
+<DefaultLayout title="Cards masonry">
+  <Masonry as="div" min="20rem">
+    {heights.map((height) => <MasonryItem as="div">
       <Card>
         <BodyPlaceholder height={height} />
       </Card>
-    </div>)}
-  </div>
+    </MasonryItem>)}
+  </Masonry>
 </DefaultLayout>

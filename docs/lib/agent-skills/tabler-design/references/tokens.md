@@ -1,6 +1,6 @@
 # Tabler sizes and spacings
 
-Generated from the Sass source of `@tabler/core` v1.8.4. Do not edit by hand; the rules for choosing between these values are in the other files of this skill. Pixel values assume the browser default of 16px for `1rem`.
+Generated from the Sass source of `@tabler/core` v1.8.5. Do not edit by hand; the rules for choosing between these values are in the other files of this skill. Pixel values assume the browser default of 16px for `1rem`.
 
 ## Spacing scale
 
@@ -143,9 +143,10 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | What | Value | Notes |
 | --- | --- | --- |
 | `.rounded-0` | 0 |  |
-| `.rounded-1` | 6px | `-sm` controls, `kbd` |
-| `.rounded` / `.rounded-2` | 8px | controls, badges, dropdowns, tooltips, toasts |
-| `.rounded-3` | 12px | cards, modals, popovers, `-lg` controls |
+| `--tblr-border-radius-xs` | 4px | badges, checkboxes, `kbd`; no utility class |
+| `.rounded-1` | 6px | `-sm` controls, dropdown items |
+| `.rounded` / `.rounded-2` | 8px | default and `-lg` controls, tooltips, toasts |
+| `.rounded-3` | 12px | cards, modals, dropdowns, popovers |
 | `.rounded-4` | 16px |  |
 | `.rounded-5` | 32px |  |
 

@@ -34,7 +34,7 @@ grep -nE '[0-9.]+(px|rem)' <scss files> | grep -vE '\b(1|2|4|6|8|12|16|20|24|28|
 grep -nE '^\s*--[a-z-]+:' <scss files> | grep -v 'light-dark(' | grep -vE ':\s*var\('
 # inline styles, forbidden classes, Title Case in markup
 grep -nE 'style="' <astro/mdx files>
-grep -nE 'fw-bold|text-muted|text-uppercase|shadow-(lg|xl)|btn-outline-secondary|badge-(outline|primary)' <astro/mdx files>  # the last two are main.mdc rules, cite that
+grep -nE 'fw-bold|text-muted|text-uppercase|shadow-(lg|xl)|btn-outline-secondary|badge-(outline|primary)' <astro/mdx files>  # the last two are AGENTS.md rules, cite that
 grep -nE '<(CardTitle|Subheader|h[1-6]|a|button|Button)[^>]*>[^<]*\b[A-Z][a-z]+ [A-Z][a-z]+|(title|pageHeader|label)="[^"]*\b[A-Z][a-z]+ [A-Z][a-z]+' <astro/mdx files>
 # hand-rolled gaps where a list wrapper exists (class="…", class={`…`} and class:list alike)
 grep -nE '(class="|class=\{`|class:list=)[^>]*\b(btn|badge|avatar)\b[^>]*\bme-[1-3]\b' <astro/mdx files>

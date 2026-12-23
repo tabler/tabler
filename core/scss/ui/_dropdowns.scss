@@ -90,7 +90,8 @@
     }
   }
 
-  .dropdown-menu .dropdown-item + .dropdown-item,
+  // An item with a submenu sits in a `.dropend` or `.dropstart` wrapper, which takes the same gap.
+  .dropdown-menu :is(.dropdown-item, .dropend, .dropstart) + :is(.dropdown-item, .dropend, .dropstart),
   .dropdown-menu li + li > .dropdown-item {
     margin-top: var(--dropdown-item-spacing);
   }

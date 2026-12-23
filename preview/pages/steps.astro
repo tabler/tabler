@@ -4,8 +4,16 @@ import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
+import Breadcrumb from '@ui/Breadcrumb.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Steps from '@ui/Steps.astro'
+
+const deliverySteps = [
+  { title: 'Order received', description: 'The order was placed and payment was confirmed. A confirmation email is on its way.' },
+  { title: 'Preparing', description: 'The warehouse picked and packed the items.' },
+  { title: 'Out for delivery', description: 'The courier has the package and is on the way.' },
+  { title: 'Delivered', description: 'Signed for at the delivery address.' },
+]
 ---
 
 <DefaultLayout title="Steps" description="Steps show progress through a numbered or labeled sequence, as a horizontal bar, breadcrumb, or vertical timeline.">
@@ -17,11 +25,7 @@ import Steps from '@ui/Steps.astro'
         <CardBody>
           <CardTitle>Horizontal</CardTitle>
           <CardSubtitle>Numbered steps for a linear process, with the current step highlighted.</CardSubtitle>
-          <ul class="steps steps-green my-4">
-            <li class="step-item">1</li>
-            <li class="step-item active">2</li>
-            <li class="step-item">3</li>
-          </ul>
+          <Steps steps={['1', '2', '3']} active={2} color="green" class="my-4" aria-label="Horizontal steps" />
         </CardBody>
       </Card>
     </div>
@@ -39,11 +43,7 @@ import Steps from '@ui/Steps.astro'
         <CardBody>
           <CardTitle>With labels</CardTitle>
           <CardSubtitle>Give each step a title instead of a number.</CardSubtitle>
-          <ul class="steps steps-green steps-counter my-4">
-            <li class="step-item">Cart</li>
-            <li class="step-item active">Billing Information</li>
-            <li class="step-item">Confirmation</li>
-          </ul>
+          <Steps steps={['Cart', 'Billing Information', 'Confirmation']} active={2} numbers color="green" class="my-4" aria-label="Checkout progress" />
         </CardBody>
       </Card>
     </div>
@@ -52,12 +52,7 @@ import Steps from '@ui/Steps.astro'
         <CardBody>
           <CardTitle>Breadcrumb arrows</CardTitle>
           <CardSubtitle>Chevron-style steps, useful for wizards and checkouts.</CardSubtitle>
-          <ol class="breadcrumb breadcrumb-arrows">
-            <li class="breadcrumb-item"><a href="#">Step one</a></li>
-            <li class="breadcrumb-item active"><a href="#">Step two</a></li>
-            <li class="breadcrumb-item disabled"><a href="#">Step three</a></li>
-            <li class="breadcrumb-item disabled"><a href="#">Step four</a></li>
-          </ol>
+          <Breadcrumb items={[{ title: 'Step one', href: '#' }, { title: 'Step two' }, { title: 'Step three', disabled: true }, { title: 'Step four', disabled: true }]} active={2} current="step" separator="arrows" aria-label="Wizard steps" />
         </CardBody>
       </Card>
     </div>
@@ -66,13 +61,7 @@ import Steps from '@ui/Steps.astro'
         <CardBody>
           <CardTitle>Breadcrumb numbered</CardTitle>
           <CardSubtitle>Number each step and mute the ones not yet reached.</CardSubtitle>
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">1. Step one</a></li>
-            <li class="breadcrumb-item"><a href="#">2. Step two</a></li>
-            <li class="breadcrumb-item active"><a href="#">3. Step three</a></li>
-            <li class="breadcrumb-item disabled"><a href="#">4. Step four</a></li>
-            <li class="breadcrumb-item disabled"><a href="#">5. Step five</a></li>
-          </ol>
+          <Breadcrumb items={[{ title: '1. Step one', href: '#' }, { title: '2. Step two', href: '#' }, { title: '3. Step three' }, { title: '4. Step four', disabled: true }, { title: '5. Step five', disabled: true }]} active={3} current="step" aria-label="Numbered steps" />
         </CardBody>
       </Card>
     </div>
@@ -81,13 +70,7 @@ import Steps from '@ui/Steps.astro'
         <CardBody>
           <CardTitle>Breadcrumb muted</CardTitle>
           <CardSubtitle>A quieter style for steps that shouldn't compete with the rest of the page.</CardSubtitle>
-          <ol class="breadcrumb breadcrumb-muted">
-            <li class="breadcrumb-item"><a href="#">1. Step one</a></li>
-            <li class="breadcrumb-item"><a href="#">2. Step two</a></li>
-            <li class="breadcrumb-item active"><a href="#">3. Step three</a></li>
-            <li class="breadcrumb-item disabled"><a href="#">4. Step four</a></li>
-            <li class="breadcrumb-item disabled"><a href="#">5. Step five</a></li>
-          </ol>
+          <Breadcrumb items={[{ title: '1. Step one', href: '#' }, { title: '2. Step two', href: '#' }, { title: '3. Step three' }, { title: '4. Step four', disabled: true }, { title: '5. Step five', disabled: true }]} active={3} current="step" muted aria-label="Muted steps" />
         </CardBody>
       </Card>
     </div>
@@ -99,24 +82,7 @@ import Steps from '@ui/Steps.astro'
         <CardBody>
           <CardTitle>Vertical</CardTitle>
           <CardSubtitle>A title and description per step, for a detailed timeline.</CardSubtitle>
-          <ul class="steps steps-vertical">
-            <li class="step-item">
-              <div class="h4 m-0">Order received</div>
-              <div class="text-secondary">The order was placed and payment was confirmed. A confirmation email is on its way.</div>
-            </li>
-            <li class="step-item">
-              <div class="h4 m-0">Preparing</div>
-              <div class="text-secondary">The warehouse picked and packed the items.</div>
-            </li>
-            <li class="step-item active">
-              <div class="h4 m-0">Out for delivery</div>
-              <div class="text-secondary">The courier has the package and is on the way.</div>
-            </li>
-            <li class="step-item">
-              <div class="h4 m-0">Delivered</div>
-              <div class="text-secondary">Signed for at the delivery address.</div>
-            </li>
-          </ul>
+          <Steps steps={deliverySteps} active={3} vertical aria-label="Delivery progress" />
         </CardBody>
       </Card>
     </div>
@@ -125,13 +91,7 @@ import Steps from '@ui/Steps.astro'
         <CardBody>
           <CardTitle>Vertical counter</CardTitle>
           <CardSubtitle>Numbered steps in a vertical list, without descriptions.</CardSubtitle>
-          <ul class="steps steps-counter steps-vertical">
-            <li class="step-item">Step one</li>
-            <li class="step-item">Step two</li>
-            <li class="step-item active">Step three</li>
-            <li class="step-item">Step four</li>
-            <li class="step-item">Step five</li>
-          </ul>
+          <Steps steps={['Step one', 'Step two', 'Step three', 'Step four', 'Step five']} active={3} numbers vertical aria-label="Setup progress" />
         </CardBody>
       </Card>
     </div>

@@ -1,31 +1,37 @@
 ---
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import FormText from '@ui/FormText.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
 ---
 
-<form class="card">
-  <div class="card-body">
+<Card as="form">
+  <CardBody>
     <CardTitle>Payment method</CardTitle>
     <CardSubtitle class="mb-4">All transactions are secure and encrypted</CardSubtitle>
 
     <FormGroup label="Name on card" for="payment-form-name">
-      <input type="text" id="payment-form-name" class="form-control" placeholder="John Doe" autocomplete="cc-name" />
+      <Input id="payment-form-name" placeholder="John Doe" autocomplete="cc-name" />
     </FormGroup>
 
     <div class="row">
       <div class="col-8">
         <FormGroup label="Card number" for="payment-form-number">
-          <input type="text" id="payment-form-number" class="form-control" placeholder="1234 5678 9012 3456" autocomplete="cc-number" aria-describedby="payment-form-number-hint" />
+          <Input id="payment-form-number" placeholder="1234 5678 9012 3456" autocomplete="cc-number" aria-describedby="payment-form-number-hint" />
           <FormText id="payment-form-number-hint">Enter your 16-digit number.</FormText>
         </FormGroup>
       </div>
       <div class="col-4">
         <FormGroup label="CVV" for="payment-form-cvv">
-          <input type="text" id="payment-form-cvv" class="form-control" placeholder="123" autocomplete="cc-csc" />
+          <Input id="payment-form-cvv" placeholder="123" autocomplete="cc-csc" />
         </FormGroup>
       </div>
     </div>
@@ -33,7 +39,7 @@ import FormGroup from '@ui/FormGroup.astro'
     <div class="row">
       <div class="col-6">
         <FormGroup label="Month" for="payment-form-exp-month">
-          <select id="payment-form-exp-month" class="form-select" autocomplete="cc-exp-month">
+          <NativeSelect id="payment-form-exp-month" autocomplete="cc-exp-month">
             <option value="">MM</option>
             <option value="1">January</option>
             <option value="2">February</option>
@@ -47,12 +53,12 @@ import FormGroup from '@ui/FormGroup.astro'
             <option value="10">October</option>
             <option value="11">November</option>
             <option value="12">December</option>
-          </select>
+          </NativeSelect>
         </FormGroup>
       </div>
       <div class="col-6">
         <FormGroup label="Year" for="payment-form-exp-year">
-          <select id="payment-form-exp-year" class="form-select" autocomplete="cc-exp-year">
+          <NativeSelect id="payment-form-exp-year" autocomplete="cc-exp-year">
             <option value="">YYYY</option>
             <option value="2025">2025</option>
             <option value="2026">2026</option>
@@ -60,7 +66,7 @@ import FormGroup from '@ui/FormGroup.astro'
             <option value="2028">2028</option>
             <option value="2029">2029</option>
             <option value="2030">2030</option>
-          </select>
+          </NativeSelect>
         </FormGroup>
       </div>
     </div>
@@ -69,14 +75,11 @@ import FormGroup from '@ui/FormGroup.astro'
     <CardSubtitle class="mb-4">The billing address associated with your payment method</CardSubtitle>
 
     <div class="mb-3">
-      <label class="form-check">
-        <input class="form-check-input" type="checkbox" checked />
-        <span class="form-check-label">Same as shipping address</span>
-      </label>
+      <Check title="Same as shipping address" checked />
     </div>
 
     <FormGroup label="Comments" for="payment-form-comments">
-      <textarea id="payment-form-comments" class="form-control" rows="3" placeholder="Add any additional comments"></textarea>
+      <Textarea id="payment-form-comments" rows="3" placeholder="Add any additional comments" />
     </FormGroup>
 
     <div class="mt-4">
@@ -85,5 +88,5 @@ import FormGroup from '@ui/FormGroup.astro'
         <Button text="Cancel" />
       </ButtonList>
     </div>
-  </div>
-</form>
+  </CardBody>
+</Card>

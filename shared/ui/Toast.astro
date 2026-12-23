@@ -1,0 +1,47 @@
+---
+// Toast (core/scss/ui/_toasts.scss): a short confirmation that hides by itself after 5 seconds.
+// With `person` it gets a header and stays until it is closed. Put it in a ToastContainer and
+// open it with <Button toastId="…">.
+import type { Person } from '@shared/lib/people'
+import Avatar from './Avatar.astro'
+import CloseButton from './CloseButton.astro'
+
+interface Props {
+  /** the element gets the id `toast-{toastId}`, the same one Button's `toastId` points at */
+  toastId: string
+  /** what happened, in a few words: "Invoice sent" */
+  text: string
+  /** label of one link after the text, such as "Undo" */
+  action?: string
+  /** address of the link; defaults to "#" when omitted */
+  href?: string
+  /** the sender of a live message: adds a header with the avatar and the name */
+  person?: Person | undefined
+  /** shown in the header, next to the name of the person */
+  time?: string
+  class?: string
+  /** remaining attributes (data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { toastId, text, action, href = '#', person, time, class: className, ...rest } = Astro.props
+---
+
+<div class:list={['toast', className]} id={`toast-${toastId}`} role="status" aria-live="polite" aria-atomic="true" data-bs-autohide={person ? 'false' : undefined} {...rest}>
+  {person ? (
+    <Fragment>
+      <div class="toast-header gap-2">
+        <Avatar person={person} size="xs" />
+        <strong class="me-auto">{person.full_name}</strong>
+        {time && <small>{time}</small>}
+        <CloseButton dismiss="toast" label="Close" class="ms-2" />
+      </div>
+      <div class="toast-body">{text}{action && <a href={href} class="ms-2">{action}</a>}</div>
+    </Fragment>
+  ) : (
+    <div class="d-flex">
+      <div class="toast-body">{text}{action && <a href={href} class="ms-2">{action}</a>}</div>
+      <CloseButton dismiss="toast" label="Close" class="me-2 m-auto" />
+    </div>
+  )}
+</div>

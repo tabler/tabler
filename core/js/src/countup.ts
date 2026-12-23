@@ -213,10 +213,19 @@ class CountUp extends BaseComponent {
 
   // Public
   start(): void {
+    // A text without a number, such as "N/A", stays as it is.
+    if (!this._parsed) {
+      return
+    }
+
     this._animate(this._value, this._endVal)
   }
 
   reset(): void {
+    if (!this._parsed) {
+      return
+    }
+
     this._stop()
     // Lets the observer start the animation again when the element comes into view.
     this._started = false
@@ -224,7 +233,7 @@ class CountUp extends BaseComponent {
     this._print(this._value)
 
     // The observer stops after the first run, so a new one waits for the next view
-    if (this._parsed && this._config.autoAnimate && !this._observer && typeof IntersectionObserver !== 'undefined') {
+    if (this._config.autoAnimate && !this._observer && typeof IntersectionObserver !== 'undefined') {
       this._observe()
     }
   }
@@ -235,6 +244,7 @@ class CountUp extends BaseComponent {
       return
     }
 
+    this._parsed = true
     this._endVal = parsed
     this._animate(this._value, this._endVal)
   }

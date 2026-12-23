@@ -4,56 +4,58 @@ import Button from '@ui/Button.astro'
 import AvatarUpload from '@ui/AvatarUpload.astro'
 import Datepicker from '@ui/Datepicker.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-edit-profile-title">Edit profile</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="Edit profile" titleId="modal-edit-profile-title" />
 
-<div class="modal-body">
+<ModalBody>
   <form>
     <div class="mb-3">
       <div class="row align-items-end">
         <div class="col-auto">
-          <AvatarUpload class="rounded" size="lg" />
+          <AvatarUpload shape="square" size="lg" />
         </div>
-        <div class="col">
-          <label class="form-label">Avatar</label>
+        <FormGroup label="Avatar" class="col" associate={false}>
           <div class="text-secondary">Click to upload a new avatar</div>
-        </div>
+        </FormGroup>
       </div>
     </div>
 
     <div class="row">
       <div class="col-md-6">
         <FormGroup label="First name" for="profile-first-name">
-          <input class="form-control" id="profile-first-name" type="text" placeholder="John" />
+          <Input id="profile-first-name" placeholder="John" />
         </FormGroup>
       </div>
       <div class="col-md-6">
         <FormGroup label="Last name" for="profile-last-name">
-          <input class="form-control" id="profile-last-name" type="text" placeholder="Doe" />
+          <Input id="profile-last-name" placeholder="Doe" />
         </FormGroup>
       </div>
     </div>
 
     <FormGroup label="Email" for="profile-email">
-      <input class="form-control" id="profile-email" type="email" placeholder="john.doe@example.com" />
+      <Input id="profile-email" type="email" placeholder="john.doe@example.com" />
     </FormGroup>
 
     <FormGroup label="Phone" for="profile-phone">
-      <input class="form-control" id="profile-phone" type="tel" placeholder="+1 (555) 123-4567" />
+      <Input id="profile-phone" type="tel" placeholder="+1 (555) 123-4567" />
     </FormGroup>
 
     <FormGroup label="Bio" for="profile-bio">
-      <textarea class="form-control" id="profile-bio" rows="4" placeholder="Tell us about yourself..."></textarea>
+      <Textarea id="profile-bio" rows="4" placeholder="Tell us about yourself..." />
     </FormGroup>
 
     <div class="row">
       <div class="col-md-6">
         <FormGroup label="Location" for="profile-location">
-          <input class="form-control" id="profile-location" type="text" placeholder="City, Country" />
+          <Input id="profile-location" placeholder="City, Country" />
         </FormGroup>
       </div>
       <div class="col-md-6">
@@ -66,26 +68,26 @@ import FormGroup from '@ui/FormGroup.astro'
     <FormGroup label="Social links" associate={false}>
       <div class="row g-2">
         <div class="col-12">
-          <div class="input-group">
-            <span class="input-group-text"><Icon name="brand-twitter" /></span>
-            <input type="text" class="form-control" placeholder="twitter.com/username" />
-          </div>
+          <InputGroup>
+            <InputGroupText><Icon name="brand-twitter" /></InputGroupText>
+            <Input placeholder="twitter.com/username" aria-label="Twitter" />
+          </InputGroup>
         </div>
         <div class="col-12">
-          <div class="input-group">
-            <span class="input-group-text"><Icon name="brand-github" /></span>
-            <input type="text" class="form-control" placeholder="github.com/username" />
-          </div>
+          <InputGroup>
+            <InputGroupText><Icon name="brand-github" /></InputGroupText>
+            <Input placeholder="github.com/username" aria-label="GitHub" />
+          </InputGroup>
         </div>
         <div class="col-12">
-          <div class="input-group">
-            <span class="input-group-text"><Icon name="brand-linkedin" /></span>
-            <input type="text" class="form-control" placeholder="linkedin.com/in/username" />
-          </div>
+          <InputGroup>
+            <InputGroupText><Icon name="brand-linkedin" /></InputGroupText>
+            <Input placeholder="linkedin.com/in/username" aria-label="LinkedIn" />
+          </InputGroup>
         </div>
       </div>
     </FormGroup>
 
     <Button type="submit" text="Save changes" color="primary" block />
   </form>
-</div>
+</ModalBody>

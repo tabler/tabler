@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro'
+
+// One section of an Accordion: a native <details>, so it works without JavaScript.
+interface Props {
+  /** the text of the summary */
+  title: string
+  /** id of the item */
+  id: string
+  /** id of the Accordion; opening this item closes the others */
+  group: string
+  /** open when the page loads */
+  open?: boolean | undefined
+  /** icon before the title (accordion-button-icon) */
+  icon?: string | undefined
+  /** a plus that turns into a cross when open, instead of a chevron */
+  plus?: boolean | undefined
+  class?: string | undefined
+}
+
+const { title, id, group, open = false, icon, plus = false, class: className } = Astro.props
+---
+
+<details class:list={['accordion-item', className]} id={id} name={group} open={open}>
+  <summary class="accordion-button">
+    {icon && <span class="accordion-button-icon">
+      <Icon name={icon} />
+    </span>}
+    {title}
+    <span class:list={['accordion-button-toggle', plus && 'accordion-button-toggle-plus']}>
+      <Icon name={plus ? 'plus' : 'chevron-down'} />
+    </span>
+  </summary>
+  <div class="accordion-body">
+    <slot />
+  </div>
+</details>

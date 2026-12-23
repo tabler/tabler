@@ -1,6 +1,8 @@
 ---
+import CloseButton from '@ui/CloseButton.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import { ucFirst as capitalize } from '@shared/lib/string-format'
+import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -29,7 +31,9 @@ const variants = [
         </CardHeader>
         <CardBody>
           <ButtonList>
-            {directions.map((direction) => <a class="btn" data-bs-toggle="offcanvas" href={`#${variant.id}${capitalize(direction)}`} role="button" aria-controls={`${variant.id}${capitalize(direction)}`}> Toggle {direction} offcanvas </a>)}
+            {directions.map((direction) => (
+              <Button href={`#${variant.id}${capitalize(direction)}`} text={`Toggle ${direction} offcanvas`} data-bs-toggle="offcanvas" role="button" aria-controls={`${variant.id}${capitalize(direction)}`} />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -39,12 +43,12 @@ const variants = [
   {variants.map((variant) =>
     directions.map((direction) => <Offcanvas direction={direction} floating={variant.floating} id={`${variant.id}${capitalize(direction)}`} aria-labelledby={`${variant.id}${capitalize(direction)}Label`}>
       <OffcanvasHeader title={`${capitalize(direction)} offcanvas`} titleId={`${variant.id}${capitalize(direction)}Label`}>
-        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close" />
+        <CloseButton label="Close" dismiss="offcanvas" />
       </OffcanvasHeader>
       <OffcanvasBody>
         <div>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ab assumenda ea est, eum exercitationem fugiat illum itaque laboriosam magni necessitatibus, nemo nisi numquam quae reiciendis repellat sit soluta unde. Aut!</div>
         <div class="mt-3">
-          <button class="btn btn-primary" type="button" data-bs-dismiss="offcanvas">Close offcanvas</button>
+          <Button text="Close offcanvas" color="primary" data-bs-dismiss="offcanvas" />
         </div>
       </OffcanvasBody>
     </Offcanvas>),

@@ -1,12 +1,15 @@
 ---
+import MarkerList from '@ui/MarkerList.astro'
+import Check from '@ui/form/Check.astro'
 import Icon from '@ui/Icon.astro'
 import Button from '@ui/Button.astro'
-import ModalClose from './ModalClose.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalClose from '@ui/ModalClose.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
 ---
 
 <ModalClose />
-<div class="modal-status bg-danger"></div>
-<div class="modal-body text-center py-4">
+<ModalBody align="center">
   <Icon name="alert-triangle" color="danger" size="lg" class="mb-2" />
 
   <h3 id="modal-confirm-delete-title">Are you sure?</h3>
@@ -15,31 +18,30 @@ import ModalClose from './ModalClose.astro'
     <div id="confirm-delete-items" class="text-start d-none">
       <div class="bg-surface-secondary rounded-3 p-3 mt-3">
         <div class="fw-medium mb-2">Items to be deleted:</div>
-        <ul class="list-marker list-marker-x list-marker-red mb-0" id="confirm-delete-list">
+        <MarkerList marker="x" color="red" class="mb-0" id="confirm-delete-list">
           <li>Item 1</li>
           <li>Item 2</li>
           <li>Item 3</li>
-        </ul>
+        </MarkerList>
       </div>
     </div>
   </div>
 
-  <label class="form-check text-start">
-    <input class="form-check-input" type="checkbox" id="confirm-delete-checkbox" />
-    <span class="form-check-label">I understand this action cannot be undone</span>
-  </label>
-</div>
+  <div class="text-start">
+    <Check title="I understand this action cannot be undone" id="confirm-delete-checkbox" />
+  </div>
+</ModalBody>
 
-<div class="modal-footer">
+<ModalFooter>
   <div class="w-100">
     <div class="row">
       <div class="col"><Button text="Cancel" dismiss block /></div>
       <div class="col">
-        <button type="button" class="btn btn-danger w-100" data-bs-dismiss="modal" id="confirm-delete-button" disabled>Delete</button>
+        <Button text="Delete" color="danger" block dismiss disabled id="confirm-delete-button" />
       </div>
     </div>
   </div>
-</div>
+</ModalFooter>
 <!-- BEGIN CONFIRM DELETE -->
 <script is:inline>
   function initConfirmDelete() {

@@ -1,0 +1,27 @@
+---
+// An inline chip in running text (.mention): a person, a tag, an app or a color.
+interface Props {
+  text: string
+  /** makes it a link */
+  href?: string | undefined
+  /** image of a person, before the text; a hidden "@" is read before the name */
+  avatar?: string | undefined
+  /** logo of an app, before the text */
+  app?: string | undefined
+  /** a color dot before the text, as bg-{color} */
+  color?: string | undefined
+  /** a number after the text, such as the posts with a tag */
+  count?: number | string | undefined
+  class?: string | undefined
+}
+
+const { text, href, avatar, app, color, count, class: className } = Astro.props
+const Element = href ? 'a' : 'span'
+---
+
+<Element class:list={['mention', className]} href={href}
+  >{avatar && <><span class="mention-avatar" style={`background-image: url('${avatar}')`} /><span class="visually-hidden">@</span></>}{app && <span class="mention-app" style={`background-image: url('${app}')`} />}{color && <span class={`mention-color bg-${color}`} />}{text}{count !== undefined && <span
+    class="mention-count"
+    >{count}</span
+  >}</Element
+>

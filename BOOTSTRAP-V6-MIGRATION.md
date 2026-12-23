@@ -499,7 +499,7 @@ Decided:
    names (no `tabler.*` nesting), `:root` tokens unlayered as upstream really does, utilities without
    `!important` and `$enable-important-utilities` removed (decided 2026-09-08).
 14. `.badge-outline` is removed in 2.0, not aliased (#3011, decided 2026-09-08). It duplicated the
-    soft `.badge.bg-{color}-lt` variant without a role of its own, and `.agents/rules/main.mdc`
+    soft `.badge.bg-{color}-lt` variant without a role of its own, and `AGENTS.md`
     already forbade it. This is a deliberate exception to "every 1.x class stays": upgrade-guide
     line, no replacement class — markup moves to `.badge.bg-{color}-lt`.
 15. Modal on native `<dialog>` (phase 6, decided 2026-09-11): the `.modal-backdrop` DOM element is

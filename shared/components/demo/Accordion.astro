@@ -1,52 +1,31 @@
 ---
-import Icon from '@ui/Icon.astro'
+import AccordionGroup from '@ui/Accordion.astro'
+import AccordionItem from '@ui/AccordionItem.astro'
 import questions from '@data/questions.json'
 
 interface Props {
   count?: number
   id: string
-  /** when set, the toggle gets accordion-button-toggle-plus */
-  toggleIcon?: string
+  /** a plus that turns into a cross instead of a chevron */
+  plus?: boolean
   /** each entry becomes accordion-{type} (core/scss/ui/_accordion.scss) */
   type?: ('flush' | 'tabs' | 'inverted')[]
   /** renders the accordion-button-icon (link icon) */
   showIcon?: boolean
 }
 
-const { count = 4, id, toggleIcon, type = [], showIcon } = Astro.props
+const { count = 4, id, plus, type = [], showIcon } = Astro.props
 
-const resolvedToggleIcon = toggleIcon ?? 'chevron-down'
-const hasToggleIcon = toggleIcon !== undefined
-const types = type
-
+const group = `accordion-${id}`
 const items = questions.slice(0, count)
-
-const accordionClasses = ['accordion', ...types.map((t) => `accordion-${t}`)].join(' ')
 ---
 
-<div class={accordionClasses} id={`accordion-${id}`}>
+<AccordionGroup id={group} flush={type.includes('flush')} tabs={type.includes('tabs')} inverted={type.includes('inverted')}>
   {
-    items.map((question, i) => {
-      const index = i + 1
-      const isFirst = index === 1
-      return (
-        <details class="accordion-item" name={`accordion-${id}`} open={isFirst}>
-          <summary class="accordion-button">
-            {showIcon && (
-              <span class="accordion-button-icon">
-                <Icon name="link" />
-              </span>
-            )}
-
-            {question.question}
-
-            <span class={`accordion-button-toggle${hasToggleIcon ? ' accordion-button-toggle-plus' : ''}`}>
-              <Icon name={resolvedToggleIcon} />
-            </span>
-          </summary>
-          <div class="accordion-body">{question.answer}</div>
-        </details>
-      )
-    })
+    items.map((question, i) => (
+      <AccordionItem id={`${group}-${i + 1}`} group={group} title={question.question} open={i === 0} icon={showIcon ? 'link' : undefined} plus={plus}>
+        {question.answer}
+      </AccordionItem>
+    ))
   }
-</div>
+</AccordionGroup>
