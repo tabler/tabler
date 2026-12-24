@@ -1,0 +1,73 @@
+---
+// The Tour plugin added in 1.9, caught in the middle of a tour of a projects
+// card: the page is dimmed, the "New project" button is lit and the popover
+// under it shows step 2 of 4 with both buttons. The capture cannot click, so
+// the page starts the tour itself at the second step. Scrolling is off: the
+// frame is already in view, and a smooth scroll could be caught half way.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Table from '@ui/Table.astro'
+
+const projects = [
+  { name: 'Website redesign', owner: 'Paweł Kuna', status: 'Active', color: 'success' },
+  { name: 'Mobile app', owner: 'Jeffie Lewzey', status: 'Active', color: 'success' },
+  { name: 'Billing migration', owner: 'Mallory Hulme', status: 'On hold', color: 'warning' },
+  { name: 'Customer portal', owner: 'Dunn Slane', status: 'Planned', color: 'secondary' },
+]
+---
+
+<ScreenshotLayout title="Tour" columns={2}>
+  <Card data-bs-tour-step data-bs-tour-title="Your projects" data-bs-tour-content="Everything your team works on is listed here." data-bs-tour-placement="top">
+    <CardHeader title="Projects">
+      <CardActions>
+        <Button text="New project" icon="plus" color="primary" element="button" data-bs-tour-step data-bs-tour-title="Start a project" data-bs-tour-content="Create a project and invite your team. You can change its name and its owner later." data-bs-tour-placement="bottom-end" />
+      </CardActions>
+    </CardHeader>
+    <Table label="Projects" card align="middle">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Owner</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {projects.map((project, index) => <tr>
+          <td data-bs-tour-step={index === 0 ? '' : undefined} data-bs-tour-title={index === 0 ? 'Open a project' : undefined} data-bs-tour-content={index === 0 ? 'Click a name to see the tasks of the project.' : undefined} data-bs-tour-placement={index === 0 ? 'end' : undefined}>
+            {project.name}
+          </td>
+          <td class="text-secondary">{project.owner}</td>
+          <td data-bs-tour-step={index === 0 ? '' : undefined} data-bs-tour-title={index === 0 ? 'Status' : undefined} data-bs-tour-content={index === 0 ? 'The badge shows where the project stands.' : undefined} data-bs-tour-placement={index === 0 ? 'top' : undefined}>
+            <Badge text={project.status} color={project.color} light />
+          </td>
+        </tr>)}
+      </tbody>
+    </Table>
+  </Card>
+
+  <!-- tabler.js is deferred, so it has run by DOMContentLoaded. The tour waits
+  for the fonts, because the lit area is measured once and would stay where the
+  button was before the text got its final width. The layout's ready signal
+  waits for the same fonts and then two more frames.
+
+  The lit area and the popover are fixed to the viewport. The capture hides the
+  light/dark switch under the frame right before the shot, the centred frame
+  moves down by half its height, and the fixed parts would stay behind. So the
+  switch is taken out of the flow first: hiding it then moves nothing. -->
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelector('[data-screenshot-chrome]')?.classList.add('position-fixed', 'bottom-0', 'mb-3')
+
+      document.fonts.ready.then(() => {
+        const scene = document.querySelector('[data-screenshot-target]')
+        if (!scene || !window.tabler?.Tour) return
+
+        window.tabler.Tour.getOrCreateInstance(scene, { scroll: false }).start(1)
+      })
+    })
+  </script>
+</ScreenshotLayout>

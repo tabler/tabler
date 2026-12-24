@@ -5,5 +5,3 @@
 
 /** list.js, used by TablerList.astro / AdvancedTable.astro */
 declare var List: new (idOrElement: string | Element, options: Record<string, unknown>) => { search(query: string): void; page: number; update(): void }
-/** typed.js, used by marketing/hero/Side.astro */
-declare var Typed: new (selector: string, options: Record<string, unknown>) => unknown
