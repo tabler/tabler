@@ -78,6 +78,38 @@ You can also leave out the icon or illustration and show only the text:
 </div>
 </Example>
 
+## Empty state in a scrolling table
+
+A cell that spans a wide table centers its content across all columns, even when some columns are off-screen. Add [`.contains-inline`](/ui/utilities/container-queries) to the `.table-responsive` wrapper and set the empty state's `inline-size` to `100cqi` to match the wrapper. Use `position: sticky` with `inset-inline-start: 0` to keep it centered in the visible area as the columns scroll.
+
+Set `colspan` to the number of columns and add `.p-0` to the cell so its padding does not offset the empty state. Give the scroll area an accessible name and `tabindex="0"` so keyboard users can focus and scroll it.
+
+<Example>
+<div class="card">
+  <div class="table-responsive contains-inline" role="region" aria-label="Orders" tabindex="0">
+    <table class="table card-table table-vcenter" style="min-inline-size: 64rem">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Warehouse</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="3" class="p-0">
+            <div class="empty position-sticky" style="inset-inline-start: 0; inline-size: 100cqi">
+              <h3 class="empty-title">No orders found</h3>
+              <p class="empty-subtitle text-secondary">Try changing the filters.</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</Example>
+
 ## Accessibility
 
 - The empty state title is the first thing users read, so make it a real heading at the right level for the page, not a styled `div`.
