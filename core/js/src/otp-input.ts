@@ -195,16 +195,24 @@ class OtpInput extends BaseComponent {
 
   // Public
   getValue(): string {
-    return this._input.value
+    return this._input?.value ?? ''
   }
 
   setValue(value: string | number): void {
+    if (!this._input) {
+      return
+    }
+
     this._input.value = this._sanitize(String(value))
     this._render()
     this._checkComplete()
   }
 
   clear(): void {
+    if (!this._input) {
+      return
+    }
+
     this._input.value = ''
     this._wasComplete = false
     this._render()
@@ -212,6 +220,10 @@ class OtpInput extends BaseComponent {
   }
 
   focus(): void {
+    if (!this._input) {
+      return
+    }
+
     this._pointerActive = false
     this._input.focus()
     this._selectSlot(this._firstEmptyIndex())

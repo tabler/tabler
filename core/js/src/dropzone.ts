@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 
 type ComponentConfig = {
@@ -122,7 +123,8 @@ const formatSize = (bytes: number): string => {
   return `${unit ? Number(value.toFixed(1)) : value} ${SIZE_UNITS[unit]}`
 }
 
-// Same rules as the native `accept` attribute: `.ext`, `type/*` or a full MIME type
+// Same rules as the native `accept` attribute: `.ext`, `type/*` or a full MIME type.
+// `*/*` and `*` take every file.
 const matchesAccept = (file: File, accept: string): boolean => {
   const name = file.name.toLowerCase()
   const type = file.type.toLowerCase()
@@ -136,6 +138,10 @@ const matchesAccept = (file: File, accept: string): boolean => {
     tokens.some((token) => {
       if (token.startsWith('.')) {
         return name.endsWith(token)
+      }
+
+      if (token === '*' || token === '*/*') {
+        return true
       }
 
       return token.endsWith('/*') ? type.startsWith(token.slice(0, -1)) : type === token
@@ -200,7 +206,7 @@ class Dropzone extends BaseComponent {
       this._sync()
     }
   }
-  _onReset = (): void => this.clear()
+  _offFormReset: (() => void) | null = null
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
     super(element, config)
@@ -246,23 +252,21 @@ class Dropzone extends BaseComponent {
   }
 
   addFiles(files: Iterable<File> | ArrayLike<File>): void {
-    let incoming = Array.from(files)
-
     // Like the native input, a single-file dropzone replaces its file
-    if (!this._input.multiple) {
-      incoming = incoming.slice(0, 1)
-      if (incoming.length > 0) {
-        this._removeAll()
-      }
-    }
-
+    const replaces = !this._input.multiple
+    const incoming = Array.from(files).slice(0, replaces ? 1 : undefined)
     const added: DropzoneItem[] = []
 
     for (const file of incoming) {
-      const reason = this._validate(file)
+      const reason = this._validate(file, replaces ? 0 : this.getFiles().length)
 
       if (!reason && EventHandler.trigger(this._element, EVENT_ADD, { file })?.defaultPrevented) {
         continue
+      }
+
+      // A file that is not accepted replaces only the message of the last rejected one
+      if (replaces) {
+        this._removeAll(reason ? 'rejected' : null)
       }
 
       const item = this._createItem(file, reason)
@@ -281,7 +285,10 @@ class Dropzone extends BaseComponent {
 
     if (this._config.url && this._config.autoUpload) {
       for (const item of added) {
-        this._upload(item)
+        // A listener may have removed the file by now
+        if (this._items.includes(item)) {
+          this._upload(item)
+        }
       }
     }
   }
@@ -317,7 +324,7 @@ class Dropzone extends BaseComponent {
     }
 
     this._input.removeEventListener('change', this._onChange)
-    this._input.form?.removeEventListener('reset', this._onReset)
+    this._offFormReset?.()
     this._list.removeEventListener('click', this._onListClick)
     for (const type of DRAG_OVER_EVENTS) {
       this._element.removeEventListener(type, this._onDragOver)
@@ -341,7 +348,10 @@ class Dropzone extends BaseComponent {
   // Private
   _addEventListeners(): void {
     this._input.addEventListener('change', this._onChange)
-    this._input.form?.addEventListener('reset', this._onReset)
+    this._offFormReset = onFormReset(
+      (form) => form === this._input.form,
+      () => this.clear(),
+    )
     this._list.addEventListener('click', this._onListClick)
     for (const type of DRAG_OVER_EVENTS) {
       this._element.addEventListener(type, this._onDragOver)
@@ -351,10 +361,11 @@ class Dropzone extends BaseComponent {
   }
 
   _isFileDrag(event: DragEvent): boolean {
-    return !this._input.disabled && Boolean(event.dataTransfer?.types.includes('Files'))
+    // `:disabled` covers a disabled fieldset around the input as well
+    return !this._input.matches(':disabled') && Boolean(event.dataTransfer?.types.includes('Files'))
   }
 
-  _validate(file: File): RejectReason | null {
+  _validate(file: File, count: number): RejectReason | null {
     const { maxFiles, maxSize } = this._config
     const accept = this._config.accept ?? this._input.accept
 
@@ -366,7 +377,7 @@ class Dropzone extends BaseComponent {
       return 'size'
     }
 
-    if (maxFiles !== null && this.getFiles().length >= maxFiles) {
+    if (maxFiles !== null && count >= maxFiles) {
       return 'count'
     }
 
@@ -451,9 +462,11 @@ class Dropzone extends BaseComponent {
     EventHandler.trigger(this._element, EVENT_REMOVED, { file: item.file })
   }
 
-  _removeAll(): void {
+  _removeAll(status: ItemStatus | null = null): void {
     for (const item of [...this._items]) {
-      this._removeItem(item)
+      if (!status || item.status === status) {
+        this._removeItem(item)
+      }
     }
   }
 
@@ -490,6 +503,11 @@ class Dropzone extends BaseComponent {
 
     // The request is open but not sent: a listener can add fields or headers
     if (EventHandler.trigger(this._element, EVENT_UPLOAD, { file, formData, xhr })?.defaultPrevented) {
+      return
+    }
+
+    // or remove the file
+    if (!this._items?.includes(item)) {
       return
     }
 

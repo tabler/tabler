@@ -106,6 +106,7 @@ class PhoneInput extends BaseComponent {
   _hidden: HTMLInputElement | null
   _initialCountry: PhoneCountry
   _offFormReset: () => void
+  _disabledObserver: MutationObserver
 
   constructor(element: HTMLInputElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -124,6 +125,10 @@ class PhoneInput extends BaseComponent {
       this._hidden = Object.assign(document.createElement('input'), { type: 'hidden', name: this._config.hiddenInput })
       this._wrapper.append(this._hidden)
     }
+
+    this._updateDisabled()
+    this._disabledObserver = new MutationObserver(() => this._updateDisabled())
+    this._disabledObserver.observe(this._element, { attributeFilter: ['disabled'] })
 
     this._select.addEventListener('change', this._onCountryChange)
     this._element.addEventListener('input', this._onInput)
@@ -200,9 +205,14 @@ class PhoneInput extends BaseComponent {
 
   dispose(): void {
     this._offFormReset()
+    this._disabledObserver.disconnect()
     this._select.removeEventListener('change', this._onCountryChange)
     this._element.removeEventListener('input', this._onInput)
-    this._combobox.dispose()
+    // `dispose(root)` reaches the select before the input, so the picker may be gone already
+    if (Combobox.getInstance(this._select) === this._combobox) {
+      this._combobox.dispose()
+    }
+
     this._hidden?.remove()
     this._wrapper.replaceWith(this._element)
 
@@ -342,13 +352,27 @@ class PhoneInput extends BaseComponent {
     }
   }
 
+  // The picker and the hidden field follow the phone field, so a disabled one submits nothing
+  _updateDisabled(): void {
+    const { disabled } = this._element
+
+    if (this._hidden) {
+      this._hidden.disabled = disabled
+    }
+
+    if (this._select.disabled !== disabled) {
+      this._select.disabled = disabled
+      this._combobox.sync()
+    }
+  }
+
   _onCountryChange = (): void => {
     const country = this._countries.find((item) => item.iso === this._select.value)
 
     if (country) {
       this._applyCountry(country)
       // the combobox puts the focus back on its own field right after this event
-      queueMicrotask(() => this._element.focus())
+      queueMicrotask(() => this._element?.focus())
     }
   }
 

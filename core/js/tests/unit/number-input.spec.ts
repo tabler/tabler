@@ -658,4 +658,37 @@ describe('NumberInput', () => {
       expect(input().value).toBe('0.0000011')
     })
   })
+
+  describe('edge cases', () => {
+    const hold = (init: PointerEventInit): void => {
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true, cancelable: true, ...init }))
+      vi.advanceTimersByTime(3000)
+    }
+
+    it.each([
+      ['the right button', { button: 2 }],
+      ['Ctrl+click', { button: 0, ctrlKey: true }],
+    ])('should not repeat while %s is held', (_name, init) => {
+      vi.useFakeTimers()
+      new NumberInput(numberInput())
+      hold(init)
+
+      expect(input().value).toBe('1')
+
+      incrementButton().click()
+      expect(input().value).toBe('2')
+    })
+
+    it('should ignore the methods when there is no field', () => {
+      fixtureEl.innerHTML = '<div class="number-input"></div>'
+      const instance = new NumberInput(numberInput())
+
+      expect(() => {
+        instance.increment()
+        instance.decrement()
+        instance.setValue(3)
+      }).not.toThrow()
+      expect(instance.getValue()).toBeNull()
+    })
+  })
 })

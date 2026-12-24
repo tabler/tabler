@@ -1176,4 +1176,23 @@ describe('Modal', () => {
       parent.dispose()
     })
   })
+
+  describe('several modals', () => {
+    it('should keep the resize handler of another modal on dispose', async () => {
+      fixtureEl.innerHTML = '<div class="modal" id="a"><div class="modal-dialog"></div></div><div class="modal" id="b"><div class="modal-dialog"></div></div>'
+      const first = new Modal('#a')
+      const second = new Modal('#b')
+      await second.show()
+      const spy = vi.spyOn(second, '_adjustDialog')
+
+      first.dispose()
+      window.dispatchEvent(new Event('resize'))
+      expect(spy).toHaveBeenCalledTimes(1)
+
+      await second.hide()
+      second.dispose()
+      window.dispatchEvent(new Event('resize'))
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+  })
 })

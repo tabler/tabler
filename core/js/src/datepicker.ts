@@ -174,6 +174,13 @@ const formatPattern = (date: Date, pattern: string): string => {
   return pattern.replace(FORMAT_TOKENS, (token) => parts[token])
 }
 
+// `new Date(26, 0, 1)` is a day of 1926; the year is set apart so 26 stays 26
+const localDate = (year: number, month: number, day: number): Date => {
+  const date = new Date(2000, 0, 1)
+  date.setFullYear(year, month - 1, day)
+  return date
+}
+
 // Reads text written with `pattern` back into `YYYY-MM-DD`, or null when it
 // does not match or names a day that does not exist.
 const parsePattern = (value: string, pattern: string): string | null => {
@@ -193,7 +200,7 @@ const parsePattern = (value: string, pattern: string): string | null => {
   })
 
   const { Y: year = 0, M: month = 1, D: day = 1 } = parts
-  const date = new Date(year, month - 1, day)
+  const date = localDate(year, month, day)
   return date.getMonth() === month - 1 && date.getDate() === day ? `${pad(year, 4)}-${pad(month)}-${pad(day)}` : null
 }
 
@@ -793,7 +800,7 @@ class Datepicker extends BaseComponent {
 
   _parseDate(dateStr: string): Date {
     const [year = 0, month = 1, day = 1] = dateStr.split('-').map(Number)
-    return new Date(year, month - 1, day)
+    return localDate(year, month, day)
   }
 
   _formatDate(dateStr: string): string {
@@ -910,15 +917,16 @@ class Datepicker extends BaseComponent {
   // A date typed or pasted into the field becomes the selection, like a
   // picked one. Text that cannot be read goes back to the selection when a
   // bound input submits it, so the form never sends another date than shown.
-  // So does a date outside `dateMin` and `dateMax`, which cannot be picked.
+  // So does a date that cannot be picked: a disabled one, or one outside
+  // `dateMin` and `dateMax`.
   _handleInputChange(event: Event): void {
     const value = this._element.value.trim()
     const dates = value ? (this._readDates(value, this._formatPattern() ?? this._localePattern()) ?? this._readDates(value, ISO_FORMAT)) : []
 
-    const outOfRange = dates?.some((date) => !this._isInRange(date))
+    const refused = dates?.some((date) => !this._isInRange(date) || this._isDisabledDate(date))
 
-    if (!dates || outOfRange) {
-      if (this._boundInput || outOfRange) {
+    if (!dates || refused) {
+      if (this._boundInput || refused) {
         this._writeSelection(this._selectedDates)
       }
 
@@ -939,6 +947,29 @@ class Datepicker extends BaseComponent {
     const max = this._limit(dateMax ?? vcpOptions.dateMax)
 
     return (!min || date >= min) && (!max || date <= max)
+  }
+
+  // The same answer the plugin gives when it draws the day: `enableDates` wins
+  // over the lists of disabled dates and weekdays.
+  _isDisabledDate(date: string): boolean {
+    const { disableAllDates, disableDates, disableDatesPast, disableToday, disableWeekdays, enableDates } = this._config.vcpOptions as Partial<Options>
+    const today = this._toIsoDate(new Date())
+    const includes = (dates: Options['disableDates'] | undefined): boolean =>
+      (dates ?? []).some((entry) => {
+        // `2026-06-01:2026-06-10` is a range
+        const [from, to] = typeof entry === 'string' ? entry.split(':') : []
+        return from && to && DATE_PATTERN.test(from) && DATE_PATTERN.test(to) ? date >= from && date <= to : this._limit(entry as DateAny) === date
+      })
+
+    if ((disableDatesPast && date < today) || (disableToday && date === today)) {
+      return true
+    }
+
+    if (includes(enableDates)) {
+      return false
+    }
+
+    return Boolean(disableAllDates) || includes(disableDates) || Boolean(disableWeekdays?.includes(this._parseDate(date).getDay() as Range<7>))
   }
 
   // A limit as `YYYY-MM-DD`; the plugin reads `today` as well
@@ -967,7 +998,7 @@ class Datepicker extends BaseComponent {
       return String(value)
     }
 
-    const year = date.getFullYear()
+    const year = pad(date.getFullYear(), 4)
     const month = String(date.getMonth() + 1).padStart(2, '0')
     const day = String(date.getDate()).padStart(2, '0')
     return `${year}-${month}-${day}`
