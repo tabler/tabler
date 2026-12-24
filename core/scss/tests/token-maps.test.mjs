@@ -35,6 +35,7 @@ const maps = {
   'dropzone': '.dropzone',
   'empty': '.empty',
   'file-icon': '.file-icon',
+  'form-adorn': '.form-adorn',
   'form-check': '.form-check',
   'form-check-input': '.form-check-input',
   'form-floating': '.form-floating',

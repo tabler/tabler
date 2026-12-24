@@ -1,0 +1,184 @@
+// Form adorn: a field with icons or text inside its frame, in the markup of Bootstrap 6.
+// The wrapper is the `.form-control`, the input inside it is a bare `.form-ghost`.
+@use 'sass:map';
+@use '../../config' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start form-adorn-css-vars
+$form-adorn-tokens: () !default;
+$form-adorn-tokens: defaults(
+  (
+    --form-adorn-gap: 0.5rem,
+    --form-adorn-icon-size: $input-btn-icon-size,
+    --form-adorn-icon-inset: calc((var(--control-min-height) - var(--form-adorn-icon-size)) / 2),
+    --form-adorn-icon-color: var(--icon-color),
+    --form-adorn-text-color: $form-secondary-color,
+  ),
+  $form-adorn-tokens
+);
+// scss-docs-end form-adorn-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+.form-ghost {
+  display: block;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  // The label passes on the features of the page, a plain `.form-control` does not have them
+  font-feature-settings: normal;
+  color: inherit;
+  appearance: none;
+  background: transparent;
+  border: 0;
+
+  // The wrapper draws the focus ring
+  &:focus {
+    outline: 0;
+  }
+
+  &::placeholder {
+    color: var(--control-placeholder-color, #{$input-placeholder-color});
+    opacity: 1;
+  }
+
+  &:disabled {
+    color: var(--control-disabled-color, #{$input-disabled-color});
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  // The browser paints its own background here, so cover it as `.form-control` does
+  &:-webkit-autofill {
+    box-shadow: 0 0 0 1000px var(--bg-surface-secondary) inset;
+    -webkit-text-fill-color: var(--body-color);
+  }
+}
+
+.form-adorn {
+  @include tokens($form-adorn-tokens);
+  display: flex;
+  gap: var(--form-adorn-gap);
+  align-items: center;
+  cursor: text;
+
+  > .form-ghost {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &.form-control-sm {
+    --form-adorn-icon-size: #{$input-btn-icon-size-sm};
+  }
+
+  &.form-control-lg {
+    --form-adorn-icon-size: #{$input-btn-icon-size-lg};
+  }
+
+  &:has(> .form-ghost:disabled) {
+    cursor: not-allowed;
+    background-color: var(--control-disabled-bg);
+    border-color: var(--control-disabled-border-color);
+  }
+
+  &:has(> .form-ghost:-webkit-autofill) {
+    background-color: var(--bg-surface-secondary);
+  }
+
+  // `.form-control-dark` styles `:focus` and `::placeholder` of the field itself
+  &.form-control-dark {
+    --control-placeholder-color: #{color-transparent(var(--white), 0.6)};
+
+    &:focus-within {
+      color: var(--white);
+      background-color: color-transparent(var(--black), 0.1);
+      border-color: color-transparent(var(--white), 0.24);
+    }
+  }
+}
+
+// Moves the adornment to the end and keeps the DOM order
+.form-adorn-end > .form-ghost {
+  order: -1;
+}
+
+.form-adorn-icon,
+.form-adorn-text {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.form-adorn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // A spinner is smaller than an icon and takes the same place
+  min-width: var(--form-adorn-icon-size);
+  color: var(--form-adorn-icon-color);
+
+  > svg {
+    width: var(--form-adorn-icon-size);
+    height: var(--form-adorn-icon-size);
+  }
+}
+
+.form-adorn-text {
+  color: var(--form-adorn-text-color);
+  user-select: none;
+}
+
+// An icon at the edge is as far from the side of the frame as from its top, as in `.input-icon`.
+// Text keeps the padding of the field.
+.form-adorn:not(.form-control-flush, .form-adorn-end) > .form-adorn-icon:first-child {
+  margin-inline-start: calc(var(--form-adorn-icon-inset) - var(--control-padding-x) - var(--control-border-width));
+  margin-inline-end: calc(var(--form-adorn-icon-inset) + var(--control-border-width) - var(--form-adorn-gap));
+}
+
+.form-adorn:not(.form-control-flush) > .form-adorn-icon:last-child,
+.form-adorn-end:not(.form-control-flush) > .form-adorn-icon:has(+ .form-ghost) {
+  margin-inline-start: calc(var(--form-adorn-icon-inset) + var(--control-border-width) - var(--form-adorn-gap));
+  margin-inline-end: calc(var(--form-adorn-icon-inset) - var(--control-padding-x) - var(--control-border-width));
+}
+
+// The state is on the inner field, the frame and the feedback are outside it
+@each $state, $data in $form-validation-states {
+  $border-color: map.get($data, 'border-color') or map.get($data, 'color');
+  $validate: if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])');
+  $selectors: '.form-adorn:has(> .form-ghost.is-#{$state})';
+
+  @if $state == 'valid' or $state == 'invalid' {
+    $selectors: '#{$selectors}, .was-validated .form-adorn:has(> .form-ghost:#{$state}), #{$validate} .form-adorn:has(> .form-ghost:is(:user-#{$state}))';
+  }
+
+  // Inside the field, so the icon never covers an adornment at the end
+  @if $enable-validation-icons and map.get($data, 'icon') {
+    .form-ghost {
+      @include form-validation-state-selector($state) {
+        padding-inline-end: calc(var(--form-adorn-icon-size) + var(--form-adorn-gap));
+        background-image: validation-icon($state, map.get($data, 'icon'));
+        background-repeat: no-repeat;
+
+        /* rtl:ignore */
+        background-position: dir-end() center;
+        background-size: var(--form-adorn-icon-size) var(--form-adorn-icon-size);
+      }
+    }
+  }
+
+  #{$selectors} {
+    border-color: $border-color;
+
+    &:focus-within {
+      @include focus-ring(true, map.get($data, 'focus-ring-color') or focus-ring-color(map.get($data, 'color')));
+    }
+
+    ~ .#{$state}-feedback,
+    ~ .#{$state}-tooltip {
+      display: block;
+    }
+  }
+
+  // The state icon without the colored border, as on `.form-control`
+  .form-adorn:has(> .form-ghost.is-#{$state}-lite) {
+    border-color: var(--border-color);
+  }
+}
