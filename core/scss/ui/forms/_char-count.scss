@@ -3,13 +3,15 @@ Character counter
  */
 @use '../../config' as *;
 
-.char-count {
-  --char-count-over-color: #{$char-count-over-color};
+@if $enable-plugins {
+  .char-count {
+    --char-count-over-color: #{$char-count-over-color};
 
-  // Digits of one width, so the counter does not shift while the user types
-  font-variant-numeric: tabular-nums;
-}
+    // Digits of one width, so the counter does not shift while the user types
+    font-variant-numeric: tabular-nums;
+  }
 
-.char-count-over {
-  color: var(--char-count-over-color, #{$char-count-over-color});
+  .char-count-over {
+    color: var(--char-count-over-color, #{$char-count-over-color});
+  }
 }

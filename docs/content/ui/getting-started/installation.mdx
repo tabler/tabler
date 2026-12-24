@@ -149,8 +149,27 @@ The phone input uses the combobox, so load `tabler-combobox.js` before `tabler-p
 
 Each plugin file with a script tag carries its own copy of the code the plugins share, about 4 kB compressed. With many plugins on one page, `tabler.js` or the ES module files are smaller.
 
+### Styles
+
+The styles are split the same way, in two files. `tabler-core.css` is `tabler.css` without the styles of the plugins, and `tabler-plugins.css` holds those styles for all the plugins. A page with no plugin loads only the first one:
+
+```html
+<link rel="stylesheet" href="dist/css/tabler-core.min.css" />
+<link rel="stylesheet" href="dist/css/tabler-plugins.min.css" />
+```
+
+Load `tabler-plugins.css` after `tabler-core.css`. Both have an RTL version, such as `tabler-core.rtl.min.css`.
+
+With Sass, `@tabler/core/scss/tabler-core` and `@tabler/core/scss/tabler-plugins` are the same two files. You can also turn the plugin styles off in your own build:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $enable-plugins: false
+);
+```
+
 <Warning title="Don't mix the two setups">
-  Load either `tabler.js` or `tabler-core.js` with plugin files, not both. A plugin that arrives twice is set up once, but `tabler.Datepicker.getInstance()` may then return `null` for an element that has a date picker.
+  Load either `tabler.js` or `tabler-core.js` with plugin files, not both. The same goes for `tabler.css` and the two style files. A plugin that arrives twice is set up once, but `tabler.Datepicker.getInstance()` may then return `null` for an element that has a date picker.
 </Warning>
 
 ## Markup added after page load

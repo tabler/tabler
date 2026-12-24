@@ -101,9 +101,9 @@ describe('core/bundles.json', () => {
     for (const names of [bundles.js.map((bundle) => bundle.name), bundles.css.map((sheet) => sheet.name)]) expect(new Set(names).size).toBe(names.length)
   })
 
-  it('has exactly one main bundle and one main stylesheet, both named tabler', () => {
+  it('has exactly one main bundle, and one main stylesheet with its two halves', () => {
     expect(bundles.js.filter((bundle) => bundle.kind === 'main').map((bundle) => bundle.name)).toEqual(['tabler'])
-    expect(bundles.css.filter((sheet) => !sheet.plugin && sheet.cdn).map((sheet) => sheet.name)).toEqual(['tabler'])
+    expect(bundles.css.filter((sheet) => !sheet.plugin && sheet.cdn).map((sheet) => sheet.name)).toEqual(['tabler', 'tabler-core', 'tabler-plugins'])
   })
 
   it('has exactly one core bundle, named tabler-core, and names every plugin bundle tabler-<plugin>', () => {
