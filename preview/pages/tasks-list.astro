@@ -66,7 +66,7 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
                     <input type="checkbox" class="form-check-input align-middle table-selectable-check" aria-label={`Select task ${task.name}`} />
                   </td>
                   <td>{task.name}</td>
-                  <td>
+                  <td class="d-none d-xl-table-cell">
                     {task.assigned_to && person ? (
                       <div class="d-flex align-items-center">
                         <Avatar person={personById(task.assigned_to)} size="xs" class="me-2" />
@@ -76,7 +76,7 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
                       <span class="text-secondary">Unassigned</span>
                     )}
                   </td>
-                  <td class="text-secondary">
+                  <td class="text-secondary d-none d-xxl-table-cell">
                     {task.due_date ? (
                       <Fragment>
                         <Icon name="calendar" inline class="me-1" />
