@@ -2,4 +2,4 @@
 "@tabler/core": patch
 ---
 
-Updated `.form-help` to give the default pointer target a 24px square at the standard root font size.
+Updated `.form-help` to a 24px target size, so it meets WCAG 2.2 target size (minimum).
