@@ -1,0 +1,88 @@
+---
+// "Copy prompt" above the title of a docs page. The button copies a short prompt that points an AI
+// assistant at the page's Markdown mirror (its url with ".md" appended). The menu copies the whole
+// page, opens the prompt in a chat, or installs the Tabler MCP server in an editor.
+import DropdownItem from '@ui/DropdownItem.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import Icon from '@ui/Icon.astro'
+import { mcpInstallUrls } from '@lib/mcp-server'
+
+interface Props {
+  /** Title of the page, named in the prompt. */
+  title: string
+  /** Docs section of the page ("UI", "Icons", …), empty for pages outside a section. */
+  section?: string | undefined
+  /** Url of the page's `.md` mirror, fetched by "Copy page". */
+  url: string
+  /** Absolute url of the same `.md` mirror, which an assistant can open on its own. */
+  absoluteUrl: string
+  class?: string | undefined
+}
+
+const { title, section, url, absoluteUrl, class: className } = Astro.props
+
+const product = section && section !== 'UI' ? `Tabler ${section}` : 'Tabler (`@tabler/core`), a UI kit built on Bootstrap'
+const prompt = `I'm building with ${product}. Help me with "${title}". Read this page of the docs before you answer: ${absoluteUrl}`
+
+// Both ChatGPT and Claude open with this text already in the composer; the
+// reader still has to press send.
+const query = encodeURIComponent(prompt)
+const chatGptUrl = `https://chatgpt.com/?q=${query}`
+const claudeUrl = `https://claude.ai/new?q=${query}`
+---
+
+<div class:list={['btn-group', className]} data-docs-copy-prompt>
+  <button type="button" class="btn btn-sm" data-docs-copy-text={prompt}>
+    <Icon name="sparkles" />
+    <Icon name="check" class="d-none" />
+    <span data-docs-copy-label>Copy prompt</span>
+  </button>
+  <button type="button" class="btn btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="visually-hidden">More ways to use this page with AI</span>
+  </button>
+  <DropdownMenu align="end">
+    <DropdownItem icon="copy" text="Copy page" description="Copy page as Markdown for LLMs" data-docs-copy-url={url} />
+    <DropdownItem icon="markdown" text="View as Markdown" description="View page in Markdown format" href={url} target="_blank" />
+    <DropdownItem icon="cube" text="Add to Cursor" description="Install the MCP server in Cursor" href={mcpInstallUrls.cursor} />
+    <DropdownItem icon="brand-vscode" text="Add to VS Code" description="Install the MCP server in VS Code" href={mcpInstallUrls.vscode} />
+    <DropdownItem icon="brand-openai" text="Open in ChatGPT" description="Ask questions about this page" href={chatGptUrl} target="_blank" rel="noopener noreferrer">
+      <Icon name="external-link" class="dropdown-item-icon ms-auto" />
+    </DropdownItem>
+    <DropdownItem icon="brand-claude" text="Open in Claude" description="Ask questions about this page" href={claudeUrl} target="_blank" rel="noopener noreferrer">
+      <Icon name="external-link" class="dropdown-item-icon ms-auto" />
+    </DropdownItem>
+  </DropdownMenu>
+</div>
+
+<script>
+  import { createFlash, fetchText } from '@shared/lib/copy-feedback'
+
+  document.querySelectorAll<HTMLElement>('[data-docs-copy-prompt]').forEach((group) => {
+    const promptButton = group.querySelector<HTMLButtonElement>('[data-docs-copy-text]')
+    const pageButton = group.querySelector<HTMLButtonElement>('[data-docs-copy-url]')
+    const label = group.querySelector<HTMLElement>('[data-docs-copy-label]')
+    if (!promptButton || !pageButton || !label) return
+
+    const [promptIcon, checkIcon] = promptButton.querySelectorAll<SVGElement>('svg')
+    const original = label.textContent
+
+    // The menu closes on click, so both actions confirm on the main button.
+    const flash = createFlash((copied) => {
+      label.textContent = copied ? 'Copied' : original
+      promptIcon?.classList.toggle('d-none', copied)
+      checkIcon?.classList.toggle('d-none', !copied)
+    })
+
+    const copy = async (getText: () => string | Promise<string>) => {
+      try {
+        await navigator.clipboard.writeText(await getText())
+        flash()
+      } catch {
+        // page not found or clipboard permission refused — leave the label alone
+      }
+    }
+
+    promptButton.addEventListener('click', () => copy(() => promptButton.dataset.docsCopyText ?? ''))
+    pageButton.addEventListener('click', () => copy(() => fetchText(pageButton.dataset.docsCopyUrl ?? '')))
+  })
+</script>
