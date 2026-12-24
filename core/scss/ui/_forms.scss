@@ -117,7 +117,9 @@ fieldset:empty {
   --form-help-size: #{$form-help-size};
   --form-help-font-size: #{$form-help-font-size};
 
+  position: relative;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: var(--form-help-size);
@@ -135,6 +137,13 @@ fieldset:empty {
   border: 0;
   @include border-radius(var(--border-radius-pill));
   @include transition(background-color $transition-time, color $transition-time);
+
+  // Keep the target square without changing the rounded background.
+  &::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
 
   &:hover,
   &[aria-describedby] {
