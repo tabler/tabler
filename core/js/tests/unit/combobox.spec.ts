@@ -173,6 +173,33 @@ describe('Combobox', () => {
     })
   })
 
+  describe('menu position on open', () => {
+    // The focus call scrolls the page to the focused element, so the menu has to be placed by then
+    const placedOnFocus = (menu: HTMLElement): boolean[] => {
+      const placed: boolean[] = []
+      menu.addEventListener('focusin', () => placed.push(menu.hasAttribute('data-popper-placement')))
+      return placed
+    }
+
+    it('should place the menu before it focuses the search field', () => {
+      const { menu, combobox } = setup('', '<div class="combobox-search"><input type="text" class="combobox-search-input"></div>')
+      const placed = placedOnFocus(menu)
+
+      combobox.show()
+
+      expect(placed).toEqual([true])
+    })
+
+    it('should place the menu before the keyboard focuses an item', () => {
+      const { toggle, menu } = setup()
+      const placed = placedOnFocus(menu)
+
+      key(toggle, 'ArrowDown')
+
+      expect(placed[0]).toBe(true)
+    })
+  })
+
   describe('selection', () => {
     it('should select an item, update text and hidden input, and close', () => {
       const { toggle, menu, combobox } = setup('data-bs-name="letter"')
