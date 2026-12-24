@@ -126,6 +126,8 @@ fieldset:empty {
   height: var(--form-help-size);
   // `.form-help` is often a `<button>`: drop the user agent's padding and border
   padding: 0;
+  // Take up 1.125rem of the line at any size, so a label or table header keeps its height
+  margin-block: calc((1.125rem - var(--form-help-size)) / 2);
   font-size: var(--form-help-font-size);
   font-weight: var(--font-weight-semibold);
   color: #{var-if-default($form-secondary-color, var(--secondary), '--secondary-color')};
