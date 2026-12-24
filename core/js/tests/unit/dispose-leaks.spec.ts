@@ -9,6 +9,7 @@ vi.mock('@popperjs/core', () => ({
   createPopper: vi.fn(() => ({
     destroy: vi.fn(),
     update: vi.fn(),
+    forceUpdate: vi.fn(),
     setOptions: vi.fn(),
   })),
 }))
@@ -105,6 +106,11 @@ const SCENARIOS: Record<string, Scenario> = {
   },
   'toast': { markup: '<div class="toast"></div>', element: '.toast', exercise: call('show') },
   'toggler': { markup: '<div data-bs-toggle="toggler" data-bs-value="bg-warning" data-bs-attribute="class"></div>', element: 'div', exercise: call('toggle') },
+  'tour': {
+    markup: '<div id="tour"><p data-bs-tour-step data-bs-tour-title="One">a</p><p data-bs-tour-step data-bs-tour-title="Two">b</p></div>',
+    element: '#tour',
+    exercise: call('start'),
+  },
   'tooltip': { markup: '<a href="#" title="Title">Trigger</a>', element: 'a', exercise: call('show') },
 }
 
