@@ -55,6 +55,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      '@types/pngjs':
+        specifier: ^6.0.5
+        version: 6.0.5
       adm-zip:
         specifier: ^0.6.1
         version: 0.6.1
@@ -97,9 +100,15 @@ importers:
       nodemon:
         specifier: ^3.1.14
         version: 3.1.14
+      pixelmatch:
+        specifier: ^8.0.0
+        version: 8.0.0
       playwright:
         specifier: 1.66.0
         version: 1.66.0
+      pngjs:
+        specifier: ^7.0.0
+        version: 7.0.0
       postcss:
         specifier: ^8.5.35
         version: 8.5.35
@@ -145,6 +154,9 @@ importers:
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-istanbul@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
 
   core:
     dependencies:
@@ -1915,6 +1927,9 @@ packages:
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
+  '@types/pngjs@6.0.5':
+    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
@@ -3808,6 +3823,10 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  pixelmatch@8.0.0:
+    resolution: {integrity: sha512-cIqOLfh5k52us715qf3B3+kTOxZv+WDv77HN7xokLScYQGYQHi4m/ynoDIPpvF2LvCyUJGyvzY64i0QCXtzu1g==}
+    hasBin: true
 
   playwright-core@1.66.0:
     resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
@@ -6242,6 +6261,10 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
+  '@types/pngjs@6.0.5':
+    dependencies:
+      '@types/node': 26.6.12
+
   '@types/unist@2.0.11': {}
 
   '@types/unist@3.0.3': {}
@@ -8514,6 +8537,10 @@ snapshots:
   picomatch@2.3.2: {}
 
   picomatch@4.0.7: {}
+
+  pixelmatch@8.0.0:
+    dependencies:
+      pngjs: 7.0.0
 
   playwright-core@1.66.0: {}
 

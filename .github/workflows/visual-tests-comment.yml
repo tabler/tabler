@@ -1,0 +1,102 @@
+name: Visual tests comment
+
+# Writes the outcome of the Visual tests workflow as a comment on the pull
+# request. A pull request from a fork runs with a read-only token, so the
+# comment cannot come from the workflow that takes the pictures; this one runs
+# afterwards, from the default branch, with a token that may write.
+#
+# It never checks out or runs the code of the pull request. The result file it
+# reads was produced by that code, so nothing in it is trusted: the numbers are
+# read as numbers, the page names have to match a strict pattern, and the
+# comment text comes from here.
+on:
+  workflow_run:
+    workflows:
+      - Visual tests
+    types:
+      - completed
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the result
+        uses: actions/download-artifact@v8
+        with:
+          name: visual-result
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Write the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          marker='<!-- visual-tests -->'
+
+          # The event of a run started from a fork does not name its pull
+          # request, so it is looked up by the branch and the commit of the run.
+          pr=$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" --jq "map(select(.head.sha == \"$HEAD_SHA\")) | .[0].number // empty")
+          if [ -z "$pr" ]; then
+            echo "No open pull request at $HEAD_SHA; a newer push has taken its place."
+            exit 0
+          fi
+
+          count() { jq -e -r ".$1 | if type == \"number\" then floor else error(\"$1 is not a number\") end" result.json; }
+          compared=$(count compared)
+          changed=$(count changed)
+          added=$(count added)
+          removed=$(count removed)
+          unstable=$(count unstable)
+          pages=$(jq -r '[.changes[] | select(.status != "unstable") | .page | select(type == "string" and test("^[a-z0-9_-]{1,80}$"))] | unique | .[:20] | map("`" + . + "`") | join(", ")' result.json)
+
+          artifact_url() {
+            local id
+            id=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq ".artifacts[] | select(.name == \"$1\") | .id" | head -n 1)
+            echo "https://github.com/$REPO/actions/runs/$RUN_ID/artifacts/$id"
+          }
+          preview=$(artifact_url visual-report-preview.html)
+          report=$(artifact_url visual-report)
+
+          existing=$(gh api "repos/$REPO/issues/$pr/comments" --paginate --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+
+          if [ $((changed + added + removed)) -eq 0 ]; then
+            # Nothing to say on a pull request that never had a visual change.
+            [ -n "$existing" ] || exit 0
+            body="$marker
+          ### Visual changes
+
+          No visual changes in $compared pictures as of \`${HEAD_SHA:0:7}\`."
+          else
+            parts=()
+            [ "$changed" -eq 0 ] || parts+=("**$changed changed**")
+            [ "$added" -eq 0 ] || parts+=("**$added added**")
+            [ "$removed" -eq 0 ] || parts+=("**$removed removed**")
+            [ "$unstable" -eq 0 ] || parts+=("$unstable unstable")
+            list=$(printf '%s, ' "${parts[@]}")
+            list=${list%, }
+            body="$marker
+          ### Visual changes
+
+          $list of $compared pictures as of \`${HEAD_SHA:0:7}\`.
+
+          Pages: $pages
+
+          [Open the preview]($preview) to see the biggest changes side by side, or [download the full report]($report) and open its \`index.html\`."
+          fi
+
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$pr/comments" -f body="$body" > /dev/null
+          fi

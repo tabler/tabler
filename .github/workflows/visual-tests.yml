@@ -1,0 +1,143 @@
+name: Visual tests
+
+# Takes a picture of every preview page as the base branch renders it and as
+# the pull request renders it, on the same machine, and reports what differs.
+# A difference does not fail the check: the report is there for the reviewer to
+# tell a regression from the change the pull request set out to make.
+#
+# Runs on demand: add the `visual tests` label to a pull request to start it.
+# Every later push runs it again for as long as the label stays.
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - labeled
+
+permissions:
+  contents: read
+
+# A new push makes the pictures of the previous one worthless. Another label
+# starts a run too, only to skip the job; it gets a group of its own so it does
+# not cancel the pictures being taken.
+concurrency:
+  group: visual-tests-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled' && github.event.label.name != 'visual tests' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  # One job per variant, so the slowest part of the work runs side by side.
+  # Each job builds both sites itself: a build takes less than a minute, about
+  # as long as handing it over from another job.
+  pictures:
+    name: Pictures (${{ matrix.variant }})
+    strategy:
+      matrix:
+        variant: [desktop, desktop-dark, mobile]
+    if: contains(github.event.pull_request.labels.*.name, 'visual tests') && (github.event.action != 'labeled' || github.event.label.name == 'visual tests')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The checkout is the merge of the pull request into its base, and the
+      # first parent of that merge is the base the pictures are compared with.
+      - name: Clone repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
+
+      - name: Install Playwright
+        uses: ./.github/actions/playwright
+
+      - name: Build the preview
+        run: pnpm exec turbo build --filter=@tabler/preview
+
+      - name: Take the pictures of the pull request
+        run: pnpm run visual:capture preview/dist .cache/visual/head --variant=${{ matrix.variant }}
+
+      - name: Read the base commit
+        id: base
+        run: echo "sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+
+      # Both sets of pictures are taken by the scripts and the browser of the
+      # pull request, so the key follows them as well as the base commit. The
+      # cache spares the base build on every later push to the same pull request.
+      - name: Restore the pictures of the base
+        id: base-pictures
+        uses: actions/cache@v6
+        with:
+          path: .cache/visual/base
+          key: ${{ runner.os }}-visual-base-${{ matrix.variant }}-${{ steps.base.outputs.sha }}-${{ hashFiles('.build/visual-capture.ts', '.build/visual-compare.ts', '.build/static-server.ts', 'pnpm-lock.yaml') }}
+
+      - name: Build the preview of the base
+        if: steps.base-pictures.outputs.cache-hit != 'true'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          cd "$RUNNER_TEMP/base"
+          pnpm install --frozen-lockfile
+          pnpm exec turbo build --filter=@tabler/preview
+
+      - name: Take the pictures of the base
+        if: steps.base-pictures.outputs.cache-hit != 'true'
+        run: pnpm run visual:capture "$RUNNER_TEMP/base/preview/dist" .cache/visual/base --variant=${{ matrix.variant }}
+
+      - name: Compare the pictures
+        run: pnpm run --silent visual:diff .cache/visual/base .cache/visual/head .cache/visual/part
+
+      # Only for the next job, which joins the parts into one report.
+      - name: Upload the part of the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-part-${{ matrix.variant }}
+          path: .cache/visual/part
+          retention-days: 1
+
+  report:
+    name: Report
+    needs: pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
+
+      - name: Download the parts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: visual-part-*
+          path: .cache/visual/parts
+
+      - name: Join the parts
+        run: |
+          pnpm exec tsx .build/visual-merge.ts .cache/visual/parts .cache/visual/visual-report
+          cat .cache/visual/visual-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # One HTML file with the biggest changes, uploaded as it is so it opens
+      # without unpacking. Its name is also the name of the artifact.
+      - name: Upload the preview of the report
+        uses: actions/upload-artifact@v7
+        with:
+          path: .cache/visual/visual-report-preview.html
+          archive: false
+          retention-days: 14
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: .cache/visual/visual-report
+          retention-days: 14
+
+      # The numbers alone, for the workflow that writes the comment: it has no
+      # use for hundreds of megabytes of pictures.
+      - name: Upload the result
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-result
+          path: .cache/visual/visual-report/result.json
+          retention-days: 14

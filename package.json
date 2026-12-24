@@ -11,6 +11,7 @@
     "type-check": "turbo type-check",
     "type-check:build": "tsc -p .build/tsconfig.json",
     "test": "turbo test",
+    "test:build": "vitest run --config .build/vitest.config.mts",
     "test:watch": "turbo test:watch",
     "test:coverage": "turbo test:coverage",
     "version": "changeset version && pnpm run generate:agent-skills",
@@ -38,6 +39,8 @@
     "check:open-source": "tsx .build/check-open-source.ts",
     "check:html": "tsx .build/check-html.ts",
     "check:markup-classes": "tsx .build/check-markup-classes.ts",
+    "visual:capture": "tsx .build/visual-capture.ts",
+    "visual:diff": "tsx .build/visual-diff.ts",
     "lint": "pnpm run lint:md && pnpm run check:docs-links && pnpm run lint:prettier && pnpm run lint:js && pnpm run lint:scss && pnpm run check:css-vars && pnpm run check:open-source && pnpm run check:tokens && pnpm run check:agent-skills && pnpm run check:sri",
     "lint:fix": "pnpm run lint:md:fix && pnpm run lint:js:fix && pnpm run lint:scss:fix && pnpm run format:prettier",
     "lint:js": "eslint --cache --cache-location .cache/eslint/",
@@ -69,6 +72,7 @@
     "@stylistic/stylelint-config": "^2.0.0",
     "@tabler/icons": "^3.58.0",
     "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
     "adm-zip": "^0.6.1",
     "autoprefixer": "^10.7.1",
     "bundlewatch": "^1.2.0",
@@ -83,7 +87,9 @@
     "js-beautify": "^2.0.3",
     "markdownlint-cli": "^0.50.1",
     "nodemon": "^3.1.14",
+    "pixelmatch": "^8.0.0",
     "playwright": "1.66.0",
+    "pngjs": "^7.0.0",
     "postcss": "^8.5.35",
     "postcss-prefix-custom-properties": "^0.1.0",
     "prettier": "^3.10.2",
@@ -98,6 +104,7 @@
     "turbo": "2.11.14",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "5.1.2"
   }
 }
