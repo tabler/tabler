@@ -9,6 +9,7 @@ vi.mock('@popperjs/core', () => ({
   createPopper: vi.fn(() => ({
     destroy: vi.fn(),
     update: vi.fn(),
+    forceUpdate: vi.fn(),
     setOptions: vi.fn(),
   })),
 }))

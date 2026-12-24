@@ -262,9 +262,13 @@ class Combobox extends BaseComponent {
     if (this._searchInput) {
       this._searchInput.value = ''
       this._filterItems('')
-      this._searchInput.focus()
     }
 
+    // Popper parks the menu at the top of its offset parent and places it in a microtask. Place it now,
+    // or the browser scrolls the page to the parked menu when the search field or an item takes focus.
+    this._popper.forceUpdate()
+
+    this._searchInput?.focus()
     this._scrollToSelected()
     this._addOutsideListeners()
     EventHandler.trigger(this._element, EVENT_SHOWN)
