@@ -80,6 +80,17 @@ $form-adorn-tokens: defaults(
   &:has(> .form-ghost:-webkit-autofill) {
     background-color: var(--bg-surface-secondary);
   }
+
+  // `.form-control-dark` styles `:focus` and `::placeholder` of the field itself
+  &.form-control-dark {
+    --control-placeholder-color: #{color-transparent(var(--white), 0.6)};
+
+    &:focus-within {
+      color: var(--white);
+      background-color: color-transparent(var(--black), 0.1);
+      border-color: color-transparent(var(--white), 0.24);
+    }
+  }
 }
 
 // Moves the adornment to the end and keeps the DOM order
@@ -120,6 +131,21 @@ $form-adorn-tokens: defaults(
     $selectors: '#{$selectors}, .was-validated .form-adorn:has(> .form-ghost:#{$state}), #{$validate} .form-adorn:has(> .form-ghost:is(:user-#{$state}))';
   }
 
+  // Inside the field, so the icon never covers an adornment at the end
+  @if $enable-validation-icons and map.get($data, 'icon') {
+    .form-ghost {
+      @include form-validation-state-selector($state) {
+        padding-inline-end: calc(var(--form-adorn-icon-size) + var(--form-adorn-gap));
+        background-image: validation-icon($state, map.get($data, 'icon'));
+        background-repeat: no-repeat;
+
+        /* rtl:ignore */
+        background-position: dir-end() center;
+        background-size: var(--form-adorn-icon-size) var(--form-adorn-icon-size);
+      }
+    }
+  }
+
   #{$selectors} {
     border-color: $border-color;
 
@@ -131,5 +157,10 @@ $form-adorn-tokens: defaults(
     ~ .#{$state}-tooltip {
       display: block;
     }
+  }
+
+  // The state icon without the colored border, as on `.form-control`
+  .form-adorn:has(> .form-ghost.is-#{$state}-lite) {
+    border-color: var(--border-color);
   }
 }

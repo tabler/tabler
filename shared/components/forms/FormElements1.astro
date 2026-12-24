@@ -102,9 +102,13 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
   <InputIcon loader prepend placeholder="Loading…" ariaLabel="Field with a spinner at the start" class="mb-3" />
 </FormGroup>
 <FormGroup label="Input with adornments" associate={false}>
-  <InputAdorn type="search" icon="search" placeholder="Search…" aria-label="Search with an icon" class="mb-3" />
+  <InputAdorn type="search" icon="search" prepend placeholder="Search…" aria-label="Search with an icon" class="mb-3" />
   <InputAdorn prefix="$" suffix="USD" inputmode="decimal" placeholder="0.00" aria-label="Price in dollars" class="mb-3" />
   <InputAdorn suffix="@example.com" placeholder="username" aria-label="Email name" class="mb-3" />
+  <InputAdorn prefix="https://" loader rounded placeholder="example.com" aria-label="Website that is being checked" class="mb-3" />
+  <InputAdorn prefix="$" suffix="USD" value="abc" state="invalid" aria-label="Amount with an error" aria-describedby="fe1-adorn-error">
+    <div class="invalid-feedback" id="fe1-adorn-error">Enter a number.</div>
+  </InputAdorn>
 </FormGroup>
 <FormGroup label="Separated inputs" for="fe1-separated-input">
   <div class="row g-2">

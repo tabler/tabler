@@ -38,4 +38,14 @@ describe('.form-adorn', () => {
       expect(values((selector) => selector === `${wrapper} ~ .${state}-feedback`, 'display')).toEqual(['block'])
     }
   })
+
+  it.each(['valid', 'invalid'])('shows the %s icon in the inner field and not on the frame', (state) => {
+    expect(values((selector) => selector === `.form-ghost.is-${state}`, 'background-image')).toEqual([`var(--tblr-form-feedback-icon-${state})`])
+    expect(values((selector) => selector.startsWith('.form-adorn:has('), 'background-image')).toEqual([])
+  })
+
+  it('writes the lite state after the state, so its border wins', () => {
+    const borders = values((selector) => selector.startsWith('.form-adorn:has(> .form-ghost.is-invalid'), 'border-color')
+    expect(borders.at(-1)).toBe('var(--tblr-border-color)')
+  })
 })

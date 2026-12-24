@@ -1,38 +1,51 @@
 ---
-// A field with icons or text inside its frame (.form-adorn): a currency, a unit, a domain. The frame is a <label>, so a click on an adornment focuses the field.
+// A field with an icon, a spinner or text inside its frame (.form-adorn): a currency, a unit, a domain.
+// It takes the props of Input and InputIcon. The frame is a <label>, so a click on an adornment focuses the field.
+// The slot is for the validation message, which goes after the frame.
 import type { FormValidationState } from '@shared/lib/tokens'
 import Icon from '../Icon.astro'
 
 interface Props {
   type?: astroHTML.JSX.HTMLInputTypeAttribute | undefined
-  /** icon before the field */
   icon?: string | undefined
-  /** icon after the field */
-  iconEnd?: string | undefined
+  /** a spinner in the place of the icon */
+  loader?: boolean | undefined
+  /** the icon or the spinner before the field, not after it */
+  prepend?: boolean | undefined
   /** text before the field */
   prefix?: string | undefined
   /** text after the field */
   suffix?: string | undefined
   /** form-control-{size} */
   size?: 'sm' | 'lg' | undefined
+  /** the `size` attribute: the width of the field in characters */
+  htmlSize?: number | undefined
   /** is-{state} on the field; 'invalid' also sets `aria-invalid` */
   state?: FormValidationState | undefined
-  disabled?: boolean | undefined
+  /** is-{state}-lite: the validation icon without the colored border */
+  lite?: boolean | undefined
+  /** form-control-rounded */
+  rounded?: boolean | undefined
+  /** form-control-flush: no border and no padding, for a field in the middle of text */
+  flush?: boolean | undefined
+  ariaLabel?: string | undefined
   /** class of the frame */
   class?: string | undefined
-  /** remaining attributes (id, name, value, placeholder, data-*, aria-*, …) are forwarded to the field */
+  /** remaining attributes (id, name, value, placeholder, disabled, data-*, aria-*, …) are forwarded to the field */
   [key: string]: unknown
 }
 
-const { type = 'text', icon, iconEnd, prefix, suffix, size, state, disabled, class: className, ...rest } = Astro.props
+const { type = 'text', icon, loader, prepend, prefix, suffix, size, htmlSize, state, lite, rounded, flush, ariaLabel, class: className, slot: _slot, ...rest } = Astro.props
 // One object, so an attribute from the caller replaces ours instead of being written twice
-const attrs: Record<string, unknown> = { 'aria-invalid': state === 'invalid' ? 'true' : undefined, ...rest }
+const attrs: Record<string, unknown> = { 'size': htmlSize, 'aria-label': ariaLabel, 'aria-invalid': state === 'invalid' ? 'true' : undefined, ...rest }
+const hasIcon = Boolean(icon || loader)
 ---
 
-<label class:list={['form-control', size && `form-control-${size}`, 'form-adorn', className]}>
-  {icon && <span class="form-adorn-icon" aria-hidden="true"><Icon name={icon} /></span>}
+<label class:list={['form-control', size && `form-control-${size}`, rounded && 'form-control-rounded', flush && 'form-control-flush', 'form-adorn', className]}>
+  {hasIcon && prepend && <span class="form-adorn-icon" aria-hidden="true">{loader ? <span class="spinner-border spinner-border-sm text-secondary" /> : <Icon name={icon!} />}</span>}
   {prefix && <span class="form-adorn-text" aria-hidden="true">{prefix}</span>}
-  <input type={type} class:list={['form-ghost', state && `is-${state}`]} disabled={disabled} {...attrs} />
+  <input type={type} class:list={['form-ghost', state && `is-${state}`, state && lite && `is-${state}-lite`]} {...attrs} />
   {suffix && <span class="form-adorn-text" aria-hidden="true">{suffix}</span>}
-  {iconEnd && <span class="form-adorn-icon" aria-hidden="true"><Icon name={iconEnd} /></span>}
+  {hasIcon && !prepend && <span class="form-adorn-icon" aria-hidden="true">{loader ? <span class="spinner-border spinner-border-sm text-secondary" /> : <Icon name={icon!} />}</span>}
 </label>
+<slot />
