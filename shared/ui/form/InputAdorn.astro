@@ -1,0 +1,38 @@
+---
+// A field with icons or text inside its frame (.form-adorn): a currency, a unit, a domain. The frame is a <label>, so a click on an adornment focuses the field.
+import type { FormValidationState } from '@shared/lib/tokens'
+import Icon from '../Icon.astro'
+
+interface Props {
+  type?: astroHTML.JSX.HTMLInputTypeAttribute | undefined
+  /** icon before the field */
+  icon?: string | undefined
+  /** icon after the field */
+  iconEnd?: string | undefined
+  /** text before the field */
+  prefix?: string | undefined
+  /** text after the field */
+  suffix?: string | undefined
+  /** form-control-{size} */
+  size?: 'sm' | 'lg' | undefined
+  /** is-{state} on the field; 'invalid' also sets `aria-invalid` */
+  state?: FormValidationState | undefined
+  disabled?: boolean | undefined
+  /** class of the frame */
+  class?: string | undefined
+  /** remaining attributes (id, name, value, placeholder, data-*, aria-*, …) are forwarded to the field */
+  [key: string]: unknown
+}
+
+const { type = 'text', icon, iconEnd, prefix, suffix, size, state, disabled, class: className, ...rest } = Astro.props
+// One object, so an attribute from the caller replaces ours instead of being written twice
+const attrs: Record<string, unknown> = { 'aria-invalid': state === 'invalid' ? 'true' : undefined, ...rest }
+---
+
+<label class:list={['form-control', size && `form-control-${size}`, 'form-adorn', className]}>
+  {icon && <span class="form-adorn-icon" aria-hidden="true"><Icon name={icon} /></span>}
+  {prefix && <span class="form-adorn-text" aria-hidden="true">{prefix}</span>}
+  <input type={type} class:list={['form-ghost', state && `is-${state}`]} disabled={disabled} {...attrs} />
+  {suffix && <span class="form-adorn-text" aria-hidden="true">{suffix}</span>}
+  {iconEnd && <span class="form-adorn-icon" aria-hidden="true"><Icon name={iconEnd} /></span>}
+</label>

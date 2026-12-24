@@ -9,6 +9,7 @@ import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
 import InputGroup from '@ui/InputGroup.astro'
+import InputAdorn from '@ui/form/InputAdorn.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
 import selects from '@data/selects.json'
 
@@ -99,6 +100,11 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
 <FormGroup label="Loader input" associate={false}>
   <InputIcon loader placeholder="Loading…" ariaLabel="Field with a spinner at the end" class="mb-3" />
   <InputIcon loader prepend placeholder="Loading…" ariaLabel="Field with a spinner at the start" class="mb-3" />
+</FormGroup>
+<FormGroup label="Input with adornments" associate={false}>
+  <InputAdorn type="search" icon="search" placeholder="Search…" aria-label="Search with an icon" class="mb-3" />
+  <InputAdorn prefix="$" suffix="USD" inputmode="decimal" placeholder="0.00" aria-label="Price in dollars" class="mb-3" />
+  <InputAdorn suffix="@example.com" placeholder="username" aria-label="Email name" class="mb-3" />
 </FormGroup>
 <FormGroup label="Separated inputs" for="fe1-separated-input">
   <div class="row g-2">
