@@ -16,6 +16,10 @@ describe('form-help pointer target', () => {
     expect(formHelp).toContain('height: var(--form-help-size);')
   })
 
+  it('keeps the inline layout height independent of the hit-area size', () => {
+    expect(formHelp).toContain('margin-block: calc((1.125rem - var(--form-help-size)) / 2);')
+  })
+
   it('does not shrink in tight flex layouts', () => {
     expect(formHelp).toContain('flex-shrink: 0;')
   })
