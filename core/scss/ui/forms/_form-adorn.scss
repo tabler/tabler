@@ -10,6 +10,7 @@ $form-adorn-tokens: defaults(
   (
     --form-adorn-gap: 0.5rem,
     --form-adorn-icon-size: $input-btn-icon-size,
+    --form-adorn-icon-inset: calc((var(--control-min-height) - var(--form-adorn-icon-size)) / 2),
     --form-adorn-icon-color: var(--icon-color),
     --form-adorn-text-color: $form-secondary-color,
   ),
@@ -108,6 +109,8 @@ $form-adorn-tokens: defaults(
   display: flex;
   align-items: center;
   justify-content: center;
+  // A spinner is smaller than an icon and takes the same place
+  min-width: var(--form-adorn-icon-size);
   color: var(--form-adorn-icon-color);
 
   > svg {
@@ -119,6 +122,19 @@ $form-adorn-tokens: defaults(
 .form-adorn-text {
   color: var(--form-adorn-text-color);
   user-select: none;
+}
+
+// An icon at the edge is as far from the side of the frame as from its top, as in `.input-icon`.
+// Text keeps the padding of the field.
+.form-adorn:not(.form-control-flush, .form-adorn-end) > .form-adorn-icon:first-child {
+  margin-inline-start: calc(var(--form-adorn-icon-inset) - var(--control-padding-x) - var(--control-border-width));
+  margin-inline-end: calc(var(--form-adorn-icon-inset) + var(--control-border-width) - var(--form-adorn-gap));
+}
+
+.form-adorn:not(.form-control-flush) > .form-adorn-icon:last-child,
+.form-adorn-end:not(.form-control-flush) > .form-adorn-icon:has(+ .form-ghost) {
+  margin-inline-start: calc(var(--form-adorn-icon-inset) + var(--control-border-width) - var(--form-adorn-gap));
+  margin-inline-end: calc(var(--form-adorn-icon-inset) - var(--control-padding-x) - var(--control-border-width));
 }
 
 // The state is on the inner field, the frame and the feedback are outside it

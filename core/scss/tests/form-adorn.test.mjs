@@ -48,4 +48,12 @@ describe('.form-adorn', () => {
     const borders = values((selector) => selector.startsWith('.form-adorn:has(> .form-ghost.is-invalid'), 'border-color')
     expect(borders.at(-1)).toBe('var(--tblr-border-color)')
   })
+
+  it('moves an icon at the edge closer to it, but not in a flush field', () => {
+    const start = values((selector) => selector === '.form-adorn:not(.form-control-flush, .form-adorn-end) > .form-adorn-icon:first-child', 'margin-inline-start')
+    const end = values((selector) => selector === '.form-adorn-end:not(.form-control-flush) > .form-adorn-icon:has(+ .form-ghost)', 'margin-inline-end')
+    expect(start).toHaveLength(1)
+    expect(end).toEqual(start)
+    expect(start[0]).toContain('var(--tblr-form-adorn-icon-inset)')
+  })
 })
