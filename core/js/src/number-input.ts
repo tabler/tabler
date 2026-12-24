@@ -189,7 +189,7 @@ class NumberInput extends BaseComponent {
 
   setValue(value: number | string): void {
     const parsed = this._parse(String(value))
-    if (parsed === null) {
+    if (parsed === null || !this._input) {
       return
     }
 
@@ -375,6 +375,13 @@ class NumberInput extends BaseComponent {
     this._stopRepeat()
     this._held = false
 
+    // Only the main button holds. A context menu (a right click, or Ctrl+click
+    // on macOS) can swallow the `pointerup` that would stop the repeat.
+    const { button: pointerButton, ctrlKey } = event as PointerEvent
+    if (pointerButton > 0 || ctrlKey) {
+      return
+    }
+
     if (!this._config.repeat || !action || isDisabled(button) || this._isLocked()) {
       return
     }
@@ -557,8 +564,8 @@ class NumberInput extends BaseComponent {
   }
 
   _isLocked(): boolean {
-    const input = this._input!
-    return input.disabled || input.readOnly
+    // Without a field there is nothing to step
+    return !this._input || this._input.disabled || this._input.readOnly
   }
 
   _clamp(value: number): number {

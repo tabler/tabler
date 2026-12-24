@@ -87,6 +87,11 @@ class Modal extends BaseComponent {
   _parent: Modal | null
   _returnFocusTarget: HTMLElement | SVGElement | null
   _scrollBar: ScrollBarHelper
+  _onResize = (): void => {
+    if (this._isShown && !this._isTransitioning) {
+      this._adjustDialog()
+    }
+  }
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -183,7 +188,8 @@ class Modal extends BaseComponent {
   }
 
   dispose(): void {
-    EventHandler.off(window, EVENT_KEY)
+    // Only its own handler: the other modals on the page listen on `window` as well
+    EventHandler.off(window, EVENT_RESIZE, this._onResize)
     EventHandler.off(this._dialog, EVENT_KEY)
 
     this._backdrop.dispose()
@@ -267,11 +273,7 @@ class Modal extends BaseComponent {
       this._triggerBackdropTransition()
     })
 
-    EventHandler.on(window, EVENT_RESIZE, () => {
-      if (this._isShown && !this._isTransitioning) {
-        this._adjustDialog()
-      }
-    })
+    EventHandler.on(window, EVENT_RESIZE, this._onResize)
 
     EventHandler.on(this._element, EVENT_MOUSEDOWN_DISMISS, (event: Event) => {
       EventHandler.one(this._element, EVENT_CLICK_DISMISS, (event2: Event) => {

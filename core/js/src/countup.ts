@@ -323,7 +323,11 @@ class CountUp extends BaseComponent {
     this._elapsed = 0
     this._running = true
     EventHandler.trigger(this._element, EVENT_START)
-    this._run()
+
+    // A listener may have paused, reset or disposed the instance
+    if (this._running && !this._paused) {
+      this._run()
+    }
   }
 
   _run(): void {

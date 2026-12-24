@@ -414,4 +414,32 @@ describe('PhoneInput', () => {
       expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Polska')
     })
   })
+
+  describe('edge cases', () => {
+    it.each([
+      ['ci', '07 12 34 56 78', '+2250712345678'],
+      ['cg', '06 123 4567', '+242061234567'],
+    ])('should keep the leading 0 of a number from %s', (country, value, expected) => {
+      const { phone } = setup('', { country })
+      phone.setNumber(value)
+
+      expect(phone.getNumber()).toBe(expected)
+    })
+
+    it('should submit nothing while the field is disabled', async () => {
+      fixtureEl.innerHTML = '<form><input type="tel" value="600100200" disabled></form>'
+      const input = fixtureEl.querySelector('input')!
+      const form = fixtureEl.querySelector('form')!
+      new PhoneInput(input, { country: 'pl', hiddenInput: 'phone' })
+      expect(new FormData(form).has('phone')).toBe(false)
+
+      input.disabled = false
+      await vi.waitFor(() => expect(new FormData(form).get('phone')).toBe('+48600100200'))
+      expect((toggle() as HTMLButtonElement).disabled).toBe(false)
+
+      input.disabled = true
+      await vi.waitFor(() => expect(new FormData(form).has('phone')).toBe(false))
+      expect((toggle() as HTMLButtonElement).disabled).toBe(true)
+    })
+  })
 })

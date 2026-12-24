@@ -509,4 +509,29 @@ describe('CountUp', () => {
       expect(element().textContent).toBe('0')
     })
   })
+
+  describe('start listener', () => {
+    it('should not run after dispose()', () => {
+      const instance = quick()
+      instance.reset()
+      element().addEventListener('start.bs.countup', () => instance.dispose())
+
+      expect(() => instance.start()).not.toThrow()
+      expect(element().textContent).toBe('30,000')
+    })
+
+    it('should stay at the start after pauseResume()', async () => {
+      const instance = quick()
+      instance.reset()
+      element().addEventListener('start.bs.countup', () => instance.pauseResume(), { once: true })
+      instance.start()
+      await wait(200)
+      expect(element().textContent).toBe('0')
+
+      const done = completed(element())
+      instance.pauseResume()
+      await done
+      expect(element().textContent).toBe('30,000')
+    })
+  })
 })
