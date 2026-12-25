@@ -202,6 +202,26 @@ describe('NumberInput', () => {
       expect(input().value).toBe('6')
     })
 
+    it('should not add a step when a touch hold releases with pointerleave before pointerup', () => {
+      // Chromium fires `pointerleave` before `pointerup` on touch: at that
+      // moment the hold is still pressed, but the finger is already up
+      // (buttons === 0), so this leave is not a drag-off abort.
+      vi.useFakeTimers()
+      new NumberInput(numberInput(), { max: 100 })
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+      vi.advanceTimersByTime(400 + 80 * 3)
+      expect(input().value).toBe('5')
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerType: 'touch', buttons: 0 }))
+      incrementButton().dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+      incrementButton().click()
+      expect(input().value).toBe('5')
+
+      incrementButton().click()
+      expect(input().value).toBe('6')
+    })
+
     it('should step on the next click after a touch hold that the browser cancelled', () => {
       vi.useFakeTimers()
       new NumberInput(numberInput(), { max: 100 })

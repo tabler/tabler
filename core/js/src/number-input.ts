@@ -469,9 +469,16 @@ class NumberInput extends BaseComponent {
     const pressed = this._holdTimer !== null || this._repeatTimer !== null
     this._stopRepeat()
 
-    // Only a press that is still down is aborted: a touch fires `pointerleave`
-    // right after `pointerup`, and the `click` that follows must stay swallowed.
-    if (pressed && POINTER_ABORT_EVENTS.has(event.type)) {
+    // Only a press that is still down is aborted: a mouse drag off the button
+    // is. A touch fires `pointerleave` around the release (before or after
+    // `pointerup`) with `buttons === 0` — that leave is the finger lifting,
+    // not a drag-off, and the `click` that follows must stay swallowed.
+    const isDragOff =
+      event.type === 'pointercancel' ||
+      (event.type === 'pointerleave' &&
+        ((event as PointerEvent).pointerType !== 'touch' ||
+          (event as PointerEvent).buttons > 0))
+    if (pressed && isDragOff) {
       this._held = false
     }
   }
