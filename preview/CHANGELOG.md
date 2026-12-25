@@ -1,5 +1,15 @@
 # @tabler/preview
 
+## 1.8.6
+
+### Patch Changes
+
+- 6ffa350: Fixed `Avatar` initials for long names, name suffixes and names that start with an emoji.
+- 6ffa350: Fixed the Invoice page table overflowing the card on narrow screens.
+- 02a3b72: Added the `tabler-no-banner` iframe name to hide the promo banner in embedded preview pages.
+- 6ffa350: Fixed long unbroken task names overlapping the due date in the `TasksDue` card.
+- 6ffa350: Fixed table cells not matching their headers on narrow screens on the Task List page.
+
 ## 1.8.5
 
 No changes in this release.
