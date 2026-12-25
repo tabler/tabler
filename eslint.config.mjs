@@ -6,9 +6,9 @@ import astro from 'eslint-plugin-astro'
 import globals from 'globals'
 
 // Same files Prettier formats, linted with type information
-const SCRIPTS = ['packages/core/js/**/*.{js,ts}', 'packages/core/.build/**/*.{ts,mts,mjs}', '.build/**/*.{ts,mts}', 'screenshots/.build/**/*.ts', '{preview,docs,screenshots}/**/*.{mjs,mts,ts}', 'shared/**/*.{js,mjs,mts,ts}']
+const SCRIPTS = ['packages/core/js/**/*.{js,ts}', 'packages/core/.build/**/*.{ts,mts,mjs}', 'packages/react/{src,tests,demo}/**/*.{ts,tsx}', '.build/**/*.{ts,mts}', 'screenshots/.build/**/*.ts', '{preview,docs,screenshots}/**/*.{mjs,mts,ts}', 'shared/**/*.{js,mjs,mts,ts}']
 // Config files and SCSS tests that no tsconfig includes, linted without type information
-const TOOLING = ['*.{js,mjs,cjs}', '.changeset/*.cjs', 'packages/core/*.{mjs,mts}', 'packages/core/scss/tests/**/*.mjs']
+const TOOLING = ['*.{js,mjs,cjs}', '.changeset/*.cjs', 'packages/core/*.{mjs,mts}', 'packages/react/*.ts', 'packages/react/.build/*.mjs', 'packages/core/scss/tests/**/*.mjs']
 const ASTRO = ['{preview,docs,screenshots,shared}/**/*.astro']
 // The `<script>` blocks of Astro files, which the Astro processor hands over as virtual files
 const ASTRO_SCRIPTS = ['**/*.astro/*.js', '**/*.astro/*.ts']

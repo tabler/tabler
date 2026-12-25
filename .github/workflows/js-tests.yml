@@ -34,6 +34,9 @@ jobs:
       - name: Run JS tests
         run: pnpm --filter @tabler/core test:js:coverage
 
+      - name: Run React component tests
+        run: pnpm exec turbo test --filter=@tabler/react
+
       - name: Run shared lib tests
         run: pnpm --filter @tabler/shared test
 

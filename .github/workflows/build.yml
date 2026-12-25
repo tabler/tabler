@@ -34,3 +34,6 @@ jobs:
       # The entry points of the `exports` map resolve and point at files that exist
       - name: Check the package entry points
         run: pnpm --filter @tabler/core test:exports
+
+      - name: Check that the React components render on a server
+        run: pnpm --filter @tabler/react test:ssr

@@ -1,0 +1,55 @@
+{
+  "name": "@tabler/react",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React components for Tabler (prototype, not published).",
+  "homepage": "https://tabler.io",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm run clean && vite build && tsc -p tsconfig.build.json",
+    "clean": "shx rm -rf dist",
+    "demo": "vite demo --config vite.demo.config.ts",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ssr": "node .build/check-ssr.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tabler/tabler.git",
+    "directory": "packages/react"
+  },
+  "author": "codecalm",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@tabler/core": "workspace:^",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tabler/core": "workspace:*",
+    "@tabler/icons-react": "^3.60.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "5.1.2",
+    "vitest-browser-react": "^2.3.0"
+  }
+}

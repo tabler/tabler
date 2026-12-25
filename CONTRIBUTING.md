@@ -44,6 +44,7 @@ docker compose up --build
 ## Where things live
 
 - `packages/core/` — the framework: SCSS (`packages/core/scss/`) and JavaScript (`packages/core/js/`)
+- `packages/react/` — React components (`@tabler/react`), a prototype that is not published
 - `preview/` — demo website (Astro, pages in `preview/pages/*.astro`)
 - `docs/` — documentation website (Astro, pages in `docs/content/**/*.mdx`)
 - `shared/` — components and layouts shared by preview and docs (`@shared` alias), plus `data/` and `static/`
