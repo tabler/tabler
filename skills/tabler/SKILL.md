@@ -22,8 +22,8 @@ Before writing markup for a component, fetch its `.md` page and copy the example
 Plain HTML, from the CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/css/tabler.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/js/tabler.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/css/tabler.min.css" integrity="sha384-/ea2u2a05L5X2HeqqL2ko3ZiUjGPXUttHj30rZ+RegStzVOyUTgHIBFs23OAoEZJ" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/js/tabler.min.js" integrity="sha384-HD9AMGO2KW+tR+x5thD4GBig4+YkgIsWyvJ4ee6gVQ1Se6vp47lpPHCsVWEtsfuc" crossorigin="anonymous"></script>
 ```
 
 Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the same files:
