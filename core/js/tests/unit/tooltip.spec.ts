@@ -977,14 +977,19 @@ describe('Tooltip', () => {
       Object.defineProperty(document.documentElement, 'ontouchstart', { value: () => {}, configurable: true })
       fixtureEl.innerHTML = '<a href="#" title="Tooltip">Trigger</a>'
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
-      const add = vi.spyOn(fixtureEl, 'addEventListener')
-      const remove = vi.spyOn(fixtureEl, 'removeEventListener')
+      // A new child of the body: on a real touch screen `fixtureEl` can still
+      // have the listener from a tooltip an earlier test left open
+      const sibling = document.createElement('div')
+      document.body.append(sibling)
+      const add = vi.spyOn(sibling, 'addEventListener')
+      const remove = vi.spyOn(sibling, 'removeEventListener')
 
       tooltip.show()
       expect(add.mock.calls.filter(([type]) => type === 'mouseover')).toHaveLength(1)
 
       tooltip.hide()
       expect(remove.mock.calls.filter(([type]) => type === 'mouseover')).toHaveLength(1)
+      sibling.remove()
     })
   })
 

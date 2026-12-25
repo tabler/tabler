@@ -182,6 +182,7 @@ class Modal extends BaseComponent {
 
     if (this._isShown || this._isTransitioning) {
       this._closeElement()
+      this._element.classList.remove(CLASS_NAME_STATIC, CLASS_NAME_STACKED)
     }
 
     for (const child of children) {

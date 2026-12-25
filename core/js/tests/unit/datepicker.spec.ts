@@ -210,7 +210,79 @@ describe('Datepicker', () => {
     })
   })
 
+  describe('closing after a selection', () => {
+    const pick = (instance: Datepicker, day: string): void => {
+      instance.calendar!.context.mainElement.querySelector<HTMLElement>(`[data-vc-date="${day}"] [data-vc-date-btn]`)!.click()
+    }
+    const open = async (config: Record<string, unknown>): Promise<{ instance: Datepicker; hidden: ReturnType<typeof vi.fn> }> => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { vcpOptions: { selectedMonth: 5, selectedYear: 2026 }, ...config })
+      const hidden = vi.fn()
+      input().addEventListener('hidden.bs.datepicker', hidden)
+      await instance.show()
+      return { instance, hidden }
+    }
+    const afterDelay = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 250))
+
+    it('should close after a single date', async () => {
+      const { instance, hidden } = await open({})
+      pick(instance, '2026-06-10')
+      expect(hidden).not.toHaveBeenCalled()
+
+      await vi.waitFor(() => expect(hidden).toHaveBeenCalledOnce())
+      expect(instance.getSelectedDates()).toEqual(['2026-06-10'])
+      instance.dispose()
+    })
+
+    it('should wait for the second date of a range', async () => {
+      const { instance, hidden } = await open({ selectionMode: 'multiple-ranged' })
+      pick(instance, '2026-06-10')
+      await afterDelay()
+      expect(hidden).not.toHaveBeenCalled()
+
+      pick(instance, '2026-06-12')
+      await vi.waitFor(() => expect(hidden).toHaveBeenCalledOnce())
+      instance.dispose()
+    })
+
+    it('should stay open when many dates can be picked', async () => {
+      const { instance, hidden } = await open({ selectionMode: 'multiple' })
+      pick(instance, '2026-06-10')
+      pick(instance, '2026-06-12')
+      await afterDelay()
+
+      expect(hidden).not.toHaveBeenCalled()
+      instance.dispose()
+    })
+
+    it('should not close after it is disposed', async () => {
+      const { instance, hidden } = await open({})
+      pick(instance, '2026-06-10')
+      instance.dispose()
+      await afterDelay()
+
+      expect(hidden).not.toHaveBeenCalled()
+    })
+  })
+
   describe('placement', () => {
+    it.each([
+      ['left', 'left: 0', 0],
+      ['right', 'right: 0', -100],
+    ])('should align an automatic popup with the %s edge of the wrapper', async (_name, side, shift) => {
+      fixtureEl.innerHTML = `<div class="input-icon" style="position: fixed; top: 0; ${side}; width: 100px"><input type="text"></div>`
+      const instance = new Datepicker(input(), { placement: 'auto' })
+      await instance.show()
+      const popup = instance.calendar!.context.mainElement
+      popup.style.width = '200px'
+      popup.style.boxSizing = 'border-box'
+      instance._alignToPositionElement()
+
+      const anchor = fixtureEl.querySelector('.input-icon')!.getBoundingClientRect()
+      expect(Number.parseFloat(popup.style.left)).toBeCloseTo(anchor.left + shift + window.scrollX, 1)
+      instance.dispose()
+    })
+
     it('should accept a vertical and a horizontal side', () => {
       fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
 

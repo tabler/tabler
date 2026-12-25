@@ -236,7 +236,10 @@ describe('transition promises', () => {
     el.style.display = 'none'
 
     expect(await settlesWithin(toggled)).toBe(true)
-    expect(onError).toHaveBeenCalledOnce()
+    // WebKit reports the error after the promise callbacks, the others before
+    await vi.waitFor(() => {
+      expect(onError).toHaveBeenCalledOnce()
+    })
     window.removeEventListener('error', onError)
   })
 })

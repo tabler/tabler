@@ -11,6 +11,7 @@ import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import FloatingUi, { type FloatingConfig } from './util/floating-ui'
 import { defineJQueryPlugin, execute, findShadowRoot, getElement, getUID, isRTL, noop, resolved } from './util/index'
+import { linkPopup } from './util/popup'
 import { DefaultAllowlist } from './util/sanitizer'
 import TemplateFactory from './util/template-factory'
 import type { AllowList, ComponentConfig as BaseComponentConfig, JQueryCollectionLike, SanitizeFn } from './types'
@@ -30,10 +31,12 @@ const SELECTOR_TOOLTIP_INNER = '.tooltip-inner'
 const SELECTOR_MODAL = `.${CLASS_NAME_MODAL}`
 // The components built on `<dialog>`, which open in the top layer
 const SELECTOR_DIALOG = `${SELECTOR_MODAL}, .offcanvas`
+const SELECTOR_OFFCANVAS = '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl'
 
 const PLACEMENT_AUTO = 'auto'
 
 const EVENT_MODAL_HIDE = 'hide.bs.modal'
+const EVENT_OFFCANVAS_HIDE = 'hide.bs.offcanvas'
 
 const TRIGGER_HOVER = 'hover'
 const TRIGGER_FOCUS = 'focus'
@@ -160,6 +163,7 @@ class Tooltip extends BaseComponent {
   _isHoverable: boolean
   _escapeHandler: (event: KeyboardEvent) => void
   _tipHandler: (event: Event) => void
+  _titleObserver: MutationObserver | null
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -171,6 +175,7 @@ class Tooltip extends BaseComponent {
     this._floatingUi = new FloatingUi()
     this._templateFactory = null
     this._newContent = null
+    this._titleObserver = null
 
     this.tip = null
     this._hideModalHandler = () => {
@@ -181,8 +186,23 @@ class Tooltip extends BaseComponent {
 
     this._isHoverable = this._config.trigger.split(' ').includes(TRIGGER_HOVER)
     this._escapeHandler = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY) {
-        void this.hide()
+      if (event.key !== ESCAPE_KEY || !this._isShown()) {
+        return
+      }
+
+      void this.hide()
+
+      // Still shown when a listener prevented `hide`
+      if (this._isShown()) {
+        return
+      }
+
+      // One Escape closes one layer: without this the browser would also close the
+      // `<dialog>` around the trigger, unless another dialog is open over it.
+      const dialog = this._element.closest('dialog[open]')
+      const focused = event.target instanceof Element ? event.target.closest('dialog[open]') : null
+      if (dialog && (focused ?? dialog) === dialog) {
+        event.preventDefault()
       }
     }
     this._tipHandler = (event: Event) => {
@@ -201,6 +221,8 @@ class Tooltip extends BaseComponent {
 
     if (!this._config.selector) {
       this._fixTitle()
+      this._titleObserver = new MutationObserver(() => this._updateTitle())
+      this._titleObserver.observe(this._element, { attributeFilter: ['title'] })
     }
   }
 
@@ -239,8 +261,10 @@ class Tooltip extends BaseComponent {
   dispose(): void {
     clearTimeout(this._timeout)
     this._settleTimeout?.()
+    this._titleObserver?.disconnect()
 
     EventHandler.off(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
+    EventHandler.off(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
 
     if (Manipulator.getAttribute(this._element, 'original-title')) {
       this._element.setAttribute('title', Manipulator.getAttribute(this._element, 'original-title') || '')
@@ -278,6 +302,8 @@ class Tooltip extends BaseComponent {
     const tip = this._getTipElement()!
 
     this._element.setAttribute('aria-describedby', tip.getAttribute('id')!)
+
+    linkPopup(tip, this._element)
 
     const { container } = this._config
 
@@ -519,6 +545,7 @@ class Tooltip extends BaseComponent {
     }
 
     EventHandler.on(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
+    EventHandler.on(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
   }
 
   _fixTitle(): void {
@@ -528,12 +555,36 @@ class Tooltip extends BaseComponent {
       return
     }
 
-    if (!this._element.getAttribute('aria-label') && !this._element.textContent.trim()) {
+    // The name taken from the previous title follows the new one
+    const label = this._element.getAttribute('aria-label')
+    if ((!label || label === this._element.getAttribute('data-bs-original-title')) && !this._element.textContent.trim()) {
       this._element.setAttribute('aria-label', title)
     }
 
     Manipulator.setDataAttribute(this._element, 'original-title', title)
     this._element.removeAttribute('title')
+  }
+
+  // A title set after the start, for example by a framework, replaces the first one
+  _updateTitle(): void {
+    if (!this._element?.getAttribute('title')) {
+      return
+    }
+
+    this._fixTitle()
+
+    if (!this.tip || this._newContent) {
+      return
+    }
+
+    const title = this._getTitle()
+    for (const [selector, content] of Object.entries(this._getContentForTemplate())) {
+      if (content === title) {
+        this._templateFactory!._setContent(this.tip, content, selector)
+      }
+    }
+
+    this.update()
   }
 
   _enter(): Promise<void> {

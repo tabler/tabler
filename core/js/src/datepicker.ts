@@ -10,6 +10,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { linkPopup, onDialogHide } from './bootstrap/util/popup'
 import { getElement, isDisabled } from './bootstrap/util/index'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
@@ -246,6 +247,7 @@ class Datepicker extends BaseComponent {
   _displayElement: HTMLElement | false | null = null
   _themeObserver: MutationObserver | null = null
   _onFocusIn: ((event: Event) => void) | null = null
+  _offDialogHide: (() => void) | null = null
   _onResize = (): void => this._positionPopup()
   // The plugin closes the popup on Escape, in a listener on the document. This one
   // runs before it, in the capture phase. Without it the browser would also
@@ -373,6 +375,7 @@ class Datepicker extends BaseComponent {
     this._themeObserver?.disconnect()
     window.removeEventListener('resize', this._onResize)
     document.removeEventListener('keydown', this._onModalKeydown, true)
+    this._offDialogHide?.()
     this._element.removeEventListener('change', this._onInputChange)
     this._offFormReset?.()
 
@@ -727,6 +730,9 @@ class Datepicker extends BaseComponent {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
       EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
     }
+    linkPopup(calendar.context.mainElement, this._element)
+    this._offDialogHide?.()
+    this._offDialogHide = onDialogHide(this._element, () => void this.hide())
 
     if (!wasShown) {
       EventHandler.trigger(this._element, EVENT_SHOWN)
@@ -754,6 +760,7 @@ class Datepicker extends BaseComponent {
     if (this._onFocusIn) {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
     }
+    this._offDialogHide?.()
     EventHandler.trigger(this._element, EVENT_HIDDEN)
   }
 

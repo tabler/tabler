@@ -504,6 +504,41 @@ describe('MapView', () => {
       expect(() => fixtureEl.querySelector('button')!.click()).not.toThrow()
     })
 
+    it('should locate the device with the button', () => {
+      const element = mount('<div data-bs-toggle="map" data-bs-controls="locate"></div>')
+      const view = new MapView(element)
+      const locate = vi.spyOn(view, 'locate').mockReturnValue(undefined)
+      element.querySelector<HTMLElement>('[data-bs-map-action="locate"]')!.click()
+
+      expect(locate).toHaveBeenCalledOnce()
+    })
+
+    it('should enter and leave full screen with the button', () => {
+      const element = mount('<div data-bs-toggle="map" data-bs-controls="fullscreen"></div>')
+      new MapView(element)
+      const button = element.querySelector<HTMLElement>('[data-bs-map-action="fullscreen"]')!
+      const enter = vi.fn()
+      const leave = vi.fn()
+      // Set on the objects: Safari on an iPhone has no full screen API to spy on
+      Object.defineProperty(element, 'requestFullscreen', { value: enter, configurable: true })
+      Object.defineProperty(document, 'exitFullscreen', { value: leave, configurable: true })
+      Object.defineProperty(document, 'fullscreenElement', { value: null, writable: true, configurable: true })
+
+      try {
+        button.click()
+        expect(enter).toHaveBeenCalledOnce()
+        expect(leave).not.toHaveBeenCalled()
+
+        ;(document as unknown as Record<string, unknown>).fullscreenElement = element
+        button.click()
+        expect(enter).toHaveBeenCalledOnce()
+        expect(leave).toHaveBeenCalledOnce()
+      } finally {
+        delete (document as unknown as Record<string, unknown>).exitFullscreen
+        delete (document as unknown as Record<string, unknown>).fullscreenElement
+      }
+    })
+
     it('should fly to the position of the device, at least at street level', () => {
       const view = new MapView(mount('<div data-bs-zoom="4"></div>'))
       const original = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation)
