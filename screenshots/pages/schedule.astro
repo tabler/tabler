@@ -1,0 +1,70 @@
+---
+// `.schedule` with a full work week: an all-day band, events side by side on Wednesday, the open
+// event filled with its color and the line of the current time on today's column.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Schedule from '@ui/Schedule.astro'
+
+const week = [
+  {
+    label: 'Mon 9',
+    events: [
+      { title: 'Weekly planning', start: '9:00', end: '10:30' },
+      { title: 'Hiring sync', start: '13:00', end: '14:00', color: 'purple' },
+    ],
+  },
+  {
+    label: 'Tue 10',
+    events: [
+      { title: 'Customer call', start: '10:00', end: '11:00', color: 'green' },
+      { title: 'Roadmap workshop', start: '12:30', end: '15:00', color: 'orange' },
+    ],
+  },
+  {
+    label: 'Wed 11',
+    today: true,
+    events: [
+      { title: 'Standup', start: '9:00', end: '9:45' },
+      { title: 'Review', start: '10:00', end: '11:30', color: 'purple', active: true },
+      { title: 'Interview', start: '10:30', end: '12:00', color: 'green' },
+      { title: 'Lunch with Ada', start: '12:45', end: '13:45', color: 'orange' },
+    ],
+  },
+  {
+    label: 'Thu 12',
+    events: [
+      { title: 'Release check', start: '9:30', end: '10:30', color: 'red' },
+      { title: 'Pair programming', start: '11:00', end: '13:00' },
+    ],
+  },
+  {
+    label: 'Fri 13',
+    events: [
+      { title: 'Retrospective', start: '10:00', end: '11:00' },
+      { title: 'Demo', start: '14:00', end: '15:00', color: 'green' },
+    ],
+  },
+]
+---
+
+<ScreenshotLayout title="Schedule" columns={3} showLogo={false}>
+  <Card>
+    <CardBody>
+      <CardTitle>This week</CardTitle>
+      <CardSubtitle>12 events and 2 plans that last whole days.</CardSubtitle>
+      <Schedule
+        from={9}
+        to={15}
+        days={week}
+        now="11:15"
+        allDay={[
+          { title: 'On call', day: 1, span: 2, continued: true, color: 'red' },
+          { title: 'Offsite in Lisbon', day: 4, span: 2, continues: true, color: 'azure' },
+        ]}
+      />
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

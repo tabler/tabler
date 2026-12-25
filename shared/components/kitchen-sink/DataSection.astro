@@ -21,6 +21,7 @@ import Payment from '@ui/Payment.astro'
 import Progress from '@ui/Progress.astro'
 import ProgressBg from '@ui/ProgressBg.astro'
 import ProgressDescription from '@ui/ProgressDescription.astro'
+import Schedule from '@ui/Schedule.astro'
 import Signal from '@ui/Signal.astro'
 import Sparkline from '@ui/Sparkline.astro'
 import TimeAgo from '@ui/TimeAgo.astro'
@@ -151,6 +152,38 @@ const payments = ['visa', 'mastercard', 'paypal', 'applepay'] as const
       </ListGroupItem>)}
       <ListGroupItem disabled title="Archived conversation" description="You can no longer reply." />
     </ListGroup>
+  </Cell>
+  <Cell title="Schedule" class="col-12">
+    <div class="overflow-x-auto">
+      <Schedule
+        from={9}
+        to={14}
+        now="11:15"
+        dayMinWidth="8rem"
+        allDay={[
+          { title: 'On call', day: 1, span: 2, continued: true, color: 'red' },
+          { title: 'Quarterly goals due', day: 3 },
+        ]}
+        days={[
+          {
+            label: 'Mon 9',
+            events: [
+              { title: 'Weekly planning', start: '9:00', end: '10:30' },
+              { title: 'Reminder', start: '12:00', end: '12:15', color: 'orange' },
+            ],
+          },
+          {
+            label: 'Tue 10',
+            today: true,
+            events: [
+              { title: 'Design review', start: '10:00', end: '11:30', color: 'purple', active: true },
+              { title: 'Interview: senior platform engineer, second round', start: '10:30', end: '12:00', color: 'green' },
+            ],
+          },
+          { label: 'Wed 11', events: [{ title: 'Customer call', start: '11:00', end: '12:00', href: '#' }] },
+        ]}
+      />
+    </div>
   </Cell>
   <Cell title="Fullcalendar" class="col-12">
     <Fullcalendar id="ks-calendar" sampleEvents />
