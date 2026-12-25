@@ -92,6 +92,7 @@ const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span
 const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
 const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
+const SELECTOR_FOCUS_TRAP = '.modal, .offcanvas'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
@@ -164,6 +165,7 @@ class Combobox extends BaseComponent {
   _select: HTMLSelectElement | null
   _offFormReset: (() => void) | null
   _clearsDefault: boolean
+  _initialItems: HTMLElement[]
   _highlighted: HTMLElement | null
   _uid: string
   _toggle: HTMLElement
@@ -184,6 +186,7 @@ class Combobox extends BaseComponent {
     this._select = this._element instanceof HTMLSelectElement ? this._element : null
     this._offFormReset = null
     this._clearsDefault = false
+    this._initialItems = []
     this._highlighted = null
     this._uid = nextUid()
     this._optionByItem = new Map()
@@ -220,6 +223,7 @@ class Combobox extends BaseComponent {
 
     this._setAriaAttributes()
     this._syncInitialSelection()
+    this._initialItems = this._getSelectedItems()
     this._addEventListeners()
   }
 
@@ -698,6 +702,15 @@ class Combobox extends BaseComponent {
     EventHandler.on(this._menu, EVENT_KEYDOWN, (event: KeyboardEvent) => this._handleMenuKeydown(event))
     EventHandler.on(this._menu, EVENT_FOCUSIN, SELECTOR_ITEM, () => this._highlight(null))
 
+    // A menu moved out of a modal would lose the focus to the focus trap of the modal
+    EventHandler.on(this._menu, EVENT_FOCUSIN, (event: FocusEvent) => {
+      const trap = this._toggle.closest(SELECTOR_FOCUS_TRAP)
+
+      if (trap && !trap.contains(this._menu)) {
+        event.stopPropagation()
+      }
+    })
+
     this._searchInput?.addEventListener('input', this._onSearchInput)
 
     if (this._config.multiple && typeof ResizeObserver !== 'undefined') {
@@ -717,7 +730,23 @@ class Combobox extends BaseComponent {
       )
 
       EventHandler.on(this._toggle, EVENT_CLICK, () => this.toggle())
+    } else {
+      this._offFormReset = onFormReset(
+        (form) => form === (this._hiddenInput?.form ?? this._toggle.closest('form')),
+        () => this._restoreInitialSelection(),
+      )
     }
+  }
+
+  // The items written in the markup are not form fields, so a form reset leaves them as they are
+  _restoreInitialSelection(): void {
+    for (const item of SelectorEngine.find(SELECTOR_ITEM, this._menu)) {
+      const selected = this._initialItems.includes(item)
+      item.classList.toggle(CLASS_NAME_SELECTED, selected)
+      item.setAttribute('aria-selected', String(selected))
+    }
+
+    this._syncInitialSelection()
   }
 
   _onOutsideClick = (event: MouseEvent): void => {

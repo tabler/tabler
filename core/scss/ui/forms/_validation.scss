@@ -86,8 +86,19 @@
     @extend %validation-icon-size-textarea;
   }
 
-  .otp.is-#{$state} .otp-slot {
+  .otp.is-#{$state} .otp-slot,
+  .was-validated .otp:has(> input:#{$state}) .otp-slot,
+  #{$user} .otp:has(> input:is(:user-#{$state})) .otp-slot {
     --otp-slot-border-color: #{map.get($data, 'border-color')};
+  }
+
+  // The state sits on the field inside `.otp`, next to which there is no feedback text
+  .was-validated .otp:has(> input:#{$state}),
+  #{$user} .otp:has(> input:is(:user-#{$state})) {
+    ~ .#{$state}-feedback,
+    ~ .#{$state}-tooltip {
+      display: block;
+    }
   }
 }
 
@@ -107,7 +118,8 @@
         .form-select.is-#{$state}#{$single},
         .was-validated .form-select:#{$state}#{$single},
         #{$user} .form-select:is(:user-#{$state})#{$single},
-        .was-validated .combobox-native:#{$state} + .combobox-toggle {
+        .was-validated .combobox-native:#{$state} + .combobox-toggle,
+        #{$user} .combobox-native:is(:user-#{$state}) + .combobox-toggle {
           --form-select-bg-icon: #{escape-svg($icon-dark)};
         }
       }

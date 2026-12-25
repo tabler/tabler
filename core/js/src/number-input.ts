@@ -124,9 +124,11 @@ class NumberInput extends BaseComponent {
   _precision = 0
   // `step="any"` allows every number, so nothing is rounded
   _rounds = true
-  // Characters the field accepts: digits, plus a minus sign and a decimal
-  // separator only when the bounds and the step call for them.
-  _disallowed = /[^0-9]/g
+  // Characters the field accepts: digits and separators, plus a minus sign
+  // only when the bounds call for it.
+  _disallowed = /[^0-9.,]/g
+  // Set once the user puts a separator into a whole-number field, see `_readTyped()`
+  _hasTypedSeparator = false
   _holdTimer: ReturnType<typeof setTimeout> | null = null
   _repeatTimer: ReturnType<typeof setInterval> | null = null
   // Set once a held button has stepped on its own, so the `click` that ends
@@ -135,6 +137,7 @@ class NumberInput extends BaseComponent {
   // The last value the field held, restored after an edit that is not a number
   _lastValue = ''
   _offFormReset: (() => void) | null = null
+  _lockObserver: MutationObserver | null = null
 
   _onClick = (event: Event): void => this._handleClick(event)
   _onPointerDown = (event: Event): void => this._handlePointerDown(event)
@@ -184,7 +187,7 @@ class NumberInput extends BaseComponent {
 
   // Public
   getValue(): number | null {
-    return this._parse(this._input?.value ?? '')
+    return this._readTyped()
   }
 
   setValue(value: number | string): void {
@@ -207,6 +210,7 @@ class NumberInput extends BaseComponent {
   dispose(): void {
     this._stopRepeat()
     this._offFormReset?.()
+    this._lockObserver?.disconnect()
 
     if (this._input) {
       this._input.removeEventListener('keydown', this._onKeyDown)
@@ -284,8 +288,9 @@ class NumberInput extends BaseComponent {
     // counted from `min`, so its decimals stay as well.
     this._precision = Math.max(decimalsOf(this._step), decimalsOf(this._min))
 
-    const allowed = `0-9${this._min < 0 ? '-' : ''}${this._allowsDecimals() ? '.,' : ''}`
-    this._disallowed = new RegExp(`[^${allowed}]`, 'g')
+    // A separator is accepted in a whole-number field too: dropping it would
+    // turn 12.50 into 1250. The value is rounded once the field is left.
+    this._disallowed = this._min < 0 ? /[^0-9.,-]/g : /[^0-9.,]/g
   }
 
   _allowsDecimals(): boolean {
@@ -317,6 +322,20 @@ class NumberInput extends BaseComponent {
     }
 
     this._lastValue = input.value
+    this._hasTypedSeparator = false
+  }
+
+  // The number in the field. In a whole-number field a separator the user typed
+  // may group thousands: 1,234 is 1234, while 12.50 is 12.5.
+  _readTyped(): number | null {
+    const value = this._input?.value ?? ''
+    if (!this._hasTypedSeparator) {
+      return this._parse(value)
+    }
+
+    const ungrouped = value.trim().replace(/^-?[1-9]\d{0,2}(?:[.,]\d{3})+(?!\d)/, (match) => match.replace(/[.,]/g, ''))
+    // A pasted text can leave more separators behind, as in `12.50 each.`
+    return this._parse(ungrouped.replace(/^(-?\d*[.,]?\d*)[.,\d]*$/, '$1'))
   }
 
   _addEventListeners(): void {
@@ -335,6 +354,9 @@ class NumberInput extends BaseComponent {
         this._update()
       },
     )
+
+    this._lockObserver = new MutationObserver(() => this._update())
+    this._lockObserver.observe(input, { attributeFilter: ['disabled', 'readonly'] })
 
     for (const button of this._buttons) {
       button.addEventListener('click', this._onClick)
@@ -439,6 +461,11 @@ class NumberInput extends BaseComponent {
   }
 
   _handleKeyDown(event: KeyboardEvent): void {
+    // With a modifier the key selects text or moves the caret
+    if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+      return
+    }
+
     const steps: Record<string, () => void> = {
       [KEY_UP]: () => this.increment(),
       [KEY_DOWN]: () => this.decrement(),
@@ -460,7 +487,7 @@ class NumberInput extends BaseComponent {
   }
 
   // Letters never get into the field: a typed one is dropped, a pasted text
-  // keeps only its digits (and the sign or separator when those are allowed).
+  // keeps only its digits and separators (and the sign when it is allowed).
   _handleBeforeInput(event: InputEvent): void {
     const { data, inputType } = event
     if (!data || !inputType.startsWith('insert') || this._input!.type === 'number') {
@@ -468,6 +495,10 @@ class NumberInput extends BaseComponent {
     }
 
     const clean = data.replace(this._disallowed, '')
+    if (!this._allowsDecimals() && /[.,]/.test(clean)) {
+      this._hasTypedSeparator = true
+    }
+
     if (clean === data) {
       return
     }
@@ -486,18 +517,25 @@ class NumberInput extends BaseComponent {
   }
 
   // A typed value is clamped once the field is left; a value that is not a
-  // number goes back to the previous one. An untouched field is left alone,
-  // so leaving it fires no events.
+  // number goes back to the previous one, and an empty field stays empty. An
+  // untouched field is left alone, so leaving it fires no events.
   _handleInputChange(): void {
     const input = this._input!
     if (input.value === this._lastValue) {
       return
     }
 
-    const parsed = this._parse(input.value)
+    const parsed = this._readTyped()
+
+    // A `type="number"` field reports an empty value for a text it can't read
+    if (input.value.trim() === '' && !input.validity.badInput) {
+      this._commitEmpty()
+      return
+    }
 
     if (parsed === null) {
       input.value = this._lastValue
+      this._hasTypedSeparator = false
       this._update()
       return
     }
@@ -527,6 +565,20 @@ class NumberInput extends BaseComponent {
     return 0
   }
 
+  // The browser fires `input` and `change` for a field the user cleared
+  _commitEmpty(): void {
+    const previousValue = this._parse(this._lastValue)
+
+    this._input!.value = ''
+    this._lastValue = ''
+    this._hasTypedSeparator = false
+    this._update()
+
+    if (previousValue !== null) {
+      EventHandler.trigger(this._element, EVENT_CHANGE, { value: null, previousValue })
+    }
+  }
+
   _commit(value: number): void {
     const input = this._input!
     const previousValue = this._parse(this._lastValue)
@@ -539,6 +591,7 @@ class NumberInput extends BaseComponent {
     const rewritten = input.value !== formatted
     input.value = formatted
     this._lastValue = formatted
+    this._hasTypedSeparator = false
     this._update()
 
     if (!changed && !rewritten) {

@@ -35,4 +35,27 @@ describe('form[data-bs-validate]', () => {
   it('wraps the pseudo-class in :is() so older browsers drop only that rule', () => {
     expect(flat).not.toMatch(/form:is\(\[data-bs-validate[^{]*[^(]:user-(valid|invalid)/)
   })
+
+  const plain = flat.replace(/["']/g, '')
+
+  describe.each(['valid', 'invalid'])('composite fields in the %s state', (state) => {
+    const user = scope[state].replace(/'/g, '')
+
+    it.each([
+      ['.phone-input', '> .phone-input-group > .form-control'],
+      ['.otp', '> input'],
+    ])('shows the feedback after %s', (box, field) => {
+      expect(plain).toContain(`.was-validated ${box}:has(${field}:${state}) ~ .${state}-feedback`)
+      expect(plain).toContain(`${user} ${box}:has(${field}:is(:user-${state})) ~ .${state}-feedback`)
+    })
+
+    it('colors the slots of .otp', () => {
+      expect(plain).toContain(`.was-validated .otp:has(> input:${state}) .otp-slot`)
+      expect(plain).toContain(`${user} .otp:has(> input:is(:user-${state})) .otp-slot`)
+    })
+
+    it('colors the toggle of a combobox', () => {
+      expect(plain).toMatch(new RegExp(`\\.combobox-native:is\\(:user-${state}\\) \\+ \\.combobox-toggle \\{ border-color`))
+    })
+  })
 })
