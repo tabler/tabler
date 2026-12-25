@@ -72,6 +72,10 @@ const SCENARIOS: Record<string, Scenario> = {
     markup: '<div class="rating" data-bs-toggle="rating"><input type="hidden" value="3"></div>',
     element: '.rating',
   },
+  'signature': {
+    markup: '<div class="signature" data-bs-toggle="signature"><button type="button" data-bs-signature-action="clear"></button><canvas></canvas><input type="hidden"></div>',
+    element: '.signature',
+  },
   'datatable': {
     markup:
       '<div data-bs-toggle="datatable" data-bs-per-page="1"><input data-bs-datatable-search><table><thead><tr><th><button class="table-sort" data-sort="name">Name</button></th></tr></thead><tbody><tr><td>b</td></tr><tr><td>a</td></tr></tbody></table><ul class="pagination" data-bs-datatable-pagination></ul></div>',

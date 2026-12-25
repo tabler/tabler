@@ -1,0 +1,58 @@
+---
+// The Signature plugin in a confirmation form, with a signature already on the pad. The capture
+// cannot draw, so the strokes come from shared/data/signature-sample.json and are put on the pad
+// with fromData() when the page is ready: the same way an app restores a saved signature. The
+// strokes carry no color, so the line follows the theme in the dark picture. The fake cursor
+// rests where the pen left the pad.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Signature from '@ui/Signature.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import sample from '@shared/data/signature-sample.json'
+---
+
+<ScreenshotLayout title="Signature" columns={1.6}>
+  <Card>
+    <CardBody class="p-4">
+      <CardTitle>Confirm transfer</CardTitle>
+      <CardSubtitle>Sign below to confirm the transfer of funds.</CardSubtitle>
+      <FormGroup label="Signature" required associate={false} class="mb-4">
+        <Signature id="shot" clear undo name="signature" />
+      </FormGroup>
+      <ButtonList>
+        <Button text="Cancel" />
+        <Button text="Confirm transfer" color="primary" class="ms-auto" />
+      </ButtonList>
+    </CardBody>
+  </Card>
+
+  <script is:inline define:vars={{ sample }}>
+    document.addEventListener('DOMContentLoaded', () => {
+      const element = document.getElementById('signature-shot')
+      const canvas = element?.querySelector('canvas')
+      if (!canvas || !window.tabler?.Signature) return
+
+      // The strokes were made for a pad of sample.width by sample.height; fit them to this one
+      const scale = Math.min(canvas.clientWidth / sample.width, canvas.clientHeight / sample.height)
+      const left = (canvas.clientWidth - sample.width * scale) / 2
+      const top = (canvas.clientHeight - sample.height * scale) / 2
+      const strokes = sample.strokes.map(({ color, points }) => ({ color, points: points.map((point) => ({ ...point, x: left + point.x * scale, y: top + point.y * scale })) }))
+
+      // fromData() draws at once, so the pad is filled before the layout signals that the page is ready
+      window.tabler.Signature.getOrCreateInstance(element).fromData(strokes)
+
+      // The pen left the pad at the end of the underline, the second stroke
+      const end = strokes[1].points.at(-1)
+      const cursor = document.createElement('span')
+      cursor.className = 'cursor'
+      cursor.style.top = `${canvas.offsetTop + canvas.clientTop + end.y}px`
+      cursor.style.left = `${canvas.offsetLeft + canvas.clientLeft + end.x}px`
+      element.append(cursor)
+    })
+  </script>
+</ScreenshotLayout>

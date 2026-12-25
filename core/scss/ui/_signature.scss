@@ -21,18 +21,25 @@ $signature-tokens: defaults(
     @include tokens($signature-tokens);
     padding: var(--signature-padding);
     border: var(--border-width) solid var(--border-color);
-    @include border-radius(var(--border-radius));
+    @include border-radius(var(--signature-border-radius));
   }
 
   .signature-canvas {
     display: block;
     width: 100%;
-    // A fixed height is required: without it the canvas height comes from its own
-    // width/height attributes, which `resizeCanvas()` rewrites on every resize —
-    // each run then measures a different `offsetHeight` and the pad drifts.
+    // A fixed height is required: the plugin sets the `width` and `height` attributes from the
+    // size of the box, so a height that came from those attributes would never settle.
     height: var(--signature-canvas-height);
+    // A finger on the pad draws; it must not scroll or zoom the page
+    touch-action: none;
     cursor: crosshair;
+    user-select: none;
     border: var(--border-width) dashed var(--border-color);
     @include border-radius(calc(var(--signature-border-radius) - var(--signature-padding)));
+
+    .signature.disabled & {
+      cursor: default;
+      background: var(--control-disabled-bg);
+    }
   }
 }
