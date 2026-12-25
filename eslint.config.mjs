@@ -3,13 +3,27 @@ import { includeIgnoreFile } from '@eslint/compat'
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import astro from 'eslint-plugin-astro'
+import svelte from 'eslint-plugin-svelte'
+import vue from 'eslint-plugin-vue'
 import globals from 'globals'
 
 // Same files Prettier formats, linted with type information
-const SCRIPTS = ['packages/core/js/**/*.{js,ts}', 'packages/core/.build/**/*.{ts,mts,mjs}', 'packages/astro/src/**/*.ts', 'packages/react/{src,tests,demo}/**/*.{ts,tsx}', '.build/**/*.{ts,mts}', 'screenshots/.build/**/*.ts', '{preview,docs,screenshots}/**/*.{mjs,mts,ts}', 'shared/**/*.{js,mjs,mts,ts}']
+const SCRIPTS = [
+  'packages/core/js/**/*.{js,ts}',
+  'packages/core/.build/**/*.{ts,mts,mjs}',
+  'packages/astro/src/**/*.ts',
+  'packages/react/{src,tests,demo}/**/*.{ts,tsx}',
+  'packages/{vue,svelte}/{src,tests,demo}/**/*.ts',
+  '.build/**/*.{ts,mts}',
+  'screenshots/.build/**/*.ts',
+  '{preview,docs,screenshots}/**/*.{mjs,mts,ts}',
+  'shared/**/*.{js,mjs,mts,ts}',
+]
 // Config files and SCSS tests that no tsconfig includes, linted without type information
-const TOOLING = ['*.{js,mjs,cjs}', '.changeset/*.cjs', 'packages/core/*.{mjs,mts}', 'packages/astro/*.mts', 'packages/astro/{demo,.build}/*.mjs', 'packages/react/*.ts', 'packages/react/.build/*.mjs', 'packages/core/scss/tests/**/*.mjs']
+const TOOLING = ['*.{js,mjs,cjs}', '.changeset/*.cjs', 'packages/core/*.{mjs,mts}', 'packages/astro/*.mts', 'packages/astro/{demo,.build}/*.mjs', 'packages/{react,vue,svelte}/*.{ts,js}', 'packages/{react,vue,svelte}/.build/*.mjs', 'packages/core/scss/tests/**/*.mjs']
 const ASTRO = ['{preview,docs,screenshots,shared,packages/astro}/**/*.astro']
+const VUE = ['packages/vue/**/*.vue']
+const SVELTE = ['packages/svelte/**/*.svelte']
 // The `<script>` blocks of Astro files, which the Astro processor hands over as virtual files
 const ASTRO_SCRIPTS = ['**/*.astro/*.js', '**/*.astro/*.ts']
 
@@ -30,7 +44,7 @@ export default tseslint.config(
     ignores: ['.claude/**', '.cursor/**'],
   },
   {
-    files: [...SCRIPTS, ...TOOLING, ...ASTRO, ...ASTRO_SCRIPTS],
+    files: [...SCRIPTS, ...TOOLING, ...ASTRO, ...VUE, ...SVELTE, ...ASTRO_SCRIPTS],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   {
@@ -49,7 +63,7 @@ export default tseslint.config(
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
   },
   {
-    files: [...SCRIPTS, ...TOOLING, ...ASTRO, ...ASTRO_SCRIPTS],
+    files: [...SCRIPTS, ...TOOLING, ...ASTRO, ...VUE, ...SVELTE, ...ASTRO_SCRIPTS],
     rules: {
       'prefer-const': ['error', { destructuring: 'all' }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
@@ -114,5 +128,35 @@ export default tseslint.config(
       // Demo components take loosely shaped demo data
       '@typescript-eslint/no-explicit-any': 'off',
     },
+  },
+  // The rules for errors only: Prettier formats these files, `vue-tsc` and `svelte-check` check the types
+  ...vue.configs['flat/essential'].map((config) => ({ ...config, files: VUE })),
+  ...svelte.configs.recommended.map((config) => ({ ...config, files: config.files ?? SVELTE })),
+  ...svelte.configs.prettier.map((config) => ({ ...config, files: config.files ?? SVELTE })),
+  {
+    files: [...VUE, ...SVELTE],
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    languageOptions: { parserOptions: { parser: tseslint.parser } },
+    rules: {
+      ...js.configs.recommended.rules,
+      ...Object.assign({}, ...tseslint.configs.recommended.map((config) => config.rules ?? {})),
+      'no-undef': 'off',
+      // `let { … } = $props()` and `$bindable()` need `let`; the Svelte rule knows them
+      'prefer-const': 'off',
+    },
+  },
+  {
+    // Files with runes: the Svelte parser reads them and needs the one for TypeScript
+    files: ['packages/svelte/**/*.svelte.ts'],
+    languageOptions: { parserOptions: { parser: tseslint.parser } },
+  },
+  {
+    // The components have the names of the classes in core, such as Button
+    files: VUE,
+    rules: { 'vue/multi-word-component-names': 'off', 'prefer-const': ['error', { destructuring: 'all' }] },
+  },
+  {
+    files: SVELTE,
+    rules: { 'svelte/prefer-const': ['error', { destructuring: 'all' }] },
   },
 )
