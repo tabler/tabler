@@ -8,6 +8,7 @@
 import EventHandler from '../dom/event-handler.js'
 import SelectorEngine from '../dom/selector-engine.js'
 import Config from './config'
+import { isInside } from './popup'
 import type { ComponentConfig, ComponentConfigType } from '../types'
 
 const NAME = 'focustrap'
@@ -109,7 +110,7 @@ class FocusTrap extends Config {
       return
     }
 
-    if (!trapElement || event.target === document || event.target === trapElement || trapElement.contains(event.target as Node)) {
+    if (!trapElement || event.target === document || event.target === trapElement || isInside(trapElement, event.target as Node)) {
       return
     }
 

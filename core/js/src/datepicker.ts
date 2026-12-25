@@ -11,6 +11,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { markEscapeHandled } from './bootstrap/util/escape'
+import { linkPopup, onDialogHide } from './bootstrap/util/popup'
 import { getElement, isDisabled } from './bootstrap/util/index'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
@@ -244,6 +245,7 @@ class Datepicker extends BaseComponent {
   _displayElement: HTMLElement | false | null = null
   _themeObserver: MutationObserver | null = null
   _onFocusIn: ((event: Event) => void) | null = null
+  _offDialogHide: (() => void) | null = null
   _onResize = (): void => this._alignToPositionElement()
   // The popup sits on <body>, outside a modal or offcanvas. Their focus trap
   // would pull the focus back and close the popup before a click on a day lands.
@@ -373,6 +375,7 @@ class Datepicker extends BaseComponent {
     this._themeObserver?.disconnect()
     window.removeEventListener('resize', this._onResize)
     document.removeEventListener('keydown', this._onEscape, true)
+    this._offDialogHide?.()
     this._element.removeEventListener('change', this._onInputChange)
     this._offFormReset?.()
 
@@ -684,6 +687,9 @@ class Datepicker extends BaseComponent {
     window.removeEventListener('resize', this._onResize)
     window.addEventListener('resize', this._onResize)
     document.addEventListener('keydown', this._onEscape, true)
+    linkPopup(calendar.context.mainElement, this._element)
+    this._offDialogHide?.()
+    this._offDialogHide = onDialogHide(this._element, () => void this.hide())
 
     if (!wasShown) {
       EventHandler.trigger(this._element, EVENT_SHOWN)
@@ -708,6 +714,7 @@ class Datepicker extends BaseComponent {
     this._isShown = false
     window.removeEventListener('resize', this._onResize)
     document.removeEventListener('keydown', this._onEscape, true)
+    this._offDialogHide?.()
     EventHandler.trigger(this._element, EVENT_HIDDEN)
   }
 

@@ -11,6 +11,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { eventActionOnPlugin, registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, getNextActiveElement, isDisabled, isRTL, isVisible } from './bootstrap/util/index'
+import { linkPopup, onDialogHide } from './bootstrap/util/popup'
 import { DefaultAllowlist, DefaultIconAllowlist, sanitizeHtml } from './bootstrap/util/sanitizer'
 import { onFormReset } from './util/form-reset'
 import type { DelegatedEvent } from './bootstrap/dom/event-handler'
@@ -80,6 +81,7 @@ const CLASS_NAME_HAS_INDICATOR = 'combobox-has-indicator'
 const CLASS_NAME_TAGS_WRAP = 'combobox-tags-wrap'
 const CLASS_NAME_TAG_MORE = 'combobox-tag-more'
 const CLASS_NAME_HIDDEN = 'd-none'
+const CLASS_NAME_NATIVE = 'combobox-native'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
 const DISALLOWED_ATTRIBUTES = ['allowList', 'sanitize', 'sanitizeFn'] as const
@@ -111,6 +113,26 @@ const nextUid = (): string => {
   } while (document.getElementById(`${uid}-list`))
 
   return uid
+}
+
+const activeMenus = new WeakSet<Element>()
+
+// The menu of a toggle from saved HTML, which `container` may have moved away
+const findSavedMenu = (toggle: Element): HTMLElement | null => {
+  const id = toggle.getAttribute('aria-controls')
+  const menu = id ? document.getElementById(id)?.closest<HTMLElement>('.combobox-menu') : null
+
+  return menu && !activeMenus.has(menu) ? menu : null
+}
+
+// HTML saved while the plugin was running, such as a page from the history cache,
+// still holds the controls it built. They have no instance, so new ones replace them.
+const removeSavedControls = (toggle: Element): void => {
+  const next = toggle.nextElementSibling
+  const menu = next?.matches('.combobox-menu') ? next : findSavedMenu(toggle)
+
+  menu?.remove()
+  toggle.remove()
 }
 
 const Default: ComponentConfig = {
@@ -164,6 +186,7 @@ class Combobox extends BaseComponent {
   declare _config: ComponentConfig
   _select: HTMLSelectElement | null
   _offFormReset: (() => void) | null
+  _offDialogHide: (() => void) | null
   _clearsDefault: boolean
   _initialItems: HTMLElement[]
   _highlighted: HTMLElement | null
@@ -185,6 +208,7 @@ class Combobox extends BaseComponent {
 
     this._select = this._element instanceof HTMLSelectElement ? this._element : null
     this._offFormReset = null
+    this._offDialogHide = null
     this._clearsDefault = false
     this._initialItems = []
     this._highlighted = null
@@ -196,6 +220,11 @@ class Combobox extends BaseComponent {
     this._resizeObserver = null
 
     if (this._select) {
+      if (this._select.nextElementSibling?.matches('.combobox-toggle')) {
+        removeSavedControls(this._select.nextElementSibling)
+        this._select.classList.remove(CLASS_NAME_NATIVE)
+      }
+
       this._toggle = this._createToggle(this._select)
       this._valueDisplay = SelectorEngine.findOne(SELECTOR_VALUE, this._toggle) as HTMLElement
       this._menu = document.createElement('div')
@@ -208,7 +237,7 @@ class Combobox extends BaseComponent {
       this._toggle.after(this._menu)
     } else {
       this._toggle = this._element
-      this._menu = SelectorEngine.next(this._toggle, SELECTOR_MENU)[0] || SelectorEngine.findOne(SELECTOR_MENU, this._toggle.parentNode as Element)
+      this._menu = SelectorEngine.next(this._toggle, SELECTOR_MENU)[0] || findSavedMenu(this._toggle) || SelectorEngine.findOne(SELECTOR_MENU, this._toggle.parentNode as Element)
       this._valueDisplay = SelectorEngine.findOne(SELECTOR_VALUE, this._toggle) as HTMLElement
       this._searchInput = SelectorEngine.findOne(SELECTOR_SEARCH_INPUT, this._menu) as HTMLInputElement | null
       this._noResults = SelectorEngine.findOne(SELECTOR_NO_RESULTS, this._menu)
@@ -217,6 +246,8 @@ class Combobox extends BaseComponent {
     }
 
     this._menu.classList.add('combobox-menu')
+    activeMenus.add(this._menu)
+    linkPopup(this._menu, this._toggle)
 
     const container = this._config.container ? getElement(this._config.container) : null
     container?.append(this._menu)
@@ -338,11 +369,12 @@ class Combobox extends BaseComponent {
     EventHandler.off(this._toggle, EVENT_KEY)
     this._searchInput?.removeEventListener('input', this._onSearchInput)
     this._resizeObserver?.disconnect()
+    activeMenus.delete(this._menu)
 
     if (this._select) {
       this._select.removeEventListener('change', this._onNativeChange)
       this._select.removeEventListener('focus', this._onNativeFocus)
-      this._select.classList.remove('combobox-native')
+      this._select.classList.remove(CLASS_NAME_NATIVE)
       this._select.removeAttribute('aria-hidden')
       this._select.removeAttribute('tabindex')
       this._toggle.remove()
@@ -444,7 +476,7 @@ class Combobox extends BaseComponent {
       toggle.setAttribute('aria-label', select.getAttribute('aria-label')!)
     }
 
-    select.classList.add('combobox-native')
+    select.classList.add(CLASS_NAME_NATIVE)
     select.tabIndex = -1
     select.setAttribute('aria-hidden', 'true')
 
@@ -646,6 +678,12 @@ class Combobox extends BaseComponent {
       return
     }
 
+    const saved = this._toggle.previousElementSibling
+    if (saved instanceof HTMLInputElement && saved.type === 'hidden' && saved.name === name) {
+      this._hiddenInput = saved
+      return
+    }
+
     this._hiddenInput = document.createElement('input')
     this._hiddenInput.type = 'hidden'
     this._hiddenInput.name = name
@@ -766,11 +804,14 @@ class Combobox extends BaseComponent {
   _addOutsideListeners(): void {
     EventHandler.on(document, EVENT_CLICK_OUTSIDE, this._onOutsideClick)
     EventHandler.on(document, EVENT_KEYUP_OUTSIDE, this._onOutsideKeyup)
+    this._offDialogHide = onDialogHide(this._toggle, () => this.hide())
   }
 
   _removeOutsideListeners(): void {
     EventHandler.off(document, EVENT_CLICK_OUTSIDE, this._onOutsideClick)
     EventHandler.off(document, EVENT_KEYUP_OUTSIDE, this._onOutsideKeyup)
+    this._offDialogHide?.()
+    this._offDialogHide = null
   }
 
   _selectItem(item: HTMLElement): void {
@@ -1176,4 +1217,5 @@ eventActionOnPlugin(Combobox, EVENT_CLICK_DATA_API, `${SELECTOR_DATA_TOGGLE}:not
 registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end combobox-init
 
+export { removeSavedControls }
 export default Combobox

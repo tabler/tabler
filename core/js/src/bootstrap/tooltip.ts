@@ -11,6 +11,7 @@ import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import { markEscapeHandled } from './util/escape'
 import { defineJQueryPlugin, execute, findShadowRoot, getElement, getUID, isRTL, noop, resolved } from './util/index'
+import { linkPopup } from './util/popup'
 import { DefaultAllowlist } from './util/sanitizer'
 import TemplateFactory from './util/template-factory'
 import type { AllowList, ComponentConfig as BaseComponentConfig, JQueryCollectionLike, SanitizeFn } from './types'
@@ -156,6 +157,7 @@ class Tooltip extends BaseComponent {
   _isHoverable: boolean
   _escapeHandler: (event: KeyboardEvent) => void
   _tipHandler: (event: Event) => void
+  _titleObserver: MutationObserver | null
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     if (typeof Popper === 'undefined') {
@@ -171,6 +173,7 @@ class Tooltip extends BaseComponent {
     this._popper = null
     this._templateFactory = null
     this._newContent = null
+    this._titleObserver = null
 
     this.tip = null
     this._hideModalHandler = () => {
@@ -208,6 +211,8 @@ class Tooltip extends BaseComponent {
 
     if (!this._config.selector) {
       this._fixTitle()
+      this._titleObserver = new MutationObserver(() => this._updateTitle())
+      this._titleObserver.observe(this._element, { attributeFilter: ['title'] })
     }
   }
 
@@ -246,6 +251,7 @@ class Tooltip extends BaseComponent {
   dispose(): void {
     clearTimeout(this._timeout)
     this._settleTimeout?.()
+    this._titleObserver?.disconnect()
 
     EventHandler.off(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
     EventHandler.off(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
@@ -286,6 +292,8 @@ class Tooltip extends BaseComponent {
     const tip = this._getTipElement()!
 
     this._element.setAttribute('aria-describedby', tip.getAttribute('id')!)
+
+    linkPopup(tip, this._element)
 
     const { container } = this._config
 
@@ -563,12 +571,36 @@ class Tooltip extends BaseComponent {
       return
     }
 
-    if (!this._element.getAttribute('aria-label') && !this._element.textContent.trim()) {
+    // The name taken from the previous title follows the new one
+    const label = this._element.getAttribute('aria-label')
+    if ((!label || label === this._element.getAttribute('data-bs-original-title')) && !this._element.textContent.trim()) {
       this._element.setAttribute('aria-label', title)
     }
 
     this._element.setAttribute('data-bs-original-title', title)
     this._element.removeAttribute('title')
+  }
+
+  // A title set after the start, for example by a framework, replaces the first one
+  _updateTitle(): void {
+    if (!this._element?.getAttribute('title')) {
+      return
+    }
+
+    this._fixTitle()
+
+    if (!this.tip || this._newContent) {
+      return
+    }
+
+    const title = this._getTitle()
+    for (const [selector, content] of Object.entries(this._getContentForTemplate())) {
+      if (content === title) {
+        this._templateFactory!._setContent(this.tip, content, selector)
+      }
+    }
+
+    this.update()
   }
 
   _enter(): Promise<void> {
