@@ -1,0 +1,17 @@
+---
+// Typed for the video recorder (`pnpm run record typed-animation`): only the
+// headline of the marketing hero, plain text on the canvas with no card, zoomed
+// in so the typing fills the frame. The live plugin types a text, deletes it
+// back to the shared part and types the next one. steps/typed-animation.json
+// only waits, long enough for one full loop through the three texts, so the
+// GIF ends where it starts. Without ?motion the layout freezes the caret blink.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Typed from '@ui/Typed.astro'
+---
+
+<ScreenshotLayout title="Typed animation" zoom={2} showLogo={false}>
+  <h1 class="my-0 mx-auto" style="width: fit-content">
+    Better email communication,<br />
+    <span class="text-primary"><Typed strings={['more efficient', 'more effective', 'more engaging']} loop /></span>
+  </h1>
+</ScreenshotLayout>

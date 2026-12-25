@@ -1,0 +1,30 @@
+---
+// Typed in its natural place: the changing end of a headline. The plugin
+// animates the text, which a still picture cannot show, so the headline is
+// drawn in the middle of the second text: the markup the plugin writes
+// (`.typed` with `.typed-caret`) is set by hand with half of the word typed,
+// and the element carries no data-bs-toggle. The layout turns animations off,
+// which leaves the caret visible.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+---
+
+<ScreenshotLayout title="Typed" columns={2}>
+  <Card>
+    <CardBody class="p-5">
+      <div class="subheader mb-2">Tabler Emails</div>
+      <div class="h1">
+        Better email communication,<br />
+        <span class="text-primary"><span class="typed typed-caret" aria-hidden="true">more effic</span></span>
+      </div>
+      <p class="text-secondary">Responsive email templates that look right in every inbox. No coding skills needed.</p>
+      <ButtonList>
+        <Button text="Get started" color="primary" />
+        <Button text="Browse gallery" />
+      </ButtonList>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

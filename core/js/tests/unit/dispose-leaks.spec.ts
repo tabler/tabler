@@ -85,6 +85,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'strength': { markup: '<div><input type="password"><div class="strength" data-bs-strength><span class="strength-segment"></span></div></div>', element: '.strength' },
   'player': { markup: '<div class="player" data-bs-toggle="player"><video controls></video></div>', element: '.player' },
   'time-ago': { markup: '<time datetime="2026-12-01T10:00:00Z" data-bs-toggle="time-ago">1 Dec</time>', element: 'time' },
+  'typed': { markup: '<span data-bs-toggle="typed" data-bs-strings=\'["one","two"]\'>one</span>', element: 'span' },
   'switch-icon': { markup: '<button type="button" class="switch-icon" data-bs-toggle="switch-icon"></button>', element: 'button' },
   'alert': { markup: '<div class="alert"></div>', element: '.alert' },
   'button': { markup: '<button data-bs-toggle="button">Toggle</button>', element: 'button', exercise: call('toggle') },
