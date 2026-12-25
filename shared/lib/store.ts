@@ -5,7 +5,7 @@ import productsData from '../data/products.json'
 import ordersData from '../data/store-orders.json'
 import { formatShortDate } from './date-format'
 import { personById, type Person } from './people'
-import type { PaymentProvider } from './tokens'
+import type { PaymentProvider } from '@tabler/astro/lib/tokens'
 
 export type ProductStatus = 'active' | 'draft' | 'archived'
 

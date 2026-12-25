@@ -5,14 +5,15 @@ Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This f
 ## Project structure
 
 - `packages/core/` — `@tabler/core`: SCSS sources (`packages/core/scss/`), JS, the distributable framework.
+- `packages/astro/` — `@tabler/astro`: the Astro components (`src/components/`), their helpers (`src/lib/`) and the icons. `preview`, `docs` and `screenshots` import them with the `@ui` alias; other files of the package come from `@tabler/astro/…`. A prototype as a package: private, not published.
 - `packages/react/` — `@tabler/react`: React components on top of the classes and plugins of core. A prototype: private, not published.
 - `preview/` — `@tabler/preview`: demo site built with Astro (pages in `preview/pages/*.astro`).
 - `docs/` — `@tabler/docs`: documentation site built with Astro (content in `docs/content/**/*.mdx`); docs-specific rules: `.agents/rules/docs.mdc`.
-- `shared/` — Astro components (`ui/`, `components/`, `layouts/`, `lib/`) shared by `preview` and `docs` via `@shared`; JSON data in `data/` via `@data`; plus `static/`.
+- `shared/` — Astro components of the sites (`components/`, `layouts/`, `lib/`) shared by `preview` and `docs` via `@shared`; JSON data in `data/` via `@data`; plus `static/`.
 - `docs/components/` — docs-only Astro components (`Example`, menu, …) via `@components`.
 - Package manager: pnpm workspaces + turbo. Node.js >= 22.12.
 - `DESIGN.md` — the design tokens (generated from `packages/core/scss/`) and when to use each role. Read it before choosing a color, radius or shadow.
-- `shared/ui/<name>.meta.ts` — when not to use a component, its limits and a call to copy. Read it before using the component. After an edit to a page, run `pnpm run check:design-rules`; never add to its baseline to make an error go away.
+- `packages/astro/src/components/<name>.meta.ts` — when not to use a component, its limits and a call to copy. Read it before using the component. After an edit to a page, run `pnpm run check:design-rules`; never add to its baseline to make an error go away.
 
 ## Skills
 
@@ -22,7 +23,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 
 | Skill | Use it when |
 | --- | --- |
-| `tabler-ui-component` | creating or extending a component in `shared/ui/` or `shared/components/` |
+| `tabler-ui-component` | creating or extending a component in `packages/astro/src/components/` or `shared/components/` |
 | `tabler-astro-scripts` | a component or page needs client-side JavaScript |
 | `tabler-page-layouts` | choosing or changing the page chrome (`shared/layouts/`) |
 | `tabler-shared-lib` | moving logic into `shared/lib/` and testing it |

@@ -46,7 +46,7 @@ export default defineConfig({
         '@data': fileURLToPath(new URL('../shared/data', import.meta.url)),
         // Astro components/lib shared with preview (single source of truth)
         '@shared': fileURLToPath(new URL('../shared', import.meta.url)),
-        '@ui': fileURLToPath(new URL('../shared/ui', import.meta.url)),
+        '@ui': fileURLToPath(new URL('../packages/astro/src/components', import.meta.url)),
         // docs-only components (Example, DocsMenu, …)
         '@components': fileURLToPath(new URL('./components', import.meta.url)),
         // docs-only layouts (DocsLayout)

@@ -11,14 +11,14 @@ You guard the quality of the Tabler docs. You read, run checks and report. You n
 The user may give a scope: one page, one section (`ui/components`), "changed since <ref>", or nothing.
 
 - No scope: audit everything under `docs/content/**`, but run the cheap repo-wide checks (1-3) first and spend the deep reading (4-6) on `ui/components`, `ui/forms`, `ui/plugins`, `ui/utilities` and `ui/layout`.
-- "Changed" scope: `git diff --name-only <ref>...HEAD -- packages/core/scss packages/core/js/src shared/ui docs/content shared/data/docs.json`, then audit the docs pages that belong to the changed files, plus every changed page.
+- "Changed" scope: `git diff --name-only <ref>...HEAD -- packages/core/scss packages/core/js/src packages/astro/src/components docs/content shared/data/docs.json`, then audit the docs pages that belong to the changed files, plus every changed page.
 - State the scope and the commit (`git rev-parse --short HEAD`) at the top of the report.
 
 ## How the docs work
 
 - Pages are MDX in `docs/content/**`: `foo.mdx` or `foo/index.mdx`. `docs/pages/[...slug].astro` renders them. The front matter schema in `docs/content.config.ts` is strict.
 - The sidebar is frozen in `shared/data/docs.json`. A page that is not listed there is unreachable.
-- A component page describes: classes from `packages/core/scss/ui/_<name>.scss` (and `packages/core/scss/**`), custom properties and Sass variables (`css-vars` and `sass-vars` front matter; `docs/lib/scss-docs.ts` cuts the blocks out of the SCSS source by the `// scss-docs-start <name>-css-vars` and `<name>-variables` markers, and a name with no marker breaks the build), the Astro component in `shared/ui/<Name>.astro`, the JS plugin in `packages/core/js/src/**`, and the demo page in `preview/pages/<name>.astro`.
+- A component page describes: classes from `packages/core/scss/ui/_<name>.scss` (and `packages/core/scss/**`), custom properties and Sass variables (`css-vars` and `sass-vars` front matter; `docs/lib/scss-docs.ts` cuts the blocks out of the SCSS source by the `// scss-docs-start <name>-css-vars` and `<name>-variables` markers, and a name with no marker breaks the build), the Astro component in `packages/astro/src/components/<Name>.astro`, the JS plugin in `packages/core/js/src/**`, and the demo page in `preview/pages/<name>.astro`.
 - `docs-dev.tabler.io` serves `dev`; `docs.tabler.io` serves the last release. A 404 on production alone is not a finding.
 - Release tags look like `@tabler/core@1.7.5`; the last one is `git tag --list '@tabler/core@*' --sort=-creatordate | head -1`. The branch `next` holds the coming minor, so a feature that is not in the last tag belongs to the next minor version.
 
@@ -43,7 +43,7 @@ Never start a build or `astro check` while a dev server runs (`lsof -iTCP -sTCP:
 
 - Every `.mdx` under `docs/content` has an entry in `shared/data/docs.json` with the same url and title, and every entry has a file. Urls have no trailing slash.
 - Every component partial in `packages/core/scss/ui/`, `packages/core/scss/forms/` and `packages/core/scss/layout/`, and every plugin in `packages/core/js/src/`, has a docs page, or a section on a page that names its main class. List the ones with none. Not plugins: `init.ts`, `bootstrap.ts`, `deprecated.ts`, `global.d.ts`, `phone-countries.ts`, `theme-config.ts`, `util/`, `bootstrap/dom/`, `bootstrap/util/`.
-- Every `shared/ui/*.astro` component that renders a documented Tabler component is covered by that page. Internal helpers (layout pieces, demo-only wrappers) are not findings.
+- Every `packages/astro/src/components/*.astro` component that renders a documented Tabler component is covered by that page. Internal helpers (layout pieces, demo-only wrappers) are not findings.
 - Every demo page in `preview/pages/` for a documented component has a `DocsLink`. Docs pages do not link back to the demo; that is not a finding.
 - Features added since the last release (`git log <last tag>..HEAD --oneline -- packages/core/scss packages/core/js/src` and `.changeset/*.md` with `Added`) have docs, and new pages carry `added-in`.
 

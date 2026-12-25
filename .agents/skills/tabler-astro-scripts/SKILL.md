@@ -30,11 +30,11 @@ Scripts render at the **end of `<body>`**, not where the component sits, so they
 <CaptureScript>  →  addPageScript()  →  page-scripts registry  →  <PageScripts />
 ```
 
-- `shared/components/CaptureScript.astro` captures its slot and registers it.
+- `packages/astro/src/scripts/CaptureScript.astro` captures its slot and registers it.
 - `shared/layouts/BaseLayout.astro` and `docs/layouts/DocsLayout.astro` drain the registry through `<PageScripts />`.
 - Registration is **synchronous** in `CaptureScript`'s frontmatter on purpose: Astro renders siblings concurrently, so a script registered after an `await` can miss the drain. Do not make `CaptureScript` async.
 - The registry does not dedupe. Two instances of a component emit two scripts — write them so that is harmless (see section 6).
-- Both registries are keyed by `Astro.request` (a `WeakMap`, see `shared/lib/page-scripts.ts`). Astro renders pages concurrently in the build, the dev server and the `html-diff` / `check-html` crawlers, so a module-level array would hand one page's scripts to another. Keep it that way when touching the registry, and pass `Astro.request` from both the capture and the drain side.
+- Both registries are keyed by `Astro.request` (a `WeakMap`, see `packages/astro/src/lib/page-scripts.ts`). Astro renders pages concurrently in the build, the dev server and the `html-diff` / `check-html` crawlers, so a module-level array would hand one page's scripts to another. Keep it that way when touching the registry, and pass `Astro.request` from both the capture and the drain side.
 
 Modals take the same route: `<CaptureModal>` → `addPageModal()` → `shared/lib/page-modals.ts` → `<PageModals />` at the end of `<body>`, before the settings panel. Same rules: synchronous registration, keyed by `Astro.request`, no dedupe — a component that wraps a modal in `CaptureModal` and is rendered twice emits two modals with the same `id`, so such a component takes an `id` prop like a script does.
 
@@ -42,7 +42,7 @@ Modals take the same route: `<CaptureModal>` → `addPageModal()` → `shared/li
 
 ```astro
 ---
-import CaptureScript from '../components/CaptureScript.astro'
+import CaptureScript from '@tabler/astro/CaptureScript.astro'
 
 interface Props {
   id: string

@@ -118,7 +118,7 @@ export default defineConfig({
         '@data': fileURLToPath(new URL('../shared/data', import.meta.url)),
         // Components/lib shared with docs.
         '@shared': fileURLToPath(new URL('../shared', import.meta.url)),
-        '@ui': fileURLToPath(new URL('../shared/ui', import.meta.url)),
+        '@ui': fileURLToPath(new URL('../packages/astro/src/components', import.meta.url)),
         '@components': fileURLToPath(new URL('../shared/components', import.meta.url)),
       },
     },

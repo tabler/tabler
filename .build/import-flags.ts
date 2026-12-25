@@ -7,7 +7,7 @@
 // flies the Norwegian flag) get a copy of the artwork under their own code.
 //
 // Run: pnpm run import:flags
-// Then: pnpm run generate:tokens — refreshes FlagCountry in shared/lib/tokens.ts
+// Then: pnpm run generate:tokens — refreshes FlagCountry in packages/astro/src/lib/tokens.ts
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -141,7 +141,7 @@ try {
   console.log(`Imported ${flags.length} flags from ${relative(repoRoot, sourceDir)} (${added.length} added, ${removed.length} removed, ${aliases.length} deprecated aliases kept)`)
   if (added.length) console.log(`  added: ${added.join(', ')}`)
   if (removed.length) console.log(`  removed: ${removed.join(', ')}`)
-  console.log('Now run `pnpm run generate:tokens` to refresh shared/lib/tokens.ts')
+  console.log('Now run `pnpm run generate:tokens` to refresh packages/astro/src/lib/tokens.ts')
 } finally {
   if (cloneDir) rmSync(cloneDir, { recursive: true, force: true })
 }

@@ -1,0 +1,58 @@
+---
+import '@tabler/core/dist/css/tabler.css'
+import Avatar from '@tabler/astro/Avatar.astro'
+import Badge from '@tabler/astro/Badge.astro'
+import Button from '@tabler/astro/Button.astro'
+import Card from '@tabler/astro/Card.astro'
+import CardBody from '@tabler/astro/CardBody.astro'
+import CardTitle from '@tabler/astro/CardTitle.astro'
+import CaptureScript from '@tabler/astro/CaptureScript.astro'
+import Icon from '@tabler/astro/Icon.astro'
+import PageScripts from '@tabler/astro/PageScripts.astro'
+import Input from '@tabler/astro/form/Input.astro'
+import type { Person } from '@tabler/astro/lib/person'
+
+const people: Person[] = [
+  { full_name: 'Paweł Kuna', email: 'pawel@example.com' },
+  { full_name: 'Jeffie Lewzey', email: 'jeffie@example.com', photo: 'https://example.com/jeffie.jpg' },
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@tabler/astro</title>
+  </head>
+  <body>
+    <main class="container-tight py-5">
+      <h1 class="mb-4">@tabler/astro</h1>
+      <Card>
+        <CardBody>
+          <CardTitle>Team <Badge text="2" /></CardTitle>
+          <ul class="list-unstyled space-y-3">
+            {people.map((person) => (
+              <li class="d-flex align-items-center gap-3">
+                <Avatar person={person} />
+                <span>{person.full_name}</span>
+              </li>
+            ))}
+          </ul>
+          <label class="form-label" for="invite">Email</label>
+          <Input id="invite" type="email" class="mb-3" />
+          <Button id="send" text="Send invite" color="primary" icon="mail" />
+          <p id="status" class="mt-3 mb-0" hidden><Icon name="check" /> Invite sent</p>
+        </CardBody>
+      </Card>
+    </main>
+    <CaptureScript>
+      <script is:inline>
+        document.getElementById('send').addEventListener('click', () => {
+          document.getElementById('status').hidden = false
+        })
+      </script>
+    </CaptureScript>
+    <PageScripts />
+  </body>
+</html>

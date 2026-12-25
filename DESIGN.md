@@ -257,7 +257,7 @@ Controls change state in 150ms with `ease-in-out`.
 
 The reusable components are the files in one folder:
 
-- `shared/ui`
+- `packages/astro/src/components`
 
 Each has a `<name>.meta.ts` file next to it that says when not to use it, its limits and a call to copy. Read it before using the component, and use the component instead of writing its classes by hand. Everything else in `shared/components` and `preview/pages` is product code.
 

@@ -9,7 +9,7 @@
 // screenshot tool can request /button.html?theme=dark without depending on
 // stored/localStorage state.
 import Logo from '@shared/components/navbar/Logo.astro'
-import PageScripts from '@shared/components/PageScripts.astro'
+import PageScripts from '@tabler/astro/PageScripts.astro'
 import { resolvePageLibs } from '@shared/lib/page-libs'
 
 interface Props {
@@ -179,7 +179,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     ))}
 
     <!-- components that render via CaptureScript (e.g. Chart) queue their init script
-    into shared/lib/page-scripts instead of inlining it where used; this drains it. -->
+    into packages/astro/src/lib/page-scripts instead of inlining it where used; this drains it. -->
     <PageScripts />
 
     <script>

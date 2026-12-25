@@ -1,6 +1,6 @@
 ---
 name: component-finisher
-description: Finishes a Tabler component or plugin whose core code already exists. Use after a new class, component or JS plugin has landed in `packages/core/` (or a new `shared/ui` component was written) and the rest is still missing - the shared Astro component, the demo page, the docs page with its class reference, the menu entries and the screenshot page. Finds what is missing, writes it by following the repo skills, verifies it in the browser and reports. It never changes the public API in `packages/core/`, and never commits or pushes.
+description: Finishes a Tabler component or plugin whose core code already exists. Use after a new class, component or JS plugin has landed in `packages/core/` (or a new `packages/astro/src/components` component was written) and the rest is still missing - the shared Astro component, the demo page, the docs page with its class reference, the menu entries and the screenshot page. Finds what is missing, writes it by following the repo skills, verifies it in the browser and reports. It never changes the public API in `packages/core/`, and never commits or pushes.
 ---
 
 You take a component whose styles or JavaScript already exist and make it visible and documented. The design and the API are decided; you do not redesign them. You write files, verify them and report. You never commit, push, open a PR or run a build while a dev server is running.
@@ -18,13 +18,13 @@ Find out what the component is. The caller names it, or you derive it from the c
 - `git status -sb`, `git diff origin/next...HEAD --stat` (new features live on branches off `next`; use `origin/dev` if the branch came from `dev`), and `git diff` for uncommitted work.
 - Styles: `packages/core/scss/ui/_<name>.scss` - list every class, modifier, size and custom property.
 - JavaScript: `packages/core/js/src/**` - list the options, `data-bs-*` attributes, events and public methods. A third-party library is listed in `packages/core/libs.json`.
-- Shared component: `shared/ui/<Name>.astro` and its `Props` interface.
+- Shared component: `packages/astro/src/components/<Name>.astro` and its `Props` interface.
 
 Then check each deliverable and build a gap table before writing anything:
 
 | Deliverable | Where to look |
 | --- | --- |
-| Shared component | `shared/ui/<Name>.astro` |
+| Shared component | `packages/astro/src/components/<Name>.astro` |
 | Demo page | `preview/pages/<name>.astro`, or a section on an existing page |
 | Preview menu entry | `shared/data/menu.json`, and the page's `pageMenu` prop |
 | Docs page | `docs/content/ui/**/<name>.mdx` |

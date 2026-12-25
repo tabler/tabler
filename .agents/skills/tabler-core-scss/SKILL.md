@@ -14,7 +14,7 @@ metadata:
 
 # Styles in `packages/core/scss`
 
-`packages/core/scss` is the product: a class that ships here is public API for every Tabler user. Components in `shared/ui` only assemble the class names defined here.
+`packages/core/scss` is the product: a class that ships here is public API for every Tabler user. Components in `packages/astro/src/components` only assemble the class names defined here.
 
 ## 1. Where a style goes
 
@@ -146,13 +146,13 @@ Add a test when you write a mixin whose output is easy to break silently — the
 ```bash
 pnpm --filter @tabler/core lint:scss       # stylelint (twbs config; prettier owns formatting)
 pnpm run lint:scss                         # + find-unused-sass-variables (`lint:scss:vars` in core)
-pnpm run check:tokens             # shared/lib/tokens.ts must match the Sass maps
+pnpm run check:tokens             # packages/astro/src/lib/tokens.ts must match the Sass maps
 pnpm run check:design             # the token values in DESIGN.md must match the compiled css
 pnpm run lint:prettier                     # formatting
 pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tabler.min.css 75 kB)
 ```
 
-- A new entry in `$theme-colors`, `$avatar-sizes` and friends must be regenerated into `shared/lib/tokens.ts` with `pnpm run generate:tokens` — the check gate fails otherwise.
+- A new entry in `$theme-colors`, `$avatar-sizes` and friends must be regenerated into `packages/astro/src/lib/tokens.ts` with `pnpm run generate:tokens` — the check gate fails otherwise.
 - A changed colour, radius, spacing, type or shadow token must be regenerated into `DESIGN.md` with `pnpm run generate:design`.
 - An unused Sass variable fails `lint:scss`; delete it or use it.
 - Growth past a bundlewatch limit is a decision, not an accident: raise the number in `packages/core/package.json` deliberately and say so in the PR.

@@ -4,7 +4,7 @@ description: >-
   Build or update a Tabler demo page under `preview/pages/*.astro` — the pages
   that show a component's variants side by side. Use whenever the user asks to
   add, extend, or clean up a preview/demo page, and on your own after adding a
-  new `shared/ui` component that has no page showing it. Covers the page
+  new `packages/astro/src/components` component that has no page showing it. Covers the page
   skeleton, the header (title, description, docs link, actions), the card grid,
   heading levels, and how to verify the result in the browser.
 metadata:
@@ -24,7 +24,7 @@ import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
-import DocsLink from '@ui/DocsLink.astro'
+import DocsLink from '@shared/components/DocsLink.astro'
 ---
 
 <DefaultLayout title="Badges" description="Badges highlight a count, status, or short label attached to text, buttons, or menu items.">
@@ -114,7 +114,7 @@ Dropdown toggles are `<button type="button" data-bs-toggle="dropdown">`, or `<a 
 ## 9. Registering the page
 
 - Add the page to `shared/data/menu.json` so it is reachable. The menu highlights the entry by the page's url; the page needs no `pageMenu`.
-- A new `shared/ui` component usually needs both a demo page and a docs page. After finishing here, check `docs/content/**` and consult the `tabler-write-docs` skill if it is missing.
+- A new `packages/astro/src/components` component usually needs both a demo page and a docs page. After finishing here, check `docs/content/**` and consult the `tabler-write-docs` skill if it is missing.
 
 ## 10. Verify in the browser
 
@@ -139,7 +139,7 @@ A demo page should show exactly one `h1` and then `h2`s — no `h3` in the card 
 - [ ] List wrappers instead of per-item margins
 - [ ] No `<style>` block and no CSS import; new looks go to `packages/core/scss/`
 - [ ] Actions are `<button type="button">`, controls and icon-only links have a name, every `<label>` matches one control
-- [ ] Every `<Icon name>` exists in `shared/data/icons.json` (`play` does not; `player-play` does)
+- [ ] Every `<Icon name>` exists in `packages/astro/src/data/icons.json` (`play` does not; `player-play` does)
 - [ ] `pnpm run format:prettier` and `pnpm run type-check` clean (repo root, not a tail-filtered subset)
 - [ ] Page opened in the browser, console clean, heading order checked
 - [ ] Changeset written with the `tabler-generate-changeset` skill

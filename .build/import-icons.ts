@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Regenerates shared/data/icons.json and icons-info.json from the installed
+// Regenerates packages/astro/src/data/icons.json and icons-info.json from the installed
 // @tabler/icons package. `pnpm run update:icons` bumps the package first.
 //
 // Run: pnpm run import:icons
@@ -49,6 +49,6 @@ for (const iconName in iconsTags) {
 const count = Object.values(svgList).reduce((acc, icon) => acc + (icon.svg.outline ? 1 : 0) + (icon.svg.filled ? 1 : 0), 0)
 writeFileSync(join(repoRoot, 'shared/data/icons-info.json'), JSON.stringify({ version, count }))
 
-writeFileSync(join(repoRoot, 'shared/data/icons.json'), JSON.stringify(svgList))
+writeFileSync(join(repoRoot, 'packages/astro/src/data/icons.json'), JSON.stringify(svgList))
 
 console.log(`import-icons: imported ${Object.keys(svgList).length} icons (${count} outline and filled) from @tabler/icons v${version}`)
