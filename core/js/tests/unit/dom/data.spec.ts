@@ -77,38 +77,23 @@ describe('Data', () => {
     expect(Data.get(div, TEST_KEY)).toBeNull()
   })
 
-  it('should console.error if called with multiple keys', () => {
+  it('should keep one instance per key on the same element', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const first = { ...TEST_DATA }
+    const second = { other: true }
 
-    Data.set(div, TEST_KEY, { ...TEST_DATA })
-    Data.set(div, UNKNOWN_KEY, { ...TEST_DATA })
+    Data.set(div, TEST_KEY, first)
+    Data.set(div, UNKNOWN_KEY, second)
 
-    expect(spy).toHaveBeenCalled()
-    expect(Data.get(div, UNKNOWN_KEY)).toBeNull()
+    expect(spy).not.toHaveBeenCalled()
+    expect(Data.get(div, TEST_KEY)).toBe(first)
+    expect(Data.get(div, UNKNOWN_KEY)).toBe(second)
 
-    spy.mockRestore()
-  })
+    Data.remove(div, TEST_KEY)
+    expect(Data.get(div, TEST_KEY)).toBeNull()
+    expect(Data.get(div, UNKNOWN_KEY)).toBe(second)
 
-  it('should include the bound key name in error message', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    Data.set(div, TEST_KEY, { ...TEST_DATA })
-    Data.set(div, UNKNOWN_KEY, { ...TEST_DATA })
-
-    expect(spy).toHaveBeenCalledWith(expect.stringContaining(TEST_KEY))
-
-    spy.mockRestore()
-  })
-
-  it('should not modify the first instance when a second key is rejected', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const original = { ...TEST_DATA }
-
-    Data.set(div, TEST_KEY, original)
-    Data.set(div, UNKNOWN_KEY, { other: true })
-
-    expect(Data.get(div, TEST_KEY)).toBe(original)
-
+    Data.remove(div, UNKNOWN_KEY)
     spy.mockRestore()
   })
 

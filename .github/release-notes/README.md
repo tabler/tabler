@@ -54,7 +54,8 @@ the release goes out. Pass a path to write it to a file instead.
 ## After the release
 
 docs.tabler.io is built from `main`. Once the release workflow has published
-the new version, run this on `dev`:
+the new version, its `release-main` job runs this on `dev`. Run it yourself only
+when that job failed:
 
 ```shell
 pnpm run release:main
@@ -62,8 +63,8 @@ pnpm run release:main
 
 It refreshes the `integrity` hashes of the CDN snippets in
 `shared/data/sri.json` (they can only be read once the version is on npm),
-commits them, pushes `dev`, then merges `dev` into `main` and pushes `main`. The
-merge runs in a temporary worktree, so your checkout stays on `dev`. Add
+commits them, pushes `dev`, then merges `dev` into `main` and `next` and
+pushes them. The merge runs in a temporary worktree, so your checkout stays on `dev`. Add
 `--dry-run` to stop after the local commit.
 
 Until the hashes are refreshed the docs show the CDN tags without `integrity`.

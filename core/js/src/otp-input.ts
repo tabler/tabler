@@ -309,6 +309,11 @@ class OtpInput extends BaseComponent {
   }
 
   _renderSlots(): void {
+    // Left in HTML that was saved while the plugin was running
+    for (const slots of SelectorEngine.children(this._element, `.${CLASS_NAME_SLOTS}`)) {
+      slots.remove()
+    }
+
     const container = document.createElement('div')
     container.className = CLASS_NAME_SLOTS
     container.setAttribute('aria-hidden', 'true')

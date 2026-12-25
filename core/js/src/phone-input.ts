@@ -8,7 +8,7 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
-import Combobox from './combobox'
+import Combobox, { removeSavedControls } from './combobox'
 import { countryOfDial, formatNumber, formatOfCountry, KEEP_ZERO, PHONE_COUNTRIES, TRUNK_ZERO } from './phone-countries'
 import { onFormReset } from './util/form-reset'
 import type { PhoneCountry } from './phone-countries'
@@ -118,6 +118,7 @@ class PhoneInput extends BaseComponent {
     this._countries = this._listCountries()
     this._country = this._countries.find((country) => country.iso === this._config.country.toLowerCase()) ?? this._countries[0]
     this._initialCountry = this._country
+    this._replaceSavedControls()
     this._hidden = null
     this._digits = ''
 
@@ -281,6 +282,28 @@ class PhoneInput extends BaseComponent {
     }
 
     return select
+  }
+
+  // HTML saved while the plugin was running still holds the picker, without an
+  // instance. It is built again, with the country that was chosen in it.
+  _replaceSavedControls(): void {
+    const group = this._element.parentElement
+    const wrapper = group?.matches('.phone-input-group') ? group.closest('.phone-input') : null
+
+    if (!wrapper) {
+      return
+    }
+
+    const toggle = wrapper.querySelector('.combobox-toggle')
+    const item = wrapper.querySelector<HTMLElement>('.phone-input-menu .dropdown-item.selected')
+
+    this._country = this._countries.find((country) => country.iso === item?.dataset.bsValue) ?? this._country
+
+    if (toggle) {
+      removeSavedControls(toggle)
+    }
+
+    wrapper.replaceWith(this._element)
   }
 
   _wrap(): HTMLElement {
