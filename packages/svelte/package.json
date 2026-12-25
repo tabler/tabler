@@ -1,0 +1,55 @@
+{
+  "name": "@tabler/svelte",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Svelte components for Tabler (prototype, not published).",
+  "homepage": "https://tabler.io",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm run clean && svelte-package --input src --tsconfig tsconfig.build.json",
+    "clean": "shx rm -rf dist",
+    "demo": "vite demo --config vite.demo.config.ts",
+    "type-check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ssr": "node .build/check-ssr.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tabler/tabler.git",
+    "directory": "packages/svelte"
+  },
+  "author": "codecalm",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "svelte": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@tabler/core": "workspace:^",
+    "svelte": "^5.29.0"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^4.0.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tabler/core": "workspace:*",
+    "@tabler/icons-svelte": "^3.60.0",
+    "@types/node": "^26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.1",
+    "svelte": "^5.60.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "5.1.2",
+    "vitest-browser-svelte": "^3.0.0"
+  }
+}

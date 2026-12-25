@@ -71,7 +71,16 @@ function ModalDialog({ open, onOpenChange, onHidden, size, status, top, scrollab
     else latest.current.onHidden()
   }
 
-  const plugin = usePlugin(element, (core, node) => core.Modal.getOrCreateInstance(node, { backdrop, keyboard }), [backdrop, keyboard], sync)
+  const plugin = usePlugin(
+    element,
+    (core, node) => core.Modal.getOrCreateInstance(node, { backdrop, keyboard }),
+    [backdrop, keyboard],
+    () => {
+      // A new plugin starts closed, also when it replaces one that was open
+      active.current = false
+      sync()
+    },
+  )
 
   useEffect(() => {
     const node = element.current

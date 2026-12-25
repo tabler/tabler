@@ -45,7 +45,7 @@ docker compose up --build
 
 - `packages/core/` — the framework: SCSS (`packages/core/scss/`) and JavaScript (`packages/core/js/`)
 - `packages/astro/` — Astro components (`@tabler/astro`, `@ui` alias) that preview and docs use, not published as a package yet
-- `packages/react/` — React components (`@tabler/react`), a prototype that is not published
+- `packages/react/`, `packages/vue/`, `packages/svelte/` — React, Vue and Svelte components (`@tabler/react`, `@tabler/vue`, `@tabler/svelte`), prototypes that are not published
 - `preview/` — demo website (Astro, pages in `preview/pages/*.astro`)
 - `docs/` — documentation website (Astro, pages in `docs/content/**/*.mdx`)
 - `shared/` — components and layouts shared by preview and docs (`@shared` alias), plus `data/` and `static/`

@@ -1,0 +1,53 @@
+{
+  "name": "@tabler/vue",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Vue components for Tabler (prototype, not published).",
+  "homepage": "https://tabler.io",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm run clean && vite build && vue-tsc -p tsconfig.build.json",
+    "clean": "shx rm -rf dist",
+    "demo": "vite demo --config vite.demo.config.ts",
+    "type-check": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ssr": "node .build/check-ssr.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tabler/tabler.git",
+    "directory": "packages/vue"
+  },
+  "author": "codecalm",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@tabler/core": "workspace:^",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@tabler/core": "workspace:*",
+    "@tabler/icons-vue": "^3.60.0",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "5.1.2",
+    "vitest-browser-vue": "^3.0.0",
+    "vue": "^3.5.0",
+    "vue-tsc": "^3.4.0"
+  }
+}

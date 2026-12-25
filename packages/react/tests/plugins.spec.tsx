@@ -112,6 +112,19 @@ describe('Modal', () => {
     await closed()
   })
 
+  it('closes when `backdrop` changes at the same time', async () => {
+    const modal = (open: boolean) => (
+      <Modal open={open} onOpenChange={() => {}} backdrop={open ? 'static' : true}>
+        <ModalBody>Body</ModalBody>
+      </Modal>
+    )
+    const screen = await render(modal(true))
+    await opened()
+    await screen.rerender(modal(false))
+    await closed()
+    expect(document.body.classList).not.toContain('modal-open')
+  })
+
   it('unlocks the page when it unmounts while open', async () => {
     const screen = await render(<Example />)
     await screen.getByText('Open').click()
