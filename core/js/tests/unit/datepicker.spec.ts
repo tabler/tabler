@@ -1064,4 +1064,56 @@ describe('Datepicker', () => {
       expect(input().value).toBe('')
     })
   })
+
+  describe('typed dates', () => {
+    const enter = (value: string, config: Record<string, unknown> = {}): Datepicker => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { dateFormat: 'iso', ...config })
+      input().value = value
+      input().dispatchEvent(new Event('change', { bubbles: true }))
+      return instance
+    }
+
+    // 2026-06-10 is a Wednesday
+    it.each([
+      ['disableDates', { disableDates: ['2026-06-10'] }],
+      ['a disableDates range', { disableDates: ['2026-06-08:2026-06-12'] }],
+      ['disableWeekdays', { disableWeekdays: [3] }],
+      ['disableAllDates', { disableAllDates: true, enableDates: ['2026-06-11'] }],
+      ['disableDatesPast', { disableDatesPast: true }],
+    ])('should refuse a date blocked by %s', (name, vcpOptions) => {
+      const date = name === 'disableDatesPast' ? '2020-06-10' : '2026-06-10'
+      const instance = enter(date, { vcpOptions })
+
+      expect(instance.getSelectedDates()).toEqual([])
+      expect(input().value).toBe('')
+    })
+
+    it.each([
+      ['another day', { disableDates: ['2026-06-11'], disableWeekdays: [4] }],
+      ['an enabled day', { disableAllDates: true, enableDates: ['2026-06-10'] }],
+      ['an enabled weekday', { disableWeekdays: [3], enableDates: ['2026-06-10'] }],
+    ])('should take %s', (_name, vcpOptions) => {
+      expect(enter('2026-06-10', { vcpOptions }).getSelectedDates()).toEqual(['2026-06-10'])
+    })
+
+    it('should agree with the calendar on disabled weekdays', async () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { vcpOptions: { disableWeekdays: [0, 3], displayDisabledDates: true, selectedMonth: 5, selectedYear: 2026 } })
+      await instance.show()
+      const days = [...instance.calendar!.context.mainElement.querySelectorAll<HTMLElement>('[data-vc-date^="2026-06"]')]
+
+      expect(days).toHaveLength(30)
+      for (const day of days) {
+        expect([day.dataset.vcDate, instance._isDisabledDate(day.dataset.vcDate!)]).toEqual([day.dataset.vcDate, day.hasAttribute('data-vc-date-disabled')])
+      }
+    })
+
+    it('should show a year below 100 as typed', () => {
+      const instance = enter('0026-01-02')
+
+      expect(input().value).toBe('0026-01-02')
+      expect(instance.getSelectedDates()).toEqual(['0026-01-02'])
+    })
+  })
 })

@@ -1,0 +1,612 @@
+---
+title: Datatable
+summary: Datatable sorts, searches and pages the rows of a table that is already in the page, with data attributes and no other library.
+description: 'Sort, search and paginate an HTML table with the Tabler Datatable plugin: sortable headers, a search field, page links, a page size control and an empty state.'
+added-in: '1.9.0'
+related: [/ui/components/table, /ui/components/pagination, /ui/components/empty]
+source: core/js/src/datatable.ts
+classnames:
+  part:
+    - class: table-sort
+      desc: Sort button inside a header cell; data-sort holds the key of the column
+    - class: pagination
+      desc: List that the plugin fills with page links when it has data-bs-datatable-pagination
+---
+
+import Example from '@components/Example.astro'
+import CodeDocs from '@components/CodeDocs.astro'
+
+export const team = [
+  ['Elliot Fisher', 'Adelaide', 'Designer', 92],
+  ['Beverly Mills', 'Bristol', 'Developer', 78],
+  ['Arlo Bennett', 'Calgary', 'Product manager', 85],
+  ['Dana Whitfield', 'Denver', 'Developer', 64],
+  ['Mira Kowalczyk', 'Gdańsk', 'Designer', 100],
+  ['Tomás Ortega', 'Seville', 'Support', 9],
+  ['Ingrid Solberg', 'Ålesund', 'Developer', 71],
+  ['Kenji Watanabe', 'Osaka', 'Analyst', 88],
+  ['Priya Raman', 'Chennai', 'Developer', 95],
+  ['Lucas Meyer', 'Zürich', 'Support', 43],
+  ['Amara Okafor', 'Lagos', 'Analyst', 67],
+  ['Noah Lindqvist', 'Malmö', 'Designer', 80],
+]
+export const teamHead = ['Name', 'City', 'Role', 'Score'].map((label) => '          <th scope="col"><button type="button" class="table-sort" data-sort="' + label.toLowerCase() + '">' + label + '</button></th>').join('\n')
+export const teamRows = (count) =>
+  team
+    .slice(0, count)
+    .map((cells) => '        <tr>\n' + cells.map((cell) => '          <td>' + cell + '</td>').join('\n') + '\n        </tr>')
+    .join('\n')
+export const teamTable = (count) => '  <div class="table-responsive">\n    <table class="table card-table table-vcenter">\n      <thead>\n        <tr>\n' + teamHead + '\n        </tr>\n      </thead>\n      <tbody>\n' + teamRows(count) + '\n      </tbody>\n    </table>\n  </div>'
+
+## Overview
+
+Datatable makes a table that is already in the page interactive. It sorts the rows when a header is clicked, keeps the rows that match a search, and splits them into pages. Use it for tables with up to a few hundred rows that the server sends in one piece, such as a team list, an invoice list or a settings table.
+
+The plugin only works with rows that are in the HTML. It does not load data. For thousands of rows, sort, search and page on the server instead.
+
+Click a header to sort the table. Click it again to turn the order around.
+
+<Example
+  background="primary"
+  html={`<div class="table-responsive" data-bs-toggle="datatable">
+  <table class="table table-vcenter">
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" class="table-sort" data-sort="name">Name</button></th>
+        <th scope="col"><button type="button" class="table-sort" data-sort="city">City</button></th>
+        <th scope="col"><button type="button" class="table-sort" data-sort="score">Score</button></th>
+        <th scope="col"><button type="button" class="table-sort" data-sort="joined">Joined</button></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Elliot Fisher</td>
+        <td>Adelaide</td>
+        <td>92</td>
+        <td data-bs-datatable-value="2021-03-15">15 Mar 2021</td>
+      </tr>
+      <tr>
+        <td>Beverly Mills</td>
+        <td>Bristol</td>
+        <td>78</td>
+        <td data-bs-datatable-value="2019-11-02">2 Nov 2019</td>
+      </tr>
+      <tr>
+        <td>Mira Kowalczyk</td>
+        <td>Gdańsk</td>
+        <td>100</td>
+        <td data-bs-datatable-value="2022-09-30">30 Sep 2022</td>
+      </tr>
+      <tr>
+        <td>Tomás Ortega</td>
+        <td>Seville</td>
+        <td>9</td>
+        <td data-bs-datatable-value="2024-02-12">12 Feb 2024</td>
+      </tr>
+      <tr>
+        <td>Ingrid Solberg</td>
+        <td>Ålesund</td>
+        <td>71</td>
+        <td data-bs-datatable-value="2018-05-07">7 May 2018</td>
+      </tr>
+    </tbody>
+  </table>
+</div>`}
+/>
+
+## Installation
+
+Datatable is part of `tabler.js` and has no dependency. It uses the styles Tabler already has: `.table-sort` for the header buttons and `.pagination` for the page links.
+
+## Usage
+
+Add `data-bs-toggle="datatable"` to an element around the table. `data-tblr-toggle="datatable"` works the same way. The wrapper also holds the search field, the page links and the other parts, so it can be a card or any other element.
+
+```html
+<div data-bs-toggle="datatable">
+  <table class="table">
+    ...
+  </table>
+</div>
+```
+
+The rows are the children of the element with the `data-bs-datatable-body` attribute. Without one, the plugin takes the first element with the `.table-tbody` class, and then the first `tbody`. Every part is optional. Add only the ones you need:
+
+| Attribute                          | Element                                                 | What it does                                                           |
+| ---------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `data-bs-toggle="datatable"`       | The wrapper                                             | Turns the plugin on. Options go here as `data-bs-*` attributes.        |
+| `data-bs-datatable-body`           | The parent of the rows                                  | Marks the rows when they are not in a `tbody`.                         |
+| `data-sort="key"` on `.table-sort` | A button in a header cell                               | Sorts by the column.                                                   |
+| `data-bs-datatable-sort="key"`     | Any element                                             | Sorts by the column, for a control that is not a `.table-sort` button. |
+| `data-bs-datatable-value`          | A cell                                                  | The value to sort by, when the text of the cell is not it.             |
+| `data-bs-datatable-search`         | An `<input>`                                            | Keeps the rows that match the text.                                    |
+| `data-bs-datatable-pagination`     | A `<ul class="pagination">`                             | Gets the page links.                                                   |
+| `data-bs-datatable-per-page`       | A `<select>`, or any element with a number as the value | Sets how many rows a page has.                                         |
+| `data-bs-datatable-page`           | Any element                                             | Goes to a page: a number, `previous` or `next`.                        |
+| `data-bs-datatable-show`           | Any element                                             | Gets a number as its text, such as the count of matching rows.         |
+| `data-bs-datatable-empty`          | Any element                                             | Is shown only when no row matches.                                     |
+
+All of them work with the `data-tblr-` prefix too, except `data-sort`.
+
+### Rows that are not on the page
+
+The plugin takes the rows that are not shown out of the document, and puts them back when they are shown again. Striped rows and [select all](/ui/components/table#select-all) therefore count only the rows you can see. Keep two things in mind:
+
+- A form field in a row that is not on the page is not sent with the form.
+- `document.querySelector()` does not find those rows.
+
+`dispose()` puts all rows back in the order of the markup.
+
+### Column widths
+
+The columns keep their width when you sort, search or change the page. The plugin measures them with all rows in the table and sets a `min-width` on the header cells. It measures again when the wrapper changes width and when you call `refresh()`.
+
+## Sorting
+
+Put a `<button type="button" class="table-sort">` in each header cell that sorts, and give it a `data-sort` key. A click sorts the rows from the lowest value to the highest. A second click on the same button turns the order around. The button gets the `.asc` or `.desc` class, which draws the arrow, and the plugin goes
+back to the first page.
+
+Rows with the same value keep the order they have in the markup.
+
+### Sort keys
+
+The key names the column. For each row, the plugin looks for the value in two places:
+
+1. An element in the row that has the key as a class. The first one counts.
+2. With no such element, the cell in the same column as the button.
+
+So a plain table needs no classes on its cells, as in the example above. Use classes when a row has merged cells (`colspan`), because then the cells are not in line with the headers, or when the value is in an element inside the cell.
+
+A key that is also the class of something else in the row sorts by that element. `status` or `progress` are such keys in Tabler. A prefix such as `sort-` keeps the keys apart from other classes.
+
+<Example
+  background="primary"
+  html={`<div class="table-responsive" data-bs-toggle="datatable">
+  <table class="table table-vcenter">
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" class="table-sort" data-sort="sort-name">Member</button></th>
+        <th scope="col"><button type="button" class="table-sort" data-sort="sort-role">Role</button></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="sort-name">Elliot Fisher</div>
+          <div class="text-secondary">Adelaide</div>
+        </td>
+        <td class="sort-role">Designer</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sort-name">Beverly Mills</div>
+          <div class="text-secondary">Bristol</div>
+        </td>
+        <td class="sort-role">Developer</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sort-name">Arlo Bennett</div>
+          <div class="text-secondary">Calgary</div>
+        </td>
+        <td class="sort-role">Product manager</td>
+      </tr>
+    </tbody>
+  </table>
+</div>`}
+/>
+
+### Sort values
+
+By default the value of a cell is its text. When the text is not the thing to sort by, put the value in `data-bs-datatable-value` on the cell. Use it for a date, a price, a number with a unit or a progress bar.
+
+<Example
+  background="primary"
+  html={`<div class="table-responsive" data-bs-toggle="datatable">
+  <table class="table table-vcenter">
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" class="table-sort" data-sort="invoice">Invoice</button></th>
+        <th scope="col"><button type="button" class="table-sort" data-sort="due">Due date</button></th>
+        <th scope="col" class="text-end"><button type="button" class="table-sort" data-sort="amount">Amount</button></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>INV-0012</td>
+        <td data-bs-datatable-value="2026-12-15">15 Dec 2026</td>
+        <td class="text-end" data-bs-datatable-value="1200">$1,200.00</td>
+      </tr>
+      <tr>
+        <td>INV-0003</td>
+        <td data-bs-datatable-value="2027-01-04">4 Jan 2027</td>
+        <td class="text-end" data-bs-datatable-value="85.5">$85.50</td>
+      </tr>
+      <tr>
+        <td>INV-0107</td>
+        <td data-bs-datatable-value="2026-11-30">30 Nov 2026</td>
+        <td class="text-end" data-bs-datatable-value="940">$940.00</td>
+      </tr>
+    </tbody>
+  </table>
+</div>`}
+/>
+
+### Numbers and text
+
+The plugin picks the way to compare from the values:
+
+- Two values that are plain numbers, such as `9` and `100.5`, are compared as numbers.
+- Everything else is compared as text, in the language of the browser. Upper and lower case and accents do not matter, and digits inside the text count as numbers: "Item 2" comes before "Item 10".
+- In a column with both, the numbers come before the text.
+- A row with no value in the column stays at the end, in both orders.
+
+A value such as `$1,200.00`, `1.5 kg` or `-4 °C` is text, not a number, and can end up in the wrong place. Put the plain number in `data-bs-datatable-value`. For dates, use the ISO form (`2026-12-15`) or a timestamp.
+
+### Default sort
+
+Set `data-bs-sort` on the wrapper to the key of a column, and the table is sorted when the page loads. `data-bs-order="desc"` starts with the highest value. The header shows the arrow from the start.
+
+<Example
+  background="primary"
+  html={`<div class="table-responsive" data-bs-toggle="datatable" data-bs-sort="score" data-bs-order="desc">
+  <table class="table table-vcenter">
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" class="table-sort" data-sort="name">Name</button></th>
+        <th scope="col"><button type="button" class="table-sort" data-sort="score">Score</button></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Elliot Fisher</td>
+        <td>92</td>
+      </tr>
+      <tr>
+        <td>Tomás Ortega</td>
+        <td>9</td>
+      </tr>
+      <tr>
+        <td>Mira Kowalczyk</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>Beverly Mills</td>
+        <td>78</td>
+      </tr>
+    </tbody>
+  </table>
+</div>`}
+/>
+
+### Sort controls outside the header
+
+Any element in the wrapper with `data-bs-datatable-sort="key"` sorts on click, for example a button in a toolbar. Such a control is not in a column, so the rows need an element with the key as a class. The rows also do not have to be table rows: mark their parent with `data-bs-datatable-body`.
+
+<Example
+  column
+  html={`<div data-bs-toggle="datatable">
+  <div class="d-flex gap-2 mb-3">
+    <input type="search" class="form-control" placeholder="Search…" aria-label="Search people" data-bs-datatable-search />
+    <button type="button" class="btn" data-bs-datatable-sort="sort-name">Sort</button>
+  </div>
+  <div class="list-group" data-bs-datatable-body>
+    <div class="list-group-item">
+      <div class="sort-name">Mira Kowalczyk</div>
+      <div class="text-secondary">Designer</div>
+    </div>
+    <div class="list-group-item">
+      <div class="sort-name">Elliot Fisher</div>
+      <div class="text-secondary">Designer</div>
+    </div>
+    <div class="list-group-item">
+      <div class="sort-name">Beverly Mills</div>
+      <div class="text-secondary">Developer</div>
+    </div>
+  </div>
+</div>`}
+/>
+
+## Search
+
+Add `data-bs-datatable-search` to an `<input>` inside the wrapper. The table updates while the user types, and goes back to the first page.
+
+- The plugin looks in the text of the whole row, in every column.
+- Every word has to be in the row. The order of the words does not matter: "developer bristol" finds a developer from Bristol.
+- A word can be a part of a longer word: "dev" finds "Developer".
+- Upper and lower case do not matter. Accents do: "alesund" does not find "Ålesund".
+- A value that is in the field when the page loads is applied right away.
+
+The search does not read `data-bs-datatable-value` or the values of form fields in the row.
+
+<Example
+  html={`<div class="card" data-bs-toggle="datatable">
+  <div class="card-header">
+    <h3 class="card-title">Team</h3>
+    <div class="card-actions">
+      <input type="search" class="form-control" placeholder="Search…" aria-label="Search the team" data-bs-datatable-search />
+    </div>
+  </div>
+${teamTable(6)}
+</div>`}
+/>
+
+### A search field outside the wrapper
+
+When the field is somewhere else on the page, such as the page header, set `data-bs-search` on the wrapper to a selector of the field. The field needs no attribute.
+
+<Example
+  html={`<input type="search" id="team-search" class="form-control mb-3" placeholder="Search the team…" aria-label="Search the team" />
+<div class="card" data-bs-toggle="datatable" data-bs-search="#team-search">
+${teamTable(6)}
+</div>`}
+/>
+
+## Pagination
+
+Set `data-bs-per-page` on the wrapper to the number of rows on a page. Without it, or with `0`, all rows are shown.
+
+### Page links
+
+Add an empty `<ul class="pagination" data-bs-datatable-pagination>` inside the wrapper. The plugin fills it with the links: previous, the first page, the pages around the current one, the last page and next. Pages that are left out are marked with "…". The list is hidden when there is only one page.
+
+`data-bs-page-window` sets how many pages are shown on each side of the current one. The default is `1`.
+
+Put the list in a `<nav>` with an `aria-label`. All [pagination styles](/ui/components/pagination) work, for example `.pagination-outline`.
+
+<Example
+  html={`<div class="card" data-bs-toggle="datatable" data-bs-per-page="3">
+${teamTable(12)}
+  <div class="card-footer d-flex align-items-center">
+    <nav class="ms-auto" aria-label="Team pages">
+      <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+    </nav>
+  </div>
+</div>`}
+/>
+
+To go to a page from your own control, give it `data-bs-datatable-page` with a page number, `previous` or `next`. The control has to be inside the wrapper.
+
+```html
+<button type="button" class="btn" data-bs-datatable-page="next">Next page</button>
+```
+
+### Page size
+
+A `<select data-bs-datatable-per-page>` inside the wrapper lets the user set the page size. The value of each option is the number of rows, and `0` shows all rows. The plugin selects the option of the current size, so the list needs an option for the value of `data-bs-per-page`.
+
+<Example
+  html={`<div class="card" data-bs-toggle="datatable" data-bs-per-page="4">
+${teamTable(12)}
+  <div class="card-footer d-flex align-items-center gap-2">
+    <label class="text-secondary" for="team-page-size">Rows per page</label>
+    <select class="form-select w-auto" id="team-page-size" data-bs-datatable-per-page>
+      <option value="4">4</option>
+      <option value="8">8</option>
+      <option value="0">All</option>
+    </select>
+    <nav class="ms-auto" aria-label="Team pages">
+      <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+    </nav>
+  </div>
+</div>`}
+/>
+
+Any other element sets the size on click, with the number as the value of the attribute. The element of the current size gets the `.active` class. This is how a dropdown or a button group works:
+
+```html
+<div class="btn-group">
+  <button type="button" class="btn" data-bs-datatable-per-page="10">10</button>
+  <button type="button" class="btn" data-bs-datatable-per-page="20">20</button>
+  <button type="button" class="btn" data-bs-datatable-per-page="0">All</button>
+</div>
+```
+
+### Numbers in the text
+
+An element with `data-bs-datatable-show` gets a number as its text, and the plugin keeps it up to date. Use it for a line such as "Showing 1 to 10 of 42 entries".
+
+| Value      | Number                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `from`     | Position of the first row on the page among the matching rows. `0` when no row matches. |
+| `to`       | Position of the last row on the page.                                                   |
+| `matched`  | Rows that match the search.                                                             |
+| `total`    | All rows of the table.                                                                  |
+| `page`     | The current page, from 1.                                                               |
+| `pages`    | The number of pages.                                                                    |
+| `per-page` | Rows on a page. `0` when all rows are shown.                                            |
+
+Write the starting numbers into the markup, so the text is right before the plugin runs.
+
+```html
+<p role="status">Showing <span data-bs-datatable-show="from">1</span> to <span data-bs-datatable-show="to">10</span> of <span data-bs-datatable-show="matched">42</span> entries</p>
+```
+
+### Empty state
+
+An element with `data-bs-datatable-empty` is shown only when no row matches the search. Add the `hidden` attribute in the markup, so it does not show before the plugin runs. An [empty state](/ui/components/empty) fits here.
+
+The search field below has a value that matches no row. Clear it to see the rows.
+
+<Example
+  html={`<div class="card" data-bs-toggle="datatable">
+  <div class="card-header">
+    <h3 class="card-title">Team</h3>
+    <div class="card-actions">
+      <input type="search" class="form-control" value="astronaut" placeholder="Search…" aria-label="Search the team" data-bs-datatable-search />
+    </div>
+  </div>
+${teamTable(4)}
+  <div class="empty" data-bs-datatable-empty hidden>
+    <p class="empty-title">No people found</p>
+    <p class="empty-subtitle text-secondary">Try another name, city or role.</p>
+  </div>
+</div>`}
+/>
+
+## Full example
+
+A card with all the parts: a default sort, a search field, the count of rows, a page size list, the page links and an empty state.
+
+<Example
+  html={`<div class="card" data-bs-toggle="datatable" data-bs-per-page="5" data-bs-sort="score" data-bs-order="desc">
+  <div class="card-header">
+    <h3 class="card-title">Team</h3>
+    <div class="card-actions">
+      <input type="search" class="form-control" placeholder="Search…" aria-label="Search the team" data-bs-datatable-search />
+    </div>
+  </div>
+${teamTable(12)}
+  <div class="empty" data-bs-datatable-empty hidden>
+    <p class="empty-title">No people found</p>
+    <p class="empty-subtitle text-secondary">Try another name, city or role.</p>
+  </div>
+  <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+    <p class="m-0 text-secondary" role="status">Showing <span data-bs-datatable-show="from">1</span> to <span data-bs-datatable-show="to">5</span> of <span data-bs-datatable-show="matched">12</span> entries</p>
+    <select class="form-select w-auto ms-auto" aria-label="Rows per page" data-bs-datatable-per-page>
+      <option value="5">5 rows</option>
+      <option value="10">10 rows</option>
+      <option value="0">All rows</option>
+    </select>
+    <nav aria-label="Team pages">
+      <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+    </nav>
+  </div>
+</div>`}
+/>
+
+## Options
+
+Set options as `data-bs-*` attributes on the wrapper, or in the config object when you create the plugin from JavaScript. The object wins.
+
+| Option          | Attribute                | Default         | Description                                                                                |
+| --------------- | ------------------------ | --------------- | ------------------------------------------------------------------------------------------ |
+| `perPage`       | `data-bs-per-page`       | `0`             | Rows on a page. `0` shows all rows.                                                        |
+| `sort`          | `data-bs-sort`           | none            | Key of the column the table is sorted by at the start.                                     |
+| `order`         | `data-bs-order`          | `asc`           | Order of that sort: `asc` or `desc`.                                                       |
+| `search`        | `data-bs-search`         | none            | Selector of a search field outside the wrapper.                                            |
+| `pageWindow`    | `data-bs-page-window`    | `1`             | Page links on each side of the current page. The first and the last page are always there. |
+| `labelPage`     | `data-bs-label-page`     | `Page`          | Name of a page link for screen readers. The page number is added to it.                    |
+| `labelPrevious` | `data-bs-label-previous` | `Previous page` | Name of the previous link.                                                                 |
+| `labelNext`     | `data-bs-label-next`     | `Next page`     | Name of the next link.                                                                     |
+
+## JavaScript
+
+Tabler ships a `Datatable` component that works like the Bootstrap components: it is created once per element and stored on it. Tabler creates one for every element with `data-bs-toggle="datatable"`. This is the code that runs:
+
+<CodeDocs name="datatable-init" file="core/js/src/datatable.ts" />
+
+Create the component yourself for a wrapper without the data attribute, or get the one Tabler made to call its methods:
+
+```js
+const datatable = new tabler.Datatable(document.getElementById('team'), { perPage: 10, sort: 'name' })
+```
+
+```js
+const datatable = tabler.Datatable.getOrCreateInstance(document.getElementById('team'))
+datatable.search('developer')
+```
+
+### Methods
+
+| Method                                 | Description                                                                                                                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sort(key, order)`                     | Sorts by a column. `order` is `'asc'` or `'desc'`. Without it, the order turns around when the table is sorted by that column from the lowest value already, and is `'asc'` otherwise. An empty key puts the rows back in the order of the markup. |
+| `search(query)`                        | Keeps the rows that have every word of the text. An empty text shows all rows. It does not change the text in the search field.                                                                                                                    |
+| `page(number)`                         | Shows a page, counted from 1. A number past the last page shows the last page.                                                                                                                                                                     |
+| `perPage(number)`                      | Sets how many rows a page has. `0` shows all rows.                                                                                                                                                                                                 |
+| `refresh()`                            | Reads the rows again after you added or removed rows, or changed the text of a cell.                                                                                                                                                               |
+| `getState()`                           | Returns what the table shows now: the page, the counts, the search text and the sort.                                                                                                                                                              |
+| `dispose()`                            | Puts all rows back in the order of the markup, removes the sort marks from the headers and removes the component from the element.                                                                                                                 |
+| `getInstance(element)`                 | Static. Returns the component for the element, or `null`.                                                                                                                                                                                          |
+| `getOrCreateInstance(element, config)` | Static. Returns the component for the element and creates it when needed.                                                                                                                                                                          |
+
+`sort()`, `search()` and `perPage()` go back to the first page.
+
+`getState()` returns this object:
+
+<CodeDocs name="datatable-state" file="core/js/src/datatable.ts" />
+
+### Events
+
+`update.bs.datatable` fires on the wrapper after every change: a sort, a search, another page, another page size or `refresh()`. It does not fire when the plugin starts. The event object carries the same values as `getState()`.
+
+```js
+document.getElementById('team').addEventListener('update.bs.datatable', (event) => {
+  console.log(`Page ${event.page} of ${event.pages}, ${event.matched} rows match "${event.query}"`)
+})
+```
+
+### Adding and removing rows
+
+The plugin reads the rows once, when it starts. After you add a row to the table, call `refresh()`. The new row goes where the current sort and search put it, which can be another page.
+
+```js
+const element = document.getElementById('team')
+const datatable = tabler.Datatable.getOrCreateInstance(element)
+
+element.querySelector('tbody').insertAdjacentHTML('beforeend', '<tr><td>Noah Lindqvist</td><td>Malmö</td><td>Designer</td><td>80</td></tr>')
+datatable.refresh()
+```
+
+To remove a row, remove it from the table and call `refresh()`. This works for a row that is on the page. A row on another page, or one the search has left out, is not in the document, so show it first.
+
+```js
+element.querySelector('tbody tr').remove()
+datatable.refresh()
+```
+
+Call `refresh()` after you change the text of a cell too. The search keeps the text of each row until then.
+
+### Markup added after page load
+
+Tabler creates the component on page load only. For markup added later, such as an HTMX swap or a fetched fragment, call `tabler.init()` on the new markup, and `tabler.dispose()` before you remove it. See [markup added after page load](/ui/getting-started/installation#markup-added-after-page-load).
+
+## Accessibility
+
+- Use a real `<button type="button">` for each sort control, inside a `<th scope="col">`. A button is reachable with the keyboard and works with Enter and Space.
+- The plugin sets `aria-sort="ascending"` or `aria-sort="descending"` on the `<th>` of the sorted column and removes it from the other headers. You do not have to set it yourself. It can only do that for a control inside a `<th>`.
+- Give the search field and the page size list a name with a `<label>` or an `aria-label`. A `placeholder` is not a name.
+- Put the page links in a `<nav>` with an `aria-label`, such as "Team pages". The plugin names each link ("Page 2", "Previous page", "Next page"), marks the current page with `aria-current="page"` and sets `aria-disabled="true"` on a link that leads nowhere.
+- Translate the names of the links with `data-bs-label-page`, `data-bs-label-previous` and `data-bs-label-next` when the page is not in English.
+- Put the line with the row counts in an element with `role="status"`. A screen reader then says the new count after a search.
+
+```html
+<div data-bs-toggle="datatable" data-bs-per-page="10" data-bs-label-page="Strona" data-bs-label-previous="Poprzednia strona" data-bs-label-next="Następna strona">...</div>
+```
+
+## Migrating from List.js
+
+Before version 1.9, the Tabler demo used [List.js](https://listjs.com) to sort and page tables. Datatable replaces it. The markup stays almost the same: the `.table-sort` buttons with `data-sort` and the `.table-tbody` class work as they are.
+
+1. Remove the List.js script and the `new List()` call.
+2. Add `data-bs-toggle="datatable"` to the element you passed to `new List()`.
+3. Move the options to data attributes, as in the table below.
+
+| List.js                                                    | Datatable                                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `valueNames: ['sort-name', 'sort-city']`                   | Not needed. The key comes from `data-sort` on the button.                                                    |
+| `{ attr: 'data-date', name: 'sort-date' }` in `valueNames` | `data-bs-datatable-value` on the cell.                                                                       |
+| `sortClass: 'table-sort'`                                  | `.table-sort` buttons work with no option. For another element, use `data-bs-datatable-sort`.                |
+| `listClass: 'table-tbody'`                                 | `.table-tbody` or the first `tbody` works with no option. For another element, use `data-bs-datatable-body`. |
+| A field with the `.search` class                           | `data-bs-datatable-search` on the field, or `data-bs-search` on the wrapper.                                 |
+| `page: 10`                                                 | `data-bs-per-page="10"` on the wrapper.                                                                      |
+| `pagination: { … }` and a `.pagination` list               | `data-bs-datatable-pagination` on the list. `innerWindow` becomes `data-bs-page-window`.                     |
+| `list.search('text')`                                      | `datatable.search('text')`                                                                                   |
+| `list.sort('sort-name', { order: 'desc' })`                | `datatable.sort('sort-name', 'desc')`                                                                        |
+| `list.show(11, 10)`                                        | `datatable.page(2)` and `datatable.perPage(10)`                                                              |
+| `list.reIndex()`                                           | `datatable.refresh()`                                                                                        |
+| `list.on('updated', callback)`                             | The `update.bs.datatable` event.                                                                             |
+
+Some things work in a different way:
+
+- List.js searched only the values named in `valueNames`. Datatable searches the whole text of the row.
+- List.js read a quoted phrase such as `"new york"` as one term. Datatable has no phrases: every word is searched on its own, and a quote is part of the word.
+
+These List.js features have no replacement in Datatable:
+
+- Fuzzy search (`fuzzySearch`).
+- `filter()` with your own function, and your own sort function (`sortFunction`).
+- Item templates (`item`) and the item methods `add()`, `remove()`, `get()` and `clear()`. Change the rows in the DOM and call `refresh()` instead.
+
+If you need one of them, keep List.js for that table. Tabler still ships the library in `dist/libs`.

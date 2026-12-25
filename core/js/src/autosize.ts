@@ -8,6 +8,7 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -45,6 +46,7 @@ class Autosize extends BaseComponent {
   _observer: ResizeObserver | null = null
   _inlineStyle = ''
   _width = 0
+  _offFormReset: (() => void) | null = null
   _onInput = (): void => this.update()
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
@@ -61,6 +63,11 @@ class Autosize extends BaseComponent {
     // `input` is not in EventHandler's list of native events, so it is bound
     // directly.
     this._element.addEventListener('input', this._onInput)
+
+    this._offFormReset = onFormReset(
+      (form) => form === this._element.form,
+      () => this.update(),
+    )
 
     // Text wraps differently when the field changes width (a resized window,
     // a collapsing sidebar), so the height is measured again then.
@@ -149,6 +156,7 @@ class Autosize extends BaseComponent {
 
   dispose(): void {
     this._element.removeEventListener('input', this._onInput)
+    this._offFormReset?.()
     this._observer?.disconnect()
     if (this._inlineStyle) {
       this._element.setAttribute('style', this._inlineStyle)
