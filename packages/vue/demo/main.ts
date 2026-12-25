@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import '@tabler/core/dist/css/tabler.css'
-import App from './App.vue'
+import '@tabler/core/dist/css/tabler-themes.css'
+import Root from './Root.vue'
 
-createApp(App).mount('#app')
+createApp(Root).mount('#app')

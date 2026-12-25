@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { IconAlertTriangle, IconDotsVertical, IconEdit, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-vue'
-import { Alert, Avatar, Badge, Button, Card, CardActions, CardBody, CardHeader, Dropdown, DropdownDivider, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, ModalFooter, ModalHeader, Spinner, Tooltip, type ThemeColor } from '@tabler/vue'
+import { Alert, Avatar, Badge, Button, Card, CardActions, CardBody, CardHeader, Dropdown, DropdownDivider, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, ModalFooter, ModalHeader, Spinner, Tooltip, themeOptions, useApp, type ColorMode, type ThemeColor, type ThemeConfig } from '@tabler/vue'
 
 interface User {
   id: number
@@ -17,6 +17,10 @@ const initialUsers: User[] = [
   { id: 2, name: 'Marcus Webb', email: 'marcus@example.com', initials: 'MW', color: 'green', status: 'Active' },
   { id: 3, name: 'Priya Nair', email: 'priya@example.com', initials: 'PN', color: 'orange', status: 'Invited' },
 ]
+
+const emit = defineEmits<{ themeChange: [theme: ThemeConfig] }>()
+const { config, mode, setMode } = useApp()
+const modes: ColorMode[] = ['light', 'dark', 'auto']
 
 const users = ref(initialUsers)
 const selected = ref<User>()
@@ -87,6 +91,22 @@ function remove() {
             </div>
 
             <div class="col-lg-4">
+              <Card class="mb-3">
+                <CardHeader title="Theme" />
+                <CardBody>
+                  <div class="btn-list">
+                    <Button v-for="value in modes" :key="value" size="sm" :color="value === mode ? 'primary' : undefined" :aria-pressed="value === mode" @click="setMode(value)">{{ value }}</Button>
+                  </div>
+                  <label class="form-label mt-3" for="primary">Primary color</label>
+                  <select id="primary" class="form-select" :value="config.theme?.primary" @change="emit('themeChange', { primary: themeOptions.primary[($event.target as HTMLSelectElement).selectedIndex] })">
+                    <option v-for="value in themeOptions.primary" :key="value" :value="value">{{ value }}</option>
+                  </select>
+                  <label class="form-label mt-3" for="radius">Radius</label>
+                  <select id="radius" class="form-select" :value="config.theme?.radius" @change="emit('themeChange', { radius: themeOptions.radius[($event.target as HTMLSelectElement).selectedIndex] })">
+                    <option v-for="value in themeOptions.radius" :key="value" :value="value">{{ value }}</option>
+                  </select>
+                </CardBody>
+              </Card>
               <Card>
                 <CardHeader title="Buttons" />
                 <CardBody>

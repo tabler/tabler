@@ -6,15 +6,18 @@
     type?: 'border' | 'grow'
     color?: ThemeColor
     size?: 'sm'
-    /** read by screen readers */
+    /** read by screen readers; from the config of App when left out */
     label?: string
   }
 </script>
 
 <script lang="ts">
-  let { type = 'border', color, size, label = 'Loading', class: className, ...rest }: SpinnerProps = $props()
+  import { useLabels } from './app-context'
+
+  let { type = 'border', color, size, label, class: className, ...rest }: SpinnerProps = $props()
+  const labels = useLabels()
 </script>
 
 <div role="status" {...rest} class={[`spinner-${type}`, color && `text-${color}`, size && `spinner-${type}-${size}`, className]}>
-  <span class="visually-hidden">{label}</span>
+  <span class="visually-hidden">{label ?? labels.loading}</span>
 </div>

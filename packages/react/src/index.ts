@@ -1,4 +1,5 @@
 export { Alert, type AlertProps } from './Alert'
+export { App, useApp, type AppContextValue, type AppProps } from './App'
 export { Avatar, type AvatarProps } from './Avatar'
 export { Badge, type BadgeProps } from './Badge'
 export { Button, type ButtonProps } from './Button'
@@ -9,4 +10,5 @@ export { Modal, ModalBody, ModalFooter, ModalHeader, type ModalHeaderProps, type
 export { Spinner, type SpinnerProps } from './Spinner'
 export { Tooltip, type TooltipProps } from './Tooltip'
 export { usePlugin } from './use-plugin'
+export { themeOptions, type AppConfig, type ColorMode, type Labels, type ThemeConfig } from './config'
 export { themeColors, type ThemeColor } from './colors'
