@@ -10,6 +10,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { markEscapeHandled } from './bootstrap/util/escape'
 import { getElement, isDisabled } from './bootstrap/util/index'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
@@ -247,6 +248,13 @@ class Datepicker extends BaseComponent {
   // The popup sits on <body>, outside a modal or offcanvas. Their focus trap
   // would pull the focus back and close the popup before a click on a day lands.
   _onPopupFocusIn = (event: Event): void => event.stopPropagation()
+  // The plugin closes the popup on Escape at the end of the bubbling phase, after
+  // a modal around the field has seen the key, so the key is noted earlier.
+  _onEscape = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') {
+      markEscapeHandled(event, this._element)
+    }
+  }
   _onInputChange = (event: Event): void => this._handleInputChange(event)
   // The plugin builds a popup lazily, so its context has no selection until
   // the first show; this mirror answers `getSelectedDates()` before that.
@@ -364,6 +372,7 @@ class Datepicker extends BaseComponent {
     window.clearTimeout(this._hideTimeout)
     this._themeObserver?.disconnect()
     window.removeEventListener('resize', this._onResize)
+    document.removeEventListener('keydown', this._onEscape, true)
     this._element.removeEventListener('change', this._onInputChange)
     this._offFormReset?.()
 
@@ -674,6 +683,7 @@ class Datepicker extends BaseComponent {
     this._alignToPositionElement()
     window.removeEventListener('resize', this._onResize)
     window.addEventListener('resize', this._onResize)
+    document.addEventListener('keydown', this._onEscape, true)
 
     if (!wasShown) {
       EventHandler.trigger(this._element, EVENT_SHOWN)
@@ -697,6 +707,7 @@ class Datepicker extends BaseComponent {
 
     this._isShown = false
     window.removeEventListener('resize', this._onResize)
+    document.removeEventListener('keydown', this._onEscape, true)
     EventHandler.trigger(this._element, EVENT_HIDDEN)
   }
 

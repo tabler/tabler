@@ -10,6 +10,7 @@ import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import Backdrop from './util/backdrop'
 import { enableDismissTrigger } from './util/component-functions'
+import { isEscapeHandledInside } from './util/escape'
 import FocusTrap from './util/focustrap'
 import { defineJQueryPlugin, getFocusReturnTarget, isRTL, reflow, resolved, restoreFocus } from './util/index'
 import ScrollBarHelper from './util/scrollbar'
@@ -261,7 +262,8 @@ class Modal extends BaseComponent {
 
   _addEventListeners(): void {
     EventHandler.on(this._element, EVENT_KEYDOWN_DISMISS, (event: Event) => {
-      if ((event as KeyboardEvent).key !== ESCAPE_KEY) {
+      // A popover, tooltip or calendar opened from inside closes first
+      if ((event as KeyboardEvent).key !== ESCAPE_KEY || isEscapeHandledInside(event, this._element)) {
         return
       }
 
