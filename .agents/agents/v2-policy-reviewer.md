@@ -44,12 +44,12 @@ sits in an exempt file.
 | Badge composition | `\.badge-subtle\b` | `.badge.bg-*`, Tabler badge variants |
 | Data attributes | `data-bs-toggle="(dialog|drawer|menu|toggler)"`, `data-bs-dismiss="(dialog|drawer)"`, `data-bs-(autoplay|ends|validate|bubble)\b`, `data-bs-modal=` | `modal`, `offcanvas`, `dropdown`; `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
 | Events | `\.bs\.(dialog|drawer|menu|chips|otpInput|strength|range|datepicker)\b` | `.bs.modal`, `.bs.offcanvas`, `.bs.dropdown` |
-| JS exports | `\b(Dialog|Drawer|Menu|DialogBase)\b` as a class or import in `core/js/` | `Modal`, `Offcanvas`, `Dropdown` |
+| JS exports | `\b(Dialog|Drawer|Menu|DialogBase)\b` as a class or import in `packages/core/js/` | `Modal`, `Offcanvas`, `Dropdown` |
 | Colour utilities | `\.fg-[a-z]`, `\.bg-[1-4]\b`, `\.bg-(subtle|muted)-`, `\.fg-reset\b` | `.text-*`, `.bg-body-*`, `.text-reset` |
 | Type utilities | `\.fs-(xs|sm|md|lg|[2-6]?xl)\b`, `\.lh-md\b`, `\.text-(xs|sm|md|lg)\b` | `.fs-1`…`.fs-6`, `.lh-base` |
 | Sizing utilities | `\.max-[wh]-`, `\.underline-` | `.mw-*`, `.mh-*`, `.link-underline-*` |
 | Form classes | `\.form-range-input\b`, `\.form-field\b`, `\.check\b` on an input, `\.accordion-icon\b` | `.form-range`, Tabler form layout, `.form-check-input`, accordion as today |
-| Removed-in-v6 classes we keep | additions that *delete* `.form-select`, `.accordion-button`, `.dropdown-toggle`, `.modal-dialog`, `.modal-content`, `.alert-dismissible`, `.lead`, `.display-*` from `core/scss` | keep them, at least as aliases |
+| Removed-in-v6 classes we keep | additions that *delete* `.form-select`, `.accordion-button`, `.dropdown-toggle`, `.modal-dialog`, `.modal-content`, `.alert-dismissible`, `.lead`, `.display-*` from `packages/core/scss` | keep them, at least as aliases |
 
 Copy-ready form of the patterns (extended regex, run over added lines only):
 
@@ -66,7 +66,7 @@ git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e '\.form-range-input\b' -e '\.form-field\b' -e '\.accordion-icon\b'
 ```
 
-Verified 2026-09-06: this set returns zero hits on the untouched `core/scss`, `shared/ui`,
+Verified 2026-09-06: this set returns zero hits on the untouched `packages/core/scss`, `shared/ui`,
 `preview/pages` and `docs/content` trees, so any hit in a diff is real.
 
 `.theme-*` tokens are **allowed** (they are v6 architecture) — but flag markup where a `.theme-*`
@@ -77,7 +77,7 @@ phase 5 lands (decided in the plan). Tabler-specific classes that happen to cont
 ## Pass 2 — silent value remaps (blockers)
 
 Names surviving with different values is the failure mode users cannot grep for. For any change in
-`core/scss/` diff the *values* of:
+`packages/core/scss/` diff the *values* of:
 
 - `$spacers` (v6 remapped 0–5 to 0–9), `$sizes`
 - `$border-radius*` / `$radii` and what `.rounded-N` resolves to
@@ -108,7 +108,7 @@ For any touched component, confirm these still hold, by reading the code, not th
 Identify the phase from the branch name, PR body or commit messages, then check the required proof
 is present or reproducible:
 
-- Phases 1, 3, 4 (output-neutral): a zero byte-diff of `core/dist/css/tabler.css` and a zero
+- Phases 1, 3, 4 (output-neutral): a zero byte-diff of `packages/core/dist/css/tabler.css` and a zero
   `html-diff` run. If the PR does not show them, run what is cheap (`pnpm --filter @tabler/core run css`
   then `git diff --stat` — only if no dev server is running) and report the result; otherwise
   request them.

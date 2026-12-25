@@ -45,7 +45,10 @@ const fills = [
   { name: 'info', text: 'Shipped' },
 ]
 
-const sources = [...Object.values(import.meta.glob<string>('../../../core/scss/**/*.scss', { query: '?raw', import: 'default', eager: true })), ...Object.values(import.meta.glob<string>(['../**/*.astro', '!./*.astro', '../../ui/**/*.astro', '../../layouts/*.astro'], { query: '?raw', import: 'default', eager: true }))]
+const sources = [
+  ...Object.values(import.meta.glob<string>('../../../packages/core/scss/**/*.scss', { query: '?raw', import: 'default', eager: true })),
+  ...Object.values(import.meta.glob<string>(['../**/*.astro', '!./*.astro', '../../ui/**/*.astro', '../../layouts/*.astro'], { query: '?raw', import: 'default', eager: true })),
+]
 const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'], sources)
 ---
 

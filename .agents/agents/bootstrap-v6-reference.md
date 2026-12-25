@@ -75,7 +75,7 @@ JavaScript (`js/src/`):
 | `scrollspy.js` | rewritten on `IntersectionObserver` |
 | — | new: `chips.js`, `combobox.js`, `datepicker.js`, `nav-overflow.js`, `otp-input.js`, `range.js`, `strength.js`, `toggler.js` |
 
-Tabler's vendored v5 copies live in `core/scss/bootstrap/` and `core/js/src/bootstrap/` (a
+Tabler's vendored v5 copies live in `packages/core/scss/bootstrap/` and `packages/core/js/src/bootstrap/` (a
 TypeScript port). When asked to compare, compare against those too, not only upstream `main`.
 
 ## What a good answer contains
@@ -88,7 +88,7 @@ TypeScript port). When asked to compare, compare against those too, not only ups
    `:has()`, container queries) and which are just renames.
 5. Browser requirements the mechanism introduces (`oklch()`, `color-mix()`, `:has()`,
    `<dialog>`, `:user-invalid`, container queries, `scrollbar-gutter`).
-6. Where it touches Tabler: which `core/scss/ui/*`, `core/scss/bootstrap/*`, `core/js/src/*` files
+6. Where it touches Tabler: which `packages/core/scss/ui/*`, `packages/core/scss/bootstrap/*`, `packages/core/js/src/*` files
    implement the same thing today. Point, do not edit.
 7. The migration-guide paragraph, if one covers it.
 

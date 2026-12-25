@@ -25,7 +25,7 @@ import { join } from 'node:path'
 import { compareBaseline, readBaseline } from './baseline'
 import { buildStylesheet, cssVarPrefix, isEntry } from './stylesheet-pipeline'
 
-const scssDir = 'core/scss'
+const scssDir = 'packages/core/scss'
 const baselineFile = '.build/css-vars-baseline.txt'
 
 const definition = /(--[\w-]+)\s*:/g

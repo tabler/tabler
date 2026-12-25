@@ -14,13 +14,13 @@ metadata:
 
 # Build a shared UI component
 
-`shared/ui/*.astro` is the component library. `@tabler/preview` and `@tabler/docs` render the same files, so every change here lands on demo pages and in documentation examples at once. Components are markup: the design lives in `core/scss/`, and logic longer than a few lines lives in `shared/lib/*.ts`.
+`shared/ui/*.astro` is the component library. `@tabler/preview` and `@tabler/docs` render the same files, so every change here lands on demo pages and in documentation examples at once. Components are markup: the design lives in `packages/core/scss/`, and logic longer than a few lines lives in `shared/lib/*.ts`.
 
 ## 1. Before creating a file
 
 - **Extend, do not fork.** Read the `Props` interface of the closest existing component first. A new look is a prop on the existing component (`variant`, `size`, `light`), never a parallel `ButtonAlt.astro`.
 - **Check the demo page before the component.** If `preview/pages/<name>.astro` hand-writes variants the component cannot express, those are the missing props, and the component has drifted from the markup it is supposed to own. Close that gap instead of adding one more hand-written block.
-- **Find the CSS first.** A component wraps classes that exist in `core/scss/ui/_*.scss`. If the class is missing, writing it is part of the task — never invent class names in the component.
+- **Find the CSS first.** A component wraps classes that exist in `packages/core/scss/ui/_*.scss`. If the class is missing, writing it is part of the task — never invent class names in the component.
 - Where it goes: generic building blocks in `shared/ui/`; fixed demo content (a dashboard card with its own data) in `shared/components/cards/`; docs-only components in `docs/components/`.
 - Imports inside `shared/` are relative (`./Icon.astro`, `../components/CaptureScript.astro`). `@shared` / `@ui` / `@data` are for the site packages. Any bare npm import used in `shared/` must be declared in `shared/package.json`.
 
@@ -30,7 +30,7 @@ metadata:
 ---
 import Icon from './Icon.astro'
 
-/** core/scss/ui/_badges.scss `.badge-{size}` modifier classes */
+/** packages/core/scss/ui/_badges.scss `.badge-{size}` modifier classes */
 type BadgeSize = 'sm' | 'lg'
 
 interface Props {
@@ -88,7 +88,7 @@ Sizes and spacings a component offers follow the public `tabler-design` skill (`
 - Use `class:list={[...]}` with falsy entries for conditionals; it drops them and merges the caller's `className` for you. `.filter(Boolean).join(' ')` is only for a string you have to pass to a helper (`iconSvg`).
 - Put `className` last so the caller wins.
 - Do not emit a class for a default (`size !== 'md' && \`btn-${size}\``).
-- No `<style>` blocks and no CSS imports in the frontmatter. Styling is `core/scss/`. A `<style>` makes Astro stamp `data-astro-cid-*` on every element the component renders, and its custom properties skip the `--tblr-` prefixing in `build-css.ts`.
+- No `<style>` blocks and no CSS imports in the frontmatter. Styling is `packages/core/scss/`. A `<style>` makes Astro stamp `data-astro-cid-*` on every element the component renders, and its custom properties skip the `--tblr-` prefixing in `build-css.ts`.
 
 ## 5. Slots and containers
 
@@ -141,7 +141,7 @@ A new component is not done until it is visible and documented:
 ## 9. Checklist
 
 - [ ] Extends an existing component instead of duplicating one
-- [ ] Classes exist in `core/scss/`; no invented class names
+- [ ] Classes exist in `packages/core/scss/`; no invented class names
 - [ ] `interface Props` typed, prop names taken from the dictionary in section 3
 - [ ] `class: className` merged last, `...rest` forwarded
 - [ ] Accessible: semantic element, `ariaLabel` where the content is an icon

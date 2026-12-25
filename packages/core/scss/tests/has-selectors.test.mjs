@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { buildStylesheet, isEntry } from '../../../.build/stylesheet-pipeline.ts'
+import { buildStylesheet, isEntry } from '../../../../.build/stylesheet-pipeline.ts'
 import postcss from 'postcss'
 
 // A `:has()` selector that ends in a part matching any element is expensive in

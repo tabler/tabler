@@ -29,7 +29,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
 const dataFile = join(repoRoot, 'shared/data/sri.json')
 
-// The files the docs hand out as CDN tags: the `cdn` bundles of core/bundles.json. A bundle that
+// The files the docs hand out as CDN tags: the `cdn` bundles of packages/core/bundles.json. A bundle that
 // a release added is left out for an older version, which does not have it on the CDN; the docs
 // refuse to render a tag for it. The plugin bundles in `dist/libs/` are not here: they are
 // third-party packages the docs only link to, and each one has its own version.
@@ -53,7 +53,7 @@ async function get(url: string): Promise<Response> {
   }
 }
 
-/** Whether the version in core/package.json is on npm, and so on the CDN as well. */
+/** Whether the version in packages/core/package.json is on npm, and so on the CDN as well. */
 async function isPublished(): Promise<boolean> {
   return (await get(`https://registry.npmjs.org/@tabler/core/${site.version}`)).ok
 }
@@ -91,7 +91,7 @@ async function check(): Promise<void> {
 
   const committed: SriData = JSON.parse(readFileSync(dataFile, 'utf8'))
 
-  // The version pull request changesets opens bumps core/package.json before anything is on npm.
+  // The version pull request changesets opens bumps packages/core/package.json before anything is on npm.
   // There is nothing to compare against yet, and the hashes get regenerated after the release, so
   // this is a pass rather than a failure.
   if (!(await isPublished())) {

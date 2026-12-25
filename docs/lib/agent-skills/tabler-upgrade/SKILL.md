@@ -77,4 +77,4 @@ Tell the user, in this order: the version before and after, every change you mad
 - The upgrade guides and the component docs at `${site.docsUrl}` are the source of truth. Fetch the `.md` page; do not guess class or variable names, and do not invent `tabler-*` classes.
 - Upgrade through every guide in order. Skipping a guide skips its changes.
 - A minor upgrade must not need markup changes. If something breaks that no guide mentions, report it as a possible Tabler bug with the guide url, do not work around it by rewriting the user's markup.
-- Full changelog, for the changes that need no work: `https://github.com/tabler/tabler/blob/dev/core/CHANGELOG.md`.
+- Full changelog, for the changes that need no work: `https://github.com/tabler/tabler/blob/dev/packages/core/CHANGELOG.md`.

@@ -28,7 +28,7 @@ export interface CdnSnippetsOptions {
 
 export function createCdnSnippets({ cdnUrl, version, sri, files, kindOf }: CdnSnippetsOptions) {
   const checked = (file: string): string => {
-    if (!files.includes(file)) throw new Error(`${file} is not a CDN file of @tabler/core ${version}: mark its bundle \`cdn\` in core/bundles.json and run \`pnpm run generate:sri\``)
+    if (!files.includes(file)) throw new Error(`${file} is not a CDN file of @tabler/core ${version}: mark its bundle \`cdn\` in packages/core/bundles.json and run \`pnpm run generate:sri\``)
     return file
   }
 
@@ -52,7 +52,7 @@ export function createCdnSnippets({ cdnUrl, version, sri, files, kindOf }: CdnSn
 
   /**
    * `<script>` for one bundle of the core package, by its name: `tabler`, `maps/world`. Every
-   * bundle is an ES module, and the tag follows its kind in core/bundles.json:
+   * bundle is an ES module, and the tag follows its kind in packages/core/bundles.json:
    * - `main`, `addon`: `type="module"`. Modules run in document order after parsing, so an add-on
    *   placed after tabler.js runs after it without `defer`.
    * - `standalone`: a classic script. tabler-theme.js has no imports or exports and has to run

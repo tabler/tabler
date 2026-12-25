@@ -183,7 +183,7 @@ export function copyAssets({ repo, publicDir, copies, syncDirs = [] }: CopyAsset
       'astro:server:setup': ({ server, logger }) => {
         if (command !== 'dev') return
         // The copy above runs once at startup, so edits rebuilt into the source
-        // dirs during `pnpm run dev` (e.g. core/dist by core's watchers) would
+        // dirs during `pnpm run dev` (e.g. packages/core/dist by core's watchers) would
         // never reach the served public/ copy. Watch them, sync changed files
         // into public/, and trigger a browser reload.
         server.watcher.add(syncDirs.map((dir) => dir.from))

@@ -33,7 +33,7 @@ interface Props {
 const { title, rtl = false, showLogo = true, columns, zoom = 1, pageLibs = [], cssPlugins = [], class: className } = Astro.props
 
 const targetStyle = [columns && `max-width: ${columns * 310}px`, `zoom: ${zoom}`].filter(Boolean).join('; ')
-// core/dist only has .min. files after a full `pnpm build`; `astro dev` (this
+// packages/core/dist only has .min. files after a full `pnpm build`; `astro dev` (this
 // package's own dev-prepare-less dev script) runs against whatever core's own
 // dev watcher last emitted, which is unminified — so match the served core
 // build instead of hardcoding one variant.

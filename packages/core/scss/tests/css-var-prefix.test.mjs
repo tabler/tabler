@@ -15,7 +15,7 @@ import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
-import { buildStylesheet, cssVarIgnore, isEntry } from '../../../.build/stylesheet-pipeline.ts'
+import { buildStylesheet, cssVarIgnore, isEntry } from '../../../../.build/stylesheet-pipeline.ts'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 

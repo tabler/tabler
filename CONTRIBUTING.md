@@ -33,7 +33,7 @@ docker build -t tabler .
 docker run -p 3000:3000 -p 3010:3010 -v $(pwd)/core:/app/core -v $(pwd)/preview:/app/preview -v $(pwd)/docs:/app/docs -v $(pwd)/shared:/app/shared tabler
 ```
 
-This mounts the source directories into the container and exposes the preview on port 3000 and the documentation on port 3010. Edit anything in `core/`, `preview/`, `docs/` or `shared/` and the browser refreshes after the rebuild.
+This mounts the source directories into the container and exposes the preview on port 3000 and the documentation on port 3010. Edit anything in `packages/core/`, `preview/`, `docs/` or `shared/` and the browser refreshes after the rebuild.
 
 Or use Docker Compose, which applies the same mounts and ports:
 
@@ -43,7 +43,7 @@ docker compose up --build
 
 ## Where things live
 
-- `core/` — the framework: SCSS (`core/scss/`) and JavaScript (`core/js/`)
+- `packages/core/` — the framework: SCSS (`packages/core/scss/`) and JavaScript (`packages/core/js/`)
 - `preview/` — demo website (Astro, pages in `preview/pages/*.astro`)
 - `docs/` — documentation website (Astro, pages in `docs/content/**/*.mdx`)
 - `shared/` — components and layouts shared by preview and docs (`@shared` alias), plus `data/` and `static/`

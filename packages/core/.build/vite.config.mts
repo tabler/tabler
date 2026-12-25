@@ -1,16 +1,16 @@
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { createViteConfig } from '../../.build/vite.config.helper.mts'
-import getBanner from '../../shared/banner/index.mjs'
-import { bundles } from '../../shared/lib/bundles.ts'
+import { createViteConfig } from '../../../.build/vite.config.helper.mts'
+import getBanner from '../../../shared/banner/index.mjs'
+import { bundles } from '../../../shared/lib/bundles.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const baseName = process.env.BASE_NAME || 'tabler'
 const entryFile = baseName
 // The library name and `extend` follow from the kind of the bundle in
-// core/bundles.json. They only matter for a non-ES format; the build is ESM only.
+// packages/core/bundles.json. They only matter for a non-ES format; the build is ESM only.
 const { name: libraryName, extend } = bundles.jsGlobal(baseName)
 
 const bannerText = getBanner()
