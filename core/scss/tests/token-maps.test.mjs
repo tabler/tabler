@@ -81,6 +81,7 @@ const maps = {
   'spinner-grow': '.spinner-grow',
   'stars': '.stars',
   'status': '.status',
+  'stepper': '.stepper',
   'steps': '.steps',
   'strength': '.strength',
   'switch-icon': '.switch-icon',
