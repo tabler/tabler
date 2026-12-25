@@ -4,7 +4,7 @@ summary: A tour walks the user through a page. It dims the page, lights one elem
 description: 'Build a guided product tour with the Tabler tour plugin: steps from data attributes or JavaScript, keyboard support, a focus trap, and no third-party library.'
 added-in: '1.9.0'
 related: [/ui/components/popover, /ui/components/modal, /ui/components/empty]
-source: core/scss/ui/_tour.scss
+source: packages/core/scss/ui/_tour.scss
 css-vars: tour
 classnames:
   component:
@@ -146,7 +146,7 @@ With `data-bs-target`, the tour belongs to the target element. Without it, the t
 
 When the steps do not fit in the markup, pass them in the `steps` option. Each step is an object:
 
-<CodeDocs name="tour-step" file="core/js/src/tour.ts" />
+<CodeDocs name="tour-step" file="packages/core/js/src/tour.ts" />
 
 A step with no `element` is shown in the middle of the screen, with the whole page dimmed. Use it for a welcome or a goodbye message. A step whose element is missing or hidden is left out.
 
@@ -240,7 +240,7 @@ const tour = new tabler.Tour(element, { ...labels, steps })
 
 Tabler ships a `Tour` component that works like the Bootstrap components: it is created once per element and stored on it. A click on a `data-bs-toggle="tour"` trigger creates it and starts the tour. This is the code that runs:
 
-<CodeDocs name="tour-init" file="core/js/src/tour.ts" />
+<CodeDocs name="tour-init" file="packages/core/js/src/tour.ts" />
 
 Create the tour yourself to pass `steps`, or to start it from your own code:
 

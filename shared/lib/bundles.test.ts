@@ -31,7 +31,7 @@ describe('jsGlobal', () => {
   })
 
   it('throws on a bundle the manifest does not have, and lists the ones it has', () => {
-    expect(() => read.jsGlobal('tabler-chart')).toThrow('"tabler-chart" is not a bundle in core/bundles.json (tabler, tabler-theme, tabler-map, maps/world)')
+    expect(() => read.jsGlobal('tabler-chart')).toThrow('"tabler-chart" is not a bundle in packages/core/bundles.json (tabler, tabler-theme, tabler-map, maps/world)')
   })
 })
 
@@ -66,7 +66,7 @@ describe('cdnFiles', () => {
   })
 })
 
-describe('core/bundles.json', () => {
+describe('packages/core/bundles.json', () => {
   it('has unique names', () => {
     for (const names of [bundles.js.map((bundle) => bundle.name), bundles.css.map((sheet) => sheet.name)]) expect(new Set(names).size).toBe(names.length)
   })

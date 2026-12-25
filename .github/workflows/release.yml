@@ -50,7 +50,7 @@ jobs:
           if pnpm run release:check "${GITHUB_SHA}"; then
             exit 0
           fi
-          version=$(node -p "require('./core/package.json').version")
+          version=$(node -p "require('./packages/core/package.json').version")
           if npm view "@tabler/core@${version}" version | grep -q .; then
             echo "::warning title=release:check::dev is not ready for a release - merge main into dev before merging the version pull request"
             exit 0
@@ -104,10 +104,10 @@ jobs:
           PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
           BRANCH: ${{ github.ref_name }}
         run: |
-          base_version=$(git show "${GITHUB_SHA}:core/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+          base_version=$(git show "${GITHUB_SHA}:packages/core/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
           git fetch --depth=1 origin "changeset-release/${BRANCH}"
           git checkout --force --detach "origin/changeset-release/${BRANCH}"
-          version=$(node -p "require('./core/package.json').version")
+          version=$(node -p "require('./packages/core/package.json').version")
           if [ "${version}" = "${base_version}" ]; then
             what="updates the versions of the demo and the docs. \`@tabler/core\` stays at \`${version}\` and nothing is published to npm"
           elif [ "${BRANCH}" = "next" ]; then
@@ -130,7 +130,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          version=$(node -p "require('./core/package.json').version")
+          version=$(node -p "require('./packages/core/package.json').version")
           gh release upload "@tabler/core@${version}" "packages-zip/tabler-${version}.zip" --clobber
 
       # `changesets/action` names the release `@tabler/core@1.5.0` and fills it with
@@ -142,6 +142,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          version=$(node -p "require('./core/package.json').version")
+          version=$(node -p "require('./packages/core/package.json').version")
           pnpm run release-notes "${RUNNER_TEMP}/release-body.md"
           gh release edit "@tabler/core@${version}" --title "Tabler v${version}" --notes-file "${RUNNER_TEMP}/release-body.md"

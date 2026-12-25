@@ -1,0 +1,45 @@
+{
+  "name": "@tabler/astro",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Astro components for Tabler (prototype, not published).",
+  "homepage": "https://tabler.io",
+  "type": "module",
+  "scripts": {
+    "demo": "astro dev --root demo",
+    "type-check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:demo": "astro build --root demo && node .build/check-demo.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tabler/tabler.git",
+    "directory": "packages/astro"
+  },
+  "author": "codecalm",
+  "license": "MIT",
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "exports": {
+    "./CaptureScript.astro": "./src/scripts/CaptureScript.astro",
+    "./PageScripts.astro": "./src/scripts/PageScripts.astro",
+    "./*.astro": "./src/components/*.astro",
+    "./lib/*": "./src/lib/*.ts",
+    "./data/*.json": "./src/data/*.json",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@tabler/core": "workspace:^",
+    "astro": "^7.2.9"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tabler/core": "workspace:*",
+    "astro": "^7.5.2",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
+  }
+}

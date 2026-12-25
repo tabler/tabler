@@ -33,7 +33,7 @@ const outputDir = join(repoRoot, 'skills')
 const docsDist = join(repoRoot, 'docs/dist/.well-known/agent-skills')
 
 // Everything the built docs copy depends on. A docs/dist older than any of these is stale.
-const buildInputs = ['shared/data/sri.json', 'shared/lib/site.ts', 'core/package.json', 'core/bundles.json', 'docs/lib/agent-skills.ts', 'shared/lib/bundles.ts', 'shared/lib/cdn-snippets.ts'].map((file) => join(repoRoot, file))
+const buildInputs = ['shared/data/sri.json', 'shared/lib/site.ts', 'packages/core/package.json', 'packages/core/bundles.json', 'docs/lib/agent-skills.ts', 'shared/lib/bundles.ts', 'shared/lib/cdn-snippets.ts'].map((file) => join(repoRoot, file))
 
 const tokens: Record<string, string> = {
   '${site.version}': site.version,

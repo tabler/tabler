@@ -242,7 +242,7 @@ for (const file of sync(join(repoRoot, 'docs', '{components,layouts,pages}', '**
 
 // 5. Docs paths used by the demo site — <DocsLink path="…"> and getDocsUrl('…').
 // These render as absolute docs.tabler.io urls, so a typo only shows up in a browser.
-for (const file of sync(join(repoRoot, '{preview,shared}', '**', '*.astro'), { ignore: '**/node_modules/**' })) {
+for (const file of sync(join(repoRoot, '{preview,shared,packages/astro}', '**', '*.astro'), { ignore: '**/node_modules/**' })) {
   const label = relative(repoRoot, file)
   const source = readFileSync(file, 'utf8')
   for (const match of source.matchAll(/<DocsLink\b[^>]*?\spath=["'](\/[^"']*)["']/g)) {

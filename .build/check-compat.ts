@@ -25,7 +25,7 @@
 // them can break against it: the check ignores the stale list and only warns.
 // `--reset` empties the list and points it at the current release.
 //
-// Needs `core/dist`, so run it after the core build. See the `tabler-backward-compat`
+// Needs `packages/core/dist`, so run it after the core build. See the `tabler-backward-compat`
 // skill for how to fix what it reports.
 //
 // Usage: tsx .build/check-compat.ts [--strict | --reset]
@@ -35,7 +35,7 @@ import { compareBaseline, readBaseline, writeBaseline } from './baseline'
 import { compatBreaks } from './compat-surface'
 import { pkgName, releasedPackage } from './released-package'
 
-const coreDir = 'core'
+const coreDir = 'packages/core'
 const baselineFile = '.build/compat-baseline.txt'
 const strict = process.argv.includes('--strict')
 const reset = process.argv.includes('--reset')
@@ -43,7 +43,7 @@ const againstPattern = /^#\s*against:\s*(\S+)\s*$/
 
 async function main() {
   if (!existsSync(join(coreDir, 'dist/css/tabler.css'))) {
-    throw new Error('core/dist is missing — build core first: pnpm --filter @tabler/core build')
+    throw new Error('packages/core/dist is missing — build core first: pnpm --filter @tabler/core build')
   }
 
   const { dir: released, version } = await releasedPackage()

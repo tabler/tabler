@@ -11,12 +11,12 @@
 // The release is checked too, on purpose: an assertion that fails there is a
 // mistake in the fixture, not a break, and would otherwise hide one.
 //
-// Needs `core/dist`, so run it after the core build.
+// Needs `packages/core/dist`, so run it after the core build.
 //
 // Usage: tsx .build/check-compat-fixture.ts [--package <dir>]
 //
 // `--package` points at another unpacked or built `@tabler/core` instead of
-// `core/`, for example an older checkout. Without a `dist/` in it only the Sass
+// `packages/core/`, for example an older checkout. Without a `dist/` in it only the Sass
 // half runs.
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
@@ -27,7 +27,7 @@ import { pkgName, releasedPackage } from './released-package'
 
 const fixtureDir = '.build/compat-fixture'
 const packageArg = process.argv.indexOf('--package')
-const coreDir = packageArg > -1 ? process.argv[packageArg + 1] : 'core'
+const coreDir = packageArg > -1 ? process.argv[packageArg + 1] : 'packages/core'
 
 const MIME: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.map': 'application/json' }
 
@@ -134,7 +134,7 @@ async function pageResults(pkg: string, page: Page): Promise<Result> {
 async function main() {
   const hasDist = existsSync(join(coreDir, 'dist/css/tabler.css'))
   if (!hasDist && packageArg === -1) {
-    throw new Error('core/dist is missing — build core first: pnpm --filter @tabler/core build')
+    throw new Error('packages/core/dist is missing — build core first: pnpm --filter @tabler/core build')
   }
 
   const { dir: released, version } = await releasedPackage()

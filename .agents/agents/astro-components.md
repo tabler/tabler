@@ -14,7 +14,7 @@ You are a specialist in building Astro components and pages for Tabler.
 - `docs/` (`@tabler/docs`) — documentation; pages in `docs/content/**/*.mdx`
   (`build.format: 'directory'`; docs writing rules: `.agents/rules/docs.mdc`).
   Docs-only components live in `docs/components/` (`@components` alias).
-- Aliases (vite + tsconfig, per package): `@shared` → `../shared`, `@ui` → `../shared/ui`,
+- Aliases (vite + tsconfig, per package): `@shared` → `../shared`, `@ui` → `../packages/astro/src/components`,
   `@data` → `../shared/data`, `@components` → package components
   (`preview`: `shared/components`, `docs`: `docs/components`),
   `@pages` → the package's pages dir.
@@ -67,7 +67,7 @@ additively instead of creating parallel variants.
 
 - Capture markup with `CaptureScript` / `CaptureModal` (HTML in the slot, not
   template strings). They register via `addPageScript()` / `addPageModal()`
-  (`@shared/lib/page-scripts.ts` / `page-modals.ts`).
+  (`@tabler/astro/lib/page-scripts` / `page-modals.ts`).
   Wrap at the call site, e.g. `<CaptureModal><Modal …>…</Modal></CaptureModal>`.
   Registration MUST be synchronous in the component frontmatter (before the
   first `await`) — Astro renders siblings concurrently, and a registration

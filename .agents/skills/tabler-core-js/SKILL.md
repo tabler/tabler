@@ -1,15 +1,15 @@
 ---
 name: tabler-core-js
 description: >-
-  Work on the framework's own JavaScript in `core/js/` — the `tabler.js` and `tabler-theme.js` bundles, the vendored Bootstrap component port, and their browser tests. Use when a Tabler behaviour needs adding or fixing (a `data-bs-toggle` handler, the theme switcher, a plugin initialiser), when a Bootstrap component's
-  JS misbehaves, and before changing anything under `core/js/src/`. Not for demo-page scripts — that is the `tabler-astro-scripts` skill.
+  Work on the framework's own JavaScript in `packages/core/js/` — the `tabler.js` and `tabler-theme.js` bundles, the vendored Bootstrap component port, and their browser tests. Use when a Tabler behaviour needs adding or fixing (a `data-bs-toggle` handler, the theme switcher, a plugin initialiser), when a Bootstrap component's
+  JS misbehaves, and before changing anything under `packages/core/js/src/`. Not for demo-page scripts — that is the `tabler-astro-scripts` skill.
 metadata:
   internal: true
 ---
 
 # The framework JavaScript
 
-`core/js` builds the bundles listed in `core/bundles.json`, the Bundle manifest. Everything here is public API and is bound by a size budget.
+`packages/core/js` builds the bundles listed in `packages/core/bundles.json`, the Bundle manifest. Everything here is public API and is bound by a size budget.
 
 ## 1. Three entry points
 
@@ -19,7 +19,7 @@ metadata:
 | `js/tabler-theme.ts` | `tabler-theme.js` (+ variants)     | the colour-mode/theme switcher only                                          |
 | `js/tabler-map.ts`   | `tabler-map.js` (+ variants)       | the `MapView` component, as an add-on that extends the `tabler` global       |
 
-`tabler-map.js` is loaded after `tabler.js`, and only on pages with a map: a component that few pages use goes in an add-on bundle like this one, not in `tabler.js`. Its row in `core/bundles.json` has `kind: addon`, so its UMD build adds its exports to the existing `tabler` global instead of creating one.
+`tabler-map.js` is loaded after `tabler.js`, and only on pages with a map: a component that few pages use goes in an add-on bundle like this one, not in `tabler.js`. Its row in `packages/core/bundles.json` has `kind: addon`, so its UMD build adds its exports to the existing `tabler` global instead of creating one.
 
 `tabler-theme.js` is loaded right after `<body>` and **not deferred**, so the chosen theme applies before the first paint. It stays tiny on purpose (bundlewatch: 1 kB raw, 800 B minified) — do not add anything to it that is not needed before paint.
 
@@ -72,7 +72,7 @@ Since 1.5 every attribute a user writes works with both prefixes: `data-bs-toggl
 
 `pnpm run js:types` writes the declarations to `dist/types`, then `.build/strip-private-types.ts` removes every `_underscore` class member from them. So a name that starts with `_` is private for users and free to change, and a member users should call must not start with `_`. The sources keep the members: components still reach each other's internals.
 
-`exports` in `core/package.json` lists the entry points (`.`, `./theme`, `./map`, `./vector-map`, `./maps/*`). The patterns below them keep every path from before the map working, with and without a file extension. Do not remove them, and keep `"./*": "./*"` last.
+`exports` in `packages/core/package.json` lists the entry points (`.`, `./theme`, `./map`, `./vector-map`, `./maps/*`). The patterns below them keep every path from before the map working, with and without a file extension. Do not remove them, and keep `"./*": "./*"` last.
 
 - A new bundle gets an entry in `exports` with `types`, `module` and `default`, a line in `.build/check-exports.mjs`, and an import in `js/tests/types/published.ts`.
 - `pnpm --filter @tabler/core test:exports` (after a build) resolves the old paths and the entry points with Node. Run it with plain `node`: `tsx` adds file extensions by itself and hides a broken map.
@@ -98,9 +98,9 @@ pnpm --filter @tabler/core test:js:coverage
 
 ## 8. Build and budget
 
-`core/.build/build-js.ts` builds every bundle of `core/bundles.json`: `vite` builds the entry as a library in `es` + `umd`, then terser produces the `.min` variants with source maps.
+`packages/core/.build/build-js.ts` builds every bundle of `packages/core/bundles.json`: `vite` builds the entry as a library in `es` + `umd`, then terser produces the `.min` variants with source maps.
 
-A new bundle is one row in `core/bundles.json` (`name`, `kind`, `cdn`, `addedIn`), an entry file `js/<name>.ts`, four size limits in `core/package.json` and, for a `cdn` bundle, `pnpm run generate:sri` after the release that ships it. `pnpm run test:build` fails when one of these is missing. Only a `cdn` bundle can be handed out as a CDN tag in the docs (`shared/lib/cdn-snippets.ts`).
+A new bundle is one row in `packages/core/bundles.json` (`name`, `kind`, `cdn`, `addedIn`), an entry file `js/<name>.ts`, four size limits in `packages/core/package.json` and, for a `cdn` bundle, `pnpm run generate:sri` after the release that ships it. `pnpm run test:build` fails when one of these is missing. Only a `cdn` bundle can be handed out as a CDN tag in the docs (`shared/lib/cdn-snippets.ts`).
 
 Sizes are enforced:
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 
 /**
- * Generates the map files of the VectorMap plugin (`core/js/maps/*.ts`) from
+ * Generates the map files of the VectorMap plugin (`packages/core/js/maps/*.ts`) from
  * Natural Earth (https://www.naturalearthdata.com, public domain).
  *
  * The shapes are projected here, at build time, and written as ready SVG path
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const outDir = join(__dirname, '..', 'core', 'js', 'maps')
+const outDir = join(__dirname, '..', 'packages', 'core', 'js', 'maps')
 
 // Pinned, so that a new run gives the same file.
 const SOURCE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson'
@@ -32,7 +32,7 @@ interface Feature {
 }
 
 interface MapConfig {
-  /** File name in `core/js/maps/` and the name the map is registered under */
+  /** File name in `packages/core/js/maps/` and the name the map is registered under */
   name: string
   /** Natural Earth file, without the extension */
   source: string

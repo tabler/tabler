@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Imports illustrations from the tabler/tabler-illustrations repo: the light and
 // dark PNGs, the name list and the version. The free inline SVGs in
-// shared/data/free-illustrations.json are hand-picked and stay as they are.
+// packages/astro/src/data/free-illustrations.json are hand-picked and stay as they are.
 //
 // Run: pnpm run import:illustrations
 import { execFileSync } from 'node:child_process'

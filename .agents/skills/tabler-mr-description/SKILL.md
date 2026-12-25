@@ -56,7 +56,7 @@ When a preview URL is needed and the branch is pushed, Vercel deploys a preview.
 
 | Diff touches | Project | Host |
 | --- | --- | --- |
-| `preview/**`, `core/**` (demo pages) | `tabler` | `https://tabler-git-{branch-slug}-tabler-io.vercel.app/` |
+| `preview/**`, `packages/core/**` (demo pages) | `tabler` | `https://tabler-git-{branch-slug}-tabler-io.vercel.app/` |
 | `docs/**` (documentation site) | `tabler-docs` | `https://tabler-docs-git-{branch-slug}-tabler-io.vercel.app/` |
 
 Using the `tabler` host for a docs page returns 404 — the pages simply do not exist in that project.

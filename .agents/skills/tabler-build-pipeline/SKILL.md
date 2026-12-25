@@ -1,7 +1,7 @@
 ---
 name: tabler-build-pipeline
 description: >-
-  Understand or repair the Tabler asset pipeline — `core/dist`, `tmp-assets/`,
+  Understand or repair the Tabler asset pipeline — `packages/core/dist`, `tmp-assets/`,
   the generated `public/` directories, the `copy-assets` Astro integration,
   `build-css.ts`, the vite/terser JS builds and the turbo dev graph. Use when
   assets are missing, stale, duplicated or growing between builds, when a
@@ -20,7 +20,7 @@ Astro only renders pages. Every stylesheet, script, font and image on a page arr
 
 | Directory | Written by | Notes |
 | --- | --- | --- |
-| `core/dist/` | `@tabler/core` (`css:dev`, `js:build`, `copy`) | the framework: css, js, fonts, img, vendored libs |
+| `packages/core/dist/` | `@tabler/core` (`css:dev`, `js:build`, `copy`) | the framework: css, js, fonts, img, vendored libs |
 | `preview/tmp-assets/` | `preview` `assets` / `watch:css` (`build-css.ts` + vite/terser) | demo css/js, isolated from Astro's output |
 | `docs/tmp-assets/css/` | `docs` `css` / `watch:css` (build-css, `--no-prefix`) | docs stylesheets |
 | `<pkg>/public/` | **`copy-assets` only** | fully generated, brought in line with the manifest on every Astro start |
@@ -43,7 +43,7 @@ The sync itself is the exported `syncPublicDir({ publicDir, copies }, logger)`: 
 
 ## 3. Ordering
 
-`turbo.json` encodes the graph: `@tabler/core#dev:prepare` → `@tabler/preview#dev:prepare` → the `dev` tasks (docs depends on both). `dev:prepare` is what guarantees `core/dist` and `preview/tmp-assets` exist before a dependent package's `copy-assets` runs. If you add a package or an asset dependency, add the edge here too — inside a package, ordering comes from Astro's own lifecycle, not from a pre-script.
+`turbo.json` encodes the graph: `@tabler/core#dev:prepare` → `@tabler/preview#dev:prepare` → the `dev` tasks (docs depends on both). `dev:prepare` is what guarantees `packages/core/dist` and `preview/tmp-assets` exist before a dependent package's `copy-assets` runs. If you add a package or an asset dependency, add the edge here too — inside a package, ordering comes from Astro's own lifecycle, not from a pre-script.
 
 ## 4. Traps already paid for
 
@@ -51,7 +51,7 @@ Do not undo these; each has a comment at the site:
 
 - **Build output must not be an Astro output dir.** `preview/.build/vite.config.mts` writes to `tmp-assets/js`, not inside `dist/`: `astro build` copies `public/` into `dist/`, so an `outDir` under `dist/` gets re-seeded and re-copied, growing without bound across builds.
 - **No leading-dot output path.** terser's CLI `--source-map` parser rejects a path segment starting with a dot (`.build/out/…`) with a bogus "not a supported option".
-- **`copy-img` reads `core/dist/css`.** It collects the `url(.../img/...)` references from the stylesheets `css` / `css:dev` has just written, so it must run after them (`build` and `dev:prepare` both order it that way). It does not compile Sass itself: that would repeat the slowest step of the build.
+- **`copy-img` reads `packages/core/dist/css`.** It collects the `url(.../img/...)` references from the stylesheets `css` / `css:dev` has just written, so it must run after them (`build` and `dev:prepare` both order it that way). It does not compile Sass itself: that would repeat the slowest step of the build.
 - **One thread per scss entry.** `build-css.ts` builds each entry in a worker thread and the main thread writes the results in entry order; a single-entry package (`preview`, `docs`) stays in one thread. Anything added to the pipeline has to work from the in-memory result, not from a file on disk.
 - **One write per output file.** `stylesheet-pipeline.ts` runs sass + postcss + cssnano in-process and returns every variant in memory; `build-css.ts`, its CLI, writes each file once, fully processed, and skips writes when the content is unchanged, to keep watchers quiet. The checks and the scss tests call `buildStylesheet()` from the same module, so a test can assert on the rtl or minified css of a short fixture. Do not reintroduce a step that rewrites a finished file in place — that is what shifted every source-map mapping when the banner was added afterwards (#2766).
 - **Two environment variables, two questions.** `NODE_ENV` answers "dev server or build?" — Vite forces it to `production` for every build, including branch previews, so it can only pick unminified assets and the dev favicon. `VERCEL_ENV` answers "which deployment?" — `production` on the main hosts, `preview` on branch deploys, unset locally — and is the only value that may open `robots.txt` or anything else that must stay off on a preview. Checking `NODE_ENV === 'preview'` is never true anywhere. Both are in `globalEnv` in `turbo.json`; a new variable read by a build must be added there or the cache ignores it.
@@ -83,7 +83,7 @@ Read the dev server's own log first: `copy-assets` logs `public/ synced from wor
 ## 7. Checklist
 
 - [ ] Nothing writes into `public/` except `copy-assets`
-- [ ] `pnpm run test:build` passes after a change to `.build/baseline.ts`, `.build/compat-surface.ts`, `.build/class-reference.ts`, `syncPublicDir` or `core/bundles.json`
+- [ ] `pnpm run test:build` passes after a change to `.build/baseline.ts`, `.build/compat-surface.ts`, `.build/class-reference.ts`, `syncPublicDir` or `packages/core/bundles.json`
 - [ ] New generated output lands in `tmp-assets/`, and is listed in the package's `copies` (and `syncDirs` when it changes during dev)
 - [ ] Cross-package ordering added to `turbo.json` if a new dependency appeared
 - [ ] Dev and clean build both verified, build run twice with stable output size

@@ -348,7 +348,7 @@ export function chartConfig(opts: { id: string; data: ChartData; height: number 
     }
   }
 
-  // No `theme` here on purpose: the tooltip is styled in core/scss/vendor/_apexcharts.scss
+  // No `theme` here on purpose: the tooltip is styled in packages/core/scss/vendor/_apexcharts.scss
   // so it follows the color mode, while ApexCharts' own dark theme would paint its title
   // row in a light color on top of that.
 

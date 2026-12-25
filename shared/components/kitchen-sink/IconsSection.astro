@@ -1,12 +1,12 @@
 ---
-import iconsData from '@data/icons.json'
+import iconsData from '@tabler/astro/data/icons.json'
 import Icon from '@ui/Icon.astro'
 import { usedIcons } from '@shared/lib/kitchen-sink'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
 
 // The whole set has thousands of icons, so the grid shows the ones the interface uses.
-const sources = Object.values(import.meta.glob<string>(['../**/*.astro', '../../ui/**/*.astro', '../../data/{menu,settings,products,notifications,timeline}.json'], { query: '?raw', import: 'default', eager: true }))
+const sources = Object.values(import.meta.glob<string>(['../**/*.astro', '../../../packages/astro/src/**/*.astro', '../../data/{menu,settings,products,notifications,timeline}.json'], { query: '?raw', import: 'default', eager: true }))
 const names = usedIcons(sources, new Set(Object.keys(iconsData)))
 ---
 

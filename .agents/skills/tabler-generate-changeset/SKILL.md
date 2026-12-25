@@ -4,7 +4,7 @@ description: >-
   Creates a Tabler changeset file in `.changeset/` from the current code
   changes. Use this skill for every changeset in this repo — when the user asks
   for a changeset, version bump, release note, or changelog entry, and also on
-  your own whenever a change under `core/`, `preview/`, or `docs/` is about to
+  your own whenever a change under `packages/core/`, `preview/`, or `docs/` is about to
   be committed or opened as a PR. Never hand-write the file instead.
 metadata:
   internal: true
@@ -27,7 +27,7 @@ If the user points at specific files or a feature, read those diffs first.
 
 | Path | Package |
 |------|---------|
-| `core/` | `@tabler/core` |
+| `packages/core/` | `@tabler/core` |
 | `preview/` | `@tabler/preview` |
 | `docs/` | `@tabler/docs` |
 | `shared/includes/`, `shared/data/` | Usually `@tabler/preview`; add `@tabler/docs` if docs examples reference it |
@@ -165,7 +165,7 @@ Rules:
 - [ ] Description names a concrete component, class, variable, page, file, or dependency
 - [ ] Code tokens use backticks
 - [ ] Filename is kebab-case and not already used for a different change
-- [ ] SCSS/CSS/JS behavior changes include `@tabler/core` when under `core/`
+- [ ] SCSS/CSS/JS behavior changes include `@tabler/core` when under `packages/core/`
 
 ## 8. Output to the user
 

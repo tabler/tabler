@@ -1,0 +1,23 @@
+---
+// A text field with more than one line (.form-control). Put it in a FormGroup, which gives it its label.
+import type { FormValidationState } from '../../lib/tokens'
+
+interface Props {
+  /** the text in the field */
+  value?: string | undefined
+  /** form-control-{size} */
+  size?: 'sm' | 'lg' | undefined
+  /** is-{state}; 'invalid' also sets `aria-invalid` */
+  state?: FormValidationState | undefined
+  /** data-bs-toggle="autosize": the field grows with its text */
+  autosize?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, name, rows, placeholder, data-*, aria-*, …) are forwarded to the field */
+  [key: string]: unknown
+}
+
+const { value = '', size, state, autosize, class: className, ...rest } = Astro.props
+const attrs: Record<string, unknown> = { 'aria-invalid': state === 'invalid' ? 'true' : undefined, 'data-bs-toggle': autosize ? 'autosize' : undefined, ...rest }
+---
+
+<textarea class:list={['form-control', size && `form-control-${size}`, state && `is-${state}`, className]} {...attrs} set:text={value} />

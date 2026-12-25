@@ -16,7 +16,7 @@ You audit a Tabler release before it goes out. You read, run checks and report. 
 
 ## Find the target version
 
-1. `git fetch -q origin`. Read `core/package.json` on `origin/changeset-release/dev` for the version being released; fall back to the highest bump among the changesets applied to the current `core/package.json` version. State the version you audit.
+1. `git fetch -q origin`. Read `packages/core/package.json` on `origin/changeset-release/dev` for the version being released; fall back to the highest bump among the changesets applied to the current `packages/core/package.json` version. State the version you audit.
 2. Read the version PR: `gh pr list --state open --search "update versions" --json number,headRefName,mergeable,statusCheckRollup,updatedAt`.
 
 ## Checklist
@@ -57,7 +57,7 @@ A one-off Python or shell loop is fine. Report the offending file names and the 
 - Every image URL in it: for `raw.githubusercontent.com/tabler/tabler/dev/<path>` check `git cat-file -e origin/dev:<path>`; for other hosts `curl -sI` and expect 200. A missing file is a FAIL, because the release body is written once.
 - Cover: `X.Y.Z-cover.png` and `X.Y.Z-cover-dark.png` referenced in a `<picture>` block at the top, 1200×630 (`sips -g pixelWidth -g pixelHeight`). Mention the date printed on the cover if the intro or the user gives one, so it can be re-exported when the release slips.
 - Every headline feature in the intro has a matching changeset; every `minor` changeset for `@tabler/core` that adds a component or page is at least mentioned. Missing ones are WARN.
-- `pnpm run release-notes` reads the version and the changelogs from the working tree, so on `dev` it prints the previous release without the intro. Run it on the bot's files instead: `git archive origin/changeset-release/dev .build/release-notes.ts core/package.json core/CHANGELOG.md preview/CHANGELOG.md docs/CHANGELOG.md .github/release-notes | tar -x -C <scratchpad dir>`, then `npx tsx <dir>/.build/release-notes.ts` from the repo root with `cwd` set to that dir. Expect exit 0, output starting with the intro, and one section each for Core, Demo and Docs.
+- `pnpm run release-notes` reads the version and the changelogs from the working tree, so on `dev` it prints the previous release without the intro. Run it on the bot's files instead: `git archive origin/changeset-release/dev .build/release-notes.ts packages/core/package.json core/CHANGELOG.md preview/CHANGELOG.md docs/CHANGELOG.md .github/release-notes | tar -x -C <scratchpad dir>`, then `npx tsx <dir>/.build/release-notes.ts` from the repo root with `cwd` set to that dir. Expect exit 0, output starting with the intro, and one section each for Core, Demo and Docs.
 
 ### 6. Upgrade guide (minor releases)
 
@@ -73,14 +73,14 @@ Check first whether a dev server is running (`lsof -iTCP -sTCP:LISTEN -P | grep 
 
 - `pnpm run check` (lint, type-check, type-check:build; several minutes). `astro check` reports a known false `define:vars` warning in `shared/components/cards/SystemStatus.astro`; warnings are not failures.
 - `pnpm run check:compat-fixture` (a previous-version project still compiles and behaves the same).
-- `pnpm run check:compat` needs a full `core/dist`. With a dev server running, `core/dist` holds only the CSS and the gate reports dozens of false `dist/types` and `dist/js/*.min.js` breaks, so do not run it locally then; read the Release workflow result on the head of `dev` instead and say so.
+- `pnpm run check:compat` needs a full `packages/core/dist`. With a dev server running, `packages/core/dist` holds only the CSS and the gate reports dozens of false `dist/types` and `dist/js/*.min.js` breaks, so do not run it locally then; read the Release workflow result on the head of `dev` instead and say so.
 - `pnpm run check:docs-links`, `pnpm run check:css-vars`, `pnpm run check:open-source`, `pnpm run check:tokens` (all part of `pnpm run lint`).
 - `pnpm run check:sri` is expected to match the previous version until the new one is on npm; report it as INFO, not FAIL.
 - Skip any gate that needs a build (`check:html`, `check:markup-classes`, a fresh `check:compat`) while a dev server is running; name each one and point to the CI run that covers it.
 
 ### 8. Public API drift (patch releases)
 
-For a patch release, `git diff @tabler/core@<previous>..origin/dev --stat -- core/scss core/js/src` should contain no `minor` changeset. A new component or class in a patch is a WARN: the bump is wrong, not the code.
+For a patch release, `git diff @tabler/core@<previous>..origin/dev --stat -- packages/core/scss packages/core/js/src` should contain no `minor` changeset. A new component or class in a patch is a WARN: the bump is wrong, not the code.
 
 ## Report
 

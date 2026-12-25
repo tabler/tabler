@@ -77,7 +77,7 @@ describe('resolvePageLibs', () => {
 
   describe('unknown names', () => {
     it('throws on an unknown page library, naming the layout', () => {
-      expect(() => resolvePageLibs({ ...base, libs: ['charts', 'chartz', 'nope'] }, catalog)).toThrow('TestLayout: unknown page libraries "chartz", "nope" - use a key from core/libs.json')
+      expect(() => resolvePageLibs({ ...base, libs: ['charts', 'chartz', 'nope'] }, catalog)).toThrow('TestLayout: unknown page libraries "chartz", "nope" - use a key from packages/core/libs.json')
     })
 
     it('throws on an unknown css plugin, from the page or from the layout', () => {
@@ -86,7 +86,7 @@ describe('resolvePageLibs', () => {
     })
   })
 
-  describe('core/libs.json', () => {
+  describe('packages/core/libs.json', () => {
     it('resolves every library in it', () => {
       const result = resolvePageLibs({ ...base, libs: ['apexcharts', 'vector-map', 'maplibre-gl'] })
       expect(result.libJs).toEqual(['/dist/libs/apexcharts/dist/apexcharts.min.js'])

@@ -28,8 +28,8 @@ import { resolveProseExpressions, siteValue } from './docs-expressions.ts'
 
 // Lazy raw imports, same as CodeDocs.astro — node:fs paths break once this is
 // bundled into dist/.prerender.
-const scssSources = import.meta.glob('../../core/scss/**/*.scss', { query: '?raw', import: 'default' })
-const jsSources = import.meta.glob('../../core/js/**/*.{js,ts}', { query: '?raw', import: 'default' })
+const scssSources = import.meta.glob('../../packages/core/scss/**/*.scss', { query: '?raw', import: 'default' })
+const jsSources = import.meta.glob('../../packages/core/js/**/*.{js,ts}', { query: '?raw', import: 'default' })
 
 const fence = (code: string, lang = 'html') => `\`\`\`${lang}\n${code.trim()}\n\`\`\``
 

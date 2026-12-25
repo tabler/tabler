@@ -34,6 +34,12 @@ jobs:
       - name: Run JS tests
         run: pnpm --filter @tabler/core test:js:coverage
 
+      - name: Run React, Vue and Svelte component tests
+        run: pnpm exec turbo test --filter=@tabler/react --filter=@tabler/vue --filter=@tabler/svelte --concurrency=1
+
+      - name: Run Astro component tests
+        run: pnpm --filter @tabler/astro test
+
       - name: Run shared lib tests
         run: pnpm --filter @tabler/shared test
 

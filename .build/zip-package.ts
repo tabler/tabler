@@ -12,7 +12,7 @@ interface PackageJson {
   [key: string]: unknown
 }
 
-const pkg: PackageJson = JSON.parse(readFileSync(path.join(__dirname, '../core', 'package.json'), 'utf8'))
+const pkg: PackageJson = JSON.parse(readFileSync(path.join(__dirname, '../packages/core', 'package.json'), 'utf8'))
 
 // macOS and Windows drop these files into the folders they browse, so a zip
 // built there ships them to everyone who downloads the package.

@@ -17,7 +17,7 @@ export default {
     // sass-true fixtures spell out the exact CSS a mixin must emit, so any autofix here
     // (property order, `!important`, hex length) rewrites the assertion and breaks
     // `pnpm test:scss`. Bootstrap excludes its own `**/tests/` for the same reason.
-    'core/scss/tests/**',
+    'packages/core/scss/tests/**',
   ],
   rules: {
     ...prettierOwned,
@@ -33,12 +33,12 @@ export default {
       // Copied from upstream Bootstrap, which lints them under its own scss/vendor/ exclusion.
       // Their declaration order is upstream's and is asserted by scss/tests — reordering it
       // creates sync noise on every Bootstrap bump for no gain.
-      files: ['core/scss/bootstrap/**/*.scss', 'core/scss/mixins/bootstrap/**/*.scss'],
+      files: ['packages/core/scss/bootstrap/**/*.scss', 'packages/core/scss/mixins/bootstrap/**/*.scss'],
       rules: { 'scss/operator-no-unspaced': null, 'order/properties-order': null },
     },
     {
       // Overrides for third-party widgets — their class names and specificity aren't ours.
-      files: ['core/scss/vendor/**/*.scss'],
+      files: ['packages/core/scss/vendor/**/*.scss'],
       rules: {
         'declaration-no-important': null,
         'selector-class-pattern': null,

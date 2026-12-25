@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const pkgName = '@tabler/core'
-const coreDir = 'core'
+const coreDir = 'packages/core'
 const cacheDir = 'node_modules/.cache/check-compat'
 
 const registry = 'https://registry.npmjs.org'

@@ -43,3 +43,9 @@ jobs:
       # Every path a project could import before `exports` was added must still resolve
       - name: Check the package entry points
         run: pnpm --filter @tabler/core test:exports
+
+      - name: Check that a site builds with the Astro components
+        run: pnpm --filter @tabler/astro test:demo
+
+      - name: Check that the React, Vue and Svelte components render on a server
+        run: pnpm --filter @tabler/react --filter @tabler/vue --filter @tabler/svelte test:ssr

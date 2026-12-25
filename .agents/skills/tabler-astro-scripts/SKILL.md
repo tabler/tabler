@@ -30,11 +30,11 @@ Scripts render at the **end of `<body>`**, not where the component sits, so they
 <CaptureScript>  →  addPageScript()  →  page-scripts registry  →  <PageScripts />
 ```
 
-- `shared/components/CaptureScript.astro` captures its slot and registers it.
+- `packages/astro/src/scripts/CaptureScript.astro` captures its slot and registers it.
 - `shared/layouts/BaseLayout.astro` and `docs/layouts/DocsLayout.astro` drain the registry through `<PageScripts />`.
 - Registration is **synchronous** in `CaptureScript`'s frontmatter on purpose: Astro renders siblings concurrently, so a script registered after an `await` can miss the drain. Do not make `CaptureScript` async.
 - The registry does not dedupe. Two instances of a component emit two scripts — write them so that is harmless (see section 6).
-- Both registries are keyed by `Astro.request` (a `WeakMap`, see `shared/lib/page-scripts.ts`). Astro renders pages concurrently in the build, the dev server and the `html-diff` / `check-html` crawlers, so a module-level array would hand one page's scripts to another. Keep it that way when touching the registry, and pass `Astro.request` from both the capture and the drain side.
+- Both registries are keyed by `Astro.request` (a `WeakMap`, see `packages/astro/src/lib/page-scripts.ts`). Astro renders pages concurrently in the build, the dev server and the `html-diff` / `check-html` crawlers, so a module-level array would hand one page's scripts to another. Keep it that way when touching the registry, and pass `Astro.request` from both the capture and the drain side.
 
 Modals take the same route: `<CaptureModal>` → `addPageModal()` → `shared/lib/page-modals.ts` → `<PageModals />` at the end of `<body>`, before the settings panel. Same rules: synchronous registration, keyed by `Astro.request`, no dedupe — a component that wraps a modal in `CaptureModal` and is rendered twice emits two modals with the same `id`, so such a component takes an `id` prop like a script does.
 
@@ -42,7 +42,7 @@ Modals take the same route: `<CaptureModal>` → `addPageModal()` → `shared/li
 
 ```astro
 ---
-import CaptureScript from '../components/CaptureScript.astro'
+import CaptureScript from '@tabler/astro/CaptureScript.astro'
 
 interface Props {
   id: string
@@ -102,7 +102,7 @@ window.tabler_rating[ratingKey] = new StarRating(ratingSelector, { … })
 
 The library itself is not imported — it is a global loaded from `libs.json`:
 
-1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `module`, `addon`, `maps`); add an entry if it is missing. `shared/lib/page-libs.ts` turns the entry into the urls every layout loads, so a new field is handled there, not in a layout.
+1. Check `packages/core/libs.json` for the plugin (`npm`, `js`, `css`, `module`, `addon`, `maps`); add an entry if it is missing. `shared/lib/page-libs.ts` turns the entry into the urls every layout loads, so a new field is handled there, not in a layout.
 2. Preview pages declare it on the layout: `pageLibs={['vanilla-calendar-pro', 'tom-select']}` on `DefaultLayout` / `BaseLayout`.
 3. Docs pages declare it in front matter: `docs-libs: apexcharts` (and `css-plugins:` for extra `tabler-*.css`).
 
@@ -129,6 +129,6 @@ An inline script that throws leaves the page looking fine but dead. Never hand o
 - [ ] `init…()` + `readyState` guard
 - [ ] Globals the markup needs assigned to `window` (IIFE trap)
 - [ ] Instance stored in a `window.tabler_*` registry keyed by id
-- [ ] Library present in `core/libs.json` and declared via `pageLibs` / `docs-libs`
+- [ ] Library present in `packages/core/libs.json` and declared via `pageLibs` / `docs-libs`
 - [ ] Two instances on one page still work
 - [ ] Console clean in the browser; `pnpm run format:prettier` and `pnpm run type-check` clean

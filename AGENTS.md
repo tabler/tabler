@@ -4,14 +4,17 @@ Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This f
 
 ## Project structure
 
-- `core/` — `@tabler/core`: SCSS sources (`core/scss/`), JS, the distributable framework.
+- `packages/core/` — `@tabler/core`: SCSS sources (`packages/core/scss/`), JS, the distributable framework.
+- `packages/astro/` — `@tabler/astro`: the Astro components (`src/components/`), their helpers (`src/lib/`) and the icons. `preview`, `docs` and `screenshots` import them with the `@ui` alias; other files of the package come from `@tabler/astro/…`. A prototype as a package: private, not published.
+- `packages/react/` — `@tabler/react`: React components on top of the classes and plugins of core. A prototype: private, not published.
+- `packages/vue/` — `@tabler/vue` and `packages/svelte/` — `@tabler/svelte`: the same components for Vue and Svelte, also private prototypes. Keep the components, prop names and tests of the three packages the same.
 - `preview/` — `@tabler/preview`: demo site built with Astro (pages in `preview/pages/*.astro`).
 - `docs/` — `@tabler/docs`: documentation site built with Astro (content in `docs/content/**/*.mdx`); docs-specific rules: `.agents/rules/docs.mdc`.
-- `shared/` — Astro components (`ui/`, `components/`, `layouts/`, `lib/`) shared by `preview` and `docs` via `@shared`; JSON data in `data/` via `@data`; plus `static/`.
+- `shared/` — Astro components of the sites (`components/`, `layouts/`, `lib/`) shared by `preview` and `docs` via `@shared`; JSON data in `data/` via `@data`; plus `static/`.
 - `docs/components/` — docs-only Astro components (`Example`, menu, …) via `@components`.
 - Package manager: pnpm workspaces + turbo. Node.js >= 22.12.
-- `DESIGN.md` — the design tokens (generated from `core/scss/`) and when to use each role. Read it before choosing a color, radius or shadow.
-- `shared/ui/<name>.meta.ts` — when not to use a component, its limits and a call to copy. Read it before using the component. After an edit to a page, run `pnpm run check:design-rules`; never add to its baseline to make an error go away.
+- `DESIGN.md` — the design tokens (generated from `packages/core/scss/`) and when to use each role. Read it before choosing a color, radius or shadow.
+- `packages/astro/src/components/<name>.meta.ts` — when not to use a component, its limits and a call to copy. Read it before using the component. After an edit to a page, run `pnpm run check:design-rules`; never add to its baseline to make an error go away.
 
 ## Skills
 
@@ -21,14 +24,14 @@ The names of these skills start with `tabler-`, and the directory name equals th
 
 | Skill | Use it when |
 | --- | --- |
-| `tabler-ui-component` | creating or extending a component in `shared/ui/` or `shared/components/` |
+| `tabler-ui-component` | creating or extending a component in `packages/astro/src/components/` or `shared/components/` |
 | `tabler-astro-scripts` | a component or page needs client-side JavaScript |
 | `tabler-page-layouts` | choosing or changing the page chrome (`shared/layouts/`) |
 | `tabler-shared-lib` | moving logic into `shared/lib/` and testing it |
-| `tabler-core-scss` | writing or changing styles in `core/scss/` |
-| `tabler-core-js` | working on the framework JavaScript in `core/js/` |
-| `tabler-backward-compat` | renaming, removing or changing anything in `core/` a user can touch — minor releases must not break projects |
-| `tabler-bootstrap-component` | writing a new component class in `core/js/src/bootstrap/` (typed config, events, Data API) |
+| `tabler-core-scss` | writing or changing styles in `packages/core/scss/` |
+| `tabler-core-js` | working on the framework JavaScript in `packages/core/js/` |
+| `tabler-backward-compat` | renaming, removing or changing anything in `packages/core/` a user can touch — minor releases must not break projects |
+| `tabler-bootstrap-component` | writing a new component class in `packages/core/js/src/bootstrap/` (typed config, events, Data API) |
 | `tabler-demo-pages` | adding or updating a page in `preview/pages/` |
 | `tabler-write-docs` | writing or updating a page in `docs/content/` |
 | `tabler-class-reference` | a docs page needs its `classnames` table added or refreshed |
@@ -82,7 +85,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 
 ## SCSS guidelines
 
-- Follow the `tabler-core-scss` skill for anything under `core/scss/`: custom-property pattern, the build-time `--tblr-` prefix, dark mode, RTL, sass-true tests and the lint/size gates.
+- Follow the `tabler-core-scss` skill for anything under `packages/core/scss/`: custom-property pattern, the build-time `--tblr-` prefix, dark mode, RTL, sass-true tests and the lint/size gates.
 - Use semantic class names that describe purpose, not appearance.
 - Keep Bootstrap-compatible class naming conventions.
 - Group related styles together with clear comments; keep consistent spacing and indentation.
@@ -118,7 +121,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 
 ### Changesets
 
-- **Always use the `tabler-generate-changeset` skill** (`.agents/skills/tabler-generate-changeset/SKILL.md`) to write a changeset — both when asked for one and on your own before committing or opening a PR that touches `core/`, `preview/`, or `docs/`. Do not hand-write the file.
+- **Always use the `tabler-generate-changeset` skill** (`.agents/skills/tabler-generate-changeset/SKILL.md`) to write a changeset — both when asked for one and on your own before committing or opening a PR that touches `packages/core/`, `preview/`, or `docs/`. Do not hand-write the file.
 - Each change gets a separate file in `.changeset/` with a descriptive kebab-case filename (e.g. `progress-sizes.md`).
 - One sentence per changeset, **130 characters or fewer** (hard ceiling 160, only when a longer list is the actual content), starting with an action verb (`Added`, `Updated`, `Fixed`, `Removed`), with backticks for code elements (`.btn-ghost`, `stroke-width`, `1.5`, `arrow-up`). A changeset is one changelog line — keep the reasons, implementation notes, and affected-file lists in the PR description. Always name a concrete component, class, variable, page, or dependency; "Fixed mixed declarations in SCSS" tells a reader nothing.
 - Version bumps: **major** = breaking changes; **minor** = new features, components, or pages; **patch** = bug fixes, small improvements, style/accessibility tweaks.

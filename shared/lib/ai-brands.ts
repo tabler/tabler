@@ -1,6 +1,6 @@
 // Logos of AI models and providers (shared/static/ai-brands, named in @data/ai-brands.json).
 import brands from '../data/ai-brands.json'
-import { staticPath } from './assets'
+import { staticPath } from '@tabler/astro/lib/assets'
 
 export interface AiBrand {
   /** file name in shared/static/ai-brands without ".svg" */

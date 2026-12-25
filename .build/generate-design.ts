@@ -13,14 +13,14 @@ import { buildStylesheet } from './stylesheet-pipeline'
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const file = join(repoRoot, 'DESIGN.md')
-const header = '# Generated from core/scss by .build/generate-design.ts - DO NOT EDIT.\n# Regenerate with: pnpm run generate:design\n'
+const header = '# Generated from packages/core/scss by .build/generate-design.ts - DO NOT EDIT.\n# Regenerate with: pnpm run generate:design\n'
 
 // Wrapped in main() because the root package is CJS (no top-level await).
 const main = async () => {
   const document = existsSync(file) ? splitFrontMatter(readFileSync(file, 'utf8')) : null
   if (!document) throw new Error('DESIGN.md is missing or has no front matter (a block between two `---` lines at the top).')
 
-  const { css } = (await buildStylesheet(join(repoRoot, 'core/scss/tabler.scss'))).ltr
+  const { css } = (await buildStylesheet(join(repoRoot, 'packages/core/scss/tabler.scss'))).ltr
   const frontMatter = header + renderDesignTokens(css)
 
   if (process.argv[2] !== 'check') {

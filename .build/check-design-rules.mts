@@ -2,7 +2,7 @@
 // Fails when a page breaks a rule of the design system: a hand-written `.btn`
 // where <Button> exists, a class on a component that only its props may set, a
 // raw color, an old token, a label that is too long. The rules are in DESIGN.md
-// and in the `<name>.meta.ts` files in shared/ui; this script has none of its own.
+// and in the `<name>.meta.ts` files in packages/astro/src/components; this script has none of its own.
 //
 // What was already wrong when the check arrived is counted in
 // design-rules-baseline.json, by file, rule and offending text. A count that goes

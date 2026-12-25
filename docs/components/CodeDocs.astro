@@ -9,8 +9,8 @@ import { extractMarkedSnippet } from '@shared/lib/code-example'
 
 // Vite inlines the sources at build time — `node:fs` paths would break once
 // the component is bundled into dist/.prerender during `astro build`.
-const scssSources = import.meta.glob('../../core/scss/**/*.scss', { query: '?raw', import: 'default' })
-const jsSources = import.meta.glob('../../core/js/**/*.{js,ts}', { query: '?raw', import: 'default' })
+const scssSources = import.meta.glob('../../packages/core/scss/**/*.scss', { query: '?raw', import: 'default' })
+const jsSources = import.meta.glob('../../packages/core/js/**/*.{js,ts}', { query: '?raw', import: 'default' })
 
 interface Props {
   /** Reference name used to find the content to display within the content of the `file` prop. */
@@ -41,7 +41,7 @@ if (!kind) {
 const loadSource = kind.sources[`../../${file}`]
 
 if (!loadSource) {
-  throw new Error(`Unknown file '${file}' in the '<CodeDocs />' component, expected a path to a 'core/scss' or 'core/js' file relative to the repository root.`)
+  throw new Error(`Unknown file '${file}' in the '<CodeDocs />' component, expected a path to a 'packages/core/scss' or 'packages/core/js' file relative to the repository root.`)
 }
 
 let fileContent = (await loadSource()) as string

@@ -51,9 +51,9 @@
     "lint:scss:fix": "pnpm --filter @tabler/core lint:scss:fix",
     "lint:md": "markdownlint --config .markdownlint-docs.json \"docs/content/**/*.mdx\"",
     "lint:md:fix": "markdownlint --fix --config .markdownlint-docs.json \"docs/content/**/*.mdx\"",
-    "lint:prettier": "prettier --check \"core/scss/**/*.scss\" \"core/js/**/*.{js,ts}\" \"core/.build/**/*.{ts,mts,mjs}\" \".build/**/*.{ts,mts}\" \"screenshots/.build/**/*.ts\" \"preview/scss/**/*.scss\" \"docs/scss/**/*.scss\" \"{preview,docs,screenshots,shared}/**/*.astro\" \"{preview,docs,screenshots}/**/*.{mjs,mts,ts}\" \"shared/**/*.{js,mjs,mts,ts}\" --cache",
+    "lint:prettier": "prettier --check \"packages/core/scss/**/*.scss\" \"packages/core/js/**/*.{js,ts}\" \"packages/core/.build/**/*.{ts,mts,mjs}\" \"packages/astro/{*.mts,.build/*.mjs,src/**/*.{astro,ts}}\" \"packages/react/{*.ts,.build/*.mjs,{src,tests,demo}/**/*.{ts,tsx}}\" \"packages/{vue,svelte}/{*.{ts,js},.build/*.{mjs,svelte},{src,tests}/**/*.{ts,vue,svelte}}\" \".build/**/*.{ts,mts}\" \"screenshots/.build/**/*.ts\" \"preview/scss/**/*.scss\" \"docs/scss/**/*.scss\" \"{preview,docs,screenshots,shared}/**/*.astro\" \"{preview,docs,screenshots}/**/*.{mjs,mts,ts}\" \"shared/**/*.{js,mjs,mts,ts}\" --cache",
     "format": "pnpm run format:prettier && pnpm run format:md",
-    "format:prettier": "prettier --write \"core/scss/**/*.scss\" \"core/js/**/*.{js,ts}\" \"core/.build/**/*.{ts,mts,mjs}\" \".build/**/*.{ts,mts}\" \"screenshots/.build/**/*.ts\" \"preview/scss/**/*.scss\" \"docs/scss/**/*.scss\" \"{preview,docs,screenshots,shared}/**/*.astro\" \"{preview,docs,screenshots}/**/*.{mjs,mts,ts}\" \"shared/**/*.{js,mjs,mts,ts}\" --cache",
+    "format:prettier": "prettier --write \"packages/core/scss/**/*.scss\" \"packages/core/js/**/*.{js,ts}\" \"packages/core/.build/**/*.{ts,mts,mjs}\" \"packages/astro/{*.mts,.build/*.mjs,src/**/*.{astro,ts}}\" \"packages/react/{*.ts,.build/*.mjs,{src,tests,demo}/**/*.{ts,tsx}}\" \"packages/{vue,svelte}/{*.{ts,js},.build/*.{mjs,svelte},{src,tests}/**/*.{ts,vue,svelte}}\" \".build/**/*.{ts,mts}\" \"screenshots/.build/**/*.ts\" \"preview/scss/**/*.scss\" \"docs/scss/**/*.scss\" \"{preview,docs,screenshots,shared}/**/*.astro\" \"{preview,docs,screenshots}/**/*.{mjs,mts,ts}\" \"shared/**/*.{js,mjs,mts,ts}\" --cache",
     "check": "pnpm run lint && pnpm run type-check && pnpm run type-check:build",
     "release-notes": "tsx .build/release-notes.ts",
     "release:check": "tsx .build/release-check.ts",
@@ -82,6 +82,8 @@
     "cssnano": "^10.2.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-svelte": "^3.24.1",
+    "eslint-plugin-vue": "^10.14.0",
     "github-slugger": "^2.0.0",
     "glob": "^15.0.9",
     "globals": "^17.15.0",
@@ -93,6 +95,7 @@
     "postcss-prefix-custom-properties": "^0.1.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-svelte": "^4.2.0",
     "rtlcss": "^4.5.0",
     "sass": "1.109.0",
     "stylelint": "^16.26.1",
@@ -105,6 +108,7 @@
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.5",
     "vitest": "5.1.2",
+    "vue-eslint-parser": "^10.5.1",
     "yaml": "2.9.1"
   }
 }
