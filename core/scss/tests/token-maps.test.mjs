@@ -73,6 +73,7 @@ const maps = {
   'range-slider': '.range-slider',
   'rating': '.rating',
   'ribbon': '.ribbon',
+  'schedule': '.schedule',
   'shape': '.shape',
   'signal': '.signal',
   'signature': '.signature',
