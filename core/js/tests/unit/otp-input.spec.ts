@@ -694,6 +694,17 @@ describe('OtpInput', () => {
       expect(spy.mock.calls[0][0].value).toBe('548392')
     })
 
+    it('should take the code from a WebOTP SMS that repeats it', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      paste(input(), 'Your code is 548392.\n\n@example.com #548392')
+
+      expect(input().value).toBe('548392')
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
     it('should take an alphanumeric code from a sentence', () => {
       otp().setAttribute('data-bs-type', 'alphanumeric')
       new OtpInput(otp())
