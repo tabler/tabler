@@ -44,8 +44,8 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       # Without an open version pull request there is nothing to release, and the job ends here.
-      # The status is `pending` until the check is done, so a run that breaks on the way does not
-      # leave an old green status behind.
+      # The status is `pending` until the check is done, so an old green status does not stay while
+      # the check runs.
       - name: Find the version pull request
         id: version-pr
         run: |
@@ -92,3 +92,13 @@ jobs:
           gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
             -f state="${state}" -f context=release:check -f target_url="${RUN_URL}" \
             -f description="${description}"
+
+      # A step above broke before there was a result, so the status would stay `pending`.
+      - name: Report that the check did not finish
+        if: failure() && steps.version-pr.outputs.sha != ''
+        env:
+          SHA: ${{ steps.version-pr.outputs.sha }}
+        run: |
+          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state=error -f context=release:check -f target_url="${RUN_URL}" \
+            -f description="The check did not finish, see the log and run it again"
