@@ -30,6 +30,8 @@ metadata:
 
 Entry points: `tabler.scss` (which forwards `_core.scss`, then `_extends.scss` last), plus the standalone bundles `tabler-flags`, `tabler-fonts`, `tabler-marketing`, `tabler-payments`, `tabler-props`, `tabler-socials`, `tabler-themes`, `tabler-vendors`. A new partial is not compiled until it is `@forward`ed from `_core.scss` (or the bundle it belongs to).
 
+`tabler.css` also ships cut in two: `tabler-core.scss` is `tabler.scss` with `$enable-plugins: false`, and `tabler-plugins.scss` forwards only the partials of the JavaScript plugins. The partial of a plugin (`ui/_datepicker.scss`, `ui/forms/_combobox.scss`) therefore keeps its rules inside `@if $enable-plugins { … }`, with the `@use` lines, the token maps and the mixins above it, and is forwarded from both `_core.scss` and `tabler-plugins.scss`. `tests/plugin-styles.test.mjs` fails when the two halves do not add up to `tabler.css`. A page loads `tabler-plugins.css` after `tabler-core.css`, so a plugin rule must not count on a later rule of `_core.scss` to override it.
+
 The module graph uses `@use` / `@forward`: a partial starts with `@use '../config' as *`, which is the hub forwarding `settings`, `variables`, `variables-dark`, `maps`, `mixins` and `utilities`. Cross-module `@extend` rules must stay in `_extends.scss`, which loads last.
 
 ## 2. The component pattern

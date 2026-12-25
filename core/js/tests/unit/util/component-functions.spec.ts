@@ -185,6 +185,41 @@ describe('Component Functions', () => {
       expect(count()).toBe(1)
     })
 
+    it('should skip a second copy of a plugin that another bundle registered', () => {
+      // What `tabler.js` and `tabler-datepicker.js` on one page come to: two
+      // classes with one name, each with its own instances.
+      const copy = (): typeof DummyClass =>
+        class extends BaseComponent {
+          static get NAME(): string {
+            return 'test-copy'
+          }
+        } as unknown as typeof DummyClass
+      const First = copy()
+      const Second = copy()
+      const action = vi.fn()
+      const trigger = { event: 'click.test-copy', selector: '[data-bs-toggle="test-copy"]', action }
+
+      fixtureEl.innerHTML = '<button class="init-copy" data-bs-toggle="test-copy"></button>'
+      const button = fixtureEl.querySelector<HTMLElement>('button')!
+
+      const spyWarn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      registerPlugin(First, { selector: '.init-copy', triggers: [trigger] })
+      registerPlugin(Second, { selector: '.init-copy', triggers: [trigger] })
+      registerPlugin(Second)
+      button.dispatchEvent(createEvent('click'))
+
+      expect(First.getInstance(button)).toBeInstanceOf(First)
+      expect(getRegistry().some((entry) => entry.Plugin === Second)).toBe(false)
+      expect(getTriggers().some((entry) => entry.Plugin === Second)).toBe(false)
+      expect(action).toHaveBeenCalledTimes(1)
+      // Told once, however many registrations the second copy makes
+      expect(spyWarn).toHaveBeenCalledTimes(1)
+      expect(spyWarn.mock.calls[0][0]).toContain('carry the "test-copy" plugin')
+
+      spyWarn.mockRestore()
+    })
+
     it('should wait for the document to be parsed when `when` is ready', () => {
       fixtureEl.innerHTML = '<div class="init-ready"></div>'
       Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' })
@@ -248,7 +283,7 @@ describe('Component Functions', () => {
       const error = new TypeError('TEST: bad option')
       const spyError = vi.spyOn(console, 'error').mockImplementation(() => {})
       const Throwing = {
-        NAME: 'test',
+        NAME: 'test-throwing',
         getInstance: () => null,
         getOrCreateInstance(element: HTMLElement | string | null) {
           if ((element as HTMLElement).id === 'broken') {
@@ -325,7 +360,11 @@ describe('Component Functions', () => {
     })
 
     it('should take the triggers a registration declares', () => {
-      class WithTrigger extends DummyClass {}
+      class WithTrigger extends DummyClass {
+        static get NAME(): string {
+          return 'test-with-trigger'
+        }
+      }
       const options = { event: 'click.trigger-declared', selector: '[data-bs-toggle="trigger-declared"]', action: vi.fn() }
       registerPlugin(WithTrigger, { triggers: [options] })
 

@@ -23,6 +23,19 @@ describe('core/bundles.json', () => {
     for (const bundle of bundles.js) expect(existsSync(join(core, 'js', `${bundle.name}.ts`)), `core/js/${bundle.name}.ts`).toBe(true)
   })
 
+  it('declares, as `needs`, every other plugin bundle whose module a plugin bundle imports', () => {
+    // Without it the UMD build would carry a second copy of that plugin.
+    const plugins = bundles.js.filter((bundle) => bundle.kind === 'plugin')
+    const moduleOf = (name: string): string => /from '\.\/src\/([\w-]+)'/.exec(readFileSync(join(core, 'js', `${name}.ts`), 'utf8'))![1]
+    const byModule = new Map(plugins.map((bundle) => [moduleOf(bundle.name), bundle.name]))
+
+    for (const bundle of plugins) {
+      const source = readFileSync(join(core, 'js/src', `${moduleOf(bundle.name)}.ts`), 'utf8')
+      const imported = [...source.matchAll(/^import (?!type )[^\n]*from '\.\/([\w-]+)'/gm)].map((match) => byModule.get(match[1])).filter(Boolean)
+      expect(bundle.needs ?? [], bundle.name).toEqual(imported)
+    }
+  })
+
   it('has a size budget for every file a bundle becomes, and no budget for a file that is gone', () => {
     const budget = json<{ bundlewatch: { files: { path: string }[] } }>('core/package.json').bundlewatch.files.map((file) => file.path.replace(/^\.\//, ''))
     expect(budget.sort()).toEqual(bundles.distFiles().sort())

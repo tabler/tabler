@@ -16,58 +16,60 @@ $strength-tokens: defaults(
   ),
   $strength-tokens
 );
-// stylelint-enable custom-property-no-missing-var-function
+@if $enable-plugins {
+  // stylelint-enable custom-property-no-missing-var-function
 
-.strength {
-  @include tokens($strength-tokens);
+  .strength {
+    @include tokens($strength-tokens);
 
-  display: flex;
-  gap: var(--strength-gap);
-  width: 100%;
+    display: flex;
+    gap: var(--strength-gap);
+    width: 100%;
 
-  // Spaced like a form hint, so the meter sits under the control it rates
-  // without a utility class at every call site.
-  .form-control + &,
-  .form-select + &,
-  .input-group + &,
-  .form-hint + & {
-    margin-top: var(--strength-margin-top);
-  }
-}
-
-.strength-segment {
-  flex: 1;
-  height: var(--strength-height);
-  background: var(--strength-bg);
-  border-radius: var(--strength-border-radius);
-  @include transition(background-color 0.2s ease-in-out);
-
-  &.active {
-    background: var(--strength-color);
-  }
-}
-
-.strength + .strength-text {
-  margin-top: #{$strength-text-margin-top};
-}
-
-.strength-text {
-  font-size: $strength-text-font-size;
-  color: var(--strength-color, var(--secondary));
-
-  // An empty label must not reserve a line before the user types.
-  &:empty {
-    display: none;
-  }
-}
-
-@each $level, $color in $strength-levels {
-  .strength[data-bs-strength='#{$level}'] {
-    --strength-color: #{$color};
+    // Spaced like a form hint, so the meter sits under the control it rates
+    // without a utility class at every call site.
+    .form-control + &,
+    .form-select + &,
+    .input-group + &,
+    .form-hint + & {
+      margin-top: var(--strength-margin-top);
+    }
   }
 
-  // The label is text, so it takes the readable shade of the bar color
-  .strength-text[data-bs-strength='#{$level}'] {
-    --strength-color: #{text-shade-css($color)};
+  .strength-segment {
+    flex: 1;
+    height: var(--strength-height);
+    background: var(--strength-bg);
+    border-radius: var(--strength-border-radius);
+    @include transition(background-color 0.2s ease-in-out);
+
+    &.active {
+      background: var(--strength-color);
+    }
+  }
+
+  .strength + .strength-text {
+    margin-top: #{$strength-text-margin-top};
+  }
+
+  .strength-text {
+    font-size: $strength-text-font-size;
+    color: var(--strength-color, var(--secondary));
+
+    // An empty label must not reserve a line before the user types.
+    &:empty {
+      display: none;
+    }
+  }
+
+  @each $level, $color in $strength-levels {
+    .strength[data-bs-strength='#{$level}'] {
+      --strength-color: #{$color};
+    }
+
+    // The label is text, so it takes the readable shade of the bar color
+    .strength-text[data-bs-strength='#{$level}'] {
+      --strength-color: #{text-shade-css($color)};
+    }
   }
 }

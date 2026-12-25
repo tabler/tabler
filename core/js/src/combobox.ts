@@ -399,6 +399,13 @@ class Combobox extends BaseComponent {
     return NAME
   }
 
+  // For `PhoneInput`. It is on the class, not a named export: in a page built
+  // from plugin bundles, the class is all another bundle can get of this module.
+  /** @internal */
+  static _removeSavedControls(toggle: Element): void {
+    removeSavedControls(toggle)
+  }
+
   // Public
   toggle(): void {
     if (this._isShown()) {
@@ -1866,6 +1873,5 @@ eventActionOnPlugin(Combobox, EVENT_CLICK_DATA_API, `${SELECTOR_DATA_TOGGLE}:not
 registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end combobox-init
 
-export { removeSavedControls }
 export default Combobox
 export type { ComponentConfig as ComboboxConfig, ComponentConfigInput as ComboboxConfigInput }

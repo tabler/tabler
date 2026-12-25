@@ -24,102 +24,104 @@ $tour-tokens: defaults(
 // scss-docs-end tour-css-vars
 // stylelint-enable custom-property-no-missing-var-function
 
-// Catches the clicks, so the page under the tour cannot be used
-.tour-backdrop {
-  @include tokens($tour-tokens);
-  position: fixed;
-  inset: 0;
-  z-index: var(--tour-zindex);
-}
-
-.tour-highlight {
-  @include tokens($tour-tokens);
-  position: fixed;
-  z-index: var(--tour-zindex);
-  pointer-events: none;
-  border-radius: var(--tour-highlight-border-radius);
-  // A dark page needs a darker layer for the lit element to stand out
-  box-shadow: 0 0 0 200vmax light-dark(color-transparent(var(--tour-backdrop-bg), calc(var(--tour-backdrop-opacity) * 100%)), color-transparent(var(--tour-backdrop-bg), calc(var(--tour-backdrop-opacity-dark) * 100%)));
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      top var(--tour-transition-duration),
-      left var(--tour-transition-duration),
-      width var(--tour-transition-duration),
-      height var(--tour-transition-duration);
+@if $enable-plugins {
+  // Catches the clicks, so the page under the tour cannot be used
+  .tour-backdrop {
+    @include tokens($tour-tokens);
+    position: fixed;
+    inset: 0;
+    z-index: var(--tour-zindex);
   }
 
-  @include media-print() {
-    display: none;
-  }
-}
+  .tour-highlight {
+    @include tokens($tour-tokens);
+    position: fixed;
+    z-index: var(--tour-zindex);
+    pointer-events: none;
+    border-radius: var(--tour-highlight-border-radius);
+    // A dark page needs a darker layer for the lit element to stand out
+    box-shadow: 0 0 0 200vmax light-dark(color-transparent(var(--tour-backdrop-bg), calc(var(--tour-backdrop-opacity) * 100%)), color-transparent(var(--tour-backdrop-bg), calc(var(--tour-backdrop-opacity-dark) * 100%)));
 
-.tour-popover {
-  @include tokens($tour-tokens);
-  --popover-zindex: var(--tour-zindex);
-  --popover-max-width: var(--tour-max-width);
-  // Popper places it; until then it stays out of the layout
-  position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  width: max-content;
-  font-size: var(--body-font-size);
-  outline: 0;
-}
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        top var(--tour-transition-duration),
+        left var(--tour-transition-duration),
+        width var(--tour-transition-duration),
+        height var(--tour-transition-duration);
+    }
 
-// A step with no element: the popover sits in the middle of the screen
-.tour-popover-centered {
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  translate: -50% -50%;
-
-  [dir='rtl'] & {
-    translate: 50% -50%;
+    @include media-print() {
+      display: none;
+    }
   }
 
-  .popover-arrow {
-    display: none;
+  .tour-popover {
+    @include tokens($tour-tokens);
+    --popover-zindex: var(--tour-zindex);
+    --popover-max-width: var(--tour-max-width);
+    // Popper places it; until then it stays out of the layout
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: max-content;
+    font-size: var(--body-font-size);
+    outline: 0;
   }
-}
 
-.tour-header {
-  display: flex;
-  gap: var(--tour-gap);
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: var(--tour-padding) var(--tour-padding) 0;
-  font-size: inherit;
-  background: transparent;
-  border-block-end: 0;
-}
+  // A step with no element: the popover sits in the middle of the screen
+  .tour-popover-centered {
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
 
-.tour-content {
-  padding: var(--tour-gap) var(--tour-padding) 0;
-  color: var(--secondary);
-}
+    [dir='rtl'] & {
+      translate: 50% -50%;
+    }
 
-.tour-title {
-  font-weight: var(--font-weight-medium);
-}
+    .popover-arrow {
+      display: none;
+    }
+  }
 
-.tour-close {
-  flex-shrink: 0;
-}
+  .tour-header {
+    display: flex;
+    gap: var(--tour-gap);
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: var(--tour-padding) var(--tour-padding) 0;
+    font-size: inherit;
+    background: transparent;
+    border-block-end: 0;
+  }
 
-.tour-footer {
-  display: flex;
-  gap: var(--tour-gap);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--tour-padding);
-}
+  .tour-content {
+    padding: var(--tour-gap) var(--tour-padding) 0;
+    color: var(--secondary);
+  }
 
-.tour-progress {
-  color: var(--secondary);
-}
+  .tour-title {
+    font-weight: var(--font-weight-medium);
+  }
 
-.tour-actions {
-  display: flex;
-  gap: var(--tour-gap);
-  margin-inline-start: auto;
+  .tour-close {
+    flex-shrink: 0;
+  }
+
+  .tour-footer {
+    display: flex;
+    gap: var(--tour-gap);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--tour-padding);
+  }
+
+  .tour-progress {
+    color: var(--secondary);
+  }
+
+  .tour-actions {
+    display: flex;
+    gap: var(--tour-gap);
+    margin-inline-start: auto;
+  }
 }

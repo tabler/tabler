@@ -1,41 +1,43 @@
 @use 'sass:map';
 @use '../../config' as *;
 
-.phone-input {
-  position: relative;
+@if $enable-plugins {
+  .phone-input {
+    position: relative;
 
-  // The feedback text follows this box, not the field inside it, so the
-  // `.is-invalid ~ .invalid-feedback` rule has to be repeated from here.
-  @each $state in map.keys($form-validation-states) {
-    &:has(.is-#{$state}),
-    .was-validated &:has(> .phone-input-group > .form-control:#{$state}),
-    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(> .phone-input-group > .form-control:is(:user-#{$state})) {
-      ~ .#{$state}-feedback,
-      ~ .#{$state}-tooltip {
-        display: block;
+    // The feedback text follows this box, not the field inside it, so the
+    // `.is-invalid ~ .invalid-feedback` rule has to be repeated from here.
+    @each $state in map.keys($form-validation-states) {
+      &:has(.is-#{$state}),
+      .was-validated &:has(> .phone-input-group > .form-control:#{$state}),
+      #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(> .phone-input-group > .form-control:is(:user-#{$state})) {
+        ~ .#{$state}-feedback,
+        ~ .#{$state}-tooltip {
+          display: block;
+        }
       }
     }
   }
-}
 
-.phone-input-group {
-  // A fixed width, so the field does not move when the dial code gets longer (+1 to +351)
-  > .combobox-toggle {
-    flex: 0 0 8.5rem;
-    width: 8.5rem;
+  .phone-input-group {
+    // A fixed width, so the field does not move when the dial code gets longer (+1 to +351)
+    > .combobox-toggle {
+      flex: 0 0 8.5rem;
+      width: 8.5rem;
 
-    &.form-select-sm {
-      flex-basis: 8rem;
-      width: 8rem;
-    }
+      &.form-select-sm {
+        flex-basis: 8rem;
+        width: 8rem;
+      }
 
-    &.form-select-lg {
-      flex-basis: 9rem;
-      width: 9rem;
+      &.form-select-lg {
+        flex-basis: 9rem;
+        width: 9rem;
+      }
     }
   }
-}
 
-.phone-input-menu {
-  min-width: 18rem;
+  .phone-input-menu {
+    min-width: 18rem;
+  }
 }

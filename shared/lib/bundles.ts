@@ -7,11 +7,15 @@ import manifest from '@tabler/core/bundles.json'
 /**
  * How a bundle meets the page:
  * - `main`: tabler.js, creates the `tabler` global
+ * - `core`: tabler-core.js, tabler.js without the plugins; creates the `tabler` global
  * - `standalone`: runs on its own, with a global named after the file
- * - `addon`: loaded after tabler.js, adds its exports to the `tabler` global
+ * - `addon`: a component tabler.js does not have; loaded after tabler.js or
+ *   tabler-core.js, adds its exports to the `tabler` global
+ * - `plugin`: one plugin of tabler.js as its own file; loaded after
+ *   tabler-core.js, adds its exports to the `tabler` global
  * - `map`: map data, adds its map to the `tablerVectorMaps` global
  */
-export type JsBundleKind = 'main' | 'standalone' | 'addon' | 'map'
+export type JsBundleKind = 'main' | 'core' | 'standalone' | 'addon' | 'plugin' | 'map'
 
 export interface JsBundle {
   /** Path under dist/js without the extension: `tabler-map`, `maps/world` */
@@ -21,6 +25,12 @@ export interface JsBundle {
   cdn: boolean
   /** The release that added it. An older version does not have the file on the CDN. */
   addedIn?: string
+  /**
+   * Plugin bundles whose plugin this one uses, by name: `tabler-combobox`. The
+   * bundle does not carry a copy of that plugin, so a page loads those bundles
+   * before it. Its ES module build imports them itself.
+   */
+  needs?: string[]
 }
 
 export interface StylesheetBundle {
@@ -38,6 +48,17 @@ export interface BundleManifest {
 }
 
 const isBefore = (version: string, other: string): boolean => version.localeCompare(other, undefined, { numeric: true }) < 0
+
+/**
+ * The file the ES module builds of the `core` bundle and the `plugin` bundles
+ * share: the base every plugin stands on (`BaseComponent`, the event handler,
+ * the plugin registry). They import it, so a page that loads several of them
+ * gets that code once. It is not an entry point and has no UMD build: the UMD
+ * build of each bundle carries its own copy.
+ */
+export const sharedJsModule = 'tabler-base'
+
+const isShared = (bundle: JsBundle): boolean => bundle.kind === 'core' || bundle.kind === 'plugin'
 
 const jsVariants = ['.js', '.min.js', '.esm.js', '.esm.min.js']
 const cssVariants = ['.css', '.min.css', '.rtl.css', '.rtl.min.css']
@@ -60,15 +81,23 @@ export function readBundles(source: BundleManifest) {
     jsGlobal(name: string): { name: string; extend: boolean } {
       const { kind } = find(name)
       if (kind === 'map') return { name: 'tablerVectorMaps', extend: true }
-      if (kind === 'addon') return { name: 'tabler', extend: true }
+      if (kind === 'addon' || kind === 'plugin') return { name: 'tabler', extend: true }
+      if (kind === 'core') return { name: 'tabler', extend: false }
       return { name, extend: false }
     },
+
+    /** The bundles whose ES module builds import `sharedJsModule` instead of carrying the base themselves. */
+    jsShared: (): JsBundle[] => source.js.filter(isShared),
 
     /** Plugin sheet names as pages write them: `flags` for tabler-flags.css. */
     cssPlugins: (): string[] => source.css.filter((sheet) => sheet.plugin).map((sheet) => sheet.name.replace(/^tabler-/, '')),
 
-    /** Every file the bundles become, as a path inside the package. Source maps are not listed. */
-    distFiles: (): string[] => [...source.css.flatMap((sheet) => cssVariants.map((variant) => `dist/css/${sheet.name}${variant}`)), ...source.js.flatMap((bundle) => jsVariants.map((variant) => `dist/js/${bundle.name}${variant}`))],
+    /** Every file the bundles become, as a path inside the package, with the file the ES module builds share. Source maps are not listed. */
+    distFiles: (): string[] => [
+      ...source.css.flatMap((sheet) => cssVariants.map((variant) => `dist/css/${sheet.name}${variant}`)),
+      ...source.js.flatMap((bundle) => jsVariants.map((variant) => `dist/js/${bundle.name}${variant}`)),
+      ...(source.js.some(isShared) ? [`dist/js/${sharedJsModule}.esm.js`, `dist/js/${sharedJsModule}.esm.min.js`] : []),
+    ],
 
     /**
      * The files the docs hand out as CDN tags, for a version of the package: the

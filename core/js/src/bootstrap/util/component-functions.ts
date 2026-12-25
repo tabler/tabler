@@ -181,6 +181,9 @@ interface Registration {
 const REGISTRY_KEY = Symbol.for('tabler.plugins')
 const registry: Registration[] = ((globalThis as unknown as Record<symbol, Registration[]>)[REGISTRY_KEY] ??= [])
 
+/** The names of the plugins a second copy was skipped for, so each is reported once. */
+const skipped = new Set<string>()
+
 const withDescendants = (root: ParentNode, selector = '*'): HTMLElement[] => {
   const elements = Array.from(root.querySelectorAll<HTMLElement>(selector))
   if (root instanceof Element && root.matches(selector)) {
@@ -261,6 +264,22 @@ const startOnInteraction = (registration: Registration, events: readonly string[
  */
 const registerPlugin = (Plugin: RegisteredPlugin, options: RegistrationOptions = {}): void => {
   const { when = 'import', events = [], triggers: declared = [], ...rest } = options
+
+  // A page can load two bundles that each carry a copy of the plugin, for
+  // example `tabler.js` and `tabler-datepicker.js`. The copies do not share
+  // their instances, so the second one would create the plugin again on every
+  // element and answer every trigger twice. The first copy wins, and the page
+  // is told once per plugin, because `getInstance()` of the skipped copy finds
+  // nothing.
+  if (registry.some((entry) => entry.Plugin !== Plugin && entry.Plugin.NAME === Plugin.NAME)) {
+    if (!skipped.has(Plugin.NAME)) {
+      skipped.add(Plugin.NAME)
+      console.warn(`Tabler: two bundles on this page carry the "${Plugin.NAME}" plugin`)
+    }
+
+    return
+  }
+
   for (const trigger of declared) {
     registerTrigger(Plugin, trigger)
   }
