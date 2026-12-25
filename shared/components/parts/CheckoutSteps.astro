@@ -1,5 +1,5 @@
 ---
-import Steps from '@ui/Steps.astro'
+import Stepper from '@ui/Stepper.astro'
 
 // The three checkout pages as a step indicator: cart, checkout, confirmation.
 
@@ -18,4 +18,4 @@ const steps = [
 ]
 ---
 
-<Steps steps={steps} active={active} numbers class={className} aria-label="Checkout progress" />
+<Stepper steps={steps} active={active} horizontal class={['w-100', className].filter(Boolean).join(' ')} aria-label="Checkout progress" />

@@ -6,7 +6,7 @@ import ButtonList from '@ui/ButtonList.astro'
 import NavSegmented from '@ui/NavSegmented.astro'
 import Pagination from '@ui/Pagination.astro'
 import ProgressSteps from '@ui/ProgressSteps.astro'
-import Steps from '@ui/Steps.astro'
+import Stepper from '@ui/Stepper.astro'
 import SwitchIcon from '@ui/SwitchIcon.astro'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
@@ -82,8 +82,8 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
     <Pagination count={5} activeItem={3} ariaLabel="Customers" class="mb-2" />
     <Pagination count={5} activeItem={1} text ariaLabel="Orders" />
   </Cell>
-  <Cell title="Steps, ProgressSteps">
-    <Steps count={4} active={2} numbers class="mb-4" aria-label="Order progress" />
+  <Cell title="Stepper, ProgressSteps">
+    <Stepper count={4} active={2} horizontal class="w-100 mb-4" aria-label="Order progress" />
     <ProgressSteps labels={['Account', 'Profile', 'Billing', 'Review']} active={3} ariaLabel="Sign-up progress" />
   </Cell>
 </Section>
