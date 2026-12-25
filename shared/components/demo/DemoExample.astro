@@ -1,0 +1,31 @@
+---
+// One example on a demo page. The text is always outside the box, and the page adds one frame at most,
+// so nobody takes the text for a part of the component.
+import Card from '../../ui/Card.astro'
+import CardBody from '../../ui/CardBody.astro'
+
+interface Props {
+  title: string
+  /** the whole width of the page, for a table, a navbar or a row of cards; two examples share a line without it */
+  wide?: boolean | undefined
+  /**
+   * What stands behind the component:
+   * - `card`: a white card, for a component with no background of its own (a button, a field, a progress bar)
+   * - `flush`: a card without padding, for a component with its own (a table)
+   * - `frame`: only an outline, for a component that normally touches the edges of the window (a navbar)
+   * - `none`: nothing, for a component with its own background (a card, a menu, a modal)
+   */
+  box?: 'card' | 'flush' | 'frame' | 'none' | undefined
+}
+
+const { title, wide = false, box = 'card' } = Astro.props
+---
+
+<div class:list={['d-flex flex-column', wide ? 'col-12' : 'col-12 col-lg-6']}>
+  <h3 class="mb-1">{title}</h3>
+  {Astro.slots.has('description') && <p class="text-secondary mb-3"><slot name="description" /></p>}
+  {box === 'card' && <Card class="flex-fill"><CardBody><slot /></CardBody></Card>}
+  {box === 'flush' && <Card><slot /></Card>}
+  {box === 'frame' && <div class="demo-frame"><slot /></div>}
+  {box === 'none' && <div><slot /></div>}
+</div>

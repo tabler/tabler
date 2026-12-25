@@ -1,0 +1,21 @@
+---
+// The body of a demo page: a menu of its sections that follows the scroll, then DemoSection elements.
+import Nav from '../../ui/Nav.astro'
+import NavLink from '../../ui/NavLink.astro'
+
+interface Props {
+  /** the `id` and `title` of every DemoSection on the page, in order */
+  sections: { id: string; title: string }[]
+}
+
+const { sections } = Astro.props
+---
+
+<div data-bs-spy="scroll" data-bs-target="#demo-nav" data-bs-top-margin="25%">
+  <div class="demo-nav sticky-top">
+    <Nav variant="pills" id="demo-nav" list={false} aria-label="On this page">
+      {sections.map((section) => <NavLink href={`#${section.id}`} text={section.title} />)}
+    </Nav>
+  </div>
+  <slot />
+</div>

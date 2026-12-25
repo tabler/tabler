@@ -9,6 +9,56 @@
   margin-bottom: 1rem !important;
 }
 
+// The menu of a demo page (DemoPage.astro). It stays in view while the sections scroll under it.
+.demo-nav {
+  padding-block: 0.5rem;
+  margin-block: -0.5rem 1rem;
+  overflow-x: auto;
+  background: var(--body-bg);
+  scrollbar-width: none;
+
+  .nav {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+
+.demo-section {
+  scroll-margin-top: 4rem;
+
+  + .demo-section {
+    margin-top: 4rem;
+  }
+}
+
+// An outline around a component that normally touches the edges of the window
+.demo-frame {
+  --demo-frame-radius: calc(var(--border-radius-lg) - var(--border-width));
+  border: var(--border-width) var(--border-style) var(--border-color);
+  border-radius: var(--border-radius-lg);
+
+  > .navbar:first-child {
+    border-start-start-radius: var(--demo-frame-radius);
+    border-start-end-radius: var(--demo-frame-radius);
+  }
+
+  // The second row of a navbar is one level deeper, inside its collapse
+  > .navbar:last-child,
+  > :last-child .navbar {
+    border-bottom: 0;
+    border-end-start-radius: var(--demo-frame-radius);
+    border-end-end-radius: var(--demo-frame-radius);
+  }
+
+  // On a phone the second row is closed, so the first one is also the last
+  @media (width < 768px) {
+    > .navbar:has(+ * > .collapse:not(.show)) {
+      border-bottom: 0;
+      border-radius: var(--demo-frame-radius);
+    }
+  }
+}
+
 .demo-icon-preview {
   position: sticky;
   top: 0;

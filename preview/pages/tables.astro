@@ -1,14 +1,13 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import DemoPage from '@components/demo/DemoPage.astro'
+import DemoSection from '@components/demo/DemoSection.astro'
+import DemoExample from '@components/demo/DemoExample.astro'
 import PeopleTable from '@components/demo/PeopleTable.astro'
 import Progressbg from '@shared/components/cards/tables/Progressbg.astro'
 import Invoices from '@shared/components/cards/Invoices.astro'
 import WeeklyMetrics from '@shared/components/cards/WeeklyMetrics.astro'
 import AdvancedTable from '@components/demo/AdvancedTable.astro'
-import Card from '@ui/Card.astro'
-import CardHeader from '@ui/CardHeader.astro'
-import CardTitle from '@ui/CardTitle.astro'
-import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Table from '@ui/Table.astro'
 
@@ -16,83 +15,41 @@ const wideColumns = ['Invoice', 'Client', 'VAT number', 'Created', 'Due', 'Statu
 // the last columns of `wideColumns` hold amounts
 const firstAmountColumn = wideColumns.indexOf('Amount')
 const wideRows = Array.from({ length: 5 }, (_, i) => [`INV-00${i + 1}`, 'Design Works', `PL52${i}1234567`, '15 Dec 2026', '15 Jan 2027', 'Paid', 'Poland', 'EUR', '€1,200.00', '€276.00', '€1,476.00'])
+
+const sections = [
+  { id: 'basics', title: 'Basics' },
+  { id: 'space', title: 'Small screens and long lists' },
+  { id: 'cards', title: 'In a card' },
+]
 ---
 
-<DefaultLayout title="Tables" cssPlugins={['flags']}>
+<DefaultLayout title="Tables" cssPlugins={['flags']} description="A table shows rows of data in columns, so values are easy to compare.">
   <DocsLink slot="page-header-actions" path="/ui/components/table" />
-  <div class="row row-cards">
-    <div class="col-lg-8">
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>Basic table</CardTitle>
-            <CardSubtitle>A clean list of rows and columns, ready to drop into any card.</CardSubtitle>
-          </div>
-        </CardHeader>
+
+  <DemoPage sections={sections}>
+    <DemoSection id="basics" title="Basics" description="Plain rows and columns.">
+      <DemoExample title="Basic table" wide box="flush"><Fragment slot="description">A clean list of rows and columns, ready to drop into any card.</Fragment>
         <PeopleTable label="Basic table" card={true} limit={8} />
-      </Card>
-    </div>
+      </DemoExample>
 
-    <div class="col-lg-4">
-      <Progressbg />
-    </div>
-
-    <div class="col-12">
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>Striped rows</CardTitle>
-            <CardSubtitle>Alternate row shading with <code>table-striped</code> to make wide tables easier to scan.</CardSubtitle>
-          </div>
-        </CardHeader>
+      <DemoExample title="Striped rows" wide box="flush"><Fragment slot="description">Alternate row shading with <code>table-striped</code> to make wide tables easier to scan.</Fragment>
         <PeopleTable label="Striped rows" card={true} striped={true} offset={5} />
-      </Card>
-    </div>
+      </DemoExample>
 
-    <div class="col-12">
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>With avatars</CardTitle>
-            <CardSubtitle>Swap the plain name column for an avatar, title, and department.</CardSubtitle>
-          </div>
-        </CardHeader>
+      <DemoExample title="With avatars" wide box="flush"><Fragment slot="description">Swap the plain name column for an avatar, title, and department.</Fragment>
         <PeopleTable label="With avatars" card={true} avatars={true} offset={10} />
-      </Card>
-    </div>
-
-    <div class="col-12">
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>Responsive with actions</CardTitle>
-            <CardSubtitle>Collapses to stacked rows on mobile and adds an actions button per row.</CardSubtitle>
-          </div>
-        </CardHeader>
+      </DemoExample>
+    </DemoSection>
+    <DemoSection id="space" title="Small screens and long lists" description="How a table behaves when it does not fit.">
+      <DemoExample title="Responsive with actions" wide box="flush"><Fragment slot="description">Collapses to stacked rows on mobile and adds an actions button per row.</Fragment>
         <PeopleTable label="Responsive with actions" card={true} mobile={true} avatars={true} offset={15} buttons={true} />
-      </Card>
-    </div>
+      </DemoExample>
 
-    <div class="col-12">
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>Sticky header</CardTitle>
-            <CardSubtitle>Add <code>table-sticky</code> and limit the height of <code>table-responsive</code> to keep the column labels in view.</CardSubtitle>
-          </div>
-        </CardHeader>
+      <DemoExample title="Sticky header" wide box="flush"><Fragment slot="description">Add <code>table-sticky</code> and limit the height of <code>table-responsive</code> to keep the column labels in view.</Fragment>
         <PeopleTable label="Sticky header" card={true} sticky={true} maxHeight="20rem" limit={15} buttons={true} />
-      </Card>
-    </div>
+      </DemoExample>
 
-    <div class="col-lg-6">
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>Scroll shadows</CardTitle>
-            <CardSubtitle>Add <code>scroll-shadow-x</code> to <code>table-responsive</code> to fade the side that has more columns.</CardSubtitle>
-          </div>
-        </CardHeader>
+      <DemoExample title="Scroll shadows" box="flush"><Fragment slot="description">Add <code>scroll-shadow-x</code> to <code>table-responsive</code> to fade the side that has more columns.</Fragment>
         <Table label="Invoices with scroll shadows" card nowrap scrollShadow>
           <thead>
             <tr>
@@ -105,19 +62,23 @@ const wideRows = Array.from({ length: 5 }, (_, i) => [`INV-00${i + 1}`, 'Design 
             </tr>)}
           </tbody>
         </Table>
-      </Card>
-    </div>
+      </DemoExample>
+    </DemoSection>
+    <DemoSection id="cards" title="In a card" description="Complete tables with their own header, tools and footer.">
+      <DemoExample title="Small tables" wide box="none"><Fragment slot="description">Two compact tables next to each other.</Fragment>
+        <div class="row row-cards">
+          <div class="col-lg-5"><Progressbg /></div>
+          <div class="col-lg-7"><WeeklyMetrics /></div>
+        </div>
+      </DemoExample>
 
-    <div class="col-lg-6">
-      <WeeklyMetrics />
-    </div>
+      <DemoExample title="Invoices" wide box="none"><Fragment slot="description">Select rows, search and change pages.</Fragment>
+        <Invoices />
+      </DemoExample>
 
-    <div class="col-12">
-      <Invoices />
-    </div>
-
-    <div class="col-12">
-      <AdvancedTable id="advanced-table" />
-    </div>
-  </div>
+      <DemoExample title="Sort and filter" wide box="none"><Fragment slot="description">Click a column name to sort the table.</Fragment>
+        <AdvancedTable id="advanced-table" />
+      </DemoExample>
+    </DemoSection>
+  </DemoPage>
 </DefaultLayout>
