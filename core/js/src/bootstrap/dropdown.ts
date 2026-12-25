@@ -12,6 +12,7 @@ import Manipulator from './dom/manipulator'
 import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
 import { defineJQueryPlugin, execute, getElement, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop, resolved } from './util/index'
+import { DIALOG_HIDE_EVENTS, isPopupEventInside } from './util/popup'
 import type { DelegatedEvent } from './dom/event-handler'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
 
@@ -184,6 +185,11 @@ class Dropdown extends BaseComponent {
       this._popper.destroy()
     }
 
+    // Opened by the plugin, not written open in the markup
+    if (this._isShown() && this._element.classList.contains(CLASS_NAME_SHOW)) {
+      this._setHidden()
+    }
+
     super.dispose()
   }
 
@@ -222,11 +228,15 @@ class Dropdown extends BaseComponent {
       this._popper.destroy()
     }
 
+    this._setHidden()
+    EventHandler.trigger(this._element, EVENT_HIDDEN, relatedTarget)
+  }
+
+  _setHidden(): void {
     this._menu.classList.remove(CLASS_NAME_SHOW)
     this._element.classList.remove(CLASS_NAME_SHOW)
     this._element.setAttribute('aria-expanded', 'false')
     Manipulator.removeDataAttribute(this._menu, 'popper')
-    EventHandler.trigger(this._element, EVENT_HIDDEN, relatedTarget)
   }
 
   _getConfig(config?: ComponentConfigInput): ComponentConfig {
@@ -375,6 +385,11 @@ class Dropdown extends BaseComponent {
         continue
       }
 
+      // A calendar or a list opened from a field in the menu works like the field itself
+      if (isPopupEventInside(event, context._menu)) {
+        continue
+      }
+
       const composedPath = event.composedPath()
       const isMenuTarget = composedPath.includes(context._menu)
       if (composedPath.includes(context._element) || (context._config.autoClose === 'inside' && !isMenuTarget) || (context._config.autoClose === 'outside' && isMenuTarget)) {
@@ -392,6 +407,20 @@ class Dropdown extends BaseComponent {
       }
 
       context._completeHide(relatedTarget)
+    }
+  }
+
+  // The menus inside a dialog that closes would still be open the next time it is shown
+  static _hideInDialog(event: Event): void {
+    if (event.defaultPrevented) {
+      return
+    }
+
+    for (const toggle of SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN, event.target as Element)) {
+      const context = Dropdown.getInstance(toggle)
+      if (context && context._config.autoClose !== false) {
+        void context.hide()
+      }
     }
   }
 
@@ -414,9 +443,15 @@ class Dropdown extends BaseComponent {
       return
     }
 
-    event.preventDefault()
-
     const instance = Dropdown.getOrCreateInstance(getToggleButton)
+
+    // Another component can use `.dropdown-menu` next to a dropdown, as the
+    // combobox does; its keys must not open the dropdown beside it.
+    if (this !== getToggleButton && this !== instance._menu) {
+      return
+    }
+
+    event.preventDefault()
 
     if (isUpOrDownEvent) {
       event.stopPropagation()
@@ -453,6 +488,10 @@ EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE, Dropdown
 EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Dropdown.dataApiKeydownHandler)
 EventHandler.on(document, EVENT_CLICK_DATA_API, Dropdown.clearMenus)
 EventHandler.on(document, EVENT_KEYUP_DATA_API, Dropdown.clearMenus)
+for (const type of DIALOG_HIDE_EVENTS) {
+  document.addEventListener(type, Dropdown._hideInDialog)
+}
+
 registerPlugin(Dropdown, {
   triggers: [
     {

@@ -13,14 +13,8 @@ const Data = {
       elementMap.set(element, new Map())
     }
 
-    const instanceMap = elementMap.get(element)!
-
-    if (!instanceMap.has(key) && instanceMap.size !== 0) {
-      console.error(`Bootstrap doesn't allow more than one instance per element. Bound instance: ${Array.from(instanceMap.keys())[0]}.`)
-      return
-    }
-
-    instanceMap.set(key, instance)
+    // One element can have several plugins, for example a countup with a tooltip
+    elementMap.get(element)!.set(key, instance)
   },
 
   get<T = object>(element: HTMLElement, key: string): T | null {

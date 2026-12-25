@@ -960,6 +960,36 @@ describe('Combobox', () => {
       expect(toggle.getAttribute('aria-expanded')).toBe('true')
     })
 
+    it.each(['Enter', ' '])('should open with "%s" on the toggle', (name) => {
+      const { toggle, combobox } = setupSelect()
+      const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
+      toggle.dispatchEvent(event)
+
+      expect(combobox._isShown()).toBe(true)
+      // Without this the browser clicks the button and closes the menu again
+      expect(event.defaultPrevented).toBe(true)
+    })
+
+    it('should close when Tab moves the focus out of the combobox', () => {
+      const { toggle, combobox } = setupSelect()
+      const outside = document.createElement('button')
+      fixtureEl.append(outside)
+      const tabTo = (element: HTMLElement): void => {
+        element.focus()
+        element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }))
+      }
+      combobox.show()
+
+      tabTo(toggle)
+      expect(combobox._isShown()).toBe(true)
+
+      tabTo(combobox._menu.querySelector<HTMLElement>('.dropdown-item')!)
+      expect(combobox._isShown()).toBe(true)
+
+      tabTo(outside)
+      expect(combobox._isShown()).toBe(false)
+    })
+
     it('should return focus to the toggle on Tab', () => {
       const { toggle, combobox } = setupSelect('', '', { container: 'body' })
       const menu = combobox._menu

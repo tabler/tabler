@@ -134,10 +134,12 @@ class NumberInput extends BaseComponent {
   // Set once a held button has stepped on its own, so the `click` that ends
   // the hold does not add one more step.
   _held = false
+  // Set when the field had no `inputmode` of its own
+  _ownsInputMode = false
   // The last value the field held, restored after an edit that is not a number
   _lastValue = ''
   _offFormReset: (() => void) | null = null
-  _lockObserver: MutationObserver | null = null
+  _attributeObserver: MutationObserver | null = null
 
   _onClick = (event: Event): void => this._handleClick(event)
   _onPointerDown = (event: Event): void => this._handlePointerDown(event)
@@ -210,7 +212,7 @@ class NumberInput extends BaseComponent {
   dispose(): void {
     this._stopRepeat()
     this._offFormReset?.()
-    this._lockObserver?.disconnect()
+    this._attributeObserver?.disconnect()
 
     if (this._input) {
       this._input.removeEventListener('keydown', this._onKeyDown)
@@ -239,6 +241,16 @@ class NumberInput extends BaseComponent {
   // buttons are empty: the stylesheet paints their icons.
   _renderWrapper(): void {
     const input = this._input!
+
+    // Already there in HTML that was saved while the plugin was running
+    const saved = input.parentElement
+    const buttons = saved?.matches(`.${CLASS_NAME_NUMBER_INPUT}`) ? SelectorEngine.children(saved, SELECTOR_ACTION) : []
+    if (buttons.length > 0) {
+      this._wrapper = saved
+      this._buttons = buttons
+      return
+    }
+
     const wrapper = document.createElement('div')
     wrapper.className = CLASS_NAME_NUMBER_INPUT
 
@@ -293,6 +305,29 @@ class NumberInput extends BaseComponent {
     this._disallowed = this._min < 0 ? /[^0-9.,-]/g : /[^0-9.,]/g
   }
 
+  // The value stays as it is, like in a native field; the next change clamps it
+  _handleAttributeChange(): void {
+    const input = this._input!
+    const [min, max] = [this._min, this._max]
+
+    this._resolveBounds()
+
+    // `_update()` writes the bounds that are set, so one that is gone is removed here
+    if (Number.isFinite(min) && !Number.isFinite(this._min)) {
+      input.removeAttribute('aria-valuemin')
+    }
+
+    if (Number.isFinite(max) && !Number.isFinite(this._max)) {
+      input.removeAttribute('aria-valuemax')
+    }
+
+    if (this._ownsInputMode) {
+      input.setAttribute('inputmode', this._allowsDecimals() ? 'decimal' : 'numeric')
+    }
+
+    this._update()
+  }
+
   _allowsDecimals(): boolean {
     return !this._rounds || this._precision > 0 || decimalsOf(this._max) > 0
   }
@@ -305,6 +340,7 @@ class NumberInput extends BaseComponent {
     if (input.type !== 'number') {
       input.setAttribute('role', 'spinbutton')
       if (!input.hasAttribute('inputmode')) {
+        this._ownsInputMode = true
         input.setAttribute('inputmode', this._allowsDecimals() ? 'decimal' : 'numeric')
       }
     }
@@ -355,8 +391,8 @@ class NumberInput extends BaseComponent {
       },
     )
 
-    this._lockObserver = new MutationObserver(() => this._update())
-    this._lockObserver.observe(input, { attributeFilter: ['disabled', 'readonly'] })
+    this._attributeObserver = new MutationObserver(() => this._handleAttributeChange())
+    this._attributeObserver.observe(input, { attributeFilter: ['disabled', 'readonly', 'min', 'max', 'step'] })
 
     for (const button of this._buttons) {
       button.addEventListener('click', this._onClick)
