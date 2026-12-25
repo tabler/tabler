@@ -1,10 +1,17 @@
 ---
+import InlineListItem from '@ui/InlineListItem.astro'
+import InlineList from '@ui/InlineList.astro'
+import Badge from '@ui/Badge.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import CardBody from '@ui/CardBody.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Icon from '@ui/Icon.astro'
 import Card from '@ui/Card.astro'
 import Avatar from '@ui/Avatar.astro'
 import BadgeList from '@ui/BadgeList.astro'
 import Check from '@ui/form/Check.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import jobsData from '@data/jobs.json'
 import HeaderActionsAddJob from '@shared/components/layout/HeaderActionsAddJob.astro'
 
@@ -24,53 +31,46 @@ const types = ['Programming', 'Design', 'Management / Finance', 'Customer Suppor
 const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
 ---
 
-<DefaultLayout title="Search for Jobs" pageMenu="extra.job-listing">
+<DefaultLayout title="Search for Jobs">
   <HeaderActionsAddJob slot="page-header-actions" />
   <div class="row g-4">
     <div class="col-md-3">
       <form action="./" method="get" autocomplete="off" novalidate class="sticky-top">
-        <div class="form-label">Job Types</div>
-        <div class="mb-4">
-          {types.map((type, i) => <label class="form-check">
-            <input type="checkbox" class="form-check-input" name="form-type[]" value={i + 1} checked={i + 1 <= 2} />
-            <span class="form-check-label">{type}</span>
-          </label>)}
-        </div>
+        <FormGroup as="fieldset" label="Job Types" class="mb-3">
+          {types.map((type, i) => (
+            <Check title={type} name="form-type[]" value={i + 1} checked={i + 1 <= 2} />
+          ))}
+        </FormGroup>
 
-        <div class="form-label">Remote</div>
-        <div class="mb-4">
+        <FormGroup as="fieldset" label="Remote" class="mb-3">
           <Check switch={true} titleOn="On" titleOff="Off" />
-        </div>
+        </FormGroup>
 
-        <div class="form-label">Salary Range</div>
-        <div class="mb-4">
-          {salaries.map((salary, i) => <label class="form-check">
-            <input type="radio" class="form-check-input" name="form-salary" value={i + 1} checked={i === 0} />
-            <span class="form-check-label">{salary}</span>
-          </label>)}
-        </div>
+        <FormGroup as="fieldset" label="Salary Range" class="mb-3">
+          {salaries.map((salary, i) => (
+            <Check title={salary} type="radio" name="form-salary" value={i + 1} checked={i === 0} />
+          ))}
+        </FormGroup>
 
-        <div class="form-label">Immigration</div>
-        <div class="mb-4">
+        <FormGroup as="fieldset" label="Immigration" class="mb-4">
           <Check switch={true} titleOn="On" titleOff="Off" />
 
           <div class="small text-secondary">Only show companies that can sponsor a visa</div>
-        </div>
+        </FormGroup>
 
-        <label class="form-label" for="job-location">Location</label>
-        <div class="mb-4">
-          <select class="form-select" id="job-location" name="location">
+        <FormGroup label="Location" for="job-location" class="mb-4">
+          <NativeSelect id="job-location" name="location">
             <option>Anywhere</option>
             <option>London</option>
             <option>San Francisco</option>
             <option>New York</option>
             <option>Berlin</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </FormGroup>
 
         <div class="mt-5">
-          <button type="submit" class="btn btn-primary w-100">Confirm changes</button>
-          <a href="#" class="btn btn-link w-100"> Reset to defaults </a>
+          <Button type="submit" text="Confirm changes" color="primary" block />
+          <Button href="#" text="Reset to defaults" color="link" block />
         </div>
       </form>
     </div>
@@ -78,14 +78,12 @@ const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
       <div class="row row-cards">
         <div class="space-y">
           {jobs.map((job) => <Card>
-            <div class="row g-0">
-              <div class="col-auto">
-                <div class="card-body">
+            <CardBody>
+              <div class="row g-3">
+                <div class="col-auto">
                   <Avatar src={`static/jobs/${job.image}`} size="md" />
                 </div>
-              </div>
-              <div class="col">
-                <div class="card-body ps-0">
+                <div class="col">
                   <div class="row">
                     <div class="col">
                       <h2 class="h3 mb-0">
@@ -96,28 +94,28 @@ const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
                   </div>
                   <div class="row">
                     <div class="col-md">
-                      <div class="mt-3 list-inline list-inline-dots mb-0 text-secondary d-sm-block d-none">
-                        <div class="list-inline-item"><Icon name="building-community" class="icon-inline" /> {job.company}</div>
-                        <div class="list-inline-item"><Icon name="license" class="icon-inline" /> {job.type}</div>
-                        <div class="list-inline-item"><Icon name="map-pin" class="icon-inline" /> {job.location}</div>
-                      </div>
+                      <InlineList dots secondary as="div" class="mt-3 mb-0 d-sm-block d-none">
+                        <InlineListItem as="div"><Icon name="building-community" inline /> {job.company}</InlineListItem>
+                        <InlineListItem as="div"><Icon name="license" inline /> {job.type}</InlineListItem>
+                        <InlineListItem as="div"><Icon name="map-pin" inline /> {job.location}</InlineListItem>
+                      </InlineList>
                       <div class="mt-3 list mb-0 text-secondary d-block d-sm-none">
-                        <div class="list-item"><Icon name="building-community" class="icon-inline" /> {job.company}</div>
-                        <div class="list-item"><Icon name="license" class="icon-inline" /> {job.type}</div>
-                        <div class="list-item"><Icon name="map-pin" class="icon-inline" /> {job.location}</div>
+                        <div class="list-item"><Icon name="building-community" inline /> {job.company}</div>
+                        <div class="list-item"><Icon name="license" inline /> {job.type}</div>
+                        <div class="list-item"><Icon name="map-pin" inline /> {job.location}</div>
                       </div>
                     </div>
                     <div class="col-md-auto">
                       <BadgeList class="mt-3">
-                        {job.tags.map((tag) => <a href="#" class="badge badge-outline text-secondary fw-normal badge-pill">
-                          {tag}
-                        </a>)}
+                        {job.tags.map((tag) => <Badge href="#" color="secondary" light pill>
+                          <span class="fw-normal">{tag}</span>
+                        </Badge>)}
                       </BadgeList>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </CardBody>
           </Card>)}
         </div>
       </div>

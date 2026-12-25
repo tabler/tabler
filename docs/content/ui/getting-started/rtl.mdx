@@ -29,6 +29,7 @@ Stylesheet|RTL variant
 -|-
 `dist/css/tabler.css`|`dist/css/tabler.rtl.css`
 `dist/css/tabler-flags.css`|`dist/css/tabler-flags.rtl.css`
+`dist/css/tabler-fonts.css`|`dist/css/tabler-fonts.rtl.css`
 `dist/css/tabler-marketing.css`|`dist/css/tabler-marketing.rtl.css`
 `dist/css/tabler-payments.css`|`dist/css/tabler-payments.rtl.css`
 `dist/css/tabler-props.css`|`dist/css/tabler-props.rtl.css`
@@ -94,6 +95,17 @@ Use these instead of a physical direction whenever you can. For example, prefer 
 `.text-start` and `.text-end` are the exception. They compile to plain `text-align: left` and `text-align: right`, so they don't flip under plain `tabler.css` with `dir="rtl"`. They only mirror when you load the corresponding `.rtl.css` stylesheet, since that's where rtlcss swaps `left` and `right`.
 
 If your page relies on `.text-start` / `.text-end` for RTL content, load the [`*.rtl.css` build](#the-rtlcss-files), or set `text-align` with a logical value (`start` / `end`) yourself.
+
+## Arrows and chevrons
+
+An SVG icon doesn't flip with the text direction. Add the [`icon-flip-rtl`](/ui/components/icon#directional-icons) class to icons that show a direction, such as the arrows in pagination or in a "Continue" button:
+
+```html
+<button type="button" class="btn btn-primary">
+  Continue
+  <svg class="icon icon-end icon-flip-rtl"><!-- arrow-right --></svg>
+</button>
+```
 
 ## Preview
 

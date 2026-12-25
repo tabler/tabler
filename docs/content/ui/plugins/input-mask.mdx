@@ -142,13 +142,17 @@ Tabler creates an `InputMask` for every element with `data-mask`, the same way a
 Create the component yourself for a field added later. The config object wins over the attributes:
 
 ```js
-const phone = new tabler.InputMask(document.getElementById('phone'), { mask: '(00) 0000-0000' });
+import { InputMask } from '@tabler/core';
+
+const phone = new InputMask(document.getElementById('phone'), { mask: '(00) 0000-0000' });
 ```
 
 A custom token, here a hexadecimal digit:
 
 ```js
-new tabler.InputMask(document.getElementById('color'), {
+import { InputMask } from '@tabler/core';
+
+new InputMask(document.getElementById('color'), {
   mask: '#HHHHHH',
   tokens: { H: /[0-9a-f]/i },
 });
@@ -157,7 +161,9 @@ new tabler.InputMask(document.getElementById('color'), {
 A function as the mask changes the pattern while the user types, for example for a card number:
 
 ```js
-new tabler.InputMask(document.getElementById('card'), {
+import { InputMask } from '@tabler/core';
+
+new InputMask(document.getElementById('card'), {
   mask: (value) => (/^3[47]/.test(value) ? '0000 000000 00000' : '0000 0000 0000 0000'),
 });
 ```

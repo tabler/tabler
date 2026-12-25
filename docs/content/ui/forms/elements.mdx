@@ -3,7 +3,6 @@ title: Elements
 icon: forms
 seoTitle: Form elements
 summary: Inputs, selects, textareas, checkboxes, radios and switches, with their sizes, states and the input group add-ons.
-docs-libs: [nouislider]
 description: Styled inputs, selects, checkboxes and radios, with states, sizes and layout options.
 order: 1
 related: [/ui/forms/validation, /ui/forms/helpers, /ui/forms/fieldset, /ui/plugins/date-picker, /ui/plugins/advanced-select]
@@ -127,6 +126,65 @@ The icon follows the size of the input, set with `.form-control-sm` or `.form-co
   <input type="text" value="" class="form-control form-control-sm" placeholder="Small input" />
 </div>
 </Example>
+
+## Input with adornments
+
+Use `form-adorn` to put icons or text, such as a currency or a unit, inside the frame of an input. Put `form-control` and `form-adorn` on a `<label>`, and `form-ghost` on the input inside it. The space next to the input follows the width of the adornment, and a click anywhere in the frame moves the focus to the input.
+
+<Example column>
+<div class="mb-3">
+  <label class="form-label" for="adorn-search">Search</label>
+  <label class="form-control form-adorn">
+    <span class="form-adorn-icon" aria-hidden="true"><Icon name="search" /></span>
+    <input type="search" class="form-ghost" id="adorn-search" placeholder="Search…" />
+  </label>
+</div>
+<div class="mb-3">
+  <label class="form-label" for="adorn-price">Price</label>
+  <label class="form-control form-adorn">
+    <span class="form-adorn-text" aria-hidden="true">$</span>
+    <input type="text" class="form-ghost" id="adorn-price" inputmode="decimal" placeholder="0.00" />
+    <span class="form-adorn-text" aria-hidden="true">USD</span>
+  </label>
+</div>
+<div>
+  <label class="form-label" for="adorn-domain">Website</label>
+  <label class="form-control form-adorn">
+    <span class="form-adorn-text" aria-hidden="true">https://</span>
+    <input type="text" class="form-ghost" id="adorn-domain" placeholder="example.com" />
+  </label>
+</div>
+</Example>
+
+Add `form-adorn-end` to move the adornment to the end without a change in the markup. The other `form-control` classes, such as `form-control-sm`, `form-control-lg`, `form-control-rounded` and `form-control-flush`, go on the wrapper.
+
+<Example column>
+<label class="form-control form-control-lg form-adorn form-adorn-end mb-2">
+  <span class="form-adorn-icon" aria-hidden="true"><Icon name="mail" /></span>
+  <input type="email" class="form-ghost" placeholder="Large input" aria-label="Large input" />
+</label>
+<label class="form-control form-adorn form-adorn-end mb-2">
+  <span class="form-adorn-icon" aria-hidden="true"><Icon name="mail" /></span>
+  <input type="email" class="form-ghost" placeholder="Default input" aria-label="Default input" />
+</label>
+<label class="form-control form-control-sm form-adorn form-adorn-end">
+  <span class="form-adorn-icon" aria-hidden="true"><Icon name="mail" /></span>
+  <input type="email" class="form-ghost" placeholder="Small input" aria-label="Small input" />
+</label>
+</Example>
+
+Add `is-invalid` or `is-valid` to the input. The frame takes the color of the state, the input shows the state icon, and the feedback after the wrapper shows up.
+
+<Example column>
+<label class="form-control form-adorn">
+  <span class="form-adorn-text" aria-hidden="true">$</span>
+  <input type="text" class="form-ghost is-invalid" value="abc" aria-label="Amount" aria-invalid="true" aria-describedby="adorn-amount-error" />
+</label>
+<div class="invalid-feedback" id="adorn-amount-error">Enter a number.</div>
+</Example>
+
+- Hide the adornments from screen readers with `aria-hidden="true"`. Without it, they become a part of the name of the input.
+- Do not put a button or a link in the wrapper, because a `<label>` must not hold other controls. Use an input group for them.
 
 ## Separated inputs
 
@@ -351,6 +409,27 @@ Checks, radios and switches share their state colors through `--tblr-control-che
 </div>
 </Example>
 
+### Small checks
+
+Add `form-check-sm` to a `form-check` to make it smaller. Use it beside small fields and buttons. The label takes the text size of a small field. The class works for checkboxes, radios and switches.
+
+<Example column>
+<div class="mb-3">
+  <label class="form-check form-check-sm">
+    <input class="form-check-input" type="checkbox" checked />
+    <span class="form-check-label">Small checkbox</span>
+  </label>
+  <label class="form-check form-check-sm">
+    <input class="form-check-input" type="radio" name="radios-small" checked />
+    <span class="form-check-label">Small radio</span>
+  </label>
+  <label class="form-check form-check-sm form-switch">
+    <input class="form-check-input" type="checkbox" checked />
+    <span class="form-check-label">Small switch</span>
+  </label>
+</div>
+</Example>
+
 ## Range input
 
 Add a [range slider](/ui/plugins/range-slider) to let users set a value or a range, such as a price range or a time frame.
@@ -358,7 +437,7 @@ Add a [range slider](/ui/plugins/range-slider) to let users set a value or a ran
 The track and the thumb read `--tblr-range-*` custom properties on `.form-range`: `--tblr-range-track-height`, `--tblr-range-track-bg`, `--tblr-range-thumb-width`, `--tblr-range-thumb-bg`, `--tblr-range-thumb-border` and the rest of the `track-*` and `thumb-*` set.
 
 <Example column>
-<div class="mb-3"> <label class="form-label">Range input</label> <input type="range" class="form-range mb-2" value="40" min="0" max="100" step="10" /> <div class="form-range mb-2 text-green" id="range-color"></div> </div> <script is:inline set:html={`document.addEventListener("DOMContentLoaded", function () { window.noUiSlider && noUiSlider.create(document.getElementById("range-color"), { start: 40, connect: [true, false], step: 10, range: { min: 0, max: 100, }, }); });`} />
+<div class="mb-3"> <label class="form-label">Range input</label> <input type="range" class="form-range mb-2" value="40" min="0" max="100" step="10" aria-label="Default range" /> <div class="range-slider" data-bs-toggle="range-slider" style="--tblr-range-slider-thumb-bg: var(--tblr-green)"> <input type="range" class="form-range" value="40" min="0" max="100" step="10" aria-label="Colored range" /> </div> </div>
 </Example>
 
 ## Input group
@@ -428,14 +507,14 @@ Add text before or after the value the user types.
 
 ## Input with appended link
 
-Add a link inside the input, for example to show a password.
+Add a link or a button inside the input, for example to show a password. See [Password toggle](/ui/forms/password-toggle) for all the options.
 
 <Example column>
 <div class="mb-3">
   <label class="form-label">Input with appended link</label>
   <div class="input-group input-group-flat">
     <input type="password" class="form-control" value="ultrastrongpassword" autocomplete="off" />
-    <span class="input-group-text"><a href="#" class="input-group-link">Show password</a></span>
+    <span class="input-group-text"><button type="button" class="input-group-link" data-bs-toggle="password"><span class="password-toggle-show">Show password</span><span class="password-toggle-hide">Hide password</span></button></span>
   </div>
 </div>
 </Example>

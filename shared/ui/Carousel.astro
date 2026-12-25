@@ -1,24 +1,31 @@
 ---
 // Self-contained carousel (.carousel). Default slot holds the .carousel-item elements
 // (the caller marks the first one "active" — see CarouselCard.astro / hero/Side.astro);
-// a "controls" slot renders custom prev/next markup (e.g. an <Icon>-based pair).
+// a "controls" slot renders custom prev/next markup (e.g. an <Icon>-based pair), and an
+// "indicators" slot renders the .carousel-indicators before the slides.
 
 interface Props {
   id?: string
-  /** data-bs-interval in ms, or false to disable autoplay */
+  /** data-bs-interval in ms; false leaves out data-bs-ride too, so the carousel never moves by itself */
   interval?: number | false
+  /** carousel-fade: slides cross-fade instead of sliding */
+  fade?: boolean | undefined
+  /** aria-live on .carousel-inner, so a screen reader announces the slide that comes in */
+  live?: 'polite' | 'off' | undefined
   class?: string
   /** remaining attributes forwarded to the element */
   [key: string]: unknown
 }
 
-const { id, interval, class: className, ...rest } = Astro.props
+const { id, interval, fade, live, class: className, ...rest } = Astro.props
 
 const hasCustomControls = Astro.slots.has('controls')
+const liveAttrs: Record<string, string> = live ? { 'aria-live': live, 'aria-atomic': 'true' } : {}
 ---
 
-<div id={id} class:list={['carousel', 'slide', className]} data-bs-ride="carousel" data-bs-interval={interval === false ? 'false' : interval} {...rest}>
-  <div class="carousel-inner">
+<div id={id} class:list={['carousel', 'slide', fade && 'carousel-fade', className]} data-bs-ride={interval === false ? undefined : 'carousel'} data-bs-interval={interval === false ? undefined : interval} {...rest}>
+  <slot name="indicators" />
+  <div class="carousel-inner" {...liveAttrs}>
     <slot />
   </div>
 

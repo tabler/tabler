@@ -4,43 +4,56 @@
 
 @use '../config' as *;
 
-.datagrid {
-  // scss-docs-start datagrid-css-vars
-  --datagrid-padding: #{$datagrid-padding};
-  --datagrid-item-width: #{$datagrid-item-width};
-  --datagrid-title-margin-bottom: #{$datagrid-title-margin-bottom};
-  --datagrid-title-width: #{$datagrid-title-width};
-  // scss-docs-end datagrid-css-vars
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--datagrid-item-width), 1fr));
-  grid-gap: var(--datagrid-padding);
-}
+// scss-docs-start datagrid-css-vars
+$datagrid-tokens: () !default;
+$datagrid-tokens: defaults(
+  (
+    --datagrid-padding: $datagrid-padding,
+    --datagrid-item-width: $datagrid-item-width,
+    --datagrid-title-margin-bottom: $datagrid-title-margin-bottom,
+    --datagrid-title-width: $datagrid-title-width,
+  ),
+  $datagrid-tokens
+);
+// scss-docs-end datagrid-css-vars
 
-.datagrid-title {
-  @include subheader();
-  margin-bottom: var(--datagrid-title-margin-bottom);
-}
+// stylelint-enable custom-property-no-missing-var-function
 
-.datagrid-content {
-  margin: 0;
-}
-
-.datagrid-horizontal {
-  --datagrid-title-margin-bottom: 0;
-
-  grid-template-columns: minmax(0, 1fr);
-
-  .datagrid-item {
+@layer components {
+  .datagrid {
+    @include tokens($datagrid-tokens);
     display: grid;
-    grid-template-columns: var(--datagrid-title-width) 1fr;
-    gap: 1rem;
-    align-items: baseline;
+    grid-template-columns: repeat(auto-fit, minmax(var(--datagrid-item-width), 1fr));
+    grid-gap: var(--datagrid-padding);
   }
-}
 
-@for $i from 1 through $datagrid-columns {
-  .datagrid-cols-#{$i} {
-    grid-template-columns: repeat(#{$i}, minmax(0, 1fr));
+  .datagrid-title {
+    @include subheader();
+    margin-bottom: var(--datagrid-title-margin-bottom);
+  }
+
+  .datagrid-content {
+    margin: 0;
+  }
+
+  .datagrid-horizontal {
+    --datagrid-title-margin-bottom: 0;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    .datagrid-item {
+      display: grid;
+      grid-template-columns: var(--datagrid-title-width) 1fr;
+      gap: 1rem;
+      align-items: baseline;
+    }
+  }
+
+  @for $i from 1 through $datagrid-columns {
+    .datagrid-cols-#{$i} {
+      grid-template-columns: repeat(#{$i}, minmax(0, 1fr));
+    }
   }
 }

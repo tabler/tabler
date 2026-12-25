@@ -39,7 +39,7 @@ All files in the package are also available over a CDN:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/css/tabler.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
 ```
 
 If you don't use a package manager, [download the latest release](https://github.com/tabler/tabler/releases) as a ZIP archive.
@@ -52,10 +52,11 @@ Import the compiled files once in your entry file. The JavaScript bundle include
 
 ```js
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
-There's also an ES module build with named exports, which is handy when you create components from code:
+The bundle is ESM only — in a plain HTML page load it with `<script type="module">`. It also has
+named exports, which is handy when you create components from code:
 
 ```js
 import { Tooltip } from '@tabler/core'
@@ -72,6 +73,7 @@ TypeScript declarations are included in `dist/types`.
 | File                   | Adds                                                 |
 | ---------------------- | ---------------------------------------------------- |
 | `tabler-flags.css`     | Country flag icons                                   |
+| `tabler-fonts.css`     | Inter and JetBrains Mono from `dist/fonts`           |
 | `tabler-payments.css`  | Payment provider logos                               |
 | `tabler-socials.css`   | Social media icons                                   |
 | `tabler-marketing.css` | Landing page and marketing layouts                   |
@@ -104,10 +106,10 @@ The third-party libraries used by the demo pages (ApexCharts, Tom Select, Vanill
 @tabler/core/
 ├── dist/
 │   ├── css/       tabler.css and the optional stylesheets, each with .min and .rtl versions
-│   ├── js/        tabler.js and tabler.esm.js, plus the standalone tabler-theme.js
+│   ├── js/        tabler.js (ESM, load with <script type="module">), plus the standalone tabler-theme.js
 │   ├── libs/      bundled third-party plugins
 │   ├── types/     TypeScript declarations
-│   ├── fonts/
+│   ├── fonts/     Inter and JetBrains Mono, used by tabler-fonts.css
 │   └── img/
 ├── scss/          Sass sources
 ├── js/            TypeScript sources

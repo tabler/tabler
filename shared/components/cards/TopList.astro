@@ -1,0 +1,49 @@
+---
+import Progress from '@ui/Progress.astro'
+import Card from '@ui/Card.astro'
+// Ranked list card: each row shows a label, a bar relative to the largest value and the value itself.
+import CardHeader from '@ui/CardHeader.astro'
+import { formatNumber } from '@shared/lib/string-format'
+import Table from '@ui/Table.astro'
+
+interface TopListItem {
+  label: string
+  value: number
+}
+
+interface Props {
+  title: string
+  items: TopListItem[]
+  /** bar color, a palette name */
+  color?: string
+  class?: string
+}
+
+const { title, items, color = 'primary', class: className } = Astro.props
+
+const max = Math.max(...items.map((item) => item.value), 1)
+---
+
+<Card class={className}>
+  <CardHeader title={title} />
+  <Table label={title} card>
+    <thead class="visually-hidden">
+      <tr>
+        <th>Name</th>
+        <th>Share</th>
+        <th>Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {items.map((item) => <tr>
+        <td class="w-50 text-truncate" style="max-width: 0" title={item.label}>
+          {item.label}
+        </td>
+        <td>
+          <Progress size="sm" value={(item.value / max) * 100} color={color !== 'primary' ? color : undefined} label={item.label} />
+        </td>
+        <td class="text-end w-1 text-nowrap text-tabular">{formatNumber(item.value)}</td>
+      </tr>)}
+    </tbody>
+  </Table>
+</Card>

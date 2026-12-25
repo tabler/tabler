@@ -5,7 +5,7 @@ seoTitle: Form helpers
 order: 4
 summary: "Form helpers add information around a field: a help popover, a required marker, a hint below the field and extra text in the label."
 description: Add help icons, hints, and required field markers to form fields.
-related: [/ui/forms/elements, /ui/components/popover]
+related: [/ui/forms/elements, /ui/forms/char-count, /ui/components/popover]
 ---
 import FormText from '@ui/FormText.astro';
 import Example from '@components/Example.astro';
@@ -63,12 +63,12 @@ Give the hint an `id` and point the field at it with `aria-describedby`, so the 
 
 ## Additional info inside label
 
-Use the `.form-label-description` class to add additional information to the label. The text will appear next to the label. You can use it to add for example a character counter.
+Use the `.form-label-description` class to add additional information to the label. The text will appear next to the label. You can use it, for example, for a [character counter](/ui/forms/char-count).
 
 <Example column>
 <div>
-  <label class="form-label"> Textarea <span class="form-label-description">56/100</span> </label>
-  <textarea class="form-control" name="" rows="3" placeholder="Content.."></textarea>
+  <label class="form-label" for="helper-textarea">Textarea <span class="char-count form-label-description" data-bs-char-count>0/100</span></label>
+  <textarea id="helper-textarea" class="form-control" rows="3" maxlength="100" placeholder="Content…"></textarea>
 </div>
 </Example>
 

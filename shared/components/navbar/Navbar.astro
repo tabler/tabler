@@ -8,7 +8,7 @@ import NavbarSearch from './NavbarSearch.astro';
 
 interface Props {
 	hideSearch?: boolean;
-	/** active menu entry, e.g. "dashboards.default" */
+	/** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
 	pageMenu?: string | undefined;
 	condensed?: boolean | undefined;
 	dark?: boolean | undefined;
@@ -25,15 +25,13 @@ interface Props {
 	hideUsername?: boolean;
 	/** bg-{background} class on the header (ignored when transparent) */
 	background?: string;
-	/** inline `background:` style on the header */
-	backgroundColor?: string;
 	/** extra classes on the header */
 	class?: string | undefined;
 	/** id of the collapsible menu; pass a unique one when a page renders several navbars */
 	menuId?: string;
 }
 
-// When a page passes no pageMenu, nothing in the menu is active.
+// Without a pageMenu the entry that links to the page is the active one.
 const {
 	hideSearch = false,
 	pageMenu,
@@ -49,7 +47,6 @@ const {
 	hideIcons = false,
 	hideUsername = false,
 	background,
-	backgroundColor,
 	class: className,
 	menuId = 'navbar-menu',
 } = Astro.props;
@@ -67,7 +64,6 @@ const headerClass = [
 <!-- BEGIN NAVBAR -->
 <header
 	class:list={headerClass}
-	style={backgroundColor ? `background: ${backgroundColor}` : undefined}
 	data-bs-theme={dark ? 'dark' : undefined}
 >
 	<div class="container-xl">

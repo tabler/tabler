@@ -1,9 +1,14 @@
 ---
+import Offcanvas from '@ui/Offcanvas.astro'
+import CloseButton from '@ui/CloseButton.astro'
 // Offcanvas behavior script lives in BaseLayout (after global scripts).
+import FormGroup from '@ui/FormGroup.astro'
 import FormText from '@ui/FormText.astro'
-import Icon from '@ui/Icon.astro'
+import Button from '@ui/Button.astro'
 import Illustration from '@ui/Illustration.astro'
 import Subheader from '@ui/Subheader.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import { site } from '@shared/lib/site'
 import { themeDefaults, themeSections, type ThemeKey, type ThemePreset } from '@shared/lib/theme-config'
 
@@ -44,7 +49,7 @@ const presetSvg = (values: Partial<Record<ThemeKey, string>>) => {
 }
 
 /** Marks drawn inside an accent-colored navigation shape. */
-const onAccent = 'rgba(255, 255, 255, 0.7)'
+const onAccent = 'color-mix(in srgb, var(--tblr-white) 70%, transparent)'
 /** A content card: the page's own surface with a border, lines inside. */
 const card = (x: number, y: number, w: number, h: number) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${surface}" stroke="${border}" />` + lines(x + 6, y + 7, [w * 0.6, w * 0.8, w * 0.4].map(Math.round), border, 9)
 /** A scrollbar thumb on the right edge, at the top or scrolled down. */
@@ -54,10 +59,10 @@ const thumb = (y: number) => `<rect x="90" y="${y}" width="3" height="14" rx="1.
 const tileSvg = (key: string, value: string): string => {
   switch (key) {
     case 'navbar-position':
-      // The navigation is the accent-colored shape: a bar across the top or a rail down the start side.
-      return value === 'vertical'
-        ? svg(frame(page) + rail(30, primary) + lines(7, 10, [16, 16, 16, 16], onAccent, 10) + lines(40, 12, [40, 48, 28], border) + outline)
-        : svg(frame(page) + topBar(primary) + [8, 26, 44].map((x) => `<rect x="${x}" y="8" width="14" height="4" rx="2" fill="${onAccent}" />`).join('') + lines(12, 30, [46, 72, 30], border) + outline)
+      // The navigation is the accent-colored shape: a bar across the top, a rail down the start side, or both.
+      if (value === 'vertical') return svg(frame(page) + rail(30, primary) + lines(7, 10, [16, 16, 16, 16], onAccent, 10) + lines(40, 12, [40, 48, 28], border) + outline)
+      if (value === 'combined') return svg(frame(page) + topBar(primary) + `<path d="M0.5 20h30v43.5h-24a6 6 0 0 1 -6 -6z" fill="${primary}" /><rect x="30" y="20" width="0.5" height="43.5" fill="${border}" />` + [8, 26, 44].map((x) => `<rect x="${x}" y="8" width="14" height="4" rx="2" fill="${onAccent}" />`).join('') + lines(7, 28, [16, 16, 16], onAccent, 10) + lines(40, 30, [40, 48, 28], border) + outline)
+      return svg(frame(page) + topBar(primary) + [8, 26, 44].map((x) => `<rect x="${x}" y="8" width="14" height="4" rx="2" fill="${onAccent}" />`).join('') + lines(12, 30, [46, 72, 30], border) + outline)
     case 'layout':
       // Only the content width changes, so the navigation stays out of these tiles.
       // The surround is the inverted surface, so it stays dark on a light page and light on a dark one.
@@ -90,6 +95,21 @@ const tileSvg = (key: string, value: string): string => {
       const r = Number(value) * 10
       return svg(frame(page) + `<rect x="28" y="12" width="40" height="40" rx="${r}" fill="${primary}" />`)
     }
+    case 'theme-density': {
+      // The same card at three scales: more, thinner rows when compact; fewer, thicker ones when comfortable.
+      const rows = value === 'compact' ? { count: 5, height: 3, step: 8 } : value === 'comfortable' ? { count: 3, height: 6, step: 14 } : { count: 4, height: 4, step: 10 }
+      const widths = [44, 56, 36, 50, 40].slice(0, rows.count)
+      const top = 32 - ((rows.count - 1) * rows.step + rows.height) / 2
+      return svg(frame(page) + `<rect x="12" y="8" width="72" height="48" rx="4" fill="${surface}" stroke="${border}" />` + widths.map((w, i) => `<rect x="20" y="${top + i * rows.step}" width="${w}" height="${rows.height}" rx="${rows.height / 2}" fill="${border}" />`).join('') + outline)
+    }
+    case 'theme-border-width':
+      // One card, outlined in the width the value stands for (doubled, so the difference reads at this size).
+      return svg(frame(page) + `<rect x="28" y="16" width="40" height="32" rx="4" fill="${surface}" stroke="${border}" stroke-width="${Number(value) * 2}" />` + lines(35, 25, [18, 26], border, 9) + outline)
+    case 'theme-shadow': {
+      // One card on the page: no shadow, a soft blurred one, or a solid offset one.
+      const shadow = value === 'hard' ? `<rect x="31" y="19" width="40" height="32" rx="4" fill="var(--tblr-gray-900)" opacity="0.3" />` : value === 'default' ? `<rect x="28" y="18" width="40" height="32" rx="4" fill="var(--tblr-gray-900)" opacity="0.25" filter="blur(4px)" />` : ''
+      return svg(frame(page) + shadow + `<rect x="28" y="16" width="40" height="32" rx="4" fill="${surface}" stroke="${border}" />` + lines(34, 24, [20, 28], border, 9) + outline)
+    }
     default:
       return svg(frame(page) + outline)
   }
@@ -99,12 +119,13 @@ const tileSvg = (key: string, value: string): string => {
 
 <!-- BEGIN THEME SETTINGS -->
 <div class="settings">
-  <button type="button" class="btn btn-floating btn-icon btn-primary" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-settings" aria-controls="offcanvas-settings" aria-label="Customize">
-    <Icon name="brush" />
-  </button>
+  <Button icon="brush" iconOnly text="Customize" color="primary" class="btn-floating" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-settings" aria-controls="offcanvas-settings" />
 
-  <form class="offcanvas offcanvas-start offcanvas-floating" tabindex="-1" id="offcanvas-settings" role="dialog" aria-modal="true" aria-labelledby="offcanvas-settings-title">
-    <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-1" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  <Offcanvas direction="start" floating id="offcanvas-settings" aria-labelledby="offcanvas-settings-title">
+    <form class="d-flex flex-column flex-fill overflow-hidden">
+    <div class="position-absolute top-0 end-0 m-3 z-1">
+      <CloseButton label="Close" dismiss="offcanvas" />
+    </div>
 
     {/* The body is the only scrolling area, so the actions below stay reachable. */}
     <div class="offcanvas-body p-0">
@@ -123,10 +144,7 @@ const tileSvg = (key: string, value: string): string => {
 
             <div class="space-y-4">
               {section.settings.map((setting) => (
-                <div role="group" aria-labelledby={`theme-setting-${setting.key}`} data-theme-setting={setting.key}>
-                  <div class="form-label mb-1" id={`theme-setting-${setting.key}`}>
-                    {setting.legend}
-                  </div>
+                <FormGroup as="fieldset" label={setting.legend} labelClass="mb-1" class="" data-theme-setting={setting.key}>
                   <FormText class="mb-3">
                     {setting.hint}
                   </FormText>
@@ -188,16 +206,13 @@ const tileSvg = (key: string, value: string): string => {
                       ))}
                     </div>
                   ) : (
-                    <div class="form-selectgroup">
+                    <SelectGroup>
                       {setting.options.map((option) => (
-                        <label class="form-selectgroup-item">
-                          <input type="radio" name={setting.key} value={option.value} class="form-selectgroup-input" checked={option.value === themeDefaults[setting.key as ThemeKey]} />
-                          <span class="form-selectgroup-label">{option.label}</span>
-                        </label>
+                        <SelectGroupItem name={setting.key} value={option.value} checked={option.value === themeDefaults[setting.key as ThemeKey]} title={option.label} />
                       ))}
-                    </div>
+                    </SelectGroup>
                   )}
-                </div>
+                </FormGroup>
               ))}
             </div>
           </section>
@@ -206,12 +221,10 @@ const tileSvg = (key: string, value: string): string => {
     </div>
 
     <div class="offcanvas-footer border-top space-y-2">
-      <button type="button" class="btn w-100" id="reset-changes">
-        <Icon name="rotate" />
-        Reset changes
-      </button>
-      <button type="button" class="btn btn-primary w-100" data-bs-dismiss="offcanvas">Save</button>
+      <Button text="Reset changes" icon="rotate" id="reset-changes" block />
+      <Button text="Save" color="primary" block data-bs-dismiss="offcanvas" />
     </div>
-  </form>
+    </form>
+  </Offcanvas>
 </div>
 <!-- END THEME SETTINGS -->

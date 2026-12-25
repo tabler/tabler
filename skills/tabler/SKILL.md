@@ -23,10 +23,10 @@ Plain HTML, from the CDN:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/css/tabler.min.css" integrity="sha384-/ea2u2a05L5X2HeqqL2ko3ZiUjGPXUttHj30rZ+RegStzVOyUTgHIBFs23OAoEZJ" crossorigin="anonymous" />
-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/js/tabler.min.js" integrity="sha384-HD9AMGO2KW+tR+x5thD4GBig4+YkgIsWyvJ4ee6gVQ1Se6vp47lpPHCsVWEtsfuc" crossorigin="anonymous"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/js/tabler.min.js" integrity="sha384-HD9AMGO2KW+tR+x5thD4GBig4+YkgIsWyvJ4ee6gVQ1Se6vp47lpPHCsVWEtsfuc" crossorigin="anonymous"></script>
 ```
 
-Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the same files:
+Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the CSS file and the package itself:
 
 ```shell
 npm install @tabler/core
@@ -34,10 +34,12 @@ npm install @tabler/core
 
 ```js
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
-Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`. Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `https://docs.tabler.io/ui/getting-started/frameworks`.
+Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`, `tabler-fonts.min.css` (since 1.9.0). Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `https://docs.tabler.io/ui/getting-started/frameworks`.
+
+Tabler uses the system fonts by default. Load `tabler-fonts.min.css` after the core stylesheet to set the page in Inter and JetBrains Mono from `dist/fonts`; keep `dist/fonts` next to `dist/css` when you host the files yourself. For another font, or a framework font loader such as `next/font`, leave that stylesheet out and set `--tblr-font-sans-serif` or `--tblr-font-monospace`. Details are at `https://docs.tabler.io/ui/getting-started/customize.md`.
 
 ## Page skeleton
 
@@ -54,7 +56,7 @@ Every app page follows the same structure. `https://docs.tabler.io/ui/layout/pag
         <div class="row g-2 align-items-center">
           <div class="col">
             <div class="page-pretitle">Overview</div>
-            <h2 class="page-title">Dashboard</h2>
+            <h1 class="page-title">Dashboard</h1>
           </div>
           <div class="col-auto ms-auto d-print-none">
             <!-- page actions -->
@@ -96,9 +98,9 @@ Dropdowns, modals, offcanvas, tooltips, popovers, toasts, tabs and collapse use 
 
 ## Rules of thumb
 
-- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `text-secondary`, `fw-bold`).
-- Wrap groups of buttons, badges, avatars or tags in `.btn-list`, `.badge-list`, `.avatar-list` or `.tag-list` instead of adding margins by hand.
-- Forms use `.form-label`, `.form-control`, `.form-select`, `.form-check` and `.form-hint`, the same as Bootstrap.
+- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `text-secondary`, `fw-medium`).
+- Which spacing step, control size or card size to use, and how a page is composed, is the subject of the `tabler-design` skill. Read it before laying out a page.
+- Forms use `.form-label`, `.form-control`, `.form-select`, `.form-check` and `.form-text`, the same as Bootstrap.
 - Tables use `.table` inside `.table-responsive`, often with `.card-table` when they fill a card.
 - Keep markup accessible: real `<button>` elements, labels on inputs, `aria-label` on icon-only buttons.
 - The live demo at https://preview.tabler.io shows every layout and component in use. When unsure how pieces fit together, look at the matching demo page.

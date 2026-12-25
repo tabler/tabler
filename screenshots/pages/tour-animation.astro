@@ -1,0 +1,55 @@
+---
+// The Tour plugin, for the video recorder (`pnpm run record tour-animation`):
+// "Take a tour" is clicked and the tour walks through the card, the button, a
+// project name and a status badge, then ends. Driven by
+// steps/tour-animation.json; the still shows the card before the tour.
+// Scrolling is off: the frame is already in view.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Table from '@ui/Table.astro'
+
+const projects = [
+  { name: 'Website redesign', owner: 'Paweł Kuna', status: 'Active', color: 'success' },
+  { name: 'Mobile app', owner: 'Jeffie Lewzey', status: 'Active', color: 'success' },
+  { name: 'Billing migration', owner: 'Mallory Hulme', status: 'On hold', color: 'warning' },
+  { name: 'Customer portal', owner: 'Dunn Slane', status: 'Planned', color: 'secondary' },
+]
+---
+
+<ScreenshotLayout title="Tour" columns={2}>
+  <Card data-bs-tour-step data-bs-tour-title="Your projects" data-bs-tour-content="Everything your team works on is listed here." data-bs-tour-placement="top">
+    <CardHeader title="Projects">
+      <CardActions>
+        <ButtonList>
+          <Button text="Take a tour" icon="route" element="button" id="shot-tour-start" data-bs-toggle="tour" data-bs-scroll="false" />
+          <Button text="New project" icon="plus" color="primary" element="button" data-bs-tour-step data-bs-tour-title="Start a project" data-bs-tour-content="Create a project and invite your team. You can change its name and its owner later." data-bs-tour-placement="bottom-end" />
+        </ButtonList>
+      </CardActions>
+    </CardHeader>
+    <Table label="Projects" card align="middle">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Owner</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {projects.map((project, index) => <tr>
+          <td data-bs-tour-step={index === 0 ? '' : undefined} data-bs-tour-title={index === 0 ? 'Open a project' : undefined} data-bs-tour-content={index === 0 ? 'Click a name to see the tasks of the project.' : undefined} data-bs-tour-placement={index === 0 ? 'end' : undefined}>
+            {project.name}
+          </td>
+          <td class="text-secondary">{project.owner}</td>
+          <td data-bs-tour-step={index === 0 ? '' : undefined} data-bs-tour-title={index === 0 ? 'Status' : undefined} data-bs-tour-content={index === 0 ? 'The badge shows where the project stands.' : undefined} data-bs-tour-placement={index === 0 ? 'top' : undefined}>
+            <Badge text={project.status} color={project.color} light />
+          </td>
+        </tr>)}
+      </tbody>
+    </Table>
+  </Card>
+</ScreenshotLayout>

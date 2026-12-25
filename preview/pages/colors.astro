@@ -15,7 +15,6 @@ const themeColorNames = ['primary', 'secondary', 'success', 'info', 'warning', '
 const themeColors = (Object.entries(site.themeColors) as ColorEntry[]).filter(([name]) => themeColorNames.includes(name))
 const colors = Object.entries(site.colors) as ColorEntry[]
 const grayColors = Object.entries(site.grayColors) as ColorEntry[]
-const socialColors = Object.entries(site.socialColors) as ColorEntry[]
 
 const fillLevels = ['primary', 'secondary', 'tertiary', 'quaternary']
 
@@ -73,11 +72,6 @@ const sections: Section[] = [
     tiles: fillLevels.map((level) => ({ title: `Fill ${level}`, code: `var(--tblr-fill-${level})`, class: `bg-fill-${level}` })),
   },
   {
-    title: 'Social colors',
-    subtitle: 'Brand colors for social networks. They are the same in light and dark mode.',
-    tiles: socialColors.map(([name, color]) => ({ title: color.title, code: `var(${color.prop})`, class: `bg-${name}` })),
-  },
-  {
     title: 'Gradient fade',
     subtitle: 'Fade any color to transparent with <code>.bg-gradient-from-*</code> and <code>.bg-gradient-to-transparent</code>.',
     tiles: colors.map(([name, color]) => ({ title: color.title, code: `.bg-gradient-from-${name}`, class: `bg-gradient bg-gradient-from-${name} bg-gradient-to-transparent bg-gradient-to-b` })),
@@ -105,7 +99,7 @@ const sections: Section[] = [
 const modes = ['light', 'dark']
 ---
 
-<DefaultLayout title="Colors" pageMenu="base.colors" description="The full color palette and gradients, in light and dark mode, with CSS variables.">
+<DefaultLayout title="Colors" description="The full color palette and gradients, in light and dark mode, with CSS variables.">
   <DocsLink slot="page-header-actions" path="/ui/base/colors" />
 
   <div class="row row-cards">

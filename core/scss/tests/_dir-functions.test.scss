@@ -1,0 +1,31 @@
+@use '../mixins/functions' as *;
+
+@include describe('dir-flip') {
+  @include it('multiplies a value by --dir') {
+    @include assert-equal(dir-flip(-45deg), calc(var(--dir) * -45deg));
+  }
+
+  @include it('keeps a custom property') {
+    @include assert-equal(dir-flip(var(--size)), calc(var(--dir) * var(--size)));
+  }
+}
+
+@include describe('dir-start') {
+  @include it('is 0 in LTR and 100% in RTL with no offset') {
+    @include assert-equal(dir-start(), calc(50% - var(--dir) * 50%));
+  }
+
+  @include it('measures the offset from the inline start') {
+    @include assert-equal(dir-start(1rem), calc(50% - var(--dir) * (50% - 1rem)));
+  }
+}
+
+@include describe('dir-end') {
+  @include it('is 100% in LTR and 0 in RTL with no offset') {
+    @include assert-equal(dir-end(), calc(50% + var(--dir) * 50%));
+  }
+
+  @include it('measures the offset from the inline end') {
+    @include assert-equal(dir-end(var(--inset)), calc(50% + var(--dir) * (50% - var(--inset))));
+  }
+}

@@ -1,275 +1,311 @@
 @use 'sass:map';
 @use '../config' as *;
 
-textarea {
-  &[cols] {
-    height: auto;
-  }
-}
-
-// Form label
-.col-form-label,
-.form-label {
-  --form-label-required-gap: #{$form-label-required-gap};
-
-  display: block;
-  font-weight: var(--font-weight-medium);
-
-  &.required {
-    &::after {
-      margin-inline-start: var(--form-label-required-gap);
-      color: var(--red-text);
-      // The empty alternative text keeps screen readers from reading "star"
-      content: '*' / '';
-    }
-  }
-}
-
-.form-label-description {
-  float: inline-end;
-  font-weight: var(--font-weight-normal);
-  color: $form-secondary-color;
-}
-
-// Form select
-.form-select {
-  &:-moz-focusring {
-    color: var(--body-color);
-  }
-}
-
-// Form control
-.form-control {
-  &:-webkit-autofill {
-    color: var(--body-color);
-    box-shadow: 0 0 0 1000px var(--bg-surface-secondary) inset;
-    -webkit-text-fill-color: var(--body-color);
-  }
-
-  &:disabled,
-  &.disabled {
-    color: var(--control-disabled-color);
-    user-select: none;
-  }
-
-  &[size] {
-    width: auto;
-  }
-}
-
-.form-control-light {
-  background-color: var(--fill-tertiary);
-  border-color: transparent;
-}
-
-.form-control-dark {
-  color: var(--white);
-  background-color: color-transparent(var(--black), 0.1);
-  border-color: transparent;
-
-  &:focus {
-    background-color: color-transparent(var(--black), 0.1);
-    border-color: color-transparent(var(--white), 0.24);
-    box-shadow: none;
-  }
-
-  &::placeholder {
-    color: color-transparent(var(--white), 0.6);
-  }
-}
-
-.form-control-rounded {
-  @include border-radius(var(--border-radius-pill));
-}
-
-.form-control-flush {
-  padding: 0;
-  line-height: inherit;
-  resize: none;
-  background: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-.form-footer {
-  --form-footer-margin-top: #{$form-footer-margin-top};
-
-  margin-top: var(--form-footer-margin-top);
-}
-
-.form-fieldset {
-  --form-fieldset-padding: #{$form-fieldset-padding};
-  --form-fieldset-margin-bottom: #{$form-fieldset-margin-bottom};
-
-  padding: var(--form-fieldset-padding);
-  margin-bottom: var(--form-fieldset-margin-bottom);
-  background: var(--fill-quaternary);
-  border: var(--border-width) var(--border-style) var(--border-color);
-  @include border-radius(var(--border-radius));
-}
-
-fieldset:empty {
-  display: none;
-}
-
-// Form help
-.form-help {
-  --form-help-size: #{$form-help-size};
-  --form-help-font-size: #{$form-help-font-size};
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--form-help-size);
-  height: var(--form-help-size);
-  // `.form-help` is often a `<button>`: drop the user agent's padding and border
-  padding: 0;
-  font-size: var(--form-help-font-size);
-  font-weight: var(--font-weight-semibold);
-  color: #{var-if-default($form-secondary-color, var(--secondary), '--secondary-color')};
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  user-select: none;
-  background: var(--fill-tertiary);
-  border: 0;
-  @include border-radius(var(--border-radius-pill));
-  @include transition(background-color $transition-time, color $transition-time);
-
-  &:hover,
-  &[aria-describedby] {
-    color: var(--primary-fg);
-    background: var(--primary);
-  }
-}
-
-// Input group
-.input-group {
-  box-shadow: $input-box-shadow;
-  @include border-radius(var(--input-group-addon-border-radius));
-
-  .form-control,
-  .form-select,
-  .btn {
-    box-shadow: none;
-  }
-}
-
-// The link is a target of at least 24px (WCAG 2.5.8), also around a smaller icon.
-// The negative margin keeps that height from making the group taller.
-.input-group-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  margin-block: -0.25rem;
-  font-size: $h5-font-size;
-
-  // Drop the user agent's button look, at the specificity of a single class so
-  // utilities and `.btn` still win.
-  &:where(button:not(.btn)) {
-    padding: 0;
-    background: transparent;
-    border: 0;
-  }
-}
-
-.input-group-flat {
-  @include focus-ring-transition();
-  &:focus-within {
-    --focus-ring-offset: -1px;
-    @include focus-ring(true);
-    @include border-radius(var(--input-group-addon-border-radius));
-
-    .form-control,
-    .input-group-text {
-      border-color: $input-focus-border-color !important;
+@layer forms {
+  textarea {
+    &[cols] {
+      height: auto;
     }
   }
 
+  // Form label
+  .col-form-label,
+  .form-label {
+    --form-label-required-gap: #{$form-label-required-gap};
+
+    display: block;
+    font-weight: var(--font-weight-medium);
+
+    &.required {
+      &::after {
+        margin-inline-start: var(--form-label-required-gap);
+        color: var(--danger-text);
+        // The empty alternative text keeps screen readers from reading "star"
+        content: '*' / '';
+      }
+    }
+  }
+
+  // A fieldset legend used as a label keeps the label size, not the reboot's 1.5rem.
+  legend.form-label {
+    font-size: inherit;
+  }
+
+  .form-label-description {
+    float: inline-end;
+    font-weight: var(--font-weight-normal);
+    color: $form-secondary-color;
+  }
+
+  // Form select
+  .form-select {
+    &:-moz-focusring {
+      color: var(--body-color);
+    }
+  }
+
+  // Form control
   .form-control {
+    &:-webkit-autofill {
+      color: var(--body-color);
+      box-shadow: 0 0 0 1000px var(--bg-surface-secondary) inset;
+      -webkit-text-fill-color: var(--body-color);
+    }
+
+    &:disabled,
+    &.disabled {
+      color: var(--control-disabled-color);
+      user-select: none;
+    }
+
+    &[size] {
+      width: auto;
+    }
+  }
+
+  .form-control-light {
+    background-color: var(--fill-tertiary);
+    border-color: transparent;
+  }
+
+  .form-control-dark {
+    color: var(--white);
+    background-color: color-transparent(var(--black), 0.1);
+    border-color: transparent;
+
     &:focus {
-      border-color: var(--control-border-color);
-      outline: 0;
+      background-color: color-transparent(var(--black), 0.1);
+      border-color: color-transparent(var(--white), 0.24);
       box-shadow: none;
     }
 
-    &:not(:last-child) {
-      border-inline-end: 0;
-    }
-
-    &:not(:first-child) {
-      border-inline-start: 0;
+    &::placeholder {
+      color: color-transparent(var(--white), 0.6);
     }
   }
 
-  .input-group-text {
-    z-index: 10;
-    background: #{var-if-default($form-check-input-bg, var(--bg-forms), '--btn-input-bg')};
-    @include transition($input-transition);
+  .form-control-rounded {
+    @include border-radius(var(--border-radius-pill));
+  }
 
-    &:first-child {
-      padding-inline-end: 0;
-      border-inline-end: 0;
+  // `:focus` matches the specificity of `.form-control:focus`, which
+  // otherwise restores the background, border and shadow on focus.
+  .form-control-flush,
+  .form-control-flush:focus {
+    padding: 0;
+    line-height: inherit;
+    resize: none;
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .form-footer {
+    --form-footer-margin-top: #{$form-footer-margin-top};
+
+    margin-top: var(--form-footer-margin-top);
+  }
+
+  .form-fieldset {
+    --form-fieldset-padding: #{$form-fieldset-padding};
+    --form-fieldset-margin-bottom: #{$form-fieldset-margin-bottom};
+
+    padding: var(--form-fieldset-padding);
+    margin-bottom: var(--form-fieldset-margin-bottom);
+    background: var(--fill-quaternary);
+    border: var(--border-width) var(--border-style) var(--border-color);
+    @include border-radius(var(--border-radius));
+  }
+
+  fieldset:empty {
+    display: none;
+  }
+
+  // Form help
+  .form-help {
+    --form-help-size: #{$form-help-size};
+    --form-help-font-size: #{$form-help-font-size};
+
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--form-help-size);
+    height: var(--form-help-size);
+    // `.form-help` is often a `<button>`: drop the user agent's padding and border
+    padding: 0;
+    // Take up 1.125rem of the line at any size, so a label or table header keeps its height
+    margin-block: calc((1.125rem - var(--form-help-size)) / 2);
+    font-size: var(--form-help-font-size);
+    font-weight: var(--font-weight-semibold);
+    color: #{var-if-default($form-secondary-color, var(--secondary), '--secondary-color')};
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    background: var(--fill-tertiary);
+    border: 0;
+    @include border-radius(var(--border-radius-pill));
+    @include transition(background-color $transition-time, color $transition-time);
+
+    // Keep the target square without changing the rounded background.
+    &::before {
+      position: absolute;
+      inset: 0;
+      content: '';
     }
 
-    &:last-child {
-      padding-inline-start: 0;
-      border-inline-start: 0;
+    &:hover {
+      color: var(--body-color);
+      background: $hover-bg;
+    }
+
+    // Popover open
+    &[aria-describedby] {
+      color: var(--primary);
+      background: var(--active-bg);
+    }
+  }
+}
+
+// Input groups cross-style `.btn`, so they sit in `components`, after the
+// button's own rules, the same as `bootstrap/forms/_input-group.scss`.
+@layer components {
+  // Input group
+  .input-group {
+    box-shadow: $input-box-shadow;
+    @include border-radius(var(--input-group-addon-border-radius));
+
+    .form-control,
+    .form-select,
+    .btn {
+      box-shadow: none;
+    }
+
+    > .btn {
+      --btn-active-scale: 1;
     }
   }
 
-  // The addon looks like a part of the field, so it is shaded with it.
-  &:has(> .form-control:disabled) {
-    > .input-group-text {
-      background: var(--control-disabled-bg);
-    }
+  // The link is a target of at least 24px (WCAG 2.5.8), also around a smaller icon.
+  // The negative margin keeps that height from making the group taller.
+  .input-group-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    margin-block: -0.25rem;
+    font-size: $h5-font-size;
 
-    // No border between the two, so no overlap either: the dark disabled
-    // background is translucent and would show the shared pixel as a line.
-    // `!important` outranks the long `:not()` chain of the group's overlap rule.
-    > .form-control,
-    > .input-group-text:last-child {
-      margin-inline-start: 0 !important;
+    // Drop the user agent's button look, at the specificity of a single class so
+    // utilities and `.btn` still win.
+    &:where(button:not(.btn)) {
+      padding: 0;
+      background: transparent;
+      border: 0;
     }
   }
 
-  @each $state, $data in $form-validation-states {
-    $border-color: map.get($data, 'border-color');
-    $focus-ring-color: map.get($data, 'focus-ring-color');
+  .input-group-flat {
+    @include focus-ring-transition();
+    &:focus-within {
+      --focus-ring-offset: -1px;
+      @include focus-ring(true);
+      @include border-radius(var(--input-group-addon-border-radius));
 
-    &:has(.form-control.is-#{$state}),
-    .was-validated &:has(.form-control:#{$state}),
-    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(.form-control:is(:user-#{$state})) {
+      .form-control,
       .input-group-text {
-        border-color: $border-color;
+        border-color: $input-focus-border-color;
+      }
+    }
+
+    .form-control {
+      &:focus {
+        border-color: var(--control-border-color);
+        outline: 0;
+        box-shadow: none;
       }
 
-      &:focus-within {
-        outline-color: $focus-ring-color;
+      &:not(:last-child) {
+        border-inline-end: 0;
+      }
 
-        .form-control,
+      &:not(:first-child) {
+        border-inline-start: 0;
+      }
+    }
+
+    .input-group-text {
+      z-index: 10;
+      background: #{var-if-default($form-check-input-bg, var(--bg-forms), '--btn-input-bg')};
+      @include transition($input-transition);
+
+      &:first-child {
+        padding-inline-end: 0;
+        border-inline-end: 0;
+      }
+
+      &:last-child {
+        padding-inline-start: 0;
+        border-inline-start: 0;
+      }
+    }
+
+    // The addon looks like a part of the field, so it is shaded with it.
+    &:has(> .form-control:disabled) {
+      > .input-group-text {
+        background: var(--control-disabled-bg);
+      }
+
+      // No border between the two, so no overlap either: the dark disabled
+      // background is translucent and would show the shared pixel as a line.
+      // `!important` outranks the long `:not()` chain of the group's overlap rule.
+      > .form-control,
+      > .input-group-text:last-child {
+        margin-inline-start: 0 !important; // stylelint-disable-line declaration-no-important
+      }
+    }
+
+    @each $state, $data in $form-validation-states {
+      $border-color: map.get($data, 'border-color');
+      $focus-ring-color: map.get($data, 'focus-ring-color');
+
+      &:has(.form-control.is-#{$state}),
+      .was-validated &:has(.form-control:#{$state}),
+      #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(.form-control:is(:user-#{$state})) {
         .input-group-text {
-          border-color: $border-color !important;
+          border-color: $border-color;
+        }
+
+        &:focus-within {
+          outline-color: $focus-ring-color;
+
+          .form-control,
+          .input-group-text {
+            border-color: $border-color;
+          }
         }
       }
     }
   }
 }
 
-// Upload files
-.form-file-button {
-  margin-inline-start: 0;
-  border-inline-start: 0;
-}
+@layer forms {
+  // Upload files
+  .form-file-button {
+    margin-inline-start: 0;
+    border-inline-start: 0;
+  }
 
-// Forms on mobile devices
-.form-control,
-.form-select {
-  --form-control-mobile-font-size: #{$form-control-mobile-font-size};
+  // Forms on mobile devices
+  .form-control,
+  .form-select {
+    --form-control-mobile-font-size: #{$form-control-mobile-font-size};
 
-  @include media-breakpoint-down(sm) {
-    font-size: var(--form-control-mobile-font-size);
+    @include media-breakpoint-down(sm) {
+      font-size: var(--form-control-mobile-font-size);
+    }
   }
 }

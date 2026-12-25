@@ -38,16 +38,17 @@
 
   --secondary: light-dark(var(--gray-500), var(--gray-400));
   --muted: light-dark(var(--gray-500), var(--gray-400));
-  --tertiary: light-dark(var(--gray-500), var(--gray-400));
+  // Between gray-500 and gray-600: gray-500 is under 4.5:1 on `--hover-bg` and `--active-bg`
+  --tertiary: light-dark(#{mix-color-css(var(--gray-600), var(--gray-500), 20%)}, var(--gray-400));
 
   --border-color: light-dark(#{$border-color}, var(--gray-700));
   --border-color-translucent: light-dark(#{$border-color-translucent}, var(--dark-mode-border-color-translucent));
   --border-dark-color: light-dark(#{$border-dark-color}, var(--dark-mode-border-dark-color));
-  --border-dark-color-translucent: #{$border-dark-color-translucent};
+  --border-dark-color-translucent: light-dark(#{$border-dark-color-translucent}, #{$border-dark-color-translucent-dark});
   --border-light-color: light-dark(#{$border-light-color}, var(--dark-mode-border-light-color));
-  --border-light-color-translucent: #{$border-light-color-translucent};
+  --border-light-color-translucent: light-dark(#{$border-light-color-translucent}, #{$border-light-color-translucent-dark});
   --border-active-color: light-dark(#{$border-active-color}, var(--dark-mode-border-active-color));
-  --border-active-color-translucent: #{$border-active-color-translucent};
+  --border-active-color-translucent: light-dark(#{$border-active-color-translucent}, #{$border-active-color-translucent-dark});
 
   --icon-color: #{$icon-color};
 
@@ -83,5 +84,14 @@
 
   @include media-breakpoint-down($cards-grid-breakpoint) {
     --page-padding: #{$page-padding-sm};
+  }
+}
+
+// Folded sidebar set on <html> (see `layout/_navbar.scss`). Unlayered like the
+// :root declaration of --sidebar-width above, which it has to beat on the same
+// element: html[…] is more specific than :root.
+@if $enable-navbar-vertical {
+  html[data-bs-sidebar^='folded'] {
+    --sidebar-width: var(--sidebar-folded-width);
   }
 }

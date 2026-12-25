@@ -1,134 +1,81 @@
 ---
+import Button from '@ui/Button.astro'
 import Strength from '@ui/Strength.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import Check from '@ui/form/Check.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import InputGroup from '@ui/InputGroup.astro'
 ---
 
-<div class="mb-3">
-  <div class="form-label">Radios</div>
+<FormGroup label="Radios" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Radios</legend>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" name="radios" checked />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" name="radios" />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" disabled />
-      <span class="form-check-label">Option 3</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="radio" checked disabled />
-      <span class="form-check-label">Option 4</span>
-    </label>
+    <Check title="Option 1" type="radio" name="radios" checked />
+    <Check title="Option 2" type="radio" name="radios" />
+    <Check title="Option 3" type="radio" disabled />
+    <Check title="Option 4" type="radio" checked disabled />
   </fieldset>
-</div>
+</FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Inline Radios</div>
+<FormGroup label="Inline radios" associate={false}>
   <fieldset>
-    <legend class="visually-hidden">Inline Radios</legend>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="radios-inline" checked />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="radios-inline" />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="radios-inline" disabled />
-      <span class="form-check-label">Option 3</span>
-    </label>
+    <legend class="visually-hidden">Inline radios</legend>
+    <Check title="Option 1" type="radio" inline name="radios-inline" checked />
+    <Check title="Option 2" type="radio" inline name="radios-inline" />
+    <Check title="Option 3" type="radio" inline name="radios-inline" disabled />
   </fieldset>
-</div>
+</FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Checkboxes</div>
+<FormGroup label="Checkboxes" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Checkboxes</legend>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Checkbox input</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" disabled />
-      <span class="form-check-label">Disabled checkbox input</span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" checked />
-      <span class="form-check-label">Checked checkbox input</span>
-    </label>
+    <Check title="Checkbox input" />
+    <Check title="Disabled checkbox input" disabled />
+    <Check title="Checked checkbox input" checked />
   </fieldset>
-</div>
+</FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Inline Checkboxes</div>
+<FormGroup label="Inline checkboxes" associate={false}>
   <fieldset>
-    <legend class="visually-hidden">Inline Checkboxes</legend>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="checkbox" disabled />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check form-check-inline">
-      <input class="form-check-input" type="checkbox" checked />
-      <span class="form-check-label">Option 3</span>
-    </label>
+    <legend class="visually-hidden">Inline checkboxes</legend>
+    <Check title="Option 1" inline />
+    <Check title="Option 2" inline disabled />
+    <Check title="Option 3" inline checked />
   </fieldset>
-</div>
+</FormGroup>
 
 <FormGroup label="Checkboxes with description" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Checkboxes with description</legend>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label"> Default checkbox </span>
-      <span class="form-check-description"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. </span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label"> Longer checkbox item that wraps on to two separate lines </span>
-      <span class="form-check-description"> Ab alias aut, consequuntur cumque esse eveniet incidunt laborum minus molestiae. </span>
-    </label>
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label"> Default checkbox without description </span>
-    </label>
+    <Check title="Default checkbox" description="Lorem ipsum dolor sit amet, consectetur adipisicing elit." />
+    <Check title="Longer checkbox item that wraps on to two separate lines" description="Ab alias aut, consequuntur cumque esse eveniet incidunt laborum minus molestiae." />
+    <Check title="Default checkbox without description" />
   </fieldset>
 </FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Toggle switches</div>
+<FormGroup label="Toggle switches" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Toggle switches</legend>
-    <label class="form-check form-switch">
-      <input class="form-check-input" type="checkbox" checked />
-      <span class="form-check-label">Option 1</span>
-    </label>
-    <label class="form-check form-switch">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Option 2</span>
-    </label>
-    <label class="form-check form-switch">
-      <input class="form-check-input" type="checkbox" />
-      <span class="form-check-label">Option 3</span>
-    </label>
+    <Check title="Option 1" switch checked />
+    <Check title="Option 2" switch />
+    <Check title="Option 3" switch />
   </fieldset>
-</div>
+</FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Single switch</div>
-  <label class="form-check form-switch">
-    <input class="form-check-input" type="checkbox" />
-    <span class="form-check-label">I agree with terms and conditions</span>
-  </label>
-</div>
+<FormGroup label="Single switch" associate={false}>
+  <Check title="I agree with terms and conditions" switch />
+</FormGroup>
+
+<FormGroup label="Small checks" associate={false}>
+  <fieldset>
+    <legend class="visually-hidden">Small checks</legend>
+    <Check size="sm" title="Small checkbox" checked />
+    <Check size="sm" type="radio" title="Small radio" name="radios-small" checked />
+    <Check size="sm" switch title="Small switch" checked />
+  </fieldset>
+</FormGroup>
 
 <FormGroup label="Notification" associate={false}>
   <fieldset>
@@ -136,31 +83,25 @@ import FormGroup from '@ui/FormGroup.astro'
     <div class="divide-y">
       <div>
         <label class="row">
-          <span class="col">Push Notifications</span>
+          <span class="col">Push notifications</span>
           <span class="col-auto">
-            <span class="form-check form-check-single form-switch">
-              <input class="form-check-input" type="checkbox" checked />
-            </span>
+            <Check switch checked />
           </span>
         </label>
       </div>
       <div>
         <label class="row">
-          <span class="col">SMS Notifications</span>
+          <span class="col">SMS notifications</span>
           <span class="col-auto">
-            <span class="form-check form-check-single form-switch">
-              <input class="form-check-input" type="checkbox" />
-            </span>
+            <Check switch />
           </span>
         </label>
       </div>
       <div>
         <label class="row">
-          <span class="col">Email Notifications</span>
+          <span class="col">Email notifications</span>
           <span class="col-auto">
-            <span class="form-check form-check-single form-switch">
-              <input class="form-check-input" type="checkbox" checked />
-            </span>
+            <Check switch checked />
           </span>
         </label>
       </div>
@@ -168,15 +109,14 @@ import FormGroup from '@ui/FormGroup.astro'
   </fieldset>
 </FormGroup>
 
-<div class="mb-3">
-  <div class="form-label">Custom File Input</div>
-  <input type="file" class="form-control" />
-</div>
+<FormGroup label="Custom file input" associate={false}>
+  <Input type="file" aria-label="Custom file" />
+</FormGroup>
 
 <FormGroup label="Date of birth" associate={false}>
   <div class="row g-2">
     <div class="col-5">
-      <select name="user[month]" class="form-select" aria-label="Month">
+      <NativeSelect name="user[month]" aria-label="Month">
         <option value="">Month</option>
         <option value="1">January</option>
         <option value="2">February</option>
@@ -190,10 +130,10 @@ import FormGroup from '@ui/FormGroup.astro'
         <option value="10">October</option>
         <option value="11">November</option>
         <option value="12">December</option>
-      </select>
+      </NativeSelect>
     </div>
     <div class="col-3">
-      <select name="user[day]" class="form-select" aria-label="Day">
+      <NativeSelect name="user[day]" aria-label="Day">
         <option value="">Day</option>
         <option value="1">1</option>
         <option value="2">2</option>
@@ -226,10 +166,10 @@ import FormGroup from '@ui/FormGroup.astro'
         <option value="29">29</option>
         <option value="30">30</option>
         <option value="31">31</option>
-      </select>
+      </NativeSelect>
     </div>
     <div class="col-4">
-      <select name="user[year]" class="form-select" aria-label="Year">
+      <NativeSelect name="user[year]" aria-label="Year">
         <option value="">Year</option>
         <option value="2014">2014</option>
         <option value="2013">2013</option>
@@ -349,33 +289,33 @@ import FormGroup from '@ui/FormGroup.astro'
         <option value="1899">1899</option>
         <option value="1898">1898</option>
         <option value="1897">1897</option>
-      </select>
+      </NativeSelect>
     </div>
   </div>
 </FormGroup>
 
 <FormGroup label="Text mask" for="fe5-input-mask-date">
-  <input type="text" name="input-mask" id="fe5-input-mask-date" class="form-control" data-mask="00/00/0000" data-mask-visible="true" placeholder="00/00/0000" autocomplete="off" />
+  <Input name="input-mask" id="fe5-input-mask-date" data-mask="00/00/0000" data-mask-visible="true" placeholder="00/00/0000" autocomplete="off" />
 </FormGroup>
 <FormGroup label="Telephone mask" for="fe5-input-mask-tel">
-  <input type="text" name="input-mask" id="fe5-input-mask-tel" class="form-control" data-mask="(00) 0000-0000" data-mask-visible="true" placeholder="(00) 0000-0000" autocomplete="off" />
+  <Input name="input-mask" id="fe5-input-mask-tel" data-mask="(00) 0000-0000" data-mask-visible="true" placeholder="(00) 0000-0000" autocomplete="off" />
 </FormGroup>
 
 <FormGroup label="Password strength" for="fe5-password-strength" hint="The meter rates the password as the user types. It is a hint, not a validation.">
-  <input type="password" id="fe5-password-strength" class="form-control" placeholder="Type a password…" autocomplete="new-password" />
+  <Input type="password" id="fe5-password-strength" placeholder="Type a password…" autocomplete="new-password" />
   <Strength />
 </FormGroup>
 
 <FormGroup label="API key" for="fe5-clipboard-key" hint="The copy button reads the value of the field next to it.">
-  <div class="input-group">
-    <input type="text" id="fe5-clipboard-key" class="form-control" value="tblr_live_8f2c41d0a7" readonly />
-    <button type="button" class="btn" data-bs-toggle="clipboard" data-bs-target="#fe5-clipboard-key">
+  <InputGroup>
+    <Input id="fe5-clipboard-key" value="tblr_live_8f2c41d0a7" readonly />
+    <Button data-bs-toggle="clipboard" data-bs-target="#fe5-clipboard-key">
       <span class="clipboard-label">Copy</span>
       <span class="clipboard-feedback">Copied</span>
-    </button>
-  </div>
+    </Button>
+  </InputGroup>
 </FormGroup>
 
 <FormGroup label="Autosize textarea" for="fe5-textarea-autosize">
-  <textarea class="form-control" id="fe5-textarea-autosize" data-bs-toggle="autosize" placeholder="Type something…"></textarea>
+  <Textarea id="fe5-textarea-autosize" placeholder="Type something…" autosize />
 </FormGroup>

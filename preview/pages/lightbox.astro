@@ -2,18 +2,124 @@
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Photo from '@components/demo/Photo.astro'
 import photos from '@data/photos.json'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
+import Lightbox from '@ui/Lightbox.astro'
+import { requireIndex } from '@shared/lib/array'
+import { staticPath } from '@shared/lib/assets'
 
 const filteredPhotos = photos.filter((photo) => photo.horizontal)
+const gallery = filteredPhotos.slice(0, 24)
+const photoUrl = (photo: { file: string }) => staticPath(`photos/${photo.file}`)
+
+const single = requireIndex(filteredPhotos, 27)
+const captioned = requireIndex(filteredPhotos, 28)
+const linked = requireIndex(filteredPhotos, 29)
+const separate = requireIndex(filteredPhotos, 30)
+const noLoop = filteredPhotos.slice(24, 27)
 ---
 
-<DefaultLayout title="Lightbox" pageMenu="plugins.lightbox" pageLibs={['fslightbox']} description="Click any photo to open it full-screen, then arrow or swipe through the rest of the gallery.">
+<DefaultLayout title="Lightbox" description="Click any photo to open it full-screen, then arrow or swipe through the rest of the gallery.">
   <DocsLink slot="page-header-actions" path="/ui/plugins/lightbox" />
-  <div class="row row-cols-3 row-cols-md-4 row-cols-lg-6 g-3">
-    {filteredPhotos.map((photo) => <div class="col">
-      <a data-fslightbox="gallery" href={`./static/photos/${photo.file}`} aria-label={photo.title}>
-        <Photo photo={photo} class="rounded border" ratio="1x1" />
-      </a>
-    </div>)}
+
+  <div class="row row-cards">
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Gallery</CardTitle>
+          <CardSubtitle>Links with the same <code>data-bs-gallery</code> value open as one gallery, with arrows, a counter and a caption.</CardSubtitle>
+          <div class="row row-cols-3 row-cols-md-4 row-cols-lg-6 g-3">
+            {gallery.map((photo) => <div class="col">
+              <Lightbox href={photoUrl(photo)} gallery="gallery" caption={photo.title} aria-label={photo.title}>
+                <Photo photo={photo} class="rounded border" ratio="1x1" />
+              </Lightbox>
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Single picture</CardTitle>
+          <CardSubtitle>A link with <code>data-bs-toggle="lightbox"</code> and no gallery opens alone, without arrows.</CardSubtitle>
+          <Lightbox href={photoUrl(single)} aria-label={single.title}>
+            <Photo photo={single} class="rounded border" ratio="16x9" />
+          </Lightbox>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Caption</CardTitle>
+          <CardSubtitle>Set <code>data-bs-caption</code> to show a text under the picture.</CardSubtitle>
+          <Lightbox href={photoUrl(captioned)} caption={`${captioned.title}. Photo by ${captioned.author}.`} aria-label={captioned.title}>
+            <Photo photo={captioned} class="rounded border" ratio="16x9" />
+          </Lightbox>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Separate source</CardTitle>
+          <CardSubtitle>With <code>data-bs-src</code> the viewer shows that file and <code>href</code> stays a normal link, here to the photo grid.</CardSubtitle>
+          <Lightbox href="./photogrid.html" src={photoUrl(separate)} caption={separate.title} aria-label={separate.title}>
+            <Photo photo={separate} class="rounded border" ratio="16x9" />
+          </Lightbox>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Text and button links</CardTitle>
+          <CardSubtitle>Any link opens the viewer, also a button or a link in a sentence.</CardSubtitle>
+          <ButtonList>
+            <Button text="Open photo" color="primary" icon="photo" href={photoUrl(linked)} data-bs-toggle="lightbox" data-bs-caption={linked.title} />
+          </ButtonList>
+          <p class="mt-3 mb-0">The photo can also open from <Lightbox href={photoUrl(linked)} caption={linked.title}>a link in the text</Lightbox>.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Video</CardTitle>
+          <CardSubtitle>A YouTube or Vimeo link opens as an embedded player, and a video file as a <code>&lt;video&gt;</code>.</CardSubtitle>
+          <ButtonList>
+            <Button text="YouTube" icon="brand-youtube" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" data-bs-toggle="lightbox" data-bs-gallery="videos" data-bs-caption="A video from YouTube" />
+            <Button text="Vimeo" icon="brand-vimeo" href="https://vimeo.com/22439234" data-bs-toggle="lightbox" data-bs-gallery="videos" data-bs-caption="A video from Vimeo" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>No loop</CardTitle>
+          <CardSubtitle>With <code>data-bs-loop="false"</code> the gallery stops at its first and last picture.</CardSubtitle>
+          <div class="row row-cols-3 g-3">
+            {noLoop.map((photo) => <div class="col">
+              <Lightbox href={photoUrl(photo)} gallery="no-loop" loop={false} caption={photo.title} aria-label={photo.title}>
+                <Photo photo={photo} class="rounded border" ratio="1x1" />
+              </Lightbox>
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
   </div>
 </DefaultLayout>

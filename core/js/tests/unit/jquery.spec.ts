@@ -82,7 +82,7 @@ const collectionOf = (...elements: Element[]) => ({
   },
 })
 
-const modalMarkup = '<div class="modal" tabindex="-1"><div class="modal-dialog"></div></div>'
+const modalMarkup = '<dialog class="modal"><div class="modal-dialog"></div></dialog>'
 
 describe('jQuery', () => {
   let fixtureEl: HTMLElement
@@ -258,13 +258,13 @@ describe('jQuery', () => {
 
     it('should let a jQuery listener cancel a component', async () => {
       fixtureEl.innerHTML = modalMarkup
-      const modalEl = fixtureEl.querySelector<HTMLElement>('.modal')!
+      const modalEl = fixtureEl.querySelector<HTMLDialogElement>('.modal')!
       $(modalEl).on('show.bs.modal', (event) => event.preventDefault())
       await new Modal(modalEl).show()
 
       expect($.events.map((event) => event.type)).toEqual(['show.bs.modal'])
       expect(modalEl.classList.contains('show')).toBe(false)
-      expect(document.querySelector('.modal-backdrop')).toBeNull()
+      expect(modalEl.open).toBe(false)
     })
 
     it('should tell jQuery when a native listener prevents the event', () => {

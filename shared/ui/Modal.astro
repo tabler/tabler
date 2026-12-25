@@ -1,0 +1,50 @@
+---
+// A modal, a native <dialog> (core/scss/bootstrap/_modal.scss, ui/_modals.scss). It holds a ModalHeader, a ModalBody and a ModalFooter;
+// a short message has no header and starts with ModalClose instead. Wrap it in <CaptureModal> to render it at the end
+// of <body>, and open it with <Button modalId="…" />.
+interface Props {
+  /** the modal gets the id `modal-{modalId}`; its title has to have the id `modal-{modalId}-title` */
+  modalId: string
+  /** core/scss/bootstrap/_modal.scss + ui/_modals.scss `.modal-{size}` modifier classes */
+  size?: 'sm' | 'lg' | 'xl' | 'fullscreen' | 'full-width' | undefined
+  /** modal-status: the colored line at the top edge */
+  status?: 'danger' | 'success' | undefined
+  /** at the top of the window instead of in the middle */
+  top?: boolean | undefined
+  /** data-bs-stacked="true": opens on top of an open modal instead of replacing it */
+  stacked?: boolean | undefined
+  /** modal-dialog-scrollable: the body scrolls and the header and footer stay in place */
+  scrollable?: boolean | undefined
+  /** the `open` attribute: open in its place on the page, without a backdrop */
+  show?: boolean | undefined
+  /** an open modal shown as an example in the page, on its own backdrop; it is not modal, so the page around it stays in use */
+  inline?: boolean | undefined
+  /** the largest height of an `inline` modal: "30rem" */
+  height?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (style, data-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { modalId, size, status, top, stacked, scrollable, show, inline, height, class: className, ...rest } = Astro.props
+const open = show || inline
+---
+
+<!-- BEGIN MODAL -->
+<dialog
+  class:list={['modal modal-blur fade', inline && 'position-relative rounded d-block bg-surface-backdrop py-6 w-auto h-auto z-0', className, open && 'show']}
+  style={height && `max-height: ${height}`}
+  id={`modal-${modalId}`}
+  aria-labelledby={`modal-${modalId}-title`}
+  open={open || undefined}
+  data-bs-stacked={stacked ? 'true' : undefined}
+  {...rest}
+>
+  <div class:list={['modal-dialog', size && `modal-${size}`, !top && 'modal-dialog-centered', scrollable && 'modal-dialog-scrollable']}>
+    <div class="modal-content">
+      {status && <div class={`modal-status bg-${status}`}></div>}
+      <slot />
+    </div>
+  </div>
+</dialog>
+<!-- END MODAL -->

@@ -100,8 +100,10 @@ Tabler ships a `Clipboard` component that works like the Bootstrap components. I
 Copy from your own code, for example after building a string:
 
 ```js
+import { Clipboard } from '@tabler/core';
+
 const button = document.getElementById('share');
-tabler.Clipboard.getOrCreateInstance(button, { text: window.location.href }).copy();
+Clipboard.getOrCreateInstance(button, { text: window.location.href }).copy();
 ```
 
 A successful copy fires `copied.bs.clipboard`, a failed one `error.bs.clipboard`:

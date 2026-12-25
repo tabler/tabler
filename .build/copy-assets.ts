@@ -41,7 +41,7 @@ interface Integration {
  * when the source disappears mid-copy (e.g. @tabler/core rebuilding
  * concurrently).
  */
-interface CopyEntry {
+export interface CopyEntry {
   from: string
   to: string
   label: string
@@ -64,99 +64,107 @@ function isMissing(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 }
 
-export function copyAssets({ repo, publicDir, copies, syncDirs = [] }: CopyAssetsOptions): Integration {
-  let command: string
+export interface SyncResult {
+  copied: number
+  removed: number
+  unchanged: number
+}
 
-  // Every destination file is listed with its source, then public/ is brought
-  // in line with that list: stale files go, changed files are copied, the rest
-  // stays untouched. The result equals a wipe-and-copy — running it twice, or
-  // without a prior `pnpm run clean`, never accumulates stale/nested content
-  // (see preview/.build/vite.config.mts for the unbounded-growth story) — but
-  // a restart no longer rewrites tens of MB of unchanged static files.
-  function syncPublicDir(logger: Logger) {
-    const files = new Map<string, { src: string; size: number; mtimeMs: number; fallback: boolean }>()
-    const keptDirs: string[] = []
+// Every destination file is listed with its source, then public/ is brought
+// in line with that list: stale files go, changed files are copied, the rest
+// stays untouched. The result equals a wipe-and-copy — running it twice, or
+// without a prior `pnpm run clean`, never accumulates stale/nested content
+// (see preview/.build/vite.config.mts for the unbounded-growth story) — but
+// a restart no longer rewrites tens of MB of unchanged static files.
+//
+// Exported so a test can run it against a temporary directory, without Astro.
+export function syncPublicDir({ publicDir, copies }: Pick<CopyAssetsOptions, 'publicDir' | 'copies'>, logger: Pick<Logger, 'warn'>): SyncResult {
+  const files = new Map<string, { src: string; size: number; mtimeMs: number; fallback: boolean }>()
+  const keptDirs: string[] = []
 
-    for (const { from, to, label, required = true, requiredFile, allowDestinationFallback = false } of copies) {
-      if (!existsSync(from) || (requiredFile && !existsSync(requiredFile))) {
-        const message = `copy-assets: missing ${requiredFile ?? from}`
-        if (required) throw new Error(`${message} — build ${label} first`)
-        logger.warn(`${message} (skipped — build ${label} to get it)`)
+  for (const { from, to, label, required = true, requiredFile, allowDestinationFallback = false } of copies) {
+    if (!existsSync(from) || (requiredFile && !existsSync(requiredFile))) {
+      const message = `copy-assets: missing ${requiredFile ?? from}`
+      if (required) throw new Error(`${message} — build ${label} first`)
+      logger.warn(`${message} (skipped — build ${label} to get it)`)
+      continue
+    }
+    const found: [string, { src: string; size: number; mtimeMs: number; fallback: boolean }][] = []
+    // statSync follows symlinks: sources may be links (e.g. node_modules/@tabler/core)
+    const walk = (src: string, dest: string) => {
+      const stat = statSync(src)
+      if (!stat.isDirectory()) {
+        found.push([dest, { src, size: stat.size, mtimeMs: stat.mtimeMs, fallback: allowDestinationFallback }])
+        return
+      }
+      for (const name of readdirSync(src)) {
+        if (name !== '.vscode') walk(join(src, name), join(dest, name))
+      }
+    }
+    try {
+      walk(from, to)
+    } catch (error) {
+      // In turbo dev, @tabler/core can clean dist while we read it.
+      // If fallback is allowed and destination exists, keep current assets.
+      if (allowDestinationFallback && isMissing(error) && existsSync(to)) {
+        logger.warn(`copy-assets: source changed during copy ${from} (using existing ${to})`)
+        keptDirs.push(to)
         continue
       }
-      const found: [string, { src: string; size: number; mtimeMs: number; fallback: boolean }][] = []
-      // statSync follows symlinks: sources may be links (e.g. node_modules/@tabler/core)
-      const walk = (src: string, dest: string) => {
-        const stat = statSync(src)
-        if (!stat.isDirectory()) {
-          found.push([dest, { src, size: stat.size, mtimeMs: stat.mtimeMs, fallback: allowDestinationFallback }])
-          return
-        }
-        for (const name of readdirSync(src)) {
-          if (name !== '.vscode') walk(join(src, name), join(dest, name))
-        }
-      }
-      try {
-        walk(from, to)
-      } catch (error) {
-        // In turbo dev, @tabler/core can clean dist while we read it.
-        // If fallback is allowed and destination exists, keep current assets.
-        if (allowDestinationFallback && isMissing(error) && existsSync(to)) {
-          logger.warn(`copy-assets: source changed during copy ${from} (using existing ${to})`)
-          keptDirs.push(to)
-          continue
-        }
-        throw error
-      }
-      for (const [dest, file] of found) files.set(dest, file)
+      throw error
     }
-
-    let removed = 0
-    const prune = (dir: string): boolean => {
-      let empty = true
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        const path = join(dir, entry.name)
-        if (keptDirs.some((kept) => path === kept || path.startsWith(kept + sep))) {
-          empty = false
-        } else if (entry.isDirectory() && !files.has(path)) {
-          if (prune(path)) rmSync(path, { recursive: true, force: true })
-          else empty = false
-        } else if (entry.isFile() && files.has(path)) {
-          empty = false
-        } else {
-          rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
-          removed++
-        }
-      }
-      return empty
-    }
-    mkdirSync(publicDir, { recursive: true })
-    prune(publicDir)
-
-    let copied = 0
-    const madeDirs = new Set<string>()
-    for (const [dest, { src, size, mtimeMs, fallback }] of files) {
-      const current = statSync(dest, { throwIfNoEntry: false })
-      if (current && current.size === size && current.mtimeMs >= mtimeMs) continue
-      const dir = dirname(dest)
-      if (!madeDirs.has(dir)) {
-        mkdirSync(dir, { recursive: true })
-        madeDirs.add(dir)
-      }
-      try {
-        // copy-on-write clone where the filesystem has one (APFS, btrfs), plain copy elsewhere
-        copyFileSync(src, dest, constants.COPYFILE_FICLONE)
-        copied++
-      } catch (error) {
-        if (fallback && isMissing(error)) {
-          logger.warn(`copy-assets: source changed during copy ${src}`)
-          continue
-        }
-        throw error
-      }
-    }
-    logger.info(`public/ synced from workspace assets (${copied} copied, ${removed} removed, ${files.size - copied} unchanged)`)
+    for (const [dest, file] of found) files.set(dest, file)
   }
+
+  let removed = 0
+  const prune = (dir: string): boolean => {
+    let empty = true
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name)
+      if (keptDirs.some((kept) => path === kept || path.startsWith(kept + sep))) {
+        empty = false
+      } else if (entry.isDirectory() && !files.has(path)) {
+        if (prune(path)) rmSync(path, { recursive: true, force: true })
+        else empty = false
+      } else if (entry.isFile() && files.has(path)) {
+        empty = false
+      } else {
+        rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+        removed++
+      }
+    }
+    return empty
+  }
+  mkdirSync(publicDir, { recursive: true })
+  prune(publicDir)
+
+  let copied = 0
+  const madeDirs = new Set<string>()
+  for (const [dest, { src, size, mtimeMs, fallback }] of files) {
+    const current = statSync(dest, { throwIfNoEntry: false })
+    if (current && current.size === size && current.mtimeMs >= mtimeMs) continue
+    const dir = dirname(dest)
+    if (!madeDirs.has(dir)) {
+      mkdirSync(dir, { recursive: true })
+      madeDirs.add(dir)
+    }
+    try {
+      // copy-on-write clone where the filesystem has one (APFS, btrfs), plain copy elsewhere
+      copyFileSync(src, dest, constants.COPYFILE_FICLONE)
+      copied++
+    } catch (error) {
+      if (fallback && isMissing(error)) {
+        logger.warn(`copy-assets: source changed during copy ${src}`)
+        continue
+      }
+      throw error
+    }
+  }
+  return { copied, removed, unchanged: files.size - copied }
+}
+
+export function copyAssets({ repo, publicDir, copies, syncDirs = [] }: CopyAssetsOptions): Integration {
+  let command: string
 
   return {
     name: 'copy-assets',
@@ -169,7 +177,8 @@ export function copyAssets({ repo, publicDir, copies, syncDirs = [] }: CopyAsset
         // only needs types — public/ is irrelevant there and CI's type-check
         // job has no built workspace assets to copy.
         if (command === 'sync') return
-        syncPublicDir(logger)
+        const { copied, removed, unchanged } = syncPublicDir({ publicDir, copies }, logger)
+        logger.info(`public/ synced from workspace assets (${copied} copied, ${removed} removed, ${unchanged} unchanged)`)
       },
       'astro:server:setup': ({ server, logger }) => {
         if (command !== 'dev') return

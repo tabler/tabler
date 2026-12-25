@@ -208,8 +208,10 @@ el.addEventListener('uploaded.bs.dropzone', (event) => {
 To wait for a button instead, set `data-bs-auto-upload="false"` and call `upload()`:
 
 ```javascript
+import { Dropzone } from '@tabler/core'
+
 document.querySelector('#send').addEventListener('click', () => {
-  tabler.Dropzone.getInstance(el).upload()
+  Dropzone.getInstance(el).upload()
 })
 ```
 
@@ -242,8 +244,10 @@ Tabler creates a `Dropzone` for every element matching `[data-bs-toggle="dropzon
 Create one manually, or get an existing instance:
 
 ```javascript
+import { Dropzone } from '@tabler/core'
+
 const el = document.querySelector('.dropzone')
-const dropzone = tabler.Dropzone.getOrCreateInstance(el, { maxFiles: 5, maxSize: 5 * 1024 * 1024 })
+const dropzone = Dropzone.getOrCreateInstance(el, { maxFiles: 5, maxSize: 5 * 1024 * 1024 })
 ```
 
 ### Methods

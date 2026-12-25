@@ -3,54 +3,66 @@
 
 @use '../config' as *;
 
-.flag {
-  // scss-docs-start flag-css-vars
-  --flag-width: #{config.$avatar-size};
-  --flag-height: calc(var(--flag-width) / 1.25);
-  --flag-border-radius: #{config.$flag-border-radius};
-  --flag-box-shadow: #{config.$flag-box-shadow};
-  // scss-docs-end flag-css-vars
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start flag-css-vars
+$flag-tokens: () !default;
+$flag-tokens: defaults(
+  (
+    --flag-width: #{config.$avatar-size},
+    --flag-height: calc(var(--flag-width) / 1.25),
+    --flag-border-radius: #{config.$flag-border-radius},
+    --flag-box-shadow: #{config.$flag-box-shadow},
+  ),
+  $flag-tokens
+);
+// scss-docs-end flag-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
-  position: relative;
-  display: inline-block;
-  // explicit height, not `aspect-ratio`: a flex container with the default
-  // `align-items: stretch` would override the ratio and stretch every flag
-  // to the tallest one
-  width: var(--flag-width);
-  height: var(--flag-height);
-  vertical-align: bottom;
-  background: no-repeat center/cover;
-  box-shadow: var(--flag-box-shadow);
-  @include config.border-radius(var(--flag-border-radius));
+@layer components {
+  .flag {
+    @include tokens($flag-tokens);
 
-  &.flag-country-np {
-    --flag-border-radius: 0;
-    --flag-box-shadow: none;
-  }
-}
+    position: relative;
+    display: inline-block;
+    // explicit height, not `aspect-ratio`: a flex container with the default
+    // `align-items: stretch` would override the ratio and stretch every flag
+    // to the tallest one
+    width: var(--flag-width);
+    height: var(--flag-height);
+    vertical-align: bottom;
+    background: no-repeat center/cover;
+    box-shadow: var(--flag-box-shadow);
+    @include config.border-radius(var(--flag-border-radius));
 
-@each $country in config.$flag-countries {
-  .flag-country-#{$country} {
-    background-image: url('#{config.$assets-base}/img/flags/#{$country}.svg');
-  }
-}
-
-// deprecated(2.0): the old flag codes keep working, each with its own copy
-// of the image, see `$flag-country-aliases`
-@if config.$enable-deprecated {
-  @each $old, $new in config.$flag-country-aliases {
-    .flag-country-#{$old} {
-      background-image: url('#{config.$assets-base}/img/flags/#{$old}.svg');
+    &.flag-country-np {
+      --flag-border-radius: 0;
+      --flag-box-shadow: none;
     }
   }
-}
 
-@each $flag-size, $size in config.$flag-sizes {
-  .flag-#{$flag-size} {
-    --flag-width: #{map.get($size, size)};
+  @each $country in config.$flag-countries {
+    .flag-country-#{$country} {
+      background-image: url('#{config.$assets-base}/img/flags/#{$country}.svg');
+    }
+  }
 
-    @if map.has-key($size, border-radius) {
-      --flag-border-radius: #{map.get($size, border-radius)};
+  // deprecated(2.0): the old flag codes keep working, each with its own copy
+  // of the image, see `$flag-country-aliases`
+  @if config.$enable-deprecated {
+    @each $old, $new in config.$flag-country-aliases {
+      .flag-country-#{$old} {
+        background-image: url('#{config.$assets-base}/img/flags/#{$old}.svg');
+      }
+    }
+  }
+
+  @each $flag-size, $size in config.$flag-sizes {
+    .flag-#{$flag-size} {
+      --flag-width: #{map.get($size, size)};
+
+      @if map.has-key($size, border-radius) {
+        --flag-border-radius: #{map.get($size, border-radius)};
+      }
     }
   }
 }

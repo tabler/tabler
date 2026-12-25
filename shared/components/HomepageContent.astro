@@ -2,6 +2,8 @@
 // shared by index.astro and layout-vertical.astro.
 import Chart from '@shared/components/demo/Chart.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Legend from '@ui/Legend.astro'
 import LegendList from '@ui/LegendList.astro'
@@ -58,17 +60,17 @@ import Invoices from './cards/Invoices.astro'
         <SmallStats color="green" icon="shopping-cart" title="78 Orders" description="32 shipped" />
       </div>
       <div class="col-sm-6 col-lg-3">
-        <SmallStats icon="brand-x" color="x" title="623 Shares" description="16 today" />
+        <SmallStats icon="brand-x" color="dark" title="623 Shares" description="16 today" />
       </div>
       <div class="col-sm-6 col-lg-3">
-        <SmallStats icon="brand-facebook" color="facebook" title="132 Likes" description="21 today" />
+        <SmallStats icon="brand-facebook" color="azure" title="132 Likes" description="21 today" />
       </div>
     </div>
   </div>
 
   <div class="col-lg-6">
-    <div class="card">
-      <div class="card-body">
+    <Card>
+      <CardBody>
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <CardTitle class="mb-0">Traffic summary</CardTitle>
           <LegendList id="traffic-summary-legend">
@@ -96,8 +98,8 @@ import Invoices from './cards/Invoices.astro'
           </script>
           <!-- END SCRIPT OF TRAFFIC SUMMARY LEGEND -->
         </CaptureScript>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   </div>
 
   <div class="col-lg-6">

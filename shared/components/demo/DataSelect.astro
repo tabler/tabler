@@ -52,7 +52,7 @@ const preselected = new Set<string>(
 );
 const isSelected = (value: string) => preselected.has(value);
 
-// Same markup as ui/Signal.astro, as a string: TomSelect renders the indicator from an attribute.
+// Same markup as ui/Signal.astro, as a string: the Combobox plugin renders the indicator from an attribute.
 const signalHtml = (value: number, color?: string) =>
 	`<span class="signal${color ? ` signal-${color}` : ''}" aria-hidden="true">${[1, 2, 3].map((bar) => `<span class="signal-bar${bar <= value ? ' active' : ''}"></span>`).join('')}</span>`;
 

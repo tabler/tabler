@@ -145,10 +145,6 @@
   position: relative !important;
 }
 
-.example > .offcanvas-backdrop {
-  position: absolute !important;
-}
-
 // Highlighted code. Shiki writes a light and a dark color for every token as
 // `--shiki-light` / `--shiki-dark` — `.shiki` comes from the docs components,
 // and `.astro-code` from markdown fences. The surface is Tabler's own `pre`.
@@ -384,6 +380,32 @@ body {
 }
 
 .docs-article .prose {
+  // Bleed: boxes and media step out of the text column, so the text keeps its
+  // measure and an example, a code block or a picture gets more room. The
+  // article has a 1.5rem gutter from 992px, with the menu rule right behind
+  // it, so the full 2rem only fits once the column is centered (1200px).
+  @media (min-width: 992px) {
+    --tblr-prose-bleed: 1rem;
+  }
+
+  @media (min-width: 1200px) {
+    --tblr-prose-bleed: 2rem;
+  }
+
+  @media print {
+    --tblr-prose-bleed: 0rem;
+  }
+
+  // Core bleeds the media; the docs boxes follow it.
+  > :is(.docs-example, .docs-table, pre) {
+    margin-inline: calc(var(--tblr-prose-bleed) * -1);
+  }
+
+  // A <Picture> frame bleeds, the image centered in it keeps its own size.
+  > figure.d-flex img {
+    min-width: 0;
+  }
+
   // Heading scale: the defaults (h2 20px, h3 16px) leave h3 the same size as
   // body text, so subsections disappear. Margin below grows from 8px, which
   // glued the heading to its section while 40px separated it from the last.
@@ -473,7 +495,7 @@ body {
     th {
       padding-top: 0.25rem;
       padding-bottom: 0.25rem;
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
       font-weight: var(--tblr-font-weight-semibold);
       color: var(--tblr-body-color);
       white-space: nowrap;
@@ -553,8 +575,8 @@ body {
 }
 
 // Page tools under the table of contents: source, edit. One shape for both
-// links (copying the page as markdown moved to the "Copy to LLM" button above
-// the title, see DocsCopyMarkdownLink).
+// links (copying the page as markdown is in the "Copy prompt" menu above the
+// title, see DocsCopyPrompt).
 .docs-page-links {
   display: flex;
   flex-direction: column;

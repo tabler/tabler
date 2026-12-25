@@ -108,6 +108,16 @@ describe('plugin lifecycle', () => {
       expect(document.querySelectorAll('.combobox-menu')).toHaveLength(1)
     })
 
+    it('replaces the saved controls of a clearable combobox', () => {
+      fixtureEl.innerHTML = '<select data-bs-toggle="combobox" data-bs-clearable="true"><option value="a">A</option></select>'
+      init(fixtureEl)
+      restore()
+
+      expect(fixtureEl.querySelectorAll('.combobox-control')).toHaveLength(1)
+      expect(fixtureEl.querySelectorAll('.combobox-toggle')).toHaveLength(1)
+      expect(fixtureEl.querySelectorAll('.combobox-menu')).toHaveLength(1)
+    })
+
     it('leaves the menu of a running combobox alone', () => {
       fixtureEl.innerHTML = '<div id="live"><select data-bs-toggle="combobox" data-bs-container="body"><option value="a">A</option></select></div><div id="copy"></div>'
       init(fixtureEl)
@@ -272,8 +282,8 @@ describe('plugin lifecycle', () => {
     const transition = '<style>.fade,.offcanvas{transition:opacity .2s linear}</style>'
 
     it.each(['open', 'closing'])('takes a modal that is %s off the page', async (state) => {
-      fixtureEl.innerHTML = `${transition}<div class="modal fade" id="dialog" tabindex="-1" style="display: none"><div class="modal-dialog"></div></div>`
-      const element = find('#dialog')
+      fixtureEl.innerHTML = `${transition}<dialog class="modal fade" id="dialog"><div class="modal-dialog"></div></dialog>`
+      const element = find<HTMLDialogElement>('#dialog')
       const modal = new Modal(element)
       await modal.show()
       if (state === 'closing') {
@@ -281,28 +291,26 @@ describe('plugin lifecycle', () => {
       }
       modal.dispose()
 
-      expect(element.style.display).toBe('none')
+      expect(element.open).toBe(false)
       expect(element.classList.contains('show')).toBe(false)
-      expect(element.hasAttribute('aria-modal')).toBe(false)
-      expect(document.querySelector('.modal-backdrop')).toBeNull()
 
       const next = new Modal(element)
       await next.show()
-      expect(element.style.display).toBe('block')
+      expect(element.open).toBe(true)
       next.dispose()
     })
 
     it('leaves a modal alone that the plugin did not open', () => {
-      fixtureEl.innerHTML = '<div class="modal show" id="dialog" style="display: block"><div class="modal-dialog"></div></div>'
+      fixtureEl.innerHTML = '<dialog class="modal show" id="dialog" open><div class="modal-dialog"></div></dialog>'
       new Modal(find('#dialog')).dispose()
 
-      expect(find('#dialog').style.display).toBe('block')
+      expect(find<HTMLDialogElement>('#dialog').open).toBe(true)
       expect(find('#dialog').classList.contains('show')).toBe(true)
     })
 
     it.each(['opening', 'open', 'closing'])('takes an offcanvas that is %s off the page', async (state) => {
-      fixtureEl.innerHTML = `${transition}<div class="offcanvas" id="dialog" tabindex="-1"></div>`
-      const element = find('#dialog')
+      fixtureEl.innerHTML = `${transition}<dialog class="offcanvas" id="dialog"></dialog>`
+      const element = find<HTMLDialogElement>('#dialog')
       const offcanvas = new Offcanvas(element)
       const shown = offcanvas.show()
       if (state !== 'opening') {
@@ -316,7 +324,7 @@ describe('plugin lifecycle', () => {
       // On a touch device the swipe support leaves its own class, which has no styles here
       element.classList.remove('pointer-event')
       expect(element.className).toBe('offcanvas')
-      expect(element.hasAttribute('aria-modal')).toBe(false)
+      expect(element.open).toBe(false)
     })
 
     it('closes an open dropdown', () => {

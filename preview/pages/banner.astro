@@ -9,23 +9,29 @@ import DocsLink from '@ui/DocsLink.astro'
 import Banner from '@ui/Banner.astro'
 import Button from '@ui/Button.astro'
 import { semanticColors, extraColors } from '@shared/lib/tokens'
+import { tablerJsPath } from '@shared/lib/assets'
 
 const colors = [...semanticColors.filter((color) => color !== 'light'), ...extraColors]
+
+// tabler.js is an ES module with no `window.tabler` global, so the script imports
+// the component it drives. Built as a string because the import path depends on
+// the build (`.min` outside development) and `define:vars` cannot carry an import.
+const resetScript = `
+  import { Banner } from '${tablerJsPath()}'
+
+  document.getElementById('banner-reset').addEventListener('click', () => {
+    Banner.reset('demo-release')
+    window.location.reload()
+  })
+`
 ---
 
-<DefaultLayout title="Banner" pageMenu="base.banner" description="Banners are one-line strips above the navbar for an announcement, a trial notice or a maintenance message.">
+<DefaultLayout title="Banner" description="Banners are one-line strips above the navbar for an announcement, a trial notice or a maintenance message.">
   <Banner slot="banner" color="primary" icon="speakerphone" id="demo-release" ariaLabel="Announcement" showClose> Tabler 1.8 is out with new components and utilities. <a href="#">See what's new</a> </Banner>
   <DocsLink slot="page-header-actions" path="/ui/components/banner" />
   <CaptureScript>
     <!-- BEGIN SCRIPT OF BANNER RESET -->
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('banner-reset').addEventListener('click', () => {
-          tabler.Banner.reset('demo-release')
-          window.location.reload()
-        })
-      })
-    </script>
+    <script is:inline type="module" set:html={resetScript} />
     <!-- END SCRIPT OF BANNER RESET -->
   </CaptureScript>
 

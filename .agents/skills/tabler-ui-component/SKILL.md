@@ -83,6 +83,8 @@ Props are camelCase. Booleans default to `false` — never `showClose = true`.
 
 ## 4. Class composition
 
+Sizes and spacings a component offers follow the public `tabler-design` skill (`docs/lib/agent-skills/tabler-design/`): the same size names and steps, no new pixel values.
+
 - Use `class:list={[...]}` with falsy entries for conditionals; it drops them and merges the caller's `className` for you. `.filter(Boolean).join(' ')` is only for a string you have to pass to a helper (`iconSvg`).
 - Put `className` last so the caller wins.
 - Do not emit a class for a default (`size !== 'md' && \`btn-${size}\``).
@@ -134,6 +136,7 @@ A new component is not done until it is visible and documented:
 1. **Demo page** — a page in `preview/pages/` showing its variants (`tabler-demo-pages` skill).
 2. **Docs page** — `docs/content/**` (`tabler-write-docs` skill), plus the class table (`tabler-class-reference` skill) when the component introduces classes.
 3. **Changeset** — `tabler-generate-changeset` skill, `minor` for a new component, `patch` for a fix.
+4. **Metadata** — `<name>.meta.ts` next to the component: when not to use it, its limits and a call copied from a real page. The type is in `shared/lib/component-meta.ts`, and a test fails when the file is missing. Write a `whenNotToUse` entry only for a mistake that already happened in the code.
 
 ## 9. Checklist
 
@@ -144,4 +147,4 @@ A new component is not done until it is visible and documented:
 - [ ] Accessible: semantic element, `ariaLabel` where the content is an icon
 - [ ] Logic in `shared/lib` with a test, not in the frontmatter
 - [ ] `pnpm run format:prettier` and `pnpm run type-check` clean at the repo root (full output, not a tail)
-- [ ] Demo page + docs page + changeset
+- [ ] Demo page + docs page + changeset + `<name>.meta.ts`

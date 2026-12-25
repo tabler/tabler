@@ -1,7 +1,7 @@
 // Output tests for the caret mixins in scss/mixins/bootstrap/_caret.scss.
 // The `caret-{down,up,end,start}` helpers draw a triangle out of borders; the
-// main `caret()` builds a pseudo-element and branches on `$direction` for the
-// rotation and (for `start`) the ::before/::after structure.
+// main `caret()` builds a masked pseudo-element and branches on `$direction`
+// for the rotation and (for `start`) the ::before/::after structure.
 
 @use '../mixins/bootstrap/caret' as *;
 
@@ -62,7 +62,7 @@
 }
 
 @include describe('caret mixin') {
-  @include it('renders an ::after caret rotated for the down direction') {
+  @include it('renders an ::after mask caret for the down direction that turns over when open') {
     @include assert() {
       @include output() {
         .t {
@@ -73,20 +73,61 @@
         .t:after {
           content: '';
           display: inline-block;
-          vertical-align: 0.3em;
-          width: 0.4em;
-          height: 0.4em;
-          border-bottom: 1.5px var(--border-style);
-          border-inline-start: 1.5px var(--border-style);
+          vertical-align: 0.25em;
+          width: 0.5em;
+          height: 0.5em;
+          background-color: currentColor;
+          mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 9l6 6l6 -6'/></svg>") center / contain no-repeat;
+          forced-color-adjust: none;
           margin-inline-start: 0.5em;
           margin-inline-end: 0.1em;
-          transform: rotate(-45deg);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .t:after {
+            transition: transform 0.2s ease-in-out;
+          }
+        }
+        .t[aria-expanded='true']:after {
+          transform: rotate(180deg);
         }
       }
     }
   }
 
-  @include it('uses ::before and clears ::after for the start direction') {
+  @include it('turns the caret half a turn for the up direction and back when open') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include caret(up);
+        }
+      }
+      @include expect() {
+        .t:after {
+          content: '';
+          display: inline-block;
+          vertical-align: 0.25em;
+          width: 0.5em;
+          height: 0.5em;
+          background-color: currentColor;
+          mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 9l6 6l6 -6'/></svg>") center / contain no-repeat;
+          forced-color-adjust: none;
+          margin-inline-start: 0.5em;
+          margin-inline-end: 0.1em;
+          transform: rotate(180deg);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .t:after {
+            transition: transform 0.2s ease-in-out;
+          }
+        }
+        .t[aria-expanded='true']:after {
+          transform: none;
+        }
+      }
+    }
+  }
+
+  @include it('uses ::before, turns by a quarter and clears ::after for the start direction') {
     @include assert() {
       @include output() {
         .t {
@@ -97,14 +138,16 @@
         .t:before {
           content: '';
           display: inline-block;
-          vertical-align: 0.3em;
-          width: 0.4em;
-          height: 0.4em;
-          border-bottom: 1.5px var(--border-style);
-          border-inline-start: 1.5px var(--border-style);
+          vertical-align: 0.25em;
+          width: 0.5em;
+          height: 0.5em;
+          background-color: currentColor;
+          mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 9l6 6l6 -6'/></svg>") center / contain no-repeat;
+          forced-color-adjust: none;
           margin-inline-start: 0.1em;
           margin-inline-end: 0.5em;
-          transform: rotate(45deg);
+          /* rtl:ignore */
+          transform: rotate(calc(var(--dir) * 90deg));
         }
         .t::after {
           content: none;

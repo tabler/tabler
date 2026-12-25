@@ -1,0 +1,96 @@
+---
+// Parts that do not belong to the sections above. The dropdown, tooltip and spinner are still plain markup.
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import CaptureModal from '@shared/components/CaptureModal.astro'
+import Accordion from '@shared/components/demo/Accordion.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Modal from '@ui/Modal.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
+import { formatOrderDate, formatPrice, orders, orderStatuses } from '@shared/lib/store'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
+import Table from '@ui/Table.astro'
+---
+
+<Section id="markup" title="More parts" description="A table, tabs, an accordion, a dialog and the small parts that open or load.">
+  <Cell title="Table" class="col-12">
+    <Table label="Recent orders" hover>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th class="text-end">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.slice(0, 5).map((order) => <tr>
+          <td><a href="#">#{order.id}</a></td>
+          <td>{order.customer.full_name}</td>
+          <td class="text-secondary">{formatOrderDate(order.date)}</td>
+          <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
+          <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
+        </tr>)}
+      </tbody>
+    </Table>
+  </Cell>
+  <Cell title="Tabs">
+    <Nav variant="tabs" tabs class="mb-3">
+      <NavItem tab="ks-pane-details" text="Details" active />
+      <NavItem tab="ks-pane-activity" text="Activity" />
+      <NavItem tab text="Refunds" disabled />
+    </Nav>
+    <TabContent>
+      <TabPane id="ks-pane-details" active>Paid on June 2, waiting for the courier.</TabPane>
+      <TabPane id="ks-pane-activity">The warehouse packed the parcel at 1:40 PM.</TabPane>
+    </TabContent>
+  </Cell>
+  <Cell title="Accordion">
+    <Accordion id="ks" count={3} />
+  </Cell>
+  <Cell title="Dropdown, modal">
+    <ButtonList>
+      <div class="dropdown">
+        <Button text="Order actions" dropdown caret aria-expanded="false" />
+        <DropdownMenu>
+          <DropdownItem text="Print label" />
+          <DropdownItem text="Refund" disabled />
+          <div class="dropdown-divider"></div>
+          <DropdownItem text="Cancel order" color="danger" />
+        </DropdownMenu>
+      </div>
+      <Button text="Rename project" modalId="ks-rename" />
+    </ButtonList>
+    <CaptureModal>
+      <Modal modalId="ks-rename" size="sm">
+        <ModalHeader title="Rename project" titleId="modal-ks-rename-title" />
+        <ModalBody>
+          <FormGroup label="Project name" for="ks-project" class="mb-0"><Input id="ks-project" value="Website redesign" /></FormGroup>
+        </ModalBody>
+        <ModalFooter>
+          <Button text="Cancel" dismiss class="me-auto" />
+          <Button text="Rename" color="primary" dismiss />
+        </ModalFooter>
+      </Modal>
+    </CaptureModal>
+  </Cell>
+  <Cell title="Tooltip, popover, spinner">
+    <ButtonList>
+      <Button text="Hover for a tooltip" data-bs-toggle="tooltip" title="Last sync was 5 minutes ago" />
+      <Button text="Press for a popover" data-bs-toggle="popover" title="Who can see this" data-bs-content="Everyone in the workspace, but not guests." />
+      <span class="spinner-border" role="status"><span class="visually-hidden">Loading</span></span>
+    </ButtonList>
+  </Cell>
+</Section>

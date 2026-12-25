@@ -2,12 +2,14 @@
 // List group section header (.list-group-header).
 
 interface Props {
+  /** stays at the top of a scrolling list, on a solid background so the items do not show through */
+  sticky?: boolean
   class?: string
 }
 
-const { class: className } = Astro.props
+const { sticky, class: className } = Astro.props
 ---
 
-<div class:list={['list-group-header', className]}>
+<div class:list={['list-group-header', sticky && 'sticky-top bg-surface-secondary', className]}>
   <slot />
 </div>

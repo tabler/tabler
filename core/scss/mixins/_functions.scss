@@ -60,11 +60,46 @@
   @return color-mix(in oklab, #{$color} #{to-percentage($alpha)}, $background);
 }
 
+// Eased "scrim" stops: the share of the final alpha at each position, from
+// transparent to full. A two-stop linear fade bands on large surfaces and shows
+// a line where it starts; these ease in and out of both ends.
+$scrim-gradient-stops: (
+  0%: 0,
+  15.5%: 0.049,
+  29%: 0.175,
+  41.2%: 0.352,
+  52.9%: 0.55,
+  64.7%: 0.741,
+  77.5%: 0.896,
+  91.9%: 0.987,
+  100%: 1,
+);
+
+// A linear gradient that fades `$color` in from transparent to `$alpha` along
+// `$direction` (the end the gradient points to is the darkest), with eased stops.
+@function scrim-gradient($direction, $color, $alpha: 1) {
+  $stops: ();
+  @each $position, $share in $scrim-gradient-stops {
+    $stop-alpha: math.div(math.round($alpha * $share * 1000), 1000);
+    $stops: list.append($stops, color-transparent($color, $stop-alpha) $position, $separator: comma);
+  }
+  @return linear-gradient($direction, $stops);
+}
+
+// Colour of one shadow layer at `$alpha`. The alpha is multiplied by the global
+// strength, which has its own value for dark mode, and by the local `--so`;
+// `--sc` swaps the colour on one element.
+@function shadow-color($alpha) {
+  $color: var(--sc, var(--shadow-color));
+  $percent: math.percentage($alpha);
+  @return light-dark(color-mix(in oklab, #{$color} calc(#{$percent} * var(--shadow-strength) * var(--so, 1)), transparent), color-mix(in oklab, #{$color} calc(#{$percent} * var(--shadow-strength-dark) * var(--so, 1)), transparent));
+}
+
 // Focus ring colour of `$color`, as in Bootstrap v6: mixed with the page background
 // instead of made transparent, so the ring is opaque and looks the same on any
 // surface, and stronger in dark mode, where a 50% mix is too faint.
 @function focus-ring-color($color) {
-  @return light-dark(color-transparent($color, calc(var(--focus-ring-opacity) * 100%), var(--body-bg)), color-transparent($color, calc(var(--focus-ring-opacity-dark) * 100%), var(--body-bg)));
+  @return light-dark(color-transparent($color, calc(var(--focus-ring-opacity) * 100%), var(--body-bg)), color-transparent(mix-color-css(var(--white), $color, 40%), calc(var(--focus-ring-opacity-dark) * 100%), var(--body-bg)));
 }
 
 // Paints a monochrome svg data uri (authored with `black`) in a Sass colour, for
@@ -96,6 +131,11 @@
     @return color-transparent(var(--#{$identifier}-color), calc(var(--#{$target}-opacity) * 100%));
   }
   @return color-transparent(var(--#{$identifier}), calc(var(--#{$target}-opacity) * 100%));
+}
+
+// The color of a `.focus-ring-*` helper, from the name of a theme color
+@function focus-ring-css-var($identifier) {
+  @return focus-ring-color(var(--#{$identifier}));
 }
 
 @function map-loop($map, $func, $args...) {
@@ -131,6 +171,49 @@
   }
   @return $result;
 }
+
+// Build a per-component token map from its defaults and an overrides map.
+//
+// - A plain list of keys is expanded to `key: true` (mirrors Bootstrap v6).
+// - Keys in `$overrides` win over the defaults and keep their original slot.
+// - A `null` value in `$overrides` drops that key, so
+//   `@use "tabler" with ($card-tokens: (--card-bg: null))` removes the token.
+// - A `null` value in `$defaults` is kept: `tokens()` then emits an empty
+//   custom property, which is the current behaviour for unset variables.
+//
+// scss-docs-start defaults-function
+@function defaults($defaults, $overrides: ()) {
+  @if meta.type-of($defaults) == 'list' {
+    $map: ();
+    @each $key in $defaults {
+      $map: map.merge(
+        $map,
+        (
+          $key: true,
+        )
+      );
+    }
+    $defaults: $map;
+  }
+
+  $result: $defaults;
+
+  @each $key, $value in $overrides {
+    @if $value == null {
+      $result: map.remove($result, $key);
+    } @else {
+      $result: map.merge(
+        $result,
+        (
+          $key: $value,
+        )
+      );
+    }
+  }
+
+  @return $result;
+}
+// scss-docs-end defaults-function
 
 // Replace `$search` with `$replace` in `$string`
 // Used on our SVG icon backgrounds for custom forms.
@@ -368,3 +451,27 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025 0
   }
   @return $value;
 }
+
+// scss-docs-start dir-functions
+// Direction-aware values for properties with no logical form. `--dir` is `1`,
+// or `-1` under `[dir=rtl]`. Mark the declaration `/* rtl:ignore */`.
+@function dir-flip($value) {
+  @return calc(var(--dir) * $value);
+}
+
+@function dir-start($offset: 0) {
+  @if $offset == 0 {
+    @return calc(50% - var(--dir) * 50%);
+  }
+
+  @return calc(50% - var(--dir) * (50% - $offset));
+}
+
+@function dir-end($offset: 0) {
+  @if $offset == 0 {
+    @return calc(50% + var(--dir) * 50%);
+  }
+
+  @return calc(50% + var(--dir) * (50% - $offset));
+}
+// scss-docs-end dir-functions

@@ -1,5 +1,6 @@
 import { Tab } from './bootstrap'
 import { onDOMContentLoaded } from './bootstrap/util/index'
+import Manipulator from './bootstrap/dom/manipulator'
 
 // js-docs-start tab-init
 export const EnableActivationTabsFromLocationHash = (): void => {
@@ -9,7 +10,7 @@ export const EnableActivationTabsFromLocationHash = (): void => {
     return
   }
 
-  for (const tab of document.querySelectorAll<HTMLAnchorElement>('[data-bs-toggle="tab"], [data-tblr-toggle="tab"]')) {
+  for (const tab of document.querySelectorAll<HTMLAnchorElement>(Manipulator.dataSelector('toggle', 'tab'))) {
     if (tab.hash !== locationHash) {
       continue
     }
@@ -17,7 +18,7 @@ export const EnableActivationTabsFromLocationHash = (): void => {
     // A tab link outside a .nav/.list-group has no parent to switch in;
     // show() would throw and stop the rest of the bundle.
     try {
-      void (Tab.getOrCreateInstance(tab) as InstanceType<typeof Tab>).show()
+      void Tab.getOrCreateInstance(tab).show()
     } catch (error) {
       console.error(error)
     }

@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -13,7 +14,7 @@ import ProgressDescription from '@ui/ProgressDescription.astro'
 import DocsLink from '@ui/DocsLink.astro'
 ---
 
-<DefaultLayout title="Progress" pageMenu="base.progress">
+<DefaultLayout title="Progress">
   <DocsLink slot="page-header-actions" path="/ui/components/progress" />
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
     <div class="col">
@@ -89,7 +90,7 @@ import DocsLink from '@ui/DocsLink.astro'
           <CardSubtitle>Stack several segments in one bar to compare parts of a whole.</CardSubtitle>
           <div class="space-y">
             <Progress values={[20, 30, 10]} colors={['blue', 'red', 'green']} />
-            <Progress values={[10, 20, 30, 40]} colors={['blue', 'red', 'green', 'yellow']} class="progress-separated" />
+            <Progress values={[10, 20, 30, 40]} colors={['blue', 'red', 'green', 'yellow']} separated />
           </div>
         </CardBody>
       </Card>
@@ -133,14 +134,18 @@ import DocsLink from '@ui/DocsLink.astro'
             </div>
             <div class="col-2 text-end" id="progress-animated-value">0%</div>
           </div>
-          <ButtonList class="mt-3">
-            <button class="btn btn-sm" id="progress-animated-0">0%</button>
-            <button class="btn btn-sm" id="progress-animated-10">10%</button>
-            <button class="btn btn-sm" id="progress-animated-50">50%</button>
-            <button class="btn btn-sm" id="progress-animated-100">100%</button>
-            <button class="btn btn-sm ms-3" id="progress-animated-minus-10">-10%</button>
-            <button class="btn btn-sm" id="progress-animated-add-10">+10%</button>
-          </ButtonList>
+          <div class="d-flex flex-wrap gap-3 mt-3">
+            <ButtonList>
+              <Button text="0%" size="sm" id="progress-animated-0" />
+              <Button text="10%" size="sm" id="progress-animated-10" />
+              <Button text="50%" size="sm" id="progress-animated-50" />
+              <Button text="100%" size="sm" id="progress-animated-100" />
+            </ButtonList>
+            <ButtonList>
+              <Button text="-10%" size="sm" id="progress-animated-minus-10" />
+              <Button text="+10%" size="sm" id="progress-animated-add-10" />
+            </ButtonList>
+          </div>
           <CaptureScript>
             <!-- BEGIN SCRIPT OF ANIMATION -->
             <script is:inline>
@@ -184,7 +189,7 @@ import DocsLink from '@ui/DocsLink.astro'
     <div class="col">
       <Card>
         <CardBody>
-          <CardTitle> Steps Progress </CardTitle>
+          <CardTitle>Steps progress</CardTitle>
           <CardSubtitle>Mark discrete steps instead of a continuous percentage.</CardSubtitle>
           <div class="space-y">
             <ProgressSteps count={3} />
@@ -198,7 +203,7 @@ import DocsLink from '@ui/DocsLink.astro'
     <div class="col">
       <Card>
         <CardBody>
-          <CardTitle> Progress Background </CardTitle>
+          <CardTitle>Progress background</CardTitle>
           <CardSubtitle>Fill a row's background as the progress indicator itself.</CardSubtitle>
           <div class="space-y">
             <ProgressBg value={85} text="Poland" showValue />
@@ -212,7 +217,7 @@ import DocsLink from '@ui/DocsLink.astro'
     <div class="col">
       <Card>
         <CardBody>
-          <CardTitle> Progress Background Colors </CardTitle>
+          <CardTitle>Progress background colors</CardTitle>
           <CardSubtitle>Pair a light background fill with a matching accent color.</CardSubtitle>
           <div class="space-y">
             <ProgressBg value={75} text="Success" color="success" showValue />
@@ -226,7 +231,7 @@ import DocsLink from '@ui/DocsLink.astro'
     <div class="col">
       <Card>
         <CardBody>
-          <CardTitle> Progress Description </CardTitle>
+          <CardTitle>Progress description</CardTitle>
           <CardSubtitle>Pair a label and percentage with the bar for more context.</CardSubtitle>
           <div class="space-y">
             <ProgressDescription label="Project completion" value={85} color="green" />
@@ -240,7 +245,7 @@ import DocsLink from '@ui/DocsLink.astro'
     <div class="col">
       <Card>
         <CardBody>
-          <CardTitle> Progress Description Sizes </CardTitle>
+          <CardTitle>Progress description sizes</CardTitle>
           <CardSubtitle>Scale the labeled progress bar from <code>progress-sm</code> to <code>progress-xl</code>.</CardSubtitle>
           <div class="space-y">
             <ProgressDescription label="Small progress" value={60} size="sm" color="blue" />

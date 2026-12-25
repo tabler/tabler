@@ -1,139 +1,209 @@
 @use '../config' as *;
 
-.dropdown-menu {
-  --dropdown-item-gap: #{$dropdown-item-gap};
-  --dropdown-item-icon-size: #{$icon-size};
-  --dropdown-item-icon-color: var(--tertiary);
-  --dropdown-header-padding-bottom: #{$dropdown-header-padding-bottom};
-  --dropdown-menu-columns-gap: #{$dropdown-menu-columns-gap};
-  --dropdown-arrow-offset: #{$dropdown-arrow-offset};
-  --dropdown-arrow-inset: #{$dropdown-arrow-inset};
-  --dropdown-dropend-offset: #{$dropdown-dropend-offset};
-  --dropdown-menu-card-min-width: #{$dropdown-menu-card-min-width};
-  user-select: none;
-  background-clip: border-box;
-
-  &.card {
-    display: none;
-    min-width: var(--dropdown-max-width);
-    padding: 0;
-
-    &.show {
-      display: flex;
+@layer components {
+  @keyframes dropdown-enter {
+    from {
+      opacity: 0;
+      scale: var(--dropdown-enter-scale);
     }
   }
 
-  @include media-print() {
-    display: none;
+  @keyframes dropdown-fade {
+    from {
+      opacity: 0;
+    }
   }
-}
 
-.dropdown-item {
-  display: flex;
-  gap: var(--dropdown-item-gap, #{$dropdown-item-gap});
-  align-items: center;
-  min-width: var(--dropdown-min-width, #{$dropdown-min-width});
-  margin: 0;
-  line-height: $line-height-base;
-}
+  .dropdown-menu {
+    user-select: none;
+    background-clip: border-box;
 
-.dropdown-item-icon {
-  width: var(--dropdown-item-icon-size) !important;
-  height: var(--dropdown-item-icon-size) !important;
-  // Sizes an icon font glyph, such as a Tabler Icons webfont `.ti`, to the box,
-  // so its line fills the box and it lines up with the label.
-  font-size: var(--dropdown-item-icon-size);
-  line-height: 1;
-  color: var(--dropdown-item-icon-color);
-  text-align: center;
-}
+    &.show[data-popper-placement]:not(.combobox-menu) {
+      animation: dropdown-fade var(--dropdown-enter-duration) var(--dropdown-enter-timing);
 
-.dropdown-item-indicator {
-  display: inline-flex;
-  align-items: center;
-  height: var(--dropdown-item-icon-size);
-  line-height: 1;
-  vertical-align: bottom;
-}
+      @media (prefers-reduced-motion: no-preference) {
+        animation-name: dropdown-enter;
+      }
+    }
 
-.dropdown-header {
-  @include subheader();
-  padding-bottom: var(--dropdown-header-padding-bottom);
-  pointer-events: none;
-}
+    @each $side, $origin in (top: bottom, bottom: top) {
+      &[data-popper-placement='#{$side}'] {
+        transform-origin: $origin;
+      }
 
-.dropdown-menu-scrollable {
-  height: auto;
-  max-height: var(--dropdown-scrollable-height);
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-}
+      &[data-popper-placement='#{$side}-start'] {
+        /* rtl:ignore */
+        transform-origin: $origin left;
+      }
 
-.dropdown-menu-column {
-  min-width: var(--dropdown-min-width);
+      &[data-popper-placement='#{$side}-end'] {
+        /* rtl:ignore */
+        transform-origin: $origin right;
+      }
+    }
+
+    @each $side, $origin in (left: right, right: left) {
+      &[data-popper-placement='#{$side}'] {
+        /* rtl:ignore */
+        transform-origin: $origin;
+      }
+
+      &[data-popper-placement='#{$side}-start'] {
+        /* rtl:ignore */
+        transform-origin: $origin top;
+      }
+
+      &[data-popper-placement='#{$side}-end'] {
+        /* rtl:ignore */
+        transform-origin: $origin bottom;
+      }
+    }
+
+    &.card {
+      display: none;
+      min-width: var(--dropdown-max-width);
+      padding: 0;
+
+      &.show {
+        display: flex;
+      }
+    }
+
+    @include media-print() {
+      display: none;
+    }
+  }
 
   .dropdown-item {
-    min-width: 0;
-  }
-}
-
-.dropdown-menu-columns {
-  display: flex;
-  gap: var(--dropdown-menu-columns-gap);
-}
-
-.dropdown-menu-arrow {
-  &::before {
-    position: absolute;
-    inset-inline-start: var(--dropdown-arrow-inset);
-    top: calc(-1 * var(--dropdown-arrow-offset));
-    z-index: -1;
-    display: block;
-    width: 14px;
-    height: 14px;
-    clip-path: inset(0 5px 5px 0);
-    content: '';
-    background: inherit;
-    // The menu draws its edge with the 1px ring in --dropdown-box-shadow and has
-    // no border, so `inherit` would give the arrow the text color.
-    border: var(--border-width) var(--border-style) var(--dropdown-border-color);
-    // clip-path + border + rotate renders garbled edges on Firefox; only the
-    // top/left border survives the clip anyway, so drop the rest.
-    border-width: var(--border-width) 0 0 var(--border-width);
-
-    /* rtl:ignore */
-    transform: rotate(45deg);
-    transform-origin: center;
-  }
-
-  &.dropdown-menu-end {
-    &::before {
-      inset-inline-start: auto;
-      inset-inline-end: var(--dropdown-arrow-inset);
-    }
-  }
-}
-
-.dropend {
-  > .dropdown-menu {
-    margin-inline-start: calc(-1 * var(--dropdown-dropend-offset));
-    margin-top: calc(-1 * var(--dropdown-padding-y) - 1px);
-  }
-
-  .dropdown-toggle {
-    &::after {
-      margin-inline-start: auto;
-    }
-  }
-}
-
-.dropdown-menu-card {
-  min-width: var(--dropdown-menu-card-min-width);
-  padding: 0;
-
-  > .card {
+    display: flex;
+    gap: var(--dropdown-item-gap, #{$dropdown-item-gap});
+    align-items: center;
+    // Less the menu padding, so the items do not widen a menu at its minimum width.
+    min-width: calc(var(--dropdown-min-width, #{$dropdown-min-width}) - 2 * var(--dropdown-padding-x, 0rem));
     margin: 0;
-    border: 0;
-    box-shadow: none;
+    line-height: $line-height-base;
+
+    &:focus-visible {
+      @include focus-ring();
+      // Inside the item: a menu that scrolls would cut the ring off
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+  }
+
+  // An item with a submenu sits in a `.dropend` or `.dropstart` wrapper, which takes the same gap.
+  .dropdown-menu :is(.dropdown-item, .dropend, .dropstart) + :is(.dropdown-item, .dropend, .dropstart),
+  .dropdown-menu li + li > .dropdown-item {
+    margin-top: var(--dropdown-item-spacing);
+  }
+
+  // A leading icon, control, avatar or flag gets the same gap on the side as above and below,
+  // so the start padding reads the vertical padding on purpose.
+  .dropdown-item:has(> :is(.dropdown-item-icon, .form-check-input, .avatar, .flag):first-child) {
+    padding-inline-start: var(--dropdown-item-padding-y, #{$dropdown-item-padding-y});
+  }
+
+  .dropdown-item-icon {
+    --icon-size: var(--dropdown-item-icon-size);
+    width: var(--dropdown-item-icon-size);
+    height: var(--dropdown-item-icon-size);
+    // Sizes an icon font glyph, such as a Tabler Icons webfont `.ti`, to the box,
+    // so its line fills the box and it lines up with the label.
+    font-size: var(--dropdown-item-icon-size);
+    line-height: 1;
+    color: var(--dropdown-item-icon-color);
+    text-align: center;
+  }
+
+  .dropdown-item-indicator {
+    display: inline-flex;
+    align-items: center;
+    height: var(--dropdown-item-icon-size);
+    line-height: 1;
+    vertical-align: bottom;
+  }
+
+  .dropdown-header {
+    @include subheader();
+    padding-bottom: var(--dropdown-header-padding-bottom);
+    pointer-events: none;
+  }
+
+  .dropdown-menu-scrollable {
+    height: auto;
+    max-height: var(--dropdown-scrollable-height);
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .dropdown-menu-column {
+    min-width: var(--dropdown-min-width);
+
+    .dropdown-item {
+      min-width: 0;
+    }
+  }
+
+  .dropdown-menu-columns {
+    display: flex;
+    gap: var(--dropdown-menu-columns-gap);
+  }
+
+  .dropdown-menu-arrow {
+    &::before {
+      position: absolute;
+      inset-inline-start: var(--dropdown-arrow-inset);
+      top: calc(-1 * var(--dropdown-arrow-offset));
+      z-index: -1;
+      display: block;
+      width: var(--dropdown-arrow-size);
+      height: var(--dropdown-arrow-size);
+      clip-path: inset(0 calc(var(--dropdown-arrow-size) / 3) calc(var(--dropdown-arrow-size) / 3) 0);
+      content: '';
+      background: inherit;
+      // The menu draws its edge with the 1px ring in --dropdown-box-shadow and has
+      // no border, so `inherit` would give the arrow the text color.
+      border: var(--border-width) var(--border-style) var(--dropdown-border-color);
+      // clip-path + border + rotate renders garbled edges on Firefox; only the
+      // top/left border survives the clip anyway, so drop the rest.
+
+      /* rtl:ignore */
+      border-width: var(--border-width) 0 0 var(--border-width);
+
+      /* rtl:ignore */
+      transform: rotate(45deg);
+      transform-origin: center;
+    }
+
+    &.dropdown-menu-end {
+      &::before {
+        inset-inline-start: auto;
+        inset-inline-end: var(--dropdown-arrow-inset);
+      }
+    }
+  }
+
+  .dropend {
+    > .dropdown-menu {
+      margin-inline-start: calc(-1 * var(--dropdown-dropend-offset));
+      margin-top: calc(-1 * var(--dropdown-padding-y) - 1px);
+    }
+
+    // Only a menu item pushes its caret to the end. A button keeps the caret next to its label.
+    .dropdown-item.dropdown-toggle {
+      &::after {
+        margin-inline-start: auto;
+      }
+    }
+  }
+
+  .dropdown-menu-card {
+    min-width: var(--dropdown-menu-card-min-width);
+    padding: 0;
+
+    > .card {
+      margin: 0;
+      border: 0;
+      box-shadow: none;
+    }
   }
 }

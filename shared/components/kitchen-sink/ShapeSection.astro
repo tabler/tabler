@@ -1,0 +1,71 @@
+---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import NavSegmented from '@ui/NavSegmented.astro'
+import Input from '@ui/form/Input.astro'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+const radii = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'pill']
+const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'input', 'dropdown']
+---
+
+<Section id="shape" title="Shape" description="Radii and shadows next to each other, then the way they nest in the product.">
+  <Cell title="Radii" class="col-12">
+    <div class="row row-cols-2 row-cols-sm-4 row-cols-lg-auto g-3">
+      {radii.map((radius) => <div class="col">
+        <div class="bg-surface-secondary border p-6" style={`border-radius: var(--tblr-border-radius-${radius})`} data-ks-radius></div>
+        <div class="small mt-1">{radius}</div>
+        <div class="small text-secondary" data-ks-radius-readout></div>
+      </div>)}
+    </div>
+  </Cell>
+
+  <Cell title="Input in a card" class="col-md-4">
+    <div data-ks-nested=".card, .card-body, .form-control">
+      <Card>
+        <CardBody>
+          <FormGroup label="Company name" class="mb-0"><Input value="Tabler" /></FormGroup>
+        </CardBody>
+      </Card>
+      <div class="small text-secondary mt-2" data-ks-nested-readout></div>
+    </div>
+  </Cell>
+  <Cell title="Item in a dropdown" class="col-md-4">
+    <div data-ks-nested=".dropdown-menu, .dropdown-menu, .dropdown-item">
+      <DropdownMenu class="dropdown-menu-demo">
+        <DropdownItem icon="edit" text="Edit" active />
+        <DropdownItem icon="copy" text="Duplicate" />
+        <DropdownItem icon="archive" text="Archive" />
+      </DropdownMenu>
+      <div class="small text-secondary mt-2" data-ks-nested-readout></div>
+    </div>
+  </Cell>
+  <Cell title="Item in a segmented control" class="col-md-4">
+    <div data-ks-nested=".nav-segmented, .nav-segmented, .nav-link">
+      <NavSegmented items={['Daily', 'Weekly', 'Monthly']} />
+      <div class="small text-secondary mt-2" data-ks-nested-readout></div>
+    </div>
+  </Cell>
+
+  <Cell title="Shadows on the page" class="col-12 bg-body">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4 p-2">
+      {shadows.map((shadow) => <div class="col">
+        <div class="bg-surface rounded-3 p-4 text-center" style={`box-shadow: var(--tblr-shadow-${shadow})`}>{shadow}</div>
+      </div>)}
+    </div>
+  </Cell>
+
+  <Cell title="Corners side by side" class="col-12">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div><Input placeholder="Invite by email" aria-label="Invite by email" /></div>
+      <Button text="Send invite" />
+      <Button text="Copy link" icon="link" iconOnly />
+      <NavSegmented items={['List', 'Board']} />
+    </div>
+  </Cell>
+</Section>

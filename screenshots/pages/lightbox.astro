@@ -1,0 +1,61 @@
+---
+// The Lightbox plugin with its viewer open on the second photo of a gallery. The real
+// viewer is a modal <dialog> in the top layer that covers the whole window, so it cannot
+// sit inside the frame. This scene writes the markup that core/js/src/lightbox.ts builds
+// by hand, as a dialog that is open but not modal, and lays it over the card with the
+// thumbnails. A dialog that is not modal has no ::backdrop, so the inline style paints
+// the same backdrop on the dialog itself.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import BackgroundImage from '@ui/BackgroundImage.astro'
+import Icon from '@ui/Icon.astro'
+import { staticPath } from '@shared/lib/assets'
+
+const photos = [
+  { file: 'colorful-exotic-flowers-and-greenery.jpg', title: 'Colorful exotic flowers and greenery' },
+  { file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', title: 'Blue sofa with pillows in a designer living room' },
+  { file: 'city-lights-reflected-in-the-water-at-night.jpg', title: 'City lights reflected in the water at night' },
+  { file: 'making-magic-with-fairy-lights.jpg', title: 'Making magic with fairy lights' },
+  { file: 'man-looking-out-to-sea.jpg', title: 'Man looking out to sea' },
+  { file: 'book-on-the-grass.jpg', title: 'Book on the grass' },
+  { file: 'coffee-on-a-table-with-other-items.jpg', title: 'Coffee on a table with other items' },
+  { file: 'tropical-palm-leaves-floral-pattern-background.jpg', title: 'Tropical palm leaves' },
+].map((photo) => ({ ...photo, src: staticPath(`photos/${photo.file}`) }))
+
+const current = 1
+const shown = photos[current]
+---
+
+<ScreenshotLayout title="Lightbox" columns={2}>
+  <div class="position-relative">
+    <Card>
+      <CardBody>
+        <CardTitle>Photos</CardTitle>
+        <div class="row row-cols-4 g-2">
+          {photos.map((photo) => <div class="col">
+            <BackgroundImage src={photo.src} ratio="1x1" class="rounded border" label={photo.title} />
+          </div>)}
+        </div>
+      </CardBody>
+    </Card>
+
+    {shown && <dialog class="lightbox" data-bs-theme="dark" open aria-label="Lightbox" style="background: var(--tblr-lightbox-backdrop-bg); backdrop-filter: blur(var(--tblr-lightbox-backdrop-blur)); border-radius: var(--tblr-border-radius-lg)">
+      <div class="lightbox-toolbar">
+        <div class="lightbox-counter" aria-live="polite">{current + 1} / {photos.length}</div>
+        <button type="button" class="btn-close lightbox-close" aria-label="Close" />
+      </div>
+      <button type="button" class="lightbox-nav lightbox-previous" aria-label="Previous">
+        <Icon name="chevron-left" />
+      </button>
+      <figure class="lightbox-stage">
+        <img class="lightbox-media" src={shown.src} alt={shown.title} />
+        <figcaption class="lightbox-caption">{shown.title}</figcaption>
+      </figure>
+      <button type="button" class="lightbox-nav lightbox-next" aria-label="Next">
+        <Icon name="chevron-right" />
+      </button>
+    </dialog>}
+  </div>
+</ScreenshotLayout>

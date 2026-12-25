@@ -54,6 +54,14 @@
     &,
     &:not(.single) {
       background-image: var(--form-select-bg-img), var(--form-select-bg-icon, none);
+
+      // The preset also places the icons. The rule of `.form-select` is in a
+      // layer, so it no longer wins over the preset; the position is repeated here.
+
+      /* rtl:ignore */
+      background-position:
+        var(--control-select-bg-position),
+        dir-end(var(--control-select-indicator-padding)) center;
     }
   }
 
@@ -236,7 +244,8 @@
     // deprecated(2.0): `--bg-surface-secondary` is the token this read before `--fill-*`
     background: var(--fill-secondary, var(--bg-surface-secondary));
     border: 1px solid var(--border-color);
-    border-radius: calc(var(--control-border-radius, var(--border-radius)) - 1px);
+    // A tag sits about 7px inside the control, too far for a radius derived from it.
+    border-radius: var(--border-radius-xs);
   }
 }
 

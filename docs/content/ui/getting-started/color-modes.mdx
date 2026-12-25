@@ -1,13 +1,13 @@
 ---
 title: Color modes
 icon: moon
-summary: The theme script switches between light, dark and auto color modes, plus the base gray, font, primary color, corner radius and the page layout, without a page reload.
-description: Set up Tabler's light, dark, and auto color modes, and learn the theme attributes for base color, font, primary color, corner radius and layout.
+summary: The theme script switches between light, dark and auto color modes, plus the base gray, font, primary color, corner radius, shadows, border width, density and the page layout, without a page reload.
+description: Set up Tabler's light, dark, and auto color modes, and learn the theme attributes for base color, font, primary color, corner radius, shadows, border width, density and layout.
 related: [/ui/getting-started/customize, /ui/plugins/theme-base-colors]
 ---
 
 import Code from '@components/Code.astro';
-import { cdnThemeJsTag } from '@lib/cdn-snippets.ts';
+import { cdnThemeJsTag } from '@shared/lib/cdn-snippets.ts';
 
 ## Overview
 
@@ -20,6 +20,9 @@ Tabler includes a small script, [`tabler-theme.js`](https://github.com/tabler/ta
 | Font family | `data-bs-theme-font` | `sans-serif` | `sans-serif`, `serif`, `monospace`, `comic` |
 | Primary color | `data-bs-theme-primary` | `blue` | `blue`, `azure`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `cyan`, `inverted` |
 | Corner radius | `data-bs-theme-radius` | `1` | `0`, `0.5`, `1`, `1.5`, `2` |
+| Shadows | `data-bs-theme-shadow` | `default` | `none`, `default`, `hard` |
+| Border width | `data-bs-theme-border-width` | `1` | `1`, `2` |
+| Density | `data-bs-theme-density` | `default` | `compact`, `default`, `comfortable` |
 | Navigation position | `data-bs-navbar-position` | `horizontal` | `horizontal`, `vertical`, `combined` |
 | Container width | `data-bs-layout` | `default` | `default`, `fluid`, `boxed` |
 | Navbar behavior | `data-bs-navbar` | `default` | `default`, `sticky` |
@@ -31,6 +34,12 @@ Tabler includes a small script, [`tabler-theme.js`](https://github.com/tabler/ta
 The `data-bs-theme-base` colors are the gray palettes that back every other color mode. See [Theme base colors](/ui/plugins/theme-base-colors) for every shade of every palette. This page only covers the script that switches between them.
 
 The four `data-bs-theme-font` values are also available as utilities (`.font-sans-serif`, `.font-serif`, `.font-monospace` and `.font-comic`). Use them to set a font family on a single element, whatever the page-wide setting is.
+
+`data-bs-theme-shadow="none"` turns every shadow off, so borders alone separate cards, dropdowns and modals. `hard` replaces the soft shadows with a solid one, offset down and to the side. Both change the variables described in [Shadows](/ui/utilities/shadows), so set the attribute on `<html>`, not on a single element.
+
+`data-bs-theme-border-width="2"` sets `--tblr-border-width` to `2px`, so the borders of cards, inputs, buttons, dropdowns and tables get thicker together.
+
+`data-bs-theme-density` scales the whole interface through the root font size: `compact` sets it to `90%` and `comfortable` to `110%`. Tabler sizes text, controls and spacing in `rem`, so they all change together and keep their proportions. It works only on `<html>`. Sizes written in `px`, such as a chart height, stay as they are.
 
 Each setting only appears on `<html>` when it differs from its default. For example, `data-bs-theme-primary="blue"` is never written because `blue` is already the default. The browser falls back to Tabler's built-in styles instead.
 
@@ -94,16 +103,54 @@ https://example.com/?theme=dark&theme-primary=azure&navbar-position=vertical&lay
 
 ## Building your own theme switcher
 
+### Switching the color mode from JavaScript
+
+`tabler.js` exports two functions for the color mode:
+
+```js
+import { setTheme, getTheme } from '@tabler/core'
+
+setTheme('dark') // 'light', 'dark' or 'auto'
+getTheme() // the chosen mode, for example 'auto'
+```
+
+`setTheme()` changes `data-bs-theme` on `<html>` at once and saves the choice to `localStorage`. The page does not reload, so the scroll position stays. `getTheme()` returns the choice, not the mode on screen: for `auto`, read `data-bs-theme` on `<html>` to know which mode is applied.
+
+Each change fires a `tabler:theme-change` event on `document`. Use it to redraw anything that reads colors in JavaScript, such as a chart:
+
+```js
+document.addEventListener('tabler:theme-change', (event) => {
+  console.log(event.detail.theme) // the choice: 'light', 'dark' or 'auto'
+  console.log(event.detail.resolved) // the mode on screen: 'light' or 'dark'
+})
+```
+
+The event also fires when the system color scheme changes while the choice is `auto`.
+
+### Switching the color mode from markup
+
+Add `data-bs-theme-value` to a link or a button and a click calls `setTheme()` with that value, with no JavaScript of your own:
+
+```html
+<a href="?theme=light" data-bs-theme-value="light">Light</a>
+<a href="?theme=dark" data-bs-theme-value="dark">Dark</a>
+<a href="?theme=auto" data-bs-theme-value="auto">System</a>
+```
+
+The element of the chosen mode gets the `.active` class, with `aria-current="true"` on a link or `aria-pressed="true"` on a button. Keep the `?theme=` link as the `href`: it is the fallback when `tabler.js` has not loaded, and it is what a click with <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> opens in a new tab.
+
+### Examples to copy
+
 Tabler's own demo pages ship two working examples you can copy:
 
 - [`shared/components/navbar/NavbarSideTheme.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/navbar/NavbarSideTheme.astro) is a simple light/dark toggle in the navbar. It's just two links:
 
   ```html
-  <a href="?theme=dark">Enable dark mode</a>
-  <a href="?theme=light">Enable light mode</a>
+  <a href="?theme=dark" data-bs-theme-value="dark" class="hide-theme-dark">Enable dark mode</a>
+  <a href="?theme=light" data-bs-theme-value="light" class="hide-theme-light">Enable light mode</a>
   ```
 
-  Since the theme script reads `theme` straight from the query string, a plain link is enough to switch modes. You don't need any JavaScript of your own. `.hide-theme-dark` and `.hide-theme-light` show only the relevant link for the current mode.
+  `.hide-theme-dark` and `.hide-theme-light` show only the relevant link for the current mode.
 
 - [`shared/components/demo/ThemeSettings.astro`](https://github.com/tabler/tabler/blob/dev/shared/components/demo/ThemeSettings.astro) is a full settings panel, opened from a floating button, with radios and color swatches for every key. It only builds the form markup. The behavior lives in a page-level script in [`shared/layouts/BaseLayout.astro`](https://github.com/tabler/tabler/blob/dev/shared/layouts/BaseLayout.astro), which does this on every `change` event:
 
@@ -136,6 +183,8 @@ window.localStorage.removeItem('tabler-theme')
 `.color-scheme-light`, `.color-scheme-dark`, and `.color-scheme-auto` set the CSS `color-scheme` of a single element. `auto` means `light dark`, so the element follows the operating system setting.
 
 Use them for an element that needs a different scheme than the page, for example an `<iframe>` with a third-party page that has no dark mode, or a native control such as a date input.
+
+An `<iframe>` uses `light dark` by default, so the embedded page follows the operating system setting, not `data-bs-theme`. If that page has no background of its own, its dark text can be hard to read on a dark page. Add `.bg-white` to the `<iframe>` in that case.
 
 ```html
 <iframe class="color-scheme-light" src="https://example.com"></iframe>

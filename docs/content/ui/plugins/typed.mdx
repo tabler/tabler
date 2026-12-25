@@ -1,0 +1,228 @@
+---
+title: Typed
+summary: Typed writes a text one character at a time, deletes it and writes the next one, like a typewriter.
+description: Animate a headline with the Tabler typed plugin, a typewriter effect built into tabler.js that types and deletes a list of texts, with a blinking caret and no extra library.
+added-in: '1.9.0'
+related: [/ui/plugins/countup, /ui/components/text-shimmer]
+source: core/scss/ui/_typed.scss
+css-vars: typed
+classnames:
+  component:
+    - class: typed
+      desc: The span that holds the animated text. The plugin writes it; it keeps the height of the line while the text is empty
+  part:
+    - class: typed-caret
+      desc: Blinking caret after the text, in the size and color of the text. The plugin sets it on .typed unless cursor is false
+---
+
+import Example from '@components/Example.astro'
+import CodeDocs from '@components/CodeDocs.astro'
+
+## Overview
+
+Typed writes a text one character at a time, the way a person types it. With a list of texts it deletes each one and writes the next. Use it for the changing part of a headline on a landing page, where one sentence has several endings.
+
+Add `data-bs-toggle="typed"` to an element. Tabler types the text of the element once and shows a blinking caret after it.
+
+<Example background="primary" centered>
+  <p class="mb-0">
+    <span data-bs-toggle="typed">Dashboards that people like to use.</span>
+  </p>
+</Example>
+
+## Installation
+
+Typed is part of `tabler.js` and has no dependency, so there's nothing extra to install or load.
+
+## Usage
+
+Put the attribute on an inline element such as a `<span>`, around the part of the sentence that should be typed. `data-tblr-toggle="typed"` works the same way.
+
+```html
+<span data-bs-toggle="typed">Dashboards that people like to use.</span>
+```
+
+- The text is typed as plain text. Markup inside the element is not typed, only its text.
+- Keep the text in the HTML. It shows until the plugin runs, it is what search engines index, and screen readers read it instead of the animation.
+- An element with no text and no `data-bs-strings` is left as it is.
+
+### Several texts
+
+Put a JSON array in `data-bs-strings`. Each text is typed, stays for a moment and is deleted. The last text stays.
+
+Write the attribute in single quotes, because JSON needs the double quotes.
+
+<Example background="primary" centered html={`<p class="mb-0">Made for <span data-bs-toggle="typed" data-bs-strings='["designers", "developers", "product teams"]'>designers</span></p>`} />
+
+When the element already shows the first text of the list, as above, that text is not typed again. It is shown whole and deleted first, so the page does not flash an empty line on load. When the element holds another text, typing starts from an empty line.
+
+### Loop
+
+Set `data-bs-loop="true"` to go back to the first text after the last one. The animation then runs until you call `stop()`.
+
+<Example background="primary" centered html={`<p class="mb-0">Made for <span data-bs-toggle="typed" data-bs-strings='["designers", "developers", "product teams"]' data-bs-loop="true">designers</span></p>`} />
+
+### Smart backspace
+
+When two texts start the same way, only the part that differs is deleted. "Deploy to staging" becomes "Deploy to production" without typing "Deploy to" again. Set `data-bs-smart-backspace="false"` to delete the whole text every time.
+
+<Example
+  background="primary"
+  centered
+  vertical
+  html={`<p class="mb-0"><span data-bs-toggle="typed" data-bs-strings='["Deploy to staging", "Deploy to production", "Deploy to every region"]' data-bs-loop="true">Deploy to staging</span></p>
+<p class="mb-0"><span data-bs-toggle="typed" data-bs-strings='["Deploy to staging", "Deploy to production", "Deploy to every region"]' data-bs-loop="true" data-bs-smart-backspace="false">Deploy to staging</span></p>`}
+/>
+
+### Speed and delays
+
+Four options set the timing, all in milliseconds:
+
+- `data-bs-type-speed` is the time per typed character, `100` by default.
+- `data-bs-back-speed` is the time per deleted character, `50` by default.
+- `data-bs-start-delay` is the wait before the first character.
+- `data-bs-back-delay` is how long a finished text stays before it is deleted, `1000` by default.
+
+<Example
+  background="primary"
+  centered
+  vertical
+  html={`<p class="mb-0"><span data-bs-toggle="typed" data-bs-strings='["designers", "developers", "product teams"]' data-bs-loop="true" data-bs-type-speed="40" data-bs-back-speed="20" data-bs-back-delay="500">designers</span></p>
+<p class="mb-0"><span data-bs-toggle="typed" data-bs-strings='["designers", "developers", "product teams"]' data-bs-loop="true" data-bs-type-speed="250" data-bs-back-speed="120" data-bs-back-delay="2000">designers</span></p>`}
+/>
+
+### Caret
+
+The caret is a thin bar after the text. It takes the color and the size of the text, so it needs no setup in a heading or with a color utility.
+
+<Example background="primary" centered html={`<p class="h1 mb-0">Tabler is made for <span class="text-primary" data-bs-toggle="typed" data-bs-strings='["designers", "developers", "product teams"]' data-bs-loop="true">designers</span></p>`} />
+
+Set `data-bs-cursor="false"` to hide the caret.
+
+<Example background="primary" centered html={`<p class="mb-0">Made for <span data-bs-toggle="typed" data-bs-strings='["designers", "developers", "product teams"]' data-bs-loop="true" data-bs-cursor="false">designers</span></p>`} />
+
+The width, the height, the gap to the text and the blink time of the caret are CSS variables on `.typed-caret`, listed at the end of this page. The plugin puts that class on a `<span>` it adds inside your element, so set the variables in a rule for `.typed-caret`, not in a `style` attribute on your element:
+
+```css
+.hero-title .typed-caret {
+  --tblr-typed-caret-width: 3px;
+  --tblr-typed-caret-duration: 0.6s;
+}
+```
+
+## Options
+
+Set options as `data-bs-*` attributes, or in the config object when you create the plugin from JavaScript. The object wins.
+
+| Option           | Default | Description                                                                                        |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `strings`        | `[]`    | The texts typed in turn. JSON in the attribute. Without it, the text of the element is typed once. |
+| `typeSpeed`      | `100`   | Milliseconds per typed character.                                                                  |
+| `backSpeed`      | `50`    | Milliseconds per deleted character.                                                                |
+| `startDelay`     | `0`     | Milliseconds before the first character.                                                           |
+| `backDelay`      | `1000`  | Milliseconds a finished text stays before it is deleted.                                           |
+| `loop`           | `false` | Start again from the first text after the last one.                                                |
+| `smartBackspace` | `true`  | Delete only the part that differs from the next text.                                              |
+| `cursor`         | `true`  | Show a blinking caret after the text.                                                              |
+
+## JavaScript
+
+Tabler ships a `Typed` component that works like the Bootstrap components. It is created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="typed"`. This is the code that runs:
+
+<CodeDocs name="typed-init" file="core/js/src/typed.ts" />
+
+Create the component yourself for an element without the data attribute. Typing starts right away.
+
+```js
+import { Typed } from '@tabler/core'
+
+const typed = new Typed(document.getElementById('headline'), {
+  strings: ['designers', 'developers', 'product teams'],
+  loop: true,
+})
+```
+
+### Methods
+
+| Method                                 | Description                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `start()`                              | Goes on after `stop()`. After the last text was typed, it starts again from the first one.         |
+| `stop()`                               | Pauses the typing. The text typed so far and the caret stay.                                       |
+| `dispose()`                            | Stops the typing, puts back the original content of the element and removes the component from it. |
+| `getInstance(element)`                 | Static. Returns the component for the element, or `null`.                                          |
+| `getOrCreateInstance(element, config)` | Static. Returns the component for the element and creates it when needed.                          |
+
+```js
+import { Typed } from '@tabler/core'
+
+const typed = Typed.getOrCreateInstance(document.getElementById('headline'))
+
+document.getElementById('pause').addEventListener('click', () => typed.stop())
+document.getElementById('play').addEventListener('click', () => typed.start())
+```
+
+### Events
+
+Both events fire on the element the plugin was created on.
+
+| Event               | Description                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `typed.bs.typed`    | A text was typed to its end. `event.index` is its position in the list, from `0`, and `event.text` is the text. |
+| `complete.bs.typed` | The last text was typed and the animation ended. It never fires with `loop`.                                    |
+
+```js
+const headline = document.getElementById('headline')
+
+headline.addEventListener('typed.bs.typed', (event) => {
+  console.log(event.index, event.text)
+})
+
+headline.addEventListener('complete.bs.typed', () => {
+  document.getElementById('signup').classList.remove('invisible')
+})
+```
+
+### Markup added after page load
+
+Tabler creates the component on page load only. For markup added later, such as an HTMX swap or a fetched fragment, call `init()` from `@tabler/core` on the new markup, and `dispose()` before you remove it. See [markup added after page load](/ui/getting-started/installation#markup-added-after-page-load).
+
+## Accessibility
+
+A text that changes letter by letter is hard to follow with a screen reader, so the plugin keeps the animation away from it:
+
+- The original content of the element moves into a `.visually-hidden` span, which screen readers read. The animated text goes into a second span with `aria-hidden="true"`.
+- Write a text that makes sense on its own into the element. A screen reader reads only that text, never the other entries of `data-bs-strings`. An empty element gets the first entry of `data-bs-strings` as that text.
+- Do not put the element inside an `aria-live` region. Every typed character would be announced.
+
+Users who ask their system for less motion (`prefers-reduced-motion: reduce`) get the first text, whole and still, with no caret. In that mode `start()` does nothing and no event fires, so do not hide content until `complete.bs.typed`.
+
+Looped text moves without an end. Give the user a way to pause it, for example a button that calls `stop()`, or leave `loop` off so the animation ends by itself. Keep the typed part short too: while it is being typed and deleted, the sentence around it is incomplete.
+
+## Migration notes
+
+Earlier versions of Tabler used the [typed.js](https://github.com/mattboldt/typed.js) library for this effect. The library still ships in `dist/libs`, and its `.typed-cursor` styles stay in `tabler-vendors.css` until Tabler 2.0, so an existing page keeps working. To move to the built-in plugin, replace the script with
+data attributes:
+
+```html
+<!-- Before -->
+<span id="typed"></span>
+<script>
+  new Typed('#typed', {
+    strings: ['more effective', 'more efficient', 'more productive'],
+    typeSpeed: 100,
+    backSpeed: 50,
+    backDelay: 1000,
+    loop: true,
+  })
+</script>
+
+<!-- After -->
+<span data-bs-toggle="typed" data-bs-strings='["more effective", "more efficient", "more productive"]' data-bs-loop="true">more effective</span>
+```
+
+What changes:
+
+- `strings`, `typeSpeed`, `backSpeed`, `startDelay`, `backDelay`, `loop` and `smartBackspace` keep their names. The default speeds differ, so set the ones you relied on.
+- `showCursor` is now `cursor`. The caret is drawn with CSS on `.typed-caret`, not with a `|` character in a `.typed-cursor` element.
+- The texts are plain text. HTML tags in `strings` are typed as characters, not rendered.
+- The built-in component is the `Typed` export of `@tabler/core`. The global `Typed` still belongs to typed.js when that library is on the page.

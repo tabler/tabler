@@ -8,9 +8,17 @@
 $darken-dark: adjust-lightness-css(var(--dark), -2%) !default;
 $border-color-dark: adjust-lightness-css(var(--dark), 8%) !default;
 $border-color-translucent-dark: rgba(255, 255, 255, 0.08) !default;
-$border-dark-color-dark: adjust-lightness-css(var(--dark), 4%) !default;
-$border-light-color-dark: adjust-lightness-css(var(--dark), 6%) !default;
-$border-active-color-dark: adjust-lightness-css(var(--dark), 12%) !default;
+// The default dark-mode border is `--gray-700`; the variants mirror the light
+// scale around it (light < default < dark < active), as gray-200/300/400 do in
+// light mode.
+$border-light-color-dark: color-mix(in oklab, var(--gray-700), var(--gray-800)) !default;
+$border-dark-color-dark: var(--gray-600) !default;
+$border-active-color-dark: var(--gray-500) !default;
+// White at the same ratios to `$border-color-translucent-dark` as the light-mode
+// opacities have to `$border-opacity`.
+$border-light-color-translucent-dark: rgba(255, 255, 255, 0.03) !default;
+$border-dark-color-translucent-dark: rgba(255, 255, 255, 0.14) !default;
+$border-active-color-translucent-dark: rgba(255, 255, 255, 0.3) !default;
 
 //new bootsrap variables
 $body-color-dark: $gray-200 !default;

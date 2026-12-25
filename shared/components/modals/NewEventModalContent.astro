@@ -2,33 +2,34 @@
 import Button from '@ui/Button.astro'
 import Datepicker from '@ui/Datepicker.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
+import Input from '@ui/form/Input.astro'
+import Textarea from '@ui/form/Textarea.astro'
 ---
 
-<div class="modal-header">
-  <h2 class="modal-title" id="modal-new-event-title">New event</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<ModalHeader title="New event" titleId="modal-new-event-title" />
 
-<div class="modal-body">
+<ModalBody>
   <form>
-    <FormGroup label="Title" for="event-title" class="mb-4">
-      <input class="form-control" id="event-title" type="text" placeholder="Event title" />
+    <FormGroup label="Title" for="event-title">
+      <Input id="event-title" placeholder="Event title" />
     </FormGroup>
-    <FormGroup label="Description" for="event-description" class="mb-4">
-      <textarea class="form-control" id="event-description" rows="3" placeholder="Event description"></textarea>
+    <FormGroup label="Description" for="event-description">
+      <Textarea id="event-description" rows="3" placeholder="Event description" />
     </FormGroup>
     <div class="row">
       <div class="col">
-        <FormGroup label="Start" for="datepicker-event-start" class="mb-4">
+        <FormGroup label="Start" for="datepicker-event-start">
           <Datepicker layout="icon" id="event-start" value="2020-06-20" />
         </FormGroup>
       </div>
       <div class="col">
-        <FormGroup label="End" for="datepicker-event-end" class="mb-4">
+        <FormGroup label="End" for="datepicker-event-end">
           <Datepicker layout="icon" id="event-end" value="2020-06-20" />
         </FormGroup>
       </div>
     </div>
-    <Button type="submit" text="Create event" color="primary" block class="mt-4" />
+    <Button type="submit" text="Create event" color="primary" block />
   </form>
-</div>
+</ModalBody>

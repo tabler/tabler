@@ -3,753 +3,851 @@
 
 @use '../config' as *;
 
-@property --card-gradient-direction {
-  syntax: '<angle>';
-  inherits: true;
-  initial-value: 180deg;
-}
-
-@keyframes gradient-animation {
-  0% {
-    --card-gradient-direction: 180deg;
+@layer components {
+  @property --card-gradient-direction {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 180deg;
   }
 
-  100% {
-    --card-gradient-direction: 540deg;
-  }
-}
+  @keyframes gradient-animation {
+    0% {
+      --card-gradient-direction: 180deg;
+    }
 
-.card {
-  @include transition(transform $transition-time ease-out, opacity $transition-time ease-out, box-shadow $transition-time ease-out);
-
-  @include media-print() {
-    border: none;
-    box-shadow: none;
-  }
-
-  &.card-print-keep {
-    @include media-print() {
-      break-inside: avoid;
+    100% {
+      --card-gradient-direction: 540deg;
     }
   }
 
-  @at-root a#{&} {
+  .card {
+    @include transition(transform $transition-time ease-out, opacity $transition-time ease-out, box-shadow $transition-time ease-out);
+
+    @include media-print() {
+      border: none;
+      box-shadow: none;
+    }
+
+    &.card-print-keep {
+      @include media-print() {
+        break-inside: avoid;
+      }
+    }
+
+    @at-root a#{&} {
+      color: inherit;
+
+      &:hover {
+        text-decoration: none;
+        box-shadow: var(--shadow-card-hover);
+      }
+    }
+
+    .card {
+      box-shadow: none;
+    }
+  }
+
+  // Card borderless
+  .card-borderless {
+    &,
+    .card-header,
+    .card-footer {
+      border-color: transparent;
+    }
+  }
+
+  // Card dashed
+  .card-dashed {
+    border: var(--border-width) dashed var(--border-color);
+  }
+
+  // Card transparent
+  .card-transparent {
+    background: transparent;
+    border: var(--border-width) dashed var(--border-color);
+    box-shadow: none;
+  }
+
+  // Card stamp
+  .card-stamp {
+    --stamp-size: #{$card-stamp-size};
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    width: calc(var(--stamp-size) * 1);
+    height: calc(var(--stamp-size) * 1);
+    max-height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    border-start-end-radius: var(--card-border-radius);
+    opacity: var(--card-stamp-opacity);
+  }
+
+  .card-stamp-lg {
+    --stamp-size: #{$card-stamp-size-lg};
+  }
+
+  .card-stamp-icon {
+    position: relative;
+    inset-inline-end: calc(var(--stamp-size) * -0.25);
+    top: calc(var(--stamp-size) * -0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--stamp-size) * 1);
+    height: calc(var(--stamp-size) * 1);
+    font-size: calc(var(--stamp-size) * 0.75);
+    color: var(--card-bg, var(--bg-surface));
+    background: var(--secondary);
+
+    /* rtl:ignore */
+    transform: rotate(dir-flip(10deg));
+    @include border-radius(var(--border-radius-pill));
+
+    .icon {
+      width: calc(var(--stamp-size) * 0.75);
+      height: calc(var(--stamp-size) * 0.75);
+      stroke-width: 1;
+    }
+  }
+
+  // Card image
+  .card-img,
+  .card-img-start {
+    @include border-start-radius($card-inner-border-radius);
+  }
+
+  .card-img,
+  .card-img-end {
+    @include border-end-radius($card-inner-border-radius);
+  }
+
+  .card-img-overlay {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+  }
+
+  .card-img-overlay-dark {
+    background-image: $overlay-gradient;
+  }
+
+  .card-inactive {
+    pointer-events: none;
+    box-shadow: none;
+
+    .card-body {
+      opacity: 0.64;
+    }
+  }
+
+  .card-active {
+    --card-border-color: var(--primary);
+    --card-bg: var(--active-bg);
+  }
+
+  .card-btn {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: var(--card-spacer-y) var(--card-spacer-x);
+    font-weight: var(--font-weight-medium);
+    color: inherit;
+    text-align: center;
+    border-top: var(--border-width) var(--border-style) var(--border-color);
+    @include transition(background $transition-time);
+
+    &:hover {
+      text-decoration: none;
+      background: var(--active-bg);
+    }
+
+    & + & {
+      border-inline-start: var(--border-width) var(--border-style) var(--border-color);
+    }
+  }
+
+  // Stacked card
+  .card-stacked {
+    --card-stacked-offset: #{$card-stacked-offset};
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset-inline-start: var(--card-stacked-offset);
+      inset-inline-end: var(--card-stacked-offset);
+      top: calc(-1 * var(--card-stacked-offset));
+      height: var(--card-stacked-offset);
+      content: '';
+      background: var(--card-bg, var(--bg-surface));
+      border: var(--border-width) var(--border-style) var(--card-border-color);
+      @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+    }
+  }
+
+  .card-cover {
+    position: relative;
+    padding: var(--card-spacer-y) var(--card-spacer-x);
+    background: var(--gray-600) no-repeat center/cover;
+    // With the negative `z-index` below, the overlay stays above the cover's
+    // image and under its content.
+    isolation: isolate;
+
+    &::before {
+      position: absolute;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
+      top: 0;
+      bottom: 0;
+      z-index: -1;
+      content: '';
+      background: color-transparent(var(--dark), 0.48);
+    }
+
+    &:first-child,
+    &:first-child::before {
+      @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+    }
+  }
+
+  .card-cover-blurred {
+    &::before {
+      backdrop-filter: blur(2px);
+    }
+  }
+
+  .card-actions {
+    --card-actions-gutter: #{$card-actions-gutter};
+    padding-inline-start: var(--card-actions-gutter);
+    margin-block: calc(-1 * var(--card-actions-gutter));
+    margin-inline: auto calc(-1 * var(--card-actions-gutter));
+
+    // `.btn-list` and `.btn-actions` bring their own row and gap
+    &:where(:not(.btn-list, .btn-actions)) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--card-actions-gutter) / 2);
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    a {
+      text-decoration: none;
+    }
+  }
+
+  // Card header
+  .card-header {
+    display: flex;
+    align-items: center;
+    color: inherit;
+    background-color: var(--card-header-bg, var(--card-cap-bg));
+
+    // A card may be taller than a page, so the card itself is allowed to split.
+    // Only the header is kept together with the content that follows it.
+    @include media-print() {
+      break-after: avoid;
+    }
+
+    &:first-child {
+      @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+    }
+  }
+
+  .card-header-light {
+    background: var(--fill-quaternary);
+    border-bottom-color: transparent;
+  }
+
+  .card-header-tabs {
+    flex: 1;
+    padding: calc(var(--card-cap-padding-y) * 0.5) calc(var(--card-cap-padding-x) * 0.5) 0;
+    margin: calc(var(--card-cap-padding-y) * -1) calc(var(--card-cap-padding-x) * -1);
+    background: var(--card-header-tabs-bg);
+    @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
+  }
+
+  // Tabs inside a card sit on the card background, not on the page background
+  .card .nav-tabs {
+    --nav-tabs-link-active-bg: var(--card-bg);
+  }
+
+  .card-header-pills {
+    --card-header-pills-margin: #{$card-header-pills-margin};
+    flex: 1;
+    margin-top: calc(-1 * var(--card-header-pills-margin));
+    margin-bottom: calc(-1 * var(--card-header-pills-margin));
+  }
+
+  // Card rotate
+  .card-rotate-left,
+  .card-rotate-start {
+    /* rtl:ignore */
+    transform: rotate(dir-flip(-1.5deg));
+  }
+
+  .card-rotate-right,
+  .card-rotate-end {
+    /* rtl:ignore */
+    transform: rotate(dir-flip(1.5deg));
+  }
+
+  // Card link
+  .card-link {
     color: inherit;
 
     &:hover {
+      color: inherit;
       text-decoration: none;
       box-shadow: var(--shadow-card-hover);
     }
   }
 
-  .card {
-    box-shadow: none;
-  }
-}
+  .card-link-rotate:hover {
+    opacity: 1;
 
-// Card borderless
-.card-borderless {
-  &,
-  .card-header,
+    /* rtl:ignore */
+    transform: rotate(dir-flip(1.5deg));
+  }
+
+  .card-link-pop:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  // Card footer
   .card-footer {
+    margin-top: auto;
+
+    &:last-child {
+      @include border-radius(0 0 var(--card-border-radius) var(--card-border-radius));
+    }
+  }
+
+  .card-footer-transparent {
+    padding-top: 0;
+    background: transparent;
     border-color: transparent;
   }
-}
 
-// Card dashed
-.card-dashed {
-  border: var(--border-width) dashed var(--border-color);
-}
-
-// Card transparent
-.card-transparent {
-  background: transparent;
-  border: var(--border-width) dashed var(--border-color);
-  box-shadow: none;
-}
-
-// Card stamp
-.card-stamp {
-  --stamp-size: #{$card-stamp-size};
-  position: absolute;
-  inset-inline-end: 0;
-  top: 0;
-  width: calc(var(--stamp-size) * 1);
-  height: calc(var(--stamp-size) * 1);
-  max-height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-  border-start-end-radius: $border-radius;
-  opacity: var(--card-stamp-opacity);
-}
-
-.card-stamp-lg {
-  --stamp-size: #{$card-stamp-size-lg};
-}
-
-.card-stamp-icon {
-  position: relative;
-  inset-inline-end: calc(var(--stamp-size) * -0.25);
-  top: calc(var(--stamp-size) * -0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--stamp-size) * 1);
-  height: calc(var(--stamp-size) * 1);
-  font-size: calc(var(--stamp-size) * 0.75);
-  color: var(--card-bg, var(--bg-surface));
-  background: var(--secondary);
-  transform: rotate(10deg);
-  @include border-radius(var(--border-radius-pill));
-
-  .icon {
-    width: calc(var(--stamp-size) * 0.75);
-    height: calc(var(--stamp-size) * 0.75);
-    stroke-width: 2;
+  .card-footer-borderless {
+    border-top: none;
   }
-}
 
-// Card image
-.card-img,
-.card-img-start {
-  @include border-start-radius($card-inner-border-radius);
-}
+  // Card progress
+  .card-progress {
+    --card-progress-height: #{$card-progress-height};
+    height: var(--card-progress-height);
 
-.card-img,
-.card-img-end {
-  @include border-end-radius($card-inner-border-radius);
-}
+    &:last-child {
+      @include border-radius(0 0 var(--border-radius-xs) var(--border-radius-xs));
+    }
 
-.card-img-overlay {
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-}
+    &:first-child {
+      @include border-radius(var(--border-radius-xs) var(--border-radius-xs) 0 0);
+    }
+  }
 
-.card-img-overlay-dark {
-  background-image: $overlay-gradient;
-}
+  // `.card >` outranks the fallback above and ui/_progress.scss's later `.progress { position: relative; }`.
+  .card > .card-progress {
+    --card-progress-offset: calc(-1 * var(--card-border-width));
+    position: absolute;
+    inset: var(--card-progress-offset);
+    width: auto;
+    height: auto;
+    pointer-events: none;
+    @include border-radius(var(--card-border-radius));
 
-.card-inactive {
-  pointer-events: none;
-  box-shadow: none;
+    &:last-child {
+      mask-image: linear-gradient(to top, #000 var(--card-progress-height), transparent var(--card-progress-height));
+    }
+
+    &:first-child {
+      mask-image: linear-gradient(to bottom, #000 var(--card-progress-height), transparent var(--card-progress-height));
+    }
+  }
+
+  .card-meta {
+    color: var(--secondary);
+  }
+
+  .card-title {
+    --card-title-margin-bottom: #{$card-title-margin-bottom};
+    --card-title-line-height: #{$card-title-line-height};
+    display: block;
+    margin: 0 0 var(--card-title-margin-bottom);
+    font-size: $h3-font-size;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--card-title-line-height);
+    color: var(--heading-color);
+
+    @at-root a#{&}:hover {
+      color: inherit;
+    }
+
+    .card-header & {
+      margin: 0;
+    }
+  }
+
+  .card-subtitle {
+    --card-subtitle-margin-start: #{$card-subtitle-margin-start};
+    margin-bottom: var(--card-title-spacer-y);
+    font-weight: var(--font-weight-normal);
+    color: var(--secondary);
+
+    .card-header & {
+      margin: 0;
+    }
+
+    .card-title & {
+      margin-block: 0;
+      margin-inline: var(--card-subtitle-margin-start) 0;
+      font-size: $h4-font-size;
+    }
+  }
 
   .card-body {
-    opacity: 0.64;
+    --card-body-padding-sm: #{$card-body-padding-sm};
+    --card-body-padding-md: #{$card-body-padding-md};
+    --card-body-padding-lg: #{$card-body-padding-lg};
+    --card-body-padding-lg-up: #{$card-body-padding-lg-up};
+    position: relative;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    .card-sm > & {
+      padding: var(--card-body-padding-sm);
+    }
+
+    .card-md > & {
+      @include media-breakpoint-up(md) {
+        padding: var(--card-body-padding-md);
+      }
+    }
+
+    .card-lg > & {
+      @include media-breakpoint-up(md) {
+        padding: var(--card-body-padding-lg);
+      }
+
+      @include media-breakpoint-up(lg) {
+        padding: var(--card-body-padding-lg-up);
+      }
+    }
+
+    @include media-print() {
+      padding: 0;
+    }
+
+    & + & {
+      border-top: var(--border-width) var(--border-style) var(--border-color);
+    }
   }
-}
 
-.card-active {
-  --card-border-color: var(--primary);
-  --card-bg: var(--active-bg);
-}
+  .card-body-scrollable {
+    overflow: auto;
 
-.card-btn {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: var(--card-spacer-y) var(--card-spacer-x);
-  font-weight: var(--font-weight-medium);
-  color: inherit;
-  text-align: center;
-  border-top: var(--border-width) var(--border-style) var(--border-color);
-  @include transition(background $transition-time);
-
-  &:hover {
-    text-decoration: none;
-    background: var(--active-bg);
+    &:focus-visible {
+      --focus-ring-offset: -2px;
+      @include focus-ring(true);
+    }
   }
 
-  & + & {
-    border-inline-start: var(--border-width) var(--border-style) var(--border-color);
+  // Card fullscreen
+  .card-fullscreen {
+    --card-fullscreen-zindex: #{$card-fullscreen-zindex};
+    --card-border-radius: 0;
+    --card-inner-border-radius: 0;
+    position: fixed;
+    inset: 0;
+    z-index: var(--card-fullscreen-zindex);
+    margin: 0;
+
+    > .card-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+    }
   }
-}
 
-// Stacked card
-.card-stacked {
-  --card-stacked-offset: #{$card-stacked-offset};
-  position: relative;
+  .card-fullscreen-open {
+    overflow: hidden;
+  }
 
-  &::after {
+  [aria-pressed='true'] > .card-fullscreen-icon-expand,
+  :not([aria-pressed='true']) > .card-fullscreen-icon-collapse {
+    display: none;
+  }
+
+  // Card toggle
+  .card-toggle {
+    --card-toggle-size: #{$card-toggle-size};
+    --card-toggle-icon-size: #{$card-toggle-icon-size};
+    --card-toggle-color: var(--secondary);
+    --card-toggle-hover-color: var(--body-color);
+    --card-toggle-bg: var(--card-bg);
+    --card-toggle-hover-bg: color-mix(in oklab, var(--card-toggle-bg), var(--body-color) 6%);
+    --card-toggle-border-color: var(--card-border-color);
+    --card-toggle-hover-border-color: var(--border-active-color);
+    --card-toggle-focus-border-color: var(--primary);
     position: absolute;
-    inset-inline-start: var(--card-stacked-offset);
-    inset-inline-end: var(--card-stacked-offset);
-    top: calc(-1 * var(--card-stacked-offset));
-    height: var(--card-stacked-offset);
-    content: '';
-    background: var(--card-bg, var(--bg-surface));
-    border: var(--border-width) var(--border-style) var(--card-border-color);
-    @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
-  }
-}
-
-.card-cover {
-  position: relative;
-  padding: var(--card-spacer-y) var(--card-spacer-x);
-  background: var(--gray-600) no-repeat center/cover;
-  // With the negative `z-index` below, the overlay stays above the cover's
-  // image and under its content.
-  isolation: isolate;
-
-  &::before {
-    position: absolute;
-    inset-inline-start: 0;
-    inset-inline-end: 0;
-    top: 0;
+    inset-inline: 0;
     bottom: 0;
-    z-index: -1;
-    content: '';
-    background: color-transparent(var(--dark), 0.48);
-  }
-
-  &:first-child,
-  &:first-child::before {
-    @include border-radius($border-radius $border-radius 0 0);
-  }
-}
-
-.card-cover-blurred {
-  &::before {
-    backdrop-filter: blur(2px);
-  }
-}
-
-.card-actions {
-  --card-actions-gutter: #{$card-actions-gutter};
-  padding-inline-start: var(--card-actions-gutter);
-  margin-block: calc(-1 * var(--card-actions-gutter));
-  margin-inline: auto calc(-1 * var(--card-actions-gutter));
-
-  a {
-    text-decoration: none;
-  }
-}
-
-// Card header
-.card-header {
-  display: flex;
-  align-items: center;
-  color: inherit;
-  background-color: var(--card-header-bg, var(--card-cap-bg));
-
-  // A card may be taller than a page, so the card itself is allowed to split.
-  // Only the header is kept together with the content that follows it.
-  @include media-print() {
-    break-after: avoid;
-  }
-
-  &:first-child {
-    @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
-  }
-}
-
-.card-header-light {
-  background: var(--fill-quaternary);
-  border-bottom-color: transparent;
-}
-
-.card-header-tabs {
-  flex: 1;
-  padding: calc(var(--card-cap-padding-y) * 0.5) calc(var(--card-cap-padding-x) * 0.5) 0;
-  margin: calc(var(--card-cap-padding-y) * -1) calc(var(--card-cap-padding-x) * -1);
-  background: var(--card-header-tabs-bg);
-  @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
-}
-
-// Tabs inside a card sit on the card background, not on the page background
-.card .nav-tabs {
-  --nav-tabs-link-active-bg: var(--card-bg);
-}
-
-.card-header-pills {
-  --card-header-pills-margin: #{$card-header-pills-margin};
-  flex: 1;
-  margin-top: calc(-1 * var(--card-header-pills-margin));
-  margin-bottom: calc(-1 * var(--card-header-pills-margin));
-}
-
-// Card rotate
-.card-rotate-left,
-.card-rotate-start {
-  transform: rotate(-1.5deg);
-}
-
-.card-rotate-right,
-.card-rotate-end {
-  transform: rotate(1.5deg);
-}
-
-// Card link
-.card-link {
-  color: inherit;
-
-  &:hover {
-    color: inherit;
-    text-decoration: none;
-    box-shadow: 0 1px 6px 0 color-transparent(var(--shadow-color), 0.2);
-  }
-}
-
-.card-link-rotate:hover {
-  opacity: 1;
-  transform: rotate(1.5deg);
-}
-
-.card-link-pop:hover {
-  opacity: 1;
-  transform: translateY(-2px);
-}
-
-// Card footer
-.card-footer {
-  margin-top: auto;
-
-  &:last-child {
-    @include border-radius(0 0 var(--card-border-radius) var(--card-border-radius));
-  }
-}
-
-.card-footer-transparent {
-  padding-top: 0;
-  background: transparent;
-  border-color: transparent;
-}
-
-.card-footer-borderless {
-  border-top: none;
-}
-
-// Card progress
-.card-progress {
-  --card-progress-height: #{$card-progress-height};
-  height: var(--card-progress-height);
-
-  &:last-child {
-    @include border-radius(0 0 2px 2px);
-  }
-
-  &:first-child {
-    @include border-radius(2px 2px 0 0);
-  }
-}
-
-// `.card >` outranks the fallback above and ui/_progress.scss's later `.progress { position: relative; }`.
-.card > .card-progress {
-  --card-progress-offset: calc(-1 * var(--card-border-width));
-  position: absolute;
-  inset: var(--card-progress-offset);
-  width: auto;
-  height: auto;
-  pointer-events: none;
-  @include border-radius(var(--card-border-radius));
-
-  &:last-child {
-    mask-image: linear-gradient(to top, #000 var(--card-progress-height), transparent var(--card-progress-height));
-  }
-
-  &:first-child {
-    mask-image: linear-gradient(to bottom, #000 var(--card-progress-height), transparent var(--card-progress-height));
-  }
-}
-
-.card-meta {
-  color: var(--secondary);
-}
-
-.card-title {
-  --card-title-margin-bottom: #{$card-title-margin-bottom};
-  --card-title-line-height: #{$card-title-line-height};
-  display: block;
-  margin: 0 0 var(--card-title-margin-bottom);
-  font-size: $h3-font-size;
-  font-weight: var(--font-weight-medium);
-  line-height: var(--card-title-line-height);
-  color: var(--heading-color);
-
-  @at-root a#{&}:hover {
-    color: inherit;
-  }
-
-  .card-header & {
-    margin: 0;
-  }
-}
-
-.card-subtitle {
-  --card-subtitle-margin-start: #{$card-subtitle-margin-start};
-  margin-bottom: var(--card-title-spacer-y);
-  font-weight: var(--font-weight-normal);
-  color: var(--secondary);
-
-  .card-header & {
-    margin: 0;
-  }
-
-  .card-title & {
-    margin-block: 0;
-    margin-inline: var(--card-subtitle-margin-start) 0;
-    font-size: $h4-font-size;
-  }
-}
-
-.card-body {
-  --card-body-padding-sm: #{$card-body-padding-sm};
-  --card-body-padding-md: #{$card-body-padding-md};
-  --card-body-padding-lg: #{$card-body-padding-lg};
-  --card-body-padding-lg-up: #{$card-body-padding-lg-up};
-  position: relative;
-
-  > :last-child {
-    margin-bottom: 0;
-  }
-
-  .card-sm > & {
-    padding: var(--card-body-padding-sm);
-  }
-
-  .card-md > & {
-    @include media-breakpoint-up(md) {
-      padding: var(--card-body-padding-md);
-    }
-  }
-
-  .card-lg > & {
-    @include media-breakpoint-up(md) {
-      padding: var(--card-body-padding-lg);
-    }
-
-    @include media-breakpoint-up(lg) {
-      padding: var(--card-body-padding-lg-up);
-    }
-  }
-
-  @include media-print() {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--card-toggle-size);
+    height: var(--card-toggle-size);
     padding: 0;
+    margin-inline: auto;
+    color: var(--card-toggle-color);
+    cursor: pointer;
+    background: var(--card-toggle-bg);
+    border: var(--card-border-width) var(--border-style) var(--card-toggle-border-color);
+    translate: 0 50%;
+    @include border-radius(var(--border-radius-pill));
+    @include focus-ring-transition(color $transition-time, background-color $transition-time, border-color $transition-time);
+
+    &:hover {
+      color: var(--card-toggle-hover-color);
+      background: var(--card-toggle-hover-bg);
+      border-color: var(--card-toggle-hover-border-color);
+    }
+
+    &:focus-visible {
+      color: var(--card-toggle-hover-color);
+      border-color: var(--card-toggle-focus-border-color);
+      @include focus-ring(true);
+    }
+
+    .icon {
+      width: var(--card-toggle-icon-size);
+      height: var(--card-toggle-icon-size);
+      @include transition(transform $transition-time);
+    }
+
+    &[aria-expanded='true'] .icon {
+      transform: rotate(180deg);
+    }
   }
 
-  & + & {
-    border-top: var(--border-width) var(--border-style) var(--border-color);
+  // Card optinos
+  .card-options {
+    --card-options-top: #{$card-options-top};
+    --card-options-inset: #{$card-options-inset};
+    display: flex;
+    margin-inline-start: auto;
   }
-}
 
-.card-body-scrollable {
-  overflow: auto;
-
-  &:focus-visible {
-    --focus-ring-offset: -2px;
-    @include focus-ring(true);
+  .card-options-link {
+    --card-options-link-min-width: #{$card-options-link-min-width};
+    --card-options-link-margin-start: #{$card-options-link-margin-start};
+    display: inline-block;
+    min-width: var(--card-options-link-min-width);
+    margin-inline-start: var(--card-options-link-margin-start);
+    color: var(--secondary);
   }
-}
 
-// Card optinos
-.card-options {
-  --card-options-top: #{$card-options-top};
-  --card-options-inset: #{$card-options-inset};
-  display: flex;
-  margin-inline-start: auto;
-}
-
-.card-options-link {
-  --card-options-link-min-width: #{$card-options-link-min-width};
-  --card-options-link-margin-start: #{$card-options-link-margin-start};
-  display: inline-block;
-  min-width: var(--card-options-link-min-width);
-  margin-inline-start: var(--card-options-link-margin-start);
-  color: var(--secondary);
-}
-
-// Card status
-.card-status-top,
-.card-status-start,
-.card-status-bottom {
-  --card-status-size: #{$card-status-size};
-  --card-status-offset: #{$card-status-offset};
-  position: absolute;
-  inset: var(--card-status-offset);
-  pointer-events: none;
-  @include border-radius(var(--card-border-radius));
-}
-
-.card-status-top {
-  mask-image: linear-gradient(to bottom, #000 var(--card-status-size), transparent var(--card-status-size));
-}
-
-.card-status-start {
-  mask-image: linear-gradient(to right, #000 var(--card-status-size), transparent var(--card-status-size));
-
-  [dir='rtl'] & {
-    mask-image: linear-gradient(to left, #000 var(--card-status-size), transparent var(--card-status-size));
+  // Card status
+  .card-status-top,
+  .card-status-start,
+  .card-status-bottom {
+    --card-status-size: #{$card-status-size};
+    --card-status-offset: #{$card-status-offset};
+    position: absolute;
+    inset: var(--card-status-offset);
+    pointer-events: none;
+    @include border-radius(var(--card-border-radius));
   }
-}
 
-.card-status-bottom {
-  mask-image: linear-gradient(to top, #000 var(--card-status-size), transparent var(--card-status-size));
-}
+  .card-status-top {
+    mask-image: linear-gradient(to bottom, #000 var(--card-status-size), transparent var(--card-status-size));
+  }
 
-// Card table
-.card-table {
-  --card-table-top-radius: 0;
-  --card-table-bottom-radius: 0;
-  margin-bottom: 0 !important;
+  .card-status-start {
+    mask-image: linear-gradient(to right, #000 var(--card-status-size), transparent var(--card-status-size));
 
-  tr {
-    td,
-    th {
+    [dir='rtl'] & {
+      mask-image: linear-gradient(to left, #000 var(--card-status-size), transparent var(--card-status-size));
+    }
+  }
+
+  .card-status-bottom {
+    mask-image: linear-gradient(to top, #000 var(--card-status-size), transparent var(--card-status-size));
+  }
+
+  // Card table
+  .card-table {
+    --card-table-top-radius: 0;
+    --card-table-bottom-radius: 0;
+    margin-bottom: 0;
+
+    tr {
+      td,
+      th {
+        &:first-child {
+          padding-inline-start: var(--card-spacer-x);
+          border-inline-start: 0;
+        }
+
+        &:last-child {
+          padding-inline-end: var(--card-spacer-x);
+          border-inline-end: 0;
+        }
+      }
+    }
+
+    thead,
+    tbody,
+    tfoot {
       &:first-child {
-        padding-inline-start: var(--card-spacer-x, #{$card-spacer-x});
-        border-inline-start: 0;
+        tr:first-child {
+          > *:first-child {
+            border-start-start-radius: var(--card-table-top-radius);
+          }
+
+          > *:last-child {
+            border-start-end-radius: var(--card-table-top-radius);
+          }
+        }
       }
 
       &:last-child {
-        padding-inline-end: var(--card-spacer-x, #{$card-spacer-x});
-        border-inline-end: 0;
-      }
-    }
-  }
+        tr:last-child {
+          > *:last-child {
+            border-end-end-radius: var(--card-table-bottom-radius);
+          }
 
-  thead,
-  tbody,
-  tfoot {
-    &:first-child {
-      tr:first-child {
-        > *:first-child {
-          border-start-start-radius: var(--card-table-top-radius);
-        }
-
-        > *:last-child {
-          border-start-end-radius: var(--card-table-top-radius);
+          > *:first-child {
+            border-end-start-radius: var(--card-table-bottom-radius);
+          }
         }
       }
-    }
 
-    &:last-child {
-      tr:last-child {
-        > *:last-child {
-          border-end-end-radius: var(--card-table-bottom-radius);
-        }
-
-        > *:first-child {
-          border-end-start-radius: var(--card-table-bottom-radius);
-        }
-      }
-    }
-
-    tr {
-      &:first-child {
-        border-top: 0;
-
-        // Plain semantic table markup (thead/tbody/tfoot > tr > td/th) has no class
-        // hooks to target instead.
-        // stylelint-disable selector-max-type
-        td,
-        th {
+      tr {
+        &:first-child {
           border-top: 0;
+
+          // Plain semantic table markup (thead/tbody/tfoot > tr > td/th) has no class
+          // hooks to target instead.
+          // stylelint-disable selector-max-type
+          td,
+          th {
+            border-top: 0;
+          }
+          // stylelint-enable selector-max-type
         }
-        // stylelint-enable selector-max-type
       }
     }
-  }
 
-  // The card's own border closes the table, so the last row of the table loses
-  // its bottom rule. Bootstrap draws that rule on the cells, not on the row, and
-  // it only goes when the row is the last one in the table: a `tbody` followed by
-  // a `tfoot` keeps the rule between the items and the totals. `.card-table` can
-  // also sit on a wrapper (`.card-table.table-responsive`) around the `.table`,
-  // which needs one more step to reach the row.
-  // stylelint-disable selector-max-compound-selectors
-  > :last-child > tr:last-child > *,
-  > .table > :last-child > tr:last-child > * {
-    border-bottom: 0;
-  }
-  // stylelint-enable selector-max-compound-selectors
+    // The card's own border closes the table, so the last row of the table loses
+    // its bottom rule. Bootstrap draws that rule on the cells, not on the row, and
+    // it only goes when the row is the last one in the table: a `tbody` followed by
+    // a `tfoot` keeps the rule between the items and the totals. `.card-table` can
+    // also sit on a wrapper (`.card-table.table-responsive`) around the `.table`,
+    // which needs one more step to reach the row.
+    // stylelint-disable selector-max-compound-selectors
+    > :last-child > tr:last-child > *,
+    > .table > :last-child > tr:last-child > * {
+      border-bottom: 0;
+    }
+    // stylelint-enable selector-max-compound-selectors
 
-  .card-body + & {
-    border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
+    .card-body + & {
+      border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
+    }
   }
 }
 
 $card-table-responsive: ();
-@each $breakpoint in map.keys($grid-breakpoints) {
-  $card-table-responsive: list.append($card-table-responsive, '.table-responsive#{breakpoint-infix($breakpoint)}', comma);
-}
+@layer components {
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $card-table-responsive: list.append($card-table-responsive, '.table-responsive#{breakpoint-infix($breakpoint)}', comma) !global;
+  }
 
-.card > .card-table:first-child,
-.card > :is(#{$card-table-responsive}):first-child > .card-table {
-  --card-table-top-radius: var(--card-border-radius);
-}
+  .card > .card-table:first-child,
+  .card > :is(#{$card-table-responsive}):first-child > .card-table {
+    --card-table-top-radius: var(--card-border-radius);
+  }
 
-.card > .card-table:last-child,
-.card > :is(#{$card-table-responsive}):last-child > .card-table {
-  --card-table-bottom-radius: calc(var(--card-border-radius) - var(--card-border-width));
-}
+  .card > .card-table:last-child,
+  .card > :is(#{$card-table-responsive}):last-child > .card-table {
+    --card-table-bottom-radius: calc(var(--card-border-radius) - var(--card-border-width));
+  }
 
-/*
+  /*
 Card code
  */
-.card-code {
-  padding: 0;
-  overflow: hidden;
+  .card-code {
+    padding: 0;
+    overflow: hidden;
 
-  // The code block is a filled box, so it follows the card's corners: rounded at
-  // the card's top or bottom edge, square when another section sits next to it.
-  &:first-child {
-    @include border-top-radius(var(--card-border-radius));
-  }
-
-  &:last-child {
-    @include border-bottom-radius(var(--card-border-radius));
-  }
-
-  .highlight {
-    margin: 0;
-    border: 0;
-  }
-
-  pre {
-    margin: 0 !important;
-    border: 0 !important;
-    @include border-radius(0);
-  }
-}
-
-/*
-Card chart
- */
-.card-chart {
-  --card-avatar-height: #{$card-avatar-height};
-  position: relative;
-  z-index: 1;
-  height: var(--card-avatar-height);
-}
-
-// Card avatar
-.card-avatar {
-  --card-avatar-ring-width: #{$card-avatar-ring-width};
-  margin-inline-start: auto;
-  margin-inline-end: auto;
-  margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
-  box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
-}
-
-/*
-Card list group
- */
-.card-list-group {
-  .card-body + & {
-    border-top: var(--border-width) var(--border-style) var(--border-color);
-  }
-
-  .list-group-item {
-    padding-inline-start: var(--card-spacer-x);
-    padding-inline-end: var(--card-spacer-x);
-    border-inline-start: 0;
-    border-inline-end: 0;
-    border-radius: 0;
+    // The code block is a filled box, so it follows the card's corners: rounded at
+    // the card's top or bottom edge, square when another section sits next to it.
+    &:first-child {
+      @include border-top-radius(var(--card-border-radius));
+    }
 
     &:last-child {
-      border-bottom: 0;
+      @include border-bottom-radius(var(--card-border-radius));
     }
 
-    &:first-child {
-      border-top: 0;
+    .highlight {
+      margin: 0;
+      border: 0;
+    }
+
+    pre {
+      margin: 0;
+      border: 0;
+      @include border-radius(0);
     }
   }
-}
 
-// Card tabs
-.card-tabs {
-  .nav-tabs {
+  /*
+Card chart
+ */
+  .card-chart {
+    --card-avatar-height: #{$card-avatar-height};
     position: relative;
     z-index: 1;
-    border-bottom: 0;
+    height: var(--card-avatar-height);
+  }
 
-    .nav-link {
-      background: $card-cap-bg;
-      border: $card-border-width var(--border-style) $card-border-color;
+  // Card avatar
+  .card-avatar {
+    --card-avatar-ring-width: #{$card-avatar-ring-width};
+    margin-inline-start: auto;
+    margin-inline-end: auto;
+    margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
+    box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
+  }
 
-      &.active,
-      &:active,
-      &:hover {
-        color: var(--body-color);
-        border-color: $card-border-color;
-      }
-
-      &.active {
-        color: var(--heading-color, var(--emphasis-color));
-        background: var(--card-bg, var(--bg-surface));
-        border-bottom-color: transparent;
-      }
+  /*
+Card list group
+ */
+  .card-list-group {
+    .card-body + & {
+      border-top: var(--border-width) var(--border-style) var(--border-color);
     }
 
-    .nav-item {
-      &:not(:first-child) {
-        .nav-link {
-          border-start-start-radius: 0;
-        }
+    .list-group-item {
+      padding-inline-start: var(--card-spacer-x);
+      padding-inline-end: var(--card-spacer-x);
+      border-inline-start: 0;
+      border-inline-end: 0;
+      border-radius: 0;
+
+      &:last-child {
+        border-bottom: 0;
       }
 
-      &:not(:last-child) {
-        .nav-link {
-          border-start-end-radius: 0;
-        }
-      }
-
-      + .nav-item {
-        margin-inline-start: calc(-1 * #{$card-border-width});
+      &:first-child {
+        border-top: 0;
       }
     }
   }
 
-  .nav-tabs-bottom {
-    margin-bottom: 0;
+  // Card tabs
+  .card-tabs {
+    .nav-tabs {
+      position: relative;
+      z-index: 1;
+      border-bottom: 0;
 
-    .nav-link {
-      margin-bottom: 0;
+      .nav-link {
+        background: var(--card-cap-bg);
+        border: var(--card-border-width) var(--border-style) var(--card-border-color);
 
-      &.active {
-        border-top-color: transparent;
+        &.active,
+        &:active,
+        &:hover {
+          color: var(--body-color);
+          border-color: var(--card-border-color);
+        }
+
+        &.active {
+          color: var(--heading-color, var(--emphasis-color));
+          background: var(--card-bg, var(--bg-surface));
+          border-bottom-color: transparent;
+        }
+      }
+
+      .nav-item {
+        &:not(:first-child) {
+          .nav-link {
+            border-start-start-radius: 0;
+          }
+        }
+
+        &:not(:last-child) {
+          .nav-link {
+            border-start-end-radius: 0;
+          }
+        }
+
+        + .nav-item {
+          margin-inline-start: calc(-1 * #{$card-border-width});
+        }
       }
     }
 
-    .nav-item {
-      margin-top: calc(-1 * #{$card-border-width});
+    .nav-tabs-bottom {
       margin-bottom: 0;
 
       .nav-link {
-        border-bottom: $card-border-width var(--border-style) $card-border-color;
-        @include border-radius(0 0 $card-border-radius $card-border-radius);
+        margin-bottom: 0;
+
+        &.active {
+          border-top-color: transparent;
+        }
       }
 
-      &:not(:first-child) .nav-link {
-        border-end-start-radius: 0;
-      }
+      .nav-item {
+        margin-top: calc(-1 * #{$card-border-width});
+        margin-bottom: 0;
 
-      &:not(:last-child) .nav-link {
-        border-end-end-radius: 0;
+        .nav-link {
+          border-bottom: $card-border-width var(--border-style) $card-border-color;
+          @include border-radius(0 0 $card-border-radius $card-border-radius);
+        }
+
+        &:not(:first-child) .nav-link {
+          border-end-start-radius: 0;
+        }
+
+        &:not(:last-child) .nav-link {
+          border-end-end-radius: 0;
+        }
       }
+    }
+
+    .card {
+      border-end-start-radius: 0;
+    }
+
+    .nav-tabs + .tab-content .card {
+      border-start-start-radius: 0;
+      border-end-start-radius: var(--card-border-radius);
+    }
+
+    .tab-content:has(+ .nav-tabs) .card {
+      border-start-start-radius: var(--card-border-radius);
+      border-end-start-radius: 0;
     }
   }
 
-  .card {
-    border-end-start-radius: 0;
+  // Card note
+  .card-note {
+    --card-bg: #{mix-color-css(var(--yellow), var(--bg-surface), 12%)};
+    --card-border-color: #{mix-color-css(var(--yellow), var(--bg-surface), 20%)};
   }
-
-  .nav-tabs + .tab-content .card {
-    border-start-start-radius: 0 !important;
-    border-end-start-radius: var(--card-border-radius);
-  }
-
-  .tab-content:has(+ .nav-tabs) .card {
-    border-start-start-radius: var(--card-border-radius);
-    border-end-start-radius: 0 !important;
-  }
-}
-
-// Card note
-.card-note {
-  --card-bg: #{mix-color-css(var(--yellow), var(--bg-surface), 12%)};
-  --card-border-color: #{mix-color-css(var(--yellow), var(--bg-surface), 20%)};
 }
 
 // Card gradient
@@ -763,75 +861,77 @@ Card list group
     linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) border-box;
 }
 
-.card-gradient {
-  // scss-docs-start card-gradient-css-vars
-  --card-gradient-direction: 180deg;
-  --card-gradient-opacity: 86%;
-  // scss-docs-end card-gradient-css-vars
-  --card-gradient: var(--primary), var(--primary);
+@layer components {
+  .card-gradient {
+    // scss-docs-start card-gradient-css-vars
+    --card-gradient-direction: 180deg;
+    --card-gradient-opacity: 86%;
+    // scss-docs-end card-gradient-css-vars
+    --card-gradient: var(--primary), var(--primary);
 
-  @include card-gradient-background();
-}
-
-@each $name, $color in map.merge($colors, $theme-colors) {
-  .card-gradient-#{$name} {
-    --card-gradient: var(--#{$name}), var(--#{$name});
+    @include card-gradient-background();
   }
-}
 
-.card-gradient-rainbow {
-  --card-gradient: #78c5d6, #459ba8, #79c267, #c5d647, #f5d63d, #f08b33, #e868a2, #be61a5;
-}
+  @each $name, $color in map.merge($colors, $theme-colors) {
+    .card-gradient-#{$name} {
+      --card-gradient: var(--#{$name}), var(--#{$name});
+    }
+  }
 
-.card-gradient-sun {
-  --card-gradient: #fd1d1d, #fcb045;
-}
+  .card-gradient-rainbow {
+    --card-gradient: #78c5d6, #459ba8, #79c267, #c5d647, #f5d63d, #f08b33, #e868a2, #be61a5;
+  }
 
-.card-gradient-snow {
-  --card-gradient: #333, #e9ecef;
-}
+  .card-gradient-sun {
+    --card-gradient: #fd1d1d, #fcb045;
+  }
 
-.card-gradient-ocean {
-  --card-gradient: #1cb5e0, #000851;
-}
+  .card-gradient-snow {
+    --card-gradient: #333, #e9ecef;
+  }
 
-.card-gradient-mellow {
-  --card-gradient: #f8ff00, #3ad59f;
-}
+  .card-gradient-ocean {
+    --card-gradient: #1cb5e0, #000851;
+  }
 
-.card-gradient-disco {
-  --card-gradient: #fc466b, #3f5efb;
-}
+  .card-gradient-mellow {
+    --card-gradient: #f8ff00, #3ad59f;
+  }
 
-.card-gradient-psychedelic {
-  --card-gradient: #fcc5e4, #fda34b, #ff7882, #c8699e, #7046aa, #0c1db8, #020f75;
-}
+  .card-gradient-disco {
+    --card-gradient: #fc466b, #3f5efb;
+  }
 
-.card-gradient-love {
-  --card-gradient: #f235e6, #bc0707;
-}
+  .card-gradient-psychedelic {
+    --card-gradient: #fcc5e4, #fda34b, #ff7882, #c8699e, #7046aa, #0c1db8, #020f75;
+  }
 
-.card-gradient-gold {
-  --card-gradient: #9d4100, #bf7122, #f59f00, #ffd700;
-}
+  .card-gradient-love {
+    --card-gradient: #f235e6, #bc0707;
+  }
 
-.card-gradient-animated {
-  animation: gradient-animation 15s linear infinite;
-}
+  .card-gradient-gold {
+    --card-gradient: #9d4100, #bf7122, #f59f00, #ffd700;
+  }
 
-.card-gradient-animated-hover:hover,
-.card-gradient-animated-hover:focus-visible {
-  animation: gradient-animation 6s linear infinite;
-}
+  .card-gradient-animated {
+    animation: gradient-animation 15s linear infinite;
+  }
 
-.card-gradient-bottom {
-  --card-gradient-direction: 0deg;
-}
+  .card-gradient-animated-hover:hover,
+  .card-gradient-animated-hover:focus-visible {
+    animation: gradient-animation 6s linear infinite;
+  }
 
-.card-gradient-end {
-  --card-gradient-direction: 270deg;
-}
+  .card-gradient-bottom {
+    --card-gradient-direction: 0deg;
+  }
 
-.card-gradient-start {
-  --card-gradient-direction: 90deg;
+  .card-gradient-end {
+    --card-gradient-direction: 270deg;
+  }
+
+  .card-gradient-start {
+    --card-gradient-direction: 90deg;
+  }
 }

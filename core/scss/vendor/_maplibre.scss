@@ -84,9 +84,7 @@
   padding: 0.75rem;
   color: var(--body-color);
   background: var(--bg-surface);
-  box-shadow:
-    0 0 0 var(--border-width) var(--border-color),
-    #{$box-shadow-md};
+  box-shadow: var(--shadow-border), var(--box-shadow-md);
   @include border-radius(var(--border-radius));
 }
 
@@ -137,7 +135,7 @@
   color: var(--text-inverted);
   pointer-events: none;
   background: var(--bg-surface-inverted);
-  box-shadow: #{$box-shadow-md};
+  box-shadow: var(--box-shadow-md);
 }
 
 // Popup that holds a card-like block: an image on top, padded content below
@@ -161,68 +159,122 @@
   display: none;
 }
 
-// Marker drawn in HTML. MapLibre moves the marker with `transform`, so the
-// shape is drawn by the pseudo-element and the root keeps no transform.
-.map-marker {
-  // scss-docs-start map-marker-css-vars
-  --map-marker-size: #{$map-marker-size};
-  --map-marker-bg: #{$map-marker-bg};
-  --map-marker-color: #{$map-marker-color};
-  --map-marker-border-width: #{$map-marker-border-width};
-  --map-marker-border-color: #{$map-marker-border-color};
-  --map-marker-font-size: #{$map-marker-font-size};
-  --map-marker-icon-size: #{$map-marker-icon-size};
-  // scss-docs-end map-marker-css-vars
-  position: relative;
-  z-index: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--map-marker-size);
-  min-height: var(--map-marker-size);
-  padding: var(--map-marker-border-width);
-  font-size: var(--map-marker-font-size);
-  font-weight: var(--font-weight-medium);
-  line-height: 1;
-  color: var(--map-marker-color);
-  cursor: pointer;
+// scss-docs-start map-marker-css-vars
+$map-marker-tokens: () !default;
+$map-marker-tokens: defaults(
+  (
+    --map-marker-size: $map-marker-size,
+    --map-marker-bg: $map-marker-bg,
+    --map-marker-color: $map-marker-color,
+    --map-marker-border-width: $map-marker-border-width,
+    --map-marker-border-color: $map-marker-border-color,
+    --map-marker-font-size: $map-marker-font-size,
+    --map-marker-icon-size: $map-marker-icon-size,
+  ),
+  $map-marker-tokens
+);
+// scss-docs-end map-marker-css-vars
 
-  &::before {
+// The markers are components of Tabler, not overrides of the library, so they
+// sit in `components` and a utility such as `.px-2` still wins over them.
+@layer components {
+  // Marker drawn in HTML. MapLibre moves the marker with `transform`, so the
+  // shape is drawn by the pseudo-element and the root keeps no transform.
+  .map-marker {
+    @include tokens($map-marker-tokens);
+    position: relative;
+    z-index: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--map-marker-size);
+    min-height: var(--map-marker-size);
+    padding: var(--map-marker-border-width);
+    font-size: var(--map-marker-font-size);
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+    color: var(--map-marker-color);
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: '';
+      background: var(--map-marker-bg);
+      filter: #{$map-marker-shadow};
+      border: var(--map-marker-border-width) solid var(--map-marker-border-color);
+      @include border-radius(var(--border-radius-pill));
+    }
+
+    // On a map the marker is positioned by MapLibre
+    &.maplibregl-marker {
+      position: absolute;
+    }
+
+    .icon {
+      --icon-size: var(--map-marker-icon-size);
+    }
+  }
+
+  .map-marker-dot {
+    --map-marker-size: #{$map-marker-dot-size};
+  }
+
+  // A ring that grows out of the marker and fades, for a live position
+  .map-marker-pulse::after {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: -2;
     content: '';
     background: var(--map-marker-bg);
-    filter: #{$map-marker-shadow};
-    border: var(--map-marker-border-width) solid var(--map-marker-border-color);
     @include border-radius(var(--border-radius-pill));
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: map-marker-pulse 1.6s ease-out infinite;
+    }
   }
 
-  // On a map the marker is positioned by MapLibre
-  &.maplibregl-marker {
+  // Short text under a marker
+  .map-marker-label {
     position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-top: 0.125rem;
+    font-size: $h6-font-size;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    color: var(--body-color);
+    text-shadow:
+      0 0 2px var(--bg-surface),
+      0 0 2px var(--bg-surface),
+      0 0 4px var(--bg-surface);
+    white-space: nowrap;
+    transform: translateX(-50%);
   }
 
-  .icon {
-    --icon-size: var(--map-marker-icon-size);
+  // Teardrop: a square with one sharp corner, turned to point down. Its tip
+  // reaches 20.7% below the circle, so the root is that much taller.
+  .map-marker-pin {
+    box-sizing: content-box;
+    width: var(--map-marker-size);
+    min-width: 0;
+    height: var(--map-marker-size);
+    min-height: 0;
+    padding: 0 0 calc(var(--map-marker-size) * 0.207);
+
+    &::before {
+      bottom: auto;
+      height: var(--map-marker-size);
+      @include border-radius(50% 50% 50% 0);
+      transform: rotate(-45deg);
+    }
   }
-}
 
-.map-marker-dot {
-  --map-marker-size: #{$map-marker-dot-size};
-}
-
-// A ring that grows out of the marker and fades, for a live position
-.map-marker-pulse::after {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  content: '';
-  background: var(--map-marker-bg);
-  @include border-radius(var(--border-radius-pill));
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: map-marker-pulse 1.6s ease-out infinite;
+  @each $name, $color in $theme-colors {
+    .map-marker-#{$name} {
+      --map-marker-bg: var(--#{$name});
+      --map-marker-color: var(--#{$name}-fg);
+    }
   }
 }
 
@@ -237,47 +289,9 @@
   }
 }
 
-// Short text under a marker
-.map-marker-label {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-top: 0.125rem;
-  font-size: $h6-font-size;
-  font-weight: var(--font-weight-medium);
-  line-height: 1.2;
-  color: var(--body-color);
-  text-shadow:
-    0 0 2px var(--bg-surface),
-    0 0 2px var(--bg-surface),
-    0 0 4px var(--bg-surface);
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-// Teardrop: a square with one sharp corner, turned to point down. Its tip
-// reaches 20.7% below the circle, so the root is that much taller.
-.map-marker-pin {
-  box-sizing: content-box;
-  width: var(--map-marker-size);
-  min-width: 0;
-  height: var(--map-marker-size);
-  min-height: 0;
-  padding: 0 0 calc(var(--map-marker-size) * 0.207);
-
-  &::before {
-    bottom: auto;
-    height: var(--map-marker-size);
-    @include border-radius(50% 50% 50% 0);
-    transform: rotate(-45deg);
-  }
-}
-
-@each $name, $color in $theme-colors {
-  .map-marker-#{$name} {
-    --map-marker-bg: var(--#{$name});
-    --map-marker-color: var(--#{$name}-fg);
-  }
+// Not in the layer: the library sets its own cursor on a marker.
+.map-marker {
+  cursor: pointer;
 }
 
 // The attribution icon is a black SVG image

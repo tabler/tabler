@@ -2,205 +2,283 @@
 @use 'sass:map';
 @use '../../config' as *;
 
-.combobox-toggle {
-  // scss-docs-start combobox-css-vars
-  --combobox-menu-max-height: #{$combobox-menu-max-height};
-  --combobox-placeholder-color: #{$input-placeholder-color};
-  // scss-docs-end combobox-css-vars
-  --dropdown-item-icon-size: #{$icon-size};
-  text-align: start;
-  cursor: pointer;
+// In `components`, not `forms`: it restyles `.dropdown-menu` and `.tag`.
+@layer components {
+  .combobox-toggle {
+    // scss-docs-start combobox-css-vars
+    --combobox-menu-max-height: #{$combobox-menu-max-height};
+    --combobox-placeholder-color: #{$input-placeholder-color};
+    // scss-docs-end combobox-css-vars
+    --dropdown-item-icon-size: #{$icon-size};
+    text-align: start;
+    cursor: pointer;
 
-  &:disabled,
-  &.disabled {
-    cursor: not-allowed;
+    &:disabled,
+    &.disabled {
+      cursor: not-allowed;
+    }
+
+    &.disabled {
+      pointer-events: none;
+      opacity: 0.65;
+    }
   }
 
-  &.disabled {
+  .combobox-has-tags,
+  .combobox-has-tags + .combobox-actions {
+    --combobox-content-height: #{$tag-height};
+  }
+
+  .combobox-has-indicator {
+    --combobox-content-height: var(--dropdown-item-icon-size);
+  }
+
+  // Tags, avatars, flags and badges fill the control's height, so the space before them
+  // matches the space above. `--control-padding-y` follows the `.form-select-*` size.
+  .combobox-has-tags,
+  .combobox-has-indicator,
+  .combobox-has-tags + .combobox-actions {
+    --combobox-inset: calc(var(--control-padding-y) - max(0px, (var(--combobox-content-height) - 1lh) / 2));
+    padding-block: var(--combobox-inset);
+    padding-inline-start: var(--combobox-inset);
+  }
+
+  .combobox-toggle .dropdown-item-indicator > img,
+  .combobox-menu .dropdown-item-indicator > img {
+    width: var(--dropdown-item-icon-size);
+    height: var(--dropdown-item-icon-size);
+    object-fit: contain;
+  }
+
+  .combobox-menu {
+    z-index: $zindex-popover;
+  }
+
+  .combobox-list {
+    position: relative;
+    max-height: var(--combobox-menu-max-height, #{$combobox-menu-max-height});
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .combobox-list .dropdown-header:not(:first-child) {
+    padding-top: calc(#{$dropdown-divider-margin-y} + #{$dropdown-header-padding-y});
+    margin-top: $dropdown-divider-margin-y;
+    border-top: var(--border-width) var(--border-style) #{$dropdown-divider-bg};
+  }
+
+  .combobox-list .dropdown-item.focus,
+  .combobox-create.focus {
+    color: var(--dropdown-link-hover-color);
+    background-color: var(--dropdown-link-hover-bg);
+  }
+
+  .combobox-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
     pointer-events: none;
-    opacity: 0.65;
+    border: 0;
+    opacity: 0;
   }
-}
 
-.combobox-has-tags {
-  --combobox-content-height: #{$tag-height};
-}
+  @each $state, $data in $form-validation-states {
+    .was-validated .combobox-native:#{$state} + .combobox-toggle,
+    .was-validated .combobox-native:#{$state} + .combobox-control > .combobox-toggle,
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} .combobox-native:is(:user-#{$state}) + .combobox-toggle,
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} .combobox-native:is(:user-#{$state}) + .combobox-control > .combobox-toggle {
+      border-color: map.get($data, 'border-color');
 
-.combobox-has-indicator {
-  --combobox-content-height: var(--dropdown-item-icon-size);
-}
+      @if $enable-validation-icons {
+        --form-select-bg-icon: var(--form-feedback-icon-#{$state});
+        --form-feedback-icon-size: #{list.nth($form-select-feedback-icon-size, 1)};
+        padding-inline-end: calc(var(--control-select-indicator-padding) + #{list.nth($form-select-feedback-icon-size, 1)} + var(--control-padding-x));
 
-// Tags, avatars, flags and badges fill the control's height, so the space before them
-// matches the space above. `--control-padding-y` follows the `.form-select-*` size.
-.combobox-has-tags,
-.combobox-has-indicator {
-  --combobox-inset: calc(var(--control-padding-y) - max(0px, (var(--combobox-content-height) - 1lh) / 2));
-  padding-block: var(--combobox-inset);
-  padding-inline-start: var(--combobox-inset);
-}
+        /* rtl:ignore */
+        background-position:
+          var(--control-select-bg-position),
+          dir-end(var(--control-select-indicator-padding)) center;
+        background-size:
+          #{$form-select-bg-size},
+          var(--form-feedback-icon-size) var(--form-feedback-icon-size);
+      }
 
-.combobox-toggle .dropdown-item-indicator > img,
-.combobox-menu .dropdown-item-indicator > img {
-  width: var(--dropdown-item-icon-size);
-  height: var(--dropdown-item-icon-size);
-  object-fit: contain;
-}
-
-.combobox-menu {
-  z-index: $zindex-popover;
-}
-
-.combobox-list {
-  position: relative;
-  max-height: var(--combobox-menu-max-height, #{$combobox-menu-max-height});
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-
-.combobox-list .dropdown-header:not(:first-child) {
-  padding-top: calc(#{$dropdown-divider-margin-y} + #{$dropdown-header-padding-y});
-  margin-top: $dropdown-divider-margin-y;
-  border-top: var(--border-width) var(--border-style) #{$dropdown-divider-bg};
-}
-
-.combobox-list .dropdown-item.focus {
-  color: var(--dropdown-link-hover-color);
-  background-color: var(--dropdown-link-hover-bg);
-}
-
-.combobox-native {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  pointer-events: none;
-  border: 0;
-  opacity: 0;
-}
-
-@each $state, $data in $form-validation-states {
-  .was-validated .combobox-native:#{$state} + .combobox-toggle,
-  #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} .combobox-native:is(:user-#{$state}) + .combobox-toggle {
-    border-color: map.get($data, 'border-color');
-
-    @if $enable-validation-icons {
-      --form-select-bg-icon: #{escape-svg(map.get($data, 'icon'))};
-      --form-feedback-icon-size: #{list.nth($form-select-feedback-icon-size, 1)};
-      padding-inline-end: calc(var(--control-select-indicator-padding) + #{list.nth($form-select-feedback-icon-size, 1)} + var(--control-padding-x));
-      background-position:
-        var(--control-select-bg-position),
-        center right var(--control-select-indicator-padding);
-      background-size:
-        #{$form-select-bg-size},
-        var(--form-feedback-icon-size) var(--form-feedback-icon-size);
-    }
-
-    &:focus {
-      @include focus-ring(true, map.get($data, 'focus-ring-color'));
+      &:focus {
+        @include focus-ring(true, map.get($data, 'focus-ring-color'));
+      }
     }
   }
-}
 
-.combobox-value {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  min-width: 0;
-  padding: 4px;
-  margin: -4px;
-  overflow: hidden;
-  white-space: nowrap;
-}
+  .combobox-value {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 0;
+    padding: 4px;
+    margin: -4px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
 
-.combobox-tags {
-  flex-wrap: nowrap;
-  gap: 0.25rem;
-}
+  .combobox-tags {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
 
-.combobox-tags-wrap {
-  flex-wrap: wrap;
-  white-space: normal;
-}
+  .combobox-tags-wrap {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
 
-.combobox-tag,
-.combobox-tag-more {
-  flex-shrink: 0;
-  max-width: 100%;
+  .combobox-tag,
+  .combobox-tag-more {
+    flex-shrink: 0;
+    max-width: 100%;
 
-  .text-truncate {
+    .text-truncate {
+      min-width: 0;
+    }
+  }
+
+  .tag.combobox-tag,
+  .tag.combobox-tag-more {
+    background: var(--bg-surface-secondary);
+  }
+
+  .combobox-tag-more {
+    color: var(--secondary);
+  }
+
+  .combobox-sortable .combobox-tag {
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+
+    &:focus-visible {
+      @include focus-ring();
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+  }
+
+  .combobox-sortable :is(:disabled, .disabled) + .combobox-actions .combobox-tag {
+    pointer-events: none;
+  }
+
+  .combobox-sortable .combobox-tag-dragging {
+    cursor: grabbing;
+    opacity: 0.5;
+  }
+
+  .combobox-control {
+    position: relative;
+    display: grid;
+
+    > * {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+  }
+
+  .combobox-clearable {
+    padding-inline-end: calc(var(--control-select-indicator-padding, 0.5rem) + #{$tag-close-size} + 0.5rem);
+  }
+
+  .combobox-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+
+    button {
+      pointer-events: auto;
+    }
+
+    > .combobox-value {
+      flex: 1;
+    }
+
+    :disabled + &,
+    .disabled + & {
+      button {
+        display: none;
+      }
+    }
+  }
+
+  .combobox-clear {
+    --btn-close-size: #{$tag-close-size};
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .combobox-placeholder {
+    color: var(--combobox-placeholder-color);
+  }
+
+  .combobox-search {
+    padding: 0 $combobox-search-gap-x $combobox-search-gap;
+    margin-top: calc(#{$combobox-search-gap} - #{$dropdown-padding-y});
+  }
+
+  .combobox-search-input {
+    width: 100%;
+    font-size: inherit;
+  }
+
+  .dropdown-item-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .combobox-no-results,
+  .combobox-status {
+    padding: $spacer;
+    color: var(--tertiary);
+    text-align: center;
+  }
+
+  .dropdown-item-content {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
     min-width: 0;
   }
-}
 
-.tag.combobox-tag,
-.tag.combobox-tag-more {
-  background: var(--bg-surface-secondary);
-}
+  .dropdown-item-description {
+    font-size: $font-size-sm;
+    color: var(--secondary-color);
+  }
 
-.combobox-tag-more {
-  color: var(--secondary);
-}
+  .dropdown-item-hint {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--secondary-color);
+  }
 
-.combobox-placeholder {
-  color: var(--combobox-placeholder-color);
-}
+  .dropdown-item-hint + .dropdown-item-check {
+    margin-inline-start: 0;
+  }
 
-.combobox-search {
-  padding: 0 $combobox-search-gap-x $combobox-search-gap;
-  margin-top: calc(#{$combobox-search-gap} - #{$dropdown-padding-y});
-}
+  .dropdown-item-check {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--primary-text);
+    visibility: hidden;
 
-.combobox-search-input {
-  width: 100%;
-  font-size: inherit;
-}
-
-.dropdown-item-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.combobox-no-results {
-  padding: $spacer;
-  color: var(--tertiary);
-  text-align: center;
-}
-
-.dropdown-item-content {
-  display: flex;
-  flex-grow: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.dropdown-item-description {
-  font-size: $font-size-sm;
-  color: var(--secondary-color);
-}
-
-.dropdown-item-hint {
-  flex-shrink: 0;
-  margin-inline-start: auto;
-  color: var(--secondary-color);
-}
-
-.dropdown-item-hint + .dropdown-item-check {
-  margin-inline-start: 0;
-}
-
-.dropdown-item-check {
-  flex-shrink: 0;
-  margin-inline-start: auto;
-  color: var(--primary-text);
-  visibility: hidden;
-
-  .selected > & {
-    visibility: visible;
+    .selected > & {
+      visibility: visible;
+    }
   }
 }

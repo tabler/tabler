@@ -1,0 +1,16 @@
+---
+// The list of a conversation (.chat .chat-bubbles). Put a row per message in it, with a ChatBubble and an Avatar.
+interface Props {
+  class?: string | undefined
+  /** remaining attributes (id, aria-*, …) are forwarded to the outer element */
+  [key: string]: unknown
+}
+
+const { class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<div class:list={['chat', className]} {...rest}>
+  <div class="chat-bubbles">
+    <slot />
+  </div>
+</div>

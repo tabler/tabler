@@ -1,15 +1,38 @@
 ---
+import DropdownItem from '@ui/DropdownItem.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
 import Icon from '@ui/Icon.astro'
+import { themeStyles } from '@shared/lib/theme-config'
+
+// One swatch row per style, drawn on the theme's own custom properties: the
+// attributes swap the gray base and the accent color for that row only.
+const swatch = (values: (typeof themeStyles)[number]['values']) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 16" width="72" height="16" class="ms-auto flex-shrink-0 rounded-1" aria-hidden="true" focusable="false" data-bs-theme-base="${values['theme-base']}" data-bs-theme-primary="${values['theme-primary']}">` +
+  `<rect width="18" height="16" fill="var(--tblr-gray-100)" /><rect x="18" width="18" height="16" fill="var(--tblr-gray-200)" />` +
+  `<rect x="36" width="18" height="16" fill="var(--tblr-primary)" opacity="0.3" /><rect x="54" width="18" height="16" fill="var(--tblr-primary)" /></svg>`
 ---
 
 <!-- BEGIN THEME TOGGLE -->
 <div class="nav-item">
-  <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" title="Enable dark mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+  <a href="?theme=dark" data-bs-theme-value="dark" class="nav-link px-0 hide-theme-dark" title="Enable dark mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
     <Icon name="moon" />
   </a>
 
-  <a href="?theme=light" class="nav-link px-0 hide-theme-light" title="Enable light mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+  <a href="?theme=light" data-bs-theme-value="light" class="nav-link px-0 hide-theme-light" title="Enable light mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
     <Icon name="sun" />
   </a>
 </div>
 <!-- END THEME TOGGLE -->
+
+<!-- BEGIN THEME STYLE -->
+<div class="nav-item dropdown">
+  <a href="#" role="button" class="nav-link px-0" data-bs-toggle="dropdown" aria-label="Select theme style" aria-expanded="false">
+    <Icon name="palette" />
+  </a>
+  <DropdownMenu arrow align="end">
+    {themeStyles.map((style) => <DropdownItem text={style.label} class="gap-4" data-theme-style={style.value}>
+      <Fragment set:html={swatch(style.values)} />
+    </DropdownItem>)}
+  </DropdownMenu>
+</div>
+<!-- END THEME STYLE -->

@@ -1,0 +1,116 @@
+---
+title: Text
+icon: align-left
+summary: Text utilities set the alignment, size, weight, style, decoration and wrapping of text with a class.
+description: Style text with utility classes. Set alignment, font size, weight, italics, decoration and line wrapping without writing custom CSS.
+related: [/ui/base/typography, /ui/base/colors, /ui/utilities/vertical-align]
+---
+import Example from '@components/Example.astro';
+
+This page covers the classes that change the look of any text. For headings, paragraphs, letter case, truncation and line height, see [typography](/ui/base/typography).
+
+## Alignment
+
+`.text-start`, `.text-center`, and `.text-end` align text inside its block. In a left-to-right layout, start is the left side and end is the right side.
+
+<Example background="primary">
+<p class="text-start">Text at the start</p>
+<p class="text-center">Text in the center</p>
+<p class="text-end">Text at the end</p>
+</Example>
+
+The alignment classes have responsive variants, for example `.text-md-start` or `.text-lg-center`. This text is centered on small screens and goes to the start from the `md` breakpoint.
+
+<Example background="primary">
+<p class="text-center text-md-start">Centered, then at the start from md</p>
+</Example>
+
+## Font size
+
+`.fs-1` to `.fs-6` set the same sizes as the headings `h1` to `h6`, without changing the weight or the meaning of the text.
+
+Class|Font size
+-|-
+`.fs-1`|1.5rem
+`.fs-2`|1.25rem
+`.fs-3`|1rem
+`.fs-4`|0.875rem, the base size
+`.fs-5`|0.75rem
+`.fs-6`|0.625rem
+
+<Example background="primary" centered vertical>
+<p class="fs-1">Font size 1</p>
+<p class="fs-2">Font size 2</p>
+<p class="fs-3">Font size 3</p>
+<p class="fs-4">Font size 4</p>
+<p class="fs-5">Font size 5</p>
+<p class="fs-6">Font size 6</p>
+</Example>
+
+## Font weight
+
+`.fw-light` (300), `.fw-normal` (400), `.fw-medium` (500), `.fw-semibold` (600), and `.fw-bold` (700) set the weight of the text.
+
+<Example background="primary" centered vertical>
+<p class="fw-light">Light text</p>
+<p class="fw-normal">Normal text</p>
+<p class="fw-medium">Medium text</p>
+<p class="fw-semibold">Semibold text</p>
+<p class="fw-bold">Bold text</p>
+</Example>
+
+`.fw-lighter` and `.fw-bolder` pick a weight relative to the parent element.
+
+## Italics
+
+`.fst-italic` makes text italic, and `.fst-normal` turns italics off, for example inside an `em` element.
+
+<Example background="primary" centered vertical>
+<p class="fst-italic">Italic text</p>
+<p><em class="fst-normal">Emphasized text without italics</em></p>
+</Example>
+
+## Decoration
+
+`.text-decoration-underline` and `.text-decoration-line-through` add a line to the text. `.text-decoration-none` removes it, for example from a link.
+
+<Example background="primary" centered vertical>
+<p class="text-decoration-underline">Underlined text</p>
+<p class="text-decoration-line-through">Text with a line through it</p>
+<p><a href="#" class="text-decoration-none">Link without an underline</a></p>
+</Example>
+
+To change the color, opacity, offset or thickness of an underline, see [typography](/ui/base/typography#underline-thickness).
+
+## Wrapping
+
+`.text-nowrap` keeps text on one line, even if it runs over the edge of its container. Use it for short values that shouldn't break, such as dates and prices. `.text-wrap` lets the text wrap again inside an element that prevents it.
+
+<Example background="primary" centered>
+<div class="p-2 bg-primary-lt rounded" style="width: 8rem">
+  <div class="text-nowrap">This text runs over the edge</div>
+</div>
+</Example>
+
+`.text-break` breaks a long word, file name or address that doesn't fit on the line.
+
+<Example background="primary" centered>
+<div class="p-2 bg-primary-lt rounded" style="width: 12rem">
+  <div class="text-break">SalesReportForTheFirstQuarterOfTheYearFinalVersion.pdf</div>
+</div>
+</Example>
+
+## Reset color
+
+`.text-reset` makes an element take the text color of its parent. Use it on a link that shouldn't stand out from the text around it.
+
+<Example background="primary" centered>
+<p class="text-secondary">Secondary text with a <a href="#" class="text-reset text-decoration-underline">link in the same color</a>.</p>
+</Example>
+
+## Accessibility
+
+- These classes change only the look. Use a heading element for a heading, and `strong` or `em` when the emphasis matters to the meaning.
+- A link inside a paragraph needs more than color to stand out. Keep its underline when you use `.text-reset`.
+- Many screen readers don't announce a line through text. For an old price or a removed item, use the `del` element and say what changed in the text.
+- `.fs-6` is only 10 pixels high at the default browser settings. Don't use it for text that users have to read.

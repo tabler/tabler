@@ -133,6 +133,81 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
 </style>
 ```
 
+## Cascade layers
+
+Tabler's CSS is split into [cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer). The order is declared once, at the top of `tabler.css`, and matches Bootstrap:
+
+```css
+@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;
+```
+
+Later layers win over earlier ones, no matter how specific the selector is. Utilities beat components, and components beat the reboot. Utility classes such as `.d-none` or `.mt-3` don't need `!important` to win.
+
+Your own CSS wins over all of Tabler's layers when it is not in a layer. A plain rule is enough to restyle a component:
+
+```html
+<style>
+  .btn {
+    border-radius: var(--tblr-border-radius-lg);
+  }
+</style>
+```
+
+If you write your CSS in layers, put it in the `custom` layer or declare your layer after Tabler's. Styles in `custom` win over components but still lose to helpers and utilities:
+
+```html
+<style>
+  @layer custom {
+    .card {
+      border-radius: var(--tblr-border-radius-lg);
+    }
+  }
+</style>
+```
+
+`!important` reverses the layer order. A declaration marked `!important` in an early layer beats one in a later layer, and an `!important` declaration of Tabler beats an `!important` declaration outside any layer. Use a plain rule first.
+
+The design tokens on `:root`, the dark mode switches and the styles for third-party libraries in `tabler-vendors.css` are not in a layer.
+
+## Font
+
+Tabler uses the system fonts of the device by default, so no font files are downloaded. To use the fonts that ship with Tabler, load `tabler-fonts.css` after `tabler.css`:
+
+```html
+<link rel="stylesheet" href="dist/css/tabler.min.css" />
+<link rel="stylesheet" href="dist/css/tabler-fonts.min.css" />
+```
+
+- [Inter](https://rsms.me/inter/) sets the text.
+- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) sets code, `.font-monospace` and the monospace theme font.
+
+Both are variable fonts, and `tabler-fonts.css` loads them from the `dist/fonts` folder, next to `dist/css`. If you host the files yourself, copy both folders. Without the font files the page falls back to the system fonts.
+
+With a bundler, import the stylesheet in your JavaScript entry file. This also works when you compile Tabler from Sass:
+
+```js
+import '@tabler/core/dist/css/tabler.css'
+import '@tabler/core/dist/css/tabler-fonts.css'
+```
+
+To use another font, leave `tabler-fonts.css` out, load the font and set `--tblr-font-sans-serif` or `--tblr-font-monospace`:
+
+```html
+<style>
+  :root {
+    --tblr-font-sans-serif: 'Roboto', system-ui, sans-serif;
+  }
+</style>
+```
+
+A framework with its own font loader works the same way. With `next/font`, give the font a CSS variable and point Tabler at it:
+
+```css
+:root {
+  --tblr-font-sans-serif: var(--font-inter), system-ui, sans-serif;
+}
+```
+
 ## Customize with Sass
 
 If CSS variables aren't enough, you can compile Tabler from its Sass sources and change the Sass variables. Install Sass and the PostCSS plugin that adds the `--tblr-` prefix:
@@ -167,5 +242,35 @@ export default {
   ],
 }
 ```
+
+### Component tokens
+
+Many components keep their CSS variables in a Sass map, named after the component: `$card-tokens`, `$btn-tokens`, `$alert-tokens`. Use the map to change a variable, add your own or remove one:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $card-tokens: (
+    --card-border-radius: 1rem,
+    --card-accent: #f11d46,
+    --card-box-shadow: null
+  )
+);
+```
+
+- Write the keys without the `tblr-` prefix. The PostCSS step adds it.
+- Keys you leave out keep their default value.
+- `null` removes the variable from the component.
+
+The map sets the variables on the main class of the component, such as `.card`. Sizes and colors, such as `.card-sm`, still set their own values.
+
+These maps are available:
+
+Group|Maps
+---|---
+Components|`$accordion-tokens`, `$alert-tokens`, `$avatar-tokens`, `$badge-tokens`, `$banner-tokens`, `$bento-tokens`, `$breadcrumb-tokens`, `$btn-tokens`, `$btn-close-tokens`, `$btn-group-tokens`, `$calendar-tokens`, `$callout-tokens`, `$card-tokens`, `$carousel-indicators-tokens`, `$chat-tokens`, `$code-block-tokens`, `$datagrid-tokens`, `$dropdown-tokens`, `$empty-tokens`, `$file-icon-tokens`, `$hover-gallery-tokens`, `$image-diff-tokens`, `$img-label-tokens`, `$kbd-tokens`, `$legend-tokens`, `$list-group-tokens`, `$list-icon-tokens`, `$list-marker-tokens`, `$markdown-tokens`, `$masonry-tokens`, `$mockup-browser-tokens`, `$modal-tokens`, `$nav-tokens`, `$nav-segmented-tokens`, `$navbar-tokens`, `$navbar-nav-tokens`, `$offcanvas-tokens`, `$pagination-tokens`, `$placeholder-tokens`, `$popover-tokens`, `$pricing-tokens`, `$progress-tokens`, `$rating-tokens`, `$ribbon-tokens`, `$shape-tokens`, `$signal-tokens`, `$signature-tokens`, `$sparkline-tokens`, `$spinner-border-tokens`, `$spinner-grow-tokens`, `$stars-tokens`, `$status-tokens`, `$steps-tokens`, `$switch-icon-tokens`, `$table-tokens`, `$tag-tokens`, `$text-shimmer-tokens`, `$timeline-tokens`, `$toast-tokens`, `$tooltip-tokens`, `$tracking-tokens`, `$trending-tokens`, `$vector-map-tokens`
+Forms|`$colorpicker-tokens`, `$colorpicker-panel-tokens`, `$control-tokens`, `$dropzone-tokens`, `$form-adorn-tokens`, `$form-check-tokens`, `$form-check-input-tokens`, `$form-floating-tokens`, `$form-imagecheck-tokens`, `$form-select-tokens`, `$form-switch-tokens`, `$input-group-tokens`, `$input-icon-tokens`, `$number-input-tokens`, `$otp-tokens`, `$range-tokens`, `$range-slider-tokens`, `$strength-tokens`
+Other stylesheets|`$flag-tokens` in `tabler-flags`, `$map-marker-tokens` in `tabler-vendors`, `$payment-tokens` in `tabler-payments`
+
+Most maps have the name of the class. `$control-tokens` is the map of text inputs: `.form-control`, `.form-select` and `.form-control-plaintext`. `$range-tokens` belongs to `.form-range`, `$dropdown-tokens` to `.dropdown-menu` and `$pricing-tokens` to `.pricing-card`.
 
 If you don't want a Sass or PostCSS step, use the compiled `dist/css/tabler.min.css` and override the CSS variables as shown in [Custom font sizes](#custom-font-sizes) and [Custom primary color](#custom-primary-color).

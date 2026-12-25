@@ -1,0 +1,77 @@
+@use '../config' as *;
+
+// scss-docs-start bento-css-vars
+$bento-tokens: () !default;
+$bento-tokens: defaults(
+  (
+    --bento-row-height: $bento-row-height,
+    --bento-gap: $bento-gap,
+  ),
+  $bento-tokens
+);
+// scss-docs-end bento-css-vars
+
+// Width of one column when the grid has `$columns` of them, less a pixel so rounding never drops
+// a column
+@function -bento-track($columns) {
+  @if $columns == 1 {
+    @return calc(100% - 1px);
+  }
+
+  @return calc((100% - #{$columns - 1} * var(--bento-gap)) / #{$columns} - 1px);
+}
+
+// The track when the grid is narrower than `$breakpoint`, and a negative length otherwise, so
+// `max()` skips it
+@function -bento-below($breakpoint, $track) {
+  @return min(#{$track}, calc((#{$breakpoint} - 100%) * 9999));
+}
+
+@layer components {
+  // A grid of tiles that sets its own number of columns: four, then two, then one, by its own width
+  // and not the width of the viewport. An element cannot query its own size, so the columns come
+  // from `auto-fill` and a minimum track width that jumps at the two breakpoints. The tiles do
+  // query the grid for their spans. The grid draws nothing: a tile is a card or any other box.
+  .bento {
+    @include tokens($bento-tokens);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(#{-bento-track(4)}, #{-bento-below($bento-breakpoint-lg, -bento-track(2))}, #{-bento-below($bento-breakpoint-md, -bento-track(1))}), 1fr));
+    grid-auto-rows: minmax(var(--bento-row-height), auto);
+    gap: var(--bento-gap);
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    @include set-container(inline-size, bento);
+
+    > * {
+      min-width: 0;
+
+      // A card in a row of cards has a bottom margin of its own; the gap replaces it
+      margin: 0;
+    }
+  }
+
+  // Later tiles move up into the holes that wide tiles leave. The order on the screen then differs
+  // from the order of the markup
+  .bento-dense {
+    grid-auto-flow: row dense;
+  }
+
+  .bento-full {
+    grid-column: 1 / -1;
+  }
+
+  // With one column there is nothing to span, so every tile keeps one cell
+  @container bento (width >= #{$bento-breakpoint-md}) {
+    .bento-wide,
+    .bento-large {
+      grid-column: span 2;
+    }
+
+    .bento-tall,
+    .bento-large {
+      grid-row: span 2;
+    }
+  }
+}

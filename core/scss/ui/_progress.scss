@@ -1,156 +1,156 @@
 @use '../config' as *;
 
-@keyframes progress-indeterminate {
-  0% {
-    inset-inline-start: -35%;
-    inset-inline-end: 100%;
+@layer components {
+  @keyframes progress-indeterminate {
+    0% {
+      /* rtl:ignore */
+      transform: translateX(calc(var(--dir) * -35%)) scaleX(0.35);
+    }
+
+    100%,
+    60% {
+      /* rtl:ignore */
+      transform: translateX(calc(var(--dir) * 100%)) scaleX(0.9);
+    }
   }
 
-  100%,
-  60% {
-    inset-inline-start: 100%;
-    inset-inline-end: -90%;
+  // Progress
+  .progress {
+    position: relative;
+    width: 100%;
+    line-height: $progress-height;
+    appearance: none;
+
+    &::-webkit-progress-bar {
+      background: var(--progress-bg);
+    }
+
+    &::-webkit-progress-value {
+      background-color: var(--primary);
+    }
+
+    &::-moz-progress-bar {
+      background-color: var(--primary);
+    }
+
+    &::-ms-fill {
+      background-color: var(--primary);
+      border: none;
+    }
   }
-}
 
-// Progress
-.progress {
-  position: relative;
-  width: 100%;
-  line-height: $progress-height;
-  appearance: none;
-
-  &::-webkit-progress-bar {
-    background: var(--progress-bg);
+  .progress-sm {
+    --progress-height: #{$progress-height-sm};
   }
 
-  &::-webkit-progress-value {
-    background-color: var(--primary);
+  .progress-lg {
+    --progress-height: #{$progress-height-lg};
   }
 
-  &::-moz-progress-bar {
-    background-color: var(--primary);
+  .progress-xl {
+    --progress-height: #{$progress-height-xl};
   }
 
-  &::-ms-fill {
-    background-color: var(--primary);
-    border: none;
+  // Progress bar
+  .progress-bar {
+    height: 100%;
+    @include transition(width $transition-time, background $transition-time);
   }
-}
 
-.progress-sm {
-  --progress-height: #{$progress-height-sm};
-}
-
-.progress-lg {
-  --progress-height: #{$progress-height-lg};
-}
-
-.progress-xl {
-  --progress-height: #{$progress-height-xl};
-}
-
-// Progress bar
-.progress-bar {
-  height: 100%;
-  @include transition(width $transition-time, background $transition-time);
-}
-
-@each $color, $value in $theme-colors {
-  .progress-bar.bg-#{'' + $color} {
-    --progress-bar-fg: var(--#{$color}-fg);
+  @each $color, $value in $theme-colors {
+    .progress-bar.bg-#{'' + $color} {
+      --progress-bar-fg: var(--#{$color}-fg);
+    }
   }
-}
 
-.progress-bar-indeterminate {
-  &::after,
-  &::before {
+  .progress-bar-indeterminate {
+    &::after,
+    &::before {
+      position: absolute;
+      inset: 0;
+      content: '';
+      background-color: inherit;
+      transform-origin: left center;
+      animation: progress-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+    }
+
+    &::after {
+      animation-delay: 0.75s;
+    }
+  }
+
+  .progress-separated {
+    --progress-separated-ring-width: #{$progress-separated-ring-width};
+
+    .progress-bar {
+      box-shadow: 0 0 0 var(--progress-separated-ring-width) var(--card-bg, var(--bg-surface));
+    }
+  }
+
+  // Progressbg
+  .progressbg {
+    --progressbg-padding-y: #{$progressbg-padding-y};
+    --progressbg-padding-x: #{$progressbg-padding-x};
+    position: relative;
+    display: flex;
+    padding: var(--progressbg-padding-y) var(--progressbg-padding-x);
+  }
+
+  .progressbg-text {
+    position: relative;
+    z-index: 1;
+    // A block, not a flex container: `text-overflow` does not apply to the
+    // text of a flex container.
+    align-self: center;
+    @include text-truncate();
+  }
+
+  .progressbg-progress {
     position: absolute;
     inset-inline-start: 0;
+    inset-inline-end: 0;
     top: 0;
     bottom: 0;
-    content: '';
-    background-color: inherit;
-    animation: progress-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
-    will-change: inset-inline-start, inset-inline-end;
+    z-index: 0;
+    height: 100%;
+    pointer-events: none;
+    background: transparent;
   }
 
-  &::after {
-    animation-delay: 0.75s;
+  .progressbg-value {
+    --progressbg-value-padding-start: #{$progressbg-value-padding-start};
+    padding-inline-start: var(--progressbg-value-padding-start);
+    margin-inline-start: auto;
+    font-weight: var(--font-weight-medium);
   }
-}
 
-.progress-separated {
-  --progress-separated-ring-width: #{$progress-separated-ring-width};
-
-  .progress-bar {
-    box-shadow: 0 0 0 var(--progress-separated-ring-width) var(--card-bg, var(--bg-surface));
+  // Progress steps
+  .progress-steps {
+    // scss-docs-start progress-steps-css-vars
+    --progress-steps-gap: #{$progress-steps-gap};
+    // scss-docs-end progress-steps-css-vars
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--progress-steps-gap);
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
   }
-}
 
-// Progressbg
-.progressbg {
-  --progressbg-padding-y: #{$progressbg-padding-y};
-  --progressbg-padding-x: #{$progressbg-padding-x};
-  position: relative;
-  display: flex;
-  padding: var(--progressbg-padding-y) var(--progressbg-padding-x);
-}
+  .progress-steps-item {
+    --progress-steps-item-height: #{$progress-steps-item-height};
+    flex: 1 1 0;
+    min-height: var(--progress-steps-item-height);
+    margin-top: 0;
+    color: inherit;
+    text-align: center;
+    cursor: default;
+    background-color: var(--border-color);
+    @include border-radius(var(--border-radius-xl));
 
-.progressbg-text {
-  position: relative;
-  z-index: 1;
-  // A block, not a flex container: `text-overflow` does not apply to the
-  // text of a flex container.
-  align-self: center;
-  @include text-truncate();
-}
-
-.progressbg-progress {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 0;
-  height: 100%;
-  pointer-events: none;
-  background: transparent;
-}
-
-.progressbg-value {
-  --progressbg-value-padding-start: #{$progressbg-value-padding-start};
-  padding-inline-start: var(--progressbg-value-padding-start);
-  margin-inline-start: auto;
-  font-weight: var(--font-weight-medium);
-}
-
-// Progress steps
-.progress-steps {
-  // scss-docs-start progress-steps-css-vars
-  --progress-steps-gap: #{$progress-steps-gap};
-  // scss-docs-end progress-steps-css-vars
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--progress-steps-gap);
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.progress-steps-item {
-  --progress-steps-item-height: #{$progress-steps-item-height};
-  flex: 1 1 0;
-  min-height: var(--progress-steps-item-height);
-  margin-top: 0;
-  color: inherit;
-  text-align: center;
-  cursor: default;
-  background-color: var(--border-color);
-  @include border-radius(var(--border-radius-xl));
-
-  @at-root a#{&} {
-    cursor: pointer;
+    @at-root a#{&} {
+      cursor: pointer;
+    }
   }
 }

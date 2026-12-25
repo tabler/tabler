@@ -1,0 +1,132 @@
+---
+import Timeline from '@ui/Timeline.astro'
+import TimelineEvent from '@ui/TimelineEvent.astro'
+// The order page body, shared by the preview page and its screenshot page.
+import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import IconList from '@ui/IconList.astro'
+import IconListItem from '@ui/IconListItem.astro'
+import Payment from '@ui/Payment.astro'
+import OrderSummary from '@shared/components/cards/OrderSummary.astro'
+import { requireIndex } from '@shared/lib/array'
+import { cartPricing, deliveryMethods, formatOrderDate, formatPrice, orders, orderStatuses, paymentStatuses, shippingAddress } from '@shared/lib/store'
+
+const order = requireIndex(orders, 0)
+const { customer } = order
+
+const customerOrders = orders.filter((item) => item.customer.id === customer.id)
+const customerSpent = customerOrders.reduce((sum, item) => sum + item.totals.total, 0)
+
+// Fixed, so the page never changes between builds.
+const events = [
+  { icon: 'shopping-cart', title: 'Order placed', text: `${customer.full_name} placed the order in the online store.`, time: 'Jun 2, 10:24 AM', done: true },
+  { icon: 'credit-card', title: 'Payment confirmed', text: `${formatPrice(order.totals.total)} charged to Visa ending in 4242.`, time: 'Jun 2, 10:25 AM', done: true },
+  { icon: 'package', title: 'Packing', text: 'The warehouse is preparing the parcel.', time: 'Jun 2, 1:40 PM', done: true },
+  { icon: 'truck', title: 'Shipped', text: 'Waiting for the courier to pick up the parcel.', time: 'Expected Jun 3', done: false },
+  { icon: 'home-check', title: 'Delivered', text: 'Estimated delivery June 5–9.', time: 'Expected Jun 5–9', done: false },
+]
+---
+
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="row row-cards">
+      <div class="col-12">
+        <Card>
+          <CardHeader>
+            <CardTitle>Items</CardTitle>
+            <CardActions>
+              <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
+            </CardActions>
+          </CardHeader>
+          <OrderSummary lines={order.lines} totals={order.totals} taxRate={cartPricing.taxRate} totalLabel="Total paid" />
+        </Card>
+      </div>
+      <div class="col-12">
+        <CardTitle class="mb-3">Timeline</CardTitle>
+        <Timeline>
+          {events.map((event) => <TimelineEvent icon={event.icon} color={event.done ? 'green-lt' : undefined} title={event.title} titleAs="h3" time={event.time} pending={!event.done}>
+            <p class="text-secondary mb-0">{event.text}</p>
+          </TimelineEvent>)}
+        </Timeline>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="row row-cards">
+      <div class="col-12">
+        <Card>
+          <CardHeader>
+            <CardTitle>Customer</CardTitle>
+          </CardHeader>
+          <CardBody>
+            <div class="d-flex align-items-center gap-3">
+              <Avatar person={customer} />
+              <div>
+                <div class="fw-medium">{customer.full_name}</div>
+                <div class="text-secondary">{customerOrders.length} orders · {formatPrice(customerSpent)} spent</div>
+              </div>
+            </div>
+            <IconList class="mt-3 mb-0">
+              <IconListItem icon="mail">
+                <a href={`mailto:${customer.email}`} class="text-reset">{customer.email}</a>
+              </IconListItem>
+              <IconListItem icon="phone">+1 555 010 0199</IconListItem>
+            </IconList>
+          </CardBody>
+        </Card>
+      </div>
+      <div class="col-12">
+        <Card>
+          <CardHeader>
+            <CardTitle>Delivery</CardTitle>
+          </CardHeader>
+          <CardBody>
+            <Datagrid as="dl" columns={1}>
+              <DatagridItem title="Order date" list>{formatOrderDate(order.date)}</DatagridItem>
+              <DatagridItem title="Delivery method" list>{deliveryMethods[order.delivery].label}</DatagridItem>
+              <DatagridItem title="Tracking number" list>
+                <span class="text-secondary">Not shipped yet</span>
+              </DatagridItem>
+              <DatagridItem title="Shipping address" list>
+                <address class="mb-0">
+                  {customer.full_name}<br /> {shippingAddress.street}<br /> {shippingAddress.city}, {shippingAddress.postalCode}<br />
+                  {shippingAddress.country}
+                </address>
+              </DatagridItem>
+              <DatagridItem title="Billing address" list>
+                <span class="text-secondary">Same as shipping address</span>
+              </DatagridItem>
+            </Datagrid>
+          </CardBody>
+        </Card>
+      </div>
+      <div class="col-12">
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment</CardTitle>
+            <CardActions>
+              <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
+            </CardActions>
+          </CardHeader>
+          <CardBody>
+            <div class="d-flex align-items-center gap-3">
+              <Payment payment={order.payment_method} />
+              <div>
+                <div class="fw-medium">Visa ending in 4242</div>
+                <div class="text-secondary">Charged {formatPrice(order.totals.total)} on {formatOrderDate(order.date)}</div>
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      </div>
+    </div>
+  </div>
+</div>

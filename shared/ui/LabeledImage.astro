@@ -1,0 +1,17 @@
+---
+// An image with ImageLabels pinned to its corners (.img-labeled). Put the <img> and the labels in the slot.
+interface Props {
+  /** `a` makes the image a link; `span` keeps it inline inside a link */
+  as?: 'div' | 'span' | 'a' | undefined
+  href?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (tabindex, aria-*, data-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { as: Element = 'div', href, class: className, ...rest } = Astro.props
+---
+
+<Element class:list={['img-labeled', className]} href={Element === 'a' ? href : undefined} {...rest}>
+  <slot />
+</Element>

@@ -27,6 +27,8 @@ classnames:
       desc: Slot for controls on the trailing edge of the header
     - class: card-btn
       desc: Full width action along the bottom edge
+    - class: card-toggle
+      desc: Round chevron button on the bottom edge that shows and hides a collapsed part
     - class: card-img-top
       desc: Image above the body, while card-img-end rounds the trailing corners instead
     - class: card-img-overlay
@@ -65,6 +67,10 @@ classnames:
       desc: Tilts the card, also -end, -left and -right
     - class: card-body-scrollable
       desc: Scrolls the body instead of growing the card
+    - class: card-fullscreen-icon-expand
+      desc: Icon in the fullscreen button, shown while the card is collapsed
+    - class: card-fullscreen-icon-collapse
+      desc: Icon in the fullscreen button, shown while the card is expanded
     - class: card-print-keep
       desc: Keeps the card on one page when printed
   behavior:
@@ -72,6 +78,8 @@ classnames:
       desc: Marks the card as selected
     - class: card-inactive
       desc: Dims the card
+    - class: card-fullscreen
+      desc: Fixes the card over the whole viewport and scrolls its body
     - class: card-link
       desc: Whole card is a link. The -pop and -rotate variants add a hover effect
   size:
@@ -84,6 +92,7 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
+import CodeDocs from '@components/CodeDocs.astro';
 
 ## Default card
 
@@ -682,6 +691,96 @@ Add one of the `card-rotate-*` classes to tilt a card slightly. Use it for a sta
 
 Use it instead of `card-body`, not next to it.
 
+## Card toggle
+
+Add a `card-toggle` button to let users show and hide a part of the card. It sits in the middle of the bottom edge and works with the collapse plugin (`data-bs-toggle="collapse"`): point `data-bs-target` at the element to show. The chevron turns when `aria-expanded` is `true`.
+
+<Example>
+<div class="card">
+  <div class="card-body">
+    <h3 class="card-title">Usage</h3>
+    <p class="text-secondary">You used $99.03 of your $200 budget this month.</p>
+    <div class="collapse" id="card-toggle-example">
+      <p class="text-secondary mb-0">CDN requests cost $53.04, build minutes $38.70 and everything else $7.29.</p>
+    </div>
+  </div>
+  <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-example" aria-expanded="false" aria-controls="card-toggle-example" aria-label="Toggle details">
+    <Icon name="chevron-down" />
+  </button>
+</div>
+</Example>
+
+Put the button directly inside `card`, after the content. To start with the card expanded, add `show` to the collapsed element and set `aria-expanded="true"` on the button.
+
+## Fullscreen
+
+Add a button with `data-bs-toggle="card-fullscreen"` to the card header to let users expand the card to the whole screen. A second click, or `Escape`, puts it back. The button holds two icons, and CSS shows the right one from `aria-pressed`.
+
+<Example>
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Revenue</h3>
+    <div class="card-actions btn-actions">
+      <button type="button" class="btn btn-action" data-bs-toggle="card-fullscreen" aria-label="Expand" aria-pressed="false">
+        <Icon name="maximize" class="card-fullscreen-icon-expand" />
+        <Icon name="minimize" class="card-fullscreen-icon-collapse" />
+      </button>
+    </div>
+  </div>
+  <div class="card-body">Expand the card to see more of it.</div>
+</div>
+</Example>
+
+The expanded card gets the `card-fullscreen` class. It is fixed over the page, above the navbar and below offcanvas, modals, popovers and tooltips, so dropdowns, tooltips and popovers keep working inside it. The header stays at the top and the body scrolls. The page behind it does not scroll, and only one card can be expanded at a time.
+
+After every change Tabler fires `resize` on `window`, so charts, maps and sparklines inside the card redraw at the new size.
+
+If an ancestor of the card has `contain`, `transform` or `filter` (the boxed layout's `.page`, for example), a fixed card would stay inside that ancestor. In that case Tabler moves the card to the end of `<body>` while it is expanded and puts it back when it collapses. The card keeps the `data-bs-theme` of its old ancestor while it is moved.
+
+### Data attributes
+
+| Attribute | Default | Description |
+| --- | --- | --- |
+| `data-bs-toggle="card-fullscreen"` | | Makes the element a fullscreen toggle. |
+| `data-bs-target` | closest `.card` | Selector of the card to expand, for a button outside the card. |
+| `data-bs-label-expand` | `Expand` | Accessible name while the card is collapsed. |
+| `data-bs-label-collapse` | `Collapse` | Accessible name while the card is expanded. |
+
+Tabler sets the label on `aria-label`, and on `title` when the button has one. A button with visible text and neither attribute keeps its text.
+
+### JavaScript
+
+On page load Tabler creates a `CardFullscreen` component for every element with `data-bs-toggle="card-fullscreen"`. This is the code that runs:
+
+<CodeDocs name="card-fullscreen-init" file="core/js/src/card-fullscreen.ts" />
+
+For a card added later, call [`init(element)`](/ui/getting-started/installation#markup-added-after-page-load), or create the component yourself:
+
+```js
+import { CardFullscreen } from '@tabler/core';
+
+const fullscreen = CardFullscreen.getOrCreateInstance(document.getElementById('revenue-fullscreen'));
+await fullscreen.show();
+```
+
+| Method | Description |
+| --- | --- |
+| `show()` | Expands the card and collapses any other expanded card. Returns a promise that resolves when the card is expanded. |
+| `hide()` | Puts the card back. Returns a promise. |
+| `toggle()` | Expands or collapses the card. Returns a promise. |
+| `dispose()` | Removes the listeners. If the card is expanded, puts it back first. |
+| `getInstance(element)` | Static. Returns the component for the button, or `null`. |
+| `getOrCreateInstance(element)` | Static. Returns the component for the button and creates it when needed. |
+
+The events fire on the card. `event.relatedTarget` is the toggle button.
+
+| Event | Description |
+| --- | --- |
+| `show.bs.card-fullscreen` | Fires before the card expands. Call `event.preventDefault()` to stop it. |
+| `shown.bs.card-fullscreen` | Fires after the card expands. |
+| `hide.bs.card-fullscreen` | Fires before the card collapses. Call `event.preventDefault()` to stop it. |
+| `hidden.bs.card-fullscreen` | Fires after the card collapses. |
+
 ## Accessibility
 
 A card is a container, so it has no role of its own. What matters is the content inside it.
@@ -689,4 +788,5 @@ A card is a container, so it has no role of its own. What matters is the content
 - Keep one heading per card and match its level to the page outline. `card-title` only sets the look, so use a real `h2`-`h4` element.
 - For a clickable card, wrap the card in a single `a` element (`card-link`) rather than putting a link only on the title. That way the whole card is one tab stop with one accessible name.
 - `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning. Repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
+- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for dropdowns, popovers, modals and offcanvas opened from it. `Escape` closes the card, but an open dropdown, modal or offcanvas gets the key first.
 - Give an image inside a card a real `alt` when it carries information, or an empty `alt=""` when it is decorative.

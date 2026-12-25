@@ -2,6 +2,7 @@
 @use '../../variables' as *;
 @use '../functions' as *;
 @use 'breakpoints' as *;
+@use 'transition' as *;
 @mixin caret-down($width: $caret-width) {
   border-top: $width solid;
   border-inline-end: $width solid transparent;
@@ -30,8 +31,13 @@
   border-inline-start: 0;
 }
 
+// The caret is `$caret-icon` drawn as a mask in the text colour. The chevron
+// sits in the middle of a square box, so every direction is the same box
+// turned around its centre and lines up with the label the same way.
 @mixin caret($direction: down, $width: $caret-width, $spacing: $caret-spacing, $vertical-align: $caret-vertical-align) {
   $selector: 'after';
+  // The chevron spans 12 of the icon's 15 units.
+  $size: $width * 1.25;
 
   @if $direction == 'start' {
     $selector: 'before';
@@ -40,11 +46,15 @@
   &:#{$selector} {
     content: '';
     display: inline-block;
-    vertical-align: $vertical-align;
-    width: $width;
-    height: $width;
-    border-bottom: $caret-border-width var(--border-style);
-    border-inline-start: $caret-border-width var(--border-style);
+    // `$vertical-align` lifts the middle of the chevron, as it did before.
+    vertical-align: calc($vertical-align - ($size - $width) * 0.5);
+    width: $size;
+    height: $size;
+    background-color: currentColor;
+    mask: $caret-icon center / contain no-repeat;
+    // Forced colours would paint the background with the page colour and hide
+    // the caret; opting out keeps the label's (already forced) text colour.
+    forced-color-adjust: none;
 
     @if $direction != 'start' {
       margin-inline-start: $spacing;
@@ -54,14 +64,30 @@
       margin-inline-end: $spacing;
     }
 
-    @if $direction == down {
-      transform: rotate(-45deg);
-    } @else if $direction == up {
-      transform: rotate(135deg);
+    @if $direction == up {
+      transform: rotate(180deg);
     } @else if $direction == end {
-      transform: rotate(-135deg);
-    } @else {
-      transform: rotate(45deg);
+      /* rtl:ignore */
+      transform: rotate(dir-flip(-90deg));
+    } @else if $direction == start {
+      /* rtl:ignore */
+      transform: rotate(dir-flip(90deg));
+    }
+
+    @if $direction == down or $direction == up {
+      @include transition($caret-transition);
+    }
+  }
+
+  // An open menu turns a down or up caret over, so it points back to where
+  // the menu closes. A sideways caret points at its open submenu and stays.
+  @if $direction == down {
+    &[aria-expanded='true']:#{$selector} {
+      transform: rotate(180deg);
+    }
+  } @else if $direction == up {
+    &[aria-expanded='true']:#{$selector} {
+      transform: none;
     }
   }
 

@@ -12,9 +12,9 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Angular manages global assets through its build configuration, and Tabler fits into that. You register the compiled CSS and JS once in `angular.json`, and then every component template can use Tabler classes right away.
+Angular manages global assets through its build configuration, and Tabler fits into that. You register the compiled CSS in `angular.json` and import the JavaScript once in `src/main.ts`, and then every component template can use Tabler classes right away.
 
-This guide uses the Angular CLI. You'll install `@tabler/core`, register its assets in the build config, and render a first component template with a Tabler card.
+This guide uses the Angular CLI. You'll install `@tabler/core`, add its CSS and JavaScript, and render a first component template with a Tabler card.
 
 ## Setup
 
@@ -56,15 +56,13 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Register it in `angular.json` under `projects.<app>.architect.build.options.scripts`:
+Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Import it once at the top of `src/main.ts`:
 
-```json
-{
-  "scripts": ["node_modules/@tabler/core/dist/js/tabler.min.js"]
-}
+```ts
+import '@tabler/core'
 ```
 
-In Angular, register global CSS and JS in `angular.json` so the assets are included in both development and production builds.
+Don't add the file to `scripts` in `angular.json`. Angular loads those files as classic scripts, and Tabler's JavaScript is an ES module.
 
 ### Minimal working example
 
@@ -94,8 +92,7 @@ A minimal `angular.json` example (relevant part):
       "architect": {
         "build": {
           "options": {
-            "styles": ["src/styles.scss", "node_modules/@tabler/core/dist/css/tabler.min.css"],
-            "scripts": ["node_modules/@tabler/core/dist/js/tabler.min.js"]
+            "styles": ["src/styles.scss", "node_modules/@tabler/core/dist/css/tabler.min.css"]
           }
         }
       }

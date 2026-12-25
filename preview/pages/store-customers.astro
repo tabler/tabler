@@ -1,0 +1,120 @@
+---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Avatar from '@ui/Avatar.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Flag from '@ui/Flag.astro'
+import Pagination from '@ui/Pagination.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+import { customers, formatOrderDate, formatPrice } from '@shared/lib/store'
+import type { FlagCountry } from '@shared/lib/tokens'
+import Table from '@ui/Table.astro'
+
+// The demo shows the first page of a longer list.
+const totalCustomers = 1284
+const pageSize = 25
+
+const countries = [...new Set(customers.map((customer) => customer.person.country ?? ''))].sort()
+---
+
+<DefaultLayout title="Customers" cssPlugins={['flags']} description="A customer list shows who buys from the shop, where they are, how much they have spent and when they last ordered.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="Add customer" icon="plus" color="primary" />
+  </ButtonList>
+
+  <Card data-bs-toggle="select-all">
+    <CardBody toolbar>
+      <div class="on-unchecked flex-wrap">
+        <InputIcon icon="search" prepend type="search" placeholder="Search customers…" ariaLabel="Search customers" class="flex-fill" />
+        <div class="d-flex gap-2">
+          <NativeSelect aria-label="Country" class="w-auto">
+            <option selected>All countries</option>
+            {countries.map((country) => <option>{country}</option>)}
+          </NativeSelect>
+          <NativeSelect aria-label="Sort by" class="w-auto">
+            <option selected>Highest spend</option>
+            <option>Most orders</option>
+            <option>Last order</option>
+          </NativeSelect>
+        </div>
+      </div>
+      <div class="on-checked">
+        <span class="fw-medium" aria-live="polite"><span data-bs-select-all-count>0</span> of <span data-bs-select-all-total>{customers.length}</span> selected</span>
+        <ButtonList class="ms-auto">
+          <Button text="Send email" size="sm" />
+          <Button text="Add tag" size="sm" />
+          <Button text="Delete" size="sm" variant="ghost" color="danger" />
+        </ButtonList>
+      </div>
+    </CardBody>
+    <Table label="Customers" card selectable nowrap>
+      <thead>
+        <tr>
+          <th class="w-1"><Check ariaLabel="Select all customers" data-bs-select-all-check /></th>
+          <th>Customer</th>
+          <th>Country</th>
+          <th class="text-end">Orders</th>
+          <th>Last order</th>
+          <th class="text-end">Total spent</th>
+          <th class="w-1"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {customers.map(({ person, orders, spent, lastOrder }) => <tr>
+          <td>
+            <Check ariaLabel={`Select ${person.full_name}`} class="table-selectable-check" />
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Avatar person={person} size="sm" />
+              <div>
+                <div class="fw-medium">{person.full_name}</div>
+                <a href={`mailto:${person.email}`} class="text-secondary">
+                  {person.email}
+                </a>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Flag flag={(person.country_code ?? '').toLowerCase() as FlagCountry} size="xs" />
+              {person.country}
+            </div>
+          </td>
+          <td class="text-end text-secondary text-tabular">{orders}</td>
+          <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
+          <td class="text-end fw-medium text-tabular">{formatPrice(spent)}</td>
+          <td>
+            <div class="dropdown">
+              <Button icon="dots-vertical" iconOnly text={`Actions for ${person.full_name}`} dropdown action data-bs-popper-config='{"strategy":"fixed"}' />
+              <DropdownMenu align="end">
+                <DropdownItem text="View orders" href="./store-orders.html" />
+                <DropdownItem text="Send email" href={`mailto:${person.email}`} />
+                <div class="dropdown-divider"></div>
+                <DropdownItem text="Delete" color="danger" />
+              </DropdownMenu>
+            </div>
+          </td>
+        </tr>)}
+      </tbody>
+    </Table>
+    <CardFooter>
+      <div class="row g-2 justify-content-center justify-content-sm-between">
+        <div class="col-auto d-flex align-items-center">
+          <p class="m-0 text-secondary">Showing <strong>1 to {customers.length}</strong> of <strong>{totalCustomers.toLocaleString('en-US')} customers</strong></p>
+        </div>
+        <div class="col-auto">
+          <Pagination count={Math.ceil(totalCustomers / pageSize)} offset={3} class="m-0" ariaLabel="Customers pagination" />
+        </div>
+      </div>
+    </CardFooter>
+  </Card>
+</DefaultLayout>

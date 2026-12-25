@@ -1,76 +1,95 @@
+@use 'sass:map';
+
 // Disable animation if transitions are disabled
 
 // scss-docs-start progress-keyframes
 @use '../config' as *;
 
-@if $enable-transitions {
-  @keyframes progress-bar-stripes {
-    0% {
-      background-position-x: var(--progress-height);
+@layer components {
+  @if $enable-transitions {
+    @keyframes progress-bar-stripes {
+      0% {
+        background-position-x: var(--progress-height);
+      }
     }
   }
 }
 // scss-docs-end progress-keyframes
 
-.progress,
-.progress-stacked {
-  // scss-docs-start progress-css-vars
-  --progress-height: #{$progress-height};
-  @include rfs($progress-font-size, --progress-font-size);
-  --progress-bg: #{$progress-bg};
-  --progress-border-radius: #{$progress-border-radius};
-  --progress-box-shadow: #{$progress-box-shadow};
-  // Left unset by default, so each bar falls back to the foreground of its own
-  // `.bg-*` colour; set it here (or inline) to color every bar's text at once.
-  @if $progress-bar-color != $white {
-    --progress-bar-color: #{$progress-bar-color};
+// scss-docs-start progress-css-vars
+$progress-tokens: () !default;
+// Left unset by default, so each bar falls back to the foreground of its own
+// `.bg-*` colour; set it here (or inline) to color every bar's text at once.
+@if $progress-bar-color != $white {
+  $progress-tokens: map.merge(
+    (
+      --progress-bar-color: $progress-bar-color,
+    ),
+    $progress-tokens
+  );
+}
+$progress-tokens: defaults(
+  (
+    --progress-height: $progress-height,
+    --progress-font-size: #{rfs-token($progress-font-size)},
+    --progress-bg: $progress-bg,
+    --progress-border-radius: $progress-border-radius,
+    --progress-box-shadow: $progress-box-shadow,
+    --progress-bar-bg: $progress-bar-bg,
+    --progress-bar-transition: $progress-bar-transition,
+  ),
+  $progress-tokens
+);
+// scss-docs-end progress-css-vars
+
+@layer components {
+  .progress,
+  .progress-stacked {
+    @include tokens($progress-tokens);
+
+    display: flex;
+    height: var(--progress-height);
+    overflow: hidden; // force rounded corners by cropping it
+    @include font-size(var(--progress-font-size));
+    background-color: var(--progress-bg);
+    @include border-radius(var(--progress-border-radius));
+    @include box-shadow(var(--progress-box-shadow));
   }
-  --progress-bar-bg: #{$progress-bar-bg};
-  --progress-bar-transition: #{$progress-bar-transition};
-  // scss-docs-end progress-css-vars
 
-  display: flex;
-  height: var(--progress-height);
-  overflow: hidden; // force rounded corners by cropping it
-  @include font-size(var(--progress-font-size));
-  background-color: var(--progress-bg);
-  @include border-radius(var(--progress-border-radius));
-  @include box-shadow(var(--progress-box-shadow));
-}
+  .progress-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--progress-bar-color, var(--progress-bar-fg, var(--primary-fg)));
+    text-align: center;
+    white-space: nowrap;
+    background-color: var(--progress-bar-bg);
+    @include transition(var(--progress-bar-transition));
+  }
 
-.progress-bar {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-  color: var(--progress-bar-color, var(--progress-bar-fg, var(--primary-fg)));
-  text-align: center;
-  white-space: nowrap;
-  background-color: var(--progress-bar-bg);
-  @include transition(var(--progress-bar-transition));
-}
+  .progress-bar-striped {
+    @include gradient-striped();
+    background-size: var(--progress-height) var(--progress-height);
+  }
 
-.progress-bar-striped {
-  @include gradient-striped();
-  background-size: var(--progress-height) var(--progress-height);
-}
+  .progress-stacked > .progress {
+    overflow: visible;
+  }
 
-.progress-stacked > .progress {
-  overflow: visible;
-}
+  .progress-stacked > .progress > .progress-bar {
+    width: 100%;
+  }
 
-.progress-stacked > .progress > .progress-bar {
-  width: 100%;
-}
-
-@if $enable-transitions {
-  .progress-bar-animated {
-    @if $enable-reduced-motion {
-      @media (prefers-reduced-motion: no-preference) {
+  @if $enable-transitions {
+    .progress-bar-animated {
+      @if $enable-reduced-motion {
+        @media (prefers-reduced-motion: no-preference) {
+          animation: $progress-bar-animation-timing progress-bar-stripes;
+        }
+      } @else {
         animation: $progress-bar-animation-timing progress-bar-stripes;
       }
-    } @else {
-      animation: $progress-bar-animation-timing progress-bar-stripes;
     }
   }
 }

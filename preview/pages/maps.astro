@@ -1,6 +1,9 @@
 ---
+import BackgroundImage from '@ui/BackgroundImage.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Map from '@components/demo/Map.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import maps from '@data/maps.json'
@@ -9,7 +12,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Avatar from '@ui/Avatar.astro'
 import Icon from '@ui/Icon.astro'
-import { staticPath } from '@shared/lib/assets'
+import { staticPath, tablerMapJsPath } from '@shared/lib/assets'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 
 type MapData = { title?: string; card?: boolean }
@@ -74,9 +77,166 @@ const places = [
   { name: 'Bellevue Palace', text: 'Residence by the Tiergarten park.', photo: 'book-on-the-grass.jpg', lat: 52.5176, lng: 13.3531, open: false },
   { name: 'Weissensee', text: 'A lake with a beach in the north-east.', photo: 'brainstorming-session-with-creative-designers.jpg', lat: 52.5546, lng: 13.4633, open: false },
 ]
+
+// `MapView` is exported by the tabler-map.js add-on, an ES module with no
+// `window.tabler` global, so the scripts import it. Built as strings because
+// the import path depends on the build (`.min` outside development) and
+// `define:vars` cannot carry an import.
+const clustersScript = `
+  import { MapView } from '${tablerMapJsPath()}'
+
+  const stores = ${JSON.stringify(stores)}
+
+  const view = MapView.getOrCreateInstance('#map-clusters')
+
+  view.onStyle((map) => {
+    const color = MapView.color('--tblr-primary')
+    const border = MapView.color('--tblr-bg-surface')
+
+    map.addSource('stores', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: stores.map((coordinates) => ({ type: 'Feature', geometry: { type: 'Point', coordinates } })) },
+      cluster: true,
+      clusterRadius: 40,
+    })
+    map.addLayer({
+      id: 'clusters',
+      type: 'circle',
+      source: 'stores',
+      filter: ['has', 'point_count'],
+      paint: { 'circle-color': color, 'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 25, 24], 'circle-stroke-width': 2, 'circle-stroke-color': border },
+    })
+    map.addLayer({
+      id: 'cluster-count',
+      type: 'symbol',
+      source: 'stores',
+      filter: ['has', 'point_count'],
+      layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 },
+      paint: { 'text-color': MapView.color('--tblr-primary-fg') },
+    })
+    map.addLayer({
+      id: 'store',
+      type: 'circle',
+      source: 'stores',
+      filter: ['!', ['has', 'point_count']],
+      paint: { 'circle-color': color, 'circle-radius': 6, 'circle-stroke-width': 2, 'circle-stroke-color': border },
+    })
+  })
+
+  view.ready((map) => {
+    map.on('click', 'clusters', (event) => {
+      const cluster = event.features[0]
+
+      map
+        .getSource('stores')
+        .getClusterExpansionZoom(cluster.properties.cluster_id)
+        .then((zoom) => map.easeTo({ center: cluster.geometry.coordinates, zoom }))
+    })
+  })
+`
+
+const citiesScript = `
+  import { MapView } from '${tablerMapJsPath()}'
+
+  const view = MapView.getOrCreateInstance('#map-cities')
+  const buttons = document.querySelectorAll('#map-cities-switcher .btn')
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((item) => {
+        item.classList.toggle('btn-primary', item === button)
+        item.setAttribute('aria-pressed', item === button)
+      })
+      view.map.flyTo({ center: [Number(button.dataset.lng), Number(button.dataset.lat)], zoom: 10 })
+    })
+  })
+`
+
+const bubblesScript = `
+  import { MapView } from '${tablerMapJsPath()}'
+
+  const cities = ${JSON.stringify(cities)}
+
+  const view = MapView.getOrCreateInstance('#map-bubbles')
+
+  view.onStyle((map) => {
+    const color = MapView.color('--tblr-primary')
+
+    map.addSource('cities', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: cities.map((city) => ({ type: 'Feature', properties: city, geometry: { type: 'Point', coordinates: [city.lng, city.lat] } })) },
+    })
+    map.addLayer({
+      id: 'cities',
+      type: 'circle',
+      source: 'cities',
+      paint: { 'circle-color': color, 'circle-opacity': 0.6, 'circle-radius': ['interpolate', ['linear'], ['get', 'users'], 0, 4, 1600, 24] },
+    })
+  })
+
+  // The handlers need the map and the library, which may load a moment after the page
+  view.ready((map) => {
+    const tooltip = new maplibregl.Popup({ closeButton: false, offset: 12, className: 'map-tooltip' })
+
+    map.on('mousemove', 'cities', (event) => {
+      const city = event.features[0].properties
+
+      map.getCanvas().style.cursor = 'pointer'
+      tooltip.setLngLat([city.lng, city.lat]).setText(city.name + ': ' + city.users + ' users').addTo(map)
+    })
+    map.on('mouseleave', 'cities', () => {
+      map.getCanvas().style.cursor = ''
+      tooltip.remove()
+    })
+  })
+`
+
+const globeScript = `
+  import { MapView } from '${tablerMapJsPath()}'
+
+  const hub = ${JSON.stringify(hub)}
+  const destinations = ${JSON.stringify(destinations)}
+
+  const view = MapView.getOrCreateInstance('#map-globe')
+
+  // Points along the shortest path between two places on the globe
+  const arc = (from, to, steps = 64) => {
+    const [lng1, lat1, lng2, lat2] = [from.lng, from.lat, to.lng, to.lat].map((degrees) => (degrees * Math.PI) / 180)
+    const angle = 2 * Math.asin(Math.sqrt(Math.sin((lat2 - lat1) / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin((lng2 - lng1) / 2) ** 2))
+
+    return Array.from({ length: steps + 1 }, (_, step) => {
+      const start = Math.sin((1 - step / steps) * angle) / Math.sin(angle)
+      const end = Math.sin((step / steps) * angle) / Math.sin(angle)
+      const x = start * Math.cos(lat1) * Math.cos(lng1) + end * Math.cos(lat2) * Math.cos(lng2)
+      const y = start * Math.cos(lat1) * Math.sin(lng1) + end * Math.cos(lat2) * Math.sin(lng2)
+      const z = start * Math.sin(lat1) + end * Math.sin(lat2)
+
+      return [(Math.atan2(y, x) * 180) / Math.PI, (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI]
+    })
+  }
+
+  view.onStyle((map) => {
+    // Hide the place names of the map style, so only the marker labels are left
+    map
+      .getStyle()
+      .layers.filter((layer) => layer.type === 'symbol')
+      .forEach((layer) => map.setLayoutProperty(layer.id, 'visibility', 'none'))
+
+    map.addSource('arcs', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: destinations.map((place) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: arc(hub, place) } })) },
+    })
+    map.addLayer({
+      id: 'arcs',
+      type: 'line',
+      source: 'arcs',
+      paint: { 'line-color': MapView.color('--tblr-primary'), 'line-width': 1.5, 'line-dasharray': [2, 2] },
+    })
+  })
+`
 ---
 
-<DefaultLayout title="Maps" pageMenu="plugins.maps" pageLibs={['maplibre-gl']} description="Interactive MapLibre maps — plain, styled, with custom markers and popups.">
+<DefaultLayout title="Maps" pageLibs={['maplibre-gl']} description="Interactive MapLibre maps — plain, styled, with custom markers and popups.">
   <DocsLink slot="page-header-actions" path="/ui/components/map" />
   <div class="row row-cards">
     {mapEntries.map(([mapId, data]) =>
@@ -126,11 +286,11 @@ const places = [
             {places.map((place) => <span class="map-marker map-marker-pin" data-bs-lng={place.lng} data-bs-lat={place.lat} data-bs-anchor="bottom" data-bs-popup-open={place.open ? 'true' : undefined}>
               <Icon name="map-pin" />
               <template class="map-popup-card" data-bs-close-button="true">
-                <div class="img-responsive img-responsive-21x9" style={`background-image: url(${staticPath(`photos/${place.photo}`)})`} />
+                <BackgroundImage src={staticPath(`photos/${place.photo}`)} ratio="21x9" />
                 <div class="p-3">
                   <div class="fw-medium">{place.name}</div>
                   <div class="text-secondary mb-3">{place.text}</div>
-                  <a href="#" class="btn btn-primary btn-sm"> View details </a>
+                  <Button href="#" text="View details" color="primary" size="sm" />
                 </div>
               </template>
             </span>)}
@@ -179,56 +339,9 @@ const places = [
           <CardSubtitle>Group many points into clusters that split as you zoom in. Click a cluster to zoom to it.</CardSubtitle>
           <Map mapId="clusters" title="Clusters" center={[48.5, 9]} zoom={3} controls="zoom,fullscreen" />
           <CaptureScript>
-            <script is:inline define:vars={{ stores }}>
-              document.addEventListener('DOMContentLoaded', () => {
-                const view = tabler.MapView.getInstance('#map-clusters')
-
-                view.onStyle((map) => {
-                  const color = tabler.MapView.color('--tblr-primary')
-                  const border = tabler.MapView.color('--tblr-bg-surface')
-
-                  map.addSource('stores', {
-                    type: 'geojson',
-                    data: { type: 'FeatureCollection', features: stores.map((coordinates) => ({ type: 'Feature', geometry: { type: 'Point', coordinates } })) },
-                    cluster: true,
-                    clusterRadius: 40,
-                  })
-                  map.addLayer({
-                    id: 'clusters',
-                    type: 'circle',
-                    source: 'stores',
-                    filter: ['has', 'point_count'],
-                    paint: { 'circle-color': color, 'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 25, 24], 'circle-stroke-width': 2, 'circle-stroke-color': border },
-                  })
-                  map.addLayer({
-                    id: 'cluster-count',
-                    type: 'symbol',
-                    source: 'stores',
-                    filter: ['has', 'point_count'],
-                    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 },
-                    paint: { 'text-color': tabler.MapView.color('--tblr-primary-fg') },
-                  })
-                  map.addLayer({
-                    id: 'store',
-                    type: 'circle',
-                    source: 'stores',
-                    filter: ['!', ['has', 'point_count']],
-                    paint: { 'circle-color': color, 'circle-radius': 6, 'circle-stroke-width': 2, 'circle-stroke-color': border },
-                  })
-                })
-
-                view.ready((map) => {
-                  map.on('click', 'clusters', (event) => {
-                    const cluster = event.features[0]
-
-                    map
-                      .getSource('stores')
-                      .getClusterExpansionZoom(cluster.properties.cluster_id)
-                      .then((zoom) => map.easeTo({ center: cluster.geometry.coordinates, zoom }))
-                  })
-                })
-              })
-            </script>
+            <!-- BEGIN MAP CLUSTERS -->
+            <script is:inline type="module" set:html={clustersScript} />
+            <!-- END MAP CLUSTERS -->
           </CaptureScript>
         </CardBody>
       </Card>
@@ -240,29 +353,18 @@ const places = [
           <CardTitle>City switcher</CardTitle>
           <CardSubtitle>Put buttons over the map and move it to a place with <code>flyTo</code>.</CardSubtitle>
           <Map mapId="cities" title="City switcher" center={[52.52, 13.405]} zoom={10}>
-            <div slot="overlay" class="btn-list position-absolute top-0 start-0 w-auto h-auto m-2" role="group" aria-label="City" id="map-cities-switcher">
-              {cities.slice(0, 4).map((city, index) => <button type="button" class:list={['btn btn-sm btn-pill', index === 0 && 'btn-primary']} aria-pressed={index === 0 ? 'true' : 'false'} data-lng={city.lng} data-lat={city.lat}>
-                {city.name}
-              </button>)}
+            <div slot="overlay" class="position-absolute top-0 start-0 w-auto h-auto m-2">
+              <ButtonList role="group" aria-label="City" id="map-cities-switcher">
+                {cities.slice(0, 4).map((city, index) => (
+                  <Button text={city.name} color={index === 0 ? 'primary' : undefined} size="sm" shape="pill" aria-pressed={index === 0 ? 'true' : 'false'} data-lng={city.lng} data-lat={city.lat} />
+                ))}
+              </ButtonList>
             </div>
           </Map>
           <CaptureScript>
-            <script is:inline>
-              document.addEventListener('DOMContentLoaded', () => {
-                const view = tabler.MapView.getInstance('#map-cities')
-                const buttons = document.querySelectorAll('#map-cities-switcher .btn')
-
-                buttons.forEach((button) => {
-                  button.addEventListener('click', () => {
-                    buttons.forEach((item) => {
-                      item.classList.toggle('btn-primary', item === button)
-                      item.setAttribute('aria-pressed', item === button)
-                    })
-                    view.map.flyTo({ center: [Number(button.dataset.lng), Number(button.dataset.lat)], zoom: 10 })
-                  })
-                })
-              })
-            </script>
+            <!-- BEGIN MAP CITY SWITCHER -->
+            <script is:inline type="module" set:html={citiesScript} />
+            <!-- END MAP CITY SWITCHER -->
           </CaptureScript>
         </CardBody>
       </Card>
@@ -275,42 +377,9 @@ const places = [
           <CardSubtitle>Size circles by a value, for example users per city. Hover a circle to see the number.</CardSubtitle>
           <Map mapId="bubbles" title="Bubble map" center={[20, 20]} zoom={1} ratio="21x9" />
           <CaptureScript>
-            <script is:inline define:vars={{ cities }}>
-              document.addEventListener('DOMContentLoaded', () => {
-                const view = tabler.MapView.getInstance('#map-bubbles')
-
-                view.onStyle((map) => {
-                  const color = tabler.MapView.color('--tblr-primary')
-
-                  map.addSource('cities', {
-                    type: 'geojson',
-                    data: { type: 'FeatureCollection', features: cities.map((city) => ({ type: 'Feature', properties: city, geometry: { type: 'Point', coordinates: [city.lng, city.lat] } })) },
-                  })
-                  map.addLayer({
-                    id: 'cities',
-                    type: 'circle',
-                    source: 'cities',
-                    paint: { 'circle-color': color, 'circle-opacity': 0.6, 'circle-radius': ['interpolate', ['linear'], ['get', 'users'], 0, 4, 1600, 24] },
-                  })
-                })
-
-                // The handlers need the map and the library, which may load a moment after the page
-                view.ready((map) => {
-                  const tooltip = new maplibregl.Popup({ closeButton: false, offset: 12, className: 'map-tooltip' })
-
-                  map.on('mousemove', 'cities', (event) => {
-                    const city = event.features[0].properties
-
-                    map.getCanvas().style.cursor = 'pointer'
-                    tooltip.setLngLat([city.lng, city.lat]).setText(`${city.name}: ${city.users} users`).addTo(map)
-                  })
-                  map.on('mouseleave', 'cities', () => {
-                    map.getCanvas().style.cursor = ''
-                    tooltip.remove()
-                  })
-                })
-              })
-            </script>
+            <!-- BEGIN BUBBLE MAP -->
+            <script is:inline type="module" set:html={bubblesScript} />
+            <!-- END BUBBLE MAP -->
           </CaptureScript>
         </CardBody>
       </Card>
@@ -330,46 +399,9 @@ const places = [
             </span>)}
           </Map>
           <CaptureScript>
-            <script is:inline define:vars={{ hub, destinations }}>
-              document.addEventListener('DOMContentLoaded', () => {
-                const view = tabler.MapView.getInstance('#map-globe')
-
-                // Points along the shortest path between two places on the globe
-                const arc = (from, to, steps = 64) => {
-                  const [lng1, lat1, lng2, lat2] = [from.lng, from.lat, to.lng, to.lat].map((degrees) => (degrees * Math.PI) / 180)
-                  const angle = 2 * Math.asin(Math.sqrt(Math.sin((lat2 - lat1) / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin((lng2 - lng1) / 2) ** 2))
-
-                  return Array.from({ length: steps + 1 }, (_, step) => {
-                    const start = Math.sin((1 - step / steps) * angle) / Math.sin(angle)
-                    const end = Math.sin((step / steps) * angle) / Math.sin(angle)
-                    const x = start * Math.cos(lat1) * Math.cos(lng1) + end * Math.cos(lat2) * Math.cos(lng2)
-                    const y = start * Math.cos(lat1) * Math.sin(lng1) + end * Math.cos(lat2) * Math.sin(lng2)
-                    const z = start * Math.sin(lat1) + end * Math.sin(lat2)
-
-                    return [(Math.atan2(y, x) * 180) / Math.PI, (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI]
-                  })
-                }
-
-                view.onStyle((map) => {
-                  // Hide the place names of the map style, so only the marker labels are left
-                  map
-                    .getStyle()
-                    .layers.filter((layer) => layer.type === 'symbol')
-                    .forEach((layer) => map.setLayoutProperty(layer.id, 'visibility', 'none'))
-
-                  map.addSource('arcs', {
-                    type: 'geojson',
-                    data: { type: 'FeatureCollection', features: destinations.map((place) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: arc(hub, place) } })) },
-                  })
-                  map.addLayer({
-                    id: 'arcs',
-                    type: 'line',
-                    source: 'arcs',
-                    paint: { 'line-color': tabler.MapView.color('--tblr-primary'), 'line-width': 1.5, 'line-dasharray': [2, 2] },
-                  })
-                })
-              })
-            </script>
+            <!-- BEGIN MAP GLOBE -->
+            <script is:inline type="module" set:html={globeScript} />
+            <!-- END MAP GLOBE -->
           </CaptureScript>
         </CardBody>
       </Card>

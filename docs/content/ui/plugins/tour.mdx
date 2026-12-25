@@ -1,0 +1,357 @@
+---
+title: Tour
+summary: A tour walks the user through a page. It dims the page, lights one element at a time and explains it in a popover.
+description: 'Build a guided product tour with the Tabler tour plugin: steps from data attributes or JavaScript, keyboard support, a focus trap, and no third-party library.'
+added-in: '1.9.0'
+related: [/ui/components/popover, /ui/components/modal, /ui/components/empty]
+source: core/scss/ui/_tour.scss
+css-vars: tour
+classnames:
+  component:
+    - class: tour-popover
+      desc: The popover of a step, a .popover placed next to the lit element; rendered by the plugin
+    - class: tour-highlight
+      desc: The lit area over the element of the step; its shadow dims the rest of the page
+    - class: tour-backdrop
+      desc: A clear layer over the whole page that catches the clicks while a tour runs
+  part:
+    - class: tour-header
+      desc: Top row of the popover, with the title and the close button
+    - class: tour-title
+      desc: The title of the step
+    - class: tour-close
+      desc: The close button in the header
+    - class: tour-content
+      desc: The text of the step, in the secondary color
+    - class: tour-footer
+      desc: Bottom row of the popover, with the progress text and the buttons
+    - class: tour-progress
+      desc: The progress text, such as "2 of 4"
+    - class: tour-actions
+      desc: The Previous and Next buttons, pushed to the end of the footer
+  modifier:
+    - class: tour-popover-centered
+      desc: Puts the popover in the middle of the screen and hides its arrow, for a step with no element
+---
+
+import Example from '@components/Example.astro'
+import CodeDocs from '@components/CodeDocs.astro'
+
+## Overview
+
+A tour shows a new user around a page. The page is dimmed, one element stays lit, and a popover next to it says what the element is for. The user moves on with the Next and Previous buttons or with the arrow keys, and can leave at any time.
+
+Use a tour for the first visit to a screen, or to show a feature that was just added. Keep it short: three to five steps are enough for most pages.
+
+Click "Start tour" to try it:
+
+<Example
+  background="primary"
+  centered
+  html={`<div class="d-flex flex-wrap align-items-center gap-2" id="tour-overview">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tour" data-bs-target="#tour-overview">Start tour</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Invite people" data-bs-tour-content="Add your team to the project. Everyone you invite gets an email.">Invite</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Export" data-bs-tour-content="Download the project as a CSV or PDF file.">Export</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Settings" data-bs-tour-content="Change the name, the color and the access rules of the project.">Settings</button>
+</div>`}
+/>
+
+A tour never starts by itself. It starts when the user clicks a trigger, or when your code calls `start()`.
+
+## Installation
+
+The tour is part of `tabler.js` and its styles are part of `tabler.css`. There is no library to load. It replaces [Driver.js](https://driverjs.com/), which Tabler used until version 1.8; see [Migrating from Driver.js](#migrating-from-driverjs).
+
+## Usage
+
+The sections below build a tour from data attributes, set the order and the placement of the steps, and limit a tour to one part of the page.
+
+### Steps in markup
+
+Mark every element the tour should stop at with `data-bs-tour-step`, and write the text of the step in two more attributes:
+
+| Attribute                | Description                                                             |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `data-bs-tour-step`      | Makes the element a step. An optional number sets the [order](#order).  |
+| `data-bs-tour-title`     | The title of the popover.                                               |
+| `data-bs-tour-content`   | The text under the title. Leave it out for a step with a title only.    |
+| `data-bs-tour-placement` | The side of the element the popover is on. See [placement](#placement). |
+
+Then add a trigger with `data-bs-toggle="tour"`. A click on it starts a tour of all the steps on the page:
+
+```html
+<button type="button" class="btn btn-primary" data-bs-toggle="tour">Start tour</button>
+
+<a href="#" class="btn" data-bs-tour-step data-bs-tour-title="Reports" data-bs-tour-content="Every report you saved is here.">Reports</a>
+<input type="search" class="form-control" aria-label="Search" data-bs-tour-step data-bs-tour-title="Search" data-bs-tour-content="Find a project by its name." />
+```
+
+The `data-tblr-` spelling works the same way: `data-tblr-toggle="tour"`, `data-tblr-tour-step` and so on.
+
+A step whose element is hidden is left out, so one set of steps works on a page where some parts are shown only to some users. The steps are collected when the tour starts.
+
+### Order
+
+Steps run in the order they have in the document. To change it, give `data-bs-tour-step` a number. Lower numbers come first, and steps with the same number keep their document order. A step without a number counts as `0`.
+
+<Example
+  background="primary"
+  centered
+  html={`<div class="d-flex flex-wrap align-items-center gap-2" id="tour-order">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tour" data-bs-target="#tour-order">Start tour</button>
+  <span class="badge" data-bs-tour-step="3" data-bs-tour-title="Third step" data-bs-tour-content="This badge is first in the markup, but its number is the highest.">Third</span>
+  <span class="badge" data-bs-tour-step="1" data-bs-tour-title="First step" data-bs-tour-content="The lowest number comes first.">First</span>
+  <span class="badge" data-bs-tour-step="2" data-bs-tour-title="Second step" data-bs-tour-content="Then the tour goes up through the numbers.">Second</span>
+</div>`}
+/>
+
+### Placement
+
+By default the popover is below the element. Set another side with `data-bs-tour-placement` on the step: `top`, `bottom`, `start`, `end` or `auto`. `start` and `end` follow the reading direction, so `end` is the right side in a left-to-right page and the left side in a right-to-left one.
+
+Add `-start` or `-end` to line the popover up with one edge of the element instead of its middle, for example `bottom-start` or `end-start`. When there is no room on the chosen side, the popover moves to the opposite one.
+
+<Example
+  background="primary"
+  centered
+  html={`<div class="d-flex flex-wrap align-items-center gap-2" id="tour-placement">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tour" data-bs-target="#tour-placement">Start tour</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Top" data-bs-tour-content="The popover is above the button." data-bs-tour-placement="top">Top</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Bottom start" data-bs-tour-content="The popover is below the button, lined up with its start edge." data-bs-tour-placement="bottom-start">Bottom start</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="End" data-bs-tour-content="The popover is after the button." data-bs-tour-placement="end">End</button>
+</div>`}
+/>
+
+To change the default side for a whole tour, set the `placement` [option](#options).
+
+### A tour of one area
+
+Point the trigger at an element with `data-bs-target`. The tour then has only the steps inside that element, so one page can hold several tours.
+
+<Example
+  background="primary"
+  centered
+  html={`<div class="d-flex flex-wrap align-items-center gap-2">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tour" data-bs-target="#tour-area-billing">Tour of billing</button>
+  <div class="btn-list" id="tour-area-billing">
+    <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Invoices" data-bs-tour-content="Every invoice, with a link to its PDF file.">Invoices</button>
+    <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Payment method" data-bs-tour-content="The card that pays for your plan.">Payment method</button>
+  </div>
+</div>`}
+/>
+
+With `data-bs-target`, the tour belongs to the target element. Without it, the tour belongs to the trigger. This is the element that takes the `data-bs-*` [options](#options) and fires the [events](#events).
+
+### Steps in JavaScript
+
+When the steps do not fit in the markup, pass them in the `steps` option. Each step is an object:
+
+<CodeDocs name="tour-step" file="core/js/src/tour.ts" />
+
+A step with no `element` is shown in the middle of the screen, with the whole page dimmed. Use it for a welcome or a goodbye message. A step whose element is missing or hidden is left out.
+
+<Example
+  background="primary"
+  centered
+  html={`<div class="d-flex flex-wrap align-items-center gap-2">
+  <button type="button" class="btn btn-primary" id="tour-js-start">Start tour</button>
+  <button type="button" class="btn" id="tour-js-projects">Projects</button>
+  <button type="button" class="btn" id="tour-js-reports">Reports</button>
+</div>`}
+/>
+
+```js
+import { Tour } from '@tabler/core'
+
+const button = document.getElementById('tour-js-start')
+
+const tour = new Tour(button, {
+  steps: [
+    { title: 'Welcome', content: 'This short tour shows you where things are.' },
+    { element: '#tour-js-projects', title: 'Projects', content: 'All your projects are here.', placement: 'top' },
+    { element: '#tour-js-reports', title: 'Reports', content: 'Reports are made from your projects.', placement: 'bottom-start' },
+  ],
+})
+
+button.addEventListener('click', () => tour.start())
+```
+
+With the `steps` option, the `data-bs-tour-step` elements on the page are not used.
+
+## Options
+
+Set options as `data-bs-*` attributes on the element the tour belongs to, or in the config object when you create the tour from JavaScript. The object wins. `steps` works only from JavaScript.
+
+| Option          | Type                | Default                  | Description                                                                                                           |
+| --------------- | ------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `steps`         | array               | `null`                   | The steps as objects. Without it, the steps come from the `data-bs-tour-step` elements.                               |
+| `placement`     | string              | `'bottom'`               | The side for steps that do not set their own.                                                                         |
+| `padding`       | number              | `8`                      | Space between the element and the edge of the lit area, in pixels.                                                    |
+| `offset`        | number              | `12`                     | Space between the lit area and the popover, in pixels.                                                                |
+| `backdrop`      | boolean, `'static'` | `true`                   | `true` ends the tour on a click outside the popover. `'static'` and `false` do not. The page is dimmed in every case. |
+| `keyboard`      | boolean             | `true`                   | <kbd>Escape</kbd> ends the tour and the arrow keys move between steps.                                                |
+| `scroll`        | boolean             | `true`                   | Scrolls the element of the step into view.                                                                            |
+| `progress`      | boolean             | `true`                   | Shows the progress text. A tour with one step never shows it.                                                         |
+| `labelNext`     | string              | `'Next'`                 | Text of the Next button.                                                                                              |
+| `labelPrevious` | string              | `'Previous'`             | Text of the Previous button.                                                                                          |
+| `labelDone`     | string              | `'Done'`                 | Text of the Next button on the last step.                                                                             |
+| `labelClose`    | string              | `'Close'`                | Accessible name of the close button.                                                                                  |
+| `labelProgress` | string              | `'{current} of {total}'` | The progress text. `{current}` and `{total}` are replaced with numbers.                                               |
+
+This tour does not end on a click outside the popover, and has no progress text:
+
+<Example
+  background="primary"
+  centered
+  html={`<div class="d-flex flex-wrap align-items-center gap-2" id="tour-options" data-bs-backdrop="static" data-bs-progress="false">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tour" data-bs-target="#tour-options">Start tour</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Save" data-bs-tour-content="A click on the page does not end this tour. Use the close button or press Escape.">Save</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Publish" data-bs-tour-content="The last step. The button now reads Done.">Publish</button>
+</div>`}
+/>
+
+### Translating the labels
+
+The plugin has English labels. Set the five `label` options to translate them. In the markup they are `data-bs-label-next`, `data-bs-label-previous`, `data-bs-label-done`, `data-bs-label-close` and `data-bs-label-progress`:
+
+<Example
+  background="primary"
+  centered
+  html={`<div class="d-flex flex-wrap align-items-center gap-2" id="tour-labels" lang="pl" data-bs-label-next="Dalej" data-bs-label-previous="Wstecz" data-bs-label-done="Gotowe" data-bs-label-close="Zamknij" data-bs-label-progress="{current} z {total}">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tour" data-bs-target="#tour-labels">Rozpocznij</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Projekty" data-bs-tour-content="Tu są wszystkie twoje projekty.">Projekty</button>
+  <button type="button" class="btn" data-bs-tour-step data-bs-tour-title="Raporty" data-bs-tour-content="Raporty powstają z twoich projektów.">Raporty</button>
+</div>`}
+/>
+
+From JavaScript, keep the labels in one object and pass it to every tour:
+
+```js
+import { Tour } from '@tabler/core'
+
+const labels = {
+  labelNext: 'Dalej',
+  labelPrevious: 'Wstecz',
+  labelDone: 'Gotowe',
+  labelClose: 'Zamknij',
+  labelProgress: '{current} z {total}',
+}
+
+const tour = new Tour(element, { ...labels, steps })
+```
+
+## JavaScript
+
+Tabler ships a `Tour` component that works like the Bootstrap components: it is created once per element and stored on it. A click on a `data-bs-toggle="tour"` trigger creates it and starts the tour. This is the code that runs:
+
+<CodeDocs name="tour-init" file="core/js/src/tour.ts" />
+
+Create the tour yourself to pass `steps`, or to start it from your own code:
+
+```js
+import { Tour } from '@tabler/core'
+
+const tour = Tour.getOrCreateInstance(document.getElementById('dashboard'))
+tour.start()
+```
+
+### Methods
+
+| Method                                      | Description                                                                                         |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `start(index)`                              | Starts the tour at the first step, or at the step with the given index. Steps are counted from `0`. |
+| `next()`                                    | Goes to the next step. On the last step it ends the tour.                                           |
+| `previous()`                                | Goes to the step before. Does nothing on the first step.                                            |
+| `goTo(index)`                               | Goes to the step with the given index.                                                              |
+| `end()`                                     | Ends the tour.                                                                                      |
+| `isActive()`                                | Returns `true` while the tour runs.                                                                 |
+| `dispose()`                                 | Ends the tour without events and removes the component from the element.                            |
+| `Tour.getInstance(element)`                 | Static. Returns the component for the element, or `null`.                                           |
+| `Tour.getOrCreateInstance(element, config)` | Static. Returns the component for the element and creates it when needed.                           |
+
+Only one tour runs at a time. Starting a second tour ends the first one. If a handler of `end.bs.tour` keeps the first tour open, the second one does not start.
+
+### Events
+
+The events fire on the element the tour belongs to, and they bubble.
+
+| Event           | Description                                                                                                                                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start.bs.tour` | Fires before the tour starts. Call `preventDefault()` to stop it.                                                                                                                                                            |
+| `step.bs.tour`  | Fires before a step is shown. Call `preventDefault()` to stay on the current step. The event has `index`, `from` (the index of the step before, `-1` at the start) and `relatedTarget` (the element of the step, or `null`). |
+| `shown.bs.tour` | Fires once a step is shown. The event has `index` and `relatedTarget`.                                                                                                                                                       |
+| `end.bs.tour`   | Fires before the tour ends. Call `preventDefault()` to keep it open. The event has `index` and `completed`.                                                                                                                  |
+| `ended.bs.tour` | Fires once the tour is gone. The event has `index` and `completed`.                                                                                                                                                          |
+
+`completed` is `true` when the user clicked Done on the last step, and `false` when the tour was closed before that.
+
+This shows a tour on the first visit only. It remembers the tour once the user has finished it; a user who closed it early sees it again next time:
+
+```js
+import { Tour } from '@tabler/core'
+
+const dashboard = document.getElementById('dashboard')
+const tour = Tour.getOrCreateInstance(dashboard)
+
+dashboard.addEventListener('ended.bs.tour', (event) => {
+  if (event.completed) {
+    localStorage.setItem('dashboard-tour-seen', 'true')
+  }
+})
+
+if (!localStorage.getItem('dashboard-tour-seen')) {
+  tour.start()
+}
+```
+
+## Accessibility
+
+- The popover has `role="dialog"`. Its name is the title of the step and its description is the text of the step.
+- When a step is shown, focus moves to the Next button. Focus stays inside the popover while the tour runs, and goes back to the element that had it when the tour ends.
+- <kbd>Escape</kbd> ends the tour. <kbd>→</kbd> goes to the next step and <kbd>←</kbd> to the step before. In a right-to-left page the two arrows are swapped. Set `keyboard` to `false` to turn the keys off; the buttons still work.
+- The page under the tour cannot be clicked, and that includes the lit element. Say in the text what the element does, not "click here".
+- The close button has an accessible name, "Close". Translate it with `labelClose`.
+- The lit area moves from one element to the next in 0.3 seconds. With `prefers-reduced-motion` it jumps, and the page scrolls without an animation.
+- The title and the text are written as plain text, never as HTML. Text that comes from users or from a database cannot add markup to the page.
+- Give every step a title. It is the name of the dialog.
+
+## Migrating from Driver.js
+
+Until version 1.8 the tour demo used the [Driver.js](https://driverjs.com/) library. It still ships in `dist/libs/driver.js` and keeps working, but it will be removed in 2.0. To move a tour to the plugin, drop the Driver.js script and stylesheet and change the code with this table:
+
+| Driver.js                                                    | Tour                                                                                                                                                             |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `driver({ steps })`                                          | `new Tour(element, { steps })`, or `data-bs-tour-step` elements                                                                                                  |
+| `drive()`, `drive(index)`                                    | `start()`, `start(index)`                                                                                                                                        |
+| `moveNext()`, `movePrevious()`, `moveTo(index)`              | `next()`, `previous()`, `goTo(index)`                                                                                                                            |
+| `destroy()`                                                  | `end()`                                                                                                                                                          |
+| `isActive()`                                                 | `isActive()`                                                                                                                                                     |
+| `popover: { title, description }`                            | `title` and `content` on the step itself                                                                                                                         |
+| `popover: { side, align }`                                   | `placement`. `side: 'left'` and `'right'` become `start` and `end`. `align: 'start'` and `'end'` become the `-start` and `-end` suffix; `'center'` is no suffix. |
+| `allowClose: false`                                          | `backdrop: 'static'` and `keyboard: false`. The close button stays.                                                                                              |
+| `showProgress: true`                                         | `progress`, which is on by default                                                                                                                               |
+| `progressText: '{{current}} of {{total}}'`                   | `labelProgress: '{current} of {total}'`, with single braces                                                                                                      |
+| `nextBtnText`, `prevBtnText`, `doneBtnText`, `closeBtnLabel` | `labelNext`, `labelPrevious`, `labelDone`, `labelClose`                                                                                                          |
+| `stagePadding`, `popoverOffset`                              | `padding`, `offset`                                                                                                                                              |
+| `overlayColor`, `overlayOpacity`, `stageRadius`              | `--tblr-tour-backdrop-bg`, `--tblr-tour-backdrop-opacity`, `--tblr-tour-highlight-border-radius`                                                                 |
+| `animate: false`                                             | `--tblr-tour-transition-duration: 0s`                                                                                                                            |
+| `allowKeyboardControl`                                       | `keyboard`                                                                                                                                                       |
+| `scrollIntoView`                                             | `scroll`                                                                                                                                                         |
+| `onHighlightStarted`, `onHighlighted`                        | `step.bs.tour`, `shown.bs.tour`                                                                                                                                  |
+| `onDestroyStarted`, `onDestroyed`                            | `end.bs.tour`, `ended.bs.tour`                                                                                                                                   |
+
+The plugin does less than Driver.js on purpose. These have no equivalent:
+
+- HTML in the title or the description. The plugin writes plain text.
+- Buttons per step (`showButtons`, `disableButtons`) and the click hooks `onNextClick`, `onPrevClick`, `onCloseClick` and `onDoneClick`. To stop a step change, call `preventDefault()` on `step.bs.tour`.
+- A class per popover (`popoverClass`) and the `onPopoverRender` hook.
+- `highlight()`, which lights one element with no tour. Use a tour with one step.
+- A lit element the user can click (`allowPageInteraction`, `disableActiveInteraction: false`) and steps that move on when the user acts (`advanceOn`).
+- Waiting for an element that is not on the page yet (`waitForElement`). A missing element is left out when the tour starts.
+- `overlayClickBehavior: 'nextStep'`. A click outside ends the tour or does nothing.
+- Changing a running tour with `setSteps()`, `setConfig()`, `updatePopover()` or `refresh()`.
+
+<script
+  is:inline
+  set:html={`window.addEventListener('load', async function () { const button = document.getElementById('tour-js-start'); const script = document.querySelector('script[type="module"][src*="/dist/js/tabler"]'); if (!button || !script) return; const { Tour } = await import(script.src); const tour = new Tour(button, { steps: [{ title: 'Welcome', content: 'This short tour shows you where things are.' }, { element: '#tour-js-projects', title: 'Projects', content: 'All your projects are here.', placement: 'top' }, { element: '#tour-js-reports', title: 'Reports', content: 'Reports are made from your projects.', placement: 'bottom-start' }] }); button.addEventListener('click', function () { tour.start(); }); });`}
+/>

@@ -1,8 +1,10 @@
 ---
 import { people } from '@shared/lib/people'
 import { staticPath } from '@shared/lib/assets'
-import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
+import AvatarList from '@ui/AvatarList.astro'
+import Timeline from '@ui/Timeline.astro'
+import TimelineEvent from '@ui/TimelineEvent.astro'
 import photos from '@data/photos.json'
 import { requireIndex } from '@shared/lib/array'
 
@@ -12,99 +14,50 @@ interface Props {
   titleAs?: 'h2' | 'h3'
 }
 
-const { simple, titleAs: TitleTag = 'h2' } = Astro.props
+const { simple, titleAs = 'h2' } = Astro.props
 
 const avatarPeople = people.slice(0, 3)
 const timelinePhotos = photos as { file: string; title: string }[]
 const timelinePhoto = (i: number) => requireIndex(timelinePhotos, i)
 ---
 
-<ul class:list={['timeline', simple && 'timeline-simple']}>
-  <li class="timeline-event">
-    <div class="timeline-event-icon bg-x text-x-fg"><Icon name="brand-x" /></div>
-    <div class="card timeline-event-card">
-      <div class="card-body">
-        <div class="text-secondary float-end">10 hrs ago</div>
-        <TitleTag class="h4">+1150 Followers</TitleTag>
-        <p class="text-secondary">You’re getting more and more followers, keep it up!</p>
-      </div>
-    </div>
-  </li>
-  <li class="timeline-event">
-    <div class="timeline-event-icon"><Icon name="briefcase" /></div>
-    <div class="card timeline-event-card">
-      <div class="card-body">
-        <div class="text-secondary float-end">2 hrs ago</div>
-        <TitleTag class="h4">+3 New Products were added!</TitleTag>
-        <p class="text-secondary">Congratulations!</p>
-      </div>
-    </div>
-  </li>
-  <li class="timeline-event">
-    <div class="timeline-event-icon"><Icon name="check" /></div>
-    <div class="card timeline-event-card">
-      <div class="card-body">
-        <div class="text-secondary float-end">1 day ago</div>
-        <TitleTag class="h4">Database backup completed!</TitleTag>
-        <p class="text-secondary">Download the <a href="#">latest backup</a>.</p>
-      </div>
-    </div>
-  </li>
-  <li class="timeline-event">
-    <div class="timeline-event-icon bg-facebook text-facebook-fg"><Icon name="brand-facebook" /></div>
-    <div class="card timeline-event-card">
-      <div class="card-body">
-        <div class="text-secondary float-end">1 day ago</div>
-        <TitleTag class="h4">+290 Page Likes</TitleTag>
-        <p class="text-secondary">This is great, keep it up!</p>
-      </div>
-    </div>
-  </li>
-  <li class="timeline-event">
-    <div class="timeline-event-icon"><Icon name="user-plus" /></div>
-    <div class="card timeline-event-card">
-      <div class="card-body">
-        <div class="text-secondary float-end">2 days ago</div>
-        <TitleTag class="h4">+3 Friend Requests</TitleTag>
-        <div class="avatar-list mt-3">
-          {avatarPeople.map((person) => <Avatar person={person} status="success" statusLabel="Online" />)}
+<Timeline simple={simple}>
+  <TimelineEvent icon="brand-x" color="dark" title="+1150 Followers" time="10 hrs ago" titleAs={titleAs}>
+    <p class="text-secondary">You’re getting more and more followers, keep it up!</p>
+  </TimelineEvent>
+  <TimelineEvent icon="briefcase" title="+3 new products were added!" time="2 hrs ago" titleAs={titleAs}>
+    <p class="text-secondary">Congratulations!</p>
+  </TimelineEvent>
+  <TimelineEvent icon="check" title="Database backup completed!" time="1 day ago" titleAs={titleAs}>
+    <p class="text-secondary">Download the <a href="#">latest backup</a>.</p>
+  </TimelineEvent>
+  <TimelineEvent icon="brand-facebook" color="primary" title="+290 page likes" time="1 day ago" titleAs={titleAs}>
+    <p class="text-secondary">This is great, keep it up!</p>
+  </TimelineEvent>
+  <TimelineEvent icon="user-plus" title="+3 friend requests" time="2 days ago" titleAs={titleAs}>
+    <AvatarList class="mt-3">
+      {avatarPeople.map((person) => <Avatar person={person} status="success" statusLabel="Online" />)}
+    </AvatarList>
+  </TimelineEvent>
+  <TimelineEvent icon="photo" title="+3 new photos" time="3 days ago" titleAs={titleAs}>
+    <div class="mt-3">
+      <div class="row g-2">
+        <div class="col-4">
+          <!-- Photo -->
+          <img src={staticPath(`photos/${timelinePhoto(6).file}`)} class="rounded" alt={timelinePhoto(6).title} />
+        </div>
+        <div class="col-4">
+          <!-- Photo -->
+          <img src={staticPath(`photos/${timelinePhoto(7).file}`)} class="rounded" alt={timelinePhoto(7).title} />
+        </div>
+        <div class="col-4">
+          <!-- Photo -->
+          <img src={staticPath(`photos/${timelinePhoto(8).file}`)} class="rounded" alt={timelinePhoto(8).title} />
         </div>
       </div>
     </div>
-  </li>
-  <li class="timeline-event">
-    <div class="timeline-event-icon"><Icon name="photo" /></div>
-    <div class="card timeline-event-card">
-      <div class="card-body">
-        <div class="text-secondary float-end">3 days ago</div>
-        <TitleTag class="h4">+3 New photos</TitleTag>
-        <div class="mt-3">
-          <div class="row g-2">
-            <div class="col-4">
-              <!-- Photo -->
-              <img src={staticPath(`photos/${timelinePhoto(6).file}`)} class="rounded" alt={timelinePhoto(6).title} />
-            </div>
-            <div class="col-4">
-              <!-- Photo -->
-              <img src={staticPath(`photos/${timelinePhoto(7).file}`)} class="rounded" alt={timelinePhoto(7).title} />
-            </div>
-            <div class="col-4">
-              <!-- Photo -->
-              <img src={staticPath(`photos/${timelinePhoto(8).file}`)} class="rounded" alt={timelinePhoto(8).title} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </li>
-  <li class="timeline-event">
-    <div class="timeline-event-icon"><Icon name="settings" /></div>
-    <div class="card timeline-event-card">
-      <div class="card-body">
-        <div class="text-secondary float-end">2 weeks ago</div>
-        <TitleTag class="h4">System updated to v2.02</TitleTag>
-        <p class="text-secondary">Check the complete changelog at the <a href="#">activity page</a>.</p>
-      </div>
-    </div>
-  </li>
-</ul>
+  </TimelineEvent>
+  <TimelineEvent icon="settings" title="System updated to v2.02" time="2 weeks ago" titleAs={titleAs}>
+    <p class="text-secondary">Check the complete changelog at the <a href="#">activity page</a>.</p>
+  </TimelineEvent>
+</Timeline>

@@ -10,11 +10,11 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
-import { markEscapeHandled } from './bootstrap/util/escape'
 import { linkPopup, onDialogHide } from './bootstrap/util/popup'
 import { getElement, isDisabled } from './bootstrap/util/index'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 /**
  * Constants
@@ -34,9 +34,11 @@ const EVENT_FOCUSIN = `focusin${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="datepicker"], [data-tblr-toggle="datepicker"]'
-const SELECTOR_FOCUS_TRAP = '.modal, .offcanvas'
-const SELECTOR_DISPLAY = '[data-bs-datepicker-display], [data-tblr-datepicker-display]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
+// The dialogs that open in the top layer: a modal, and an offcanvas while it is
+// open. A responsive offcanvas above its breakpoint is closed and part of the page.
+const SELECTOR_MODAL = '.modal, dialog[class*="offcanvas"][open]'
+const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
 
@@ -246,15 +248,13 @@ class Datepicker extends BaseComponent {
   _themeObserver: MutationObserver | null = null
   _onFocusIn: ((event: Event) => void) | null = null
   _offDialogHide: (() => void) | null = null
-  _onResize = (): void => this._alignToPositionElement()
-  // The popup sits on <body>, outside a modal or offcanvas. Their focus trap
-  // would pull the focus back and close the popup before a click on a day lands.
-  _onPopupFocusIn = (event: Event): void => event.stopPropagation()
-  // The plugin closes the popup on Escape at the end of the bubbling phase, after
-  // a modal around the field has seen the key, so the key is noted earlier.
-  _onEscape = (event: KeyboardEvent): void => {
+  _onResize = (): void => this._positionPopup()
+  // The plugin closes the popup on Escape, in a listener on the document. This one
+  // runs before it, in the capture phase. Without it the browser would also
+  // close the `<dialog>` around it.
+  _onModalKeydown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
-      markEscapeHandled(event, this._element)
+      event.preventDefault()
     }
   }
   _onInputChange = (event: Event): void => this._handleInputChange(event)
@@ -374,7 +374,7 @@ class Datepicker extends BaseComponent {
     window.clearTimeout(this._hideTimeout)
     this._themeObserver?.disconnect()
     window.removeEventListener('resize', this._onResize)
-    document.removeEventListener('keydown', this._onEscape, true)
+    document.removeEventListener('keydown', this._onModalKeydown, true)
     this._offDialogHide?.()
     this._element.removeEventListener('change', this._onInputChange)
     this._offFormReset?.()
@@ -611,6 +611,47 @@ class Datepicker extends BaseComponent {
     }
   }
 
+  _getModal(): HTMLElement | null {
+    return this._element.closest<HTMLElement>(SELECTOR_MODAL)
+  }
+
+  // The plugin appends the popup to <body>. A modal or an open offcanvas is a
+  // `<dialog>` in the top layer, where everything outside it is covered and inert,
+  // so the popup has to live inside it. It goes into `.modal` and not into
+  // `.modal-dialog`, which has a `transform` while the modal opens.
+  _reparentIntoModal(element: HTMLElement | undefined): void {
+    // Before the first show, mainElement is the input
+    if (!element || element === this._element) {
+      return
+    }
+
+    const modal = this._getModal()
+    if (modal && element.parentElement !== modal) {
+      modal.append(element)
+    }
+  }
+
+  _positionPopup(): void {
+    this._alignToPositionElement()
+    this._adjustPositionForModal()
+  }
+
+  // The plugin and `_alignToPositionElement()` give the popup a position on the
+  // page. Inside a modal it has to be a position within the modal's scroll area.
+  _adjustPositionForModal(): void {
+    const mainElement = this._calendar?.context?.mainElement
+    const modal = this._getModal()
+    if (!mainElement || !modal || this._isInline) {
+      return
+    }
+
+    const { top, left } = modal.getBoundingClientRect()
+    const { style } = mainElement
+
+    style.top = `${Number.parseFloat(style.top) - window.scrollY - top - modal.clientTop + modal.scrollTop}px`
+    style.left = `${Number.parseFloat(style.left) - window.scrollX - left - modal.clientLeft + modal.scrollLeft}px`
+  }
+
   _setupThemeObserver(): void {
     if (this._isInline || this._config.datepickerTheme) {
       return
@@ -649,8 +690,6 @@ class Datepicker extends BaseComponent {
 
       void this.hide()
     }
-
-    EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
   }
 
   _silently(callback: () => void): void {
@@ -678,15 +717,19 @@ class Datepicker extends BaseComponent {
 
     const wasShown = this._isShown
     this._isShown = true
-    if (this._element.closest(SELECTOR_FOCUS_TRAP)) {
-      calendar.context.mainElement.addEventListener('focusin', this._onPopupFocusIn)
-    }
-
-    this._syncThemeAttribute(calendar.context.mainElement)
-    this._alignToPositionElement()
+    const { mainElement } = calendar.context
+    this._syncThemeAttribute(mainElement)
+    this._reparentIntoModal(mainElement)
+    this._positionPopup()
     window.removeEventListener('resize', this._onResize)
     window.addEventListener('resize', this._onResize)
-    document.addEventListener('keydown', this._onEscape, true)
+    if (this._getModal()) {
+      document.addEventListener('keydown', this._onModalKeydown, true)
+    }
+    if (this._onFocusIn) {
+      EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
+      EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
+    }
     linkPopup(calendar.context.mainElement, this._element)
     this._offDialogHide?.()
     this._offDialogHide = onDialogHide(this._element, () => void this.hide())
@@ -713,7 +756,10 @@ class Datepicker extends BaseComponent {
 
     this._isShown = false
     window.removeEventListener('resize', this._onResize)
-    document.removeEventListener('keydown', this._onEscape, true)
+    document.removeEventListener('keydown', this._onModalKeydown, true)
+    if (this._onFocusIn) {
+      EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
+    }
     this._offDialogHide?.()
     EventHandler.trigger(this._element, EVENT_HIDDEN)
   }
@@ -764,6 +810,7 @@ class Datepicker extends BaseComponent {
       onClickDate: (self, event) => this._handleDateClick(self, event),
       onInit: (self) => {
         this._syncThemeAttribute(self.context.mainElement)
+        this._reparentIntoModal(self.context.mainElement)
       },
       onShow: () => this._handlePluginShow(),
       onHide: () => this._handlePluginHide(),
@@ -1039,35 +1086,31 @@ class Datepicker extends BaseComponent {
  */
 
 // js-docs-start datepicker-init
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  // Inputs open on focus, and inline calendars are always visible
-  if (this.tagName === 'INPUT' || this.dataset.bsInline === 'true' || this.dataset.tblrInline === 'true') {
-    return
-  }
-
-  event.preventDefault()
-  void (Datepicker.getOrCreateInstance(this) as Datepicker).toggle()
-})
-
-EventHandler.on(document, EVENT_FOCUSIN_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement) {
-  if (this.tagName !== 'INPUT') {
-    return
-  }
-
-  void (Datepicker.getOrCreateInstance(this) as Datepicker).show()
-})
-
 // Render on load what cannot wait for a focus or a click: inline calendars,
 // and fields with preselected dates or a value, so they show it right away.
 registerPlugin(Datepicker, {
   selector: SELECTOR_DATA_TOGGLE,
   filter: (element) => {
-    const { dataset } = element
-
-    return dataset.bsInline === 'true' || dataset.tblrInline === 'true' || 'bsSelectedDates' in dataset || 'tblrSelectedDates' in dataset || 'bsBoundInput' in dataset || 'tblrBoundInput' in dataset || Boolean((element as HTMLInputElement).value)
+    return Manipulator.getAttribute(element, 'inline') === 'true' || Manipulator.hasAttribute(element, 'selected-dates') || Manipulator.hasAttribute(element, 'bound-input') || Boolean((element as HTMLInputElement).value)
   },
+  triggers: [
+    {
+      // Inputs open on focus, and inline ones are always visible
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName !== 'INPUT' && Manipulator.getAttribute(trigger, 'inline') !== 'true',
+      preventDefault: 'always',
+      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).toggle(),
+    },
+    {
+      event: EVENT_FOCUSIN_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      when: (trigger) => trigger.tagName === 'INPUT',
+      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).show(),
+    },
+  ],
 })
 // js-docs-end datepicker-init
 
 export default Datepicker
-export type { ComponentConfig as DatepickerConfig, ChangeEventArgs as DatepickerChangeEventArgs }
+export type { ComponentConfig as DatepickerConfig, ComponentConfigInput as DatepickerConfigInput, ChangeEventArgs as DatepickerChangeEventArgs }

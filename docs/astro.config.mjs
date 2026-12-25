@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { copyAssets } from '../.build/copy-assets'
 import { redirects } from './lib/redirects.ts'
 import { pagefindIndex } from './lib/pagefind-integration.ts'
+import { SHIKI_THEMES, SHIKI_TRANSFORMERS } from '../shared/lib/shiki-theme.ts'
 
 /** @param {string} p */
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -117,7 +118,8 @@ export default defineConfig({
       hastPlugins: [wrapTables, colorSwatches],
     }),
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: SHIKI_THEMES,
+      transformers: SHIKI_TRANSFORMERS,
       defaultColor: false,
     },
   },

@@ -51,31 +51,31 @@ classnames:
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
 
-Modals are built with HTML, CSS, and JavaScript. They're positioned over everything else in the document and remove scroll from the `<body>` so that modal content scrolls instead.
+Modals are built on the native `<dialog>` element. The browser positions them over everything else in the document, and opening one locks page scroll so modal content scrolls instead.
 
 ## Default markup
 
-To create a modal, you need to add a `.modal` element to the document. Inside the `.modal`, you need to add a `.modal-dialog` element, which contains a `.modal-content` element. The `.modal-content` element contains the modal's header, body, and footer.
+To create a modal, add a `.modal` class to a native `<dialog>` element. Inside it, add a `.modal-dialog` element, which contains a `.modal-content` element. The `.modal-content` element contains the modal's header, body, and footer. The script opens the dialog with `showModal()`, so the backdrop and the focus trap come from the browser.
 
 ```html
-<div class="modal" tabindex="-1">
-  <div class="modal-dialog" role="document">
+<dialog class="modal">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">...</div>
       <div class="modal-body">...</div>
       <div class="modal-footer">...</div>
     </div>
   </div>
-</div>
+</dialog>
 ```
 
 <Example centered>
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Launch demo modal</button>
-<div class="modal" id="exampleModal" tabindex="-1">
-  <div class="modal-dialog" role="document">
+<dialog class="modal" id="exampleModal" aria-labelledby="exampleModalTitle">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Modal title</h5>
+        <h5 class="modal-title" id="exampleModalTitle">Modal title</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </div>
@@ -85,16 +85,17 @@ To create a modal, you need to add a `.modal` element to the document. Inside th
       </div>
     </div>
   </div>
-</div>
+</dialog>
 </Example>
 
 ## Prompt and alert
 
 A modal also works as a prompt or an alert: a short message with one or two buttons.
 
-<Example raw>
-<div class="modal" id="exampleModal2" tabindex="-1">
-  <div class="modal-dialog modal-sm" role="document">
+<Example centered>
+<button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#exampleModal2">Launch delete prompt</button>
+<dialog class="modal" id="exampleModal2" aria-labelledby="exampleModal2Title">
+  <div class="modal-dialog modal-sm">
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       <div class="modal-status bg-danger"></div>
@@ -104,7 +105,7 @@ A modal also works as a prompt or an alert: a short message with one or two butt
           <path d="M12 9v2m0 4v.01" />
           <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" />
         </svg>
-        <h3>Are you sure?</h3>
+        <h3 id="exampleModal2Title">Are you sure?</h3>
         <div class="text-secondary">Do you really want to remove 84 files? What you've done cannot be undone.</div>
       </div>
       <div class="modal-footer">
@@ -121,18 +122,19 @@ A modal also works as a prompt or an alert: a short message with one or two butt
       </div>
     </div>
   </div>
-</div>
+</dialog>
 </Example>
 
-<Example raw>
-<div class="modal" id="exampleModal3" tabindex="-1">
-  <div class="modal-dialog modal-sm" role="document">
+<Example centered>
+<button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#exampleModal3">Launch success prompt</button>
+<dialog class="modal" id="exampleModal3" aria-labelledby="exampleModal3Title">
+  <div class="modal-dialog modal-sm">
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       <div class="modal-status bg-success"></div>
       <div class="modal-body text-center py-4">
         <Icon name="circle-check" class="mb-2 text-green icon-lg" />
-        <h3>Payment succeeded</h3>
+        <h3 id="exampleModal3Title">Payment succeeded</h3>
         <div class="text-secondary">Your payment of $290 has been successfully submitted. Your invoice has been sent to support@tabler.io.</div>
       </div>
       <div class="modal-footer">
@@ -149,19 +151,20 @@ A modal also works as a prompt or an alert: a short message with one or two butt
       </div>
     </div>
   </div>
-</div>
+</dialog>
 </Example>
 
 ## Modal with form
 
 A form inside a modal keeps the user on the page. Put the fields in the body and the submit button in the footer.
 
-<Example raw class="px-5">
-<div class="modal" id="exampleModal4" tabindex="-1">
-  <div class="modal-dialog modal-lg" role="document">
+<Example centered>
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal4">Launch report modal</button>
+<dialog class="modal" id="exampleModal4" aria-labelledby="exampleModal4Title">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">New report</h5>
+        <h5 class="modal-title" id="exampleModal4Title">New report</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -246,7 +249,7 @@ A form inside a modal keeps the user on the page. Put the fields in the body and
       </div>
     </div>
   </div>
-</div>
+</dialog>
 </Example>
 
 ## Blurred backdrop
@@ -254,15 +257,9 @@ A form inside a modal keeps the user on the page. Put the fields in the body and
 Add `modal-blur` next to `modal` to blur the page behind the dialog instead of only dimming it.
 
 ```html
-<div
-  class="modal modal-blur fade"
-  id="modal-blurred"
-  tabindex="-1"
-  role="dialog"
-  aria-hidden="true"
->
+<dialog class="modal modal-blur fade" id="modal-blurred">
   <!-- modal-dialog -->
-</div>
+</dialog>
 ```
 
 ## Full width modal
@@ -272,15 +269,17 @@ Add `modal-full-width` to the `modal-dialog` to let the dialog use the whole vie
 The Bootstrap size classes cover the smaller steps: `modal-sm`, `modal-lg` and `modal-xl`.
 
 ```html
-<div class="modal-dialog modal-full-width modal-dialog-centered" role="document">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h5 class="modal-title">Full width modal</h5>
-      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<dialog class="modal">
+  <div class="modal-dialog modal-full-width modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Full width modal</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">Content</div>
     </div>
-    <div class="modal-body">Content</div>
   </div>
-</div>
+</dialog>
 ```
 
 ## Stacked modals
@@ -290,7 +289,7 @@ By default, a button that opens a modal from inside another modal replaces the f
 Use it for a short step inside a longer task, such as a confirmation or a quick form, where the user has to return to what they were doing.
 
 ```html
-<div class="modal" id="modal-settings" tabindex="-1" aria-labelledby="modal-settings-title">
+<dialog class="modal" id="modal-settings" aria-labelledby="modal-settings-title">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -302,9 +301,9 @@ Use it for a short step inside a longer task, such as a confirmation or a quick 
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
-<div class="modal" id="modal-invite" tabindex="-1" aria-labelledby="modal-invite-title" data-bs-stacked="true">
+<dialog class="modal" id="modal-invite" aria-labelledby="modal-invite-title" data-bs-stacked="true">
   <div class="modal-dialog modal-sm">
     <div class="modal-content">
       <div class="modal-header">
@@ -314,13 +313,13 @@ Use it for a short step inside a longer task, such as a confirmation or a quick 
       <div class="modal-body">Content</div>
     </div>
   </div>
-</div>
+</dialog>
 ```
 
 - Keep the modals next to each other in the markup. Don't put one modal inside another.
 - A stacked modal opened when no other modal is open works like a regular modal.
 - Hiding a modal also hides the modals stacked on top of it.
-- With JavaScript, pass the option instead of the attribute: `new tabler.Modal(element, { stacked: true })`.
+- With JavaScript, pass the option instead of the attribute: `new Modal(element, { stacked: true })`.
 - The `--tblr-modal-stacked-transform` variable sets how the modal below steps back. Set it to `none` to keep it in place.
 
 ## JavaScript
@@ -328,17 +327,42 @@ Use it for a short step inside a longer task, such as a confirmation or a quick 
 `show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.modal` or `hidden.bs.modal` fires. Use it to run code after the modal has finished opening or closing:
 
 ```js
-const modal = tabler.Modal.getOrCreateInstance(el);
+import { Modal } from '@tabler/core';
+
+const modal = Modal.getOrCreateInstance(el);
 await modal.show();
 el.querySelector('input')?.focus();
 ```
 
 The Promise never rejects. It also resolves, without doing anything, when the call has no effect: the modal is already open or closed, a transition is still running, or a listener called `preventDefault()` on `show.bs.modal` or `hide.bs.modal`. To act only when the modal has changed state, listen for `shown.bs.modal` or `hidden.bs.modal` instead.
 
+## Popups inside a modal
+
+An open modal is in the top layer of the browser. It covers the rest of the page, and nothing outside it can be clicked or focused. A popup that belongs to a field in the modal has to be inside the `.modal` element.
+
+Dropdowns, tooltips, popovers, the color picker and the datepicker do this on their own. Three things need attention:
+
+- Don't set `data-bs-container="body"` on a tooltip, popover or combobox inside a modal.
+- Don't set `dropdownParent: 'body'` on a Tom Select inside a modal.
+- Set `ui_mode: 'split'` on a HugeRTE editor inside a modal, so its menus open next to the editor.
+
+Toasts and other messages on the page stay under the modal while it's open. Show the message inside the modal, or after it closes.
+
+## Options
+
+Set the options as `data-bs-*` attributes on the `.modal` element, or pass them to the constructor.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `backdrop` | `true` | Closes the modal on a click outside the panel. `static` keeps it open and moves the panel a little instead, `false` ignores the click. The page behind is dimmed and inert in all three cases. |
+| `keyboard` | `true` | Closes the modal on <kbd>Escape</kbd>. With `false`, the panel moves a little and stays open. |
+| `stacked` | `false` | Opens the modal on top of the open one. See [Stacked modals](#stacked-modals). |
+
 ## Accessibility
 
-- Set `tabindex="-1"` on the modal and point `aria-labelledby` at the title. Bootstrap then moves focus into the dialog, traps it while the dialog is open, and returns it to the trigger on close.
+- Point `aria-labelledby` at the title. `<dialog>` already has the dialog role, so `role`, `aria-modal`, `aria-hidden` and `tabindex="-1"` aren't needed.
+- When a modal opens, the browser moves focus to the first control in it. Add `autofocus` to another control to start there. On close, focus goes back to the trigger.
 - Give every modal a visible title. A dialog with no accessible name is announced as just "dialog".
 - Keep the close button labelled. `btn-close` has no text of its own, so it needs `aria-label="Close"`.
-- Open a modal from inside another modal only as a [stacked modal](#stacked-modals), so that the focus trap moves to the top dialog and returns to the one below when it closes. Keep the stack short.
+- Open a modal from inside another modal only as a [stacked modal](#stacked-modals), so that focus stays in the top dialog and returns to the one below when it closes. Keep the stack short.
 - A modal that must not be dismissed by accident takes `data-bs-backdrop="static"`, but never remove the close control entirely. <kbd>Escape</kbd> is the only way out for many keyboard users.

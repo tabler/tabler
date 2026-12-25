@@ -1,4 +1,7 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 import ButtonList from '@ui/ButtonList.astro'
@@ -17,10 +20,10 @@ const { person } = Astro.props
 const color = 'yellow'
 ---
 
-<div class={`card card-gradient card-gradient-${color}`}>
-  <div class="card-body text-center py-6">
+<Card gradient={color}>
+  <CardBody padding="xl" class="text-center">
     <div class="position-absolute top-0 end-0 p-1">
-      <div class="btn btn-action"><Icon name="star" color="yellow" filled /></div>
+      <Button text="Remove from favorites" iconOnly action><Icon name="star" filled /></Button>
     </div>
     <div>
       <Avatar size="2xl" person={person} shape="rounded" />
@@ -29,9 +32,9 @@ const color = 'yellow'
     <div class="text-secondary">{person.job_title}</div>
 
     <ButtonList class="justify-content-center mt-3">
-      <a href="#" class="btn btn-icon btn-pill" title="Message" data-bs-toggle="tooltip" data-bs-placement="top"><Icon name="message" /></a>
-      <a href="#" class="btn btn-icon btn-pill" title="Phone" data-bs-toggle="tooltip" data-bs-placement="top"><Icon name="phone" /></a>
-      <a href="#" class="btn btn-icon btn-pill" title="Email" data-bs-toggle="tooltip" data-bs-placement="top"><Icon name="mail" /></a>
+      <Button href="#" text="Message" icon="message" iconOnly shape="pill" title="Message" data-bs-toggle="tooltip" data-bs-placement="top" />
+      <Button href="#" text="Phone" icon="phone" iconOnly shape="pill" title="Phone" data-bs-toggle="tooltip" data-bs-placement="top" />
+      <Button href="#" text="Email" icon="mail" iconOnly shape="pill" title="Email" data-bs-toggle="tooltip" data-bs-placement="top" />
     </ButtonList>
-  </div>
-</div>
+  </CardBody>
+</Card>

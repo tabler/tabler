@@ -1,4 +1,5 @@
 ---
+import Button from '@ui/Button.astro'
 import CardActions from '@ui/CardActions.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -15,6 +16,11 @@ import cryptoMarkets from '@data/crypto-markets.json'
 import cryptoOrders from '@data/crypto-orders.json'
 import { parseCurrency, roundTo } from '@shared/lib/string-format'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import Table from '@ui/Table.astro'
 
 interface Currency {
   'symbol': string
@@ -43,7 +49,7 @@ const orders = cryptoOrders as { sell_orders: { price: string; btc: string; sum:
 const operationCurrencies = currencies.slice(0, 20)
 ---
 
-<DefaultLayout title="Crypto Dashboard" pageMenu="dashboards.crypto" pageLibs={['apexcharts']}>
+<DefaultLayout title="Crypto dashboard" pageLibs={['apexcharts']}>
   <div class="row row-cards">
     <div class="col-12">
       <div class="row row-cards">
@@ -60,11 +66,11 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">${totalUsd}</span>
-                <span class="text-muted">{btcBalance} {btc.symbol}</span>
+                <span class="text-secondary">{btcBalance} {btc.symbol}</span>
               </div>
               <div class="mb-0">
                 <Trending value={btc.p24h} />
-                <span class="text-muted">Since last week</span>
+                <span class="text-secondary">Since last week</span>
               </div>
             </CardBody>
           </Card>
@@ -83,10 +89,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{usdBtc}</span>
-                <span class="text-muted">{btc.price}</span>
+                <span class="text-secondary">{btc.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {btc['volume-24h']}</span>
+                <span class="text-secondary">Volume: {btc['volume-24h']}</span>
               </div>
             </CardBody>
           </Card>
@@ -105,10 +111,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{ltcBtc}</span>
-                <span class="text-muted">{ltc.price}</span>
+                <span class="text-secondary">{ltc.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {ltc['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {ltc['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -127,10 +133,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{ethBtc}</span>
-                <span class="text-muted">{eth.price}</span>
+                <span class="text-secondary">{eth.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {eth['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {eth['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -149,10 +155,10 @@ const operationCurrencies = currencies.slice(0, 20)
               </div>
               <div class="mb-1">
                 <span class="h3">{xmrBtc}</span>
-                <span class="text-muted">{xmr.price}</span>
+                <span class="text-secondary">{xmr.price}</span>
               </div>
               <div class="mb-0">
-                <span class="text-muted">Volume: {xmr['volume-24h'].replace('$', '')}</span>
+                <span class="text-secondary">Volume: {xmr['volume-24h'].replace('$', '')}</span>
               </div>
             </CardBody>
           </Card>
@@ -169,15 +175,15 @@ const operationCurrencies = currencies.slice(0, 20)
                 <CardDropdown />
               </CardActions>
             </CardHeader>
-            <table class="table card-table table-striped">
+            <Table label="Markets" card striped align="top">
               <thead>
                 <tr>
                   <th>
                     <SwitchIcon icon="star" activeColor="yellow" variant="slide-up" />
                   </th>
                   <th>Coin</th>
-                  <th>Price</th>
-                  <th class="d-none d-xl-table-cell">Volume</th>
+                  <th class="text-end">Price</th>
+                  <th class="d-none d-xl-table-cell text-end">Volume</th>
                   <th class="d-none d-xl-table-cell text-end">Change</th>
                 </tr>
               </thead>
@@ -187,14 +193,14 @@ const operationCurrencies = currencies.slice(0, 20)
                     <SwitchIcon icon="star" activeColor="yellow" variant="slide-up" />
                   </td>
                   <td>{market.coin}</td>
-                  <td class="">{market.price}</td>
-                  <td class="d-none d-xl-table-cell">{market.volume}</td>
+                  <td class="text-end text-tabular">{Number(market.price).toFixed(8)}</td>
+                  <td class="d-none d-xl-table-cell text-end text-tabular">{market.volume}</td>
                   <td class="d-none d-xl-table-cell text-end">
                     <Trending value={market.change} />
                   </td>
                 </tr>)}
               </tbody>
-            </table>
+            </Table>
           </Card>
         </div>
 
@@ -227,33 +233,33 @@ const operationCurrencies = currencies.slice(0, 20)
             <CardBody>
               <p>Place new order:</p>
 
-              <div class="input-group mb-3">
-                <label class="input-group-text" for="crypto-amount-value">Amount</label>
-                <select class="form-select" aria-label="Currency">
+              <InputGroup class="mb-3">
+                <InputGroupText text="Amount" for="crypto-amount-value" />
+                <NativeSelect aria-label="Currency">
                   {operationCurrencies.map((currency, i) => <option value={currency.symbol} selected={i === 0}>
                     {currency.symbol}
                   </option>)}
-                </select>
-                <input type="text" id="crypto-amount-value" class="form-control" value="0.25" />
-              </div>
+                </NativeSelect>
+                <Input id="crypto-amount-value" value="0.25" />
+              </InputGroup>
 
-              <div class="input-group mb-3">
-                <label class="input-group-text" for="crypto-order-price">Price</label>
-                <input type="text" id="crypto-order-price" class="form-control" readonly="" value="23,077.05" />
-                <label class="input-group-text" for="crypto-order-price">$</label>
-              </div>
+              <InputGroup class="mb-3">
+                <InputGroupText text="Price" for="crypto-order-price" />
+                <Input id="crypto-order-price" readonly value="23,077.05" />
+                <InputGroupText text="$" for="crypto-order-price" />
+              </InputGroup>
 
-              <div class="input-group mb-3">
-                <label class="input-group-text" for="crypto-order-total">Total</label>
-                <input type="text" id="crypto-order-total" class="form-control" readonly="" value="5,769.27" />
-                <label class="input-group-text" for="crypto-order-total">$</label>
-              </div>
+              <InputGroup class="mb-3">
+                <InputGroupText text="Total" for="crypto-order-total" />
+                <Input id="crypto-order-total" readonly value="5,769.27" />
+                <InputGroupText text="$" for="crypto-order-total" />
+              </InputGroup>
 
               <div class="d-grid">
-                <button type="button" class="btn btn-primary mb-3">Process to wallet</button>
+                <Button text="Process to wallet" color="primary" class="mb-3" />
               </div>
 
-              <p class="text-muted mb-0 small">The final amount could change depending on current market conditions.</p>
+              <p class="text-secondary mb-0 small">The final amount could change depending on current market conditions.</p>
             </CardBody>
           </Card>
         </div>
@@ -261,54 +267,54 @@ const operationCurrencies = currencies.slice(0, 20)
         <div class="col-12 col-lg-6 col-xxl">
           <Card>
             <CardHeader>
-              <CardTitle class="mb-0">Sell Orders</CardTitle>
+              <CardTitle class="mb-0">Sell orders</CardTitle>
               <CardActions>
-                <button class="btn btn-sm">View all</button>
+                <Button text="View all" size="sm" />
               </CardActions>
             </CardHeader>
-            <table class="table card-table table-striped">
+            <Table label="Sell orders" card striped align="top">
               <thead>
                 <tr>
                   <th>Price</th>
-                  <th class="d-none d-xl-table-cell">BTC</th>
-                  <th>Sum(BTC)</th>
+                  <th class="d-none d-xl-table-cell text-end">BTC</th>
+                  <th class="text-end">Sum(BTC)</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.sell_orders.map((order) => <tr>
-                  <td>{order.price}</td>
-                  <td class="d-none d-xl-table-cell">{order.btc}</td>
-                  <td>{order.sum}</td>
+                  <td class="text-tabular">{Number(order.price).toFixed(8)}</td>
+                  <td class="d-none d-xl-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
+                  <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>
-            </table>
+            </Table>
           </Card>
         </div>
 
         <div class="col-12 col-lg-6 col-xxl">
           <Card>
             <CardHeader>
-              <CardTitle class="mb-0">Buy Orders</CardTitle>
+              <CardTitle class="mb-0">Buy orders</CardTitle>
               <CardActions>
-                <button class="btn btn-sm">View all</button>
+                <Button text="View all" size="sm" />
               </CardActions>
             </CardHeader>
-            <table class="table card-table table-striped">
+            <Table label="Buy orders" card striped align="top">
               <thead>
                 <tr>
                   <th>Price</th>
-                  <th class="d-none d-xl-table-cell">BTC</th>
-                  <th>Sum(BTC)</th>
+                  <th class="d-none d-xl-table-cell text-end">BTC</th>
+                  <th class="text-end">Sum(BTC)</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.buy_orders.map((order) => <tr>
-                  <td>{order.price}</td>
-                  <td class="d-none d-xl-table-cell">{order.btc}</td>
-                  <td>{order.sum}</td>
+                  <td class="text-tabular">{Number(order.price).toFixed(8)}</td>
+                  <td class="d-none d-xl-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
+                  <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>
-            </table>
+            </Table>
           </Card>
         </div>
       </div>

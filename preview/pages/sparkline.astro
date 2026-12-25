@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -11,14 +12,46 @@ import Sparkline from '@ui/Sparkline.astro'
 import type { SparklineType } from '@ui/Sparkline.astro'
 import site from '@data/site.json'
 import { ucFirst } from '@shared/lib/string-format'
+import Table from '@ui/Table.astro'
+import { tablerJsPath } from '@shared/lib/assets'
 
 const colors = Object.keys(site.colors)
+
+// tabler.js is an ES module with no `window.tabler` global, so the script imports
+// the component it drives. Built as a string because the import path depends on
+// the build (`.min` outside development) and `define:vars` cannot carry an import.
+const updateScript = `
+      /*
+      Pushes random data into a sparkline and counts the updated.bs.sparkline events.
+      */
+      import { Sparkline } from '${tablerJsPath()}'
+
+      const element = document.getElementById('sparkline-orders')
+      const sparkline = Sparkline.getOrCreateInstance(element)
+      let updates = 0
+
+      document.getElementById('sparkline-update').addEventListener('click', () => {
+        sparkline.update(Array.from({ length: 10 }, () => Math.floor(Math.random() * 30)))
+      })
+
+      element.addEventListener('updated.bs.sparkline', () => {
+        updates += 1
+        document.getElementById('sparkline-updates').textContent = updates + (updates === 1 ? ' update' : ' updates')
+      })
+    `
 
 const metrics: { name: string; value: string; color: string; type: SparklineType; fill?: string; values: string }[] = [
   { name: 'Revenue', value: '$12.4k', color: 'success', type: 'line', fill: 'auto', values: '5,6,7,6,8,9,10' },
   { name: 'Orders', value: '1,352', color: 'primary', type: 'bar', values: '3,4,2,6,5,8,7' },
   { name: 'Errors', value: '31', color: 'danger', type: 'bar', values: '2,3,5,4,8,13,21' },
   { name: 'CPU usage', value: '72%', color: 'info', type: 'line', values: '40,55,50,70,65,80,72' },
+]
+
+const workload = [
+  { label: 'Backlog, 2 of 4', value: 2, color: 'secondary' },
+  { label: 'Not started, 1 of 4', value: 1, color: 'orange' },
+  { label: 'Working on, 3 of 4', value: 3, color: 'primary' },
+  { label: 'Completed, 4 of 4', value: 4, color: 'success' },
 ]
 
 const progress = [
@@ -29,7 +62,7 @@ const progress = [
 ]
 ---
 
-<DefaultLayout title="Sparkline" pageMenu="base.sparkline" description="Sparklines are tiny inline SVG charts rendered from data attributes, with no chart library needed.">
+<DefaultLayout title="Sparkline" description="Sparklines are tiny inline SVG charts rendered from data attributes, with no chart library needed.">
   <DocsLink slot="page-header-actions" path="/ui/components/sparkline" />
   <div class="row row-cards">
     <div class="col-md-6 col-lg-4">
@@ -128,6 +161,25 @@ const progress = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
+          <CardTitle>Segmented circle</CardTitle>
+          <CardSubtitle>Add <code>data-bs-segments</code> to split the ring into parts, for a count of steps. <code>data-bs-label="auto"</code> prints the number of filled parts.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            {workload.map((item) => (
+              <Sparkline type="circle" values={[item.value]} max={4} segments={4} color={item.color} ariaLabel={item.label} />
+            ))}
+            {workload.map((item) => (
+              <Sparkline type="circle" values={[item.value]} max={4} segments={4} color={item.color} size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel={item.label} />
+            ))}
+            <Sparkline type="circle" values="5" max={8} segments={8} color="primary" size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel="5 of 8 steps" />
+            <Sparkline type="circle" values="9" max={12} segments={12} segmentGap={1} color="green" size="lg" label="auto" style="--tblr-sparkline-stroke-width: 3" ariaLabel="9 of 12 steps" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
           <CardTitle>Disabled</CardTitle>
           <CardSubtitle>Add <code>sparkline-disabled</code> to grey out a chart, for a series that is off or data that is stale.</CardSubtitle>
           <div class="d-flex flex-wrap align-items-center gap-3">
@@ -201,31 +253,12 @@ const progress = [
           <CardSubtitle>Call <code>update(values)</code> on the instance. It writes <code>data-bs-values</code> back, tweens the chart for <code>data-bs-animation</code> milliseconds and fires <code>updated.bs.sparkline</code>.</CardSubtitle>
           <div class="d-flex align-items-center gap-3">
             <Sparkline id="sparkline-orders" values="3,4,2,6,5,8,7,9,6,8" color="primary" size="lg" fill spot="last" ariaLabel="Orders" />
-            <button id="sparkline-update" type="button" class="btn btn-sm btn-outline-primary">Randomize</button>
+            <Button text="Randomize" size="sm" variant="outline" color="primary" id="sparkline-update" />
             <Badge id="sparkline-updates" color="secondary" light text="0 updates" />
           </div>
           <CaptureScript>
             <!-- BEGIN SCRIPT OF SPARKLINE -->
-            <script is:inline>
-              /*
-              Pushes random data into a sparkline and counts the updated.bs.sparkline events.
-              tabler.js is deferred, so the instance is looked up once the DOM is ready.
-              */
-              document.addEventListener('DOMContentLoaded', () => {
-                const element = document.getElementById('sparkline-orders')
-                const sparkline = tabler.Sparkline.getOrCreateInstance(element)
-                let updates = 0
-
-                document.getElementById('sparkline-update').addEventListener('click', () => {
-                  sparkline.update(Array.from({ length: 10 }, () => Math.floor(Math.random() * 30)))
-                })
-
-                element.addEventListener('updated.bs.sparkline', () => {
-                  updates += 1
-                  document.getElementById('sparkline-updates').textContent = `${updates} update${updates === 1 ? '' : 's'}`
-                })
-              })
-            </script>
+            <script is:inline type="module" set:html={updateScript} />
             <!-- END SCRIPT OF SPARKLINE -->
           </CaptureScript>
         </CardBody>
@@ -237,26 +270,24 @@ const progress = [
         <CardBody>
           <CardTitle>In a table</CardTitle>
           <CardSubtitle>A sparkline sits inline with text, so it works in table cells and stat rows.</CardSubtitle>
-          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
-              <thead>
-                <tr>
-                  <th>Metric</th>
-                  <th class="text-end">Value</th>
-                  <th class="text-end">Trend</th>
-                </tr>
-              </thead>
-              <tbody>
-                {metrics.map((metric) => <tr>
-                  <td>{metric.name}</td>
-                  <td class="text-end">{metric.value}</td>
-                  <td class="text-end">
-                    <Sparkline values={metric.values} type={metric.type} color={metric.color} fill={metric.fill === 'auto'} ariaLabel={`${metric.name} trend`} />
-                  </td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
+          <Table label="Metrics" card>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th class="text-end">Value</th>
+                <th class="text-end">Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              {metrics.map((metric) => <tr>
+                <td>{metric.name}</td>
+                <td class="text-end text-tabular">{metric.value}</td>
+                <td class="text-end">
+                  <Sparkline values={metric.values} type={metric.type} color={metric.color} fill={metric.fill === 'auto'} ariaLabel={`${metric.name} trend`} />
+                </td>
+              </tr>)}
+            </tbody>
+          </Table>
         </CardBody>
       </Card>
     </div>

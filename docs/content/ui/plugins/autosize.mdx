@@ -43,21 +43,27 @@ Tabler ships an `Autosize` component that works like the Bootstrap components. I
 Create the component yourself when you add a textarea later, for example inside a modal or a row added by JavaScript:
 
 ```js
-const autosize = new tabler.Autosize(document.getElementById('message'));
+import { Autosize } from '@tabler/core';
+
+const autosize = new Autosize(document.getElementById('message'));
 ```
 
-`tabler.Autosize.getOrCreateInstance(element)` returns the existing component or creates a new one, so it's safe to call more than once for the same field.
+`Autosize.getOrCreateInstance(element)` returns the existing component or creates a new one, so it's safe to call more than once for the same field.
 
 Autosize measures the field, so a hidden textarea is skipped. Call `update()` once it becomes visible, or after you set its value from code:
 
 ```js
-tabler.Autosize.getOrCreateInstance(document.getElementById('message')).update();
+import { Autosize } from '@tabler/core';
+
+Autosize.getOrCreateInstance(document.getElementById('message')).update();
 ```
 
 Call `dispose()` to stop it and put the inline style back the way it was:
 
 ```js
-tabler.Autosize.getInstance(document.getElementById('message'))?.dispose();
+import { Autosize } from '@tabler/core';
+
+Autosize.getInstance(document.getElementById('message'))?.dispose();
 ```
 
 | Method | Description |

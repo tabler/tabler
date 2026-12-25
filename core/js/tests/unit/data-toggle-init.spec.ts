@@ -4,13 +4,20 @@ import Popover from '../../src/bootstrap/popover'
 import Tooltip from '../../src/bootstrap/tooltip'
 import { clearFixture, getFixture } from '../helpers/fixture'
 
-// The init modules query the document at import time, so each case mounts its
-// markup first and then imports a fresh copy. The query string forces a new
+// The init modules create an instance on the first interaction with a trigger,
+// so each case mounts its markup, imports a fresh copy and fires an event that
+// does not open anything on every trigger. The query string forces a new
 // evaluation, because the browser caches a module per URL.
+const TRIGGER_EVENT = { dropdown: 'keydown', popover: 'mouseover', tooltip: 'click' } as const
+
 let run = 0
 async function runInit(name: 'dropdown' | 'popover' | 'tooltip'): Promise<void> {
   run += 1
   await import(/* @vite-ignore */ `../../src/${name}.ts?run=${run}`)
+
+  for (const trigger of document.querySelectorAll(`[data-bs-toggle="${name}"], [data-tblr-toggle="${name}"]`)) {
+    trigger.dispatchEvent(new Event(TRIGGER_EVENT[name], { bubbles: true }))
+  }
 }
 
 describe('data-toggle init', () => {

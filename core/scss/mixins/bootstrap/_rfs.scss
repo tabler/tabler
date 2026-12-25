@@ -272,6 +272,16 @@ $rfs-mq-property-height: if(sass($rfs-mode == max-media-query): max-height; else
   @return string.unquote(string.slice($val, 2));
 }
 
+// The same size as the `rfs()` mixin gives, as one value for a token map.
+// The fluid size grows to the full size at `$rfs-breakpoint`, so `min()` stops
+// it there and no media query is needed.
+@function rfs-token($value) {
+  $val: rfs-value($value);
+  $fluid-val: rfs-fluid-value($value);
+
+  @return if(sass($val == $fluid-val): $val; else: string.unquote('min(#{$val}, #{$fluid-val})'));
+}
+
 // RFS mixin
 @mixin rfs($values, $property: font-size) {
   @if $values != null {

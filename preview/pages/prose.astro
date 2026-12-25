@@ -1,24 +1,30 @@
 ---
+import Callout from '@ui/Callout.astro'
+import Lead from '@ui/Lead.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import Prose from '@ui/Prose.astro'
 import Avatar from '@ui/Avatar.astro'
 import DocsLink from '@ui/DocsLink.astro'
+import Steps from '@ui/Steps.astro'
 ---
 
-<DefaultLayout title="Prose" pageMenu="base.prose" description="Wrap long-form content in .prose to style headings, paragraphs, lists, and tables without adding classes to every element.">
+<DefaultLayout title="Prose" description="Wrap long-form content in .prose to style headings, paragraphs, lists, and tables without adding classes to every element.">
   <DocsLink slot="page-header-actions" path="/ui/base/prose" />
 
   <div class="row justify-content-center">
     <div class="col-lg-9 col-xl-8">
-      <div class="card card-lg">
-        <div class="card-body">
-          <Prose>
-            <h2>Getting started with documentation <span class="badge">New</span></h2>
+      <Card size="lg">
+        <CardBody>
+          <Prose bleed>
+            <h2>Getting started with documentation <Badge text="New" /></h2>
             <div class="d-flex align-items-center text-secondary mb-4">
               <Avatar placeholder="PK" size="sm" class="me-2" />
               Written by Paweł Kuna · 6 min read
             </div>
-            <p class="lead">Writing clear and effective documentation is essential for any project. When you create content that others will read and use, proper formatting makes all the difference. <em>Good documentation</em> helps users understand complex concepts quickly and efficiently.</p>
+            <Lead>Writing clear and effective documentation is essential for any project. When you create content that others will read and use, proper formatting makes all the difference. <em>Good documentation</em> helps users understand complex concepts quickly and efficiently.</Lead>
             <blockquote>
               <p>Documentation is a love letter that you write to your future self.</p>
             </blockquote>
@@ -28,9 +34,9 @@ import DocsLink from '@ui/DocsLink.astro'
             </p>
             <p>As <cite>The Elements of Style</cite> puts it, omit needless words — the same rule applies to interfaces and to the docs that explain them.</p>
 
-            <div class="callout">
+            <Callout>
               <p><strong>Tip.</strong> Keep a glossary of terms your readers might not know. It saves you from re-explaining the same concept in every article.</p>
-            </div>
+            </Callout>
 
             <h3>A quick glossary</h3>
             <dl>
@@ -82,12 +88,7 @@ import DocsLink from '@ui/DocsLink.astro'
 
             <h4>A visual checklist</h4>
             <p>For a status readers can scan at a glance, drop in the steps component instead of a plain list:</p>
-            <ul class="steps steps-vertical steps-counter my-4">
-              <li class="step-item">Draft</li>
-              <li class="step-item">Review</li>
-              <li class="step-item active">Publish</li>
-              <li class="step-item">Announce</li>
-            </ul>
+            <Steps steps={['Draft', 'Review', 'Publish', 'Announce']} active={3} numbers vertical class="my-4" aria-label="Publishing progress" />
 
             <hr />
 
@@ -132,8 +133,8 @@ import DocsLink from '@ui/DocsLink.astro'
               </tbody>
             </table>
           </Prose>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

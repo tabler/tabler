@@ -12,7 +12,7 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Next.js renders on the server first. That's good for performance, but browser-only code needs some care. You can import Tabler CSS globally, while `tabler.min.js` must load on the client. This guide shows an App Router pattern that handles both.
+Next.js renders on the server first. That's good for performance, but browser-only code needs some care. You can import Tabler CSS globally, while Tabler's JavaScript must load on the client. This guide shows an App Router pattern that handles both.
 
 You'll install `@tabler/core`, add its CSS to your global stylesheet, mount a small client component for Tabler JavaScript, and render a first page with a Tabler card.
 
@@ -50,7 +50,7 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
 
-`tabler.min.js` accesses `document`, so load it only on the client. If you import it during SSR, Next.js throws `document is not defined`.
+Tabler's JavaScript accesses `document`, so load it only on the client. If you import it during SSR, Next.js throws `document is not defined`.
 
 Use a client component and dynamic import (`app/tabler-scripts.jsx`):
 
@@ -61,7 +61,7 @@ import { useEffect } from 'react'
 
 export function TablerScripts() {
   useEffect(() => {
-    import('@tabler/core/dist/js/tabler.min.js')
+    import('@tabler/core')
   }, [])
 
   return null

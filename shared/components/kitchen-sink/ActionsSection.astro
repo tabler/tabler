@@ -1,0 +1,89 @@
+---
+import Breadcrumb from '@ui/Breadcrumb.astro'
+import Button from '@ui/Button.astro'
+import ButtonGroup from '@ui/ButtonGroup.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import NavSegmented from '@ui/NavSegmented.astro'
+import Pagination from '@ui/Pagination.astro'
+import ProgressSteps from '@ui/ProgressSteps.astro'
+import Steps from '@ui/Steps.astro'
+import SwitchIcon from '@ui/SwitchIcon.astro'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+const sizes = ['sm', 'md', 'lg', 'xl'] as const
+---
+
+<Section id="actions" title="Actions and navigation" description="Everything here works: press it, open it, or go through it with the Tab key.">
+  <Cell title="Button, ButtonList">
+    <ButtonList>
+      <Button text="Save changes" color="primary" />
+      <Button text="Cancel" />
+      <Button text="Delete account" color="danger" variant="ghost" />
+      <Button text="Delete account" color="danger" />
+      <Button text="Export" icon="download" />
+      <Button text="Next step" iconEnd="arrow-right" />
+    </ButtonList>
+  </Cell>
+  <Cell title="Button, longest label">
+    <ButtonList>
+      <Button text="Send invoice to customer" icon="send" />
+      <Button text="Send invoice to customer" block />
+    </ButtonList>
+  </Cell>
+  <Cell title="Button, loading and disabled">
+    <ButtonList>
+      <Button text="Export report" />
+      <Button text="Export report" loading />
+      <Button text="Export report" disabled />
+      <Button text="Delete draft" color="danger" disabled />
+    </ButtonList>
+  </Cell>
+  <Cell title="Button, sizes">
+    <ButtonList>
+      {sizes.map((size) => (
+        <Button text="Add customer" icon="plus" size={size} />
+      ))}
+    </ButtonList>
+  </Cell>
+  <Cell title="ButtonGroup">
+    <ButtonList>
+      <ButtonGroup role="group" aria-label="Message actions">
+        <Button icon="archive" iconOnly text="Archive" />
+        <Button icon="trash" iconOnly text="Delete" />
+        <Button icon="mail" iconOnly text="Mark as unread" disabled />
+      </ButtonGroup>
+      <ButtonGroup role="group" aria-label="Period">
+        <Button text="Day" />
+        <Button text="Week" />
+        <Button text="Month" />
+      </ButtonGroup>
+    </ButtonList>
+  </Cell>
+  <Cell title="SwitchIcon">
+    <div class="d-flex align-items-center gap-3">
+      <SwitchIcon icon="heart" activeColor="red" variant="scale" ariaLabel="Like" />
+      <SwitchIcon icon="star" activeColor="yellow" active ariaLabel="Add to favorites" />
+      <SwitchIcon icon="heart" activeColor="red" loading ariaLabel="Like, saving" />
+      <SwitchIcon icon="bell" activeIcon="bell-off" activeColor="secondary" action ariaLabel="Mute notifications" />
+    </div>
+  </Cell>
+  <Cell title="NavSegmented">
+    <div class="d-flex flex-column align-items-start gap-2">
+      <NavSegmented items={['Monthly', 'Yearly, two months free', 'Custom']} disabled={[3]} name="billing-period" />
+      <NavSegmented icons={['list', 'layout-grid', 'calendar']} size="sm" />
+    </div>
+  </Cell>
+  <Cell title="Breadcrumb">
+    <Breadcrumb pages={['Home', 'Customers', 'Orders', 'Order #364355']} class="mb-2" />
+    <Breadcrumb pages={['Home', 'Billing', 'Payment methods']} separator="arrows" homeIcon />
+  </Cell>
+  <Cell title="Pagination">
+    <Pagination count={5} activeItem={3} ariaLabel="Customers" class="mb-2" />
+    <Pagination count={5} activeItem={1} text ariaLabel="Orders" />
+  </Cell>
+  <Cell title="Steps, ProgressSteps">
+    <Steps count={4} active={2} numbers class="mb-4" aria-label="Order progress" />
+    <ProgressSteps labels={['Account', 'Profile', 'Billing', 'Review']} active={3} ariaLabel="Sign-up progress" />
+  </Cell>
+</Section>

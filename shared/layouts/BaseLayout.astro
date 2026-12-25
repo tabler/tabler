@@ -1,12 +1,13 @@
 ---
 import ThemeSettings from '@shared/components/demo/ThemeSettings.astro'
 import { site } from '@shared/lib/site'
+import { tablerJsPath } from '@shared/lib/assets'
 import PageModals from '@shared/components/PageModals.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
 import Analytics from '@shared/components/Analytics.astro'
 import PromoBanner from '@shared/components/PromoBanner.astro'
-import libs from '@tabler/core/libs.json'
-import { themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
+import { resolvePageLibs } from '@shared/lib/page-libs'
+import { themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
 
 interface Props {
   title?: string | undefined
@@ -42,32 +43,18 @@ const isProduction = process.env.VERCEL_ENV === 'production'
 // RTL swaps tabler/plugin stylesheets for their .rtl.css variants (demo stays LTR)
 const rtlSuffix = rtl ? '.rtl' : ''
 
-type Lib = { npm?: string; js?: string[]; css?: string[]; head?: boolean; module?: { file: string; global: string }; addon?: string; maps?: string[] }
-const unknownLibs = pageLibs.filter((name) => !(name in libs))
-if (unknownLibs.length > 0) {
-  throw new Error(`BaseLayout: unknown pageLibs ${unknownLibs.map((name) => `"${name}"`).join(', ')} — use a key from core/libs.json`)
-}
-// Plugin stylesheets load per page, in the order of site.cssPlugins: `themes`
-// always (the theme settings panel is on every page), `vendors` whenever the
-// page loads a third-party library, the rest only when the page asks for them.
-const unknownCssPlugins = cssPlugins.filter((name) => !site.cssPlugins.includes(name))
-if (unknownCssPlugins.length > 0) {
-  throw new Error(`BaseLayout: unknown cssPlugins ${unknownCssPlugins.map((name) => `"${name}"`).join(', ')} - use a name from site.cssPlugins`)
-}
-const stylePlugins = site.cssPlugins.filter((plugin) => plugin === 'themes' || (plugin === 'vendors' && pageLibs.length > 0) || cssPlugins.includes(plugin))
-const pageLibEntries = Object.entries(libs as Record<string, Lib>).filter(([name]) => pageLibs.includes(name))
-// External URLs (http/https) are emitted verbatim; local files as ./dist/libs/{npm}/{file}.
-const libHref = (lib: Lib, file: string) => (/^https?:\/\//.test(file) ? file : `${base}/dist/libs/${lib.npm}/${file}`)
-const libCssFiles = pageLibEntries.flatMap(([, lib]) => (lib.css ?? []).map((file) => libHref(lib, file)))
-// Libraries published as ES modules only: imported in a module script and
-// handed to the classic page scripts as a global. Module scripts are deferred,
-// so the global is set before DOMContentLoaded.
-const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libHref(lib, lib.module.file)}'\n      window.${lib.module.global} = lib`] : []))
-// Tabler add-on bundles (dist/js) that a library needs, loaded after tabler.js
-const libAddons = pageLibEntries.flatMap(([, lib]) => (lib.addon ? [lib.addon] : []))
-// Map files of the vector map (dist/js/maps), which are plain data
-const libMaps = pageLibEntries.flatMap(([, lib]) => lib.maps ?? [])
-const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean(lib.head) === head).flatMap(([, lib]) => (lib.js ?? []).map((file) => libHref(lib, file)))
+// Plugin stylesheets load per page: `fonts` and `themes` always (the demo is set
+// in Inter, and the theme settings panel is on every page), the rest only when
+// the page asks for them.
+const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
+  layout: 'BaseLayout',
+  libs: pageLibs,
+  cssPlugins,
+  alwaysCssPlugins: ['fonts', 'themes'],
+  minified: !isDevelopment,
+  rtl,
+  url: (path) => `${base}/${path}`,
+})
 ---
 
 <!doctype html>
@@ -85,9 +72,9 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
     <link rel="shortcut icon" href={`${base}/favicon${isDevelopment ? '-dev' : ''}.ico`} type="image/x-icon" />
     <!-- END META -->
 
-    {libCssFiles.length > 0 && <Fragment>
+    {libCss.length > 0 && <Fragment>
       <Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
-      {libCssFiles.map((href) => (
+      {libCss.map((href) => (
         <link href={href} rel="stylesheet" />
       ))}
       <Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
@@ -98,22 +85,14 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
     <!-- END GLOBAL MANDATORY STYLES -->
 
     <!-- BEGIN PLUGINS STYLES -->
-    {stylePlugins.map((plugin) => (
-      <link href={`${base}/dist/css/tabler-${plugin}${rtlSuffix}${min}.css`} rel="stylesheet" />
+    {pluginCss.map((href) => (
+      <link href={href} rel="stylesheet" />
     ))}
     <!-- END PLUGINS STYLES -->
 
     <!-- BEGIN DEMO STYLES -->
     <link href={`${base}/preview/css/demo${min}.css`} rel="stylesheet" />
     <!-- END DEMO STYLES -->
-
-    {libJsFiles(true).length > 0 && <Fragment>
-      <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-      {libJsFiles(true).map((src) => (
-        <script is:inline src={src} defer />
-      ))}
-      <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
-    </Fragment>}
 
     <Analytics />
   </head>
@@ -131,31 +110,33 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
 
     <ThemeSettings />
 
-    {libJsFiles(false).length > 0 && <Fragment>
+    {libJs.length > 0 && <Fragment>
       <Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-      {libJsFiles(false).map((src) => (
+      {libJs.map((src) => (
         <script is:inline src={src} defer />
       ))}
       <Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
     </Fragment>}
-    {libModules.map((code) => (
-      <Fragment set:html={`<script type="module">\n      ${code}\n    </script>`} />
+    {libModules.map((lib) => (
+      <Fragment set:html={`<script type="module">\n      import * as lib from '${lib.url}'\n      window.${lib.global} = lib\n    </script>`} />
     ))}
 
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
-    <script is:inline src={`${base}/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => (
-      <script is:inline src={`${base}/dist/js/${addon}${min}.js`} defer />
+    <script is:inline type="module" src={tablerJsPath(base)}></script>
+    <!-- Add-on bundles are ES modules too. A map file only exports its map, so register it
+    in the global `VectorMap` reads; maps are drawn after DOMContentLoaded, once every module has run. -->
+    {addons.map((src) => (
+      <script is:inline type="module" src={src} />
     ))}
-    {libMaps.map((map) => (
-      <script is:inline src={`${base}/dist/js/maps/${map}.js`} defer />
+    {maps.map((src) => (
+      <script is:inline type="module" set:html={`import * as maps from '${src}';\nObject.assign((window.tablerVectorMaps ??= {}), maps);`} />
     ))}
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <PageScripts />
 
     <!-- BEGIN PAGE SCRIPTS -->
-    <script is:inline define:vars={{ themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys }}>
+    <script is:inline define:vars={{ themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys }}>
       /*
 			This script handles the theme settings offcanvas functionality
 			It saves the selected settings to localStorage and applies them to the document
@@ -166,6 +147,7 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
 			*/
       document.addEventListener('DOMContentLoaded', function () {
         var url = new URL(window.location)
+        // The panel, a <dialog> around the form: `change` events bubble up to it.
         var form = document.getElementById('offcanvas-settings')
         var resetButton = document.getElementById('reset-changes')
 
@@ -201,9 +183,10 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
         }
 
         // Some settings only do something with one of the navigations on
-        // screen; the others are hidden rather than left to do nothing.
+        // screen; the others are hidden rather than left to do nothing. The
+        // combined position shows both navigations, so nothing is hidden.
         var toggleSidebarSettings = function () {
-          var vertical = currentValue('navbar-position') === 'vertical'
+          var position = currentValue('navbar-position')
           var setHidden = function (keys, hidden) {
             keys.forEach(function (key) {
               var fieldset = form.querySelector('[data-theme-setting="' + key + '"]')
@@ -214,8 +197,8 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
             })
           }
 
-          setHidden(sidebarOnlyKeys, !vertical)
-          setHidden(navbarOnlyKeys, vertical)
+          setHidden(sidebarOnlyKeys, position === 'horizontal')
+          setHidden(navbarOnlyKeys, position === 'vertical')
         }
 
         var setValue = function (key, value) {
@@ -247,8 +230,47 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
             })
           }
 
+          // The navbar's style picker: a style is active while all its keys match.
+          document.querySelectorAll('[data-theme-style]').forEach(function (item) {
+            var style = themeStyles.find(function (candidate) {
+              return candidate.value === item.getAttribute('data-theme-style')
+            })
+
+            var active = !!style && presetMatches(style.values)
+
+            item.classList.toggle('active', active)
+
+            // The class alone says nothing to a screen reader.
+            if (active) {
+              item.setAttribute('aria-current', 'true')
+            } else {
+              item.removeAttribute('aria-current')
+            }
+          })
+
           toggleSidebarSettings()
         }
+
+        document.addEventListener('click', function (event) {
+          var item = event.target.closest('[data-theme-style]')
+          var style =
+            item &&
+            themeStyles.find(function (candidate) {
+              return candidate.value === item.getAttribute('data-theme-style')
+            })
+
+          if (!style) {
+            return
+          }
+
+          for (var key in style.values) {
+            setValue(key, style.values[key])
+          }
+
+          checkItems()
+          window.dispatchEvent(new Event('resize'))
+          window.history.pushState({}, '', url)
+        })
 
         form.addEventListener('change', function (event) {
           var target = event.target,
@@ -265,7 +287,7 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
             setValue(name, value)
           }
 
-          toggleSidebarSettings()
+          checkItems()
           // Plugins that measured the old width (charts, maps) need a nudge.
           window.dispatchEvent(new Event('resize'))
           window.history.pushState({}, '', url)
@@ -284,11 +306,13 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
           window.history.pushState({}, '', url)
         })
 
+        document.addEventListener('tabler:theme-change', checkItems)
+
         checkItems()
       })
     </script>
     <!-- END PAGE SCRIPTS -->
 
-    {isProduction && <PromoBanner ref="tabler-preview-top-banner" />}
+    {isProduction && <PromoBanner ref="tabler-preview-top-banner" base={base} />}
   </body>
 </html>

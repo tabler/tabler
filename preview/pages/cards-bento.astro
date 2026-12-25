@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import Subheader from '@ui/Subheader.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -23,14 +25,14 @@ const stats = [
 ]
 ---
 
-<DefaultLayout title="Bento grid" pageMenu="base.cards.bento" description="A bento grid lays out cards of different sizes, with tiles that span several columns and rows.">
+<DefaultLayout title="Bento grid" description="A bento grid lays out cards of different sizes, with tiles that span several columns and rows.">
   <DocsLink slot="page-header-actions" path="/ui/layout/bento-grid" />
 
   <div class="space-y-5">
     <div class="grid grid-bento">
       <Card class="g-col-12 g-col-lg-6 g-row-lg-2">
         <CardBody class="d-flex flex-column">
-          <span class="avatar avatar-md bg-primary-lt mb-3"><Icon name="layout-grid" /></span>
+          <Avatar icon="layout-grid" color="primary" size="md" class="mb-3" />
           <CardTitle>Build any layout</CardTitle>
           <CardSubtitle>Add <code>.grid-bento</code> to a <code>.grid</code> and size each tile with <code>.g-col-*</code> and <code>.g-row-*</code>.</CardSubtitle>
           <div class="ratio ratio-21x9 mt-auto">
@@ -40,9 +42,7 @@ const stats = [
       </Card>
       {features.map((feature, i) => <Card class:list={['g-col-12', i === 2 ? 'g-col-lg-6' : 'g-col-md-6 g-col-lg-3']}>
         <CardBody>
-          <span class={`avatar bg-${feature.color}-lt mb-3`}>
-            <Icon name={feature.icon} />
-          </span>
+          <Avatar icon={feature.icon} color={feature.color} class="mb-3" />
           <CardTitle>{feature.title}</CardTitle>
           <CardSubtitle>{feature.text}</CardSubtitle>
         </CardBody>
@@ -52,7 +52,7 @@ const stats = [
     <div class="grid grid-bento">
       <Card class="g-col-12 g-col-md-8 g-row-md-2">
         <CardBody class="d-flex flex-column">
-          <div class="subheader">Revenue this month</div>
+          <Subheader>Revenue this month</Subheader>
           <div class="h1 mb-1">$48,920</div>
           <div class="text-green d-flex align-items-center gap-1">
             <Icon name="trending-up" />
@@ -69,7 +69,7 @@ const stats = [
       </Card>
       {stats.map((stat) => <Card class="g-col-12 g-col-sm-6 g-col-md-4">
         <CardBody>
-          <div class="subheader">{stat.title}</div>
+          <Subheader>{stat.title}</Subheader>
           <div class="h1 mb-1">{stat.value}</div>
           <div class="text-green">{stat.change} this week</div>
         </CardBody>
@@ -85,14 +85,14 @@ const stats = [
       </Card>
       <Card class="g-col-12 g-col-sm-6 g-col-md-4">
         <CardBody>
-          <span class="avatar bg-azure-lt mb-3"><Icon name="clock" /></span>
+          <Avatar icon="clock" color="azure" class="mb-3" />
           <CardTitle>Avg. response</CardTitle>
           <div class="h1 mb-0">2h 14m</div>
         </CardBody>
       </Card>
       <Card class="g-col-12 g-col-sm-6 g-col-md-4">
         <CardBody>
-          <span class="avatar bg-purple-lt mb-3"><Icon name="users" /></span>
+          <Avatar icon="users" color="purple" class="mb-3" />
           <CardTitle>Active users</CardTitle>
           <div class="h1 mb-0">642</div>
         </CardBody>

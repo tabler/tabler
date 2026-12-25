@@ -1,0 +1,21 @@
+---
+import Steps from '@ui/Steps.astro'
+
+// The three checkout pages as a step indicator: cart, checkout, confirmation.
+
+interface Props {
+  /** 1-based index of the current step */
+  active: 1 | 2 | 3
+  class?: string
+}
+
+const { active, class: className } = Astro.props
+
+const steps = [
+  { title: 'Cart', href: './cart.html' },
+  { title: 'Checkout', href: './checkout.html' },
+  { title: 'Confirmation', href: './order-confirmation.html' },
+]
+---
+
+<Steps steps={steps} active={active} numbers class={className} aria-label="Checkout progress" />

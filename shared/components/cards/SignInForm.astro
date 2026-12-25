@@ -1,28 +1,25 @@
 ---
+import Check from '@ui/form/Check.astro'
+import Button from '@ui/Button.astro'
 import FormFooter from '@ui/FormFooter.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import InputGroup from '@ui/InputGroup.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
 <form action="./" method="get" novalidate>
   <FormGroup label="Email address" for="signin-email">
-    <input type="email" class="form-control" placeholder="your@email.com" id="signin-email" autocomplete="email" required />
+    <Input type="email" placeholder="your@email.com" id="signin-email" autocomplete="email" required />
+  </FormGroup>
+  <FormGroup label="Password" for="signin-password" class="mb-2">
+    <a slot="labelEnd" href="./forgot-password.html" class="form-label-description ms-auto">I forgot password</a>
+    <InputGroup type="password" placeholder="Your password" flat id="signin-password" autocomplete="current-password" required passwordToggle />
   </FormGroup>
   <div class="mb-2">
-    <div class="d-flex">
-      <label class="form-label" for="signin-password">Password</label>
-      <a href="./forgot-password.html" class="form-label-description ms-auto">I forgot password</a>
-    </div>
-    <InputGroup type="password" placeholder="Your password" flat id="signin-password" autocomplete="current-password" required appendButton={[{ icon: 'eye', description: 'Show password' }]} />
-  </div>
-  <div class="mb-2">
-    <label class="form-check">
-      <input type="checkbox" class="form-check-input" />
-      <span class="form-check-label">Remember me on this device</span>
-    </label>
+    <Check title="Remember me on this device" />
   </div>
 
   <FormFooter>
-    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+    <Button type="submit" text="Sign in" color="primary" block />
   </FormFooter>
 </form>

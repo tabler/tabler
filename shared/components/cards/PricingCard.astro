@@ -1,6 +1,10 @@
 ---
+import Ribbon from '@ui/Ribbon.astro'
+import Button from '@ui/Button.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 // Feature names are a fixed list; the `features` string is split per-character into a 1/0 availability mask.
-import Icon from '@ui/Icon.astro'
+import Subheader from '@ui/Subheader.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 
@@ -9,29 +13,29 @@ interface Props {
   users?: string | number
   category?: string
   features?: string
-  /** ribbon + button color, e.g. "green" */
+  /** ribbon color of the featured plan, e.g. "green"; the button is always primary */
   featuredColor?: string
+  /** the plan the user already has: the button is disabled and says so */
+  current?: boolean
 }
 
-const { price = '79', users = 10, category = 'Enterprise', features = '1000', featuredColor } = Astro.props
+const { price = '79', users = 10, category = 'Enterprise', features = '1000', featuredColor, current = false } = Astro.props
 
-const featureNames = ['Sharing Tools', 'Design Tools', 'Private Messages', 'Twitter API']
+const featureNames = ['Sharing tools', 'Design tools', 'Private messages', 'Twitter API']
 const availableFeatures = features.split('')
 ---
 
-<div class="card card-md">
-  {featuredColor && <div class={`ribbon ribbon-top ribbon-bookmark bg-${featuredColor}`}>
-    <Icon name="star" />
-  </div>}
+<Card size="md">
+  {featuredColor && <Ribbon top bookmark color={featuredColor} label="Featured" />}
 
-  <div class="card-body text-center">
-    <div class="text-uppercase text-secondary fw-medium">{category}</div>
+  <CardBody class="text-center">
+    <Subheader>{category}</Subheader>
 
-    <div class="display-5 fw-bold my-3">${price}</div>
+    <div class="display-5 my-3">${price}</div>
 
     <IconList class="align-items-center">
       <IconListItem icon="users">
-        <span><strong>{users}</strong> Users</span>
+        <span><strong>{users}</strong> users</span>
       </IconListItem>
       {featureNames.map((feature, i) =>
         availableFeatures[i] === '1' ? (
@@ -45,7 +49,7 @@ const availableFeatures = features.split('')
     </IconList>
 
     <div class="text-center mt-4">
-      <a href="#" class={`btn${featuredColor ? ` btn-${featuredColor}` : ''} w-100`}>Choose plan</a>
+      {current ? <Button text="Current plan" block disabled /> : <Button href="#" text="Choose plan" color={featuredColor ? 'primary' : undefined} block />}
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

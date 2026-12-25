@@ -1,0 +1,27 @@
+// Inter Variable 4.1, https://github.com/rsms/inter (SIL Open Font License).
+//
+// The files come from the `inter-ui` npm package. The Google Fonts build is
+// smaller, but it has no `cv03`, `cv04` and `cv11`, which `body` turns on.
+//
+// A browser downloads a file only when the page has a character from its
+// `unicode-range`, so most pages need the Latin file alone. Where both ranges
+// match, the rule declared last wins, so the Latin one comes second.
+@use '../config';
+
+$inter-path: '#{config.$assets-base}/fonts/inter' !default;
+
+$-latin: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF';
+$-other: 'U+0100-052F, U+0E3F, U+1D00-1FFF, U+2070-2298, U+2303-232B, U+2380-238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24EA, U+25A0-2606, U+263C-266B, U+2713-2717, U+2756-2788, U+27EF-27FA, U+2913, U+2A38, U+2B06-2B24, U+2C7C-2C7F, U+2E18, U+A69F, U+A7FF, U+A92E';
+
+@each $style, $file in (normal: 'InterVariable', italic: 'InterVariable-Italic') {
+  @each $suffix, $range in ('': $-other, '-latin': $-latin) {
+    @font-face {
+      font-family: 'Inter Variable';
+      font-style: $style;
+      font-weight: 100 900;
+      src: url('#{$inter-path}/#{$file}#{$suffix}.woff2') format('woff2');
+      font-display: swap;
+      unicode-range: #{$range};
+    }
+  }
+}

@@ -3,6 +3,7 @@ import NavbarToggler from './NavbarToggler.astro'
 import Logo from './Logo.astro'
 import NavbarMenu from './NavbarMenu.astro'
 import SidebarUser from './SidebarUser.astro'
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import type { Breakpoint } from './NavbarSide.astro'
 
@@ -19,7 +20,7 @@ interface Props {
   foldedHover?: boolean | undefined
   /** renders a bottom-pinned button toggling the folded state at runtime */
   foldToggle?: boolean | undefined
-  /** active menu entry, e.g. "layout.vertical" */
+  /** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
   pageMenu?: string | undefined
 }
 
@@ -37,9 +38,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
 
     {/* Small logo mark: the full wordmark would crop in the folded rail and jump during the hover-expand transition. */}
     <Logo header smallLogo>
-      {foldToggle && <button type="button" class="btn btn-action btn-sm d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar">
-        <Icon name="pin" />
-      </button>}
+      {foldToggle && <Button icon="pin" size="sm" action class="d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />}
     </Logo>
 
     {/* Before the collapse, like the regular navbar's side items — on mobile it

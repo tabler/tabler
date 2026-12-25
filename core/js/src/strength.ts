@@ -12,6 +12,7 @@ import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement } from './bootstrap/util/index'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type StrengthLevel = 'weak' | 'fair' | 'good' | 'strong'
 
@@ -41,10 +42,11 @@ const EVENT_CHANGE = `change${EVENT_KEY}`
 
 const CLASS_NAME_ACTIVE = 'active'
 
-const SELECTOR_DATA_STRENGTH = `[data-bs-${NAME}], [data-tblr-${NAME}]`
+const SELECTOR_DATA_STRENGTH = Manipulator.dataSelector(NAME)
 const SELECTOR_SEGMENT = `.${NAME}-segment`
 const SELECTOR_TEXT = `.${NAME}-text`
-const SELECTOR_PASSWORD = 'input[type="password"]'
+// A password toggle turns the field into a text one, so `autocomplete` counts too.
+const SELECTOR_PASSWORD = 'input:is([type="password"], [autocomplete~="new-password"], [autocomplete~="current-password"])'
 
 const LEVELS: StrengthLevel[] = ['weak', 'fair', 'good', 'strong']
 
@@ -302,3 +304,4 @@ registerPlugin(Strength, { selector: SELECTOR_DATA_STRENGTH })
 // js-docs-end strength-init
 
 export default Strength
+export type { ComponentConfig as StrengthConfig, ComponentConfigInput as StrengthConfigInput }

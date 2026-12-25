@@ -50,7 +50,7 @@ classnames:
 import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
 import Code from '@components/Code.astro';
-import { site } from '@shared/lib/site.ts';
+import { cdnJsTag, cdnScriptTag } from '@shared/lib/cdn-snippets.ts';
 
 ## Overview
 
@@ -64,9 +64,9 @@ The vector map isn't part of `tabler.js`, so pages without a map don't load it. 
 
 <Code
 	lang="html"
-	code={`<script src="${site.cdnUrl}/dist/js/tabler.min.js"></script>
-<script src="${site.cdnUrl}/dist/js/tabler-vector-map.min.js"></script>
-<script src="${site.cdnUrl}/dist/js/maps/world.js"></script>`}
+	code={`${cdnJsTag()}
+${cdnScriptTag('tabler-vector-map')}
+${cdnScriptTag('maps/world')}`}
 />
 
 The styles are part of `tabler.css`.
@@ -74,11 +74,13 @@ The styles are part of `tabler.css`.
 With a bundler, import the component and the map, then register the map under a name:
 
 ```js
-import { VectorMap } from '@tabler/core/dist/js/tabler-vector-map.esm.js';
-import { world } from '@tabler/core/dist/js/maps/world.esm.js';
+import { VectorMap } from '@tabler/core/vector-map';
+import { world } from '@tabler/core/maps/world';
 
 VectorMap.addMap('world', world);
 ```
+
+Without a bundler, the world map registers itself. To import `VectorMap` in your own code, add `@tabler/core/vector-map` to the [import map](/ui/getting-started/installation#with-the-script-tag).
 
 ## Default markup
 
@@ -137,7 +139,9 @@ Colors alone don't say how much. Add `data-bs-legend="true"` to show the scale u
 The two numbers are the range of the scale: `min` and `max` when you set them, the lowest and the highest value otherwise. Pass a function from JavaScript to add a unit or to format the numbers:
 
 ```js
-new tabler.VectorMap('#satisfaction', {
+import { VectorMap } from '@tabler/core/vector-map';
+
+new VectorMap('#satisfaction', {
   values: { PL: 88, DE: 96 },
   legend: (value) => `${value}%`,
 });
@@ -184,13 +188,15 @@ A selected country gets an outline and keeps the color of its value. Change the 
 The map fires `selected.bs.vector-map` after every change. Read the selection from the event, or with `getSelected()`:
 
 ```js
+import { VectorMap } from '@tabler/core/vector-map';
+
 const element = document.getElementById('compare');
 
 element.addEventListener('selected.bs.vector-map', (event) => {
   console.log(event.selected); // ['PL', 'FR', 'BR', 'DE']
 });
 
-tabler.VectorMap.getInstance(element).setSelected(['US', 'CA']);
+VectorMap.getOrCreateInstance(element).setSelected(['US', 'CA']);
 ```
 
 ## Clicks
@@ -216,7 +222,9 @@ A tooltip shows the name of the country or marker under the pointer, with the va
 Pass a function from JavaScript to write your own text. It gets the item under the pointer and returns a string. The string is shown as plain text. Return an empty string to show nothing.
 
 ```js
-new tabler.VectorMap('#visits', {
+import { VectorMap } from '@tabler/core/vector-map';
+
+new VectorMap('#visits', {
   values: { PL: 54, DE: 80 },
   tooltip: (item) => (item.type === 'region' && item.value !== undefined ? `${item.name}: ${item.value}%` : item.name),
 });
@@ -255,7 +263,9 @@ Tabler wraps the element in a `VectorMap` component that works like the Bootstra
 Create the component yourself for an element added later, or to pass the data from code:
 
 ```js
-const visits = tabler.VectorMap.getOrCreateInstance(document.getElementById('visits'), {
+import { VectorMap } from '@tabler/core/vector-map';
+
+const visits = VectorMap.getOrCreateInstance(document.getElementById('visits'), {
   values: { PL: 54, DE: 80, FR: 66 },
 });
 ```

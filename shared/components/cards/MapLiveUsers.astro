@@ -8,6 +8,7 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Subheader from '@ui/Subheader.astro'
 import Trending from '@ui/Trending.astro'
+import { tablerMapJsPath } from '@shared/lib/assets'
 
 const cities = [
   { name: 'Berlin', lng: 13.405, lat: 52.52, users: 820 },
@@ -19,6 +20,47 @@ const cities = [
   { name: 'Lagos', lng: 3.3792, lat: 6.5244, users: 420 },
   { name: 'Mumbai', lng: 72.8777, lat: 19.076, users: 1100 },
 ]
+
+// `MapView` is exported by the tabler-map.js add-on, an ES module with no
+// `window.tabler` global, so the script imports it. Built as a string because
+// the import path depends on the build (`.min` outside development) and
+// `define:vars` cannot carry an import.
+const liveUsersScript = `
+  import { MapView } from '${tablerMapJsPath()}'
+
+  const cities = ${JSON.stringify(cities)}
+
+  const view = MapView.getOrCreateInstance('#map-live-users')
+
+  view.onStyle((map) => {
+    map.addSource('cities', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: cities.map((city) => ({ type: 'Feature', properties: city, geometry: { type: 'Point', coordinates: [city.lng, city.lat] } })) },
+    })
+    map.addLayer({
+      id: 'cities',
+      type: 'circle',
+      source: 'cities',
+      paint: { 'circle-color': MapView.color('--tblr-primary'), 'circle-opacity': 0.6, 'circle-radius': ['interpolate', ['linear'], ['get', 'users'], 0, 3, 1600, 14] },
+    })
+  })
+
+  // The handlers need the map and the library, which may load a moment after the page
+  view.ready((map) => {
+    const tooltip = new maplibregl.Popup({ closeButton: false, offset: 12, className: 'map-tooltip' })
+
+    map.on('mousemove', 'cities', (event) => {
+      const city = event.features[0].properties
+
+      map.getCanvas().style.cursor = 'pointer'
+      tooltip.setLngLat([city.lng, city.lat]).setText(city.name + ': ' + city.users + ' users').addTo(map)
+    })
+    map.on('mouseleave', 'cities', () => {
+      map.getCanvas().style.cursor = ''
+      tooltip.remove()
+    })
+  })
+`
 ---
 
 <Card>
@@ -26,49 +68,18 @@ const cities = [
     <CardTitle>Live users</CardTitle>
   </CardHeader>
   <Map mapId="live-users" title="Live users" center={[32, 30]} zoom={0.45} height="20rem" rounded={false}>
-    <div slot="overlay" class="card card-sm position-absolute top-0 end-0 m-3 shadow">
-      <div class="card-body">
+    <Card slot="overlay" size="sm" borderless class="position-absolute top-0 end-0 m-3 shadow">
+      <CardBody>
         <Subheader>Active users</Subheader>
         <div class="h1 mb-1">3,544</div>
         <div class="text-secondary"><Trending value="+12.5" /> vs last hour</div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   </Map>
   <CaptureScript>
-    <script is:inline define:vars={{ cities }}>
-      document.addEventListener('DOMContentLoaded', () => {
-        const view = tabler.MapView.getInstance('#map-live-users')
-
-        view.onStyle((map) => {
-          map.addSource('cities', {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: cities.map((city) => ({ type: 'Feature', properties: city, geometry: { type: 'Point', coordinates: [city.lng, city.lat] } })) },
-          })
-          map.addLayer({
-            id: 'cities',
-            type: 'circle',
-            source: 'cities',
-            paint: { 'circle-color': tabler.MapView.color('--tblr-primary'), 'circle-opacity': 0.6, 'circle-radius': ['interpolate', ['linear'], ['get', 'users'], 0, 3, 1600, 14] },
-          })
-        })
-
-        // The handlers need the map and the library, which may load a moment after the page
-        view.ready((map) => {
-          const tooltip = new maplibregl.Popup({ closeButton: false, offset: 12, className: 'map-tooltip' })
-
-          map.on('mousemove', 'cities', (event) => {
-            const city = event.features[0].properties
-
-            map.getCanvas().style.cursor = 'pointer'
-            tooltip.setLngLat([city.lng, city.lat]).setText(`${city.name}: ${city.users} users`).addTo(map)
-          })
-          map.on('mouseleave', 'cities', () => {
-            map.getCanvas().style.cursor = ''
-            tooltip.remove()
-          })
-        })
-      })
-    </script>
+    <!-- BEGIN MAP LIVE USERS -->
+    <script is:inline type="module" set:html={liveUsersScript} />
+    <!-- END MAP LIVE USERS -->
   </CaptureScript>
   <CardBody>
     <div class="row text-center">

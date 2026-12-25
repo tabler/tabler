@@ -1,0 +1,110 @@
+// The preview menu: the tree in shared/data/menu.json, and which of its entries
+// is the page being rendered. The navbar and the sidebar ask here instead of
+// comparing key segments themselves, so the rules below live once:
+// - a page is active in the menu when an entry has its url; the page does not
+//   say so itself
+// - a page can name another entry by its key (`extra.settings`), for a page
+//   the menu does not list under its own address; a key the menu does not
+//   have is an error, not a menu with nothing highlighted
+// - a url is listed once
+import menu from '../data/menu.json'
+import { isExternal } from './url'
+
+export interface PreviewMenuLink {
+  title: string
+  url?: string
+  badge?: string | number
+}
+
+/** An entry of a dropdown: a link, or a group with one more level of links. */
+export interface PreviewMenuEntry extends PreviewMenuLink {
+  icon?: string
+  color?: string
+  children?: Record<string, PreviewMenuLink>
+}
+
+/** A top-level item of the navbar. */
+export interface PreviewMenuItem {
+  'title': string
+  'title-long'?: string
+  'icon'?: string
+  'url'?: string
+  'badge'?: string | number
+  'active'?: boolean
+  'disabled'?: boolean
+  'right'?: boolean
+  'columns'?: number
+  /** section label rendered before this item (sidebar only, needs the `sections` prop) */
+  'section'?: string
+  'children'?: Record<string, PreviewMenuEntry>
+}
+
+export type PreviewMenuData = Record<string, PreviewMenuItem>
+
+export interface PreviewMenu {
+  /** The top-level items with their keys, in menu order, for rendering. */
+  items: [key: string, item: PreviewMenuItem][]
+  /** The url of every entry that links to a page of the site, in menu order. */
+  urls: string[]
+  /** The key of the entry that links to a page (`base.alerts`), or undefined for a page the menu does not list. */
+  keyOf(pathname: string): string | undefined
+  /**
+   * The keys from the top-level item down to the active entry: the entry
+   * named by `key` when the page gives one, otherwise the entry with the
+   * page's own address. Empty when the menu does not list the page.
+   */
+  activePath(page: { pathname: string; key?: string | undefined }): string[]
+}
+
+/**
+ * One form for a menu url and for a page address: `alerts.html`, `/alerts` and
+ * `/alerts/` are the same page, and so are `index.html` and `/`.
+ */
+export function normalizePreviewUrl(url: string): string {
+  const path = url
+    .replace(/[?#].*$/, '')
+    .replace(/^\.?\//, '')
+    .replace(/\/$/, '')
+    .replace(/\.html$/, '')
+    .replace(/(^|\/)index$/, '')
+    .replace(/\/$/, '')
+  return path || 'index'
+}
+
+const isPage = (url: string | undefined): url is string => typeof url === 'string' && url !== '#' && !isExternal(url)
+
+type Node = { url?: string; children?: Record<string, Node> }
+
+export function previewMenu(data: PreviewMenuData = menu): PreviewMenu {
+  const keys = new Set<string>()
+  const byUrl = new Map<string, string>()
+  const urls: string[] = []
+
+  const walk = (nodes: Record<string, Node>, parents: string[]) => {
+    for (const [name, node] of Object.entries(nodes)) {
+      const key = [...parents, name].join('.')
+      keys.add(key)
+      if (isPage(node.url)) {
+        const url = normalizePreviewUrl(node.url)
+        const taken = byUrl.get(url)
+        if (taken) throw new Error(`Preview menu: "${node.url}" is listed twice, as ${taken} and ${key}`)
+        byUrl.set(url, key)
+        urls.push(node.url)
+      }
+      if (node.children) walk(node.children, [...parents, name])
+    }
+  }
+  walk(data, [])
+
+  const keyOf = (pathname: string): string | undefined => byUrl.get(normalizePreviewUrl(pathname))
+
+  return {
+    items: Object.entries(data),
+    urls,
+    keyOf,
+    activePath({ pathname, key }) {
+      if (key !== undefined && !keys.has(key)) throw new Error(`Preview menu: pageMenu="${key}" on ${pathname} names no entry of shared/data/menu.json`)
+      return (key ?? keyOf(pathname))?.split('.') ?? []
+    },
+  }
+}

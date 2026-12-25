@@ -42,11 +42,11 @@ describe('nested overlays', () => {
 
   const containers = {
     modal: {
-      html: (body: string, id = 'dialog') => `<div class="modal" id="${id}" tabindex="-1" style="display: none"><div class="modal-dialog"><div class="modal-content"><div class="modal-body">${body}</div></div></div></div>`,
+      html: (body: string, id = 'dialog') => `<dialog class="modal" id="${id}"><div class="modal-dialog"><div class="modal-content"><div class="modal-body">${body}</div></div></div></dialog>`,
       create: (element: HTMLElement) => track(new Modal(element)),
     },
     offcanvas: {
-      html: (body: string, id = 'dialog') => `<div class="offcanvas offcanvas-end" id="${id}" tabindex="-1"><div class="offcanvas-body">${body}</div></div>`,
+      html: (body: string, id = 'dialog') => `<dialog class="offcanvas offcanvas-end" id="${id}"><div class="offcanvas-body">${body}</div></dialog>`,
       create: (element: HTMLElement) => track(new Offcanvas(element)),
     },
   }
@@ -76,7 +76,7 @@ describe('nested overlays', () => {
       expect(container._isShown).toBe(false)
     })
 
-    it('leaves the Escape event alone for other listeners', async () => {
+    it('lets other listeners see the Escape, and keeps it from closing the dialog', async () => {
       fixtureEl.innerHTML = html(layers.popover.html)
       const container = create(find('#dialog'))
       await container.show()
@@ -91,7 +91,7 @@ describe('nested overlays', () => {
       const notPrevented = pressEscape(find('#trigger'))
       document.removeEventListener('keydown', listener)
 
-      expect(notPrevented).toBe(true)
+      expect(notPrevented).toBe(false)
       expect(seen).toBe(1)
     })
 
@@ -133,7 +133,7 @@ describe('nested overlays', () => {
   })
 
   it('hides an open popover with a responsive offcanvas', async () => {
-    fixtureEl.innerHTML = `<div class="offcanvas-lg offcanvas-end" id="dialog" tabindex="-1">${layers.popover.html}</div>`
+    fixtureEl.innerHTML = `<dialog class="offcanvas-lg offcanvas-end" id="dialog" open>${layers.popover.html}</dialog>`
     const popover = track(layers.popover.create(find('#trigger')) as Popover)
     await popover.show()
     find('#dialog').dispatchEvent(new Event('hide.bs.offcanvas'))
@@ -194,53 +194,18 @@ describe('nested overlays', () => {
     expect(dropdown._isShown()).toBe(false)
   })
 
-  const zIndexOf = (element: Element): number => Number.parseInt(getComputedStyle(element).zIndex, 10)
+  it('puts an offcanvas opened over a modal on top of it', async () => {
+    fixtureEl.innerHTML = containers.modal.html('<input id="in-modal">') + containers.offcanvas.html('<input id="in-panel">', 'panel')
+    await containers.modal.create(find('#dialog')).show()
+    const panel = containers.offcanvas.create(find('#panel'))
+    await panel.show()
 
-  // The stylesheet is not loaded here, so the layers get their numbers inline in a <style>
-  const withLayers = (body: string): string => `<style>.modal,.offcanvas{position:fixed}.offcanvas-backdrop{position:fixed;z-index:1040}.offcanvas{z-index:1045}.modal-backdrop{position:fixed;z-index:1050}.modal{z-index:1055}</style>${body}`
+    find('#in-modal').focus()
+    expect(document.activeElement).toBe(find('#in-panel'))
 
-  describe('stacking order', () => {
-    it('puts an offcanvas opened over a modal on top of it, with its backdrop', async () => {
-      fixtureEl.innerHTML = withLayers(containers.modal.html('Modal') + containers.offcanvas.html('Panel', 'panel'))
-      const modal = containers.modal.create(find('#dialog'))
-      const panel = containers.offcanvas.create(find('#panel'))
-      await modal.show()
-      await panel.show()
-
-      const backdrop = document.querySelector('.offcanvas-backdrop')!
-      expect(zIndexOf(backdrop)).toBeGreaterThan(zIndexOf(modal._element))
-      expect(zIndexOf(panel._element)).toBeGreaterThan(zIndexOf(backdrop))
-
-      await panel.hide()
-      expect(panel._element.style.zIndex).toBe('')
-    })
-
-    it('puts a modal on top of an offcanvas that was lifted over another modal', async () => {
-      fixtureEl.innerHTML = withLayers(containers.modal.html('First') + containers.offcanvas.html('Panel', 'panel') + containers.modal.html('Second', 'second'))
-      const first = containers.modal.create(find('#dialog'))
-      const panel = containers.offcanvas.create(find('#panel'))
-      const second = containers.modal.create(find('#second'))
-      await first.show()
-      await panel.show()
-      await first.hide()
-      await second.show()
-
-      expect(zIndexOf(second._element)).toBeGreaterThan(zIndexOf(panel._element))
-
-      second.dispose()
-      instances = instances.filter((instance) => instance !== second)
-      expect(find('#second').style.zIndex).toBe('')
-    })
-
-    it('leaves the order of the stylesheet when it is already right', async () => {
-      fixtureEl.innerHTML = withLayers(containers.offcanvas.html('Panel', 'panel') + containers.modal.html('Modal'))
-      await containers.offcanvas.create(find('#panel')).show()
-      const modal = containers.modal.create(find('#dialog'))
-      await modal.show()
-
-      expect(find('#panel').style.zIndex).toBe('')
-      expect(modal._element.style.zIndex).toBe('')
-    })
+    await panel.hide()
+    find('#in-modal').focus()
+    expect(document.activeElement).toBe(find('#in-modal'))
   })
 
   describe.each(Object.keys(containers) as (keyof typeof containers)[])('popups of a %s', (name) => {
@@ -254,7 +219,6 @@ describe('nested overlays', () => {
       await popover.show()
 
       const field = document.querySelector<HTMLElement>('#in-popover')!
-      expect(find('#dialog').contains(field)).toBe(false)
       field.focus()
       expect(document.activeElement).toBe(field)
     })

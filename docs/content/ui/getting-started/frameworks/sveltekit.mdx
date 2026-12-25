@@ -12,7 +12,7 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Svelte components compile to plain HTML, and Tabler provides the styling on top. The only SvelteKit-specific step is loading `tabler.min.js` on the client, since pages render on the server first.
+Svelte components compile to plain HTML, and Tabler provides the styling on top. The only SvelteKit-specific step is loading Tabler's JavaScript on the client, since pages render on the server first.
 
 You'll install `@tabler/core`, import its CSS globally, load the JavaScript from `onMount`, and render a first page with a Tabler card.
 
@@ -50,18 +50,18 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
 
-In SvelteKit, load `tabler.min.js` only on the client. `onMount` runs only in the browser, so a dynamic import inside it never executes during SSR:
+In SvelteKit, load Tabler's JavaScript only on the client. `onMount` runs only in the browser, so a dynamic import inside it never executes during SSR:
 
 ```html
 <script>
   import { onMount } from "svelte";
   onMount(() => {
-    import("@tabler/core/dist/js/tabler.min.js");
+    import("@tabler/core");
   });
 </script>
 ```
 
-`tabler.min.js` accesses `document`, so importing it during SSR can cause `document is not defined`.
+Tabler's JavaScript accesses `document`, so importing it during SSR can cause `document is not defined`.
 
 ### Minimal working example
 
@@ -72,7 +72,7 @@ Create a simple `src/routes/+layout.svelte` that loads global styles and Tabler 
   import { onMount } from "svelte";
   import "../app.css";
   onMount(() => {
-    import("@tabler/core/dist/js/tabler.min.js");
+    import("@tabler/core");
   });
 </script>
 <slot />

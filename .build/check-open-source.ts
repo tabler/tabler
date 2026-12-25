@@ -21,7 +21,7 @@ import { sync } from 'glob'
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 // Attributed without a package: the source lives in this repo.
-const BUNDLED_SOURCE = new Set(['Bootstrap'])
+const BUNDLED_SOURCE = new Set(['Bootstrap', 'Inter', 'JetBrains Mono'])
 
 type Attribution = { name: string; npm?: string; lib?: string; url: string; description: string; license: string }
 type Lib = { npm?: string }

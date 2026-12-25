@@ -1,0 +1,17 @@
+---
+// One cell of the kitchen sink: a small label in the corner and the real component under it.
+import Subheader from '@ui/Subheader.astro'
+
+interface Props {
+  title: string
+  /** column and surface classes */
+  class?: string
+}
+
+const { title, class: className = 'col-md-6' } = Astro.props
+---
+
+<div class:list={['border-end border-bottom p-3', className]}>
+  <Subheader as="h3" class="mb-3">{title}</Subheader>
+  <slot />
+</div>

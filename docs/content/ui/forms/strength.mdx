@@ -6,7 +6,7 @@ order: 13
 summary: A strength meter rates the password as the user types and fills a segmented bar, so weak passwords are visible before the form is sent.
 description: Show how strong a password is with a segmented meter that rates it as the user types, with configurable scoring and labels.
 added-in: '1.6.0'
-related: [/ui/forms/elements, /ui/forms/validation]
+related: [/ui/forms/password-toggle, /ui/forms/elements, /ui/forms/validation]
 ---
 import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
@@ -94,7 +94,7 @@ Pass options as data attributes on the meter, or in the config object.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `input` | none | Selector of the password field. Without it the meter uses the password field in its own parent. |
+| `input` | none | Selector of the password field. Without it the meter uses the password field in its own parent: a field with `type="password"`, or with `autocomplete` set to `new-password` or `current-password`. |
 | `minLength` | `8` | The length the built-in scoring counts as long enough. |
 | `messages` | `Weak`, `Fair`, `Good`, `Strong` | The label for each level. |
 | `weights` | `1` each | Points for each rule of the built-in scoring. |
@@ -116,7 +116,9 @@ Tabler ships a `Strength` component that works like the Bootstrap components. It
 Create the component yourself for a form added later, or to pass options the attributes can't carry:
 
 ```js
-const meter = tabler.Strength.getOrCreateInstance(document.getElementById('meter'), {
+import { Strength } from '@tabler/core';
+
+const meter = Strength.getOrCreateInstance(document.getElementById('meter'), {
   input: '#password-new',
   scorer: (password) => zxcvbn(password).score * 2,
 });

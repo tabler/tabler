@@ -1,5 +1,143 @@
-# Upgrading to Tabler 1.5
+# Upgrading Tabler
 
-The upgrade guide lives in the documentation: [Upgrade to 1.5](https://docs.tabler.io/ui/getting-started/upgrade/).
+## Upgrading to Tabler 2.0
+
+Tabler 2.0 adopts Bootstrap v6's architecture while keeping the Bootstrap v5 class
+names and public API. The full guide is written phase by phase on `v2-dev` and will
+move into the documentation before the release. The plan and the per-phase breaking
+changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
+
+### Removed classes
+
+| Removed | Use instead |
+| --- | --- |
+| `.badge-outline` | A soft `.badge` with a `.bg-{color}-lt` fill, for example `<span class="badge bg-secondary-lt">`. It duplicated the soft variant without a role of its own. |
+
+```diff
+- <span class="badge badge-outline text-secondary">Label</span>
++ <span class="badge bg-secondary-lt">Label</span>
+```
+
+### Accordion
+
+The accordion is now built on the native `<details>` and `<summary>` elements. It no longer uses Collapse, so it works without JavaScript.
+
+| Changed | Use instead |
+| --- | --- |
+| `<div class="accordion-item">` | `<details class="accordion-item">`. Add `open` to the item that starts open. |
+| `.accordion-header` with a `<button class="accordion-button">` | Removed. Use `<summary class="accordion-button">` as the first child of the item. |
+| `.accordion-collapse.collapse` | Removed. Put `.accordion-body` right after the summary. |
+| `.collapsed` on the button, `.show` on the panel | The `open` attribute of the item. |
+| `data-bs-parent` | The same `name` attribute on every item of the group. |
+| `data-bs-toggle`, `data-bs-target`, `aria-expanded`, `aria-controls` | Removed. The browser handles them. |
+| `show.bs.collapse`, `shown.bs.collapse`, `hide.bs.collapse`, `hidden.bs.collapse` | The native `toggle` event of the item. |
+| `--tblr-accordion-header-gap`, `$accordion-header-gap` | Removed. `--tblr-accordion-btn-gap` sets the gap inside the button. |
+
+```diff
+- <div class="accordion" id="faq">
+-   <div class="accordion-item">
+-     <h2 class="accordion-header">
+-       <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1" aria-expanded="true" aria-controls="faq-1">Question</button>
+-     </h2>
+-     <div id="faq-1" class="accordion-collapse collapse show" data-bs-parent="#faq">
+-       <div class="accordion-body">Answer</div>
+-     </div>
+-   </div>
+- </div>
++ <div class="accordion">
++   <details class="accordion-item" name="faq" open>
++     <summary class="accordion-button">Question</summary>
++     <div class="accordion-body">Answer</div>
++   </details>
++ </div>
+```
+
+The panel height animates only in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
+
+### Modal
+
+The modal is a native `<dialog>` element. Change the `.modal` element in your markup and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+
+```diff
+- <div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
++ <dialog class="modal fade" id="example" aria-labelledby="example-title">
+    <div class="modal-dialog">...</div>
+- </div>
++ </dialog>
+```
+
+| Removed or changed | What to do |
+| --- | --- |
+| `.modal` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
+| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.modal::backdrop`, or set `--tblr-modal-backdrop-bg`, `--tblr-modal-backdrop-opacity` and `--tblr-modal-backdrop-blur` on `.modal`. |
+| The `focus` option | Remove it. The browser always moves focus into an open modal, to the first control or the one with `autofocus`. |
+| `backdrop: false` | It still turns off closing on an outside click, but the page behind the modal is dimmed and can't be used. |
+| Popups appended to `<body>` | Append them to the modal. An open modal covers everything outside it. |
+| Markup with `.modal.show` and `display: block` to show a modal in the page | Use `<dialog class="modal show" open>`. |
+
+### Offcanvas
+
+The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` element, and the responsive `.offcanvas-{sm|md|lg|xl|xxl}` ones, and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+
+```diff
+- <div class="offcanvas offcanvas-start" id="example" tabindex="-1" aria-labelledby="example-title">
++ <dialog class="offcanvas offcanvas-start" id="example" aria-labelledby="example-title">
+    <div class="offcanvas-header">...</div>
+- </div>
++ </dialog>
+```
+
+| Removed or changed | What to do |
+| --- | --- |
+| `.offcanvas` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
+| `.offcanvas-backdrop`, `$zindex-offcanvas-backdrop` | Style `.offcanvas::backdrop`, or set `--tblr-offcanvas-backdrop-bg`, `--tblr-offcanvas-backdrop-opacity` and `--tblr-offcanvas-backdrop-blur` on `.offcanvas`. |
+| `backdrop: false` | The page is not dimmed, but it can't be used while the panel is open. Add `scroll: true` to keep the page usable next to the panel. |
+| `tabindex="-1"` on the panel | Remove it. The browser moves focus into an open panel, to the first control or the one with `autofocus`. |
+| Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
+| Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
+
+### ScrollSpy
+
+`ScrollSpy` now marks the section that crosses one activation line, 12% below the top of the scroll area.
+
+| Changed | Use instead |
+| --- | --- |
+| `offset` option and `data-bs-offset` | Removed. Set `topMargin` to the distance of the line from the top, in `px` or `%`. |
+| `rootMargin` default, `0px 0px -25%` | Now `null`, so the line comes from `topMargin`. A value you set still goes to the observer and turns `topMargin` off. |
+| `threshold` default, `[0.1, 0.5, 1]` | Now `[0]`. |
+
+```diff
+- <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-offset="96">
++ <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-top-margin="96px">
+```
+
+### Cascade layers
+
+Every rule of `tabler.css` now sits in a cascade layer. The order is declared once, at the top of the file:
+
+```css
+@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;
+```
+
+Utility classes no longer carry `!important`. They win because `utilities` is the last layer.
+
+| Changed | What to do |
+| --- | --- |
+| Your CSS outside a layer wins over every Tabler rule, also over utilities | Check rules that share a property with a utility on the same element, for example `.my-box { display: flex }` next to `.d-none`. Before, the utility won. Now your rule wins. |
+| Your CSS inside a layer declared before Tabler's, or a reset loaded in a layer | Declare your layer after `tabler.css`, or use the empty `custom` layer. It sits between `components` and `helpers`. |
+| Your `!important` against a Tabler `!important` | A layered `!important` beats one outside a layer. Tabler keeps only a few, for example in print and forced-colors rules. Remove yours and use a plain rule. |
+| `$enable-important-utilities` | Removed. Delete the variable from your Sass config. |
+| A third-party stylesheet loaded without a layer | It now wins over Tabler's components and utilities. Import it into a layer before `reboot`, for example `@import url('lib.css') layer(vendor);` with `@layer vendor` declared first. |
+
+```diff
+- .my-toolbar .btn { margin: 0 !important; }
++ .my-toolbar .btn { margin: 0; }
+```
+
+The design tokens on `:root`, the dark mode switches and `tabler-vendors.css` stay outside the layers.
+
+## Upgrading to Tabler 1.5
+
+The 1.4 to 1.5 upgrade guide lives in the documentation: [Upgrade to 1.5](https://docs.tabler.io/ui/getting-started/upgrade/).
 
 It covers every breaking change between 1.4 and 1.5, with a before and after example for each one.

@@ -3,65 +3,75 @@
 //
 @use '../config' as *;
 
-.timeline {
-  // scss-docs-start timeline-css-vars
-  --timeline-icon-size: #{$avatar-size};
-  --timeline-line-color: var(--border-color);
-  --timeline-line-width: var(--border-width);
-  // scss-docs-end timeline-css-vars
-  position: relative;
-  padding: 0;
-  list-style: none;
-}
+// scss-docs-start timeline-css-vars
+$timeline-tokens: () !default;
+$timeline-tokens: defaults(
+  (
+    --timeline-icon-size: $avatar-size,
+    --timeline-line-color: var(--border-color),
+    --timeline-line-width: var(--border-width),
+  ),
+  $timeline-tokens
+);
+// scss-docs-end timeline-css-vars
 
-//
-// Timeline event
-//
-.timeline-event {
-  position: relative;
+@layer components {
+  .timeline {
+    @include tokens($timeline-tokens);
+    position: relative;
+    padding: 0;
+    list-style: none;
+  }
 
-  &:not(:last-child) {
-    margin-bottom: var(--page-padding);
+  //
+  // Timeline event
+  //
+  .timeline-event {
+    position: relative;
 
-    &::before {
-      position: absolute;
-      inset-inline-start: calc(var(--timeline-icon-size) / 2);
-      top: var(--timeline-icon-size);
-      bottom: calc(-1 * var(--page-padding));
-      width: var(--timeline-line-width);
-      content: '';
-      background-color: var(--timeline-line-color);
-      @include border-radius(var(--border-radius));
+    &:not(:last-child) {
+      margin-bottom: var(--page-padding);
+
+      &::before {
+        position: absolute;
+        inset-inline-start: calc(var(--timeline-icon-size) / 2);
+        top: var(--timeline-icon-size);
+        bottom: calc(-1 * var(--page-padding));
+        width: var(--timeline-line-width);
+        content: '';
+        background-color: var(--timeline-line-color);
+        @include border-radius(var(--border-radius));
+      }
     }
   }
-}
 
-.timeline-event-icon {
-  position: absolute;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--timeline-icon-size, $avatar-size);
-  height: var(--timeline-icon-size, $avatar-size);
-  color: var(--secondary-color);
-  background: var(--fill-tertiary);
-  @include border-radius(var(--border-radius));
-}
-
-.timeline-event-card {
-  margin-inline-start: calc(var(--timeline-icon-size, $avatar-size) + var(--page-padding));
-}
-
-//
-// Simple timeline
-//
-.timeline-simple {
   .timeline-event-icon {
-    display: none;
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--timeline-icon-size, $avatar-size);
+    height: var(--timeline-icon-size, $avatar-size);
+    color: var(--secondary-color);
+    background: var(--fill-tertiary);
+    @include border-radius(var(--border-radius));
   }
 
   .timeline-event-card {
-    margin-inline-start: 0;
+    margin-inline-start: calc(var(--timeline-icon-size, $avatar-size) + var(--page-padding));
+  }
+
+  //
+  // Simple timeline
+  //
+  .timeline-simple {
+    .timeline-event-icon {
+      display: none;
+    }
+
+    .timeline-event-card {
+      margin-inline-start: 0;
+    }
   }
 }

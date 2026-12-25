@@ -1,11 +1,11 @@
 ---
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Illustration from '@ui/Illustration.astro'
 import Carousel from '@ui/Carousel.astro'
-import CaptureScript from '../../CaptureScript.astro'
+import Typed from '@ui/Typed.astro'
 
 const strings = ['more effective', 'more efficient', 'more productive']
-const typedId = 'typed'
 ---
 
 <!-- BEGIN HERO -->
@@ -16,13 +16,13 @@ const typedId = 'typed'
         <div class="hero-subheader">Tabler Emails</div>
         <h1 class="hero-title">
           Better email communication,<br />
-          <span class="text-primary" id={typedId}>{strings[0]}</span>
+          <span class="text-primary"><Typed strings={strings} startDelay={1000} loop /></span>
         </h1>
         <p class="hero-description mt-4">54 eye-catching, customizable and responsive email templates to improve your email communication. No coding skills needed.</p>
         <div class="mt-6 mt-lg-7">
           <div class="row justify-content-center justify-content-md-start">
-            <div class="col-auto"><a href="#" class="btn btn-lg btn-primary">Buy for $29</a></div>
-            <div class="col-auto"><a href="#" class="btn btn-lg">Browse gallery</a></div>
+            <div class="col-auto"><Button href="#" text="Buy for $29" color="primary" size="lg" /></div>
+            <div class="col-auto"><Button href="#" text="Browse gallery" size="lg" /></div>
           </div>
         </div>
       </div>
@@ -39,11 +39,11 @@ const typedId = 'typed'
               <Illustration image="computer-fix.svg" class="d-block mx-auto" height="350" />
             </div>
             <a slot="controls" class="carousel-control-prev text-secondary" href="#carousel-controls" role="button" data-bs-slide="prev">
-              <Icon name="chevron-left" class="icon-md" />
+              <Icon name="chevron-left" size="md" />
               <span class="visually-hidden">Previous</span>
             </a>
             <a slot="controls" class="carousel-control-next text-secondary" href="#carousel-controls" role="button" data-bs-slide="next">
-              <Icon name="chevron-right" class="icon-md" />
+              <Icon name="chevron-right" size="md" />
               <span class="visually-hidden">Next</span>
             </a>
           </Carousel>
@@ -53,25 +53,3 @@ const typedId = 'typed'
   </div>
 </header>
 <!-- END HERO -->
-<CaptureScript>
-  <!-- BEGIN TYPED -->
-  <script is:inline define:vars={{ typedId, strings }}>
-    // @ts-nocheck — typedId is used in a template literal, which the type checker resolves independently of define:vars.
-    function initTyped() {
-      new Typed(`#${typedId}`, {
-        strings,
-        typeSpeed: 100,
-        backSpeed: 50,
-        backDelay: 1000,
-        startDelay: 1000,
-        loop: true,
-        fade: true,
-      })
-    }
-
-    // Typed.js loads via a deferred page-lib <script>, which only runs once parsing
-    // finishes — this inline script (positioned mid-body) would otherwise run first.
-    document.readyState !== 'loading' ? initTyped() : document.addEventListener('DOMContentLoaded', initTyped, { once: true })
-  </script>
-  <!-- END TYPED -->
-</CaptureScript>

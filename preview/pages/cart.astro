@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -16,36 +17,17 @@ import Payment from '@ui/Payment.astro'
 import NumberInput from '@ui/NumberInput.astro'
 import Tag from '@ui/Tag.astro'
 import TagList from '@ui/TagList.astro'
-import products from '@shared/data/products.json'
+import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+import { cartLines as lines, cartPricing, cartTotals, formatPrice as money, paymentProviderName } from '@shared/lib/store'
 import { staticPath } from '@shared/lib/assets'
-import { requireIndex } from '@shared/lib/array'
 import type { PaymentProvider } from '@shared/lib/tokens'
+import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
 
-interface CartLine {
-  name: string
-  image: string
-  variant: string
-  price: number
-  quantity: number
-  stock: number
-}
-
-// Fixed quantities and prices, so the totals below never move between builds.
-const lines: CartLine[] = [
-  { ...requireIndex(products, 1), variant: 'Black, one size', price: 49, quantity: 1, stock: 12 },
-  { ...requireIndex(products, 2), variant: 'Gold, 2-pack', price: 12.5, quantity: 2, stock: 40 },
-  { ...requireIndex(products, 5), variant: 'Natural wood', price: 89, quantity: 1, stock: 3 },
-  { ...requireIndex(products, 8), variant: 'Set of 4', price: 24, quantity: 4, stock: 4 },
-]
-
-const freeShippingFrom = 150
-const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
-const discount = 20
-const shipping = subtotal - discount >= freeShippingFrom ? 0 : 9
-const tax = (subtotal - discount) * 0.08
-const total = subtotal - discount + shipping + tax
-
-const money = (value: number): string => `$${value.toFixed(2)}`
+const { subtotal, discount, shipping, tax, total } = cartTotals
+const { freeShippingFrom } = cartPricing
 
 const providers: PaymentProvider[] = ['visa', 'mastercard', 'americanexpress', 'paypal', 'applepay']
 
@@ -55,7 +37,9 @@ const deliveries = [
 ]
 ---
 
-<DefaultLayout title="Shopping cart" pageMenu="extra.cart" description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
+<DefaultLayout title="Shopping cart" cssPlugins={['payments']} description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
+  <CheckoutSteps active={1} class="mb-4" />
+
   <div class="row row-cards">
     <div class="col-lg-8">
       <Card>
@@ -65,7 +49,7 @@ const deliveries = [
             <CardSubtitle>{lines.length} items. Prices include the discount code <code>SPRING20</code>.</CardSubtitle>
           </div>
         </CardHeader>
-        <ListGroup class="card-list-group">
+        <ListGroup card>
           {lines.map((line) => <ListGroupItem>
             <div class="row g-3 align-items-center">
               <div class="col-auto">
@@ -74,20 +58,18 @@ const deliveries = [
               <div class="col">
                 <div class="fw-medium">{line.name}</div>
                 <div class="text-secondary">{line.variant} · {money(line.price)} each</div>
-                {line.quantity >= line.stock && <Badge text="Last items in stock" color="orange" light class="mt-1" />}
+                {line.quantity >= line.stock && <Badge text="Last in stock" color="orange" light class="mt-1" />}
               </div>
               <div class="col-12 col-sm-auto d-flex align-items-center gap-3">
                 <NumberInput value={line.quantity} min={1} max={line.stock} ariaLabel={`Quantity of ${line.name}`} />
-                <div class="fw-medium text-nowrap text-end ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
-                <button type="button" class="btn btn-action" aria-label={`Remove ${line.name}`}>
-                  <Icon name="trash" />
-                </button>
+                <div class="fw-medium text-nowrap text-end text-tabular ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
+                <Button icon="trash" iconOnly text={`Remove ${line.name}`} action />
               </div>
             </div>
           </ListGroupItem>)}
         </ListGroup>
         <CardFooter class="d-flex align-items-center">
-          <a href="./search-results.html" class="d-inline-flex align-items-center gap-1">
+          <a href="./products.html" class="d-inline-flex align-items-center gap-1">
             <Icon name="arrow-left" size="sm" />
             Continue shopping
           </a>
@@ -102,11 +84,12 @@ const deliveries = [
           <CardTitle>Order summary</CardTitle>
         </CardHeader>
         <CardBody>
-          <label class="form-label" for="cart-promo">Discount code</label>
-          <div class="input-group mb-3">
-            <input type="text" class="form-control" id="cart-promo" placeholder="Enter a code" aria-describedby="cart-promo-applied" />
-            <Button text="Apply" />
-          </div>
+          <FormGroup label="Discount code" for="cart-promo">
+            <InputGroup>
+              <Input id="cart-promo" placeholder="Enter a code" aria-describedby="cart-promo-applied" />
+              <Button text="Apply" />
+            </InputGroup>
+          </FormGroup>
           <div class="d-flex align-items-center gap-2" id="cart-promo-applied">
             <span class="text-secondary">Applied:</span>
             <TagList>
@@ -115,25 +98,14 @@ const deliveries = [
           </div>
         </CardBody>
         <CardBody>
-          <div class="form-label">Delivery</div>
-          <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-            {deliveries.map((delivery) => <label class="form-selectgroup-item flex-fill">
-              <input type="radio" name="delivery" value={delivery.id} class="form-selectgroup-input" checked={delivery.checked} />
-              <div class="form-selectgroup-label d-flex align-items-center p-3">
-                <div class="me-3">
-                  <span class="form-selectgroup-check" />
-                </div>
-                <div class="form-selectgroup-label-content">
-                  <span class="form-selectgroup-title strong">{delivery.title}</span>
-                  <span class="d-block text-secondary">{delivery.description}</span>
-                </div>
-                <div class="ms-auto fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : money(delivery.price)}</div>
-              </div>
-            </label>)}
-          </div>
+          <FormGroup as="fieldset" label="Delivery" class="mb-0">
+            <SelectGroup variant="boxes">
+              {deliveries.map((delivery) => <SelectGroupItem box name="delivery" value={delivery.id} checked={delivery.checked} title={delivery.title} description={delivery.description}><div slot="end" class="fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : money(delivery.price)}</div></SelectGroupItem>)}
+            </SelectGroup>
+          </FormGroup>
         </CardBody>
         <CardBody>
-          <dl class="row mb-0">
+          <dl class="row mb-0 text-tabular">
             <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
             <dd class="col-5 text-end">{money(subtotal)}</dd>
             <dt class="col-7 fw-normal text-secondary">Discount</dt>
@@ -146,15 +118,15 @@ const deliveries = [
           <hr class="my-3" />
           <div class="d-flex align-items-baseline">
             <div class="h3 mb-0">Total</div>
-            <div class="h3 mb-0 ms-auto">{money(total)}</div>
+            <div class="h3 mb-0 ms-auto text-tabular">{money(total)}</div>
           </div>
           <div class="text-secondary mt-1">Includes {money(tax)} tax. Standard delivery is free on orders over {money(freeShippingFrom)}.</div>
         </CardBody>
         <CardBody>
-          <Button text="Proceed to checkout" color="primary" class="w-100 mb-3" />
+          <Button text="Proceed to checkout" href="./checkout.html" color="primary" class="w-100 mb-3" />
           <div class="d-flex align-items-center justify-content-center gap-2">
             {providers.map((provider) => (
-              <Payment payment={provider} size="sm" />
+              <Payment payment={provider} size="sm" ariaLabel={paymentProviderName(provider)} />
             ))}
           </div>
           <div class="text-secondary text-center mt-3 d-flex align-items-center justify-content-center gap-1">

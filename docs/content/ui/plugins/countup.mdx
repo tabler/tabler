@@ -14,9 +14,7 @@ A countup animates a number from a starting value up to its final value. Use it 
 
 Write the final number as the text of the element and add `data-countup`. Tabler finds every such element and animates it when it scrolls into view, so no JavaScript of your own is needed.
 
-<Example centered>
-<h1 data-countup>30000</h1>
-</Example>
+<Example centered html={`<h1 data-countup>30000</h1>`} />
 
 ## Installation
 
@@ -36,85 +34,120 @@ Pass options as JSON in the same attribute. Every option below works this way.
 <h1 data-countup='{"duration":4,"suffix":"%"}'>300</h1>
 ```
 
+Elements with the attribute use [tabular numbers](/ui/base/typography#tabular-numbers), so the text doesn't shift while the number runs. If you start a countup from JavaScript on an element without the attribute, add the `text-tabular` class yourself.
+
 ### Duration
 
 `duration` sets how long the animation takes, in seconds. The default is 2.
 
-<Example vertical separated>
-<h1 data-countup>30000</h1> <h1 data-countup='{"duration":4}'>30000</h1> <h1 data-countup='{"duration":6}'>30000</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup>30000</h1>
+<h1 data-countup='{"duration":4}'>30000</h1>
+<h1 data-countup='{"duration":6}'>30000</h1>`}
+/>
 
 ### Starting value
 
 `startVal` sets the starting value. The default is zero. A start value above the final one makes the number count down instead of up.
 
-<Example vertical separated>
-<h1 data-countup='{"startVal":12345}'>30000</h1> <h1 data-countup='{"startVal":47655}'>30000</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup='{"startVal":12345}'>30000</h1>
+<h1 data-countup='{"startVal":47655}'>30000</h1>`}
+/>
 
 ### Decimal places
 
 `decimalPlaces` sets how many decimals are shown. The default is 0.
 
-<Example vertical separated>
-<h1 data-countup>3.123</h1> <h1 data-countup='{"decimalPlaces":1}'>3.123</h1> <h1 data-countup='{"decimalPlaces":2}'>3.123</h1> <h1 data-countup='{"decimalPlaces":3}'>3.123</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup>3.123</h1>
+<h1 data-countup='{"decimalPlaces":1}'>3.123</h1>
+<h1 data-countup='{"decimalPlaces":2}'>3.123</h1>
+<h1 data-countup='{"decimalPlaces":3}'>3.123</h1>`}
+/>
 
 ### Easing
 
 Easing is on by default, so the animation slows down towards the end. Set `"useEasing": false` for a linear animation.
 
-<Example vertical separated>
-<h1 data-countup>30000</h1> <h1 data-countup='{"useEasing": false}'>30000</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup>30000</h1>
+<h1 data-countup='{"useEasing": false}'>30000</h1>`}
+/>
 
 ### Use grouping
 
 Grouping is on by default, so thousands get a separator. Set `"useGrouping": false` to turn it off.
 
-<Example vertical separated>
-<h1 data-countup>30000</h1> <h1 data-countup='{"useGrouping": false}'>30000</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup>30000</h1>
+<h1 data-countup='{"useGrouping": false}'>30000</h1>`}
+/>
 
 ### Separator
 
 `separator` sets the thousands separator.
 
-<Example vertical separated>
-<h1 data-countup>3000000</h1> <h1 data-countup='{"separator":" "}'>3000000</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup>3000000</h1>
+<h1 data-countup='{"separator":" "}'>3000000</h1>`}
+/>
 
 ### Decimal separator
 
 `decimal` sets the decimal separator.
 
-<Example vertical separated>
-<h1 data-countup='{"decimalPlaces":2}'>3.12</h1> <h1 data-countup='{"decimalPlaces":2,"decimal":","}'>3.12</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup='{"decimalPlaces":2}'>3.12</h1>
+<h1 data-countup='{"decimalPlaces":2,"decimal":","}'>3.12</h1>`}
+/>
 
 ### Prefix
 
 `prefix` adds text before the number, for example a currency symbol.
 
-<Example vertical separated>
-<h1 data-countup='{"prefix":"$"}'>30000</h1> <h1 data-countup='{"prefix":"€"}'>30000</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup='{"prefix":"$"}'>30000</h1>
+<h1 data-countup='{"prefix":"€"}'>30000</h1>`}
+/>
 
 ### Suffix
 
 `suffix` adds text after the number, for example a percent sign.
 
-<Example vertical separated>
-<h1 data-countup='{"suffix":"%"}'>300</h1> <h1 data-countup='{"suffix":"‰"}'>300</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup='{"suffix":"%"}'>300</h1>
+<h1 data-countup='{"suffix":"‰"}'>300</h1>`}
+/>
 
 ### Time
 
 Set `"format": "time"` for a value written as hours and minutes. The number counts in minutes and is printed as `h:mm`.
 
-<Example vertical separated>
-<h1 data-countup='{"format":"time"}'>3:28</h1> <h1 data-countup='{"format":"time","suffix":" hrs"}'>12:05</h1>
-</Example>
+<Example
+  centered
+  vertical
+  html={`<h1 data-countup='{"format":"time"}'>3:28</h1>
+<h1 data-countup='{"format":"time","suffix":" hrs"}'>12:05</h1>`}
+/>
 
 ## JavaScript
 
@@ -125,13 +158,17 @@ Tabler ships a `CountUp` component that works like the Bootstrap components. It'
 Create the component yourself for an element added later. Options go in the `data-countup` attribute, in the config object, or both. The object wins.
 
 ```js
-const countup = new tabler.CountUp(document.getElementById('total'), { duration: 4 });
+import { CountUp } from '@tabler/core';
+
+const countup = new CountUp(document.getElementById('total'), { duration: 4 });
 ```
 
 For any format the options can't express, pass a `formatter` function. It gets the current number on every frame and returns the text to show:
 
 ```js
-new tabler.CountUp(document.getElementById('size'), {
+import { CountUp } from '@tabler/core';
+
+new CountUp(document.getElementById('size'), {
   formatter: (value) => `${(value / 1024).toFixed(1)} GB`,
 });
 ```
@@ -139,7 +176,9 @@ new tabler.CountUp(document.getElementById('size'), {
 By default the animation starts when the element scrolls into view. Set `autoAnimate` to `false` to start it right away. To run it on your own trigger, call `reset()` and later `start()`:
 
 ```js
-const countup = tabler.CountUp.getOrCreateInstance(element, { autoAnimate: false });
+import { CountUp } from '@tabler/core';
+
+const countup = CountUp.getOrCreateInstance(element, { autoAnimate: false });
 countup.reset();
 countup.start();
 ```

@@ -1,0 +1,53 @@
+@use '../config' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start trending-css-vars
+$trending-tokens: () !default;
+$trending-tokens: defaults(
+  (
+    --trending-color: $trending-color,
+    --trending-gap: $trending-gap,
+    --trending-icon-size: $trending-icon-size,
+  ),
+  $trending-tokens
+);
+// scss-docs-end trending-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  .trending {
+    @include tokens($trending-tokens);
+    display: inline-flex;
+    gap: var(--trending-gap);
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--trending-color);
+    white-space: nowrap;
+
+    .icon {
+      --icon-size: var(--trending-icon-size);
+      flex-shrink: 0;
+      stroke-width: 1.5;
+    }
+  }
+
+  .trending-up {
+    --trending-color: #{$trending-up-color};
+  }
+
+  .trending-down {
+    --trending-color: #{$trending-down-color};
+  }
+
+  // A fall is good news: the colors swap, the icon still follows the direction
+  .trending-inverted {
+    &.trending-up {
+      --trending-color: #{$trending-down-color};
+    }
+
+    &.trending-down {
+      --trending-color: #{$trending-up-color};
+    }
+  }
+}

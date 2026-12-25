@@ -1,0 +1,60 @@
+---
+// The card toggle in both of its states, side by side: the same usage card
+// folded down to its top line, and opened to the full list. The capture cannot
+// click, so the open card is written open (`collapse show`, `aria-expanded`
+// true, which turns the chevron) and the fake cursor rests on its toggle.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Icon from '@ui/Icon.astro'
+
+const usage = [
+  { name: 'CDN requests', cost: '$53.04' },
+  { name: 'Build CPU minutes', cost: '$38.70' },
+  { name: 'Active CPU', cost: '$6.21' },
+  { name: 'Origin transfer', cost: '$5.72' },
+  { name: 'Blob data transfer', cost: '$2.77' },
+  { name: 'Function invocations', cost: '$2.34' },
+]
+const [usageTop, ...usageRest] = usage
+
+const cards = [
+  { id: 'shot-usage-closed', open: false },
+  { id: 'shot-usage-open', open: true },
+]
+---
+
+<ScreenshotLayout title="Card toggle" columns={3}>
+  <div class="row g-4 align-items-start">
+    {cards.map((card) => <div class="col-6">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Usage this month</CardTitle>
+            <CardSubtitle>Top cost, then the rest.</CardSubtitle>
+          </div>
+        </CardHeader>
+        <div class="list-group list-group-flush border-bottom-0">
+          {usageTop && <div class="list-group-item d-flex justify-content-between">
+            <span>{usageTop.name}</span>
+            <span class="fw-medium">{usageTop.cost}</span>
+          </div>}
+        </div>
+        <div class:list={['collapse', card.open && 'show']} id={card.id}>
+          <div class="list-group list-group-flush border-top">
+            {usageRest.map((item) => <div class="list-group-item d-flex justify-content-between">
+              <span>{item.name}</span>
+              <span class="fw-medium">{item.cost}</span>
+            </div>)}
+          </div>
+        </div>
+        <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target={`#${card.id}`} aria-expanded={card.open ? 'true' : 'false'} aria-controls={card.id} aria-label="Toggle details">
+          <Icon name="chevron-down" />
+          {card.open && <span class="cursor" style="top: 90%; left: 70%" />}
+        </button>
+      </Card>
+    </div>)}
+  </div>
+</ScreenshotLayout>

@@ -1,79 +1,95 @@
 @use '../config' as *;
 
-.toast {
-  // scss-docs-start toast-css-vars
-  --toast-zindex: #{$zindex-toast};
-  --toast-padding-x: #{$toast-padding-x};
-  --toast-padding-y: #{$toast-padding-y};
-  --toast-spacing: #{$toast-spacing};
-  --toast-max-width: #{$toast-max-width};
-  @include rfs($toast-font-size, --toast-font-size);
-  --toast-color: #{$toast-color};
-  --toast-bg: #{$toast-background-color};
-  --toast-border-width: #{$toast-border-width};
-  --toast-border-color: #{$toast-border-color};
-  --toast-border-radius: #{$toast-border-radius};
-  --toast-box-shadow: #{$toast-box-shadow};
-  --toast-header-color: #{$toast-header-color};
-  --toast-header-bg: #{$toast-header-background-color};
-  --toast-header-border-color: #{$toast-header-border-color};
-  // scss-docs-end toast-css-vars
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start toast-css-vars
+$toast-tokens: () !default;
+$toast-tokens: defaults(
+  (
+    --toast-zindex: $zindex-toast,
+    --toast-padding-x: $toast-padding-x,
+    --toast-padding-y: $toast-padding-y,
+    --toast-spacing: $toast-spacing,
+    --toast-max-width: $toast-max-width,
+    --toast-font-size: #{rfs-token($toast-font-size)},
+    --toast-color: $toast-color,
+    --toast-bg: $toast-background-color,
+    // The border of an alert, not `$toast-border-width` and `$toast-border-color`.
+    --toast-border-width: $alert-border-width,
+    --toast-border-color: $alert-border-color,
+    --toast-border-radius: $toast-border-radius,
+    --toast-box-shadow: $toast-box-shadow,
+    --toast-header-color: $toast-header-color,
+    --toast-header-bg: $toast-header-background-color,
+    --toast-header-border-color: $toast-header-border-color,
+    --toast-transition-duration: $toast-transition-duration,
+    --toast-transition-timing: $toast-transition-timing,
+    --toast-enter-offset: $toast-enter-offset,
+  ),
+  $toast-tokens
+);
+// scss-docs-end toast-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
-  width: var(--toast-max-width);
-  max-width: 100%;
-  @include font-size(var(--toast-font-size));
-  color: var(--toast-color);
-  pointer-events: auto;
-  background-color: var(--toast-bg);
-  background-clip: padding-box;
-  border: var(--toast-border-width) solid var(--toast-border-color);
-  box-shadow: var(--toast-box-shadow);
-  @include border-radius(var(--toast-border-radius));
+@layer components {
+  .toast {
+    @include tokens($toast-tokens);
 
-  &.showing {
-    opacity: 0;
+    width: var(--toast-max-width);
+    max-width: 100%;
+    @include font-size(var(--toast-font-size));
+    color: var(--toast-color);
+    pointer-events: auto;
+    background-color: var(--toast-bg);
+    background-clip: padding-box;
+    border: var(--toast-border-width) solid var(--toast-border-color);
+    box-shadow: var(--toast-box-shadow);
+    @include border-radius(var(--toast-border-radius));
+
+    &.showing {
+      opacity: 0;
+    }
+
+    &:not(.show) {
+      display: none;
+    }
   }
 
-  &:not(.show) {
-    display: none;
+  .toast-container {
+    --toast-zindex: #{$zindex-toast};
+
+    position: absolute;
+    z-index: var(--toast-zindex);
+    width: max-content;
+    max-width: 100%;
+    pointer-events: none;
+
+    > :not(:last-child) {
+      margin-bottom: var(--toast-spacing);
+    }
   }
-}
 
-.toast-container {
-  --toast-zindex: #{$zindex-toast};
+  .toast-header {
+    display: flex;
+    align-items: center;
+    padding: var(--toast-padding-y) var(--toast-padding-x);
+    color: var(--toast-header-color);
+    background-color: var(--toast-header-bg);
+    background-clip: padding-box;
+    border-bottom: var(--toast-border-width) solid var(--toast-header-border-color);
+    @include border-top-radius(calc(var(--toast-border-radius) - var(--toast-border-width)));
 
-  position: absolute;
-  z-index: var(--toast-zindex);
-  width: max-content;
-  max-width: 100%;
-  pointer-events: none;
-
-  > :not(:last-child) {
-    margin-bottom: var(--toast-spacing);
+    .btn-close {
+      margin-inline-end: calc(-0.5 * var(--toast-padding-x)); // stylelint-disable-line function-disallowed-list
+      margin-inline-start: var(--toast-padding-x);
+    }
   }
-}
 
-.toast-header {
-  display: flex;
-  align-items: center;
-  padding: var(--toast-padding-y) var(--toast-padding-x);
-  color: var(--toast-header-color);
-  background-color: var(--toast-header-bg);
-  background-clip: padding-box;
-  border-bottom: var(--toast-border-width) solid var(--toast-header-border-color);
-  @include border-top-radius(calc(var(--toast-border-radius) - var(--toast-border-width)));
+  .toast-body {
+    padding: var(--toast-padding-x);
+    word-wrap: break-word;
 
-  .btn-close {
-    margin-inline-end: calc(-0.5 * var(--toast-padding-x)); // stylelint-disable-line function-disallowed-list
-    margin-inline-start: var(--toast-padding-x);
-  }
-}
-
-.toast-body {
-  padding: var(--toast-padding-x);
-  word-wrap: break-word;
-
-  > :last-child {
-    margin-bottom: 0;
+    > :last-child {
+      margin-bottom: 0;
+    }
   }
 }

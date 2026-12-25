@@ -25,7 +25,6 @@ $enable-button-pointers: true !default;
 $enable-validation-icons: true !default;
 $enable-deprecation-messages: true !default;
 $enable-deprecated: true !default;
-$enable-important-utilities: true !default;
 
 // Dark Mode
 $color-mode-type: data !default;
@@ -392,7 +391,7 @@ $icon-lg-size: 3.5rem !default;
 
 $font-size-root: null !default;
 $font-size-base: 0.875rem !default;
-$font-size-sm: $font-size-base * 0.875 !default;
+$font-size-sm: $font-size-base * math.div(6, 7) !default;
 $font-size-lg: $font-size-base * 1.25 !default;
 
 $spacing-wide: 0.04em !default;
@@ -454,7 +453,7 @@ $font-size-reative-xs: 0.71428571em !default;
 $font-size-reative-sm: 0.85714285em !default;
 $font-size-reative-md: 1em !default;
 
-$small-font-size: 0.875em !default;
+$small-font-size: $font-size-reative-sm !default;
 
 $font-sizes: (
   1: $h1-font-size,
@@ -517,9 +516,7 @@ $mark-bg: mix-color-css(var(--white), var(--yellow), 80%) !default;
 $zindex-dropdown: 1000 !default;
 $zindex-sticky: 1020 !default;
 $zindex-fixed: 1030 !default;
-$zindex-offcanvas-backdrop: 1040 !default;
 $zindex-offcanvas: 1045 !default;
-$zindex-modal-backdrop: 1050 !default;
 $zindex-modal: 1055 !default;
 $zindex-popover: 1070 !default;
 $zindex-tooltip: 1080 !default;
@@ -585,6 +582,7 @@ $text-lt-tint-percentage: 9% !default;
 
 $primary: $blue !default;
 $secondary: $text-secondary !default;
+// deprecated(2.0): `muted` is the old name of `secondary`
 $muted: $text-secondary !default;
 $success: $green !default;
 $info: $azure !default;
@@ -625,25 +623,6 @@ $extra-colors: (
   'green': $green,
   'teal': $teal,
   'cyan': $cyan,
-) !default;
-
-$social-colors: (
-  'x': #000,
-  'facebook': #0866ff,
-  'twitter': #1da1f2,
-  'linkedin': #0a66c2,
-  'google': #4285f4,
-  'youtube': #f00,
-  'vimeo': #1ab7ea,
-  'dribbble': #ea4c89,
-  'github': #181717,
-  'instagram': #ff0069,
-  'pinterest': #bd081c,
-  'vk': #07f,
-  'rss': #ffa500,
-  'flickr': #0063dc,
-  'bitbucket': #0052cc,
-  'tabler': #066fd1,
 ) !default;
 
 $gray-colors: (
@@ -709,40 +688,45 @@ $border-width: 1px !default;
 $border-width-wide: 2px !default;
 $border-width-keyline: 0.5px !default;
 $border-widths: (
-  keyline: var(--border-width-keyline),
   1: 1px,
   2: 2px,
   3: 3px,
   4: 4px,
   5: 5px,
+  keyline: var(--border-width-keyline),
 ) !default;
 $border-style: solid !default;
 
-$border-radius-xs: 2px !default;
-$border-radius-sm: 4px !default;
-$border-radius: 6px !default;
-$border-radius-lg: 8px !default;
-$border-radius-xl: 1rem !default;
-$border-radius-xxl: 2rem !default;
-$border-radius-pill: 100rem !default;
+$border-radius-xs: 4px !default;
+$border-radius-sm: 6px !default;
+$border-radius: 8px !default;
+$border-radius-lg: 12px !default;
+$border-radius-xl: 16px !default;
+$border-radius-xxl: 32px !default;
+$border-radius-pill: 9999px !default;
 
-$border-radiuses: (
+$radii: (
   0: 0,
-  xs: $border-radius-xs,
-  sm: $border-radius-sm,
-  md: $border-radius,
-  lg: $border-radius-lg,
-  xl: $border-radius-xl,
-  xxl: $border-radius-xxl,
+  1: $border-radius-xs,
+  2: $border-radius-sm,
+  3: $border-radius,
+  4: $border-radius-lg,
+  5: $border-radius-xl,
+  6: $border-radius-xxl,
   pill: $border-radius-pill,
-  null: var(--border-radius-md),
 ) !default;
 
-$border-values: (
-  null: var(--border-width) var(--border-style) $border-color-translucent,
-  wide: $border-width-wide var(--border-style) $border-color-translucent,
-  0: 0,
-);
+$border-radiuses: (
+  0: var(--radius-0),
+  xs: var(--radius-1),
+  sm: var(--radius-2),
+  md: var(--radius-3),
+  lg: var(--radius-4),
+  xl: var(--radius-5),
+  xxl: var(--radius-6),
+  pill: var(--radius-pill),
+  null: var(--radius-3),
+) !default;
 
 $icon-color: var(--gray-400) !default;
 
@@ -767,7 +751,7 @@ $kbd-font-size: var(--font-size-h5) !default;
 $kbd-border: 0 !default;
 $kbd-color: var(--secondary-color) !default;
 $kbd-bg: color-transparent(currentColor, 0.12) !default;
-$kbd-border-radius: var(--border-radius-sm) !default;
+$kbd-border-radius: var(--border-radius-xs) !default;
 // scss-docs-end kbd-variables
 $nested-kbd-font-weight: null !default; // Deprecated in v5.2.0, removing in v6
 
@@ -857,6 +841,11 @@ $caret-width: 0.4em !default;
 $caret-border-width: 1.5px !default;
 $caret-vertical-align: $caret-width * 0.75 !default;
 $caret-spacing: 0.5em !default;
+$caret-transition: transform 0.2s ease-in-out !default;
+// The `chevron-down` icon from Tabler Icons, in a square viewBox centred on the
+// chevron, so turning it for the other directions keeps it in place. The
+// stroke follows `$caret-border-width`: 3 units draw about 1.5px at the default size.
+$caret-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{math.div($caret-border-width, 1.5px) * 3}' d='M6 9l6 6l6 -6'/></svg>") !default;
 
 // Sizing
 $page-padding: var(--spacer-3) !default;
@@ -936,45 +925,49 @@ $aspect-ratios: (
 ) !default;
 
 // Shadows
-// Neutral drop-shadow tint. Emitted once as the global `--shadow-color` custom
-// property (see `_props.scss`); every shadow below only varies its opacity via
-// `color-transparent()`, never its colour.
-//
-// The light branch is already 60% transparent, so `color-transparent()` scales
-// each shadow down from the percentages below to the intended light-mode value
-// (e.g. `0.125 * 0.4 = 0.05`). The dark branch is fully opaque black, so the
-// same percentage lands 2.5x darker — otherwise a near-black shadow is
-// invisible against the dark surfaces. Keep the two in sync when tuning.
-$box-shadow-color: light-dark(rgba(18, 18, 23, 0.4), #000) !default;
+// One colour and one strength drive every shadow: each layer below only sets
+// its own alpha, through `shadow-color()`. Dark surfaces need a stronger shadow
+// to show at all, hence the separate strength.
+$box-shadow-color: light-dark(rgb(18, 18, 23), #000) !default;
+$box-shadow-strength: 1 !default;
+$box-shadow-strength-dark: 2.5 !default;
 
-$box-shadow-xs: 0 1px 2px 0 color-transparent(var(--shadow-color), 0.125) !default;
+$box-shadow-xs: 0 0.0625rem 0.125rem shadow-color(0.04) !default;
 $box-shadow-sm:
-  0 1px 3px 0 color-transparent(var(--shadow-color), 0.25),
-  0 1px 2px 0 color-transparent(var(--shadow-color), 0.15) !default;
+  0 0.0625rem 0.125rem shadow-color(0.04),
+  0 0.125rem 0.375rem -0.0625rem shadow-color(0.05) !default;
 $box-shadow-md:
-  0px 2px 4px -1px color-transparent(var(--shadow-color), 0.15),
-  0px 4px 6px -1px color-transparent(var(--shadow-color), 0.2) !default;
+  0 0.125rem 0.25rem -0.0625rem shadow-color(0.04),
+  0 0.375rem 0.75rem -0.125rem shadow-color(0.05),
+  0 0.75rem 1.5rem -0.25rem shadow-color(0.06) !default;
 $box-shadow-lg:
-  0px 4px 6px -2px color-transparent(var(--shadow-color), 0.125),
-  0px 10px 15px -3px color-transparent(var(--shadow-color), 0.2) !default;
+  0 0.125rem 0.375rem -0.0625rem shadow-color(0.05),
+  0 0.375rem 1rem -0.1875rem shadow-color(0.06),
+  0 0.75rem 2rem -0.375rem shadow-color(0.07),
+  0 1.5rem 3.5rem -0.75rem shadow-color(0.08) !default;
 $box-shadow-xl:
-  0px 10px 10px -5px color-transparent(var(--shadow-color), 0.1),
-  0px 20px 25px -5px color-transparent(var(--shadow-color), 0.25) !default;
-$box-shadow-2xl: 0px 25px 50px -12px color-transparent(var(--shadow-color), 0.625) !default;
-$box-shadow-overlay:
-  0px 2px 4px 0px color-transparent(var(--shadow-color), 0.1),
-  0px 5px 8px 0px color-transparent(var(--shadow-color), 0.1),
-  0px 10px 18px 0px color-transparent(var(--shadow-color), 0.075),
-  0px 24px 48px 0px color-transparent(var(--shadow-color), 0.075),
-  0px 0px 0px 1px color-transparent(var(--shadow-color), 0.25) !default;
+  0 0.1875rem 0.5rem -0.0625rem shadow-color(0.05),
+  0 0.5rem 1.25rem -0.1875rem shadow-color(0.06),
+  0 1rem 2.5rem -0.375rem shadow-color(0.07),
+  0 2rem 5rem -0.75rem shadow-color(0.09) !default;
+$box-shadow-2xl:
+  0 0.25rem 0.625rem -0.0625rem shadow-color(0.05),
+  0 0.75rem 1.75rem -0.25rem shadow-color(0.06),
+  0 1.5rem 3.5rem -0.5rem shadow-color(0.08),
+  0 3rem 7rem -1rem shadow-color(0.1) !default;
 
 $box-shadow: $box-shadow-md !default;
 $box-shadow-transparent: 0 0 0 0 transparent !default;
-$box-shadow-border: 0px 0px 0px 1px color-transparent(var(--shadow-color), 0.25) !default;
-$box-shadow-input: $box-shadow-xs !default;
-$box-shadow-card: $box-shadow-xs !default;
-$box-shadow-card-hover: $box-shadow-lg !default;
-$box-shadow-dropdown: $box-shadow-overlay !default;
+$box-shadow-border: 0 0 0 1px light-dark(color-transparent(var(--shadow-color), 0.1), color-transparent(#fff, 0.12)) !default;
+$box-shadow-overlay: var(--box-shadow-lg), var(--shadow-border) !default;
+// A 1px white ring shown only in dark mode, where a shadow alone does not
+// separate a surface from the page. Add it to borderless surfaces only: on an
+// element with its own border it doubles the edge.
+$box-shadow-ring-dark: 0 0 0 1px light-dark(transparent, color-transparent(#fff, 0.12)) !default;
+$box-shadow-input: var(--box-shadow-xs) !default;
+$box-shadow-card: var(--box-shadow-xs) !default;
+$box-shadow-card-hover: var(--box-shadow-md) !default;
+$box-shadow-dropdown: var(--shadow-overlay) !default;
 
 $hover-lift-transform: translateY(-0.25rem) !default;
 $hover-lift-box-shadow: var(--box-shadow-lg) !default;
@@ -982,15 +975,15 @@ $hover-lift-transition-duration: 0.2s !default;
 $hover-lift-transition-timing: ease-out !default;
 
 $box-shadows: (
-  null: $box-shadow,
-  xs: $box-shadow-xs,
-  sm: $box-shadow-sm,
-  md: $box-shadow-md,
-  lg: $box-shadow-lg,
-  xl: $box-shadow-xl,
-  '2xl': $box-shadow-2xl,
-  overlay: $box-shadow-overlay,
+  null: var(--box-shadow),
+  xs: var(--box-shadow-xs),
+  sm: var(--box-shadow-sm),
+  md: var(--box-shadow-md),
+  lg: var(--box-shadow-lg),
+  xl: var(--box-shadow-xl),
+  '2xl': var(--box-shadow-2xl),
   border: $box-shadow-border,
+  overlay: $box-shadow-overlay,
   transparent: $box-shadow-transparent,
   input: $box-shadow-input,
   card: $box-shadow-card,
@@ -998,17 +991,17 @@ $box-shadows: (
   dropdown: $box-shadow-dropdown,
 ) !default;
 
-$box-shadow-inset: inset 0 1px 2px color-transparent(var(--shadow-color), 0.1875) !default;
+$box-shadow-inset: inset 0 1px 2px shadow-color(0.075) !default;
 
 // Component active
 $component-active-color: $white !default;
-$component-active-bg: var(--primary) !default;
 
 // Focus
 $focus-ring-width: 2px !default;
 $focus-ring-offset: 2px !default;
 $focus-ring-transition: outline-color 0.15s ease-in-out !default;
-$focus-ring-opacity: 0.5 !default;
+// With these values the ring reaches 3:1 on the page, a card and a hovered row
+$focus-ring-opacity: 0.85 !default;
 $focus-ring-opacity-dark: 0.75 !default;
 $focus-ring-color: focus-ring-color(var(--primary)) !default;
 
@@ -1017,10 +1010,13 @@ $transition-base: all 0.2s ease-in-out !default;
 $transition-fade: opacity 0.15s linear !default;
 $transition-collapse: height 0.35s ease !default;
 $transition-collapse-width: width 0.35s ease !default;
+$transition-accordion-details:
+  block-size 0.35s ease,
+  content-visibility 0.35s ease allow-discrete !default;
 $transition-time: 0.3s !default;
 
 // Overlay
-$overlay-gradient: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 100%) !default;
+$overlay-gradient: scrim-gradient(180deg, $black, 0.6) !default;
 
 // Alerts
 // scss-docs-start alert-variables
@@ -1030,11 +1026,12 @@ $alert-margin-bottom: 1rem !default;
 $alert-link-font-weight: var(--font-weight-semibold) !default;
 $alert-border-width: var(--border-width) !default;
 $alert-border-color: var(--border-color-translucent) !default;
-$alert-shadow: color-transparent(var(--dark), 0.04) 0 2px 4px 0 !default;
 $alert-heading-margin-bottom: 0.25rem !default;
 $alert-icon-size: 1.25rem !default;
 $alert-padding-inline-end: 3rem !default;
 $alert-gap: 1rem !default;
+$alert-transition-duration: 0.15s !default;
+$alert-transition-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
 // scss-docs-end alert-variables
 
 // Breadcrumb
@@ -1068,11 +1065,12 @@ $badge-font-size-lg: $font-size-reative-md !default;
 $badge-font-weight: var(--font-weight-medium) !default;
 $badge-padding-y: 0.25em !default;
 $badge-padding-x: 0.5em !default;
-$badge-border-radius: var(--border-radius) !default;
+$badge-border-radius: var(--border-radius-xs) !default;
 $badge-empty-size: 0.5rem !default;
 $badge-color: var(--secondary-color) !default;
 $badge-bg-color: var(--fill-tertiary) !default;
 $badge-gap: 0.25rem !default;
+$badge-padding-y-sm: 2px !default;
 $badge-padding-x-sm: 0.25rem !default;
 $badge-padding-y-lg: 0.25rem !default;
 $badge-padding-x-lg: 0.5rem !default;
@@ -1112,15 +1110,16 @@ $btn-border-width: $input-btn-border-width !default;
 $btn-font-weight: var(--font-weight-medium) !default;
 $btn-box-shadow: var(--shadow-input) !default;
 // Inner edges of the filled color variants: the variant tinted towards white
-// along the top and shaded towards black along the bottom, over a faint white
-// gradient, so the button reads as slightly raised.
+// along the top and shaded towards black along the bottom, over a gradient that
+// darkens downwards, so the button reads as slightly raised. A white gradient
+// took the label of the primary and the danger button under 4.5:1.
 $btn-highlight-color: color-mix(in oklab, var(--btn-variant), var(--white) 30%) !default;
 $btn-shade-color: color-mix(in oklab, var(--btn-variant), var(--black) 4%) !default;
-$btn-gradient: linear-gradient(180deg, color-transparent(var(--white), 0.12), transparent) !default;
+$btn-gradient: linear-gradient(180deg, transparent, color-transparent(var(--black), 0.1)) !default;
 // Border of the filled color variants: the variant shaded a little towards black.
 $btn-variant-border-color: color-mix(in oklab, var(--btn-variant), var(--black) 10%) !default;
 $btn-disabled-opacity: 0.4 !default;
-$btn-active-box-shadow: inset 0 3px 5px color-transparent(var(--black), 0.125) !default;
+$btn-active-box-shadow: inset 0 3px 5px shadow-color(0.125) !default;
 
 $btn-link-color: var(--link-color) !default;
 $btn-link-hover-color: var(--link-hover-color) !default;
@@ -1128,15 +1127,17 @@ $btn-link-disabled-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 
 $btn-border-radius: var(--border-radius) !default;
 $btn-border-radius-sm: var(--border-radius-sm) !default;
-$btn-border-radius-lg: var(--border-radius-lg) !default;
-$btn-border-radius-xl: var(--border-radius-lg) !default;
+$btn-border-radius-lg: var(--border-radius) !default;
+$btn-border-radius-xl: var(--border-radius) !default;
 $btn-floating-offset: 1rem !default;
 $btn-pill-icon-padding-y: 0.375rem !default;
 $btn-pill-icon-padding-x: 15px !default;
 
-$btn-transition-property: color, background-color, border-color, outline-color, box-shadow !default;
+$btn-transition-property: color, background-color, border-color, outline-color, box-shadow, scale !default;
 $btn-transition-duration: 0.15s !default;
 $btn-transition-timing: ease-in-out !default;
+$btn-active-scale: 0.98 !default;
+$btn-active-transition-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
 
 $btn-hover-bg-shade-amount: 15% !default;
 $btn-hover-bg-tint-amount: 15% !default;
@@ -1182,7 +1183,7 @@ $input-height-sm: null !default;
 $input-height-lg: null !default;
 $input-border-radius: var(--border-radius) !default;
 $input-border-radius-sm: var(--border-radius-sm) !default;
-$input-border-radius-lg: var(--border-radius-lg) !default;
+$input-border-radius-lg: var(--border-radius) !default;
 $input-padding-y: $input-btn-padding-y !default;
 $input-padding-x: $input-btn-padding-x !default;
 $input-font-family: $input-btn-font-family !default;
@@ -1288,7 +1289,7 @@ $card-border-radius: var(--border-radius-lg) !default;
 $card-box-shadow: var(--shadow-card) !default;
 $card-inner-border-radius: subtract($card-border-radius, $card-border-width) !default;
 
-$card-cap-padding-y: $card-spacer-y !default;
+$card-cap-padding-y: 1rem !default;
 $card-cap-padding-x: $card-spacer-x !default;
 $card-cap-bg: var(--fill-quaternary) !default;
 $card-cap-color: inherit !default;
@@ -1300,7 +1301,7 @@ $card-bg: var(--bg-surface) !default;
 $card-img-overlay-padding: $spacer !default;
 $card-group-margin: 1.5rem !default;
 
-$card-status-size: 3px !default;
+$card-status-size: $border-width-wide !default;
 // The strip sits on top of the card border, so it is pulled out by the border width
 $card-status-offset: calc(-1 * var(--card-border-width)) !default;
 
@@ -1326,7 +1327,7 @@ $card-title-line-height: 1.5rem !default;
 $card-subtitle-margin-start: 0.25rem !default;
 $card-body-padding-sm: 1rem !default;
 $card-body-padding-md: 2.5rem !default;
-$card-body-padding-lg: 2rem !default;
+$card-body-padding-lg: 3rem !default;
 $card-body-padding-lg-up: 4rem !default;
 $card-options-top: 1.5rem !default;
 $card-options-inset: 0.75rem !default;
@@ -1334,6 +1335,9 @@ $card-options-link-min-width: 1rem !default;
 $card-options-link-margin-start: 0.25rem !default;
 $card-avatar-height: 3.5rem !default;
 $card-avatar-ring-width: 0.25rem !default;
+$card-fullscreen-zindex: $zindex-fixed + 5 !default;
+$card-toggle-size: 1.5rem !default;
+$card-toggle-icon-size: 1rem !default;
 // scss-docs-end card-variables
 
 // scss-docs-start ribbon-variables
@@ -1356,7 +1360,7 @@ $img-label-font-size: $h5-font-size !default;
 $img-label-font-weight: var(--font-weight-medium) !default;
 $img-label-color: $white !default;
 $img-label-bg: rgba($black, 0.6) !default;
-$img-label-border-radius: var(--border-radius-sm) !default;
+$img-label-border-radius: var(--border-radius-xs) !default;
 $img-label-backdrop-filter: blur(4px) !default;
 $img-label-icon-size: 0.75rem !default;
 // scss-docs-end img-label-variables
@@ -1370,7 +1374,7 @@ $map-marker-border-width: 2px !default;
 $map-marker-border-color: var(--bg-surface) !default;
 $map-marker-font-size: $h5-font-size !default;
 $map-marker-icon-size: 1rem !default;
-$map-marker-shadow: drop-shadow(0 1px 2px rgba($black, 0.3)) !default;
+$map-marker-shadow: drop-shadow(0 1px 2px shadow-color(0.3)) !default;
 $map-popup-card-width: 16rem !default;
 $map-controls-offset: 0.625rem !default;
 $map-controls-gap: 0.375rem !default;
@@ -1403,7 +1407,6 @@ $accordion-button-line-height: 1.25rem !default;
 $accordion-button-bg: transparent !default;
 $accordion-button-active-color: inherit !default;
 $accordion-btn-gap: 0.75rem !default;
-$accordion-header-gap: 1rem !default;
 $accordion-tabs-gap: 0.75rem !default;
 // scss-docs-end accordion-variables
 
@@ -1419,11 +1422,16 @@ $carousel-control-icon-filter: null !default;
 $carousel-control-icon-width: 1.5rem !default;
 $carousel-control-prev-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 18 9 12 15 6'></polyline></svg>") !default;
 $carousel-control-next-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='9 18 15 12 9 6'></polyline></svg>") !default;
+$carousel-control-pause-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='black'><rect x='5' y='4' width='5' height='16' rx='1.5'></rect><rect x='14' y='4' width='5' height='16' rx='1.5'></rect></svg>") !default;
+$carousel-control-play-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='black'><path d='M6 5.5v13a1.5 1.5 0 0 0 2.3 1.3l10-6.5a1.5 1.5 0 0 0 0-2.6l-10-6.5A1.5 1.5 0 0 0 6 5.5z'></path></svg>") !default;
+$carousel-control-play-pause-size: 2rem !default;
+$carousel-control-play-pause-icon-size: 1rem !default;
+$carousel-control-play-pause-spacer: 0.75rem !default;
 
-$carousel-indicator-width: 30px !default;
-$carousel-indicator-height: 3px !default;
-$carousel-indicator-hit-area-height: 10px !default;
-$carousel-indicator-spacer: 3px !default;
+$carousel-indicator-width: 32px !default;
+$carousel-indicator-height: 2px !default;
+$carousel-indicator-hit-area-height: 12px !default;
+$carousel-indicator-spacer: 4px !default;
 $carousel-indicator-opacity: 0.5 !default;
 $carousel-indicator-active-bg: $white !default;
 $carousel-indicator-active-opacity: 1 !default;
@@ -1438,7 +1446,6 @@ $carousel-caption-padding-y: 1.25rem !default;
 $carousel-caption-spacer: 1.25rem !default;
 
 $carousel-transition-duration: 0.6s !default;
-$carousel-transition: transform $carousel-transition-duration ease-in-out !default;
 
 $carousel-dark-indicator-active-bg: $black !default; // Deprecated in v5.3.4
 $carousel-dark-caption-color: $black !default; // Deprecated in v5.3.4
@@ -1482,7 +1489,7 @@ $empty-action-margin-top: 1.5rem !default;
 // Dropdown
 // scss-docs-start dropdown-variables
 $dropdown-min-width: 11rem !default;
-$dropdown-padding-x: 0 !default;
+$dropdown-padding-x: 0.25rem !default;
 $dropdown-padding-y: 0.25rem !default;
 // The menu draws its edge with the 1px ring in $dropdown-box-shadow, outside its box, so 1px of
 // the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
@@ -1492,11 +1499,12 @@ $dropdown-font-size: $font-size-base !default;
 $dropdown-color: var(--body-color) !default;
 $dropdown-bg: var(--bg-surface) !default;
 $dropdown-border-color: var(--border-color-translucent) !default;
-$dropdown-border-radius: var(--border-radius) !default;
+$dropdown-border-radius: var(--border-radius-lg) !default;
 $dropdown-border-width: var(--border-width) !default;
 $dropdown-inner-border-radius: calc(#{$dropdown-border-radius} - #{$dropdown-border-width}) !default; // stylelint-disable-line function-disallowed-list
 $dropdown-divider-bg: $dropdown-border-color !default;
-$dropdown-divider-margin-y: var(--spacer-2) !default;
+// The same gap as around the items, so the line sits evenly inside the menu.
+$dropdown-divider-margin-y: $dropdown-padding-y !default;
 $dropdown-box-shadow: var(--shadow-dropdown) !default;
 
 $dropdown-link-color: inherit !default;
@@ -1508,6 +1516,10 @@ $dropdown-link-disabled-color: var(--tertiary-color) !default;
 
 $dropdown-item-padding-y: 0.5rem !default;
 $dropdown-item-padding-x: 0.75rem !default;
+// A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
+$dropdown-item-spacing: 2px !default;
+// The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
+$dropdown-item-border-radius: calc(var(--dropdown-border-radius) - var(--dropdown-padding-x)) !default; // stylelint-disable-line function-disallowed-list
 
 $dropdown-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 $dropdown-header-padding-x: $dropdown-item-padding-x !default;
@@ -1521,10 +1533,14 @@ $combobox-search-gap-x: 0.5rem !default;
 $dropdown-item-gap: 0.5rem !default;
 $dropdown-header-padding-bottom: 0.25rem !default;
 $dropdown-menu-columns-gap: 0.25rem !default;
+$dropdown-arrow-size: 0.75rem !default;
 $dropdown-arrow-offset: 0.25rem !default;
 $dropdown-arrow-inset: 0.75rem !default;
 $dropdown-dropend-offset: 0.25rem !default;
 $dropdown-menu-card-min-width: 20rem !default;
+$dropdown-enter-duration: 0.15s !default;
+$dropdown-enter-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+$dropdown-enter-scale: 0.97 !default;
 // scss-docs-end dropdown-variables
 
 // Dropdown dark
@@ -1580,12 +1596,13 @@ $modal-content-border-color: transparent !default;
 $modal-content-border-width: var(--border-width) !default;
 $modal-content-border-radius: var(--border-radius-lg) !default;
 $modal-content-inner-border-radius: subtract($modal-content-border-radius, $modal-content-border-width) !default;
-$modal-content-box-shadow-xs: var(--box-shadow-sm) !default;
-$modal-content-box-shadow-sm-up: var(--box-shadow) !default;
+$modal-content-box-shadow-xs: var(--box-shadow-xl), $box-shadow-ring-dark !default;
+$modal-content-box-shadow-sm-up: var(--box-shadow-xl), $box-shadow-ring-dark !default;
 
 $modal-backdrop-bg: $backdrop-bg !default;
 $modal-backdrop-opacity: $backdrop-opacity !default;
 $modal-backdrop-blur: $backdrop-blur !default;
+$modal-backdrop-transition: 0.15s linear !default;
 
 $modal-header-border-color: var(--border-color) !default;
 $modal-header-border-width: var(--border-width) !default;
@@ -1689,7 +1706,6 @@ $navbar-floating-border-radius: var(--border-radius-lg) !default;
 $navbar-light-color: var(--body-color) !default;
 $navbar-light-brand-color: var(--body-color) !default;
 $navbar-light-active-color: var(--body-color) !default;
-$navbar-light-hover-color: var(--body-color) !default;
 $navbar-light-disabled-color: var(--disabled-color) !default;
 $navbar-light-active-bg: var(--active-bg) !default;
 $navbar-light-icon-color: color-transparent(var(--body-color), 0.75) !default;
@@ -1740,6 +1756,7 @@ $sidebar-nav-indent: 1.5rem !default;
 $sidebar-brand-padding-x: ($sidebar-folded-width - $navbar-brand-image-height) * 0.5 !default;
 $sidebar-section-title-font-size: 0.75rem !default;
 $sidebar-section-title-margin-top: 1rem !default;
+$navbar-vertical-breakpoints: map.keys($grid-breakpoints) !default;
 
 // Page
 $page-title-font-size: var(--font-size-h2) !default;
@@ -1755,7 +1772,7 @@ $popover-border-width: var(--border-width) !default;
 $popover-border-color: var(--border-color) !default;
 $popover-border-radius: var(--border-radius-lg) !default;
 $popover-inner-border-radius: calc(#{$popover-border-radius} - #{$popover-border-width}) !default; // stylelint-disable-line function-disallowed-list
-$popover-box-shadow: var(--shadow-lg) !default;
+$popover-box-shadow: var(--box-shadow) !default;
 
 $popover-header-font-size: $font-size-base !default;
 $popover-header-bg: transparent !default;
@@ -1818,7 +1835,7 @@ $pagination-transition:
   box-shadow 0.15s ease-in-out !default;
 
 $pagination-border-radius-sm: var(--border-radius-sm) !default;
-$pagination-border-radius-lg: var(--border-radius-lg) !default;
+$pagination-border-radius-lg: var(--border-radius) !default;
 $pagination-gap: 0.25rem !default;
 $pagination-link-min-width: 2rem !default;
 $page-text-padding-x: 0.5rem !default;
@@ -1848,6 +1865,24 @@ $hover-gallery-indicator-scrim-height: 40% !default;
 $hover-gallery-indicator-scrim-bg: linear-gradient(to top, rgba($black, 0.32), rgba($black, 0.2) 20%, rgba($black, 0.1) 45%, rgba($black, 0.03) 75%, transparent) !default;
 $hover-gallery-indicator-inactive-opacity: 0.5 !default;
 // scss-docs-end hover-gallery-variables
+
+// scss-docs-start image-diff-variables
+$image-diff-aspect-ratio: string.unquote('16 / 9') !default;
+$image-diff-divider-width: 2px !default;
+$image-diff-divider-color: $white !default;
+$image-diff-handle-width: 1.25rem !default;
+$image-diff-handle-height: 2rem !default;
+$image-diff-handle-hover-height: 2.5rem !default;
+$image-diff-handle-bg: $white !default;
+$image-diff-handle-shadow:
+  0 0 0 1px rgba($black, 0.16),
+  0 1px 3px rgba($black, 0.24) !default;
+// scss-docs-end image-diff-variables
+
+// scss-docs-start masonry-variables
+$masonry-min: 14rem !default;
+$masonry-gap: $spacer !default;
+// scss-docs-end masonry-variables
 
 // scss-docs-start banner-variables
 $banner-padding-y: 0.5rem !default;
@@ -1920,8 +1955,8 @@ $file-icon-types: (
 $text-shimmer-duration: 2s !default;
 $text-shimmer-opacity: 0.4 !default;
 $text-shimmer-width: 20% !default;
-$text-shimmer-fade-duration: 320ms !default;
-$text-shimmer-fade-easing: cubic-bezier(0.22, 1, 0.36, 1) !default;
+$text-shimmer-fade-duration: 0.3s !default;
+$text-shimmer-fade-easing: cubic-bezier(0.23, 1, 0.32, 1) !default;
 // Sized against 14px text: a 12px ring and 4px before the label
 $text-shimmer-loader-size: math.div(12em, 14) !default;
 $text-shimmer-loader-border-width: 0.1em !default;
@@ -1930,12 +1965,37 @@ $text-shimmer-loader-duration: 0.75s !default;
 $text-shimmer-loader-opacity: 0.25 !default;
 // scss-docs-end text-shimmer-variables
 
+// Typed
+// scss-docs-start typed-variables
+$typed-caret-width: max(1px, 0.06em) !default;
+$typed-caret-height: 1em !default;
+$typed-caret-gap: 0.1em !default;
+$typed-caret-duration: 1s !default;
+// scss-docs-end typed-variables
+
+// Lightbox
+// scss-docs-start lightbox-variables
+$lightbox-backdrop-bg: color-transparent(var(--black), 0.8) !default;
+$lightbox-backdrop-blur: $backdrop-blur !default;
+$lightbox-color: var(--white) !default;
+$lightbox-padding: 1rem !default;
+$lightbox-gap: 1rem !default;
+$lightbox-nav-size: 2.5rem !default;
+$lightbox-nav-bg: color-transparent(var(--white), 0.12) !default;
+$lightbox-nav-hover-bg: color-transparent(var(--white), 0.24) !default;
+$lightbox-media-border-radius: var(--border-radius) !default;
+$lightbox-slide-duration: 0.3s !default;
+$lightbox-slide-easing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+$lightbox-slide-offset: 4rem !default;
+$lightbox-spinner-delay: 0.3s !default;
+// scss-docs-end lightbox-variables
+
 // Mockup browser
 // scss-docs-start mockup-browser-variables
 $mockup-browser-bg: var(--bg-surface) !default;
 $mockup-browser-border-color: var(--border-light-color) !default;
 $mockup-browser-border-radius: var(--border-radius-lg) !default;
-$mockup-browser-box-shadow: var(--shadow-lg) !default;
+$mockup-browser-box-shadow: var(--shadow-lg), $box-shadow-ring-dark !default;
 $mockup-browser-toolbar-min-height: 2rem !default;
 $mockup-browser-toolbar-padding-y: 0.5rem !default;
 $mockup-browser-toolbar-padding-x: 12.5% !default;
@@ -1983,6 +2043,21 @@ $code-block-highlight-border-color: var(--primary) !default;
 $code-block-max-height: 20rem !default;
 // scss-docs-end code-block-variables
 
+// scss-docs-start tree-variables
+$tree-node-padding-y: 0.25rem !default;
+$tree-node-padding-x: 0.5rem !default;
+$tree-node-gap: 0.5rem !default;
+$tree-node-color: inherit !default;
+$tree-node-hover-bg: $hover-bg !default;
+$tree-node-active-color: var(--primary) !default;
+$tree-node-active-bg: var(--active-bg) !default;
+$tree-node-border-radius: var(--border-radius) !default;
+$tree-toggle-size: 1rem !default;
+$tree-toggle-color: var(--secondary) !default;
+$tree-indent: 1.25rem !default;
+$tree-guide-color: var(--border-color) !default;
+// scss-docs-end tree-variables
+
 // Steps
 // scss-docs-start steps-variables
 $steps-border-width: 2px !default;
@@ -1994,8 +2069,8 @@ $steps-counter-dot-size: 1.5rem !default;
 $steps-vertical-padding-start: 1rem !default;
 $steps-vertical-item-gap: 1rem !default;
 $steps-vertical-connector-gap: 1rem !default;
-$steps-dot-offset: 6px !default;
-$steps-dot-offset-counter: -2px !default;
+// Centers the dot on the first line of the step label, whatever the dot size.
+$steps-dot-offset: calc((var(--body-line-height) * 1em - var(--steps-dot-size)) / 2) !default;
 // scss-docs-end steps-variables
 
 // Spinner
@@ -2072,6 +2147,9 @@ $table-sort-asc-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/
 $table-sort-desc-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' d='M5 7l3 3l3 -3'/></svg>") !default;
 $table-sort-icon-size: 1rem !default;
 $table-sort-icon-margin-start: 0.25rem !default;
+
+// Above the content of the rows, below dropdowns and a sticky navbar
+$table-sticky-zindex: 10 !default;
 // scss-docs-end table-variables
 
 // Toasts
@@ -2085,13 +2163,29 @@ $toast-background-color: var(--bg-surface) !default;
 $toast-border-width: var(--border-width) !default;
 $toast-border-color: var(--border-color) !default;
 $toast-border-radius: var(--border-radius) !default;
-$toast-box-shadow: var(--box-shadow) !default;
+$toast-box-shadow: var(--shadow) !default;
 $toast-spacing: $container-padding-x !default;
 
 $toast-header-color: var(--secondary-color) !default;
 $toast-header-background-color: color-transparent(var(--body-bg), 0.85) !default;
 $toast-header-border-color: $toast-border-color !default;
+$toast-transition-duration: 0.2s !default;
+$toast-transition-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+$toast-enter-offset: 1rem !default;
 // scss-docs-end toast-variables
+
+// Tour
+// scss-docs-start tour-variables
+$tour-zindex: $zindex-popover !default;
+$tour-max-width: 20rem !default;
+$tour-backdrop-bg: $backdrop-bg !default;
+$tour-backdrop-opacity: 0.5 !default;
+$tour-backdrop-opacity-dark: 0.7 !default;
+$tour-highlight-border-radius: var(--border-radius-lg) !default;
+$tour-transition-duration: 0.3s !default;
+$tour-padding: 1rem !default;
+$tour-gap: 0.5rem !default;
+// scss-docs-end tour-variables
 
 // Tracking
 // scss-docs-start tracking-variables
@@ -2100,6 +2194,15 @@ $tracking-gap-width: 0.125rem !default;
 $tracking-border-radius: var(--border-radius) !default;
 $tracking-block-min-width: 0.125rem !default;
 // scss-docs-end tracking-variables
+
+// Trending
+// scss-docs-start trending-variables
+$trending-color: var(--secondary-text) !default;
+$trending-up-color: var(--green-text) !default;
+$trending-down-color: var(--red-text) !default;
+$trending-gap: 0 !default;
+$trending-icon-size: $icon-sm-size !default;
+// scss-docs-end trending-variables
 
 // Sortable
 // scss-docs-start sortable-variables
@@ -2110,7 +2213,7 @@ $sortable-outline-width: 1px !default;
 $sortable-selected-bg: var(--primary-lt) !default;
 $sortable-drag-bg: var(--bg-surface) !default;
 $sortable-drag-rotate: 1.5deg !default;
-$sortable-drag-box-shadow: $box-shadow-lg !default;
+$sortable-drag-box-shadow: var(--box-shadow-lg) !default;
 // scss-docs-end sortable-variables
 
 // Progress
@@ -2132,6 +2235,11 @@ $progressbg-padding-x: 0.5rem !default;
 $progressbg-value-padding-start: 2rem !default;
 $progress-separated-ring-width: 2px !default;
 $progress-steps-gap: 0.25rem !default;
+
+// Character counter
+// scss-docs-start char-count-variables
+$char-count-over-color: var(--red-text) !default;
+// scss-docs-end char-count-variables
 
 // Password strength
 // scss-docs-start strength-variables
@@ -2195,6 +2303,21 @@ $list-icon-size: 1rem !default;
 $list-icon-color: var(--secondary) !default;
 // scss-docs-end list-icon-variables
 
+// Marker list
+// scss-docs-start list-marker-variables
+$list-marker-gap: $list-icon-gap !default;
+$list-marker-row-gap: $list-icon-row-gap !default;
+$list-marker-size: $list-icon-size !default;
+$list-marker-color: $list-icon-color !default;
+// the same line width as `.icon`, or the 2 of the source SVGs when it is unset
+$list-marker-icons: (
+  'check': url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{$icon-stroke-width or 2}' d='M5 12l5 5l10 -10'/></svg>"),
+  'x': url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{$icon-stroke-width or 2}' d='M18 6l-12 12M6 6l12 12'/></svg>"),
+  'minus': url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{$icon-stroke-width or 2}' d='M5 12l14 0'/></svg>"),
+  'arrow-right': url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{$icon-stroke-width or 2}' d='M5 12l14 0M13 18l6 -6M13 6l6 6'/></svg>"),
+) !default;
+// scss-docs-end list-marker-variables
+
 // Forms
 $input-border-color: var(--border-color) !default;
 $input-border-color-translucent: var(--border-color-translucent) !default;
@@ -2226,7 +2349,7 @@ $form-check-min-height: $font-size-base * $line-height-base !default;
 $form-check-input-active-filter: brightness(90%) !default;
 $form-check-input-bg: var(--bg-forms) !default;
 $form-check-input-border: var(--border-width) var(--border-style) $input-border-color !default;
-$form-check-input-border-radius: var(--border-radius) !default;
+$form-check-input-border-radius: var(--border-radius-xs) !default;
 $form-check-radio-border-radius: 50% !default;
 $form-check-input-focus-border: $input-focus-border-color !default;
 $form-check-input-box-shadow: $input-box-shadow !default;
@@ -2296,7 +2419,7 @@ $form-switch-transition:
   background-color var(--control-transition-duration) var(--control-transition-timing),
   border-color var(--control-transition-duration) var(--control-transition-timing),
   $focus-ring-transition !default;
-$form-switch-knob-transition: inset-inline-start var(--control-transition-duration) var(--control-transition-timing) !default;
+$form-switch-knob-transition: translate var(--control-transition-duration) var(--control-transition-timing) !default;
 $form-switch-focus-color: var(--white) !default;
 $form-switch-checked-color: var(--white) !default;
 $form-switch-disabled-bg: $input-disabled-bg !default;
@@ -2324,6 +2447,23 @@ $form-range-thumb-transition:
   border-color 0.15s ease-in-out,
   $focus-ring-transition,
   box-shadow 0.15s ease-in-out !default;
+$form-range-fill-bg: var(--range-thumb-bg) !default;
+
+// Range slider
+// scss-docs-start range-slider-variables
+$range-slider-tooltip-bg: $tooltip-bg !default;
+$range-slider-tooltip-color: $tooltip-color !default;
+$range-slider-tooltip-font-size: $font-size-sm !default;
+$range-slider-tooltip-padding-y: 0.125rem !default;
+$range-slider-tooltip-padding-x: var(--spacer-2) !default;
+$range-slider-tooltip-border-radius: var(--border-radius) !default;
+$range-slider-tooltip-offset: 0.5rem !default;
+$range-slider-tick-width: 1px !default;
+$range-slider-tick-height: 0.375rem !default;
+$range-slider-tick-color: light-dark(var(--gray-300), var(--gray-600)) !default;
+$range-slider-tick-font-size: $font-size-sm !default;
+$range-slider-tick-label-color: var(--secondary-color) !default;
+// scss-docs-end range-slider-variables
 
 // Form floating
 $form-floating-height: add(3.5rem, $input-height-border) !default;
@@ -2334,7 +2474,7 @@ $form-floating-input-padding-t: 1.625rem !default;
 $form-floating-input-padding-b: 0.625rem !default;
 $form-floating-label-height: 1.5em !default;
 $form-floating-label-opacity: 0.65 !default;
-$form-floating-label-transform: scale(0.85) translateY(-0.5rem) translateX(calc(var(--dir) * 0.15rem)) #{'/*rtl:ignore*/'} !default;
+$form-floating-label-transform: scale(0.85) translateY(-0.5rem) translateX(dir-flip(0.15rem)) #{'/*rtl:ignore*/'} !default;
 $form-floating-label-disabled-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 $form-floating-transition:
   opacity 0.1s ease-in-out,
@@ -2435,6 +2575,9 @@ $switch-icon-loading-border-width: $spinner-border-width-sm !default;
 $switch-icon-loading-animation-speed: $spinner-animation-speed !default;
 // scss-docs-end switch-icon-variables
 
+// Signature
+$signature-canvas-height: 12.5rem !default;
+
 // Offcanvas
 // scss-docs-start offcanvas-variables
 $offcanvas-padding-y: $modal-inner-padding !default;
@@ -2467,6 +2610,16 @@ $toolbar-gutter: 0.5rem !default;
 // Stars
 $stars-gap: 0.25rem !default;
 
+// Rating
+// scss-docs-start rating-variables
+$rating-size: $icon-size !default;
+$rating-size-sm: 1rem !default;
+$rating-size-lg: 1.5rem !default;
+$rating-gap: 0.25rem !default;
+$rating-color: var(--yellow) !default;
+$rating-color-inactive: var(--border-color) !default;
+// scss-docs-end rating-variables
+
 // Tags
 // scss-docs-start tag-variables
 $tag-height: 1.5rem !default;
@@ -2487,23 +2640,23 @@ $tag-check-size: 1rem !default;
 
 // Segmented nav
 // scss-docs-start segmented-nav-variables
-$nav-segmented-height: 2.5rem !default;
-$nav-segmented-padding: 2px !default;
-$nav-segmented-radius: 6px !default;
+$nav-segmented-height: $input-height !default;
+$nav-segmented-padding: 4px !default;
+$nav-segmented-radius: 4px !default;
 $nav-segmented-gap: 0.25rem !default;
-$nav-segmented-link-gap: 0.25rem !default;
+$nav-segmented-link-gap: 0.5rem !default;
 $nav-segmented-link-padding-x: 0.75rem !default;
 $nav-segmented-link-icon-size: 1.25rem !default;
 $nav-segmented-icon-margin: -0.25rem !default;
-$nav-segmented-height-sm: 2rem !default;
-$nav-segmented-radius-sm: 4px !default;
+$nav-segmented-height-sm: $input-height-sm !default;
+$nav-segmented-radius-sm: 3px !default;
 $nav-segmented-link-padding-x-sm: 0.5rem !default;
-$nav-segmented-link-gap-sm: 0.25rem !default;
+$nav-segmented-link-gap-sm: 0.5rem !default;
 $nav-segmented-link-icon-size-sm: 1rem !default;
-$nav-segmented-height-lg: 3rem !default;
-$nav-segmented-radius-lg: 8px !default;
+$nav-segmented-height-lg: $input-height-lg !default;
+$nav-segmented-radius-lg: 5px !default;
 $nav-segmented-link-padding-x-lg: 1rem !default;
-$nav-segmented-link-gap-lg: 0.5rem !default;
+$nav-segmented-link-gap-lg: 0.75rem !default;
 $nav-segmented-link-icon-size-lg: 1.5rem !default;
 // scss-docs-end segmented-nav-variables
 
@@ -2597,6 +2750,8 @@ $markdown-blockquote-padding-y: 0.5rem !default;
 $markdown-blockquote-padding-x: 1.5rem !default;
 $markdown-pre-max-height: 20rem !default;
 $markdown-pre-font-size: 0.8125em !default;
+$markdown-bleed: 0rem !default;
+$markdown-bleed-max: 2rem !default;
 
 // Calendar
 $calendar-padding-y: 0.5rem !default;
@@ -2618,6 +2773,25 @@ $datepicker-box-shadow: $dropdown-box-shadow !default;
 $datepicker-min-width: 280px !default;
 // scss-docs-end datepicker-variables
 
+// Color picker
+// scss-docs-start colorpicker-variables
+$colorpicker-width: 240px !default;
+$colorpicker-padding: 0.75rem !default;
+$colorpicker-gap: 0.75rem !default;
+$colorpicker-bg: $dropdown-bg !default;
+$colorpicker-border-radius: $dropdown-border-radius !default;
+$colorpicker-box-shadow: $dropdown-box-shadow !default;
+$colorpicker-area-height: 140px !default;
+$colorpicker-marker-size: 1rem !default;
+$colorpicker-swatch-size: 1.5rem !default;
+$colorpicker-swatch-size-sm: 1rem !default;
+$colorpicker-swatch-size-lg: 1.75rem !default;
+$colorpicker-disabled-opacity: 0.5 !default;
+$colorpicker-swatch-border-radius: var(--border-radius) !default;
+$colorpicker-checkerboard: repeating-conic-gradient(var(--border-color) 0 25%, var(--bg-surface) 0 50%) !default;
+$colorpicker-checkerboard-size: 0.5rem !default;
+// scss-docs-end colorpicker-variables
+
 // HR text
 $hr-text-gap: 0.5rem !default;
 $hr-text-spaceless-margin-y: -0.5rem !default;
@@ -2632,6 +2806,14 @@ $grid-row-gutter-lg: 3rem !default;
 $grid-bento-row-height: 10rem !default;
 $grid-bento-row-spans: 4 !default;
 // scss-docs-end grid-bento-variables
+
+// Bento
+// scss-docs-start bento-variables
+$bento-row-height: 10rem !default;
+$bento-gap: $cards-grid-gap !default;
+$bento-breakpoint-md: 28rem !default;
+$bento-breakpoint-lg: 48rem !default;
+// scss-docs-end bento-variables
 
 // Type / callout
 $blockquote-padding: 1rem !default;
@@ -2651,11 +2833,18 @@ $form-label-required-gap: 0.25rem !default;
 $form-footer-margin-top: 2rem !default;
 $form-fieldset-padding: 1rem !default;
 $form-fieldset-margin-bottom: 1rem !default;
-$form-help-size: 1.125rem !default;
+$form-help-size: 1.5rem !default;
 $form-help-font-size: 0.75rem !default;
 $form-control-mobile-font-size: 1rem !default;
 $form-check-label-required-gap: 0.25rem !default;
 $form-check-description-margin-top: 0.25rem !default;
+$form-check-sm-font-size: var(--btn-input-sm-font-size) !default;
+$form-check-sm-line-height: var(--btn-input-sm-line-height) !default;
+$form-check-sm-input-width: 1rem !default;
+$form-check-sm-padding-start: 1.5rem !default;
+$form-check-sm-margin-bottom: 0.5rem !default;
+$form-switch-sm-width: 1.625rem !default;
+$form-switch-sm-height: 1rem !default;
 $form-switch-lg-padding-start: 3.5rem !default;
 $form-switch-lg-min-height: 1.5rem !default;
 $form-switch-lg-height: 1.5rem !default;
@@ -2672,11 +2861,34 @@ $form-imagecheck-caption-padding: 0.25rem !default;
 $form-selectgroup-gap: 0.5rem !default;
 $form-selectgroup-icon-margin-x: -0.25rem !default;
 
+// Player
+// scss-docs-start player-variables
+$player-ratio: #{'16 / 9'} !default;
+$player-border-radius: var(--border-radius) !default;
+$player-bg: var(--black) !default;
+$player-color: var(--white) !default;
+$player-accent: var(--primary) !default;
+$player-track-bg: color-transparent(var(--white), 30%) !default;
+$player-thumb-bg: var(--white) !default;
+$player-controls-padding: 0.5rem !default;
+$player-controls-gap: 0.5rem !default;
+$player-scrim: scrim-gradient(to bottom, var(--black), 0.6) !default;
+$player-scrim-size: 6rem !default;
+$player-button-size: 2rem !default;
+$player-overlay-size: 4rem !default;
+$player-volume-width: 4.5rem !default;
+// scss-docs-end player-variables
+
 // Placeholders
 // scss-docs-start placeholder-variables
 $placeholder-opacity-min: 0.1 !default;
 $placeholder-opacity-max: 0.2 !default;
 // scss-docs-end placeholder-variables
+
+// Scroll shadows
+// scss-docs-start scroll-shadow-variables
+$scroll-shadow-size: 1.5rem !default;
+// scss-docs-end scroll-shadow-variables
 
 // Image thumbnails
 $thumbnail-padding: 0.25rem !default;

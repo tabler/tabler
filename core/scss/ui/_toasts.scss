@@ -1,30 +1,49 @@
+@use 'sass:map';
 @use '../config' as *;
 
-.toast {
-  --toast-border-width: #{$alert-border-width};
-  --toast-border-color: #{$alert-border-color};
-  --toast-box-shadow: #{$alert-shadow};
+@layer components {
+  .toast {
+    &.fade {
+      @include transition(opacity var(--toast-transition-duration) var(--toast-transition-timing), translate var(--toast-transition-duration) var(--toast-transition-timing));
 
-  .toast-header {
-    user-select: none;
-  }
+      @if $enable-transitions {
+        @media (prefers-reduced-motion: reduce) {
+          transition: opacity var(--toast-transition-duration) var(--toast-transition-timing);
+        }
+      }
+    }
 
-  button[data-bs-dismiss='toast'],
-  button[data-tblr-dismiss='toast'],
-  button[data-dismiss='toast'] {
-    &:focus:not(:focus-visible) {
-      outline: none;
+    &.fade.showing {
+      @media (prefers-reduced-motion: no-preference) {
+        translate: 0 calc(var(--toast-enter-offset) * var(--toast-enter-direction, 1));
+      }
+    }
+
+    .toast-header {
+      user-select: none;
+    }
+
+    button[data-bs-dismiss='toast'],
+    button[data-tblr-dismiss='toast'],
+    button[data-dismiss='toast'] {
+      &:focus:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
+    @include media-print() {
+      display: none;
     }
   }
 
-  @include media-print() {
-    display: none;
+  .toast-container.top-0 {
+    --toast-enter-direction: -1;
   }
-}
 
-@each $state, $value in $theme-colors {
-  .toast-#{$state} {
-    // The `-text` shade: the plain color is too faint as text, most of all in dark mode
-    --toast-color: var(--#{$state}-text);
+  @each $state in map.keys($theme-colors) {
+    .toast-#{$state} {
+      // The `-text` shade: the plain color is too faint as text, most of all in dark mode
+      --toast-color: var(--#{$state}-text);
+    }
   }
 }

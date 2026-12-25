@@ -20,8 +20,6 @@ type Serie = {
   'treemap-data'?: { x: string; y: number }[]
   /** one row of a rangeBar (timeline): { x: row label, y: [start, end] } */
   'range-data'?: { x: string; y: number[] }[]
-  /** one box of a boxPlot: { x: category, y: [min, q1, median, q3, max] } */
-  'box-data'?: { x: string; y: number[] }[]
   /** one point of a bubble chart — z is the bubble size */
   'bubble-data'?: { x: number; y: number; z: number }[]
 }
@@ -135,7 +133,7 @@ function annotationOptions(annotation: Annotation, axis: 'x' | 'y') {
 
 /** The points of a serie: plain numbers, or the { x, y } shape a given chart type needs. */
 function serieData(serie: Serie) {
-  return serie['candlestick-data'] ?? serie['heatmap-data'] ?? serie['treemap-data'] ?? serie['range-data'] ?? serie['box-data'] ?? serie['bubble-data'] ?? (serie.data as number[])
+  return serie['candlestick-data'] ?? serie['heatmap-data'] ?? serie['treemap-data'] ?? serie['range-data'] ?? serie['bubble-data'] ?? (serie.data as number[])
 }
 
 const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -166,12 +164,6 @@ export function chartStyle(opts: { id: string; data: ChartData }): string {
     // An area is filled with a wash of its own line color.
     if (type === 'area') css += `    --chart-${id}-fill-${i}: color-mix(in srgb, transparent, ${base} 16%);\n`
   }
-  if (type === 'boxPlot') {
-    // The box is drawn in two halves — median..Q3 above, Q1..median below.
-    const color = series[0]?.color ?? data.color ?? 'primary'
-    css += `    --chart-${id}-box-upper: color-mix(in srgb, transparent, var(--tblr-${color}) 100%);\n`
-    css += `    --chart-${id}-box-lower: color-mix(in srgb, transparent, var(--tblr-${color}) 40%);\n`
-  }
   return `<style>\n  :root {\n${css}  }\n</style>`
 }
 
@@ -185,7 +177,7 @@ export function chartConfig(opts: { id: string; data: ChartData; height: number 
   const { id, data, height } = opts
   const type = data.type ?? 'bar'
   const series = data.series ?? []
-  const isRound = type === 'pie' || type === 'donut' || type === 'radialBar' || type === 'polarArea'
+  const isRound = type === 'pie' || type === 'donut' || type === 'radialBar'
 
   const config: Record<string, unknown> = {}
 
@@ -284,24 +276,6 @@ export function chartConfig(opts: { id: string; data: ChartData; height: number 
     config.markers = { size: 3 }
   }
 
-  if (type === 'polarArea') {
-    config.plotOptions = {
-      polarArea: {
-        rings: { strokeColor: 'var(--apx-grid)' },
-        spokes: { connectorColors: 'var(--apx-grid)' },
-      },
-    }
-  }
-
-  if (type === 'boxPlot') {
-    config.plotOptions = {
-      boxPlot: { colors: { upper: `var(--chart-${id}-box-upper)`, lower: `var(--chart-${id}-box-lower)` } },
-    }
-    // Whiskers and box outlines: the ApexCharts default (#24292e) vanishes on a dark
-    // background, while the border color is too faint to read on a light one.
-    config.stroke = { colors: ['var(--tblr-secondary)'] }
-  }
-
   if (type === 'bubble') {
     config.fill = { opacity: 0.8 }
     config.dataLabels = { enabled: false }
@@ -380,7 +354,7 @@ export function chartConfig(opts: { id: string; data: ChartData; height: number 
 
   // The negative padding pulls a cartesian plot flush to the edges of its card. Radial
   // and block layouts draw their labels outside the plot, so they keep the default room.
-  const looseLayout = type === 'radar' || type === 'polarArea' || type === 'treemap' || Boolean(data.funnel) || Boolean(data['y-axes'])
+  const looseLayout = type === 'radar' || type === 'treemap' || Boolean(data.funnel) || Boolean(data['y-axes'])
 
   config.grid = {
     padding: data.sparkline || looseLayout ? undefined : { top: -20, right: 0, left: -4, bottom: -4 },
@@ -394,7 +368,7 @@ export function chartConfig(opts: { id: string; data: ChartData; height: number 
     config.dataLabels = { enabled: true }
   }
 
-  if (data.categories || data.datetime || type === 'heatmap' || type === 'bubble' || type === 'boxPlot' || type === 'rangeBar') {
+  if (data.categories || data.datetime || type === 'heatmap' || type === 'bubble' || type === 'rangeBar') {
     config.xaxis = {
       labels: { padding: 0 },
       tooltip: { enabled: false },

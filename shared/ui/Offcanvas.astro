@@ -1,5 +1,5 @@
 ---
-// Offcanvas container (.offcanvas). Renders inline at the call site (unlike Modal, which drains to the end of body).
+// Offcanvas container (.offcanvas), a native <dialog>. Renders inline at the call site (unlike Modal, which drains to the end of body).
 import type { Breakpoint } from '@shared/lib/tokens'
 
 interface Props {
@@ -9,21 +9,18 @@ interface Props {
   responsive?: Exclude<Breakpoint, 'xs'> | undefined
   /** core/scss/ui/_offcanvas.scss `.offcanvas-floating` — keeps a gap between the panel and the viewport edges */
   floating?: boolean
+  /** adds .show, so the plugin opens the panel when the page loads */
   show?: boolean
   class?: string
-  /** defaults to "-1" when not provided */
-  tabindex?: string
-  /** defaults to "dialog" when not provided */
-  role?: astroHTML.JSX.AriaRole
   /** remaining attributes (id, aria-*, data-bs-*, …) are forwarded to the element */
   [key: string]: unknown
 }
 
-const { direction, responsive, floating, show, class: className, tabindex, role, ...rest } = Astro.props
+const { direction, responsive, floating, show, class: className, ...rest } = Astro.props
 ---
 
 <!-- BEGIN OFFCANVAS -->
-<div class:list={[responsive ? `offcanvas-${responsive}` : 'offcanvas', direction && `offcanvas-${direction}`, floating && 'offcanvas-floating', show && 'show', className]} tabindex={tabindex ?? '-1'} role={role ?? 'dialog'} {...rest}>
+<dialog class:list={[responsive ? `offcanvas-${responsive}` : 'offcanvas', direction && `offcanvas-${direction}`, floating && 'offcanvas-floating', show && 'show', className]} {...rest}>
   <slot />
-</div>
+</dialog>
 <!-- END OFFCANVAS -->

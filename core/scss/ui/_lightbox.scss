@@ -1,0 +1,230 @@
+@use '../config' as *;
+
+// scss-docs-start lightbox-css-vars
+$lightbox-tokens: () !default;
+$lightbox-tokens: defaults(
+  (
+    --lightbox-backdrop-bg: $lightbox-backdrop-bg,
+    --lightbox-backdrop-blur: $lightbox-backdrop-blur,
+    --lightbox-color: $lightbox-color,
+    --lightbox-padding: $lightbox-padding,
+    --lightbox-gap: $lightbox-gap,
+    --lightbox-nav-size: $lightbox-nav-size,
+    --lightbox-nav-bg: $lightbox-nav-bg,
+    --lightbox-nav-hover-bg: $lightbox-nav-hover-bg,
+    --lightbox-media-border-radius: $lightbox-media-border-radius,
+    --lightbox-slide-duration: $lightbox-slide-duration,
+    --lightbox-slide-offset: $lightbox-slide-offset,
+  ),
+  $lightbox-tokens
+);
+// scss-docs-end lightbox-css-vars
+
+@layer components {
+  // The viewer that `lightbox.ts` builds: a native `<dialog>` that covers the page.
+  // Three columns (previous, stage, next) under a toolbar with the counter and the close button.
+  .lightbox {
+    @include tokens($lightbox-tokens);
+    inset: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--lightbox-gap);
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: var(--lightbox-padding);
+    margin: 0;
+    overflow: hidden;
+    color: var(--lightbox-color);
+    background: transparent;
+    border: 0;
+    outline: 0;
+
+    // `display` only while open, so a closed dialog stays hidden
+    &[open] {
+      display: grid;
+    }
+
+    &::backdrop {
+      background: var(--lightbox-backdrop-bg);
+      backdrop-filter: blur(var(--lightbox-backdrop-blur));
+    }
+  }
+
+  .lightbox-toolbar {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: var(--lightbox-gap);
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--lightbox-nav-size);
+  }
+
+  .lightbox-counter {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox-close {
+    margin-inline-start: auto;
+  }
+
+  .lightbox-nav {
+    @include focus-ring-transition();
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--lightbox-nav-size);
+    height: var(--lightbox-nav-size);
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: var(--lightbox-nav-bg);
+    border: 0;
+    @include border-radius(var(--border-radius-pill));
+    @include transition(background-color $transition-time);
+
+    &:hover {
+      background: var(--lightbox-nav-hover-bg);
+    }
+
+    &:focus-visible {
+      @include focus-ring(true);
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    // The chevrons point along the reading direction
+    [dir='rtl'] & .icon {
+      transform: scaleX(-1);
+    }
+  }
+
+  .lightbox-previous {
+    grid-column: 1;
+  }
+
+  .lightbox-next {
+    grid-column: 3;
+  }
+
+  // The picture takes the room that is left and the caption sits under it
+  .lightbox-stage {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-column: 2;
+    gap: var(--lightbox-gap);
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+
+    // Where a new slide comes from: the end side when the user moves forward
+    --lightbox-slide-from: var(--lightbox-slide-offset);
+  }
+
+  .lightbox-stage-backward {
+    --lightbox-slide-from: calc(var(--lightbox-slide-offset) * -1);
+  }
+
+  // The leaving and the entering picture share one cell while they cross
+  .lightbox-media {
+    display: block;
+    grid-area: 1 / 1;
+    max-width: 100%;
+    max-height: 100%;
+    @include border-radius(var(--lightbox-media-border-radius));
+
+    // The newest slide is the first child. The picture under it stays until that one has loaded
+    .lightbox-loading > &:first-child {
+      opacity: 0;
+    }
+  }
+
+  .lightbox-media-leave {
+    pointer-events: none;
+  }
+
+  // A step in the gallery: the old picture moves out to one side and the new one comes in
+  // from the other. The plugin picks the side from the reading direction, so the RTL build
+  // must leave both `translate` values alone.
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox-media-enter {
+      animation: lightbox-enter var(--lightbox-slide-duration) $lightbox-slide-easing both;
+    }
+
+    .lightbox-media-leave {
+      animation: lightbox-leave var(--lightbox-slide-duration) $lightbox-slide-easing both;
+    }
+  }
+
+  @keyframes lightbox-enter {
+    from {
+      opacity: 0;
+
+      /* rtl:ignore */
+      translate: var(--lightbox-slide-from) 0;
+    }
+  }
+
+  @keyframes lightbox-leave {
+    to {
+      opacity: 0;
+
+      /* rtl:ignore */
+      translate: calc(var(--lightbox-slide-from) * -1) 0;
+    }
+  }
+
+  iframe.lightbox-media {
+    width: 100%;
+    max-width: 80rem;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  .lightbox-caption {
+    grid-row: 2;
+    max-width: 40rem;
+    text-align: center;
+  }
+
+  // A spinner in the middle of the stage until the picture has loaded. It waits a moment
+  // before it shows, so a picture that is already in the cache does not flash it.
+  .lightbox-loading::before {
+    position: absolute;
+    inset-block-start: calc(50% - 1rem);
+    inset-inline-start: calc(50% - 1rem);
+    width: 2rem;
+    height: 2rem;
+    content: '';
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    opacity: 0;
+    animation: lightbox-spinner-show 0s linear $lightbox-spinner-delay forwards;
+    @include border-radius(var(--border-radius-pill));
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation:
+        lightbox-spinner-show 0s linear $lightbox-spinner-delay forwards,
+        rotate-360 0.6s linear infinite;
+    }
+  }
+
+  @keyframes lightbox-spinner-show {
+    to {
+      opacity: 1;
+    }
+  }
+}

@@ -118,7 +118,9 @@ Tabler wraps the plugin in a `Sortable` component that works like the Bootstrap 
 Create the component yourself for a list added later. Options come from `data-sortable`, from the config object, or both. The object wins.
 
 ```js
-const list = new tabler.Sortable(document.getElementById('tasks'), { animation: 150 });
+import { Sortable } from '@tabler/core';
+
+const list = new Sortable(document.getElementById('tasks'), { animation: 150 });
 ```
 
 Method|Description
@@ -130,7 +132,9 @@ Method|Description
 The `sortable` getter returns the SortableJS instance, so everything from the [SortableJS API](https://github.com/SortableJS/Sortable#methods) is available:
 
 ```js
-const list = tabler.Sortable.getOrCreateInstance(document.getElementById('tasks'));
+import { Sortable } from '@tabler/core';
+
+const list = Sortable.getOrCreateInstance(document.getElementById('tasks'));
 list.sortable.option('disabled', true);
 ```
 

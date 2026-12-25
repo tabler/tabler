@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compile } from 'sass'
+import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 import postcss from 'postcss'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { css } = compile(path.join(scssDir, 'tabler.scss'), { loadPaths: ['node_modules'] })
+const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).ltr
 const rules = new Map()
 postcss.parse(css).walkRules((rule) => rules.set(rule.selector, rule))
 
@@ -23,7 +23,8 @@ describe('justify-self utilities', () => {
       expect(rule).toBeDefined()
       const declaration = rule.nodes.find((node) => node.type === 'decl' && node.prop === 'justify-self')
       expect(declaration?.value).toBe(value)
-      expect(declaration?.important).toBe(true)
+      // The `utilities` cascade layer wins by order, so there is no `!important`
+      expect(declaration?.important).toBeFalsy()
       const parentMedia = rule.parent.type === 'atrule' && rule.parent.name === 'media' ? rule.parent.params : null
       expect(parentMedia).toBe(media)
     }

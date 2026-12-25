@@ -10,6 +10,7 @@ import EventHandler from './dom/event-handler.js'
 import { eventActionOnPlugin } from './util/component-functions'
 import { defineJQueryPlugin } from './util/index.js'
 import type { JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 type TogglerConfig = {
   attribute: string
@@ -30,7 +31,7 @@ const EVENT_TOGGLE = `toggle${EVENT_KEY}`
 const EVENT_TOGGLED = `toggled${EVENT_KEY}`
 const EVENT_CLICK = 'click'
 
-const SELECTOR_DATA_TOGGLE = ':is([data-bs-toggle="toggler"], [data-tblr-toggle="toggler"])'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'toggler')
 
 const DefaultType: Record<keyof TogglerConfig, string> = {
   attribute: 'string',
@@ -113,7 +114,7 @@ class Toggler extends BaseComponent {
   // Static
   static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
     return this.each(function (this: HTMLElement) {
-      const data = Toggler.getOrCreateInstance(this) as Toggler
+      const data = Toggler.getOrCreateInstance(this)
 
       if (config === 'toggle') {
         data.toggle()
@@ -135,4 +136,4 @@ eventActionOnPlugin(Toggler, EVENT_CLICK, SELECTOR_DATA_TOGGLE, 'toggle')
 defineJQueryPlugin(Toggler)
 
 export default Toggler
-export type { TogglerConfig }
+export type { TogglerConfig, TogglerConfigInput }

@@ -1,233 +1,127 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Button from '@ui/Button.astro'
 import ButtonGroup from '@ui/ButtonGroup.astro'
 import Icon from '@ui/Icon.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Avatar from '@ui/Avatar.astro'
+import Payment from '@ui/Payment.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+import { paymentProviderName } from '@shared/lib/store'
 ---
 
 <FormGroup label="Simple selectgroup" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Simple selectgroup</legend>
-    <div class="form-selectgroup">
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="HTML" class="form-selectgroup-input" checked />
-        <span class="form-selectgroup-label">HTML</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="CSS" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label">CSS</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="PHP" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label">PHP</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="JavaScript" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label">JavaScript</span>
-      </label>
-    </div>
+    <SelectGroup>
+      <SelectGroupItem type="checkbox" name="name" value="HTML" checked title="HTML" />
+      <SelectGroupItem type="checkbox" name="name" value="CSS" title="CSS" />
+      <SelectGroupItem type="checkbox" name="name" value="PHP" title="PHP" />
+      <SelectGroupItem type="checkbox" name="name" value="JavaScript" title="JavaScript" />
+    </SelectGroup>
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Icon input" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Icon input</legend>
-    <div class="form-selectgroup">
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="sun" class="form-selectgroup-input" checked />
-        <span class="form-selectgroup-label"><Icon name="sun" /></span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="moon" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label"><Icon name="moon" /></span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="cloud-rain" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label"><Icon name="cloud-rain" /></span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="cloud" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label"><Icon name="cloud" /></span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="Other" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label">Other</span>
-      </label>
-    </div>
+    <SelectGroup>
+      <SelectGroupItem type="checkbox" name="name" value="sun" checked ariaLabel="Sun"><Icon name="sun" /></SelectGroupItem>
+      <SelectGroupItem type="checkbox" name="name" value="moon" ariaLabel="Moon"><Icon name="moon" /></SelectGroupItem>
+      <SelectGroupItem type="checkbox" name="name" value="cloud-rain" ariaLabel="Rain"><Icon name="cloud-rain" /></SelectGroupItem>
+      <SelectGroupItem type="checkbox" name="name" value="cloud" ariaLabel="Cloud"><Icon name="cloud" /></SelectGroupItem>
+      <SelectGroupItem type="checkbox" name="name" value="Other" title="Other" />
+    </SelectGroup>
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Selectgroup with icons and text" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Selectgroup with icons and text</legend>
-    <div class="form-selectgroup">
-      <label class="form-selectgroup-item">
-        <input type="radio" name="icons" value="home" class="form-selectgroup-input" checked />
-        <span class="form-selectgroup-label"><Icon name="home" class="me-1" /> Home</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="radio" name="icons" value="user" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label"><Icon name="user" class="me-1" /> User</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="radio" name="icons" value="circle" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label"><Icon name="circle" class="me-1" /> Circle</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="radio" name="icons" value="square" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label"><Icon name="square" class="me-1" /> Square</span>
-      </label>
-    </div>
+    <SelectGroup>
+      <SelectGroupItem name="icons" value="home" checked><Icon name="home" class="me-1" /> Home</SelectGroupItem>
+      <SelectGroupItem name="icons" value="user"><Icon name="user" class="me-1" /> User</SelectGroupItem>
+      <SelectGroupItem name="icons" value="circle"><Icon name="circle" class="me-1" /> Circle</SelectGroupItem>
+      <SelectGroupItem name="icons" value="square"><Icon name="square" class="me-1" /> Square</SelectGroupItem>
+    </SelectGroup>
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Different style" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Different style</legend>
-    <div class="form-selectgroup form-selectgroup-pills">
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="HTML" class="form-selectgroup-input" checked />
-        <span class="form-selectgroup-label">HTML</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="CSS" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label">CSS</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="PHP" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label">PHP</span>
-      </label>
-      <label class="form-selectgroup-item">
-        <input type="checkbox" name="name" value="JavaScript" class="form-selectgroup-input" />
-        <span class="form-selectgroup-label">JavaScript</span>
-      </label>
-    </div>
+    <SelectGroup variant="pills">
+      <SelectGroupItem type="checkbox" name="name" value="HTML" checked title="HTML" />
+      <SelectGroupItem type="checkbox" name="name" value="CSS" title="CSS" />
+      <SelectGroupItem type="checkbox" name="name" value="PHP" title="PHP" />
+      <SelectGroupItem type="checkbox" name="name" value="JavaScript" title="JavaScript" />
+    </SelectGroup>
   </fieldset>
 </FormGroup>
 
 <FormGroup label="Payment method" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Payment method</legend>
-    <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-      <label class="form-selectgroup-item flex-fill">
-        <input type="radio" name="form-payment" value="visa" class="form-selectgroup-input" />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
-          </div>
-          <div>
-            <span class="payment payment-provider-visa payment-xs me-2"></span>
-            ending in <strong>7998</strong>
-          </div>
-        </div>
-      </label>
-      <label class="form-selectgroup-item flex-fill">
-        <input type="radio" name="form-payment" value="mastercard" class="form-selectgroup-input" checked />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
-          </div>
-          <div>
-            <span class="payment payment-provider-mastercard payment-xs me-2"></span>
-            ending in <strong>1000</strong>
-          </div>
-        </div>
-      </label>
-      <label class="form-selectgroup-item flex-fill">
-        <input type="radio" name="form-payment" value="paypal" class="form-selectgroup-input" />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
-          </div>
-          <div>
-            <span class="payment payment-provider-paypal payment-xs me-2"></span>
-          </div>
-        </div>
-      </label>
-    </div>
+    <SelectGroup variant="boxes">
+      <SelectGroupItem box name="form-payment" value="visa"><Payment payment="visa" size="xs" ariaLabel={paymentProviderName('visa')} class="me-2" /> ending in <strong>7998</strong></SelectGroupItem>
+      <SelectGroupItem box name="form-payment" value="mastercard" checked><Payment payment="mastercard" size="xs" ariaLabel={paymentProviderName('mastercard')} class="me-2" /> ending in <strong>1000</strong></SelectGroupItem>
+      <SelectGroupItem box name="form-payment" value="paypal"><Payment payment="paypal" size="xs" ariaLabel={paymentProviderName('paypal')} class="me-2" /></SelectGroupItem>
+    </SelectGroup>
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Project Manager" associate={false}>
+<FormGroup label="Project manager" associate={false}>
   <fieldset>
     <legend class="visually-hidden">Project Manager</legend>
-    <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-      <label class="form-selectgroup-item flex-fill">
-        <input type="checkbox" name="form-project-manager[]" value="1" class="form-selectgroup-input" />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
+    <SelectGroup variant="boxes">
+      <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="1"
+        ><div class="d-flex align-items-center">
+          <Avatar src="static/avatars/000m.jpg" class="me-3" />
+          <div>
+            <div class="fw-medium">Paweł Kuna</div>
+            <div class="text-secondary">UI Designer</div>
           </div>
-          <div class="form-selectgroup-label-content d-flex align-items-center">
-            <Avatar src="static/avatars/000m.jpg" class="me-3" />
-            <div>
-              <div class="fw-medium">Paweł Kuna</div>
-              <div class="text-secondary">UI Designer</div>
-            </div>
+        </div></SelectGroupItem
+      >
+      <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="2" checked
+        ><div class="d-flex align-items-center gap-3">
+          <Avatar src="static/avatars/052f.jpg" />
+          <div>
+            <div class="fw-medium">Jeffie Lewzey</div>
+            <div class="text-secondary">Chemical Engineer</div>
           </div>
-        </div>
-      </label>
-      <label class="form-selectgroup-item flex-fill">
-        <input type="checkbox" name="form-project-manager[]" value="2" class="form-selectgroup-input" checked />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
+        </div></SelectGroupItem
+      >
+      <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="3"
+        ><div class="d-flex align-items-center">
+          <Avatar src="static/avatars/002m.jpg" class="me-3" />
+          <div>
+            <div class="fw-medium">Mallory Hulme</div>
+            <div class="text-secondary">Geologist IV</div>
           </div>
-          <div class="form-selectgroup-label-content d-flex align-items-center">
-            <Avatar src="static/avatars/052f.jpg" class="me-3" />
-            <div>
-              <div class="fw-medium">Jeffie Lewzey</div>
-              <div class="text-secondary">Chemical Engineer</div>
-            </div>
+        </div></SelectGroupItem
+      >
+      <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="4"
+        ><div class="d-flex align-items-center gap-3">
+          <Avatar src="static/avatars/003m.jpg" />
+          <div>
+            <div class="fw-medium">Dunn Slane</div>
+            <div class="text-secondary">Research Nurse</div>
           </div>
-        </div>
-      </label>
-      <label class="form-selectgroup-item flex-fill">
-        <input type="checkbox" name="form-project-manager[]" value="3" class="form-selectgroup-input" />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
+        </div></SelectGroupItem
+      >
+      <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="5"
+        ><div class="d-flex align-items-center">
+          <Avatar src="static/avatars/000f.jpg" class="me-3" />
+          <div>
+            <div class="fw-medium">Emmy Levet</div>
+            <div class="text-secondary">VP Product Management</div>
           </div>
-          <div class="form-selectgroup-label-content d-flex align-items-center">
-            <Avatar src="static/avatars/002m.jpg" class="me-3" />
-            <div>
-              <div class="fw-medium">Mallory Hulme</div>
-              <div class="text-secondary">Geologist IV</div>
-            </div>
-          </div>
-        </div>
-      </label>
-      <label class="form-selectgroup-item flex-fill">
-        <input type="checkbox" name="form-project-manager[]" value="4" class="form-selectgroup-input" />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
-          </div>
-          <div class="form-selectgroup-label-content d-flex align-items-center">
-            <Avatar src="static/avatars/003m.jpg" class="me-3" />
-            <div>
-              <div class="fw-medium">Dunn Slane</div>
-              <div class="text-secondary">Research Nurse</div>
-            </div>
-          </div>
-        </div>
-      </label>
-      <label class="form-selectgroup-item flex-fill">
-        <input type="checkbox" name="form-project-manager[]" value="5" class="form-selectgroup-input" />
-        <div class="form-selectgroup-label d-flex align-items-center p-3">
-          <div class="me-3">
-            <span class="form-selectgroup-check"></span>
-          </div>
-          <div class="form-selectgroup-label-content d-flex align-items-center">
-            <Avatar src="static/avatars/000f.jpg" class="me-3" />
-            <div>
-              <div class="fw-medium">Emmy Levet</div>
-              <div class="text-secondary">VP Product Management</div>
-            </div>
-          </div>
-        </div>
-      </label>
-    </div>
+        </div></SelectGroupItem
+      >
+    </SelectGroup>
   </fieldset>
 </FormGroup>
 
@@ -236,13 +130,13 @@ import Avatar from '@ui/Avatar.astro'
     <legend class="visually-hidden">Buttons group</legend>
     <ButtonGroup class="w-100">
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-1" autocomplete="off" checked />
-      <label for="btn-radio-basic-1" class="btn">1 min</label>
+      <Button element="label" for="btn-radio-basic-1" text="1 min" />
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-2" autocomplete="off" />
-      <label for="btn-radio-basic-2" class="btn">5 min</label>
+      <Button element="label" for="btn-radio-basic-2" text="5 min" />
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-3" autocomplete="off" />
-      <label for="btn-radio-basic-3" class="btn">10 min</label>
+      <Button element="label" for="btn-radio-basic-3" text="10 min" />
       <input type="radio" class="btn-check" name="btn-radio-basic" id="btn-radio-basic-4" autocomplete="off" />
-      <label for="btn-radio-basic-4" class="btn">30 min</label>
+      <Button element="label" for="btn-radio-basic-4" text="30 min" />
     </ButtonGroup>
   </fieldset>
 </FormGroup>
@@ -252,19 +146,19 @@ import Avatar from '@ui/Avatar.astro'
     <legend class="visually-hidden">Buttons group with dropdown</legend>
     <ButtonGroup class="w-100">
       <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-1" autocomplete="off" checked />
-      <label for="btn-radio-dropdown-1" class="btn">Option 1</label>
+      <Button element="label" for="btn-radio-dropdown-1" text="Option 1" />
       <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-2" autocomplete="off" />
-      <label for="btn-radio-dropdown-2" class="btn">Option 2</label>
+      <Button element="label" for="btn-radio-dropdown-2" text="Option 2" />
       <ButtonGroup>
-        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Other</button>
-        <div class="dropdown-menu">
-          <a class="dropdown-item" href="#"> Action </a>
-          <a class="dropdown-item" href="#"> Another action </a>
+        <Button text="Other" dropdown caret aria-haspopup="true" aria-expanded="false" />
+        <DropdownMenu>
+          <DropdownItem text="Action" />
+          <DropdownItem text="Another action" />
           <div class="dropdown-divider"></div>
-          <a class="dropdown-item" href="#"> Option 4 </a>
-          <a class="dropdown-item" href="#"> Option 5 </a>
-          <a class="dropdown-item" href="#"> Option 6 </a>
-        </div>
+          <DropdownItem text="Option 4" />
+          <DropdownItem text="Option 5" />
+          <DropdownItem text="Option 6" />
+        </DropdownMenu>
       </ButtonGroup>
     </ButtonGroup>
   </fieldset>
@@ -277,15 +171,15 @@ import Avatar from '@ui/Avatar.astro'
         <legend class="visually-hidden">Vertical buttons group</legend>
         <ButtonGroup vertical={true} class="w-100">
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-1" autocomplete="off" checked />
-          <label for="btn-radio-vertical-1" class="btn">Button 1</label>
+          <Button element="label" for="btn-radio-vertical-1" text="Button 1" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-2" autocomplete="off" />
-          <label for="btn-radio-vertical-2" class="btn">Button 2</label>
+          <Button element="label" for="btn-radio-vertical-2" text="Button 2" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-3" autocomplete="off" />
-          <label for="btn-radio-vertical-3" class="btn">Button 3</label>
+          <Button element="label" for="btn-radio-vertical-3" text="Button 3" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-4" autocomplete="off" />
-          <label for="btn-radio-vertical-4" class="btn">Button 4</label>
+          <Button element="label" for="btn-radio-vertical-4" text="Button 4" />
           <input type="radio" class="btn-check" name="btn-radio-vertical" id="btn-radio-vertical-5" autocomplete="off" />
-          <label for="btn-radio-vertical-5" class="btn">Button 5</label>
+          <Button element="label" for="btn-radio-vertical-5" text="Button 5" />
         </ButtonGroup>
       </fieldset>
     </FormGroup>
@@ -296,23 +190,23 @@ import Avatar from '@ui/Avatar.astro'
         <legend class="visually-hidden">Vertical with dropdown</legend>
         <ButtonGroup vertical={true} class="w-100">
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-1" autocomplete="off" checked />
-          <label for="btn-radio-vertical-dropdown-1" class="btn">Button 1</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-1" text="Button 1" />
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-2" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-2" class="btn">Button 2</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-2" text="Button 2" />
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-3" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-3" class="btn">Button 3</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-3" text="Button 3" />
           <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-4" autocomplete="off" />
-          <label for="btn-radio-vertical-dropdown-4" class="btn">Button 4</label>
+          <Button element="label" for="btn-radio-vertical-dropdown-4" text="Button 4" />
           <ButtonGroup>
-            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Other</button>
-            <div class="dropdown-menu">
-              <a class="dropdown-item" href="#"> Action </a>
-              <a class="dropdown-item" href="#"> Another action </a>
+            <Button text="Other" dropdown caret aria-haspopup="true" aria-expanded="false" />
+            <DropdownMenu>
+              <DropdownItem text="Action" />
+              <DropdownItem text="Another action" />
               <div class="dropdown-divider"></div>
-              <a class="dropdown-item" href="#"> Option 4 </a>
-              <a class="dropdown-item" href="#"> Option 5 </a>
-              <a class="dropdown-item" href="#"> Option 6 </a>
-            </div>
+              <DropdownItem text="Option 4" />
+              <DropdownItem text="Option 5" />
+              <DropdownItem text="Option 6" />
+            </DropdownMenu>
           </ButtonGroup>
         </ButtonGroup>
       </fieldset>
@@ -324,20 +218,20 @@ import Avatar from '@ui/Avatar.astro'
   <fieldset>
     <legend class="visually-hidden">Toolbar</legend>
     <ButtonGroup class="w-100">
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-1" autocomplete="off" checked />
-      <label for="btn-radio-toolbar-1" class="btn btn-icon"><Icon name="bold" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-2" autocomplete="off" />
-      <label for="btn-radio-toolbar-2" class="btn btn-icon"><Icon name="italic" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-3" autocomplete="off" />
-      <label for="btn-radio-toolbar-3" class="btn btn-icon"><Icon name="underline" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-4" autocomplete="off" />
-      <label for="btn-radio-toolbar-4" class="btn btn-icon"><Icon name="copy" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-5" autocomplete="off" />
-      <label for="btn-radio-toolbar-5" class="btn btn-icon"><Icon name="scissors" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-6" autocomplete="off" />
-      <label for="btn-radio-toolbar-6" class="btn btn-icon"><Icon name="file-plus" /></label>
-      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-7" autocomplete="off" />
-      <label for="btn-radio-toolbar-7" class="btn btn-icon"><Icon name="file-minus" /></label>
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-1" autocomplete="off" aria-label="Bold" checked />
+      <Button element="label" for="btn-radio-toolbar-1" icon="bold" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-2" autocomplete="off" aria-label="Italic" />
+      <Button element="label" for="btn-radio-toolbar-2" icon="italic" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-3" autocomplete="off" aria-label="Underline" />
+      <Button element="label" for="btn-radio-toolbar-3" icon="underline" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-4" autocomplete="off" aria-label="Copy" />
+      <Button element="label" for="btn-radio-toolbar-4" icon="copy" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-5" autocomplete="off" aria-label="Cut" />
+      <Button element="label" for="btn-radio-toolbar-5" icon="scissors" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-6" autocomplete="off" aria-label="Add file" />
+      <Button element="label" for="btn-radio-toolbar-6" icon="file-plus" iconOnly />
+      <input type="radio" class="btn-check" name="btn-radio-toolbar" id="btn-radio-toolbar-7" autocomplete="off" aria-label="Remove file" />
+      <Button element="label" for="btn-radio-toolbar-7" icon="file-minus" iconOnly />
     </ButtonGroup>
   </fieldset>
 </FormGroup>

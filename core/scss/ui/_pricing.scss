@@ -2,122 +2,143 @@
 
 $pricing-card-width: 22rem;
 
-.pricing {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin: 0 auto;
-
-  @include media-breakpoint-up(md) {
-    flex-direction: row;
-  }
-}
-
-.pricing-card {
-  // scss-docs-start pricing-css-vars
-  --pricing-card-width: #{$pricing-card-width};
-  --pricing-card-padding: 2rem;
-  --pricing-card-bg: var(--bg-surface);
-  --pricing-card-border-width: var(--border-width);
-  --pricing-card-border-color: var(--border-color);
-  --pricing-card-border-radius: #{$border-radius-lg};
-  --pricing-card-box-shadow: var(--shadow-card);
-  // scss-docs-end pricing-css-vars
-
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: var(--pricing-card-padding);
-  margin: 0 0 1rem;
-  text-align: center;
-  background: var(--pricing-card-bg);
-  border: var(--pricing-card-border-width) solid var(--pricing-card-border-color);
-  box-shadow: var(--pricing-card-box-shadow);
-  @include border-radius(var(--pricing-card-border-radius));
-
-  @include media-breakpoint-up(md) {
-    max-width: var(--pricing-card-width);
-    margin: 1rem -1px;
-
-    &:first-child {
-      @include border-radius(var(--pricing-card-border-radius) 0 0 var(--pricing-card-border-radius));
-    }
-
-    &:last-child {
-      @include border-radius(0 var(--pricing-card-border-radius) var(--pricing-card-border-radius) 0);
-    }
-  }
-
-  &.featured {
-    z-index: 1;
-    order: -1;
-    --pricing-card-border-width: 2px;
-    --pricing-card-border-color: var(--primary);
+@layer components {
+  .pricing {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0 auto;
 
     @include media-breakpoint-up(md) {
-      order: unset;
-      margin-top: 0;
-      margin-bottom: 0;
-      @include border-radius(var(--pricing-card-border-radius));
+      flex-direction: row;
     }
   }
 }
 
-.pricing-title {
-  font-size: $h2-font-size;
-  line-height: $h2-line-height;
-}
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start pricing-css-vars
+$pricing-tokens: () !default;
+$pricing-tokens: defaults(
+  (
+    --pricing-card-width: $pricing-card-width,
+    --pricing-card-padding: 2rem,
+    --pricing-card-bg: var(--bg-surface),
+    --pricing-card-border-width: var(--border-width),
+    --pricing-card-border-color: var(--border-color),
+    --pricing-card-border-radius: $border-radius-lg,
+    --pricing-card-box-shadow: var(--shadow-card),
+  ),
+  $pricing-tokens
+);
+// scss-docs-end pricing-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
-.pricing-label {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: bottom;
-  transform: translateY(-50%);
-}
+@layer components {
+  .pricing-card {
+    @include tokens($pricing-tokens);
 
-.pricing-btn {
-  padding-top: 2rem;
-  margin-top: auto;
-}
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--pricing-card-padding);
+    margin: 0 0 1rem;
+    text-align: center;
+    background: var(--pricing-card-bg);
+    border: var(--pricing-card-border-width) solid var(--pricing-card-border-color);
+    box-shadow: var(--pricing-card-box-shadow);
+    @include border-radius(var(--pricing-card-border-radius));
 
-.pricing-price {
-  display: flex;
-  justify-content: center;
-  margin: 0.75rem 0;
-  font-size: 2.5rem;
-  font-weight: $font-weight-semibold;
-  line-height: 1;
-}
+    @include media-breakpoint-up(md) {
+      max-width: var(--pricing-card-width);
+      margin: 1rem -1px;
 
-.pricing-price-currency {
-  margin-inline-end: 0.25rem;
-  font-size: $h2-font-size;
-  font-weight: $font-weight-semibold;
-  line-height: 1.5;
-}
+      &:first-child {
+        @include border-start-radius(var(--pricing-card-border-radius));
+        @include border-end-radius(0);
+      }
 
-.pricing-price-description {
-  align-self: center;
-  margin-inline-start: 0.5rem;
-  font-size: $h4-font-size;
-  font-weight: $font-weight-normal;
-  line-height: $h4-line-height;
-  color: #{var-if-default($text-secondary, $gray-500, '--secondary')};
-}
+      &:last-child {
+        @include border-start-radius(0);
+        @include border-end-radius(var(--pricing-card-border-radius));
+      }
+    }
 
-.pricing-features {
-  padding: 0;
-  margin: 1rem 0 0;
-  text-align: start;
-  list-style: none;
+    &.featured {
+      z-index: 1;
+      order: -1;
+      --pricing-card-border-width: 2px;
+      --pricing-card-border-color: var(--primary);
 
-  > li:not(:first-child) {
-    margin-top: 0.25rem;
+      @include media-breakpoint-up(md) {
+        order: unset;
+        margin-top: 0;
+        margin-bottom: 0;
+        @include border-radius(var(--pricing-card-border-radius));
+      }
+    }
+  }
+
+  .pricing-title {
+    font-size: $h2-font-size;
+    line-height: $h2-line-height;
+  }
+
+  .pricing-label {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: bottom;
+    transform: translateY(-50%);
+  }
+
+  .pricing-btn {
+    padding-top: 2rem;
+    margin-top: auto;
+  }
+
+  .pricing-price {
+    display: flex;
+    justify-content: center;
+    margin: 0.75rem 0;
+    font-size: 2.5rem;
+    font-weight: $font-weight-semibold;
+    line-height: 1;
+  }
+
+  .pricing-price-currency {
+    margin-inline-end: 0.25rem;
+    font-size: $h2-font-size;
+    font-weight: $font-weight-semibold;
+    line-height: 1.5;
+  }
+
+  .pricing-price-description {
+    align-self: center;
+    margin-inline-start: 0.5rem;
+    font-size: $h4-font-size;
+    font-weight: $font-weight-normal;
+    line-height: $h4-line-height;
+    color: #{var-if-default($text-secondary, $gray-500, '--secondary')};
+  }
+
+  .pricing-features {
+    padding: 0;
+    margin: 1rem 0 0;
+    text-align: start;
+    list-style: none;
+
+    > li:not(:first-child) {
+      margin-top: 0.25rem;
+    }
+
+    // these lists space their entries with `gap`
+    &:is(.list-marker, .list-icon) > li {
+      margin-top: 0;
+    }
   }
 }

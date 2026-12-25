@@ -1,248 +1,325 @@
+@use 'sass:map';
+@use 'sass:string';
+
 @use '../config' as *;
 
-.list-group {
-  --list-group-header-padding-y: #{$list-group-header-padding-y};
-  --list-group-item-gap: #{$list-group-item-gap};
-  --list-group-nested-indent: #{$list-group-nested-indent};
+@layer components {
+  .list-group {
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+  }
 
-  margin-inline-start: 0;
-  margin-inline-end: 0;
-}
+  .list-group-header {
+    padding: var(--list-group-header-padding-y) var(--list-group-item-padding-x);
+    font-size: $h5-font-size;
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+    color: var(--list-group-header-color);
+    text-transform: uppercase;
+    background: var(--list-group-header-bg);
+    border-bottom: var(--border-width) var(--border-style) var(--border-color);
 
-.list-group-header {
-  padding: var(--list-group-header-padding-y) var(--list-group-item-padding-x);
-  font-size: $h5-font-size;
-  font-weight: var(--font-weight-medium);
-  line-height: 1;
-  color: var(--list-group-header-color);
-  text-transform: uppercase;
-  background: var(--list-group-header-bg);
-  border-bottom: var(--border-width) var(--border-style) var(--border-color);
-
-  .list-group-flush > & {
-    &:last-child {
-      border-bottom-width: 0;
+    .list-group-flush > & {
+      &:last-child {
+        border-bottom-width: 0;
+      }
     }
   }
-}
 
-.list-group-item {
-  // No `background-color: inherit` here: `$list-group-bg` already defaults the
-  // token to `inherit`, and hard-coding the property overrode every
-  // `.list-group-item-{color}` tint.
-  &.disabled,
-  &:disabled {
-    color: var(--gray-500);
-    background-color: var(--hover-bg);
-  }
-}
-
-// A checked `.list-group-selectable-check` marks its item like `.active`,
-// the same way `.table-selectable` marks a table row.
-.list-group-item.active,
-.list-group-selectable .list-group-item:has(.list-group-selectable-check:checked) {
-  background-color: var(--active-bg);
-  // An inset shadow instead of a wider border, so the content does not shift
-  box-shadow: inset $border-width-wide 0 0 $component-active-bg;
-}
-
-// Density
-.list-group-sm {
-  --list-group-item-padding-y: #{$list-group-item-padding-y-sm};
-  --list-group-item-gap: #{$list-group-item-gap-sm};
-}
-
-.list-group-lg {
-  --list-group-item-padding-y: #{$list-group-item-padding-y-lg};
-  --list-group-item-gap: #{$list-group-item-gap-lg};
-}
-
-// Item slots: media, content (title + description), meta and actions.
-// The item becomes a flex row only when it holds a content slot, so items
-// with plain text or a grid row inside keep their layout.
-.list-group-item:has(> .list-group-item-content) {
-  display: flex;
-  gap: var(--list-group-item-gap);
-  align-items: center;
-}
-
-.list-group-item-media,
-.list-group-item-meta,
-.list-group-item-actions {
-  flex: none;
-}
-
-.list-group-item-media {
-  display: flex;
-  align-items: center;
-}
-
-.list-group-item-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.list-group-item-title,
-.list-group-item-description {
-  display: block;
-  @include text-truncate();
-}
-
-.list-group-item-title {
-  color: inherit;
-}
-
-.list-group-item-description,
-.list-group-item-meta {
-  color: var(--secondary-color);
-}
-
-// Nested items: a block of indented items under a parent item, usually a
-// `.collapse` toggled by that parent. It draws the side and bottom borders its
-// borderless items leave out.
-.list-group-nested {
-  border: var(--list-group-border-width) solid var(--list-group-border-color);
-  border-top-width: 0;
-
-  > .list-group-item {
-    padding-inline-start: calc(var(--list-group-item-padding-x) + var(--list-group-nested-indent));
-    border-width: 0;
-  }
-
-  + .list-group-item {
-    border-top-width: 0;
-  }
-
-  .list-group-flush > & {
-    border-inline-width: 0;
-
-    &:last-child {
-      border-bottom-width: 0;
-    }
-  }
-}
-
-// Chevron of a parent item, turned over while its nested items are open
-.list-group-item-toggle {
-  @include transition(transform $transition-time);
-
-  [aria-expanded='true'] & {
-    transform: rotate(180deg);
-  }
-}
-
-.list-bordered {
-  .list-item {
-    margin-top: -1px;
-    border-top: var(--border-width) var(--border-style) var(--border-color);
-
-    &:first-child {
-      border-top: none;
-    }
-  }
-}
-
-.list-group-hoverable {
   .list-group-item {
-    // :focus-visible, not :focus: a clicked item keeps focus, and the background would stay
-    &:active,
-    &:focus-visible,
-    &:hover {
+    // No `background-color: inherit` here: `$list-group-bg` already defaults the
+    // token to `inherit`, and hard-coding the property overrode every
+    // `.list-group-item-{color}` tint.
+    &.disabled,
+    &:disabled {
+      color: var(--disabled-color);
       background-color: var(--hover-bg);
     }
   }
 
+  // A checked `.list-group-selectable-check` marks its item like `.active`,
+  // the same way `.table-selectable` marks a table row.
+  .list-group-item.active,
+  .list-group-selectable .list-group-item:has(.list-group-selectable-check:checked) {
+    background-color: var(--active-bg);
+    // An inset shadow instead of a wider border, so the content does not shift
+
+    /* rtl:ignore */
+    box-shadow: inset dir-flip($border-width-wide) 0 0 var(--primary);
+  }
+
+  // Density
+  .list-group-sm {
+    --list-group-item-padding-y: #{$list-group-item-padding-y-sm};
+    --list-group-item-gap: #{$list-group-item-gap-sm};
+  }
+
+  .list-group-lg {
+    --list-group-item-padding-y: #{$list-group-item-padding-y-lg};
+    --list-group-item-gap: #{$list-group-item-gap-lg};
+  }
+
+  // Item slots: media, content (title + description), meta and actions.
+  // The item becomes a flex row only when it holds a content slot, so items
+  // with plain text or a grid row inside keep their layout.
+  .list-group-item:has(> .list-group-item-content) {
+    display: flex;
+    gap: var(--list-group-item-gap);
+    align-items: center;
+  }
+
+  .list-group-item-media,
+  .list-group-item-meta,
   .list-group-item-actions {
-    opacity: 0;
-    @include transition(opacity $transition-time);
+    flex: none;
   }
 
-  .list-group-item:hover .list-group-item-actions,
-  .list-group-item:focus-within .list-group-item-actions,
-  .list-group-item-actions.show {
-    opacity: 1;
+  .list-group-item-media {
+    display: flex;
+    align-items: center;
   }
-}
 
-.list-group-transparent {
-  --list-group-border-radius: 0;
-  margin: 0 calc(-1 * var(--list-group-item-padding-x));
+  .list-group-item-content {
+    flex: 1;
+    min-width: 0;
+  }
 
-  .list-group-item {
-    background: none;
-    border: 0;
+  .list-group-item-title,
+  .list-group-item-description {
+    display: block;
+    @include text-truncate();
+  }
 
-    .icon {
-      color: var(--secondary);
+  .list-group-item-title {
+    color: inherit;
+  }
+
+  .list-group-item-description,
+  .list-group-item-meta {
+    color: var(--secondary-color);
+  }
+
+  // Nested items: a block of indented items under a parent item, usually a
+  // `.collapse` toggled by that parent. It draws the side and bottom borders its
+  // borderless items leave out.
+  .list-group-nested {
+    border: var(--list-group-border-width) solid var(--list-group-border-color);
+    border-top-width: 0;
+
+    > .list-group-item {
+      padding-inline-start: calc(var(--list-group-item-padding-x) + var(--list-group-nested-indent));
+      border-width: 0;
     }
 
-    &.active {
-      font-weight: var(--font-weight-semibold);
-      color: inherit;
-      background: $list-group-active-bg;
+    + .list-group-item {
+      border-top-width: 0;
+    }
 
-      .icon {
-        color: inherit;
+    .list-group-flush > & {
+      border-inline-width: 0;
+
+      &:last-child {
+        border-bottom-width: 0;
       }
     }
   }
-}
 
-// Seprated list
-.list-separated {
-  display: flex;
-  flex-direction: column;
-  gap: $spacer;
-}
+  // Chevron of a parent item, turned over while its nested items are open
+  .list-group-item-toggle {
+    @include transition(transform $transition-time);
 
-// Inline list
-.list-inline {
-  margin: 0;
-}
-
-.list-inline-dots {
-  .list-inline-item + .list-inline-item::before {
-    margin-inline-end: $list-inline-padding;
-    // The empty alternative text keeps screen readers from reading the dot
-    content: ' · ' / '';
+    [aria-expanded='true'] & {
+      transform: rotate(180deg);
+    }
   }
-}
 
-// Icon list: a list whose markers are icons instead of bullets, such as a
-// checklist of features. The first `.icon` in an entry is the marker.
-.list-icon {
-  // scss-docs-start list-icon-css-vars
-  --list-icon-gap: #{$list-icon-gap};
-  --list-icon-row-gap: #{$list-icon-row-gap};
-  --list-icon-inline-gap: #{$list-icon-inline-gap};
-  --list-icon-size: #{$list-icon-size};
-  --list-icon-color: #{$list-icon-color};
-  // scss-docs-end list-icon-css-vars
-  display: flex;
-  flex-direction: column;
-  gap: var(--list-icon-row-gap);
-  padding-inline-start: 0;
-  list-style: none;
+  .list-bordered {
+    .list-item {
+      margin-top: -1px;
+      border-top: var(--border-width) var(--border-style) var(--border-color);
 
-  > * {
+      &:first-child {
+        border-top: none;
+      }
+    }
+  }
+
+  .list-group-hoverable {
+    .list-group-item {
+      // :focus-visible, not :focus: a clicked item keeps focus, and the background would stay
+      &:active,
+      &:focus-visible,
+      &:hover {
+        background-color: var(--hover-bg);
+      }
+    }
+
+    .list-group-item-actions {
+      opacity: 0;
+      @include transition(opacity $transition-time);
+    }
+
+    .list-group-item:hover .list-group-item-actions,
+    .list-group-item:focus-within .list-group-item-actions,
+    .list-group-item-actions.show {
+      opacity: 1;
+    }
+  }
+
+  .list-group-transparent {
+    --list-group-border-radius: 0;
+    margin: 0 calc(-1 * var(--list-group-item-padding-x));
+
+    .list-group-item {
+      background: none;
+      border: 0;
+
+      .icon {
+        color: var(--secondary);
+      }
+
+      &.active {
+        font-weight: var(--font-weight-medium);
+        color: inherit;
+        background: $list-group-active-bg;
+
+        .icon {
+          color: inherit;
+        }
+      }
+    }
+  }
+
+  // Seprated list
+  .list-separated {
     display: flex;
-    gap: var(--list-icon-gap);
-    align-items: flex-start;
+    flex-direction: column;
+    gap: $spacer;
   }
 
-  > * > .icon:first-child {
-    --icon-size: var(--list-icon-size);
-    flex-shrink: 0;
-    // center the marker on the first line of text: `.icon` sets its own font
-    // size, which would make `1lh` the icon's line height, so inherit the text's
-    margin-top: calc((1lh - var(--list-icon-size)) / 2);
-    font-size: inherit;
-    color: var(--list-icon-color);
+  // Inline list
+  .list-inline {
+    margin: 0;
+  }
+
+  .list-inline-dots {
+    .list-inline-item + .list-inline-item::before {
+      margin-inline-end: $list-inline-padding;
+      // The empty alternative text keeps screen readers from reading the dot
+      content: ' · ' / '';
+    }
   }
 }
 
-// Entries in a row that wraps, for a short list of highlights
-.list-icon-inline {
-  flex-flow: row wrap;
-  gap: var(--list-icon-row-gap) var(--list-icon-inline-gap);
+// scss-docs-start list-icon-css-vars
+$list-icon-tokens: () !default;
+$list-icon-tokens: defaults(
+  (
+    --list-icon-gap: $list-icon-gap,
+    --list-icon-row-gap: $list-icon-row-gap,
+    --list-icon-inline-gap: $list-icon-inline-gap,
+    --list-icon-size: $list-icon-size,
+    --list-icon-color: $list-icon-color,
+  ),
+  $list-icon-tokens
+);
+// scss-docs-end list-icon-css-vars
+
+@layer components {
+  // Icon list: a list whose markers are icons instead of bullets, such as a
+  // checklist of features. The first `.icon` in an entry is the marker.
+  .list-icon {
+    @include tokens($list-icon-tokens);
+    display: flex;
+    flex-direction: column;
+    gap: var(--list-icon-row-gap);
+    padding-inline-start: 0;
+    list-style: none;
+
+    > * {
+      display: flex;
+      gap: var(--list-icon-gap);
+      align-items: flex-start;
+    }
+
+    > * > .icon:first-child {
+      --icon-size: var(--list-icon-size);
+      flex-shrink: 0;
+      // center the marker on the first line of text: `.icon` sets its own font
+      // size, which would make `1lh` the icon's line height, so inherit the text's
+      margin-top: calc((1lh - var(--list-icon-size)) / 2);
+      font-size: inherit;
+      color: var(--list-icon-color);
+    }
+  }
+
+  // Entries in a row that wraps, for a short list of highlights
+  .list-icon-inline {
+    flex-flow: row wrap;
+    gap: var(--list-icon-row-gap) var(--list-icon-inline-gap);
+  }
+}
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start list-marker-css-vars
+$list-marker-tokens: () !default;
+$list-marker-tokens: defaults(
+  (
+    --list-marker-gap: $list-marker-gap,
+    --list-marker-row-gap: $list-marker-row-gap,
+    --list-marker-size: $list-marker-size,
+    --list-marker-color: $list-marker-color,
+    --list-marker-icon: #{escape-svg(map.get($list-marker-icons, 'check'))},
+  ),
+  $list-marker-tokens
+);
+// scss-docs-end list-marker-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  // Marker list: like `.list-icon`, but the marker is a CSS mask, so the markup
+  // holds only text. Entries are plain blocks, so bold text and links flow as a
+  // paragraph without a wrapper.
+  .list-marker {
+    @include tokens($list-marker-tokens);
+    display: flex;
+    flex-direction: column;
+    gap: var(--list-marker-row-gap);
+    padding-inline-start: 0;
+    list-style: none;
+
+    > * {
+      position: relative;
+      padding-inline-start: calc(var(--list-marker-size) + var(--list-marker-gap));
+
+      &::before {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        width: var(--list-marker-size);
+        // one line of text, so the mask centers the icon on the first line
+        height: 1lh;
+        content: '';
+        background-color: var(--list-marker-color);
+        transform: scaleX(var(--list-marker-scale-x, 1));
+        @include mask-icon(var(--list-marker-icon), var(--list-marker-size));
+      }
+    }
+  }
+
+  // The icon of the whole list, or of one entry when set on the entry
+  @each $name, $icon in $list-marker-icons {
+    .list-marker-#{$name} {
+      // an arrow points along the text, so it turns over in RTL
+      --list-marker-scale-x: #{if(sass(string.index($name, 'arrow')): var(--dir); else: 1)};
+      --list-marker-icon: #{escape-svg($icon)};
+    }
+  }
+
+  // The color of the whole list, or of one entry when set on the entry
+  @each $name, $color in $extra-colors {
+    .list-marker-#{$name} {
+      --list-marker-color: var(--#{$name});
+    }
+  }
 }

@@ -1,0 +1,149 @@
+---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Pagination from '@ui/Pagination.astro'
+import StatusDot from '@ui/StatusDot.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import { formatPrice, productCategories, products, stockLevel, type ProductStatus, type StatusBadge, type StockLevel } from '@shared/lib/store'
+import Table from '@ui/Table.astro'
+
+// The demo shows the first page of a longer list.
+const totalProducts = 36
+
+const statuses: Record<ProductStatus, StatusBadge> = {
+  active: { label: 'Active', color: 'green' },
+  draft: { label: 'Draft', color: 'secondary' },
+  archived: { label: 'Archived', color: 'orange' },
+}
+
+const stockColors: Record<StockLevel, string> = {
+  'in-stock': 'green',
+  'low-stock': 'orange',
+  'out-of-stock': 'red',
+}
+
+const stockLabel = (stock: number): string => (stock === 0 ? 'Out of stock' : `${stock} in stock`)
+
+const countByStatus = (status: ProductStatus): number => products.filter((product) => product.status === status).length
+
+const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses) as ProductStatus[]).map((status) => ({ title: statuses[status].label, count: countByStatus(status) }))]
+---
+
+<DefaultLayout title="Manage products" description="A product list for the shop team shows the price, stock and status of every product, with filters and actions for several products at once.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="Add product" icon="plus" color="primary" href="./store-product-edit.html" />
+  </ButtonList>
+
+  <Card data-bs-toggle="select-all">
+    <CardHeader>
+      <Nav variant="tabs" card aria-label="Product status">
+        {tabs.map((tab, index) => <NavItem active={index === 0} aria-current={index === 0 ? 'true' : undefined}>
+          {tab.title}
+          <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+        </NavItem>)}
+      </Nav>
+    </CardHeader>
+    <CardBody toolbar>
+      <div class="on-unchecked flex-wrap">
+        <InputIcon icon="search" prepend type="search" placeholder="Search products…" ariaLabel="Search products" class="flex-fill" />
+        <div class="d-flex gap-2">
+          <NativeSelect aria-label="Category" class="w-auto">
+            <option selected>All categories</option>
+            {productCategories(products).map((category) => <option>{category}</option>)}
+          </NativeSelect>
+          <NativeSelect aria-label="Stock" class="w-auto">
+            <option selected>Any stock</option>
+            <option>In stock</option>
+            <option>Low stock</option>
+            <option>Out of stock</option>
+          </NativeSelect>
+        </div>
+      </div>
+      <div class="on-checked">
+        <span class="fw-medium" aria-live="polite"><span data-bs-select-all-count>0</span> of <span data-bs-select-all-total>{products.length}</span> selected</span>
+        <ButtonList class="ms-auto">
+          <Button text="Set as active" size="sm" />
+          <Button text="Archive" size="sm" />
+          <Button text="Delete" size="sm" variant="ghost" color="danger" />
+        </ButtonList>
+      </div>
+    </CardBody>
+    <Table label="Products" card selectable nowrap>
+      <thead>
+        <tr>
+          <th class="w-1"><Check ariaLabel="Select all products" data-bs-select-all-check /></th>
+          <th>Product</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th class="text-end">Price</th>
+          <th class="w-1"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {products.map((product) => <tr>
+          <td>
+            <Check ariaLabel={`Select ${product.name}`} class="table-selectable-check" />
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Avatar src={`static/products/${product.image}`} size="sm" />
+              <a href="./store-product-edit.html" class="fw-medium text-reset">
+                {product.name}
+              </a>
+            </div>
+          </td>
+          <td class="text-secondary">{product.sku}</td>
+          <td class="text-secondary">{product.category}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <StatusDot color={stockColors[stockLevel(product.stock)]} />
+              {stockLabel(product.stock)}
+            </div>
+          </td>
+          <td>
+            <Badge text={statuses[product.status].label} color={statuses[product.status].color} light />
+          </td>
+          <td class="text-end fw-medium text-tabular">{formatPrice(product.price)}</td>
+          <td>
+            <div class="dropdown">
+              <Button icon="dots-vertical" iconOnly text={`Actions for ${product.name}`} dropdown action data-bs-popper-config='{"strategy":"fixed"}' />
+              <DropdownMenu align="end">
+                <DropdownItem text="Edit" href="./store-product-edit.html" />
+                <DropdownItem text="View in store" href="./product.html" />
+                <DropdownItem text="Duplicate" />
+                <div class="dropdown-divider"></div>
+                <DropdownItem text="Delete" color="danger" />
+              </DropdownMenu>
+            </div>
+          </td>
+        </tr>)}
+      </tbody>
+    </Table>
+    <CardFooter>
+      <div class="row g-2 justify-content-center justify-content-sm-between">
+        <div class="col-auto d-flex align-items-center">
+          <p class="m-0 text-secondary">Showing <strong>1 to {products.length}</strong> of <strong>{totalProducts} products</strong></p>
+        </div>
+        <div class="col-auto">
+          <Pagination count={Math.ceil(totalProducts / products.length)} class="m-0" ariaLabel="Products pagination" />
+        </div>
+      </div>
+    </CardFooter>
+  </Card>
+</DefaultLayout>

@@ -1,0 +1,55 @@
+@use '../config' as *;
+
+// scss-docs-start masonry-css-vars
+$masonry-tokens: () !default;
+$masonry-tokens: defaults(
+  (
+    --masonry-min: $masonry-min,
+    --masonry-gap: $masonry-gap,
+  ),
+  $masonry-tokens
+);
+// scss-docs-end masonry-css-vars
+
+@layer components {
+  // Tiles of different heights in equal lanes. The number of lanes comes from the room the
+  // masonry has: as many as fit at `--masonry-min` or wider. No JavaScript, no media queries.
+  //
+  // Without grid lanes it is a multi-column box: tiles fill the first column, then the next.
+  .masonry {
+    @include tokens($masonry-tokens);
+    column-gap: var(--masonry-gap);
+    min-width: 0;
+
+    // The root is usually a `<ul>` or `<ol>`
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    columns: var(--masonry-min);
+  }
+
+  .masonry-item {
+    min-width: 0;
+    break-inside: avoid;
+
+    // The top of a column cuts this margin off, so the first tile of each column stays flush
+    & + & {
+      margin-block-start: var(--masonry-gap);
+    }
+  }
+
+  // With grid lanes tiles go in markup order, each into the lane that ends highest.
+  // `grid-template-columns` defines the lanes; the multi-column properties above do not apply
+  // to a grid lanes container, so they need no reset.
+  @supports (display: grid-lanes) {
+    .masonry {
+      display: grid-lanes;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--masonry-min)), 1fr));
+      gap: var(--masonry-gap);
+    }
+
+    .masonry-item + .masonry-item {
+      margin-block-start: 0;
+    }
+  }
+}

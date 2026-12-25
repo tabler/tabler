@@ -1,4 +1,6 @@
 ---
+import PricingPrice from '@ui/PricingPrice.astro'
+import Button from '@ui/Button.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 
@@ -12,7 +14,7 @@ const features = ['Up to 5 developers', 'All marketing + app components', 'Figma
     <div class="bg-body-tertiary p-6 rounded-4">
       <div class="row g-4 align-items-center">
         <div class="col-lg">
-          <h3 class="h2">Team License</h3>
+          <h3 class="h2">Team license</h3>
           <p class="m-0 text-secondary">Get Marketing + Application UI for you and your team</p>
         </div>
         <div class="col-lg">
@@ -21,15 +23,9 @@ const features = ['Up to 5 developers', 'All marketing + app components', 'Figma
           </IconList>
         </div>
         <div class="col-sm-6 col-lg">
-          <div class="pricing-price m-0">
-            <span class="pricing-price-currency">$</span>599
-            <div class="pricing-price-description">
-              <div>per team</div>
-              <div>per year</div>
-            </div>
-          </div>
+          <PricingPrice price={599} period={['per team', 'per year']} class="m-0" />
         </div>
-        <div class="col-sm-6 col-lg-auto"><a href="#" class="btn btn-primary w-100">Get started</a></div>
+        <div class="col-sm-6 col-lg-auto"><Button href="#" text="Get started" color="primary" block /></div>
       </div>
     </div>
   </div>

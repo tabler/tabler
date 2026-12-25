@@ -5,21 +5,35 @@ import Icon from './Icon.astro'
 type BadgeSize = 'sm' | 'lg'
 
 interface Props {
+  /** the label; the default slot is used instead when `text` is not set, for content it cannot hold, such as a filled icon */
   text?: string
   color?: string
   size?: BadgeSize | undefined
   /** -lt soft colour variant */
   light?: boolean
+  /** badge-pill */
+  pill?: boolean
+  /** badge-notification: pinned to the corner of the parent, such as a button; without `text` it is a dot */
+  notification?: boolean
+  /** badge-blink */
+  blink?: boolean
   class?: string
   icon?: string
   iconEnd?: string
+  /** badge-icononly: a square badge that holds only an icon, from `icon` or the default slot */
+  iconOnly?: boolean
+  /** renders the badge as a link */
+  href?: string
   /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
-const { text, color, size, light, class: className, icon, iconEnd, ...rest } = Astro.props
+// `slot` places the badge in a parent component, such as Button; it is not an attribute to forward
+const { text, color, size, light, pill, notification, blink, class: className, icon, iconEnd, iconOnly, href, slot: _slot, ...rest } = Astro.props
 
-const classes = ['badge', size && `badge-${size}`, color && (light ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`), className]
+const Element = href ? 'a' : 'span'
+
+const classes = ['badge', size && `badge-${size}`, color && (light ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`), pill && 'badge-pill', notification && 'badge-notification', iconOnly && 'badge-icononly', blink && 'badge-blink', className]
 ---
 
-<span class:list={classes} {...rest}>{icon && <Icon name={icon} />}{text}{iconEnd && <Icon name={iconEnd} />}</span>
+<Element class:list={classes} href={href} {...rest}>{icon && <Icon name={icon} />}{text ?? <slot />}{iconEnd && <Icon name={iconEnd} />}</Element>

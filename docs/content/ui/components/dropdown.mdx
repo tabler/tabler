@@ -290,27 +290,31 @@ Nest a dropdown inside a menu item and add `dropend` to open the child menu to t
 
 ## JavaScript
 
-Tabler automatically initializes all elements with `data-bs-toggle="dropdown"` on page load. This is the code that runs:
+Tabler initializes every element with `data-bs-toggle="dropdown"` the first time it is clicked or receives a key press, so a page with many dropdowns pays nothing on load. This is the code that runs:
 
 <CodeDocs name="dropdown-init" file="core/js/src/dropdown.ts" />
 
 Options can also be set together as JSON in `data-bs-config`, for example `data-bs-config='{"boundary": "viewport"}'`. A separate `data-bs-*` attribute wins over the same key in it.
 
-To use your own options, create the instance yourself. It replaces the one Tabler created, so only your options apply:
+To use your own options, create the instance yourself before the first interaction. Tabler then leaves it alone, so only your options apply:
 
 ```js
+import { Dropdown } from '@tabler/core';
+
 const el = document.getElementById('my-dropdown');
-new tabler.Dropdown(el, { autoClose: 'outside' });
+new Dropdown(el, { autoClose: 'outside' });
 ```
 
-To read or control the existing instance without changing its options, use `tabler.Dropdown.getInstance(el)` or `tabler.Dropdown.getOrCreateInstance(el)`.
+To read or control the existing instance without changing its options, use `Dropdown.getInstance(el)` or `Dropdown.getOrCreateInstance(el)`.
 
 ### Promise return values
 
 `show()`, `hide()` and `toggle()` return a Promise that resolves right after `shown.bs.dropdown` or `hidden.bs.dropdown` fires. The menu has no transition, so this happens right away. Use it to run code after the dropdown has finished opening or closing:
 
 ```js
-const dropdown = tabler.Dropdown.getOrCreateInstance(el);
+import { Dropdown } from '@tabler/core';
+
+const dropdown = Dropdown.getOrCreateInstance(el);
 await dropdown.show();
 menu.querySelector('.dropdown-item')?.focus();
 ```

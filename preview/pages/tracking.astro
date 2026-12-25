@@ -1,4 +1,5 @@
 ---
+import Tracking, { type TrackingItem } from '@ui/Tracking.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -6,11 +7,6 @@ import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import StatusMonitoring from '@shared/components/cards/StatusMonitoring.astro'
 import DocsLink from '@ui/DocsLink.astro'
-
-interface TrackingItem {
-  status?: 'success' | 'warning' | 'danger'
-  label: string
-}
 
 // Mirrors the uptime history shown in docs/content/ui/components/tracking.mdx.
 const uptime: TrackingItem[] = [
@@ -47,7 +43,7 @@ const uptime: TrackingItem[] = [
 ]
 ---
 
-<DefaultLayout title="Tracking" pageMenu="base.tracking" description="Tracking blocks show an uptime or activity history as a row of colored bars.">
+<DefaultLayout title="Tracking" description="Tracking blocks show an uptime or activity history as a row of colored bars.">
   <DocsLink slot="page-header-actions" path="/ui/components/tracking" />
 
   <div class="row row-cards">
@@ -56,11 +52,7 @@ const uptime: TrackingItem[] = [
         <CardBody>
           <CardTitle>Basic example</CardTitle>
           <CardSubtitle>Hover a block to see its status.</CardSubtitle>
-          <div class="tracking">
-            {uptime.map((item) => (
-              <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label} />
-            ))}
-          </div>
+          <Tracking items={uptime} label="Uptime, last 30 days" />
         </CardBody>
       </Card>
     </div>
@@ -74,11 +66,7 @@ const uptime: TrackingItem[] = [
         <CardBody>
           <CardTitle>Squares variant</CardTitle>
           <CardSubtitle>Add <code>.tracking-squares</code> for square, evenly spaced blocks.</CardSubtitle>
-          <div class="tracking tracking-squares">
-            {uptime.map((item) => (
-              <div class:list={['tracking-block', item.status && `bg-${item.status}`]} data-bs-toggle="tooltip" data-bs-placement="top" title={item.label} />
-            ))}
-          </div>
+          <Tracking items={uptime} squares label="Uptime, last 30 days" />
         </CardBody>
       </Card>
     </div>

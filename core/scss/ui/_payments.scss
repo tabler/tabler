@@ -3,35 +3,47 @@
 
 @use '../config' as *;
 
-.payment {
-  // scss-docs-start payment-css-vars
-  --payment-height: #{config.$avatar-size};
-  --payment-border-radius: var(--border-radius);
-  --payment-box-shadow: 0 0 1px 1px #{color-transparent(var(--shadow-color), 0.25)};
-  // scss-docs-end payment-css-vars
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start payment-css-vars
+$payment-tokens: () !default;
+$payment-tokens: defaults(
+  (
+    --payment-height: #{config.$avatar-size},
+    --payment-border-radius: var(--border-radius),
+    --payment-box-shadow: var(--shadow-border),
+  ),
+  $payment-tokens
+);
+// scss-docs-end payment-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
-  display: inline-block;
-  height: var(--payment-height);
-  aspect-ratio: 1.66666;
-  font-style: normal;
-  vertical-align: bottom;
-  background: no-repeat center/100% 100%;
-  box-shadow: var(--payment-box-shadow);
-  @include config.border-radius(var(--payment-border-radius));
-}
+@layer components {
+  .payment {
+    @include tokens($payment-tokens);
 
-@each $payment in config.$payment-providers {
-  .payment-provider-#{$payment} {
-    background-image: url('#{config.$assets-base}/img/payments/#{$payment}.svg');
+    display: inline-block;
+    height: var(--payment-height);
+    aspect-ratio: 1.66666;
+    font-style: normal;
+    vertical-align: bottom;
+    background: no-repeat center/100% 100%;
+    box-shadow: var(--payment-box-shadow);
+    @include config.border-radius(var(--payment-border-radius));
   }
 
-  .payment-provider-#{$payment}-dark {
-    background-image: url('#{config.$assets-base}/img/payments/#{$payment}-dark.svg');
-  }
-}
+  @each $payment in config.$payment-providers {
+    .payment-provider-#{$payment} {
+      background-image: url('#{config.$assets-base}/img/payments/#{$payment}.svg');
+    }
 
-@each $payment-size, $size in config.$payment-sizes {
-  .payment-#{$payment-size} {
-    --payment-height: #{map.get($size, size)};
+    .payment-provider-#{$payment}-dark {
+      background-image: url('#{config.$assets-base}/img/payments/#{$payment}-dark.svg');
+    }
+  }
+
+  @each $payment-size, $size in config.$payment-sizes {
+    .payment-#{$payment-size} {
+      --payment-height: #{map.get($size, size)};
+    }
   }
 }

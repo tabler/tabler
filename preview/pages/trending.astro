@@ -1,0 +1,141 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Trending from '@ui/Trending.astro'
+import Table from '@ui/Table.astro'
+
+const directions = [
+  { label: 'Up', value: 25 },
+  { label: 'No change', value: 0 },
+  { label: 'Down', value: -12 },
+]
+
+const inverted = [
+  { label: 'Errors', value: -85 },
+  { label: 'Churn', value: 0 },
+  { label: 'Response time', value: 11 },
+]
+
+const units = [
+  { value: 8, unit: '%' },
+  { value: 4.2, unit: 'K' },
+  { value: -3, unit: '' },
+  { value: '+9.5', unit: ' pts' },
+]
+
+const sizes = [
+  { class: 'small', iconSize: undefined },
+  { class: undefined, iconSize: undefined },
+  { class: 'fs-2', iconSize: '1.25rem' },
+  { class: 'fs-1', iconSize: '1.5rem' },
+]
+
+const plans = [
+  { name: 'Basic plan', sales: '4,120', change: 12 },
+  { name: 'Pro plan', sales: '2,043', change: -7 },
+  { name: 'Team plan', sales: '986', change: 0 },
+]
+---
+
+<DefaultLayout title="Trending" pageMenu="base.trending" description="Trend indicators show how a value changed, with a number, an arrow and a color.">
+  <DocsLink slot="page-header-actions" path="/ui/components/trending" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Direction</CardTitle>
+          <CardSubtitle>Add <code>.trending-up</code> or <code>.trending-down</code>; without them the indicator is neutral.</CardSubtitle>
+          <div class="d-flex flex-column gap-2">
+            {directions.map((item) => <div class="d-flex align-items-center justify-content-between">
+              {item.label}
+              <Trending value={item.value} />
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Units</CardTitle>
+          <CardSubtitle>The unit is plain text after the number.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            {units.map((item) => (
+              <Trending value={item.value} unit={item.unit} />
+            ))}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Sizes</CardTitle>
+          <CardSubtitle>The text takes the font size of its parent. Set <code>--tblr-trending-icon-size</code> to resize the icon.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            {sizes.map((item) => (
+              <Trending value={15} class={item.class} style={item.iconSize ? `--tblr-trending-icon-size: ${item.iconSize}` : undefined} />
+            ))}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Falling is good</CardTitle>
+          <CardSubtitle>Add <code>.trending-inverted</code> for a metric where less is better; the arrow still follows the direction.</CardSubtitle>
+          <div class="d-flex flex-column gap-2">
+            {inverted.map((item) => <div class="d-flex align-items-center justify-content-between">
+              {item.label}
+              <Trending value={item.value} inverted />
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-8">
+      <Card>
+        <CardBody>
+          <div class="text-secondary">Today's sales</div>
+          <div class="d-flex align-items-baseline">
+            <div class="h1 mb-0 me-2">6,782</div>
+            <Trending value={7} />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <Table label="Products by change" card>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="text-end">Sales</th>
+              <th class="text-end">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plans.map((plan) => <tr>
+              <td>{plan.name}</td>
+              <td class="text-end text-tabular">{plan.sales}</td>
+              <td class="text-end">
+                <Trending value={plan.change} />
+              </td>
+            </tr>)}
+          </tbody>
+        </Table>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

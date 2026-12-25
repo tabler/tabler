@@ -1,6 +1,6 @@
 # Tabler — project rules
 
-Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This file is the single source of the project rules: agents that follow the `AGENTS.md` convention read it directly, and Claude Code loads it through `CLAUDE.md`, which only imports it. The rest of the agent configuration lives in `.agents/` (`rules/` + `skills/` + `agents/`); `.claude/{skills,agents}` and `.cursor/{rules,skills,agents}` are symlinks into it.
+Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This file is the single source of the project rules: agents that follow the `AGENTS.md` convention read it directly, and Claude Code loads it through `CLAUDE.md`, which imports it. The rest of the agent configuration lives in `.agents/` (`rules/` + `skills/` + `agents/`); `.claude/{skills,agents}` and `.cursor/{rules,skills,agents}` are symlinks into it, and the root `CLAUDE.md` only `@`-imports this file and `rules/*.mdc` for Claude Code — edit the files under `.agents/` only. Rules in `rules/*.mdc` (`docs`, `v2`) always apply.
 
 ## Project structure
 
@@ -10,6 +10,8 @@ Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This f
 - `shared/` — Astro components (`ui/`, `components/`, `layouts/`, `lib/`) shared by `preview` and `docs` via `@shared`; JSON data in `data/` via `@data`; plus `static/`.
 - `docs/components/` — docs-only Astro components (`Example`, menu, …) via `@components`.
 - Package manager: pnpm workspaces + turbo. Node.js >= 22.12.
+- `DESIGN.md` — the design tokens (generated from `core/scss/`) and when to use each role. Read it before choosing a color, radius or shadow.
+- `shared/ui/<name>.meta.ts` — when not to use a component, its limits and a call to copy. Read it before using the component. After an edit to a page, run `pnpm run check:design-rules`; never add to its baseline to make an error go away.
 
 ## Skills
 
@@ -36,6 +38,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 | `tabler-build-pipeline` | assets missing, stale or growing; editing `.build/` or the asset manifests |
 | `tabler-generate-changeset` | writing a changeset (always — never hand-write the file) |
 | `tabler-mr-description` | drafting an MR/PR title and description |
+| `design-system` | adding or changing anything visible — a component, variant, token, demo page or docs example; the checklist behind the `design-reviewer` agent |
 | `tabler-branch-sync` | merging `main` → `dev` → `next` → `v2-dev` |
 
 ## Language

@@ -1,0 +1,129 @@
+---
+import CloseButton from '@ui/CloseButton.astro'
+import Alert from '@ui/Alert.astro'
+import BackgroundPattern from '@ui/BackgroundPattern.astro'
+import Banner from '@ui/Banner.astro'
+import Bento from '@ui/Bento.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardDropdown from '@ui/CardDropdown.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardStamp from '@ui/CardStamp.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Empty from '@ui/Empty.astro'
+import Offcanvas from '@ui/Offcanvas.astro'
+import OffcanvasBody from '@ui/OffcanvasBody.astro'
+import OffcanvasHeader from '@ui/OffcanvasHeader.astro'
+import TextShimmer from '@ui/TextShimmer.astro'
+import Toast from '@ui/Toast.astro'
+import ToastContainer from '@ui/ToastContainer.astro'
+import { personById } from '@shared/lib/people'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+---
+
+<Section id="containers" title="Containers and messages" description="Surfaces that hold other components, and the messages the product shows.">
+  <Cell title="Card, with all its parts" class="col-lg-6 bg-body">
+    <Card>
+      <CardHeader title="Payment method" as="h4">
+        <CardActions fullscreen><CardDropdown /></CardActions>
+      </CardHeader>
+      <CardBody>
+        <p class="mb-0">Visa ending in 4242 pays for every invoice. The next charge is on June 18.</p>
+      </CardBody>
+      <CardFooter class="text-end"><Button text="Replace card" /></CardFooter>
+    </Card>
+  </Cell>
+  <Cell title="CardTitle, CardSubtitle, CardStamp" class="col-lg-6 bg-body">
+    <Card>
+      <CardStamp icon="bell" color="warning" />
+      <CardBody>
+        <CardTitle as="h4">Notifications are paused</CardTitle>
+        <CardSubtitle>You get nothing until Monday, 9:00.</CardSubtitle>
+        <Button text="Resume now" />
+      </CardBody>
+    </Card>
+  </Cell>
+  <Cell title="Card sizes" class="col-12 bg-body">
+    <div class="row row-cards">
+      {(['sm', 'md', 'lg'] as const).map((size) => <div class="col-md-4">
+        <Card size={size}
+          ><CardBody
+            ><CardTitle as="h4">Sales this month</CardTitle>
+            <p class="text-secondary mb-0">Card size “{size}”.</p></CardBody
+          ></Card
+        >
+      </div>)}
+    </div>
+  </Cell>
+  <Cell title="Bento" class="col-12 bg-body">
+    <Bento rowHeight="5rem">
+      <Card class="bento-large"
+        ><CardBody
+          ><CardTitle as="h4">Revenue</CardTitle>
+          <p class="text-secondary mb-0">A large tile takes two columns and two rows.</p></CardBody
+        ></Card
+      >
+      <Card class="bento-tall"
+        ><CardBody
+          ><CardTitle as="h4">Team</CardTitle>
+          <p class="text-secondary mb-0">A tall tile takes two rows.</p></CardBody
+        ></Card
+      >
+      <Card
+        ><CardBody><CardTitle as="h4">Orders</CardTitle></CardBody></Card
+      >
+      <Card
+        ><CardBody><CardTitle as="h4">Visitors</CardTitle></CardBody></Card
+      >
+    </Bento>
+  </Cell>
+  <Cell title="Alert">
+    <Alert color="success" titleAs="h4" title="Your changes are saved" />
+    <Alert color="danger" titleAs="h4" title="The payment did not go through" description="Your bank declined the card. Use another card or call the bank, then try again." showClose />
+  </Cell>
+  <Cell title="Alert, variants">
+    <Alert color="warning" variant="important" titleAs="h4" title="Your trial ends in 3 days" action="Choose a plan" link="#" />
+    <Alert color="info" variant="minor" titleAs="h4" title="Maintenance on Sunday, 2:00 to 4:00 UTC" />
+  </Cell>
+  <Cell title="Banner" class="col-12">
+    <Banner id="ks-banner" align="start" icon="speakerphone" showClose>Version 1.9 is out, with new radii and a card you can collapse.</Banner>
+  </Cell>
+  <Cell title="Empty, with an icon">
+    <Empty icon="search-off" title="No customers found" description="Check the spelling, or remove the country filter." />
+  </Cell>
+  <Cell title="Empty, with an illustration">
+    <Empty illustration="computer-fix" height={120} title="No projects yet" description="Create the first one and invite your team." buttonText="New project" buttonIcon="plus" />
+  </Cell>
+  <Cell title="Offcanvas, OffcanvasHeader, OffcanvasBody">
+    <Button text="Show order details" data-bs-toggle="offcanvas" data-bs-target="#ks-offcanvas" aria-controls="ks-offcanvas" />
+    <Offcanvas direction="end" id="ks-offcanvas" aria-labelledby="ks-offcanvas-title">
+      <OffcanvasHeader title="Order #364355" titleId="ks-offcanvas-title">
+        <CloseButton label="Close" dismiss="offcanvas" />
+      </OffcanvasHeader>
+      <OffcanvasBody>
+        <p>Placed on June 2 and paid with Visa ending in 4242.</p>
+        <Button text="Close" data-bs-dismiss="offcanvas" />
+      </OffcanvasBody>
+    </Offcanvas>
+  </Cell>
+  <Cell title="Toast, ToastContainer">
+    <ButtonList>
+      <Button text="Archive invoice" toastId="ks-archived" />
+      <Button text="Receive message" toastId="ks-message" />
+    </ButtonList>
+    <ToastContainer>
+      <Toast toastId="ks-archived" text="Invoice archived" action="Undo" />
+      <Toast toastId="ks-message" person={personById(3)} time="11 mins ago" text="I have sent you the new invoice." />
+    </ToastContainer>
+  </Cell>
+  <Cell title="TextShimmer, BackgroundPattern">
+    <TextShimmer class="text-secondary mb-3" as="div" loader>Reading the file</TextShimmer>
+    <BackgroundPattern pattern="diagonal" class="border rounded" style="height: 5rem" />
+  </Cell>
+</Section>

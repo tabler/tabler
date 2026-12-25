@@ -1,0 +1,258 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
+import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Dropzone from '@ui/Dropzone.astro'
+import DropzoneItem from '@ui/DropzoneItem.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Select from '@ui/Select.astro'
+import Wysiwyg from '@ui/Wysiwyg.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import { requireIndex } from '@shared/lib/array'
+import { productCategories, products, stockLevel } from '@shared/lib/store'
+import Table from '@ui/Table.astro'
+
+const product = requireIndex(products, 12)
+
+const description = '<p>A hand-finished silk bow tie with a polka dot pattern. It comes pre-tied, with a hook that adjusts to any collar.</p><ul><li>Pre-tied, with an adjustable band</li><li>Woven polka dot pattern</li><li>Gift box included</li></ul>'
+
+const photos = [
+  { title: 'housefly-sky-blue-front.jpg', description: '1.8 MB' },
+  { title: 'housefly-sky-blue-side.jpg', description: '1.6 MB' },
+  { title: 'housefly-black-front.jpg', description: '2.1 MB' },
+]
+
+const colorNames: Record<string, string> = { azure: 'Sky blue', dark: 'Black' }
+
+// Fixed stock per variant; the numbers add up to the stock of the product.
+const variantStock = [5, 6, 3, 4, 3, 1]
+const variants = product.colors.flatMap((color, colorIndex) =>
+  (product.sizes ?? []).map((size, sizeIndex) => {
+    const index = colorIndex * (product.sizes ?? []).length + sizeIndex
+    return { color, colorName: colorNames[color] ?? color, size, sku: `${product.sku}-${(colorNames[color] ?? color).slice(0, 2).toUpperCase()}-${size}`, stock: variantStock[index] ?? 0 }
+  }),
+)
+
+const categoryOptions = productCategories(products).map((category) => ({ value: category, text: category, selected: category === product.category }))
+const tagOptions = ['Bow tie', 'Silk', 'Gift', 'Wedding', 'Summer', 'New arrival'].map((tag, index) => ({ value: tag, text: tag, selected: index < 3 }))
+
+const statuses = ['Active', 'Draft', 'Archived']
+const channels = [
+  { name: 'online-store', label: 'Online store', checked: true },
+  { name: 'point-of-sale', label: 'Point of sale', checked: true },
+  { name: 'marketplace', label: 'Marketplace', checked: false },
+]
+---
+
+<DefaultLayout title="Edit product" pretitle="Manage products" pageLibs={['hugerte']} description="A product form gathers everything the shop team sets for one product: the description, photos, price, stock and variants.">
+  <ButtonList slot="page-header-actions">
+    <Button text="View in store" icon="external-link" href="./product.html" variant="ghost" />
+    <Button text="Discard" href="./store-products.html" />
+    <Button text="Save product" icon="device-floppy" color="primary" />
+  </ButtonList>
+
+  <form class="row row-cards">
+    <div class="col-lg-8">
+      <div class="row row-deck row-cards">
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>General</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <FormGroup label="Name" for="product-name">
+                <Input id="product-name" value={product.name} />
+              </FormGroup>
+              <FormGroup label="Description" for="hugerte-product-description" class="mb-0">
+                <Wysiwyg id="product-description" content={description} />
+              </FormGroup>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Photos</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <Dropzone id="product-photos" name="photos" multiple accept="image/jpeg,image/png" maxSize={5 * 1024 * 1024} title="Drop photos here or click to upload" description="JPG or PNG, up to 5 MB each. The first photo is the cover.">
+                {photos.map((photo) => (
+                  <DropzoneItem title={photo.title} description={photo.description} status="success" removeLabel={`Remove ${photo.title}`} />
+                ))}
+              </Dropzone>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-md-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Pricing</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <div class="row g-3">
+                <FormGroup label="Price" for="product-price" class="col-6">
+                  <InputGroup prepend="$" type="number" id="product-price" value={product.price.toFixed(2)} min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Compare-at price" for="product-old-price" class="col-6">
+                  <InputGroup prepend="$" type="number" id="product-old-price" value={product.old_price?.toFixed(2)} min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Cost per item" for="product-cost" class="col-6">
+                  <InputGroup prepend="$" type="number" id="product-cost" value="21.50" min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Tax class" for="product-tax" class="col-6">
+                  <NativeSelect id="product-tax">
+                    <option selected>Standard, 8%</option>
+                    <option>Reduced, 4%</option>
+                    <option>Tax exempt</option>
+                  </NativeSelect>
+                </FormGroup>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-md-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Inventory</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <div class="row g-3">
+                <FormGroup label="SKU" for="product-sku" class="col-6">
+                  <Input id="product-sku" value={product.sku} />
+                </FormGroup>
+                <FormGroup label="Barcode" for="product-barcode" class="col-6">
+                  <Input id="product-barcode" value="5901234123457" inputmode="numeric" />
+                </FormGroup>
+                <FormGroup label="Stock" for="product-stock" class="col-6">
+                  <Input type="number" id="product-stock" value={product.stock} min="0" />
+                </FormGroup>
+                <FormGroup label="Low stock alert" for="product-low-stock" class="col-6">
+                  <Input type="number" id="product-low-stock" value="5" min="0" />
+                </FormGroup>
+                <div class="col-12">
+                  <Check title="Keep selling when out of stock" switch name="backorders" class="mb-0" />
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Variants</CardTitle>
+              <CardActions>
+                <Button text="Add variant" icon="plus" size="sm" />
+              </CardActions>
+            </CardHeader>
+            <Table label="Variants" card nowrap>
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th>SKU</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Availability</th>
+                </tr>
+              </thead>
+              <tbody>
+                {variants.map((variant) => <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class={`avatar avatar-xs rounded-circle bg-${variant.color}`} />
+                      <span class="fw-medium"> {variant.colorName}, {variant.size} </span>
+                    </div>
+                  </td>
+                  <td class="text-secondary">{variant.sku}</td>
+                  <td>
+                    <Input type="number" value={product.price.toFixed(2)} min="0" step="0.01" aria-label={`Price of ${variant.colorName}, ${variant.size}`} class="w-8" />
+                  </td>
+                  <td>
+                    <Input type="number" value={variant.stock} min="0" aria-label={`Stock of ${variant.colorName}, ${variant.size}`} class="w-8" />
+                  </td>
+                  <td>{stockLevel(variant.stock) === 'low-stock' ? <Badge text="Low stock" color="orange" light /> : <Badge text="In stock" color="green" light />}</td>
+                </tr>)}
+              </tbody>
+            </Table>
+          </Card>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="row row-cards">
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Status</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <FormGroup label="Product status" for="product-status">
+                <NativeSelect id="product-status">
+                  {statuses.map((status) => <option selected={status.toLowerCase() === product.status}>{status}</option>)}
+                </NativeSelect>
+              </FormGroup>
+              <FormGroup as="fieldset" label="Sales channels" class="mb-0">
+                {channels.map((channel) => (
+                  <Check title={channel.label} name={channel.name} checked={channel.checked} />
+                ))}
+              </FormGroup>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Organization</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <FormGroup label="Categories" for="select-product-categories">
+                <Select id="product-categories" multiple options={categoryOptions} placeholder="Choose categories" />
+              </FormGroup>
+              <FormGroup label="Tags" for="select-product-tags">
+                <Select id="product-tags" multiple options={tagOptions} placeholder="Add tags" />
+              </FormGroup>
+              <FormGroup label="Vendor" for="product-vendor" class="mb-0">
+                <Input id="product-vendor" value="Tabler Goods" />
+              </FormGroup>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Shipping</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <div class="row g-3">
+                <FormGroup label="Weight" for="product-weight" class="col-6">
+                  <InputGroup append="kg" type="number" id="product-weight" value="0.08" min="0" step="0.01" />
+                </FormGroup>
+                <FormGroup label="Country of origin" for="product-origin" class="col-6">
+                  <Input id="product-origin" value="Italy" />
+                </FormGroup>
+                <div class="col-12">
+                  <Check title="This is a physical product" switch name="physical" checked class="mb-0" />
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+      </div>
+    </div>
+  </form>
+</DefaultLayout>

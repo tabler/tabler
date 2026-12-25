@@ -3,7 +3,7 @@ title: Display
 icon: device-desktop
 summary: Display utilities set the display property of an element with a class, on every screen size or from a breakpoint up.
 description: Change the display property with utility classes. Show, hide, or switch elements to block, flex, grid, flow-root, or contents.
-related: [/ui/utilities/grid-alignment, /ui/utilities/printing]
+related: [/ui/utilities/flex, /ui/utilities/grid-alignment, /ui/utilities/printing]
 ---
 import Example from '@components/Example.astro';
 
@@ -22,7 +22,7 @@ Use `.d-{value}` to set the `display` property. The available values are `none`,
 
 `.d-flow-root` makes an element contain its floated children, so it grows to their height. It replaces the old clearfix pattern.
 
-<Example>
+<Example background="primary">
 <div class="d-flow-root p-2 border rounded">
   <div class="float-start p-3 me-3 bg-primary-lt rounded">Float</div>
   The border wraps the floated box because the container uses flow root.
@@ -33,7 +33,7 @@ Use `.d-{value}` to set the `display` property. The available values are `none`,
 
 `.d-contents` removes the element's own box, so its children take part in the parent's flex or grid layout as if the wrapper wasn't there.
 
-<Example>
+<Example background="primary" centered>
 <div class="d-flex gap-2">
   <div class="p-2 bg-primary-lt rounded">One</div>
   <div class="d-contents">

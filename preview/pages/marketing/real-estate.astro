@@ -1,10 +1,13 @@
 ---
+import BackgroundImage from '@ui/BackgroundImage.astro'
+import Button from '@ui/Button.astro'
 // Asset base is "../" for the one-level-deep marketing pages.
 import MarketingLayout from '@shared/layouts/MarketingLayout.astro'
 import SectionDivider from '@shared/components/marketing/SectionDivider.astro'
 import Icon from '@ui/Icon.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import Input from '@ui/form/Input.astro'
 import realEstate from '@data/real-estate.json'
 
 interface Building {
@@ -20,7 +23,7 @@ const buildings = realEstate as Building[]
 ---
 
 <MarketingLayout>
-  <header class="img-bg" style="background-image: url(../static/marketing/photo-1564013799919-ab600027ffc6.jpg)">
+  <BackgroundImage as="header" src="../static/marketing/photo-1564013799919-ab600027ffc6.jpg">
     <div class="hero position-relative bg-primary py-12" style="--tblr-bg-opacity: 0.9">
       <div class="container-narrow">
         <h1 class="hero-title text-white">Find your forever home</h1>
@@ -29,15 +32,15 @@ const buildings = realEstate as Building[]
           <div class="col-xl-6 col-lg-8 text-center">
             <form novalidate="" class="row row-cols-1 row-cols-md-auto g-3 align-items-center">
               <div class="col flex-grow-1">
-                <input id="inputEmail" type="text" placeholder="Search properties near you..." class="form-control" aria-label="Search properties near you" />
+                <Input id="inputEmail" placeholder="Search properties near you..." aria-label="Search properties near you" />
               </div>
-              <div class="col"><button type="submit" class="btn btn-teal fw-medium">Search</button></div>
+              <div class="col"><Button type="submit" text="Search" color="primary" /></div>
             </form>
           </div>
         </div>
       </div>
     </div>
-  </header>
+  </BackgroundImage>
 
   <section class="section section-white">
     <SectionDivider divider="arc" />
@@ -46,11 +49,11 @@ const buildings = realEstate as Building[]
         {buildings.map((building) => <div class="col-md-6 col-lg-4">
           <Card>
             <a href="#" aria-label={building.name}>
-              <div class="img-bg ratio ratio-4x3 card-img-top" style={`background-image: url(../static/marketing/${building.image})`} />
+              <BackgroundImage src={`../static/marketing/${building.image}`} ratio="4x3" edge="top" />
             </a>
 
             <CardBody>
-              <div class="h1 mb-2 fw-bold">{building.price}</div>
+              <div class="h1 mb-2">{building.price}</div>
               <div>
                 <div class="text-secondary">{building.address}, California USA</div>
 
@@ -65,7 +68,7 @@ const buildings = realEstate as Building[]
                   </div>
                 </div>
 
-                <a href="#" class="btn btn-primary py-2 px-3"> See details </a>
+                <Button href="#" text="See details" color="primary" />
               </div>
             </CardBody>
           </Card>

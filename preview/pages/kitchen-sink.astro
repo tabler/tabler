@@ -1,0 +1,53 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import ActionsSection from '@shared/components/kitchen-sink/ActionsSection.astro'
+import ColorSection from '@shared/components/kitchen-sink/ColorSection.astro'
+import ContainersSection from '@shared/components/kitchen-sink/ContainersSection.astro'
+import DataSection from '@shared/components/kitchen-sink/DataSection.astro'
+import FormsSection from '@shared/components/kitchen-sink/FormsSection.astro'
+import IconsSection from '@shared/components/kitchen-sink/IconsSection.astro'
+import MarkupSection from '@shared/components/kitchen-sink/MarkupSection.astro'
+import MediaSection from '@shared/components/kitchen-sink/MediaSection.astro'
+import MotionSection from '@shared/components/kitchen-sink/MotionSection.astro'
+import Readouts from '@shared/components/kitchen-sink/Readouts.astro'
+import ShapeSection from '@shared/components/kitchen-sink/ShapeSection.astro'
+import TogetherSection from '@shared/components/kitchen-sink/TogetherSection.astro'
+import TypeSection from '@shared/components/kitchen-sink/TypeSection.astro'
+
+const sections = [
+  { id: 'color', title: 'Color' },
+  { id: 'type', title: 'Type' },
+  { id: 'shape', title: 'Shape' },
+  { id: 'motion', title: 'Motion' },
+  { id: 'icons', title: 'Icons' },
+  { id: 'actions', title: 'Actions' },
+  { id: 'forms', title: 'Forms' },
+  { id: 'data', title: 'Data' },
+  { id: 'containers', title: 'Containers' },
+  { id: 'media', title: 'Media' },
+  { id: 'markup', title: 'Classes' },
+  { id: 'together', title: 'Together' },
+]
+---
+
+<DefaultLayout title="Kitchen sink" description="The whole design system on one page: colors, type, shape, motion, every component and one real screen." pageLibs={['apexcharts', 'vanilla-calendar-pro', 'hugerte', 'fullcalendar']} cssPlugins={['flags', 'payments']}>
+  <nav class="d-flex flex-wrap column-gap-3 row-gap-1 mb-5" aria-label="Sections">
+    {sections.map((section) => <a href={`#${section.id}`}>{section.title}</a>)}
+  </nav>
+
+  <div class="d-flex flex-column gap-6" id="kitchen-sink">
+    <ColorSection />
+    <TypeSection />
+    <ShapeSection />
+    <MotionSection />
+    <IconsSection />
+    <ActionsSection />
+    <FormsSection />
+    <DataSection />
+    <ContainersSection />
+    <MediaSection />
+    <MarkupSection />
+    <TogetherSection />
+  </div>
+  <Readouts />
+</DefaultLayout>

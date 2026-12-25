@@ -50,25 +50,29 @@ Set several options together as JSON in `data-bs-config`. A separate `data-bs-*`
 
 ## JavaScript
 
-Tabler automatically initializes all elements with `data-bs-toggle="tooltip"` on page load. This is the code that runs:
+Tabler initializes every element with `data-bs-toggle="tooltip"` the first time it is hovered, focused or clicked, so a page with many tooltips pays nothing on load. This is the code that runs:
 
 <CodeDocs name="tooltip-init" file="core/js/src/tooltip.ts" />
 
-To use your own options, create the instance yourself. It replaces the one Tabler created, so only your options apply:
+To use your own options, create the instance yourself before the first interaction. Tabler then leaves it alone, so only your options apply:
 
 ```js
+import { Tooltip } from '@tabler/core';
+
 const el = document.getElementById('my-tooltip');
-new tabler.Tooltip(el, { customClass: 'tooltip-wide', delay: 300 });
+new Tooltip(el, { customClass: 'tooltip-wide', delay: 300 });
 ```
 
-To read or control the existing instance without changing its options, use `tabler.Tooltip.getInstance(el)` or `tabler.Tooltip.getOrCreateInstance(el)`.
+To read or control the existing instance without changing its options, use `Tooltip.getInstance(el)` or `Tooltip.getOrCreateInstance(el)`.
 
 ### Promise return values
 
 `show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.tooltip` or `hidden.bs.tooltip` fires. Use it to run code after the tooltip has finished opening or closing:
 
 ```js
-const tooltip = tabler.Tooltip.getOrCreateInstance(el);
+import { Tooltip } from '@tabler/core';
+
+const tooltip = Tooltip.getOrCreateInstance(el);
 await tooltip.show();
 console.log('Tooltip is visible');
 ```
