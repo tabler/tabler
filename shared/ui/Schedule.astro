@@ -1,0 +1,102 @@
+---
+// Schedule (.schedule): events on a scale of hours, for one day or a few days side by side.
+// The stylesheet places everything from custom properties; `shared/lib/schedule.ts` works out
+// the lanes of events that overlap.
+import { formatHourRange, hourDatetime, hourLabels, parseHour, placeEvents } from '../lib/schedule'
+import type { ScheduleEvent, ScheduleHour } from '../lib/schedule'
+
+export interface ScheduleDay {
+  /** schedule-heading over the column, e.g. "Wed 11"; with one day it only names the list */
+  label: string
+  events: ScheduleEvent[]
+  /** aria-current="date": marks the heading */
+  today?: boolean
+}
+
+export interface ScheduleAllDayEvent {
+  title: string
+  /** first day the event covers, from 1 */
+  day: number
+  /** how many days it covers */
+  span?: number
+  /** row of the band, from 0 */
+  lane?: number
+  /** schedule-event-{color} */
+  color?: string
+  /** renders the event as a link */
+  href?: string
+  /** schedule-event-continued: it started before the first day */
+  continued?: boolean
+  /** schedule-event-continues: it goes on after the last day */
+  continues?: boolean
+}
+
+interface Props {
+  days: ScheduleDay[]
+  /** events in the band over the hours (schedule-allday) */
+  allDay?: ScheduleAllDayEvent[] | undefined
+  /** label of the band */
+  allDayLabel?: string
+  /** first and last hour on show, whole numbers from 0 to 24 */
+  from?: number
+  to?: number
+  /** schedule-now: draws the line of the current time, on the days marked `today` or on a single day */
+  now?: ScheduleHour | undefined
+  /** 09:00 instead of 9 AM */
+  hour24?: boolean
+  /** sets `--tblr-schedule-hour-height`, e.g. "4rem" */
+  hourHeight?: string | undefined
+  /** sets `--tblr-schedule-day-min-width`, e.g. "8rem"; wrap the schedule in `.overflow-x-auto` */
+  dayMinWidth?: string | undefined
+  /** inline style of the root element */
+  style?: string | undefined
+  class?: string
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { days, allDay = [], allDayLabel = 'All day', from = 8, to = 18, now, hour24 = false, hourHeight, dayMinWidth, style, class: className, ...rest } = Astro.props
+
+const vars = (values: Record<string, string | number | undefined>) =>
+  Object.entries(values)
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => `--tblr-schedule-${name}: ${typeof value === 'number' ? Math.round(value * 1000) / 1000 : value}`)
+    .join('; ')
+
+const several = days.length > 1
+const rootStyle = [vars({ from, to, 'days': several ? days.length : undefined, 'hour-height': hourHeight, 'day-min-width': dayMinWidth }), style].filter(Boolean).join('; ')
+const nowHour = now === undefined ? undefined : parseHour(now)
+const placedDays = days.map((day) => ({ ...day, now: day.today || !several ? nowHour : undefined, events: placeEvents(day.events) }))
+---
+
+<div class:list={['schedule', className]} style={rootStyle} {...rest}>
+  <ol class="schedule-rail" aria-hidden="true">
+    {hourLabels(from, to, hour24).map((label) => <li>{label}</li>)}
+  </ol>
+  {allDay.length > 0 && <div class="schedule-allday" role="group" aria-label={allDayLabel}>
+    <span class="schedule-allday-label" aria-hidden="true">
+      {allDayLabel}
+    </span>
+    {allDay.map((event) => {
+      const Element = event.href ? 'a' : 'div'
+      return <Element class:list={['schedule-event', event.color && `schedule-event-${event.color}`, event.continued && 'schedule-event-continued', event.continues && 'schedule-event-continues']} href={event.href} style={vars({ column: event.day, span: event.span, lane: event.lane })}>
+        <span class="schedule-title">{event.title}</span>
+      </Element>
+    })}
+  </div>}
+  {placedDays.map((day, index) => <div class="schedule-day" aria-current={day.today && several ? 'date' : undefined} style={allDay.length > 0 ? vars({ column: index + 1 }) : undefined}>
+    {several && <div class="schedule-heading">{day.label}</div>}
+    <ol class:list={['schedule-events', day.now !== undefined && 'schedule-now']} aria-label={day.label} style={day.now === undefined ? undefined : vars({ now: day.now })}>
+      {day.events.map((event) => {
+        const Element = event.href ? 'a' : 'div'
+        const [start, end] = formatHourRange(event.start, event.end, hour24)
+        return <li>
+          <Element class:list={['schedule-event', event.color && `schedule-event-${event.color}`]} href={event.href} aria-current={event.active ? 'true' : undefined} style={vars({ start: event.start, end: event.end, ...(event.lanes > 1 ? { lane: event.lane, lanes: event.lanes } : {}) })}>
+            <span class="schedule-title">{event.title}</span>
+            <span class="schedule-time"> <time datetime={hourDatetime(event.start)}>{start}</time> – <time datetime={hourDatetime(event.end)}>{end}</time> </span>
+          </Element>
+        </li>
+      })}
+    </ol>
+  </div>)}
+</div>

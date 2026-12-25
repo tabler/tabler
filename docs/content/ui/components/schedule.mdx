@@ -1,0 +1,194 @@
+---
+title: Schedule
+icon: calendar-time
+summary: Events of a day or a week on a scale of hours, with no JavaScript.
+description: Show the events of a day or a few days on a scale of hours with the schedule component. Events are as tall as they last, and events that overlap stand side by side.
+added-in: '1.9.0'
+related: [/ui/plugins/fullcalendar, /ui/components/timeline, /ui/components/datagrid]
+source: core/scss/ui/_schedule.scss
+css-vars: schedule
+classnames:
+  component:
+    - class: schedule
+      desc: Container element with the rail of hours and one column for each day
+  part:
+    - class: schedule-rail
+      desc: List of hour labels, one for each hour, the last one included
+    - class: schedule-day
+      desc: Column of one day, with an optional heading over its events
+    - class: schedule-heading
+      desc: Name of the day over its column
+    - class: schedule-events
+      desc: List of the events of one day, with a line at every hour
+    - class: schedule-event
+      desc: One event, placed by its start and end hour
+    - class: schedule-title
+      desc: Title of the event, cut with an ellipsis when it does not fit
+    - class: schedule-time
+      desc: Time of the event, under the title or beside it in a short event
+    - class: schedule-allday
+      desc: Band over the hours for events that last whole days
+    - class: schedule-allday-label
+      desc: Label of the band, in the column of the rail
+  modifier:
+    - class: schedule-event-continued
+      desc: Event that started before the first day; its start is square and has no bar
+    - class: schedule-event-continues
+      desc: Event that goes on after the last day; its end is square and runs to the edge
+  behavior:
+    - class: schedule-now
+      desc: Draws the line of the current time in a list of events
+  color:
+    - class: schedule-event-{color}
+      desc: Any theme color, for example schedule-event-green
+---
+import Example from '@components/Example.astro';
+import Schedule from '@ui/Schedule.astro';
+
+## Overview
+
+A schedule shows events on a scale of hours. Each event starts at its hour and is as tall as it lasts. Use it for the plan of a day, the rooms of a conference or the appointments of a clinic.
+
+The schedule only shows the events. It has no JavaScript. If people need to change the month, or drag and create events, use [FullCalendar](/ui/plugins/fullcalendar).
+
+## Basic example
+
+Set the first and the last hour on `.schedule` with `--tblr-schedule-from` and `--tblr-schedule-to`. Add one label to `.schedule-rail` for each hour, with the last hour included.
+
+Then set `--tblr-schedule-start` and `--tblr-schedule-end` on each `.schedule-event`. Hours are plain numbers on a 24-hour clock, so 10:30 is `10.5` and 1:45 PM is `13.75`.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={9} to={13} days={[{ label: 'Wednesday, March 11', events: [
+  { title: 'Standup', start: '9:00', end: '9:30' },
+  { title: 'Design review', start: '10:00', end: '11:30' },
+  { title: 'Lunch with Ada', start: '12:00', end: '13:00' },
+] }]} />
+</Example>
+
+## Events that overlap
+
+Events at the same time share the width of the day. Set two values on each of them:
+
+- `--tblr-schedule-lanes` is the number of events side by side.
+- `--tblr-schedule-lane` is the place of the event, from `0`.
+
+The stylesheet does not find the overlaps. Count the lanes in the code that writes the list.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={10} to={13} days={[{ label: 'Wednesday, March 11', events: [
+  { title: 'Design review', start: '10:00', end: '11:30' },
+  { title: 'Interview: platform engineer', start: '10:30', end: '12:00' },
+] }]} />
+</Example>
+
+## Short events
+
+An event reads its own size, and its text follows:
+
+- With room for two lines, the time is under the title.
+- In a shorter event, the time is beside the title. It is hidden when both do not fit.
+- With no room for a line, only the box is left. The text stays in the page for screen readers.
+- In a narrow column, the title wraps and the time is hidden.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={9} to={11} days={[{ label: 'Wednesday, March 11', events: [
+  { title: 'Reminder', start: '9:00', end: '9:15' },
+  { title: 'Standup', start: '9:30', end: '10:00' },
+  { title: 'Planning', start: '10:00', end: '11:00' },
+] }]} />
+</Example>
+
+## Current time
+
+Add `.schedule-now` to `.schedule-events` and set `--tblr-schedule-now` to the current hour. The line goes under the events, so it never crosses their text. The page has to update the value as time passes.
+
+Add `aria-current="true"` to the event in progress, or to the event that is open. It gets a solid background.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={9} to={13} now="11:45" days={[{ label: 'Wednesday, March 11', events: [
+  { title: 'Standup', start: '9:00', end: '9:30' },
+  { title: 'Interview', start: '10:30', end: '11:30', active: true },
+  { title: 'Lunch with Ada', start: '12:00', end: '13:00' },
+] }]} />
+</Example>
+
+## Several days
+
+Put the events of each day in a `.schedule-day`, with a `.schedule-heading` over them. Set the number of days with `--tblr-schedule-days`. Mark today with `aria-current="date"`.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={9} to={13} now="11:15" days={[
+  { label: 'Wed 11', events: [{ title: 'Roadmap', start: '9:00', end: '10:00' }, { title: 'Workshop', start: '11:00', end: '12:30' }] },
+  { label: 'Thu 12', today: true, events: [{ title: 'Standup', start: '9:00', end: '9:30' }, { title: 'Lunch', start: '12:00', end: '13:00' }] },
+  { label: 'Fri 13', events: [{ title: 'Sync', start: '9:30', end: '10:15' }, { title: 'Offsite', start: '11:30', end: '13:00' }] },
+]} />
+</Example>
+
+A week needs the width of a page. On small screens, set `--tblr-schedule-day-min-width` to a value such as `7rem` and wrap the schedule in `.overflow-x-auto`. The days then keep their width and the schedule scrolls.
+
+## All-day events
+
+Put events that last whole days in `.schedule-allday`, before the days. Each event sets its place in the band:
+
+- `--tblr-schedule-column` is the first day it covers, from `1`.
+- `--tblr-schedule-span` is the number of days.
+- `--tblr-schedule-lane` is the row, from `0`.
+
+The band takes a place in every column, so each `.schedule-day` also needs its own `--tblr-schedule-column`.
+
+Use `.schedule-event-continued` when the event started before the first day, and `.schedule-event-continues` when it goes on after the last day.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={9} to={12} allDay={[
+  { title: 'On call', day: 1, span: 2, continued: true },
+  { title: 'Offsite in Lisbon', day: 2, span: 2, lane: 1, continues: true, color: 'green' },
+]} days={[
+  { label: 'Wed 11', events: [{ title: 'Planning', start: '9:30', end: '10:30' }] },
+  { label: 'Thu 12', today: true, events: [{ title: 'Design review', start: '11:00', end: '12:00' }] },
+  { label: 'Fri 13', events: [] },
+]} />
+</Example>
+
+## Colors
+
+Add `.schedule-event-green` or any other [theme color](/ui/base/colors) to tell teams or projects apart.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={9} to={13} days={[{ label: 'Events by team', events: [
+  { title: 'Product', start: '9:00', end: '10:00', color: 'blue' },
+  { title: 'Support', start: '10:00', end: '11:00', color: 'green' },
+  { title: 'Marketing', start: '11:00', end: '12:00', color: 'orange' },
+  { title: 'People', start: '12:00', end: '13:00', color: 'purple' },
+] }]} />
+</Example>
+
+## Links
+
+Put `.schedule-event` on an `<a>` or a `<button>` when the event opens its details. It gets a hover color and a focus ring.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={8} to={11} days={[{ label: 'Appointments', events: [
+  { title: 'Emma Miller', start: '8:00', end: '9:00', href: '#' },
+  { title: 'Noah Wilson', start: '9:30', end: '10:30', href: '#' },
+] }]} />
+</Example>
+
+## Hour height
+
+Set `--tblr-schedule-hour-height` to change the height of an hour. The default is `3rem`, which leaves room for one line in an event of 30 minutes.
+
+<Example background="primary" centered>
+<Schedule class="w-100" from={8} to={14} hour24 hourHeight="1.5rem" days={[{ label: 'Room A', events: [
+  { title: 'Keynote', start: '8:00', end: '10:00' },
+  { title: 'Design systems', start: '10:30', end: '12:00' },
+  { title: 'Panel', start: '13:00', end: '14:00' },
+] }]} />
+</Example>
+
+## Accessibility
+
+- Write the events as an `<ol>` in the order of time. Name each list with `aria-label`, for example with the date.
+- Write the title and the time of each event as text, with `<time datetime>` for the hours. Screen readers do not see the place of an event.
+- Hide `.schedule-rail` with `aria-hidden="true"`. It repeats the times that the events already say.
+- Do not use color as the only sign of a category. Say it in the title or in the details too.
+- Give `.schedule-allday` a `role="group"` and an `aria-label`.

@@ -1,0 +1,299 @@
+@use '../config' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start schedule-css-vars
+$schedule-tokens: () !default;
+$schedule-tokens: defaults(
+  (
+    --schedule-from: $schedule-from,
+    --schedule-to: $schedule-to,
+    --schedule-days: 1,
+    --schedule-hour-height: $schedule-hour-height,
+    --schedule-rail-width: $schedule-rail-width,
+    --schedule-day-min-width: $schedule-day-min-width,
+    --schedule-line-color: $schedule-line-color,
+    --schedule-now-color: $schedule-now-color,
+    --schedule-event-color: $schedule-event-color,
+    --schedule-event-fg: $schedule-event-fg,
+    --schedule-event-gap: $schedule-event-gap,
+    --schedule-event-border-radius: $schedule-event-border-radius,
+  ),
+  $schedule-tokens
+);
+// scss-docs-end schedule-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+// Events on a scale of hours. The first column is the rail with the labels, then one column for
+// each day. The rows are the headings, the all-day band and the hours; an unused row is empty.
+// Hours are plain numbers, so 10:30 is `10.5`.
+.schedule {
+  @include tokens($schedule-tokens);
+  display: grid;
+  grid-template-rows: auto auto auto;
+  grid-template-columns: var(--schedule-rail-width) repeat(var(--schedule-days), minmax(var(--schedule-day-min-width), 1fr));
+  grid-auto-flow: column;
+
+  // Room for the upper half of the first label and the lower half of the last one
+  padding-block: 0.5rem;
+  font-size: $schedule-font-size;
+  line-height: 1rem;
+}
+
+.schedule-rail,
+.schedule-events {
+  grid-row: 3;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// One label for each hour, centered on its line. The last one takes no height
+.schedule-rail {
+  grid-column: 1;
+  padding-inline-end: 0.5rem;
+  margin-block: -0.5rem 0;
+  color: var(--secondary);
+  text-align: end;
+  white-space: nowrap;
+
+  > li {
+    height: var(--schedule-hour-height);
+
+    &:last-child {
+      height: 0;
+    }
+  }
+}
+
+.schedule-day {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: 1 / -1;
+}
+
+// The band takes a cell in every column, so the days next to it cannot find a free one by themselves
+.schedule-allday ~ .schedule-day {
+  grid-column: calc(var(--schedule-column, 1) + 1);
+}
+
+.schedule-heading {
+  grid-row: 1;
+  padding: 0 0.25rem 0.75rem;
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  color: var(--secondary);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .schedule-day[aria-current='date'] > & {
+    color: var(--primary-text);
+  }
+}
+
+.schedule-events {
+  position: relative;
+  height: calc((var(--schedule-to) - var(--schedule-from)) * var(--schedule-hour-height) + var(--border-width));
+  background: linear-gradient(var(--schedule-line-color) var(--border-width), transparent var(--border-width)) 0 0 / 100% var(--schedule-hour-height);
+  border-inline-start: var(--border-width) var(--border-style) var(--schedule-line-color);
+}
+
+// The line at `--schedule-now`. It comes before the events, so it never crosses their text
+.schedule-now {
+  &::before,
+  &::after {
+    position: absolute;
+    top: calc((var(--schedule-now, 0) - var(--schedule-from)) * var(--schedule-hour-height));
+    content: '';
+    background: var(--schedule-now-color);
+  }
+
+  &::before {
+    inset-inline: 0;
+    height: var(--border-width);
+  }
+
+  &::after {
+    inset-inline-start: calc(#{$schedule-now-size} * -0.5);
+    width: $schedule-now-size;
+    height: $schedule-now-size;
+    margin-top: calc((#{$schedule-now-size} - var(--border-width)) * -0.5);
+    @include border-radius(var(--border-radius-pill));
+  }
+}
+
+// A wrapping flex row. The query below puts the time on a line of its own when there is room for
+// two lines. In a shorter event the time stands beside the title, and when both do not fit it
+// wraps past `row-gap`, out of the event.
+.schedule-event {
+  position: absolute;
+  inset-inline-start: calc(100% / var(--schedule-lanes, 1) * var(--schedule-lane, 0));
+  top: calc((var(--schedule-start, 0) - var(--schedule-from)) * var(--schedule-hour-height) + var(--border-width));
+  display: flex;
+  flex-wrap: wrap;
+  gap: $schedule-event-row-gap 0.375rem;
+  align-content: flex-start;
+  width: calc(100% / var(--schedule-lanes, 1) - var(--schedule-event-gap));
+  height: calc((var(--schedule-end, 0) - var(--schedule-start, 0)) * var(--schedule-hour-height) - var(--border-width));
+  padding: 0.125rem 0.375rem 0.125rem 0.625rem;
+  overflow: hidden;
+  font: inherit;
+  color: var(--body-color);
+  text-align: start;
+  text-decoration: none;
+
+  // Opaque, so the lines of the hours do not show through
+  background: color-mix(in oklab, var(--schedule-event-color) var(--schedule-event-tint, 12%), var(--bg-surface));
+
+  // Drawn in forced colors, where the background is lost
+  border: 1px solid transparent;
+  @include border-radius(var(--schedule-event-border-radius));
+  @include set-container(size, schedule-event);
+
+  &::before {
+    position: absolute;
+    inset-block: 0.125rem;
+    inset-inline-start: 0.125rem;
+    width: $schedule-event-bar-width;
+    content: '';
+    background: var(--schedule-event-color);
+    @include border-radius(var(--border-radius-pill));
+  }
+
+  &[aria-current='true'] {
+    color: var(--schedule-event-fg);
+    background: var(--schedule-event-color);
+
+    &::before {
+      background: currentColor;
+    }
+
+    .schedule-time {
+      color: inherit;
+    }
+  }
+}
+
+a.schedule-event,
+button.schedule-event {
+  cursor: pointer;
+  @include focus-ring-transition(background-color $transition-time);
+
+  &:hover {
+    --schedule-event-tint: 22%;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    z-index: 1;
+    @include focus-ring();
+  }
+}
+
+.schedule-title,
+.schedule-time {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-title {
+  font-weight: var(--font-weight-medium);
+}
+
+// Darker than `--secondary`, which has too little contrast on the tinted background
+.schedule-time {
+  color: color-mix(in oklab, var(--body-color) 75%, transparent);
+}
+
+@container schedule-event (height >= 2rem) {
+  .schedule-title,
+  .schedule-time {
+    flex: 0 0 100%;
+  }
+
+  .schedule-time {
+    margin-top: -$schedule-event-row-gap;
+  }
+}
+
+// Narrow and tall: the title wraps over the whole lines that fit, a word longer than a line ends
+// in an ellipsis, and the time stays for assistive technology
+@container schedule-event (height >= 2rem) and (width < #{$schedule-event-narrow}) {
+  .schedule-title {
+    max-height: round(down, 100cqh, 1rem);
+    overflow-wrap: normal;
+    white-space: normal;
+  }
+
+  .schedule-time {
+    @include visually-hidden();
+  }
+}
+
+// No room for a line of text: only the tinted box is left
+@container schedule-event (height < 0.75rem) {
+  .schedule-title,
+  .schedule-time {
+    opacity: 0;
+  }
+}
+
+// The band over the hours for events that last whole days
+.schedule-allday {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  row-gap: 0.125rem;
+  padding-bottom: 0.75rem;
+
+  > .schedule-event {
+    position: relative;
+    inset: auto;
+    grid-row: calc(var(--schedule-lane, 0) + 1);
+    grid-column: calc(var(--schedule-column, 1) + 1) / span var(--schedule-span, 1);
+    width: auto;
+    height: $schedule-allday-height;
+    margin-inline-end: var(--schedule-event-gap);
+  }
+}
+
+.schedule-allday-label {
+  grid-row: 1;
+  grid-column: 1;
+  padding-block: calc((#{$schedule-allday-height} - 1rem) * 0.5);
+  padding-inline-end: 0.5rem;
+  color: var(--secondary);
+  text-align: end;
+  white-space: nowrap;
+}
+
+// A piece of an event that started before the days on show
+.schedule-event-continued {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+
+  &::before {
+    content: none;
+  }
+}
+
+// A piece of an event that goes on after them
+.schedule-event-continues {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+
+  .schedule-allday > & {
+    margin-inline-end: 0;
+  }
+}
+
+@each $name, $color in $theme-colors {
+  .schedule-event-#{$name} {
+    --schedule-event-color: var(--#{$name});
+    --schedule-event-fg: var(--#{$name}-fg);
+  }
+}
