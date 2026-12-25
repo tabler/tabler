@@ -154,7 +154,8 @@ describe('Clipboard', () => {
       instance.dispose()
 
       expect(Clipboard.getInstance(trigger())).toBeNull()
-      expect(hidden(feedback())).toBe(false)
+      // Not left on "Copied", as nothing would end it
+      expect(hidden(feedback())).toBe(true)
     })
 
     it('should not touch the element when it is disposed while the text is being written', async () => {
