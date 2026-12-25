@@ -5,6 +5,7 @@ Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This f
 ## Project structure
 
 - `packages/core/` — `@tabler/core`: SCSS sources (`packages/core/scss/`), JS, the distributable framework.
+- `packages/react/` — `@tabler/react`: React components on top of the classes and plugins of core. A prototype: private, not published.
 - `preview/` — `@tabler/preview`: demo site built with Astro (pages in `preview/pages/*.astro`).
 - `docs/` — `@tabler/docs`: documentation site built with Astro (content in `docs/content/**/*.mdx`); docs-specific rules: `.agents/rules/docs.mdc`.
 - `shared/` — Astro components (`ui/`, `components/`, `layouts/`, `lib/`) shared by `preview` and `docs` via `@shared`; JSON data in `data/` via `@data`; plus `static/`.

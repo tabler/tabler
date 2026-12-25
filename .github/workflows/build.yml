@@ -43,3 +43,6 @@ jobs:
       # Every path a project could import before `exports` was added must still resolve
       - name: Check the package entry points
         run: pnpm --filter @tabler/core test:exports
+
+      - name: Check that the React components render on a server
+        run: pnpm --filter @tabler/react test:ssr
