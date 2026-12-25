@@ -105,16 +105,18 @@ The tables below list each CSS variable with its default value, grouped by where
 | `--tblr-btn-input-padding-x` | `1rem` |
 | `--tblr-btn-input-font-size` | `0.875rem` |
 | `--tblr-btn-input-line-height` | `1.25rem` |
-| `--tblr-btn-input-border-radius` | `var(--tblr-border-radius)` |
+| `--tblr-btn-input-border-radius` | `calc(var(--tblr-border-radius) * 1.25)`, which is `10px` |
 | `--tblr-btn-input-min-height` | line height + 2 × padding + 2 × border |
 
 The same set exists per size as `--tblr-btn-input-sm-*`, `--tblr-btn-input-lg-*` and `--tblr-btn-input-xl-*`.
 
 | Size | Padding | Font size | Line height | Radius |
 | --- | --- | --- | --- | --- |
-| `sm` | `0.4375rem 0.5rem` | `0.75rem` | `1rem` | `var(--tblr-border-radius-sm)` |
-| `lg` | `0.6875rem 1.5rem` | `1rem` | `1.5rem` | `var(--tblr-border-radius-lg)` |
-| `xl` | `0.6875rem 1.75rem` | `1.5rem` | `2rem` | `var(--tblr-border-radius)` |
+| `sm` | `0.4375rem 0.5rem` | `0.75rem` | `1rem` | `var(--tblr-border-radius-sm)`, `6px` |
+| `lg` | `0.6875rem 1.5rem` | `1rem` | `1.5rem` | `calc(var(--tblr-border-radius) * 1.75)`, `14px` |
+| `xl` | `0.6875rem 1.75rem` | `1.5rem` | `2rem` | `calc(var(--tblr-border-radius) * 2.25)`, `18px` |
+
+The radius grows by 4px per size. A button one size smaller than a field, centered in it, has corners that run parallel to the corners of the field.
 
 ### State tokens on `:root`
 

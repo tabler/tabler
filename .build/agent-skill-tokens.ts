@@ -139,7 +139,7 @@ const TABLES: Table[] = [
       { label: '`.rounded-0`', value: '0' },
       { label: '`--tblr-border-radius-xs`', value: 'v.$border-radius-xs', note: 'badges, checkboxes, `kbd`; no utility class' },
       { label: '`.rounded-1`', value: 'v.$border-radius-sm', note: '`-sm` controls, dropdown items' },
-      { label: '`.rounded` / `.rounded-2`', value: 'v.$border-radius', note: 'default and `-lg` controls, tooltips, toasts' },
+      { label: '`.rounded` / `.rounded-2`', value: 'v.$border-radius', note: 'tooltips, toasts, alerts; controls set their own: 10px, `-lg` 14px, `btn-xl` 18px' },
       { label: '`.rounded-3`', value: 'v.$border-radius-lg', note: 'cards, modals, dropdowns, popovers' },
       { label: '`.rounded-4`', value: 'v.$border-radius-xl' },
       { label: '`.rounded-5`', value: 'v.$border-radius-xxl' },
