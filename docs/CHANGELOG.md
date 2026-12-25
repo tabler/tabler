@@ -1,5 +1,89 @@
 # @tabler/docs
 
+## 1.9.0-next.0
+
+### Minor Changes
+
+- 8fa42d8: Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+- c9ec941: Added the Bento component with `.bento`, `.bento-dense` and `.bento-wide`, `.bento-tall`, `.bento-large`, `.bento-full` tiles.
+- b3ee8eb: Added a character counter for text fields: `data-bs-char-count`, the `.char-count` class and the `CharCount` plugin.
+- d02c880: Added `Colorpicker` plugin (`data-bs-toggle="colorpicker"`) to `tabler.js`, replacing Coloris, with `oklch()` and swatches.
+- 013774f: Added `Datatable` plugin (`data-bs-toggle="datatable"`) to `tabler.js` for table sort, search and pagination, replacing List.js.
+- 34acb07: Added a "Copy prompt" button to docs pages, with a menu to copy the page, open it in a chat or add the Tabler MCP server.
+- ef2a5f7: Added docs pages for the flex, padding, gap, position, overflow and text utilities.
+- 56bc89a: Added `.form-adorn` and `.form-ghost` for inputs with icons or text, such as a currency or a unit, inside the frame.
+- 68ef555: Added `.form-check-sm` for small checkboxes, radios and switches, and `size="sm"` to the `Check` component.
+- 84bc787: Added the Image diff component with `.image-diff`, `.image-diff-before`, `.image-diff-after` and `.image-diff-resizer` classes.
+- 858890b: Added `.list-marker` for lists with CSS markers, with four icons and `.list-marker-{color}` classes.
+- 7b6d781: Added the Masonry component with `.masonry` and `.masonry-item` classes for tiles of different heights in equal lanes.
+- 265dbe1: Added `Lightbox` plugin (`data-bs-toggle="lightbox"`) to `tabler.js`, replacing fslightbox, and raised its size limits.
+- a5ee7d8: Added a built-in `Rating` plugin with half stars, clearable and readonly modes, replacing `star-rating.js`.
+- 74e15f4: Added `Typed` plugin (`data-bs-toggle="typed"`) for typewriter text, replacing typed.js; `tabler.js` size limits raised by 1 kB.
+- ee21bbe: Added a `PasswordToggle` component with `data-bs-toggle="password"` to show and hide password fields.
+- bd75574: Added `Player` plugin (`data-bs-toggle="player"`) for video and audio files, YouTube and Vimeo, replacing Plyr.
+- 85b3b77: Added `RangeSlider` plugin on native `.form-range` inputs with fill, two handles, tooltips and ticks, replacing noUiSlider.
+- cabd1f8: Added scroll shadow examples to the cards, tables and dropdowns pages, and the Scroll shadows utilities docs page.
+- c31a204: Added `Signature` plugin (`data-bs-toggle="signature"`) with undo, pen color and PNG or SVG export, replacing `signature_pad`.
+- 7da1827: Added `data-bs-segments` and `data-bs-segment-gap` options that split a circle sparkline into equal parts.
+- 4e2b23a: Added the `Stepper` component: a vertical or horizontal step list with numbers or `.stepper-dots`, colors and `.stepper-overflow`.
+- 2ca62f7: Added `.table-sticky` to keep the table header visible while the page or the table wrapper scrolls.
+- 5fbf3f4: Added the `tabler-design` agent skill with spacing, sizing and page composition rules, served from `/.well-known/agent-skills/`.
+- a303982: Added `.text-tabular` for digits of equal width, and used it by default in `.trending` and countup.
+- 2fd896d: Added `TimeAgo` plugin (`data-bs-toggle="time-ago"`) for relative dates; minified bundle size limits raised to 70 kB.
+- 8ec1c8a: Added `Tour` plugin (`data-bs-toggle="tour"`) to `tabler.js` for guided page tours, replacing Driver.js.
+- dedc615: Added a six-step shadow scale with `--tblr-shadow-strength`, `.shadow-{color}` and `.shadow-opacity-*` utilities.
+
+### Patch Changes
+
+- 5dbd3ce: Updated dismissible alerts to fade out with an ease-out curve when closed, with `$alert-transition-*` variables.
+- 14190d5: Added all CSS variables of buttons, dropdowns, navs and pagination to their Sass token maps.
+- 5ab8482: Added a card fullscreen toggle: `data-bs-toggle="card-fullscreen"`, the `.card-fullscreen` class and `CardFullscreen` plugin.
+- 761fe9c: Added `.card-toggle`: a chevron button on the bottom edge of a card that shows and hides a collapsed part of it.
+- 9423ec0: Added `autoplay` and `ends` options and a `.carousel-control-play-pause` button to Carousel.
+- 71e49ba: Added a `clearable` option and a `clear()` method to `Combobox`, with remove buttons on the tags of a multiple select.
+- 71e49ba: Added a `create` option to `Combobox` for adding a new option from the text typed in the search field.
+- cce34d2: Added `getValue()` and `setValue()` methods to `Combobox`, and `refresh()` for a combobox written in the markup.
+- dbf1be6: Added a `load` option to `Combobox` for loading options from a server, with paging, `loadDelay` and `minLength`.
+- 71e49ba: Added a `render` option to `Combobox` with `option`, `value` and `tag` functions for custom markup.
+- f09280b: Replaced Tom Select with the native `Combobox` plugin (`data-bs-toggle="combobox"`) on the demo pages.
+- da608be: Added a `sortable` option to `Combobox` for reordering the tags of a multiple select by drag and drop or keyboard.
+- 14190d5: Added Sass token maps such as `$card-tokens` and `$btn-tokens` to 24 components, with the `defaults()` and `tokens()` helpers.
+- d639149: Fixed validation styles of `.phone-input`, `.otp` and combobox in `.was-validated` and `data-bs-validate` forms.
+- 6a14f44: Added `set-container()` and `container-breakpoint-*` Sass mixins for container queries, matching Bootstrap 6.
+- 43985c6: Updated buttons and form controls to share one horizontal padding per size: `10px`, `14px`, `18px` and `22px`.
+- 43985c6: Updated the radius of buttons and form controls to `6px`, `10px`, `14px` and `18px`, set by `$input-btn-border-radius`.
+- 3ba7b79: Updated the Web Analytics dashboard KPI layout and number formats, and added an `inverted` prop to `Trending`.
+- 8623caf: Updated pages from `.text-muted` to `.text-secondary`; the `muted` color name still works but is deprecated.
+- 5a38106: Examples, code blocks, tables and pictures in a docs article now step out of the text column on wide screens.
+- 71771c5: Updated docs code highlighting with a custom `tabler-light` Shiki theme and bracket pair colors.
+- 8623caf: Fixed the border radius values and their uses in the `tabler-design` agent skill.
+- de7d902: Updated the focus ring to a contrast of 3:1 with a higher `$focus-ring-opacity` and a lighter color in dark mode.
+- 0da83dd: Added `.icon-flip-rtl` to mirror arrows and chevrons in RTL, used in pagination and buttons.
+- 5e47507: Updated `iframe` to `color-scheme: light dark`, so embeds follow the OS setting instead of the page theme.
+- bb50cd0: Added `tabler-fonts.css` to turn on the Inter and JetBrains Mono variable fonts from `dist/fonts`.
+- 6eb10b0: Updated `Tooltip`, `Popover` and `Dropdown` to initialize on first interaction and delegated handlers to use `matches()`.
+- 14190d5: Added Sass token maps to 51 more components, such as `$table-tokens`, `$popover-tokens` and `$control-tokens`.
+- e6b8de9: Added `$navbar-vertical-breakpoints` to generate the vertical sidebar only for the listed `navbar-expand-*` breakpoints.
+- d639149: Fixed `NumberInput` putting the old value back after the user clears the field.
+- d639149: Fixed `NumberInput` turning a typed `12.50` into `1250` in a field with a whole `step`.
+- 5edea0b: Updated Prettier to v3.10.2 and `prettier-plugin-astro` to v1.1.2, and reformatted the `.astro` files.
+- 59d4ff7: Removed the polar area and box plot examples from the charts preview page and the chart docs.
+- d4900a9: Fixed the scrollable dropdown example losing its shadow: `scroll-shadow-y` now goes on an inner `dropdown-menu-scrollable`.
+- de7d902: Updated small text to 12px: `$font-size-sm`, `$small-font-size` and the table headings in the docs.
+- 14190d5: Added `$modal-tokens`, `$toast-tokens`, `$list-group-tokens` and `$navbar-tokens` Sass maps to change component CSS variables.
+- 4e2b23a: Updated `.steps` and `.step-item` to deprecated: they still work until 2.0, use `.stepper` and `.stepper-item` instead.
+- ee21bbe: Fixed `Strength` not finding a password field that is shown as text, by matching its `autocomplete` value.
+- a303982: Updated number columns in demo tables, such as `Invoices` and the store pages, to align right with `.text-tabular`.
+- 8623caf: Updated the text shimmer fade and the calendar focus shadow to `0.3s`.
+- b1e31b9: Added `data-bs-theme-shadow`, `data-bs-theme-border-width` and `data-bs-theme-density` theme settings.
+- 40b629c: Added `tabler.setTheme()`, `tabler.getTheme()` and the `data-bs-theme-value` attribute to switch the color mode without a reload.
+- 8623caf: Added a simple toast and a toast with an action to the toast demo and docs pages, and removed the cookie toast.
+- 858890b: Updated the pricing, store and delete modal lists to use `.list-marker` and `.list-icon`.
+- f862172: Updated Tabler Icons to v3.60.0.
+- 6e504aa: Added `--tblr-form-feedback-icon-valid` and `--tblr-form-feedback-icon-invalid` tokens for the form validation icons.
+- 3b738aa: Added `integrity` hashes to the vector map CDN tags and linked the minified `maps/world.min.js`.
+- de7d902: Fixed the blue text area of the dark `Wysiwyg` editor and the order status that repeated the Paid badge.
+
 ## 1.8.6
 
 ### Patch Changes
