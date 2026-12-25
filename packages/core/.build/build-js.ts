@@ -1,5 +1,5 @@
 // Builds the JavaScript bundles of @tabler/core: every bundle the manifest
-// (core/bundles.json) lists, all at once.
+// (packages/core/bundles.json) lists, all at once.
 //
 // build: vite, one run per bundle, writes <name>.js (UMD) and <name>.esm.js
 // min:   terser on both, writes <name>.min.js and <name>.esm.min.js
@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process'
 import { basename } from 'node:path'
 import process from 'node:process'
-import { bundles } from '../../shared/lib/bundles'
+import { bundles } from '../../../shared/lib/bundles'
 
 const run = (command: string, args: string[], env: Record<string, string> = {}): Promise<void> =>
   new Promise((resolve, reject) => {

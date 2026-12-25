@@ -152,7 +152,59 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
-  core:
+  docs:
+    dependencies:
+      '@astrojs/vercel':
+        specifier: ^12.0.2
+        version: 12.0.2(astro@7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(supports-color@11.0.0)(ws@8.23.2)
+      '@shikijs/colorized-brackets':
+        specifier: 4.7.0
+        version: 4.7.0
+      '@tabler/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@vercel/functions':
+        specifier: ^3.13.0
+        version: 3.13.0(ws@8.23.2)
+      astro:
+        specifier: ^7.5.2
+        version: 7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+      shiki:
+        specifier: ^4.7.0
+        version: 4.7.0
+    devDependencies:
+      '@astrojs/check':
+        specifier: ^0.9.12
+        version: 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.10.3))(prettier@3.10.3)(typescript@6.0.3)
+      '@astrojs/markdown-satteri':
+        specifier: ^0.5.0
+        version: 0.5.0
+      '@astrojs/mdx':
+        specifier: ^8.2.0
+        version: 8.2.0(@astrojs/markdown-satteri@0.5.0)(astro@7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      '@tabler/preview':
+        specifier: workspace:*
+        version: link:../preview
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      js-beautify:
+        specifier: ^2.0.3
+        version: 2.0.3
+      pagefind:
+        specifier: ^1.6.0
+        version: 1.6.0
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@26.6.12)
+      shx:
+        specifier: ^0.4.0
+        version: 0.4.0
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
+  packages/core:
     dependencies:
       '@popperjs/core':
         specifier: ^2.11.8
@@ -264,63 +316,11 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-istanbul@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
 
-  docs:
-    dependencies:
-      '@astrojs/vercel':
-        specifier: ^12.0.2
-        version: 12.0.2(astro@7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(supports-color@11.0.0)(ws@8.23.2)
-      '@shikijs/colorized-brackets':
-        specifier: 4.7.0
-        version: 4.7.0
-      '@tabler/core':
-        specifier: workspace:*
-        version: link:../core
-      '@vercel/functions':
-        specifier: ^3.13.0
-        version: 3.13.0(ws@8.23.2)
-      astro:
-        specifier: ^7.5.2
-        version: 7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
-      shiki:
-        specifier: ^4.7.0
-        version: 4.7.0
-    devDependencies:
-      '@astrojs/check':
-        specifier: ^0.9.12
-        version: 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.10.3))(prettier@3.10.3)(typescript@6.0.3)
-      '@astrojs/markdown-satteri':
-        specifier: ^0.5.0
-        version: 0.5.0
-      '@astrojs/mdx':
-        specifier: ^8.2.0
-        version: 8.2.0(@astrojs/markdown-satteri@0.5.0)(astro@7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      '@tabler/preview':
-        specifier: workspace:*
-        version: link:../preview
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
-      js-beautify:
-        specifier: ^2.0.3
-        version: 2.0.3
-      pagefind:
-        specifier: ^1.6.0
-        version: 1.6.0
-      sharp:
-        specifier: ^0.35.6
-        version: 0.35.6(@types/node@26.6.12)
-      shx:
-        specifier: ^0.4.0
-        version: 0.4.0
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-
   preview:
     dependencies:
       '@tabler/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../packages/core
       astro:
         specifier: ^7.5.2
         version: 7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
@@ -357,7 +357,7 @@ importers:
     dependencies:
       '@tabler/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../packages/core
       astro:
         specifier: ^7.5.2
         version: 7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(@vercel/functions@3.13.0(ws@8.23.2))(esbuild@0.28.2)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
@@ -388,7 +388,7 @@ importers:
         version: 4.7.0
       '@tabler/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../packages/core
       shiki:
         specifier: ^4.7.0
         version: 4.7.0

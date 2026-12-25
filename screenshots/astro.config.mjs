@@ -57,10 +57,10 @@ export default defineConfig({
         { from: path('./assets/favicon.ico'), to: path('./public/favicon.ico'), label: '@tabler/screenshots' },
         { from: path('./assets/favicon-dev.ico'), to: path('./public/favicon-dev.ico'), label: '@tabler/screenshots' },
       ],
-      // Watch the real core/dist, not the node_modules symlink the startup copy
+      // Watch the real packages/core/dist, not the node_modules symlink the startup copy
       // reads from — same directory.
       syncDirs: [
-        { from: path('../core/dist'), to: path('./public/dist') },
+        { from: path('../packages/core/dist'), to: path('./public/dist') },
         { from: path('../shared/static'), to: path('./public/static') },
       ],
     }),

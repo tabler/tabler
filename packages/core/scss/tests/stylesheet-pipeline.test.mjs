@@ -3,7 +3,7 @@
 // run together by the build, where nothing asserted on their output.
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
+import { buildStylesheet } from '../../../../.build/stylesheet-pipeline.ts'
 
 const flat = (css) => css.replace(/\s+/g, ' ')
 
@@ -106,7 +106,7 @@ describe('tabler-fonts.scss', () => {
   const build = () => buildStylesheet(new URL('../tabler-fonts.scss', import.meta.url).pathname)
 
   // The font files are in dist/fonts, next to dist/css.
-  it('points every @font-face at a file in core/fonts', async () => {
+  it('points every @font-face at a file in packages/core/fonts', async () => {
     const { ltr } = await build()
     const files = [...ltr.css.matchAll(/url\(["']?\.\.\/fonts\/([^"')]+)/g)].map(([, file]) => file)
     expect(files).toHaveLength(8)

@@ -64,7 +64,7 @@ const headerTitle = pageHeader ?? title
 // Same as BaseLayout: the page states its own layout as data-bs-* on <html>.
 const themeAttributes = themeDataAttributes({ ...theme, 'navbar-position': navbarPosition, 'layout': layout, 'sidebar': sidebarMode } as Partial<Record<ThemeKey, string | undefined>>)
 
-// core/dist only has .min. files after a full `pnpm build`; `astro dev` serves
+// packages/core/dist only has .min. files after a full `pnpm build`; `astro dev` serves
 // whatever core's own watcher last emitted, which is unminified.
 const min = import.meta.env.DEV ? '' : '.min'
 

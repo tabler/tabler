@@ -1,7 +1,7 @@
 ---
 name: tabler-bootstrap-component
 description: >-
-  Write a new Bootstrap-style JavaScript component class in `core/js/src/bootstrap/` — a `BaseComponent` subclass with typed config, `EVENT_*`/`CLASS_NAME_*` constants and a `data-bs-toggle` Data API. Use whenever the user asks for a new component in the Bootstrap port (a toggler, a dialog, a chip input, a stepper) or
+  Write a new Bootstrap-style JavaScript component class in `packages/core/js/src/bootstrap/` — a `BaseComponent` subclass with typed config, `EVENT_*`/`CLASS_NAME_*` constants and a `data-bs-toggle` Data API. Use whenever the user asks for a new component in the Bootstrap port (a toggler, a dialog, a chip input, a stepper) or
   wants an existing one brought up to this baseline. Covers file structure, TypeScript typing of `Default` and `DefaultType`, constructor and config merging, events, the Data API handler and the minimal public API. Not for the build, the tests or the size budget — that is the `tabler-core-js` skill.
 metadata:
   internal: true
@@ -11,7 +11,7 @@ metadata:
 
 You are a master of JavaScript and TypeScript.
 
-The points below are the baseline for every new component class in `core/js/src/bootstrap/`. Read the `tabler-core-js` skill first for what that directory is (a vendored port of Bootstrap's JavaScript), how it is built, tested and size-budgeted.
+The points below are the baseline for every new component class in `packages/core/js/src/bootstrap/`. Read the `tabler-core-js` skill first for what that directory is (a vendored port of Bootstrap's JavaScript), how it is built, tested and size-budgeted.
 
 ## 1. File structure
 
@@ -49,7 +49,7 @@ In this order:
 - `EventHandler.trigger(...)` returns a `BootstrapEvent` that carries the payload keys, so `event.relatedTarget` needs no cast. The type is nullable only when the target is. Keep `?.defaultPrevented` on `this._element` anyway: `dispose()` sets it to `null`, and a late call must not throw.
 - `Name.getInstance(...)` and `Name.getOrCreateInstance(...)` return `Name`, so do not cast the result.
 - Use `Event` for handlers, and cast when you need specifics (`const keyboardEvent = event as KeyboardEvent`). `EventHandler.on` is generic, so `(event: KeyboardEvent) => …` type-checks without a cast; for `event.delegateTarget` cast to `DelegatedEvent` from `./dom/event-handler`.
-- `core/tsconfig.json` is `strict` and `core/js/src` has no `any` at all, so a missing null check or an implicit `any` fails `pnpm run type-check`. Reach for `unknown` plus a type guard, or a small named type, instead of `any`, `[key: string]: any` or `as any`.
+- `packages/core/tsconfig.json` is `strict` and `packages/core/js/src` has no `any` at all, so a missing null check or an implicit `any` fails `pnpm run type-check`. Reach for `unknown` plus a type guard, or a small named type, instead of `any`, `[key: string]: any` or `as any`.
 - Prefer modern syntax like `#private` class fields over the `private` keyword.
 
 ## 3. Constructor and config
@@ -107,8 +107,8 @@ In this order:
 - Minimal public API: `show`, `hide`, `toggle`, `dispose`.
 - If the component has animation state, use `_queueCallback` and `_isAnimated`.
 - Expose `static get NAME`, `static get Default`, `static get DefaultType`.
-- Export the class from `core/js/src/bootstrap.ts` (named export and the `bootstrap` namespace object), otherwise it never ships.
-- Export the config types next to the class as `NameConfig` and `NameConfigInput`, and re-export them from `core/js/src/bootstrap.ts`. Add the class and its config to `core/js/tests/types/consumer.ts`.
+- Export the class from `packages/core/js/src/bootstrap.ts` (named export and the `bootstrap` namespace object), otherwise it never ships.
+- Export the config types next to the class as `NameConfig` and `NameConfigInput`, and re-export them from `packages/core/js/src/bootstrap.ts`. Add the class and its config to `packages/core/js/tests/types/consumer.ts`.
 
 ## 7. Style and consistency
 
@@ -237,5 +237,5 @@ export type { ComponentConfig as TogglerConfig, ComponentConfigInput as TogglerC
 - [ ] `EVENT_*` and `CLASS_NAME_*` constants, `?.defaultPrevented` on cancellable events
 - [ ] Data API on `[data-bs-toggle="name"], [data-tblr-toggle="name"]` declared as a Trigger: `triggers` in `registerPlugin`, or `eventActionOnPlugin` / `enableDismissTrigger`
 - [ ] Public API limited to `show` / `hide` / `toggle` / `dispose`
-- [ ] Class and config types exported from `core/js/src/bootstrap.ts`, and covered in `js/tests/types/consumer.ts`
+- [ ] Class and config types exported from `packages/core/js/src/bootstrap.ts`, and covered in `js/tests/types/consumer.ts`
 - [ ] Spec in `js/tests/unit/`, and the `tabler-core-js` checklist (type-check, prettier, bundlewatch)

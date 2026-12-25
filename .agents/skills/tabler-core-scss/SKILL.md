@@ -1,20 +1,20 @@
 ---
 name: tabler-core-scss
 description: >-
-  Write or change styles in `core/scss/` — the framework itself. Use whenever a
+  Write or change styles in `packages/core/scss/` — the framework itself. Use whenever a
   component needs a new class, modifier, size or colour variant, when a Sass or
   CSS custom property is added or renamed, when dark mode or RTL behaviour is
   involved, and before touching `_variables.scss`, `_props.scss` or anything
-  under `core/scss/ui/`. Covers where a style goes, the custom-property
+  under `packages/core/scss/ui/`. Covers where a style goes, the custom-property
   pattern and its build-time `--tblr-` prefix, dark mode, RTL, the docs
   markers, the SCSS unit tests and the lint/size gates.
 metadata:
   internal: true
 ---
 
-# Styles in `core/scss`
+# Styles in `packages/core/scss`
 
-`core/scss` is the product: a class that ships here is public API for every Tabler user. Components in `shared/ui` only assemble the class names defined here.
+`packages/core/scss` is the product: a class that ships here is public API for every Tabler user. Components in `shared/ui` only assemble the class names defined here.
 
 ## 1. Where a style goes
 
@@ -75,7 +75,7 @@ $badge-tokens: defaults(
 
 Write `--badge-bg`, not `--tblr-badge-bg`. The public `--tblr-` prefix is added at build time by the stylesheet pipeline, `.build/stylesheet-pipeline.ts` (a postcss pass).
 
-The consequence to remember: **names owned by third-party libraries must not be prefixed.** `cssVarIgnore` lists them (`--bs-`, `--fc-`, `--gl-`, `--plyr-`, `--ts-`, …). Prefixing one detaches the theming with no error anywhere — the library keeps reading its own name and simply never sees the value. When a vendor override introduces a new foreign name, add it to `cssVarIgnore`; `core/scss/tests/css-var-prefix.test.mjs` snapshots every custom property of `tabler-vendors.scss`, so a missing entry shows up as a `--tblr-`-prefixed foreign name in the snapshot diff.
+The consequence to remember: **names owned by third-party libraries must not be prefixed.** `cssVarIgnore` lists them (`--bs-`, `--fc-`, `--gl-`, `--plyr-`, `--ts-`, …). Prefixing one detaches the theming with no error anywhere — the library keeps reading its own name and simply never sees the value. When a vendor override introduces a new foreign name, add it to `cssVarIgnore`; `packages/core/scss/tests/css-var-prefix.test.mjs` snapshots every custom property of `tabler-vendors.scss`, so a missing entry shows up as a `--tblr-`-prefixed foreign name in the snapshot diff.
 
 The snapshot moves in the other direction too. A vendor override that starts reading a Tabler name (`var(--success)`, `var(--form-valid-border-color)`) adds a correctly prefixed `--tblr-*` entry, and the test fails until the snapshot is refreshed. Read the diff: every new name is one Tabler owns → `pnpm --dir core exec vitest run --config vitest.scss.config.mjs -u` and commit the `.snap`; a name a library owns → `cssVarIgnore`, never `-u`.
 
@@ -132,14 +132,14 @@ $alert-padding-y: … !default;
 
 ## 8. Unit tests (sass-true)
 
-`core/scss/tests/*.test.scss` are real unit tests over mixins and functions, auto-discovered by `core/scss/tests/scss.test.mjs` and run through vitest:
+`packages/core/scss/tests/*.test.scss` are real unit tests over mixins and functions, auto-discovered by `packages/core/scss/tests/scss.test.mjs` and run through vitest:
 
 ```bash
 pnpm --filter @tabler/core test:scss
 pnpm --filter @tabler/core test        # js + scss
 ```
 
-Add a test when you write a mixin whose output is easy to break silently — the `_cards.test.scss` case (a `0%` that must keep its unit or the whole `color-mix()` drops) is the model. Note that stylelint deliberately ignores `core/scss/tests/**`: autofix there would rewrite the assertions.
+Add a test when you write a mixin whose output is easy to break silently — the `_cards.test.scss` case (a `0%` that must keep its unit or the whole `color-mix()` drops) is the model. Note that stylelint deliberately ignores `packages/core/scss/tests/**`: autofix there would rewrite the assertions.
 
 ## 9. Gates
 
@@ -155,7 +155,7 @@ pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tab
 - A new entry in `$theme-colors`, `$avatar-sizes` and friends must be regenerated into `shared/lib/tokens.ts` with `pnpm run generate:tokens` — the check gate fails otherwise.
 - A changed colour, radius, spacing, type or shadow token must be regenerated into `DESIGN.md` with `pnpm run generate:design`.
 - An unused Sass variable fails `lint:scss`; delete it or use it.
-- Growth past a bundlewatch limit is a decision, not an accident: raise the number in `core/package.json` deliberately and say so in the PR.
+- Growth past a bundlewatch limit is a decision, not an accident: raise the number in `packages/core/package.json` deliberately and say so in the PR.
 
 ## 10. Checklist
 

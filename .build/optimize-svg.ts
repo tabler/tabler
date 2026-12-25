@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Minifies the SVG images shipped in core/dist/img (flags, payments, social)
+// Minifies the SVG images shipped in packages/core/dist/img (flags, payments, social)
 // with svgo. The payment logos are optimized again on every import, see
 // import-payments.ts.
 //
@@ -12,7 +12,7 @@ import { optimize } from 'svgo'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
-const imgDirs = ['flags', 'payments', 'social'].map((dir) => join(repoRoot, 'core', 'img', dir))
+const imgDirs = ['flags', 'payments', 'social'].map((dir) => join(repoRoot, 'packages', 'core', 'img', dir))
 
 // preset-default keeps the viewBox and the title in svgo 4. The files are
 // loaded as standalone images, so rewriting ids is safe.

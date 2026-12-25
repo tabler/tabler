@@ -26,7 +26,7 @@ export interface CdnSnippetsOptions {
 
 export function createCdnSnippets({ cdnUrl, version, sri, files }: CdnSnippetsOptions) {
   const checked = (file: string): string => {
-    if (!files.includes(file)) throw new Error(`${file} is not a CDN file of @tabler/core ${version}: mark its bundle \`cdn\` in core/bundles.json and run \`pnpm run generate:sri\``)
+    if (!files.includes(file)) throw new Error(`${file} is not a CDN file of @tabler/core ${version}: mark its bundle \`cdn\` in packages/core/bundles.json and run \`pnpm run generate:sri\``)
     return file
   }
 

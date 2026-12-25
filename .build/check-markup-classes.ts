@@ -11,7 +11,7 @@
 // does a name on the list that no longer appears, which keeps the file from
 // going stale — delete the line when you drop the hook.
 //
-// Run: pnpm run check-markup-classes --html preview/dist --css core/dist/css --css core/dist/libs
+// Run: pnpm run check-markup-classes --html preview/dist --css packages/core/dist/css --css packages/core/dist/libs
 //      Targets can be a built directory or a running server (http://localhost:3000).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'

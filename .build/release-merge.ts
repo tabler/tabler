@@ -1,4 +1,4 @@
-// Steps of `release:main`: refresh the SRI hashes for the version in core/package.json, and
+// Steps of `release:main`: refresh the SRI hashes for the version in packages/core/package.json, and
 // merge one branch into another through a temporary worktree, so the current checkout (and a
 // dev server running from it) never switches branches.
 
@@ -20,7 +20,7 @@ export const run = (command: string, args: string[], cwd = repoRoot): void => {
 }
 
 export const coreVersion = (root = repoRoot): string => {
-  const { version } = JSON.parse(readFileSync(join(root, 'core', 'package.json'), 'utf8')) as { version: string }
+  const { version } = JSON.parse(readFileSync(join(root, 'packages', 'core', 'package.json'), 'utf8')) as { version: string }
   return version
 }
 
@@ -69,7 +69,7 @@ const generatedFiles = /^(shared\/data\/sri\.json$|skills\/|docs\/lib\/agent-ski
 
 /**
  * Writes the generated files again with the scripts of the merged branch, and adds them to the
- * merge commit. Needed without a conflict too: a new version in core/package.json is quoted in
+ * merge commit. Needed without a conflict too: a new version in packages/core/package.json is quoted in
  * files that only the target branch has.
  */
 const regenerate = (script: string, worktree: string): void => {

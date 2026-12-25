@@ -55,14 +55,14 @@ General rule: **v2-dev wins on structure, dev wins on behaviour.** Take the v2 v
 | --- | --- |
 | Token maps, `tokens()` | The map stays. A dev change to a Sass variable or a declaration becomes a change of the matching token. A new variable of a component goes into its token map. |
 | Cascade layers | The v2 `@layer` wrapper stays. A new component from dev is wrapped by hand: components in `components`, form controls in `forms`. |
-| Barrels | `core/scss/_core.scss`, `ui/_index.scss`, `vendor/_index.scss`, `helpers/_index.scss` stay. A new partial from dev is added to the right barrel; a partial dev removed is removed from it. |
+| Barrels | `packages/core/scss/_core.scss`, `ui/_index.scss`, `vendor/_index.scss`, `helpers/_index.scss` stay. A new partial from dev is added to the right barrel; a partial dev removed is removed from it. |
 | Custom properties | Where dev replaced a Sass variable with a `var(--...)`, keep dev's custom property inside the v2 structure. |
 | Focus ring | dev's outline `focus-ring($offset, $color)` and `focus-ring-transition()`. The old `$shadow` / `$show-border` / `$outline` arguments and `--focus-ring-box-shadow` do not come back. |
 | Docs markers | Keep every `scss-docs-start <name>` / `scss-docs-end` pair from both sides. On v2-dev the `<name>-css-vars` markers sit around the token map. |
 | Core JS | v2 imports and types stay (Floating UI, `ComponentConfig`, ESM entry points). dev's fix is applied on top. A file dev deleted stays deleted, and so do the exports that pointed at it. |
 | Compat gates | `check:compat`, `check:compat-fixture`, `.build/check-compat*.ts`, `.build/released-package.ts`, `.build/compat-baseline.txt`, `.build/compat-fixture/` and their workflow steps are removed on v2-dev on purpose. Keep them deleted, also when dev modified them. |
 | Workflows | Do not bring back the branch guard workflow. Other workflow changes from dev are taken. |
-| Size budgets | The `bundlewatch` limits in `core/package.json` are v2's. Never take dev's numbers. |
+| Size budgets | The `bundlewatch` limits in `packages/core/package.json` are v2's. Never take dev's numbers. |
 | Responsive classes, legacy class map | v2's prefix form and PostCSS plugins stay; a guard or fix dev added to a loop is applied inside the v2 loop. |
 | Agent config, `CLAUDE.md`, `.agents/rules/v2.mdc` | v2's files stay. New skills and agents from dev are taken. A skill both sides changed: v2 text wins where it describes 2.0 behaviour, dev's additions are kept. |
 | Docs and preview pages | Usually dev's content. Keep v2 class names and markup where the page was already moved to a 2.0 API. |
@@ -87,10 +87,10 @@ Traps:
 
 A clean merge is not a correct merge. Check each of these after the conflicts are gone:
 
-- **New partials**: every file dev added under `core/scss/ui/`, `vendor/`, `helpers/` is in a barrel and in a layer.
+- **New partials**: every file dev added under `packages/core/scss/ui/`, `vendor/`, `helpers/` is in a barrel and in a layer.
 - **Old API in new code**: grep the files dev added or changed for names v2 removed (old `focus-ring` arguments, removed Sass variables, Popper imports, `BaseComponentConfig`, `src/tabler` re-exports).
 - **Unused Sass variables**: both sides may have removed different usages; `fusv` in `lint:scss` reports them. Remove the variable.
-- **Markers against front matter**: every `css-vars:` and `sass-vars:` value in `docs/content/**/*.mdx` has its `scss-docs-start` marker in `core/scss`. A missing one breaks the docs build.
+- **Markers against front matter**: every `css-vars:` and `sass-vars:` value in `docs/content/**/*.mdx` has its `scss-docs-start` marker in `packages/core/scss`. A missing one breaks the docs build.
 - **`shared/data/open-source.json`** lists what v2 ships (Floating UI, not Popper).
 - **JS entry points**: new plugins from dev are exported from the v2 ESM entry, and their jQuery or global bridges are not reintroduced where v2 removed them.
 - **Custom properties without the prefix**: new code writes properties without `tblr-`; the build adds it.

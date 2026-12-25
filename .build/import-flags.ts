@@ -17,9 +17,9 @@ import { optimizeSvgDir } from './optimize-svg.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
-const imgDir = join(repoRoot, 'core', 'img', 'flags')
-const scssFile = join(repoRoot, 'core', 'scss', '_variables.scss')
-const deprecatedScssFile = join(repoRoot, 'core', 'scss', '_variables-deprecated.scss')
+const imgDir = join(repoRoot, 'packages', 'core', 'img', 'flags')
+const scssFile = join(repoRoot, 'packages', 'core', 'scss', '_variables.scss')
+const deprecatedScssFile = join(repoRoot, 'packages', 'core', 'scss', '_variables-deprecated.scss')
 const dataFile = join(repoRoot, 'shared', 'data', 'flags.json')
 
 type FlagMeta = { name: string; category: string; iso?: string; alias?: string }

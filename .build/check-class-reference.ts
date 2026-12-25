@@ -26,7 +26,7 @@ import { compareBaseline, readBaseline } from './baseline'
 import { classReferenceDrift, definedClasses, type ClassReferencePage } from './class-reference'
 import { buildStylesheet, isEntry } from './stylesheet-pipeline'
 
-const scssDir = 'core/scss'
+const scssDir = 'packages/core/scss'
 const contentDir = 'docs/content'
 const baselineFile = '.build/class-reference-baseline.txt'
 

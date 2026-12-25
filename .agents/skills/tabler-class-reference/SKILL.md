@@ -1,6 +1,6 @@
 ---
 name: tabler-class-reference
-description: Write or update the `classnames` front matter that renders the class reference table on a Tabler docs page. Use whenever a component page needs its class list added, a component gains or loses a class in `core/scss/**`, or the user asks for a class reference, a class table, or a `classnames` block. Also consult it proactively after adding a class to an existing component, since the table is hand-written and `check:class-reference` fails until the class is listed.
+description: Write or update the `classnames` front matter that renders the class reference table on a Tabler docs page. Use whenever a component page needs its class list added, a component gains or loses a class in `packages/core/scss/**`, or the user asks for a class reference, a class table, or a `classnames` block. Also consult it proactively after adding a class to an existing component, since the table is hand-written and `check:class-reference` fails until the class is listed.
 metadata:
   internal: true
 ---
@@ -74,14 +74,14 @@ Say what the class does, from the rule, not from the name:
 One line, no trailing period needed, simple English. Read the SCSS before writing:
 
 ```shell
-sed -n '/^\.alert-minor/,/}/p' core/scss/ui/_alerts.scss
+sed -n '/^\.alert-minor/,/}/p' packages/core/scss/ui/_alerts.scss
 ```
 
 ## 6. Run the gate
 
 Descriptions are hand-written, so a class can be invented or survive a rename. Three wrong entries were caught while the tables were first written: `trending` (a class only since 1.9) and `map` were not classes at all, and `.map` matched only a stray fragment in the compiled CSS.
 
-`check:class-reference` compares every `classnames` block with the CSS the stylesheet pipeline builds from `core/scss`. It needs no `dist/` and runs as part of `pnpm run lint`:
+`check:class-reference` compares every `classnames` block with the CSS the stylesheet pipeline builds from `packages/core/scss`. It needs no `dist/` and runs as part of `pnpm run lint`:
 
 ```shell
 pnpm run check:class-reference
@@ -103,10 +103,10 @@ Components with no class of their own are real: the map page frames an embed wit
 Pages that carry `classnames` should carry `source` too — the repo-relative file that implements the component, rendered as the "Source code" link:
 
 ```yaml
-source: core/scss/ui/_alerts.scss
+source: packages/core/scss/ui/_alerts.scss
 ```
 
-Most map to `core/scss/ui/_<name>s.scss`. Exceptions worth knowing: `segmented-control` → `_segmented.scss`, `step` → `_steps.scss`, `star-rating` → `_stars.scss`, `divider` → `_type.scss`, `tab` → `_nav.scss`, `tooltip` → `bootstrap/_tooltip.scss`.
+Most map to `packages/core/scss/ui/_<name>s.scss`. Exceptions worth knowing: `segmented-control` → `_segmented.scss`, `step` → `_steps.scss`, `star-rating` → `_stars.scss`, `divider` → `_type.scss`, `tab` → `_nav.scss`, `tooltip` → `bootstrap/_tooltip.scss`.
 
 ## 8. Finish
 

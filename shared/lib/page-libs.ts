@@ -1,5 +1,5 @@
 // What a page loads on top of the Tabler core files: the files of its page
-// libraries (third-party libraries from core/libs.json, asked for by name) and
+// libraries (third-party libraries from packages/core/libs.json, asked for by name) and
 // the tabler-<plugin>.css sheets. Every layout renders its tags from this, so a
 // new field in libs.json is handled in one place.
 import libs from '@tabler/core/libs.json'
@@ -18,7 +18,7 @@ export interface Lib {
 export interface PageLibsOptions {
   /** Layout name, for the error message of an unknown name. */
   layout: string
-  /** Page libraries: keys of core/libs.json. */
+  /** Page libraries: keys of packages/core/libs.json. */
   libs?: string[] | undefined
   /** Plugin sheets the page asks for: names from site.cssPlugins. */
   cssPlugins?: string[] | undefined
@@ -54,10 +54,10 @@ function assertKnown(kind: string, names: string[], known: readonly string[], la
   }
 }
 
-// `catalog` is core/libs.json; a test passes its own.
+// `catalog` is packages/core/libs.json; a test passes its own.
 export function resolvePageLibs(options: PageLibsOptions, catalog: Record<string, Lib> = libs): PageLibs {
   const { layout, libs: names = [], cssPlugins = [], alwaysCssPlugins = [], minified, rtl = false, url } = options
-  assertKnown('page libraries', names, Object.keys(catalog), layout, 'key from core/libs.json')
+  assertKnown('page libraries', names, Object.keys(catalog), layout, 'key from packages/core/libs.json')
   assertKnown('css plugins', [...cssPlugins, ...alwaysCssPlugins], site.cssPlugins, layout, 'name from site.cssPlugins')
 
   const min = minified ? '.min' : ''

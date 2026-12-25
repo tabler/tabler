@@ -6,15 +6,15 @@ import astro from 'eslint-plugin-astro'
 import globals from 'globals'
 
 // Same files Prettier formats, linted with type information
-const SCRIPTS = ['core/js/**/*.{js,ts}', 'core/.build/**/*.{ts,mts,mjs}', '.build/**/*.{ts,mts}', 'screenshots/.build/**/*.ts', '{preview,docs,screenshots}/**/*.{mjs,mts,ts}', 'shared/**/*.{js,mjs,mts,ts}']
+const SCRIPTS = ['packages/core/js/**/*.{js,ts}', 'packages/core/.build/**/*.{ts,mts,mjs}', '.build/**/*.{ts,mts}', 'screenshots/.build/**/*.ts', '{preview,docs,screenshots}/**/*.{mjs,mts,ts}', 'shared/**/*.{js,mjs,mts,ts}']
 // Config files and SCSS tests that no tsconfig includes, linted without type information
-const TOOLING = ['*.{js,mjs,cjs}', '.changeset/*.cjs', 'core/*.{mjs,mts}', 'core/scss/tests/**/*.mjs']
+const TOOLING = ['*.{js,mjs,cjs}', '.changeset/*.cjs', 'packages/core/*.{mjs,mts}', 'packages/core/scss/tests/**/*.mjs']
 const ASTRO = ['{preview,docs,screenshots,shared}/**/*.astro']
 // The `<script>` blocks of Astro files, which the Astro processor hands over as virtual files
 const ASTRO_SCRIPTS = ['**/*.astro/*.js', '**/*.astro/*.ts']
 
 // Dot directories are skipped by the `**/*` include of the package tsconfigs; `.build/tsconfig.json` covers them
-const BUILD_SCRIPTS = ['.build/**', 'core/.build/**', 'screenshots/.build/**']
+const BUILD_SCRIPTS = ['.build/**', 'packages/core/.build/**', 'screenshots/.build/**']
 
 const unsafeRulesOff = {
   '@typescript-eslint/no-unsafe-assignment': 'off',
@@ -59,7 +59,7 @@ export default tseslint.config(
     // Only the shipped bundle is held to them. Elsewhere `.astro` imports, plain `.mjs`
     // files and JSON reach the type checker as `any`, so these rules report noise.
     files: SCRIPTS,
-    ignores: ['core/js/src/**', ...ASTRO_SCRIPTS],
+    ignores: ['packages/core/js/src/**', ...ASTRO_SCRIPTS],
     rules: unsafeRulesOff,
   },
   {
@@ -71,14 +71,14 @@ export default tseslint.config(
     },
   },
   {
-    // `core/tsconfig.json` leaves the specs out, so they are linted without type information
-    files: ['core/js/tests/**'],
+    // `packages/core/tsconfig.json` leaves the specs out, so they are linted without type information
+    files: ['packages/core/js/tests/**'],
     extends: [tseslint.configs.disableTypeChecked],
     rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
   {
     // Bootstrap registers its static Data API handlers unbound, the same as upstream
-    files: ['core/js/src/bootstrap/**'],
+    files: ['packages/core/js/src/bootstrap/**'],
     rules: { '@typescript-eslint/unbound-method': 'off' },
   },
   {

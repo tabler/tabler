@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
-import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
+import { buildStylesheet } from '../../../../.build/stylesheet-pipeline.ts'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).ltr

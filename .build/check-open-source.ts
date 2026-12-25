@@ -5,11 +5,11 @@
 // lands unattributed and a removed one lingers as a claim that is no longer true.
 //
 // Two sources say what ships:
-//   - core/libs.json: libraries copied to dist/libs or loaded from a CDN
-//   - bare imports in core/js/src/**: packages bundled into tabler.js
+//   - packages/core/libs.json: libraries copied to dist/libs or loaded from a CDN
+//   - bare imports in packages/core/js/src/**: packages bundled into tabler.js
 //
 // An attribution names its library with "npm" (a package) or "lib" (a key in
-// core/libs.json, for a library loaded straight from a CDN). Vendored code has
+// packages/core/libs.json, for a library loaded straight from a CDN). Vendored code has
 // neither, so it is listed in BUNDLED_SOURCE.
 // Run: pnpm run check:open-source
 
@@ -28,7 +28,7 @@ type Lib = { npm?: string }
 
 const attributionsPath = join(repoRoot, 'shared', 'data', 'open-source.json')
 const attributions = JSON.parse(readFileSync(attributionsPath, 'utf8')) as Attribution[]
-const libs = JSON.parse(readFileSync(join(repoRoot, 'core', 'libs.json'), 'utf8')) as Record<string, Lib>
+const libs = JSON.parse(readFileSync(join(repoRoot, 'packages', 'core', 'libs.json'), 'utf8')) as Record<string, Lib>
 
 // A bare import names a package: `imask`, `@popperjs/core`, `plyr/dist/plyr.js`.
 // Scoped packages keep two segments, everything else keeps the first.
@@ -47,10 +47,10 @@ const ship = (id: string, source: string): void => {
 }
 
 for (const [key, lib] of Object.entries(libs)) {
-  ship(lib.npm ? `npm:${lib.npm}` : `lib:${key}`, `core/libs.json (${key})`)
+  ship(lib.npm ? `npm:${lib.npm}` : `lib:${key}`, `packages/core/libs.json (${key})`)
 }
 
-for (const file of sync(join(repoRoot, 'core', 'js', 'src', '**', '*.ts'))) {
+for (const file of sync(join(repoRoot, 'packages', 'core', 'js', 'src', '**', '*.ts'))) {
   const source = readFileSync(file, 'utf8')
   for (const match of source.matchAll(/^\s*import\s[^'"]*from\s+['"]([^'".][^'"]*)['"]/gm)) {
     const specifier = match[1] ?? ''

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { compileString } from 'sass'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const scssDir = join(__dirname, '..', 'core', 'scss')
+const scssDir = join(__dirname, '..', 'packages', 'core', 'scss')
 
 interface Row {
   /** what the reader looks the value up by: a class, a custom property or a plain name */

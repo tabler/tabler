@@ -45,11 +45,11 @@ _Avoid_: CSS build, compile step
 ## JavaScript build
 
 **Bundle**:
-A JavaScript file `@tabler/core` ships in `dist/js`, built from one entry file under `core/js`. Each Bundle comes in four variants: UMD and ES module, each also minified.
+A JavaScript file `@tabler/core` ships in `dist/js`, built from one entry file under `packages/core/js`. Each Bundle comes in four variants: UMD and ES module, each also minified.
 _Avoid_: bundle for a stylesheet (that is an Entry), package, chunk
 
 **Bundle manifest**:
-The list of Bundles and Entries the package ships, in `core/bundles.json`. The build, the size budget, the SRI hashes and the CDN tags in the docs all read it.
+The list of Bundles and Entries the package ships, in `packages/core/bundles.json`. The build, the size budget, the SRI hashes and the CDN tags in the docs all read it.
 _Avoid_: bundle list, build config
 
 ## Gates
@@ -73,7 +73,7 @@ The navigation of the preview site, from `shared/data/menu.json`. The entry whos
 _Avoid_: navbar menu, sidebar menu (both render the same Preview menu), nav
 
 **Page library**:
-A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
+A third-party library from `packages/core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
 _Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
 
 **Docs menu**:

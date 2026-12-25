@@ -102,7 +102,7 @@ window.tabler_rating[ratingKey] = new StarRating(ratingSelector, { … })
 
 The library itself is not imported — it is a global loaded from `libs.json`:
 
-1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `module`, `addon`, `maps`); add an entry if it is missing. `shared/lib/page-libs.ts` turns the entry into the urls every layout loads, so a new field is handled there, not in a layout.
+1. Check `packages/core/libs.json` for the plugin (`npm`, `js`, `css`, `module`, `addon`, `maps`); add an entry if it is missing. `shared/lib/page-libs.ts` turns the entry into the urls every layout loads, so a new field is handled there, not in a layout.
 2. Preview pages declare it on the layout: `pageLibs={['vanilla-calendar-pro', 'tom-select']}` on `DefaultLayout` / `BaseLayout`.
 3. Docs pages declare it in front matter: `docs-libs: apexcharts` (and `css-plugins:` for extra `tabler-*.css`).
 
@@ -129,6 +129,6 @@ An inline script that throws leaves the page looking fine but dead. Never hand o
 - [ ] `init…()` + `readyState` guard
 - [ ] Globals the markup needs assigned to `window` (IIFE trap)
 - [ ] Instance stored in a `window.tabler_*` registry keyed by id
-- [ ] Library present in `core/libs.json` and declared via `pageLibs` / `docs-libs`
+- [ ] Library present in `packages/core/libs.json` and declared via `pageLibs` / `docs-libs`
 - [ ] Two instances on one page still work
 - [ ] Console clean in the browser; `pnpm run format:prettier` and `pnpm run type-check` clean

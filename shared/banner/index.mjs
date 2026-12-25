@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const pkgJson = path.join(__dirname, '../../core/package.json')
+const pkgJson = path.join(__dirname, '../../packages/core/package.json')
 const pkg = JSON.parse(readFileSync(pkgJson, 'utf8'))
 
 const year = new Date().getFullYear()

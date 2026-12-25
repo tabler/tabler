@@ -13,8 +13,8 @@ import { optimizeSvgDir } from './optimize-svg.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
-const imgDir = join(repoRoot, 'core', 'img', 'payments')
-const scssFile = join(repoRoot, 'core', 'scss', '_variables.scss')
+const imgDir = join(repoRoot, 'packages', 'core', 'img', 'payments')
+const scssFile = join(repoRoot, 'packages', 'core', 'scss', '_variables.scss')
 const dataFile = join(repoRoot, 'shared', 'data', 'payments.json')
 
 let cloneDir: string | undefined

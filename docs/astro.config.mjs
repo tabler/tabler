@@ -79,10 +79,10 @@ export default defineConfig({
           requiredFile: path('./tmp-assets/css/docs.css'),
         },
         {
-          from: path('../core/dist'),
+          from: path('../packages/core/dist'),
           to: path('./public/dist'),
           label: '@tabler/core',
-          requiredFile: path('../core/dist/css/tabler.css'),
+          requiredFile: path('../packages/core/dist/css/tabler.css'),
         },
         {
           // preview's demo assets, from its tmp-assets/ (not dist/ — see copy-assets.ts).
@@ -99,7 +99,7 @@ export default defineConfig({
         },
       ],
       syncDirs: [
-        { from: path('../core/dist'), to: path('./public/dist') },
+        { from: path('../packages/core/dist'), to: path('./public/dist') },
         { from: path('../preview/tmp-assets'), to: path('./public/preview') },
         { from: path('./assets'), to: path('./public') },
         { from: path('./tmp-assets/css'), to: path('./public/css') },

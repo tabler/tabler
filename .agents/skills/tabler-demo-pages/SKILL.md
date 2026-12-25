@@ -93,7 +93,7 @@ Icon action buttons: `btn-action` is always combined with `btn` (`btn btn-action
 
 Never add a `<style>` block to a preview page or a shared component, and never import CSS from the frontmatter. The built HTML is the product: a plain `<style>` makes Astro stamp `data-astro-cid-*` on every element of the page, so a copied page carries dozens of attributes nobody wants. The block also bypasses `build-css.ts`, so a custom property written bare (`var(--table-color)`) stays unprefixed and never matches Tabler's `--tblr-*` names. `is:global` or `is:inline` avoids the stamping but not the prefix problem, and still hides styling where nobody looks for it.
 
-If a demo needs a look the framework does not have, either use existing utilities in the markup or add the class to `core/scss/` (`tabler-core-scss` skill). If neither fits, keep the plain markup; a demo page never justifies a one-off rule.
+If a demo needs a look the framework does not have, either use existing utilities in the markup or add the class to `packages/core/scss/` (`tabler-core-scss` skill). If neither fits, keep the plain markup; a demo page never justifies a one-off rule.
 
 ## 7. Accessible demo markup
 
@@ -137,7 +137,7 @@ A demo page should show exactly one `h1` and then `h2`s — no `h3` in the card 
 - [ ] One card per variant; `CardTitle` + `CardSubtitle` on each
 - [ ] No raw `card-title` / `card-subtitle` / `page-title` markup
 - [ ] List wrappers instead of per-item margins
-- [ ] No `<style>` block and no CSS import; new looks go to `core/scss/`
+- [ ] No `<style>` block and no CSS import; new looks go to `packages/core/scss/`
 - [ ] Actions are `<button type="button">`, controls and icon-only links have a name, every `<label>` matches one control
 - [ ] Every `<Icon name>` exists in `shared/data/icons.json` (`play` does not; `player-play` does)
 - [ ] `pnpm run format:prettier` and `pnpm run type-check` clean (repo root, not a tail-filtered subset)

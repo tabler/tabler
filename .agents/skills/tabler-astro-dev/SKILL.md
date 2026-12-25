@@ -2,7 +2,7 @@
 name: tabler-astro-dev
 description: >-
   Start a Tabler Astro dev server and verify a change in the browser. Use
-  whenever a change to `preview/`, `docs/`, `shared/` or `core/` has to be
+  whenever a change to `preview/`, `docs/`, `shared/` or `packages/core/` has to be
   seen running — before handing a page or component back — and whenever the
   dev server behaves oddly: stale CSS/JS, assets that vanish, a page that will
   not reload. Covers which server to start on which port, background mode, the
@@ -31,7 +31,7 @@ A `shared/` change shows up in both preview and docs. Verify in the package the 
 
 Each package's `dev` script is `astro dev` plus its asset watchers (`concurrently`), and turbo runs `dev:prepare` first so `tmp-assets/` and `public/` exist:
 
-- **SCSS or `core/` touched → use the full `dev` script.** `astro dev` alone will not rebuild the stylesheets.
+- **SCSS or `packages/core/` touched → use the full `dev` script.** `astro dev` alone will not rebuild the stylesheets.
 - **Only `.astro` / `.mdx` / `shared/lib` touched → `astro dev --background` inside the package is enough** and faster, provided the assets have been built before. Manage it with `astro dev status`, `astro dev logs`, `astro dev stop`; the log file is `.astro/dev.log` in the package. Add `--force` to replace a server that is already running.
 
 ## 3. Do not build while a dev server is running
@@ -75,7 +75,7 @@ pnpm run type-check && pnpm run format:prettier && pnpm run lint
 ## 7. Checklist
 
 - [ ] Right package started, on its own port
-- [ ] Full `dev` script when SCSS or `core/` is involved
+- [ ] Full `dev` script when SCSS or `packages/core/` is involved
 - [ ] No build started while a dev server was running
 - [ ] Page opened, console clean, interaction exercised
 - [ ] Screenshot for visual changes

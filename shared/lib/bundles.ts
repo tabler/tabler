@@ -1,4 +1,4 @@
-// The bundle manifest (core/bundles.json): which JavaScript bundles and
+// The bundle manifest (packages/core/bundles.json): which JavaScript bundles and
 // stylesheets @tabler/core ships, read in one place. The build, the size
 // budget, the SRI hashes and the CDN tags of the docs all ask here, so a new
 // bundle is one line in the manifest.
@@ -45,7 +45,7 @@ const cssVariants = ['.css', '.min.css', '.rtl.css', '.rtl.min.css']
 export function readBundles(source: BundleManifest) {
   const find = (name: string): JsBundle => {
     const bundle = source.js.find((entry) => entry.name === name)
-    if (!bundle) throw new Error(`"${name}" is not a bundle in core/bundles.json (${source.js.map((entry) => entry.name).join(', ')})`)
+    if (!bundle) throw new Error(`"${name}" is not a bundle in packages/core/bundles.json (${source.js.map((entry) => entry.name).join(', ')})`)
     return bundle
   }
 
