@@ -1,4 +1,6 @@
 export { default as Alert, type AlertProps } from './Alert.svelte'
+export { default as App, type AppProps } from './App.svelte'
+export { useApp, type AppContext } from './app-context'
 export { default as Avatar, type AvatarProps } from './Avatar.svelte'
 export { default as Badge, type BadgeProps } from './Badge.svelte'
 export { default as Button, type ButtonProps } from './Button.svelte'
@@ -21,5 +23,6 @@ export { default as ModalHeader, type ModalHeaderProps } from './ModalHeader.sve
 export { default as Spinner, type SpinnerProps } from './Spinner.svelte'
 export { tooltip, type TooltipOptions } from './tooltip'
 export { usePlugin } from './use-plugin.svelte'
+export { themeOptions, type AppConfig, type ColorMode, type Labels, type ThemeConfig } from './config'
 export { themeColors, type ThemeColor } from './colors'
 export type { IconComponent } from './icon'

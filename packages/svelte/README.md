@@ -20,6 +20,40 @@ Svelte components for Tabler. This is a **prototype**: the package is private, i
 </Modal>
 ```
 
+## App
+
+`App` holds the configuration of the application in one place. Put one around everything else. It adds no element of its own.
+
+```svelte
+<script lang="ts">
+  import '@tabler/core/dist/css/tabler.min.css'
+  import '@tabler/core/dist/css/tabler-themes.min.css'
+  import { App, type AppConfig } from '@tabler/svelte'
+
+  const config: AppConfig = {
+    lang: 'pl',
+    theme: { mode: 'auto', primary: 'teal', radius: 1.5 },
+    labels: { close: 'Zamknij', loading: 'Ładowanie' },
+  }
+</script>
+
+<App {config}><Page /></App>
+```
+
+| Setting | What it does |
+| --- | --- |
+| `theme.mode` | `light`, `dark` or `auto`, which follows the system. It is the start value: the choice of the user is saved and wins. |
+| `theme.primary`, `base`, `font`, `radius`, `density`, `borderWidth`, `shadow` | the theme settings of core; `themeOptions` lists the values |
+| `lang`, `dir` | the language and the text direction of the page |
+| `labels` | the text that components have built in, for translation |
+
+- `App` writes the settings as attributes on `<html>`. A setting you leave out stays as the page has it. After a change of `config`, the page follows.
+- All theme settings but `mode` need `tabler-themes.css`. With `dir: 'rtl'`, load the `.rtl.css` files of core.
+- `useApp()` gives a component inside `App` an object with the `config`, the `mode`, the `resolvedMode` on the screen, and `setMode()`. Read the values from the object: a destructured value does not follow a change.
+- The choice of the color mode is saved under the same name as in core, so `data-bs-theme-value` toggles work too.
+- A server cannot set the attributes of `<html>` from a component. To avoid a flash of the light theme there, load `@tabler/core/dist/js/tabler-theme.js` in the `<head>`.
+- The other components work without `App` too.
+
 ## How it works
 
 - **Styles** come from `@tabler/core`. A component only picks the class names.

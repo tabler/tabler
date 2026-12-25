@@ -1,6 +1,6 @@
 <script lang="ts">
   import { IconAlertTriangle, IconDotsVertical, IconEdit, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-svelte'
-  import { Alert, Avatar, Badge, Button, Card, CardActions, CardBody, CardHeader, Dropdown, DropdownDivider, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, ModalFooter, ModalHeader, Spinner, tooltip, type ThemeColor } from '@tabler/svelte'
+  import { Alert, Avatar, Badge, Button, Card, CardActions, CardBody, CardHeader, Dropdown, DropdownDivider, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, ModalFooter, ModalHeader, Spinner, themeOptions, tooltip, useApp, type ColorMode, type ThemeColor, type ThemeConfig } from '@tabler/svelte'
 
   interface User {
     id: number
@@ -16,6 +16,11 @@
     { id: 2, name: 'Marcus Webb', email: 'marcus@example.com', initials: 'MW', color: 'green', status: 'Active' },
     { id: 3, name: 'Priya Nair', email: 'priya@example.com', initials: 'PN', color: 'orange', status: 'Invited' },
   ]
+
+  let { onThemeChange }: { onThemeChange: (theme: ThemeConfig) => void } = $props()
+
+  const app = useApp()
+  const modes: ColorMode[] = ['light', 'dark', 'auto']
 
   let users = $state.raw(initialUsers)
   let selected = $state.raw<User>()
@@ -87,6 +92,24 @@
           </div>
 
           <div class="col-lg-4">
+            <Card class="mb-3">
+              <CardHeader title="Theme" />
+              <CardBody>
+                <div class="btn-list">
+                  {#each modes as value (value)}
+                    <Button size="sm" color={value === app.mode ? 'primary' : undefined} aria-pressed={value === app.mode} onclick={() => app.setMode(value)}>{value}</Button>
+                  {/each}
+                </div>
+                <label class="form-label mt-3" for="primary">Primary color</label>
+                <select id="primary" class="form-select" bind:value={() => app.config.theme?.primary, (primary) => onThemeChange({ primary })}>
+                  {#each themeOptions.primary as value (value)}<option {value}>{value}</option>{/each}
+                </select>
+                <label class="form-label mt-3" for="radius">Radius</label>
+                <select id="radius" class="form-select" bind:value={() => app.config.theme?.radius, (radius) => onThemeChange({ radius })}>
+                  {#each themeOptions.radius as value (value)}<option {value}>{value}</option>{/each}
+                </select>
+              </CardBody>
+            </Card>
             <Card>
               <CardHeader title="Buttons" />
               <CardBody>

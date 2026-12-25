@@ -17,6 +17,7 @@ try {
 
   assert.match(html, /<button type="button" class="btn btn-primary">\s*Save\s*<\/button>/)
   assert.match(html, /class="dropdown-menu"/)
+  assert.match(html, /aria-label="Zamknij"/)
   assert.doesNotMatch(html, /In the browser only/)
 } finally {
   await server.close()

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { IconAlertTriangle, IconDotsVertical, IconEdit, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-react'
-import { Alert, Avatar, Badge, Button, Card, CardActions, CardBody, CardHeader, Dropdown, DropdownDivider, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, ModalFooter, ModalHeader, Spinner, Tooltip, type ThemeColor } from '@tabler/react'
+import { Alert, Avatar, Badge, Button, Card, CardActions, CardBody, CardHeader, Dropdown, DropdownDivider, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, ModalFooter, ModalHeader, Spinner, Tooltip, themeOptions, useApp, type ColorMode, type ThemeColor, type ThemeConfig } from '@tabler/react'
 
 interface User {
   id: number
@@ -17,7 +17,10 @@ const initialUsers: User[] = [
   { id: 3, name: 'Priya Nair', email: 'priya@example.com', initials: 'PN', color: 'orange', status: 'Invited' },
 ]
 
-export function App() {
+const modes: ColorMode[] = ['light', 'dark', 'auto']
+
+export function Page({ onThemeChange }: { onThemeChange: (theme: ThemeConfig) => void }) {
+  const { config, mode, setMode } = useApp()
   const [users, setUsers] = useState(initialUsers)
   const [selected, setSelected] = useState<User>()
   const [confirming, setConfirming] = useState(false)
@@ -95,6 +98,34 @@ export function App() {
               </div>
 
               <div className="col-lg-4">
+                <Card className="mb-3">
+                  <CardHeader title="Theme" />
+                  <CardBody>
+                    <div className="btn-list">
+                      {modes.map((value) => (
+                        <Button key={value} size="sm" color={value === mode ? 'primary' : undefined} aria-pressed={value === mode} onClick={() => setMode(value)}>
+                          {value}
+                        </Button>
+                      ))}
+                    </div>
+                    <label className="form-label mt-3" htmlFor="primary">
+                      Primary color
+                    </label>
+                    <select id="primary" className="form-select" value={config.theme?.primary} onChange={(event) => onThemeChange({ primary: themeOptions.primary[event.target.selectedIndex] })}>
+                      {themeOptions.primary.map((value) => (
+                        <option key={value}>{value}</option>
+                      ))}
+                    </select>
+                    <label className="form-label mt-3" htmlFor="radius">
+                      Radius
+                    </label>
+                    <select id="radius" className="form-select" value={config.theme?.radius} onChange={(event) => onThemeChange({ radius: themeOptions.radius[event.target.selectedIndex] })}>
+                      {themeOptions.radius.map((value) => (
+                        <option key={value}>{value}</option>
+                      ))}
+                    </select>
+                  </CardBody>
+                </Card>
                 <Card>
                   <CardHeader title="Buttons" />
                   <CardBody>

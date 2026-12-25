@@ -1,7 +1,8 @@
 <script>
-  import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, tooltip } from '../dist/src/index.js'
+  import { App, Button, CloseButton, Dropdown, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, tooltip } from '../dist/src/index.js'
 </script>
 
+<App config={{ theme: { mode: 'dark' }, labels: { close: 'Zamknij' } }}><CloseButton /></App>
 <Button color="primary" {@attach tooltip('Tip')}>Save</Button>
 <Dropdown>
   <DropdownToggle>Actions</DropdownToggle>

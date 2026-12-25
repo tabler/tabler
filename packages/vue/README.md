@@ -23,6 +23,42 @@ const open = ref(false)
 </template>
 ```
 
+## App
+
+`App` holds the configuration of the application in one place. Put one around everything else. It adds no element of its own.
+
+```vue
+<script setup lang="ts">
+import '@tabler/core/dist/css/tabler.min.css'
+import '@tabler/core/dist/css/tabler-themes.min.css'
+import { App, type AppConfig } from '@tabler/vue'
+
+const config: AppConfig = {
+  lang: 'pl',
+  theme: { mode: 'auto', primary: 'teal', radius: 1.5 },
+  labels: { close: 'Zamknij', loading: 'Ładowanie' },
+}
+</script>
+
+<template>
+  <App :config="config"><Page /></App>
+</template>
+```
+
+| Setting | What it does |
+| --- | --- |
+| `theme.mode` | `light`, `dark` or `auto`, which follows the system. It is the start value: the choice of the user is saved and wins. |
+| `theme.primary`, `base`, `font`, `radius`, `density`, `borderWidth`, `shadow` | the theme settings of core; `themeOptions` lists the values |
+| `lang`, `dir` | the language and the text direction of the page |
+| `labels` | the text that components have built in, for translation |
+
+- `App` writes the settings as attributes on `<html>`. A setting you leave out stays as the page has it. After a change of `config`, the page follows.
+- All theme settings but `mode` need `tabler-themes.css`. With `dir: 'rtl'`, load the `.rtl.css` files of core.
+- `useApp()` gives a component inside `App` the refs `config`, `mode` and `resolvedMode`, which is what is on the screen, and `setMode()`.
+- The choice of the color mode is saved under the same name as in core, so `data-bs-theme-value` toggles work too.
+- A server cannot set the attributes of `<html>` from a component. To avoid a flash of the light theme there, load `@tabler/core/dist/js/tabler-theme.js` in the `<head>`.
+- The other components work without `App` too.
+
 ## How it works
 
 - **Styles** come from `@tabler/core`. A component only picks the class names.
