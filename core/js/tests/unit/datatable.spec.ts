@@ -398,6 +398,74 @@ describe('Datatable', () => {
     })
   })
 
+  describe('column widths', () => {
+    const LONG: typeof ROWS = [...ROWS, ['Item 30 with a name that is a lot longer than the others', 'Llanfairpwllgwyngyll', 1, '2024-01-01']]
+    const widths = (): number[] => Array.from(fixtureEl.querySelectorAll('th'), (cell) => Math.round(cell.getBoundingClientRect().width))
+    const createLong = (width = '900px'): Datatable => {
+      fixtureEl.innerHTML = markup('data-bs-per-page="2"', LONG)
+      el().style.width = width
+      fixtureEl.querySelector('table')!.style.cssText = 'width: 100%; white-space: nowrap'
+      // As in Tabler's stylesheet, which the tests do not load
+      for (const cell of fixtureEl.querySelectorAll<HTMLElement>('th, td')) {
+        cell.style.boxSizing = 'border-box'
+      }
+      return new Datatable(el())
+    }
+
+    // The second width is less than the table needs, so it overflows
+    for (const width of ['900px', '200px']) {
+      it(`should keep the columns when the rows change, in a wrapper of ${width}`, () => {
+        const table = createLong(width)
+        const before = widths()
+
+        table.sort('sort-name', 'desc')
+        expect(widths()).toEqual(before)
+        table.page(3)
+        expect(widths()).toEqual(before)
+        table.search('berlin')
+        expect(widths()).toEqual(before)
+        table.search('no such row')
+        expect(widths()).toEqual(before)
+      })
+    }
+
+    it('should fit the columns again when the wrapper changes width', async () => {
+      const table = createLong()
+      const total = (): number => fixtureEl.querySelector('table')!.getBoundingClientRect().width
+
+      el().style.width = '700px'
+      await expect.poll(total).toBeCloseTo(700, 0)
+      expect(names()).toHaveLength(2)
+
+      const before = widths()
+      table.sort('sort-name', 'desc')
+      expect(widths()).toEqual(before)
+    })
+
+    it('should fit the columns when a hidden table is shown', async () => {
+      fixtureEl.innerHTML = markup('data-bs-per-page="2" style="display: none"', LONG)
+      const table = new Datatable(el())
+      expect(fixtureEl.querySelector('th')!.style.minWidth).toBe('')
+
+      el().style.display = ''
+      await expect.poll(() => fixtureEl.querySelector('th')!.style.minWidth).not.toBe('')
+
+      const before = widths()
+      table.sort('sort-name', 'desc')
+      expect(widths()).toEqual(before)
+    })
+
+    it('should give the header cells their own min-width back on dispose', () => {
+      fixtureEl.innerHTML = markup()
+      const [first, second] = fixtureEl.querySelectorAll('th')
+      first.style.minWidth = '50px'
+      new Datatable(el()).dispose()
+
+      expect(first.style.minWidth).toBe('50px')
+      expect(second.style.minWidth).toBe('')
+    })
+  })
+
   describe('events', () => {
     it('should fire update with the state after every change', () => {
       const table = create('data-bs-per-page="2"')

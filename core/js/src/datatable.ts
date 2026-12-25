@@ -153,6 +153,17 @@ class Datatable extends BaseComponent {
   _sort = ''
   _order: DatatableOrder = 'asc'
   _matched = 0
+  _observer: ResizeObserver | null = null
+  // The wrapper width the columns were measured at
+  _width = 0
+  // The header cells with a set width, and the inline `min-width` each had before
+  _columns = new Map<HTMLElement, string>()
+
+  _onResize = (): void => {
+    if (this._element.getBoundingClientRect().width !== this._width) {
+      this._fitColumns()
+    }
+  }
 
   _onInput = (event: Event): void => {
     const field = event.target instanceof Element ? event.target.closest(SELECTOR_SEARCH) : null
@@ -201,7 +212,17 @@ class Datatable extends BaseComponent {
     }
 
     this._query = this._searchInput?.value.trim() ?? ''
+    // All rows are still in the page here, so this is the cheapest time to measure them
+    this._fitColumns()
     this._render(false)
+
+    // Also hears a table that was hidden at the start, in a tab or a modal
+    if (typeof ResizeObserver !== 'undefined') {
+      this._observer = new ResizeObserver(this._onResize)
+      this._observer.observe(this._element)
+    }
+    // A wrapper that grows with its content does not get narrower while the columns have a set width
+    window.addEventListener('resize', this._onResize)
   }
 
   // Getters
@@ -276,6 +297,7 @@ class Datatable extends BaseComponent {
     }
 
     this._rows = rows
+    this._fitColumns()
     this._render()
   }
 
@@ -300,6 +322,11 @@ class Datatable extends BaseComponent {
   // js-docs-end datatable-methods
 
   override dispose(): void {
+    this._observer?.disconnect()
+    this._observer = null
+    window.removeEventListener('resize', this._onResize)
+    this._releaseColumns()
+
     // All rows go back, in the order of the markup
     if (this._body) {
       this._body.replaceChildren(...[...this._rows].sort((a, b) => a.index - b.index).map((row) => row.element))
@@ -442,6 +469,48 @@ class Datatable extends BaseComponent {
     if (notify) {
       EventHandler.trigger(this._element, EVENT_UPDATE, this.getState())
     }
+  }
+
+  // The browser sizes a column by the cells in the page, so the columns would change width with every
+  // set of rows. Measure them once with all rows in place and keep that width.
+  _fitColumns(): void {
+    const head = this._body?.closest('table')?.tHead
+    if (!this._body || !head) {
+      return
+    }
+
+    this._releaseColumns()
+
+    // The rows in the page are not moved, so focus in them is kept
+    const hidden = this._rows.map((row) => row.element).filter((row) => row.parentNode !== this._body)
+    this._body.append(...hidden)
+
+    this._width = this._element.getBoundingClientRect().width
+    const widths = Array.from(head.rows)
+      .flatMap((row) => Array.from(row.cells))
+      .filter((cell) => cell.colSpan === 1)
+      .map((cell) => [cell, cell.getBoundingClientRect().width] as const)
+
+    for (const row of hidden) {
+      row.remove()
+    }
+
+    for (const [cell, width] of widths) {
+      // Zero in a table that is not visible
+      if (width > 0) {
+        this._columns.set(cell, cell.style.minWidth)
+        // `min-width` and not `width`: a column in a table that scrolls must not shrink to its rows
+        cell.style.minWidth = `${width}px`
+      }
+    }
+  }
+
+  _releaseColumns(): void {
+    for (const [cell, minWidth] of this._columns) {
+      cell.style.minWidth = minWidth
+    }
+
+    this._columns.clear()
   }
 
   _renderHeaders(): void {

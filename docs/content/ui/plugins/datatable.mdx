@@ -137,6 +137,10 @@ The plugin takes the rows that are not shown out of the document, and puts them 
 
 `dispose()` puts all rows back in the order of the markup.
 
+### Column widths
+
+The columns keep their width when you sort, search or change the page. The plugin measures them with all rows in the table and sets a `min-width` on the header cells. It measures again when the wrapper changes width and when you call `refresh()`.
+
 ## Sorting
 
 Put a `<button type="button" class="table-sort">` in each header cell that sorts, and give it a `data-sort` key. A click sorts the rows from the lowest value to the highest. A second click on the same button turns the order around. The button gets the `.asc` or `.desc` class, which draws the arrow, and the plugin goes
