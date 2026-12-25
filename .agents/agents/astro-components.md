@@ -14,7 +14,7 @@ You are a specialist in building Astro components and pages for Tabler.
 - `docs/` (`@tabler/docs`) — documentation; pages in `docs/content/**/*.mdx`
   (`build.format: 'directory'`; docs writing rules: `.agents/rules/docs.mdc`).
   Docs-only components live in `docs/components/` (`@components` alias).
-- Aliases (vite + tsconfig, per package): `@shared` → `../shared`, `@ui` → `../shared/ui`,
+- Aliases (vite + tsconfig, per package): `@shared` → `../shared`, `@ui` → `../packages/astro/src/components`,
   `@data` → `../shared/data`, `@components` → package components
   (`preview`: `shared/components`, `docs`: `docs/components`),
   `@pages` → the package's pages dir.

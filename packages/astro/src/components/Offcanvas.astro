@@ -1,0 +1,26 @@
+---
+// Offcanvas container (.offcanvas), a native <dialog>. Renders inline at the call site (unlike Modal, which drains to the end of body).
+import type { Breakpoint } from '../lib/tokens'
+
+interface Props {
+  /** packages/core/scss/bootstrap/_offcanvas.scss `.offcanvas-{direction}` modifier classes */
+  direction?: 'start' | 'end' | 'top' | 'bottom' | undefined
+  /** responsive variant offcanvas-{responsive} ($grid-breakpoints minus xs) — replaces the base .offcanvas class */
+  responsive?: Exclude<Breakpoint, 'xs'> | undefined
+  /** packages/core/scss/ui/_offcanvas.scss `.offcanvas-floating` — keeps a gap between the panel and the viewport edges */
+  floating?: boolean
+  /** adds .show, so the plugin opens the panel when the page loads */
+  show?: boolean
+  class?: string
+  /** remaining attributes (id, aria-*, data-bs-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { direction, responsive, floating, show, class: className, ...rest } = Astro.props
+---
+
+<!-- BEGIN OFFCANVAS -->
+<dialog class:list={[responsive ? `offcanvas-${responsive}` : 'offcanvas', direction && `offcanvas-${direction}`, floating && 'offcanvas-floating', show && 'show', className]} {...rest}>
+  <slot />
+</dialog>
+<!-- END OFFCANVAS -->

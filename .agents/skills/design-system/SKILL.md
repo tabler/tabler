@@ -4,7 +4,7 @@ description: >-
   Tabler's visual system — the colour, type, spacing, radius, shadow, state
   and motion scales extracted from `packages/core/scss`, plus 24 do/don't rules with
   markup examples. Use whenever a change adds or alters something visible:
-  a new component or variant in `packages/core/scss/ui/` or `shared/ui/`, a demo page
+  a new component or variant in `packages/core/scss/ui/` or `packages/astro/src/components/`, a demo page
   or docs example, a colour or size token, dark-mode styling. Also the
   checklist behind the `design-reviewer` agent. Not for the SCSS module
   mechanics (that is `tabler-core-scss`) or page structure (`tabler-demo-pages`).

@@ -28,7 +28,7 @@ export function DeleteUser() {
 
 ## How it works
 
-- **Styles** come from `@tabler/core`. A component only picks the class names, with the same prop names as `shared/ui/*.astro` where that fits React.
+- **Styles** come from `@tabler/core`. A component only picks the class names, with the same prop names as `packages/astro/src/components/*.astro` where that fits React.
 - **Behavior** comes from the plugins of `@tabler/core`. `usePlugin` creates a plugin after mount and disposes it before unmount.
 - **Server rendering** works, because core loads with a dynamic `import()` in the browser only. Core reads `document` on import, so do not import it at the top of a file that runs on a server.
 - **State** has one owner. A Modal is controlled: a close button asks through `onOpenChange`, and the parent decides. A Dropdown is opened by its plugin, and React follows.
@@ -43,7 +43,7 @@ Build core first: `pnpm --filter @tabler/core build`.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm --filter @tabler/react demo` | demo page on port 3020 |
+| `pnpm --filter @tabler/react demo` | demo page on port 3030 |
 | `pnpm --filter @tabler/react test` | tests in Chromium |
 | `pnpm --filter @tabler/react build` | ES module and types in `dist/` |
 | `pnpm --filter @tabler/react test:ssr` | renders the build without a `document` |

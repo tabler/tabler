@@ -8,5 +8,5 @@ prev="$VERCEL_GIT_PREVIOUS_SHA"
 git cat-file -e "$prev^{commit}" 2>/dev/null || exit 1
 
 git diff --quiet "$prev" HEAD -- . "$@" \
-  ../packages/core ../shared ../.build ../.browserslistrc \
+  ../packages/core ../packages/astro ../shared ../.build ../.browserslistrc \
   ../package.json ../pnpm-lock.yaml ../pnpm-workspace.yaml ../turbo.json || exit 1

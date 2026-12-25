@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCommitDate, formatShortDate, formatLongDate, formatUtcTimestamp, toUnixSeconds } from './date-format'
+import { formatCommitDate, formatShortDate, formatLongDate, toUnixSeconds } from './date-format'
 
 describe('formatCommitDate', () => {
   it('reformats a full timestamp to "D Mon YYYY"', () => {
@@ -31,13 +31,6 @@ describe('formatLongDate', () => {
   it('pads single-digit days', () => {
     const date = new Date(Date.UTC(2025, 0, 5))
     expect(formatLongDate(date)).toBe('January 05, 2025')
-  })
-})
-
-describe('formatUtcTimestamp', () => {
-  it('formats a date as "YYYY-MM-DD HH:MM +0000"', () => {
-    const date = new Date(Date.UTC(2025, 10, 28, 8, 5))
-    expect(formatUtcTimestamp(date)).toBe('2025-11-28 08:05 +0000')
   })
 })
 

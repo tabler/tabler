@@ -380,7 +380,7 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 
 **Files:** `packages/core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
 `packages/core/scss/ui/_modals.scss`, `_offcanvas.scss`, `_carousel.scss`, `_accordion.scss`, `_close.scss`,
-`packages/core/js/src/bootstrap/{modal,offcanvas,carousel,collapse}.ts`, plus `shared/ui/**` and
+`packages/core/js/src/bootstrap/{modal,offcanvas,carousel,collapse}.ts`, plus `packages/astro/src/components/**` and
 `preview/pages/**` markup.
 **Gate:** `html-diff` will differ by design — review page by page; keyboard and screen-reader passes.
 **Risk:** high, but each component can ship independently.
@@ -394,7 +394,7 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 - Make `.form-range` a wrapper with a JavaScript-driven filled track.
 - Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
 
-**Files:** `packages/core/scss/bootstrap/forms/**`, `packages/core/scss/ui/forms/**`, `shared/ui/` form components,
+**Files:** `packages/core/scss/bootstrap/forms/**`, `packages/core/scss/ui/forms/**`, `packages/astro/src/components/` form components,
 `docs/content/**` form pages.
 **Risk:** medium-high, and the most visible to template users.
 
@@ -540,7 +540,7 @@ PR #2966 is parked.
 | — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (oklch, color-mix) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
 | — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `packages/core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
 | — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `packages/core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
-| — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `packages/core/scss/bootstrap/_modal.scss`, `packages/core/scss/ui/_modals.scss`, `packages/core/js/src/bootstrap/modal.ts`, `shared/ui/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
+| — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `packages/core/scss/bootstrap/_modal.scss`, `packages/core/scss/ui/_modals.scss`, `packages/core/js/src/bootstrap/modal.ts`, `packages/astro/src/components/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
 | — | 6 | Offcanvas on the same `DialogBase` | `packages/core/scss/bootstrap/_offcanvas.scss`, `packages/core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `packages/core/scss/bootstrap/_carousel.scss`, `packages/core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `packages/core/js/src/bootstrap/util/**` | vitest | S |

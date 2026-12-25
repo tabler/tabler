@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates shared/lib/tokens.ts from the core SCSS maps, so the TS
+// Generates packages/astro/src/lib/tokens.ts from the core SCSS maps, so the TS
 // unions used by components can never drift from the stylesheet source of
 // truth. Values are read through the real Sass compiler (after every merge and
 // !default), not by parsing the source text.
@@ -14,7 +14,7 @@ import { format, resolveConfig } from 'prettier'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
 const scssDir = join(repoRoot, 'packages', 'core', 'scss')
-const outFile = join(repoRoot, 'shared', 'lib', 'tokens.ts')
+const outFile = join(repoRoot, 'packages/astro/src/lib/tokens.ts')
 const mode = process.argv[2] === 'check' ? 'check' : 'generate'
 
 // One entry per generated const/type; `source` is the Sass member the keys come

@@ -66,7 +66,7 @@ git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e '\.form-range-input\b' -e '\.form-field\b' -e '\.accordion-icon\b'
 ```
 
-Verified 2026-09-06: this set returns zero hits on the untouched `packages/core/scss`, `shared/ui`,
+Verified 2026-09-06: this set returns zero hits on the untouched `packages/core/scss`, `packages/astro/src/components`,
 `preview/pages` and `docs/content` trees, so any hit in a diff is real.
 
 `.theme-*` tokens are **allowed** (they are v6 architecture) — but flag markup where a `.theme-*`

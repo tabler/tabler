@@ -2,15 +2,15 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { buttonMeta } from '../../shared/ui/Button.meta.ts'
-import { navMeta } from '../../shared/ui/Nav.meta.ts'
-import { navLinkMeta } from '../../shared/ui/NavLink.meta.ts'
-import { tableMeta } from '../../shared/ui/Table.meta.ts'
-import type { ComponentMeta } from '../../shared/lib/component-meta.ts'
+import { buttonMeta } from '../../packages/astro/src/components/Button.meta.ts'
+import { navMeta } from '../../packages/astro/src/components/Nav.meta.ts'
+import { navLinkMeta } from '../../packages/astro/src/components/NavLink.meta.ts'
+import { tableMeta } from '../../packages/astro/src/components/Table.meta.ts'
+import type { ComponentMeta } from '../../packages/astro/src/lib/component-meta.ts'
 import { checkedPath, checkSource, componentTag, type DesignSystem, type Finding, listFiles, newFindings, parseDesign, rolesFor, shrinkBaseline, toBaseline } from '../design-rules.mts'
 
 const system: DesignSystem = {
-  componentFolder: 'shared/ui',
+  componentFolder: 'packages/astro/src/components',
   checkedFolders: ['preview/pages', 'shared/components'],
   componentProperties: ['navbar-logo-color'],
   rawColorFolders: ['shared/components/marketing/brands'],
@@ -40,14 +40,14 @@ const system: DesignSystem = {
   ]),
 }
 
-const page = (markup: string, imports = "import Button from '@ui/Button.astro'\nimport Check from '../../shared/ui/form/Check.astro'") => checkSource('preview/pages/a.astro', `---\n${imports}\n---\n\n${markup}\n`, system)
+const page = (markup: string, imports = "import Button from '@ui/Button.astro'\nimport Check from '../../packages/astro/src/components/form/Check.astro'") => checkSource('preview/pages/a.astro', `---\n${imports}\n---\n\n${markup}\n`, system)
 const keys = (findings: Finding[]) => findings.map(({ rule, text }) => `${rule} ${text}`)
 
 describe('parseDesign', () => {
   const design = parseDesign(readFileSync(join(import.meta.dirname, '../../DESIGN.md'), 'utf8'))
 
   it('reads the policy from the real DESIGN.md', () => {
-    expect(design.componentFolder).toBe('shared/ui')
+    expect(design.componentFolder).toBe('packages/astro/src/components')
     expect(design.checkedFolders).toContain('preview/pages')
     expect(design.allowedClasses).toContain('mb-*')
     expect(design.allowedStyles).toEqual(['--tblr-*'])
@@ -283,7 +283,7 @@ describe('files', () => {
 
   it('covers only the folders DESIGN.md lists', () => {
     expect(checkedPath('/repo/preview/pages/a.astro', '/repo', system)).toBe('preview/pages/a.astro')
-    expect(checkedPath('/repo/shared/ui/Button.astro', '/repo', system)).toBeNull()
+    expect(checkedPath('/repo/packages/astro/src/components/Button.astro', '/repo', system)).toBeNull()
     expect(checkedPath('/repo/preview/pages/a.ts', '/repo', system)).toBeNull()
     expect(checkedPath('/other/preview/pages/a.astro', '/repo', system)).toBeNull()
   })
