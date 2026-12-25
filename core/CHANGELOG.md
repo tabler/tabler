@@ -1,5 +1,143 @@
 # @tabler/core
 
+## 1.9.0-next.0
+
+### Minor Changes
+
+- 8fa42d8: Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+- 5dbd3ce: Updated dismissible alerts to fade out with an ease-out curve when closed, with `$alert-transition-*` variables.
+- c9ec941: Added the Bento component with `.bento`, `.bento-dense` and `.bento-wide`, `.bento-tall`, `.bento-large`, `.bento-full` tiles.
+- 3e0f7c5: Updated the border radius scale to `4px`, `6px`, `8px` and `12px`; cards, modals and dropdowns now use `--tblr-border-radius-lg`.
+- 5dbd3ce: Added a press animation to `.btn` that scales it to `0.98` on `:active`, with `$btn-active-scale` and timing variables.
+- de7d902: Fixed the label contrast of filled buttons by darkening `--tblr-btn-gradient` towards the bottom.
+- 14190d5: Added all CSS variables of buttons, dropdowns, navs and pagination to their Sass token maps.
+- de7d902: Fixed `.card-actions` stacking its items and `.btn-list` stretching small buttons to the height of large ones.
+- c5dbcde: Updated `$card-cap-padding-y` to `1rem` to reduce the vertical padding of card headers and footers.
+- 5ab8482: Added a card fullscreen toggle: `data-bs-toggle="card-fullscreen"`, the `.card-fullscreen` class and `CardFullscreen` plugin.
+- de7d902: Updated the `.card-lg` padding on medium screens to 3rem.
+- 761fe9c: Added `.card-toggle`: a chevron button on the bottom edge of a card that shows and hides a collapsed part of it.
+- 9423ec0: Added `autoplay` and `ends` options and a `.carousel-control-play-pause` button to Carousel.
+- b3ee8eb: Added a character counter for text fields: `data-bs-char-count`, the `.char-count` class and the `CharCount` plugin.
+- d02c880: Added `Colorpicker` plugin (`data-bs-toggle="colorpicker"`) to `tabler.js`, replacing Coloris, with `oklch()` and swatches.
+- 71e49ba: Added a `clearable` option and a `clear()` method to `Combobox`, with remove buttons on the tags of a multiple select.
+- 71e49ba: Added a `create` option to `Combobox` for adding a new option from the text typed in the search field.
+- cce34d2: Added `getValue()` and `setValue()` methods to `Combobox`, and `refresh()` for a combobox written in the markup.
+- dbf1be6: Added a `load` option to `Combobox` for loading options from a server, with paging, `loadDelay` and `minLength`.
+- 71e49ba: Added a `render` option to `Combobox` with `option`, `value` and `tag` functions for custom markup.
+- da608be: Added a `sortable` option to `Combobox` for reordering the tags of a multiple select by drag and drop or keyboard.
+- 14190d5: Added Sass token maps such as `$card-tokens` and `$btn-tokens` to 24 components, with the `defaults()` and `tokens()` helpers.
+- 6a14f44: Added `set-container()` and `container-breakpoint-*` Sass mixins for container queries, matching Bootstrap 6.
+- 43985c6: Updated buttons and form controls to share one horizontal padding per size: `10px`, `14px`, `18px` and `22px`.
+- 43985c6: Updated the radius of buttons and form controls to `6px`, `10px`, `14px` and `18px`, set by `$input-btn-border-radius`.
+- 013774f: Added `Datatable` plugin (`data-bs-toggle="datatable"`) to `tabler.js` for table sort, search and pagination, replacing List.js.
+- 8623caf: Updated pages from `.text-muted` to `.text-secondary`; the `muted` color name still works but is deprecated.
+- 5dbd3ce: Added an entrance animation to `.dropdown-menu` that scales in from its trigger, with `$dropdown-enter-*` variables.
+- d883057: Updated dropdown items to sit `0.25rem` inside the menu with a `6px` radius; set `$dropdown-padding-x` and `$dropdown-item-border-radius` to `0` to undo.
+- d4900a9: Added a 2px gap between `.dropdown-item` elements with `--tblr-dropdown-item-spacing`, so hover and active fills stay apart.
+- de7d902: Updated the focus ring to a contrast of 3:1 with a higher `$focus-ring-opacity` and a lighter color in dark mode.
+- 56bc89a: Added `.form-adorn` and `.form-ghost` for inputs with icons or text, such as a currency or a unit, inside the frame.
+- 68ef555: Added `.form-check-sm` for small checkboxes, radios and switches, and `size="sm"` to the `Check` component.
+- 0da83dd: Added `.icon-flip-rtl` to mirror arrows and chevrons in RTL, used in pagination and buttons.
+- 5e47507: Updated `iframe` to `color-scheme: light dark`, so embeds follow the OS setting instead of the page theme.
+- 84bc787: Added the Image diff component with `.image-diff`, `.image-diff-before`, `.image-diff-after` and `.image-diff-resizer` classes.
+- bb50cd0: Added `tabler-fonts.css` to turn on the Inter and JetBrains Mono variable fonts from `dist/fonts`.
+- 6eb10b0: Updated `Tooltip`, `Popover` and `Dropdown` to initialize on first interaction and delegated handlers to use `matches()`.
+- 858890b: Added `.list-marker` for lists with CSS markers, with four icons and `.list-marker-{color}` classes.
+- 7b6d781: Added the Masonry component with `.masonry` and `.masonry-item` classes for tiles of different heights in equal lanes.
+- 14190d5: Added Sass token maps to 51 more components, such as `$table-tokens`, `$popover-tokens` and `$control-tokens`.
+- 265dbe1: Added `Lightbox` plugin (`data-bs-toggle="lightbox"`) to `tabler.js`, replacing fslightbox, and raised its size limits.
+- a5ee7d8: Added a built-in `Rating` plugin with half stars, clearable and readonly modes, replacing `star-rating.js`.
+- 74e15f4: Added `Typed` plugin (`data-bs-toggle="typed"`) for typewriter text, replacing typed.js; `tabler.js` size limits raised by 1 kB.
+- e6b8de9: Added `$navbar-vertical-breakpoints` to generate the vertical sidebar only for the listed `navbar-expand-*` breakpoints.
+- 8a18a44: Added an `exports` map with `@tabler/core/theme`, `/map`, `/vector-map` and `/maps/*` entry points; old paths still work.
+- ee21bbe: Added a `PasswordToggle` component with `data-bs-toggle="password"` to show and hide password fields.
+- bd75574: Added `Player` plugin (`data-bs-toggle="player"`) for video and audio files, YouTube and Vimeo, replacing Plyr.
+- 5a38106: Added the `.prose-bleed` class and the `--tblr-prose-bleed` variable to `.prose`: images, videos and figures step out of the text column by that value on each side. The variable is `0` by default, and the class sets it to `2rem` from the `md` breakpoint up.
+- 85b3b77: Added `RangeSlider` plugin on native `.form-range` inputs with fill, two handles, tooltips and ticks, replacing noUiSlider.
+- ea30380: Fixed carets, form icons, radii and margins in `tabler.css` with `dir="rtl"`, added `dir-flip()`, `dir-start()`, `dir-end()`.
+- cabd1f8: Added `.scroll-shadow`, `.scroll-shadow-x` and `.scroll-shadow-y` utilities that fade scroll container edges with more content.
+- 3a1afe8: Added a `topMargin` option to `ScrollSpy` that sets the line where a section becomes active, in `%` or `px`.
+- c31a204: Added `Signature` plugin (`data-bs-toggle="signature"`) with undo, pen color and PNG or SVG export, replacing `signature_pad`.
+- de7d902: Updated small text to 12px: `$font-size-sm`, `$small-font-size` and the table headings in the docs.
+- 7da1827: Added `data-bs-segments` and `data-bs-segment-gap` options that split a circle sparkline into equal parts.
+- 14190d5: Added `$modal-tokens`, `$toast-tokens`, `$list-group-tokens` and `$navbar-tokens` Sass maps to change component CSS variables.
+- 4e2b23a: Added the `Stepper` component: a vertical or horizontal step list with numbers or `.stepper-dots`, colors and `.stepper-overflow`.
+- 4e2b23a: Updated `.steps` and `.step-item` to deprecated: they still work until 2.0, use `.stepper` and `.stepper-item` instead.
+- 2ca62f7: Added `.table-sticky` to keep the table header visible while the page or the table wrapper scrolls.
+- a303982: Added `.text-tabular` for digits of equal width, and used it by default in `.trending` and countup.
+- b1e31b9: Added `data-bs-theme-shadow`, `data-bs-theme-border-width` and `data-bs-theme-density` theme settings.
+- 40b629c: Added `tabler.setTheme()`, `tabler.getTheme()` and the `data-bs-theme-value` attribute to switch the color mode without a reload.
+- 2fd896d: Added `TimeAgo` plugin (`data-bs-toggle="time-ago"`) for relative dates; minified bundle size limits raised to 70 kB.
+- 5dbd3ce: Added a slide-in animation to `.toast` from the edge of its container, with `$toast-enter-offset` and transition variables.
+- 8ec1c8a: Added `Tour` plugin (`data-bs-toggle="tour"`) to `tabler.js` for guided page tours, replacing Driver.js.
+- 9963feb: Added the `.trending` component with the `.trending-up`, `.trending-down` and `.trending-inverted` modifiers, which replaces the `d-inline-flex align-items-center lh-1` utilities and a text color on a trend indicator. The color, the gap and the icon size can be set with `--tblr-trending-color`,
+  `--tblr-trending-gap` and `--tblr-trending-icon-size`.
+- dedc615: Added a six-step shadow scale with `--tblr-shadow-strength`, `.shadow-{color}` and `.shadow-opacity-*` utilities.
+- 6e504aa: Added `--tblr-form-feedback-icon-valid` and `--tblr-form-feedback-icon-invalid` tokens for the form validation icons.
+
+### Patch Changes
+
+- 14190d5: Fixed the colors of a focused or pressed `.btn-link`, which looked like a plain button with a border.
+- 053cf59: Fixed `init()` not setting `aria-pressed` on `data-bs-toggle="button"` buttons in markup added after page load.
+- 1e85ae8: Updated `$box-shadow-card-hover` from `lg` to `md`, so hovered cards lift less.
+- b3bdaec: Fixed headings in `.carousel-caption` to use the caption color, so they stay readable on the dark gradient.
+- efde322: Fixed an empty `clipboard` button when it is disposed while it shows the copied state.
+- d639149: Fixed a `Combobox` on a `<button>` ignoring a form reset.
+- d639149: Fixed the search field of a `Combobox` with `container` losing focus inside a modal or an offcanvas.
+- cea2b54: Fixed `Combobox` scrolling the page to the top when its menu opens inside a tall card.
+- 2502e02: Fixed cards, avatars, lists, pagination, tags and callouts ignoring tokens like `--tblr-card-border-radius`.
+- d639149: Fixed validation styles of `.phone-input`, `.otp` and combobox in `.was-validated` and `data-bs-validate` forms.
+- 30b7361: Fixed dark-mode `--border-active-color` being weaker than `--border-color`, and added dark values to translucent border variants.
+- 1e85ae8: Added `$box-shadow-ring-dark`, a dark-mode ring on modals, the mockup browser and `.shadow`, `.shadow-sm` to `.shadow-2xl`.
+- 49278f9: Fixed `Datepicker` popup opening behind a modal or offcanvas, where its days could not be clicked.
+- efde322: Fixed dropdowns, comboboxes and datepickers staying open after the modal or `offcanvas` around them closes.
+- 053cf59: Fixed disabled `data-bs-toggle` triggers of `Modal`, `Collapse`, `Carousel`, `Button` and the pickers still running.
+- efde322: Fixed `dispose()` leaving an open or closing modal, `offcanvas` or dropdown visible on the page.
+- d4900a9: Fixed the `.dropend` button caret touching its label.
+- f562ae0: Updated the `.dropdown-toggle` caret to a centered SVG chevron mask that turns over while the menu is open.
+- 49278f9: Fixed arrow keys in a `Combobox` list opening a dropdown placed next to it.
+- d4900a9: Fixed the `.dropdown-divider` margin to match the menu padding, so the line sits evenly between items.
+- d4900a9: Fixed `.dropdown-item` side padding with a leading icon, checkbox, radio, avatar or flag to match the padding above and below.
+- a6595c0: Fixed missing `--tblr-dropdown-item-spacing` gap around `.dropdown-menu` items that open a submenu.
+- 49278f9: Fixed `Escape` in an open popover, tooltip or `Datepicker` also closing the modal or offcanvas around it.
+- ed1adcd: Added exported config types such as `ModalConfig` and `ModalConfigInput` for every JavaScript component.
+- b90f3c8: Fixed animation performance of `.progress-bar-indeterminate`, `.card-gradient-animated` and the `.hover-*` utilities.
+- 0da83dd: Fixed the RTL spacing and direction of the breadcrumb divider, including `.breadcrumb-arrows`.
+- 60edf83: Fixed `data-tblr-*` losing to `data-bs-*` when both are set in `Carousel`, `Tooltip`, map actions and the theme toggle.
+- 2502e02: Fixed `.range-slider` growing wider than its container on iOS Safari while dragging a handle.
+- 5059fd3: Updated `.form-help` to a 24px target size, so it meets WCAG 2.2 target size (minimum).
+- efde322: Fixed `init()` adding controls twice to saved HTML with a number input, combobox, phone input or OTP field.
+- 3d0fe83: Fixed `OtpInput` and `Datepicker` keeping document listeners while idle and cut `Autosize` to one forced layout per update.
+- de7d902: Fixed the focus outline of links and `.dropdown-item`: it is 2px wide instead of the thin one of the browser.
+- 7a29183: Fixed the title in `.navbar-brand` showing in the link color when the brand wraps its link.
+- 14190d5: Fixed the link hover color in `.navbar-dark` without `data-bs-theme="dark"`, where links turned dark on hover.
+- 7875a14: Fixed the `.navbar-toggler-icon` bars animating `top` and `bottom`; they now move with `translate`.
+- efde322: Fixed one Escape closing both dialogs when a modal or `offcanvas` sits in the markup of another one.
+- d4900a9: Fixed nested radii: `.dropdown-item` follows the menu radius minus its padding, and Tom Select tags use `--tblr-border-radius-xs`.
+- efde322: Fixed the number input ignoring `min`, `max` and `step` that change after it starts.
+- d639149: Fixed `NumberInput` putting the old value back after the user clears the field.
+- d639149: Fixed the `NumberInput` buttons not following a later change of `disabled` or `readonly`.
+- d639149: Fixed `NumberInput` changing the value on `Shift+Home` and other shortcuts with a modifier key.
+- d639149: Fixed `NumberInput` turning a typed `12.50` into `1250` in a field with a whole `step`.
+- efde322: Fixed an `offcanvas` opened from a modal showing up under it, where it could not be clicked.
+- 49278f9: Fixed keyboard focus leaving an open offcanvas after a modal above it closes.
+- d639149: Fixed the `Delete` key doing nothing in front of a separator in `PhoneInput`.
+- efde322: Fixed text fields in a popover opened from a modal or `offcanvas` losing focus to the dialog.
+- 49278f9: Fixed popovers and tooltips staying on the page after the offcanvas around them closes.
+- efde322: Fixed a dropdown closing when a date or an item is picked in a datepicker or combobox inside its menu.
+- 8a18a44: Updated the published TypeScript declarations to list only public members, without private `_underscore` ones.
+- de7d902: Fixed a disabled `.rating` hiding its value.
+- 39f8622: Updated `$overlay-gradient` and `.carousel-caption-background` to eased stops with a new `scrim-gradient()` Sass function.
+- 4b1c9b9: Updated `.nav-segmented` to match input heights, with a bordered container, filled active item and medium font weight.
+- efde322: Fixed `init()` and `dispose()` skipping the second plugin on an element, such as a tooltip on a countup.
+- ee21bbe: Fixed `Strength` not finding a password field that is shown as text, by matching its `autocomplete` value.
+- 63db84c: Fixed the `.form-switch` knob animating `inset-inline-start`; it now slides with `translate` and `--tblr-form-switch-knob-travel`.
+- de7d902: Fixed the contrast of `--tblr-tertiary` text on hovered and active rows in light mode.
+- 8623caf: Updated the text shimmer fade and the calendar focus shadow to `0.3s`.
+- efde322: Fixed tooltips and popovers ignoring a `title` that changes after they start.
+- ed1adcd: Fixed `getInstance()` and `getOrCreateInstance()` types to return the component class instead of `BaseComponent`.
+- 858890b: Updated the pricing, store and delete modal lists to use `.list-marker` and `.list-icon`.
+
 ## 1.8.6
 
 ### Patch Changes

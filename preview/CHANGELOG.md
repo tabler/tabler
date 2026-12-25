@@ -1,5 +1,105 @@
 # @tabler/preview
 
+## 1.9.0-next.0
+
+### Minor Changes
+
+- 8fa42d8: Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+- 7fcc871: Added an AI models page with model cards, a provider picker and 57 logos in `static/ai-brands`.
+- c9ec941: Added the Bento component with `.bento`, `.bento-dense` and `.bento-wide`, `.bento-tall`, `.bento-large`, `.bento-full` tiles.
+- 5ab8482: Added a card fullscreen toggle: `data-bs-toggle="card-fullscreen"`, the `.card-fullscreen` class and `CardFullscreen` plugin.
+- 761fe9c: Added `.card-toggle`: a chevron button on the bottom edge of a card that shows and hides a collapsed part of it.
+- b3ee8eb: Added a character counter for text fields: `data-bs-char-count`, the `.char-count` class and the `CharCount` plugin.
+- 30fd153: Added Web Analytics dashboard page with traffic charts, stat tiles and ranked `TopList` cards.
+- d4900a9: Added 12 dropdown examples and 12 open menus to the dropdowns page, and removed the repeated open menus.
+- 355da2f: Added an E-commerce menu group with eleven shop pages, from the catalog and checkout to orders, customers and a store dashboard.
+- 56bc89a: Added `.form-adorn` and `.form-ghost` for inputs with icons or text, such as a currency or a unit, inside the frame.
+- 68ef555: Added `.form-check-sm` for small checkboxes, radios and switches, and `size="sm"` to the `Check` component.
+- 84bc787: Added the Image diff component with `.image-diff`, `.image-diff-before`, `.image-diff-after` and `.image-diff-resizer` classes.
+- de7d902: Added a Kitchen Sink page that shows the colors, type, shapes, motion and all shared components in one place.
+- e6ac4ea: Added the Combined layout demo page and a Both option in the theme settings for `data-bs-navbar-position="combined"`.
+- 858890b: Added `.list-marker` for lists with CSS markers, with four icons and `.list-marker-{color}` classes.
+- 7b6d781: Added the Masonry component with `.masonry` and `.masonry-item` classes for tiles of different heights in equal lanes.
+- 265dbe1: Added `Lightbox` plugin (`data-bs-toggle="lightbox"`) to `tabler.js`, replacing fslightbox, and raised its size limits.
+- a5ee7d8: Added a built-in `Rating` plugin with half stars, clearable and readonly modes, replacing `star-rating.js`.
+- 74e15f4: Added `Typed` plugin (`data-bs-toggle="typed"`) for typewriter text, replacing typed.js; `tabler.js` size limits raised by 1 kB.
+- b1e31b9: Added a theme style picker to the navbar, and Shadows, Border width and Density groups to the theme settings panel.
+- ee21bbe: Added a `PasswordToggle` component with `data-bs-toggle="password"` to show and hide password fields.
+- bd75574: Added `Player` plugin (`data-bs-toggle="player"`) for video and audio files, YouTube and Vimeo, replacing Plyr.
+- 85b3b77: Added `RangeSlider` plugin on native `.form-range` inputs with fill, two handles, tooltips and ticks, replacing noUiSlider.
+- cabd1f8: Added scroll shadow examples to the cards, tables and dropdowns pages, and the Scroll shadows utilities docs page.
+- ddf0c3f: Added an integrations settings page with connected apps, API keys and webhooks.
+- ddf0c3f: Added a notification settings page with email and in-app switches for each event.
+- 7da1827: Added `data-bs-segments` and `data-bs-segment-gap` options that split a circle sparkline into equal parts.
+- 4e2b23a: Added the `Stepper` component: a vertical or horizontal step list with numbers or `.stepper-dots`, colors and `.stepper-overflow`.
+- 2ca62f7: Added `.table-sticky` to keep the table header visible while the page or the table wrapper scrolls.
+- a303982: Added `.text-tabular` for digits of equal width, and used it by default in `.trending` and countup.
+- 2fd896d: Added `TimeAgo` plugin (`data-bs-toggle="time-ago"`) for relative dates; minified bundle size limits raised to 70 kB.
+- dedc615: Added a six-step shadow scale with `--tblr-shadow-strength`, `.shadow-{color}` and `.shadow-opacity-*` utilities.
+
+### Patch Changes
+
+- 8623caf: Added `Accordion`, `Timeline` and `Pricing` components, extended `Ribbon` and `Breadcrumb`, and moved the hand-written markup to them.
+- 5dbd3ce: Updated dismissible alerts to fade out with an ease-out curve when closed, with `$alert-transition-*` variables.
+- 8623caf: Fixed the shape examples on the avatars page: avatars are round by default and `.avatar-square` makes them square.
+- 8623caf: Added `iconOnly` to `Badge`, `loading` to `Avatar`, `horizontal` and label slots to `FormGroup`, and `fade` to `Carousel`.
+- 8623caf: Added `href` and a default slot to `Badge`, and a `color` prop to `Subheader`.
+- 8623caf: Fixed the column widths of the card gradients page on small screens, where some cards were only 84px wide.
+- 8623caf: Updated the invoices toolbar spacing and gave the sticky `ListGroupHeader` a solid background on the preview pages.
+- 9423ec0: Added `autoplay` and `ends` options and a `.carousel-control-play-pause` button to Carousel.
+- 8623caf: Updated the checkboxes, radios and switches on the demo pages to one `Check` component, with `role="switch"` on every switch.
+- d02c880: Added `Colorpicker` plugin (`data-bs-toggle="colorpicker"`) to `tabler.js`, replacing Coloris, with `oklch()` and swatches.
+- f09280b: Replaced Tom Select with the native `Combobox` plugin (`data-bs-toggle="combobox"`) on the demo pages.
+- 8623caf: Fixed missing `aria-label` on the message, phone and email links of the contact card on the card gradients page.
+- 3ba7b79: Updated the Web Analytics dashboard KPI layout and number formats, and added an `inverted` prop to `Trending`.
+- 013774f: Added `Datatable` plugin (`data-bs-toggle="datatable"`) to `tabler.js` for table sort, search and pagination, replacing List.js.
+- 8623caf: Updated the demo `Card` footer to use one shared `Button` for both footer variants.
+- 8623caf: Updated pages from `.text-muted` to `.text-secondary`; the `muted` color name still works but is deprecated.
+- 8623caf: Added dividers before destructive items in dropdown menus and turned `href="#"` menu actions into buttons on the demo pages.
+- 8623caf: Removed the colon from the "Label as" heading in the label menu of the email inbox page.
+- 8623caf: Fixed the primary color on the illustrations page, which used the undefined `--tblr-color-primary` variable.
+- de7d902: Added a `disabled` prop to `Check`, `Select`, `Datepicker`, `InputGroup`, `InputIcon` and `InputMask`.
+- 8623caf: Added `aria-label`s to the toolbar radios and payment logos on the form elements page.
+- 8623caf: Added missing accessible names and `aria-invalid` to form fields on the demo pages, such as the form elements page.
+- 8623caf: Added missing accessible names to icon tiles, price fields and fields with an icon on the demo pages.
+- 0da83dd: Added `.icon-flip-rtl` to mirror arrows and chevrons in RTL, used in pagination and buttons.
+- 56bc89a: Updated `InputIcon` fields on demo pages to use the `.form-adorn` markup.
+- bb50cd0: Added `tabler-fonts.css` to turn on the Inter and JetBrains Mono variable fonts from `dist/fonts`.
+- 1e85ae8: Fixed the double edge in dark mode on the map cards in `MapDeliveryTracker` and `MapLiveUsers` with `.border-0`.
+- 7b6d781: Moved the "Cards Masonry" and "Email templates" pages from the `masonry-layout` library to the `Masonry` component.
+- 8623caf: Fixed the open examples on the modals page, which told screen readers that the rest of the page was inactive.
+- 8623caf: Fixed the signature and email modals to match the others: a close button, a blurred backdrop and correct title headings.
+- 8623caf: Added missing `aria-current` to active nav links and names to the tab panels of the pay page.
+- 5edea0b: Updated Prettier to v3.10.2 and `prettier-plugin-astro` to v1.1.2, and reformatted the `.astro` files.
+- 4561577: Fixed card and form spacing on the tasks list, users, progress, buttons, badges and illustrations pages and the payment card.
+- 8623caf: Updated the sample navbar color, the `BodyPlaceholder` lines and the `screenshot` page shadow to use design tokens.
+- 8623caf: Updated the card gradients, legend, email inbox and card actions pages to use `SmallStats` `gradient`, `CardToggle` and `ListGroupItemActions`.
+- 8623caf: Updated preview pages and layouts to use the new `InlineList`, `MarkerList` and `BackgroundImage` components.
+- 8623caf: Updated preview pages and marketing sections to use the new `Shape`, `ChatBubble`, `Lead` and `Callout` components and `Offcanvas`.
+- 8623caf: Updated preview pages to use the new `Tracking`, `CloseButton`, `Mention`, `SocialIcon`, `LegendDot`, `TableSort` and `InputGroupLink` components.
+- 8623caf: Updated the dropdowns, AI models and combobox pages to use `Dropdown` `direction`, `DropdownMenu` `scrollable` and the `indicator` slot.
+- 8623caf: Updated preview pages to use the new `Button` `shape`, `Card` `link`, `ListGroup` `card`, `Progress` `separated` and `CardButton` props.
+- 8623caf: Added `label` and `labels` props to `Progress` for the text a screen reader announces for each bar.
+- 59d4ff7: Removed the polar area and box plot examples from the charts preview page and the chart docs.
+- d4900a9: Fixed the scrollable dropdown example losing its shadow: `scroll-shadow-y` now goes on an inner `dropdown-menu-scrollable`.
+- 3a1afe8: Added a `topMargin` option to `ScrollSpy` that sets the line where a section becomes active, in `%` or `px`.
+- 09d6333: Fixed cut-off text, duplicate titles, labels and the mobile divider on the settings pages, and added `aria-current` to their menu.
+- 79adbc7: Fixed the `settings-plan.html` page highlighting "Settings" instead of "Settings plan" in the menu.
+- c31a204: Added `Signature` plugin (`data-bs-toggle="signature"`) with undo, pen color and PNG or SVG export, replacing `signature_pad`.
+- 4e2b23a: Updated `.steps` and `.step-item` to deprecated: they still work until 2.0, use `.stepper` and `.stepper-item` instead.
+- 8623caf: Updated the `Steps` component with named steps, descriptions and links, and moved the hand-written steps lists to it.
+- 8623caf: Fixed uneven stat card heights on the store dashboard with `.row-deck`.
+- 8623caf: Updated the "Actions" buttons in the demo tables and invoices card to set `type="button"` and drop `.align-text-top`.
+- 8623caf: Added names and keyboard scrolling to every demo table, and fixed the invoice that was too wide on phones.
+- a303982: Updated number columns in demo tables, such as `Invoices` and the store pages, to align right with `.text-tabular`.
+- 8623caf: Fixed missing `aria-pressed` on the favorite buttons of the tasks page.
+- 40b629c: Added `tabler.setTheme()`, `tabler.getTheme()` and the `data-bs-theme-value` attribute to switch the color mode without a reload.
+- 8623caf: Added a simple toast and a toast with an action to the toast demo and docs pages, and removed the cookie toast.
+- 8ec1c8a: Added `Tour` plugin (`data-bs-toggle="tour"`) to `tabler.js` for guided page tours, replacing Driver.js.
+- 858890b: Updated the pricing, store and delete modal lists to use `.list-marker` and `.list-icon`.
+- f862172: Updated Tabler Icons to v3.60.0.
+- de7d902: Fixed the blue text area of the dark `Wysiwyg` editor and the order status that repeated the Paid badge.
+
 ## 1.8.6
 
 ### Patch Changes
