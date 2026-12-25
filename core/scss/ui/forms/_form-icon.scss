@@ -1,4 +1,6 @@
 // Icon input
+@use 'sass:list';
+@use 'sass:meta';
 @use '../../config' as *;
 
 .input-icon {
@@ -20,6 +22,25 @@
   // Keeps the validation icon clear of a trailing addon (see ui/forms/_validation.scss)
   > .form-control:has(~ .input-icon-addon) {
     --form-feedback-icon-end: var(--input-icon-padding-end);
+  }
+
+  // Keeps the arrow of a select clear of it too. The validation icon and the text follow
+  // `--control-select-indicator-padding`.
+  > .form-select:has(~ .input-icon-addon) {
+    --control-select-bg-position: right var(--input-icon-padding-end) center;
+    --control-select-indicator-padding: #{if(sass(meta.type-of(list.nth($form-select-bg-size, 1)) == number): calc(var(--input-icon-padding-end) + #{list.nth($form-select-bg-size, 1)} + var(--control-padding-x)); else: calc(var(--input-icon-padding-end) + #{$form-select-indicator-padding}))};
+    padding-inline-end: var(--control-select-indicator-padding);
+
+    // rtlcss does not look inside a custom property
+    :where([dir='rtl']) & {
+      --control-select-bg-position: left var(--input-icon-padding-end) center;
+    }
+
+    // A list box has no arrow
+    &[multiple],
+    &[size]:not([size='1']) {
+      padding-inline-end: var(--input-icon-padding-end);
+    }
   }
 
   &:has(> .form-control-sm, > .form-select-sm) {
