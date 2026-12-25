@@ -6,7 +6,12 @@ import Icon from './Icon.svelte'
 import { text } from './text'
 
 /** The markup without the placeholder comments of Svelte and the spaces next to them. */
-const html = (container: Element) => container.innerHTML.replace(/<!--.*?-->/g, '').replace(/\s+(?=<)|(?<=>)\s+/g, '')
+const html = (container: Element) => {
+  const copy = container.cloneNode(true) as Element
+  const comments = document.createNodeIterator(copy, NodeFilter.SHOW_COMMENT)
+  for (let node = comments.nextNode(); node; node = comments.nextNode()) (node as Comment).remove()
+  return copy.innerHTML.replace(/\s+(?=<)|(?<=>)\s+/g, '')
+}
 const first = (container: Element) => container.firstElementChild as HTMLElement
 
 describe('Button', () => {

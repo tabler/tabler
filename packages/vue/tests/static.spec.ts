@@ -7,7 +7,12 @@ import { Alert, Avatar, Badge, Button, Card, CardBody, CardHeader } from '../src
 const icon: Component = () => h('svg')
 
 /** The markup without the placeholder comments of Vue. */
-const html = (container: Element) => container.innerHTML.replace(/<!--.*?-->/g, '')
+const html = (container: Element) => {
+  const copy = container.cloneNode(true) as Element
+  const comments = document.createNodeIterator(copy, NodeFilter.SHOW_COMMENT)
+  for (let node = comments.nextNode(); node; node = comments.nextNode()) (node as Comment).remove()
+  return copy.innerHTML
+}
 const first = (container: Element) => container.firstElementChild as HTMLElement
 
 describe('Button', () => {
