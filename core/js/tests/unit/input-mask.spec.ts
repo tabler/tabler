@@ -1296,4 +1296,32 @@ describe('InputMask', () => {
       expect(instance.unmaskedValue).toBe('31122026')
     })
   })
+
+  describe('edge cases', () => {
+    it('should accept every character of a token with the g flag', () => {
+      const el = input()
+      new InputMask(el, { mask: 'hhhh', tokens: { h: /[0-9a-f]/g } })
+      type(el, 'abcd')
+
+      expect(el.value).toBe('abcd')
+    })
+
+    it('should announce a number corrected on blur', () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const el = input()
+      const instance = new InputMask(el, { type: 'number', min: 10 })
+      type(el, '5')
+      const seen: string[] = []
+      for (const name of ['input', 'change', 'accept.bs.input-mask']) {
+        el.addEventListener(name, () => seen.push(`${name}:${el.value}`))
+      }
+
+      el.dispatchEvent(new Event('blur'))
+      expect(seen).toEqual(['input:10', 'change:10', 'accept.bs.input-mask:10'])
+      expect(instance.unmaskedValue).toBe('10')
+
+      el.dispatchEvent(new Event('blur'))
+      expect(seen).toHaveLength(3)
+    })
+  })
 })

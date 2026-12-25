@@ -128,6 +128,9 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
 
 const isLegacyMask = (mask: unknown): boolean => typeof mask !== 'string' && (typeof mask !== 'function' || mask === Number || mask === Date)
 
+// `search()` always starts at the beginning, while `test()` of a RegExp with the `g` flag goes on from the last match
+const accepts = (token: RegExp | null | undefined, char: string): boolean => Boolean(token) && char.search(token!) > -1
+
 type Slot = { token: RegExp | null; char: string }
 
 // `\0` makes a literal of a token character; every other character outside the token map is a literal
@@ -378,7 +381,13 @@ class InputMask extends BaseComponent {
   _segments: Segment[] = []
   _offFormReset: (() => void) | null = null
   _onBlur = (): void => this._finish()
-  _onInput = (event: Event): void => this._handleInput(event)
+  // The plugin fires `input` itself after a correction, and must not handle it again
+  _dispatching = false
+  _onInput = (event: Event): void => {
+    if (!this._dispatching) {
+      this._handleInput(event)
+    }
+  }
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
     super(element, config)
@@ -574,7 +583,7 @@ class InputMask extends BaseComponent {
           at++
         }
 
-        if (!slots[at]?.token?.test(char)) {
+        if (!accepts(slots[at]?.token, char)) {
           continue
         }
 
@@ -642,7 +651,7 @@ class InputMask extends BaseComponent {
           next++
         }
 
-        if (char !== blank && slots[next]?.token?.test(char)) {
+        if (char !== blank && accepts(slots[next]?.token, char)) {
           unmasked += char
           position = next + 1
           slots = this._slots(unmasked)
@@ -665,7 +674,7 @@ class InputMask extends BaseComponent {
         continue
       }
 
-      if (char !== blank && token.test(char)) {
+      if (char !== blank && accepts(token, char)) {
         unmasked += char
         position++
         slots = this._slots(unmasked)
@@ -797,8 +806,27 @@ class InputMask extends BaseComponent {
       return
     }
 
-    this._unmasked = scanNumber(this._element.value, this._number, true)
-    this._element.value = displayNumber(this._unmasked, this._number)
+    const element = this._element
+    const previous = this._unmasked
+    const unmasked = scanNumber(element.value, this._number, true)
+    const text = displayNumber(unmasked, this._number)
+
+    this._unmasked = unmasked
+
+    if (text === element.value) {
+      return
+    }
+
+    // The browser fired its `change` before `blur`, with the value from before the correction
+    element.value = text
+    this._dispatching = true
+    element.dispatchEvent(new Event('input', { bubbles: true }))
+    element.dispatchEvent(new Event('change', { bubbles: true }))
+    this._dispatching = false
+
+    if (unmasked !== previous) {
+      EventHandler.trigger(element, EVENT_ACCEPT, { value: text, unmaskedValue: unmasked })
+    }
   }
 
   _mergeConfigObj(config?: Record<string, unknown>, element?: HTMLElement): Record<string, unknown> {

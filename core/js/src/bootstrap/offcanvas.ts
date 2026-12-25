@@ -125,7 +125,8 @@ class Offcanvas extends BaseComponent {
     this._isShown = true
     this._backdrop.show()
 
-    if (!this._config.scroll) {
+    // Shown again before `hide()` finished, the page is still locked
+    if (!this._config.scroll && !this._locksScroll) {
       new ScrollBarHelper().hide()
       this._locksScroll = true
     }
@@ -170,10 +171,14 @@ class Offcanvas extends BaseComponent {
 
     const completeCallback = () => {
       this._element.classList.remove(CLASS_NAME_SHOW, CLASS_NAME_HIDING)
-      this._element.removeAttribute('aria-modal')
-      this._element.removeAttribute('role')
 
-      this._unlockScroll()
+      // Shown again in the meantime, the panel is still a dialog
+      if (!this._isShown) {
+        this._element.removeAttribute('aria-modal')
+        this._element.removeAttribute('role')
+
+        this._unlockScroll()
+      }
 
       EventHandler.trigger(element, EVENT_HIDDEN)
 

@@ -11,6 +11,7 @@ import ScrollSpy from '../../src/bootstrap/scrollspy'
 import Tab from '../../src/bootstrap/tab'
 import Modal from '../../src/bootstrap/modal'
 import Autosize from '../../src/autosize'
+import PhoneInput from '../../src/phone-input'
 import SwitchIcon from '../../src/switch-icon'
 import Datepicker from '../../src/datepicker'
 import Dropdown from '../../src/bootstrap/dropdown'
@@ -184,5 +185,19 @@ describe('init and dispose', () => {
     fixtureEl.innerHTML = markup
 
     expect(() => dispose(fixtureEl)).not.toThrow()
+  })
+
+  it('disposes a phone input and the plugins after it', () => {
+    fixtureEl.innerHTML = '<div id="fragment"><input type="tel"><textarea data-bs-toggle="autosize"></textarea></div>'
+    const fragment = fixtureEl.querySelector<HTMLElement>('#fragment')!
+    const phone = fragment.querySelector('input')!
+    const textarea = fragment.querySelector('textarea')!
+    new PhoneInput(phone)
+    init(fragment)
+
+    expect(() => dispose(fragment)).not.toThrow()
+    expect(PhoneInput.getInstance(phone)).toBeNull()
+    expect(Autosize.getInstance(textarea)).toBeNull()
+    expect(fragment.querySelector('.phone-input')).toBeNull()
   })
 })

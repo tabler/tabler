@@ -207,7 +207,7 @@ describe('Dropzone', () => {
       expect(removed).toHaveBeenCalledTimes(1)
     })
 
-    it('should clear the files on clear() and on form reset', () => {
+    it('should clear the files on clear() and on form reset', async () => {
       const instance = new Dropzone(dropzone())
       instance.addFiles([createFile('a.txt')])
       instance.clear()
@@ -215,7 +215,7 @@ describe('Dropzone', () => {
 
       instance.addFiles([createFile('a.txt')])
       fixtureEl.querySelector('form')!.reset()
-      expect(items()).toHaveLength(0)
+      await vi.waitFor(() => expect(items()).toHaveLength(0))
       expect(input().files).toHaveLength(0)
     })
   })
@@ -347,6 +347,79 @@ describe('Dropzone', () => {
 
       expect(dropzone().querySelector('.dropzone-list')).toBeNull()
       expect(Dropzone.getInstance(dropzone())).toBeNull()
+    })
+  })
+
+  describe('edge cases', () => {
+    const mount = (attributes = 'multiple', wrap = (html: string): string => html): HTMLElement => {
+      fixtureEl.innerHTML = wrap(`<div class="dropzone"><input type="file" ${attributes}></div>`)
+      return fixtureEl.querySelector<HTMLElement>('.dropzone')!
+    }
+
+    const names = (instance: Dropzone): string[] => instance.getFiles().map((file) => file.name)
+
+    it.each(['*/*', '*'])('should take every file with accept="%s"', (accept) => {
+      const instance = new Dropzone(mount('multiple'), { accept })
+      instance.addFiles([createFile('a.txt'), createFile('b', '')])
+
+      expect(names(instance)).toEqual(['a.txt', 'b'])
+    })
+
+    it('should keep the files when the form reset is prevented', async () => {
+      const instance = new Dropzone(mount('multiple', (html) => `<form>${html}</form>`))
+      instance.addFiles([createFile('a.txt')])
+      const form = fixtureEl.querySelector('form')!
+      form.addEventListener('reset', (event) => event.preventDefault())
+      form.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(names(instance)).toEqual(['a.txt'])
+    })
+
+    it.each(['added', 'upload'])('should not send a file removed in an %s listener', (name) => {
+      FakeXhr.instances = []
+      vi.stubGlobal('XMLHttpRequest', FakeXhr)
+      const element = mount()
+      const instance = new Dropzone(element, { url: '/upload' })
+      element.addEventListener(`${name}.bs.dropzone`, (event) => instance.removeFile((event as Event & { file: File }).file))
+      instance.addFiles([createFile('a.txt')])
+      vi.unstubAllGlobals()
+
+      expect(FakeXhr.instances.filter((xhr) => xhr.body)).toHaveLength(0)
+      expect(names(instance)).toEqual([])
+    })
+
+    it('should keep the file of a single-file dropzone when the next one is rejected', () => {
+      const element = mount('accept=".txt"')
+      const instance = new Dropzone(element, { maxFiles: 1 })
+      instance.addFiles([createFile('a.txt')])
+      instance.addFiles([createFile('b.exe')])
+      instance.addFiles([createFile('c.exe')])
+
+      expect(names(instance)).toEqual(['a.txt'])
+      expect([...element.querySelectorAll('.dropzone-item-name')].map((item) => item.textContent)).toEqual(['a.txt', 'c.exe'])
+
+      instance.addFiles([createFile('d.txt')])
+      expect(names(instance)).toEqual(['d.txt'])
+      expect(element.querySelectorAll('.dropzone-item')).toHaveLength(1)
+    })
+
+    it('should keep the file of a single-file dropzone when the next one is prevented', () => {
+      const element = mount('')
+      const instance = new Dropzone(element)
+      instance.addFiles([createFile('a.txt')])
+      element.addEventListener('add.bs.dropzone', (event) => event.preventDefault())
+      instance.addFiles([createFile('b.txt')])
+
+      expect(names(instance)).toEqual(['a.txt'])
+    })
+
+    it('should ignore a drop inside a disabled fieldset', () => {
+      const element = mount('multiple', (html) => `<fieldset disabled>${html}</fieldset>`)
+      const instance = new Dropzone(element)
+      drag(element, 'drop', [createFile('a.txt')])
+
+      expect(names(instance)).toEqual([])
     })
   })
 })
