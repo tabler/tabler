@@ -1,7 +1,8 @@
 name: Browser tests
 
 # The JS tests in Firefox and WebKit, started by hand from the Actions tab.
-# Pull requests run them in Chromium only (js-tests.yml).
+# Pull requests run them in Chromium only (js-tests.yml). `webkit-mobile` is
+# WebKit with the touch screen and viewport of an iPhone.
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +13,7 @@ on:
           - all
           - firefox
           - webkit
+          - webkit-mobile
         default: all
 
 permissions:
@@ -21,13 +23,13 @@ jobs:
   test:
     name: ${{ matrix.browser }}
     # WebKit on macOS is the closest Playwright gets to Safari.
-    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.browser == 'firefox' && 'ubuntu-latest' || 'macos-latest' }}
     timeout-minutes: 20
     strategy:
-      # a failure in one browser must not hide the result of the other
+      # a failure in one browser must not hide the results of the others
       fail-fast: false
       matrix:
-        browser: ${{ fromJSON(inputs.browser == 'all' && '["firefox", "webkit"]' || format('["{0}"]', inputs.browser)) }}
+        browser: ${{ fromJSON(inputs.browser == 'all' && '["firefox", "webkit", "webkit-mobile"]' || format('["{0}"]', inputs.browser)) }}
     steps:
       - name: Clone repository
         uses: actions/checkout@v7
@@ -36,7 +38,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Install the browser
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser == 'firefox' && 'firefox' || 'webkit' }}
 
       - name: Run JS tests
         run: pnpm --filter @tabler/core test:js

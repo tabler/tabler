@@ -83,7 +83,7 @@ pnpm --filter @tabler/core test:js:coverage
 
 - `js/tests/unit/**/*.spec.ts` — behaviour, using `js/tests/helpers/fixture.ts` to mount markup.
 - `js/tests/visual/*.html` — pages for looking at a component by hand.
-- `TEST_BROWSER=firefox` or `TEST_BROWSER=webkit` in front of `test:js` runs the specs in another engine. In CI the same run is the manual **Browser tests** workflow (Actions → Run workflow); pull requests only test Chromium.
+- `TEST_BROWSER=firefox`, `webkit` or `webkit-mobile` (the touch screen and viewport of an iPhone) in front of `test:js` runs the specs in another browser. In CI the same run is the manual **Browser tests** workflow (Actions → Run workflow); pull requests only test Chromium.
 - The first run needs Playwright's browser installed; if it fails on a missing binary, install it rather than switching the config to jsdom.
 
 ## 7. Build and budget
