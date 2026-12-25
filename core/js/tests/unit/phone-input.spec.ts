@@ -198,6 +198,27 @@ describe('PhoneInput', () => {
       expect(input.selectionStart).toBe(6)
     })
 
+    it('should delete the digit after a separator with the Delete key', () => {
+      const { input } = setup('data-bs-country="pl"')
+      const deleteAt = (value: string, caret: number): void => {
+        input.value = value
+        input.setSelectionRange(caret, caret)
+        input.dispatchEvent(new InputEvent('input', { inputType: 'deleteContentForward', bubbles: true }))
+      }
+
+      input.focus()
+      type(input, '600100200')
+      expect(input.value).toBe('600 100 200')
+
+      deleteAt('600100 200', 3)
+      expect(input.value).toBe('600 002 00')
+      expect(input.selectionStart).toBe(3)
+
+      deleteAt('60 002 00', 2)
+      expect(input.value).toBe('600 020 0')
+      expect(input.selectionStart).toBe(2)
+    })
+
     it('should put the leading zero back for a number in the international form', () => {
       const { input, phone } = setup('data-bs-country="us"')
 
