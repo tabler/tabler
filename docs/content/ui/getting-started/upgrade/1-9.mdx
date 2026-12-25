@@ -96,6 +96,8 @@ Nothing here breaks a page, but it looks different:
 - **Button lists.** Buttons of different sizes in a `.btn-list` keep their own height. Add `.align-items-stretch` to make them equal again.
 - **Card actions.** `.card-actions` is a flex container, so its items sit in one row. With `.btn-list` or `.btn-actions` on the same element nothing changes.
 - **Large cards.** The body of a `.card-lg` has 3rem of padding between 768px and 991px, not 2rem, which was less than `.card-md`.
+- **Buttons and form controls.** The corner radius is 6px, 10px, 14px and 18px for `sm`, the default size, `lg` and `xl`, instead of 4px, 6px, 8px and 8px. It still follows `--tblr-border-radius`. To set your own, use `$input-btn-border-radius` and its `-sm`, `-lg` and `-xl` variants.
+- **Width of buttons and text in fields.** Buttons and form controls of one size have the same horizontal padding: 10px, 14px, 18px and 22px for `sm`, the default size, `lg` and `xl`. Before, it was 16px, 24px and 28px from the default size up, and in `sm` 12px for a button and 8px for a field. The heights are the same. To go back, set `$input-btn-padding-x` and its `-sm`, `-lg` and `-xl` variants, and `$btn-padding-x-sm`.
 - **Dropdown items.** The corner radius is 8px instead of 6px, to follow the corner of the menu.
 - **Disabled rating.** The value of a disabled `.rating` is visible.
 - **Components on another step of the scale:**
@@ -137,6 +139,13 @@ Variable|1.8|1.9
 `$btn-gradient`|White, 12% to 0%|Black, 0% to 10%
 `$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * math.div(6, 7)`
 `$small-font-size`|`0.875em`|`0.85714285em`
+`$btn-border-radius`, `$input-border-radius`, `$pagination-border-radius`|`var(--border-radius)`|`$input-btn-border-radius`, which is `calc(var(--border-radius) * 1.25)`
+`$input-btn-padding-x-sm`|`0.5rem`|`0.625rem`
+`$input-btn-padding-x`|`1rem`|`0.875rem`
+`$input-btn-padding-x-lg`|`1.5rem`|`1.125rem`
+`$input-btn-padding-x-xl`|`1.75rem`|`1.375rem`
+`$btn-padding-x-sm`|`0.75rem`|`$input-btn-padding-x-sm`
+`$nav-segmented-radius`|`6px`|`$input-btn-border-radius` minus `$nav-segmented-padding`
 `$dropdown-item-border-radius`|`var(--border-radius-sm)`|`calc(var(--dropdown-border-radius) - var(--dropdown-padding-x))`
 `$card-body-padding-lg`|`2rem`|`3rem`
 `$text-shimmer-fade-duration`|`320ms`|`0.3s`

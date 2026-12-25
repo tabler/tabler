@@ -19,9 +19,9 @@ $otp-tokens: defaults(
   $otp-tokens
 );
 // scss-docs-end otp-css-vars
-@if $enable-plugins {
-  // stylelint-enable custom-property-no-missing-var-function
+// stylelint-enable custom-property-no-missing-var-function
 
+@if $enable-plugins {
   .otp {
     @include tokens($otp-tokens);
     position: relative;
@@ -162,11 +162,19 @@ $otp-tokens: defaults(
   .otp-sm {
     --otp-size: #{input-height-token('sm')};
     --otp-font-size: #{$input-font-size-sm};
+
+    @if $otp-slot-border-radius == $input-border-radius {
+      --otp-slot-border-radius: #{$input-border-radius-sm};
+    }
   }
 
   .otp-lg {
     --otp-size: #{input-height-token('lg')};
     --otp-font-size: #{$input-font-size-lg};
+
+    @if $otp-slot-border-radius == $input-border-radius {
+      --otp-slot-border-radius: #{$input-border-radius-lg};
+    }
   }
 
   @keyframes otp-caret-blink {

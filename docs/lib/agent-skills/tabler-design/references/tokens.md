@@ -60,10 +60,9 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | Height, default | 40px |  |
 | Height, `-lg` | 48px |  |
 | Height, `.btn-xl` | 56px |  |
-| Horizontal padding, `.form-control-sm` | 8px (0.5rem) |  |
-| Horizontal padding, `.btn-sm` | 12px (0.75rem) |  |
-| Horizontal padding, default | 16px (1rem) |  |
-| Horizontal padding, `-lg` | 24px (1.5rem) |  |
+| Horizontal padding, `-sm` | 10px (0.625rem) |  |
+| Horizontal padding, default | 14px (0.875rem) |  |
+| Horizontal padding, `-lg` | 18px (1.125rem) |  |
 | Font size, `-sm` | 12px (0.75rem) |  |
 | Font size, default | 14px (0.875rem) |  |
 | Font size, `-lg` | 16px (1rem) |  |
@@ -145,7 +144,7 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | `.rounded-0` | 0 |  |
 | `--tblr-border-radius-xs` | 4px | badges, checkboxes, `kbd`; no utility class |
 | `.rounded-1` | 6px | `-sm` controls, dropdown items |
-| `.rounded` / `.rounded-2` | 8px | default and `-lg` controls, tooltips, toasts |
+| `.rounded` / `.rounded-2` | 8px | tooltips, toasts, alerts; controls set their own: 10px, `-lg` 14px, `btn-xl` 18px |
 | `.rounded-3` | 12px | cards, modals, dropdowns, popovers |
 | `.rounded-4` | 16px |  |
 | `.rounded-5` | 32px |  |
