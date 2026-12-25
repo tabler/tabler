@@ -1,11 +1,20 @@
+@use 'sass:map';
 @use '../../config' as *;
 
 .phone-input {
   position: relative;
 
-  &:has(.is-valid) ~ .valid-feedback,
-  &:has(.is-invalid) ~ .invalid-feedback {
-    display: block;
+  // The feedback text follows this box, not the field inside it, so the
+  // `.is-invalid ~ .invalid-feedback` rule has to be repeated from here.
+  @each $state in map.keys($form-validation-states) {
+    &:has(.is-#{$state}),
+    .was-validated &:has(> .phone-input-group > .form-control:#{$state}),
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(> .phone-input-group > .form-control:is(:user-#{$state})) {
+      ~ .#{$state}-feedback,
+      ~ .#{$state}-tooltip {
+        display: block;
+      }
+    }
   }
 }
 

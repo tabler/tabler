@@ -25,7 +25,7 @@ describe('validated select feedback icon', () => {
   })
 
   it('draws a custom icon size in the room the validated combobox reserves', () => {
-    const toggle = compileWith('ui/forms/combobox').match(/\.combobox-native:valid \+ \.combobox-toggle \{([^}]*)\}/)?.[1] ?? ''
+    const toggle = compileWith('ui/forms/combobox').match(/\.combobox-native:valid \+ \.combobox-toggle[^{]*\{([^}]*)\}/)?.[1] ?? ''
     expect(toggle).toContain('--form-feedback-icon-size: 2rem;')
     expect(toggle).toContain('padding-inline-end: calc(var(--control-select-indicator-padding) + 2rem + var(--control-padding-x));')
   })
