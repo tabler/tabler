@@ -1,0 +1,104 @@
+---
+import Badge from '@ui/Badge.astro'
+import Datagrid from '@ui/Datagrid.astro'
+import DatagridItem from '@ui/DatagridItem.astro'
+import Progress from '@ui/Progress.astro'
+import Modal from '@shared/components/modals/Modal.astro'
+import CaptureModal from '@shared/components/CaptureModal.astro'
+import { staticPath } from '@shared/lib/assets'
+import { formatPrice } from '@shared/lib/store'
+import { deliveries, deliveryStatuses, formatEta, formatMovementDate, formatQuantity, movements, movementTypes, stockStatuses, zones, type StockItem } from '@shared/lib/warehouse'
+
+interface Props {
+  item: StockItem
+}
+
+const { item } = Astro.props
+
+const modalId = `stock-${item.product.id}`
+const zone = zones.find((entry) => entry.id === item.zone)
+const history = movements.filter((movement) => movement.product.id === item.product.id).slice(0, 4)
+const incoming = deliveries.filter((delivery) => delivery.product.id === item.product.id && delivery.status !== 'received')
+const coverage = Math.min(Math.round((item.on_hand / (item.reorder_point * 2)) * 100), 100)
+---
+
+<CaptureModal>
+  <Modal {modalId} size="lg">
+    <div class="modal-header">
+      <div class="d-flex align-items-center gap-3">
+        <span class="avatar avatar-lg" style={`background-image: url(${staticPath(`products/${item.product.image}`)})`}></span>
+        <div>
+          <h2 class="modal-title" id={`modal-${modalId}-title`}>{item.product.name}</h2>
+          <div class="text-secondary">{item.product.sku} · {item.product.category}</div>
+        </div>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <Badge text={stockStatuses[item.status].label} color={stockStatuses[item.status].color} light />
+        <span class="text-secondary">{item.available} of {item.on_hand} units available to ship</span>
+      </div>
+      <Progress value={coverage} color={stockStatuses[item.status].color} size="sm" aria-label={`Stock against reorder point of ${item.reorder_point}`} />
+
+      <Datagrid columns={2} class="mt-4">
+        <DatagridItem title="On hand">{item.on_hand}</DatagridItem>
+        <DatagridItem title="Reserved">{item.reserved}</DatagridItem>
+        <DatagridItem title="Reorder point">{item.reorder_point}</DatagridItem>
+        <DatagridItem title="Bin">{item.location}</DatagridItem>
+        <DatagridItem title="Zone">{zone?.name ?? '—'}</DatagridItem>
+        <DatagridItem title="Unit cost">{formatPrice(item.unit_cost)}</DatagridItem>
+        <DatagridItem title="Selling price">{formatPrice(item.product.price)}</DatagridItem>
+        <DatagridItem title="Stock value">{formatPrice(item.on_hand * item.unit_cost)}</DatagridItem>
+      </Datagrid>
+
+      {incoming.length > 0 && <div class="mt-4">
+        <h3 class="h4">Incoming</h3>
+        <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+          {incoming.map((delivery) => <li>
+            <span class="fw-medium">{delivery.id}</span> · {delivery.supplier} · {delivery.quantity} units · {formatEta(delivery.eta)}
+            <Badge text={deliveryStatuses[delivery.status].label} color={deliveryStatuses[delivery.status].color} light class="ms-1" />
+          </li>)}
+        </ul>
+      </div>}
+
+      <h3 class="h4 mt-4">Recent movements</h3>
+      {history.length > 0 ? (
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-vcenter text-nowrap mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th class="text-end">Qty</th>
+                <th class="d-none d-sm-table-cell">Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((movement) => <tr>
+                <td class="text-secondary">{formatMovementDate(movement.date)}</td>
+                <td>
+                  <Badge text={movementTypes[movement.type].label} color={movementTypes[movement.type].color} icon={movementTypes[movement.type].icon} light />
+                </td>
+                <td class:list={['text-end fw-medium', movement.quantity > 0 ? 'text-green' : 'text-red']}>{formatQuantity(movement.quantity)}</td>
+                <td class="text-secondary d-none d-sm-table-cell">{movement.reference}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="text-secondary mb-0">No movements in the last 7 days.</p>
+      )}
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-link link-secondary me-auto d-none d-sm-inline-block" data-bs-dismiss="modal">Close</button>
+      <button type="button" class="btn">Adjust stock</button>
+      <button type="button" class="btn btn-primary">
+        <span class="d-sm-none">Reorder</span>
+        <span class="d-none d-sm-inline">Create purchase order</span>
+      </button>
+    </div>
+  </Modal>
+</CaptureModal>

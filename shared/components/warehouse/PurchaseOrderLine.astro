@@ -1,0 +1,41 @@
+---
+import Icon from '@ui/Icon.astro'
+import type { StockItem } from '@shared/lib/warehouse'
+
+interface Props {
+  products: StockItem[]
+  selected?: number | undefined
+  quantity?: number | undefined
+}
+
+const { products, selected, quantity = 10 } = Astro.props
+const current = products.find((item) => item.product.id === selected)
+---
+
+<div class="row g-2 align-items-start pb-3 border-bottom" data-line>
+  <div class="col-10 col-md-5">
+    <select class="form-select" aria-label="Product" data-line-product>
+      <option value="">Choose a product…</option>
+      {products.map((item) => <option value={item.product.id} data-cost={item.unit_cost} data-on-hand={item.on_hand} data-reorder={item.reorder_point} selected={item.product.id === selected}>{item.product.name} · {item.product.sku}</option>)}
+    </select>
+    <div class="form-text" data-line-hint>{current ? `${current.on_hand} on hand, reorder at ${current.reorder_point}` : 'Pick a product to see its stock'}</div>
+  </div>
+  <div class="col-2 col-md-1 order-md-last text-end">
+    <button type="button" class="btn btn-icon btn-ghost-danger" aria-label="Remove line" data-line-remove>
+      <Icon name="trash" />
+    </button>
+  </div>
+  <div class="col-4 col-md-2">
+    <span class="form-label d-md-none" aria-hidden="true">Quantity</span>
+    <input type="number" class="form-control" min="1" step="1" value={quantity} aria-label="Quantity" data-line-qty />
+  </div>
+  <div class="col-4 col-md-2">
+    <span class="form-label d-md-none" aria-hidden="true">Unit cost</span>
+    <div class="form-control-plaintext text-md-end" data-line-cost-label>{current ? `$${current.unit_cost.toFixed(2)}` : '—'}</div>
+    <input type="hidden" value={current?.unit_cost ?? 0} data-line-cost />
+  </div>
+  <div class="col-4 col-md-2">
+    <span class="form-label d-md-none" aria-hidden="true">Total</span>
+    <div class="form-control-plaintext text-md-end fw-medium" data-line-total>$0.00</div>
+  </div>
+</div>

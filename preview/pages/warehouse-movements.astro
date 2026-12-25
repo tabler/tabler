@@ -1,0 +1,125 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import MovementModal from '@shared/components/warehouse/MovementModal.astro'
+import WarehouseNav from '@shared/components/warehouse/WarehouseNav.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Icon from '@ui/Icon.astro'
+import Pagination from '@ui/Pagination.astro'
+import { formatMovementDate, formatQuantity, movements, movementTypes, type MovementType } from '@shared/lib/warehouse'
+
+// The demo shows the first page of a longer list.
+const totalMovements = 2418
+
+const countByType = (type: MovementType): number => movements.filter((movement) => movement.type === type).length
+
+const tabs = [{ title: 'All', count: movements.length }, ...(Object.keys(movementTypes) as MovementType[]).map((type) => ({ title: `${movementTypes[type].label}s`, count: countByType(type) }))]
+---
+
+<DefaultLayout title="Stock movements" description="A movement log records every receipt, shipment, transfer and adjustment, so the team can trace where each unit came from and went.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="New transfer" icon="arrows-exchange" color="primary" />
+  </ButtonList>
+
+  <WarehouseNav current="movements" />
+
+  <Card>
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-x-auto text-nowrap" aria-label="Movement type">
+        {tabs.map((tab, index) => <li class="nav-item">
+          <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
+            {tab.title}
+            <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+          </a>
+        </li>)}
+      </ul>
+    </div>
+    <div class="card-body border-bottom py-3">
+      <div class="d-flex flex-wrap gap-2">
+        <div class="input-icon flex-fill">
+          <span class="input-icon-addon">
+            <Icon name="search" />
+          </span>
+          <input type="search" class="form-control" placeholder="Search by product, reference or bin…" aria-label="Search movements" />
+        </div>
+        <select class="form-select w-auto" aria-label="Date range">
+          <option selected>Last 7 days</option>
+          <option>Last 30 days</option>
+          <option>This year</option>
+        </select>
+        <select class="form-select w-auto" aria-label="Operator">
+          <option selected>All operators</option>
+          {[...new Map(movements.map((movement) => [movement.operator.full_name, movement.operator.full_name])).values()].map((name) => <option>{name}</option>)}
+        </select>
+      </div>
+    </div>
+    <div class="table-responsive" tabindex="0">
+      <table class="table card-table table-vcenter text-nowrap">
+        <thead>
+          <tr>
+            <th>Movement</th>
+            <th class="d-none d-md-table-cell">Date</th>
+            <th class="d-none d-md-table-cell">Type</th>
+            <th>Product</th>
+            <th class="text-end">Qty</th>
+            <th class="d-none d-xl-table-cell">From</th>
+            <th class="d-none d-xl-table-cell">To</th>
+            <th class="d-none d-md-table-cell">Reference</th>
+            <th class="d-none d-xl-table-cell">Operator</th>
+          </tr>
+        </thead>
+        <tbody>
+          {movements.map((movement) => <tr>
+            <td>
+              <a href="#" class="fw-medium text-reset" data-bs-toggle="modal" data-bs-target={`#modal-movement-${movement.id.toLowerCase()}`}>
+                {movement.id}
+              </a>
+              <div class="d-md-none mt-1">
+                <Badge text={movementTypes[movement.type].label} color={movementTypes[movement.type].color} icon={movementTypes[movement.type].icon} light />
+              </div>
+            </td>
+            <td class="text-secondary d-none d-md-table-cell">{formatMovementDate(movement.date)}</td>
+            <td class="d-none d-md-table-cell">
+              <Badge text={movementTypes[movement.type].label} color={movementTypes[movement.type].color} icon={movementTypes[movement.type].icon} light />
+            </td>
+            <td class="text-wrap">
+              <div>{movement.product.name}</div>
+              <div class="text-secondary">{movement.product.sku}</div>
+            </td>
+            <td class:list={['text-end fw-medium', movement.quantity > 0 ? 'text-green' : 'text-red']}>{formatQuantity(movement.quantity)}</td>
+            <td class="text-secondary d-none d-xl-table-cell">{movement.from}</td>
+            <td class="text-secondary d-none d-xl-table-cell">{movement.to}</td>
+            <td class="d-none d-md-table-cell">
+              <a href="#" class="text-reset">{movement.reference}</a>
+            </td>
+            <td class="d-none d-xl-table-cell">
+              <div class="d-flex align-items-center gap-2">
+                <Avatar person={movement.operator} size="xs" />
+                {movement.operator.full_name}
+              </div>
+            </td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+    <CardFooter>
+      <div class="row g-2 justify-content-center justify-content-sm-between">
+        <div class="col-auto d-flex align-items-center">
+          <p class="m-0 text-secondary">Showing <strong>1 to {movements.length}</strong> of <strong>{totalMovements.toLocaleString('en-US')} movements</strong></p>
+        </div>
+        <div class="col-auto">
+          <Pagination count={Math.ceil(totalMovements / movements.length)} offset={3} class="m-0" ariaLabel="Movements pagination" />
+        </div>
+      </div>
+    </CardFooter>
+  </Card>
+
+  {movements.map((movement) => (
+    <MovementModal movement={movement} />
+  ))}
+</DefaultLayout>

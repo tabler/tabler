@@ -1,0 +1,64 @@
+---
+import Badge from '@ui/Badge.astro'
+import Icon from '@ui/Icon.astro'
+import Modal from '@shared/components/modals/Modal.astro'
+import CaptureModal from '@shared/components/CaptureModal.astro'
+import { staticPath } from '@shared/lib/assets'
+import { alertDetails, alertSeverities, alertTypes, formatMovementDate, stock, stockStatuses, type WarehouseAlert } from '@shared/lib/warehouse'
+
+interface Props {
+  alert: WarehouseAlert
+}
+
+const { alert } = Astro.props
+
+const modalId = `alert-${alert.id.toLowerCase()}`
+const severity = alertSeverities[alert.severity]
+const details = alertDetails[alert.type]
+const item = alert.product ? stock.find((entry) => entry.product.id === alert.product?.id) : undefined
+---
+
+<CaptureModal>
+  <Modal {modalId}>
+    <div class="modal-header">
+      <div class="d-flex align-items-center gap-3">
+        <span class={`avatar avatar-lg bg-${severity.color}-lt`}>
+          <Icon name={alertTypes[alert.type].icon} />
+        </span>
+        <div>
+          <h2 class="modal-title" id={`modal-${modalId}-title`}>{alert.title}</h2>
+          <div class="text-secondary">{alert.id} · {formatMovementDate(alert.date)}</div>
+        </div>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="mb-3">
+        <Badge text={severity.label} color={severity.color} light />
+      </div>
+      <p class="mb-0">{alert.description}</p>
+
+      {alert.product && <div class="mt-4">
+        <h3 class="h4">Related product</h3>
+        <div class="d-flex align-items-center gap-3">
+          <span class="avatar avatar-md" style={`background-image: url(${staticPath(`products/${alert.product.image}`)})`}></span>
+          <div class="flex-fill">
+            <div class="fw-medium">{alert.product.name}</div>
+            <div class="text-secondary">{alert.product.sku} · {alert.product.category}</div>
+          </div>
+          {item && <div class="text-end">
+            <div class="fw-medium">{item.on_hand} on hand</div>
+            <Badge text={stockStatuses[item.status].label} color={stockStatuses[item.status].color} light />
+          </div>}
+        </div>
+      </div>}
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-link link-secondary me-auto d-none d-sm-inline-block" data-bs-dismiss="modal">Close</button>
+      <button type="button" class="btn" data-bs-dismiss="modal">Mark as resolved</button>
+      <a href={details.href} class="btn btn-primary">{details.action}</a>
+    </div>
+  </Modal>
+</CaptureModal>
