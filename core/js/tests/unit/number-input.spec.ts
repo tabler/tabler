@@ -183,6 +183,36 @@ describe('NumberInput', () => {
       expect(input().value).toBe('5')
     })
 
+    it.each(['pointerup', 'pointerleave', 'pointercancel'])('should take a single step when %s ends the press before the repeat starts', (type) => {
+      vi.useFakeTimers()
+      new NumberInput(numberInput(), { max: 100 })
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }))
+      vi.advanceTimersByTime(200)
+      incrementButton().dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse' }))
+      vi.advanceTimersByTime(3000)
+      expect(input().value).toBe('1')
+
+      incrementButton().click()
+      expect(input().value).toBe('2')
+    })
+
+    it.each([
+      ['before the repeat starts', 200, '1'],
+      ['while the value repeats', 400, '2'],
+    ])('should stop a hold on dispose %s', (_name, held, value) => {
+      vi.useFakeTimers()
+      const instance = new NumberInput(numberInput(), { max: 100 })
+
+      incrementButton().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }))
+      vi.advanceTimersByTime(held)
+      instance.dispose()
+      vi.advanceTimersByTime(3000)
+
+      expect(input().value).toBe(value)
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
     it('should not add a step when a touch hold is released', () => {
       vi.useFakeTimers()
       new NumberInput(numberInput(), { max: 100 })

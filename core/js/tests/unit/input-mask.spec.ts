@@ -457,6 +457,25 @@ describe('InputMask', () => {
       expect(instance.mask).toBe(plugin.mock.instances[0])
     })
 
+    it('should pass the value, updates and dispose on to IMask', () => {
+      const plugin = loadIMask()
+      const instance = new InputMask(input(), { mask: '00[0]' })
+      const imask = plugin.mock.instances[0] as Record<string, unknown>
+      Object.assign(imask, { value: '12-3', unmaskedValue: '123' })
+
+      expect(instance.value).toBe('12-3')
+      expect(instance.unmaskedValue).toBe('123')
+
+      instance.unmaskedValue = '456'
+      expect(imask.unmaskedValue).toBe('456')
+
+      instance.update()
+      expect(imask.updateValue).toHaveBeenCalledOnce()
+
+      instance.dispose()
+      expect(imask.destroy).toHaveBeenCalledOnce()
+    })
+
     it('should stay native with a type, ranges or tokens when IMask is loaded', () => {
       const plugin = loadIMask()
 
@@ -1252,8 +1271,14 @@ describe('InputMask', () => {
       const instance = new InputMask(input())
 
       expect(instance.mask).toBe(instance)
-      expect(typeof instance.updateValue).toBe('function')
-      expect(typeof instance.destroy).toBe('function')
+
+      input().value = '1234567890'
+      instance.updateValue()
+      expect(instance.value).toBe('(12) 3456-7890')
+      expect(instance.unmaskedValue).toBe('1234567890')
+
+      instance.destroy()
+      expect(InputMask.getInstance(input())).toBeNull()
     })
   })
 
