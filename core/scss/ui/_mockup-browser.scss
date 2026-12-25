@@ -23,9 +23,10 @@
   --mockup-browser-url-line-height: #{$mockup-browser-url-line-height};
   --mockup-browser-url-icon-size: #{$mockup-browser-url-icon-size};
   // scss-docs-end mockup-browser-css-vars
+  // The corners inside the border. The frame itself does not clip, so a tooltip or a dropdown can open out of the toolbar
+  --mockup-browser-inner-border-radius: calc(var(--mockup-browser-border-radius) - var(--border-width));
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   background: var(--mockup-browser-bg);
   border: var(--border-width) solid var(--mockup-browser-border-color);
   box-shadow: var(--mockup-browser-box-shadow);
@@ -41,6 +42,17 @@
   --mockup-browser-control-gap: #{$mockup-browser-sm-control-gap};
   --mockup-browser-url-font-size: #{$mockup-browser-sm-url-font-size};
   --mockup-browser-url-icon-size: #{$mockup-browser-sm-url-icon-size};
+}
+
+.mockup-browser-toolbar,
+.mockup-browser-body {
+  &:first-child {
+    @include border-top-radius(var(--mockup-browser-inner-border-radius));
+  }
+
+  &:last-child {
+    @include border-bottom-radius(var(--mockup-browser-inner-border-radius));
+  }
 }
 
 // The top bar: the window dots sit at the start, the address bar fills the middle
@@ -97,6 +109,7 @@
 .mockup-browser-body {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 
   > img,
   > iframe,
