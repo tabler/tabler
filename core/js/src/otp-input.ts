@@ -422,14 +422,15 @@ class OtpInput extends BaseComponent {
     }
 
     // A longer text, such as a whole SMS, holds more than the code. Take the
-    // code only when it is the one run of the right length; never guess.
+    // code only when it is the one run of the right length; never guess. A
+    // WebOTP message repeats the code, so equal runs count as one.
     if (clean.length > this._length) {
-      const runs = text.split(this._type.filter).filter((run) => run.length === this._length)
-      if (runs.length !== 1) {
+      const runs = new Set(text.split(this._type.filter).filter((run) => run.length === this._length))
+      if (runs.size !== 1) {
         return
       }
 
-      clean = [...runs[0]]
+      clean = [...[...runs][0]]
     }
 
     const before = this._input.value
