@@ -1,5 +1,42 @@
 # @tabler/core
 
+## 1.8.6
+
+### Patch Changes
+
+- 6ffa350: Fixed `.avatar` shrinking into an oval next to long text in flex containers.
+- fc063e4: Fixed `Combobox` scrolling the page to the top when its menu opens inside a tall card.
+- bae014b: Fixed `Autosize` keeping the old height of the `textarea` after a form reset.
+- bae014b: Fixed an error when a `Combobox` is disposed in its own `change` listener.
+- bae014b: Fixed `Combobox` search taking Enter and Escape while text is composed with a Chinese, Japanese or Korean keyboard.
+- bae014b: Fixed `Combobox` clearing its selection when the form `reset` event is prevented.
+- bae014b: Fixed a `Confetti` burst that never ends when `speed` is 0 or less.
+- bae014b: Fixed `CountUp` running on after it is paused, reset or disposed in a `start.bs.countup` listener.
+- bae014b: Fixed `Datepicker` accepting a typed date that `disableDates`, `disableWeekdays` or a similar option blocks.
+- bae014b: Fixed `Datepicker` showing a typed year below 100, such as `0026`, as a year of the 1900s.
+- bae014b: Fixed `Dropzone` rejecting every file when `accept` is `*/*` or `*`.
+- bae014b: Fixed `Dropzone` accepting dropped files inside a disabled `fieldset`.
+- bae014b: Fixed `Dropzone` clearing its files when the form `reset` event is prevented.
+- bae014b: Fixed a single-file `Dropzone` losing its file when the next one is rejected or prevented.
+- bae014b: Fixed `Dropzone` uploading a file that an `added` or `upload` event listener has removed.
+- bae014b: Fixed `InputMask` firing no `input` or `change` event when it corrects a number on blur.
+- bae014b: Fixed `InputMask` skipping every other character when a RegExp in `tokens` has the `g` flag.
+- bae014b: Fixed errors from the `NumberInput` and `OtpInput` methods when the markup has no `input` inside.
+- bae014b: Fixed disposing one `Modal` removing the window `resize` handler of the other modals.
+- 0daf760: Fixed `NavOverflow` so Enter and Space open a dropdown that moved into the overflow menu.
+- bae014b: Fixed `NumberInput` changing its value while the right mouse button is held on a step button.
+- 88966c9: Fixed `NumberInput` adding one extra step when a touch hold on a step button is released.
+- bae014b: Fixed `Offcanvas` losing `aria-modal` and its backdrop when `show()` is called before `hide()` has finished.
+- b3acbe4: Fixed `OtpInput` filling a wrong code when a pasted SMS holds other digits or letters.
+- bae014b: Fixed a disabled `PhoneInput` still submitting its number through the `hiddenInput` field.
+- bae014b: Fixed `tabler.dispose()` stopping with an error at a `PhoneInput`, which left the plugins after it running.
+- bae014b: Fixed `PhoneInput` dropping the leading 0 of numbers from Ivory Coast and the Republic of the Congo.
+- bae014b: Fixed `Strength` keeping the last level as the empty text after `dispose()` and a new start.
+- bae014b: Fixed `Strength` showing the `strong` level when a custom `scorer` returns `NaN`.
+- 4dc291f: Fixed `Offcanvas` closing on a mouse click that follows a touch scroll of its content.
+- 897d0da: Fixed dark card titles and headings inside an element with a `.text-*-fg` class, for example a `.card.bg-primary.text-primary-fg`.
+- 6ffa350: Fixed `.tracking` blocks overflowing the card on narrow screens.
+
 ## 1.8.5
 
 ### Patch Changes

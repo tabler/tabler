@@ -67,8 +67,13 @@ class FloatingUi {
       arrowElement.style.position = 'absolute'
     }
 
-    this._compute = () => {
+    const compute = (): void => {
       void computePosition(reference, floating, { strategy: STRATEGY_ABSOLUTE, ...config }).then(({ x, y, strategy, placement, middlewareData }) => {
+        // The result comes a microtask later: stopped or moved to another reference by then
+        if (this._compute !== compute) {
+          return
+        }
+
         Object.assign(floating.style, {
           position: strategy,
           top: `${y}px`,
@@ -92,9 +97,11 @@ class FloatingUi {
       })
     }
 
+    this._compute = compute
+
     // `autoUpdate` positions the element straight away and keeps it in place
     // while scrolling or resizing. It returns the listener cleanup.
-    this._cleanup = autoUpdate(reference, floating, this._compute)
+    this._cleanup = autoUpdate(reference, floating, compute)
   }
 
   update(): void {

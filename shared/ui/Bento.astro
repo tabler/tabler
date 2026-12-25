@@ -1,0 +1,31 @@
+---
+import type { HTMLTag } from 'astro/types'
+
+// Bento (.bento): a grid of tiles that sets its own columns from its own width. It draws no
+// surface, so a tile is a card or any other box: put `.bento-wide`, `.bento-tall`, `.bento-large`
+// or `.bento-full` on the direct children.
+
+type PolymorphicProps = { as?: HTMLTag }
+
+interface Props extends PolymorphicProps {
+  /** bento-dense: later tiles fill the holes that wide tiles leave */
+  dense?: boolean | undefined
+  /** sets `--tblr-bento-row-height`, e.g. "8rem" */
+  rowHeight?: string | undefined
+  /** sets `--tblr-bento-gap`, e.g. "0.5rem" */
+  gap?: string | undefined
+  /** inline style of the root element */
+  style?: string | undefined
+  class?: string
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { as: Element = 'div', dense, rowHeight, gap, style, class: className, ...rest }: Props = Astro.props
+
+const rootStyle = [rowHeight && `--tblr-bento-row-height: ${rowHeight}`, gap && `--tblr-bento-gap: ${gap}`, style].filter(Boolean).join('; ') || undefined
+---
+
+<Element class:list={['bento', dense && 'bento-dense', className]} style={rootStyle} {...rest}>
+  <slot />
+</Element>

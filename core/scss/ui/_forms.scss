@@ -126,13 +126,17 @@
     --form-help-size: #{$form-help-size};
     --form-help-font-size: #{$form-help-font-size};
 
+    position: relative;
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: var(--form-help-size);
     height: var(--form-help-size);
     // `.form-help` is often a `<button>`: drop the user agent's padding and border
     padding: 0;
+    // Take up 1.125rem of the line at any size, so a label or table header keeps its height
+    margin-block: calc((1.125rem - var(--form-help-size)) / 2);
     font-size: var(--form-help-font-size);
     font-weight: var(--font-weight-semibold);
     color: #{var-if-default($form-secondary-color, var(--secondary), '--secondary-color')};
@@ -144,6 +148,13 @@
     border: 0;
     @include border-radius(var(--border-radius-pill));
     @include transition(background-color $transition-time, color $transition-time);
+
+    // Keep the target square without changing the rounded background.
+    &::before {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
 
     &:hover {
       color: var(--body-color);

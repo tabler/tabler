@@ -18,7 +18,7 @@ type ComponentConfig = {
   smoothScroll: boolean
   target: HTMLElement | null
   threshold: number[]
-  topMargin: string
+  topMargin: string | number
 }
 
 type ComponentConfigInput = Partial<Omit<ComponentConfig, 'target' | 'threshold'>> & { target?: HTMLElement | string | null; threshold?: number[] | string } & Record<string, unknown>
@@ -71,7 +71,7 @@ const DefaultType: ComponentConfigType = {
   smoothScroll: 'boolean',
   target: 'element',
   threshold: 'array',
-  topMargin: 'string',
+  topMargin: '(string|number)',
 }
 
 // Decode a URL fragment id, tolerating malformed escapes (returns it as-is).
@@ -388,10 +388,12 @@ class ScrollSpy extends BaseComponent {
 
     // Extend the observer root a full viewport upwards so the watch stays armed
     // through the true scroll end even when up to ~a screenful of unrelated
-    // content sits below the observable container.
+    // content sits below the observable container. Extend it downwards as well,
+    // so the watch starts before the last scroll runs out: without that a scroll
+    // root that ends with its sections would arm it only at the very end.
     this._sentinelObserver = new IntersectionObserver((entries) => this._onSentinel(entries), {
       root: this._rootElement,
-      rootMargin: '100% 0px 0px 0px',
+      rootMargin: '100% 0px 100% 0px',
       threshold: [0],
     })
     this._sentinelObserver.observe(sentinel)

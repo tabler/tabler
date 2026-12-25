@@ -1,0 +1,40 @@
+@use '../config' as *;
+
+@layer components {
+  // The text written by the Typed plugin (core/js/src/typed.ts)
+  .typed {
+    // An empty text between two strings must not collapse the line
+    &::before {
+      content: '\200b';
+    }
+  }
+
+  .typed-caret {
+    // scss-docs-start typed-css-vars
+    --typed-caret-width: #{$typed-caret-width};
+    --typed-caret-height: #{$typed-caret-height};
+    --typed-caret-gap: #{$typed-caret-gap};
+    --typed-caret-duration: #{$typed-caret-duration};
+    // scss-docs-end typed-css-vars
+
+    &::after {
+      display: inline-block;
+      inline-size: var(--typed-caret-width);
+      block-size: var(--typed-caret-height);
+      margin-inline-start: var(--typed-caret-gap);
+      vertical-align: -0.125em;
+      content: '';
+      background: currentColor;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: typed-blink var(--typed-caret-duration) step-end infinite;
+      }
+    }
+  }
+
+  @keyframes typed-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}

@@ -9,6 +9,7 @@ vi.mock('@popperjs/core', () => ({
   createPopper: vi.fn(() => ({
     destroy: vi.fn(),
     update: vi.fn(),
+    forceUpdate: vi.fn(),
     setOptions: vi.fn(),
   })),
 }))
@@ -52,6 +53,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'countup': { markup: '<h1 data-countup>300</h1>', element: 'h1' },
   'datepicker': { markup: '<input type="text" data-bs-toggle="datepicker">', element: 'input', exercise: call('show') },
   'dropzone': { markup: '<form><div class="dropzone" data-bs-toggle="dropzone"><label class="dropzone-area"><input class="dropzone-input" type="file" name="files" multiple></label></div></form>', element: '.dropzone' },
+  'lightbox': { markup: '<a href="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-bs-toggle="lightbox">Photo</a>', element: 'a', exercise: call('show') },
   'input-mask': { markup: '<input type="text" data-mask="(00) 0000-0000">', element: 'input' },
   'otpInput': { markup: '<div class="otp" data-bs-toggle="otp"><input type="text"></div>', element: '.otp' },
   'password': { markup: '<form><div class="input-group"><input type="password"><button type="button" data-bs-toggle="password" aria-label="Show password"></button></div></form>', element: 'button', exercise: call('show') },
@@ -76,7 +78,9 @@ const SCENARIOS: Record<string, Scenario> = {
   },
   'char-count': { markup: '<form><label>Bio <span data-bs-char-count></span><textarea maxlength="20"></textarea></label></form>', element: 'span' },
   'strength': { markup: '<div><input type="password"><div class="strength" data-bs-strength><span class="strength-segment"></span></div></div>', element: '.strength' },
+  'player': { markup: '<div class="player" data-bs-toggle="player"><video controls></video></div>', element: '.player' },
   'time-ago': { markup: '<time datetime="2026-12-01T10:00:00Z" data-bs-toggle="time-ago">1 Dec</time>', element: 'time' },
+  'typed': { markup: '<span data-bs-toggle="typed" data-bs-strings=\'["one","two"]\'>one</span>', element: 'span' },
   'switch-icon': { markup: '<button type="button" class="switch-icon" data-bs-toggle="switch-icon"></button>', element: 'button' },
   'alert': { markup: '<div class="alert"></div>', element: '.alert' },
   'button': { markup: '<button data-bs-toggle="button">Toggle</button>', element: 'button', exercise: call('toggle') },
@@ -102,6 +106,11 @@ const SCENARIOS: Record<string, Scenario> = {
   },
   'toast': { markup: '<div class="toast"></div>', element: '.toast', exercise: call('show') },
   'toggler': { markup: '<div data-bs-toggle="toggler" data-bs-value="bg-warning" data-bs-attribute="class"></div>', element: 'div', exercise: call('toggle') },
+  'tour': {
+    markup: '<div id="tour"><p data-bs-tour-step data-bs-tour-title="One">a</p><p data-bs-tour-step data-bs-tour-title="Two">b</p></div>',
+    element: '#tour',
+    exercise: call('start'),
+  },
   'tree': { markup: '<ul class="tree" data-bs-toggle="tree"><li><label><input type="checkbox"></label></li></ul>', element: '.tree' },
   'tooltip': { markup: '<a href="#" title="Title">Trigger</a>', element: 'a', exercise: call('show') },
 }

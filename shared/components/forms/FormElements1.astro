@@ -1,5 +1,5 @@
 ---
-// Static inputs, plain selects, a TomSelect "states" multi-select, input groups
+// Static inputs, plain selects, a Combobox "states" multi-select, input groups
 // with dropdowns, icon/loader/separated inputs, and a help-icon input.
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
@@ -9,9 +9,9 @@ import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
 import InputGroup from '@ui/InputGroup.astro'
+import InputAdorn from '@ui/form/InputAdorn.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
 import selects from '@data/selects.json'
-import CaptureScript from '../CaptureScript.astro'
 
 const states = (selects as { states: { options: Record<string, { name: string; selected?: boolean }> } }).states.options
 const textareaValue = "Oh! Come and see the violence inherent in the system! Help, help, I'm being repressed! We shall say 'Ni' again to you, if you do not appease us. I'm not a witch. I'm not a witch. Camelot!"
@@ -59,7 +59,7 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
 </FormGroup>
 
 <FormGroup label="Select multiple states" associate={false}>
-  <NativeSelect id="select-states" value="" multiple aria-label="Select multiple states">
+  <NativeSelect id="select-states" value="" multiple data-bs-toggle="combobox" aria-label="Select multiple states">
     {Object.entries(states).map(([code, { name, selected }]) => <option value={code} selected={selected}>
       {name}
     </option>)}
@@ -101,6 +101,15 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
   <InputIcon loader placeholder="Loading…" ariaLabel="Field with a spinner at the end" class="mb-3" />
   <InputIcon loader prepend placeholder="Loading…" ariaLabel="Field with a spinner at the start" class="mb-3" />
 </FormGroup>
+<FormGroup label="Input with adornments" associate={false}>
+  <InputAdorn type="search" icon="search" prepend placeholder="Search…" aria-label="Search with an icon" class="mb-3" />
+  <InputAdorn prefix="$" suffix="USD" inputmode="decimal" placeholder="0.00" aria-label="Price in dollars" class="mb-3" />
+  <InputAdorn suffix="@example.com" placeholder="username" aria-label="Email name" class="mb-3" />
+  <InputAdorn prefix="https://" loader rounded placeholder="example.com" aria-label="Website that is being checked" class="mb-3" />
+  <InputAdorn prefix="$" suffix="USD" value="abc" state="invalid" aria-label="Amount with an error" aria-describedby="fe1-adorn-error">
+    <div class="invalid-feedback" id="fe1-adorn-error">Enter a number.</div>
+  </InputAdorn>
+</FormGroup>
 <FormGroup label="Separated inputs" for="fe1-separated-input">
   <div class="row g-2">
     <div class="col">
@@ -132,32 +141,3 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
     </div>
   </div>
 </FormGroup>
-<CaptureScript>
-  <!-- BEGIN SELECT STATES -->
-  <script is:inline>
-    function initSelectStates() {
-      window.tabler_select ??= {}
-
-      const renderOption = (data, escape) => {
-        if (data.customProperties) {
-          return `<div class="dropdown-item"><span class="dropdown-item-indicator">${data.customProperties}</span>${escape(data.text)}</div>`
-        }
-        return `<div>${escape(data.text)}</div>`
-      }
-
-      window.TomSelect &&
-        (window.tabler_select['select-states'] = new TomSelect(document.getElementById('select-states'), {
-          copyClassesToDropdown: false,
-          dropdownParent: 'body',
-          controlInput: '<input>',
-          render: {
-            item: renderOption,
-            option: renderOption,
-          },
-        }))
-    }
-
-    document.readyState !== 'loading' ? initSelectStates() : document.addEventListener('DOMContentLoaded', initSelectStates, { once: true })
-  </script>
-  <!-- END SELECT STATES -->
-</CaptureScript>

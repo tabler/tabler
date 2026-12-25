@@ -2,6 +2,10 @@
 // Promo banner of the hosted demo: reads the current offer from tabler.io and
 // shows it as a `.banner` at the top of the page. Closing it is remembered by
 // the Banner plugin under the offer id.
+//
+// A page that embeds the demo can turn the banner off with
+// `<iframe name="tabler-no-banner">`. It is the frame name and not a query
+// parameter, because the name stays when a visitor follows links in the demo.
 import { tablerJsPath } from '@shared/lib/assets'
 
 interface Props {
@@ -21,7 +25,9 @@ const promoScript = `
 
   const ref = ${JSON.stringify(ref)}
 
-  fetch('https://tabler.io/api/banner')
+  const embedded = window.name === 'tabler-no-banner'
+
+  if (!embedded) fetch('https://tabler.io/api/banner')
     .then(function (response) {
       return response.ok ? response.json() : null
     })

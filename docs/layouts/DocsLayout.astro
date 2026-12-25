@@ -16,7 +16,7 @@ import DocsClassnames from '@components/DocsClassnames.astro';
 import DocsCssVars from '@components/DocsCssVars.astro';
 import DocsToc from '@components/DocsToc.astro';
 import type { TocItem } from '@components/DocsToc.astro';
-import DocsCopyMarkdownLink from '@components/DocsCopyMarkdownLink.astro';
+import DocsCopyPrompt from '@components/DocsCopyPrompt.astro';
 import DocsPagination from '@components/DocsPagination.astro';
 import DocsCard from '@components/DocsCard.astro';
 import { getDocsPage } from '@lib/docs-pages';
@@ -130,7 +130,7 @@ const siteName = pageSection ? `Tabler ${pageSection} Documentation` : 'Tabler D
 const canonicalUrl = new URL(docsUrl, Astro.site ?? site.docsUrl).href;
 const ogImageUrl = new URL('/static/og.png', Astro.site ?? site.docsUrl).href;
 // Absolute .md url: fetch() uses the relative markdownUrl (same-origin), but the
-// "Ask ChatGPT" link needs a url ChatGPT can actually resolve on its own.
+// "Copy prompt" text needs a url an assistant can actually resolve on its own.
 const canonicalMarkdownUrl = markdownUrl ? new URL(markdownUrl, Astro.site ?? site.docsUrl).href : undefined;
 
 // Relative asset base: for /ui/components/alert/ -> "../../.."
@@ -394,7 +394,9 @@ const relatedPages = await Promise.all(
 													</ol>
 												</nav>
 											)}
-											{markdownUrl && <DocsCopyMarkdownLink url={markdownUrl} absoluteUrl={canonicalMarkdownUrl} class="ms-auto d-none d-sm-block" />}
+											{markdownUrl && canonicalMarkdownUrl && (
+												<DocsCopyPrompt title={title} section={pageSection} url={markdownUrl} absoluteUrl={canonicalMarkdownUrl} class="ms-auto d-none d-sm-block" />
+											)}
 										</div>
 									)
 								}

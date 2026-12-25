@@ -1100,4 +1100,27 @@ describe('Offcanvas', () => {
       instance.dispose()
     })
   })
+
+  describe('show() before hide() has finished', () => {
+    it('should stay open as a modal dialog, and release the page once hidden', async () => {
+      fixtureEl.innerHTML = '<dialog class="offcanvas" style="transition: transform 50ms"></dialog>'
+      const element = fixtureEl.querySelector<HTMLDialogElement>('.offcanvas')!
+      const instance = new Offcanvas(element)
+      const { overflow } = document.body.style
+      await instance.show()
+      void instance.hide()
+      await instance.show()
+      await new Promise((resolve) => setTimeout(resolve, 200))
+
+      expect(element.classList.contains('show')).toBe(true)
+      expect(element.classList.contains('hiding')).toBe(false)
+      expect(element.matches(':modal')).toBe(true)
+      expect(document.body.style.overflow).toBe('hidden')
+
+      await instance.hide()
+      expect(element.open).toBe(false)
+      expect(document.body.style.overflow).toBe(overflow)
+      instance.dispose()
+    })
+  })
 })

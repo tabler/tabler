@@ -170,6 +170,12 @@ class Strength extends BaseComponent {
   dispose(): void {
     this._offFormReset?.()
     this._input?.removeEventListener('input', this._onInput)
+
+    // Puts the text from the markup back, for the next instance to read
+    if (this._level) {
+      this._render(null)
+    }
+
     super.dispose()
   }
 
@@ -249,7 +255,8 @@ class Strength extends BaseComponent {
 
   // Trailing underscore: `_level` is the field holding the current value.
   _level_(score: number): StrengthLevel | null {
-    if (score <= 0) {
+    // Written this way round to cover `NaN` from a custom `scorer`
+    if (!(score > 0)) {
       return null
     }
 

@@ -297,4 +297,31 @@ describe('Strength', () => {
       expect(filled()).toBe(0)
     })
   })
+
+  describe('edge cases', () => {
+    it('should put the text from the markup back on dispose', () => {
+      text().textContent = 'At least 8 characters'
+      input().value = 'Sup3rSecret!!Pass'
+      new Strength(meter()).dispose()
+      expect(text().textContent).toBe('At least 8 characters')
+      expect(filled()).toBe(0)
+
+      new Strength(meter())
+      type('')
+      expect(text().textContent).toBe('At least 8 characters')
+    })
+
+    it('should leave the markup of an unused text alone on dispose', () => {
+      text().innerHTML = '<b>Rules</b>'
+      new Strength(meter()).dispose()
+
+      expect(text().innerHTML).toBe('<b>Rules</b>')
+    })
+
+    it('should give no level when the scorer returns NaN', () => {
+      input().value = 'x'
+
+      expect(new Strength(meter(), { scorer: () => Number.NaN }).level).toBeNull()
+    })
+  })
 })
