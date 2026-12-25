@@ -15,7 +15,8 @@ async function rules(entry) {
   const found = []
   const walk = (parent, context) =>
     parent.each((node) => {
-      if (node.type === 'comment') return
+      // Each file states its own encoding, so the two halves have it twice
+      if (node.type === 'comment' || (node.type === 'atrule' && node.name === 'charset')) return
       if (node.type === 'atrule' && node.nodes && !/keyframes|font-face/.test(node.name)) return walk(node, `${context}@${node.name} ${node.params} `)
       found.push(context + node.toString().replace(/\s+/g, ' '))
     })
