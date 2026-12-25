@@ -1,53 +1,73 @@
 ---
 import SingleLayout from '@shared/layouts/SingleLayout.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
-import Button from '@ui/Button.astro'
-import ButtonList from '@ui/ButtonList.astro'
-import FormGroup from '@ui/FormGroup.astro'
-import HrText from '@ui/HrText.astro'
-import InputGroup from '@ui/InputGroup.astro'
-import Illustration from '@ui/Illustration.astro'
-import Progress from '@ui/Progress.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
-import { site } from '@shared/lib/site'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+import Steps from '@ui/Steps.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import InputGroup from '@ui/InputGroup.astro'
 import timezones from '@data/timezones.json'
+
+const steps = ['Account', 'Workspace', 'Team', 'Finish']
+const activeStep = steps.indexOf('Workspace') + 1
+
+const teamSizes = [
+  { value: '1', text: 'Just me' },
+  { value: '2-10', text: '2–10' },
+  { value: '11-50', text: '11–50' },
+  { value: '51+', text: '51+' },
+]
+const defaultTeamSize = '2-10'
+const defaultTimezone = 'Central European Standard Time'
 ---
 
-<SingleLayout title="Wizard">
-  <Card size="md">
-    <CardBody padding="lg" class="text-center">
-      <Illustration image="boy-girl.svg" height={200} class="mb-n2" />
-      <h1 class="mt-5">Welcome to Tabler!</h1>
-      <p class="text-secondary">{site.description}</p>
-    </CardBody>
-
-    <HrText text="your data" position="center" class="hr-text-spaceless" />
+<SingleLayout title="Set up your workspace" containerSize="narrow">
+  <Card>
+    <CardHeader>
+      <Steps steps={steps} active={activeStep} aria-label="Setup progress" />
+    </CardHeader>
 
     <CardBody>
-      <FormGroup label="Create your Tabler URL" for="wizard-url" hint="Choose a URL that describes you or your business in a concise way. Make it short and easy to remember so you can share links with ease.">
-        <InputGroup id="wizard-url" prepend="https://tabler.io/" inputClass="ps-1" flat />
+      <CardTitle as="h1">Create your workspace</CardTitle>
+      <p class="text-secondary mb-4">Your workspace is where your team shares projects, dashboards and files. You can change these details later in settings.</p>
+
+      <FormGroup label="Workspace name" for="wizard-workspace-name">
+        <Input id="wizard-workspace-name" value="Tabler Studio" autocomplete="organization" />
       </FormGroup>
 
-      <FormGroup label="Timezone" for="wizard-timezone" class="">
-        <NativeSelect id="wizard-timezone" class="mb-0">
-          {timezones.map((timezone) => <option value={timezone.abbr} selected={timezone.abbr === 'CEDT'}>
+      <FormGroup label="Workspace URL" for="wizard-url" hint="Use a short name that is easy to remember. You can share links to your workspace with it.">
+        <InputGroup id="wizard-url" prepend="https://tabler.io/" value="tabler-studio" inputClass="ps-1" flat />
+      </FormGroup>
+
+      <FormGroup as="fieldset" label="Team size">
+        <SelectGroup>
+          {teamSizes.map((size) => (
+            <SelectGroupItem name="wizard-team-size" value={size.value} title={size.text} checked={size.value === defaultTeamSize} />
+          ))}
+        </SelectGroup>
+      </FormGroup>
+
+      <FormGroup label="Timezone" for="wizard-timezone" class="mb-0">
+        <NativeSelect id="wizard-timezone">
+          {timezones.map((timezone) => <option value={timezone.value} selected={timezone.value === defaultTimezone}>
             {timezone.text}
           </option>)}
         </NativeSelect>
       </FormGroup>
     </CardBody>
+
+    <CardFooter class="d-flex align-items-center">
+      <Button text="Back" color="link" />
+      <Button text="Continue" color="primary" iconEnd="arrow-right" class="ms-auto" />
+    </CardFooter>
   </Card>
 
-  <div class="row align-items-center mt-3">
-    <div class="col-4">
-      <Progress value={25} />
-    </div>
-    <div class="col">
-      <ButtonList class="justify-content-end">
-        <Button text="Set up later" color="link link-secondary" />
-        <Button text="Continue" color="primary" />
-      </ButtonList>
-    </div>
-  </div>
+  <div class="text-center text-secondary mt-3">Not ready yet? <a href="#">Set up later</a></div>
 </SingleLayout>

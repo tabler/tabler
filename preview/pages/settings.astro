@@ -1,73 +1,149 @@
 ---
-import CardFooter from '@ui/CardFooter.astro'
-import { people, personById } from '@shared/lib/people'
-import CardBody from '@ui/CardBody.astro'
+import { people } from '@shared/lib/people'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
 import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Check from '@ui/form/Check.astro'
 import FormGroup from '@ui/FormGroup.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Input from '@ui/form/Input.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
 import { requireIndex } from '@shared/lib/array'
 
 const person = requireIndex(people, 0)
+
+// Signed-in devices, newest first. The first one is the session in use.
+const sessions = [
+  {
+    icon: 'device-laptop',
+    device: 'MacBook Pro',
+    browser: 'Chrome',
+    location: `${person.city}, ${person.country}`,
+    datetime: '2026-12-10T09:30',
+    title: 'Dec 10, 2026, 9:30 AM',
+    lastActive: 'Just now',
+    current: true,
+  },
+  {
+    icon: 'device-mobile',
+    device: 'iPhone 15',
+    browser: 'Safari',
+    location: 'Shanghai, China',
+    datetime: '2026-12-10T07:15',
+    title: 'Dec 10, 2026, 7:15 AM',
+    lastActive: '2 hours ago',
+    current: false,
+  },
+  {
+    icon: 'device-desktop',
+    device: 'Windows PC',
+    browser: 'Firefox',
+    location: 'Berlin, Germany',
+    datetime: '2026-12-07T16:40',
+    title: 'Dec 7, 2026, 4:40 PM',
+    lastActive: '3 days ago',
+    current: false,
+  },
+]
 ---
 
 <SettingsLayout active="settings">
-  <CardBody>
-    <CardTitle>Profile details</CardTitle>
+  <form class="d-flex flex-column flex-fill">
+    <CardBody>
+      <CardTitle>Profile details</CardTitle>
 
-    <div class="row align-items-center">
-      <div class="col-auto"><Avatar size="xl" person={personById(1)} /></div>
-      <div class="col">
-        <ButtonList>
-          <Button text="Change avatar" />
-          <Button text="Delete avatar" color="danger" variant="ghost" />
-        </ButtonList>
+      <div class="row g-3 align-items-center">
+        <div class="col-auto"><Avatar size="xl" person={person} /></div>
+        <div class="col-auto">
+          <ButtonList>
+            <Button text="Change avatar" />
+            <Button text="Remove avatar" color="danger" variant="ghost" />
+          </ButtonList>
+        </div>
       </div>
+
+      <CardTitle class="mt-4">Business profile</CardTitle>
+
+      <div class="row g-3">
+        <FormGroup label="Business name" for="business-name" class="col-md">
+          <Input id="business-name" name="business-name" value={person.company} />
+        </FormGroup>
+        <FormGroup label="Business ID" for="business-id" class="col-md">
+          <Input id="business-id" name="business-id" value="560afc32" />
+        </FormGroup>
+        <FormGroup label="Location" for="location" class="col-md">
+          <Input id="location" name="location" value={`${person.city}, ${person.country}`} />
+        </FormGroup>
+      </div>
+
+      <CardTitle class="mt-4">Email</CardTitle>
+      <CardSubtitle class="mb-3">This contact will be shown to others publicly, so choose it carefully.</CardSubtitle>
+
+      <div class="row g-2">
+        <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-sm-6">
+          <Input type="email" id="email" name="email" value={person.email} autocomplete="email" />
+        </FormGroup>
+        <div class="col-auto"><Button text="Change email" /></div>
+      </div>
+
+      <CardTitle class="mt-4">Security</CardTitle>
+      <CardSubtitle class="mb-0">Keep your account safe with a strong password and a second sign-in step.</CardSubtitle>
+    </CardBody>
+
+    <ListGroup flush card>
+      <ListGroupItem description="Last changed Sep 14, 2026" wrap>
+        <span slot="title" class="fw-medium">Password</span>
+        <Button slot="actions" text="Change password" size="sm" />
+      </ListGroupItem>
+      <ListGroupItem description="Ask for a code from an authenticator app when you sign in." wrap>
+        <span slot="title" class="fw-medium">Two-factor authentication</span>
+        <Check slot="actions" switch name="two-factor" ariaLabel="Two-factor authentication" checked class="m-0" />
+      </ListGroupItem>
+    </ListGroup>
+
+    <div class="border-top">
+      <CardBody>
+        <CardTitle>Active sessions</CardTitle>
+        <CardSubtitle class="mb-0">Devices that are signed in to your account. Sign out of any you do not recognize.</CardSubtitle>
+      </CardBody>
     </div>
 
-    <CardTitle class="mt-4">Business profile</CardTitle>
+    <ListGroup flush card>
+      {sessions.map((session) => <ListGroupItem description={session.location} wrap titleWrap>
+        <Avatar slot="media" icon={session.icon} />
+        <span slot="title" class="fw-medium">
+          {session.device} · {session.browser}
+          {session.current && <Badge text="Current session" color="success" light class="ms-2" />}
+        </span>
+        <time slot="meta" datetime={session.datetime} data-bs-toggle="tooltip" title={session.title}>
+          {session.lastActive}
+        </time>
+        {!session.current && <Button slot="actions" text="Sign out" size="sm" />}
+      </ListGroupItem>)}
+    </ListGroup>
 
-    <div class="row g-3">
-      <FormGroup label="Business name" for="business-name" class="col-md">
-        <Input id="business-name" name="business-name" value={person.company} />
-      </FormGroup>
-      <FormGroup label="Business ID" for="business-id" class="col-md">
-        <Input id="business-id" name="business-id" value="560afc32" />
-      </FormGroup>
-      <FormGroup label="Location" for="location" class="col-md">
-        <Input id="location" name="location" value={`${person.city}, ${person.country}`} />
-      </FormGroup>
+    <div class="border-top">
+      <CardBody>
+        <CardTitle>Public profile</CardTitle>
+        <CardSubtitle class="mb-3">Making your profile public means that anyone can find you.</CardSubtitle>
+        <Check name="public-profile" title="Make my profile public" checked />
+
+        <CardTitle class="mt-4">Delete account</CardTitle>
+        <CardSubtitle class="mb-3">Your profile, projects and invoices are removed for good. This cannot be undone.</CardSubtitle>
+        <Button text="Delete account" color="danger" variant="ghost" />
+      </CardBody>
     </div>
 
-    <CardTitle class="mt-4">Email</CardTitle>
-    <CardSubtitle class="mb-3">This contact will be shown to others publicly, so choose it carefully.</CardSubtitle>
-
-    <div class="row">
-      <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-12 col-md-5">
-        <Input type="email" id="email" name="email" value={person.email} autocomplete="email" />
-      </FormGroup>
-    </div>
-
-    <CardTitle class="mt-4">Password</CardTitle>
-    <CardSubtitle class="mb-3">You can set a permanent password if you don't want to use temporary login codes.</CardSubtitle>
-    <div>
-      <Button text="Set new password" />
-    </div>
-
-    <CardTitle class="mt-4">Public profile</CardTitle>
-    <CardSubtitle class="mb-3">Making your profile public means that anyone can find you.</CardSubtitle>
-    <div>
-      <Check name="public-profile" title="Make my profile public" />
-    </div>
-  </CardBody>
-  <CardFooter class="bg-transparent">
-    <ButtonList class="justify-content-end">
-      <Button text="Save changes" color="primary" />
-    </ButtonList>
-  </CardFooter>
+    <CardFooter>
+      <ButtonList class="justify-content-end">
+        <Button type="submit" text="Save changes" color="primary" />
+      </ButtonList>
+    </CardFooter>
+  </form>
 </SettingsLayout>
