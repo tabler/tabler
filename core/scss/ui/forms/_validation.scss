@@ -90,8 +90,19 @@
       @extend %validation-icon-size-textarea;
     }
 
-    .otp.is-#{$state} .otp-slot {
+    .otp.is-#{$state} .otp-slot,
+    .was-validated .otp:has(> input:#{$state}) .otp-slot,
+    #{$user} .otp:has(> input:is(:user-#{$state})) .otp-slot {
       --otp-slot-border-color: #{map.get($data, 'border-color')};
+    }
+
+    // The state sits on the field inside `.otp`, next to which there is no feedback text
+    .was-validated .otp:has(> input:#{$state}),
+    #{$user} .otp:has(> input:is(:user-#{$state})) {
+      ~ .#{$state}-feedback,
+      ~ .#{$state}-tooltip {
+        display: block;
+      }
     }
   }
 }

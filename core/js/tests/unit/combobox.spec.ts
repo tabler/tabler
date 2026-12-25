@@ -1946,6 +1946,64 @@ describe('Combobox', () => {
     })
   })
 
+  describe('button in a form', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+
+    it('should go back to the initial item on a form reset', async () => {
+      fixtureEl.innerHTML = markup('data-bs-name="letter"').replace('class="dropdown-item" type="button" data-bs-value="a"', 'class="dropdown-item selected" type="button" data-bs-value="a"')
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+      new Combobox(toggle)
+      item('b').click()
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
+
+      await reset()
+
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('a')
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Alpha')
+      expect(item('a').getAttribute('aria-selected')).toBe('true')
+      expect(item('b').getAttribute('aria-selected')).toBe('false')
+    })
+
+    it('should go back to the placeholder on a form reset', async () => {
+      const { toggle } = setup()
+      item('b').click()
+
+      await reset()
+
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(item('b').classList.contains('selected')).toBe(false)
+    })
+  })
+
+  describe('container', () => {
+    it.each(['modal', 'offcanvas'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
+      fixtureEl.innerHTML = `<div class="${className}" style="display: block; visibility: visible">${markup()}</div><div id="outside"></div>`
+      const combobox = new Combobox(fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, { container: '#outside' })
+      const onFocusIn = vi.fn()
+      document.addEventListener('focusin', onFocusIn)
+
+      item('a').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+      document.removeEventListener('focusin', onFocusIn)
+      combobox.dispose()
+
+      expect(onFocusIn).not.toHaveBeenCalled()
+    })
+
+    it('should let focus events through outside a modal', () => {
+      setup()
+      const onFocusIn = vi.fn()
+      document.addEventListener('focusin', onFocusIn)
+
+      item('a').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+      document.removeEventListener('focusin', onFocusIn)
+
+      expect(onFocusIn).toHaveBeenCalledTimes(1)
+    })
+  })
+
   describe('edge cases', () => {
     const setupSelect = (config: Record<string, unknown> = {}): { select: HTMLSelectElement; combobox: Combobox } => {
       fixtureEl.innerHTML = '<form><select><option value="a">Alpha</option><option value="b">Bravo</option></select></form>'

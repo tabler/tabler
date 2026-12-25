@@ -40,9 +40,9 @@ The sections below cover bounds and step, the input type, keyboard support, size
 
 ### Bounds and step
 
-The button at a bound goes disabled, so the user sees when the value can't go further. Letters never get into the field. A typed one is dropped and a pasted text keeps only its digits. A minus sign is allowed only when `min` is negative, and a decimal separator only for a fractional `step` or bound.
+The button at a bound goes disabled, so the user sees when the value can't go further. Letters never get into the field. A typed one is dropped and a pasted text keeps only its digits and separators. A minus sign is allowed only when `min` is negative.
 
-A typed value is clamped once the field is left. A fractional `step` sets the precision: with `step="0.25"` the value is always shown with two decimals. With `step="any"` the value is not rounded and the buttons change it by `1`.
+A typed value is clamped once the field is left, and a cleared field stays empty. With a whole `step` the value is rounded: `12.50` becomes `13`. A separator before three digits groups thousands, so `1,234` becomes `1234`. A fractional `step` sets the precision: with `step="0.25"` the value is always shown with two decimals. With `step="any"` the value is not rounded and the buttons change it by `1`.
 
 <Example column>
   <input type="text" class="form-control" value="1.5" min="0" max="10" step="0.25" aria-label="Hours" data-bs-toggle="number-input" />
@@ -174,6 +174,8 @@ el.addEventListener('change.bs.numberInput', (event) => {
   console.log(event.value, event.previousValue)
 })
 ```
+
+`value` is `null` when the user cleared the field, and `previousValue` is `null` when the field was empty.
 
 ### Methods
 
