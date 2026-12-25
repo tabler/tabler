@@ -1095,28 +1095,40 @@ $badge-padding-x-lg: 0.5rem !default;
 
 // Buttons + Forms
 $input-btn-border-width: var(--border-width) !default;
+
+// The radius grows by 4px per size (6, 10, 14, 18px). Control heights grow by
+// 8px, so a control one size down, centered in a field, sits 4px from its outer
+// edge and the two corners are concentric. The steps are multiples of the global
+// radius, so `--border-radius` and `--border-radius-scale` still move them.
+$input-btn-border-radius-sm: var(--border-radius-sm) !default;
+$input-btn-border-radius: calc(var(--border-radius) * 1.25) !default; // stylelint-disable-line function-disallowed-list
+$input-btn-border-radius-lg: calc(var(--border-radius) * 1.75) !default; // stylelint-disable-line function-disallowed-list
+$input-btn-border-radius-xl: calc(var(--border-radius) * 2.25) !default; // stylelint-disable-line function-disallowed-list
+
 $input-btn-font-family: var(--body-font-family) !default;
 
+// Buttons and inputs share the horizontal padding: the radius plus 4px, so 10,
+// 14, 18 and 22px. The text of both starts on the same line.
 $input-btn-padding-y-sm: 0.4375rem !default;
-$input-btn-padding-x-sm: 0.5rem !default;
+$input-btn-padding-x-sm: 0.625rem !default;
 $input-btn-font-size-sm: $h5-font-size !default;
 $input-btn-line-height-sm: 1rem !default;
 $input-btn-icon-size-sm: 1rem !default;
 
 $input-btn-padding-y: 0.5625rem !default;
-$input-btn-padding-x: 1rem !default;
+$input-btn-padding-x: 0.875rem !default;
 $input-btn-line-height: 1.25rem !default;
 $input-btn-font-size: $font-size-base !default;
 $input-btn-icon-size: $icon-size !default;
 
 $input-btn-padding-y-lg: 0.6875rem !default;
-$input-btn-padding-x-lg: 1.5rem !default;
+$input-btn-padding-x-lg: 1.125rem !default;
 $input-btn-line-height-lg: 1.5rem !default;
 $input-btn-font-size-lg: $h3-font-size !default;
 $input-btn-icon-size-lg: 1.5rem !default;
 
 $input-btn-padding-y-xl: 0.6875rem !default;
-$input-btn-padding-x-xl: 1.75rem !default;
+$input-btn-padding-x-xl: 1.375rem !default;
 $input-btn-font-size-xl: 1.25rem !default;
 $input-btn-line-height-xl: 2rem !default;
 $input-btn-icon-size-xl: 1.75rem !default;
@@ -1142,10 +1154,10 @@ $btn-link-color: var(--link-color) !default;
 $btn-link-hover-color: var(--link-hover-color) !default;
 $btn-link-disabled-color: light-dark(var(--gray-600), var(--gray-400)) !default;
 
-$btn-border-radius: var(--border-radius) !default;
-$btn-border-radius-sm: var(--border-radius-sm) !default;
-$btn-border-radius-lg: var(--border-radius) !default;
-$btn-border-radius-xl: var(--border-radius) !default;
+$btn-border-radius: $input-btn-border-radius !default;
+$btn-border-radius-sm: $input-btn-border-radius-sm !default;
+$btn-border-radius-lg: $input-btn-border-radius-lg !default;
+$btn-border-radius-xl: $input-btn-border-radius-xl !default;
 $btn-floating-offset: 1rem !default;
 $btn-pill-icon-padding-y: 0.375rem !default;
 $btn-pill-icon-padding-x: 15px !default;
@@ -1183,7 +1195,7 @@ $btn-white-space: null !default; // Set to `nowrap` to prevent text wrapping
 $btn-font-size-sm: $input-btn-font-size-sm !default;
 $btn-font-size-lg: $input-btn-font-size-lg !default;
 $btn-padding-y-sm: $input-btn-padding-y-sm !default;
-$btn-padding-x-sm: 0.75rem !default;
+$btn-padding-x-sm: $input-btn-padding-x-sm !default;
 $btn-padding-y-lg: $input-btn-padding-y-lg !default;
 $btn-padding-x-lg: $input-btn-padding-x-lg !default;
 // scss-docs-end btn-variables
@@ -1198,9 +1210,9 @@ $input-disabled-border-color: null !default;
 $input-height: null !default;
 $input-height-sm: null !default;
 $input-height-lg: null !default;
-$input-border-radius: var(--border-radius) !default;
-$input-border-radius-sm: var(--border-radius-sm) !default;
-$input-border-radius-lg: var(--border-radius) !default;
+$input-border-radius: $input-btn-border-radius !default;
+$input-border-radius-sm: $input-btn-border-radius-sm !default;
+$input-border-radius-lg: $input-btn-border-radius-lg !default;
 $input-padding-y: $input-btn-padding-y !default;
 $input-padding-x: $input-btn-padding-x !default;
 $input-font-family: $input-btn-font-family !default;
@@ -1824,7 +1836,7 @@ $pagination-font-size: $font-size-base !default;
 
 $pagination-color: var(--body-color) !default;
 $pagination-bg: transparent !default;
-$pagination-border-radius: var(--border-radius) !default;
+$pagination-border-radius: $input-btn-border-radius !default;
 $pagination-border-width: 1px !default;
 $pagination-margin-start: calc(-1 * #{$pagination-border-width}) !default; // stylelint-disable-line function-disallowed-list
 $pagination-border-color: transparent !default;
@@ -1851,8 +1863,8 @@ $pagination-transition:
   $focus-ring-transition,
   box-shadow 0.15s ease-in-out !default;
 
-$pagination-border-radius-sm: var(--border-radius-sm) !default;
-$pagination-border-radius-lg: var(--border-radius) !default;
+$pagination-border-radius-sm: $input-btn-border-radius-sm !default;
+$pagination-border-radius-lg: $input-btn-border-radius-lg !default;
 $pagination-gap: 0.25rem !default;
 $pagination-link-min-width: 2rem !default;
 $page-text-padding-x: 0.5rem !default;
@@ -2641,19 +2653,20 @@ $tag-check-size: 1rem !default;
 // scss-docs-start segmented-nav-variables
 $nav-segmented-height: $input-height !default;
 $nav-segmented-padding: 4px !default;
-$nav-segmented-radius: 4px !default;
+// The track adds its padding to this radius and gets the radius of a control.
+$nav-segmented-radius: calc(#{$input-btn-border-radius} - #{$nav-segmented-padding}) !default; // stylelint-disable-line function-disallowed-list
 $nav-segmented-gap: 0.25rem !default;
 $nav-segmented-link-gap: 0.25rem !default;
 $nav-segmented-link-padding-x: 0.75rem !default;
 $nav-segmented-link-icon-size: 1.25rem !default;
 $nav-segmented-icon-margin: -0.25rem !default;
 $nav-segmented-height-sm: $input-height-sm !default;
-$nav-segmented-radius-sm: 3px !default;
+$nav-segmented-radius-sm: calc(#{$input-btn-border-radius-sm} - #{$nav-segmented-padding}) !default; // stylelint-disable-line function-disallowed-list
 $nav-segmented-link-padding-x-sm: 0.5rem !default;
 $nav-segmented-link-gap-sm: 0.25rem !default;
 $nav-segmented-link-icon-size-sm: 1rem !default;
 $nav-segmented-height-lg: $input-height-lg !default;
-$nav-segmented-radius-lg: 5px !default;
+$nav-segmented-radius-lg: calc(#{$input-btn-border-radius-lg} - #{$nav-segmented-padding}) !default; // stylelint-disable-line function-disallowed-list
 $nav-segmented-link-padding-x-lg: 1rem !default;
 $nav-segmented-link-gap-lg: 0.5rem !default;
 $nav-segmented-link-icon-size-lg: 1.5rem !default;

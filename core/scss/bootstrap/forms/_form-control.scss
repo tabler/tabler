@@ -20,7 +20,7 @@ $control-tokens: defaults(
     --control-bg: #{var-if-default($input-bg, var(--bg-forms), '--btn-input-bg')},
     --control-border-width: $input-border-width,
     --control-border-color: $input-border-color,
-    --control-border-radius: #{var-if-default($input-border-radius, var(--border-radius), '--btn-input-border-radius')},
+    --control-border-radius: #{var-if-default($input-border-radius, $input-btn-border-radius, '--btn-input-border-radius')},
     --control-box-shadow: $input-box-shadow,
     --control-focus-fg: #{var-if-default($input-focus-color, $input-color, '--control-fg')},
     --control-focus-bg: #{var-if-default($input-focus-bg, $input-bg, '--control-bg')},
@@ -198,7 +198,7 @@ $control-tokens: defaults(
   --control-padding-x: #{var-if-default($input-padding-x-sm, $input-btn-padding-x-sm, '--btn-input-sm-padding-x')};
   @include rfs(var-if-default($input-font-size-sm, $input-btn-font-size-sm, '--btn-input-sm-font-size'), --control-font-size);
   --control-line-height: #{var-if-default($input-line-height-sm, $input-btn-line-height-sm, '--btn-input-sm-line-height')};
-  --control-border-radius: #{var-if-default($input-border-radius-sm, var(--border-radius-sm), '--btn-input-sm-border-radius')};
+  --control-border-radius: #{var-if-default($input-border-radius-sm, $input-btn-border-radius-sm, '--btn-input-sm-border-radius')};
 }
 
 .form-control-lg {
@@ -208,7 +208,7 @@ $control-tokens: defaults(
   --control-padding-x: #{var-if-default($input-padding-x-lg, $input-btn-padding-x-lg, '--btn-input-lg-padding-x')};
   @include rfs(var-if-default($input-font-size-lg, $input-btn-font-size-lg, '--btn-input-lg-font-size'), --control-font-size);
   --control-line-height: #{var-if-default($input-line-height-lg, $input-btn-line-height-lg, '--btn-input-lg-line-height')};
-  --control-border-radius: #{var-if-default($input-border-radius-lg, var(--border-radius-lg), '--btn-input-lg-border-radius')};
+  --control-border-radius: #{var-if-default($input-border-radius-lg, $input-btn-border-radius-lg, '--btn-input-lg-border-radius')};
 }
 
 // Make sure textareas don't shrink too much when resized
