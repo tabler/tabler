@@ -89,7 +89,9 @@
 
   @each $state, $data in $form-validation-states {
     .was-validated .combobox-native:#{$state} + .combobox-toggle,
-    .was-validated .combobox-native:#{$state} + .combobox-control > .combobox-toggle {
+    .was-validated .combobox-native:#{$state} + .combobox-control > .combobox-toggle,
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} .combobox-native:is(:user-#{$state}) + .combobox-toggle,
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} .combobox-native:is(:user-#{$state}) + .combobox-control > .combobox-toggle {
       border-color: map.get($data, 'border-color');
 
       @if $enable-validation-icons {

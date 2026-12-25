@@ -92,7 +92,11 @@ class Backdrop extends Config {
     this._getElement().classList.remove(CLASS_NAME_SHOW)
 
     this._emulateAnimation(() => {
-      this.dispose()
+      // Shown again before the animation ended, it stays
+      if (!this._getElement().classList.contains(CLASS_NAME_SHOW)) {
+        this.dispose()
+      }
+
       execute(callback)
     })
   }

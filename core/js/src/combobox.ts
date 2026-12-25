@@ -12,6 +12,7 @@ import SelectorEngine from './bootstrap/dom/selector-engine'
 import { eventActionOnPlugin, registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, getNextActiveElement, isDisabled, isRTL, isVisible } from './bootstrap/util/index'
 import { DefaultAllowlist, DefaultIconAllowlist, sanitizeHtml } from './bootstrap/util/sanitizer'
+import { onFormReset } from './util/form-reset'
 import type { DelegatedEvent } from './bootstrap/dom/event-handler'
 import type { AllowList, SanitizeFn } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
@@ -85,6 +86,8 @@ const ARROW_RIGHT_KEY = 'ArrowRight'
 const HOME_KEY = 'Home'
 const END_KEY = 'End'
 const ENTER_KEY = 'Enter'
+// Safari sends the confirming Enter after `isComposing` is off again, with this code
+const KEY_CODE_COMPOSING = 229
 const SPACE_KEY = ' '
 const BACKSPACE_KEY = 'Backspace'
 const DELETE_KEY = 'Delete'
@@ -139,6 +142,7 @@ const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
 const SELECTOR_TAG = '.combobox-tag'
 const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
+const SELECTOR_FOCUS_TRAP = '.modal, .offcanvas'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
@@ -233,8 +237,9 @@ class Combobox extends BaseComponent {
   declare _element: HTMLElement
   declare _config: ComponentConfig
   _select: HTMLSelectElement | null
-  _form: HTMLFormElement | null
+  _offFormReset: (() => void) | null
   _clearsDefault: boolean
+  _initialItems: HTMLElement[]
   _highlighted: HTMLElement | null
   _uid: string
   _toggle: HTMLElement
@@ -268,8 +273,9 @@ class Combobox extends BaseComponent {
     super(element, config)
 
     this._select = this._element instanceof HTMLSelectElement ? this._element : null
-    this._form = this._select?.form ?? null
+    this._offFormReset = null
     this._clearsDefault = false
+    this._initialItems = []
     this._highlighted = null
     this._uid = nextUid()
     this._optionByItem = new Map()
@@ -341,6 +347,7 @@ class Combobox extends BaseComponent {
 
     this._setAriaAttributes()
     this._syncInitialSelection()
+    this._initialItems = this._getSelectedItems()
     this._addEventListeners()
   }
 
@@ -390,6 +397,10 @@ class Combobox extends BaseComponent {
     if (this._searchInput || this._config.load) {
       this._search('')
     }
+
+    // Popper parks the menu at the top of its offset parent and places it in a microtask. Place it now,
+    // or the browser scrolls the page to the parked menu when the search field or an item takes focus.
+    this._popper.forceUpdate()
 
     this._searchInput?.focus()
     this._scrollToSelected()
@@ -493,6 +504,7 @@ class Combobox extends BaseComponent {
     this._toggle.classList.remove(CLASS_NAME_SHOW)
     this._toggle.setAttribute('aria-expanded', 'false')
     this._removeOutsideListeners()
+    this._offFormReset?.()
     this._hiddenInput?.remove()
     this._hiddenInput = null
 
@@ -509,7 +521,6 @@ class Combobox extends BaseComponent {
     if (this._select) {
       this._select.removeEventListener('change', this._onNativeChange)
       this._select.removeEventListener('focus', this._onNativeFocus)
-      this._form?.removeEventListener('reset', this._onFormReset)
       this._select.classList.remove('combobox-native')
       this._select.removeAttribute('aria-hidden')
       this._select.removeAttribute('tabindex')
@@ -878,16 +889,6 @@ class Combobox extends BaseComponent {
     }
   }
 
-  // The browser resets the options after the `reset` event.
-  _onFormReset = (): void => {
-    setTimeout(() => {
-      if (this._select) {
-        this._clearDefaultSelection()
-        this._syncInitialSelection()
-      }
-    })
-  }
-
   _onNativeFocus = (): void => {
     this._toggle.focus()
   }
@@ -1066,6 +1067,15 @@ class Combobox extends BaseComponent {
     EventHandler.on(this._menu, EVENT_KEYDOWN, (event: KeyboardEvent) => this._handleMenuKeydown(event))
     EventHandler.on(this._menu, EVENT_FOCUSIN, SELECTOR_ITEM, () => this._highlight(null))
 
+    // A menu moved out of a modal would lose the focus to the focus trap of the modal
+    EventHandler.on(this._menu, EVENT_FOCUSIN, (event: FocusEvent) => {
+      const trap = this._toggle.closest(SELECTOR_FOCUS_TRAP)
+
+      if (trap && !trap.contains(this._menu)) {
+        event.stopPropagation()
+      }
+    })
+
     this._searchInput?.addEventListener('input', this._onSearchInput)
 
     if (this._config.multiple && typeof ResizeObserver !== 'undefined') {
@@ -1076,12 +1086,34 @@ class Combobox extends BaseComponent {
     if (this._select) {
       this._select.addEventListener('change', this._onNativeChange)
       this._select.addEventListener('focus', this._onNativeFocus)
-      this._form?.addEventListener('reset', this._onFormReset)
+      this._offFormReset = onFormReset(
+        (form) => form === this._select!.form,
+        () => {
+          this._clearDefaultSelection()
+          this._syncInitialSelection()
+        },
+      )
     }
 
     if (this._select) {
       EventHandler.on(this._toggle, EVENT_CLICK, () => this.toggle())
+    } else {
+      this._offFormReset = onFormReset(
+        (form) => form === (this._hiddenInput?.form ?? this._toggle.closest('form')),
+        () => this._restoreInitialSelection(),
+      )
     }
+  }
+
+  // The items written in the markup are not form fields, so a form reset leaves them as they are
+  _restoreInitialSelection(): void {
+    for (const item of SelectorEngine.find(SELECTOR_ITEM, this._menu)) {
+      const selected = this._initialItems.includes(item)
+      item.classList.toggle(CLASS_NAME_SELECTED, selected)
+      item.setAttribute('aria-selected', String(selected))
+    }
+
+    this._syncInitialSelection()
   }
 
   _createControl(): void {
@@ -1305,7 +1337,8 @@ class Combobox extends BaseComponent {
 
     this._commit(item)
 
-    if (!multiple) {
+    // A `change` listener may have disposed the instance
+    if (!multiple && this._element) {
       this.hide()
       this._toggle.focus()
     }
@@ -1695,6 +1728,12 @@ class Combobox extends BaseComponent {
   _handleMenuKeydown(event: KeyboardEvent): void {
     const { key } = event
     const target = event.target as HTMLElement
+
+    // The key belongs to the input method: Enter confirms the composed text and Escape cancels it
+    if (event.isComposing || event.keyCode === KEY_CODE_COMPOSING) {
+      event.stopPropagation()
+      return
+    }
 
     if (key === ESCAPE_KEY) {
       event.preventDefault()

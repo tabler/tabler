@@ -426,6 +426,11 @@ class Confetti extends BaseComponent {
         .filter(Boolean)
     }
 
+    // Pieces that do not move down never land, and the burst never ends
+    if (typeof config.speed === 'number' && !(config.speed > 0)) {
+      config.speed = Default.speed
+    }
+
     return config
   }
 

@@ -834,4 +834,18 @@ describe('OtpInput', () => {
       expect(spy).not.toHaveBeenCalled()
     })
   })
+
+  describe('without a field', () => {
+    it('should ignore the methods', () => {
+      fixtureEl.innerHTML = '<div class="otp"></div>'
+      const instance = new OtpInput(otp())
+
+      expect(() => {
+        instance.setValue('123')
+        instance.clear()
+        instance.focus()
+      }).not.toThrow()
+      expect(instance.getValue()).toBe('')
+    })
+  })
 })

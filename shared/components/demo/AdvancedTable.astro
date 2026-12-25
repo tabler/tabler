@@ -7,14 +7,12 @@ import Badge from '@ui/Badge.astro'
 import BadgeList from '@ui/BadgeList.astro'
 import { people } from '@shared/lib/people'
 import Icon from '@ui/Icon.astro'
-import { formatLongDate } from '@shared/lib/date-format'
+import { formatLongDate, toUnixSeconds } from '@shared/lib/date-format'
 import { randomItem, randomDate } from '@shared/lib/pseudo-random'
 import Avatar from '@ui/Avatar.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
-import Pagination from '@ui/Pagination.astro'
 import tableProperties from '@data/table-properties.json'
-import CaptureScript from '../CaptureScript.astro'
 import { requireIndex } from '@shared/lib/array'
 import Card from '@ui/Card.astro'
 import CardFooter from '@ui/CardFooter.astro'
@@ -48,12 +46,11 @@ const rows = people.map((person, i) => {
   const status = randomItem(index + 5, statuses)
   const itemTags = randomItem(index + 5, tags).split(',')
   const category = randomItem(index, categories)
-  const date = formatLongDate(randomDate(index))
-  return { person, index, status, itemTags, category, date }
+  const created = randomDate(index)
+  return { person, index, status, itemTags, category, date: formatLongDate(created), dateSeconds: toUnixSeconds(created) }
 })
 
 const perPageDefault = requireIndex(perPage, 1)
-const sortKeys = headers.map((header) => header['data-sort'])
 ---
 
 <Card>
@@ -93,7 +90,7 @@ const sortKeys = headers.map((header) => header['data-sort'])
       </div>
     </CardHeader>
 
-    <div id={tableId}>
+    <div id={tableId} data-bs-toggle="datatable" data-bs-per-page={perPageDefault} data-bs-search={`#${tableId}-search`}>
       <Table label="Advanced table" selectable>
         <thead>
           <tr>
@@ -110,12 +107,12 @@ const sortKeys = headers.map((header) => header['data-sort'])
 
         <tbody class="table-tbody">
           {
-            rows.map(({ person, status, itemTags, category, date }) => (
+            rows.map(({ person, status, itemTags, category, date, dateSeconds }) => (
               <tr>
                 <td>
                   <Check ariaLabel={`Select ${person.full_name}`} value="true" class="table-selectable-check" />
                 </td>
-                <td class={requireIndex(headers, 0)['data-sort']}>
+                <td class={requireIndex(headers, 0)['data-sort']} data-bs-datatable-value={person.full_name}>
                   <Avatar person={person} size="xs" class="me-2" />
                   {person.full_name}
                 </td>
@@ -123,7 +120,9 @@ const sortKeys = headers.map((header) => header['data-sort'])
                   {person.city}, {person.country}
                 </td>
                 <td class={requireIndex(headers, 2)['data-sort']}>{status === 'Active' ? <Badge text="Active" color="success" light /> : status === 'Inactive' ? <Badge text="Inactive" color="danger" light /> : <Badge text="Requested" />}</td>
-                <td class={requireIndex(headers, 3)['data-sort']}>{date}</td>
+                <td class={requireIndex(headers, 3)['data-sort']} data-bs-datatable-value={dateSeconds}>
+                  {date}
+                </td>
                 <td class={requireIndex(headers, 4)['data-sort']}>
                   <BadgeList>
                     {itemTags.map((tag) => (
@@ -145,65 +144,21 @@ const sortKeys = headers.map((header) => header['data-sort'])
         </tbody>
       </Table>
       <CardFooter class="d-flex align-items-center">
-        <div class="dropdown" data-table-id={tableId}>
+        <div class="dropdown">
           <Button dropdown caret aria-expanded="false">
-            <span id={`${tableId}-page-count`} class="me-1">{perPageDefault}</span>
+            <span class="me-1" data-bs-datatable-show="per-page">{perPageDefault}</span>
             <span>records</span>
           </Button>
           <DropdownMenu>
-            {
-              perPage.map((record) => (
-                <DropdownItem onclick="setPageListItems(this)" data-value={record}>
-                  {record} records
-                </DropdownItem>
-              ))
-            }
+            {perPage.map((record) => <DropdownItem data-bs-datatable-per-page={record}>{record} records</DropdownItem>)}
           </DropdownMenu>
         </div>
 
-        <Pagination count={10} activeItem={3} class="m-0 ms-auto" ariaLabel="Table pagination" />
+        <nav class="ms-auto" aria-label="Table pagination">
+          <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+        </nav>
       </CardFooter>
     </div>
   </div>
 </Card>
 
-<CaptureScript>
-  <!-- BEGIN ADVANCED TABLE -->
-  <script is:inline define:vars={{ tableId, sortKeys, perPageDefault }}>
-    // Astro wraps define:vars scripts in an IIFE, so this needs an explicit window
-    // assignment to stay reachable from the onclick="setPageListItems(this)" markup below.
-    // Each AdvancedTable instance redefines this identically, so it stays safe to share:
-    // the table id is resolved from the clicked element instead of being closed over.
-    window.setPageListItems = function setPageListItems(el) {
-      const id = el.closest('[data-table-id]')?.dataset.tableId
-      if (!id || !window.tabler_list?.[id]) return
-      window.tabler_list[id].page = parseInt(el.dataset.value)
-      window.tabler_list[id].update()
-      document.querySelector(`#${id}-page-count`).innerHTML = el.dataset.value
-    }
-
-    function initAdvancedTable() {
-      window.tabler_list ??= {}
-      window.tabler_list[tableId] = new List(tableId, {
-        sortClass: 'table-sort',
-        listClass: 'table-tbody',
-        page: parseInt(perPageDefault),
-        pagination: {
-          item: (value) => `<li class="page-item"><a class="page-link cursor-pointer">${value.page}</a></li>`,
-          innerWindow: 1,
-          outerWindow: 1,
-          left: 0,
-          right: 0,
-        },
-        valueNames: sortKeys,
-      })
-      const list = window.tabler_list[tableId]
-
-      const searchInput = document.querySelector(`#${tableId}-search`)
-      searchInput?.addEventListener('input', () => list.search(searchInput.value))
-    }
-
-    document.readyState !== 'loading' ? initAdvancedTable() : document.addEventListener('DOMContentLoaded', initAdvancedTable, { once: true })
-  </script>
-  <!-- END ADVANCED TABLE -->
-</CaptureScript>

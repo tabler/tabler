@@ -198,6 +198,27 @@ describe('PhoneInput', () => {
       expect(input.selectionStart).toBe(6)
     })
 
+    it('should delete the digit after a separator with the Delete key', () => {
+      const { input } = setup('data-bs-country="pl"')
+      const deleteAt = (value: string, caret: number): void => {
+        input.value = value
+        input.setSelectionRange(caret, caret)
+        input.dispatchEvent(new InputEvent('input', { inputType: 'deleteContentForward', bubbles: true }))
+      }
+
+      input.focus()
+      type(input, '600100200')
+      expect(input.value).toBe('600 100 200')
+
+      deleteAt('600100 200', 3)
+      expect(input.value).toBe('600 002 00')
+      expect(input.selectionStart).toBe(3)
+
+      deleteAt('60 002 00', 2)
+      expect(input.value).toBe('600 020 0')
+      expect(input.selectionStart).toBe(2)
+    })
+
     it('should put the leading zero back for a number in the international form', () => {
       const { input, phone } = setup('data-bs-country="us"')
 
@@ -412,6 +433,34 @@ describe('PhoneInput', () => {
       setup('data-bs-country="pl"', { locale: 'pl_PL' })
 
       expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Polska')
+    })
+  })
+
+  describe('edge cases', () => {
+    it.each([
+      ['ci', '07 12 34 56 78', '+2250712345678'],
+      ['cg', '06 123 4567', '+242061234567'],
+    ])('should keep the leading 0 of a number from %s', (country, value, expected) => {
+      const { phone } = setup('', { country })
+      phone.setNumber(value)
+
+      expect(phone.getNumber()).toBe(expected)
+    })
+
+    it('should submit nothing while the field is disabled', async () => {
+      fixtureEl.innerHTML = '<form><input type="tel" value="600100200" disabled></form>'
+      const input = fixtureEl.querySelector('input')!
+      const form = fixtureEl.querySelector('form')!
+      new PhoneInput(input, { country: 'pl', hiddenInput: 'phone' })
+      expect(new FormData(form).has('phone')).toBe(false)
+
+      input.disabled = false
+      await vi.waitFor(() => expect(new FormData(form).get('phone')).toBe('+48600100200'))
+      expect((toggle() as HTMLButtonElement).disabled).toBe(false)
+
+      input.disabled = true
+      await vi.waitFor(() => expect(new FormData(form).has('phone')).toBe(false))
+      expect((toggle() as HTMLButtonElement).disabled).toBe(true)
     })
   })
 })

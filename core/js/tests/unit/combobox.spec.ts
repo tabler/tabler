@@ -173,6 +173,33 @@ describe('Combobox', () => {
     })
   })
 
+  describe('menu position on open', () => {
+    // The focus call scrolls the page to the focused element, so the menu has to be placed by then
+    const placedOnFocus = (menu: HTMLElement): boolean[] => {
+      const placed: boolean[] = []
+      menu.addEventListener('focusin', () => placed.push(menu.hasAttribute('data-popper-placement')))
+      return placed
+    }
+
+    it('should place the menu before it focuses the search field', () => {
+      const { menu, combobox } = setup('', '<div class="combobox-search"><input type="text" class="combobox-search-input"></div>')
+      const placed = placedOnFocus(menu)
+
+      combobox.show()
+
+      expect(placed).toEqual([true])
+    })
+
+    it('should place the menu before the keyboard focuses an item', () => {
+      const { toggle, menu } = setup()
+      const placed = placedOnFocus(menu)
+
+      key(toggle, 'ArrowDown')
+
+      expect(placed[0]).toBe(true)
+    })
+  })
+
   describe('selection', () => {
     it('should select an item, update text and hidden input, and close', () => {
       const { toggle, menu, combobox } = setup('data-bs-name="letter"')
@@ -1904,6 +1931,110 @@ describe('Combobox', () => {
       combobox.dispose()
 
       expect(menu.isConnected).toBe(false)
+    })
+  })
+
+  describe('button in a form', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+
+    it('should go back to the initial item on a form reset', async () => {
+      fixtureEl.innerHTML = markup('data-bs-name="letter"').replace('class="dropdown-item" type="button" data-bs-value="a"', 'class="dropdown-item selected" type="button" data-bs-value="a"')
+      const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
+      new Combobox(toggle)
+      item('b').click()
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('b')
+
+      await reset()
+
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="letter"]')!.value).toBe('a')
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Alpha')
+      expect(item('a').getAttribute('aria-selected')).toBe('true')
+      expect(item('b').getAttribute('aria-selected')).toBe('false')
+    })
+
+    it('should go back to the placeholder on a form reset', async () => {
+      const { toggle } = setup()
+      item('b').click()
+
+      await reset()
+
+      expect(toggle.querySelector('.combobox-value')!.textContent).toBe('Pick one')
+      expect(item('b').classList.contains('selected')).toBe(false)
+    })
+  })
+
+  describe('container', () => {
+    it.each(['modal', 'offcanvas'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
+      fixtureEl.innerHTML = `<div class="${className}" style="display: block; visibility: visible">${markup()}</div><div id="outside"></div>`
+      const combobox = new Combobox(fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, { container: '#outside' })
+      const onFocusIn = vi.fn()
+      document.addEventListener('focusin', onFocusIn)
+
+      item('a').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+      document.removeEventListener('focusin', onFocusIn)
+      combobox.dispose()
+
+      expect(onFocusIn).not.toHaveBeenCalled()
+    })
+
+    it('should let focus events through outside a modal', () => {
+      setup()
+      const onFocusIn = vi.fn()
+      document.addEventListener('focusin', onFocusIn)
+
+      item('a').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+      document.removeEventListener('focusin', onFocusIn)
+
+      expect(onFocusIn).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('edge cases', () => {
+    const setupSelect = (config: Record<string, unknown> = {}): { select: HTMLSelectElement; combobox: Combobox } => {
+      fixtureEl.innerHTML = '<form><select><option value="a">Alpha</option><option value="b">Bravo</option></select></form>'
+      const select = fixtureEl.querySelector('select')!
+      return { select, combobox: new Combobox(select, config) }
+    }
+
+    it('should keep the selection when the form reset is prevented', async () => {
+      const { select } = setupSelect({ placeholder: 'Pick one' })
+      fixtureEl.querySelector<HTMLElement>('.dropdown-item')!.click()
+      expect(select.value).toBe('a')
+
+      select.form!.addEventListener('reset', (event) => event.preventDefault())
+      select.form!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(select.value).toBe('a')
+    })
+
+    it.each([
+      ['Enter', { isComposing: true }],
+      ['Escape', { isComposing: true }],
+      ['Enter', { keyCode: 229 }],
+    ])('should leave %s to the input method while text is composed (%o)', (name, init) => {
+      const { select, combobox } = setupSelect({ search: true })
+      combobox.show()
+      combobox._highlight(fixtureEl.querySelectorAll<HTMLElement>('.dropdown-item')[1])
+      const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init })
+      combobox._searchInput!.dispatchEvent(event)
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(select.value).toBe('a')
+      expect(combobox._isShown()).toBe(true)
+    })
+
+    it.each(['change', 'change.bs.combobox'])('should not throw when it is disposed in a %s listener', (name) => {
+      const { select, combobox } = setupSelect()
+      combobox.show()
+      select.addEventListener(name, () => combobox.dispose())
+
+      expect(() => combobox._selectItem(fixtureEl.querySelectorAll<HTMLElement>('.dropdown-item')[1])).not.toThrow()
+      expect(Combobox.getInstance(select)).toBeNull()
+      expect(select.value).toBe('b')
     })
   })
 })

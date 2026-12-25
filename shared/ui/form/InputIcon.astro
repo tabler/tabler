@@ -1,11 +1,12 @@
 ---
-// A field with an icon or a spinner inside its edge (.input-icon). The slot is for the validation message.
+// A field with an icon or a spinner inside its edge: an InputAdorn in a wrapper. The slot is for the validation message.
+// For text inside the frame, such as a currency or a unit, use InputAdorn.
 import type { FormValidationState } from '@shared/lib/tokens'
-import Icon from '../Icon.astro'
-import Input from './Input.astro'
+import InputAdorn from './InputAdorn.astro'
 
 interface Props {
   icon?: string
+  /** class of the wrapper */
   class?: string
   prepend?: boolean
   type?: astroHTML.JSX.HTMLInputTypeAttribute
@@ -24,15 +25,11 @@ interface Props {
   [key: string]: unknown
 }
 
-const { icon = 'search', class: className, prepend, type, name, value = '', rounded, ariaLabel, readonly, disabled, placeholder = 'Search…', loader, autocomplete, state, slot: _slot, ...rest } = Astro.props
-
-const wrapperClass = ['input-icon', className]
-const addonClass = ['input-icon-addon']
+const { icon = 'search', value = '', placeholder = 'Search…', class: className, slot: _slot, ...rest } = Astro.props
 ---
 
-<div class:list={wrapperClass}>
-  {prepend && <span class:list={addonClass}>{loader ? <span class="spinner-border spinner-border-sm text-secondary" role="status" /> : <Icon name={icon} />}</span>}
-  <Input type={type} name={name} value={value} rounded={rounded} state={state} placeholder={placeholder} aria-label={ariaLabel} readonly={readonly} disabled={disabled} autocomplete={autocomplete} {...rest} />
-  <slot />
-  {!prepend && <span class:list={addonClass}>{loader ? <span class="spinner-border spinner-border-sm text-secondary" role="status" /> : <Icon name={icon} />}</span>}
+<div class={className}>
+  <InputAdorn icon={icon} value={value} placeholder={placeholder} {...rest}>
+    <slot />
+  </InputAdorn>
 </div>
