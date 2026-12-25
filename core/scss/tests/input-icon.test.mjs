@@ -31,4 +31,8 @@ describe('select with a trailing icon', () => {
   it('moves the arrow to the other side in RTL', () => {
     expect(css).toContain(`:where([dir=rtl]) ${select} { --control-select-bg-position: left var(--input-icon-padding-end) center; }`)
   })
+
+  it('reserves the room of a leading icon in a combobox only when there is one', () => {
+    expect(css).toContain('.input-icon .form-control:not(:first-child), .input-icon .form-select:not(:first-child, .combobox-toggle), .input-icon .input-icon-addon ~ .combobox-toggle { padding-inline-start: var(--input-icon-padding-start); }')
+  })
 })

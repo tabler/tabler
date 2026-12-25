@@ -14,8 +14,10 @@
     padding-inline-end: var(--input-icon-padding-end);
   }
 
+  // The hidden `<select>` always stands before the toggle of a combobox, so only an addon counts there
   .form-control:not(:first-child),
-  .form-select:not(:first-child) {
+  .form-select:not(:first-child, .combobox-toggle),
+  .input-icon-addon ~ .combobox-toggle {
     padding-inline-start: var(--input-icon-padding-start);
   }
 
