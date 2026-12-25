@@ -453,6 +453,18 @@ describe('OtpInput', () => {
       expect(spy).toHaveBeenCalledTimes(1)
     })
 
+    it('should not repeat a change the browser already fired', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().focus()
+      beforeInput(input(), { inputType: 'insertText', data: '4' })
+      input().dispatchEvent(new Event('change', { bubbles: true }))
+      input().addEventListener('change', spy)
+      input().blur()
+
+      expect(spy).not.toHaveBeenCalled()
+    })
+
     it('should not trigger input.bs.otpInput from setValue', () => {
       const instance = new OtpInput(otp())
       const spy = vi.fn()
@@ -744,6 +756,20 @@ describe('OtpInput', () => {
 
       expect(instance.getValue()).toBe('')
       expect(slots().map((slot) => slot.textContent)).toEqual(['', '', '', ''])
+    })
+
+    it('should not fire a change on blur after a reset with the focus in the field', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form>'
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+      const spy = vi.fn()
+      input().addEventListener('change', spy)
+      input().focus()
+      await reset()
+      input().blur()
+
+      expect(input().value).toBe('')
+      expect(spy).not.toHaveBeenCalled()
     })
 
     it('should fire the complete event again after a reset', async () => {
