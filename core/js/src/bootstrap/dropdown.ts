@@ -407,9 +407,15 @@ class Dropdown extends BaseComponent {
       return
     }
 
-    event.preventDefault()
-
     const instance = Dropdown.getOrCreateInstance(getToggleButton) as Dropdown
+
+    // Another component can use `.dropdown-menu` next to a dropdown, as the
+    // combobox does; its keys must not open the dropdown beside it.
+    if (this !== getToggleButton && this !== instance._menu) {
+      return
+    }
+
+    event.preventDefault()
 
     if (isUpOrDownEvent) {
       event.stopPropagation()

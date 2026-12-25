@@ -9,6 +9,7 @@ import * as Popper from '@popperjs/core'
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
+import { markEscapeHandled } from './util/escape'
 import { defineJQueryPlugin, execute, findShadowRoot, getElement, getUID, isRTL, noop, resolved } from './util/index'
 import { DefaultAllowlist } from './util/sanitizer'
 import TemplateFactory from './util/template-factory'
@@ -27,8 +28,10 @@ const CLASS_NAME_SHOW = 'show'
 
 const SELECTOR_TOOLTIP_INNER = '.tooltip-inner'
 const SELECTOR_MODAL = `.${CLASS_NAME_MODAL}`
+const SELECTOR_OFFCANVAS = '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl'
 
 const EVENT_MODAL_HIDE = 'hide.bs.modal'
+const EVENT_OFFCANVAS_HIDE = 'hide.bs.offcanvas'
 
 const TRIGGER_HOVER = 'hover'
 const TRIGGER_FOCUS = 'focus'
@@ -178,8 +181,15 @@ class Tooltip extends BaseComponent {
 
     this._isHoverable = this._config.trigger.split(' ').includes(TRIGGER_HOVER)
     this._escapeHandler = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY) {
-        void this.hide()
+      if (event.key !== ESCAPE_KEY || !this._isShown()) {
+        return
+      }
+
+      void this.hide()
+
+      // Still shown when a listener prevented `hide`
+      if (!this._isShown()) {
+        markEscapeHandled(event, this._element)
       }
     }
     this._tipHandler = (event: Event) => {
@@ -238,6 +248,7 @@ class Tooltip extends BaseComponent {
     this._settleTimeout?.()
 
     EventHandler.off(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
+    EventHandler.off(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
 
     if (this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title')) {
       this._element.setAttribute('title', this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title') || '')
@@ -542,6 +553,7 @@ class Tooltip extends BaseComponent {
     }
 
     EventHandler.on(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
+    EventHandler.on(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
   }
 
   _fixTitle(): void {

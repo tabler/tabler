@@ -443,7 +443,8 @@ button[data-vc-week-day] {
   --datepicker-border-radius: #{$datepicker-border-radius};
   --datepicker-box-shadow: #{$datepicker-box-shadow};
   --datepicker-min-width: #{$datepicker-min-width};
-  --datepicker-zindex: #{$zindex-dropdown};
+  // The popup sits on <body>, so it has to clear a modal or offcanvas around the field
+  --datepicker-zindex: #{$zindex-popover};
   --calendar-padding: var(--datepicker-padding);
   position: absolute;
   z-index: var(--datepicker-zindex);
