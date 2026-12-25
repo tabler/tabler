@@ -8,7 +8,7 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
-import Combobox, { removeSavedControls } from './combobox'
+import Combobox from './combobox'
 import { countryOfDial, formatNumber, formatOfCountry, KEEP_ZERO, PHONE_COUNTRIES, TRUNK_ZERO } from './phone-countries'
 import { onFormReset } from './util/form-reset'
 import type { PhoneCountry } from './phone-countries'
@@ -300,7 +300,7 @@ class PhoneInput extends BaseComponent {
     this._country = this._countries.find((country) => country.iso === item?.dataset.bsValue) ?? this._country
 
     if (toggle) {
-      removeSavedControls(toggle)
+      Combobox._removeSavedControls(toggle)
     }
 
     wrapper.replaceWith(this._element)
