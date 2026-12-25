@@ -482,19 +482,20 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 
 ### Steps
 
-- `steps` show a process with named stages (an order, a ticket, a deployment) when what is still left matters. When only the current stage matters, a `badge` with its name is enough.
-- Horizontal in a wide card: up to five stages, each named in one or two words. Vertical, `steps-vertical`, in a narrow column, or when each stage has a date or a description.
-- The default colour. No `steps-green` or other colour classes: the colour adds nothing to the state of a step.
-- Dots, `steps`. Not `steps-counter`: the names already give the order.
-- The list is an `ol.steps` with an `aria-label`. The current step has `active` and `aria-current="step"`.
-- A checkout or another flow of several screens is a wizard: `progress-steps` with "Step 2 of 3" (see Progress), the name of the stage as the card title. Not `steps-counter`, not `breadcrumb-arrows`.
+- A `stepper` shows a process with named stages (an order, a ticket, a deployment) when what is still left matters. When only the current stage matters, a `badge` with its name is enough.
+- Horizontal in a wide card, `stepper-horizontal w-100`: up to five stages, each named in one or two words. Vertical, the default, in a narrow column, or when each stage has a date or a description.
+- The default colour. No `stepper-green` or other colour classes: the colour adds nothing to the state of a step.
+- Dots, `stepper-dots`. Not the numbers: the names already give the order.
+- The list is an `ol.stepper` with an `aria-label`. Every done step and the current one have `active`, and the current one has `aria-current="step"`.
+- Not `steps` and `step-item`: they are the old, deprecated version.
+- A checkout or another flow of several screens is a wizard: `progress-steps` with "Step 2 of 3" (see Progress), the name of the stage as the card title. Not a numbered `stepper`, not `breadcrumb-arrows`.
 
 ```html
-<ol class="steps" aria-label="Order status">
-  <li class="step-item">Placed</li>
-  <li class="step-item">Packed</li>
-  <li class="step-item active" aria-current="step">Shipped</li>
-  <li class="step-item">Delivered</li>
+<ol class="stepper stepper-horizontal stepper-dots w-100" aria-label="Order status">
+  <li class="stepper-item active">Placed</li>
+  <li class="stepper-item active">Packed</li>
+  <li class="stepper-item active" aria-current="step">Shipped</li>
+  <li class="stepper-item">Delivered</li>
 </ol>
 ```
 

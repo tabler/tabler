@@ -133,6 +133,15 @@ $stepper-tokens: defaults(
   }
 }
 
+// A small dot instead of the number
+.stepper-dots {
+  --stepper-size: #{$stepper-dots-size};
+
+  .stepper-item::before {
+    content: '';
+  }
+}
+
 .stepper-overflow {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -148,5 +157,12 @@ $stepper-tokens: defaults(
   .stepper-#{$name} {
     --stepper-active-bg: var(--#{$name});
     --stepper-active-color: var(--#{$name}-fg);
+
+    // Mixed with the surface, not `--#{$name}-lt`: that tint is transparent, and the
+    // line would show through the circle.
+    &-lt {
+      --stepper-active-bg: color-mix(in oklab, var(--#{$name}) 10%, var(--bg-surface));
+      --stepper-active-color: var(--#{$name}-text);
+    }
   }
 }

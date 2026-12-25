@@ -21,11 +21,13 @@ classnames:
     - class: stepper-horizontal-{breakpoint}
       desc: Lays the steps out in a row from the breakpoint up
   modifier:
+    - class: stepper-dots
+      desc: Draws a small dot instead of the number
     - class: stepper-overflow
       desc: Wrapper that scrolls a long horizontal stepper sideways
   color:
     - class: stepper-{color}
-      desc: Any base color for the active steps
+      desc: Any base color for the active steps. The -lt variants use the soft tint
 ---
 import Example from '@components/Example.astro';
 
@@ -89,6 +91,41 @@ Add `.stepper-{color}` to change the color of the active steps.
     <li class="stepper-item">Payment</li>
   </ol>
 </div>
+</Example>
+
+Add `-lt` to the color for a soft tint:
+
+<Example background="primary">
+<ol class="stepper stepper-horizontal stepper-green-lt w-100" aria-label="Progress">
+  <li class="stepper-item active">Cart</li>
+  <li class="stepper-item active" aria-current="step">Shipping</li>
+  <li class="stepper-item">Payment</li>
+</ol>
+</Example>
+
+### Dots
+
+Add `.stepper-dots` to draw a small dot instead of the number. Use it when the names of the steps already give the order, as in the status of an order.
+
+<Example background="primary" centered>
+<ol class="stepper stepper-horizontal stepper-dots w-100" aria-label="Order status">
+  <li class="stepper-item active">Placed</li>
+  <li class="stepper-item active">Packed</li>
+  <li class="stepper-item active" aria-current="step">Shipped</li>
+  <li class="stepper-item">Delivered</li>
+</ol>
+</Example>
+
+### Links
+
+Put a link in each step that is done, so people can go back to it. Leave the current and the next steps as plain text.
+
+<Example background="primary" centered>
+<ol class="stepper stepper-horizontal w-100" aria-label="Checkout progress">
+  <li class="stepper-item active"><a href="#">Cart</a></li>
+  <li class="stepper-item active" aria-current="step">Shipping</li>
+  <li class="stepper-item">Payment</li>
+</ol>
 </Example>
 
 ### Gap
@@ -163,13 +200,40 @@ A horizontal stepper is an inline grid, so the text alignment utilities on its p
 </div>
 </Example>
 
-## Stepper and steps
-
-Tabler also has the [steps](/ui/components/step) component. Use steps for a compact progress bar with dots. Use the stepper when each step needs a number and a label, as in a wizard or a sign-up flow.
-
 ## Accessibility
 
 - Use an `<ol>`, so screen readers announce the number of steps.
 - Give the list a name with `aria-label`, for example `Progress`.
 - Add `aria-current="step"` to the current step. The `.active` class only changes the color.
 - Do not rely on color alone. The label of each step should say what the step is.
+
+## Migrating from steps
+
+The stepper replaces the [steps](/ui/components/step) component. The `.steps` classes are deprecated. They still work and look the same until 2.0.
+
+```diff
+- <div class="steps steps-counter steps-green">
+-   <a href="#" class="step-item">Cart</a>
+-   <span class="step-item active" aria-current="step">Shipping</span>
+-   <span class="step-item">Payment</span>
+- </div>
++ <ol class="stepper stepper-horizontal stepper-green w-100" aria-label="Progress">
++   <li class="stepper-item active"><a href="#">Cart</a></li>
++   <li class="stepper-item active" aria-current="step">Shipping</li>
++   <li class="stepper-item">Payment</li>
++ </ol>
+```
+
+Two things work in a different way:
+
+- **The `.active` class.** In `.steps` only the current step has it. In the stepper every done step has it too.
+- **The direction.** `.steps` is horizontal by default. The stepper is vertical, so add `.stepper-horizontal` and `.w-100`.
+
+Old class|Use instead
+---|---
+`.steps`|`.stepper .stepper-horizontal .stepper-dots .w-100`
+`.steps .steps-counter`|`.stepper .stepper-horizontal .w-100`
+`.steps .steps-vertical`|`.stepper .stepper-dots`
+`.steps .steps-vertical .steps-counter`|`.stepper`
+`.step-item`|`.stepper-item`
+`.steps-{color}`, `.steps-{color}-lt`|`.stepper-{color}`, `.stepper-{color}-lt`

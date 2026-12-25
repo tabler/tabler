@@ -9,7 +9,7 @@ related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
 
 For most projects the upgrade to Tabler 1.9 is a version bump. Every class, custom property, data attribute and JavaScript export from 1.8 is still there, and a page that loads the compiled CSS and JS needs no change to its markup.
 
-One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. The color name `muted` and two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. Then have a look at [Visual changes](#visual-changes).
+One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. The color name `muted`, the `.steps` component and two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. Then have a look at [Visual changes](#visual-changes).
 
 If you're coming from 1.7 or older, do the [1.8 upgrade](/ui/getting-started/upgrade/1-8) first.
 
@@ -20,6 +20,7 @@ If you…|You need to…
 Load the compiled CSS and JS, and write no CSS with `--tblr-shadow-color`|Nothing
 Use `--tblr-shadow-color` in your own CSS|Check it, see [Shadows](#shadows)
 Use a class or variable with the color `muted`, such as `.text-muted`|Switch to `secondary` before 2.0, see [Renamed color](#renamed-color)
+Use `.steps` and `.step-item`|Switch to the stepper before 2.0, see [Steps](#steps)
 Set `$alert-shadow` in your Sass|Switch to `$toast-box-shadow` before 2.0, see [Sass changes](#sass-changes)
 Set `$navbar-light-hover-color` in your Sass|Switch to `$navbar-hover-color` before 2.0, see [Sass changes](#sass-changes)
 Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see [Visual changes](#visual-changes)
@@ -81,6 +82,25 @@ Old name|Use instead
 `$muted`|`$secondary`
 
 If you changed `$secondary` in your Sass, the new classes take your color and the old ones stay gray. `.bg-secondary` and `.border-secondary` also follow `--tblr-secondary`. `.breadcrumb-muted` is a style of the breadcrumb, not a color name, and it isn't deprecated.
+
+## Steps
+
+The [stepper](/ui/components/stepper) replaces the [steps](/ui/components/step) component. `.steps`, `.step-item`, the `--tblr-steps-*` variables and the `$steps-*` Sass variables still work and look the same. They go away in 2.0.
+
+```diff
+- <ol class="steps steps-counter">
+-   <li class="step-item">Cart</li>
+-   <li class="step-item active" aria-current="step">Shipping</li>
+-   <li class="step-item">Payment</li>
+- </ol>
++ <ol class="stepper stepper-horizontal w-100" aria-label="Progress">
++   <li class="stepper-item active">Cart</li>
++   <li class="stepper-item active" aria-current="step">Shipping</li>
++   <li class="stepper-item">Payment</li>
++ </ol>
+```
+
+In the stepper every done step has `.active`, not only the current one. See [Migrating from steps](/ui/components/stepper#migrating-from-steps) for every class. If you build with `$enable-deprecated: false`, the `.steps` component is not in your CSS any more.
 
 ## Visual changes
 
@@ -148,6 +168,7 @@ Variable|1.8|1.9
 - [`.shadow-{color}`](/ui/utilities/shadows#color) to tint a shadow and [`.shadow-opacity-*`](/ui/utilities/shadows#opacity) to make one shadow lighter or stronger.
 - [`.icon-flip-rtl`](/ui/components/icon#directional-icons) to mirror an arrow or a chevron in RTL.
 - [`tabler-fonts.css`](/ui/getting-started/customize#font), a stylesheet that turns on Inter and JetBrains Mono from `dist/fonts`. Without it, the page keeps the system fonts.
+- [Stepper](/ui/components/stepper), a list of steps that can switch from a column to a row at a breakpoint.
 - [Component tokens](/ui/getting-started/customize#component-tokens): Sass maps such as `$card-tokens` to change, add or remove the CSS variables of a component.
 - A Shadows page in the demo.
 

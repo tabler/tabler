@@ -1,18 +1,27 @@
 ---
+import { range } from '@shared/lib/array'
+
 type StepperBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 
 interface StepperStep {
   title: string
   description?: string
+  /** link back to a done step; ignored on the current and future steps */
+  href?: string
 }
 
 interface Props {
-  steps: (string | StepperStep)[]
+  /** the steps by name; without it, `count` draws unnamed steps */
+  steps?: (string | StepperStep)[]
+  /** number of unnamed steps; ignored when `steps` is given */
+  count?: number
   /** number of steps marked as done or current, counted from the first one */
   active?: number
   /** stepper-horizontal, or stepper-horizontal-{breakpoint} from that breakpoint up */
   horizontal?: boolean | StepperBreakpoint
-  /** stepper-{color}: any base color for the active steps */
+  /** stepper-dots: a small dot instead of the number */
+  dots?: boolean
+  /** stepper-{color}: any base color for the active steps, or its soft tint, such as `green-lt` */
   color?: string
   /** wraps the stepper in .stepper-overflow so a long one scrolls sideways */
   overflow?: boolean
@@ -21,29 +30,37 @@ interface Props {
   [key: string]: unknown
 }
 
-const { steps, active = 0, horizontal, color, overflow, class: className, ...rest } = Astro.props
+const { steps, count = 0, active = 0, horizontal, dots, color, overflow, class: className, ...rest } = Astro.props
 
 const horizontalClass = horizontal === true ? 'stepper-horizontal' : horizontal ? `stepper-horizontal-${horizontal}` : undefined
 
-const classes = ['stepper', horizontalClass, color && `stepper-${color}`, className]
+const classes = ['stepper', horizontalClass, dots && 'stepper-dots', color && `stepper-${color}`, className]
 
 const Wrapper = overflow ? 'div' : Fragment
 const wrapperProps = overflow ? { class: 'stepper-overflow' } : {}
 
-const items = steps.map((step) => (typeof step === 'string' ? { title: step } : step))
+const items: (StepperStep | undefined)[] = steps ? steps.map((step) => (typeof step === 'string' ? { title: step } : step)) : range(1, count).map(() => undefined)
 ---
 
 <Wrapper {...wrapperProps}>
   <ol class:list={classes} aria-label="Progress" {...rest}>
-    {items.map((item, index) => <li class:list={['stepper-item', index < active && 'active']} aria-current={index === active - 1 ? 'step' : undefined}>
-      {item.description ? (
-        <div>
-          <div class="fw-medium">{item.title}</div>
-          <div class="text-secondary">{item.description}</div>
-        </div>
-      ) : (
-        item.title
-      )}
-    </li>)}
+    {items.map((item, index) => {
+      const position = index + 1
+      const isCurrent = position === active
+      const isDone = position < active
+      const title = item && isDone && item.href ? <a href={item.href}>{item.title}</a> : item?.title
+      return <li class:list={['stepper-item', position <= active && 'active']} aria-current={isCurrent ? 'step' : undefined}>
+        {!item ? (
+          <span class="visually-hidden">{`Step ${position}${isCurrent ? ' (current)' : isDone ? ' (completed)' : ''}`}</span>
+        ) : item.description ? (
+          <div>
+            <div class="fw-medium">{title}</div>
+            <div class="text-secondary">{item.description}</div>
+          </div>
+        ) : (
+          title
+        )}
+      </li>
+    })}
   </ol>
 </Wrapper>
