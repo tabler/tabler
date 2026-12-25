@@ -1,7 +1,1 @@
 /// <reference types="astro/client" />
-
-// Loaded via page libs (libs.json) as classic <script> globals, not npm packages —
-// declared ambiently so `astro check` can resolve them in the demo init scripts.
-
-/** list.js, used by TablerList.astro / AdvancedTable.astro */
-declare var List: new (idOrElement: string | Element, options: Record<string, unknown>) => { search(query: string): void; page: number; update(): void }
