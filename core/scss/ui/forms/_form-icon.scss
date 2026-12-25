@@ -17,6 +17,11 @@
     padding-inline-start: var(--input-icon-padding-start);
   }
 
+  // Keeps the validation icon clear of a trailing addon (see ui/forms/_validation.scss)
+  > .form-control:has(~ .input-icon-addon) {
+    --form-feedback-icon-end: var(--input-icon-padding-end);
+  }
+
   &:has(> .form-control-sm, > .form-select-sm) {
     --input-icon-addon-height: #{input-height-token('sm')};
   }
