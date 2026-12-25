@@ -1,0 +1,44 @@
+name: Browser tests
+
+# The JS tests in Firefox and WebKit, started by hand from the Actions tab.
+# Pull requests run them in Chromium only (js-tests.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser to test
+        type: choice
+        options:
+          - all
+          - firefox
+          - webkit
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.browser }}
+    # WebKit on macOS is the closest Playwright gets to Safari.
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    strategy:
+      # a failure in one browser must not hide the result of the other
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(inputs.browser == 'all' && '["firefox", "webkit"]' || format('["{0}"]', inputs.browser)) }}
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v7
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
+
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run JS tests
+        run: pnpm --filter @tabler/core test:js
+        env:
+          TEST_BROWSER: ${{ matrix.browser }}
