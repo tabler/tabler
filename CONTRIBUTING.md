@@ -90,15 +90,15 @@ Only three long-lived branches exist: `main`, `dev` and `next`. There are no `re
 
 Every push to `dev` or `next` updates that branch's `chore: update versions` pull request; merging it publishes to npm. Open a pull request against `dev` for a fix and against `next` for a feature. A fix on `next` that users of the current version need goes to `dev` instead, and reaches `next` with the next sync.
 
-**Before every release** from `dev`: `pnpm run release:check`. It fails when `main` has commits that `dev` lacks (a hotfix, for example) or when `dev` does not merge into `main` without conflicts. In both cases merge `main` into `dev` and push before you merge the version pull request. The release workflow runs the same check on every push to `dev`: it warns on a normal push and stops a push that would publish to npm. After such a stop, pushing the merge starts the release again.
+**Before every release** from `dev`: `pnpm run release:check`. It fails when `main` has commits that `dev` lacks (a hotfix, for example) or when `dev` does not merge into `main` without conflicts. In both cases merge `main` into `dev` and push before you merge the version pull request. The release workflow runs the same check on every push to `dev`: it warns on a normal push and stops a push that would publish to npm. After such a stop, pushing the merge starts the release again. The version pull request shows the result as the `release:check` status, which is updated after every push to `dev` or `main`; do not merge while it is red.
 
-**After a patch release** from `dev`: `pnpm run release:main` (on `dev`) refreshes the SRI hashes, merges `dev` into `main` and merges `dev` into `next`. Run it after every release from `dev`, so `next` never drifts.
+**After a release** from `dev`, the release workflow runs `pnpm run release:main`: it refreshes the SRI hashes, merges `dev` into `main` and merges `dev` into `next`, so `next` never drifts. On a conflict with `next` that job fails after `main` is updated: merge `dev` into `next` by hand and push. After any other failure run `pnpm run release:main` on `dev` yourself; it skips what is already done.
 
 **Releasing the next minor** (`next` becomes `1.8.0`):
 
 1. On `next`: `pnpm exec changeset pre exit`, commit `.changeset/pre.json` and push. The changesets consumed by the prereleases are still there; the final changelog lists all of them once.
 2. Merge `next` into `dev` (a pull request, or a merge pushed to `dev`). The `chore: update versions` pull request on `dev` now shows `1.8.0`; the `.github/release-notes/1.8.0.md` intro goes in before merging it.
-3. Run `pnpm run release:check`, merge the version pull request, wait for npm, run `pnpm run release:main`.
+3. Run `pnpm run release:check`, merge the version pull request and wait until the release workflow has merged `dev` into `main`.
 4. Start the next line. `dev` now contains `next`, so it fast-forwards: `git checkout next && git merge --ff-only dev && pnpm exec changeset pre enter next && git commit -am "Enter prerelease mode for 1.9" && git push`. The first time, create the branch with `git checkout -b next dev` instead.
 
 Never commit to `main` directly. Changes reach it only through `release:main`.

@@ -42,7 +42,7 @@ git merge-tree --write-tree --name-only origin/next origin/dev
 - A step with no commits is skipped, unless an earlier step brings some in.
 - When the user only asked how far behind a branch is, report the list and stop.
 - Look for a release in progress: an open or just merged `chore: update versions` PR on `dev`. Merge after it, or the next sync has to carry the version bump and the deleted changesets separately.
-- Right after a release from `dev`, `pnpm run release:main` refreshes the SRI hashes and merges `dev` into `main` and `next`. Say so if it has not run yet. Do not run it yourself unless asked, because it pushes.
+- Right after a release from `dev`, the release workflow runs `pnpm run release:main`, which refreshes the SRI hashes and merges `dev` into `main` and `next`. Say so if that job has not run yet or failed. Do not run it yourself unless asked, because it pushes.
 
 ## 2. Merge, one branch at a time
 
