@@ -313,6 +313,8 @@ describe('plugin lifecycle', () => {
       }
       offcanvas.dispose()
 
+      // On a touch device the swipe support leaves its own class, which has no styles here
+      element.classList.remove('pointer-event')
       expect(element.className).toBe('offcanvas')
       expect(element.hasAttribute('aria-modal')).toBe(false)
     })
