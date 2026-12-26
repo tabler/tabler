@@ -1,50 +1,42 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import DemoPage from '@components/demo/DemoPage.astro'
 import DemoSection from '@components/demo/DemoSection.astro'
 import DemoExample from '@components/demo/DemoExample.astro'
 import Navbar from '@shared/components/navbar/Navbar.astro'
 import DocsLink from '@ui/DocsLink.astro'
-
-const sections = [
-  { id: 'one', title: 'One row' },
-  { id: 'two', title: 'Two rows' },
-]
 ---
 
 <DefaultLayout title="Navigation" description="A navbar holds the logo, the main menu and the account menu.">
   <DocsLink slot="page-header-actions" path="/ui/layout/navbars" />
 
-  <DemoPage sections={sections}>
-    <DemoSection id="one" title="One row" description="For most apps. It leaves more room for the page.">
-      <DemoExample title="Transparent" wide box="frame"><Fragment slot="description">No background, so the page shows through.</Fragment>
-        <Navbar menuId="navbar-menu-1" sample condensed transparent personId={3} />
-      </DemoExample>
+  <DemoSection id="one" title="One row" description="For most apps. It leaves more room for the page.">
+    <DemoExample title="Transparent" wide box="frame"><Fragment slot="description">No background, so the page shows through.</Fragment>
+      <Navbar menuId="navbar-menu-1" sample condensed transparent personId={3} />
+    </DemoExample>
 
-      <DemoExample title="Condensed" wide box="frame"><Fragment slot="description">Logo, menu and account on one line.</Fragment>
-        <Navbar menuId="navbar-menu-2" sample condensed personId={4} />
-      </DemoExample>
+    <DemoExample title="Condensed" wide box="frame"><Fragment slot="description">Logo, menu and account on one line.</Fragment>
+      <Navbar menuId="navbar-menu-2" sample condensed personId={4} />
+    </DemoExample>
 
-      <DemoExample title="Dark" wide box="frame"><Fragment slot="description">Add <code>dark</code> for a dark background.</Fragment>
-        <Navbar menuId="navbar-menu-3" sample condensed dark hideLogo showTitle hideIcons hideUsername personId={5} />
-      </DemoExample>
+    <DemoExample title="Dark" wide box="frame"><Fragment slot="description">Add <code>dark</code> for a dark background.</Fragment>
+      <Navbar menuId="navbar-menu-3" sample condensed dark hideLogo showTitle hideIcons hideUsername personId={5} />
+    </DemoExample>
 
-      <DemoExample title="Custom color" wide box="frame"><Fragment slot="description">Any color, here purple, with a small logo.</Fragment>
-        <Navbar menuId="navbar-menu-4" sample condensed dark smallLogo backgroundColor="var(--tblr-purple)" hideSearch personId={6} />
-      </DemoExample>
+    <DemoExample title="Custom color" wide box="frame"><Fragment slot="description">Any color, here purple, with a small logo.</Fragment>
+      <Navbar menuId="navbar-menu-4" sample condensed dark smallLogo backgroundColor="var(--tblr-purple)" hideSearch personId={6} />
+    </DemoExample>
 
-      <DemoExample title="Primary color" wide box="frame"><Fragment slot="description">The main color of the theme, without a logo.</Fragment>
-        <Navbar menuId="navbar-menu-5" sample condensed dark background="primary" hideBrand hideIcons hideUsername personId={7} />
-      </DemoExample>
-    </DemoSection>
-    <DemoSection id="two" title="Two rows" description="For a long menu.">
-      <DemoExample title="Two rows" wide box="frame"><Fragment slot="description">Logo and account on top, the menu below.</Fragment>
-        <Navbar menuId="navbar-menu-6" sample smallLogo showTitle personId={8} />
-      </DemoExample>
+    <DemoExample title="Primary color" wide box="frame"><Fragment slot="description">The main color of the theme, without a logo.</Fragment>
+      <Navbar menuId="navbar-menu-5" sample condensed dark background="primary" hideBrand hideIcons hideUsername personId={7} />
+    </DemoExample>
+  </DemoSection>
+  <DemoSection id="two" title="Two rows" description="For a long menu.">
+    <DemoExample title="Two rows" wide box="frame"><Fragment slot="description">Logo and account on top, the menu below.</Fragment>
+      <Navbar menuId="navbar-menu-6" sample smallLogo showTitle personId={8} />
+    </DemoExample>
 
-      <DemoExample title="Two rows, dark" wide box="frame"><Fragment slot="description">Only the top row is dark.</Fragment>
-        <Navbar menuId="navbar-menu-7" sample dark personId={9} />
-      </DemoExample>
-    </DemoSection>
-  </DemoPage>
+    <DemoExample title="Two rows, dark" wide box="frame"><Fragment slot="description">Only the top row is dark.</Fragment>
+      <Navbar menuId="navbar-menu-7" sample dark personId={9} />
+    </DemoExample>
+  </DemoSection>
 </DefaultLayout>

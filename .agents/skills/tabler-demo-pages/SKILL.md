@@ -68,31 +68,27 @@ Anything to the right of the title goes in the `page-header-actions` slot, as a 
 - Put the class or prop in `<code>` inside the subtitle. Readers scan for the token.
 - Never write `<h3 class="card-title">` or `<div class="card-subtitle">` by hand — use the components, which also keep the heading level right.
 
-### Grouped page: `DemoPage`
+### Grouped page: `DemoSection`
 
 Use it when a page has many variants, mixes wide and small elements, or needs groups. `cards`, `tables`, `dropdowns`, `progress` and `navigation` use it. The components are in `shared/components/demo/`.
 
 ```astro
-const sections = [{ id: 'basics', title: 'Basics' }, { id: 'motion', title: 'Motion' }]
-
-<DemoPage sections={sections}>
-  <DemoSection id="basics" title="Basics" description="One bar and its options.">
-    <DemoExample title="Sizes">
-      <Fragment slot="description">Scale a bar from <code>progress-sm</code> to <code>progress-xl</code>.</Fragment>
-      …
-    </DemoExample>
-  </DemoSection>
-</DemoPage>
+<DemoSection id="basics" title="Basics" description="One bar and its options.">
+  <DemoExample title="Sizes">
+    <Fragment slot="description">Scale a bar from <code>progress-sm</code> to <code>progress-xl</code>.</Fragment>
+    …
+  </DemoExample>
+</DemoSection>
 ```
 
 - The text is always outside the box, and the page adds one frame at most.
 - `box` says what stands behind the component: `card` (default) for one with no background, `flush` for a table, `frame` for a navbar, `none` for a card, a menu or a modal.
 - `wide` takes the whole width: tables, navbars and rows of cards. Small examples share a line.
-- Rejected, so do not bring them back: the text in the same box as the component (it reads as a part of it), a fixed column of text on the left (it takes a quarter of the width, so navbars collapse), and the same window around every component (a frame in a frame for cards).
+- Rejected, so do not bring them back: a menu of the sections at the top of the page, the text in the same box as the component (it reads as a part of it), a fixed column of text on the left (it takes a quarter of the width, so navbars collapse), and the same window around every component (a frame in a frame for cards).
 
 ## 4. Heading levels
 
-`CardTitle` and `CardHeader` render `h2`, directly under the page `h1`. In a `DemoPage` the section is `h2` and the example is `h3`. Pass `as="h3"` only for a card nested under its own `h2` section heading. Do not introduce raw `<h3>`/`<h4>` headings for card titles; that is what made pages mix levels before.
+`CardTitle` and `CardHeader` render `h2`, directly under the page `h1`. On a grouped page the section is `h2` and the example is `h3`. Pass `as="h3"` only for a card nested under its own `h2` section heading. Do not introduce raw `<h3>`/`<h4>` headings for card titles; that is what made pages mix levels before.
 
 ## 5. Spacing between inline elements
 
@@ -150,7 +146,7 @@ Never hand the page to the user unchecked.
 curl -s http://localhost:3000/badges | grep -o '<h[1-6]' | sort | uniq -c
 ```
 
-A demo page should show exactly one `h1` and then `h2`s — no `h3` in the card grid. In a `DemoPage`, `h3` is the title of an example.
+A demo page should show exactly one `h1` and then `h2`s — no `h3` in the card grid. On a grouped page, `h3` is the title of an example.
 
 ## 11. Quality checklist
 
