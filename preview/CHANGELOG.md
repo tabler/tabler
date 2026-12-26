@@ -1,5 +1,11 @@
 # @tabler/preview
 
+## 1.8.7
+
+### Patch Changes
+
+- a9b1d58: Updated `ProgressDescription` to use `.fw-medium` for its label and value.
+
 ## 1.8.6
 
 ### Patch Changes
