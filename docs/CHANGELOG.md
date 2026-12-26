@@ -1,5 +1,14 @@
 # @tabler/docs
 
+## 1.8.7
+
+### Patch Changes
+
+- d639149: Fixed validation styles of `.phone-input`, `.otp` and combobox in `.was-validated` and `data-bs-validate` forms.
+- d639149: Fixed `NumberInput` putting the old value back after the user clears the field.
+- d639149: Fixed `NumberInput` turning a typed `12.50` into `1250` in a field with a whole `step`.
+- cb163eb: Fixed `OtpInput` ignoring a pasted WebOTP SMS that contains the same code twice.
+
 ## 1.8.6
 
 ### Patch Changes
