@@ -86,6 +86,50 @@
   }
 }
 
+// Progress header
+// scss-docs-start progress-header-css-vars
+$progress-header-tokens: () !default;
+$progress-header-tokens: defaults(
+  (
+    --progress-header-gap: $progress-header-gap,
+    --progress-header-margin-bottom: $progress-header-margin-bottom,
+    --progress-header-line-height: 1,
+    --progress-label-font-size: $progress-label-font-size,
+    --progress-label-font-weight: $progress-label-font-weight,
+    --progress-description-font-size: $progress-description-font-size,
+    --progress-description-color: $progress-description-color,
+    --progress-value-font-size: $progress-value-font-size,
+    --progress-value-font-weight: $progress-value-font-weight,
+  ),
+  $progress-header-tokens
+);
+// scss-docs-end progress-header-css-vars
+
+.progress-header {
+  @include tokens($progress-header-tokens);
+  display: flex;
+  gap: var(--progress-header-gap);
+  align-items: center;
+  margin-bottom: var(--progress-header-margin-bottom);
+  line-height: var(--progress-header-line-height);
+}
+
+.progress-label {
+  font-size: var(--progress-label-font-size);
+  font-weight: var(--progress-label-font-weight);
+}
+
+.progress-description {
+  font-size: var(--progress-description-font-size);
+  color: var(--progress-description-color);
+}
+
+.progress-value {
+  margin-inline-start: auto;
+  font-size: var(--progress-value-font-size);
+  font-weight: var(--progress-value-font-weight);
+}
+
 // Progressbg
 .progressbg {
   --progressbg-padding-y: #{$progressbg-padding-y};

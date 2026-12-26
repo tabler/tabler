@@ -69,6 +69,7 @@ const maps = {
   'popover': '.popover',
   'pricing': '.pricing-card',
   'progress': '.progress',
+  'progress-header': '.progress-header',
   'range': '.form-range',
   'range-slider': '.range-slider',
   'rating': '.rating',
