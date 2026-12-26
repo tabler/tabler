@@ -3,15 +3,14 @@ import Dropdown from '@ui/Dropdown.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import DemoSection from '@components/demo/DemoSection.astro'
+import DemoExample from '@components/demo/DemoExample.astro'
 import DropdownMenuExample from '@components/demo/DropdownMenuExample.astro'
 import DropdownMenuAll from '@components/demo/DropdownMenuAll.astro'
 import Check from '@ui/form/Check.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import countries from '@data/countries.json'
 import Card from '@ui/Card.astro'
-import CardBody from '@ui/CardBody.astro'
-import CardTitle from '@ui/CardTitle.astro'
-import CardSubtitle from '@ui/CardSubtitle.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import ListGroup from '@ui/ListGroup.astro'
@@ -65,369 +64,360 @@ const menuLabels = [
 <DefaultLayout title="Dropdowns" cssPlugins={['flags']} description="Dropdown menus for actions, filters, and selections.">
   <DocsLink slot="page-header-actions" path="/ui/components/dropdown" />
 
-  <div class="row">
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenuAll show />
-      <DropdownMenu class="dropdown-menu-demo">
-        {menuDescriptions.map((item) => (
-          <DropdownItem icon={item.icon} text={item.title} description={item.text} />
-        ))}
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <div class="dropdown-item-text d-flex align-items-center gap-2">
-          <Avatar person={user} size="sm" />
-          <span>
-            <span class="d-block fw-medium">{user.full_name}</span>
-            <span class="d-block small text-secondary">{user.email}</span>
-          </span>
-        </div>
-        <div class="dropdown-divider"></div>
-        <DropdownItem icon="user" text="Profile" />
-        <DropdownItem icon="settings" text="Settings" />
-        <div class="dropdown-divider"></div>
-        <DropdownItem icon="logout" text="Sign out" />
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <span class="dropdown-header">Recent searches</span>
-        <span class="dropdown-item-text text-secondary">No recent searches yet.</span>
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <DropdownItem icon="edit" text="Edit" />
-        <DropdownItem icon="copy" text="Duplicate" />
-        <DropdownItem icon="archive" text="Archive" />
-        <div class="dropdown-divider"></div>
-        <DropdownItem icon="trash" text="Delete" color="danger" />
-      </DropdownMenu>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenuExample show />
-      <DropdownMenuExample show separated />
-      <DropdownMenuExample show active />
-      <DropdownMenuExample show disabled />
-      <DropdownMenuExample show header />
-      <DropdownMenuExample show icons header />
-      <DropdownMenuExample show arrow />
-      <DropdownMenu class="dropdown-menu-demo">
-        <span class="dropdown-header">Recent</span>
-        <DropdownItem icon="file-text" text="Quarterly report.pdf" />
-        <DropdownItem icon="file-text" text="Roadmap 2027.docx" />
-        <div class="dropdown-divider"></div>
-        <span class="dropdown-header">Shared with you</span>
-        <DropdownItem icon="folder" text="Design assets" />
-        <DropdownItem icon="folder" text="Marketing" />
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <span class="dropdown-header">Sort by</span>
-        <DropdownItem text="Newest first" active><Icon name="check" class="ms-auto" /></DropdownItem>
-        <DropdownItem text="Oldest first" />
-        <DropdownItem text="Name A–Z" />
-      </DropdownMenu>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenuExample show icons />
-      <DropdownMenuExample show badge />
-      <DropdownMenuExample show check />
-      <DropdownMenuExample show radio />
-      <DropdownMenu class="dropdown-menu-demo">
-        {menuPeople.map((person) => <DropdownItem text={person.full_name} description={person.job_title}><Avatar person={person} size="sm" slot="start" /></DropdownItem>)}
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <span class="dropdown-header">Labels</span>
-        {menuLabels.map((label) => <DropdownItem text={label.name}>
-          <Badge color={label.color} slot="start" />
-          <span class="text-secondary ms-auto">{label.count}</span>
-        </DropdownItem>)}
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <DropdownItem icon="edit" text="Rename" />
-        <Dropdown direction="end">
-          <DropdownItem icon="folder" text="Move to" class="dropdown-toggle" />
-        </Dropdown>
-        <Dropdown direction="end">
-          <DropdownItem icon="share" text="Share" class="dropdown-toggle" />
-        </Dropdown>
-        <div class="dropdown-divider"></div>
-        <DropdownItem icon="download" text="Download" />
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <DropdownItem icon="refresh" text="Sync now" />
-        <DropdownItem icon="settings" text="Sync settings" />
-        <div class="dropdown-divider"></div>
-        <span class="dropdown-item-text small text-secondary">Last synced 5 minutes ago</span>
-      </DropdownMenu>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <DropdownMenuExample show dark separated />
-      <DropdownMenuExample show arrow right dark icons />
-      <DropdownMenu class="dropdown-menu-demo" data-bs-theme="dark">
-        <DropdownItem icon="copy" text="Copy" shortcut="⌘C" />
-        <DropdownItem icon="clipboard" text="Paste" shortcut="⌘V" />
-        <div class="dropdown-divider"></div>
-        <DropdownItem icon="trash" text="Delete" shortcut="⌫" color="danger" />
-      </DropdownMenu>
-      <DropdownMenu class="dropdown-menu-demo">
-        <span class="dropdown-header">Preferences</span>
-        <DropdownItem element="label" class="form-switch"><Check role="switch" checked /> Email notifications</DropdownItem>
-        <DropdownItem element="label" class="form-switch"><Check role="switch" /> Push notifications</DropdownItem>
-        <DropdownItem element="label" class="form-switch"><Check role="switch" checked /> Weekly digest</DropdownItem>
-      </DropdownMenu>
-      <DropdownMenuExample show people />
-      <DropdownMenuExample show flag />
-      <DropdownMenu class="dropdown-menu-demo" scrollable>
-        {countryNames.map((name) => (
-          <DropdownItem text={name} href="#" />
-        ))}
-      </DropdownMenu>
-    </div>
-  </div>
+  <DemoSection id="menu" title="Menu content" description="Shown open, so you see every kind of item without a click.">
+    <DemoExample title="Items" wide box="none"><Fragment slot="description">Plain items, a divider, and the active and disabled state.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show separated /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show active /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show disabled /></div>
+      </div>
+    </DemoExample>
 
-  <div class="row row-cards mt-4">
-    <div class="col-12">
-      <h2 class="page-section-title">Examples</h2>
-      <p class="page-section-description">Common dropdowns with a working toggle. Click one to open its menu.</p>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Account menu</CardTitle>
-          <CardSubtitle>An avatar toggle with the user's name and email in a <code>dropdown-item-text</code>.</CardSubtitle>
-          <div class="dropdown">
-            <button type="button" class="border-0 bg-transparent p-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+    <DemoExample title="Headers and groups" wide box="none"><Fragment slot="description">A header names a group of items.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show header /></div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <span class="dropdown-header">Recent</span>
+            <DropdownItem icon="file-text" text="Quarterly report.pdf" />
+            <DropdownItem icon="file-text" text="Roadmap 2027.docx" />
+            <div class="dropdown-divider"></div>
+            <span class="dropdown-header">Shared with you</span>
+            <DropdownItem icon="folder" text="Design assets" />
+            <DropdownItem icon="folder" text="Marketing" />
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <span class="dropdown-header">Recent searches</span>
+            <span class="dropdown-item-text text-secondary">No recent searches yet.</span>
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <span class="dropdown-header">Labels</span>
+            {menuLabels.map((label) => <DropdownItem text={label.name}>
+              <Badge color={label.color} slot="start" />
+              <span class="text-secondary ms-auto">{label.count}</span>
+            </DropdownItem>)}
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <DropdownItem icon="refresh" text="Sync now" />
+            <DropdownItem icon="settings" text="Sync settings" />
+            <div class="dropdown-divider"></div>
+            <span class="dropdown-item-text small text-secondary">Last synced 5 minutes ago</span>
+          </DropdownMenu>
+        </div>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Icons and badges" wide box="none"><Fragment slot="description">Put an icon, a badge or a flag next to the text.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show icons /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show icons header /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show badge /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show flag /></div>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Descriptions and people" wide box="none"><Fragment slot="description">A second line, or an avatar, helps to choose the right item.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            {menuDescriptions.map((item) => (
+              <DropdownItem icon={item.icon} text={item.title} description={item.text} />
+            ))}
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            {menuPeople.map((person) => <DropdownItem text={person.full_name} description={person.job_title}><Avatar person={person} size="sm" slot="start" /></DropdownItem>)}
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <div class="dropdown-item-text d-flex align-items-center gap-2">
               <Avatar person={user} size="sm" />
-            </button>
-            <DropdownMenu>
-              <div class="dropdown-item-text">
-                <div class="fw-medium">{user.full_name}</div>
-                <div class="text-secondary small">{user.email}</div>
-              </div>
-              <div class="dropdown-divider"></div>
-              <DropdownItem icon="user" text="Profile" href="#" />
-              <DropdownItem icon="settings" text="Settings" href="#" />
-              <DropdownItem icon="bell" text="Notifications" href="#" />
-              <div class="dropdown-divider"></div>
-              <DropdownItem icon="logout" text="Log out" href="#" />
-            </DropdownMenu>
+              <span>
+                <span class="d-block fw-medium">{user.full_name}</span>
+                <span class="d-block small text-secondary">{user.email}</span>
+              </span>
+            </div>
+            <div class="dropdown-divider"></div>
+            <DropdownItem icon="user" text="Profile" />
+            <DropdownItem icon="settings" text="Settings" />
+            <div class="dropdown-divider"></div>
+            <DropdownItem icon="logout" text="Sign out" />
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show people /></div>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Choices" wide box="none"><Fragment slot="description">Check, radio, switch, and a mark on the selected item.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show check /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show radio /></div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <span class="dropdown-header">Preferences</span>
+            <DropdownItem element="label" class="form-switch"><Check role="switch" checked /> Email notifications</DropdownItem>
+            <DropdownItem element="label" class="form-switch"><Check role="switch" /> Push notifications</DropdownItem>
+            <DropdownItem element="label" class="form-switch"><Check role="switch" checked /> Weekly digest</DropdownItem>
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <span class="dropdown-header">Sort by</span>
+            <DropdownItem text="Newest first" active><Icon name="check" class="ms-auto" /></DropdownItem>
+            <DropdownItem text="Oldest first" />
+            <DropdownItem text="Name A–Z" />
+          </DropdownMenu>
+        </div>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Actions" wide box="none"><Fragment slot="description">The destructive action comes last, after a divider.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <DropdownItem icon="edit" text="Edit" />
+            <DropdownItem icon="copy" text="Duplicate" />
+            <DropdownItem icon="archive" text="Archive" />
+            <div class="dropdown-divider"></div>
+            <DropdownItem icon="trash" text="Delete" color="danger" />
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo">
+            <DropdownItem icon="edit" text="Rename" />
+            <Dropdown direction="end">
+              <DropdownItem icon="folder" text="Move to" class="dropdown-toggle" />
+            </Dropdown>
+            <Dropdown direction="end">
+              <DropdownItem icon="share" text="Share" class="dropdown-toggle" />
+            </Dropdown>
+            <div class="dropdown-divider"></div>
+            <DropdownItem icon="download" text="Download" />
+          </DropdownMenu>
+        </div>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Arrow and dark" wide box="none"><Fragment slot="description">An arrow points to the toggle. The dark menu works on any background.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show arrow /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show dark separated /></div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuExample show arrow right dark icons /></div>
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo" data-bs-theme="dark">
+            <DropdownItem icon="copy" text="Copy" shortcut="⌘C" />
+            <DropdownItem icon="clipboard" text="Paste" shortcut="⌘V" />
+            <div class="dropdown-divider"></div>
+            <DropdownItem icon="trash" text="Delete" shortcut="⌫" color="danger" />
+          </DropdownMenu>
+        </div>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Long lists" wide box="none"><Fragment slot="description">A long menu scrolls.</Fragment>
+      <div class="row">
+        <div class="col-sm-6 col-lg-3">
+          <DropdownMenu class="dropdown-menu-demo" scrollable>
+            {countryNames.map((name) => (
+              <DropdownItem text={name} href="#" />
+            ))}
+          </DropdownMenu>
+        </div>
+        <div class="col-sm-6 col-lg-3"><DropdownMenuAll show /></div>
+      </div>
+    </DemoExample>
+  </DemoSection>
+  <DemoSection id="examples" title="Examples" description="Common dropdowns with a working toggle. Click one to open its menu.">
+    <DemoExample title="Account menu"><Fragment slot="description">An avatar toggle with the user's name and email in a <code>dropdown-item-text</code>.</Fragment>
+      <div class="dropdown">
+        <button type="button" class="border-0 bg-transparent p-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+          <Avatar person={user} size="sm" />
+        </button>
+        <DropdownMenu>
+          <div class="dropdown-item-text">
+            <div class="fw-medium">{user.full_name}</div>
+            <div class="text-secondary small">{user.email}</div>
           </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Row actions</CardTitle>
-          <CardSubtitle>An icon button with <code>dropdown-menu-end</code>, and a destructive action at the end.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown icon="dots-vertical" iconOnly text="More actions" action aria-expanded="false" />
-            <DropdownMenu align="end">
-              <DropdownItem icon="edit" text="Edit" />
-              <DropdownItem icon="copy" text="Duplicate" />
-              <DropdownItem icon="archive" text="Archive" />
-              <div class="dropdown-divider"></div>
-              <DropdownItem icon="trash" text="Delete" color="danger" />
-            </DropdownMenu>
+          <div class="dropdown-divider"></div>
+          <DropdownItem icon="user" text="Profile" href="#" />
+          <DropdownItem icon="settings" text="Settings" href="#" />
+          <DropdownItem icon="bell" text="Notifications" href="#" />
+          <div class="dropdown-divider"></div>
+          <DropdownItem icon="logout" text="Log out" href="#" />
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Row actions"><Fragment slot="description">An icon button with <code>dropdown-menu-end</code>, and a destructive action at the end.</Fragment>
+      <div class="dropdown">
+        <Button dropdown icon="dots-vertical" iconOnly text="More actions" action aria-expanded="false" />
+        <DropdownMenu align="end">
+          <DropdownItem icon="edit" text="Edit" />
+          <DropdownItem icon="copy" text="Duplicate" />
+          <DropdownItem icon="archive" text="Archive" />
+          <div class="dropdown-divider"></div>
+          <DropdownItem icon="trash" text="Delete" color="danger" />
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Split button"><Fragment slot="description">The main action on the left, more options behind <code>dropdown-toggle-split</code>.</Fragment>
+      <ButtonGroup>
+        <Button icon="download" text="Export" color="primary" />
+        {/* design-rules-allow too-many: the two halves of a split button are one action */}
+        <Button dropdown color="primary" caret class="dropdown-toggle-split" aria-expanded="false" aria-label="More export options" />
+        <DropdownMenu>
+          <DropdownItem text="Export as CSV" />
+          <DropdownItem text="Export as Excel" />
+          <DropdownItem text="Export as PDF" />
+        </DropdownMenu>
+      </ButtonGroup>
+    </DemoExample>
+
+    <DemoExample title="Filter"><Fragment slot="description">Checkboxes with <code>data-bs-auto-close="outside"</code>, so the menu stays open while you pick.</Fragment>
+      <div class="dropdown">
+        <Button dropdown icon="filter" text="Filter" caret data-bs-auto-close="outside" aria-expanded="false" />
+        <DropdownMenu>
+          <span class="dropdown-header">Status</span>
+          <DropdownItem element="label"><Check checked /> Open</DropdownItem>
+          <DropdownItem element="label"><Check /> Closed</DropdownItem>
+          <DropdownItem element="label"><Check checked /> Draft</DropdownItem>
+          <div class="dropdown-divider"></div>
+          <div class="d-flex gap-2 px-2 py-1">
+            <Button text="Reset" size="sm" class="flex-fill" />
+            <Button text="Apply" size="sm" color="primary" class="flex-fill" />
           </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Split button</CardTitle>
-          <CardSubtitle>The main action on the left, more options behind <code>dropdown-toggle-split</code>.</CardSubtitle>
-          <ButtonGroup>
-            <Button icon="download" text="Export" color="primary" />
-            {/* design-rules-allow too-many: the two halves of a split button are one action */}
-            <Button dropdown color="primary" caret class="dropdown-toggle-split" aria-expanded="false" aria-label="More export options" />
-            <DropdownMenu>
-              <DropdownItem text="Export as CSV" />
-              <DropdownItem text="Export as Excel" />
-              <DropdownItem text="Export as PDF" />
-            </DropdownMenu>
-          </ButtonGroup>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Filter</CardTitle>
-          <CardSubtitle>Checkboxes with <code>data-bs-auto-close="outside"</code>, so the menu stays open while you pick.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown icon="filter" text="Filter" caret data-bs-auto-close="outside" aria-expanded="false" />
-            <DropdownMenu>
-              <span class="dropdown-header">Status</span>
-              <DropdownItem element="label"><Check checked /> Open</DropdownItem>
-              <DropdownItem element="label"><Check /> Closed</DropdownItem>
-              <DropdownItem element="label"><Check checked /> Draft</DropdownItem>
-              <div class="dropdown-divider"></div>
-              <div class="d-flex gap-2 px-2 py-1">
-                <Button text="Reset" size="sm" class="flex-fill" />
-                <Button text="Apply" size="sm" color="primary" class="flex-fill" />
-              </div>
-            </DropdownMenu>
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Sort"><Fragment slot="description">One choice marked with <code>active</code> and a check at the end of the item.</Fragment>
+      <div class="dropdown">
+        <Button dropdown icon="arrows-sort" text="Newest first" caret aria-expanded="false" />
+        <DropdownMenu>
+          <DropdownItem text="Newest first" active><Icon name="check" class="ms-auto" /></DropdownItem>
+          <DropdownItem text="Oldest first" />
+          <DropdownItem text="Name A–Z" />
+          <DropdownItem text="Name Z–A" />
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Status picker"><Fragment slot="description">The current status as a badge in the toggle, and the same badges in the menu.</Fragment>
+      <div class="dropdown">
+        <Button dropdown caret aria-expanded="false"><Badge text="In progress" color="blue" light /></Button>
+        <DropdownMenu>
+          {statuses.map((status) => <DropdownItem active={status.active}>
+            <Badge text={status.name} color={status.color} light />
+          </DropdownItem>)}
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Language"><Fragment slot="description">Flags at the start of each item, with the current language marked.</Fragment>
+      <div class="dropdown">
+        <Button dropdown caret aria-expanded="false"><Flag flag="us" size="xs" class="me-2" /> English</Button>
+        <DropdownMenu>
+          {languages.map((language) => <DropdownItem active={'active' in language}><Flag flag={language.flag} size="xs" /> {language.name}</DropdownItem>)}
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Assignee"><Fragment slot="description">A search field above a scrollable list of people.</Fragment>
+      <div class="dropdown">
+        <Button dropdown icon="user" text="Assign" caret data-bs-auto-close="outside" aria-expanded="false" />
+        <DropdownMenu scrollable>
+          <div slot="header" class="px-1 pb-1">
+            <Input type="search" placeholder="Search people…" aria-label="Search people" size="sm" />
           </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Sort</CardTitle>
-          <CardSubtitle>One choice marked with <code>active</code> and a check at the end of the item.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown icon="arrows-sort" text="Newest first" caret aria-expanded="false" />
-            <DropdownMenu>
-              <DropdownItem text="Newest first" active><Icon name="check" class="ms-auto" /></DropdownItem>
-              <DropdownItem text="Oldest first" />
-              <DropdownItem text="Name A–Z" />
-              <DropdownItem text="Name Z–A" />
-            </DropdownMenu>
-          </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Status picker</CardTitle>
-          <CardSubtitle>The current status as a badge in the toggle, and the same badges in the menu.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown caret aria-expanded="false"><Badge text="In progress" color="blue" light /></Button>
-            <DropdownMenu>
-              {statuses.map((status) => <DropdownItem active={status.active}>
-                <Badge text={status.name} color={status.color} light />
-              </DropdownItem>)}
-            </DropdownMenu>
-          </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Language</CardTitle>
-          <CardSubtitle>Flags at the start of each item, with the current language marked.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown caret aria-expanded="false"><Flag flag="us" size="xs" class="me-2" /> English</Button>
-            <DropdownMenu>
-              {languages.map((language) => <DropdownItem active={'active' in language}><Flag flag={language.flag} size="xs" /> {language.name}</DropdownItem>)}
-            </DropdownMenu>
-          </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Assignee</CardTitle>
-          <CardSubtitle>A search field above a scrollable list of people.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown icon="user" text="Assign" caret data-bs-auto-close="outside" aria-expanded="false" />
-            <DropdownMenu scrollable>
-              <div slot="header" class="px-1 pb-1">
-                <Input type="search" placeholder="Search people…" aria-label="Search people" size="sm" />
-              </div>
-              {assignees.map((person) => <DropdownItem><Avatar person={person} size="xs" /> {person.full_name}</DropdownItem>)}
-            </DropdownMenu>
-          </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Notifications</CardTitle>
-          <CardSubtitle>A card inside the menu with <code>dropdown-menu-card</code>.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown icon="bell" iconOnly text="Show notifications" action aria-expanded="false" />
-            <DropdownMenu align="end" card>
-              <Card>
-                <CardHeader title="Notifications" as="h4" />
-                <ListGroup flush>
-                  {notifications.map((notification) => <ListGroupItem as="a" href="#" action class="d-flex gap-3">
-                    <Avatar person={notification.person} size="sm" />
-                    <div>
-                      <div><strong>{notification.person.full_name}</strong> {notification.text}</div>
-                      <div class="text-secondary small">{notification.time}</div>
-                    </div>
-                  </ListGroupItem>)}
-                </ListGroup>
-                <CardFooter class="text-center">
-                  <a href="#">View all</a>
-                </CardFooter>
-              </Card>
-            </DropdownMenu>
-          </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Columns</CardTitle>
-          <CardSubtitle>Group a long menu into <code>dropdown-menu-columns</code>.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown icon="plus" text="Create" caret aria-expanded="false" />
-            <DropdownMenu>
-              <div class="dropdown-menu-columns">
-                <div class="dropdown-menu-column">
-                  <span class="dropdown-header">Content</span>
-                  <DropdownItem icon="file-text" text="Document" />
-                  <DropdownItem icon="folder" text="Folder" />
-                  <DropdownItem icon="pin" text="Note" />
+          {assignees.map((person) => <DropdownItem><Avatar person={person} size="xs" /> {person.full_name}</DropdownItem>)}
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Notifications"><Fragment slot="description">A card inside the menu with <code>dropdown-menu-card</code>.</Fragment>
+      <div class="dropdown">
+        <Button dropdown icon="bell" iconOnly text="Show notifications" action aria-expanded="false" />
+        <DropdownMenu align="end" card>
+          <Card>
+            <CardHeader title="Notifications" as="h4" />
+            <ListGroup flush>
+              {notifications.map((notification) => <ListGroupItem as="a" href="#" action class="d-flex gap-3">
+                <Avatar person={notification.person} size="sm" />
+                <div>
+                  <div><strong>{notification.person.full_name}</strong> {notification.text}</div>
+                  <div class="text-secondary small">{notification.time}</div>
                 </div>
-                <div class="dropdown-menu-column">
-                  <span class="dropdown-header">Planning</span>
-                  <DropdownItem icon="calendar" text="Event" />
-                  <DropdownItem icon="mail" text="Email" />
-                  <DropdownItem icon="star" text="Goal" />
-                </div>
-              </div>
-            </DropdownMenu>
+              </ListGroupItem>)}
+            </ListGroup>
+            <CardFooter class="text-center">
+              <a href="#">View all</a>
+            </CardFooter>
+          </Card>
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Columns"><Fragment slot="description">Group a long menu into <code>dropdown-menu-columns</code>.</Fragment>
+      <div class="dropdown">
+        <Button dropdown icon="plus" text="Create" caret aria-expanded="false" />
+        <DropdownMenu>
+          <div class="dropdown-menu-columns">
+            <div class="dropdown-menu-column">
+              <span class="dropdown-header">Content</span>
+              <DropdownItem icon="file-text" text="Document" />
+              <DropdownItem icon="folder" text="Folder" />
+              <DropdownItem icon="pin" text="Note" />
+            </div>
+            <div class="dropdown-menu-column">
+              <span class="dropdown-header">Planning</span>
+              <DropdownItem icon="calendar" text="Event" />
+              <DropdownItem icon="mail" text="Email" />
+              <DropdownItem icon="star" text="Goal" />
+            </div>
           </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Keyboard shortcuts</CardTitle>
-          <CardSubtitle>Put a <code>kbd</code> at the end of each item with <code>ms-auto</code>.</CardSubtitle>
-          <div class="dropdown">
-            <Button dropdown text="Edit" caret aria-expanded="false" />
-            <DropdownMenu>
-              <DropdownItem text="Copy" shortcut="⌘C" />
-              <DropdownItem text="Paste" shortcut="⌘V" />
-              <DropdownItem text="Duplicate" shortcut="⌘D" />
-              <div class="dropdown-divider"></div>
-              <DropdownItem text="Select all" shortcut="⌘A" />
-            </DropdownMenu>
-          </div>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle as="h3">Directions</CardTitle>
-          <CardSubtitle>Open the menu up, to the start or to the end with <code>direction</code> on a <code>Dropdown</code>.</CardSubtitle>
-          <ButtonList>
-            {(
-              [
-                { direction: 'up', label: 'Dropup' },
-                { direction: 'start', label: 'Dropstart' },
-                { direction: 'end', label: 'Dropend' },
-              ] as const
-            ).map((item) => <Dropdown direction={item.direction}>
-              <Button dropdown text={item.label} caret aria-expanded="false" />
-              <DropdownMenu>
-                <DropdownItem text="Action" />
-                <DropdownItem text="Another action" />
-              </DropdownMenu>
-            </Dropdown>)}
-          </ButtonList>
-        </CardBody>
-      </Card>
-    </div>
-  </div>
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Keyboard shortcuts"><Fragment slot="description">Put a <code>kbd</code> at the end of each item with <code>ms-auto</code>.</Fragment>
+      <div class="dropdown">
+        <Button dropdown text="Edit" caret aria-expanded="false" />
+        <DropdownMenu>
+          <DropdownItem text="Copy" shortcut="⌘C" />
+          <DropdownItem text="Paste" shortcut="⌘V" />
+          <DropdownItem text="Duplicate" shortcut="⌘D" />
+          <div class="dropdown-divider"></div>
+          <DropdownItem text="Select all" shortcut="⌘A" />
+        </DropdownMenu>
+      </div>
+    </DemoExample>
+
+    <DemoExample title="Directions"><Fragment slot="description">Open the menu up, to the start or to the end with <code>direction</code> on a <code>Dropdown</code>.</Fragment>
+      <ButtonList>
+        {(
+          [
+            { direction: 'up', label: 'Dropup' },
+            { direction: 'start', label: 'Dropstart' },
+            { direction: 'end', label: 'Dropend' },
+          ] as const
+        ).map((item) => <Dropdown direction={item.direction}>
+          <Button dropdown text={item.label} caret aria-expanded="false" />
+          <DropdownMenu>
+            <DropdownItem text="Action" />
+            <DropdownItem text="Another action" />
+          </DropdownMenu>
+        </Dropdown>)}
+      </ButtonList>
+    </DemoExample>
+  </DemoSection>
 </DefaultLayout>

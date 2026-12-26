@@ -1,0 +1,19 @@
+---
+// A group of examples on a demo page. Fill it with DemoExample.
+interface Props {
+  /** so a link can point at the section */
+  id: string
+  title: string
+  description?: string | undefined
+}
+
+const { id, title, description } = Astro.props
+---
+
+<section id={id} class="demo-section">
+  <h2 class="page-section-title">{title}</h2>
+  {description && <p class="page-section-description">{description}</p>}
+  <div class="row gy-5 gx-lg-5 mt-0">
+    <slot />
+  </div>
+</section>

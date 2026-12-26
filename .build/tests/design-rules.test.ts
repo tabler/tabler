@@ -223,6 +223,9 @@ describe('limits', () => {
     expect(page('<Card><Button color="primary" /></Card><Card><div><Button color="primary" /></div></Card><Modal><Button color="primary" /></Modal><Button color="primary" />', imports)).toEqual([])
     expect(page('<div class="tab-pane"><Button color="primary" /></div><div class:list={["offcanvas", open && "show"]}><Button color="primary" /></div>')).toEqual([])
     expect(page('<TabPane id="a"><Button color="primary" /></TabPane><TabPane id="b"><Button color="primary" /></TabPane>', `${imports}\nimport TabPane from '@ui/TabPane.astro'`)).toEqual([])
+    const demo = `${imports}\nimport DemoExample from '@components/demo/DemoExample.astro'`
+    expect(page('<DemoExample title="A"><Button color="primary" /></DemoExample><DemoExample title="B"><Button color="primary" /></DemoExample>', demo)).toEqual([])
+    expect(keys(page('<DemoExample title="A"><Button color="primary" /><Button color="primary" /></DemoExample>', demo))).toEqual(['too-many Button color=primary'])
     expect(keys(page('<Card><Button color="primary" /><p><Button color="primary" /></p></Card>', imports))).toEqual(['too-many Button color=primary'])
     expect(keys(page('<Card><Card><Button color="primary" /></Card><Button color="primary" /></Card>', imports))).toEqual([])
     expect(keys(page('<div class="card-body"><Button color="primary" /></div><Button color="primary" />'))).toEqual(['too-many Button color=primary'])
