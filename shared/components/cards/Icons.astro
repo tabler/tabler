@@ -10,8 +10,7 @@ interface Props {
 
 const { title, type = 'outline' } = Astro.props
 
-const entries = Object.entries(icons as Record<string, { svg?: Record<string, string | null> }>)
-  .filter(([, icon]) => icon.svg?.[type])
+const entries = Object.entries(icons as Record<string, { svg?: Record<string, string | null> }>).filter(([, icon]) => icon.svg?.[type])
 ---
 
 <div class="card">
