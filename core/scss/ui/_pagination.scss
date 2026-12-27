@@ -19,6 +19,12 @@
   @include border-radius(var(--pagination-border-radius));
 }
 
+// A numbered link stays square at every size: at least as wide as it is tall.
+.pagination-sm,
+.pagination-lg {
+  --pagination-link-min-width: calc(1lh + 2 * (var(--pagination-padding-y) + var(--pagination-border-width)));
+}
+
 .page-item:not(.active) .page-link:hover {
   background: var(--pagination-hover-bg);
 }
