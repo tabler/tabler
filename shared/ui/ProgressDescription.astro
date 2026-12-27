@@ -16,10 +16,10 @@ const { label, description, value, color, size, class: className } = Astro.props
 ---
 
 <div class:list={[className]}>
-  <div class="d-flex mb-1 align-items-center lh-1">
-    <div class="fs-5 fw-semibold m-0">{label}</div>
-    {description && <div class="fs-6 text-secondary ms-2">{description}</div>}
-    <span class="ms-auto fs-6 strong">{value}%</span>
+  <div class="progress-header">
+    <div class="progress-label">{label}</div>
+    {description && <div class="progress-description">{description}</div>}
+    <div class="progress-value">{value}%</div>
   </div>
   <Progress size={size} value={value} color={color} />
 </div>
