@@ -5,7 +5,7 @@ import postcss from 'postcss'
 import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).ltr
+const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).expanded
 const root = postcss.parse(css)
 
 /** Every value of `prop` in the rules whose selector list has a selector that `match` accepts. */

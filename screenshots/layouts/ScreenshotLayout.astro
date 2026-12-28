@@ -14,7 +14,7 @@ import { resolvePageLibs } from '@shared/lib/page-libs'
 
 interface Props {
   title: string
-  /** dir="rtl" + the .rtl.css variant of tabler.css */
+  /** dir="rtl" on the document */
   rtl?: boolean
   /** the Tabler logo at the bottom of the frame */
   showLogo?: boolean
@@ -33,7 +33,6 @@ interface Props {
 const { title, rtl = false, showLogo = true, columns, zoom = 1, pageLibs = [], cssPlugins = [], class: className } = Astro.props
 
 const targetStyle = [columns && `max-width: ${columns * 310}px`, `zoom: ${zoom}`].filter(Boolean).join('; ')
-const rtlSuffix = rtl ? '.rtl' : ''
 // core/dist only has .min. files after a full `pnpm build`; `astro dev` (this
 // package's own dev-prepare-less dev script) runs against whatever core's own
 // dev watcher last emitted, which is unminified — so match the served core
@@ -46,7 +45,6 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   cssPlugins,
   alwaysCssPlugins: ['fonts'],
   minified: min !== '',
-  rtl,
   url: (path) => `/${path}`,
 })
 ---
@@ -66,7 +64,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       <link href={href} rel="stylesheet" />
     ))}
 
-    <link href={`./dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
+    <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
 
     {pluginCss.map((href) => (
       <link href={href} rel="stylesheet" />

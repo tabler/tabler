@@ -81,7 +81,7 @@ TypeScript declarations are included in `dist/types`.
 | `tabler-vendors.css`   | Styles for the bundled third-party plugins           |
 | `tabler-props.css`     | Design tokens as CSS custom properties, on their own |
 
-Each file has a `.min` version and a `.rtl` version in `dist/css`.
+Each file has a `.min` version in `dist/css`. The same files work in RTL: set `dir="rtl"` on `<html>`.
 
 ### Sass
 
@@ -105,7 +105,7 @@ The third-party libraries used by the demo pages (ApexCharts, Vanilla Calendar P
 ```text
 @tabler/core/
 ├── dist/
-│   ├── css/       tabler.css and the optional stylesheets, each with .min and .rtl versions
+│   ├── css/       tabler.css and the optional stylesheets, each with a .min version
 │   ├── js/        tabler.js (ESM, load with <script type="module">), plus the standalone tabler-theme.js
 │   ├── libs/      bundled third-party plugins
 │   ├── types/     TypeScript declarations

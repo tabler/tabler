@@ -20,8 +20,8 @@ import { buildStylesheet, cssVarIgnore, isEntry } from '../../../.build/styleshe
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 async function buildCustomPropertyNames(entry) {
-  const { ltr } = await buildStylesheet(path.join(scssDir, entry))
-  const root = postcss.parse(ltr.css)
+  const { expanded } = await buildStylesheet(path.join(scssDir, entry))
+  const root = postcss.parse(expanded.css)
 
   const names = new Set()
   root.walkDecls((decl) => {

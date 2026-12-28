@@ -26,8 +26,6 @@ export interface PageLibsOptions {
   alwaysCssPlugins?: string[] | undefined
   /** Load the .min files of the Tabler bundles. Library files keep their own names. */
   minified: boolean
-  /** Load the .rtl variant of the plugin sheets. */
-  rtl?: boolean | undefined
   /** Turns a path from the site root, such as "dist/js/tabler-map.js", into the url the site serves it at. */
   url: (path: string) => string
 }
@@ -56,7 +54,7 @@ function assertKnown(kind: string, names: string[], known: readonly string[], la
 
 // `catalog` is core/libs.json; a test passes its own.
 export function resolvePageLibs(options: PageLibsOptions, catalog: Record<string, Lib> = libs): PageLibs {
-  const { layout, libs: names = [], cssPlugins = [], alwaysCssPlugins = [], minified, rtl = false, url } = options
+  const { layout, libs: names = [], cssPlugins = [], alwaysCssPlugins = [], minified, url } = options
   assertKnown('page libraries', names, Object.keys(catalog), layout, 'key from core/libs.json')
   assertKnown('css plugins', [...cssPlugins, ...alwaysCssPlugins], site.cssPlugins, layout, 'name from site.cssPlugins')
 
@@ -73,7 +71,7 @@ export function resolvePageLibs(options: PageLibsOptions, catalog: Record<string
   const wanted = new Set([...alwaysCssPlugins, ...cssPlugins, ...(names.length > 0 ? ['vendors'] : [])])
 
   return {
-    pluginCss: site.cssPlugins.filter((plugin) => wanted.has(plugin)).map((plugin) => url(`dist/css/tabler-${plugin}${rtl ? '.rtl' : ''}${min}.css`)),
+    pluginCss: site.cssPlugins.filter((plugin) => wanted.has(plugin)).map((plugin) => url(`dist/css/tabler-${plugin}${min}.css`)),
     libCss: pageLibs.flatMap((lib) => (lib.css ?? []).map((file) => fileUrl(lib, file))),
     libJs: pageLibs.flatMap((lib) => (lib.js ?? []).map((file) => fileUrl(lib, file))),
     libModules: pageLibs.flatMap((lib) => (lib.module ? [{ url: fileUrl(lib, lib.module.file), global: lib.module.global }] : [])),
