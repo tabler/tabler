@@ -6,7 +6,7 @@
 // --no-prefix skips the --tblr- pass, for a stylesheet that inlines vendor css
 // whose variables are set at runtime (docs/scss/docs.scss).
 //
-// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix]
+// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--minify] [--banner] [--no-prefix]
 // (cwd = the package)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
@@ -19,7 +19,7 @@ const args: string[] = isMainThread ? process.argv.slice(2) : workerData.args
 const flags = args.filter((arg) => arg.startsWith('--'))
 const [scssDir, outDir] = args.filter((arg) => !arg.startsWith('--'))
 if (!scssDir || !outDir) {
-  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix]')
+  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--minify] [--banner] [--no-prefix]')
   process.exit(1)
 }
 
@@ -27,7 +27,6 @@ if (!scssDir || !outDir) {
 function build(entry: string): Promise<Stylesheet> {
   return buildStylesheet(join(scssDir, entry), {
     outDir,
-    rtl: flags.includes('--rtl'),
     minify: flags.includes('--minify'),
     banner: flags.includes('--banner'),
     prefix: !flags.includes('--no-prefix'),
@@ -91,8 +90,8 @@ async function main() {
   // spread across the whole build (which would need a long reload debounce).
   const built = await buildAll(entries)
   for (const { warnings } of built) for (const warning of warnings) console.warn(`build-css: ${warning}`)
-  writeAll(built.flatMap(({ ltr, rtl }) => [ltr, rtl]))
-  writeAll(built.flatMap(({ min, rtlMin }) => [min, rtlMin]))
+  writeAll(built.map(({ expanded }) => expanded))
+  writeAll(built.map(({ min }) => min))
 }
 
 if (isMainThread) {

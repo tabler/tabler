@@ -1,5 +1,5 @@
 // Guards the cascade layers. The order is declared once, at the top of every
-// bundle that emits layered rules, and survives the minifier and the RTL pass.
+// bundle that emits layered rules, and survives the minifier.
 // A partial without its `@layer` block still compiles, only unlayered, and its
 // rules then beat every utility, so the unlayered rules are listed here.
 import { describe, expect, it } from 'vitest'
@@ -19,20 +19,18 @@ const firstStatement = (css) =>
     .replace(/@charset\s+"[^"]*";/, '')
     .trimStart()
 
-const tabler = await build('tabler', { rtl: true, minify: true })
-const root = postcss.parse(tabler.ltr.css)
+const tabler = await build('tabler', { minify: true })
+const root = postcss.parse(tabler.expanded.css)
 
 describe('cascade layer order', () => {
   it.each(['tabler', 'tabler-flags', 'tabler-payments', 'tabler-socials', 'tabler-marketing', 'tabler-vendors'])('%s declares the order before any rule', async (name) => {
-    const { css } = name === 'tabler' ? tabler.ltr : (await build(name)).ltr
+    const { css } = name === 'tabler' ? tabler.expanded : (await build(name)).expanded
     expect(firstStatement(css).startsWith(order)).toBe(true)
   })
 
-  it('survives the minifier and the RTL pass', () => {
+  it('survives the minifier', () => {
     const compact = order.replace(/,\s+/g, ',')
-    for (const css of [tabler.rtl.css, tabler.min.css, tabler.rtlMin.css]) {
-      expect(firstStatement(css).replace(/,\s+/g, ',').startsWith(compact)).toBe(true)
-    }
+    expect(firstStatement(tabler.min.css).replace(/,\s+/g, ',').startsWith(compact)).toBe(true)
     expect(tabler.min.css).toContain('@layer utilities{')
   })
 

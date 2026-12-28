@@ -32,29 +32,24 @@
       }
 
       &[data-popper-placement='#{$side}-start'] {
-        /* rtl:ignore */
         transform-origin: $origin left;
       }
 
       &[data-popper-placement='#{$side}-end'] {
-        /* rtl:ignore */
         transform-origin: $origin right;
       }
     }
 
     @each $side, $origin in (left: right, right: left) {
       &[data-popper-placement='#{$side}'] {
-        /* rtl:ignore */
         transform-origin: $origin;
       }
 
       &[data-popper-placement='#{$side}-start'] {
-        /* rtl:ignore */
         transform-origin: $origin top;
       }
 
       &[data-popper-placement='#{$side}-end'] {
-        /* rtl:ignore */
         transform-origin: $origin bottom;
       }
     }
@@ -166,10 +161,8 @@
       // clip-path + border + rotate renders garbled edges on Firefox; only the
       // top/left border survives the clip anyway, so drop the rest.
 
-      /* rtl:ignore */
       border-width: var(--border-width) 0 0 var(--border-width);
 
-      /* rtl:ignore */
       transform: rotate(45deg);
       transform-origin: center;
     }

@@ -26,7 +26,7 @@ function duplicates(css) {
 
 describe('compiled css', () => {
   it.each(entries)('%s declares nothing twice in one rule', async (entry) => {
-    const { css } = (await buildStylesheet(path.join(scssDir, entry))).ltr
+    const { css } = (await buildStylesheet(path.join(scssDir, entry))).expanded
     expect(duplicates(css)).toEqual([])
   })
 })
