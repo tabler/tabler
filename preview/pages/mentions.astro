@@ -1,0 +1,97 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Mention from '@ui/Mention.astro'
+---
+
+<DefaultLayout title="Mentions" description="Mentions are inline chips in running text that point at a person, a tag, an app or a color.">
+  <DocsLink slot="page-header-actions" path="/ui/components/mention" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>The <code>mention</code> class turns a word in a sentence into a chip.</CardSubtitle>
+          <p class="mb-0">The fix is planned for <Mention text="v2.4" /> and tracked in <Mention text="#1482" />.</p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>As a link</CardTitle>
+          <CardSubtitle>Use an <code>a</code> element when the chip leads somewhere. It gets a hover state.</CardSubtitle>
+          <p class="mb-0">Read the <Mention text="release notes" href="#" /> or open the <Mention text="changelog" href="#" />.</p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With an avatar</CardTitle>
+          <CardSubtitle>Put a <code>mention-avatar</code> first to show the person the chip refers to.</CardSubtitle>
+          <p class="mb-0"><Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /> assigned the task to <Mention text="EganPoetz" href="#" avatar="./static/avatars/029m.jpg" />.</p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With an app</CardTitle>
+          <CardSubtitle>A <code>mention-app</code> shows a square logo of a service or a brand.</CardSubtitle>
+          <p class="mb-0">Keep files in <Mention text="Dropbox" href="#" app="./static/brands/dropbox.svg" /> and send alerts to <Mention text="Slack" href="#" app="./static/brands/slack.svg" />.</p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a color</CardTitle>
+          <CardSubtitle>A <code>mention-color</code> swatch takes any <code>bg-*</code> class and sits before the color value.</CardSubtitle>
+          <p class="mb-0">Use <Mention text="#066fd1" color="blue" /> for links, <Mention text="#2fb344" color="green" /> for success and <Mention text="#d63939" color="red" /> for errors.</p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a count</CardTitle>
+          <CardSubtitle>Add a <code>mention-count</code> at the end for a muted number, such as the posts with a tag.</CardSubtitle>
+          <p class="mb-0">
+            Popular tags: <Mention text="#WebDevelopment" href="#" count={16} />
+            <Mention text="#Tabler" href="#" count={4} />
+            <Mention text="#Design" href="#" count={128} />
+          </p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>In a comment</CardTitle>
+          <CardSubtitle>Different chips can share one paragraph. A chip wraps with the text around it.</CardSubtitle>
+          <p class="mb-0">
+            Hey <Mention text="JohnDoe" href="#" avatar="./static/avatars/002m.jpg" />, have you seen the latest posts in <Mention text="#WebDevelopment" href="#" count={16} />? <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /> shared the new brand color <Mention text="#066fd1" color="blue" />
+            and a mockup in <Mention text="Figma" href="#" app="./static/brands/figma.svg" />.
+          </p>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Text sizes</CardTitle>
+          <CardSubtitle>A chip follows the font size of the text it sits in.</CardSubtitle>
+          <div class="h2">Review by <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /></div>
+          <p>Reviewed by <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /> on Monday.</p>
+          <p class="small text-secondary mb-0">Last edited by <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /></p>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
