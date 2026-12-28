@@ -18,11 +18,11 @@
 // viewport: a narrower frame would lay the grid out for a width the picture
 // does not show.
 //
-// It also carries `transform: translateZ(0)` on purpose: `.navbar-vertical`
+// It also carries `transform: translateZ(0)` on purpose: `.sidebar`
 // and the offcanvas panels are `position: fixed`, and a transformed ancestor
 // becomes their containing block, so they anchor to the frame.
 import Navbar from '@shared/components/navbar/Navbar.astro'
-import Sidebar from '@shared/components/navbar/Sidebar.astro'
+import Sidebar from '@shared/components/sidebar/Sidebar.astro'
 import PageHeader from '@shared/components/layout/PageHeader.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
 import ThemeSettings from '@shared/components/demo/ThemeSettings.astro'
@@ -135,15 +135,15 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
       /* Same as the preview's demo.css: with both navigations on screen the
          sidebar keeps the brand and the menu, the top navbar the user menu. */
-      html[data-bs-navbar-position='combined'] .page > [class*='navbar-expand']:not(.navbar-vertical) :is(.navbar-brand, .navbar-toggler, .navbar-collapse) {
+      html[data-bs-navbar-position='combined'] .page > [class*='navbar-expand'] :is(.navbar-brand, .navbar-toggler, .navbar-collapse) {
         display: none !important;
       }
 
-      html[data-bs-navbar-position='combined'] .page > .navbar:not(.navbar-vertical) .navbar-nav {
+      html[data-bs-navbar-position='combined'] .page > .navbar .navbar-nav {
         margin-inline-start: auto;
       }
 
-      html[data-bs-navbar-position='combined'] .page > .navbar-vertical .navbar-footer {
+      html[data-bs-navbar-position='combined'] .page > .sidebar .sidebar-footer .dropup {
         display: none;
       }
     </style>
@@ -155,7 +155,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     <div class="screenshot" id="screenshot" data-screenshot-width="1280">
       <div class="page">
         <slot name="banner" />
-        <Sidebar breakpoint="lg" folded={sidebarMode === 'folded'} foldedHover={sidebarMode === 'folded-hover'} pageMenu={pageMenu} />
+        <Sidebar folded={sidebarMode === 'folded'} foldedHover={sidebarMode === 'folded-hover'} pageMenu={pageMenu} />
 
         <Navbar hideSearch pageMenu={pageMenu} />
 

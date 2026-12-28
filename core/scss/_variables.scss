@@ -11,7 +11,7 @@ $assets-base: '..' !default;
 $enable-extra-colors: true !default;
 $enable-gradients: false !default;
 $enable-shadows: true !default;
-$enable-navbar-vertical: true !default;
+$enable-sidebar: true !default;
 $enable-dark-mode: true !default;
 $enable-negative-margins: true !default;
 $enable-cssgrid: true !default;
@@ -1757,6 +1757,7 @@ $navbar-active-border-color: var(--primary) !default;
 // scss-docs-end navbar-variables
 
 // Sidebar
+// scss-docs-start sidebar-variables
 $sidebar-width: 16rem !default;
 $sidebar-folded-width: 4rem !default;
 $sidebar-inset: 0.5rem !default;
@@ -1765,10 +1766,37 @@ $sidebar-nav-padding-x: 0.75rem !default;
 $sidebar-nav-icon-width: 1.5rem !default;
 $sidebar-nav-icon-height: 1.25rem !default;
 $sidebar-nav-indent: 1.5rem !default;
-$sidebar-brand-padding-x: ($sidebar-folded-width - $navbar-brand-image-height) * 0.5 !default;
+$sidebar-header-height: $navbar-height !default;
+$sidebar-brand-image-height: $navbar-brand-image-height !default;
+$sidebar-brand-padding-x: ($sidebar-folded-width - $sidebar-brand-image-height) * 0.5 !default;
 $sidebar-section-title-font-size: 0.75rem !default;
 $sidebar-section-title-margin-top: 1rem !default;
-$navbar-vertical-breakpoints: map.keys($grid-breakpoints) !default;
+
+$sidebar-bg: var(--bg-surface) !default;
+$sidebar-color: $navbar-light-color !default;
+$sidebar-hover-color: $navbar-hover-color !default;
+$sidebar-active-color: $navbar-light-active-color !default;
+$sidebar-active-bg: $navbar-light-active-bg !default;
+$sidebar-disabled-color: $navbar-light-disabled-color !default;
+$sidebar-brand-color: $navbar-light-brand-color !default;
+$sidebar-border-width: $navbar-border-width !default;
+$sidebar-border-color: $navbar-border-color !default;
+
+$sidebar-dark-color: $navbar-dark-color !default;
+$sidebar-dark-hover-color: $navbar-dark-hover-color !default;
+$sidebar-dark-active-color: $navbar-dark-active-color !default;
+$sidebar-dark-active-bg: $navbar-dark-active-bg !default;
+$sidebar-dark-disabled-color: $navbar-dark-disabled-color !default;
+$sidebar-dark-brand-color: $navbar-dark-brand-color !default;
+
+$sidebar-floating-margin: $navbar-floating-margin !default;
+$sidebar-floating-border-radius: $navbar-floating-border-radius !default;
+
+// The breakpoint a plain `.sidebar` expands at, and the ones that get a
+// `.sidebar-expand-*` class. Below its breakpoint the sidebar is a drawer.
+$sidebar-breakpoint: lg !default;
+$sidebar-breakpoints: map.keys($grid-breakpoints) !default;
+// scss-docs-end sidebar-variables
 
 // Page
 $page-title-font-size: var(--font-size-h2) !default;

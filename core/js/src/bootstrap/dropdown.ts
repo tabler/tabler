@@ -65,9 +65,9 @@ const SELECTOR_DATA_TOGGLE_SHOWN = SELECTOR_DATA_TOGGLE.split(', ')
   .map((selector) => `${selector}.${CLASS_NAME_SHOW}`)
   .join(', ')
 const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_NAVBAR = '.navbar'
-const SELECTOR_NAVBAR_VERTICAL = '.navbar-vertical'
-const SELECTOR_NAVBAR_NAV = '.navbar-nav'
+const SELECTOR_NAVBAR = '.navbar, .sidebar'
+const SELECTOR_SIDEBAR = '.sidebar'
+const SELECTOR_NAVBAR_NAV = '.navbar-nav, .sidebar-nav'
 const SELECTOR_VISIBLE_ITEMS = '.dropdown-menu .dropdown-item:not(.disabled):not(:disabled)'
 
 const PLACEMENT_TOP = isRTL() ? 'top-end' : 'top-start'
@@ -208,7 +208,7 @@ class Dropdown extends BaseComponent {
       return false
     }
 
-    return this._element.closest(SELECTOR_NAVBAR_VERTICAL) !== null || getComputedStyle(this._menu).position === 'static'
+    return this._element.closest(SELECTOR_SIDEBAR) !== null || getComputedStyle(this._menu).position === 'static'
   }
 
   _completeHide(relatedTarget: RelatedTarget): void {

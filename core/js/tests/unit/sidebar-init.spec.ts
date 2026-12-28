@@ -11,7 +11,7 @@ async function runSidebarScript(): Promise<void> {
 }
 
 const sidebarHTML = [
-  '<aside class="navbar navbar-vertical">',
+  '<aside class="sidebar">',
   '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>',
   '</aside>',
   '<button type="button" data-bs-toggle="sidebar-folded" aria-pressed="false">Toggle</button>',

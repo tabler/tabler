@@ -59,14 +59,14 @@ Keep one pattern per row. A row of four KPI cards followed by a row of two chart
 
 The markup of the navbar and the sidebar is in `https://docs.tabler.io/ui/layout/navbars.md` and `https://docs.tabler.io/ui/layout/page-layouts.md`. Copy it from there; the rules below say which one to use and what goes in it.
 
-- Up to seven top-level items: the horizontal navbar. Eight or more, or items that fall into groups: the sidebar (`navbar-vertical`). Use both at once only when the top bar carries global tools (a search, an organisation switcher), not a second menu.
+- Up to seven top-level items: the horizontal navbar. Eight or more, or items that fall into groups: the sidebar (`sidebar`). Use both at once only when the top bar carries global tools (a search, an organisation switcher), not a second menu.
 - Every top-level item has a `nav-link-icon` and a `nav-link-title`, in the navbar too. The sidebar needs the icon when it folds, and the same markup then works in both layouts. Items of a submenu have no icons.
 - A sidebar with eight or more items is grouped with `li.nav-section-title`, two to six items per group. No label over a single item, and none in a short menu.
 - A menu has two levels at most: an item and its submenu. A third level is navigation inside the page: one card split by `.row.g-0`, or `card-header-tabs`.
 - The navigation has the colour of the page. `data-bs-navbar-theme="dark"` or `"primary"` is a brand decision for the whole application, set once on `<html>`, never on one page.
 - No primary button in the navbar: actions belong to the page header. The end of the navbar holds global tools only, in this order: search, notifications, the user menu last.
 - Unread notifications are an empty `<span class="badge bg-red"></span>` inside the `nav-link` of the icon. The only other place for an empty badge is presence on an avatar. A badge with a number goes only on a menu item with a text.
-- The user block in the sidebar is the `navbar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
+- The user block in the sidebar is the `sidebar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
 
 The pieces these pages are built from (card headers, tables, modals, card footers, lists) are in [patterns.md](patterns.md).
 

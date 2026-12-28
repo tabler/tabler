@@ -8,6 +8,7 @@
 @use 'functions' as *;
 @use 'bootstrap/transition' as *;
 @use 'bootstrap/border-radius' as *;
+@use 'bootstrap/breakpoints' as *;
 
 // Emit a token map as CSS custom properties on the current selector.
 // Ported from Bootstrap v6 `scss/mixins/_tokens.scss`. Pair it with
@@ -306,5 +307,186 @@
     --gradient: none;
     --btn-gradient: none;
     --btn-box-shadow: none;
+  }
+}
+
+// A stacked list of nav links with inline submenus: the menu of a `.sidebar`,
+// and of a `.navbar` below its `navbar-expand-*` breakpoint.
+//
+// `$nav` is the list (`.sidebar-nav`, `.navbar-nav`) and `$body` the element
+// that holds the menu, whose dropdowns turn into an inline tree. `$color` and
+// `$active-bg` are the text color and the active pill of the component.
+// The sidebar declares the `--sidebar-*` sizes in its own token map, so only
+// the navbar passes `$declare-tokens: true`.
+@mixin nav-stacked($nav, $body, $color, $active-bg, $declare-tokens: false) {
+  #{$nav} {
+    // Menu icons carry more meaning than inline tab icons, so they get
+    // stronger contrast than the global 50% $nav-link-icon-color.
+    --nav-link-icon-color: #{color-transparent($color, 0.7)};
+    --nav-link-icon-width: #{$sidebar-nav-icon-width};
+    --nav-link-icon-height: #{$sidebar-nav-icon-height};
+
+    @if $declare-tokens {
+      --sidebar-inset: #{$sidebar-inset};
+      --sidebar-nav-padding-y: #{$sidebar-nav-padding-y};
+      --sidebar-nav-padding-x: #{$sidebar-nav-padding-x};
+      --sidebar-nav-indent: #{$sidebar-nav-indent};
+      --sidebar-section-title-font-size: #{$sidebar-section-title-font-size};
+      --sidebar-section-title-margin-top: #{$sidebar-section-title-margin-top};
+    }
+
+    // Inset the list so the rounded hover/active pills never touch the
+    // edges. The same inset and link padding apply in the folded sidebar,
+    // so icons keep their exact position when it folds.
+    padding-inline: var(--sidebar-inset);
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+
+    .nav-link {
+      justify-content: start;
+      padding: var(--sidebar-nav-padding-y) var(--sidebar-nav-padding-x);
+
+      // In a vertical list the badge sits at the end of the row.
+      .badge:not(:empty) {
+        margin-inline-start: auto;
+      }
+    }
+
+    // One line, ellipsized — a title never wraps, so rows keep their height
+    // while the folding sidebar animates its width.
+    .nav-link-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // stylelint-disable-next-line selector-max-class
+    .nav-item.active > .nav-link {
+      --nav-link-icon-color: currentColor;
+      font-weight: var(--font-weight-medium);
+      background: $active-bg;
+    }
+
+    // A group that only holds the current page is emphasized, not filled: the
+    // pill marks the page itself, and painting the group with the same pill
+    // reads as two selections. The folded sidebar puts it back — there the
+    // titles are collapsed and the submenu is a flyout, so the pill is the
+    // only thing left that can point at the group.
+    // stylelint-disable-next-line selector-max-class
+    .nav-item.active > .nav-link.dropdown-toggle {
+      background: transparent;
+    }
+
+    // Group label — aligned with the item text, muted like the icons.
+    .nav-section-title {
+      display: block;
+      padding: 0.25rem var(--sidebar-nav-padding-x);
+      margin-top: var(--sidebar-section-title-margin-top);
+      font-size: var(--sidebar-section-title-font-size);
+      font-weight: var(--font-weight-medium);
+      color: #{color-transparent($color, 0.7)};
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+  }
+
+  #{$body} {
+    flex-direction: column;
+
+    .dropdown-menu-columns {
+      flex-direction: column;
+    }
+
+    .dropdown-menu {
+      position: static;
+      z-index: auto;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+      color: inherit;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+
+      .dropdown-item {
+        display: flex;
+        width: auto;
+        min-width: 0;
+        // Link padding + the icon column — items align with the parent
+        // link's title, whatever the icon size and paddings are set to.
+        padding-inline-start: calc(var(--sidebar-nav-padding-x) + var(--nav-link-icon-width) + var(--nav-link-icon-margin-end));
+        color: inherit;
+        @include border-radius(var(--border-radius));
+
+        &.disabled {
+          color: var(--disabled-color);
+          pointer-events: none;
+          background-color: transparent;
+        }
+
+        &.active,
+        &:active {
+          font-weight: var(--font-weight-medium);
+          background: $active-bg;
+        }
+      }
+
+      .dropdown-menu .dropdown-item {
+        padding-inline-start: calc(var(--sidebar-nav-padding-x) + var(--nav-link-icon-width) + var(--nav-link-icon-margin-end) + var(--sidebar-nav-indent));
+      }
+
+      // Third-level submenu — genuinely nested two dropdown-menu levels deep.
+      // stylelint-disable-next-line selector-max-class, selector-max-compound-selectors
+      .dropdown-menu .dropdown-menu .dropdown-item {
+        padding-inline-start: calc(var(--sidebar-nav-padding-x) + var(--nav-link-icon-width) + var(--nav-link-icon-margin-end) + 2 * var(--sidebar-nav-indent));
+      }
+    }
+
+    .dropdown-toggle::after {
+      margin-inline-start: auto;
+    }
+
+    // The active pill is the selection indicator — no underline or edge bar.
+    .nav-item.active::after {
+      content: none;
+    }
+  }
+}
+
+// The selector of a sidebar that expands at `$breakpoint`; `null` is the
+// sidebar that is expanded at every width. A plain `.sidebar` expands at
+// `$sidebar-breakpoint`, so it shares the selector of that breakpoint.
+@function sidebar-expand-selector($breakpoint) {
+  $infix: '';
+  @if $breakpoint {
+    $infix: '-#{$breakpoint}';
+  }
+
+  @if ($breakpoint or list.nth(map.keys($grid-breakpoints), 1)) == $sidebar-breakpoint {
+    @return ".sidebar:is(.sidebar-expand#{$infix}, :not([class*='sidebar-expand']))";
+  }
+
+  @return '.sidebar.sidebar-expand#{$infix}';
+}
+
+// Runs its content once for each breakpoint in `$sidebar-breakpoints`, with
+// the breakpoint (`null`: no media query needed) and the selector of the
+// sidebar that expands there:
+//
+//   @include sidebar-breakpoints() using ($breakpoint, $sidebar) {
+//     @include media-breakpoint-up($breakpoint) { #{$sidebar} ~ .x { … } }
+//   }
+@mixin sidebar-breakpoints {
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+
+    @if list.index($sidebar-breakpoints, $next or list.nth(map.keys($grid-breakpoints), 1)) {
+      @content ($next, sidebar-expand-selector($next));
+    }
   }
 }

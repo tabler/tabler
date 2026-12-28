@@ -566,8 +566,8 @@ describe('Dropdown', () => {
       })
     })
 
-    it('should mark the menu static in a vertical navbar flyout', () => {
-      fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical navbar-expand-lg">', '  <div class="dropdown">', '    <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>', '    <div class="dropdown-menu" style="position: absolute"></div>', '  </div>', '</aside>'].join('')
+    it('should mark the menu static in a sidebar', () => {
+      fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div class="dropdown">', '    <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>', '    <div class="dropdown-menu" style="position: absolute"></div>', '  </div>', '</aside>'].join('')
 
       const btn = fixtureEl.querySelector('[data-bs-toggle="dropdown"]')!
       const menu = fixtureEl.querySelector('.dropdown-menu')!

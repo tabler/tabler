@@ -1,7 +1,8 @@
 ---
 import BaseLayout from './BaseLayout.astro'
 import Navbar from '@shared/components/navbar/Navbar.astro'
-import Sidebar from '@shared/components/navbar/Sidebar.astro'
+import Sidebar from '@shared/components/sidebar/Sidebar.astro'
+import SidebarBar from '@shared/components/sidebar/SidebarBar.astro'
 import PageHeader from '@shared/components/layout/PageHeader.astro'
 import Footer from '@shared/components/layout/Footer.astro'
 import type { ThemeKey } from '@shared/lib/theme-config'
@@ -80,7 +81,8 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
     <slot name="banner" />
 
     <!--  BEGIN SIDEBAR  -->
-    <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} breakpoint="lg" pageMenu={pageMenu} />
+    <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} pageMenu={pageMenu} />
+    <SidebarBar />
     <!--  END SIDEBAR  -->
 
     <!-- BEGIN NAVBAR  -->

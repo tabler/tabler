@@ -104,46 +104,48 @@ Add a `footer` element with the `footer` class after `main`, inside `.page-wrapp
 
 ## Sidebar layout
 
-Use the same content structure with a vertical navbar. Keep the page header and `.page-body` inside `main`.
+Use the same content structure with a sidebar. The sidebar is a `<dialog class="sidebar">` with three zones: `sidebar-header`, `sidebar-body` and `sidebar-footer`. Keep the page header and `.page-body` inside `main`.
 
 <Example>
 <div class="page">
-  <aside class="navbar navbar-vertical navbar-expand-sm position-absolute">
-    <div class="container-fluid">
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+  <dialog class="sidebar sidebar-expand-sm position-absolute" id="sidebar-menu" aria-label="Sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="sidebar-brand sidebar-brand-autodark">
+        <img src="/static/logo.svg" width="110" height="32" alt="Tabler" class="sidebar-brand-image" />
+      </a>
+    </div>
+    <nav class="sidebar-body" aria-label="Main">
+      <ul class="sidebar-nav">
+        <li class="nav-item">
+          <a class="nav-link" href="./">
+            <span class="nav-link-title">Home</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-title">Link 1</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-title">Link 2</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-title">Link 3</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </dialog>
+  <div class="navbar d-sm-none">
+    <div class="container-xl justify-content-start">
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-label="Open sidebar navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <h1 class="navbar-brand navbar-brand-autodark">
-        <a href="#">
-          <img src="/static/logo.svg" width="110" height="32" alt="Tabler" class="navbar-brand-image" />
-        </a>
-      </h1>
-      <div class="collapse navbar-collapse" id="sidebar-menu">
-        <ul class="navbar-nav pt-lg-3">
-          <li class="nav-item">
-            <a class="nav-link" href="./">
-              <span class="nav-link-title">Home</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#">
-              <span class="nav-link-title">Link 1</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#">
-              <span class="nav-link-title">Link 2</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#">
-              <span class="nav-link-title">Link 3</span>
-            </a>
-          </li>
-        </ul>
-      </div>
     </div>
-  </aside>
+  </div>
   <div class="page-wrapper">
     <main class="d-flex flex-column flex-fill">
       <div class="page-header d-print-none">
@@ -273,106 +275,125 @@ A `.navbar-side` wrapper with its own `.navbar-nav` after the menu is the sideba
 
 ### Sidebar footer and user block
 
-The vertical sidebar has three zones: the brand at the top, the nav as its own scroll area, and an optional `navbar-footer` pinned at the bottom. A common use is a user block with a drop-up menu:
+The sidebar has three zones: `sidebar-header` with the brand at the top, `sidebar-body` as its own scroll area, and an optional `sidebar-footer` pinned at the bottom. A common use is a user block with a drop-up menu:
 
 ```html
-<aside class="navbar navbar-vertical navbar-expand-lg">
-  <div class="container-fluid">
-    <div class="navbar-brand">...</div>
-    <nav class="collapse navbar-collapse" id="sidebar-menu">...</nav>
-    <div class="navbar-footer">
-      <ul class="navbar-nav">
-        <li class="nav-item dropup">
-          <a href="#" class="nav-link" data-bs-toggle="dropdown" aria-label="Open user menu">
-            <span class="avatar avatar-sm" style="background-image: url(...)"></span>
-            <span class="nav-link-title">
-              Paweł Kuna
-              <div class="small text-secondary">UI Designer</div>
-            </span>
-          </a>
-          <div class="dropdown-menu">
-            <a class="dropdown-item" href="#">Profile</a>
-            <a class="dropdown-item" href="#">Sign out</a>
-          </div>
-        </li>
-      </ul>
-    </div>
+<dialog class="sidebar" id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-header">...</div>
+  <nav class="sidebar-body" aria-label="Main">
+    <ul class="sidebar-nav">...</ul>
+  </nav>
+  <div class="sidebar-footer">
+    <ul class="sidebar-nav">
+      <li class="nav-item dropup">
+        <a href="#" class="nav-link" data-bs-toggle="dropdown" aria-label="Open user menu">
+          <span class="avatar avatar-sm" style="background-image: url(...)"></span>
+          <span class="nav-link-title">
+            Paweł Kuna
+            <div class="small text-secondary">UI Designer</div>
+          </span>
+        </a>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#">Profile</a>
+          <a class="dropdown-item" href="#">Sign out</a>
+        </div>
+      </li>
+    </ul>
   </div>
-</aside>
+</dialog>
 ```
 
-The nav scrolls independently, so the footer stays visible with long menus. In the folded sidebar, the name and role collapse like link titles. Below the navbar's breakpoint, the footer moves into the mobile top bar. Only the avatar shows, and its menu drops down instead of up.
+The body scrolls independently, so the footer stays visible with long menus. In the folded sidebar, the name and role collapse like link titles.
+
+### Sidebar on small screens
+
+Below its breakpoint the sidebar is a drawer. It is hidden until a button with `data-bs-toggle="offcanvas"` opens it, and it closes with the Escape key or a click outside. Put the button in a plain navbar right after the sidebar, and hide that navbar from the breakpoint up:
+
+```html
+<dialog class="sidebar" id="sidebar" aria-label="Sidebar">...</dialog>
+<div class="navbar d-lg-none">
+  <div class="container-xl justify-content-start">
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</div>
+```
 
 ### Sidebar breakpoints
 
-By default the sidebar works with every `navbar-expand-*` breakpoint. Each breakpoint adds its own copy of the sidebar and folded sidebar styles to the CSS. If you build Tabler from Sass, list only the breakpoints you use in `$navbar-vertical-breakpoints`. `xs` stands for the plain `navbar-expand` class:
+A plain `sidebar` expands at the `lg` breakpoint. Add `sidebar-expand-sm`, `sidebar-expand-md`, `sidebar-expand-xl` or `sidebar-expand-xxl` to move the breakpoint, or `sidebar-expand` for a sidebar that is never a drawer.
+
+Each breakpoint adds its own copy of the sidebar and folded sidebar styles to the CSS. If you build Tabler from Sass, list only the breakpoints you use in `$sidebar-breakpoints`. `xs` stands for the `sidebar-expand` class, and `$sidebar-breakpoint` sets the breakpoint of a plain `sidebar`:
 
 ```scss
 @use '@tabler/core/scss/tabler' with (
-  $navbar-vertical-breakpoints: (lg)
+  $sidebar-breakpoints: (lg)
 );
 ```
 
-With only `lg`, `tabler.min.css` is about 59 KB smaller. A sidebar with a breakpoint that is not in the list gets no sidebar layout. The horizontal `navbar-expand-*` classes are not affected.
+A sidebar with a breakpoint that is not in the list gets no sidebar layout. The `navbar-expand-*` classes are not affected.
 
 ### Sidebar on the end side
 
-Add `navbar-end` to the sidebar to put it on the end side of the page, which is the right in a left-to-right layout. The page content makes room on that side, and the flyout menus of a folded sidebar open towards the page. Keep the `aside` before `.page-wrapper` in the markup.
+Add `sidebar-end` to the sidebar to put it on the end side of the page, which is the right in a left-to-right layout. The page content makes room on that side, and the flyout menus of a folded sidebar open towards the page. Keep the sidebar before `.page-wrapper` in the markup.
 
 ```html
-<aside class="navbar navbar-vertical navbar-end navbar-expand-lg">...</aside>
+<dialog class="sidebar sidebar-end" id="sidebar" aria-label="Sidebar">...</dialog>
 <div class="page-wrapper">...</div>
 ```
 
 ## Folded sidebar
 
-Add `navbar-folded` to a vertical navbar to fold it into a narrow, icon-only rail. Link titles are hidden, icons are centered and submenus open as floating flyout menus next to the rail. The page content moves over automatically, so you get more space for your app.
+Add `sidebar-folded` to a sidebar to fold it into a narrow, icon-only rail. Link titles are hidden, icons are centered and submenus open as floating flyout menus next to the rail. The page content moves over automatically, so you get more space for your app.
 
-The folded mode works only above the navbar's `navbar-expand-*` breakpoint. Below it, the sidebar keeps the standard mobile behavior with the toggler button.
+The folded mode works only above the sidebar's breakpoint. Below it, the sidebar is a drawer, the same as an unfolded one.
 
 Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an open flyout closes when the user clicks somewhere else.
 
 <Example height="26rem">
 <div class="page">
-  <aside class="navbar navbar-vertical navbar-expand-sm navbar-folded position-absolute">
-    <div class="container-fluid">
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-folded" aria-controls="sidebar-folded" aria-expanded="false" aria-label="Toggle navigation">
+  <dialog class="sidebar sidebar-expand-sm sidebar-folded position-absolute" id="sidebar-folded" aria-label="Sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="sidebar-brand sidebar-brand-autodark">
+        <img src="/static/logo-small.svg" width="32" height="32" alt="Tabler" class="sidebar-brand-image" />
+      </a>
+    </div>
+    <nav class="sidebar-body" aria-label="Main">
+      <ul class="sidebar-nav">
+        <li class="nav-item active">
+          <a class="nav-link" href="#" aria-current="page">
+            <span class="nav-link-icon"><Icon name="home" /></span>
+            <span class="nav-link-title">Home</span>
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-link-icon"><Icon name="chart-bar" /></span>
+            <span class="nav-link-title">Reports</span>
+          </a>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" href="#">Overview</a>
+            <a class="dropdown-item" href="#">Sales</a>
+            <a class="dropdown-item" href="#">Traffic</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-icon"><Icon name="settings" /></span>
+            <span class="nav-link-title">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </dialog>
+  <div class="navbar d-sm-none">
+    <div class="container-xl justify-content-start">
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-folded" aria-controls="sidebar-folded" aria-label="Open sidebar navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <h1 class="navbar-brand navbar-brand-autodark">
-        <a href="#">
-          <img src="/static/logo-small.svg" width="32" height="32" alt="Tabler" class="navbar-brand-image" />
-        </a>
-      </h1>
-      <div class="collapse navbar-collapse" id="sidebar-folded">
-        <ul class="navbar-nav pt-lg-3">
-          <li class="nav-item active">
-            <a class="nav-link" href="#" aria-current="page">
-              <span class="nav-link-icon"><Icon name="home" /></span>
-              <span class="nav-link-title">Home</span>
-            </a>
-          </li>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-haspopup="true" aria-expanded="false">
-              <span class="nav-link-icon"><Icon name="chart-bar" /></span>
-              <span class="nav-link-title">Reports</span>
-            </a>
-            <div class="dropdown-menu">
-              <a class="dropdown-item" href="#">Overview</a>
-              <a class="dropdown-item" href="#">Sales</a>
-              <a class="dropdown-item" href="#">Traffic</a>
-            </div>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#">
-              <span class="nav-link-icon"><Icon name="settings" /></span>
-              <span class="nav-link-title">Settings</span>
-            </a>
-          </li>
-        </ul>
-      </div>
     </div>
-  </aside>
+  </div>
   <div class="page-wrapper">
     <main class="d-flex flex-column flex-fill">
       <div class="page-body">
@@ -402,20 +423,20 @@ A folded rail doesn't scroll. If your menu has more items than the screen can fi
 
 ### Unfold on hover
 
-Use `navbar-folded-hover` instead of `navbar-folded` to get a folded rail that unfolds when the user hovers over it or moves keyboard focus into it. The expanded sidebar overlays the page content, so nothing moves around. This variant also restores scrolling of long menus while the sidebar is unfolded.
+Use `sidebar-folded-hover` instead of `sidebar-folded` to get a folded rail that unfolds when the user hovers over it or moves keyboard focus into it. The expanded sidebar overlays the page content, so nothing moves around. This variant also restores scrolling of long menus while the sidebar is unfolded.
 
 ```html
-<aside class="navbar navbar-vertical navbar-expand-lg navbar-folded-hover">...</aside>
+<dialog class="sidebar sidebar-folded-hover" id="sidebar" aria-label="Sidebar">...</dialog>
 ```
 
 ### Pin button and saved state
 
-To let users fold and unfold the sidebar at runtime, add a button with `data-bs-toggle="sidebar-folded"` anywhere on the page. A good place is the brand area. The logo stays on the start side and the pin button sits on the end side. The button is visible only while the sidebar is expanded. Unpinning folds the sidebar to the hover variant, so hovering the rail expands it again and shows the pin button:
+To let users fold and unfold the sidebar at runtime, add a button with `data-bs-toggle="sidebar-folded"` anywhere on the page. A good place is the `sidebar-header`. The logo stays on the start side and the pin button sits on the end side. The button is visible only while the sidebar is expanded. Unpinning folds the sidebar to the hover variant, so hovering the rail expands it again and shows the pin button:
 
 ```html
-<div class="navbar-brand">
-  <a href="." aria-label="Tabler">
-    <svg class="navbar-brand-image"><!-- logo mark --></svg>
+<div class="sidebar-header">
+  <a href="." class="sidebar-brand" aria-label="Tabler">
+    <svg class="sidebar-brand-image"><!-- logo mark --></svg>
   </a>
   <button
     type="button"
@@ -431,7 +452,7 @@ To let users fold and unfold the sidebar at runtime, add a button with `data-bs-
 
 Use a small, square logo mark in the brand area, so the logo doesn't jump when the sidebar folds and unfolds.
 
-The button toggles the `data-bs-sidebar="folded-hover"` attribute on the `<html>` element, which folds every vertical navbar on the page. Set `data-bs-sidebar="folded"` yourself for a static rail that doesn't expand on hover.
+The button toggles the `data-bs-sidebar="folded-hover"` attribute on the `<html>` element, which folds every sidebar on the page. Set `data-bs-sidebar="folded"` yourself for a static rail that doesn't expand on hover.
 
 The choice is saved to `localStorage` under the `tabler-sidebar` key. The `tabler-theme.js` script applies the saved state before the page renders, so there's no flash of the wrong layout on reload. You can also set the state with the `?sidebar=folded` URL parameter.
 
@@ -464,7 +485,7 @@ The page content runs at the container's normal width by default. Set `fluid` to
 <body class="layout-boxed">
 ```
 
-Use one route or the other, not both. The boxed frame is the containing block of a vertical navbar, so a sidebar stays inside the frame instead of pinning to the viewport. It scrolls with the frame rather than staying fixed.
+Use one route or the other, not both. The boxed frame is the containing block of the sidebar, so it stays inside the frame instead of pinning to the viewport. It scrolls with the frame rather than staying fixed.
 
 ### Sticky navbar
 
@@ -509,11 +530,11 @@ Without the attribute, add the `offcanvas-floating` class to a single panel.
 <html data-bs-navbar-position="combined">
 ```
 
-This one needs the markup to cooperate. Render both navigations as direct children of `.page`, the vertical `aside` first:
+This one needs the markup to cooperate. Render both navigations as direct children of `.page`, the sidebar first:
 
 ```html
 <div class="page">
-  <aside class="navbar navbar-vertical navbar-expand-lg">...</aside>
+  <dialog class="sidebar" id="sidebar" aria-label="Sidebar">...</dialog>
   <header class="navbar navbar-expand-md">...</header>
   <div class="page-wrapper">...</div>
 </div>
@@ -530,7 +551,7 @@ The demo pages use this. Every page renders both navigations, and the layout dem
 <html data-bs-navbar-theme="primary">
 ```
 
-The attribute colors whichever navigation the page shows, since the vertical sidebar is a navbar too. `default` means "follow the page color mode", so the navigation is light on a light page and dark on a dark one. `dark` gives it the dark palette on a light page, exactly like putting `data-bs-theme="dark"` on the navbar in your markup. `primary` paints it in the primary color and keeps the dark text palette, the same look as `.bg-primary` with `data-bs-theme="dark"`:
+The attribute colors whichever navigation the page shows, the sidebar and the navbar alike. `default` means "follow the page color mode", so the navigation is light on a light page and dark on a dark one. `dark` gives it the dark palette on a light page, exactly like putting `data-bs-theme="dark"` on the navbar in your markup. `primary` paints it in the primary color and keeps the dark text palette, the same look as `.bg-primary` with `data-bs-theme="dark"`:
 
 ```html
 <header class="navbar navbar-expand-md" data-bs-theme="dark">...</header>
@@ -543,7 +564,7 @@ A light navigation inside a dark page isn't supported. A light-scoped subtree in
 
 A layout is what a screen reader user navigates by, so the landmarks matter more here than on any single component.
 
-- Use the real elements for the regions. Tabler's own layout renders `header` for the top bar, `aside` for the vertical navbar, `main` for the page content and `footer` for the footer. The classes are styling. The elements are what create the landmarks.
+- Use the real elements for the regions. Tabler's own layout renders `header` for the top bar, `dialog` for the sidebar, which is a drawer on small screens, `main` for the page content and `footer` for the footer. The classes are styling. The elements are what create the landmarks.
 - Use one `main` per page. Put the optional `.page-header` and the `.page-body` inside it. Keep the footer after `main`, inside `.page-wrapper`.
 - Start the page with a skip link, so keyboard users can jump past the navigation. Its `href` must match the `id` on `main`. The preview site uses `content`:
 

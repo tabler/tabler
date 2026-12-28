@@ -1,0 +1,657 @@
+@use '../config' as *;
+
+// Sidebar
+//
+// The vertical navigation of a page: a fixed column from its breakpoint up, a
+// drawer below it. The drawer is the Offcanvas plugin on a `<dialog>` element,
+// so the sidebar is written as `<dialog class="sidebar">`.
+//
+// --sidebar-width and --sidebar-folded-width are not in the map: the elements
+// next to the sidebar read them too, so they live on :root (layout/_root.scss).
+
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design
+// scss-docs-start sidebar-css-vars
+$sidebar-tokens: () !default;
+$sidebar-tokens: defaults(
+  (
+    --sidebar-expanded-width: $sidebar-width,
+    --sidebar-bg: $sidebar-bg,
+    --sidebar-color: $sidebar-color,
+    --sidebar-hover-color: $sidebar-hover-color,
+    --sidebar-active-color: $sidebar-active-color,
+    --sidebar-active-bg: $sidebar-active-bg,
+    --sidebar-disabled-color: $sidebar-disabled-color,
+    --sidebar-brand-color: $sidebar-brand-color,
+    --sidebar-border-width: $sidebar-border-width,
+    --sidebar-border-color: $sidebar-border-color,
+    --sidebar-header-height: $sidebar-header-height,
+    --sidebar-brand-padding-x: $sidebar-brand-padding-x,
+    --sidebar-inset: $sidebar-inset,
+    --sidebar-nav-padding-y: $sidebar-nav-padding-y,
+    --sidebar-nav-padding-x: $sidebar-nav-padding-x,
+    --sidebar-nav-indent: $sidebar-nav-indent,
+    --sidebar-section-title-font-size: $sidebar-section-title-font-size,
+    --sidebar-section-title-margin-top: $sidebar-section-title-margin-top,
+    --sidebar-box-shadow: $offcanvas-box-shadow,
+    --sidebar-backdrop-bg: $offcanvas-backdrop-bg,
+    --sidebar-backdrop-opacity: $offcanvas-backdrop-opacity,
+  ),
+  $sidebar-tokens
+);
+// scss-docs-end sidebar-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+// The sidebar below its breakpoint: a drawer that slides in over the page.
+@mixin sidebar-drawer {
+  // Read by the Offcanvas plugin, which closes an open drawer once the window
+  // grows past the breakpoint: the sidebar is `fixed` in both states, so the
+  // position does not tell them apart.
+  --sidebar-drawer: 1;
+  z-index: $zindex-offcanvas;
+  width: var(--sidebar-expanded-width);
+  @include box-shadow(var(--sidebar-box-shadow));
+
+  /* rtl:ignore */
+  transform: translateX(dir-flip(-100%));
+  @include transition(transform $offcanvas-transition-duration ease-in-out);
+
+  &.sidebar-end {
+    /* rtl:ignore */
+    transform: translateX(dir-flip(100%));
+  }
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &.showing,
+  &.show:not(.hiding) {
+    transform: none;
+  }
+
+  // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
+  // blurs the page instead of blending a blurred copy over the sharp one.
+  &::backdrop {
+    background-color: transparent;
+    @include transition(background-color $offcanvas-transition-duration ease-in-out, backdrop-filter $offcanvas-transition-duration ease-in-out);
+  }
+
+  &.showing::backdrop,
+  &.show:not(.hiding)::backdrop {
+    background-color: color-transparent(var(--sidebar-backdrop-bg), calc(var(--sidebar-backdrop-opacity) * 100%));
+    backdrop-filter: blur(var(--offcanvas-backdrop-blur, #{$offcanvas-backdrop-blur}));
+  }
+
+  // Folding is for the fixed column: the drawer is always full width.
+  [data-bs-toggle='sidebar-folded'],
+  [data-tblr-toggle='sidebar-folded'] {
+    display: none;
+  }
+}
+
+// Icon-only rail: hides link titles, centers icons and turns the inline
+// submenus flattened by nav-stacked() back into floating flyout dropdowns.
+@mixin sidebar-folded {
+  // The brand keeps the expanded state's start padding, so the logo does not
+  // move when the sidebar folds; anything wider than the rail crops.
+  .sidebar-header {
+    min-width: 0;
+  }
+
+  .sidebar-brand {
+    overflow: hidden;
+  }
+
+  // The pin button lives on the expanded sidebar only; the folded rail
+  // unfolds by hovering (folded-hover) or via an outside control.
+  [data-bs-toggle='sidebar-folded'],
+  [data-tblr-toggle='sidebar-folded'] {
+    display: none;
+  }
+
+  // The list inset and link padding are identical in both states, so the
+  // icons keep their exact position — only the titles collapse. Sidebar-wide
+  // (not .sidebar-body-scoped), so the footer folds the same way.
+  .sidebar-nav .nav-link {
+    --nav-link-icon-margin-end: 0;
+  }
+
+  // Only icons are readable in the rail, so the group holding the current page
+  // takes the pill back — the emphasis the expanded sidebar carries on the
+  // title alone cannot be seen here. Scoped through .sidebar-nav to match the
+  // specificity of the rule it overrides, which wins on source order.
+  // stylelint-disable-next-line selector-max-class
+  .sidebar-nav .nav-item.active > .nav-link.dropdown-toggle {
+    background: var(--sidebar-active-bg);
+  }
+
+  // Collapsed, not display: none — titles stay in the accessibility tree.
+  .nav-link-title {
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  .sidebar-body {
+    // Flyouts must escape the nav's scroll area; the folded rail therefore
+    // cannot scroll (documented — the hover variant is the escape hatch).
+    overflow: visible;
+
+    // The label text cannot fit the rail — indent it away (stays in the
+    // accessibility tree, line box keeps the element height stable) and show
+    // a short separator instead, centered within the WHOLE gap between the
+    // groups: the box's 50% is shifted up by half the label's top margin.
+    .nav-section-title {
+      position: relative;
+      overflow: hidden;
+      text-indent: -9999px;
+      white-space: nowrap;
+
+      &::before {
+        position: absolute;
+        inset-inline-start: calc(50% - 0.625rem);
+        top: calc(50% - var(--sidebar-section-title-margin-top) / 2);
+        width: 1.25rem;
+        height: var(--border-width);
+        content: '';
+        background: #{color-transparent(var(--sidebar-color), 0.2)};
+      }
+
+      // Nothing above the first group to separate — no line, and no margin
+      // shift to compensate for either.
+      &:first-child::before {
+        content: none;
+      }
+    }
+
+    .nav-link.dropdown-toggle::after {
+      display: none;
+    }
+
+    // Restore the multi-column layout that nav-stacked() stacks — it keeps
+    // long flyout menus from overflowing the viewport.
+    .dropdown-menu-columns {
+      flex-direction: row;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      inset-inline-start: 100%;
+      top: 0;
+      z-index: $zindex-fixed;
+      min-width: var(--dropdown-min-width);
+      padding: var(--dropdown-padding-y) var(--dropdown-padding-x);
+      margin: 0;
+      color: var(--dropdown-color);
+      background-color: var(--dropdown-bg);
+      background-clip: padding-box;
+      // No border — like the base .dropdown-menu, whose edge is the 1px ring
+      // built into --shadow-dropdown.
+      box-shadow: var(--dropdown-box-shadow);
+      @include border-radius(var(--dropdown-border-radius));
+
+      .dropdown-item {
+        padding: var(--dropdown-item-padding-y) var(--dropdown-item-padding-x);
+        color: var(--dropdown-link-color);
+        @include border-radius(var(--dropdown-item-border-radius));
+      }
+
+      // Undo the tree indents nav-stacked() puts on nested levels.
+      .dropdown-menu .dropdown-item {
+        padding-inline-start: var(--dropdown-item-padding-x);
+      }
+
+      // stylelint-disable-next-line selector-max-class, selector-max-compound-selectors
+      .dropdown-menu .dropdown-menu .dropdown-item {
+        padding-inline-start: var(--dropdown-item-padding-x);
+      }
+    }
+
+    // The nav list is inset, so 100% of the .dropdown lands short of the rail
+    // edge — compensate for the inset and add a small gap, so the flyout's
+    // border does not sit flush against the rail's edge border. Nested
+    // (dropend) flyouts are not inset and keep the plain 100%.
+    .nav-item > .dropdown-menu {
+      inset-inline-start: calc(100% + var(--sidebar-inset) + 0.25rem);
+    }
+  }
+
+  // A sidebar on the end side opens its flyouts towards the page too.
+  &.sidebar-end .sidebar-body {
+    .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: 100%;
+    }
+
+    .nav-item > .dropdown-menu {
+      inset-inline-start: auto;
+      inset-inline-end: calc(100% + var(--sidebar-inset) + 0.25rem);
+    }
+  }
+}
+
+// The sidebar from its breakpoint up: a fixed column next to the page.
+@mixin sidebar-expanded {
+  z-index: $zindex-fixed;
+  width: var(--sidebar-width);
+
+  /* rtl:ignore */
+  box-shadow: inset calc(var(--dir) * -1 * var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color);
+
+  &.sidebar-transparent {
+    --sidebar-border-color: transparent;
+    --sidebar-bg: transparent;
+  }
+
+  // The fold toggle keeps its layout slot (no jumping) but only becomes
+  // visible while the sidebar is hovered or focused.
+  [data-bs-toggle='sidebar-folded'],
+  [data-tblr-toggle='sidebar-folded'] {
+    opacity: 0;
+    @include transition(opacity $transition-time);
+  }
+
+  &:hover [data-bs-toggle='sidebar-folded'],
+  &:hover [data-tblr-toggle='sidebar-folded'],
+  &:has(:focus-visible) [data-bs-toggle='sidebar-folded'],
+  &:has(:focus-visible) [data-tblr-toggle='sidebar-folded'] {
+    opacity: 1;
+  }
+
+  // The page offsets itself by the sidebar. ~ .navbar covers a navbar's own
+  // header row; the two-row navbar's menu row is a sibling wrapper that
+  // carries navbar-expand-* but not .navbar itself, so it needs its own clause.
+  ~ .navbar,
+  ~ [class*='navbar-expand'],
+  ~ .page-wrapper {
+    margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+  }
+
+  // A sidebar written before .page instead of inside it.
+  ~ .page {
+    padding-inline-start: var(--sidebar-width);
+
+    [class^='container'] {
+      padding-inline-start: 1.5rem;
+      padding-inline-end: 1.5rem;
+    }
+  }
+
+  // On the end side the border line and the offsets swap sides.
+  &.sidebar-end {
+    /* rtl:ignore */
+    box-shadow: inset dir-flip(var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color);
+
+    ~ .navbar,
+    ~ [class*='navbar-expand'],
+    ~ .page-wrapper {
+      margin-inline-start: 0;
+      margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+    }
+
+    ~ .page {
+      padding-inline-start: 0;
+      padding-inline-end: var(--sidebar-width);
+    }
+  }
+
+  // Folded state, both routes; the hover variant folds only while not hovered
+  // and not holding visible keyboard focus. Plain :focus-within would keep the
+  // sidebar stuck open after a mouse click, because the clicked link keeps focus.
+  // One :is() instead of a selector list — the mixin's rules are long and a
+  // list would repeat each of them three times.
+  &:is(.sidebar-folded, .sidebar-folded-hover:not(:hover, :has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover, :has(:focus-visible))) {
+    @include sidebar-folded();
+  }
+
+  &.sidebar-folded-hover,
+  :where([data-bs-sidebar='folded-hover']) & {
+    @include transition(width $transition-time);
+
+    .nav-link-title {
+      @include transition(opacity $transition-time);
+    }
+
+    // Temporarily unfolds as an overlay: the elements next to it keep the
+    // folded --sidebar-width, so page content does not reflow.
+    &:hover,
+    &:has(:focus-visible) {
+      width: var(--sidebar-expanded-width);
+
+      /* rtl:ignore */
+      box-shadow:
+        inset calc(var(--dir) * -1 * var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color),
+        var(--shadow-lg);
+
+      &.sidebar-end {
+        /* rtl:ignore */
+        box-shadow:
+          inset dir-flip(var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color),
+          var(--shadow-lg);
+      }
+    }
+  }
+
+  // Floating: a gap from the edges around it, see the end of this file.
+  &.sidebar-floating,
+  html[data-bs-navbar-style='floating'] .page > & {
+    --sidebar-margin: #{$sidebar-floating-margin};
+    --sidebar-border-radius: #{$sidebar-floating-border-radius};
+    --sidebar-outline-width: var(--sidebar-border-width);
+  }
+}
+
+@if $enable-sidebar {
+  @layer components {
+    .sidebar {
+      @include tokens($sidebar-tokens);
+
+      // The sidebar is a `<dialog>`. These reset what the browser gives it: the
+      // centered box, its padding and border, and the size limits of a modal one.
+      position: fixed;
+      inset-inline: 0 auto;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+      height: auto;
+      max-height: none;
+      padding: 0;
+      margin: 0;
+      overflow: visible;
+      color: var(--sidebar-color);
+      background: var(--sidebar-bg);
+      border: 0;
+      outline: 0;
+
+      @include media-print() {
+        display: none;
+      }
+
+      // A menu outside the body (the user menu in the footer) floats; the ones
+      // in the body are an inline tree, see nav-stacked().
+      .dropdown-menu {
+        position: absolute;
+        z-index: $zindex-fixed;
+      }
+
+      @include nav-stacked('.sidebar-nav', '.sidebar-body', var(--sidebar-color), var(--sidebar-active-bg));
+    }
+
+    .sidebar-end {
+      inset-inline: auto 0;
+    }
+
+    .sidebar[data-bs-theme='dark'],
+    .sidebar[data-theme='dark'] {
+      // scss-docs-start sidebar-dark-css-vars
+      --sidebar-color: #{$sidebar-dark-color};
+      --sidebar-hover-color: #{$sidebar-dark-hover-color};
+      --sidebar-active-color: #{$sidebar-dark-active-color};
+      --sidebar-active-bg: #{$sidebar-dark-active-bg};
+      --sidebar-disabled-color: #{$sidebar-dark-disabled-color};
+      --sidebar-brand-color: #{$sidebar-dark-brand-color};
+      // scss-docs-end sidebar-dark-css-vars
+    }
+
+    // Sidebar primary
+    // Runtime route only (data-bs-navbar-theme="primary" on <html>), like the
+    // navbar: the primary color as the surface, with the dark palette that
+    // _extends.scss applies to the same selector for what sits on it.
+    html[data-bs-navbar-theme='primary'] .page > .sidebar {
+      --sidebar-bg: var(--primary);
+      --sidebar-border-color: transparent;
+      --sidebar-color: var(--primary-fg);
+      --sidebar-hover-color: var(--primary-fg);
+      --sidebar-active-color: var(--primary-fg);
+      --sidebar-brand-color: var(--primary-fg);
+    }
+
+    // Header: the brand on the start side, room for an action (the pin toggle)
+    // on the end side. The inline padding centers the logo mark in the folded
+    // rail and is identical in both states, so the logo mark and the nav icons
+    // share one center axis and nothing moves when the sidebar folds.
+    .sidebar-header {
+      display: flex;
+      flex: none;
+      gap: $spacer-2;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--sidebar-header-height);
+      padding-inline: var(--sidebar-brand-padding-x);
+    }
+
+    .sidebar-brand {
+      display: inline-flex;
+      flex: none;
+      gap: $spacer-2;
+      align-items: center;
+      font-size: $navbar-brand-font-size;
+      font-weight: $navbar-brand-font-weight;
+      line-height: 1;
+      color: var(--sidebar-brand-color);
+      white-space: nowrap;
+
+      &:hover {
+        color: var(--sidebar-brand-color);
+        text-decoration: none;
+      }
+    }
+
+    .sidebar-brand-image {
+      width: auto;
+      height: $sidebar-brand-image-height;
+    }
+
+    // Body: the scroll area between the pinned header and footer.
+    .sidebar-body {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding-block: $spacer-3 var(--sidebar-inset);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    // Footer: pinned to the bottom, separated with the sidebar border.
+    .sidebar-footer {
+      flex: none;
+      padding-block: var(--sidebar-inset);
+      border-top: var(--sidebar-border-width) var(--border-style) var(--sidebar-border-color);
+
+      // Tighter padding for a link that leads with an avatar — the avatar
+      // brings its own bulk. Set on the variables the link padding reads.
+      .nav-link:has(> .avatar) {
+        --sidebar-nav-padding-y: 0.5rem;
+        --sidebar-nav-padding-x: 0.5rem;
+      }
+
+      .nav-link > .avatar {
+        // Never squeezed by the appearing title during the hover unfold.
+        flex-shrink: 0;
+        margin-inline-end: var(--nav-link-icon-margin-end);
+      }
+    }
+
+    // Nav: a list of .nav-item and .nav-link, like .navbar-nav in a navbar.
+    .sidebar-nav {
+      --nav-link-padding-x: 0;
+      --nav-link-padding-y: #{$nav-link-padding-y};
+      --nav-link-font-size: #{rfs-token($nav-link-font-size)};
+      --nav-link-font-weight: #{$nav-link-font-weight};
+      --nav-link-color: var(--sidebar-color);
+      --nav-link-hover-color: var(--sidebar-hover-color);
+      --nav-link-disabled-color: var(--sidebar-disabled-color);
+      --nav-link-hover-bg: #{$navbar-nav-link-hover-bg};
+      --nav-link-hover-icon-color: #{$nav-link-hover-icon-color};
+      --nav-link-icon-margin-end: #{$nav-link-icon-margin-end};
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      align-items: stretch;
+      padding-block: 0;
+      margin-block: 0;
+      list-style: none;
+
+      .nav-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .nav-link {
+        position: relative;
+        min-width: 2.5rem;
+        min-height: 2.5rem;
+        @include border-radius(var(--border-radius));
+
+        &.active,
+        &.show {
+          color: var(--sidebar-active-color);
+        }
+
+        // A badge with text is part of the link's row, after the title. Only
+        // an empty badge is a notification dot pinned to the link's corner.
+        .badge {
+          margin-inline-start: $spacer-2;
+
+          &:empty {
+            position: absolute;
+            inset-inline-end: 0.5rem;
+            top: 0.5rem;
+            margin-inline-start: 0;
+
+            /* rtl:ignore */
+            transform: translate(dir-flip(50%), -50%);
+          }
+        }
+      }
+    }
+
+    // Folded sidebar: every geometry consumer (the sidebar's width, the page
+    // offsets) reads --sidebar-width, so flipping this one variable re-lays-out
+    // the whole page. Two routes to the same state: a .sidebar-folded or
+    // .sidebar-folded-hover class on the sidebar (static markup), or
+    // data-bs-sidebar="folded"/"folded-hover" on <html> (set pre-render from
+    // localStorage by tabler-theme.js, toggled by [data-bs-toggle="sidebar-folded"]).
+    // The token itself is switched in `layout/_root.scss`: it sits on <html>,
+    // next to the unlayered :root declaration, which a layered rule cannot beat.
+    html[data-bs-sidebar^='folded'] {
+      // The sidebar is rendered for the expanded state, so the active submenu can
+      // arrive open (.show). Folded, it would paint as a flyout until sidebar.ts
+      // closes it on DOMContentLoaded — a flicker on every reload. Menus opened by
+      // the Dropdown plugin carry a data-bs-popper attribute, so only the
+      // server-rendered ones hide.
+      .sidebar .dropdown-menu.show:not([data-bs-popper]):not([data-tblr-popper]) {
+        display: none;
+      }
+    }
+
+    .sidebar:is(.sidebar-folded, .sidebar-folded-hover) {
+      --sidebar-width: var(--sidebar-folded-width);
+
+      // The class sits on the sidebar, so its layout siblings need their own copy.
+      ~ .page,
+      ~ .page-wrapper,
+      ~ .navbar,
+      ~ [class*='navbar-expand'] {
+        --sidebar-width: var(--sidebar-folded-width);
+      }
+    }
+
+    // Navbar position (data-bs-navbar-position on <html>). A page can render both
+    // navigations — the sidebar first, the navbar(s) after — and these rules show
+    // one of them. Horizontal is the default and writes no attribute, so its rule
+    // matches on the attribute's absence. 'combined' opts out of both rules, so a
+    // page that renders both keeps them both on screen.
+    //
+    // Both rules are guarded with :has() so they only fire on a page that really
+    // renders the other navigation: a page with a single one keeps it, whatever a
+    // stale stored choice says, and can never end up with no navigation at all.
+    html:not([data-bs-navbar-position='vertical']):not([data-bs-navbar-position='combined']) .page:has(> [class*='navbar-expand']) {
+      // The sidebar, and the bar that opens it below its breakpoint: the
+      // .navbar right after it that never expands.
+      > .sidebar,
+      > .sidebar + .navbar:not([class*='navbar-expand']) {
+        display: none;
+      }
+
+      // The hidden sidebar must leave no gap: its siblings offset themselves by
+      // --sidebar-width, and this declaration sits on the same elements as the
+      // folded copy above, so it wins by coming later. A length, not a bare 0:
+      // the offset is added up in calc(). A floating navbar keeps its own gap
+      // from the viewport edge.
+      > .navbar,
+      > .page-wrapper,
+      > [class*='navbar-expand'] {
+        --sidebar-width: 0px;
+        --sidebar-gap: var(--navbar-margin, 0px);
+      }
+
+      > [class*='navbar-expand']:not(.navbar) {
+        --sidebar-gap: 0px;
+      }
+    }
+
+    html[data-bs-navbar-position='vertical'] .page:has(> .sidebar) {
+      > [class*='navbar-expand'] {
+        display: none;
+      }
+    }
+
+    @include sidebar-breakpoints() using ($breakpoint, $sidebar) {
+      @if $breakpoint {
+        @include media-breakpoint-down($breakpoint) {
+          #{$sidebar} {
+            @include sidebar-drawer();
+          }
+        }
+      }
+
+      @include media-breakpoint-up($breakpoint) {
+        #{$sidebar} {
+          @include sidebar-expanded();
+        }
+      }
+    }
+
+    // `!important`: the sidebar is hidden in print, and the rules that make
+    // room for it above have up to four classes.
+    @include media-print() {
+      .sidebar ~ .page {
+        padding-inline-start: 0 !important; // stylelint-disable-line declaration-no-important
+        padding-inline-end: 0 !important; // stylelint-disable-line declaration-no-important
+      }
+    }
+
+    // Sidebar floating
+    // The sidebar keeps a gap from the edges around it, with an outline on every
+    // side instead of the single border line. Two routes to the same state: the
+    // .sidebar-floating class (static markup), or data-bs-navbar-style="floating"
+    // on <html> (the theme settings), which covers whichever navigation the page
+    // shows. The variables exist only from the sidebar's breakpoint up, so in
+    // the drawer every fallback applies and it stays attached.
+    .sidebar-floating,
+    html[data-bs-navbar-style='floating'] .page > .sidebar {
+      margin: var(--sidebar-margin, 0);
+      outline: var(--sidebar-outline-width, 0) solid var(--sidebar-border-color);
+      outline-offset: calc(-1 * var(--sidebar-outline-width, 0px));
+      @include border-radius(var(--sidebar-border-radius, 0));
+    }
+
+    // The page next to a floating sidebar moves over by the sidebar's two margins,
+    // and a floating navbar next to any sidebar keeps its own gap from it. The
+    // sibling offsets read --sidebar-gap only from the sidebar's breakpoint up.
+    .sidebar ~ .navbar-floating {
+      --sidebar-gap: var(--navbar-margin, 0px);
+    }
+
+    // The second selector in :is() is the menu row wrapper of the two-row navbar.
+    .sidebar-floating ~ :is(.navbar, [class*='navbar-expand'], .page-wrapper),
+    html[data-bs-navbar-style='floating'] .page > .sidebar ~ :is(.navbar, [class*='navbar-expand'], .page-wrapper) {
+      --sidebar-gap: calc(2 * #{$sidebar-floating-margin});
+    }
+  }
+}

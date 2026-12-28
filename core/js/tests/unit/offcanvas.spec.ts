@@ -1062,6 +1062,91 @@ describe('Offcanvas', () => {
     })
   })
 
+  describe('sidebar', () => {
+    // The stylesheet sets the custom property on a sidebar below its breakpoint
+    const drawer = 'style="--tblr-sidebar-drawer: 1"'
+
+    const click = (selector: string): void => {
+      fixtureEl.querySelector(selector)!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    }
+
+    it('should open a sidebar that is a drawer', () => {
+      fixtureEl.innerHTML = `<button data-bs-toggle="offcanvas" data-bs-target="#sidebar">Open</button><dialog class="sidebar" id="sidebar" ${drawer}></dialog>`
+
+      click('button')
+
+      expect((Offcanvas.getInstance(fixtureEl.querySelector('#sidebar')!) as Offcanvas)._isShown).toBe(true)
+    })
+
+    it('should not open a sidebar that is expanded', () => {
+      fixtureEl.innerHTML = '<button data-bs-toggle="offcanvas" data-bs-target="#sidebar">Open</button><dialog class="sidebar" id="sidebar"></dialog>'
+
+      click('button')
+
+      expect(Offcanvas.getInstance(fixtureEl.querySelector('#sidebar')!)).toBeNull()
+      expect(fixtureEl.querySelector<HTMLDialogElement>('#sidebar')!.open).toBe(false)
+    })
+
+    it('should hide an open sidebar before showing an offcanvas', () => {
+      fixtureEl.innerHTML = [`<dialog class="sidebar" id="sidebar" ${drawer}>`, '  <button data-bs-toggle="offcanvas" data-bs-target="#settings">Customize</button>', '</dialog>', '<dialog class="offcanvas offcanvas-end" id="settings"></dialog>'].join('')
+      const sidebar = new Offcanvas('#sidebar')
+      sidebar.show()
+      const hide = vi.spyOn(sidebar, 'hide')
+
+      click('button')
+
+      expect(hide).toHaveBeenCalledTimes(1)
+      expect((Offcanvas.getInstance(fixtureEl.querySelector('#settings')!) as Offcanvas)._isShown).toBe(true)
+    })
+
+    it('should hide an open sidebar that stops being a drawer on resize', () => {
+      fixtureEl.innerHTML = `<dialog class="sidebar" id="sidebar" ${drawer}></dialog>`
+      const el = fixtureEl.querySelector<HTMLElement>('#sidebar')!
+      const sidebar = new Offcanvas(el)
+      sidebar.show()
+
+      window.dispatchEvent(new Event('resize'))
+      expect(sidebar._isShown).toBe(true)
+
+      // The window grew past the breakpoint: the sidebar is still `fixed`
+      el.removeAttribute('style')
+      window.dispatchEvent(new Event('resize'))
+      expect(sidebar._isShown).toBe(false)
+    })
+
+    it('should close a sidebar via data-bs-dismiss without a target', () => {
+      fixtureEl.innerHTML = `<dialog class="sidebar" ${drawer}><button data-bs-dismiss="offcanvas">Close</button></dialog>`
+      const sidebar = new Offcanvas(fixtureEl.querySelector<HTMLElement>('.sidebar')!)
+      sidebar.show()
+      const hide = vi.spyOn(sidebar, 'hide')
+
+      click('button')
+
+      expect(hide).toHaveBeenCalledTimes(1)
+    })
+
+    it('should swipe a sidebar away towards its own side', () => {
+      const swipeDismisses = (classes: string, from: number, to: number) => {
+        Object.defineProperty(document.documentElement, 'ontouchstart', { value: () => {}, configurable: true })
+        fixtureEl.innerHTML = `<dialog class="${classes}"></dialog>`
+        const el = fixtureEl.querySelector<HTMLElement>('dialog')!
+        const sidebar = new Offcanvas(el)
+        const hide = vi.spyOn(sidebar, 'hide')
+        sidebar._isShown = true
+        const init = { bubbles: true, pointerType: 'touch' }
+        el.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: from, clientY: 0 }))
+        el.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: to, clientY: 0 }))
+        delete (document.documentElement as Record<string, unknown>).ontouchstart
+        return hide.mock.calls.length === 1
+      }
+
+      expect(swipeDismisses('sidebar', 200, 50)).toBe(true)
+      expect(swipeDismisses('sidebar', 50, 200)).toBe(false)
+      expect(swipeDismisses('sidebar sidebar-end', 50, 200)).toBe(true)
+      expect(swipeDismisses('sidebar sidebar-end', 200, 50)).toBe(false)
+    })
+  })
+
   describe('edge cases', () => {
     it('should unlock the page when an open offcanvas is disposed', async () => {
       fixtureEl.innerHTML = createOffcanvasHTML()

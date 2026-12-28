@@ -32,24 +32,26 @@ describe('container width', () => {
 })
 
 describe('sticky navbar', () => {
-  it('sticks only the horizontal navbar', () => {
-    expect(flat).toContain('html[data-bs-navbar=sticky] .page > .navbar:not(.navbar-vertical) { position: sticky; top: 0; z-index: 1020; }')
+  it('sticks the navbar', () => {
+    expect(flat).toContain('html[data-bs-navbar=sticky] .page > .navbar { position: sticky; top: 0; z-index: 1020; }')
   })
 })
 
+const HORIZONTAL = 'html:not([data-bs-navbar-position=vertical]):not([data-bs-navbar-position=combined]) .page:has(> [class*=navbar-expand])'
+// A plain `.sidebar` expands at lg, so it shares the selector of that breakpoint.
+const SIDEBAR_LG = '.sidebar:is(.sidebar-expand-lg, :not([class*=sidebar-expand]))'
+
 describe('navbar position', () => {
   it('hides the sidebar when the attribute is absent, which is the horizontal default', () => {
-    expect(flat).toContain('html:not([data-bs-navbar-position=vertical]):not([data-bs-navbar-position=combined]) .page:has(> [class*=navbar-expand]:not(.navbar-vertical)) > .navbar-vertical { display: none; }')
+    expect(flat).toContain(`${HORIZONTAL} > .sidebar, ${HORIZONTAL} > .sidebar + .navbar:not([class*=navbar-expand]) { display: none; }`)
   })
 
   it('drops the sidebar offset from the page with no sidebar on it, including the two-row navbar menu row', () => {
-    expect(flat).toMatch(
-      /html:not\(\[data-bs-navbar-position=vertical\]\):not\(\[data-bs-navbar-position=combined\]\) \.page:has\(> \[class\*=navbar-expand\]:not\(\.navbar-vertical\)\) > \.navbar,[^{]*> \.page-wrapper,[^{]*> \[class\*=navbar-expand\]:not\(\.navbar-vertical\) \{ --tblr-sidebar-width: 0px; --tblr-sidebar-gap: var\(--tblr-navbar-margin, 0px\); \}/,
-    )
+    expect(flat).toContain(`${HORIZONTAL} > .navbar, ${HORIZONTAL} > .page-wrapper, ${HORIZONTAL} > [class*=navbar-expand] { --tblr-sidebar-width: 0px; --tblr-sidebar-gap: var(--tblr-navbar-margin, 0px); }`)
   })
 
-  it('hides the horizontal navbar in the vertical position', () => {
-    expect(flat).toContain('html[data-bs-navbar-position=vertical] .page:has(> .navbar-vertical) > [class*=navbar-expand]:not(.navbar-vertical) { display: none; }')
+  it('hides the navbar in the vertical position', () => {
+    expect(flat).toContain('html[data-bs-navbar-position=vertical] .page:has(> .sidebar) > [class*=navbar-expand] { display: none; }')
   })
 
   it('comes after the folded sidebar rule, so the two agree on --sidebar-width', () => {
@@ -57,25 +59,42 @@ describe('navbar position', () => {
   })
 
   it('offsets the two-row navbar menu row, not just its header, next to the sidebar', () => {
-    expect(flat).toContain('.navbar-expand.navbar-vertical ~ .navbar, .navbar-expand.navbar-vertical ~ [class*=navbar-expand]:not(.navbar-vertical), .navbar-expand.navbar-vertical ~ .page-wrapper { margin-inline-start: calc(var(--tblr-sidebar-width) + var(--tblr-sidebar-gap, 0px)); }')
+    for (const sidebar of ['.sidebar.sidebar-expand', SIDEBAR_LG]) {
+      expect(flat).toContain(`${sidebar} ~ .navbar, ${sidebar} ~ [class*=navbar-expand], ${sidebar} ~ .page-wrapper { margin-inline-start: calc(var(--tblr-sidebar-width) + var(--tblr-sidebar-gap, 0px)); }`)
+    }
   })
 
   it('gives the folded class route its own --sidebar-width copy on the menu row too', () => {
-    expect(flat).toContain(
-      '.navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .page, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .page-wrapper, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ .navbar, .navbar-vertical:is(.navbar-folded, .navbar-folded-hover) ~ [class*=navbar-expand]:not(.navbar-vertical) { --tblr-sidebar-width: var(--tblr-sidebar-folded-width); }',
-    )
+    const folded = '.sidebar:is(.sidebar-folded, .sidebar-folded-hover)'
+    expect(flat).toContain(`${folded} ~ .page, ${folded} ~ .page-wrapper, ${folded} ~ .navbar, ${folded} ~ [class*=navbar-expand] { --tblr-sidebar-width: var(--tblr-sidebar-folded-width); }`)
+  })
+})
+
+describe('sidebar', () => {
+  it('shares no selector with the navbar', () => {
+    expect(flat).not.toMatch(/\.navbar[\w-]*[^,{]*\.sidebar[^,{]*\{|navbar-vertical|navbar-folded/)
+  })
+
+  it('tells the Offcanvas plugin when it is a drawer', () => {
+    expect(flat).toMatch(/@media \(max-width: 991\.98px\) \{ \.sidebar:is\(\.sidebar-expand-lg, :not\(\[class\*=sidebar-expand\]\)\) \{ --tblr-sidebar-drawer: 1;/)
+  })
+
+  it('stays out of the fade of a plain dialog', () => {
+    expect(flat).toContain('dialog:where(:not(.modal, .sidebar, [class*=offcanvas]))')
   })
 })
 
 describe('navbar theme', () => {
   it('gives whichever navigation shows the dark color mode', () => {
     expect(flat).toMatch(/html\[data-bs-navbar-theme=dark\] \.page > \.navbar[^{]*\{[^}]*color-scheme: dark/)
+    expect(flat).toMatch(/html\[data-bs-navbar-theme=dark\] \.page > \.sidebar[^{]*\{[^}]*color-scheme: dark/)
   })
 
-  it('gives the navigation the dark navbar variables', () => {
-    // Sass merges the extend into `.navbar[data-bs-theme=dark]`; the sidebar
-    // is `.navbar.navbar-vertical`, so one selector serves both navigations.
+  it('gives each navigation its own dark variables', () => {
+    // Sass merges the extend into `.navbar[data-bs-theme=dark]` and into
+    // `.sidebar[data-bs-theme=dark]`.
     expect(flat).toMatch(/html\[data-bs-navbar-theme=dark\] \.page > \.navbar[^{]*\{[^}]*--tblr-navbar-color/)
+    expect(flat).toMatch(/html\[data-bs-navbar-theme=dark\] \.page > \.sidebar[^{]*\{[^}]*--tblr-sidebar-color/)
   })
 
   it('paints the primary variant on the primary color with the dark palette', () => {
@@ -83,5 +102,7 @@ describe('navbar theme', () => {
     // Its own text follows the primary color's foreground, not the dark palette.
     expect(flat).toMatch(/html\[data-bs-navbar-theme=primary\] \.page > \.navbar[^{]*\{[^}]*--tblr-navbar-color: var\(--tblr-primary-fg\)/)
     expect(flat).toMatch(/html\[data-bs-navbar-theme=primary\] \.page > \.navbar[^{]*\{[^}]*color-scheme: dark/)
+    expect(flat).toMatch(/html\[data-bs-navbar-theme=primary\] \.page > \.sidebar \{ --tblr-sidebar-bg: var\(--tblr-primary\); --tblr-sidebar-border-color: transparent; --tblr-sidebar-color: var\(--tblr-primary-fg\)/)
+    expect(flat).toMatch(/html\[data-bs-navbar-theme=primary\] \.page > \.sidebar[^{]*\{[^}]*color-scheme: dark/)
   })
 })

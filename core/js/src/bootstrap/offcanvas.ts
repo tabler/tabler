@@ -29,8 +29,12 @@ const CLASS_NAME_SHOW = 'show'
 const CLASS_NAME_SHOWING = 'showing'
 const CLASS_NAME_HIDING = 'hiding'
 const CLASS_NAME_NO_BACKDROP = 'offcanvas-no-backdrop'
+const CLASS_NAME_SIDEBAR = 'sidebar'
+const CLASS_NAME_SIDEBAR_END = 'sidebar-end'
 const SELECTOR_AUTO_SHOW = '.offcanvas.show'
-const SELECTOR_OPEN = 'dialog[open][class*=offcanvas]'
+const SELECTOR_OPEN = 'dialog[open]:is([class*=offcanvas], .sidebar)'
+// Set by the stylesheet on a `.sidebar` below its breakpoint
+const CSS_VAR_SIDEBAR_DRAWER = '--tblr-sidebar-drawer'
 
 const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
@@ -71,6 +75,19 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   keyboard: 'boolean',
   scroll: 'boolean',
   swipe: 'boolean',
+}
+
+// A responsive offcanvas is part of the page above its breakpoint, and so is a
+// `.sidebar`. The offcanvas is `static` there. The sidebar is `fixed` at every
+// width, so the stylesheet says in a custom property when it is a drawer.
+const isPanel = (element: HTMLElement): boolean => {
+  const style = getComputedStyle(element)
+
+  if (element.classList.contains(CLASS_NAME_SIDEBAR)) {
+    return style.getPropertyValue(CSS_VAR_SIDEBAR_DRAWER).trim() === '1'
+  }
+
+  return style.position === 'fixed'
 }
 
 /**
@@ -364,8 +381,10 @@ class Offcanvas extends BaseComponent {
     }
 
     const isRtl = document.documentElement.dir === 'rtl'
-    const isEnd = this._element.classList.contains('offcanvas-end')
-    const isStart = this._element.classList.contains('offcanvas-start')
+    // A sidebar is on the start side unless it says otherwise
+    const isSidebar = this._element.classList.contains(CLASS_NAME_SIDEBAR)
+    const isEnd = this._element.classList.contains('offcanvas-end') || this._element.classList.contains(CLASS_NAME_SIDEBAR_END)
+    const isStart = this._element.classList.contains('offcanvas-start') || (isSidebar && !isEnd)
     const isTop = this._element.classList.contains('offcanvas-top')
     const isBottom = this._element.classList.contains('offcanvas-bottom')
 
@@ -411,6 +430,11 @@ registerPlugin(Offcanvas, {
       selector: SELECTOR_DATA_TOGGLE,
       targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
       action: ({ trigger, target }) => {
+        // From its breakpoint up a sidebar is always on screen: nothing to open
+        if (target!.classList.contains(CLASS_NAME_SIDEBAR) && !isPanel(target!)) {
+          return
+        }
+
         for (const element of SelectorEngine.find(SELECTOR_OPEN)) {
           const instance = Offcanvas.getInstance(element)
           if (element !== target && instance?._isShown) {
@@ -424,18 +448,18 @@ registerPlugin(Offcanvas, {
   ],
 })
 
-// A responsive offcanvas is part of the page above its breakpoint. In the top
-// layer its position is never `static`, so `fixed` is the only open state.
+// A responsive offcanvas, like a sidebar, is part of the page above its
+// breakpoint: close the one that was open when the window grew past it.
 EventHandler.on(window, EVENT_RESIZE, () => {
   for (const element of SelectorEngine.find(SELECTOR_OPEN)) {
     const instance = Offcanvas.getInstance(element)
-    if (instance?._isShown && getComputedStyle(element).position !== 'fixed') {
+    if (instance?._isShown && !isPanel(element)) {
       void instance.hide()
     }
   }
 })
 
-enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl')
+enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl, .sidebar')
 
 defineJQueryPlugin(Offcanvas)
 
