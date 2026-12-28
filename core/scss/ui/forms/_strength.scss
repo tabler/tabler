@@ -1,7 +1,25 @@
 /*
 Password strength meter
  */
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+// Password strength
+
+// scss-docs-start strength-variables
+$strength-height: 0.25rem !default;
+$strength-gap: 0.25rem !default;
+$strength-bg: var(--border-color) !default;
+$strength-border-radius: var(--border-radius-xl) !default;
+$strength-text-font-size: $small-font-size !default;
+$strength-margin-top: 0.5rem !default;
+$strength-text-margin-top: 0.25rem !default;
+$strength-levels: (
+  'weak': var(--danger),
+  'fair': var(--warning),
+  'good': var(--info),
+  'strong': var(--success),
+) !default;
+// scss-docs-end strength-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 $strength-tokens: () !default;

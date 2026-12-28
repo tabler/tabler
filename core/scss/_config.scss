@@ -1,12 +1,402 @@
-// Central hub of Tabler's Sass module graph.
+@use 'sass:math';
+@use 'sass:map';
+
+// Configuration
 //
-// Forwards are ordered leaves-first (dependency order) so that a future
-// `@use 'config' with (...)` configures each module on its first load.
-// None of these modules emit CSS, so the order has no effect on output.
-@forward 'settings';
-@forward 'variables';
-@forward 'variables-dark';
-@forward 'variables-deprecated';
-@forward 'maps';
-@forward 'mixins';
-@forward 'utilities';
+// Settings and scales that do not depend on a color, a theme or a component:
+// feature flags, spacing, typography, radii, the grid, z-index, transitions.
+// The lowest layer of the Sass module graph: functions and mixins read it, so
+// nothing here may call one of them.
+
+// Settings the functions and mixins in `mixins/` read
+
+// Characters which are escaped by the escape-svg function
+// `%` goes first so the escapes added below are not re-encoded; it shows up in
+// `oklch()` lightness values that end up inside svg data uris.
+$escaped-characters: (('%', '%25'), ('<', '%3c'), ('>', '%3e'), ('#', '%23'), ('(', '%28'), (')', '%29')) !default;
+
+$black: #000 !default;
+$white: #fff !default;
+
+// The contrast ratio to reach against white, to determine if color changes from "light" to "dark".
+$min-contrast-ratio: 2 !default;
+
+// The contrast ratio light text must reach on a theme color to be its `--{color}-fg`.
+$fg-min-contrast-ratio: 3 !default;
+
+// The `--{color}-text` shade: the color no lighter than the first value in light
+// mode and no darker than the second in dark mode (oklch lightness), with its
+// chroma scaled.
+$text-shade-max-lightness: 0.47 !default;
+$text-shade-min-lightness-dark: 0.7 !default;
+$text-shade-chroma-scale: 0.84 !default;
+
+// Customize the light and dark text colors for use in our color contrast function.
+$color-contrast-dark: $black !default;
+$color-contrast-light: $white !default;
+
+// Grid breakpoints
+$grid-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+) !default;
+
+// Assets Base
+$assets-base: '..' !default;
+
+// Base Config
+$enable-extra-colors: true !default;
+$enable-gradients: false !default;
+$enable-shadows: true !default;
+$enable-navbar-vertical: true !default;
+$enable-dark-mode: true !default;
+$enable-negative-margins: true !default;
+$enable-cssgrid: true !default;
+$enable-rounded: true !default;
+$enable-transitions: true !default;
+$enable-reduced-motion: true !default;
+$enable-smooth-scroll: true !default;
+$enable-grid-classes: true !default;
+$enable-container-classes: true !default;
+$enable-button-pointers: true !default;
+$enable-validation-icons: true !default;
+$enable-deprecation-messages: true !default;
+$enable-deprecated: true !default;
+
+// Dark Mode
+$color-mode-type: data !default;
+
+// Spacers
+$spacer-1: 0.25rem !default;
+$spacer-2: 0.5rem !default;
+$spacer-3: 1rem !default;
+$spacer-4: 1.5rem !default;
+$spacer-5: 2rem !default;
+$spacer-6: 2.5rem !default;
+
+$spacer-7: 3rem !default;
+$spacer-8: 4rem !default;
+$spacer-9: 5rem !default;
+$spacer-10: 6rem !default;
+$spacer-11: 7rem !default;
+$spacer-12: 8rem !default;
+
+$spacer: $spacer-3 !default;
+
+$spacers: (
+  0: 0,
+  1: $spacer-1,
+  2: $spacer-2,
+  3: $spacer-3,
+  4: $spacer-4,
+  5: $spacer-5,
+  6: $spacer-6,
+) !default;
+
+$spacers-extra: (
+  7: $spacer-7,
+  8: $spacer-8,
+  9: $spacer-9,
+  10: $spacer-10,
+  11: $spacer-11,
+  12: $spacer-12,
+) !default;
+
+// Body
+
+// `start`, the property's own initial value, rather than null: `_reboot.scss`
+// reads `--body-text-align` unconditionally, so a null left the declaration
+// invalid.
+$body-text-align: start !default;
+
+// Typography
+$font-google: null !default;
+$font-google-monospaced: null !default;
+$font-icons: () !default;
+
+$font-family-sans-serif: (system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif) !default;
+$font-family-monospace: (ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace) !default;
+$font-family-serif: 'Georgia', 'Times New Roman', times, serif !default;
+$font-family-comic: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Comic Neue', sans-serif, cursive !default;
+
+$font-family-base: var(--font-sans-serif) !default;
+$font-family-code: var(--font-monospace) !default;
+
+// Icons
+$icon-stroke-width: 1.5 !default;
+$icon-size: 1.25rem !default;
+
+$icon-sm-size: 1rem !default;
+
+$font-size-root: null !default;
+$font-size-base: 0.875rem !default;
+$font-size-sm: $font-size-base * math.div(6, 7) !default;
+$font-size-lg: $font-size-base * 1.25 !default;
+
+$spacing-wide: 0.04em !default;
+$spacing-normal: 0 !default;
+$spacing-tight: -0.04em !default;
+
+$body-letter-spacing: 0 !default;
+
+$font-weight-lighter: lighter !default;
+$font-weight-bolder: bolder !default;
+$font-weight-light: 300 !default;
+$font-weight-normal: 400 !default;
+$font-weight-medium: 500 !default;
+$font-weight-semibold: 600 !default;
+$font-weight-bold: 700 !default;
+
+$font-weight-base: $font-weight-normal !default;
+
+$headings-font-family: null !default;
+$headings-font-style: null !default;
+$headings-line-height: 1.2 !default;
+$headings-font-weight: var(--font-weight-semibold) !default;
+$headings-margin-bottom: var(--spacer) !default;
+
+$font-weights: (
+  'light': $font-weight-light,
+  'normal': $font-weight-normal,
+  'medium': $font-weight-medium,
+  'semibold': $font-weight-semibold,
+  'bold': $font-weight-bold,
+  'headings': $headings-font-weight,
+) !default;
+
+$h1-font-size: 1.5rem !default;
+$h1-line-height: 2rem !default;
+
+$h2-font-size: 1.25rem !default;
+$h2-line-height: 1.75rem !default;
+
+$h3-font-size: 1rem !default;
+$h3-line-height: 1.5rem !default;
+
+$h4-font-size: 0.875rem !default;
+$h4-line-height: 1.25rem !default;
+
+$h5-font-size: 0.75rem !default;
+$h5-line-height: 1rem !default;
+
+$h6-font-size: 0.625rem !default;
+$h6-line-height: 1rem !default;
+
+$font-size-reative-xs: 0.71428571em !default;
+$font-size-reative-sm: 0.85714285em !default;
+$font-size-reative-md: 1em !default;
+
+$small-font-size: $font-size-reative-sm !default;
+
+$font-sizes: (
+  1: $h1-font-size,
+  2: $h2-font-size,
+  3: $h3-font-size,
+  4: $h4-font-size,
+  5: $h5-font-size,
+  6: $h6-font-size,
+) !default;
+
+$display-font-sizes: (
+  1: 5rem,
+  2: 4.5rem,
+  3: 4rem,
+  4: 3.5rem,
+  5: 3rem,
+  6: 2rem,
+) !default;
+
+$display-font-family: null !default;
+$display-font-style: null !default;
+$display-font-weight: 300 !default;
+$display-line-height: $headings-line-height !default;
+
+$lead-font-size: $font-size-base !default;
+$lead-font-weight: var(--font-weight-normal) !default;
+
+$blockquote-margin-y: $spacer !default;
+$blockquote-font-size: $font-size-base !default;
+$blockquote-footer-color: light-dark(var(--gray-600), var(--gray-400)) !default;
+$blockquote-footer-font-size: $small-font-size !default;
+
+$initialism-font-size: $small-font-size !default;
+
+$sub-sup-font-size: 0.75em !default;
+
+$dt-font-weight: $font-weight-semibold !default;
+
+$list-inline-padding: 0.5rem !default;
+
+$mark-padding: 0.1875em !default;
+
+// Z-index
+$zindex-dropdown: 1000 !default;
+$zindex-sticky: 1020 !default;
+$zindex-fixed: 1030 !default;
+$zindex-offcanvas: 1045 !default;
+$zindex-modal: 1055 !default;
+$zindex-popover: 1070 !default;
+$zindex-tooltip: 1080 !default;
+$zindex-toast: 1090 !default;
+
+$zindex-levels: (
+  n1: -1,
+  0: 0,
+  1: 1,
+  2: 2,
+  3: 3,
+) !default;
+
+// Icon links
+
+// Paragraphs
+$paragraph-margin-bottom: 1rem !default;
+
+// Borders
+$border-width: 1px !default;
+$border-width-wide: 2px !default;
+$border-width-keyline: 0.5px !default;
+$border-widths: (
+  1: 1px,
+  2: 2px,
+  3: 3px,
+  4: 4px,
+  5: 5px,
+  keyline: var(--border-width-keyline),
+) !default;
+$border-style: solid !default;
+
+$border-radius-xs: 4px !default;
+$border-radius-sm: 6px !default;
+$border-radius: 8px !default;
+$border-radius-lg: 12px !default;
+$border-radius-xl: 16px !default;
+$border-radius-xxl: 32px !default;
+$border-radius-pill: 9999px !default;
+
+$radii: (
+  0: 0,
+  1: $border-radius-xs,
+  2: $border-radius-sm,
+  3: $border-radius,
+  4: $border-radius-lg,
+  5: $border-radius-xl,
+  6: $border-radius-xxl,
+  pill: $border-radius-pill,
+) !default;
+
+$border-radiuses: (
+  0: var(--radius-0),
+  xs: var(--radius-1),
+  sm: var(--radius-2),
+  md: var(--radius-3),
+  lg: var(--radius-4),
+  xl: var(--radius-5),
+  xxl: var(--radius-6),
+  pill: var(--radius-pill),
+  null: var(--radius-3),
+) !default;
+
+$nested-kbd-font-weight: null !default; // Deprecated in v5.2.0, removing in v6
+
+$link-decoration: none !default;
+$link-hover-decoration: underline !default;
+
+// Horizontal rules
+$hr-margin-y: 2rem !default;
+$hr-color: inherit !default;
+$hr-border-color: null !default;
+$hr-border-width: var(--border-width) !default;
+
+$vr-border-width: var(--border-width) !default;
+
+// Sizing
+$page-padding: var(--spacer-3) !default;
+$page-padding-sm: var(--spacer-2) !default;
+$page-padding-y: var(--spacer-4) !default;
+$floating-gap: 0.5rem !default;
+$container-padding-x: calc(var(--page-padding) * 2) !default;
+$grid-gutter-width: var(--page-padding) !default;
+
+// Position
+$position-values: (
+  0: 0,
+  50: 50%,
+  100: 100%,
+) !default;
+
+// Grid containers
+$container-max-widths: (
+  sm: 540px,
+  md: 720px,
+  lg: 960px,
+  xl: 1140px,
+  xxl: 1320px,
+) !default;
+
+// Grid columns
+$grid-columns: 12 !default;
+$grid-row-columns: 6 !default;
+
+$container-variations: (
+  slim: 16rem,
+  tight: 32rem,
+  narrow: 61.875rem,
+) !default;
+
+// Sizes
+$size-spacers: (
+  auto: auto,
+  px: 1px,
+  full: 100%,
+) !default;
+
+$size-values: map.merge(
+  $spacers,
+  (
+    25: 25%,
+    33: 33.33333%,
+    50: 50%,
+    66: 66.66666%,
+    75: 75%,
+    100: 100%,
+    auto: auto,
+    min-content: min-content,
+    max-content: max-content,
+    fit-content: fit-content,
+  )
+) !default;
+
+// Multi-line text truncation
+$text-truncate-lines: 2, 3, 4, 5 !default;
+
+// Aspect ratios
+$aspect-ratios: (
+  '1x1': 100%,
+  '2x1': calc(1 / 2 * 100%),
+  '1x2': calc(2 / 1 * 100%),
+  '3x1': calc(1 / 3 * 100%),
+  '1x3': calc(3 / 1 * 100%),
+  '4x1': calc(1 / 4 * 100%),
+  '1x4': calc(4 / 1 * 100%),
+  '4x3': calc(3 / 4 * 100%),
+  '3x4': calc(4 / 3 * 100%),
+  '16x9': calc(9 / 16 * 100%),
+  '9x16': calc(16 / 9 * 100%),
+  '21x9': calc(9 / 21 * 100%),
+  '9x21': calc(21 / 9 * 100%),
+) !default;
+
+// Transitions
+$transition-base: all 0.2s ease-in-out !default;
+$transition-fade: opacity 0.15s linear !default;
+$transition-collapse: height 0.35s ease !default;
+$transition-collapse-width: width 0.35s ease !default;
+$transition-accordion-details:
+  block-size 0.35s ease,
+  content-visibility 0.35s ease allow-discrete !default;
+$transition-time: 0.3s !default;
