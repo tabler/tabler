@@ -38,7 +38,18 @@ $rail-tokens: defaults(
 
 // The node sits on the first line of text. Set `--rail-node-offset` for a row
 // that starts with something else than one line of text.
-$rail-node-offset: var(--rail-node-offset, calc(var(--rail-item-padding-y) + 0.5lh));
+//
+// The offset is worked out once, on the cell, from the line height of the row.
+// The property is registered as a length, so the node and the lines inherit
+// the result. Without that, each of them would work `lh` out again from its
+// own line height, and a node with its own font size would sit off the lines.
+@property --rail-offset {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+$rail-node-offset: var(--rail-offset);
 $rail-width: calc(var(--rail-lanes) * var(--rail-lane-width));
 
 .rail {
@@ -76,6 +87,7 @@ $rail-width: calc(var(--rail-lanes) * var(--rail-lane-width));
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
+  --rail-offset: var(--rail-node-offset, calc(var(--rail-item-padding-y) + 0.5lh));
   width: calc(var(--rail-item-padding-x) + #{$rail-width});
   pointer-events: none;
 }
