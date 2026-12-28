@@ -63,8 +63,8 @@ pnpm run release:main
 
 It refreshes the `integrity` hashes of the CDN snippets in
 `shared/data/sri.json` (they can only be read once the version is on npm),
-commits them, pushes `dev`, then merges `dev` into `main` and `next` and
-pushes them. The merge runs in a temporary worktree, so your checkout stays on `dev`. Add
+commits them, pushes `dev`, then merges `dev` into `main` and pushes it. It does not
+merge into `next`: do that by hand. The merge runs in a temporary worktree, so your checkout stays on `dev`. Add
 `--dry-run` to stop after the local commit.
 
 Until the hashes are refreshed the docs show the CDN tags without `integrity`.
