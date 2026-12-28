@@ -97,6 +97,51 @@ const review = [
 ].map((step) => ({ ...step, name: step.person?.full_name }))
 
 const sizes = ['sm', undefined, 'lg'] as const
+
+type State = 'done' | 'current' | 'upcoming'
+
+const onboarding: { title: string; state: State }[] = [
+  { title: 'Choose a plan', state: 'done' },
+  { title: 'Add your team', state: 'done' },
+  { title: 'Set up billing', state: 'current' },
+  { title: 'Invite users', state: 'upcoming' },
+]
+
+const order: { title: string; text: string; icon: string; state: State }[] = [
+  { title: 'Order placed', text: '12 Dec, 09:14', icon: 'receipt', state: 'done' },
+  { title: 'Payment confirmed', text: '12 Dec, 09:15', icon: 'credit-card', state: 'done' },
+  { title: 'Packed', text: '13 Dec, 16:40', icon: 'package', state: 'done' },
+  { title: 'In transit', text: 'Left the warehouse in Łódź', icon: 'truck-delivery', state: 'current' },
+  { title: 'Out for delivery', text: 'Expected on 15 Dec', icon: 'map-pin', state: 'upcoming' },
+  { title: 'Delivered', text: 'Expected on 15 Dec', icon: 'home', state: 'upcoming' },
+]
+
+// Three jobs run at the same time after the install, and the deploy waits for all of them
+const jobs: { id: string; title: string; text: string; icon: string; parents?: string[]; state: State }[] = [
+  { id: 'checkout', title: 'Checkout', text: '4 s', icon: 'git-branch', state: 'done' },
+  { id: 'install', title: 'Install', text: '31 s', icon: 'download', state: 'done' },
+  { id: 'lint', title: 'Lint', text: '18 s', icon: 'code', parents: ['install'], state: 'done' },
+  { id: 'unit', title: 'Unit tests', text: '1 min 12 s', icon: 'test-pipe', parents: ['install'], state: 'done' },
+  { id: 'browser', title: 'Browser tests', text: 'Running', icon: 'browser', parents: ['install'], state: 'current' },
+  { id: 'deploy', title: 'Deploy', text: 'Waiting', icon: 'rocket', parents: ['lint', 'unit', 'browser'], state: 'upcoming' },
+]
+
+const itinerary: { place: string; text: string; icon?: string; layover?: boolean }[] = [
+  { place: 'Warsaw', text: 'Departs 06:40', icon: 'plane-departure' },
+  { place: 'Frankfurt', text: 'Arrives 08:35' },
+  { place: 'Frankfurt', text: 'Departs 11:10 after a layover', layover: true },
+  { place: 'New York', text: 'Arrives 13:45', icon: 'plane-arrival' },
+]
+
+// Newest first: the two reviews come from the same opened pull request
+const activity = [
+  { id: 'merged', person: personById(5), text: 'merged the pull request', parents: ['approved', 'design'], date: '28 Dec' },
+  { id: 'approved', person: personById(3), text: 'approved the changes', parents: ['fixes'], date: '27 Dec' },
+  { id: 'fixes', person: personById(2), text: 'pushed two fixes', parents: ['code'], date: '27 Dec' },
+  { id: 'design', person: personById(4), text: 'reviewed the design', parents: ['opened'], color: 'purple', date: '24 Dec' },
+  { id: 'code', person: personById(3), text: 'asked for changes', parents: ['opened'], date: '23 Dec' },
+  { id: 'opened', person: personById(2), text: 'opened the pull request', parents: [], date: '22 Dec' },
+]
 ---
 
 <DefaultLayout title="Rail" description="A rail draws lines and nodes next to the rows of a list or a table, such as the stops of a route or the commits of a repository." pageLibs={['rail']}>
@@ -104,146 +149,203 @@ const sizes = ['sm', undefined, 'lg'] as const
 
   <div class="row row-cards">
     <div class="col-md-6 col-lg-3">
-      <div class="row row-cards">
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Basic</CardTitle>
-              <CardSubtitle>Each <code>.rail-item</code> is joined to the row before it.</CardSubtitle>
-              <Rail class="mb-0">
-                <RailItem size="lg">Warsaw</RailItem>
-                <RailItem>Łódź</RailItem>
-                <RailItem hollow>Kalisz <Badge text="On request" /></RailItem>
-                <RailItem>Wrocław</RailItem>
-                <RailItem size="lg">Prague</RailItem>
-              </Rail>
-            </CardBody>
-          </Card>
-        </div>
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Each <code>.rail-item</code> is joined to the row before it.</CardSubtitle>
+          <Rail class="mb-0">
+            <RailItem>Warsaw</RailItem>
+            <RailItem>Łódź</RailItem>
+            <RailItem>Wrocław</RailItem>
+            <RailItem>Prague</RailItem>
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
 
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Branches</CardTitle>
-              <CardSubtitle>Name the rows a row comes from in <code>data-bs-rail-parents</code>, and color a branch with <code>data-bs-rail-color</code>.</CardSubtitle>
-              <Rail class="mb-0" lanes={3}>
-                <RailItem nodeId="draft">Draft</RailItem>
-                <RailItem nodeId="copy">Copy editing</RailItem>
-                <RailItem nodeId="design" parents={['draft']} color="purple">Design review</RailItem>
-                <RailItem nodeId="legal" parents={['draft']} color="orange">Legal review</RailItem>
-                <RailItem nodeId="mockups" parents={['design']} color="purple">Final mockups</RailItem>
-                <RailItem parents={['copy', 'mockups', 'legal']} size="lg">Published</RailItem>
-              </Rail>
-            </CardBody>
-          </Card>
-        </div>
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Nodes</CardTitle>
+          <CardSubtitle>Set <code>data-bs-rail-node</code> to <code>hollow</code>, <code>lg</code> or both.</CardSubtitle>
+          <Rail class="mb-0">
+            <RailItem size="lg">Warsaw</RailItem>
+            <RailItem>Łódź</RailItem>
+            <RailItem hollow>Kalisz <Badge text="On request" /></RailItem>
+            <RailItem hollow size="lg">Prague</RailItem>
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
 
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Progress</CardTitle>
-              <CardSubtitle>Set <code>data-bs-rail-state</code> to show where the route is now and what is still to come.</CardSubtitle>
-              <Rail class="mb-0" style="--tblr-rail-color: var(--tblr-green)">
-                <RailItem state="done" size="lg">Order placed</RailItem>
-                <RailItem state="done">Packed</RailItem>
-                <RailItem state="current" aria-current="step">In transit <Badge text="Now" color="green" light /></RailItem>
-                <RailItem state="upcoming">Out for delivery</RailItem>
-                <RailItem state="upcoming" size="lg">Delivered</RailItem>
-              </Rail>
-            </CardBody>
-          </Card>
-        </div>
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Branches</CardTitle>
+          <CardSubtitle>Name the rows a row comes from in <code>data-bs-rail-parents</code>.</CardSubtitle>
+          <Rail class="mb-0" lanes={3}>
+            <RailItem nodeId="draft">Draft</RailItem>
+            <RailItem nodeId="copy">Copy editing</RailItem>
+            <RailItem nodeId="design" parents={['draft']} color="purple">Design review</RailItem>
+            <RailItem nodeId="legal" parents={['draft']} color="orange">Legal review</RailItem>
+            <RailItem nodeId="mockups" parents={['design']} color="purple">Final mockups</RailItem>
+            <RailItem parents={['copy', 'mockups', 'legal']} size="lg">Published</RailItem>
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
 
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Dashed lines</CardTitle>
-              <CardSubtitle>Set <code>data-bs-rail-line="dashed"</code> to dash the line that leads to a row.</CardSubtitle>
-              <Rail class="mb-0">
-                <RailItem size="lg">Central Station</RailItem>
-                <RailItem>Market Hall</RailItem>
-                <RailItem>Old Church</RailItem>
-                <RailItem line="dashed" hollow>North Park <Badge text="Planned" /></RailItem>
-                <RailItem line="dashed" hollow size="lg">Airport <Badge text="Planned" /></RailItem>
-              </Rail>
-            </CardBody>
-          </Card>
-        </div>
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Lanes</CardTitle>
+          <CardSubtitle>Set <code>data-bs-rail-lane</code> to keep a row on a lane. The rows after it follow.</CardSubtitle>
+          <Rail class="mb-0" lanes={2}>
+            <RailItem>Weavers Street</RailItem>
+            <RailItem lane={1}>Senator Street</RailItem>
+            <RailItem>Common Street</RailItem>
+            <RailItem lane={0}>Riverside Boulevard</RailItem>
+            <RailItem>Shopping Centre</RailItem>
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
 
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Icons</CardTitle>
-              <CardSubtitle>Write the <code>.rail-node</code> yourself to put an icon or a number in it.</CardSubtitle>
-              <Rail class="mb-0">
-                {pipeline.map((step) => <RailItem color={step.color} state={step.state} hollow={step.hollow}>
-                  <Icon slot="node" name={step.icon} />
-                  {step.title}
-                </RailItem>)}
-              </Rail>
-            </CardBody>
-          </Card>
-        </div>
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Colors</CardTitle>
+          <CardSubtitle>Set <code>data-bs-rail-color</code> to color a node and the line that leads to it.</CardSubtitle>
+          <Rail class="mb-0">
+            <RailItem>Backlog</RailItem>
+            <RailItem color="azure">In progress</RailItem>
+            <RailItem color="purple">In review</RailItem>
+            <RailItem color="orange">Testing</RailItem>
+            <RailItem color="green">Done</RailItem>
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
 
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Avatars</CardTitle>
-              <CardSubtitle>An avatar fills the node, and the color of the row is a ring around it.</CardSubtitle>
-              <Rail class="mb-0" lanes={2}>
-                {review.map((step) => <RailItem nodeId={step.id} parents={step.parents} color={step.color}>
-                  <Avatar slot="node" person={step.person} />
-                  <div class="fw-medium">{step.name}</div>
-                  <div class="text-secondary">{step.text}</div>
-                </RailItem>)}
-              </Rail>
-            </CardBody>
-          </Card>
-        </div>
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Progress</CardTitle>
+          <CardSubtitle>Set <code>data-bs-rail-state</code> to show where the route is now and what is still to come.</CardSubtitle>
+          <Rail class="mb-0" style="--tblr-rail-color: var(--tblr-green)">
+            <RailItem state="done" size="lg">Order placed</RailItem>
+            <RailItem state="done">Packed</RailItem>
+            <RailItem state="current" aria-current="step">In transit <Badge text="Now" color="green" light /></RailItem>
+            <RailItem state="upcoming">Out for delivery</RailItem>
+            <RailItem state="upcoming" size="lg">Delivered</RailItem>
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
 
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Sizes</CardTitle>
-              <CardSubtitle>Add <code>.rail-sm</code> or <code>.rail-lg</code> to change the lanes, the nodes and the padding of the rows.</CardSubtitle>
-              <div class="row g-3">
-                {sizes.map((size) => (
-                  <>
-                    <div class="col-6">
-                      <Rail class="mb-0" size={size}>
-                        <RailItem size="lg">Warsaw</RailItem>
-                        <RailItem hollow>Kalisz</RailItem>
-                        <RailItem size="lg">Prague</RailItem>
-                      </Rail>
-                    </div>
-                    <div class="col-6">
-                      <Rail class="mb-0" size={size}>
-                        <RailItem><Icon slot="node" name="plane-departure" />Warsaw</RailItem>
-                        <RailItem><Icon slot="node" name="plane-arrival" />Prague</RailItem>
-                      </Rail>
-                    </div>
-                  </>
-                ))}
-              </div>
-            </CardBody>
-          </Card>
-        </div>
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Dashed lines</CardTitle>
+          <CardSubtitle>Set <code>data-bs-rail-line="dashed"</code> to dash the line that leads to a row.</CardSubtitle>
+          <Rail class="mb-0">
+            <RailItem size="lg">Central Station</RailItem>
+            <RailItem>Market Hall</RailItem>
+            <RailItem>Old Church</RailItem>
+            <RailItem line="dashed" hollow>North Park <Badge text="Planned" /></RailItem>
+            <RailItem line="dashed" hollow size="lg">Airport <Badge text="Planned" /></RailItem>
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
 
-        <div class="col-12">
-          <Card>
-            <CardBody>
-              <CardTitle>Tall rows</CardTitle>
-              <CardSubtitle>The node stays on the first line of text, and the line runs down the rest of the row.</CardSubtitle>
-              <Rail class="mb-0">
-                {deploy.map((step) => <RailItem color={step.color} hollow={step.hollow}>
-                  <div class="fw-medium">{step.title}</div>
-                  <div class="text-secondary">{step.text}</div>
-                </RailItem>)}
-              </Rail>
-            </CardBody>
-          </Card>
-        </div>
-      </div>
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Tall rows</CardTitle>
+          <CardSubtitle>The node stays on the first line of text, and the line runs down the rest of the row.</CardSubtitle>
+          <Rail class="mb-0">
+            {deploy.map((step) => <RailItem color={step.color} hollow={step.hollow}>
+              <div class="fw-medium">{step.title}</div>
+              <div class="text-secondary">{step.text}</div>
+            </RailItem>)}
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Icons</CardTitle>
+          <CardSubtitle>Write the <code>.rail-node</code> yourself to put an icon in it.</CardSubtitle>
+          <Rail class="mb-0">
+            {pipeline.map((step) => <RailItem color={step.color} state={step.state} hollow={step.hollow}>
+              <Icon slot="node" name={step.icon} />
+              {step.title}
+            </RailItem>)}
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Numbers</CardTitle>
+          <CardSubtitle>A node can hold a number, for the steps of a process.</CardSubtitle>
+          <Rail as="ol" class="mb-0">
+            {onboarding.map((step, index) => <RailItem state={step.state} aria-current={step.state === 'current' ? 'step' : undefined}>
+              <Fragment slot="node">{index + 1}</Fragment>
+              {step.title}
+            </RailItem>)}
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Avatars</CardTitle>
+          <CardSubtitle>An avatar fills the node, and the color of the row is a ring around it.</CardSubtitle>
+          <Rail class="mb-0" lanes={2}>
+            {review.map((step) => <RailItem nodeId={step.id} parents={step.parents} color={step.color}>
+              <Avatar slot="node" person={step.person} />
+              <div class="fw-medium">{step.name}</div>
+              <div class="text-secondary">{step.text}</div>
+            </RailItem>)}
+          </Rail>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <Card>
+        <CardBody>
+          <CardTitle>Sizes</CardTitle>
+          <CardSubtitle>Add <code>.rail-sm</code> or <code>.rail-lg</code> to change the lanes, the nodes and the padding of the rows.</CardSubtitle>
+          <div class="row g-3">
+            {sizes.map((size) => (
+              <>
+                <div class="col-6">
+                  <Rail class="mb-0" size={size}>
+                    <RailItem size="lg">Warsaw</RailItem>
+                    <RailItem hollow>Kalisz</RailItem>
+                    <RailItem size="lg">Prague</RailItem>
+                  </Rail>
+                </div>
+                <div class="col-6">
+                  <Rail class="mb-0" size={size}>
+                    <RailItem><Icon slot="node" name="plane-departure" />Warsaw</RailItem>
+                    <RailItem><Icon slot="node" name="plane-arrival" />Prague</RailItem>
+                  </Rail>
+                </div>
+              </>
+            ))}
+          </div>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-md-6 col-lg-3">
@@ -260,33 +362,112 @@ const sizes = ['sm', undefined, 'lg'] as const
       </Card>
     </div>
 
+    <div class="col-md-6 col-lg-3">
+      <div class="row row-cards">
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Order tracking</CardTitle>
+            </CardHeader>
+            <Rail class="list-group list-group-flush" style="--tblr-rail-color: var(--tblr-green)">
+              {order.map((step) => <RailItem class="list-group-item" state={step.state} aria-current={step.state === 'current' ? 'step' : undefined}>
+                <Icon slot="node" name={step.icon} />
+                <div class="fw-medium">{step.title}</div>
+                <div class="text-secondary">{step.text}</div>
+              </RailItem>)}
+            </Rail>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Pipeline</CardTitle>
+            </CardHeader>
+            <Rail class="list-group list-group-flush" lanes={3} style="--tblr-rail-color: var(--tblr-green)">
+              {jobs.map((job) => <RailItem class="list-group-item" nodeId={job.id} parents={job.parents} state={job.state}>
+                <Icon slot="node" name={job.icon} />
+                <div class="d-flex gap-2">
+                  <span class="fw-medium">{job.title}</span>
+                  <span class="ms-auto text-secondary">{job.text}</span>
+                </div>
+              </RailItem>)}
+            </Rail>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Itinerary</CardTitle>
+            </CardHeader>
+            <Rail class="list-group list-group-flush">
+              {itinerary.map((stop) => <RailItem class="list-group-item" line={stop.layover ? 'dashed' : undefined} hollow={!stop.icon}>
+                {stop.icon && <Icon slot="node" name={stop.icon} />}
+                <div class="fw-medium">{stop.place}</div>
+                <div class="text-secondary">{stop.text}</div>
+              </RailItem>)}
+            </Rail>
+          </Card>
+        </div>
+      </div>
+    </div>
+
     <div class="col-lg-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Commits</CardTitle>
-        </CardHeader>
-        <Table label="Commits" card nowrap rail style="--tblr-rail-lanes: 3">
-          <thead>
-            <tr>
-              <th class="rail-cell"><span class="visually-hidden">Graph</span></th>
-              <th>Commit</th>
-              <th>Author</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {commits.map((commit) => <RailItem as="tr" nodeId={commit.hash} parents={commit.parents} color={commit.color}>
-              <td>
-                {commit.branch && <Badge text={commit.branch} color={commit.color ?? 'blue'} light class="me-1" />}
-                {commit.message}
-                <div class="text-secondary font-monospace small">{commit.hash}</div>
-              </td>
-              <td class="text-secondary">{commit.author}</td>
-              <td class="text-secondary">{commit.date}</td>
-            </RailItem>)}
-          </tbody>
-        </Table>
-      </Card>
+      <div class="row row-cards">
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Commits</CardTitle>
+            </CardHeader>
+            <Table label="Commits" card nowrap rail style="--tblr-rail-lanes: 3">
+              <thead>
+                <tr>
+                  <th class="rail-cell"><span class="visually-hidden">Graph</span></th>
+                  <th>Commit</th>
+                  <th>Author</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {commits.map((commit) => <RailItem as="tr" nodeId={commit.hash} parents={commit.parents} color={commit.color}>
+                  <td>
+                    {commit.branch && <Badge text={commit.branch} color={commit.color ?? 'blue'} light class="me-1" />}
+                    {commit.message}
+                    <div class="text-secondary font-monospace small">{commit.hash}</div>
+                  </td>
+                  <td class="text-secondary">{commit.author}</td>
+                  <td class="text-secondary">{commit.date}</td>
+                </RailItem>)}
+              </tbody>
+            </Table>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Pull request activity</CardTitle>
+            </CardHeader>
+            <Table label="Pull request activity" card rail style="--tblr-rail-lanes: 2">
+              <thead>
+                <tr>
+                  <th class="rail-cell"><span class="visually-hidden">Graph</span></th>
+                  <th>Event</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activity.map((event) => <RailItem as="tr" nodeId={event.id} parents={event.parents} color={event.color}>
+                  <Avatar slot="node" person={event.person} />
+                  <td><span class="fw-medium">{event.person?.full_name}</span> {event.text}</td>
+                  <td class="text-secondary">{event.date}</td>
+                </RailItem>)}
+              </tbody>
+            </Table>
+          </Card>
+        </div>
+      </div>
     </div>
   </div>
 </DefaultLayout>
