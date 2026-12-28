@@ -305,7 +305,7 @@ The nav scrolls independently, so the footer stays visible with long menus. In t
 
 ### Sidebar breakpoints
 
-By default the sidebar works with every `navbar-expand-*` breakpoint. Each breakpoint adds its own copy of the sidebar and folded sidebar styles to the CSS. If you build Tabler from Sass, list only the breakpoints you use in `$navbar-vertical-breakpoints`. `xs` stands for the plain `navbar-expand` class:
+By default the sidebar works with every `{breakpoint}:navbar-expand` breakpoint. Each breakpoint adds its own copy of the sidebar and folded sidebar styles to the CSS. If you build Tabler from Sass, list only the breakpoints you use in `$navbar-vertical-breakpoints`. `xs` stands for the plain `navbar-expand` class:
 
 ```scss
 @use '@tabler/core/scss/tabler' with (
@@ -313,7 +313,7 @@ By default the sidebar works with every `navbar-expand-*` breakpoint. Each break
 );
 ```
 
-With only `lg`, `tabler.min.css` is about 59 KB smaller. A sidebar with a breakpoint that is not in the list gets no sidebar layout. The horizontal `navbar-expand-*` classes are not affected.
+With only `lg`, `tabler.min.css` is about 59 KB smaller. A sidebar with a breakpoint that is not in the list gets no sidebar layout. The horizontal `{breakpoint}:navbar-expand` classes are not affected.
 
 ### Sidebar on the end side
 
@@ -328,7 +328,7 @@ Add `navbar-end` to the sidebar to put it on the end side of the page, which is 
 
 Add `navbar-folded` to a vertical navbar to fold it into a narrow, icon-only rail. Link titles are hidden, icons are centered and submenus open as floating flyout menus next to the rail. The page content moves over automatically, so you get more space for your app.
 
-The folded mode works only above the navbar's `navbar-expand-*` breakpoint. Below it, the sidebar keeps the standard mobile behavior with the toggler button.
+The folded mode works only above the navbar's `{breakpoint}:navbar-expand` breakpoint. Below it, the sidebar keeps the standard mobile behavior with the toggler button.
 
 Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an open flyout closes when the user clicks somewhere else.
 
@@ -484,7 +484,7 @@ Only the navbar that is a direct child of `.page` sticks. On the two-row navbar 
 <html data-bs-navbar-style="floating">
 ```
 
-The attribute covers whichever navigation the page shows. The sidebar keeps its width, and the page next to it moves over by the same gap. On the two-row navbar both rows float. The navigation floats only from its `navbar-expand-*` breakpoint up. Without the attribute, add the [`navbar-floating`](/ui/layout/navbars#floating-navbar) class to a navbar in your markup:
+The attribute covers whichever navigation the page shows. The sidebar keeps its width, and the page next to it moves over by the same gap. On the two-row navbar both rows float. The navigation floats only from its `{breakpoint}:navbar-expand` breakpoint up. Without the attribute, add the [`navbar-floating`](/ui/layout/navbars#floating-navbar) class to a navbar in your markup:
 
 ```html
 <header class="navbar md:navbar-expand navbar-floating">...</header>
