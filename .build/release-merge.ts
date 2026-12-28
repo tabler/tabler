@@ -36,13 +36,6 @@ export const requireBranch = (script: string, branch: string): string => {
   return current
 }
 
-/** Whether `origin` has `branch`; fetches it when it does, so `origin/<branch>` is current. */
-export const fetchBranchIfExists = (branch: string): boolean => {
-  if (git(['ls-remote', '--heads', 'origin', branch]) === '') return false
-  git(['fetch', 'origin', branch])
-  return true
-}
-
 /** Runs `generate:sri --wait`, regenerates the public skills and commits what changed. */
 export const commitSriHashes = (script: string, version: string): void => {
   const tsx = join(repoRoot, 'node_modules', '.bin', 'tsx')

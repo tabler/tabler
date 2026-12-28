@@ -92,7 +92,7 @@ Every push to `dev` or `next` updates that branch's `chore: update versions` pul
 
 **Before every release** from `dev`: `pnpm run release:check`. It fails when `main` has commits that `dev` lacks (a hotfix, for example) or when `dev` does not merge into `main` without conflicts. In both cases merge `main` into `dev` and push before you merge the version pull request. The release workflow runs the same check on every push to `dev`: it warns on a normal push and stops a push that would publish to npm. After such a stop, pushing the merge starts the release again. The version pull request shows the result as the `release:check` status, which is updated after every push to `dev` or `main`; do not merge while it is red.
 
-**After a release** from `dev`, the release workflow runs `pnpm run release:main`: it refreshes the SRI hashes, merges `dev` into `main` and merges `dev` into `next`, so `next` never drifts. On a conflict with `next` that job fails after `main` is updated: merge `dev` into `next` by hand and push. After any other failure run `pnpm run release:main` on `dev` yourself; it skips what is already done.
+**After a release** from `dev`, the release workflow runs `pnpm run release:main`: it refreshes the SRI hashes and merges `dev` into `main`. After a failure run `pnpm run release:main` on `dev` yourself; it skips what is already done. The workflow does not touch `next`: merge `dev` into `next` by hand after the release, so `next` does not drift.
 
 **Releasing the next minor** (`next` becomes `1.8.0`):
 
