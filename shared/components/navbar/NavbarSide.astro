@@ -47,13 +47,13 @@ const allPackageUrl = 'https://tabler.io/pricing?ref=tabler-preview-navbar#bundl
 
 <!-- BEGIN NAVBAR ACTIONS -->
 <div class:list={['navbar-nav flex-row', className]}>
-  {!condensed && isVercelDeploy && <div class={`nav-item d-none d-${breakpoint}-flex me-3`}>
+  {!condensed && isVercelDeploy && <div class={`nav-item d-none ${breakpoint}:d-flex me-3`}>
     <ButtonList>
       <Button icon="package" iconColor="blue" text="All Package" href={allPackageUrl} external />
     </ButtonList>
   </div>}
 
-  {(showThemeToggle || showNotifications || showApps || showLanguageSelector) && <div class={`d-none d-${breakpoint}-flex me-3`}>
+  {(showThemeToggle || showNotifications || showApps || showLanguageSelector) && <div class={`d-none ${breakpoint}:d-flex me-3`}>
     {showThemeToggle && <NavbarSideTheme />}
     {showNotifications && <NavbarSideNotifications />}
     {showApps && <NavbarSideApps />}

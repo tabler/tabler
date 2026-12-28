@@ -20,7 +20,7 @@ const { direction, responsive, floating, show, class: className, ...rest } = Ast
 ---
 
 <!-- BEGIN OFFCANVAS -->
-<dialog class:list={[responsive ? `offcanvas-${responsive}` : 'offcanvas', direction && `offcanvas-${direction}`, floating && 'offcanvas-floating', show && 'show', className]} {...rest}>
+<dialog class:list={[responsive ? `${responsive}:offcanvas` : 'offcanvas', direction && `offcanvas-${direction}`, floating && 'offcanvas-floating', show && 'show', className]} {...rest}>
   <slot />
 </dialog>
 <!-- END OFFCANVAS -->
