@@ -24,7 +24,7 @@ import { readClassMap } from './postcss-legacy-classes'
 // Rewriting any of these would erase the thing they document.
 const KEEPS_LEGACY_NAMES = [/^BOOTSTRAP-V6-MIGRATION\.md$/, /^\.changeset\//, /^\.build\/postcss-legacy-classes\.ts$/, /^\.build\/codemod-class-prefix\.ts$/, /^core\/scss\/tests\/legacy-classes\.test\.mjs$/, /^\.agents\/rules\/v2\.mdc$/, /^\.agents\/agents\/v2-policy-reviewer\.md$/]
 
-const MARKUP = /\.(astro|mdx|md|mdc|json|html|ts|mts|mjs|js)$/
+const MARKUP = /\.(astro|mdx|md|mdc|json|html|htm|ts|mts|mjs|js|jsx|tsx|vue|svelte|php|twig|erb|liquid|njk|hbs|cshtml)$/
 
 const args = process.argv.slice(2)
 const dry = args.includes('--dry')
