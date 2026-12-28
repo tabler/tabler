@@ -119,7 +119,9 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
   </head>
 
   <body class={bodyClass}>
+    <!-- BEGIN SKIP LINK -->
     <a href="#content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+    <!-- END SKIP LINK -->
 
     <!-- BEGIN GLOBAL THEME SCRIPT -->
     <script is:inline src={`${base}/dist/js/tabler-theme${min}.js`}></script>
@@ -154,7 +156,7 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
 
     <PageScripts />
 
-    <!-- BEGIN PAGE SCRIPTS -->
+    <!-- BEGIN THEME SETTINGS SCRIPT -->
     <script is:inline define:vars={{ themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys }}>
       /*
 			This script handles the theme settings offcanvas functionality
@@ -287,7 +289,7 @@ const libJsFiles = (head: boolean) => pageLibEntries.filter(([, lib]) => Boolean
         checkItems()
       })
     </script>
-    <!-- END PAGE SCRIPTS -->
+    <!-- END THEME SETTINGS SCRIPT -->
 
     {isProduction && <PromoBanner ref="tabler-preview-top-banner" />}
   </body>
