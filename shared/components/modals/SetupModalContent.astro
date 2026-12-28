@@ -1,0 +1,57 @@
+---
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import Icon from '@ui/Icon.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupLink from '@ui/InputGroupLink.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import Input from '@ui/form/Input.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalTitle from '@ui/ModalTitle.astro'
+
+const command = 'npx skills add ci-setup'
+const agentIcons = ['north-star', 'box', 'message-chatbot']
+---
+
+<ModalBody>
+  <ModalTitle id="modal-setup-title" class="mb-2">Set up continuous integration</ModalTitle>
+  <p class="text-secondary mb-4">Choose how to set up the pipeline. Both methods end with a pull request for you to merge.</p>
+  <div class="row g-4">
+    <div class="col-md-7">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h3 class="m-0 text-nowrap">With an agent</h3>
+        <div class="d-flex align-items-center my-n1" role="img" aria-label="Works with popular coding agents">
+          {agentIcons.map((icon, index) => <span class="d-flex rounded-circle bg-surface p-1" style={index > 0 ? 'margin-inline-start: -0.75rem' : undefined}>
+            <Avatar icon={icon} shape="rounded" size="sm" />
+          </span>)}
+        </div>
+        <Badge text="Recommended" color="primary" light />
+      </div>
+      <p class="text-secondary">Install the CI skill in your repository, then ask your coding agent to set up the pipeline.</p>
+      <InputGroup flat>
+        <InputGroupText><span class="font-monospace text-secondary">$</span></InputGroupText>
+        <Input id="setup-command" value={command} readonly class="font-monospace" aria-label="Install command" />
+        <InputGroupText>
+          <InputGroupLink secondary data-bs-toggle="clipboard" data-bs-target="#setup-command" aria-label="Copy command">
+            <Icon name="copy" class="clipboard-label" />
+            <Icon name="check" class="clipboard-feedback" />
+            <span class="clipboard-feedback visually-hidden">Copied</span>
+          </InputGroupLink>
+        </InputGroupText>
+      </InputGroup>
+    </div>
+    <div class="col-md-auto d-none d-md-block">
+      <div class="vr h-100"></div>
+    </div>
+    <div class="col-md">
+      <h3 class="mb-2">Manually</h3>
+      <p class="text-secondary">Choose tasks and shared environment variables step by step.</p>
+      <Button text="Start setup" />
+    </div>
+  </div>
+</ModalBody>
+<ModalFooter>
+  <Button text="Close" dismiss />
+</ModalFooter>
