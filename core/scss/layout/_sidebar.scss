@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '../config' as *;
 
 // Sidebar
@@ -343,6 +344,12 @@ $sidebar-tokens: defaults(
 }
 
 @if $enable-sidebar {
+  // A plain `.sidebar` takes its layout from $sidebar-breakpoint, so that
+  // breakpoint has to be generated.
+  @if list.length($sidebar-breakpoints) > 0 and not list.index($sidebar-breakpoints, $sidebar-breakpoint) {
+    @warn '$sidebar-breakpoint (#{$sidebar-breakpoint}) is not in $sidebar-breakpoints: a plain .sidebar gets no layout rules.';
+  }
+
   @layer components {
     .sidebar {
       @include tokens($sidebar-tokens);
