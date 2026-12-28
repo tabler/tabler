@@ -222,6 +222,13 @@ Restructure without changing a single byte of compiled CSS.
 
 **Files:** `core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_config.scss`,
 `_props.scss`, `_settings.scss`, `_core.scss`, `tabler.scss`.
+**Done in #4094:** `_settings.scss`, `_variables-dark.scss` and `_maps.scss` are removed. `_config.scss`
+holds the configuration (flags, spacing, type, grid, breakpoints), `_colors.scss` the palette and
+`_theme.scss` the theme colors, dark values and utility maps. The hub that every partial loads is
+`_tokens.scss` (`@use '../tokens' as *`), because `_config.scss` now holds values, as in v6. A
+variable that one component reads sits at the top of that component's partial; `_variables.scss`
+keeps the values that several components read, and the `!default` variables of partials that
+`tabler.scss` does not forward (flags, payments, social, vendor, marketing).
 **Gate:** `html-diff` must show zero diff; byte-diff of `core/dist/css/tabler.css`.
 **Risk:** low mechanically, high in volume. This is the phase where `@use … as *` writing back to
 config bites, per the existing SCSS module notes.
@@ -528,7 +535,7 @@ PR #2966 is parked.
 | #2966 (PR) | 5 | Finish Floating UI: apply the parked `boundary: viewport/document` fix (stash on the branch, tests green), reworded changeset, merge | `core/js/src/bootstrap/util/floating-ui.ts`, `dropdown.ts`, `tooltip.ts` | vitest, tsc | S |
 | #2969 | 1 | `_index.scss` per directory (`ui/`, `forms/`, `mixins/`, `layout/`, `utils/`) and route `tabler.scss` through them | `core/scss/**/_index.scss`, `tabler.scss` | byte-identical `tabler.css` | S |
 | #2977 | 1 | `defaults()` and `tokens()` mixins; card, badge and avatar converted to per-component token maps (`$card-tokens` rendered on `.card`) as the reference pattern; further components as small follow-up PRs | `core/scss/mixins/**`, `core/scss/ui/_cards.scss`, `_badges.scss`, `_avatars.scss`, `_variables.scss` | byte-identical `tabler.css`, SCSS unit tests | S |
-| — | 1 | Split `_variables` / `_variables-dark` / `_maps` into `_config` / `_colors` / `_theme` / `_root`, introduce `defaults()` + `tokens()` | `core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_props.scss`, `_settings.scss`, `_core.scss` | byte-identical `tabler.css`, zero `html-diff` | L |
+| #4094 (PR) | 1 | Split `_settings` / `_variables` / `_variables-dark` / `_maps` into `_config` / `_colors` / `_theme`; the forward hub is renamed to `_tokens.scss`; variables read by one component move into its partial | `core/scss/_config.scss`, `_colors.scss`, `_theme.scss`, `_tokens.scss`, `_variables.scss`, every partial | byte-identical `tabler.css`, zero `html-diff` | L |
 | #2972 | 3 | One `focus-ring()` mixin over `--focus-ring*` tokens, replacing 46 `*-focus-box-shadow` sites; same values for now | `core/scss/mixins/**`, `core/scss/ui/**`, `_config.scss` | byte-identical `tabler.css` | M |
 | #2970 | 3 | Numeric `$radii` map and `--radius-0…9`, with `$border-radius-*` and `.rounded-*` mapped to today's values | `_config.scss`, `_props.scss`, `_utilities.scss` | byte-identical `tabler.css` | S |
 | #3016 | 3b | Cascade `@layer` with the flat v6 layer order, per-partial wrapping, `input-group`/`validation` hoisted to `components`, vendors and `@property` unlayered, utilities without `!important`; docs and upgrade-guide entry | `core/scss/_layers.scss`, `bootstrap/**`, `ui/**`, `layout/**`, `helpers/**`, `utils/**`, `_utilities.scss`, `_extends.scss`, `_config.scss`, docs customisation page | zero `html-diff`, screenshots, `getComputedStyle` comparison, utility-beats-component control test | M |
