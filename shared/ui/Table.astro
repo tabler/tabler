@@ -28,6 +28,8 @@ interface BaseProps {
   maxHeight?: string | undefined
   /** table-mobile-md: rows become stacked blocks on a phone; give each <td> a `data-label` */
   mobile?: boolean | undefined
+  /** rail: draws a rail next to the rows, with tabler-rail.js (`pageLibs={['rail']}`); the rows are `<RailItem as="tr">` */
+  rail?: boolean | undefined
   /** scroll-shadow-x: fades the side that has more columns */
   scrollShadow?: boolean | undefined
   /** classes of the wrapper */
@@ -39,7 +41,28 @@ interface BaseProps {
 // The wrapper takes keyboard focus, so it always needs a name: the text, or the id of a heading that has it
 type Props = BaseProps & ({ label: string; labelledby?: undefined } | { label?: undefined; labelledby: string })
 
-const { label, labelledby, card = false, striped = false, hover = false, bordered = false, borderless = false, transparent = false, size, align = 'middle', nowrap = false, selectable = false, sticky = false, maxHeight, mobile = false, scrollShadow = false, class: className, slot: _slot, ...rest } = Astro.props
+const {
+  label,
+  labelledby,
+  card = false,
+  striped = false,
+  hover = false,
+  bordered = false,
+  borderless = false,
+  transparent = false,
+  size,
+  align = 'middle',
+  nowrap = false,
+  selectable = false,
+  sticky = false,
+  maxHeight,
+  mobile = false,
+  rail = false,
+  scrollShadow = false,
+  class: className,
+  slot: _slot,
+  ...rest
+} = Astro.props
 
 const name = { 'aria-label': label, 'aria-labelledby': labelledby }
 const classes = [
@@ -56,11 +79,12 @@ const classes = [
   nowrap && 'table-nowrap',
   selectable && 'table-selectable',
   sticky && 'table-sticky',
+  rail && 'rail',
 ]
 ---
 
 <div class:list={['table-responsive', scrollShadow && 'scroll-shadow-x', className]} style={maxHeight && `max-height: ${maxHeight}`} tabindex="0" role="region" {...name}>
-  <table class:list={classes} {...name} {...rest}>
+  <table class:list={classes} data-bs-toggle={rail ? 'rail' : undefined} {...name} {...rest}>
     <slot />
   </table>
 </div>

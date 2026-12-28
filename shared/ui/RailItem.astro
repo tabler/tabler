@@ -1,0 +1,37 @@
+---
+// One row of a Rail (.rail-item), with the cell the script draws the node and the lines in (.rail-cell).
+import type { HTMLTag } from 'astro/types'
+
+// `as` must stay out of the Props body: Astro's frontmatter scanner bails on a member
+// literally named `as` and silently falls back to untyped props.
+type PolymorphicProps = { as?: HTMLTag }
+
+interface Props extends PolymorphicProps {
+  /** data-bs-rail-id: the name other rows use in `parents` */
+  nodeId?: string | undefined
+  /** data-bs-rail-parents: ids of the rows this one is joined to; without it the row is joined to the one before, an empty list starts a new line */
+  parents?: string[] | undefined
+  /** data-bs-rail-lane: keeps the node on this lane, counted from 0 */
+  lane?: number | undefined
+  /** data-bs-rail-color: palette color of the node and of the line that leads to it */
+  color?: string | undefined
+  /** data-bs-rail-node="hollow": a ring instead of a dot */
+  hollow?: boolean | undefined
+  /** data-bs-rail-node="lg": a larger node */
+  size?: 'lg' | undefined
+  /** data-bs-rail-state: `current` puts a ring around the node, `upcoming` mutes the node and the line that leads to it, `done` is the default look */
+  state?: 'done' | 'current' | 'upcoming' | undefined
+  /** data-bs-rail-line="dashed": a dashed line to this row */
+  line?: 'dashed' | undefined
+  class?: string
+  /** remaining attributes (id, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { as: Element = 'li', nodeId, parents, lane, color, hollow = false, size, state, line, class: className, ...rest }: Props = Astro.props
+
+const Cell = Element === 'tr' ? 'td' : 'span'
+const node = [hollow && 'hollow', size].filter(Boolean).join(' ')
+---
+
+<Element class:list={['rail-item', className]} data-bs-rail-id={nodeId} data-bs-rail-parents={parents?.join(' ')} data-bs-rail-lane={lane} data-bs-rail-color={color} data-bs-rail-node={node || undefined} data-bs-rail-state={state} data-bs-rail-line={line} {...rest}><Cell class="rail-cell" /><slot /></Element>
