@@ -161,9 +161,13 @@ $rail-width: calc(var(--rail-lanes) * var(--rail-lane-width));
   background: var(--rail-node-bg);
 }
 
-// Where the route is now
+// Where the route is now. The ring is stronger in dark mode, where a faint
+// tint of the color is lost on the dark surface. The color is mixed here and
+// not in a token, so the ring follows the color of its own row. The first
+// line is for a browser without `light-dark()`.
 .rail-node-current {
-  box-shadow: 0 0 0 var(--rail-node-ring-width) color-mix(in oklab, var(--rail-color) 25%, transparent);
+  box-shadow: 0 0 0 var(--rail-node-ring-width) color-mix(in oklab, var(--rail-color) #{$rail-node-ring-opacity}, transparent);
+  box-shadow: 0 0 0 var(--rail-node-ring-width) light-dark(color-mix(in oklab, var(--rail-color) #{$rail-node-ring-opacity}, transparent), color-mix(in oklab, var(--rail-color) #{$rail-node-ring-opacity-dark}, transparent));
 }
 
 .rail-node-lg {
