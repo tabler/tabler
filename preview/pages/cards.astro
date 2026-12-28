@@ -3,9 +3,11 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CardStamp from '@ui/CardStamp.astro'
 import CardTitle from '@ui/CardTitle.astro'
-import SectionCard from '@ui/Card.astro'
-import SectionCardBody from '@ui/CardBody.astro'
-import Card from '@shared/components/cards/Card.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import DemoCard from '@shared/components/cards/Card.astro'
 import CardImage from '@shared/components/cards/CardImage.astro'
 import CardTabs from '@shared/components/cards/CardTabs.astro'
 import CardRibbonText from '@shared/components/cards/CardRibbonText.astro'
@@ -25,163 +27,163 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
   <DocsLink slot="page-header-actions" path="/ui/components/card" />
   <div class="row row-cards">
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Headers & body styles</CardTitle>
           <CardSubtitle>Combine a header, a tinted background, or drop the border for a simpler look.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-3">
-              <div class="card">
-                <div class="card-header">
+              <Card>
+                <CardHeader>
                   <CardTitle>Card title</CardTitle>
-                </div>
-                <div class="card-body">Simple card</div>
-              </div>
+                </CardHeader>
+                <CardBody>Simple card</CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card">
-                <div class="card-header card-header-light">
+              <Card>
+                <CardHeader light>
                   <CardTitle>Card title</CardTitle>
-                </div>
-                <div class="card-body">Card with header background</div>
-              </div>
+                </CardHeader>
+                <CardBody>Card with header background</CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-borderless">
-                <div class="card-body">
+              <Card borderless>
+                <CardBody>
                   <CardTitle>Card title</CardTitle>
                   <div>Card without border</div>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card">
-                <div class="card-header">
+              <Card>
+                <CardHeader>
                   <CardTitle>Card title <CardSubtitle as="span">Subtitle</CardSubtitle></CardTitle>
-                </div>
-                <div class="card-body">Card with title and subtitle</div>
-              </div>
+                </CardHeader>
+                <CardBody>Card with title and subtitle</CardBody>
+              </Card>
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Link hover effects</CardTitle>
           <CardSubtitle>Add motion cues when the whole card acts as a link.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-3">
-              <a href="#" class="card card-link">
-                <div class="card-body">Default hover effect</div>
-              </a>
+              <Card as="a" href="#" link>
+                <CardBody>Default hover effect</CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <a href="#" class="card card-link card-link-rotate">
-                <div class="card-body">Rotate hover effect</div>
-              </a>
+              <Card as="a" href="#" linkEffect="rotate">
+                <CardBody>Rotate hover effect</CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <a href="#" class="card card-link card-link-pop">
-                <div class="card-body">Pop hover effect</div>
-              </a>
+              <Card as="a" href="#" linkEffect="pop">
+                <CardBody>Pop hover effect</CardBody>
+              </Card>
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Rotation & state</CardTitle>
           <CardSubtitle>Tilt a card slightly, or mark it as active or inactive.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-3">
-              <div class="card card-rotate-end">
-                <div class="card-body">Card rotate end</div>
-              </div>
+              <Card rotate="end">
+                <CardBody>Card rotate end</CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-rotate-start">
-                <div class="card-body">Card rotate start</div>
-              </div>
+              <Card rotate="start">
+                <CardBody>Card rotate start</CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-active">
-                <div class="card-body">
+              <Card state="active">
+                <CardBody>
                   <p>This is a card with active state.</p>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card card-inactive">
-                <div class="card-body">
+              <Card state="inactive">
+                <CardBody>
                   <p>This is some text inactive state.</p>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Icon & background accents</CardTitle>
           <CardSubtitle>Draw attention with a stamp icon or a tinted background.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-4">
-              <div class="card">
+              <Card>
                 <CardStamp icon="bell" color="yellow" />
-                <div class="card-body">
+                <CardBody>
                   <CardTitle>Card with icon bg</CardTitle>
                   <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Architecto at consectetur culpa ducimus eum fuga fugiat, ipsa iusto, modi nostrum recusandae reiciendis saepe.</p>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="card bg-primary-lt">
-                <div class="card-body">
+              <Card color="primary" light>
+                <CardBody>
                   <CardTitle>Card with primary light background</CardTitle>
                   <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Architecto at consectetur culpa ducimus eum fuga fugiat, ipsa iusto, modi nostrum recusandae reiciendis saepe.</p>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-4">
               <CardBackgroundIcon />
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Status indicators</CardTitle>
           <CardSubtitle>Mark a card's state with a colored edge on any side.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-4">
-              <Card statusTop="danger" title="Card with top status" />
+              <DemoCard statusTop="danger" title="Card with top status" />
             </div>
             <div class="col-md-6 col-lg-4">
-              <Card statusBottom="success" title="Card with bottom status" />
+              <DemoCard statusBottom="success" title="Card with bottom status" />
             </div>
             <div class="col-md-6 col-lg-4">
-              <Card statusStart="primary" title="Card with side status" />
+              <DemoCard statusStart="primary" title="Card with side status" />
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Ribbons & progress</CardTitle>
           <CardSubtitle>Flag content with a ribbon, or track progress right inside the card.</CardSubtitle>
           <div class="row row-cards">
@@ -192,19 +194,19 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
               <CardRibbonText />
             </div>
             <div class="col-md-6 col-lg-3">
-              <Card progress title="Card with progress bar" />
+              <DemoCard progress title="Card with progress bar" />
             </div>
             <div class="col-md-6 col-lg-3">
-              <Card class="card-stacked" title="Stacked card" />
+              <DemoCard class="card-stacked" title="Stacked card" />
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Card images</CardTitle>
           <CardSubtitle>Pair a card with an image on the left, right, top, or bottom.</CardSubtitle>
           <div class="row row-cards">
@@ -215,196 +217,195 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
               <CardImage title="Card with right side image" right imgId={3} />
             </div>
             <div class="col-md-6 col-lg-3">
-              <Card imgTop title="Card with top image" />
+              <DemoCard imgTop title="Card with top image" />
             </div>
             <div class="col-md-6 col-lg-3">
-              <Card imgBottom title="Card with bottom image" />
+              <DemoCard imgBottom title="Card with bottom image" />
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Footers</CardTitle>
           <CardSubtitle>Add a footer for metadata, a single action, or a group of buttons.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-3">
-              <div class="card">
-                <div class="card-body">
+              <Card>
+                <CardBody>
                   <CardTitle>Card with footer</CardTitle>
                   <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem.</p>
-                </div>
-                <div class="card-footer">This is standard card footer</div>
-              </div>
+                </CardBody>
+                <CardFooter>This is standard card footer</CardFooter>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-3">
-              <div class="card">
-                <div class="card-body">
+              <Card>
+                <CardBody>
                   <CardTitle>Card with transparent footer</CardTitle>
                   <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem.</p>
-                </div>
-                <div class="card-footer card-footer-transparent">This is transparent card footer</div>
-              </div>
+                </CardBody>
+                <CardFooter transparent>This is transparent card footer</CardFooter>
+              </Card>
             </div>
-            <div class="col-md-6 col-lg-3"><Card title="Card with footer button" footerButton /></div>
-            <div class="col-md-6 col-lg-3"><Card title="Card with footer buttons" footerButtons /></div>
+            <div class="col-md-6 col-lg-3"><DemoCard title="Card with footer button" footerButton /></div>
+            <div class="col-md-6 col-lg-3"><DemoCard title="Card with footer buttons" footerButtons /></div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Footer elements</CardTitle>
           <CardSubtitle>Compose footer content from prebuilt elements like links, switches, or avatars.</CardSubtitle>
           <div class="row row-cards">
-            <div class="col-md-6 col-lg-3"><Card footerElements={['more', '>switch']} /></div>
-            <div class="col-md-6 col-lg-3"><Card footerElements={['>avatars']} /></div>
+            <div class="col-md-6 col-lg-3"><DemoCard footerElements={['more', '>switch']} /></div>
+            <div class="col-md-6 col-lg-3"><DemoCard footerElements={['>avatars']} /></div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Header tabs & pills</CardTitle>
           <CardSubtitle>Navigate between panes right from the card header.</CardSubtitle>
           <div class="row row-cards">
-            <div class="col-md-6 col-lg-3"><Card headerTabs /></div>
-            <div class="col-md-6 col-lg-3"><Card headerPills /></div>
+            <div class="col-md-6 col-lg-3"><DemoCard headerTabs /></div>
+            <div class="col-md-6 col-lg-3"><DemoCard headerPills /></div>
             <div class="col-md-6 col-lg-3"><CardTabs /></div>
             <div class="col-md-6 col-lg-3"><CardTabs bottom id="bottom" /></div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Nested & grouped cards</CardTitle>
           <CardSubtitle>Combine cards inside a card, a full-bleed group, or a matched-height deck.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-12">
-              <div class="card">
-                <div class="card-header">
+              <Card>
+                <CardHeader>
                   <CardTitle>Cards inside card</CardTitle>
-                </div>
-                <div class="card-body">
+                </CardHeader>
+                <CardBody>
                   <div class="row row-cards">
                     {cardsStack.map((name, i) => <div class="col-md">
-                      <div class="card">
-                        <div class={`card-status-top bg-${cardsStackColors[i]}`} />
-                        <div class="card-header">
+                      <Card status={cardsStackColors[i]}>
+                        <CardHeader>
                           <CardTitle>{name} card</CardTitle>
-                        </div>
+                        </CardHeader>
                         <BodyPlaceholder />
-                      </div>
+                      </Card>
                     </div>)}
                   </div>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
 
             <div class="col-12">
               <div class="card-group">
-                {cardsStack.map((name) => <div class="card">
-                  <div class="card-header">
+                {cardsStack.map((name) => <Card>
+                  <CardHeader>
                     <CardTitle>{name} card</CardTitle>
-                  </div>
+                  </CardHeader>
                   <BodyPlaceholder />
-                </div>)}
+                </Card>)}
               </div>
             </div>
 
             <div class="col-12">
               <div class="row row-cards row-deck">
                 <div class="col">
-                  <div class="card">
-                    <div class="card-header">
+                  <Card>
+                    <CardHeader>
                       <CardTitle>Card title</CardTitle>
-                    </div>
-                    <div class="card-body">This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</div>
-                    <div class="card-footer">Last updated 3 mins ago</div>
-                  </div>
+                    </CardHeader>
+                    <CardBody>This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</CardBody>
+                    <CardFooter>Last updated 3 mins ago</CardFooter>
+                  </Card>
                 </div>
                 <div class="col">
-                  <div class="card">
-                    <div class="card-header">
+                  <Card>
+                    <CardHeader>
                       <CardTitle>Card title</CardTitle>
-                    </div>
-                    <div class="card-body">This card has supporting text below as a natural lead-in to additional content.</div>
-                    <div class="card-footer">Last updated 3 mins ago</div>
-                  </div>
+                    </CardHeader>
+                    <CardBody>This card has supporting text below as a natural lead-in to additional content.</CardBody>
+                    <CardFooter>Last updated 3 mins ago</CardFooter>
+                  </Card>
                 </div>
                 <div class="col">
-                  <div class="card">
-                    <div class="card-header">
+                  <Card>
+                    <CardHeader>
                       <CardTitle>Card with very long content</CardTitle>
-                    </div>
-                    <div class="card-body">This is a wider card with supporting text below as a natural lead-in to additional content. This card has even longer content than the first to show that equal height action.</div>
-                    <div class="card-footer">Last updated 3 mins ago</div>
-                  </div>
+                    </CardHeader>
+                    <CardBody>This is a wider card with supporting text below as a natural lead-in to additional content. This card has even longer content than the first to show that equal height action.</CardBody>
+                    <CardFooter>Last updated 3 mins ago</CardFooter>
+                  </Card>
                 </div>
               </div>
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Scroll shadows</CardTitle>
           <CardSubtitle>Add <code>scroll-shadow</code> to a <code>card-body-scrollable</code> to fade the edges that have more content.</CardSubtitle>
           <div class="row row-cards">
             <div class="col-md-6 col-lg-4">
-              <div class="card" style="height: 20rem">
-                <div class="card-header">
+              <Card style="height: 20rem">
+                <CardHeader>
                   <CardTitle>Notifications</CardTitle>
-                </div>
-                <div class="card-body card-body-scrollable scroll-shadow" tabindex="0">
+                </CardHeader>
+                <CardBody scrollable="shadow">
                   <div class="divide-y">
                     {scrollItems.map((item) => <div>{item}</div>)}
                   </div>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="card" style="height: 20rem">
-                <div class="card-header">
+              <Card style="height: 20rem">
+                <CardHeader>
                   <CardTitle>No overflow</CardTitle>
-                </div>
-                <div class="card-body card-body-scrollable scroll-shadow" tabindex="0">
+                </CardHeader>
+                <CardBody scrollable="shadow">
                   <div class="divide-y">
                     {scrollItems.slice(0, 3).map((item) => <div>{item}</div>)}
                   </div>
-                </div>
-              </div>
+                </CardBody>
+              </Card>
             </div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
 
     <div class="col-12">
-      <SectionCard>
-        <SectionCardBody>
+      <Card>
+        <CardBody>
           <CardTitle>Special states</CardTitle>
           <CardSubtitle>An empty state, a team placeholder, and a specialty credit card layout.</CardSubtitle>
           <div class="row row-cards">
-            <div class="col-lg-4"><Card empty /></div>
+            <div class="col-lg-4"><DemoCard empty /></div>
             <div class="col-lg-4"><EmptyTeam /></div>
             <div class="col-lg-4"><CreditCard /></div>
           </div>
-        </SectionCardBody>
-      </SectionCard>
+        </CardBody>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

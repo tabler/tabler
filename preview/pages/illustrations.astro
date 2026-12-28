@@ -1,11 +1,12 @@
 ---
+import Prose from '@ui/Prose.astro'
 import { illustrationSvg } from '@shared/lib/svg'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import Icon from '@ui/Icon.astro'
+import Button from '@ui/Button.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import CardStamp from '@ui/CardStamp.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
-import Prose from '@ui/Prose.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import freeIllustrations from '@data/free-illustrations.json'
 import illustrationsList from '@data/illustrations.json'
@@ -37,7 +38,7 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
 <DefaultLayout title="SVG Illustrations" cssPlugins={['marketing']}>
   <DocsLink slot="page-header-actions" path="/illustrations" />
 
-  <div class="mb-7" style={`--tblr-illustrations-primary: var(--tblr-color-primary); --tblr-illustrations-skin: ${skinFirst.hex};`} id="current-illustration-style">
+  <div class="mb-7" style={`--tblr-illustrations-primary: var(--tblr-primary); --tblr-illustrations-skin: ${skinFirst.hex};`} id="current-illustration-style">
     <div class="row row-cards">
       <div class="col-12">
         <div class="row row-cards row-deck">
@@ -54,47 +55,50 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
                 <Card>
                   <CardBody>
                     <div>
-                      <div class="form-label">Primary color</div>
-                      <div class="row g-2">
-                        <div class="col-auto">
-                          <label class="form-colorinput">
-                            <input name="color" type="radio" value="var(--tblr-color-primary)" class="form-colorinput-input js-select-color" checked />
-                            <span class="form-colorinput-color bg-primary"></span>
-                          </label>
+                      <FormGroup as="fieldset" label="Primary color" class="mb-3">
+                        <div class="row g-2">
+                          <div class="col-auto">
+                            <label class="form-colorinput">
+                              <input name="color" type="radio" value="var(--tblr-primary)" class="form-colorinput-input js-select-color" checked />
+                              <span class="form-colorinput-color bg-primary"></span>
+                            </label>
+                          </div>
+                          <div class="col-auto">
+                            <label class="form-colorinput">
+                              <input name="color" type="radio" value="var(--tblr-bg-surface-inverted)" class="form-colorinput-input js-select-color" />
+                              <span class="form-colorinput-color bg-inverted"></span>
+                            </label>
+                          </div>
+                          {colorEntries.map((color) => <div class="col-auto">
+                            <label class="form-colorinput">
+                              <input name="color" type="radio" value={color.hex} class="form-colorinput-input js-select-color" />
+                              <span class={`form-colorinput-color bg-${color.class}`} />
+                            </label>
+                          </div>)}
                         </div>
-                        <div class="col-auto">
-                          <label class="form-colorinput">
-                            <input name="color" type="radio" value="var(--tblr-bg-surface-inverted)" class="form-colorinput-input js-select-color" />
-                            <span class="form-colorinput-color bg-inverted"></span>
-                          </label>
+                      </FormGroup>
+
+                      <FormGroup as="fieldset" label="Skin color" class="mb-3">
+                        <div class="row g-2">
+                          {skinEntries.map((color, i) => <div class="col-auto">
+                            <label class="form-colorinput">
+                              <input name="skin-color" type="radio" value={color.hex} class="form-colorinput-input js-select-skin-color" checked={i === 0} />
+                              <span class="form-colorinput-color" style={`background-color: ${color.hex}`} />
+                            </label>
+                          </div>)}
                         </div>
-                        {colorEntries.map((color) => <div class="col-auto">
-                          <label class="form-colorinput">
-                            <input name="color" type="radio" value={color.hex} class="form-colorinput-input js-select-color" />
-                            <span class={`form-colorinput-color bg-${color.class}`} />
-                          </label>
-                        </div>)}
-                      </div>
+                      </FormGroup>
 
-                      <div class="form-label mt-4">Skin color</div>
-                      <div class="row g-2">
-                        {skinEntries.map((color, i) => <div class="col-auto">
-                          <label class="form-colorinput">
-                            <input name="skin-color" type="radio" value={color.hex} class="form-colorinput-input js-select-skin-color" checked={i === 0} />
-                            <span class="form-colorinput-color" style={`background-color: ${color.hex}`} />
-                          </label>
-                        </div>)}
-                      </div>
-
-                      <div class="form-label mt-4">Select SVG illustration</div>
-                      <div class="row">
-                        {autodarkEntries.map(([key, svg], i) => <div class="col-3">
-                          <label class="form-imagecheck mb-2">
-                            <input name="form-imagecheck" type="radio" value={key} class="form-imagecheck-input js-select-illustration" checked={i === autodarkEntries.length - 1} />
-                            <span class="form-imagecheck-figure" set:html={withClass(svg)} />
-                          </label>
-                        </div>)}
-                      </div>
+                      <FormGroup as="fieldset" label="Select SVG illustration" class="mb-0">
+                        <div class="row">
+                          {autodarkEntries.map(([key, svg], i) => <div class="col-3">
+                            <label class="form-imagecheck mb-2">
+                              <input name="form-imagecheck" type="radio" value={key} class="form-imagecheck-input js-select-illustration" checked={i === autodarkEntries.length - 1} />
+                              <span class="form-imagecheck-figure" set:html={withClass(svg)} />
+                            </label>
+                          </div>)}
+                        </div>
+                      </FormGroup>
                     </div>
                   </CardBody>
                 </Card>
@@ -116,12 +120,9 @@ const illustrationsData = Object.fromEntries(autodarkEntries.map(([key, svg]) =>
           <div class="row align-items-center">
             <div class="col-10">
               <h3 class="h1">Tabler Illustrations</h3>
-              <Prose class="text-secondary"> Access a wide range of SVG illustrations for various projects. Effortlessly customize any illustration to align perfectly with your chosen color scheme! </Prose>
+              <div class="text-secondary"><Prose> Access a wide range of SVG illustrations for various projects. Effortlessly customize any illustration to align perfectly with your chosen color scheme! </Prose></div>
               <div class="mt-3">
-                <a href={buyLink} class="btn btn-primary" target="_blank" rel="noopener">
-                  <Icon name="download" />
-                  Get lifetime access
-                </a>
+                <Button href={buyLink} external icon="download" text="Get lifetime access" color="primary" />
               </div>
             </div>
           </div>

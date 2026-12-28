@@ -1,7 +1,7 @@
 ---
 title: Upgrade to 1.9
-summary: Move a project from Tabler 1.8 to 1.9. Shadows have a new scale with one color and one strength, the shadow color is solid now, and two Sass variables are deprecated.
-description: Upgrade guide from Tabler 1.8 to 1.9 with the new shadow scale, the solid shadow color, the deprecated Sass variables, the visual changes to check, and what to change in your CSS and Sass.
+summary: Move a project from Tabler 1.8 to 1.9. Shadows have a new scale with one color and one strength, the shadow color is solid now, small text is 12px, and the color name muted is deprecated.
+description: Upgrade guide from Tabler 1.8 to 1.9 with the new shadow scale, the solid shadow color, the deprecated names, the visual changes to check, and what to change in your CSS and Sass.
 added-in: '1.9.0'
 order: 1
 related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
@@ -9,7 +9,7 @@ related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
 
 For most projects the upgrade to Tabler 1.9 is a version bump. Every class, custom property, data attribute and JavaScript export from 1.8 is still there, and a page that loads the compiled CSS and JS needs no change to its markup.
 
-One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. Two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. Then have a look at [Visual changes](#visual-changes).
+One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. The color name `muted`, the `.steps` component and two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. Then have a look at [Visual changes](#visual-changes).
 
 If you're coming from 1.7 or older, do the [1.8 upgrade](/ui/getting-started/upgrade/1-8) first.
 
@@ -19,6 +19,8 @@ If you…|You need to…
 ---|---
 Load the compiled CSS and JS, and write no CSS with `--tblr-shadow-color`|Nothing
 Use `--tblr-shadow-color` in your own CSS|Check it, see [Shadows](#shadows)
+Use a class or variable with the color `muted`, such as `.text-muted`|Switch to `secondary` before 2.0, see [Renamed color](#renamed-color)
+Use `.steps` and `.step-item`|Switch to the stepper before 2.0, see [Steps](#steps)
 Set `$alert-shadow` in your Sass|Switch to `$toast-box-shadow` before 2.0, see [Sass changes](#sass-changes)
 Set `$navbar-light-hover-color` in your Sass|Switch to `$navbar-hover-color` before 2.0, see [Sass changes](#sass-changes)
 Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see [Visual changes](#visual-changes)
@@ -64,6 +66,42 @@ If you use `--tblr-shadow-color` in your own `box-shadow`, it is darker in light
 
 If you set `--tblr-shadow-color` to a transparent color to make shadows lighter, set `--tblr-shadow-strength` instead.
 
+## Renamed color
+
+`muted` and `secondary` were two names for the same gray. `secondary` is the one to use. The old name still works and goes away in 2.0.
+
+```diff
+- <p class="text-muted">Updated 2 hours ago</p>
++ <p class="text-secondary">Updated 2 hours ago</p>
+```
+
+Old name|Use instead
+---|---
+`.text-muted`, `.bg-muted`, `.bg-muted-lt`, `.border-muted`|`.text-secondary`, `.bg-secondary`, `.bg-secondary-lt`, `.border-secondary`
+`--tblr-muted`|`--tblr-secondary`
+`$muted`|`$secondary`
+
+If you changed `$secondary` in your Sass, the new classes take your color and the old ones stay gray. `.bg-secondary` and `.border-secondary` also follow `--tblr-secondary`. `.breadcrumb-muted` is a style of the breadcrumb, not a color name, and it isn't deprecated.
+
+## Steps
+
+The [stepper](/ui/components/stepper) replaces the [steps](/ui/components/step) component. `.steps`, `.step-item`, the `--tblr-steps-*` variables and the `$steps-*` Sass variables still work and look the same. They go away in 2.0.
+
+```diff
+- <ol class="steps steps-counter">
+-   <li class="step-item">Cart</li>
+-   <li class="step-item active" aria-current="step">Shipping</li>
+-   <li class="step-item">Payment</li>
+- </ol>
++ <ol class="stepper stepper-horizontal w-100" aria-label="Progress">
++   <li class="stepper-item active">Cart</li>
++   <li class="stepper-item active" aria-current="step">Shipping</li>
++   <li class="stepper-item">Payment</li>
++ </ol>
+```
+
+In the stepper every done step has `.active`, not only the current one. See [Migrating from steps](/ui/components/stepper#migrating-from-steps) for every class. If you build with `$enable-deprecated: false`, the `.steps` component is not in your CSS any more.
+
 ## Visual changes
 
 Nothing here breaks a page, but it looks different:
@@ -74,11 +112,12 @@ Nothing here breaks a page, but it looks different:
 - **Link buttons.** `.btn-link` keeps its link color and has no border when you focus it with the keyboard or press it. Before, it got the colors and the border of a plain button.
 - **Filled buttons.** The gradient darkens towards the bottom instead of lightening the top, so the label keeps a contrast of 4.5:1. Set `$btn-gradient` or `--tblr-btn-gradient` to change it.
 - **Focus.** The focus ring is stronger, so it reaches a contrast of 3:1 in light and dark mode. To get the old one back in light mode, set `--tblr-focus-ring-opacity: 0.5`. Links and dropdown items show a 2px ring too, instead of the one of the browser. On a link it has the color of the text.
-- **Small text.** `.small` and `$font-size-sm` are 12px instead of 12.25px.
 - **Tertiary text.** `--tblr-tertiary` is a little darker in light mode.
 - **Button lists.** Buttons of different sizes in a `.btn-list` keep their own height. Add `.align-items-stretch` to make them equal again.
 - **Card actions.** `.card-actions` is a flex container, so its items sit in one row. With `.btn-list` or `.btn-actions` on the same element nothing changes.
 - **Large cards.** The body of a `.card-lg` has 3rem of padding between 768px and 991px, not 2rem, which was less than `.card-md`.
+- **Buttons and form controls.** The corner radius is 6px, 10px, 14px and 18px for `sm`, the default size, `lg` and `xl`, instead of 4px, 6px, 8px and 8px. It still follows `--tblr-border-radius`. To set your own, use `$input-btn-border-radius` and its `-sm`, `-lg` and `-xl` variants.
+- **Width of buttons and text in fields.** Buttons and form controls of one size have the same horizontal padding: 10px, 14px, 18px and 22px for `sm`, the default size, `lg` and `xl`. Before, it was 16px, 24px and 28px from the default size up, and in `sm` 12px for a button and 8px for a field. The heights are the same. To go back, set `$input-btn-padding-x` and its `-sm`, `-lg` and `-xl` variants, and `$btn-padding-x-sm`.
 - **Dropdown items.** The corner radius is 8px instead of 6px, to follow the corner of the menu.
 - **Disabled rating.** The value of a disabled `.rating` is visible.
 - **Components on another step of the scale:**
@@ -89,6 +128,9 @@ Modal, offcanvas|`sm` or the default shadow|`xl`
 Popover|`lg`|Default shadow
 Toast|Its own small shadow from `$alert-shadow`|Default shadow, from `$toast-box-shadow`
 Dropdown, date picker|Its own four layers with a 1px ring|`lg` with the 1px ring
+
+- **Small text.** Tooltips, popovers, the calendar, the date picker, small pagination and dropdown headers use 12px instead of 12.25px. `<small>`, `.small`, `.form-text`, validation messages and captions are `0.857em` instead of `0.875em`, which is 12px next to the 14px body text. To keep the old sizes, set `$font-size-sm: 0.765625rem` and `$small-font-size: 0.875em` in your Sass.
+- **Text shimmer and calendar.** The text shimmer fades in over 0.3s instead of 0.32s, with the same easing as toasts and alerts. The focus shadow of a calendar day takes 0.3s too.
 
 ## Sass changes
 
@@ -115,10 +157,19 @@ Variable|1.8|1.9
 `$popover-box-shadow`|`var(--shadow-lg)`|`var(--box-shadow)`
 `$focus-ring-opacity`|`0.5`|`0.85`
 `$btn-gradient`|White, 12% to 0%|Black, 0% to 10%
-`$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * 6 / 7`
+`$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * math.div(6, 7)`
 `$small-font-size`|`0.875em`|`0.85714285em`
+`$btn-border-radius`, `$input-border-radius`, `$pagination-border-radius`|`var(--border-radius)`|`$input-btn-border-radius`, which is `calc(var(--border-radius) * 1.25)`
+`$input-btn-padding-x-sm`|`0.5rem`|`0.625rem`
+`$input-btn-padding-x`|`1rem`|`0.875rem`
+`$input-btn-padding-x-lg`|`1.5rem`|`1.125rem`
+`$input-btn-padding-x-xl`|`1.75rem`|`1.375rem`
+`$btn-padding-x-sm`|`0.75rem`|`$input-btn-padding-x-sm`
+`$nav-segmented-radius`|`6px`|`$input-btn-border-radius` minus `$nav-segmented-padding`
 `$dropdown-item-border-radius`|`var(--border-radius-sm)`|`calc(var(--dropdown-border-radius) - var(--dropdown-padding-x))`
 `$card-body-padding-lg`|`2rem`|`3rem`
+`$text-shimmer-fade-duration`|`320ms`|`0.3s`
+`$text-shimmer-fade-easing`|`cubic-bezier(0.22, 1, 0.36, 1)`|`cubic-bezier(0.23, 1, 0.32, 1)`
 
 ## What is new in 1.9
 
@@ -126,6 +177,7 @@ Variable|1.8|1.9
 - [`.shadow-{color}`](/ui/utilities/shadows#color) to tint a shadow and [`.shadow-opacity-*`](/ui/utilities/shadows#opacity) to make one shadow lighter or stronger.
 - [`.icon-flip-rtl`](/ui/components/icon#directional-icons) to mirror an arrow or a chevron in RTL.
 - [`tabler-fonts.css`](/ui/getting-started/customize#font), a stylesheet that turns on Inter and JetBrains Mono from `dist/fonts`. Without it, the page keeps the system fonts.
+- [Stepper](/ui/components/stepper), a list of steps that can switch from a column to a row at a breakpoint.
 - [Component tokens](/ui/getting-started/customize#component-tokens): Sass maps such as `$card-tokens` to change, add or remove the CSS variables of a component.
 - A Shadows page in the demo.
 

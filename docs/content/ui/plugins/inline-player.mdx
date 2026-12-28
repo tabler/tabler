@@ -1,80 +1,291 @@
 ---
 title: Inline player
 icon: player-play
-docs-libs: [plyr]
-summary: Play HTML5, YouTube and Vimeo media with Plyr, a small accessible player styled with Tabler colors.
-description: Embed audio and video with a media player that supports HTML5, YouTube, and Vimeo sources.
-related: [/ui/components/carousel]
+summary: An inline player plays a video or audio file with Tabler's own controls, or shows a YouTube or Vimeo video that loads after a click.
+description: Play video and audio files, YouTube and Vimeo with the Player plugin of tabler.js, with Tabler controls, keyboard shortcuts and click-to-load embeds.
+added-in: '1.9.0'
+related: [/ui/components/carousel, /ui/plugins/lightbox]
+source: core/scss/ui/_player.scss
+css-vars: player
+classnames:
+  component:
+    - class: player
+      desc: The box around a video, an audio element or an embedded video; clips its content to rounded corners
+  part:
+    - class: player-controls
+      desc: The bar with the buttons, the times and the sliders; rendered by the plugin, over the bottom of a video
+    - class: player-button
+      desc: A square icon button in the bar, for play, mute and full screen
+    - class: player-time
+      desc: The current time or the duration, in tabular numbers
+    - class: player-range
+      desc: A slider in the bar; takes the free space and is filled up to its value with the accent color
+    - class: player-seek
+      desc: The slider for the position in the media; a hook with no rule of its own
+    - class: player-volume
+      desc: The volume slider, with a fixed width; hidden below the sm breakpoint
+    - class: player-overlay
+      desc: The round play button in the middle of a video or a poster
+    - class: player-poster
+      desc: The button that covers an embedded video until it is clicked
+    - class: player-poster-image
+      desc: The picture inside the poster button, cropped to fill it
+    - class: player-frame
+      desc: The frame of the embedded video; fills the whole box
+  state:
+    - class: player-video
+      desc: Set on a box with a video; lays the bar over the bottom of the picture
+    - class: player-audio
+      desc: Set on a box with an audio element; gives it the surface background and a border
+    - class: player-embed
+      desc: Set on a box with an embedded video; keeps the aspect ratio from --tblr-player-ratio
+    - class: player-ready
+      desc: Set once the plugin has built the player; a hook with no rule of its own
+    - class: player-playing
+      desc: Set while the media plays; hides the round play button, and the bar of a video until it is hovered or focused
 ---
-import Example from '@components/Example.astro';
-import Code from '@components/Code.astro';
-import TabsPackage from '@components/TabsPackage.astro';
-import { site } from '@shared/lib/site.ts';
+
+import Example from '@components/Example.astro'
+import CodeDocs from '@components/CodeDocs.astro'
 
 ## Overview
 
-The inline player is [Plyr](https://github.com/sampotts/plyr), a small media player for HTML5 video and audio, YouTube and Vimeo. It draws its own controls, which Tabler styles to match the rest of the UI, and it's keyboard accessible out of the box.
+The inline player is the Player plugin of `tabler.js`. Around a `<video>` or an `<audio>` element it replaces the browser's controls with Tabler's own: play, the time, a seek slider, mute, volume and full screen. With a provider it shows a YouTube or Vimeo video behind a poster, and loads the provider's frame only
+after a click.
+
+<Example background="primary" centered>
+  <div class="player" data-bs-toggle="player" style="width: 32rem">
+    <video src="/static/videos/hover-gallery.mp4" poster="/static/videos/hover-gallery.jpg" controls playsinline preload="metadata" aria-label="Hover gallery"></video>
+  </div>
+</Example>
 
 ## Installation
 
-Install Plyr from npm:
+The player is part of `tabler.js` and `tabler.css`. It has no dependency, so there is no extra script or stylesheet to load.
 
-<TabsPackage name="plyr" />
+## Usage
 
-Or include it from a CDN. Plyr draws its own controls, so the stylesheet is required. Without it the player falls back to the browser's native controls.
+The sections below cover a video file, an audio file, YouTube, Vimeo, privacy and the look of the player.
 
-<Code
-	lang="html"
-	code={`<link rel="stylesheet" href="${site.cdnUrl}/dist/libs/plyr/dist/plyr.css" />
-<script src="${site.cdnUrl}/dist/libs/plyr/dist/plyr.min.js"></script>`}
-/>
+### Video file
 
-## YouTube video
+Wrap a `<video>` in a `.player` box and add `data-bs-toggle="player"` to the box. Keep the `controls` attribute in the markup. The plugin removes it when it builds its own bar, and the browser's controls stay as the fallback when JavaScript does not run.
 
-For a YouTube video, add a `div` with the provider and the video id, then create the player from it:
-
-<Example>
-<div id="player-youtube" data-plyr-provider="youtube" data-plyr-embed-id="dQw4w9WgXcQ"></div> <script is:inline src={`${site.cdnUrl}/dist/libs/plyr/dist/plyr.min.js`}></script> <script is:inline set:html={`document.addEventListener("DOMContentLoaded", function () { window.Plyr && new Plyr("#player-youtube"); });`} />
+<Example background="primary" centered>
+  <div class="player" data-bs-toggle="player" style="width: 32rem">
+    <video src="/static/videos/hover-gallery.mp4" poster="/static/videos/hover-gallery.jpg" controls playsinline preload="metadata" aria-label="Hover gallery"></video>
+  </div>
 </Example>
 
-## Vimeo file
+- The bar lies over the bottom of the video. While the video plays, the bar is hidden until the pointer or the keyboard focus is on the player.
+- A click on the picture plays or pauses the video.
+- `<source>` elements inside the `<video>` work the same way as the `src` attribute.
+- The volume slider is hidden on screens narrower than the `sm` breakpoint. The mute button stays.
 
-For the Vimeo video you just need to change the `data-plyr-provider`.
+### Audio file
 
-<Example>
-<div id="player-vimeo" data-plyr-provider="vimeo" data-plyr-embed-id="707012696"></div> <script is:inline src={`${site.cdnUrl}/dist/libs/plyr/dist/plyr.min.js`}></script> <script is:inline set:html={`document.addEventListener("DOMContentLoaded", function () { window.Plyr && new Plyr("#player-vimeo"); });`} />
+An `<audio>` element in the same box gets the same bar, without the full screen button. The bar uses the surface color and a border, so it fits a card or a form.
+
+<Example background="primary" centered>
+  <div class="player" data-bs-toggle="player" style="width: 32rem">
+    <audio src="/static/audio/chime.mp3" controls preload="metadata" aria-label="Chime"></audio>
+  </div>
 </Example>
 
-## HTML5 video and audio
+### YouTube
 
-For a file you host yourself, use a normal `video` or `audio` element and let Plyr take it over. Keep the `controls` attribute, so the player still works if the script fails to load.
+For a YouTube video the box stays empty. Set `data-bs-provider="youtube"` and put the id of the video in `data-bs-embed-id`. The player shows the video's thumbnail with a play button, and loads the YouTube frame after a click.
+
+<Example background="primary" centered>
+  <div class="player" data-bs-toggle="player" data-bs-provider="youtube" data-bs-embed-id="bTqVqk7FSmY" data-bs-title="View From A Blue Moon" style="width: 32rem"></div>
+</Example>
+
+Set `data-bs-title` to the name of the video. It becomes the title of the frame and part of the name of the play button, for example "Play: View From A Blue Moon".
+
+Once the frame is loaded, the video is controlled by YouTube's own controls inside it. The Tabler bar is only for video and audio files.
+
+### Vimeo
+
+For Vimeo, set `data-bs-provider="vimeo"`. Vimeo has no thumbnail address that can be built from the id, so give the player a picture with `data-bs-poster`. The frame then loads after a click, the same way as for YouTube.
+
+<Example background="primary" centered>
+  <div class="player" data-bs-toggle="player" data-bs-provider="vimeo" data-bs-embed-id="707012696" data-bs-poster="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" data-bs-title="Charlotte" style="width: 32rem"></div>
+</Example>
+
+Without `data-bs-poster` there is nothing to show first, so the Vimeo frame is on the page from the start and the video does not start on its own:
 
 ```html
-<video id="player-video" controls playsinline poster="/media/clip-poster.jpg">
-  <source src="/media/clip.mp4" type="video/mp4" />
-  <track kind="captions" label="English" srclang="en" src="/media/clip.en.vtt" default />
-</video>
+<div class="player" data-bs-toggle="player" data-bs-provider="vimeo" data-bs-embed-id="707012696" data-bs-title="Charlotte"></div>
 ```
+
+`data-bs-poster` works for YouTube too, and replaces the automatic thumbnail.
+
+### Privacy
+
+An embedded video is loaded from the provider's no-tracking address by default:
+
+| Provider | Default                         | With `data-bs-privacy="false"` |
+| -------- | ------------------------------- | ------------------------------ |
+| YouTube  | `www.youtube-nocookie.com`      | `www.youtube.com`              |
+| Vimeo    | `player.vimeo.com` with `dnt=1` | `player.vimeo.com`             |
+
+With a poster, the page sends nothing to the video frame's address until the visitor clicks. One request is still made before the click: the automatic YouTube thumbnail comes from `i.ytimg.com`. To avoid it, host the picture yourself and set `data-bs-poster`.
+
+```html
+<div class="player" data-bs-toggle="player" data-bs-provider="youtube" data-bs-embed-id="bTqVqk7FSmY" data-bs-poster="/media/intro-poster.jpg"></div>
+```
+
+### Colors and shape
+
+The accent color fills the sliders and the round play button. It is the primary color by default. Set `--tblr-player-accent` on the box to change it.
+
+<Example background="primary" centered>
+  <div class="player" data-bs-toggle="player" style="width: 32rem; --tblr-player-accent: var(--tblr-green)">
+    <audio src="/static/audio/chime.mp3" controls preload="metadata" aria-label="Chime"></audio>
+  </div>
+</Example>
+
+An embedded video keeps a 16 by 9 box. Change it with `--tblr-player-ratio`, for example `4 / 3`. A video file takes its shape from the file itself. All the variables are listed in the CSS section at the end of this page.
+
+## JavaScript
+
+The plugin can be started with data attributes or from JavaScript. This section also lists its options, methods and events.
+
+### Via data attributes
+
+Tabler creates a `Player` for every element matching `[data-bs-toggle="player"]` (or `[data-tblr-toggle="player"]`):
+
+<CodeDocs name="player-init" file="core/js/src/player.ts" />
+
+Every option in [Options](#options) can be set as a `data-bs-*` attribute, for example `data-bs-seek-time="10"`.
+
+### Via JavaScript
+
+Create the player yourself, or get an existing instance:
 
 ```js
-new Plyr('#player-video');
+const element = document.getElementById('intro-video')
+const player = tabler.Player.getOrCreateInstance(element, { seekTime: 10 })
+
+player.play()
 ```
 
-An audio player uses the same pattern with an `audio` element. See the [Plyr documentation](https://github.com/sampotts/plyr) for the full list of options.
+### Options
 
-## Customization
+| Name                  | Type           | Default              | Description                                                                                                                                        |
+| --------------------- | -------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `provider`            | string         | `null`               | `'youtube'` or `'vimeo'` for an embedded video. Without it, the `<video>` or `<audio>` inside the box is played.                                   |
+| `embedId`             | string, number | `null`               | The id of the embedded video.                                                                                                                      |
+| `poster`              | string         | `null`               | The picture shown before an embedded video is loaded. YouTube has an automatic one. For a video file, use the `poster` attribute of the `<video>`. |
+| `title`               | string         | `''`                 | The name of an embedded video, for the title of the frame and the name of the play button.                                                         |
+| `privacy`             | boolean        | `true`               | Loads an embedded video from the provider's no-tracking address.                                                                                   |
+| `seekTime`            | number         | `5`                  | Seconds the left and right arrow keys move by.                                                                                                     |
+| `labelPlay`           | string         | `'Play'`             | Name of the play button.                                                                                                                           |
+| `labelPause`          | string         | `'Pause'`            | Name of the play button while the media plays.                                                                                                     |
+| `labelMute`           | string         | `'Mute'`             | Name of the mute button.                                                                                                                           |
+| `labelUnmute`         | string         | `'Unmute'`           | Name of the mute button while the sound is off.                                                                                                    |
+| `labelSeek`           | string         | `'Seek'`             | Name of the seek slider.                                                                                                                           |
+| `labelVolume`         | string         | `'Volume'`           | Name of the volume slider.                                                                                                                         |
+| `labelFullscreen`     | string         | `'Full screen'`      | Name of the full screen button.                                                                                                                    |
+| `labelExitFullscreen` | string         | `'Exit full screen'` | Name of the full screen button while the video fills the screen.                                                                                   |
 
-Tabler sets the player's main color to the primary color. To change it, override the Plyr CSS variable in your stylesheet:
+The `label*` options are the texts read by screen readers. Translate them with attributes such as `data-bs-label-play="Odtwórz"`.
 
-```scss
---plyr-color-main: #ff0000; /* Change to your desired color */
+### Methods
+
+| Method                                | Description                                                                                                     |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `play()`                              | Starts the media. For an embedded video it loads the provider's frame, which starts the video.                  |
+| `pause()`                             | Pauses a video or audio file.                                                                                   |
+| `toggle()`                            | Plays a paused file, or pauses a playing one.                                                                   |
+| `seek(seconds)`                       | Jumps to a time in seconds, kept between zero and the duration.                                                 |
+| `mute(muted)`                         | Mutes with `true`, unmutes with `false`, and switches with no argument.                                         |
+| `fullscreen()`                        | Opens the player on the whole screen, or leaves full screen.                                                    |
+| `dispose()`                           | Removes the bar, the poster and the frame, gives a file back its `controls` attribute and removes the instance. |
+| `Player.getInstance(element)`         | Returns the instance for an element, or `null`.                                                                 |
+| `Player.getOrCreateInstance(element)` | Returns the instance, or creates one.                                                                           |
+
+`pause()`, `seek()`, `mute()` and `fullscreen()` work on video and audio files. For an embedded video they do nothing, because the video is inside the provider's frame.
+
+### Events
+
+The events fire on the `.player` box.
+
+| Event             | Description                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `play.bs.player`  | Fires when the media starts. For an embedded video it fires once, when the frame is loaded after a click or `play()`. |
+| `pause.bs.player` | Fires when a video or audio file is paused.                                                                           |
+| `ended.bs.player` | Fires when a video or audio file reaches its end.                                                                     |
+
+```js
+document.getElementById('intro-video').addEventListener('ended.bs.player', () => {
+  console.log('The video is over')
+})
 ```
 
-For more customization options, refer to the [Customizing the CSS](https://github.com/sampotts/plyr?tab=readme-ov-file#customizing-the-css) section in the Plyr documentation.
+For anything else, listen on the `<video>` or `<audio>` element itself. It still fires the native events such as `timeupdate` and `volumechange`.
 
 ## Accessibility
 
-- Keep the native controls unless you build a full replacement. They are keyboard operable and already named in the user's language.
-- Video needs captions. Add a `track` element with `kind="captions"`, and a transcript nearby for audio.
-- Never autoplay with sound. If the player must start on its own, keep it muted and give users a visible way to stop it.
+- The bar is made of real `<button>` elements and native range inputs, each with a name. The names follow the state: "Play" becomes "Pause", and "Mute" becomes "Unmute".
+- The seek slider reads its value as time, for example "0:05 / 0:22".
+- Name the media. Put `aria-label` on the `<video>` or `<audio>`, and set `data-bs-title` for an embedded video.
+- The round play button in the middle of a video is hidden from screen readers and from the tab order, because the bar has the same button. The poster of an embedded video is a real button.
+- Keep the `controls` attribute in the markup, so the media can be played when the script does not run.
+- Video needs captions. Add a `<track kind="captions" default>` to the `<video>`. The browser shows a default track over the video, but the bar has no button to turn captions on or off.
+- Never autoplay with sound. If the media must start on its own, keep it muted.
 - Don't make a video the only source of an instruction. Anything essential belongs in text as well.
+- The fade of the bar and the play button is turned off for users who ask for reduced motion.
+
+### Keyboard
+
+The shortcuts work while the focus is inside a player with a video or audio file. An embedded video has the provider's own shortcuts inside its frame.
+
+| Key                           | What it does                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| <kbd>K</kbd>                  | Plays or pauses.                                                                                  |
+| <kbd>Space</kbd>              | Plays or pauses. On a button it presses that button instead.                                      |
+| <kbd>←</kbd> and <kbd>→</kbd> | Move back and forward by `seekTime` seconds. On the volume slider they change the volume instead. |
+| <kbd>M</kbd>                  | Mutes or unmutes.                                                                                 |
+| <kbd>F</kbd>                  | Opens or leaves full screen, for a video.                                                         |
+
+## What the player does not do
+
+The plugin is small on purpose. It has no:
+
+- playback speed menu,
+- captions button or caption language menu,
+- quality menu,
+- picture-in-picture or AirPlay button,
+- preview thumbnails on the seek slider,
+- controls, methods or events for a YouTube or Vimeo video after its frame is loaded. The provider's own controls are used.
+
+If you need one of these, use the browser's own controls by leaving out `data-bs-toggle="player"`, or keep a player library.
+
+## Migration from Plyr
+
+Until version 1.8 the inline player was the [Plyr](https://github.com/sampotts/plyr) library, with its main color set in `tabler-vendors.css`. It still ships in `dist/libs/plyr` and keeps working, but it will be removed in 2.0. To move a player to the plugin:
+
+- Drop the Plyr script and stylesheet, and the `new Plyr()` call.
+- Wrap a `<video>` or `<audio>` in `<div class="player" data-bs-toggle="player">`.
+- For an embedded video, add `class="player"` and `data-bs-toggle="player"` to the `<div>` and rename the attributes with the table below.
+- Check the list in [What the player does not do](#what-the-player-does-not-do) before you move a player that uses those Plyr features.
+
+| Plyr                              | Player                                                        |
+| --------------------------------- | ------------------------------------------------------------- |
+| `new Plyr('#player')`             | `data-bs-toggle="player"` on the box                          |
+| `data-plyr-provider`              | `data-bs-provider`                                            |
+| `data-plyr-embed-id`              | `data-bs-embed-id`, with the id of the video, not its address |
+| `data-plyr-config='{ … }'`        | one `data-bs-*` attribute for each option                     |
+| `seekTime`, 10 seconds by default | `seekTime`, 5 seconds by default                              |
+| `youtube: { noCookie: true }`     | on by default; `data-bs-privacy="false"` turns it off         |
+| `i18n`                            | the `label*` options                                          |
+| `player.togglePlay()`             | `player.toggle()`                                             |
+| `player.currentTime = 30`         | `player.seek(30)`                                             |
+| `player.muted = true`             | `player.mute(true)`                                           |
+| `player.fullscreen.toggle()`      | `player.fullscreen()`                                         |
+| `player.destroy()`                | `player.dispose()`                                            |
+| `player.on('play', …)`            | a listener for `play.bs.player` on the box                    |
+| `--plyr-color-main`               | `--tblr-player-accent`                                        |
+
+Two more differences to know about. Plyr draws its own controls over a YouTube or Vimeo video; the plugin leaves those to the provider. Plyr also has shortcuts for the number keys, the up and down arrows, captions and loop, which the plugin does not have.

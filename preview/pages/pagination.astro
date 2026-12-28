@@ -3,6 +3,7 @@ import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Pagination from '@ui/Pagination.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
@@ -12,14 +13,102 @@ import DocsLink from '@ui/DocsLink.astro'
   <DocsLink slot="page-header-actions" path="/ui/components/pagination" />
 
   <div class="row row-cards">
-    <div class="col-12">
+    <div class="col-lg-6">
       <Card>
         <CardBody>
           <CardTitle>Numbered</CardTitle>
           <CardSubtitle>Page numbers, with or without Prev/Next text labels (<code>page-text</code>).</CardSubtitle>
-          <Pagination count={5} activeItem={3} ariaLabel="Numbered pagination" />
-          <Pagination count={5} activeItem={3} text ariaLabel="Pagination with text" />
+          <div class="vstack gap-3">
+            <Pagination count={5} activeItem={3} ariaLabel="Numbered pagination" />
+            <Pagination count={5} activeItem={3} text ariaLabel="Pagination with text" />
+          </div>
         </CardBody>
+      </Card>
+    </div>
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>First and last links</CardTitle>
+          <CardSubtitle>Extra links at both ends jump to the first and the last page.</CardSubtitle>
+          <div class="vstack gap-3">
+            <Pagination count={5} activeItem={3} firstLast ariaLabel="Pagination with first and last icons" />
+            <Pagination count={5} activeItem={3} firstLast text ariaLabel="Pagination with first and last text" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Truncated</CardTitle>
+          <CardSubtitle>With many pages, show the first few and the last ones, with an ellipsis between them.</CardSubtitle>
+          <Pagination count={20} offset={3} activeItem={2} ariaLabel="Truncated pagination" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Outline</CardTitle>
+          <CardSubtitle>Items with a border and no fill (<code>pagination-outline</code>).</CardSubtitle>
+          <Pagination count={5} activeItem={3} outline ariaLabel="Outline pagination" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Circle</CardTitle>
+          <CardSubtitle>Round items (<code>pagination-circle</code>), filled or combined with <code>pagination-outline</code>.</CardSubtitle>
+          <div class="vstack gap-3">
+            <Pagination count={5} activeItem={3} circle ariaLabel="Circle pagination" />
+            <Pagination count={5} activeItem={3} circle outline ariaLabel="Circle outline pagination" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-lg-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Sizes</CardTitle>
+          <CardSubtitle>Small (<code>pagination-sm</code>), default and large (<code>pagination-lg</code>).</CardSubtitle>
+          <div class="vstack gap-3">
+            <Pagination count={5} activeItem={3} size="sm" ariaLabel="Small pagination" />
+            <Pagination count={5} activeItem={3} ariaLabel="Default size pagination" />
+            <Pagination count={5} activeItem={3} size="lg" ariaLabel="Large pagination" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Alignment</CardTitle>
+          <CardSubtitle>Flex utilities on the list move it to the start, the center or the end of the row.</CardSubtitle>
+          <div class="vstack gap-3">
+            <Pagination count={5} activeItem={3} ariaLabel="Pagination aligned to the start" />
+            <Pagination count={5} activeItem={3} class="justify-content-center" ariaLabel="Centered pagination" />
+            <Pagination count={5} activeItem={3} class="justify-content-end" ariaLabel="Pagination aligned to the end" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>In a card footer</CardTitle>
+          <CardSubtitle>Under a list or a table, pair the pagination with a summary of the visible entries.</CardSubtitle>
+        </CardBody>
+        <CardFooter>
+          <div class="row g-2 justify-content-center justify-content-sm-between">
+            <div class="col-auto d-flex align-items-center">
+              <p class="m-0 text-secondary">Showing <strong>17 to 24</strong> of <strong>40 entries</strong></p>
+            </div>
+            <div class="col-auto">
+              <Pagination count={5} activeItem={3} ariaLabel="Entries pagination" />
+            </div>
+          </div>
+        </CardFooter>
       </Card>
     </div>
     <div class="col-12">

@@ -1,0 +1,76 @@
+---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import { people } from '@shared/lib/people'
+import type { FlagCountry } from '@shared/lib/tokens'
+import Check from '@ui/form/Check.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Flag from '@ui/Flag.astro'
+import countries from '@data/countries.json'
+
+interface Props {
+  right?: boolean
+  show?: boolean
+  arrow?: boolean
+  dark?: boolean
+  class?: string
+  check?: boolean
+  radio?: boolean
+  people?: boolean
+  flag?: boolean
+  header?: boolean
+  icons?: boolean
+  badge?: boolean
+  active?: boolean
+  disabled?: boolean
+  separated?: boolean
+}
+
+const { right, show, arrow, dark, class: className, check, radio, people: showPeople, flag: showFlags, header, icons, badge, active, disabled, separated } = Astro.props
+
+const peopleItems = people.slice(0, 5)
+const countryItems = (countries as { name: string; flag: string }[]).slice(0, 5)
+---
+
+<DropdownMenu align={right ? 'end' : undefined} {arrow} class={[show && 'dropdown-menu-demo', className].filter(Boolean).join(' ') || undefined} data-bs-theme={dark ? 'dark' : undefined}>
+  {
+    check || radio ? (
+      [1, 2, 3].map((i) => (
+        <DropdownItem element="label">
+          <Check type={radio ? 'radio' : 'checkbox'} name={radio ? 'dropdown-menu-radio' : undefined} /> Option {i}
+        </DropdownItem>
+      ))
+    ) : showPeople ? (
+      peopleItems.map((person) => (
+        <DropdownItem>
+          <Avatar person={person} size="xs" /> {person.full_name}
+        </DropdownItem>
+      ))
+    ) : showFlags ? (
+      countryItems.map((country) => (
+        <DropdownItem>
+          <Flag flag={country.flag as FlagCountry} size="xs" /> {country.name}
+        </DropdownItem>
+      ))
+    ) : (
+      <>
+        {header && <span class="dropdown-header">Dropdown header</span>}
+        <DropdownItem icon={icons ? 'settings' : undefined} text="Action">
+          {badge && <Badge text="12" color="primary" class="ms-auto" />}
+        </DropdownItem>
+        <DropdownItem icon={icons ? 'edit' : undefined} text="Another action">
+          {badge && <Badge color="green" class="ms-auto" />}
+        </DropdownItem>
+        {active && <DropdownItem icon={icons ? 'activity' : undefined} text="Active action" active />}
+        {disabled && <DropdownItem icon={icons ? 'user-x' : undefined} text="Disabled action" disabled />}
+        {separated && (
+          <>
+            <div class="dropdown-divider" />
+            <DropdownItem icon={icons ? 'plus' : undefined} text="Separated link" />
+          </>
+        )}
+      </>
+    )
+  }
+</DropdownMenu>

@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro'
+import CloseButton from './CloseButton.astro'
+
 import type { FlagCountry } from '@shared/lib/tokens'
 import type { Person } from '@shared/lib/people'
 import Flag from './Flag.astro'
@@ -41,5 +43,5 @@ const { text, flag, icon, person, status, legend, checkbox, checked, badge, clas
   {text}
   {badge != null && <Badge class="tag-badge" text={String(badge)} />}
 
-  <button type="button" class="btn-close" aria-label={text ? `Remove ${text}` : 'Remove'}></button>
+  <CloseButton label={text ? `Remove ${text}` : 'Remove'} />
 </span>

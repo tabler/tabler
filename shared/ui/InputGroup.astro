@@ -1,10 +1,15 @@
 ---
+// A field joined with a text, an icon or a button (.input-group). The props cover one field with a text on either side.
+// For anything else put the parts inside: InputGroupText, Input, NativeSelect, Button, DropdownMenu. The props of the
+// field (type, value, disabled, invalid, …) then go on the Input, and the group takes only id, class and attributes.
 import Icon from './Icon.astro'
+import InputGroupText from './InputGroupText.astro'
+import Input from './form/Input.astro'
 
 interface Props {
   type?: astroHTML.JSX.HTMLInputTypeAttribute
   placeholder?: string
-  value?: string
+  value?: string | undefined
   flat?: boolean
   class?: string
   inputClass?: string
@@ -19,19 +24,28 @@ interface Props {
   invalid?: boolean
   required?: boolean
   disabled?: boolean
+  /** remaining attributes (name, min, data-*, aria-*, …) are forwarded to the field, or to the group when it has its own content */
+  [key: string]: unknown
 }
 
-const { type = 'text', placeholder, value, flat, class: className, inputClass, id, prepend, append, passwordToggle = false, autocomplete, invalid, required, disabled } = Astro.props
+const { type, placeholder, value, flat, class: className, inputClass, id, prepend, append, passwordToggle = false, autocomplete, invalid, required, disabled, slot: _slot, ...rest } = Astro.props
+const hasContent = Astro.slots.has('default')
 ---
 
-<div class:list={['input-group', flat && 'input-group-flat', className]}>
-  {prepend && <span class="input-group-text">{prepend}</span>}
-  <input type={type} class:list={['form-control', invalid && 'is-invalid', inputClass]} placeholder={placeholder} value={value} autocomplete={autocomplete} id={id} aria-invalid={invalid ? 'true' : undefined} required={required} disabled={disabled} />
-  {append && <span class="input-group-text">{append}</span>}
-  {passwordToggle && <span class="input-group-text">
-    <button type="button" class="link-secondary input-group-link" data-bs-toggle="password" aria-label="Show password">
-      <Icon name="eye" class="password-toggle-show" />
-      <Icon name="eye-off" class="password-toggle-hide" />
-    </button>
-  </span>}
+<div class:list={['input-group', flat && 'input-group-flat', className]} {...(hasContent ? { id, ...rest } : {})}>
+  {hasContent ? (
+    <slot />
+  ) : (
+    <Fragment>
+      {prepend && <InputGroupText text={prepend} />}
+      <Input type={type} class={inputClass} state={invalid ? 'invalid' : undefined} placeholder={placeholder} value={value} autocomplete={autocomplete} id={id} required={required} disabled={disabled} {...rest} />
+      {append && <InputGroupText text={append} />}
+      {passwordToggle && <InputGroupText>
+        <button type="button" class="link-secondary input-group-link" data-bs-toggle="password" aria-label="Show password">
+          <Icon name="eye" class="password-toggle-show" />
+          <Icon name="eye-off" class="password-toggle-hide" />
+        </button>
+      </InputGroupText>}
+    </Fragment>
+  )}
 </div>

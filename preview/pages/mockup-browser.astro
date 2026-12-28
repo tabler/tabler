@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -7,6 +8,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import MockupBrowser from '@ui/MockupBrowser.astro'
 import Button from '@ui/Button.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
 <DefaultLayout title="Mockup browser" description="The mockup browser shows a page preview or a screenshot inside a frame that looks like a browser window.">
@@ -86,15 +88,13 @@ import Button from '@ui/Button.astro'
           <CardTitle>Any content</CardTitle>
           <CardSubtitle>The body takes any markup, not only an image, so a component can be shown as a page.</CardSubtitle>
           <MockupBrowser url="example.com/signup" secure bodyClass="p-4">
-            <h3 class="card-title">Create an account</h3>
-            <div class="mb-3">
-              <label class="form-label" for="mockup-browser-email">Email</label>
-              <input type="email" class="form-control" id="mockup-browser-email" placeholder="you@example.com" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="mockup-browser-password">Password</label>
-              <input type="password" class="form-control" id="mockup-browser-password" placeholder="Password" />
-            </div>
+            <CardTitle as="h3">Create an account</CardTitle>
+            <FormGroup label="Email" for="mockup-browser-email">
+              <Input type="email" id="mockup-browser-email" placeholder="you@example.com" />
+            </FormGroup>
+            <FormGroup label="Password" for="mockup-browser-password">
+              <Input type="password" id="mockup-browser-password" placeholder="Password" />
+            </FormGroup>
             <Button color="primary" class="w-100" text="Sign up" />
           </MockupBrowser>
         </CardBody>

@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Subheader from '@ui/Subheader.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -7,6 +8,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Signal from '@ui/Signal.astro'
 import { semanticColors, extraColors } from '@shared/lib/tokens'
+import Table from '@ui/Table.astro'
 
 const priorities = [
   { label: 'Urgent', value: 3, color: 'orange' },
@@ -84,7 +86,7 @@ const tasks = [
           <CardSubtitle>Add <code>.signal-&#123;color&#125;</code> to color the bars.</CardSubtitle>
           <div class="d-flex flex-column gap-3">
             {colorGroups.map((group) => <div>
-              <div class="subheader mb-2">{group.title}</div>
+              <Subheader class="mb-2">{group.title}</Subheader>
               <div class="d-flex flex-wrap gap-3">
                 {group.colors.map((color) => (
                   <Signal value={2} color={color} ariaLabel={`2 of 3, ${color}`} />
@@ -98,22 +100,20 @@ const tasks = [
 
     <div class="col-md-6">
       <Card>
-        <div class="table-responsive">
-          <table class="table table-vcenter card-table">
-            <thead>
-              <tr>
-                <th>Task</th>
-                <th>Priority</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tasks.map((task) => <tr>
-                <td>{task.name}</td>
-                <td class="text-nowrap"><Signal value={task.value} color={task.color} class="me-1" /> {task.priority}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
+        <Table label="Tasks by priority" card>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tasks.map((task) => <tr>
+              <td>{task.name}</td>
+              <td class="text-nowrap"><Signal value={task.value} color={task.color} class="me-1" /> {task.priority}</td>
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
   </div>

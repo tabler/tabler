@@ -1,0 +1,26 @@
+---
+import type { AvatarSize } from './Avatar.astro'
+
+// The logo of a social network or app (.social), from the socials plugin: load it with cssPlugins={['socials']}.
+interface Props {
+  /** the app, a name from the `$social-apps` SCSS list, such as `facebook` */
+  app: string
+  /** `$flag-sizes` (aliased to `$avatar-sizes`) */
+  size?: AvatarSize | undefined
+  /** sized like an icon, for a Button */
+  inline?: boolean | undefined
+  /** the gray version of the logo */
+  gray?: boolean | undefined
+  /** accessible name (role="img" + aria-label); leave it out when a text next to it names the app */
+  ariaLabel?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { app, size, inline, gray, ariaLabel, class: className, slot: _slot, ...rest } = Astro.props
+
+const classes = [inline && 'icon', 'social', size && `social-${size}`, `social-app-${app}`, gray && 'social-gray', className]
+---
+
+<span class:list={classes} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} {...rest}></span>

@@ -1,7 +1,10 @@
 ---
+import Check from '@ui/form/Check.astro'
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
+import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Table from '@ui/Table.astro'
 
 interface NotificationSetting {
   title: string
@@ -53,13 +56,13 @@ const groups: NotificationGroup[] = [
 ---
 
 <SettingsLayout active="settings-notifications" title="Notification settings">
-  <div class="card-body">
+  <CardBody>
     <p class="text-secondary mb-3">Choose what you want to hear about and where we should send it. Changes are saved right away.</p>
 
     <div class="row row-cards">
       {groups.map((group) => <div class="col-12">
         <Card>
-          <table class="table table-vcenter table-transparent card-table" aria-labelledby={`notifications-${group.id}`}>
+          <Table labelledby={`notifications-${group.id}`} card transparent>
             <thead>
               <tr>
                 <td class="w-100 py-3">
@@ -75,15 +78,13 @@ const groups: NotificationGroup[] = [
                   <div class="text-secondary">{setting.description}</div>
                 </td>
                 {channels.map((channel) => <td class="text-center">
-                  <span class="form-check form-check-single form-switch d-inline-block align-middle ps-0">
-                    <input class="form-check-input" type="checkbox" role="switch" aria-label={`${setting.title}: ${channel.title}`} checked={setting[channel.key]} />
-                  </span>
+                  <Check switch ariaLabel={`${setting.title}: ${channel.title}`} checked={setting[channel.key]} />
                 </td>)}
               </tr>)}
             </tbody>
-          </table>
+          </Table>
         </Card>
       </div>)}
     </div>
-  </div>
+  </CardBody>
 </SettingsLayout>

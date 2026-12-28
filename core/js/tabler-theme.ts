@@ -11,7 +11,7 @@ const prefersDark = window.matchMedia('(prefers-color-scheme: dark)')
 
 // A setting value is a short token: it ends up as a `data-bs-*` attribute on
 // <html> and in localStorage, so anything else from the URL is ignored.
-const VALUE_PATTERN = /^[a-z0-9-]{1,32}$/
+const VALUE_PATTERN = /^[a-z0-9.-]{1,32}$/
 
 // Accessing localStorage throws when site data is blocked (Chrome "block all
 // cookies", Safari with storage disabled, partitioned third-party frames), so

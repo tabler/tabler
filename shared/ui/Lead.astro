@@ -1,0 +1,12 @@
+---
+// The opening paragraph of an article, a little larger and softer than the text after it (.lead).
+interface Props {
+  class?: string | undefined
+  /** remaining attributes (id, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<p class:list={['lead', className]} {...rest}><slot /></p>

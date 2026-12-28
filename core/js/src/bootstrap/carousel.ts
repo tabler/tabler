@@ -173,6 +173,11 @@ class Carousel extends BaseComponent {
     this._clearInterval()
     this._updateInterval()
 
+    // `interval: false` turns the automatic cycling off
+    if (!this._config.interval) {
+      return
+    }
+
     this._interval = setInterval(() => this.nextWhenVisible(), this._config.interval as number)
 
     if (this._userChoice === 'pause') {
@@ -232,6 +237,10 @@ class Carousel extends BaseComponent {
 
   dispose(): void {
     this._clearInterval()
+
+    if (this.touchTimeout) {
+      clearTimeout(this.touchTimeout)
+    }
 
     if (this._swipeHelper) {
       this._swipeHelper.dispose()
@@ -377,8 +386,8 @@ class Carousel extends BaseComponent {
 
     const activeIndicator = SelectorEngine.findOne(SELECTOR_ACTIVE, this._indicatorsElement)
 
-    activeIndicator!.classList.remove(CLASS_NAME_ACTIVE)
-    activeIndicator!.removeAttribute('aria-current')
+    activeIndicator?.classList.remove(CLASS_NAME_ACTIVE)
+    activeIndicator?.removeAttribute('aria-current')
 
     const newActiveIndicator = SelectorEngine.findOne(Manipulator.dataSelector('slide-to', String(index)), this._indicatorsElement)
 

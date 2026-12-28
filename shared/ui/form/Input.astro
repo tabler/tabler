@@ -1,0 +1,30 @@
+---
+// A text field (.form-control) for every `type` that shows a box: text, email, password, number, date, file, color.
+// Put it in a FormGroup, which gives it its label. Checkboxes and radios are Check, a field with +/− is NumberInput.
+import type { FormValidationState } from '@shared/lib/tokens'
+
+interface Props {
+  type?: astroHTML.JSX.HTMLInputTypeAttribute | undefined
+  /** form-control-{size} */
+  size?: 'sm' | 'lg' | undefined
+  /** the `size` attribute: the width of the field in characters, when nothing around it sets the width */
+  htmlSize?: number | undefined
+  /** is-{state}; 'invalid' also sets `aria-invalid` */
+  state?: FormValidationState | undefined
+  /** is-{state}-lite: the validation icon without the colored border */
+  lite?: boolean | undefined
+  /** form-control-rounded */
+  rounded?: boolean | undefined
+  /** form-control-flush: no border and no padding, for a field in the middle of text */
+  flush?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, name, value, placeholder, data-*, aria-*, …) are forwarded to the field */
+  [key: string]: unknown
+}
+
+const { type = 'text', size, htmlSize, state, lite, rounded, flush, class: className, ...rest } = Astro.props
+// One object, so an attribute from the caller replaces ours instead of being written twice
+const attrs: Record<string, unknown> = { 'size': htmlSize, 'aria-invalid': state === 'invalid' ? 'true' : undefined, ...rest }
+---
+
+<input type={type} class:list={['form-control', type === 'color' && 'form-control-color', size && `form-control-${size}`, rounded && 'form-control-rounded', flush && 'form-control-flush', state && `is-${state}`, state && lite && `is-${state}-lite`, className]} {...attrs} />

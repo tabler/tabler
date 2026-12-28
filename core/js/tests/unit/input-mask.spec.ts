@@ -457,6 +457,25 @@ describe('InputMask', () => {
       expect(instance.mask).toBe(plugin.mock.instances[0])
     })
 
+    it('should pass the value, updates and dispose on to IMask', () => {
+      const plugin = loadIMask()
+      const instance = new InputMask(input(), { mask: '00[0]' })
+      const imask = plugin.mock.instances[0] as Record<string, unknown>
+      Object.assign(imask, { value: '12-3', unmaskedValue: '123' })
+
+      expect(instance.value).toBe('12-3')
+      expect(instance.unmaskedValue).toBe('123')
+
+      instance.unmaskedValue = '456'
+      expect(imask.unmaskedValue).toBe('456')
+
+      instance.update()
+      expect(imask.updateValue).toHaveBeenCalledOnce()
+
+      instance.dispose()
+      expect(imask.destroy).toHaveBeenCalledOnce()
+    })
+
     it('should stay native with a type, ranges or tokens when IMask is loaded', () => {
       const plugin = loadIMask()
 
@@ -1252,8 +1271,14 @@ describe('InputMask', () => {
       const instance = new InputMask(input())
 
       expect(instance.mask).toBe(instance)
-      expect(typeof instance.updateValue).toBe('function')
-      expect(typeof instance.destroy).toBe('function')
+
+      input().value = '1234567890'
+      instance.updateValue()
+      expect(instance.value).toBe('(12) 3456-7890')
+      expect(instance.unmaskedValue).toBe('1234567890')
+
+      instance.destroy()
+      expect(InputMask.getInstance(input())).toBeNull()
     })
   })
 
@@ -1263,6 +1288,65 @@ describe('InputMask', () => {
       const second = InputMask.getOrCreateInstance(input())
 
       expect(second).toBe(first)
+    })
+  })
+
+  describe('form reset', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+
+    it('should clear the unmasked value', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-mask="(00) 0000"></form>'
+      const instance = new InputMask(input())
+      type(input(), '123456')
+      expect(instance.isComplete).toBe(true)
+
+      await reset()
+
+      expect(input().value).toBe('')
+      expect(instance.unmaskedValue).toBe('')
+      expect(instance.isComplete).toBe(false)
+    })
+
+    it('should mask the initial value again', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-mask="00/00/0000" value="31122026"></form>'
+      const instance = new InputMask(input())
+      type(input(), '01012020')
+
+      await reset()
+
+      expect(input().value).toBe('31/12/2026')
+      expect(instance.unmaskedValue).toBe('31122026')
+    })
+  })
+
+  describe('edge cases', () => {
+    it('should accept every character of a token with the g flag', () => {
+      const el = input()
+      new InputMask(el, { mask: 'hhhh', tokens: { h: /[0-9a-f]/g } })
+      type(el, 'abcd')
+
+      expect(el.value).toBe('abcd')
+    })
+
+    it('should announce a number corrected on blur', () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const el = input()
+      const instance = new InputMask(el, { type: 'number', min: 10 })
+      type(el, '5')
+      const seen: string[] = []
+      for (const name of ['input', 'change', 'accept.bs.input-mask']) {
+        el.addEventListener(name, () => seen.push(`${name}:${el.value}`))
+      }
+
+      el.dispatchEvent(new Event('blur'))
+      expect(seen).toEqual(['input:10', 'change:10', 'accept.bs.input-mask:10'])
+      expect(instance.unmaskedValue).toBe('10')
+
+      el.dispatchEvent(new Event('blur'))
+      expect(seen).toHaveLength(3)
     })
   })
 })

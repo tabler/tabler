@@ -1,8 +1,7 @@
-// Docs code-block pipeline: js-beautify + shiki (github-light and github-dark themes).
+// Docs code-block pipeline: js-beautify + shiki (themes in ./shiki-theme).
 import beautify from 'js-beautify'
 import { createHighlighter, type Highlighter } from 'shiki'
-
-export const SHIKI_THEMES = { light: 'github-light', dark: 'github-dark' } as const
+import { SHIKI_THEMES, SHIKI_THEME_NAMES, SHIKI_TRANSFORMERS } from './shiki-theme'
 
 let highlighterPromise: Promise<Highlighter> | undefined
 
@@ -42,7 +41,7 @@ export function beautifyHtml(code: string): string {
 
 export async function highlightCode(code: string, lang = 'html'): Promise<string> {
   const highlighter = await getHighlighter()
-  return highlighter.codeToHtml(code, { lang, themes: SHIKI_THEMES, defaultColor: false })
+  return highlighter.codeToHtml(code, { lang, themes: SHIKI_THEME_NAMES, defaultColor: false, transformers: SHIKI_TRANSFORMERS })
 }
 
 /**

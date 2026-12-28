@@ -1,4 +1,8 @@
 ---
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Avatar from '@ui/Avatar.astro'
 import { people } from '@shared/lib/people'
 import CardDropdown from '@ui/CardDropdown.astro'
@@ -13,8 +17,8 @@ const { personId = 0 } = Astro.props
 const person = requireIndex(people, personId)
 ---
 
-<div class="card">
-  <div class="card-body">
+<Card>
+  <CardBody>
     <div class="row g-2 align-items-center">
       <div class="col-auto">
         <Avatar person={person} size="lg" />
@@ -24,14 +28,14 @@ const person = requireIndex(people, personId)
           <a href="#">{person.full_name}</a>
         </CardTitle>
         <div class="text-secondary">Working in {person.company}</div>
-        <div class="small mt-1"><span class="badge bg-green"></span> Online</div>
+        <div class="small mt-1"><Badge color="green" /> Online</div>
       </div>
       <div class="col-auto">
-        <a href="#" class="btn"> Subscribe </a>
+        <Button href="#" text="Subscribe" />
       </div>
       <div class="col-auto">
         <CardDropdown />
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

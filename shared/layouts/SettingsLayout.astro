@@ -2,6 +2,8 @@
 // Wraps the page body in a card with a left settings-nav column; the active
 // nav item is driven by the `active` prop.
 
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Subheader from '@ui/Subheader.astro'
 import DefaultLayout from './DefaultLayout.astro'
 import ListGroup from '@ui/ListGroup.astro'
@@ -23,11 +25,11 @@ const pages = [{ slug: 'settings', title: 'My account' }, { slug: 'settings-noti
 ---
 
 <DefaultLayout title={title} pageHeader="Account settings">
-  <div class="card">
+  <Card>
     <div class="row g-0">
       <!-- BEGIN SETTINGS NAV -->
       <div class="col-12 col-md-3">
-        <div class="card-body">
+        <CardBody>
           <Subheader as="h2">Business settings</Subheader>
 
           <ListGroup as="nav" aria-label="Business settings" transparent>
@@ -39,7 +41,7 @@ const pages = [{ slug: 'settings', title: 'My account' }, { slug: 'settings-noti
           <ListGroup as="nav" aria-label="Experience" transparent>
             <ListGroupItem as="a" action href="#">Give feedback</ListGroupItem>
           </ListGroup>
-        </div>
+        </CardBody>
       </div>
       <!-- END SETTINGS NAV -->
       <hr class="m-0 d-md-none" />
@@ -48,5 +50,5 @@ const pages = [{ slug: 'settings', title: 'My account' }, { slug: 'settings-noti
         <slot />
       </div>
     </div>
-  </div>
+  </Card>
 </DefaultLayout>

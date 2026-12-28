@@ -1,7 +1,7 @@
 ---
 // Stacked modals, added in 1.8: a modal with `data-bs-stacked="true"` opens on
 // top of the open one. The scene is a piece of a Team page with both modals
-// rendered inline (ModalInline + `show`), so a static capture shows the open
+// rendered inline (Modal + `show`), so a static capture shows the open
 // state: the page, blurred under the first backdrop, the Team settings modal with `.modal-stacked`,
 // which steps it back, under the second backdrop, and the Invite member modal
 // on top. In a real page the blur comes from `.modal-blur` on the full-screen
@@ -9,12 +9,15 @@
 // and a full-size layer under each backdrop blurs the scene instead. The layer is
 // separate from the backdrop, because the backdrop's opacity would fade the blur.
 import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
-import ModalInline from '@shared/components/modals/ModalInline.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import Modal from '@ui/Modal.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalHeader from '@ui/ModalHeader.astro'
 
 const members = [
   { initials: 'PK', name: 'Paweł Kuna', email: 'pawel@acme.com', role: 'Owner' },
@@ -66,12 +69,9 @@ const blur = `${layer} -webkit-backdrop-filter: blur(4px); backdrop-filter: blur
     </div>
     <div style={`${blur} z-index: 0;`}></div>
     <div class="modal-backdrop show" style={`${layer} z-index: 0;`}></div>
-    <ModalInline class="position-relative d-block h-auto z-1 modal-stacked" style="width: 34rem; backdrop-filter: none;" modalId="team-settings" show>
-      <div class="modal-header">
-        <h5 class="modal-title" id="modal-team-settings-title">Team settings</h5>
-        <button type="button" class="btn-close" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
+    <Modal class="position-relative d-block h-auto z-1 modal-stacked" style="width: 34rem; backdrop-filter: none;" modalId="team-settings" show>
+      <ModalHeader title="Team settings" titleId="modal-team-settings-title" />
+      <ModalBody>
         <div class="d-flex align-items-center mb-3">
           <div class="subheader">Members</div>
           <Button text="Invite member" icon="plus" size="sm" class="ms-auto" />
@@ -86,26 +86,23 @@ const blur = `${layer} -webkit-backdrop-filter: blur(4px); backdrop-filter: blur
             <Badge text={member.role} />
           </div>)}
         </div>
-      </div>
-      <div class="modal-footer">
+      </ModalBody>
+      <ModalFooter>
         <Button text="Close" class="ms-auto" />
-      </div>
-    </ModalInline>
+      </ModalFooter>
+    </Modal>
     <div style={`${blur} z-index: 2;`}></div>
     <div class="modal-backdrop show" style={`${layer} z-index: 2;`}></div>
-    <ModalInline class="position-absolute top-50 start-50 translate-middle d-block h-auto z-3" style="width: 24rem; backdrop-filter: none;" modalId="invite" size="sm" show>
-      <div class="modal-header">
-        <h5 class="modal-title" id="modal-invite-title">Invite member</h5>
-        <button type="button" class="btn-close" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
+    <Modal class="position-absolute top-50 start-50 translate-middle d-block h-auto z-3" style="width: 24rem; backdrop-filter: none;" modalId="invite" size="sm" show>
+      <ModalHeader title="Invite member" titleId="modal-invite-title" />
+      <ModalBody>
         <label class="form-label" for="invite-email">Email address</label>
         <input type="email" class="form-control" id="invite-email" value="olivia@acme.com" />
-      </div>
-      <div class="modal-footer">
+      </ModalBody>
+      <ModalFooter>
         <Button text="Cancel" class="me-auto" />
         <Button text="Send invite" color="primary" />
-      </div>
-    </ModalInline>
+      </ModalFooter>
+    </Modal>
   </div>
 </ScreenshotLayout>

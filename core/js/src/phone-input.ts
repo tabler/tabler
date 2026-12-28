@@ -8,8 +8,9 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
-import Combobox from './combobox'
+import Combobox, { removeSavedControls } from './combobox'
 import { countryOfDial, formatNumber, formatOfCountry, KEEP_ZERO, PHONE_COUNTRIES, TRUNK_ZERO } from './phone-countries'
+import { onFormReset } from './util/form-reset'
 import type { PhoneCountry } from './phone-countries'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -76,6 +77,15 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
 // A list of country codes as an array or as a string like "de,at,ch"
 const toCodes = (value: string[] | string): string[] => (Array.isArray(value) ? value : value.split(',')).map((code) => String(code).trim().toLowerCase()).filter(Boolean)
 
+// Servers often write `en_US`, which `Intl` rejects
+const toLocale = (value: string): string => {
+  try {
+    return Intl.getCanonicalLocales(value.replace(/_/g, '-'))[0] ?? 'en'
+  } catch {
+    return 'en'
+  }
+}
+
 /**
  * Class definition
  *
@@ -95,6 +105,11 @@ class PhoneInput extends BaseComponent {
   _combobox: Combobox
   _wrapper: HTMLElement
   _hidden: HTMLInputElement | null
+  _initialCountry: PhoneCountry
+  _offFormReset: () => void
+  _disabledObserver: MutationObserver
+  // The digits the field held after it was last formatted
+  _digits: string
 
   constructor(element: HTMLInputElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -102,7 +117,10 @@ class PhoneInput extends BaseComponent {
     this._names = new Map()
     this._countries = this._listCountries()
     this._country = this._countries.find((country) => country.iso === this._config.country.toLowerCase()) ?? this._countries[0]
+    this._initialCountry = this._country
+    this._replaceSavedControls()
     this._hidden = null
+    this._digits = ''
 
     this._select = this._createSelect()
     this._wrapper = this._wrap()
@@ -113,8 +131,19 @@ class PhoneInput extends BaseComponent {
       this._wrapper.append(this._hidden)
     }
 
+    this._updateDisabled()
+    this._disabledObserver = new MutationObserver(() => this._updateDisabled())
+    this._disabledObserver.observe(this._element, { attributeFilter: ['disabled'] })
+
     this._select.addEventListener('change', this._onCountryChange)
     this._element.addEventListener('input', this._onInput)
+    this._offFormReset = onFormReset(
+      (form) => form === this._element.form,
+      () => {
+        this._applyCountry(this._initialCountry)
+        this._onInput()
+      },
+    )
 
     this._onInput()
   }
@@ -180,9 +209,15 @@ class PhoneInput extends BaseComponent {
   }
 
   dispose(): void {
+    this._offFormReset()
+    this._disabledObserver.disconnect()
     this._select.removeEventListener('change', this._onCountryChange)
     this._element.removeEventListener('input', this._onInput)
-    this._combobox.dispose()
+    // `dispose(root)` reaches the select before the input, so the picker may be gone already
+    if (Combobox.getInstance(this._select) === this._combobox) {
+      this._combobox.dispose()
+    }
+
     this._hidden?.remove()
     this._wrapper.replaceWith(this._element)
 
@@ -193,7 +228,7 @@ class PhoneInput extends BaseComponent {
   _listCountries(): PhoneCountry[] {
     const only = this._config.onlyCountries === null ? null : toCodes(this._config.onlyCountries)
     const preferred = toCodes(this._config.preferredCountries)
-    const locale = this._config.locale || document.documentElement.lang || 'en'
+    const locale = toLocale(this._config.locale || document.documentElement.lang)
     let display: Intl.DisplayNames | null
 
     try {
@@ -247,6 +282,28 @@ class PhoneInput extends BaseComponent {
     }
 
     return select
+  }
+
+  // HTML saved while the plugin was running still holds the picker, without an
+  // instance. It is built again, with the country that was chosen in it.
+  _replaceSavedControls(): void {
+    const group = this._element.parentElement
+    const wrapper = group?.matches('.phone-input-group') ? group.closest('.phone-input') : null
+
+    if (!wrapper) {
+      return
+    }
+
+    const toggle = wrapper.querySelector('.combobox-toggle')
+    const item = wrapper.querySelector<HTMLElement>('.phone-input-menu .dropdown-item.selected')
+
+    this._country = this._countries.find((country) => country.iso === item?.dataset.bsValue) ?? this._country
+
+    if (toggle) {
+      removeSavedControls(toggle)
+    }
+
+    wrapper.replaceWith(this._element)
   }
 
   _wrap(): HTMLElement {
@@ -322,17 +379,31 @@ class PhoneInput extends BaseComponent {
     }
   }
 
+  // The picker and the hidden field follow the phone field, so a disabled one submits nothing
+  _updateDisabled(): void {
+    const { disabled } = this._element
+
+    if (this._hidden) {
+      this._hidden.disabled = disabled
+    }
+
+    if (this._select.disabled !== disabled) {
+      this._select.disabled = disabled
+      this._combobox.sync()
+    }
+  }
+
   _onCountryChange = (): void => {
     const country = this._countries.find((item) => item.iso === this._select.value)
 
     if (country) {
       this._applyCountry(country)
       // the combobox puts the focus back on its own field right after this event
-      queueMicrotask(() => this._element.focus())
+      queueMicrotask(() => this._element?.focus())
     }
   }
 
-  _onInput = (): void => {
+  _onInput = (event?: Event): void => {
     const value = this._element.value
 
     const prefix = INTERNATIONAL.exec(value)
@@ -359,12 +430,12 @@ class PhoneInput extends BaseComponent {
       }
     }
 
-    this._formatValue()
+    this._formatValue((event as InputEvent | undefined)?.inputType === 'deleteContentForward')
     this._updateHidden()
   }
 
   // Writes the digits in the way people write numbers in the chosen country and keeps the cursor next to the same digit.
-  _formatValue(): void {
+  _formatValue(deletesForward = false): void {
     if (!this._config.format) {
       return
     }
@@ -379,7 +450,15 @@ class PhoneInput extends BaseComponent {
 
     const caret = input.selectionStart ?? value.length
     const digitsBefore = value.slice(0, caret).replace(/\D/g, '').length
-    const formatted = formatNumber(value.replace(/\D/g, ''), formatOfCountry(this._country.iso))
+    let digits = value.replace(/\D/g, '')
+
+    // Delete in front of a separator removes only the separator, which comes right back, so take the digit after it
+    if (deletesForward && digits === this._digits) {
+      digits = digits.slice(0, digitsBefore) + digits.slice(digitsBefore + 1)
+    }
+
+    this._digits = digits
+    const formatted = formatNumber(digits, formatOfCountry(this._country.iso))
 
     if (formatted === value) {
       return

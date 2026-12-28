@@ -1,13 +1,16 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Button from '@ui/Button.astro'
-import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import ProductCard from '@shared/components/cards/ProductCard.astro'
 import { productCategories, products } from '@shared/lib/store'
 
@@ -43,41 +46,34 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
 
   <div class="row row-cards">
     <div class="col-lg-3">
-      <button type="button" class="btn w-100 d-lg-none mb-3" data-bs-toggle="collapse" data-bs-target="#product-filters" aria-expanded="false" aria-controls="product-filters">
-        <Icon name="adjustments-horizontal" />
-        Filters
-      </button>
+      <Button icon="adjustments-horizontal" text="Filters" block class="d-lg-none mb-3" data-bs-toggle="collapse" data-bs-target="#product-filters" aria-expanded="false" aria-controls="product-filters" />
       <div class="collapse d-lg-block" id="product-filters">
         <Card as="form">
           <CardHeader>
             <CardTitle>Filters</CardTitle>
           </CardHeader>
           <CardBody>
-            <fieldset>
-              <legend class="form-label">Category</legend>
-              {categories.map((category, index) => <label class="form-check">
-                <input class="form-check-input" type="checkbox" name="category" value={category} checked={index === 0} />
-                <span class="form-check-label">{category}</span>
-              </label>)}
-            </fieldset>
+            <FormGroup as="fieldset" label="Category" class="mb-0">
+              {categories.map((category, index) => (
+                <Check title={category} name="category" value={category} checked={index === 0} />
+              ))}
+            </FormGroup>
           </CardBody>
           <CardBody>
-            <fieldset>
-              <legend class="form-label">Price</legend>
+            <FormGroup as="fieldset" label="Price" class="mb-0">
               <div class="row g-2 align-items-center">
                 <div class="col">
-                  <input type="number" class="form-control" name="price-min" value="10" min="0" placeholder="Min" aria-label="Minimum price in dollars" />
+                  <Input type="number" name="price-min" value="10" min="0" placeholder="Min" aria-label="Minimum price in dollars" />
                 </div>
                 <div class="col-auto text-secondary">to</div>
                 <div class="col">
-                  <input type="number" class="form-control" name="price-max" value="250" min="0" placeholder="Max" aria-label="Maximum price in dollars" />
+                  <Input type="number" name="price-max" value="250" min="0" placeholder="Max" aria-label="Maximum price in dollars" />
                 </div>
               </div>
-            </fieldset>
+            </FormGroup>
           </CardBody>
           <CardBody>
-            <fieldset>
-              <legend class="form-label">Color</legend>
+            <FormGroup as="fieldset" label="Color" class="mb-0">
               <div class="row g-2">
                 {colors.map((color, index) => <div class="col-auto">
                   <label class="form-colorinput">
@@ -86,22 +82,17 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
                   </label>
                 </div>)}
               </div>
-            </fieldset>
+            </FormGroup>
           </CardBody>
           <CardBody>
-            <fieldset>
-              <legend class="form-label">Rating</legend>
-              {ratings.map((rating) => <label class="form-check">
-                <input class="form-check-input" type="radio" name="rating" value={rating.value} checked={rating.checked} />
-                <span class="form-check-label">{rating.label}</span>
-              </label>)}
-            </fieldset>
+            <FormGroup as="fieldset" label="Rating" class="mb-0">
+              {ratings.map((rating) => (
+                <Check title={rating.label} type="radio" name="rating" value={rating.value} checked={rating.checked} />
+              ))}
+            </FormGroup>
           </CardBody>
           <CardBody>
-            <label class="form-check form-switch mb-0">
-              <input class="form-check-input" type="checkbox" name="in-stock" checked />
-              <span class="form-check-label">In stock only</span>
-            </label>
+            <Check title="In stock only" switch name="in-stock" checked class="mb-0" />
           </CardBody>
           <CardFooter class="d-flex gap-2">
             <Button text="Reset" type="reset" variant="ghost" />
@@ -116,13 +107,13 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
         <div class="text-secondary">Showing <span class="text-body fw-medium">1–{catalog.length}</span> of <span class="text-body fw-medium">{totalProducts}</span> products</div>
         <div class="d-flex align-items-center gap-2 ms-sm-auto">
           <label for="product-sort" class="text-secondary text-nowrap">Sort by</label>
-          <select class="form-select" id="product-sort">
+          <NativeSelect id="product-sort">
             {sortOptions.map((option, index) => <option selected={index === 0}>{option}</option>)}
-          </select>
+          </NativeSelect>
         </div>
       </div>
 
-      <div class="row row-cards">
+      <div class="row row-deck row-cards">
         {catalog.map((product) => <div class="col-sm-6 col-xl-4">
           <ProductCard product={product} href="./product.html" />
         </div>)}

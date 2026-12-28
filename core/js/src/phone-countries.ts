@@ -66,7 +66,7 @@ const FORMATS: [string, string][] = [
 const TRUNK_ZERO = new Set('gb fr de au nl jp kr be at ch tr ua ie fi ro sk il za nz ae sa'.split(' '))
 
 // Countries where the leading 0 is a part of the number and stays in the international form
-const KEEP_ZERO = new Set(['it', 'sm', 'va'])
+const KEEP_ZERO = new Set(['cg', 'ci', 'it', 'sm', 'va'])
 
 const GENERIC_FORMAT = '### ### ### ###'
 

@@ -1,4 +1,6 @@
 ---
+import InlineListItem from '@ui/InlineListItem.astro'
+import InlineList from '@ui/InlineList.astro'
 import Icon from '@ui/Icon.astro'
 import { site } from '@shared/lib/site'
 import { formatUtcTimestamp } from '@shared/lib/date-format'
@@ -17,33 +19,33 @@ const now = new Date()
     <div class="row text-center align-items-center flex-row-reverse">
       <div class="col-lg-auto ms-lg-auto">
         <nav aria-label="Footer">
-          <ul class="list-inline list-inline-dots mb-0">
-            <li class="list-inline-item">
+          <InlineList dots class="mb-0">
+            <InlineListItem>
               <a href={site.docsUrl} target="_blank" class="link-secondary" rel="noopener"> Documentation </a>
-            </li>
-            <li class="list-inline-item">
+            </InlineListItem>
+            <InlineListItem>
               <a href="./license.html" class="link-secondary">License</a>
-            </li>
-            <li class="list-inline-item">
+            </InlineListItem>
+            <InlineListItem>
               <a href={site.githubUrl} target="_blank" class="link-secondary" rel="noopener"> Source code </a>
-            </li>
-            <li class="list-inline-item">
+            </InlineListItem>
+            <InlineListItem>
               <a href={site.githubSponsorsUrl} target="_blank" class="link-secondary" rel="noopener">
                 <Icon name="heart" inline color="pink" />
                 Sponsor
               </a>
-            </li>
-          </ul>
+            </InlineListItem>
+          </InlineList>
         </nav>
       </div>
       <div class="col-12 col-lg-auto mt-3 mt-lg-0">
-        <ul class="list-inline list-inline-dots mb-0">
-          <li class="list-inline-item">Copyright &copy; {now.getUTCFullYear()} <a href="." class="link-secondary">{site.title}</a>. All rights reserved.</li>
-          <li class="list-inline-item">
+        <InlineList dots class="mb-0">
+          <InlineListItem>Copyright &copy; {now.getUTCFullYear()}{' '}<a href="." class="link-secondary">{site.title}</a>. All rights reserved.</InlineListItem>
+          <InlineListItem>
             <a href="./changelog.html" class="link-secondary" rel="noopener"> v{site.version} </a>
-          </li>
-          {isBranchDeploy && <li class="list-inline-item">Generated {formatUtcTimestamp(now)}</li>}
-        </ul>
+          </InlineListItem>
+          {isBranchDeploy && <InlineListItem>Generated {formatUtcTimestamp(now)}</InlineListItem>}
+        </InlineList>
       </div>
     </div>
   </div>

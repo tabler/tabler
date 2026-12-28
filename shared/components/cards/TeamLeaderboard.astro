@@ -1,4 +1,6 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import { personById } from '@shared/lib/people'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -11,13 +13,13 @@ import CardTitle from '@ui/CardTitle.astro'
 const leaderboard = crmDashboard.leaderboard
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <div>
       <CardTitle>Team leaderboard</CardTitle>
       <CardSubtitle as="div">Q2 2026</CardSubtitle>
     </div>
-  </div>
+  </CardHeader>
 
   <ListGroup flush>
     {leaderboard.items.map((item, index) => <ListGroupItem>
@@ -37,4 +39,4 @@ const leaderboard = crmDashboard.leaderboard
       </div>
     </ListGroupItem>)}
   </ListGroup>
-</div>
+</Card>

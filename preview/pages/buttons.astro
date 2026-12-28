@@ -1,7 +1,6 @@
 ---
 import { ucFirst } from '@shared/lib/string-format'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import Icon from '@ui/Icon.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
@@ -44,14 +43,14 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
       <Card>
         <CardBody>
           <CardTitle>Shapes</CardTitle>
-          <CardSubtitle>Round the corners with <code>.btn-pill</code>, or square them off with <code>.btn-square</code>.</CardSubtitle>
+          <CardSubtitle>Round the ends with <code>shape="pill"</code>, or square them off with <code>shape="square"</code>.</CardSubtitle>
           <ButtonList>
-            <button type="button" class="btn">Default</button>
-            <button type="button" class="btn btn-pill">Pill</button>
-            <button type="button" class="btn btn-square">Square</button>
+            <Button text="Default" />
+            <Button text="Pill" shape="pill" />
+            <Button text="Square" shape="square" />
             <Button iconOnly icon="star" text="Star" />
-            <Button iconOnly icon="star" text="Star (pill)" class="btn-pill" />
-            <Button iconOnly icon="star" text="Star (square)" class="btn-square" />
+            <Button iconOnly icon="star" text="Star (pill)" shape="pill" />
+            <Button iconOnly icon="star" text="Star (square)" shape="square" />
           </ButtonList>
         </CardBody>
       </Card>
@@ -61,11 +60,11 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
         <CardBody>
           <CardTitle>Action buttons</CardTitle>
           <CardSubtitle>Compact, icon-only buttons for card headers and toolbars.</CardSubtitle>
-          <div class="btn-actions">
-            {actions.map((action) => <a href="#" class="btn btn-action" aria-label={ucFirst(action)}>
-              <Icon name={action} />
-            </a>)}
-          </div>
+          <ButtonList actions>
+            {actions.map((action) => (
+              <Button href="#" icon={action} iconOnly text={ucFirst(action)} action />
+            ))}
+          </ButtonList>
         </CardBody>
       </Card>
     </div>
@@ -91,15 +90,15 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
           <CardTitle>Animated icon</CardTitle>
           <CardSubtitle>Small hover animations draw attention to the icon.</CardSubtitle>
           <ButtonList>
-            <button type="button" class="btn btn-animate-icon">Save <Icon name="arrow-right" class="icon-end" /></button>
-            <button type="button" class="btn btn-animate-icon btn-animate-icon-rotate"><Icon name="plus" /> Add</button>
-            <button type="button" class="btn btn-animate-icon btn-animate-icon-shake"><Icon name="bell" /> Notifications</button>
-            <button type="button" class="btn btn-animate-icon btn-animate-icon-rotate"><Icon name="settings" /> Settings</button>
-            <button type="button" class="btn btn-animate-icon btn-animate-icon-pulse"><Icon name="heart" /> Love</button>
-            <button type="button" class="btn btn-animate-icon btn-animate-icon-rotate"><Icon name="x" /> Close</button>
-            <button type="button" class="btn btn-animate-icon btn-animate-icon-tada"><Icon name="check" /> Confirm</button>
-            <button type="button" class="btn btn-animate-icon">Next <Icon name="chevron-right" class="icon-end" /></button>
-            <button type="button" class="btn btn-animate-icon btn-animate-icon-move-start"><Icon name="chevron-left" /> Previous</button>
+            <Button text="Save" iconEnd="arrow-right" iconAnimation="move" />
+            <Button text="Add" icon="plus" iconAnimation="rotate" />
+            <Button text="Notifications" icon="bell" iconAnimation="shake" />
+            <Button text="Settings" icon="settings" iconAnimation="rotate" />
+            <Button text="Love" icon="heart" iconAnimation="pulse" />
+            <Button text="Close" icon="x" iconAnimation="rotate" />
+            <Button text="Confirm" icon="check" iconAnimation="tada" />
+            <Button text="Next" iconEnd="chevron-right" iconAnimation="move" />
+            <Button text="Previous" icon="chevron-left" iconAnimation="move-start" />
           </ButtonList>
         </CardBody>
       </Card>
@@ -110,7 +109,9 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
           <CardTitle>Standard</CardTitle>
           <CardSubtitle>Fill a button with a theme color to mark its purpose.</CardSubtitle>
           <ButtonList>
-            {themeColors.map(([name, color]) => <button type="button" class={`btn btn-${name}`}>{color.icon && <Icon name={color.icon} />} {color.title}</button>)}
+            {themeColors.map(([name, color]) => (
+              <Button text={color.title} icon={color.icon} color={name} />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -121,7 +122,9 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
           <CardTitle>Outline</CardTitle>
           <CardSubtitle>Keep the border colored and the background transparent for a subtler action.</CardSubtitle>
           <ButtonList>
-            {themeColors.map(([name, color]) => <button type="button" class={`btn btn-outline btn-${name}`}>{color.icon && <Icon name={color.icon} />} {color.title}</button>)}
+            {themeColors.map(([name, color]) => (
+              <Button text={color.title} icon={color.icon} color={name} variant="outline" />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -132,7 +135,9 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
           <CardTitle>Ghost</CardTitle>
           <CardSubtitle>Drop the border too — color appears only on hover.</CardSubtitle>
           <ButtonList>
-            {themeColors.map(([name, color]) => <button type="button" class={`btn btn-ghost btn-${name}`}>{color.icon && <Icon name={color.icon} />} {color.title}</button>)}
+            {themeColors.map(([name, color]) => (
+              <Button text={color.title} icon={color.icon} color={name} variant="ghost" />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -141,9 +146,11 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
       <Card>
         <CardBody>
           <CardTitle>Pill</CardTitle>
-          <CardSubtitle>Combine <code>.btn-pill</code> with a theme color.</CardSubtitle>
+          <CardSubtitle>Combine <code>shape="pill"</code> with a theme color.</CardSubtitle>
           <ButtonList>
-            {themeColors.map(([name, color]) => <button type="button" class={`btn btn-pill btn-${name}`}>{color.icon && <Icon name={color.icon} />} {color.title}</button>)}
+            {themeColors.map(([name, color]) => (
+              <Button text={color.title} icon={color.icon} color={name} shape="pill" />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -152,9 +159,11 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
       <Card>
         <CardBody>
           <CardTitle>Square</CardTitle>
-          <CardSubtitle>Combine <code>.btn-square</code> with a theme color.</CardSubtitle>
+          <CardSubtitle>Combine <code>shape="square"</code> with a theme color.</CardSubtitle>
           <ButtonList>
-            {themeColors.map(([name, color]) => <button type="button" class={`btn btn-square btn-${name}`}>{color.icon && <Icon name={color.icon} />} {color.title}</button>)}
+            {themeColors.map(([name, color]) => (
+              <Button text={color.title} icon={color.icon} color={name} shape="square" />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -165,7 +174,9 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
           <CardTitle>Extra colors</CardTitle>
           <CardSubtitle>The full Tabler palette, beyond the eight theme colors.</CardSubtitle>
           <ButtonList>
-            {colors.map(([name, color]) => <button type="button" class={`btn btn-${name}`}>{color.icon && <Icon name={color.icon} />} {color.title}</button>)}
+            {colors.map(([name, color]) => (
+              <Button text={color.title} icon={color.icon} color={name} />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>
@@ -176,7 +187,9 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
           <CardTitle>Social colors</CardTitle>
           <CardSubtitle>Brand colors for linking out to social networks.</CardSubtitle>
           <ButtonList>
-            {socialColors.map(([name, app]) => <button type="button" class={`btn btn-${name}`}>{app.icon && <Icon name={app.icon} />} {app.title}</button>)}
+            {socialColors.map(([name, app]) => (
+              <Button text={app.title} icon={app.icon} color={name} />
+            ))}
           </ButtonList>
         </CardBody>
       </Card>

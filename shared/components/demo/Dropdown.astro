@@ -1,4 +1,8 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Button from '@ui/Button.astro'
+
 interface Props {
   mainBtn?: string
   options?: string[]
@@ -10,14 +14,12 @@ const optionsArray = options ?? []
 ---
 
 <div class="dropdown">
-  <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{mainBtn}</button>
-  <div class="dropdown-menu">
+  <Button text={mainBtn} dropdown caret aria-expanded="false" />
+  <DropdownMenu>
     {
       optionsArray.map((option) => (
-        <button type="button" class="dropdown-item">
-          {option}
-        </button>
+        <DropdownItem text={option} />
       ))
     }
-  </div>
+  </DropdownMenu>
 </div>

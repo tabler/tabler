@@ -1,13 +1,19 @@
 ---
+import MarkerListItem from '@ui/MarkerListItem.astro'
+import MarkerList from '@ui/MarkerList.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
+import Accordion from '@ui/Accordion.astro'
+import AccordionItem from '@ui/AccordionItem.astro'
 import DocsLink from '@ui/DocsLink.astro'
-import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
+import Input from '@ui/form/Input.astro'
 
 const features = ['Unlimited projects', 'Priority support', 'Custom domains', 'Advanced analytics']
 
@@ -23,7 +29,7 @@ const overview = [
   ['Dark mode', 'RTL mode', 'Navbar sticky', 'Navbar overlap', 'Folded sidebar', 'Auto color mode'],
 ]
 
-const markers = ['check', 'x', 'minus', 'arrow-right']
+const markers = ['check', 'x', 'minus', 'arrow-right'] as const
 
 const pros = ['Fast to set up', 'No vendor lock-in', 'Great documentation']
 const cons = ['No built-in auth', 'Smaller community']
@@ -111,15 +117,7 @@ const steps = [
           <CardTitle>Included and excluded</CardTitle>
           <CardSubtitle>A check for what the plan has and a muted cross for what it lacks.</CardSubtitle>
           <IconList>
-            {features.map((text, i) =>
-              i < 2 ? (
-                <IconListItem color="green">{text}</IconListItem>
-              ) : (
-                <IconListItem icon="x" class="text-secondary">
-                  {text}
-                </IconListItem>
-              ),
-            )}
+            {features.map((text, i) => (i < 2 ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="text-secondary">{text}</span></IconListItem>))}
           </IconList>
         </CardBody>
       </Card>
@@ -156,9 +154,11 @@ const steps = [
         <CardBody>
           <CardTitle>Small text</CardTitle>
           <CardSubtitle>The marker follows the line height of the list, so it also fits small or large text.</CardSubtitle>
-          <IconList class="small" color="green">
-            {features.map((text) => <IconListItem>{text}</IconListItem>)}
-          </IconList>
+          <div class="small">
+            <IconList class="mb-0" color="green">
+              {features.map((text) => <IconListItem>{text}</IconListItem>)}
+            </IconList>
+          </div>
         </CardBody>
       </Card>
     </div>
@@ -189,23 +189,22 @@ const steps = [
         <CardBody>
           <CardTitle>Password requirements</CardTitle>
           <CardSubtitle>A checklist under a form field, each rule marked as met or not.</CardSubtitle>
-          <div class="mb-3">
-            <label class="form-label" for="icon-list-password">Password</label>
-            <input type="password" class="form-control" id="icon-list-password" value="Tabler2026" autocomplete="new-password" />
+          <FormGroup label="Password" for="icon-list-password">
+            <Input type="password" id="icon-list-password" value="Tabler2026" autocomplete="new-password" />
+          </FormGroup>
+          <div class="small">
+            <IconList class="mb-0">
+              {requirements.map((rule) =>
+                rule.met ? (
+                  <IconListItem icon="circle-check" color="green">
+                    {rule.text}
+                  </IconListItem>
+                ) : (
+                  <IconListItem icon="circle"><span class="text-secondary">{rule.text}</span></IconListItem>
+                ),
+              )}
+            </IconList>
           </div>
-          <IconList class="small">
-            {requirements.map((rule) =>
-              rule.met ? (
-                <IconListItem icon="circle-check" color="green">
-                  {rule.text}
-                </IconListItem>
-              ) : (
-                <IconListItem icon="circle" class="text-secondary">
-                  {rule.text}
-                </IconListItem>
-              ),
-            )}
-          </IconList>
         </CardBody>
       </Card>
     </div>
@@ -258,9 +257,11 @@ const steps = [
         <CardBody>
           <CardTitle>Large text</CardTitle>
           <CardSubtitle>Raise the font size and the marker size together for a landing page.</CardSubtitle>
-          <IconList class="fs-3" color="primary" style="--tblr-list-icon-size: 1.5rem; --tblr-list-icon-row-gap: 0.75rem">
-            {features.slice(0, 3).map((text) => <IconListItem>{text}</IconListItem>)}
-          </IconList>
+          <div class="fs-3">
+            <IconList class="mb-0" color="primary" style="--tblr-list-icon-size: 1.5rem; --tblr-list-icon-row-gap: 0.75rem">
+              {features.slice(0, 3).map((text) => <IconListItem>{text}</IconListItem>)}
+            </IconList>
+          </div>
         </CardBody>
       </Card>
     </div>
@@ -285,12 +286,12 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>CSS markers</CardTitle>
-          <CardSubtitle>Add <code>.list-marker-*</code> to the list to change the icon of all entries. No icon in the markup.</CardSubtitle>
+          <CardSubtitle>Set <code>marker</code> on the list to change the icon of all entries. No icon in the markup.</CardSubtitle>
           <div class="row g-3">
             {markers.map((marker) => <div class="col-6">
-              <ul class:list={['list-marker', `list-marker-${marker}`]}>
+              <MarkerList marker={marker}>
                 {features.slice(0, 3).map((text) => <li>{text}</li>)}
-              </ul>
+              </MarkerList>
             </div>)}
           </div>
         </CardBody>
@@ -301,13 +302,13 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>Mixed CSS markers</CardTitle>
-          <CardSubtitle>Add an icon class and a color class, such as <code>.list-marker-x</code> and <code>.list-marker-red</code>, to one entry.</CardSubtitle>
-          <ul class="list-marker list-marker-green">
+          <CardSubtitle>Give one entry its own <code>marker</code> and <code>color</code> with <code>MarkerListItem</code>.</CardSubtitle>
+          <MarkerList color="green">
             <li><strong>The 5 out of 7 days pass</strong> is valid for evening skiing</li>
-            <li class="list-marker-x list-marker-red"><strong>The 3 out of 5 days pass</strong> is not valid for evening skiing</li>
-            <li class="list-marker-minus list-marker-orange"><strong>The season pass</strong> needs an evening add-on</li>
-            <li class="list-marker-arrow-right list-marker-blue">See the <a href="#">full price list</a></li>
-          </ul>
+            <MarkerListItem marker="x" color="red"><strong>The 3 out of 5 days pass</strong> is not valid for evening skiing</MarkerListItem>
+            <MarkerListItem marker="minus" color="orange"><strong>The season pass</strong> needs an evening add-on</MarkerListItem>
+            <MarkerListItem marker="arrow-right" color="blue">See the <a href="#">full price list</a></MarkerListItem>
+          </MarkerList>
         </CardBody>
       </Card>
     </div>
@@ -316,31 +317,23 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>Long entries in an accordion</CardTitle>
-          <CardSubtitle><code>.list-marker</code> draws the icon with CSS, so bold text and links need no wrapper.</CardSubtitle>
-          <div class="accordion">
-            <details class="accordion-item" open>
-              <summary class="accordion-button">
-                Price list notes
-                <span class="accordion-button-toggle">
-                  <Icon name="chevron-down" />
-                </span>
-              </summary>
-              <div class="accordion-body">
-                <ul class="list-marker list-marker-blue">
-                  <li><strong>The 4-hour pass</strong> is <strong>non-transferable</strong> and runs for 4 hours in a row from the first time you go through the gate. It is valid for day skiing only.</li>
-                  <li>
-                    <strong>The 8-hour flexible pass</strong> – the first time you go through the gate, 1 hour is taken off the pass, and you can ride as often as you like during that hour. The other 7 hours can be used at any time while the lifts are running, by day or in the evening. The next hour is taken off only
-                    when you go through the gate more than 60 minutes later. <strong>This pass is transferable</strong> and <strong>also valid for evening skiing</strong>.
-                  </li>
-                  <li><strong>The 3 out of 5 days pass</strong> – ski on any three days within five days in a row, weekends included. The pass is not valid for evening skiing.</li>
-                  <li><strong>Passes bought outside the official sales points are invalid and will be blocked.</strong></li>
-                  <li>There is no refund for a lost or forgotten pass.</li>
-                  <li>Every passenger has to follow the transport rules, the price list and the <a href="#">safety code</a>, and do what the lift staff ask. By entering the lift area with a valid pass, you confirm that you have read them.</li>
-                  <li>Skiers under 18 have to wear a properly fastened helmet.</li>
-                </ul>
-              </div>
-            </details>
-          </div>
+          <CardSubtitle><code>MarkerList</code> draws the icon with CSS, so bold text and links need no wrapper.</CardSubtitle>
+          <Accordion id="price-list">
+            <AccordionItem id="price-list-notes" group="price-list" title="Price list notes" open details>
+              <MarkerList color="blue">
+                <li><strong>The 4-hour pass</strong> is <strong>non-transferable</strong> and runs for 4 hours in a row from the first time you go through the gate. It is valid for day skiing only.</li>
+                <li>
+                  <strong>The 8-hour flexible pass</strong> – the first time you go through the gate, 1 hour is taken off the pass, and you can ride as often as you like during that hour. The other 7 hours can be used at any time while the lifts are running, by day or in the evening. The next hour is taken off only
+                  when you go through the gate more than 60 minutes later. <strong>This pass is transferable</strong> and <strong>also valid for evening skiing</strong>.
+                </li>
+                <li><strong>The 3 out of 5 days pass</strong> – ski on any three days within five days in a row, weekends included. The pass is not valid for evening skiing.</li>
+                <li><strong>Passes bought outside the official sales points are invalid and will be blocked.</strong></li>
+                <li>There is no refund for a lost or forgotten pass.</li>
+                <li>Every passenger has to follow the transport rules, the price list and the <a href="#">safety code</a>, and do what the lift staff ask. By entering the lift area with a valid pass, you confirm that you have read them.</li>
+                <li>Skiers under 18 have to wear a properly fastened helmet.</li>
+              </MarkerList>
+            </AccordionItem>
+          </Accordion>
         </CardBody>
       </Card>
     </div>
@@ -354,17 +347,9 @@ const steps = [
             <span class="fs-4 fw-normal text-secondary">/mo</span>
           </div>
           <IconList class="mb-3">
-            {features.map((text, i) =>
-              i < plan.included ? (
-                <IconListItem color="green">{text}</IconListItem>
-              ) : (
-                <IconListItem icon="x" class="text-secondary">
-                  {text}
-                </IconListItem>
-              ),
-            )}
+            {features.map((text, i) => (i < plan.included ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="text-secondary">{text}</span></IconListItem>))}
           </IconList>
-          <a href="#" class:list={['btn w-100', plan.included === features.length && 'btn-primary']}> Choose {plan.name} </a>
+          <Button text={`Choose ${plan.name}`} href="#" color={plan.included === features.length ? 'primary' : undefined} block />
         </CardBody>
       </Card>
     </div>)}

@@ -1,0 +1,16 @@
+---
+// The marker of a Legend on its own (.legend-dot), when the label is somewhere else.
+interface Props {
+  /** legend-{color} */
+  color?: string | undefined
+  /** any CSS color, for a shade no color name has, such as a step of a scale */
+  fill?: string | undefined
+  /** accessible name (role="img" + aria-label); leave it out when a text next to it says what it means */
+  ariaLabel?: string | undefined
+  class?: string | undefined
+}
+
+const { color, fill, ariaLabel, class: className } = Astro.props
+---
+
+<span class:list={['legend-dot', color && `legend-${color}`, className]} style={fill ? `--tblr-legend-color: ${fill}` : undefined} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel}></span>

@@ -1,0 +1,37 @@
+---
+// One link or tab of a Nav (.nav-link). In a list use NavItem, which draws this link inside an <li>.
+import Icon from './Icon.astro'
+
+interface Props {
+  /** the text; use the slot for a Badge or other markup */
+  text?: string | undefined
+  href?: string | undefined
+  /** nav-link-icon before the text */
+  icon?: string | undefined
+  /** the current page, or the open tab */
+  active?: boolean | undefined
+  disabled?: boolean | undefined
+  /** id of the TabPane this tab opens; `true` for a disabled tab that has no panel */
+  tab?: string | boolean | undefined
+  /** opens the DropdownMenu after it; NavItem sets it for its `menu` slot */
+  dropdown?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, title, data-*, aria-*, …) are forwarded to the link */
+  [key: string]: unknown
+}
+
+const { text, href = '#', icon, active = false, disabled = false, tab, dropdown = false, class: className, slot: _slot, ...rest } = Astro.props
+
+const Element = tab ? 'button' : 'a'
+const panel = typeof tab === 'string' ? tab : undefined
+const tabAttrs = { 'type': 'button', 'id': panel && `${panel}-tab`, 'role': 'tab', 'data-bs-toggle': panel && 'tab', 'data-bs-target': panel && `#${panel}`, 'aria-controls': panel, 'aria-selected': active ? 'true' : 'false', disabled }
+const menuAttrs = { 'href': href, 'role': 'button', 'data-bs-toggle': 'dropdown', 'aria-expanded': 'false' }
+// A disabled link has no href, so the keyboard skips it
+const linkAttrs = { 'href': disabled ? undefined : href, 'role': disabled ? 'link' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'aria-current': active ? 'page' : undefined }
+const attrs: Record<string, unknown> = { ...(tab ? tabAttrs : dropdown ? menuAttrs : linkAttrs), ...rest }
+---
+
+<Element class:list={['nav-link', dropdown && 'dropdown-toggle', active && 'active', disabled && 'disabled', className]} {...attrs}>
+  {icon && <Icon name={icon} class="nav-link-icon" />}
+  <slot>{text}</slot>
+</Element>

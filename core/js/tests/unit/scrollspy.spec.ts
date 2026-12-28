@@ -759,4 +759,153 @@ describe('ScrollSpy', () => {
       expect(root.scrollTop).toBe(200)
     })
   })
+
+  // Real layout and scrolling, no mocked observer
+  describe('topMargin', () => {
+    const nextFrames = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+
+    // A root 200px high with sections of 300, 300 and 50px: the last top is at 600px, the maximum scroll is 450px
+    const setup = (attributes = '') => {
+      fixtureEl.innerHTML = [
+        '<nav id="navBar" class="nav">',
+        '  <a class="nav-link" href="#section-1">One</a>',
+        '  <a class="nav-link" href="#section-2">Two</a>',
+        '  <a class="nav-link" href="#section-3">Three</a>',
+        '</nav>',
+        `<div class="content" data-bs-target="#navBar" ${attributes} style="height: 200px; overflow-y: auto">`,
+        '  <div id="section-1" style="height: 300px"></div>',
+        '  <div id="section-2" style="height: 300px"></div>',
+        '  <div id="section-3" style="height: 50px"></div>',
+        '</div>',
+      ].join('')
+
+      return fixtureEl.querySelector<HTMLElement>('.content')!
+    }
+
+    const activeLinks = () => [...fixtureEl.querySelectorAll('.nav-link.active')].map((link) => link.textContent)
+
+    const scrollTo = async (element: HTMLElement, top: number) => {
+      element.scrollTop = top
+      await nextFrames()
+      await nextFrames()
+    }
+
+    it('should be off by default and keep the observer', () => {
+      const scrollSpy = new ScrollSpy(setup())
+
+      expect(ScrollSpy.Default.topMargin).toBeNull()
+      expect(scrollSpy._observer).not.toBeNull()
+      expect(scrollSpy._lineHandler).toBeNull()
+    })
+
+    it('should activate the first section before any scroll', async () => {
+      new ScrollSpy(setup(), { topMargin: '25%' })
+      await nextFrames()
+
+      expect(activeLinks()).toEqual(['One'])
+    })
+
+    it.each([
+      ['25%', 50],
+      ['80px', 80],
+      [80, 80],
+      ['0', 0],
+    ])('should activate a section when its top reaches the line at %s', async (topMargin, line) => {
+      const div = setup()
+      new ScrollSpy(div, { topMargin })
+
+      await scrollTo(div, 300 - line - 5)
+      expect(activeLinks()).toEqual(['One'])
+
+      await scrollTo(div, 300 - line)
+      expect(activeLinks()).toEqual(['Two'])
+
+      await scrollTo(div, 300 - line - 5)
+      expect(activeLinks()).toEqual(['One'])
+    })
+
+    it('should share the end of the scroll between sections that cannot reach the line', async () => {
+      const div = setup()
+      new ScrollSpy(div, { topMargin: '10%' })
+
+      // Two reaches the line at 280px, and the 170px that are left are shared with Three
+      await scrollTo(div, 360)
+      expect(activeLinks()).toEqual(['Two'])
+
+      await scrollTo(div, 370)
+      expect(activeLinks()).toEqual(['Three'])
+
+      await scrollTo(div, 450)
+      expect(activeLinks()).toEqual(['Three'])
+    })
+
+    it('should activate every one of many short sections at the end', async () => {
+      const div = setup()
+      div.innerHTML = '<div id="section-1" style="height: 300px"></div><div id="section-2" style="height: 20px"></div><div id="section-3" style="height: 20px"></div>'
+      const listener = vi.fn()
+      div.addEventListener('activate.bs.scrollspy', listener)
+      new ScrollSpy(div, { topMargin: '10%' })
+      await nextFrames()
+
+      for (let top = 0; top <= 140; top += 10) {
+        await scrollTo(div, top)
+      }
+
+      expect(listener.mock.calls.map(([event]) => event.relatedTarget.textContent)).toEqual(['One', 'Two', 'Three'])
+    })
+
+    it.each(['data-bs-top-margin', 'data-tblr-top-margin'])('should read %s', async (attribute) => {
+      const div = setup(`${attribute}="80px"`)
+      const scrollSpy = new ScrollSpy(div)
+
+      expect(scrollSpy._config.topMargin).toBe('80px')
+      expect(scrollSpy._observer).toBeNull()
+
+      await scrollTo(div, 220)
+      expect(activeLinks()).toEqual(['Two'])
+    })
+
+    it('should trigger activate once for each change', async () => {
+      const div = setup()
+      const listener = vi.fn()
+      div.addEventListener('activate.bs.scrollspy', listener)
+      new ScrollSpy(div, { topMargin: '50px' })
+      await nextFrames()
+
+      await scrollTo(div, 260)
+      await scrollTo(div, 270)
+      await scrollTo(div, 280)
+
+      expect(listener.mock.calls.map(([event]) => event.relatedTarget.textContent)).toEqual(['One', 'Two'])
+    })
+
+    it('should not add listeners again on refresh', () => {
+      const scrollSpy = new ScrollSpy(setup(), { topMargin: '50px' })
+      const handler = scrollSpy._lineHandler
+
+      scrollSpy.refresh()
+
+      expect(scrollSpy._lineHandler).toBe(handler)
+    })
+
+    it('should stop after dispose', async () => {
+      const div = setup()
+      const scrollSpy = new ScrollSpy(div, { topMargin: '50px' })
+      await nextFrames()
+
+      scrollSpy.dispose()
+      await scrollTo(div, 300)
+
+      expect(activeLinks()).toEqual(['One'])
+    })
+
+    it('should do nothing without sections', async () => {
+      const div = setup()
+      div.innerHTML = ''
+      new ScrollSpy(div, { topMargin: '50px' })
+      await nextFrames()
+
+      expect(activeLinks()).toEqual([])
+    })
+  })
 })

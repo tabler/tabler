@@ -1,0 +1,56 @@
+---
+// One tile of a SelectGroup: a hidden radio or checkbox with its label (.form-selectgroup-item).
+interface Props {
+  type?: 'radio' | 'checkbox'
+  name?: string | undefined
+  value?: string | number | undefined
+  checked?: boolean | undefined
+  disabled?: boolean | undefined
+  /** needed with the `actions` slot, where the label is not around the input */
+  id?: string | undefined
+  /** visible label; use the default slot for a label with markup */
+  title?: string | undefined
+  /** accessible name of a tile that shows only an icon */
+  ariaLabel?: string | undefined
+  /** wide tile with a check mark, for a group with the 'boxes' or 'grid' variant */
+  box?: boolean | undefined
+  /** second line under the title of a box */
+  description?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (data-*, aria-*, …) are forwarded to the <input> */
+  [key: string]: unknown
+}
+
+// Slots of a box: `end` is at the end of the tile and still part of the label. `actions` is after the label, for a
+// button or a menu that must not pick the tile.
+const { type = 'radio', name, value, checked = false, disabled, id, title, ariaLabel, box = false, description, class: className, slot: _slot, ...rest } = Astro.props
+const hasActions = box && Astro.slots.has('actions')
+const Root = hasActions ? 'div' : 'label'
+const Content = hasActions ? 'label' : Fragment
+const contentAttrs = hasActions ? { for: id, class: 'd-flex align-items-center flex-fill mb-0' } : {}
+---
+
+<Root class:list={['form-selectgroup-item', box && 'flex-fill', className]}>
+  <input type={type} id={id} name={name} value={value} class="form-selectgroup-input" checked={checked} disabled={disabled} aria-label={ariaLabel} {...rest} />
+  {box ? (
+    <div class="form-selectgroup-label d-flex align-items-center p-3">
+      <Content {...contentAttrs}>
+        <div class="me-3">
+          <span class="form-selectgroup-check"></span>
+        </div>
+        <div class="form-selectgroup-label-content">
+          <slot>
+            <span class="form-selectgroup-title strong">{title}</span>
+            {description && <span class="d-block text-secondary">{description}</span>}
+          </slot>
+        </div>
+        {Astro.slots.has('end') && <div class="ms-auto">
+          <slot name="end" />
+        </div>}
+      </Content>
+      <slot name="actions" />
+    </div>
+  ) : (
+    <span class="form-selectgroup-label"><slot>{title}</slot></span>
+  )}
+</Root>

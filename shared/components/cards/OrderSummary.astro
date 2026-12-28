@@ -1,4 +1,5 @@
 ---
+import CardBody from '@ui/CardBody.astro'
 import Avatar from '@ui/Avatar.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
@@ -19,7 +20,7 @@ interface Props {
 const { lines, totals, taxRate, totalLabel = 'Total' } = Astro.props
 ---
 
-<ListGroup class="card-list-group">
+<ListGroup card>
   {lines.map((line) => <ListGroupItem>
     <div class="row g-3 align-items-center">
       <div class="col-auto">
@@ -33,7 +34,7 @@ const { lines, totals, taxRate, totalLabel = 'Total' } = Astro.props
     </div>
   </ListGroupItem>)}
 </ListGroup>
-<div class="card-body">
+<CardBody>
   <dl class="row mb-0 text-tabular">
     <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
     <dd class="col-5 text-end">{formatPrice(totals.subtotal)}</dd>
@@ -53,4 +54,4 @@ const { lines, totals, taxRate, totalLabel = 'Total' } = Astro.props
     <div class="h3 mb-0">{totalLabel}</div>
     <div class="h3 mb-0 ms-auto">{formatPrice(totals.total)}</div>
   </div>
-</div>
+</CardBody>

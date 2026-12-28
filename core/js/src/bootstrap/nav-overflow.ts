@@ -47,6 +47,7 @@ const EVENT_UPDATE = `update${EVENT_KEY}`
 const EVENT_OVERFLOW = `overflow${EVENT_KEY}`
 const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
+const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_TAB_SHOWN = 'shown.bs.tab'
 
 const CLASS_NAME_OVERFLOW = 'nav-overflow'
@@ -554,6 +555,14 @@ class NavOverflow extends BaseComponent {
         if (!clonedLink.hasAttribute('tabindex')) {
           clonedLink.setAttribute('tabindex', '0')
         }
+
+        // A link without `href` is not activated by the keyboard, so act like a button
+        EventHandler.on(clonedLink, EVENT_KEYDOWN, (event: KeyboardEvent) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            clonedLink.click()
+          }
+        })
       }
     }
 
@@ -593,7 +602,7 @@ class NavOverflow extends BaseComponent {
   }
 
   _restoreRelocatedMenus(): void {
-    for (const { menu, parent, nextSibling } of this._relocatedMenus.values()) {
+    for (const [item, { menu, parent, nextSibling }] of this._relocatedMenus) {
       const toggle = menu.previousElementSibling as HTMLElement | null
 
       if (toggle?.matches(SELECTOR_MENU_TOGGLE)) {
@@ -604,6 +613,12 @@ class NavOverflow extends BaseComponent {
         nextSibling.before(menu)
       } else {
         parent.append(menu)
+      }
+
+      // A Dropdown started while the menu was away has no menu, so let the next click start a new one
+      const link = SelectorEngine.findOne(SELECTOR_NAV_LINK, item)
+      if (link) {
+        Dropdown.getInstance(link)?.dispose()
       }
     }
 

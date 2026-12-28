@@ -1,5 +1,31 @@
 # @tabler/docs
 
+## 1.8.7
+
+### Patch Changes
+
+- d639149: Fixed validation styles of `.phone-input`, `.otp` and combobox in `.was-validated` and `data-bs-validate` forms.
+- d639149: Fixed `NumberInput` putting the old value back after the user clears the field.
+- d639149: Fixed `NumberInput` turning a typed `12.50` into `1250` in a field with a whole `step`.
+- cb163eb: Fixed `OtpInput` ignoring a pasted WebOTP SMS that contains the same code twice.
+
+## 1.8.6
+
+### Patch Changes
+
+- 7f07ecf: Updated the description in the Related cards on docs pages to `0.875rem`.
+- 38c294c: Added an empty state example for horizontally scrolling tables.
+- b3acbe4: Fixed `OtpInput` filling a wrong code when a pasted SMS holds other digits or letters.
+
+## 1.8.5
+
+### Patch Changes
+
+- ddc3eec: Added an MCP Server Card to the docs and listed the Tabler MCP server in `ai-catalog.json`.
+- 257a6f1: Fixed the datepicker accepting typed dates outside `data-bs-date-min` and `data-bs-date-max`.
+- da67505: Fixed the "Copy to LLM" button keeping its "Copied" label after two clicks and copying error pages.
+- 257a6f1: Fixed the number input rounding values with `step="any"`, fractional bounds and very small steps.
+
 ## 1.8.4
 
 ### Patch Changes

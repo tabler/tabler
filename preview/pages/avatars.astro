@@ -43,11 +43,11 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
         <CardBody>
           <CardTitle>Avatar with icon</CardTitle>
           <CardSubtitle>Put an icon inside the <code>avatar</code> instead of a photo.</CardSubtitle>
-          <div class="avatar-list">
+          <AvatarList>
             {iconIcons.map((icon) => (
               <Avatar icon={icon} />
             ))}
-          </div>
+          </AvatarList>
         </CardBody>
       </Card>
     </div>
@@ -56,11 +56,11 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
         <CardBody>
           <CardTitle>Avatar icon colors</CardTitle>
           <CardSubtitle>Combine an icon avatar with any theme color.</CardSubtitle>
-          <div class="avatar-list">
+          <AvatarList>
             {colors.map((color) => (
               <Avatar icon="user" color={color} />
             ))}
-          </div>
+          </AvatarList>
         </CardBody>
       </Card>
     </div>
@@ -69,11 +69,11 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
         <CardBody>
           <CardTitle>Simple avatar</CardTitle>
           <CardSubtitle>Show a photo by setting it as the <code>background-image</code> of the avatar.</CardSubtitle>
-          <div class="avatar-list">
+          <AvatarList>
             {people8.map((person) => (
               <Avatar person={person} />
             ))}
-          </div>
+          </AvatarList>
         </CardBody>
       </Card>
     </div>
@@ -82,11 +82,11 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
         <CardBody>
           <CardTitle>Avatar placeholder</CardTitle>
           <CardSubtitle>Fall back to initials as the avatar text when there's no photo.</CardSubtitle>
-          <div class="avatar-list">
+          <AvatarList>
             {people8.map((person) => (
               <Avatar placeholder={firstLetters(person.full_name ?? '')} />
             ))}
-          </div>
+          </AvatarList>
         </CardBody>
       </Card>
     </div>
@@ -94,12 +94,11 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
       <Card>
         <CardBody>
           <CardTitle>Avatar shapes</CardTitle>
-          <CardSubtitle>Square by default — add <code>.rounded-circle</code> or <code>.rounded-0</code> to change the shape.</CardSubtitle>
-          <div class="avatar-list">
+          <CardSubtitle>Round by default. Add <code>.avatar-square</code> for a company, a project or an app.</CardSubtitle>
+          <AvatarList>
             <Avatar />
-            <Avatar class="rounded-circle" />
-            <Avatar class="rounded-0" />
-          </div>
+            <Avatar shape="square" />
+          </AvatarList>
         </CardBody>
       </Card>
     </div>
@@ -110,18 +109,18 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <CardSubtitle>Six sizes from <code>avatar-xxs</code> to <code>avatar-xl</code>, for both photos and placeholders.</CardSubtitle>
           <div class="row">
             <div class="col-6">
-              <div class="avatar-list">
+              <AvatarList>
                 {sizes.map((size) => (
                   <Avatar size={size} />
                 ))}
-              </div>
+              </AvatarList>
             </div>
             <div class="col-6">
-              <div class="avatar-list">
+              <AvatarList>
                 {sizes.map((size) => (
                   <Avatar placeholder="PK" size={size} />
                 ))}
-              </div>
+              </AvatarList>
             </div>
           </div>
         </CardBody>
@@ -146,9 +145,9 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
                 <div class="col-6">
                   <AvatarList stacked={true} size={size}>
                     {people5.map((person) => (
-                      <Avatar person={person} class="rounded-circle" />
+                      <Avatar person={person} shape="square" />
                     ))}
-                    <Avatar icon="plus" link class="rounded-circle" />
+                    <Avatar icon="plus" link shape="square" />
                   </AvatarList>
                 </div>
               </>
@@ -174,7 +173,7 @@ const brands = ['netflix', 'amazon', 'messenger', 'figma', 'twitch']
           <CardTitle>Avatar statuses</CardTitle>
           <CardSubtitle>Add a <code>badge</code> inside the avatar for an online, away, or busy status dot.</CardSubtitle>
           {statusColors.map((color, i) => (
-            <Avatar person={personById(i + 1)} class="rounded-circle" status={color} />
+            <Avatar person={personById(i + 1)} status={color} />
           ))}
         </CardBody>
       </Card>

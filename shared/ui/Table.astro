@@ -1,0 +1,66 @@
+---
+// A data table (.table) in a wrapper that scrolls sideways when the columns do not fit (.table-responsive).
+// Rows and cells are plain HTML in the slot: <thead>, <tbody>, <tr>, <th>, <td>.
+interface BaseProps {
+  /** card-table: the table fills a Card from edge to edge */
+  card?: boolean | undefined
+  /** table-striped: every second row is tinted */
+  striped?: boolean | undefined
+  /** table-hover: the row under the pointer is tinted */
+  hover?: boolean | undefined
+  /** table-bordered: lines between the columns too */
+  bordered?: boolean | undefined
+  /** table-borderless: no lines */
+  borderless?: boolean | undefined
+  /** table-transparent: no tint behind the header */
+  transparent?: boolean | undefined
+  /** table-{size} */
+  size?: 'sm' | undefined
+  /** where the content of a cell sits; `middle` is table-vcenter */
+  align?: 'middle' | 'top' | undefined
+  /** table-nowrap: every cell stays on one line */
+  nowrap?: boolean | undefined
+  /** table-selectable: rows with a checkbox show that they are selected */
+  selectable?: boolean | undefined
+  /** table-sticky: the header stays in view while the rows scroll; needs `maxHeight` */
+  sticky?: boolean | undefined
+  /** limits the height of the wrapper, for example `20rem`, so its rows scroll */
+  maxHeight?: string | undefined
+  /** table-mobile-md: rows become stacked blocks on a phone; give each <td> a `data-label` */
+  mobile?: boolean | undefined
+  /** scroll-shadow-x: fades the side that has more columns */
+  scrollShadow?: boolean | undefined
+  /** classes of the wrapper */
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the <table> */
+  [key: string]: unknown
+}
+
+// The wrapper takes keyboard focus, so it always needs a name: the text, or the id of a heading that has it
+type Props = BaseProps & ({ label: string; labelledby?: undefined } | { label?: undefined; labelledby: string })
+
+const { label, labelledby, card = false, striped = false, hover = false, bordered = false, borderless = false, transparent = false, size, align = 'middle', nowrap = false, selectable = false, sticky = false, maxHeight, mobile = false, scrollShadow = false, class: className, slot: _slot, ...rest } = Astro.props
+
+const name = { 'aria-label': label, 'aria-labelledby': labelledby }
+const classes = [
+  'table',
+  size && `table-${size}`,
+  align === 'middle' && 'table-vcenter',
+  mobile && 'table-mobile-md',
+  card && 'card-table',
+  striped && 'table-striped',
+  hover && 'table-hover',
+  bordered && 'table-bordered',
+  borderless && 'table-borderless',
+  transparent && 'table-transparent',
+  nowrap && 'table-nowrap',
+  selectable && 'table-selectable',
+  sticky && 'table-sticky',
+]
+---
+
+<div class:list={['table-responsive', scrollShadow && 'scroll-shadow-x', className]} style={maxHeight && `max-height: ${maxHeight}`} tabindex="0" role="region" {...name}>
+  <table class:list={classes} {...name} {...rest}>
+    <slot />
+  </table>
+</div>

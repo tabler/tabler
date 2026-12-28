@@ -1,0 +1,18 @@
+---
+// A sortable column header (.table-sort): a button inside <th>. In a `data-bs-toggle="datatable"` wrapper the Datatable
+// plugin sorts by the cells with the class in `sort`, or by the cells of this column when no cell has that class.
+interface Props {
+  text: string
+  /** data-sort: the key of the column, and the class of the cells it sorts by when they have one */
+  sort: string
+  /** asc or desc: the order the table is sorted in now */
+  order?: 'asc' | 'desc' | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the button */
+  [key: string]: unknown
+}
+
+const { text, sort, order, class: className, ...rest } = Astro.props
+---
+
+<button type="button" class:list={['table-sort', order, className]} data-sort={sort} {...rest}>{text}</button>

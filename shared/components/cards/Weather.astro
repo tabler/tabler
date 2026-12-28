@@ -1,4 +1,6 @@
 ---
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import Icon from '@ui/Icon.astro'
 import CardTitle from '@ui/CardTitle.astro'
 
@@ -13,8 +15,8 @@ interface Props {
 const { city = 'Warsaw', temperature = 20, color = 'blue', icon = 'cloud-rain', description = 'Cloudy morning' } = Astro.props
 ---
 
-<div class={`card card-gradient card-gradient-${color} card-gradient-end`}>
-  <div class="card-body">
+<Card gradient={color} gradientPosition="end">
+  <CardBody>
     <div class="row">
       <div class="col">
         <div class="row">
@@ -33,5 +35,5 @@ const { city = 'Warsaw', temperature = 20, color = 'blue', icon = 'cloud-rain', 
         <div class="display-5 lh-1 fw-lighter">{temperature}&deg;</div>
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

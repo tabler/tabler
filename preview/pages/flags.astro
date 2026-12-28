@@ -1,8 +1,8 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
-import CardBody from '@ui/CardBody.astro'
 import flags from '@data/flags.json'
 import CardTitle from '@ui/CardTitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
@@ -21,20 +21,19 @@ const fillers = Array.from({ length: 21 })
       <Card>
         <CardHeader>
           <CardTitle>{category}</CardTitle>
-          <span class="card-subtitle ms-2">{flags.length} flags</span>
+          <CardSubtitle as="span" class="ms-2">{flags.length} flags</CardSubtitle>
         </CardHeader>
-        <CardBody class="p-0">
-          <div class="demo-icons-list-wrap">
-            <div class="demo-icons-list">
-              {flags.map((flag) => <span class="demo-icons-list-item" title={flag.name} data-bs-toggle="tooltip" data-bs-placement="top">
-                <span class={`flag flag-country-${flag.flag}`} />
-              </span>)}
-              {fillers.map(() => (
-                <div />
-              ))}
-            </div>
+
+        <div class="demo-icons-list-wrap">
+          <div class="demo-icons-list">
+            {flags.map((flag) => <span class="demo-icons-list-item" title={flag.name} data-bs-toggle="tooltip" data-bs-placement="top">
+              <span class={`flag flag-country-${flag.flag}`} />
+            </span>)}
+            {fillers.map(() => (
+              <div />
+            ))}
           </div>
-        </CardBody>
+        </div>
       </Card>
     </div>)}
   </div>

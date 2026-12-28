@@ -5,13 +5,15 @@ import type { AvatarSize } from './Avatar.astro'
 interface Props {
   class?: string
   size?: AvatarSize | undefined
+  /** avatar-{shape}, as on Avatar */
+  shape?: 'rounded' | 'square' | undefined
   /** accessible name of the upload link */
   label?: string
 }
 
-const { class: className, size, label = 'Upload photo' } = Astro.props
+const { class: className, size, shape, label = 'Upload photo' } = Astro.props
 
-const classes = ['avatar', 'avatar-upload', className, size && `avatar-${size}`]
+const classes = ['avatar', 'avatar-upload', className, size && `avatar-${size}`, shape && `avatar-${shape}`]
 ---
 
 <a href="#" class:list={classes} aria-label={label}>

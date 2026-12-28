@@ -1,0 +1,81 @@
+---
+// `.bento` with the named tile sizes: a small product overview on four columns. The photo tile is
+// `.bento-large`, the team tile `.bento-tall`, and the two `.bento-wide` tiles close the last row,
+// so every edge lines up without a single column class.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import AvatarList from '@ui/AvatarList.astro'
+import Bento from '@ui/Bento.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Progress from '@ui/Progress.astro'
+import Subheader from '@ui/Subheader.astro'
+import Trending from '@ui/Trending.astro'
+
+const team = ['avatars/000m.jpg', 'avatars/002m.jpg', 'avatars/003f.jpg', 'avatars/004m.jpg']
+---
+
+<ScreenshotLayout title="Bento" columns={3} showLogo={false}>
+  <Bento rowHeight="9.5rem" gap="1rem">
+    <Card class="bento-large">
+      <CardBody class="d-flex flex-column">
+        <CardTitle>Plan the week together</CardTitle>
+        <CardSubtitle>One board for tasks, notes and files, shared with the whole team.</CardSubtitle>
+        <div class="flex-fill position-relative">
+          <img src="/static/photos/group-of-people-brainstorming-and-taking-notes.jpg" class="position-absolute top-0 start-0 w-100 h-100 object-cover rounded" alt="" />
+        </div>
+      </CardBody>
+    </Card>
+    <Card class="bento-tall">
+      <CardBody class="d-flex flex-column">
+        <Avatar icon="users" color="azure" class="mb-3" />
+        <CardTitle>Built for teams</CardTitle>
+        <CardSubtitle>Invite people, give them a role and see who works on what.</CardSubtitle>
+        <div class="d-flex align-items-center gap-2 mt-auto">
+          <AvatarList stacked>
+            {team.map((photo) => (
+              <Avatar src={`static/${photo}`} />
+            ))}
+          </AvatarList>
+          <span class="text-secondary">+12</span>
+        </div>
+      </CardBody>
+    </Card>
+    <Card>
+      <CardBody>
+        <Subheader>Tasks done</Subheader>
+        <div class="h1 mb-1">1,284</div>
+        <Trending value={12} unit="%" />
+      </CardBody>
+    </Card>
+    <Card>
+      <CardBody class="d-flex flex-column">
+        <Avatar icon="bolt" color="yellow" />
+        <CardTitle class="mt-auto mb-0">Fast by default</CardTitle>
+      </CardBody>
+    </Card>
+    <Card class="bento-wide">
+      <CardBody class="d-flex flex-column">
+        <CardTitle>Storage</CardTitle>
+        <CardSubtitle>7.2 GB of 10 GB used by files and attachments.</CardSubtitle>
+        <div class="mt-auto">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Used space</span>
+            <span class="text-secondary">72%</span>
+          </div>
+          <Progress value={72} aria-label="72% of the storage is used" />
+        </div>
+      </CardBody>
+    </Card>
+    <Card color="primary" class="bento-wide">
+      <CardBody class="d-flex flex-column align-items-start">
+        <CardTitle>Start a free trial</CardTitle>
+        <p>Try every feature for 14 days. You do not need a credit card.</p>
+        <Button text="Create an account" iconEnd="arrow-right" class="mt-auto" />
+      </CardBody>
+    </Card>
+  </Bento>
+</ScreenshotLayout>

@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -9,6 +10,7 @@ import DocsLink from '@ui/DocsLink.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Badge from '@ui/Badge.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
 <DefaultLayout title="Confetti" description="Confetti pours a short shower of colored pieces over the page to celebrate a finished task, a signup or a first success.">
@@ -118,10 +120,9 @@ import Badge from '@ui/Badge.astro'
           <CardTitle>From JavaScript</CardTitle>
           <CardSubtitle>Call <code>burst()</code> on a <code>tabler.Confetti</code> instance when something else finishes, for example a form that was saved.</CardSubtitle>
           <form id="confetti-form" class="d-flex align-items-end gap-2">
-            <div class="flex-fill">
-              <label class="form-label" for="confetti-project">Project name</label>
-              <input type="text" id="confetti-project" class="form-control" value="Tabler" autocomplete="off" />
-            </div>
+            <FormGroup label="Project name" for="confetti-project" class="flex-fill">
+              <Input id="confetti-project" value="Tabler" autocomplete="off" />
+            </FormGroup>
             <Button type="submit" text="Create" />
           </form>
           <CaptureScript>

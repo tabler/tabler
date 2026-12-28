@@ -1,0 +1,160 @@
+@use '../config' as *;
+
+// scss-docs-start image-diff-css-vars
+$image-diff-tokens: () !default;
+$image-diff-tokens: defaults(
+  (
+    --image-diff-aspect-ratio: $image-diff-aspect-ratio,
+    --image-diff-divider-width: $image-diff-divider-width,
+    --image-diff-divider-color: $image-diff-divider-color,
+    --image-diff-handle-width: $image-diff-handle-width,
+    --image-diff-handle-height: $image-diff-handle-height,
+    --image-diff-handle-hover-height: $image-diff-handle-hover-height,
+    --image-diff-handle-bg: $image-diff-handle-bg,
+    --image-diff-handle-shadow: $image-diff-handle-shadow,
+  ),
+  $image-diff-tokens
+);
+// scss-docs-end image-diff-css-vars
+
+// Two items stacked in the first grid column. The column is as wide as the invisible
+// `.image-diff-resizer`, so dragging its native resize grip moves the split. No JavaScript.
+.image-diff {
+  @include tokens($image-diff-tokens);
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr var(--image-diff-handle-height) 1fr;
+  grid-template-columns: auto 1fr;
+  width: 100%;
+  aspect-ratio: var(--image-diff-aspect-ratio);
+
+  // The root is usually a `<figure>`, which has a bottom margin of its own
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+  container-type: inline-size;
+
+  // The split is measured from the left edge in both directions
+
+  /* rtl:ignore */
+  direction: ltr;
+
+  &:focus-visible,
+  &:has(.image-diff-before:focus-visible) {
+    @include focus-ring(true);
+  }
+
+  // Keyboard: the two tab stops switch the view. The first one (the component) shows the first
+  // item, the second one (`.image-diff-before`) shows the second item
+  &:focus-visible .image-diff-resizer {
+    min-width: 95cqi;
+    max-width: 95cqi;
+  }
+
+  &:has(.image-diff-before:focus-visible) .image-diff-resizer {
+    min-width: 5cqi;
+    max-width: 5cqi;
+  }
+
+  &:hover .image-diff-after::after {
+    height: var(--image-diff-handle-hover-height);
+  }
+}
+
+.image-diff-before,
+.image-diff-after {
+  position: relative;
+  grid-row: 1 / span 3;
+  grid-column: 1;
+
+  // Each item keeps the full width of the component, whatever the width of the column
+  > * {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 100cqi;
+    max-width: none;
+    height: 100%;
+    pointer-events: none;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+.image-diff-before {
+  z-index: 1;
+  overflow: hidden;
+  border-inline-end: var(--image-diff-divider-width) solid var(--image-diff-divider-color);
+
+  &:focus-visible {
+    outline: 0;
+  }
+}
+
+// The handle sits on the divider, drawn by the second item so the first one cannot clip it
+.image-diff-after::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(var(--image-diff-divider-width) * 0.5);
+  z-index: 2;
+  width: var(--image-diff-handle-width);
+  height: var(--image-diff-handle-height);
+  pointer-events: none;
+  content: '';
+  background: var(--image-diff-handle-bg);
+  box-shadow: var(--image-diff-handle-shadow);
+  translate: 50% -50%;
+  @include border-radius(var(--border-radius-pill));
+  @include transition(height 0.3s ease-out);
+}
+
+// Only the resize grip in the bottom right corner stays clickable; it is stretched over the height
+// of the handle. A horizontal scale would slow the drag down, so the width stays as it is
+.image-diff-resizer {
+  position: relative;
+  z-index: 2;
+  grid-row: 2;
+  grid-column: 1;
+  align-self: end;
+  width: 50cqi;
+  min-width: 1rem;
+  max-width: calc(100cqi - 1rem);
+  height: 0.75rem;
+  overflow: hidden;
+  clip-path: inset(0 0 0 calc(100% - 0.75rem));
+  cursor: ew-resize;
+  resize: horizontal;
+  isolation: isolate;
+  opacity: 0;
+  transform: translate(0.375rem, 0.25rem) scaleY(3.333);
+  transform-origin: 100% 100%;
+  @include transition(min-width 0.3s ease-out, max-width 0.3s ease-out);
+}
+
+// Touch browsers that cannot drag the grip (iOS Safari, Firefox for Android): a tap on an item
+// shows it. A tap on the second item lands on the component, as that item takes no focus
+@mixin image-diff-tap {
+  .image-diff:focus .image-diff-resizer {
+    min-width: 5cqi;
+    max-width: 5cqi;
+  }
+
+  .image-diff:has(.image-diff-before:focus) .image-diff-resizer {
+    min-width: 95cqi;
+    max-width: 95cqi;
+  }
+
+  .image-diff-after::after {
+    content: none;
+  }
+}
+
+@supports (-webkit-overflow-scrolling: touch) and (overflow: -webkit-paged-x) {
+  @include image-diff-tap();
+}
+
+@supports (-moz-appearance: none) {
+  @media (hover: none) and (pointer: coarse) {
+    @include image-diff-tap();
+  }
+}

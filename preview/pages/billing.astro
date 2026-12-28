@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -13,10 +15,11 @@ import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
-import Icon from '@ui/Icon.astro'
 import Payment from '@ui/Payment.astro'
 import Progress from '@ui/Progress.astro'
 import NumberInput from '@ui/NumberInput.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import type { PaymentProvider } from '@shared/lib/tokens'
 
 const usage = { used: 7420, limit: 10000 }
@@ -101,7 +104,7 @@ const invoiceStatus = {
                 <Button text="View all" size="sm" href="./invoice.html" />
               </CardActions>
             </CardHeader>
-            <ListGroup class="card-list-group" hoverable>
+            <ListGroup card hoverable>
               {invoices.map((invoice) => <ListGroupItem>
                 <div class="row align-items-center g-3">
                   <div class="col-12 col-sm">
@@ -139,43 +142,27 @@ const invoiceStatus = {
               </CardActions>
             </CardHeader>
             <CardBody>
-              <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-                {paymentMethods.map((method) => <div class="form-selectgroup-item flex-fill">
-                  <input type="radio" id={`payment-method-${method.provider}`} name="payment-method" value={method.provider} class="form-selectgroup-input" checked={method.isDefault} />
-                  <div class="form-selectgroup-label d-flex align-items-center p-3">
-                    <label for={`payment-method-${method.provider}`} class="d-flex align-items-center flex-fill mb-0">
-                      <div class="me-3">
-                        <span class="form-selectgroup-check" />
-                      </div>
-                      <Payment payment={method.provider} size="sm" class="me-3" />
-                      <div class="me-auto">
-                        <div class="fw-medium">{method.title}</div>
-                        <div class="text-secondary">{method.description}</div>
-                      </div>
-                      {method.isDefault && <Badge text="Default" color="primary" light class="me-2" />}
-                    </label>
-                    <div class="dropdown">
-                      <button type="button" class="btn btn-action btn-sm" data-bs-toggle="dropdown" aria-expanded="false" aria-label={`Actions for ${method.title}`}>
-                        <Icon name="dots-vertical" />
-                      </button>
-                      <div class="dropdown-menu dropdown-menu-end">
-                        {!method.isDefault && <button type="button" class="dropdown-item">
-                          <Icon name="star" class="dropdown-item-icon" />
-                          Set as default
-                        </button>}
-                        <button type="button" class="dropdown-item">
-                          <Icon name="pencil" class="dropdown-item-icon" />
-                          Edit
-                        </button>
-                        <button type="button" class="dropdown-item text-danger">
-                          <Icon name="trash" class="dropdown-item-icon" />
-                          Remove
-                        </button>
-                      </div>
+              <SelectGroup variant="boxes" ariaLabel="Payment methods">
+                {paymentMethods.map((method) => <SelectGroupItem box id={`payment-method-${method.provider}`} name="payment-method" value={method.provider} checked={method.isDefault}>
+                  <div class="d-flex align-items-center">
+                    <Payment payment={method.provider} size="sm" class="me-3" />
+                    <div>
+                      <div class="fw-medium">{method.title}</div>
+                      <div class="text-secondary">{method.description}</div>
                     </div>
                   </div>
-                </div>)}
-              </div>
+                  {method.isDefault && <Badge slot="end" text="Default" color="primary" light class="me-2" />}
+                  <div slot="actions" class="dropdown">
+                    <Button icon="dots-vertical" iconOnly text={`Actions for ${method.title}`} size="sm" dropdown action aria-expanded="false" />
+                    <DropdownMenu align="end">
+                      {!method.isDefault && <DropdownItem icon="star" text="Set as default" />}
+                      <DropdownItem icon="pencil" text="Edit" />
+                      <div class="dropdown-divider"></div>
+                      <DropdownItem icon="trash" text="Remove" color="danger" />
+                    </DropdownMenu>
+                  </div>
+                </SelectGroupItem>)}
+              </SelectGroup>
             </CardBody>
           </Card>
         </div>

@@ -6,6 +6,7 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import StatusDot from '@ui/StatusDot.astro'
+import Table from '@ui/Table.astro'
 
 const states = {
   ok: { label: 'Operational', color: 'green' },
@@ -32,27 +33,25 @@ const regions: { name: string; code: string; state: keyof typeof states; latency
       <span class:list={['map-marker map-marker-dot', `map-marker-${states[region.state].color}`, region.state !== 'ok' && 'map-marker-pulse']} data-bs-lng={region.lng} data-bs-lat={region.lat} data-bs-popup={`${region.name}: ${states[region.state].label}`} />
     ))}
   </Map>
-  <div class="table-responsive" tabindex="0">
-    <table class="table table-vcenter card-table">
-      <thead>
-        <tr>
-          <th>Region</th>
-          <th>Status</th>
-          <th class="text-end">Latency</th>
-          <th class="text-end">Uptime</th>
-        </tr>
-      </thead>
-      <tbody>
-        {regions.map((region) => <tr>
-          <td>{region.name} <span class="text-secondary">{region.code}</span></td>
-          <td>
-            <StatusDot color={states[region.state].color} animated={region.state !== 'ok'} class="me-2" />
-            {states[region.state].label}
-          </td>
-          <td class="text-end text-tabular">{region.latency}</td>
-          <td class="text-end text-tabular">{region.uptime}</td>
-        </tr>)}
-      </tbody>
-    </table>
-  </div>
+  <Table label="Server status" card>
+    <thead>
+      <tr>
+        <th>Region</th>
+        <th>Status</th>
+        <th class="text-end">Latency</th>
+        <th class="text-end">Uptime</th>
+      </tr>
+    </thead>
+    <tbody>
+      {regions.map((region) => <tr>
+        <td>{region.name} <span class="text-secondary">{region.code}</span></td>
+        <td>
+          <StatusDot color={states[region.state].color} animated={region.state !== 'ok'} class="me-2" />
+          {states[region.state].label}
+        </td>
+        <td class="text-end text-tabular">{region.latency}</td>
+        <td class="text-end text-tabular">{region.uptime}</td>
+      </tr>)}
+    </tbody>
+  </Table>
 </Card>

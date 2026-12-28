@@ -198,6 +198,27 @@ describe('PhoneInput', () => {
       expect(input.selectionStart).toBe(6)
     })
 
+    it('should delete the digit after a separator with the Delete key', () => {
+      const { input } = setup('data-bs-country="pl"')
+      const deleteAt = (value: string, caret: number): void => {
+        input.value = value
+        input.setSelectionRange(caret, caret)
+        input.dispatchEvent(new InputEvent('input', { inputType: 'deleteContentForward', bubbles: true }))
+      }
+
+      input.focus()
+      type(input, '600100200')
+      expect(input.value).toBe('600 100 200')
+
+      deleteAt('600100 200', 3)
+      expect(input.value).toBe('600 002 00')
+      expect(input.selectionStart).toBe(3)
+
+      deleteAt('60 002 00', 2)
+      expect(input.value).toBe('600 020 0')
+      expect(input.selectionStart).toBe(2)
+    })
+
     it('should put the leading zero back for a number in the international form', () => {
       const { input, phone } = setup('data-bs-country="us"')
 
@@ -354,6 +375,92 @@ describe('PhoneInput', () => {
 
       expect(PhoneInput.getInstance(fixtureEl.querySelector<HTMLElement>('#bs')!)).not.toBeNull()
       expect(PhoneInput.getInstance(fixtureEl.querySelector<HTMLElement>('#tblr')!)).not.toBeNull()
+    })
+  })
+
+  describe('form reset', () => {
+    it('should clear the hidden input and go back to the first country', async () => {
+      fixtureEl.innerHTML = '<form><input type="tel" data-bs-country="pl" data-bs-hidden-input="full" /></form>'
+      const form = fixtureEl.querySelector('form')!
+      const input = fixtureEl.querySelector<HTMLInputElement>('input[type="tel"]')!
+      const phone = new PhoneInput(input)
+      type(input, '+49 1512 3456789')
+      expect(phone.getCountry()).toBe('de')
+      expect(new FormData(form).get('full')).toBe('+4915123456789')
+
+      form.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(new FormData(form).get('full')).toBe('')
+      expect(phone.getCountry()).toBe('pl')
+      expect(toggle().textContent).toContain('+48')
+    })
+
+    it('should read the initial number again', async () => {
+      fixtureEl.innerHTML = '<form><input type="tel" value="+48 600 100 200" data-bs-hidden-input="full" /></form>'
+      const form = fixtureEl.querySelector('form')!
+      const input = fixtureEl.querySelector<HTMLInputElement>('input[type="tel"]')!
+      const phone = new PhoneInput(input)
+      const text = input.value
+      type(input, '+49 1512 3456789')
+
+      form.reset()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(input.value).toBe(text)
+      expect(phone.getCountry()).toBe('pl')
+      expect(new FormData(form).get('full')).toBe('+48600100200')
+      expect(toggle().textContent).toContain('+48')
+    })
+  })
+
+  describe('page language', () => {
+    const { lang } = document.documentElement
+
+    afterEach(() => {
+      document.documentElement.lang = lang
+    })
+
+    it.each(['en_US', 'not a locale', 'en_US.UTF-8'])('should start with lang="%s"', (value) => {
+      document.documentElement.lang = value
+      const { input } = setup('data-bs-country="pl"')
+
+      expect(input.parentElement!.classList.contains('phone-input-group')).toBe(true)
+      expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Poland')
+    })
+
+    it('should read a locale written with an underscore', () => {
+      setup('data-bs-country="pl"', { locale: 'pl_PL' })
+
+      expect(fixtureEl.querySelector('option[value="pl"]')!.textContent).toBe('Polska')
+    })
+  })
+
+  describe('edge cases', () => {
+    it.each([
+      ['ci', '07 12 34 56 78', '+2250712345678'],
+      ['cg', '06 123 4567', '+242061234567'],
+    ])('should keep the leading 0 of a number from %s', (country, value, expected) => {
+      const { phone } = setup('', { country })
+      phone.setNumber(value)
+
+      expect(phone.getNumber()).toBe(expected)
+    })
+
+    it('should submit nothing while the field is disabled', async () => {
+      fixtureEl.innerHTML = '<form><input type="tel" value="600100200" disabled></form>'
+      const input = fixtureEl.querySelector('input')!
+      const form = fixtureEl.querySelector('form')!
+      new PhoneInput(input, { country: 'pl', hiddenInput: 'phone' })
+      expect(new FormData(form).has('phone')).toBe(false)
+
+      input.disabled = false
+      await vi.waitFor(() => expect(new FormData(form).get('phone')).toBe('+48600100200'))
+      expect((toggle() as HTMLButtonElement).disabled).toBe(false)
+
+      input.disabled = true
+      await vi.waitFor(() => expect(new FormData(form).has('phone')).toBe(false))
+      expect((toggle() as HTMLButtonElement).disabled).toBe(true)
     })
   })
 })

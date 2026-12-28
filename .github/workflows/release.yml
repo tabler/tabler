@@ -1,7 +1,7 @@
 name: Release
 
 # Two lines can release (see CONTRIBUTING.md, "Releases"):
-#   dev   the next patch of the current minor; `release:main` then merges it into `main`
+#   dev   the next patch of the current minor; the `release-main` job then merges it into `main`
 #   next  the next minor, in changesets prerelease mode: publishes `x.y.0-next.N` under
 #         the npm tag `next`, without a GitHub release
 on:
@@ -9,6 +9,9 @@ on:
     branches:
       - dev
       - next
+  # To start a run by hand, for example on `next` after `dev` was merged into it with a token
+  # that starts no workflows.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,6 +28,8 @@ jobs:
       issues: write # to post issue comments
       pull-requests: write # to create pull request
       id-token: write # for npm trusted publishing (OIDC)
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v7
@@ -36,6 +41,26 @@ jobs:
 
       - name: Update npm # trusted publishing requires npm >= 11.5.1
         run: npm install -g npm@11.19.1
+
+      # A hotfix on `main` that `dev` lacks, or a conflict between the two, has to stop
+      # the release before npm: `release:main` merges them only afterwards. Every push to
+      # `dev` is checked, but a push that publishes nothing only gets a warning, so a
+      # hotfix does not block the version pull request. When npm cannot be reached the
+      # step fails. The check needs the full history to find the merge base, and the
+      # checkout is shallow.
+      - name: Check that dev merges into main
+        if: github.ref_name == 'dev'
+        run: |
+          git fetch --quiet --unshallow origin dev main
+          if pnpm run release:check "${GITHUB_SHA}"; then
+            exit 0
+          fi
+          version=$(node -p "require('./core/package.json').version")
+          if npm view "@tabler/core@${version}" version | grep -q .; then
+            echo "::warning title=release:check::dev is not ready for a release - merge main into dev before merging the version pull request"
+            exit 0
+          fi
+          exit 1
 
       - name: Build
         run: pnpm run build
@@ -51,7 +76,7 @@ jobs:
 
       - name: Create release Pull Request or publish to NPM
         id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           version-script: pnpm run version
           publish-script: pnpm run publish
@@ -125,3 +150,32 @@ jobs:
           version=$(node -p "require('./core/package.json').version")
           pnpm run release-notes "${RUNNER_TEMP}/release-body.md"
           gh release edit "@tabler/core@${version}" --title "Tabler v${version}" --notes-file "${RUNNER_TEMP}/release-body.md"
+
+  # Publishes the release to docs.tabler.io, which is built from `main`: refreshes the SRI hashes
+  # on `dev`, then merges `dev` into `main`. It also runs when a step after the publish failed,
+  # because the version is on npm by then. After a failure run `pnpm run release:main` on `dev`
+  # locally: it skips what is done. `next` is not part of it: merge `dev` into `next` by hand.
+  release-main:
+    name: Merge the release into main
+    needs: release
+    if: ${{ !cancelled() && github.ref_name == 'dev' && needs.release.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to push `dev` and `main`
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
+        with:
+          turbo-cache: 'false'
+
+      - name: Merge dev into main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pnpm run release:main

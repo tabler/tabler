@@ -1,15 +1,24 @@
 ---
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import Card from '@ui/Card.astro'
 import CardFooter from '@ui/CardFooter.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
-import Icon from '@ui/Icon.astro'
 import Pagination from '@ui/Pagination.astro'
 import StatusDot from '@ui/StatusDot.astro'
-import { staticPath } from '@shared/lib/assets'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
 import { formatPrice, productCategories, products, stockLevel, type ProductStatus, type StatusBadge, type StockLevel } from '@shared/lib/store'
+import Table from '@ui/Table.astro'
 
 // The demo shows the first page of a longer list.
 const totalProducts = 36
@@ -40,102 +49,92 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
   </ButtonList>
 
   <Card data-bs-toggle="select-all">
-    <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs" aria-label="Product status">
-        {tabs.map((tab, index) => <li class="nav-item">
-          <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
-            {tab.title}
-            <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
-          </a>
-        </li>)}
-      </ul>
-    </div>
-    <div class="card-body border-bottom py-3 selection-toolbar">
+    <CardHeader>
+      <Nav variant="tabs" card aria-label="Product status">
+        {tabs.map((tab, index) => <NavItem active={index === 0} aria-current={index === 0 ? 'true' : undefined}>
+          {tab.title}
+          <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+        </NavItem>)}
+      </Nav>
+    </CardHeader>
+    <CardBody toolbar>
       <div class="on-unchecked flex-wrap">
-        <div class="input-icon flex-fill">
-          <span class="input-icon-addon">
-            <Icon name="search" />
-          </span>
-          <input type="search" class="form-control" placeholder="Search products…" aria-label="Search products" />
-        </div>
+        <InputIcon icon="search" prepend type="search" placeholder="Search products…" ariaLabel="Search products" class="flex-fill" />
         <div class="d-flex gap-2">
-          <select class="form-select w-auto" aria-label="Category">
+          <NativeSelect aria-label="Category" class="w-auto">
             <option selected>All categories</option>
             {productCategories(products).map((category) => <option>{category}</option>)}
-          </select>
-          <select class="form-select w-auto" aria-label="Stock">
+          </NativeSelect>
+          <NativeSelect aria-label="Stock" class="w-auto">
             <option selected>Any stock</option>
             <option>In stock</option>
             <option>Low stock</option>
             <option>Out of stock</option>
-          </select>
+          </NativeSelect>
         </div>
       </div>
       <div class="on-checked">
         <span class="fw-medium" aria-live="polite"><span data-bs-select-all-count>0</span> of <span data-bs-select-all-total>{products.length}</span> selected</span>
-        <div class="btn-list ms-auto">
-          <button type="button" class="btn btn-sm">Set as active</button>
-          <button type="button" class="btn btn-sm">Archive</button>
-          <button type="button" class="btn btn-sm btn-ghost-danger">Delete</button>
-        </div>
+        <ButtonList class="ms-auto">
+          <Button text="Set as active" size="sm" />
+          <Button text="Archive" size="sm" />
+          <Button text="Delete" size="sm" variant="ghost" color="danger" />
+        </ButtonList>
       </div>
-    </div>
-    <div class="table-responsive" tabindex="0">
-      <table class="table table-selectable card-table table-vcenter text-nowrap">
-        <thead>
-          <tr>
-            <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all products" data-bs-select-all-check /></th>
-            <th>Product</th>
-            <th>SKU</th>
-            <th>Category</th>
-            <th>Stock</th>
-            <th>Status</th>
-            <th class="text-end">Price</th>
-            <th class="w-1"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => <tr>
-            <td>
-              <input class="form-check-input m-0 align-middle table-selectable-check" type="checkbox" aria-label={`Select ${product.name}`} />
-            </td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <span class="avatar avatar-sm" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
-                <a href="./store-product-edit.html" class="fw-medium text-reset">
-                  {product.name}
-                </a>
-              </div>
-            </td>
-            <td class="text-secondary">{product.sku}</td>
-            <td class="text-secondary">{product.category}</td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <StatusDot color={stockColors[stockLevel(product.stock)]} />
-                {stockLabel(product.stock)}
-              </div>
-            </td>
-            <td>
-              <Badge text={statuses[product.status].label} color={statuses[product.status].color} light />
-            </td>
-            <td class="text-end fw-medium text-tabular">{formatPrice(product.price)}</td>
-            <td>
-              <div class="dropdown">
-                <button type="button" class="btn btn-action" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label={`Actions for ${product.name}`}>
-                  <Icon name="dots-vertical" />
-                </button>
-                <div class="dropdown-menu dropdown-menu-end">
-                  <a class="dropdown-item" href="./store-product-edit.html"> Edit </a>
-                  <a class="dropdown-item" href="./product.html"> View in store </a>
-                  <a class="dropdown-item" href="#"> Duplicate </a>
-                  <a class="dropdown-item text-danger" href="#"> Delete </a>
-                </div>
-              </div>
-            </td>
-          </tr>)}
-        </tbody>
-      </table>
-    </div>
+    </CardBody>
+    <Table label="Products" card selectable nowrap>
+      <thead>
+        <tr>
+          <th class="w-1"><Check ariaLabel="Select all products" data-bs-select-all-check /></th>
+          <th>Product</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th class="text-end">Price</th>
+          <th class="w-1"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {products.map((product) => <tr>
+          <td>
+            <Check ariaLabel={`Select ${product.name}`} class="table-selectable-check" />
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <Avatar src={`static/products/${product.image}`} size="sm" />
+              <a href="./store-product-edit.html" class="fw-medium text-reset">
+                {product.name}
+              </a>
+            </div>
+          </td>
+          <td class="text-secondary">{product.sku}</td>
+          <td class="text-secondary">{product.category}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <StatusDot color={stockColors[stockLevel(product.stock)]} />
+              {stockLabel(product.stock)}
+            </div>
+          </td>
+          <td>
+            <Badge text={statuses[product.status].label} color={statuses[product.status].color} light />
+          </td>
+          <td class="text-end fw-medium text-tabular">{formatPrice(product.price)}</td>
+          <td>
+            <div class="dropdown">
+              <Button icon="dots-vertical" iconOnly text={`Actions for ${product.name}`} dropdown action data-bs-popper-config='{"strategy":"fixed"}' />
+              <DropdownMenu align="end">
+                <DropdownItem text="Edit" href="./store-product-edit.html" />
+                <DropdownItem text="View in store" href="./product.html" />
+                <DropdownItem text="Duplicate" />
+                <div class="dropdown-divider"></div>
+                <DropdownItem text="Delete" color="danger" />
+              </DropdownMenu>
+            </div>
+          </td>
+        </tr>)}
+      </tbody>
+    </Table>
     <CardFooter>
       <div class="row g-2 justify-content-center justify-content-sm-between">
         <div class="col-auto d-flex align-items-center">
