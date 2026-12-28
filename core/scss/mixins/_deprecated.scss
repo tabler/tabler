@@ -82,6 +82,18 @@
   @return $merged-maps;
 }
 
+// deprecated(3.0): use `breakpoint-prefix()` and put it in front of the class
+// name: `.#{$prefix}col-6`, not `.col#{$infix}-6`. This one is the 2.0 rename,
+// so it leaves a major later than the rest of the file. It still returns the
+// 1.x infix (`-md`), so Sass written for 1.x compiles to the class names it
+// always produced.
+@function breakpoint-infix($name, $breakpoints: $grid-breakpoints) {
+  @if $enable-deprecation-messages != false {
+    @warn 'breakpoint-infix() has been deprecated as of 2.0. It will be removed entirely in 3.0. Use breakpoint-prefix() instead.';
+  }
+  @return if(sass(breakpoint-min($name, $breakpoints) == null): ''; else: '-#{$name}');
+}
+
 // deprecated(2.0): only `media-breakpoint-down-than()` needed it
 @function breakpoint-prev($name, $breakpoints: $grid-breakpoints, $breakpoint-names: map.keys($breakpoints)) {
   $warned: -deprecated('breakpoint-prev()', '');

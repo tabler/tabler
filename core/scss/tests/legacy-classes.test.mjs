@@ -18,7 +18,7 @@ const run = (css, classes) => postcss([legacyClasses(classes ? { classes } : {})
 
 describe('the frozen 1.x class map', () => {
   it('covers the full renamed surface', () => {
-    expect(map.size).toBe(2616)
+    expect(map.size).toBe(2620)
   })
 
   it('pairs every 2.0 name with a distinct 1.x name', () => {
@@ -31,6 +31,7 @@ describe('the frozen 1.x class map', () => {
     expect(map.get('md:modal-fullscreen-down')).toBe('modal-fullscreen-md-down')
     expect(map.get('print:d-none')).toBe('d-print-none')
     expect(map.get('hover:link-opacity-50')).toBe('link-opacity-50-hover')
+    expect(map.get('hover:shadow-sm')).toBe('hover-shadow-sm')
   })
 
   // Nothing in a name separates a breakpoint from a size, so only the written
