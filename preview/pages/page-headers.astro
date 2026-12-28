@@ -1,6 +1,8 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Avatar from '@ui/Avatar.astro'
+import AvatarList from '@ui/AvatarList.astro'
+import Badge from '@ui/Badge.astro'
 import Breadcrumb from '@ui/Breadcrumb.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
@@ -11,7 +13,11 @@ import CardTitle from '@ui/CardTitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Icon from '@ui/Icon.astro'
 import InputIcon from '@ui/form/InputIcon.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
 import PageTitle from '@ui/PageTitle.astro'
+
+const team = ['./static/avatars/002m.jpg', './static/avatars/029m.jpg', './static/avatars/035f.jpg']
 ---
 
 <DefaultLayout title="Page headers" description="Page headers hold the title of a page with a pretitle, a breadcrumb, meta information and action buttons.">
@@ -23,7 +29,7 @@ import PageTitle from '@ui/PageTitle.astro'
         <CardBody>
           <CardTitle>Basic</CardTitle>
           <CardSubtitle>The <code>page-header</code> holds a <code>page-pretitle</code>, a <code>page-title</code> and the actions in one row.</CardSubtitle>
-          <div class="bg-surface-secondary rounded p-3">
+          <div class="bg-surface-secondary border rounded p-3">
             <div class="page-header mt-0">
               <div class="row align-items-center">
                 <div class="col">
@@ -48,7 +54,7 @@ import PageTitle from '@ui/PageTitle.astro'
         <CardBody>
           <CardTitle>With a description</CardTitle>
           <CardSubtitle>A line of secondary text under the title says what the page holds.</CardSubtitle>
-          <div class="bg-surface-secondary rounded p-3">
+          <div class="bg-surface-secondary border rounded p-3">
             <div class="page-header mt-0">
               <div class="row align-items-center">
                 <div class="col">
@@ -70,7 +76,7 @@ import PageTitle from '@ui/PageTitle.astro'
         <CardBody>
           <CardTitle>With a search</CardTitle>
           <CardSubtitle>A result count under the title and a search field next to the primary action.</CardSubtitle>
-          <div class="bg-surface-secondary rounded p-3">
+          <div class="bg-surface-secondary border rounded p-3">
             <div class="page-header mt-0">
               <div class="row align-items-center">
                 <div class="col">
@@ -97,7 +103,7 @@ import PageTitle from '@ui/PageTitle.astro'
         <CardBody>
           <CardTitle>With an avatar and meta</CardTitle>
           <CardSubtitle>An avatar before the title and a <code>page-subtitle</code> with meta information introduce a profile.</CardSubtitle>
-          <div class="bg-surface-secondary rounded p-3">
+          <div class="bg-surface-secondary border rounded p-3">
             <div class="page-header mt-0">
               <div class="row align-items-center">
                 <div class="col-auto">
@@ -128,7 +134,7 @@ import PageTitle from '@ui/PageTitle.astro'
         <CardBody>
           <CardTitle>With a breadcrumb</CardTitle>
           <CardSubtitle>A breadcrumb above the title shows where the page sits. A long title is cut with <code>text-truncate</code>.</CardSubtitle>
-          <div class="bg-surface-secondary rounded p-3">
+          <div class="bg-surface-secondary border rounded p-3">
             <div class="page-header mt-0">
               <div class="row align-items-center mw-100">
                 <div class="col">
@@ -155,9 +161,150 @@ import PageTitle from '@ui/PageTitle.astro'
     <div class="col-12">
       <Card>
         <CardBody>
+          <CardTitle>With a back link</CardTitle>
+          <CardSubtitle>A link above the title takes the user back to the list the page was opened from.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="mb-1">
+                    <a href="#" class="link-secondary"><Icon name="arrow-left" inline /> Back to invoices</a>
+                  </div>
+                  <PageTitle as="div">Invoice INV-2026-0142</PageTitle>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Download" icon="download" />
+                    <Button text="Send invoice" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a status</CardTitle>
+          <CardSubtitle>A badge next to the title shows the state of the item, with the details in the line below.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">
+                    Order #10482
+                    <Badge text="Paid" color="green" light class="ms-2" />
+                  </PageTitle>
+                  <div class="text-secondary mt-1">Placed on 14 March 2026 by Jane Smith, 3 items</div>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Refund" />
+                    <Button text="Mark as shipped" icon="truck" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With icon actions</CardTitle>
+          <CardSubtitle>Quiet <code>btn-action</code> buttons hold the less used tasks next to the primary action.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">Quarterly report</PageTitle>
+                  <div class="text-secondary mt-1">Last edited 2 hours ago</div>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Add to favorites" icon="star" iconOnly action />
+                    <Button text="Print" icon="printer" iconOnly action />
+                    <Button text="Download" icon="download" iconOnly action />
+                    <Button text="Share" icon="share" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a team</CardTitle>
+          <CardSubtitle>A stacked avatar list shows who works on the page, next to the action that adds a person.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-pretitle">Project</div>
+                  <PageTitle as="div">Website redesign</PageTitle>
+                </div>
+                <div class="col-auto d-none d-sm-block">
+                  <AvatarList stacked>
+                    {team.map((src) => (
+                      <Avatar src={src} size="sm" />
+                    ))}
+                    <Avatar placeholder="+5" size="sm" />
+                  </AvatarList>
+                </div>
+                <div class="col-auto">
+                  <Button text="Invite" icon="user-plus" color="primary" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With tabs</CardTitle>
+          <CardSubtitle>A nav under the title row switches between the views of one page.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">Tabler Inc. tasks</PageTitle>
+                </div>
+                <div class="col-auto">
+                  <Button text="Add board" icon="plus" color="primary" />
+                </div>
+              </div>
+              <div class="mt-3">
+                <Nav variant="bordered">
+                  <NavItem text="View all" active />
+                  <NavItem text="Marketing" />
+                  <NavItem text="Development" />
+                  <NavItem text="Support" />
+                </Nav>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
           <CardTitle>Bordered</CardTitle>
           <CardSubtitle>Add <code>page-header-border</code> to draw a line under the header and give it a surface background.</CardSubtitle>
-          <div class="bg-surface-secondary rounded overflow-hidden">
+          <div class="bg-surface-secondary border rounded overflow-hidden">
             <div class="page-header page-header-border px-3">
               <div class="row align-items-center">
                 <div class="col">
@@ -183,7 +330,7 @@ import PageTitle from '@ui/PageTitle.astro'
         <CardBody>
           <CardTitle>Section title</CardTitle>
           <CardSubtitle>A <code>page-section-title</code> with a <code>page-section-description</code> splits a long page body into sections.</CardSubtitle>
-          <div class="bg-surface-secondary rounded p-3">
+          <div class="bg-surface-secondary border rounded p-3">
             <div class="row row-cards">
               <div class="col-12">
                 <div class="page-section-title">Line charts</div>
