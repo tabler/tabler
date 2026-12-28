@@ -146,6 +146,54 @@
   gap: var(--dropdown-menu-columns-gap);
 }
 
+// A menu in two panes: the toggles in the first column, and the pane of the
+// open one beside them. The panes share one cell, so the menu keeps the size
+// of the largest whichever is open.
+.dropdown-menu-panes {
+  display: grid;
+  grid-template-columns: max-content auto;
+  column-gap: calc(var(--dropdown-padding-x) * 2);
+}
+
+.dropdown-menu-panes > .dropdown-item {
+  grid-column: 1;
+  min-width: var(--dropdown-min-width);
+
+  > .icon {
+    flex-shrink: 0;
+  }
+
+  &:not(:first-child) {
+    margin-top: var(--dropdown-item-spacing);
+  }
+}
+
+.dropdown-menu-pane-arrow {
+  display: inline-flex;
+  opacity: 0.5;
+}
+
+.dropdown-menu-pane {
+  grid-row: 1 / -1;
+  grid-column: 2;
+  column-gap: var(--dropdown-menu-columns-gap);
+  min-width: calc(var(--dropdown-min-width) * 2);
+  visibility: hidden;
+  column-count: 2;
+
+  &.active {
+    visibility: visible;
+  }
+
+  .dropdown-item {
+    min-width: 0;
+  }
+
+  > * {
+    break-inside: avoid;
+  }
+}
+
 .dropdown-menu-arrow {
   &::before {
     position: absolute;

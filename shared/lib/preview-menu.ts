@@ -20,7 +20,15 @@ export interface PreviewMenuLink {
 export interface PreviewMenuEntry extends PreviewMenuLink {
   icon?: string
   color?: string
+  /** key of the group of the parent item (`groups`) this entry is listed under */
+  group?: string
   children?: Record<string, PreviewMenuLink>
+}
+
+/** A category of a dropdown in two panes: its toggle, and the entries its pane lists. */
+export interface PreviewMenuGroup {
+  title: string
+  icon?: string
 }
 
 /** A top-level item of the navbar. */
@@ -34,6 +42,8 @@ export interface PreviewMenuItem {
   'disabled'?: boolean
   'right'?: boolean
   'columns'?: number
+  /** categories the children are sorted into, each with a pane of its own; every child then names one in `group` */
+  'groups'?: Record<string, PreviewMenuGroup>
   /** section label rendered before this item (sidebar only, needs the `sections` prop) */
   'section'?: string
   'children'?: Record<string, PreviewMenuEntry>
@@ -107,4 +117,28 @@ export function previewMenu(data: PreviewMenuData = menu): PreviewMenu {
       return (key ?? keyOf(pathname))?.split('.') ?? []
     },
   }
+}
+
+export interface PreviewMenuPane extends PreviewMenuGroup {
+  key: string
+  entries: [key: string, entry: PreviewMenuEntry][]
+}
+
+/**
+ * The panes of a dropdown whose item has `groups`, in the order the groups
+ * are declared, each with its entries by title. An entry without a group, or
+ * with one the item does not declare, is an error: it would silently drop out
+ * of the menu.
+ */
+export function menuPanes(itemKey: string, item: PreviewMenuItem): PreviewMenuPane[] {
+  const panes = new Map<string, PreviewMenuPane>(Object.entries(item.groups ?? {}).map(([key, group]) => [key, { ...group, key, entries: [] }]))
+
+  for (const [key, entry] of Object.entries(item.children ?? {})) {
+    const pane = entry.group === undefined ? undefined : panes.get(entry.group)
+    if (!pane) throw new Error(`Preview menu: ${itemKey}.${key} names no group of ${itemKey}.groups`)
+    pane.entries.push([key, entry])
+  }
+
+  for (const pane of panes.values()) pane.entries.sort(([, a], [, b]) => a.title.localeCompare(b.title, 'en'))
+  return [...panes.values()]
 }

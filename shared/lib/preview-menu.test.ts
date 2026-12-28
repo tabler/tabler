@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { normalizePreviewUrl, previewMenu, type PreviewMenuData } from './preview-menu'
+import { menuPanes, normalizePreviewUrl, previewMenu, type PreviewMenuData } from './preview-menu'
 
 const data: PreviewMenuData = {
   home: { title: 'Home', url: 'index.html' },
@@ -94,5 +94,37 @@ describe('shared/data/menu.json', () => {
       return !existsSync(join(pages, `${page}.astro`)) && !existsSync(join(pages, page, 'index.astro'))
     })
     expect(missing).toEqual([])
+  })
+})
+
+describe('menuPanes', () => {
+  const item = {
+    title: 'Interface',
+    groups: { feedback: { title: 'Feedback', icon: 'bell' }, base: { title: 'Base' } },
+    children: {
+      toasts: { title: 'Toasts', url: 'toasts.html', group: 'feedback' },
+      colors: { title: 'Colors', url: 'colors.html', group: 'base' },
+      alerts: { title: 'Alerts', url: 'alerts.html', group: 'feedback' },
+    },
+  }
+
+  it('gives a pane per group, in the declared order, with its entries by title', () => {
+    const panes = menuPanes('base', item)
+    expect(panes.map((pane) => [pane.key, pane.title, pane.icon])).toEqual([
+      ['feedback', 'Feedback', 'bell'],
+      ['base', 'Base', undefined],
+    ])
+    expect(panes[0]!.entries.map(([key]) => key)).toEqual(['alerts', 'toasts'])
+  })
+
+  it('refuses an entry that names no declared group', () => {
+    expect(() => menuPanes('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html' } } })).toThrow('base.tabs names no group')
+    expect(() => menuPanes('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html', group: 'nav' } } })).toThrow('base.tabs names no group')
+  })
+
+  it('sorts every entry of the real menu into a pane', () => {
+    for (const [key, entry] of previewMenu().items) {
+      if (entry.groups) expect(menuPanes(key, entry).flatMap((pane) => pane.entries)).toHaveLength(Object.keys(entry.children ?? {}).length)
+    }
   })
 })

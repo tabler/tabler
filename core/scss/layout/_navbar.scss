@@ -111,6 +111,28 @@
       flex-direction: column;
     }
 
+    // Stacked, the panes are an accordion: each opens under its own toggle.
+    .dropdown-menu-panes {
+      display: block;
+    }
+
+    .dropdown-menu-panes > .dropdown-item {
+      width: 100%;
+    }
+
+    .dropdown-menu-pane {
+      display: none;
+      min-width: 0;
+      // The entries line up with the title of their toggle, past its icon.
+      padding-inline-start: calc(var(--dropdown-item-icon-size) + var(--dropdown-item-gap, #{$dropdown-item-gap}));
+      column-count: auto;
+      visibility: visible;
+
+      &.active {
+        display: block;
+      }
+    }
+
     .dropdown-menu {
       position: static;
       z-index: auto;
@@ -258,6 +280,26 @@
     // it keeps long flyout menus from overflowing the viewport.
     .dropdown-menu-columns {
       flex-direction: row;
+    }
+
+    .dropdown-menu-panes {
+      display: grid;
+    }
+
+    .dropdown-menu-panes > .dropdown-item {
+      width: auto;
+    }
+
+    .dropdown-menu-pane {
+      display: block;
+      min-width: calc(var(--dropdown-min-width) * 2);
+      padding-inline-start: 0;
+      visibility: hidden;
+      column-count: 2;
+
+      &.active {
+        visibility: visible;
+      }
     }
 
     .dropdown-menu {

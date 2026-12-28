@@ -3,8 +3,10 @@ import DropdownMenu from '@ui/DropdownMenu.astro'
 import Badge from '@ui/Badge.astro'
 import Icon from '@ui/Icon.astro'
 import NavbarMenuItem from './NavbarMenuItem.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
 import menuSample from '@data/menu-sample.json'
-import { previewMenu, type PreviewMenuData } from '@shared/lib/preview-menu'
+import { menuPanes, previewMenu, type PreviewMenuData } from '@shared/lib/preview-menu'
 
 interface Props {
   /**
@@ -43,6 +45,9 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
     const active = key === currentPage[0] || item.active
     const hasChildren = !!item.children
     const children = Object.entries(item.children ?? {})
+    const panes = item.groups ? menuPanes(key, item) : null
+    // The open pane is the one with the current page; on any other page, the first.
+    const openPane = panes?.find((pane) => key === currentPage[0] && pane.entries.some(([childKey]) => childKey === currentPage[1])) ?? panes?.[0]
     const columns = item.columns ? chunk(children, Math.ceil(children.length / item.columns)) : null
     const title = longTitles ? (item['title-long'] ?? item.title) : item.title
 
@@ -68,7 +73,20 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
         </a>
 
         {hasChildren && <DropdownMenu align={item.right ? 'end' : undefined} show={autoOpen && key === currentPage[0]}>
-          {columns ? (
+          {panes ? (
+            <div class="dropdown-menu-panes" style={`grid-template-rows: repeat(${panes.length}, auto) 1fr`}>
+              {panes.map((pane) => <Fragment>
+                <DropdownItem text={pane.title} icon={pane.icon} active={pane === openPane} aria-current={undefined} aria-expanded={pane === openPane ? 'true' : 'false'}>
+                  <span class="dropdown-menu-pane-arrow ms-auto"><Icon name="chevron-right" /></span>
+                </DropdownItem>
+                <div class:list={['dropdown-menu-pane', pane === openPane && 'active']} role="group" aria-label={pane.title}>
+                  {pane.entries.map(([childKey, child]) => (
+                    <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
+                  ))}
+                </div>
+              </Fragment>)}
+            </div>
+          ) : columns ? (
             <div class="dropdown-menu-columns">
               {columns.map((column) => <div class="dropdown-menu-column">
                 {column.map(([childKey, child]) => (
@@ -86,3 +104,54 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
   })}
 </ul>
 <!-- END NAVBAR MENU -->
+
+<CaptureScript>
+  <!-- BEGIN NAVBAR MENU PANES -->
+  <script is:inline>
+    function initNavbarMenuPanes() {
+      // The menu is rendered once per navbar; one set of listeners serves them all.
+      if (window.tablerNavbarMenuPanes) return
+      window.tablerNavbarMenuPanes = true
+
+      var timer
+
+      function openPane(toggle) {
+        toggle.parentElement.querySelectorAll(':scope > .dropdown-item').forEach(function (other) {
+          var open = other === toggle
+          other.classList.toggle('active', open)
+          other.setAttribute('aria-expanded', open ? 'true' : 'false')
+          other.nextElementSibling.classList.toggle('active', open)
+        })
+      }
+
+      // Side by side the pane follows the pointer; stacked in a sidebar it opens on click only.
+      function sideBySide(toggle) {
+        return getComputedStyle(toggle.parentElement).display === 'grid'
+      }
+
+      document.addEventListener('click', function (event) {
+        var toggle = event.target.closest('.dropdown-menu-panes > .dropdown-item')
+        if (toggle) openPane(toggle)
+      })
+
+      document.addEventListener('focusin', function (event) {
+        var toggle = event.target.closest('.dropdown-menu-panes > .dropdown-item')
+        if (toggle && sideBySide(toggle)) openPane(toggle)
+      })
+
+      // A short delay, so that a pointer on its way to the pane does not open the toggles it crosses.
+      document.addEventListener('mouseover', function (event) {
+        var toggle = event.target.closest('.dropdown-menu-panes > .dropdown-item')
+        clearTimeout(timer)
+        if (toggle && sideBySide(toggle)) {
+          timer = setTimeout(function () {
+            openPane(toggle)
+          }, 100)
+        }
+      })
+    }
+
+    document.readyState !== 'loading' ? initNavbarMenuPanes() : document.addEventListener('DOMContentLoaded', initNavbarMenuPanes, { once: true })
+  </script>
+  <!-- END NAVBAR MENU PANES -->
+</CaptureScript>
