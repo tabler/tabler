@@ -25,7 +25,7 @@ export interface PreviewMenuEntry extends PreviewMenuLink {
   children?: Record<string, PreviewMenuLink>
 }
 
-/** A category of a dropdown in two panes: its toggle, and the entries its pane lists. */
+/** A category of a dropdown: the entry that opens its submenu, and the entries the submenu lists. */
 export interface PreviewMenuGroup {
   title: string
   icon?: string
@@ -42,7 +42,7 @@ export interface PreviewMenuItem {
   'disabled'?: boolean
   'right'?: boolean
   'columns'?: number
-  /** categories the children are sorted into, each with a pane of its own; every child then names one in `group` */
+  /** categories the children are sorted into, each with a submenu of its own; every child then names one in `group` */
   'groups'?: Record<string, PreviewMenuGroup>
   /** section label rendered before this item (sidebar only, needs the `sections` prop) */
   'section'?: string
@@ -119,26 +119,26 @@ export function previewMenu(data: PreviewMenuData = menu): PreviewMenu {
   }
 }
 
-export interface PreviewMenuPane extends PreviewMenuGroup {
+export interface PreviewMenuGroupEntries extends PreviewMenuGroup {
   key: string
   entries: [key: string, entry: PreviewMenuEntry][]
 }
 
 /**
- * The panes of a dropdown whose item has `groups`, in the order the groups
+ * The submenus of a dropdown whose item has `groups`, in the order the groups
  * are declared, each with its entries by title. An entry without a group, or
  * with one the item does not declare, is an error: it would silently drop out
  * of the menu.
  */
-export function menuPanes(itemKey: string, item: PreviewMenuItem): PreviewMenuPane[] {
-  const panes = new Map<string, PreviewMenuPane>(Object.entries(item.groups ?? {}).map(([key, group]) => [key, { ...group, key, entries: [] }]))
+export function menuGroups(itemKey: string, item: PreviewMenuItem): PreviewMenuGroupEntries[] {
+  const groups = new Map<string, PreviewMenuGroupEntries>(Object.entries(item.groups ?? {}).map(([key, group]) => [key, { ...group, key, entries: [] }]))
 
   for (const [key, entry] of Object.entries(item.children ?? {})) {
-    const pane = entry.group === undefined ? undefined : panes.get(entry.group)
-    if (!pane) throw new Error(`Preview menu: ${itemKey}.${key} names no group of ${itemKey}.groups`)
-    pane.entries.push([key, entry])
+    const group = entry.group === undefined ? undefined : groups.get(entry.group)
+    if (!group) throw new Error(`Preview menu: ${itemKey}.${key} names no group of ${itemKey}.groups`)
+    group.entries.push([key, entry])
   }
 
-  for (const pane of panes.values()) pane.entries.sort(([, a], [, b]) => a.title.localeCompare(b.title, 'en'))
-  return [...panes.values()]
+  for (const group of groups.values()) group.entries.sort(([, a], [, b]) => a.title.localeCompare(b.title, 'en'))
+  return [...groups.values()]
 }

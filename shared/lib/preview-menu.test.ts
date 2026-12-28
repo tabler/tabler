@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { menuPanes, normalizePreviewUrl, previewMenu, type PreviewMenuData } from './preview-menu'
+import { menuGroups, normalizePreviewUrl, previewMenu, type PreviewMenuData } from './preview-menu'
 
 const data: PreviewMenuData = {
   home: { title: 'Home', url: 'index.html' },
@@ -97,7 +97,7 @@ describe('shared/data/menu.json', () => {
   })
 })
 
-describe('menuPanes', () => {
+describe('menuGroups', () => {
   const item = {
     title: 'Interface',
     groups: { feedback: { title: 'Feedback', icon: 'bell' }, base: { title: 'Base' } },
@@ -108,23 +108,23 @@ describe('menuPanes', () => {
     },
   }
 
-  it('gives a pane per group, in the declared order, with its entries by title', () => {
-    const panes = menuPanes('base', item)
-    expect(panes.map((pane) => [pane.key, pane.title, pane.icon])).toEqual([
+  it('gives a submenu per group, in the declared order, with its entries by title', () => {
+    const groups = menuGroups('base', item)
+    expect(groups.map((group) => [group.key, group.title, group.icon])).toEqual([
       ['feedback', 'Feedback', 'bell'],
       ['base', 'Base', undefined],
     ])
-    expect(panes[0]!.entries.map(([key]) => key)).toEqual(['alerts', 'toasts'])
+    expect(groups[0]!.entries.map(([key]) => key)).toEqual(['alerts', 'toasts'])
   })
 
   it('refuses an entry that names no declared group', () => {
-    expect(() => menuPanes('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html' } } })).toThrow('base.tabs names no group')
-    expect(() => menuPanes('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html', group: 'nav' } } })).toThrow('base.tabs names no group')
+    expect(() => menuGroups('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html' } } })).toThrow('base.tabs names no group')
+    expect(() => menuGroups('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html', group: 'nav' } } })).toThrow('base.tabs names no group')
   })
 
-  it('sorts every entry of the real menu into a pane', () => {
+  it('sorts every entry of the real menu into a group', () => {
     for (const [key, entry] of previewMenu().items) {
-      if (entry.groups) expect(menuPanes(key, entry).flatMap((pane) => pane.entries)).toHaveLength(Object.keys(entry.children ?? {}).length)
+      if (entry.groups) expect(menuGroups(key, entry).flatMap((group) => group.entries)).toHaveLength(Object.keys(entry.children ?? {}).length)
     }
   })
 })
