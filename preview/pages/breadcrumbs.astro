@@ -1,0 +1,114 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Breadcrumb from '@ui/Breadcrumb.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+
+const pages = ['Home', 'Library', 'Data']
+const longPath = ['Home', 'Documents', 'Projects', 'Website redesign', 'Assets', 'Images', 'Hero photo']
+const checkout = [{ title: 'Cart', href: '#' }, { title: 'Shipping', href: '#' }, { title: 'Payment' }, { title: 'Review', disabled: true }, { title: 'Done', disabled: true }]
+---
+
+<DefaultLayout title="Breadcrumbs" description="Breadcrumbs show where the current page sits in the site hierarchy and link to the levels above it.">
+  <DocsLink slot="page-header-actions" path="/ui/components/breadcrumb" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>A <code>breadcrumb</code> list with a slash between the items. The last item is the current page.</CardSubtitle>
+          <Breadcrumb pages={pages} />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Dots</CardTitle>
+          <CardSubtitle>Add <code>breadcrumb-dots</code> for a dot between the items.</CardSubtitle>
+          <Breadcrumb pages={pages} separator="dots" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Arrows</CardTitle>
+          <CardSubtitle>Add <code>breadcrumb-arrows</code> for a chevron between the items.</CardSubtitle>
+          <Breadcrumb pages={pages} separator="arrows" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Bullets</CardTitle>
+          <CardSubtitle>Add <code>breadcrumb-bullets</code> for a bullet between the items.</CardSubtitle>
+          <Breadcrumb pages={pages} separator="bullets" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With an icon</CardTitle>
+          <CardSubtitle>Replace the first item with a home icon. The link keeps its name in <code>aria-label</code>.</CardSubtitle>
+          <Breadcrumb pages={pages} homeIcon />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Muted</CardTitle>
+          <CardSubtitle>Add <code>breadcrumb-muted</code> for gray links that take less attention.</CardSubtitle>
+          <Breadcrumb pages={pages} muted />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Long path</CardTitle>
+          <CardSubtitle>A long trail wraps to the next line when it runs out of space.</CardSubtitle>
+          <Breadcrumb pages={longPath} separator="arrows" homeIcon />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Steps in a process</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to the steps that are not reached yet and mark the current one with <code>aria-current="step"</code>.</CardSubtitle>
+          <Breadcrumb items={checkout} active={3} current="step" separator="arrows" aria-label="Checkout steps" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Above a page title</CardTitle>
+          <CardSubtitle>Put a muted breadcrumb above the title, so the reader sees where the page sits before reading its name.</CardSubtitle>
+          <div class="row align-items-center g-3">
+            <div class="col">
+              <Breadcrumb pages={['Home', 'Library', 'Articles']} muted />
+              <div class="h2 mb-0">How to build a dashboard with Tabler</div>
+            </div>
+            <div class="col-auto">
+              <ButtonList>
+                <Button text="Edit" icon="edit" />
+                <Button text="Publish" color="primary" />
+              </ButtonList>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
