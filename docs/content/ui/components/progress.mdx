@@ -5,7 +5,7 @@ summary: A progress bar shows how much of a task is done. It comes in sizes and 
 description: Show task progress with progress bars. Set the value, color, and size, or use indeterminate bars for unknown durations.
 related: [/ui/components/progress-step, /ui/components/spinner]
 source: core/scss/ui/_progress.scss
-css-vars: progress
+css-vars: [progress, progress-header]
 classnames:
   component:
     - class: progress
@@ -13,6 +13,14 @@ classnames:
   part:
     - class: progress-bar
       desc: The filled part. Set its width and the ARIA value on it
+    - class: progress-header
+      desc: Row above the track that holds the label, description and value
+    - class: progress-label
+      desc: Name of what the bar measures
+    - class: progress-description
+      desc: Smaller secondary text next to the label
+    - class: progress-value
+      desc: Value at the end of the row
   style:
     - class: progress-bar-striped
       desc: Diagonal stripes over the fill
@@ -96,6 +104,25 @@ If you want to display the numeric value inside the bar, place the percentage te
 </div>
 <div class="progress progress-lg">
   <div class="progress-bar" style="width: 90%" role="progressbar" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100" aria-label="90% Complete">90%</div>
+</div>
+</Example>
+
+## Progress with label
+
+Add a `.progress-header` above the bar to say what the bar measures. Put a `.progress-label` inside it for the name and a `.progress-value` for the number. The value moves to the end of the row.
+
+Use `.progress-description` for a short detail next to the label. It is optional.
+
+<Example background="primary" centered columnFullWidth>
+<div>
+  <div class="progress-header">
+    <div class="progress-label">Storage</div>
+    <div class="progress-description">2.4 GB of 5 GB</div>
+    <div class="progress-value">48%</div>
+  </div>
+  <div class="progress">
+    <div class="progress-bar" style="width: 48%" role="progressbar" aria-valuenow="48" aria-valuemin="0" aria-valuemax="100" aria-label="Storage"></div>
+  </div>
 </div>
 </Example>
 

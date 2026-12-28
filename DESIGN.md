@@ -244,8 +244,8 @@ Components set their own radius. An element inside a rounded surface has a small
   - Use: Badges, `kbd`, checkboxes.
 - **border-radius-sm**: Small controls.
   - Use: `btn-sm`, `form-control-sm`, dropdown items.
-- **border-radius**: Controls.
-  - Use: Buttons and inputs, tooltips, toasts.
+- **border-radius**: The base radius.
+  - Use: Tooltips, toasts, alerts. Buttons and inputs multiply it: 10px, 14px for `-lg`, 18px for `btn-xl`.
 - **border-radius-lg**: Surfaces that hold other elements.
   - Use: Cards, modals, dropdowns, popovers.
 
