@@ -2,7 +2,6 @@ name: Release
 
 # Two lines can release (see CONTRIBUTING.md, "Releases"):
 #   dev   the next patch of the current minor; the `release-main` job then merges it into `main`
-#         and `next`
 #   next  the next minor, in changesets prerelease mode: publishes `x.y.0-next.N` under
 #         the npm tag `next`, without a GitHub release
 on:
@@ -10,7 +9,8 @@ on:
     branches:
       - dev
       - next
-  # The `release-main` job starts it on `next`, see there.
+  # To start a run by hand, for example on `next` after `dev` was merged into it with a token
+  # that starts no workflows.
   workflow_dispatch:
 
 permissions:
@@ -143,18 +143,16 @@ jobs:
           gh release edit "@tabler/core@${version}" --title "Tabler v${version}" --notes-file "${RUNNER_TEMP}/release-body.md"
 
   # Publishes the release to docs.tabler.io, which is built from `main`: refreshes the SRI hashes
-  # on `dev`, then merges `dev` into `main` and `next`. It also runs when a step after the publish
-  # failed, because the version is on npm by then. On a conflict with
-  # `next` the job fails after `main` is pushed, and the log says how to finish that merge by hand.
-  # After any other failure run `pnpm run release:main` on `dev` locally: it skips what is done.
+  # on `dev`, then merges `dev` into `main`. It also runs when a step after the publish failed,
+  # because the version is on npm by then. After a failure run `pnpm run release:main` on `dev`
+  # locally: it skips what is done. `next` is not part of it: merge `dev` into `next` by hand.
   release-main:
-    name: Merge the release into main and next
+    name: Merge the release into main
     needs: release
     if: ${{ !cancelled() && github.ref_name == 'dev' && needs.release.outputs.published == 'true' }}
     runs-on: ubuntu-latest
     permissions:
-      actions: write # to start the release workflow on `next`
-      contents: write # to push `dev`, `main` and `next`
+      contents: write # to push `dev` and `main`
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v7
@@ -167,18 +165,8 @@ jobs:
         with:
           turbo-cache: 'false'
 
-      - name: Merge dev into main and next
+      - name: Merge dev into main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           pnpm run release:main
-
-      # A push made with GITHUB_TOKEN starts no workflows, so the version pull request of `next`
-      # would not pick up what was just merged.
-      - name: Update the version pull request of next
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -n "$(git ls-remote --heads origin refs/heads/next)" ]; then
-            gh workflow run release.yml --repo "${GITHUB_REPOSITORY}" --ref next
-          fi
