@@ -11,6 +11,8 @@ export const redirects: Record<string, Redirect> = {
   '/ui/plugins/payments': { status: 301, destination: '/payments/css' },
   // Flags followed Payments into its own section in 1.7.
   '/ui/plugins/flags': { status: 301, destination: '/flags/css' },
+  // Tom Select left in 2.0, the combobox replaces it.
+  '/ui/plugins/advanced-select': { status: 301, destination: '/ui/forms/combobox' },
   // The color picker is a Tabler plugin since 1.7, not a third-party library.
   '/ui/plugins/color-picker': { status: 301, destination: '/ui/forms/color-picker' },
   // @tabler/icons-eps is no longer maintained; PDF is the vector format to use.
@@ -61,7 +63,7 @@ export const redirects: Record<string, Redirect> = {
   '/ui/forms/form-selectboxes': { status: 301, destination: '/ui/forms/select-group' },
   '/ui/forms/form-image-check': { status: 301, destination: '/ui/forms/image-check' },
   '/ui/forms/form-color-check': { status: 301, destination: '/ui/forms/color-check' },
-  '/ui/forms/form-select-tomselect': { status: 301, destination: '/ui/plugins/advanced-select' },
+  '/ui/forms/form-select-tomselect': { status: 301, destination: '/ui/forms/combobox' },
   '/ui/forms/form-colorpicker': { status: 301, destination: '/ui/forms/color-picker' },
   '/ui/forms/form-datepicker': { status: 301, destination: '/ui/plugins/date-picker' },
   '/ui/forms/form-input-mask': { status: 301, destination: '/ui/plugins/input-mask' },

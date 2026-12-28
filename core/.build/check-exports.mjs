@@ -84,8 +84,6 @@ const withSideEffects = [
     .filter((file) => file.endsWith('.css'))
     .map((file) => `dist/css/${file}`),
   'scss/tabler.scss',
-  'dist/libs/nouislider/dist/nouislider.min.css',
-  'dist/libs/nouislider/dist/nouislider.min.js',
 ]
 
 const hasSideEffects = picomatch(pkg.sideEffects)

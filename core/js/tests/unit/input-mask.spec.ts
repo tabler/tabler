@@ -402,93 +402,19 @@ describe('InputMask', () => {
 
     it('should stay inert without a mask', () => {
       fixtureEl.innerHTML = '<input type="text" data-mask>'
-      const instance = new InputMask(input())
+      new InputMask(input())
 
       type(input(), 'abc')
       expect(input().value).toBe('abc')
-      expect(instance.mask).toBeNull()
     })
 
-    it('should warn and stay inert for an IMask object mask without IMask', () => {
+    it('should warn and stay inert for a mask that is not a string or a function', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       fixtureEl.innerHTML = '<input type="text">'
       new InputMask(input(), { mask: Number as unknown as string })
 
       expect(warn).toHaveBeenCalled()
       warn.mockRestore()
-    })
-  })
-
-  describe('legacy IMask fallback', () => {
-    afterEach(() => {
-      delete window.IMask
-    })
-
-    it('should hand an object mask to IMask when it is loaded', () => {
-      const plugin = vi.fn(function (this: Record<string, unknown>) {
-        this.updateValue = vi.fn()
-        this.destroy = vi.fn()
-      })
-      window.IMask = plugin as unknown as Window['IMask']
-      fixtureEl.innerHTML = '<input type="text">'
-
-      const instance = new InputMask(input(), { mask: Number as unknown as string })
-
-      expect(plugin).toHaveBeenCalledTimes(1)
-      expect(instance.mask).toBe(plugin.mock.instances[0])
-    })
-
-    const loadIMask = (): ReturnType<typeof vi.fn> => {
-      const plugin = vi.fn(function (this: Record<string, unknown>) {
-        this.updateValue = vi.fn()
-        this.destroy = vi.fn()
-      })
-      window.IMask = plugin as unknown as Window['IMask']
-
-      return plugin
-    }
-
-    it('should hand a pattern and its options to IMask when it is loaded', () => {
-      const plugin = loadIMask()
-      const instance = new InputMask(input(), { mask: '00[0]', overwrite: true })
-
-      expect(plugin).toHaveBeenCalledTimes(1)
-      expect(plugin.mock.calls[0][1]).toMatchObject({ mask: '00[0]', overwrite: true })
-      expect(instance.mask).toBe(plugin.mock.instances[0])
-    })
-
-    it('should pass the value, updates and dispose on to IMask', () => {
-      const plugin = loadIMask()
-      const instance = new InputMask(input(), { mask: '00[0]' })
-      const imask = plugin.mock.instances[0] as Record<string, unknown>
-      Object.assign(imask, { value: '12-3', unmaskedValue: '123' })
-
-      expect(instance.value).toBe('12-3')
-      expect(instance.unmaskedValue).toBe('123')
-
-      instance.unmaskedValue = '456'
-      expect(imask.unmaskedValue).toBe('456')
-
-      instance.update()
-      expect(imask.updateValue).toHaveBeenCalledOnce()
-
-      instance.dispose()
-      expect(imask.destroy).toHaveBeenCalledOnce()
-    })
-
-    it('should stay native with a type, ranges or tokens when IMask is loaded', () => {
-      const plugin = loadIMask()
-
-      fixtureEl.innerHTML = ['<input type="text" data-mask="00/00" data-mask-type="pattern">', '<input type="text" data-mask-type="date">', '<input type="text" data-mask-type="number">', '<input type="text" data-mask="000.000" data-mask-ranges="0-255 0-255">', '<input type="text">'].join('')
-
-      const inputs = [...fixtureEl.querySelectorAll('input')]
-      const instances = inputs.map((el, i) => new InputMask(el, i === 4 ? { mask: 'HH', tokens: { H: /[0-9a-f]/i } } : {}))
-
-      expect(plugin).not.toHaveBeenCalled()
-      instances.forEach((instance) => expect(instance.mask).toBe(instance))
-
-      type(inputs[0], '1234')
-      expect(inputs[0].value).toBe('12/34')
     })
   })
 
@@ -893,7 +819,6 @@ describe('InputMask', () => {
       it('should be empty and incomplete without a mask', () => {
         const [, instance] = make('<input type="text">')
 
-        expect(instance.mask).toBeNull()
         expect(instance.unmaskedValue).toBe('')
         expect(instance.isComplete).toBe(false)
       })
@@ -1141,7 +1066,6 @@ describe('InputMask', () => {
 
         expect(el.value).toBe('98 765.4')
         expect(instance.unmaskedValue).toBe('98765.4')
-        expect(instance.mask).toBe(instance)
       })
 
       it('should set a decimal inputmode unless the input has one', () => {
@@ -1265,20 +1189,6 @@ describe('InputMask', () => {
 
       expect(el.value).toBe('abc')
       expect(InputMask.getInstance(el)).toBeNull()
-    })
-
-    it('should answer the IMask member names', () => {
-      const instance = new InputMask(input())
-
-      expect(instance.mask).toBe(instance)
-
-      input().value = '1234567890'
-      instance.updateValue()
-      expect(instance.value).toBe('(12) 3456-7890')
-      expect(instance.unmaskedValue).toBe('1234567890')
-
-      instance.destroy()
-      expect(InputMask.getInstance(input())).toBeNull()
     })
   })
 
