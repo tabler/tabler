@@ -1,0 +1,87 @@
+---
+// A recording of the Signature plugin: the pad signs itself. The recorder cannot drag, so the
+// page replays the strokes of shared/data/signature-sample.json as pointer events, with the
+// timing they were drawn with. The plugin draws them the way it draws a real hand: the line
+// gets thinner where the pen moves fast. Steps: screenshots/steps/signature-animation.json.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Signature from '@ui/Signature.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import sample from '@shared/data/signature-sample.json'
+---
+
+<ScreenshotLayout title="Signature animation" columns={1.6}>
+  <Card>
+    <CardBody class="p-4">
+      <CardTitle>Confirm transfer</CardTitle>
+      <CardSubtitle>Sign below to confirm the transfer of funds.</CardSubtitle>
+      <FormGroup label="Signature" required associate={false} class="mb-4">
+        <Signature id="shot" clear undo name="signature" />
+      </FormGroup>
+      <ButtonList>
+        <Button text="Cancel" />
+        <Button text="Confirm transfer" color="primary" class="ms-auto" />
+      </ButtonList>
+    </CardBody>
+  </Card>
+
+  <script is:inline define:vars={{ sample }}>
+    // Hold before the first stroke, and between two strokes
+    const START = 700
+    const GAP = 350
+    // The sample was signed fast; the recording plays it slower, with the line widths of the real speed
+    const SLOW = 3
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const element = document.getElementById('signature-shot')
+      const canvas = element?.querySelector('canvas')
+      if (!canvas || !window.tabler?.Signature) return
+
+      // The strokes were made for a pad of sample.width by sample.height; fit them to this one
+      const scale = Math.min(canvas.clientWidth / sample.width, canvas.clientHeight / sample.height)
+      const left = (canvas.clientWidth - sample.width * scale) / 2
+      const top = (canvas.clientHeight - sample.height * scale) / 2
+
+      const pen = document.createElement('span')
+      pen.className = 'cursor'
+      pen.hidden = true
+      element.append(pen)
+
+      const send = (type, point, time) => {
+        const x = left + point.x * scale
+        const y = top + point.y * scale
+        const box = canvas.getBoundingClientRect()
+        const event = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientX: box.left + canvas.clientLeft + x, clientY: box.top + canvas.clientTop + y })
+
+        // The plugin sets the width of the line from the time between two points
+        Object.defineProperty(event, 'timeStamp', { value: time })
+        canvas.dispatchEvent(event)
+        pen.hidden = false
+        pen.style.top = `${canvas.offsetTop + canvas.clientTop + y}px`
+        pen.style.left = `${canvas.offsetLeft + canvas.clientLeft + x}px`
+      }
+
+      await sleep(START)
+
+      for (const { points } of sample.strokes) {
+        const began = performance.now()
+
+        for (const [index, point] of points.entries()) {
+          await sleep(Math.max(0, point.time * SLOW - (performance.now() - began)))
+          send(index === 0 ? 'pointerdown' : 'pointermove', point, point.time)
+        }
+
+        const last = points.at(-1)
+        send('pointerup', last, last.time)
+        await sleep(GAP)
+      }
+    })
+  </script>
+</ScreenshotLayout>

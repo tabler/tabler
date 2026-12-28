@@ -365,7 +365,9 @@ class MapView extends BaseComponent {
   onStyle(callback: (map: MapInstance) => void): void {
     this._styleCallbacks.push(callback)
 
-    if (this._map?.isStyleLoaded()) {
+    // `isStyleLoaded()` also waits for the tiles, and no `style.load` follows
+    // them. `getStyle()` gives nothing until the style itself is ready.
+    if (this._map?.getStyle()) {
       callback(this._map)
     }
   }
@@ -455,7 +457,8 @@ class MapView extends BaseComponent {
         map.setProjection({ type: 'globe' })
       }
 
-      for (const callback of this._styleCallbacks) {
+      // A copy: a callback added by another one has already run for this style
+      for (const callback of [...this._styleCallbacks]) {
         callback(map)
       }
     })

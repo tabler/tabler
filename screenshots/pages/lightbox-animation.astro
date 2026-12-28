@@ -1,0 +1,40 @@
+---
+// Lightbox for the video recorder (`pnpm run record lightbox-animation`): a card
+// of thumbnails with the live plugin. steps/lightbox-animation.json clicks the
+// second photo, steps through the gallery with the arrow key and closes the
+// viewer with Escape. The viewer is a modal <dialog> in the top layer, so it
+// covers the whole frame and the fake cursor stays under its backdrop.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import BackgroundImage from '@ui/BackgroundImage.astro'
+import Lightbox from '@ui/Lightbox.astro'
+import { staticPath } from '@shared/lib/assets'
+
+const photos = [
+  { file: 'colorful-exotic-flowers-and-greenery.jpg', title: 'Colorful exotic flowers and greenery' },
+  { file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', title: 'Blue sofa with pillows in a designer living room' },
+  { file: 'city-lights-reflected-in-the-water-at-night.jpg', title: 'City lights reflected in the water at night' },
+  { file: 'making-magic-with-fairy-lights.jpg', title: 'Making magic with fairy lights' },
+  { file: 'man-looking-out-to-sea.jpg', title: 'Man looking out to sea' },
+  { file: 'book-on-the-grass.jpg', title: 'Book on the grass' },
+  { file: 'coffee-on-a-table-with-other-items.jpg', title: 'Coffee on a table with other items' },
+  { file: 'tropical-palm-leaves-floral-pattern-background.jpg', title: 'Tropical palm leaves' },
+].map((photo) => ({ ...photo, src: staticPath(`photos/${photo.file}`) }))
+---
+
+<ScreenshotLayout title="Lightbox animation" columns={2}>
+  <Card>
+    <CardBody>
+      <CardTitle>Photos</CardTitle>
+      <div class="row row-cols-4 g-2">
+        {photos.map((photo) => <div class="col">
+          <Lightbox href={photo.src} gallery="photos" caption={photo.title} aria-label={photo.title}>
+            <BackgroundImage src={photo.src} ratio="1x1" class="rounded border" />
+          </Lightbox>
+        </div>)}
+      </div>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

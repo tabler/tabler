@@ -10,8 +10,10 @@ import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import Backdrop from './util/backdrop'
 import { enableDismissTrigger, registerPlugin } from './util/component-functions'
+import { isEscapeHandledInside, markEscapeHandled } from './util/escape'
 import FocusTrap from './util/focustrap'
 import { defineJQueryPlugin, getFocusReturnTarget, resolved, restoreFocus } from './util/index'
+import raiseAbove from './util/raise-above'
 import ScrollBarHelper from './util/scrollbar'
 import Swipe from './util/swipe'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
@@ -32,6 +34,7 @@ const CLASS_NAME_SHOWING = 'showing'
 const CLASS_NAME_HIDING = 'hiding'
 const CLASS_NAME_BACKDROP = 'offcanvas-backdrop'
 const OPEN_SELECTOR = '.offcanvas.show'
+const SELECTOR_OPEN_MODAL = '.modal.show'
 
 const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
@@ -75,6 +78,8 @@ class Offcanvas extends BaseComponent {
   declare _element: HTMLElement
   declare _config: ComponentConfig
   _isShown: boolean
+  _locksScroll: boolean
+  _resetLayer: (() => void) | null
   _backdrop: Backdrop
   _focustrap: FocusTrap
   _returnFocusTarget: HTMLElement | SVGElement | null
@@ -84,6 +89,8 @@ class Offcanvas extends BaseComponent {
     super(element, config)
 
     this._isShown = false
+    this._locksScroll = false
+    this._resetLayer = null
     this._returnFocusTarget = null
     this._swipeHelper = null
     this._backdrop = this._initializeBackDrop()
@@ -121,10 +128,14 @@ class Offcanvas extends BaseComponent {
 
     this._returnFocusTarget = getFocusReturnTarget(relatedTarget, this._element)
     this._isShown = true
+    this._resetLayer?.()
+    this._resetLayer = raiseAbove(this._element, this._backdrop._getElement(), SELECTOR_OPEN_MODAL)
     this._backdrop.show()
 
-    if (!this._config.scroll) {
+    // Shown again before `hide()` finished, the page is still locked
+    if (!this._config.scroll && !this._locksScroll) {
       new ScrollBarHelper().hide()
+      this._locksScroll = true
     }
 
     this._element.setAttribute('aria-modal', 'true')
@@ -167,11 +178,15 @@ class Offcanvas extends BaseComponent {
 
     const completeCallback = () => {
       this._element.classList.remove(CLASS_NAME_SHOW, CLASS_NAME_HIDING)
-      this._element.removeAttribute('aria-modal')
-      this._element.removeAttribute('role')
 
-      if (!this._config.scroll) {
-        new ScrollBarHelper().reset()
+      // Shown again in the meantime, the panel is still a dialog
+      if (!this._isShown) {
+        this._element.removeAttribute('aria-modal')
+        this._element.removeAttribute('role')
+        this._resetLayer?.()
+        this._resetLayer = null
+
+        this._unlockScroll()
       }
 
       EventHandler.trigger(element, EVENT_HIDDEN)
@@ -188,7 +203,24 @@ class Offcanvas extends BaseComponent {
     this._backdrop.dispose()
     this._focustrap.deactivate()
     this._swipeHelper?.dispose()
+    this._unlockScroll()
+    this._resetLayer?.()
+
+    // Without the plugin nothing can close an open panel
+    if (this._element.matches('[aria-modal]')) {
+      this._element.classList.remove(CLASS_NAME_SHOW, CLASS_NAME_SHOWING, CLASS_NAME_HIDING)
+      this._element.removeAttribute('aria-modal')
+      this._element.removeAttribute('role')
+    }
+
     super.dispose()
+  }
+
+  _unlockScroll(): void {
+    if (this._locksScroll) {
+      this._locksScroll = false
+      new ScrollBarHelper().reset()
+    }
   }
 
   _initializeBackDrop(): Backdrop {
@@ -220,8 +252,14 @@ class Offcanvas extends BaseComponent {
 
   _addEventListeners(): void {
     EventHandler.on(this._element, EVENT_KEYDOWN_DISMISS, (event: Event) => {
-      if ((event as KeyboardEvent).key !== ESCAPE_KEY) {
+      // A popover, tooltip or calendar opened from inside closes first
+      if ((event as KeyboardEvent).key !== ESCAPE_KEY || isEscapeHandledInside(event, this._element)) {
         return
+      }
+
+      // A dialog around this one stays open
+      if (this._isShown) {
+        markEscapeHandled(event, this._element)
       }
 
       if (this._config.keyboard) {
@@ -294,7 +332,7 @@ registerPlugin(Offcanvas, {
       action: ({ trigger, target }) => {
         const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
         if (alreadyOpen && alreadyOpen !== target) {
-          void Offcanvas.getInstance(alreadyOpen)!.hide()
+          void Offcanvas.getInstance(alreadyOpen)?.hide()
         }
 
         void Offcanvas.getOrCreateInstance(target!).toggle(trigger)

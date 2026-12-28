@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -107,6 +108,7 @@ class OtpInput extends BaseComponent {
   // `input` again.
   _dispatching = false
   _valueAtFocus: string | null = null
+  _offFormReset: (() => void) | null = null
 
   _onInput = (event: Event): void => {
     if (this._dispatching || (event as InputEvent).isComposing) {
@@ -177,6 +179,10 @@ class OtpInput extends BaseComponent {
     this._addEventListeners()
     this._render()
     this._wasComplete = this._input.value.length === this._length
+    this._offFormReset = onFormReset(
+      (form) => form === this._input.form,
+      () => this._handleFormReset(),
+    )
   }
 
   // Getters
@@ -194,16 +200,24 @@ class OtpInput extends BaseComponent {
 
   // Public
   getValue(): string {
-    return this._input.value
+    return this._input?.value ?? ''
   }
 
   setValue(value: string | number): void {
+    if (!this._input) {
+      return
+    }
+
     this._input.value = this._sanitize(String(value))
     this._render()
     this._checkComplete()
   }
 
   clear(): void {
+    if (!this._input) {
+      return
+    }
+
     this._input.value = ''
     this._wasComplete = false
     this._render()
@@ -211,6 +225,10 @@ class OtpInput extends BaseComponent {
   }
 
   focus(): void {
+    if (!this._input) {
+      return
+    }
+
     this._pointerActive = false
     this._input.focus()
     this._selectSlot(this._firstEmptyIndex())
@@ -223,6 +241,7 @@ class OtpInput extends BaseComponent {
       return
     }
 
+    this._offFormReset?.()
     this._input.removeEventListener('input', this._onInput)
     this._input.removeEventListener('beforeinput', this._onBeforeInput)
     this._input.removeEventListener('paste', this._onPaste)
@@ -290,6 +309,11 @@ class OtpInput extends BaseComponent {
   }
 
   _renderSlots(): void {
+    // Left in HTML that was saved while the plugin was running
+    for (const slots of SelectorEngine.children(this._element, `.${CLASS_NAME_SLOTS}`)) {
+      slots.remove()
+    }
+
     const container = document.createElement('div')
     container.className = CLASS_NAME_SLOTS
     container.setAttribute('aria-hidden', 'true')
@@ -344,6 +368,19 @@ class OtpInput extends BaseComponent {
     }
   }
 
+  // The browser put the initial value back without an event
+  _handleFormReset(): void {
+    this._input.value = this._sanitize(this._input.value)
+    this._composedValue = null
+    this._wasComplete = this._input.value.length === this._length
+
+    if (this._valueAtFocus !== null) {
+      this._valueAtFocus = this._input.value
+    }
+
+    this._render()
+  }
+
   _handleFocus(): void {
     this._valueAtFocus = this._input.value
 
@@ -386,9 +423,21 @@ class OtpInput extends BaseComponent {
 
     event.preventDefault()
 
-    const clean = [...text.replace(this._type.filter, '')]
+    let clean = [...text.replace(this._type.filter, '')]
     if (clean.length === 0) {
       return
+    }
+
+    // A longer text, such as a whole SMS, holds more than the code. Take the
+    // code only when it is the one run of the right length; never guess. A
+    // WebOTP message repeats the code, so equal runs count as one.
+    if (clean.length > this._length) {
+      const runs = new Set(text.split(this._type.filter).filter((run) => run.length === this._length))
+      if (runs.size !== 1) {
+        return
+      }
+
+      clean = [...[...runs][0]]
     }
 
     const before = this._input.value

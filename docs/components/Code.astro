@@ -5,8 +5,9 @@
 // the themes are repeated here to match the fences in light and dark mode.
 import { Code as AstroCode } from 'astro:components'
 import type { ComponentProps } from 'astro/types'
+import { SHIKI_THEMES, SHIKI_TRANSFORMERS } from '@shared/lib/shiki-theme'
 
 type Props = Omit<ComponentProps<typeof AstroCode>, 'theme' | 'themes' | 'defaultColor'>
 ---
 
-<AstroCode {...Astro.props} themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} />
+<AstroCode {...Astro.props} themes={SHIKI_THEMES} transformers={SHIKI_TRANSFORMERS} defaultColor={false} />

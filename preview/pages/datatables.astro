@@ -4,11 +4,16 @@ import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import { toUnixSeconds, formatLongDate } from '@shared/lib/date-format'
 import { randomNumber, randomDate } from '@shared/lib/pseudo-random'
 import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Empty from '@ui/Empty.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 import Progress from '@ui/Progress.astro'
-import TablerList from '@shared/components/js/TablerList.astro'
 import rollercoasters from '@data/rollercoasters.json'
 import Table from '@ui/Table.astro'
 
@@ -20,6 +25,7 @@ interface Rollercoaster {
 }
 
 const id = 'default'
+const perPage = 5
 
 const rows = (rollercoasters as Rollercoaster[]).map((rc, i) => {
   const index = i + 1
@@ -33,55 +39,106 @@ const rows = (rollercoasters as Rollercoaster[]).map((rc, i) => {
     dateLabel: formatLongDate(date),
   }
 })
-
-const valueNames = ['sort-name', 'sort-type', 'sort-city', 'sort-score', { attr: 'data-date', name: 'sort-date' }, { attr: 'data-progress', name: 'sort-progress' }, 'sort-quantity']
 ---
 
-<DefaultLayout title="Datatables" pageLibs={['lists']}>
-  <Card>
-    <CardHeader>
-      <div>
-        <CardTitle>Sortable table</CardTitle>
-        <CardSubtitle>Click a column header to sort the rows by that value.</CardSubtitle>
-      </div>
-    </CardHeader>
+<DefaultLayout title="Datatables" description="Datatable sorts, searches and pages the rows of a table that is already in the page.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/datatable" />
 
-    <div id={`table-${id}`}>
-      <Table label="Sortable table" align="top">
-        <thead>
-          <tr>
-            <th><TableSort text="Name" sort="sort-name" /></th>
-            <th><TableSort text="City" sort="sort-city" /></th>
-            <th><TableSort text="Type" sort="sort-type" /></th>
-            <th class="text-end"><TableSort text="Score" sort="sort-score" /></th>
-            <th><TableSort text="Date" sort="sort-date" /></th>
-            <th class="text-end"><TableSort text="Quantity" sort="sort-quantity" /></th>
-            <th><TableSort text="Progress" sort="sort-progress" /></th>
-          </tr>
-        </thead>
-        <tbody class="table-tbody">
-          {rows.map(({ rc, progress, quantity, dateSeconds, dateLabel }) => <tr>
-            <td class="sort-name">{rc.name}</td>
-            <td class="sort-city">{rc.city}</td>
-            <td class="sort-type">{rc.type}</td>
-            <td class="sort-score text-end text-tabular">{rc.score}</td>
-            <td class="sort-date" data-date={dateSeconds}>
-              {dateLabel}
-            </td>
-            <td class="sort-quantity text-end text-tabular">{quantity}</td>
-            <td class="sort-progress" data-progress={progress}>
-              <div class="row align-items-center">
-                <div class="col-12 col-lg-auto">{progress}%</div>
-                <div class="col">
-                  <Progress value={progress} width="5rem" />
-                </div>
-              </div>
-            </td>
-          </tr>)}
-        </tbody>
-      </Table>
+  <div class="row row-cards">
+    <div class="col-12">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Sortable table</CardTitle>
+            <CardSubtitle>Click a column header to sort the rows by that value. <code>data-bs-datatable-value</code> on a cell holds the value when its text is not the thing to sort by.</CardSubtitle>
+          </div>
+        </CardHeader>
+
+        <div id={`table-${id}`} data-bs-toggle="datatable">
+          <Table label="Sortable table" align="top">
+            <thead>
+              <tr>
+                <th><TableSort text="Name" sort="sort-name" /></th>
+                <th><TableSort text="City" sort="sort-city" /></th>
+                <th><TableSort text="Type" sort="sort-type" /></th>
+                <th class="text-end"><TableSort text="Score" sort="sort-score" /></th>
+                <th><TableSort text="Date" sort="sort-date" /></th>
+                <th class="text-end"><TableSort text="Quantity" sort="sort-quantity" /></th>
+                <th><TableSort text="Progress" sort="sort-progress" /></th>
+              </tr>
+            </thead>
+            <tbody class="table-tbody">
+              {rows.map(({ rc, progress, quantity, dateSeconds, dateLabel }) => <tr>
+                <td class="sort-name">{rc.name}</td>
+                <td class="sort-city">{rc.city}</td>
+                <td class="sort-type">{rc.type}</td>
+                <td class="sort-score text-end text-tabular">{rc.score}</td>
+                <td class="sort-date" data-bs-datatable-value={dateSeconds}>
+                  {dateLabel}
+                </td>
+                <td class="sort-quantity text-end text-tabular">{quantity}</td>
+                <td class="sort-progress" data-bs-datatable-value={progress}>
+                  <div class="row align-items-center">
+                    <div class="col-12 col-lg-auto">{progress}%</div>
+                    <div class="col">
+                      <Progress value={progress} width="5rem" />
+                    </div>
+                  </div>
+                </td>
+              </tr>)}
+            </tbody>
+          </Table>
+        </div>
+      </Card>
     </div>
-  </Card>
 
-  <TablerList id={id} valueNames={valueNames} />
+    <div class="col-12">
+      <Card data-bs-toggle="datatable" data-bs-per-page={perPage} data-bs-sort="sort-quantity" data-bs-order="desc">
+        <CardHeader>
+          <div>
+            <CardTitle>Search and pagination</CardTitle>
+            <CardSubtitle> <code>data-bs-datatable-search</code> filters the rows, <code>data-bs-per-page</code> splits them into pages and <code>data-bs-sort</code> sorts the table on load. </CardSubtitle>
+          </div>
+          <CardActions>
+            <InputIcon ariaLabel="Search rollercoasters" autocomplete="off" data-bs-datatable-search />
+          </CardActions>
+        </CardHeader>
+
+        <Table card label="Rollercoasters">
+          <thead>
+            <tr>
+              <th><TableSort text="Name" sort="sort-name" /></th>
+              <th><TableSort text="City" sort="sort-city" /></th>
+              <th><TableSort text="Type" sort="sort-type" /></th>
+              <th class="text-end"><TableSort text="Quantity" sort="sort-quantity" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ rc, quantity }) => <tr>
+              <td class="sort-name">{rc.name}</td>
+              <td class="sort-city text-secondary">{rc.city}</td>
+              <td class="sort-type text-secondary">{rc.type}</td>
+              <td class="sort-quantity text-end text-tabular">{quantity}</td>
+            </tr>)}
+          </tbody>
+        </Table>
+
+        <div data-bs-datatable-empty hidden>
+          <Empty icon="search" title="No rollercoasters found" description="Try another name, city or type." />
+        </div>
+
+        <CardFooter class="d-flex flex-wrap align-items-center gap-2">
+          <p class="m-0 text-secondary" role="status">Showing <span data-bs-datatable-show="from">1</span> to <span data-bs-datatable-show="to">{perPage}</span> of <span data-bs-datatable-show="matched">{rows.length}</span> entries</p>
+          <NativeSelect class="w-auto ms-auto" aria-label="Rows per page" data-bs-datatable-per-page>
+            <option value="5">5 rows</option>
+            <option value="10">10 rows</option>
+            <option value="0">All rows</option>
+          </NativeSelect>
+          <nav aria-label="Rollercoaster pages">
+            <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+          </nav>
+        </CardFooter>
+      </Card>
+    </div>
+  </div>
 </DefaultLayout>

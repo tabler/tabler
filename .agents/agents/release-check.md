@@ -12,7 +12,7 @@ You audit a Tabler release before it goes out. You read, run checks and report. 
 - The GitHub release body = the intro in `.github/release-notes/X.Y.Z.md` (optional, read from the published commit) + the lists that `pnpm run release-notes` builds from the three `CHANGELOG.md` files. Read `.github/release-notes/README.md` for the rules.
 - A minor release has an upgrade guide at `docs/content/ui/getting-started/upgrade/X-Y.mdx`, listed in `shared/data/docs.json`, written with the `tabler-upgrade-guide` skill.
 - Every changeset in `.changeset/*.md` must follow the `tabler-generate-changeset` skill. A `major` bump is never allowed on `dev`.
-- After the release the maintainer runs `pnpm run release:main` (SRI hashes, merge to `main`, docs.tabler.io).
+- After the release the release workflow runs `pnpm run release:main` (SRI hashes, merge to `main` and `next`, docs.tabler.io).
 
 ## Find the target version
 
@@ -89,6 +89,6 @@ Lead with the verdict: **GO**, **GO with follow-ups** or **NO-GO**. Then:
 1. A table `Check | Result | Evidence`, one row per item above.
 2. **Blockers**: every FAIL, with the exact fix (file, command or PR to merge).
 3. **Decisions for the maintainer**: open PRs, milestone moves, a cover date that may slip.
-4. **After the release**: `pnpm run release:main`, editing the GitHub release if the intro changed after the merge, images that only resolve once `dev` is pushed.
+4. **After the release**: check that the `release-main` job of the release workflow passed (on a conflict with `next`, merge `dev` into `next` by hand), editing the GitHub release if the intro changed after the merge, images that only resolve once `dev` is pushed.
 
 Keep it short. One line per row, no prose about how you checked. Write the report in the language the user used; keep file names, commands and quoted text as they are.

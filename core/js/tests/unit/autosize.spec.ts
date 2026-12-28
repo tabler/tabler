@@ -209,4 +209,20 @@ describe('Autosize', () => {
       expect(textarea().style.height).toBe('')
     })
   })
+
+  describe('form reset', () => {
+    it('should go back to the height of the initial text', async () => {
+      fixtureEl.innerHTML = `<form>${fixtureEl.innerHTML}</form>`
+      new Autosize(textarea())
+      // The ResizeObserver measures once on its own; let it, so the reset is what is tested
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const initial = height()
+      textarea().value = lines(4)
+      textarea().dispatchEvent(new Event('input'))
+      expect(height()).toBe(80)
+
+      fixtureEl.querySelector('form')!.reset()
+      await vi.waitFor(() => expect(height()).toBe(initial))
+    })
+  })
 })

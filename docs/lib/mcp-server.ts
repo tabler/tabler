@@ -15,3 +15,12 @@ export const mcpServer = {
   serverInfo: { name: 'tabler', title: 'Tabler', version: '0.1.0' },
   capabilities: { tools: { listChanged: true }, resources: { listChanged: true } },
 }
+
+const { name } = mcpServer.serverInfo
+const url = mcpServer.endpoint
+
+/** Links that open an editor and offer to install the server. */
+export const mcpInstallUrls = {
+  cursor: `cursor://anysphere.cursor-deeplink/mcp/install?name=${name}&config=${encodeURIComponent(btoa(JSON.stringify({ url })))}`,
+  vscode: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name, type: 'http', url }))}`,
+}

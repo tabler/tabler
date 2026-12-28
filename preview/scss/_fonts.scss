@@ -1,0 +1,67 @@
+// Fonts of the navbar's theme styles (`themeStyleFonts` in shared/lib/theme-config.ts):
+// Open Sans, STIX Two Text and Shantell Sans, all under the SIL Open Font License.
+//
+// The files are in shared/static/fonts and come from the `@fontsource-variable/*`
+// npm packages, version 5.3.1. Only the Latin sets and the weight axis ship. A
+// browser downloads a file only when text in that font has a character from its
+// `unicode-range`, so a font costs nothing until its style is picked. Where both
+// ranges match, the rule declared last wins, so the Latin one comes second.
+@use 'sass:list';
+
+// demo.css is served from preview/css/, the fonts from static/fonts/.
+$demo-fonts-path: '../../static/fonts' !default;
+
+$-latin: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+$-latin-ext: 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF';
+
+// name: (family, weight range, the Tabler font shown until the file loads)
+$-fonts: (
+  open-sans: (
+    'Open Sans Variable',
+    300 800,
+    sans-serif,
+  ),
+  stix-two-text: (
+    'STIX Two Text Variable',
+    400 700,
+    serif,
+  ),
+  shantell-sans: (
+    'Shantell Sans Variable',
+    300 800,
+    comic,
+  ),
+);
+
+@each $name, $font in $-fonts {
+  $family: list.nth($font, 1);
+
+  @each $style in (normal, italic) {
+    @each $subset, $range in (latin-ext: $-latin-ext, latin: $-latin) {
+      @font-face {
+        font-family: $family;
+        font-style: $style;
+        font-weight: list.nth($font, 2);
+        src: url('#{$demo-fonts-path}/#{$name}/#{$name}-#{$subset}-wght-#{$style}.woff2') format('woff2');
+        font-display: swap;
+        unicode-range: #{$range};
+      }
+    }
+  }
+
+  // The generic family is the last resort, if the core font variable is missing.
+  $fallback: list.nth($font, 3);
+  $generic: if($fallback == comic, cursive, $fallback);
+  $stack: "'#{$family}', var(--tblr-font-#{$fallback}, #{$generic})";
+
+  [data-bs-theme-font='#{$name}'] {
+    --tblr-body-font-family: #{$stack};
+  }
+
+  // The "Aa" tile of the font in the theme settings panel. Only while the
+  // panel is open: its closed state is `visibility: hidden`, which still lays
+  // the text out, so every page would download all three fonts.
+  .offcanvas:is(.show, .showing) .font-#{$name} {
+    font-family: #{$stack};
+  }
+}

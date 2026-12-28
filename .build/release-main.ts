@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Publishes a release to docs.tabler.io, which is built from `main`. Run it on `dev` once the
-// release workflow has put the new version on npm:
+// Publishes a release to docs.tabler.io, which is built from `main`. The release
+// workflow runs it on `dev` once the new version is on npm; run it by hand when that job failed:
 //
 //   1. refreshes shared/data/sri.json for that version (`generate:sri --wait`) and the public
 //      skills in skills/ that quote those hashes,

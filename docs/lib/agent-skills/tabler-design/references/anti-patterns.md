@@ -267,9 +267,9 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | rows that turn into a skeleton again on every sort or page change | the table flashes | `dimmer active` over the old rows |
 | `text-shimmer` "Loading invoices" in a card | shimmer is for content being written | a skeleton |
 | a page loader on every navigation | the layout disappears and comes back | the real page header and skeleton cards |
-| horizontal `steps` in a narrow column | the stage names break into several lines | `steps-vertical` |
-| `steps-green`, `steps-counter` | colour and numbers add nothing to named stages | plain `steps` |
-| `steps` without `aria-label` and `aria-current="step"` | a screen reader hears a plain list | `ol.steps` with both |
+| `stepper-horizontal` in a narrow column | the stage names break into several lines | the vertical `stepper`, or `stepper-horizontal-md` |
+| `stepper-green`, numbers on named stages | colour and numbers add nothing to named stages | `stepper stepper-dots` |
+| `stepper` without `aria-label` and `aria-current="step"` | a screen reader hears a plain list | `ol.stepper` with both |
 | `steps-counter` or `breadcrumb-arrows` for a checkout | a second wizard pattern | `progress-steps` with "Step 2 of 3" |
 | a `timeline` for an activity feed | a line between unrelated events | `list-group list-group-flush` with avatars |
 | a `card` around each timeline event | a stack of boxes inside a box | `div.timeline-event-card` in one card |

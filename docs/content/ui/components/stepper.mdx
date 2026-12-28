@@ -1,0 +1,239 @@
+---
+title: Stepper
+summary: A numbered list of steps for wizards, sign-up flows and checkouts. It is vertical by default and can turn horizontal from any breakpoint.
+description: Show the steps of a wizard, a sign-up flow or a checkout with the stepper component, built with CSS Grid and an ordered list.
+related: [/ui/components/step, /ui/components/progress-step]
+source: core/scss/ui/_stepper.scss
+css-vars: stepper
+classnames:
+  component:
+    - class: stepper
+      desc: Ordered list that holds the steps and numbers them
+  part:
+    - class: stepper-item
+      desc: One step, with its number and the line to the next step
+  state:
+    - class: active
+      desc: Marks a step as done or current, set on stepper-item
+  direction:
+    - class: stepper-horizontal
+      desc: Lays the steps out in a row of equal columns
+    - class: stepper-horizontal-{breakpoint}
+      desc: Lays the steps out in a row from the breakpoint up
+  modifier:
+    - class: stepper-dots
+      desc: Draws a small dot instead of the number
+    - class: stepper-overflow
+      desc: Wrapper that scrolls a long horizontal stepper sideways
+  color:
+    - class: stepper-{color}
+      desc: Any base color for the active steps. The -lt variants use the soft tint
+---
+import Example from '@components/Example.astro';
+
+## Overview
+
+Use `.stepper` on an `<ol>` and `.stepper-item` on each step. The stepper numbers the steps with a CSS counter and draws a line between them.
+Add `.active` to the steps that are done and to the current one. Add `aria-current="step"` to the current step.
+
+<Example background="primary" centered>
+<ol class="stepper" aria-label="Progress">
+  <li class="stepper-item active">Create account</li>
+  <li class="stepper-item active" aria-current="step">Confirm email</li>
+  <li class="stepper-item">Update profile</li>
+  <li class="stepper-item">Finish</li>
+</ol>
+</Example>
+
+## Variants
+
+### Horizontal
+
+Add `.stepper-horizontal` to lay the steps out in a row. Every step gets the same width, so the lines between them line up.
+The stepper is an inline grid, so add `.w-100` to make it fill its container.
+
+<Example background="primary" centered>
+<ol class="stepper stepper-horizontal w-100" aria-label="Progress">
+  <li class="stepper-item active">Create account</li>
+  <li class="stepper-item active">Confirm email</li>
+  <li class="stepper-item active" aria-current="step">Update profile</li>
+  <li class="stepper-item">Finish</li>
+</ol>
+</Example>
+
+### Responsive
+
+Add `.stepper-horizontal-{breakpoint}` to keep the steps in a column on small screens and switch to a row from that breakpoint up. The classes are `.stepper-horizontal-sm`, `-md`, `-lg`, `-xl` and `-xxl`.
+
+<Example background="primary" centered>
+<ol class="stepper stepper-horizontal-md w-100" aria-label="Progress">
+  <li class="stepper-item active">Create account</li>
+  <li class="stepper-item active" aria-current="step">Confirm email</li>
+  <li class="stepper-item">Update profile</li>
+  <li class="stepper-item">Finish</li>
+</ol>
+</Example>
+
+### Colors
+
+Add `.stepper-{color}` to change the color of the active steps.
+
+<Example background="primary">
+<div class="space-y">
+  <ol class="stepper stepper-horizontal stepper-green w-100" aria-label="Progress">
+    <li class="stepper-item active">Cart</li>
+    <li class="stepper-item active" aria-current="step">Shipping</li>
+    <li class="stepper-item">Payment</li>
+  </ol>
+  <ol class="stepper stepper-horizontal stepper-orange w-100" aria-label="Progress">
+    <li class="stepper-item active">Cart</li>
+    <li class="stepper-item active" aria-current="step">Shipping</li>
+    <li class="stepper-item">Payment</li>
+  </ol>
+</div>
+</Example>
+
+Add `-lt` to the color for a soft tint:
+
+<Example background="primary">
+<ol class="stepper stepper-horizontal stepper-green-lt w-100" aria-label="Progress">
+  <li class="stepper-item active">Cart</li>
+  <li class="stepper-item active" aria-current="step">Shipping</li>
+  <li class="stepper-item">Payment</li>
+</ol>
+</Example>
+
+### Dots
+
+Add `.stepper-dots` to draw a small dot instead of the number. Use it when the names of the steps already give the order, as in the status of an order.
+
+<Example background="primary" centered>
+<ol class="stepper stepper-horizontal stepper-dots w-100" aria-label="Order status">
+  <li class="stepper-item active">Placed</li>
+  <li class="stepper-item active">Packed</li>
+  <li class="stepper-item active" aria-current="step">Shipped</li>
+  <li class="stepper-item">Delivered</li>
+</ol>
+</Example>
+
+### Links
+
+Put a link in each step that is done, so people can go back to it. Leave the current and the next steps as plain text.
+
+<Example background="primary" centered>
+<ol class="stepper stepper-horizontal w-100" aria-label="Checkout progress">
+  <li class="stepper-item active"><a href="#">Cart</a></li>
+  <li class="stepper-item active" aria-current="step">Shipping</li>
+  <li class="stepper-item">Payment</li>
+</ol>
+</Example>
+
+### Gap
+
+Set `--tblr-stepper-gap` to change the space between the steps.
+
+<Example background="primary" centered>
+<ol class="stepper" style="--tblr-stepper-gap: 2rem;" aria-label="Progress">
+  <li class="stepper-item active">Create account</li>
+  <li class="stepper-item active" aria-current="step">Confirm email</li>
+  <li class="stepper-item">Update profile</li>
+</ol>
+</Example>
+
+### Overflow
+
+Wrap a long horizontal stepper in `.stepper-overflow`. The steps keep their width and the wrapper scrolls sideways.
+
+<Example background="primary">
+<div class="stepper-overflow">
+  <ol class="stepper stepper-horizontal" aria-label="Progress">
+    <li class="stepper-item active">Create account</li>
+    <li class="stepper-item active" aria-current="step">Verify email address</li>
+    <li class="stepper-item">Complete profile setup</li>
+    <li class="stepper-item">Add payment method</li>
+    <li class="stepper-item">Review and confirm</li>
+    <li class="stepper-item">Finish onboarding</li>
+  </ol>
+</div>
+</Example>
+
+## Examples
+
+### With descriptions
+
+Put more content in a step, such as a description under the title. Set `--tblr-stepper-align-items: start` to line the number up with the first line of text.
+
+<Example background="primary" centered>
+<ol class="stepper" style="--tblr-stepper-align-items: start;" aria-label="Progress">
+  <li class="stepper-item active">
+    <div>
+      <div class="fw-medium">Create</div>
+      <div class="text-secondary">Create an account.</div>
+    </div>
+  </li>
+  <li class="stepper-item active" aria-current="step">
+    <div>
+      <div class="fw-medium">Confirm</div>
+      <div class="text-secondary">Confirm your email.</div>
+    </div>
+  </li>
+  <li class="stepper-item">
+    <div>
+      <div class="fw-medium">Set up</div>
+      <div class="text-secondary">Configure your profile.</div>
+    </div>
+  </li>
+</ol>
+</Example>
+
+### Alignment
+
+A horizontal stepper is an inline grid, so the text alignment utilities on its parent move it. Use `.text-center` or `.text-end` on the parent.
+
+<Example background="primary">
+<div class="text-center">
+  <ol class="stepper stepper-horizontal" aria-label="Progress">
+    <li class="stepper-item active" aria-current="step">Cart</li>
+    <li class="stepper-item">Shipping</li>
+    <li class="stepper-item">Payment</li>
+  </ol>
+</div>
+</Example>
+
+## Accessibility
+
+- Use an `<ol>`, so screen readers announce the number of steps.
+- Give the list a name with `aria-label`, for example `Progress`.
+- Add `aria-current="step"` to the current step. The `.active` class only changes the color.
+- Do not rely on color alone. The label of each step should say what the step is.
+
+## Migrating from steps
+
+The stepper replaces the [steps](/ui/components/step) component. The `.steps` classes are deprecated. They still work and look the same until 2.0.
+
+```diff
+- <div class="steps steps-counter steps-green">
+-   <a href="#" class="step-item">Cart</a>
+-   <span class="step-item active" aria-current="step">Shipping</span>
+-   <span class="step-item">Payment</span>
+- </div>
++ <ol class="stepper stepper-horizontal stepper-green w-100" aria-label="Progress">
++   <li class="stepper-item active"><a href="#">Cart</a></li>
++   <li class="stepper-item active" aria-current="step">Shipping</li>
++   <li class="stepper-item">Payment</li>
++ </ol>
+```
+
+Two things work in a different way:
+
+- **The `.active` class.** In `.steps` only the current step has it. In the stepper every done step has it too.
+- **The direction.** `.steps` is horizontal by default. The stepper is vertical, so add `.stepper-horizontal` and `.w-100`.
+
+Old class|Use instead
+---|---
+`.steps`|`.stepper .stepper-horizontal .stepper-dots .w-100`
+`.steps .steps-counter`|`.stepper .stepper-horizontal .w-100`
+`.steps .steps-vertical`|`.stepper .stepper-dots`
+`.steps .steps-vertical .steps-counter`|`.stepper`
+`.step-item`|`.stepper-item`
+`.steps-{color}`, `.steps-{color}-lt`|`.stepper-{color}`, `.stepper-{color}-lt`

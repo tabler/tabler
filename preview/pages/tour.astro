@@ -1,7 +1,7 @@
 ---
 import CardActions from '@ui/CardActions.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import CaptureScript from '@shared/components/CaptureScript.astro'
+import DocsLink from '@ui/DocsLink.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
@@ -15,25 +15,38 @@ import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import Table from '@ui/Table.astro'
 ---
 
-<DefaultLayout title="Driver Tour" pageLibs={['driver.js']}>
+<DefaultLayout title="Tour" description="A guided tour that dims the page, lights one element at a time and explains it in a popover.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/tour" />
+
   <div class="row row-cards">
     <div class="col-12">
       <Card>
-        <CardHeader title="Product Tour Example">
+        <CardHeader title="Product tour">
           <CardActions>
-            <Button id="start-tour" text="Start Tour" icon="player-play" color="primary" element="button" />
+            <Button
+              id="start-tour"
+              text="Start tour"
+              icon="player-play"
+              color="primary"
+              element="button"
+              data-bs-toggle="tour"
+              data-bs-tour-step
+              data-bs-tour-title="Welcome to the tour"
+              data-bs-tour-content="This button starts the tour. Use the buttons below or the arrow keys to move on."
+              data-bs-tour-placement="bottom-end"
+            />
           </CardActions>
         </CardHeader>
         <CardBody>
-          <p>Click the "Start Tour" button to begin an interactive tour of this page. The tour will guide you through different elements and features.</p>
+          <p>Click "Start tour" to begin a guided tour of this page. Each step lights one element and explains it. Press Esc to leave the tour at any time.</p>
         </CardBody>
       </Card>
     </div>
     <div class="col-md-6">
-      <Card id="tour-card-1">
+      <Card id="tour-card-1" data-bs-tour-step data-bs-tour-title="Welcome section" data-bs-tour-content="The first card of the tour. The popover sits next to the element it describes." data-bs-tour-placement="end-start">
         <CardHeader title="Welcome Section" />
         <CardBody>
-          <p>This is the first card in our tour. It demonstrates how Driver.js highlights elements on the page.</p>
+          <p>This is the first card in our tour. It shows how a step lights one element of the page.</p>
           <ButtonList>
             <Button text="Action Button" color="primary" element="button" />
             <Button text="Secondary" element="button" />
@@ -43,7 +56,7 @@ import Table from '@ui/Table.astro'
     </div>
 
     <div class="col-md-6">
-      <Card id="tour-card-2">
+      <Card id="tour-card-2" data-bs-tour-step data-bs-tour-title="Features section" data-bs-tour-content="The tour moves from one element to the next, wherever they are on the page." data-bs-tour-placement="start-start">
         <CardHeader title="Features Section" />
         <CardBody>
           <p>This card shows additional features and demonstrates the tour's ability to navigate between different elements.</p>
@@ -55,7 +68,7 @@ import Table from '@ui/Table.astro'
       </Card>
     </div>
     <div class="col-12">
-      <Card id="tour-card-3">
+      <Card id="tour-card-3" data-bs-tour-step data-bs-tour-title="Data table" data-bs-tour-content="A step can light a large element, such as a whole card with a table." data-bs-tour-placement="top">
         <CardHeader title="Navigation Example" />
         <CardBody>
           <p>This is a full-width card that demonstrates how the tour works with larger elements.</p>
@@ -92,7 +105,7 @@ import Table from '@ui/Table.astro'
     </div>
 
     <div class="col-md-4">
-      <Card id="tour-card-4">
+      <Card id="tour-card-4" data-bs-tour-step data-bs-tour-title="Settings card" data-bs-tour-content="A small card works the same way: the popover is centered on it." data-bs-tour-placement="top">
         <CardBody class="text-center">
           <div class="mb-3">
             <Icon name="settings" size="lg" />
@@ -104,7 +117,7 @@ import Table from '@ui/Table.astro'
     </div>
 
     <div class="col-md-4">
-      <Card id="tour-card-5">
+      <Card id="tour-card-5" data-bs-tour-step data-bs-tour-title="Users card" data-bs-tour-content="The page scrolls when the next element is out of view." data-bs-tour-placement="top">
         <CardBody class="text-center">
           <div class="mb-3">
             <Icon name="users" size="lg" />
@@ -116,7 +129,7 @@ import Table from '@ui/Table.astro'
     </div>
 
     <div class="col-md-4">
-      <Card id="tour-card-6">
+      <Card id="tour-card-6" data-bs-tour-step data-bs-tour-title="Analytics card" data-bs-tour-content="The last step. The button now reads Done and ends the tour." data-bs-tour-placement="top">
         <CardBody class="text-center">
           <div class="mb-3">
             <Icon name="chart-bar" size="lg" />
@@ -127,91 +140,4 @@ import Table from '@ui/Table.astro'
       </Card>
     </div>
   </div>
-
-  <CaptureScript>
-    <!-- BEGIN TOUR SCRIPT -->
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', function () {
-        const driverObj = driver.js.driver({
-          allowClose: true,
-          overlayClickNext: true,
-          showButtons: ['next', 'previous', 'close'],
-          showProgress: true,
-          steps: [
-            {
-              element: '#start-tour',
-              popover: {
-                title: 'Welcome to the Tour!',
-                description: 'This button starts the interactive tour. Click it to begin exploring the page.',
-                side: 'bottom',
-                align: 'start',
-              },
-            },
-            {
-              element: '#tour-card-1',
-              popover: {
-                title: 'Welcome Section',
-                description: 'This is the first card in our tour. It demonstrates how Driver.js highlights elements on the page.',
-                side: 'right',
-                align: 'start',
-              },
-            },
-            {
-              element: '#tour-card-2',
-              popover: {
-                title: 'Features Section',
-                description: "This card shows additional features and demonstrates the tour's ability to navigate between different elements.",
-                side: 'left',
-                align: 'start',
-              },
-            },
-            {
-              element: '#tour-card-3',
-              popover: {
-                title: 'Data Table',
-                description: 'This table shows how Driver.js works with larger elements. You can highlight entire sections of your page.',
-                side: 'top',
-                align: 'center',
-              },
-            },
-            {
-              element: '#tour-card-4',
-              popover: {
-                title: 'Settings Card',
-                description: 'This card demonstrates how the tour works with smaller, centered elements.',
-                side: 'top',
-                align: 'center',
-              },
-            },
-            {
-              element: '#tour-card-5',
-              popover: {
-                title: 'Users Card',
-                description: 'Another example card showing user management features.',
-                side: 'top',
-                align: 'center',
-              },
-            },
-            {
-              element: '#tour-card-6',
-              popover: {
-                title: 'Analytics Card',
-                description: 'The final step of the tour. This card shows analytics features.',
-                side: 'top',
-                align: 'center',
-              },
-            },
-          ],
-        })
-
-        const startButton = document.getElementById('start-tour')
-        if (startButton) {
-          startButton.addEventListener('click', function () {
-            driverObj.drive()
-          })
-        }
-      })
-    </script>
-    <!-- END TOUR SCRIPT -->
-  </CaptureScript>
 </DefaultLayout>

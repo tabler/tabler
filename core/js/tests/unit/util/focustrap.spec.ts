@@ -106,6 +106,57 @@ describe('FocusTrap', () => {
     })
   })
 
+  describe('two active traps', () => {
+    const focusOutside = (): void => fixtureEl.querySelector<HTMLElement>('#outside')!.focus()
+    let topEl: HTMLElement
+
+    beforeEach(() => {
+      fixtureEl.insertAdjacentHTML('beforeend', '<div id="top" tabindex="-1"><button id="btn3">Third</button></div>')
+      topEl = fixtureEl.querySelector('#top')!
+    })
+
+    it('should give the focus back to the trap below when the top one is deactivated', () => {
+      const below = new FocusTrap({ trapElement: trapEl })
+      const top = new FocusTrap({ trapElement: topEl })
+      below.activate()
+      top.activate()
+      expect(document.activeElement).toBe(topEl)
+
+      focusOutside()
+      expect(document.activeElement!.id).toBe('btn3')
+
+      top.deactivate()
+      focusOutside()
+      expect(document.activeElement!.id).toBe('btn1')
+      below.deactivate()
+    })
+
+    it('should keep the top trap when the one below is deactivated', () => {
+      const below = new FocusTrap({ trapElement: trapEl })
+      const top = new FocusTrap({ trapElement: topEl })
+      below.activate()
+      top.activate()
+      below.deactivate()
+
+      focusOutside()
+      expect(document.activeElement!.id).toBe('btn3')
+      top.deactivate()
+    })
+
+    it('should skip a top trap whose element left the page', () => {
+      const below = new FocusTrap({ trapElement: trapEl })
+      const top = new FocusTrap({ trapElement: topEl })
+      below.activate()
+      top.activate()
+      topEl.remove()
+
+      focusOutside()
+      expect(document.activeElement!.id).toBe('btn1')
+      top.deactivate()
+      below.deactivate()
+    })
+  })
+
   describe('_handleFocusin', () => {
     it('should do nothing if focus target is the trap element', () => {
       const trap = new FocusTrap({ trapElement: trapEl })
