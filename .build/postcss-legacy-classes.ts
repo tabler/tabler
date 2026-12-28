@@ -17,7 +17,7 @@
 // size, untouched) from `.col-md-6` (a breakpoint) by looking at the name. A
 // written-down map cannot get that wrong.
 //
-// Deleting the plugin from build-css.ts, together with that file, drops the
+// Deleting the plugin from stylesheet-pipeline.ts, together with that file, drops the
 // whole compatibility layer one major after 2.0.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

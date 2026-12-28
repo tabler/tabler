@@ -16,7 +16,7 @@ const flat = css.replace(/\s+/g, ' ')
 
 describe('container width', () => {
   it('keeps the class and the attribute route on the same rule', () => {
-    expect(flat).toContain('.layout-fluid .container-xl, html[data-bs-layout=fluid] .container-xl { max-width: 100%; }')
+    expect(flat).toContain('.layout-fluid .xl\\:container, html[data-bs-layout=fluid] .xl\\:container, .layout-fluid .container-xl, html[data-bs-layout=fluid] .container-xl { max-width: 100%; }')
     expect(flat).toContain('.layout-boxed, html[data-bs-layout=boxed] body {')
   })
 

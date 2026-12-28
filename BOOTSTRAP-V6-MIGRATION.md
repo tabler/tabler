@@ -419,6 +419,10 @@ Kept late because it is the most disruptive phase and the only one that breaks t
   `docs/` 154 in 32, and the rest across `core/js/tests/`, `screenshots/` and `.agents/`. An earlier
   pass in this plan said 4 866 in 353 files; that counted generated `.cache` and `.astro` output as
   well, and the tracked total is about five times smaller.
+- **Brought back on 2026-12-28.** The rename was lost from `v2-dev` in a history rewrite and
+  re-applied on the current branch. The counts in this section are from the first pass in
+  September; the map now holds 2 620 pairs (13 print, 27 hover, the rest responsive), 111 of them
+  for classes added since, and `.hover-shadow-*` moved to `.hover:shadow-*` as well.
 - **Sass side done** (`breakpoint-prefix()`, all call sites, the compatibility plugin). `breakpoint-infix()`
   survives as a deprecated alias so custom Sass written against 1.x still compiles.
 - **Print and state variants moved to prefixes too** (question 18, settled 2026-09-10):
@@ -436,7 +440,7 @@ Kept late because it is the most disruptive phase and the only one that breaks t
   `.#{$prefix}col-6`. The four nested `&#{$infix}` blocks (`ui/_tables.scss`, `layout/_navbar.scss`
   ×2, `bootstrap/_navbar.scss`) have to be unrolled into full selectors, because `&` cannot prepend.
   This is the bulk of the SCSS work.
-- **Markup swept** by `.build/codemod-responsive-prefix.ts`: 923 names in 157 files. The codemod is
+- **Markup swept** by `.build/codemod-class-prefix.ts`: 923 names in 157 files. The codemod is
   committed rather than thrown away, because anyone upgrading their own templates needs it — point it
   at a directory and it edits in place. It matches whole words against the frozen list rather than a
   regex, since parsing alone reads `btn-sm` as `sm:btn`, and it skips the handful of files where a
@@ -624,7 +628,7 @@ PR #2966 is parked.
 | #2976 | 5 | ESM only: remove the UMD scripts from `core/package.json`, fix `exports`, document `<script type="module">` and the loss of `window.tabler` in the upgrade guide | `core/package.json`, `core/.build/vite.config.mts`, `docs/content/**` getting started | build, preview pages still initialise plugins | M |
 | #2975 | 8 | Additive utilities: `.contains-inline` / `.contains-size`, `.grid-cols-*`, `.place-items`, `.justify-items`, `.shadow-xs…xl`, `.border-keyline` | `core/scss/_utilities.scss`, docs utility pages, `classnames` front matter | `check-markup-classes` baseline extended | M |
 | ~~—~~ done | 8 | ~~`breakpoint-prefix()` and every call site moved to a leading prefix, the four nested `&#{$infix}` blocks unrolled, `breakpoint-infix()` kept only as a deprecated alias in `mixins/_deprecated.scss`, print and state variants moved to prefixes as well (including the hand-written `.hover\:shadow-*`), plus the compatibility plugin and its frozen class list~~ | `core/scss/mixins/**`, `bootstrap/**`, `ui/_tables.scss`, `layout/_navbar.scss`, `helpers/_helpers.scss`, `utils/_shadow.scss`, `.build/postcss-legacy-classes.ts`, `.build/legacy-class-map.txt` | per-class behaviour comparison over every bundle, SCSS unit tests | L |
-| ~~—~~ done | 8 | ~~Codemod over our own markup (923 names in 157 files) plus the agent rules and the policy reviewer, which stated the opposite naming rule~~ | `.build/codemod-responsive-prefix.ts`, `preview/**`, `docs/**`, `shared/**`, `core/js/tests/**`, `screenshots/**`, `.agents/**` | inverse-rename equality against the pre-codemod tree, `check-markup-classes` | M |
+| ~~—~~ done | 8 | ~~Codemod over our own markup (923 names in 157 files) plus the agent rules and the policy reviewer, which stated the opposite naming rule~~ | `.build/codemod-class-prefix.ts`, `preview/**`, `docs/**`, `shared/**`, `core/js/tests/**`, `screenshots/**`, `.agents/**` | inverse-rename equality against the pre-codemod tree, `check-markup-classes` | M |
 | ~~—~~ done | 8 | ~~`classnames` front matter and prose on the dropdown, list-group, modal, offcanvas, table and llms pages, which no codemod reaches~~ | `docs/content/**` | docs build, `check-markup-classes` | M |
 | — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (oklch, color-mix) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
 | — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |

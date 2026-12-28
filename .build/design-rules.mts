@@ -324,7 +324,7 @@ function componentPath(source: string, file: string, folder: string): string | n
 
 // A variant prefix does not change what a class is for: `md:col-6` places a
 // component just as `col-6` does, so it is allowed wherever `col-*` is.
-const withoutVariant = (name: string) => name.replace(/^(?:sm|md|lg|xl|xxl|print):/, '')
+const withoutVariant = (name: string) => name.replace(/^(?:sm|md|lg|xl|xxl|print|hover):/, '')
 
 const matches = (name: string, patterns: readonly string[]) => {
   const bare = withoutVariant(name)

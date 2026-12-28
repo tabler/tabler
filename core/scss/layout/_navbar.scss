@@ -101,7 +101,8 @@
   .navbar-collapse {
     flex-direction: column;
 
-    [class^='container'] {
+    [class^='container'],
+    [class*=':container'] {
       flex-direction: column;
       align-items: stretch;
       padding: 0;
@@ -176,7 +177,8 @@
 
   // A wide brand (e.g. a full logo) must not push the container beyond the
   // rail width; the brand crops instead.
-  [class^='container'] {
+  [class^='container'],
+  [class*=':container'] {
     min-width: 0;
   }
 
@@ -839,7 +841,8 @@
                 }
               }
 
-              > [class^='container'] {
+              > [class^='container'],
+              > [class*=':container'] {
                 flex-direction: column;
                 align-items: stretch;
                 justify-content: start;
@@ -850,7 +853,8 @@
               ~ .page {
                 padding-inline-start: var(--sidebar-width);
 
-                [class^='container'] {
+                [class^='container'],
+                [class*=':container'] {
                   padding-inline-start: 1.5rem;
                   padding-inline-end: 1.5rem;
                 }
