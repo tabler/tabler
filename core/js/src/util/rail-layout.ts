@@ -143,8 +143,10 @@ const railLayout = (rows: RailRow[]): RailLayout => {
       }
     })
 
-    // The first parent first, then the nearest row: that edge keeps the lane
-    const edges = [...outgoing[index]].sort((a, b) => Number(b.primary) - Number(a.primary) || a.lower - b.lower)
+    // The first parent first, then the nearest row: that edge keeps the lane.
+    // Two edges that run to the end of the rail are both at Infinity, and
+    // Infinity - Infinity is NaN, so the rows are compared, not subtracted.
+    const edges = [...outgoing[index]].sort((a, b) => Number(b.primary) - Number(a.primary) || (a.lower === b.lower ? 0 : a.lower < b.lower ? -1 : 1))
 
     edges.forEach((edge, order) => {
       const target = order === 0 && !active[lane] ? lane : firstFree(active, lane)
