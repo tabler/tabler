@@ -69,10 +69,6 @@ describe('resolvePageLibs', () => {
     it('loads the sheets of the layout on a page that asks for nothing', () => {
       expect(resolvePageLibs({ ...base, alwaysCssPlugins: ['themes'] }, catalog).pluginCss).toEqual(['/dist/css/tabler-themes.css'])
     })
-
-    it('loads the .rtl variant when asked', () => {
-      expect(resolvePageLibs({ ...base, minified: true, rtl: true, cssPlugins: ['flags'] }, catalog).pluginCss).toEqual(['/dist/css/tabler-flags.rtl.min.css'])
-    })
   })
 
   describe('unknown names', () => {

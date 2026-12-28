@@ -136,7 +136,7 @@ How many options there are, and whether they need a description, decides the con
 | One of five to seven options | radios stacked in a `fieldset` |
 | One of eight or more | `form-select` |
 | Several of up to seven | checkboxes stacked in a `fieldset` |
-| Several of eight or more | `select multiple` with Tom Select |
+| Several of eight or more | `select multiple` with `data-bs-toggle="combobox"` |
 | A colour from a fixed palette | `form-colorinput` in a `row g-2` |
 | A date | the Tabler datepicker in an `input-icon` |
 | A setting that takes effect at once | `form-check form-switch` |

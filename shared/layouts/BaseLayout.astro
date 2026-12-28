@@ -17,7 +17,7 @@ interface Props {
   cssPlugins?: string[] | undefined
   /** Extra body classes, e.g. "layout-boxed" / "layout-fluid" */
   bodyClass?: string | undefined
-  /** dir="rtl" + RTL variants of the tabler/plugin stylesheets */
+  /** dir="rtl" on the document */
   rtl?: boolean | undefined
   /** Relative asset base: '.' for root pages, '..' one level deep */
   base?: string
@@ -40,8 +40,6 @@ const min = isDevelopment ? '' : '.min'
 // The promo top banner loads on Vercel production deploys only, never on branch
 // previews, local builds or the packaged demo (VERCEL_ENV is "preview" or unset there).
 const isProduction = process.env.VERCEL_ENV === 'production'
-// RTL swaps tabler/plugin stylesheets for their .rtl.css variants (demo stays LTR)
-const rtlSuffix = rtl ? '.rtl' : ''
 
 // Plugin stylesheets load per page: `fonts` and `themes` always (the demo is set
 // in Inter, and the theme settings panel is on every page), the rest only when
@@ -52,7 +50,6 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   cssPlugins,
   alwaysCssPlugins: ['fonts', 'themes'],
   minified: !isDevelopment,
-  rtl,
   url: (path) => `${base}/${path}`,
 })
 ---
@@ -81,7 +78,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     </Fragment>}
 
     <!-- BEGIN GLOBAL MANDATORY STYLES -->
-    <link href={`${base}/dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
+    <link href={`${base}/dist/css/tabler${min}.css`} rel="stylesheet" />
     <!-- END GLOBAL MANDATORY STYLES -->
 
     <!-- BEGIN PLUGINS STYLES -->

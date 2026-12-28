@@ -18,8 +18,8 @@ function getBanner(pluginFilename) {
  */`
 }
 
-// Plugin entrypoint → the name shown in its banner. The `.rtl` and `.min`
-// variants of a file share the entrypoint's name; anything without an entry
+// Plugin entrypoint → the name shown in its banner. The `.min`
+// variant of a file shares the entrypoint's name; anything without an entry
 // here (tabler, tabler-props, tabler-themes) gets the plain "Tabler" banner.
 const plugins = {
   'tabler-flags': 'Flags',
@@ -30,9 +30,9 @@ const plugins = {
   'tabler-vendors': 'Vendors',
 }
 
-// e.g. dist/css/tabler-flags.rtl.min.css → the "Tabler Flags" banner.
+// e.g. dist/css/tabler-flags.min.css → the "Tabler Flags" banner.
 export function getBannerForFile(file) {
-  const name = path.basename(file).replace(/(\.rtl)?(\.min)?\.css$/, '')
+  const name = path.basename(file).replace(/(\.min)?\.css$/, '')
 
   return getBanner(plugins[name])
 }

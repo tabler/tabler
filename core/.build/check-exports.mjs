@@ -33,7 +33,6 @@ const legacy = {
   '/dist/js/maps/world.js': 'dist/js/maps/world.js',
   '/dist/css/tabler.css': 'dist/css/tabler.css',
   '/dist/css/tabler.min.css': 'dist/css/tabler.min.css',
-  '/dist/css/tabler.rtl.min.css': 'dist/css/tabler.rtl.min.css',
   '/scss/tabler.scss': 'scss/tabler.scss',
   '/scss/_variables.scss': 'scss/_variables.scss',
   '/js/tabler.ts': 'js/tabler.ts',
@@ -85,8 +84,6 @@ const withSideEffects = [
     .filter((file) => file.endsWith('.css'))
     .map((file) => `dist/css/${file}`),
   'scss/tabler.scss',
-  'dist/libs/nouislider/dist/nouislider.min.css',
-  'dist/libs/nouislider/dist/nouislider.min.js',
 ]
 
 const hasSideEffects = picomatch(pkg.sideEffects)

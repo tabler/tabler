@@ -10,8 +10,8 @@
     "build": "pnpm run clean && pnpm run build:assets && pnpm run copy",
     "build:assets": "concurrently \"pnpm run css\" \"pnpm run js\"",
     "clean": "shx rm -rf dist",
-    "css": "tsx ../.build/build-css.ts scss dist/css --rtl --minify --banner",
-    "css:dev": "tsx ../.build/build-css.ts scss dist/css --rtl",
+    "css": "tsx ../.build/build-css.ts scss dist/css --minify --banner",
+    "css:dev": "tsx ../.build/build-css.ts scss dist/css",
     "lint": "pnpm run lint:scss && pnpm run lint:scss:vars",
     "lint:scss": "stylelint \"scss/**/*.scss\" --config ../stylelint.config.mjs",
     "lint:scss:fix": "pnpm run lint:scss --fix",
@@ -130,27 +130,11 @@
         "maxSize": "103.5 kB"
       },
       {
-        "path": "./dist/css/tabler.rtl.css",
-        "maxSize": "111 kB"
-      },
-      {
-        "path": "./dist/css/tabler.rtl.min.css",
-        "maxSize": "103.5 kB"
-      },
-      {
         "path": "./dist/css/tabler-flags.css",
         "maxSize": "2.6 kB"
       },
       {
         "path": "./dist/css/tabler-flags.min.css",
-        "maxSize": "2.6 kB"
-      },
-      {
-        "path": "./dist/css/tabler-flags.rtl.css",
-        "maxSize": "2.6 kB"
-      },
-      {
-        "path": "./dist/css/tabler-flags.rtl.min.css",
         "maxSize": "2.6 kB"
       },
       {
@@ -162,27 +146,11 @@
         "maxSize": "1.1 kB"
       },
       {
-        "path": "./dist/css/tabler-fonts.rtl.css",
-        "maxSize": "1.1 kB"
-      },
-      {
-        "path": "./dist/css/tabler-fonts.rtl.min.css",
-        "maxSize": "1.1 kB"
-      },
-      {
         "path": "./dist/css/tabler-marketing.css",
         "maxSize": "9.5 kB"
       },
       {
         "path": "./dist/css/tabler-marketing.min.css",
-        "maxSize": "8.5 kB"
-      },
-      {
-        "path": "./dist/css/tabler-marketing.rtl.css",
-        "maxSize": "9.5 kB"
-      },
-      {
-        "path": "./dist/css/tabler-marketing.rtl.min.css",
         "maxSize": "8.5 kB"
       },
       {
@@ -194,27 +162,11 @@
         "maxSize": "3.25 kB"
       },
       {
-        "path": "./dist/css/tabler-payments.rtl.css",
-        "maxSize": "3.5 kB"
-      },
-      {
-        "path": "./dist/css/tabler-payments.rtl.min.css",
-        "maxSize": "3.25 kB"
-      },
-      {
         "path": "./dist/css/tabler-props.css",
         "maxSize": "4.3 kB"
       },
       {
         "path": "./dist/css/tabler-props.min.css",
-        "maxSize": "3.9 kB"
-      },
-      {
-        "path": "./dist/css/tabler-props.rtl.css",
-        "maxSize": "4.3 kB"
-      },
-      {
-        "path": "./dist/css/tabler-props.rtl.min.css",
         "maxSize": "3.9 kB"
       },
       {
@@ -226,14 +178,6 @@
         "maxSize": "3.5 kB"
       },
       {
-        "path": "./dist/css/tabler-socials.rtl.css",
-        "maxSize": "3.6 kB"
-      },
-      {
-        "path": "./dist/css/tabler-socials.rtl.min.css",
-        "maxSize": "3.5 kB"
-      },
-      {
         "path": "./dist/css/tabler-themes.css",
         "maxSize": "2.2 kB"
       },
@@ -242,27 +186,11 @@
         "maxSize": "2 kB"
       },
       {
-        "path": "./dist/css/tabler-themes.rtl.css",
-        "maxSize": "2.2 kB"
-      },
-      {
-        "path": "./dist/css/tabler-themes.rtl.min.css",
-        "maxSize": "2 kB"
-      },
-      {
         "path": "./dist/css/tabler-vendors.css",
         "maxSize": "5.75 kB"
       },
       {
         "path": "./dist/css/tabler-vendors.min.css",
-        "maxSize": "5.5 kB"
-      },
-      {
-        "path": "./dist/css/tabler-vendors.rtl.css",
-        "maxSize": "5.75 kB"
-      },
-      {
-        "path": "./dist/css/tabler-vendors.rtl.min.css",
         "maxSize": "5.5 kB"
       },
       {
@@ -316,39 +244,19 @@
     }
   },
   "devDependencies": {
-    "@melloware/coloris": "^0.26.0",
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-istanbul": "5.1.2",
     "apexcharts": "7.0.0",
-    "autosize": "^6.0.1",
-    "choices.js": "^11.2.4",
-    "clipboard": "^2.0.11",
-    "countup.js": "^2.10.1",
-    "driver.js": "^1.14.0",
-    "dropzone": "^6.3.5",
     "find-unused-sass-variables": "^6.2.1",
-    "flatpickr": "^4.6.13",
-    "fslightbox": "^3.8.0",
     "fullcalendar": "^6.1.22",
     "hugerte": "^1.0.15",
-    "imask": "^7.6.1",
-    "jsvectormap": "^1.7.1",
-    "list.js": "^2.3.1",
-    "litepicker": "^2.0.12",
     "maplibre-gl": "^6.23.0",
-    "masonry-layout": "^4.2.2",
-    "nouislider": "^15.8.1",
     "picomatch": "4.0.7",
     "playwright": "1.66.1",
-    "plyr": "^3.8.5",
     "sass": "1.109.0",
     "sass-true": "^10.1.0",
-    "signature_pad": "^5.1.9",
     "sortablejs": "^1.15.7",
-    "star-rating.js": "^4.3.1",
-    "tom-select": "^2.7.0",
-    "typed.js": "^3.0.0",
     "typescript": "^6.0.3",
     "vanilla-calendar-pro": "^3.4.3",
     "vitest": "5.1.2"

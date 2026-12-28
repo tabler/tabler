@@ -20,7 +20,7 @@ const main = async () => {
   const document = existsSync(file) ? splitFrontMatter(readFileSync(file, 'utf8')) : null
   if (!document) throw new Error('DESIGN.md is missing or has no front matter (a block between two `---` lines at the top).')
 
-  const { css } = (await buildStylesheet(join(repoRoot, 'core/scss/tabler.scss'))).ltr
+  const { css } = (await buildStylesheet(join(repoRoot, 'core/scss/tabler.scss'))).expanded
   const frontMatter = header + renderDesignTokens(css)
 
   if (process.argv[2] !== 'check') {

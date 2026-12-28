@@ -52,12 +52,10 @@ $sidebar-tokens: defaults(
   width: var(--sidebar-expanded-width);
   @include box-shadow(var(--sidebar-box-shadow));
 
-  /* rtl:ignore */
   transform: translateX(dir-flip(-100%));
   @include transition(transform $offcanvas-transition-duration ease-in-out);
 
   &.sidebar-end {
-    /* rtl:ignore */
     transform: translateX(dir-flip(100%));
   }
 
@@ -237,7 +235,6 @@ $sidebar-tokens: defaults(
   z-index: $zindex-fixed;
   width: var(--sidebar-width);
 
-  /* rtl:ignore */
   box-shadow: inset calc(var(--dir) * -1 * var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color);
 
   &.sidebar-transparent {
@@ -281,7 +278,6 @@ $sidebar-tokens: defaults(
 
   // On the end side the border line and the offsets swap sides.
   &.sidebar-end {
-    /* rtl:ignore */
     box-shadow: inset dir-flip(var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color);
 
     ~ .navbar,
@@ -320,13 +316,11 @@ $sidebar-tokens: defaults(
     &:has(:focus-visible) {
       width: var(--sidebar-expanded-width);
 
-      /* rtl:ignore */
       box-shadow:
         inset calc(var(--dir) * -1 * var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color),
         var(--shadow-lg);
 
       &.sidebar-end {
-        /* rtl:ignore */
         box-shadow:
           inset dir-flip(var(--sidebar-border-width)) 0 0 0 var(--sidebar-border-color),
           var(--shadow-lg);
@@ -530,7 +524,6 @@ $sidebar-tokens: defaults(
             top: 0.5rem;
             margin-inline-start: 0;
 
-            /* rtl:ignore */
             transform: translate(dir-flip(50%), -50%);
           }
         }

@@ -40,7 +40,7 @@ export interface BundleManifest {
 const isBefore = (version: string, other: string): boolean => version.localeCompare(other, undefined, { numeric: true }) < 0
 
 const jsVariants = ['.js', '.min.js']
-const cssVariants = ['.css', '.min.css', '.rtl.css', '.rtl.min.css']
+const cssVariants = ['.css', '.min.css']
 
 export function readBundles(source: BundleManifest) {
   const find = (name: string): JsBundle => {
@@ -72,12 +72,13 @@ export function readBundles(source: BundleManifest) {
 
     /**
      * The files the docs hand out as CDN tags, for a version of the package: the
-     * minified build of every `cdn` bundle, left to right and right to left for
-     * a stylesheet. A bundle added after `version` is left out.
+     * minified build of every `cdn` bundle. A bundle added after `version` is
+     * left out. Releases before 2.0.0 also had a right-to-left stylesheet.
      */
     cdnFiles(version: string): string[] {
       const published = <T extends { cdn: boolean; addedIn?: string }>(entries: T[]): T[] => entries.filter((entry) => entry.cdn && !(entry.addedIn && isBefore(version, entry.addedIn)))
-      return [...published(source.css).flatMap((sheet) => [`dist/css/${sheet.name}.min.css`, `dist/css/${sheet.name}.rtl.min.css`]), ...published(source.js).map((bundle) => `dist/js/${bundle.name}.min.js`)]
+      const hasRtl = isBefore(version, '2.0.0')
+      return [...published(source.css).flatMap((sheet) => [`dist/css/${sheet.name}.min.css`, ...(hasRtl ? [`dist/css/${sheet.name}.rtl.min.css`] : [])]), ...published(source.js).map((bundle) => `dist/js/${bundle.name}.min.js`)]
     },
   }
 }

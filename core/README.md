@@ -81,7 +81,7 @@ TypeScript declarations are included in `dist/types`.
 | `tabler-vendors.css`   | Styles for the bundled third-party plugins           |
 | `tabler-props.css`     | Design tokens as CSS custom properties, on their own |
 
-Each file has a `.min` version and a `.rtl` version in `dist/css`.
+Each file has a `.min` version in `dist/css`. The same files work in RTL: set `dir="rtl"` on `<html>`.
 
 ### Sass
 
@@ -98,14 +98,14 @@ The sources write custom properties without a prefix. Add [postcss-prefix-custom
 
 ### Plugins
 
-The third-party libraries used by the demo pages (ApexCharts, Tom Select, Vanilla Calendar Pro, FullCalendar, Dropzone and others) are bundled in `dist/libs`. The list of shipped files is in [libs.json](https://github.com/tabler/tabler/blob/dev/core/libs.json), and each plugin has its own page in the [plugins documentation](https://docs.tabler.io/ui/plugins/).
+The third-party libraries used by the demo pages (ApexCharts, Vanilla Calendar Pro, FullCalendar, HugeRTE, MapLibre GL JS and SortableJS) are bundled in `dist/libs`. The list of shipped files is in [libs.json](https://github.com/tabler/tabler/blob/dev/core/libs.json), and each plugin has its own page in the [plugins documentation](https://docs.tabler.io/ui/plugins/).
 
 ## What's included
 
 ```text
 @tabler/core/
 ├── dist/
-│   ├── css/       tabler.css and the optional stylesheets, each with .min and .rtl versions
+│   ├── css/       tabler.css and the optional stylesheets, each with a .min version
 │   ├── js/        tabler.js (ESM, load with <script type="module">), plus the standalone tabler-theme.js
 │   ├── libs/      bundled third-party plugins
 │   ├── types/     TypeScript declarations

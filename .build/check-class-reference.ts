@@ -50,7 +50,7 @@ function pages(): ClassReferencePage[] {
 async function main() {
   const defined = new Set<string>()
   for (const entry of readdirSync(scssDir).filter(isEntry)) {
-    const { css } = (await buildStylesheet(join(scssDir, entry))).ltr
+    const { css } = (await buildStylesheet(join(scssDir, entry))).expanded
     for (const name of definedClasses(css)) defined.add(name)
   }
 

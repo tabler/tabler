@@ -13,15 +13,6 @@ import type { ElementSelector } from './bootstrap/types'
 
 type MaskFunction = (unmaskedValue: string) => string
 
-// The part of an IMask instance the legacy fallback uses
-interface IMaskInstance {
-  value: string
-  unmaskedValue: string
-  updateValue(): void
-  updateOptions(options: Record<string, unknown>): void
-  destroy(): void
-}
-
 type ComponentConfig = {
   /** a pattern string, or a function that returns one for the current unmasked value */
   mask: string | MaskFunction
@@ -31,7 +22,7 @@ type ComponentConfig = {
   placeholderChar: string
   /** extra pattern characters, each with the RegExp one typed character has to match */
   tokens: Record<string, RegExp>
-  /** `'number'` formats a number and `'date'` a date instead of a fixed pattern; `'pattern'` keeps a pattern native when IMask is loaded */
+  /** `'number'` formats a number and `'date'` a date instead of a fixed pattern; `'pattern'` is the default */
   type?: 'pattern' | 'number' | 'date'
   /** date: the format, from `YYYY`, `MM`, `DD`, `HH`, `mm` and `ss` (default `DD/MM/YYYY`) */
   format?: string
@@ -126,7 +117,8 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   ranges: '(array|undefined)',
 }
 
-const isLegacyMask = (mask: unknown): boolean => typeof mask !== 'string' && (typeof mask !== 'function' || mask === Number || mask === Date)
+// A RegExp, an object, `Number` or `Date`: masks only the IMask library understood
+const isUnsupportedMask = (mask: unknown): boolean => typeof mask !== 'string' && (typeof mask !== 'function' || mask === Number || mask === Date)
 
 // `search()` always starts at the beginning, while `test()` of a RegExp with the `g` flag goes on from the last match
 const accepts = (token: RegExp | null | undefined, char: string): boolean => Boolean(token) && char.search(token!) > -1
@@ -373,7 +365,6 @@ const fixSegments = (digits: string, segments: Segment[], pad = true): string =>
 class InputMask extends BaseComponent {
   declare _element: HTMLInputElement
   declare _config: ComponentConfig
-  _legacy: IMaskInstance | null = null
   _unmasked = ''
   _complete = false
   _number: NumberOptions | null = null
@@ -423,16 +414,9 @@ class InputMask extends BaseComponent {
       return
     }
 
-    // deprecated(2.0): a mask stays on the IMask library when it is loaded, unless it has a `type`, `ranges` or `tokens`
-    const native = Boolean(this._config.type || this._config.ranges) || Object.keys(this._config.tokens).length > 0
-
-    if (isLegacyMask(this._config.mask) || (window.IMask && !native)) {
-      if (window.IMask) {
-        this._legacy = new window.IMask(this._element, { ...this._config })
-      } else {
-        this._mask = ''
-        console.warn('Tabler InputMask: only string and function masks are supported without IMask.')
-      }
+    if (isUnsupportedMask(this._config.mask)) {
+      this._mask = ''
+      console.warn('Tabler InputMask: only string and function masks are supported.')
 
       return
     }
@@ -460,18 +444,16 @@ class InputMask extends BaseComponent {
 
   /** The value as shown in the input, with the literals. */
   get value(): string {
-    return this._legacy ? this._legacy.value : this._element.value
+    return this._element.value
   }
 
   /** Only what the user typed, without the literals and the placeholders. */
   get unmaskedValue(): string {
-    return this._legacy ? this._legacy.unmaskedValue : this._unmasked
+    return this._unmasked
   }
 
   set unmaskedValue(value: string) {
-    if (this._legacy) {
-      this._legacy.unmaskedValue = value
-    } else if (this._number) {
+    if (this._number) {
       this._unmasked = scanNumber(String(value).replace('.', this._number.radix), this._number, true)
       this._element.value = displayNumber(this._unmasked, this._number)
     } else if (this._mask) {
@@ -485,19 +467,9 @@ class InputMask extends BaseComponent {
     return this._complete
   }
 
-  // deprecated(2.0): the IMask instance; the component itself answers the same members
-  get mask(): this | IMaskInstance | null {
-    return this._legacy ?? (this._mask || this._number ? this : null)
-  }
-
   // Public
   /** Re-applies the mask after the value was changed from code. */
   update(): void {
-    if (this._legacy) {
-      this._legacy.updateValue()
-      return
-    }
-
     if (!this._mask && !this._number) {
       return
     }
@@ -506,18 +478,8 @@ class InputMask extends BaseComponent {
     this._render(this._unmasked, null)
   }
 
-  // deprecated(2.0): IMask method names
-  updateValue(): void {
-    this.update()
-  }
-
-  destroy(): void {
-    this.dispose()
-  }
-
   dispose(): void {
     this._offFormReset?.()
-    this._legacy?.destroy()
     this._element.removeEventListener('input', this._onInput)
     this._element.removeEventListener('compositionend', this._onInput)
     this._element.removeEventListener('blur', this._onBlur)
@@ -889,4 +851,4 @@ registerPlugin(InputMask, { selector: SELECTOR_DATA_MASK })
 // js-docs-end input-mask-init
 
 export default InputMask
-export type { ComponentConfig as InputMaskConfig, ComponentConfigInput as InputMaskConfigInput, IMaskInstance }
+export type { ComponentConfig as InputMaskConfig, ComponentConfigInput as InputMaskConfigInput }

@@ -5,7 +5,7 @@ import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 import postcss from 'postcss'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).ltr
+const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).expanded
 const rules = new Map()
 postcss.parse(css).walkRules((rule) => rules.set(rule.selector, rule))
 

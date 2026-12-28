@@ -37,7 +37,7 @@ const defined = new Set<string>()
 const referenced = new Map<string, Set<string>>()
 
 async function scan(entry: string) {
-  const { css } = (await buildStylesheet(join(scssDir, entry))).ltr
+  const { css } = (await buildStylesheet(join(scssDir, entry))).expanded
   const file = entry.replace('.scss', '.css')
 
   for (const [, name] of css.matchAll(definition)) defined.add(name)
