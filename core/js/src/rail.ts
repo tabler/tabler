@@ -23,16 +23,19 @@ const CLASS_NAME_CELL = 'rail-cell'
 const CLASS_NAME_LINES = 'rail-lines'
 const CLASS_NAME_LINES_REST = 'rail-lines-rest'
 const CLASS_NAME_NODE = 'rail-node'
+const CLASS_NAME_NODE_CONTENT = 'rail-node-content'
 const CLASS_NAME_LINE = 'rail-line'
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_ITEM = `.${CLASS_NAME_ITEM}`
 const SELECTOR_CELL = `:scope > .${CLASS_NAME_CELL}`
+const SELECTOR_NODE = `:scope > .${CLASS_NAME_NODE}`
 
 // Declared in scss/ui/_rail.scss, where they get the `--tblr-` prefix at build time.
 const CSS_VAR_LANES = '--tblr-rail-lanes'
 const CSS_VAR_LANE = '--tblr-rail-lane'
 const CSS_VAR_COLOR = '--tblr-rail-color'
+const CSS_VAR_NODE_COLOR = '--tblr-rail-node-color'
 
 const NODE_VARIANTS = ['hollow', 'lg']
 // `done` is how a row looks without a state, so it has no class
@@ -75,14 +78,17 @@ const readRow = (item: HTMLElement): RailRow => {
 
 const readColor = (item: HTMLElement): string | null => {
   const color = Manipulator.getAttribute(item, 'rail-color')
-  return color !== null && COLOR_NAME.test(color) ? `var(--tblr-${color})` : null
+  return color !== null && COLOR_NAME.test(color) ? color : null
 }
 
 type RowStyle = {
+  // Name of the colour: `green` for `--tblr-green`
   color: string | null
   state: string | null
   line: string | null
 }
+
+const hasContent = (node: HTMLElement): boolean => node.childElementCount > 0 || (node.textContent ?? '').trim() !== ''
 
 const oneOf = (value: string | null, allowed: string[]): string | null => (value !== null && allowed.includes(value) ? value : null)
 
@@ -101,6 +107,8 @@ class Rail extends BaseComponent {
   declare _element: HTMLElement
   // The cells this instance added, as opposed to the ones written in the markup
   _created = new WeakSet<HTMLElement>()
+  // The nodes this instance added. A node written in the markup holds content, so it is kept.
+  _nodes = new WeakSet<HTMLElement>()
   // What the element had before, to put it back on dispose
   _lanes = ''
 
@@ -145,7 +153,15 @@ class Rail extends BaseComponent {
       if (cell && this._created.has(cell)) {
         cell.remove()
       } else if (cell) {
-        cell.replaceChildren()
+        const node = cell.querySelector<HTMLElement>(SELECTOR_NODE)
+
+        if (node && !this._nodes.has(node)) {
+          this._styleNode(node, [], null)
+          cell.replaceChildren(node)
+        } else {
+          cell.replaceChildren()
+        }
+
         cell.style.removeProperty(CSS_VAR_LANE)
       }
     }
@@ -179,23 +195,48 @@ class Rail extends BaseComponent {
     return cell
   }
 
+  // The node of a row: the one written in the cell, with an icon, an avatar or
+  // a number in it, or a new empty one
+  _getNode(cell: HTMLElement): HTMLElement {
+    const existing = cell.querySelector<HTMLElement>(SELECTOR_NODE)
+    if (existing && !this._nodes.has(existing)) {
+      return existing
+    }
+
+    const node = document.createElement('span')
+    node.className = CLASS_NAME_NODE
+    this._nodes.add(node)
+
+    return node
+  }
+
+  // Sets the classes and the colour of a node, and takes away the ones it no longer has
+  _styleNode(node: HTMLElement, modifiers: string[], color: string | null): void {
+    for (const modifier of [...NODE_VARIANTS, ...STATES]) {
+      node.classList.toggle(`${CLASS_NAME_NODE}-${modifier}`, modifiers.includes(modifier))
+    }
+
+    if (color) {
+      node.style.setProperty(CSS_VAR_COLOR, `var(--tblr-${color})`)
+      // What is written in the node has to be readable on that colour
+      node.style.setProperty(CSS_VAR_NODE_COLOR, `var(--tblr-${color}-fg)`)
+    } else {
+      node.style.removeProperty(CSS_VAR_COLOR)
+      node.style.removeProperty(CSS_VAR_NODE_COLOR)
+    }
+  }
+
   _renderCell(item: HTMLElement, row: RailRowLayout, style: RowStyle, styles: RowStyle[], lanes: number): void {
     const cell = this._getCell(item)
-    const node = document.createElement('span')
-    node.className = [
-      CLASS_NAME_NODE,
-      ...words(Manipulator.getAttribute(item, 'rail-node'))
-        .filter((variant) => NODE_VARIANTS.includes(variant))
-        .map((variant) => `${CLASS_NAME_NODE}-${variant}`),
-      style.state && `${CLASS_NAME_NODE}-${style.state}`,
-    ]
-      .filter(Boolean)
-      .join(' ')
+    const node = this._getNode(cell)
+    const modifiers = words(Manipulator.getAttribute(item, 'rail-node')).filter((variant) => NODE_VARIANTS.includes(variant))
+    if (style.state) {
+      modifiers.push(style.state)
+    }
 
     // A row that is still to come is drawn in the muted colour, whatever its own colour is
-    if (style.color && style.state !== 'upcoming') {
-      node.style.setProperty(CSS_VAR_COLOR, style.color)
-    }
+    this._styleNode(node, modifiers, style.state === 'upcoming' ? null : style.color)
+    node.classList.toggle(CLASS_NAME_NODE_CONTENT, hasContent(node))
 
     const path = (line: RailLine, d: string): SVGPathElement => {
       const element = document.createElementNS(SVG_NS, 'path')
@@ -208,7 +249,7 @@ class Rail extends BaseComponent {
       }
 
       if (color && state !== 'upcoming') {
-        element.style.setProperty(CSS_VAR_COLOR, color)
+        element.style.setProperty(CSS_VAR_COLOR, `var(--tblr-${color})`)
       }
 
       return element

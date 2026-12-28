@@ -29,7 +29,7 @@ interface BaseProps {
   /** table-mobile-md: rows become stacked blocks on a phone; give each <td> a `data-label` */
   mobile?: boolean | undefined
   /** rail: draws a rail next to the rows, with tabler-rail.js (`pageLibs={['rail']}`); the rows are `<RailItem as="tr">` */
-  rail?: boolean | undefined
+  rail?: boolean | 'sm' | 'lg' | undefined
   /** scroll-shadow-x: fades the side that has more columns */
   scrollShadow?: boolean | undefined
   /** classes of the wrapper */
@@ -80,6 +80,7 @@ const classes = [
   selectable && 'table-selectable',
   sticky && 'table-sticky',
   rail && 'rail',
+  typeof rail === 'string' && `rail-${rail}`,
 ]
 ---
 

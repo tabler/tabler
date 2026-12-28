@@ -10,12 +10,14 @@ type PolymorphicProps = { as?: HTMLTag }
 interface Props extends PolymorphicProps {
   /** how many lanes the rail needs (`--tblr-rail-lanes`); set it to reserve the width before the script runs */
   lanes?: number | undefined
+  /** rail-sm / rail-lg: smaller or larger lanes, nodes and row padding */
+  size?: 'sm' | 'lg' | undefined
   class?: string
   /** remaining attributes (id, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
-const { as: Element = 'ul', lanes, class: className, ...rest }: Props = Astro.props
+const { as: Element = 'ul', lanes, size, class: className, ...rest }: Props = Astro.props
 ---
 
-<Element class:list={['rail', className]} data-bs-toggle="rail" style={lanes ? `--tblr-rail-lanes: ${lanes}` : undefined} {...rest}><slot /></Element>
+<Element class:list={['rail', size && `rail-${size}`, className]} data-bs-toggle="rail" style={lanes ? `--tblr-rail-lanes: ${lanes}` : undefined} {...rest}><slot /></Element>

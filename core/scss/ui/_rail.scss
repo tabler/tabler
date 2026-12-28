@@ -19,6 +19,11 @@ $rail-tokens: defaults(
     --rail-upcoming-color: color-mix(in oklab, var(--secondary) 40%, var(--bg-surface)),
     --rail-line-dash: $rail-line-dash,
     --rail-node-size: $rail-node-size,
+    --rail-node-size-lg: $rail-node-size-lg,
+    --rail-node-content-size: $rail-node-content-size,
+    --rail-node-icon-size: $rail-node-icon-size,
+    --rail-node-font-size: $rail-node-font-size,
+    --rail-node-color: var(--primary-fg),
     --rail-node-bg: var(--bg-surface),
     --rail-node-ring-width: $rail-node-ring-width,
     --rail-gap: $rail-gap,
@@ -40,6 +45,19 @@ $rail-width: calc(var(--rail-lanes) * var(--rail-lane-width));
   @include tokens($rail-tokens);
   padding-inline-start: 0;
   list-style: none;
+}
+
+// A node with an icon, an avatar or a number in it is wider than a lane, so the lanes make room
+.rail:has(.rail-node-content) {
+  --rail-lane-width: calc(var(--rail-node-content-size) + #{$rail-lane-width * 0.5});
+}
+
+@each $name, $size in $rail-sizes {
+  .rail-#{$name} {
+    @each $property, $value in $size {
+      --rail-#{$property}: #{$value};
+    }
+  }
 }
 
 .rail-item {
@@ -137,5 +155,38 @@ $rail-width: calc(var(--rail-lanes) * var(--rail-lane-width));
 }
 
 .rail-node-lg {
-  --rail-node-size: #{$rail-node-size-lg};
+  --rail-node-size: var(--rail-node-size-lg);
+}
+
+// A node written in the markup, with an icon, an avatar or a number in it
+.rail-node-content {
+  --rail-node-size: var(--rail-node-content-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--rail-node-font-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  color: var(--rail-node-color);
+
+  .icon {
+    width: var(--rail-node-icon-size);
+    height: var(--rail-node-icon-size);
+  }
+
+  // The border of the node is a ring around the avatar
+  .avatar {
+    --avatar-size: 100%;
+    --avatar-border-radius: var(--border-radius-pill);
+    --avatar-box-shadow: none;
+  }
+
+  &.rail-node-hollow {
+    color: var(--rail-color);
+  }
+
+  &.rail-node-upcoming {
+    color: var(--secondary);
+    background: var(--rail-node-bg);
+  }
 }

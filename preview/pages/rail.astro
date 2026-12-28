@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -7,9 +8,11 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
+import Icon from '@ui/Icon.astro'
 import Rail from '@ui/Rail.astro'
 import RailItem from '@ui/RailItem.astro'
 import Table from '@ui/Table.astro'
+import { personById } from '@shared/lib/people'
 
 interface Stop {
   name: string
@@ -76,6 +79,24 @@ const deploy = [
   { title: 'Preview', text: 'Deployed to a preview address. Two reviewers were asked to check the checkout page before the release goes out to everyone.', color: 'green' },
   { title: 'Production', text: 'Waiting for approval.', color: 'yellow', hollow: true },
 ]
+
+const pipeline: { title: string; icon: string; color?: string; state?: 'current' | 'upcoming'; hollow?: boolean }[] = [
+  { title: 'Checkout', icon: 'git-branch', color: 'green' },
+  { title: 'Build', icon: 'package', color: 'green' },
+  { title: 'Tests', icon: 'player-play', color: 'green', state: 'current' },
+  { title: 'Deploy', icon: 'rocket', state: 'upcoming' },
+  { title: 'Notify', icon: 'bell', state: 'upcoming' },
+]
+
+// A review that two people do at the same time
+const review = [
+  { id: 'opened', person: personById(2), text: 'Opened the pull request' },
+  { id: 'code', person: personById(3), text: 'Reviewed the code' },
+  { id: 'design', person: personById(4), text: 'Reviewed the design', parents: ['opened'], color: 'purple' },
+  { id: 'merged', person: personById(5), text: 'Merged the pull request', parents: ['code', 'design'] },
+].map((step) => ({ ...step, name: step.person?.full_name }))
+
+const sizes = ['sm', undefined, 'lg'] as const
 ---
 
 <DefaultLayout title="Rail" description="A rail draws lines and nodes next to the rows of a list or a table, such as the stops of a route or the commits of a repository." pageLibs={['rail']}>
@@ -145,6 +166,65 @@ const deploy = [
                 <RailItem line="dashed" hollow>North Park <Badge text="Planned" /></RailItem>
                 <RailItem line="dashed" hollow size="lg">Airport <Badge text="Planned" /></RailItem>
               </Rail>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardBody>
+              <CardTitle>Icons</CardTitle>
+              <CardSubtitle>Write the <code>.rail-node</code> yourself to put an icon or a number in it.</CardSubtitle>
+              <Rail class="mb-0">
+                {pipeline.map((step) => <RailItem color={step.color} state={step.state} hollow={step.hollow}>
+                  <Icon slot="node" name={step.icon} />
+                  {step.title}
+                </RailItem>)}
+              </Rail>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardBody>
+              <CardTitle>Avatars</CardTitle>
+              <CardSubtitle>An avatar fills the node, and the color of the row is a ring around it.</CardSubtitle>
+              <Rail class="mb-0" lanes={2}>
+                {review.map((step) => <RailItem nodeId={step.id} parents={step.parents} color={step.color}>
+                  <Avatar slot="node" person={step.person} />
+                  <div class="fw-medium">{step.name}</div>
+                  <div class="text-secondary">{step.text}</div>
+                </RailItem>)}
+              </Rail>
+            </CardBody>
+          </Card>
+        </div>
+
+        <div class="col-12">
+          <Card>
+            <CardBody>
+              <CardTitle>Sizes</CardTitle>
+              <CardSubtitle>Add <code>.rail-sm</code> or <code>.rail-lg</code> to change the lanes, the nodes and the padding of the rows.</CardSubtitle>
+              <div class="row g-3">
+                {sizes.map((size) => (
+                  <>
+                    <div class="col-6">
+                      <Rail class="mb-0" size={size}>
+                        <RailItem size="lg">Warsaw</RailItem>
+                        <RailItem hollow>Kalisz</RailItem>
+                        <RailItem size="lg">Prague</RailItem>
+                      </Rail>
+                    </div>
+                    <div class="col-6">
+                      <Rail class="mb-0" size={size}>
+                        <RailItem><Icon slot="node" name="plane-departure" />Warsaw</RailItem>
+                        <RailItem><Icon slot="node" name="plane-arrival" />Prague</RailItem>
+                      </Rail>
+                    </div>
+                  </>
+                ))}
+              </div>
             </CardBody>
           </Card>
         </div>

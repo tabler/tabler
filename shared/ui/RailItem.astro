@@ -1,5 +1,6 @@
 ---
 // One row of a Rail (.rail-item), with the cell the script draws the node and the lines in (.rail-cell).
+// Slot `node`: what goes inside the node, such as an <Icon>, an <Avatar> or a number; it makes the node larger.
 import type { HTMLTag } from 'astro/types'
 
 // `as` must stay out of the Props body: Astro's frontmatter scanner bails on a member
@@ -34,4 +35,6 @@ const Cell = Element === 'tr' ? 'td' : 'span'
 const node = [hollow && 'hollow', size].filter(Boolean).join(' ')
 ---
 
-<Element class:list={['rail-item', className]} data-bs-rail-id={nodeId} data-bs-rail-parents={parents?.join(' ')} data-bs-rail-lane={lane} data-bs-rail-color={color} data-bs-rail-node={node || undefined} data-bs-rail-state={state} data-bs-rail-line={line} {...rest}><Cell class="rail-cell" /><slot /></Element>
+<Element class:list={['rail-item', className]} data-bs-rail-id={nodeId} data-bs-rail-parents={parents?.join(' ')} data-bs-rail-lane={lane} data-bs-rail-color={color} data-bs-rail-node={node || undefined} data-bs-rail-state={state} data-bs-rail-line={line} {...rest}
+  ><Cell class="rail-cell">{Astro.slots.has('node') && <span class="rail-node rail-node-content"><slot name="node" /></span>}</Cell><slot
+/></Element>

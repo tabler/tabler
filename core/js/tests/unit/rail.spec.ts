@@ -127,6 +127,45 @@ describe('Rail', () => {
       expect(classes(2)).toEqual([null])
     })
 
+    it('should keep a node that is in the markup, with what is in it', () => {
+      fixtureEl.innerHTML = '<ul class="rail" data-bs-toggle="rail"><li class="rail-item" data-bs-rail-color="green" data-bs-rail-node="hollow"><span class="rail-cell"><span class="rail-node my-node"><svg class="icon"></svg></span></span>One</li><li class="rail-item">Two</li></ul>'
+      const written = cell(0).querySelector('.rail-node')!
+      const rail = new Rail(el())
+      rail.update()
+
+      const node = cell(0).querySelector<HTMLElement>(':scope > .rail-node')!
+      expect(node).toBe(written)
+      expect(cell(0).querySelectorAll('.rail-node')).toHaveLength(1)
+      expect(node.className).toBe('rail-node my-node rail-node-hollow rail-node-content')
+      expect(node.querySelector('svg.icon')).not.toBeNull()
+      expect(node.style.getPropertyValue('--tblr-rail-color')).toBe('var(--tblr-green)')
+      expect(node.style.getPropertyValue('--tblr-rail-node-color')).toBe('var(--tblr-green-fg)')
+      expect(cell(1).querySelector('.rail-node')!.className).toBe('rail-node')
+    })
+
+    it('should mark a node with text as a node with content, and an empty one not', () => {
+      fixtureEl.innerHTML = '<ul class="rail" data-bs-toggle="rail"><li class="rail-item"><span class="rail-cell"><span class="rail-node">1</span></span>One</li><li class="rail-item"><span class="rail-cell"><span class="rail-node rail-node-content"> </span></span>Two</li></ul>'
+      new Rail(el())
+
+      expect(cell(0).querySelector('.rail-node')!.classList.contains('rail-node-content')).toBe(true)
+      expect(cell(1).querySelector('.rail-node')!.classList.contains('rail-node-content')).toBe(false)
+    })
+
+    it('should take a state away from a node in the markup when the row loses it', () => {
+      fixtureEl.innerHTML = '<ul class="rail" data-bs-toggle="rail"><li class="rail-item" data-bs-rail-state="current" data-bs-rail-color="green"><span class="rail-cell"><span class="rail-node">1</span></span>One</li></ul>'
+      const rail = new Rail(el())
+      const node = cell(0).querySelector<HTMLElement>('.rail-node')!
+      expect(node.classList.contains('rail-node-current')).toBe(true)
+
+      items()[0].removeAttribute('data-bs-rail-state')
+      items()[0].removeAttribute('data-bs-rail-color')
+      rail.update()
+
+      expect(node.classList.contains('rail-node-current')).toBe(false)
+      expect(node.style.getPropertyValue('--tblr-rail-color')).toBe('')
+      expect(node.style.getPropertyValue('--tblr-rail-node-color')).toBe('')
+    })
+
     it('should ignore a color that is not a name', () => {
       fixtureEl.innerHTML = '<ul class="rail" data-bs-toggle="rail"><li class="rail-item" data-bs-rail-color="red; background: url(x)">A</li></ul>'
       new Rail(el())
@@ -199,6 +238,18 @@ describe('Rail', () => {
   })
 
   describe('data-api', () => {
+    it('should leave a node that was in the markup, without what it added to it', () => {
+      fixtureEl.innerHTML = '<ul class="rail" data-bs-toggle="rail"><li class="rail-item" data-bs-rail-state="current" data-bs-rail-color="green"><span class="rail-cell"><span class="rail-node">1</span></span>One</li></ul>'
+      const rail = new Rail(el())
+      rail.dispose()
+
+      expect(cell(0).children).toHaveLength(1)
+      const node = cell(0).querySelector<HTMLElement>('.rail-node')!
+      expect(node.textContent).toBe('1')
+      expect(node.classList.contains('rail-node-current')).toBe(false)
+      expect(node.style.getPropertyValue('--tblr-rail-color')).toBe('')
+    })
+
     it('should be created through getOrCreateInstance once', () => {
       fixtureEl.innerHTML = '<ul class="rail" data-bs-toggle="rail"><li class="rail-item">One</li></ul>'
       const rail = Rail.getOrCreateInstance(el())
