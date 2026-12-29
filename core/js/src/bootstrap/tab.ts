@@ -8,8 +8,10 @@
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
-import { defineJQueryPlugin, getNextActiveElement, isDisabled } from './util/index'
+import { registerPlugin } from './util/component-functions'
+import { defineJQueryPlugin, getNextActiveElement, isDisabled, isVisible, noop, resolved, settle } from './util/index'
 import type { JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 const NAME = 'tab'
 const DATA_KEY = 'bs.tab'
@@ -21,7 +23,6 @@ const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}`
 const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
-const EVENT_LOAD_DATA_API = `load${EVENT_KEY}`
 
 const ARROW_LEFT_KEY = 'ArrowLeft'
 const ARROW_RIGHT_KEY = 'ArrowRight'
@@ -37,15 +38,17 @@ const CLASS_DROPDOWN = 'dropdown'
 
 const SELECTOR_DROPDOWN_TOGGLE = '.dropdown-toggle'
 const SELECTOR_DROPDOWN_MENU = '.dropdown-menu'
+const SELECTOR_NAV_OVERFLOW_TOGGLE = '.nav-overflow-toggle'
+const SELECTOR_NAV_OVERFLOW_MENU = '.nav-overflow-menu'
 const NOT_SELECTOR_DROPDOWN_TOGGLE = `:not(${SELECTOR_DROPDOWN_TOGGLE})`
 
 const SELECTOR_TAB_PANEL = '.list-group, .nav, [role="tablist"]'
 const SELECTOR_OUTER = '.nav-item, .list-group-item'
 const SELECTOR_INNER = `.nav-link${NOT_SELECTOR_DROPDOWN_TOGGLE}, .list-group-item${NOT_SELECTOR_DROPDOWN_TOGGLE}, [role="tab"]${NOT_SELECTOR_DROPDOWN_TOGGLE}`
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="tab"], [data-bs-toggle="pill"], [data-bs-toggle="list"], [data-tblr-toggle="tab"], [data-tblr-toggle="pill"], [data-tblr-toggle="list"]'
+const SELECTOR_DATA_TOGGLE = `:is(${['tab', 'pill', 'list'].map((name) => Manipulator.dataSelector('toggle', name)).join(', ')})`
 const SELECTOR_INNER_ELEM = `${SELECTOR_INNER}, ${SELECTOR_DATA_TOGGLE}`
 
-const SELECTOR_DATA_TOGGLE_ACTIVE = `.${CLASS_NAME_ACTIVE}[data-bs-toggle="tab"], .${CLASS_NAME_ACTIVE}[data-bs-toggle="pill"], .${CLASS_NAME_ACTIVE}[data-bs-toggle="list"], .${CLASS_NAME_ACTIVE}[data-tblr-toggle="tab"], .${CLASS_NAME_ACTIVE}[data-tblr-toggle="pill"], .${CLASS_NAME_ACTIVE}[data-tblr-toggle="list"]`
+const SELECTOR_DATA_TOGGLE_ACTIVE = `.${CLASS_NAME_ACTIVE}${SELECTOR_DATA_TOGGLE}`
 
 class Tab extends BaseComponent {
   _parent: HTMLElement | null
@@ -67,10 +70,10 @@ class Tab extends BaseComponent {
     return NAME
   }
 
-  show(): void {
+  show(): Promise<void> | void {
     const innerElem = this._element
     if (this._elemIsActive(innerElem)) {
-      return
+      return resolved()
     }
 
     const active = this._getActiveElem()
@@ -80,26 +83,25 @@ class Tab extends BaseComponent {
     const showEvent = EventHandler.trigger(innerElem, EVENT_SHOW, { relatedTarget: active })
 
     if (showEvent?.defaultPrevented || hideEvent?.defaultPrevented) {
-      return
+      return resolved()
     }
 
-    this._deactivate(active, innerElem)
-    this._activate(innerElem, active)
+    return settle([this._deactivate(active, innerElem), this._activate(innerElem, active)])
   }
 
-  _activate(element: HTMLElement | null, relatedElem?: HTMLElement | null): void {
+  _activate(element: HTMLElement | null, relatedElem?: HTMLElement | null): Promise<void> {
     if (!element) {
-      return
+      return resolved()
     }
 
     element.classList.add(CLASS_NAME_ACTIVE)
 
-    this._activate(SelectorEngine.getElementFromSelector(element))
+    const panelTransition = this._activate(SelectorEngine.getElementFromSelector(element))
 
     const complete = () => {
       if (element.getAttribute('role') !== 'tab') {
         element.classList.add(CLASS_NAME_SHOW)
-        return
+        return this._queueCallback(noop, element, element.classList.contains(CLASS_NAME_FADE))
       }
 
       element.removeAttribute('tabindex')
@@ -110,18 +112,18 @@ class Tab extends BaseComponent {
       })
     }
 
-    this._queueCallback(complete, element, element.classList.contains(CLASS_NAME_FADE))
+    return settle([panelTransition, this._queueCallback(complete, element, element.classList.contains(CLASS_NAME_FADE))])
   }
 
-  _deactivate(element: HTMLElement | null, relatedElem?: HTMLElement | null): void {
+  _deactivate(element: HTMLElement | null, relatedElem?: HTMLElement | null): Promise<void> {
     if (!element) {
-      return
+      return resolved()
     }
 
     element.classList.remove(CLASS_NAME_ACTIVE)
     element.blur()
 
-    this._deactivate(SelectorEngine.getElementFromSelector(element))
+    const panelTransition = this._deactivate(SelectorEngine.getElementFromSelector(element))
 
     const complete = () => {
       if (element.getAttribute('role') !== 'tab') {
@@ -135,7 +137,7 @@ class Tab extends BaseComponent {
       EventHandler.trigger(element, EVENT_HIDDEN, { relatedTarget: relatedElem })
     }
 
-    this._queueCallback(complete, element, element.classList.contains(CLASS_NAME_FADE))
+    return settle([panelTransition, this._queueCallback(complete, element, element.classList.contains(CLASS_NAME_FADE))])
   }
 
   _keydown(event: KeyboardEvent): void {
@@ -146,7 +148,7 @@ class Tab extends BaseComponent {
     event.stopPropagation()
     event.preventDefault()
 
-    const children = this._getChildren().filter((element) => !isDisabled(element))
+    const children = this._getChildren().filter((element) => !isDisabled(element) && isVisible(element))
     let nextActiveElement: HTMLElement | undefined
 
     if ([HOME_KEY, END_KEY].includes(event.key)) {
@@ -158,12 +160,13 @@ class Tab extends BaseComponent {
 
     if (nextActiveElement) {
       nextActiveElement.focus({ preventScroll: true })
-      ;(Tab.getOrCreateInstance(nextActiveElement) as Tab).show()
+      void Tab.getOrCreateInstance(nextActiveElement).show()
     }
   }
 
   _getChildren(): HTMLElement[] {
-    return SelectorEngine.find(SELECTOR_INNER_ELEM, this._parent!)
+    // The More button of a nav-overflow and the copies in its menu are not tabs
+    return SelectorEngine.find(SELECTOR_INNER_ELEM, this._parent!).filter((child) => !child.matches(SELECTOR_NAV_OVERFLOW_TOGGLE) && !child.closest(SELECTOR_NAV_OVERFLOW_MENU))
   }
 
   _getActiveElem(): HTMLElement | null {
@@ -264,22 +267,16 @@ class Tab extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
-
-  if (isDisabled(this)) {
-    return
-  }
-
-  ;(Tab.getOrCreateInstance(this) as Tab).show()
-})
-
-EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
-  for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE_ACTIVE)) {
-    Tab.getOrCreateInstance(element)
-  }
+registerPlugin(Tab, {
+  selector: SELECTOR_DATA_TOGGLE_ACTIVE,
+  when: 'load',
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      action: ({ trigger }) => void Tab.getOrCreateInstance(trigger).show(),
+    },
+  ],
 })
 
 defineJQueryPlugin(Tab)

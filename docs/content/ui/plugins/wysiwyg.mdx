@@ -1,15 +1,16 @@
 ---
 title: WYSIWYG editor
+icon: edit
 docs-libs: [hugerte]
 summary: HugeRTE is the rich text editor used by Tabler, for content fields that need formatting, links, lists and images.
-description: Add rich text editing to your forms with HugeRTE, a flexible WYSIWYG editor that works well with Tabler styles.
+description: Add rich text editing to your forms with HugeRTE, a WYSIWYG editor.
 related: [/ui/forms/elements, /ui/base/prose]
 ---
 
 import Example from '@components/Example.astro'
 import CdnImportPlugin from '@components/CdnImportPlugin.astro';
 import TabsPackage from '@components/TabsPackage.astro';
-import { Code } from 'astro:components';
+import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
 import Wysiwyg from '@ui/Wysiwyg.astro'
 
@@ -37,7 +38,7 @@ The editor renders in its own skin. Tabler restyles it to match the interface in
 
 ## Usage
 
-Put a `textarea` in your form and pass its selector to `hugerte.init()`. The editor replaces the field visually but keeps writing into it, so the form still submits the same value under the same name.
+Put a `textarea` in your form and pass its selector to `hugeRTE.init()`. The editor replaces the field visually but keeps writing into it, so the form still submits the same value under the same name.
 
 ```html
 <form method="post">
@@ -60,7 +61,7 @@ hugeRTE.init({
 
 ## Dark mode
 
-HugeRTE ships its own light and dark skins, and it picks one when it starts. Read the current color mode from the `data-bs-theme` attribute and pass the matching skin:
+HugeRTE ships its own light and dark skins, and it picks one when it starts. Read the current color mode from the `data-bs-theme` attribute and pass the matching skin. Add the `form-control` class to the `textarea`, so the script can read the colors of a form field from it:
 
 ```js
 const options = { selector: '#editor', height: 300 };
@@ -68,18 +69,22 @@ const options = { selector: '#editor', height: 300 };
 if (document.documentElement.getAttribute('data-bs-theme') === 'dark') {
   options.skin = 'oxide-dark';
   options.content_css = 'dark';
+
+  // Give the text the colors of a form field, because the dark content CSS is blue
+  const { backgroundColor, color } = getComputedStyle(document.querySelector('#editor'));
+  options.content_style = `body { background-color: ${backgroundColor}; color: ${color}; }`;
 }
 
 hugeRTE.init(options);
 ```
 
 <Tip title="Set the theme before init">
-  The editor keeps that skin until it is recreated, so switch the theme before initializing, or destroy and init again when the user changes it.
+  The editor keeps that skin until it's recreated, so switch the theme before initializing, or destroy and init again when the user changes it.
 </Tip>
 
 ## Content styles
 
-Text inside the editor lives in an iframe, so page CSS does not reach it. Use `content_style` to match the font of your interface:
+Text inside the editor lives in an iframe, so page CSS doesn't reach it. Use `content_style` to match the font of your interface:
 
 ```js
 hugeRTE.init({
@@ -93,6 +98,6 @@ To display the saved HTML afterwards, wrap it in the [prose](/ui/base/prose) cla
 ## Accessibility
 
 - Keep a `label` for the original textarea and connect it with `for` and `id`. The editor copies that name onto its own field.
-- The toolbar is reachable with the keyboard. `Alt+F9` opens the menu bar, `Alt+F10` the toolbar and `Alt+F11` the element path, so do not remove those shortcuts when you customize the setup.
+- The toolbar is reachable with the keyboard. `Alt+F9` opens the menu bar, `Alt+F10` the toolbar and `Alt+F11` the element path, so don't remove those shortcuts when you customize the setup.
 - Only offer buttons your users need. A short toolbar is easier to navigate, especially with a keyboard or a screen reader.
-- Ask for alternative text when users insert an image. HugeRTE shows that field in the image dialog by default - keep it.
+- Ask for alternative text when users insert an image. HugeRTE shows that field in the image dialog by default, so keep it.

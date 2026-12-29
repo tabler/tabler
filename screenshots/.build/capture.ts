@@ -139,9 +139,9 @@ async function main() {
 
   try {
     const browser = await chromium.launch()
-    // Wide enough for the app frame (1708x1068, see ScreenshotAppLayout); the
+    // Wide enough for the app frame (1708x1281, see ScreenshotAppLayout); the
     // 1024x768 card frame sits centered in it on whole pixels.
-    const page = await browser.newPage({ viewport: { width: 1708, height: 1068 }, deviceScaleFactor: 2 })
+    const page = await browser.newPage({ viewport: { width: 1708, height: 1281 }, deviceScaleFactor: 2 })
 
     for (const slug of slugs) {
       console.log(slug)

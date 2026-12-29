@@ -33,6 +33,8 @@ class FakeMap {
   }
 
   fire(type: string): void {
+    this.styleReady ||= type === 'style.load'
+
     for (const listener of this.listeners[type] ?? []) {
       listener()
     }
@@ -42,10 +44,11 @@ class FakeMap {
     return true
   }
 
-  styleLoaded = false
+  styleReady = false
 
+  // Like MapLibre: false as long as tiles are loading, even when the style is ready
   isStyleLoaded(): boolean {
-    return this.styleLoaded
+    return false
   }
 
   remove(): void {
@@ -56,8 +59,8 @@ class FakeMap {
     this.styles.push(style)
   }
 
-  getStyle(): { layers: { id: string }[] } {
-    return { layers: this.layers }
+  getStyle(): { layers: { id: string }[] } | undefined {
+    return this.styleReady ? { layers: this.layers } : undefined
   }
 
   setPaintProperty(layer: string, name: string, value: string): void {
@@ -214,6 +217,47 @@ describe('MapView', () => {
       expect(view.map).toBe(FakeMap.last)
       expect(FakeMap.last.options.zoom).toBe(7)
       expect(view.markers).toHaveLength(1)
+    })
+
+    it('should load the library from a same-origin URL in a data attribute', async () => {
+      delete window.maplibregl
+      ;(window as unknown as { fakeMapLibrary: MapLibrary }).fakeMapLibrary = library
+
+      const url = URL.createObjectURL(new Blob(['export const { Map, Marker, Popup } = window.fakeMapLibrary'], { type: 'text/javascript' }))
+      const view = new MapView(mount(`<div data-bs-library="${url}"></div>`))
+
+      expect(view._config.library).toBe(url)
+
+      await new Promise((resolve) => view.ready(resolve))
+
+      expect(view.map).toBe(FakeMap.last)
+      URL.revokeObjectURL(url)
+    })
+
+    it('should keep a relative library URL in a data attribute when it resolves to the page origin', () => {
+      // The tests serve the script from the page origin, so a relative URL stays on it
+      const view = new MapView(mount('<div data-bs-library="./maplibre-gl.mjs"></div>'), {})
+
+      expect(view._config.library).toBe('./maplibre-gl.mjs')
+    })
+
+    it('should ignore a library on another origin when it comes from a data attribute', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      for (const attribute of ['data-bs-library="https://example.com/maplibre-gl.mjs"', 'data-tblr-library="//example.com/maplibre-gl.mjs"', 'data-bs-library="data:text/javascript,export default 1"', `data-bs-config='{"library":"https://example.com/maplibre-gl.mjs"}'`]) {
+        const view = new MapView(mount(`<div ${attribute}></div>`))
+
+        expect(view._config.library).toBe(MapView.Default.library)
+      }
+
+      expect(warn).toHaveBeenCalledTimes(4)
+      warn.mockRestore()
+    })
+
+    it('should keep a library on another origin when it comes from the config object', () => {
+      const view = new MapView(mount('<div data-bs-library="https://example.com/a.mjs"></div>'), { library: 'https://example.org/b.mjs' })
+
+      expect(view._config.library).toBe('https://example.org/b.mjs')
     })
 
     it('should warn when the library cannot be loaded', async () => {
@@ -460,6 +504,41 @@ describe('MapView', () => {
       expect(() => fixtureEl.querySelector('button')!.click()).not.toThrow()
     })
 
+    it('should locate the device with the button', () => {
+      const element = mount('<div data-bs-toggle="map" data-bs-controls="locate"></div>')
+      const view = new MapView(element)
+      const locate = vi.spyOn(view, 'locate').mockReturnValue(undefined)
+      element.querySelector<HTMLElement>('[data-bs-map-action="locate"]')!.click()
+
+      expect(locate).toHaveBeenCalledOnce()
+    })
+
+    it('should enter and leave full screen with the button', () => {
+      const element = mount('<div data-bs-toggle="map" data-bs-controls="fullscreen"></div>')
+      new MapView(element)
+      const button = element.querySelector<HTMLElement>('[data-bs-map-action="fullscreen"]')!
+      const enter = vi.fn()
+      const leave = vi.fn()
+      // Set on the objects: Safari on an iPhone has no full screen API to spy on
+      Object.defineProperty(element, 'requestFullscreen', { value: enter, configurable: true })
+      Object.defineProperty(document, 'exitFullscreen', { value: leave, configurable: true })
+      Object.defineProperty(document, 'fullscreenElement', { value: null, writable: true, configurable: true })
+
+      try {
+        button.click()
+        expect(enter).toHaveBeenCalledOnce()
+        expect(leave).not.toHaveBeenCalled()
+
+        ;(document as unknown as Record<string, unknown>).fullscreenElement = element
+        button.click()
+        expect(enter).toHaveBeenCalledOnce()
+        expect(leave).toHaveBeenCalledOnce()
+      } finally {
+        delete (document as unknown as Record<string, unknown>).exitFullscreen
+        delete (document as unknown as Record<string, unknown>).fullscreenElement
+      }
+    })
+
     it('should fly to the position of the device, at least at street level', () => {
       const view = new MapView(mount('<div data-bs-zoom="4"></div>'))
       const original = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation)
@@ -500,8 +579,24 @@ describe('MapView', () => {
       const view = new MapView(mount('<div></div>'))
       let runs = 0
 
-      FakeMap.last.styleLoaded = true
+      FakeMap.last.fire('style.load')
       view.onStyle(() => runs++)
+
+      expect(runs).toBe(1)
+    })
+
+    it('should run a style callback added by another one only once per style', () => {
+      const view = new MapView(mount('<div></div>'))
+      let runs = 0
+      let added = false
+
+      view.onStyle(() => {
+        if (!added) {
+          added = true
+          view.onStyle(() => runs++)
+        }
+      })
+      FakeMap.last.fire('style.load')
 
       expect(runs).toBe(1)
     })

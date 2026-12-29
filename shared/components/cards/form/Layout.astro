@@ -1,86 +1,71 @@
 ---
-import FormText from '@ui/FormText.astro'
+import Check from '@ui/form/Check.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardBody from '@ui/CardBody.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 
 interface Props {
   horizontal?: boolean
   title?: string
+  /** layout classes for the card, such as `flex-fill` in a `d-flex` column */
+  class?: string
 }
 
-const { horizontal = false, title = 'Basic form' } = Astro.props
+const { horizontal = false, title = 'Basic form', class: className } = Astro.props
 
-const labelClass = horizontal ? 'col-3 col-form-label' : 'form-label'
 // The card renders twice on demo pages (basic + horizontal), so ids need a suffix
 const idSuffix = horizontal ? '-horizontal' : ''
 ---
 
-<form class="card h-100">
-  <div class="card-header">
+<Card as="form" class={className}>
+  <CardHeader>
     <CardTitle>{title}</CardTitle>
-  </div>
-  <div class="card-body">
-    <div class:list={['mb-3', horizontal && 'row']}>
-      <label class={`${labelClass} required`} for={`form-layout-email${idSuffix}`}>Email address</label>
-      <div class={horizontal ? 'col' : undefined}>
-        <input type="email" id={`form-layout-email${idSuffix}`} class="form-control" aria-describedby={`form-layout-email-hint${idSuffix}`} aria-required="true" placeholder="Enter email" autocomplete="email" />
-        <FormText id={`form-layout-email-hint${idSuffix}`}>We'll never share your email with anyone else.</FormText>
-      </div>
-    </div>
+  </CardHeader>
+  <CardBody>
+    <FormGroup label="Email address" required for={`form-layout-email${idSuffix}`} hint="We'll never share your email with anyone else." horizontal={horizontal}>
+      <Input type="email" id={`form-layout-email${idSuffix}`} aria-describedby={`form-layout-email${idSuffix}-hint`} aria-required="true" placeholder="Enter email" autocomplete="email" />
+    </FormGroup>
 
-    <div class:list={['mb-3', horizontal && 'row']}>
-      <label class={`${labelClass} required`} for={`form-layout-password${idSuffix}`}>Password</label>
-      <div class={horizontal ? 'col' : undefined}>
-        <input type="password" id={`form-layout-password${idSuffix}`} class="form-control" aria-describedby={`form-layout-password-hint${idSuffix}`} aria-required="true" placeholder="Password" autocomplete="new-password" />
-        <FormText id={`form-layout-password-hint${idSuffix}`}> Your password must be 8-20 characters long, contain letters and numbers, and must not contain spaces, special characters, or emoji. </FormText>
-      </div>
-    </div>
+    <FormGroup label="Password" required for={`form-layout-password${idSuffix}`} hint="Your password must be 8-20 characters long, contain letters and numbers, and must not contain spaces, special characters, or emoji." horizontal={horizontal}>
+      <Input type="password" id={`form-layout-password${idSuffix}`} aria-describedby={`form-layout-password${idSuffix}-hint`} aria-required="true" placeholder="Password" autocomplete="new-password" />
+    </FormGroup>
 
-    <div class:list={['mb-3', horizontal && 'row']}>
-      <label class={labelClass} for={`form-layout-select${idSuffix}`}>Select</label>
-      <div class={horizontal ? 'col' : undefined}>
-        <select class="form-select" id={`form-layout-select${idSuffix}`}>
+    <FormGroup label="Select" for={`form-layout-select${idSuffix}`} horizontal={horizontal}>
+      <NativeSelect id={`form-layout-select${idSuffix}`}>
+        <option>Option 1</option>
+        <optgroup label="Optgroup 1">
           <option>Option 1</option>
-          <optgroup label="Optgroup 1">
-            <option>Option 1</option>
-            <option>Option 2</option>
-          </optgroup>
           <option>Option 2</option>
-          <optgroup label="Optgroup 2">
-            <option>Option 1</option>
-            <option>Option 2</option>
-          </optgroup>
-          <optgroup label="Optgroup 3">
-            <option>Option 1</option>
-            <option>Option 2</option>
-          </optgroup>
-          <option>Option 3</option>
-          <option>Option 4</option>
-        </select>
-      </div>
-    </div>
+        </optgroup>
+        <option>Option 2</option>
+        <optgroup label="Optgroup 2">
+          <option>Option 1</option>
+          <option>Option 2</option>
+        </optgroup>
+        <optgroup label="Optgroup 3">
+          <option>Option 1</option>
+          <option>Option 2</option>
+        </optgroup>
+        <option>Option 3</option>
+        <option>Option 4</option>
+      </NativeSelect>
+    </FormGroup>
 
-    <div class={horizontal ? 'row' : 'mb-3'}>
-      <label class={horizontal ? 'col-3 col-form-label pt-0' : 'form-label'}>Checkboxes</label>
-      <fieldset class={horizontal ? 'col' : undefined}>
-        <legend class="visually-hidden">Checkboxes</legend>
-        <label class="form-check">
-          <input class="form-check-input" type="checkbox" checked />
-          <span class="form-check-label">Option 1</span>
-        </label>
-        <label class="form-check">
-          <input class="form-check-input" type="checkbox" />
-          <span class="form-check-label">Option 2</span>
-        </label>
-        <label class="form-check">
-          <input class="form-check-input" type="checkbox" disabled />
-          <span class="form-check-label">Option 3</span>
-        </label>
-      </fieldset>
-    </div>
-  </div>
-  <div class="card-footer">
+    <FormGroup as="fieldset" label="Checkboxes" horizontal={horizontal} labelClass={horizontal ? 'pt-0' : undefined} class={horizontal ? '' : 'mb-3'}>
+      <Check title="Option 1" checked />
+      <Check title="Option 2" />
+      <Check title="Option 3" disabled />
+    </FormGroup>
+  </CardBody>
+  <CardFooter>
     <div class="text-end">
-      <button type="submit" class="btn btn-primary">Submit</button>
+      <Button type="submit" text="Submit" color="primary" />
     </div>
-  </div>
-</form>
+  </CardFooter>
+</Card>

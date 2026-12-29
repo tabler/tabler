@@ -1,4 +1,12 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "changeset-release/**": false,
+      "changesets-ghcommit-temp/**": false,
+      "dependabot/**": false
+    }
+  },
+  "ignoreCommand": "bash ../.build/vercel-ignore.sh ../preview",
   "trailingSlash": false,
   "headers": [
     {
@@ -14,6 +22,14 @@
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/.well-known/mcp/server-card.json",
+      "headers": [
+        { "key": "Access-Control-Allow-Methods", "value": "GET" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, If-None-Match" },
+        { "key": "Access-Control-Expose-Headers", "value": "ETag" }
       ]
     },
     {
@@ -38,9 +54,5 @@
         { "key": "Vary", "value": "Accept" }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/eat/static/:path(.*)", "destination": "https://eu-assets.i.posthog.com/static/:path*" },
-    { "source": "/eat/:path(.*)", "destination": "https://eu.i.posthog.com/:path*" }
   ]
 }

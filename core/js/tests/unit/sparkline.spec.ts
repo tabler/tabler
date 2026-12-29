@@ -48,6 +48,24 @@ describe('Sparkline', () => {
       expect(spot.getAttribute('cy')).toBe('2')
     })
 
+    it('should skip empty entries instead of reading them as zero', () => {
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-values="3,,4,"></span>'
+      expect(new Sparkline(el())._config.values).toEqual([3, 4])
+
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-values="[3, null, 4]"></span>'
+      expect(new Sparkline(el())._config.values).toEqual([3, 4])
+    })
+
+    it('should keep the bars visible when there are more of them than the gaps leave room for', () => {
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-type="bar"></span>'
+      new Sparkline(el(), { values: Array.from({ length: 60 }, (_, i) => i + 1) })
+
+      const bars = [...el().querySelectorAll('rect')]
+      expect(bars).toHaveLength(60)
+      expect(Number(bars[0].getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(bars[59].getAttribute('x')) + Number(bars[59].getAttribute('width'))).toBeCloseTo(80)
+    })
+
     it('should render one rect per value for bars', () => {
       fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-type="bar" data-bs-values="[1, 2, 3]"></span>'
 
@@ -131,6 +149,44 @@ describe('Sparkline', () => {
       const dash = Number(circles[1].getAttribute('stroke-dasharray'))
       const offset = Number(circles[1].getAttribute('stroke-dashoffset'))
       expect(offset).toBeCloseTo(dash / 2, 5)
+    })
+
+    it('should split a circle into segments and fill the share of them', () => {
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-type="circle" data-bs-values="3" data-bs-max="4" data-bs-segments="4" data-bs-label="auto" data-bs-width="40" data-bs-height="40"></span>'
+
+      new Sparkline(el())
+
+      const [track, ring] = Array.from(el().querySelectorAll('circle'))
+      const circumference = 2 * Math.PI * 19
+      const [dash, gap] = track.getAttribute('stroke-dasharray')!.split(' ').map(Number)
+      expect(dash + gap).toBeCloseTo(circumference / 4, 5)
+      expect(gap).toBe(4)
+
+      const pattern = ring.getAttribute('stroke-dasharray')!.split(' ').map(Number)
+      expect(pattern.length).toBe(6)
+      expect(pattern[5]).toBeCloseTo(circumference, 5)
+      expect(ring.getAttribute('transform')).toBe(track.getAttribute('transform'))
+      expect(el().querySelector('.sparkline-label')!.textContent).toBe('3')
+    })
+
+    it('should hide the ring when no segment is filled', () => {
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-type="circle" data-bs-values="0" data-bs-max="4" data-bs-segments="4"></span>'
+
+      new Sparkline(el())
+
+      const [track, ring] = Array.from(el().querySelectorAll('circle'))
+      expect(track.getAttribute('stroke-dasharray')).not.toBeNull()
+      expect(ring.getAttribute('stroke')).toBe('none')
+    })
+
+    it('should keep a plain ring for fewer than two segments', () => {
+      fixtureEl.innerHTML = '<span class="sparkline" data-bs-toggle="sparkline" data-bs-type="circle" data-bs-values="50" data-bs-segments="1"></span>'
+
+      new Sparkline(el())
+
+      const [track, ring] = Array.from(el().querySelectorAll('circle'))
+      expect(track.getAttribute('stroke-dasharray')).toBeNull()
+      expect(ring.getAttribute('stroke-dashoffset')).not.toBeNull()
     })
 
     it('should derive an auto label from the data', () => {

@@ -7,8 +7,10 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = Record<string, never>
 
@@ -24,7 +26,7 @@ const EVENT_KEY = `.${DATA_KEY}`
 
 const EVENT_RESIZED = `resized${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 const Default: ComponentConfig = {}
 
@@ -44,6 +46,7 @@ class Autosize extends BaseComponent {
   _observer: ResizeObserver | null = null
   _inlineStyle = ''
   _width = 0
+  _offFormReset: (() => void) | null = null
   _onInput = (): void => this.update()
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
@@ -61,12 +64,18 @@ class Autosize extends BaseComponent {
     // directly.
     this._element.addEventListener('input', this._onInput)
 
+    this._offFormReset = onFormReset(
+      (form) => form === this._element.form,
+      () => this.update(),
+    )
+
     // Text wraps differently when the field changes width (a resized window,
     // a collapsing sidebar), so the height is measured again then.
     if (typeof ResizeObserver !== 'undefined') {
-      this._observer = new ResizeObserver(() => {
-        if (this._element.offsetWidth !== this._width) {
-          this._width = this._element.offsetWidth
+      this._observer = new ResizeObserver(([entry]) => {
+        const width = entry?.contentRect.width ?? this._element.offsetWidth
+        if (width !== this._width) {
+          this._width = width
           this.update()
         }
       })
@@ -96,9 +105,9 @@ class Autosize extends BaseComponent {
       return
     }
 
-    // Collapsing the field to measure it can move the page; the scroll
-    // position is put back afterwards.
-    const { scrollTop } = document.documentElement
+    // Collapsing the field to measure it can move the page and any
+    // scrolled ancestor; their scroll positions are put back afterwards.
+    const scrolled = this._scrolledAncestors()
     const style = getComputedStyle(element)
     // scrollHeight is the padding box: a border-box field adds its borders, a
     // content-box field drops its padding.
@@ -109,20 +118,45 @@ class Autosize extends BaseComponent {
     // would wrap the text and add a phantom line.
     element.style.overflowY = 'hidden'
     element.style.height = 'auto'
-    const height = `${element.scrollHeight + extra}px`
+    const target = element.scrollHeight + extra
+    const height = `${target}px`
     element.style.height = height
 
-    // Past max-height the content no longer fits, so let the field scroll.
-    element.style.overflowY = element.scrollHeight > element.clientHeight ? 'auto' : 'hidden'
-    document.documentElement.scrollTop = scrollTop
+    // Past max-height the content no longer fits, so let the field scroll. A
+    // pixel limit is known without another layout; anything else is measured.
+    const { maxHeight } = style
+    const overflows = maxHeight.endsWith('px') ? target > Number.parseFloat(maxHeight) : maxHeight !== 'none' && element.scrollHeight > element.clientHeight
+    element.style.overflowY = overflows ? 'auto' : 'hidden'
+    for (const [ancestor, scrollTop] of scrolled) {
+      if (ancestor.scrollTop !== scrollTop) {
+        ancestor.scrollTop = scrollTop
+      }
+    }
 
     if (height !== before) {
       EventHandler.trigger(element, EVENT_RESIZED)
     }
   }
 
+  // Private
+  _scrolledAncestors(): Array<[Element, number]> {
+    const scrolled: Array<[Element, number]> = []
+    let node: Element | null = this._element.parentElement
+    while (node) {
+      if (node.scrollTop > 0) {
+        scrolled.push([node, node.scrollTop])
+      }
+
+      node = node.parentElement
+    }
+
+    scrolled.push([document.documentElement, document.documentElement.scrollTop])
+    return scrolled
+  }
+
   dispose(): void {
     this._element.removeEventListener('input', this._onInput)
+    this._offFormReset?.()
     this._observer?.disconnect()
     if (this._inlineStyle) {
       this._element.setAttribute('style', this._inlineStyle)
@@ -139,7 +173,7 @@ class Autosize extends BaseComponent {
  */
 
 // js-docs-start autosize-init
-initAll(SELECTOR_DATA_TOGGLE, Autosize)
+registerPlugin(Autosize, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end autosize-init
 
 export default Autosize

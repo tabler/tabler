@@ -3,13 +3,23 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start flag-css-vars
+$flag-tokens: () !default;
+$flag-tokens: defaults(
+  (
+    --flag-width: #{config.$avatar-size},
+    --flag-height: calc(var(--flag-width) / 1.25),
+    --flag-border-radius: #{config.$flag-border-radius},
+    --flag-box-shadow: #{config.$flag-box-shadow},
+  ),
+  $flag-tokens
+);
+// scss-docs-end flag-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .flag {
-  // scss-docs-start flag-css-vars
-  --flag-width: #{config.$avatar-size};
-  --flag-height: calc(var(--flag-width) / 1.25);
-  --flag-border-radius: #{config.$flag-border-radius};
-  --flag-box-shadow: #{config.$flag-box-shadow};
-  // scss-docs-end flag-css-vars
+  @include tokens($flag-tokens);
 
   position: relative;
   display: inline-block;

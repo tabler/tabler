@@ -1,10 +1,12 @@
 ---
+import Check from '@ui/form/Check.astro'
 import Avatar from '@ui/Avatar.astro'
 import { people } from '@shared/lib/people'
 import PeopleAvatarList from '@shared/components/demo/PeopleAvatarList.astro'
 import Icon from '@ui/Icon.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
+import Input from '@ui/form/Input.astro'
 import { requireIndex } from '@shared/lib/array'
 
 const creator = requireIndex(people, 0)
@@ -29,17 +31,14 @@ const creator = requireIndex(people, 0)
     <PeopleAvatarList stacked={true} size="xs" text="+3" />
   </DatagridItem>
   <DatagridItem title="Checkbox">
-    <label class="form-check">
-      <input class="form-check-input" type="checkbox" checked />
-      <span class="form-check-label">Click me</span>
-    </label>
+    <Check title="Click me" checked />
   </DatagridItem>
   <DatagridItem title="Icon">
     <Icon name="check" inline color="green" />
     Checked
   </DatagridItem>
   <DatagridItem title="Form control">
-    <input type="text" class="form-control form-control-flush" placeholder="Input placeholder" />
+    <Input placeholder="Input placeholder" flush aria-label="Form control" />
   </DatagridItem>
   <DatagridItem title="Longer description">Lorem ipsum dolor sit amet, consectetur adipisicing elit.</DatagridItem>
 </Datagrid>

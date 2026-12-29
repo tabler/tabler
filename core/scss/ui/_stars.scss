@@ -1,11 +1,20 @@
 @use '../config' as *;
 
+// scss-docs-start stars-css-vars
+$stars-tokens: () !default;
+$stars-tokens: defaults(
+  (
+    --stars-gap: $stars-gap,
+    --stars-size: $h5-font-size,
+    --stars-color: var(--gray-400),
+    --stars-active-color: var(--yellow),
+  ),
+  $stars-tokens
+);
+// scss-docs-end stars-css-vars
+
 .stars {
-  // scss-docs-start stars-css-vars
-  --stars-gap: #{$stars-gap};
-  --stars-size: #{$h5-font-size};
-  --stars-color: #{$gray-400};
-  // scss-docs-end stars-css-vars
+  @include tokens($stars-tokens);
 
   display: inline-flex;
   font-size: var(--stars-size);
@@ -13,5 +22,9 @@
 
   .star:not(:first-child) {
     margin-inline-start: var(--stars-gap);
+  }
+
+  .star.active {
+    color: var(--stars-active-color);
   }
 }

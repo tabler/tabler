@@ -1,0 +1,17 @@
+---
+// The addon next to a field in an InputGroup (.input-group-text): text, an icon, a key or a Check.
+interface Props {
+  /** the text; use the slot for an icon or other markup */
+  text?: string | undefined
+  /** id of the field: the addon is then its <label> */
+  for?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the addon */
+  [key: string]: unknown
+}
+
+const { text, for: htmlFor, class: className, ...rest } = Astro.props
+const Element = htmlFor ? 'label' : 'span'
+---
+
+<Element class:list={['input-group-text', className]} for={htmlFor} {...rest}><slot>{text}</slot></Element>

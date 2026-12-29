@@ -7,9 +7,11 @@ interface Props {
   icon?: string | undefined
   title: string
   description: string
+  /** Puts the icon above the title instead of beside it. */
+  stacked?: boolean
 }
 
-const { href, icon, title, description }: Props = Astro.props
+const { href, icon, title, description, stacked = false }: Props = Astro.props
 
 const Tag = href ? 'a' : 'div'
 ---
@@ -19,17 +21,13 @@ const Tag = href ? 'a' : 'div'
     <div class="card-body">
       <div class="position-relative">
         {!href && <span class="badge position-absolute top-0 end-0">Coming soon</span>}
-        <div class="row">
-          {
-            icon && (
-              <div class="col-auto">
-                <Icon name={icon} class="text-secondary" />
-              </div>
-            )
-          }
+        <div class:list={['row', stacked && 'flex-column gy-3']}>
+          {icon && <div class="col-auto">
+            <Icon name={icon} class={stacked ? undefined : 'text-secondary'} />
+          </div>}
           <div class="col">
             <div class="h3">{title}</div>
-            <p class="text-secondary m-0 fs-4 lh-base">{description}</p>
+            <p class:list={['text-secondary m-0 lh-base', !stacked && 'fs-4']}>{description}</p>
           </div>
         </div>
       </div>

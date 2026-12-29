@@ -30,35 +30,27 @@ const orders = [
         <img class="shot-nav-overflow-logo" src="/static/logo-small.svg" width="32" height="32" alt="Tabler" />
         <div class="nav-overflow" data-bs-toggle="nav-overflow" id="shot-nav-overflow">
           <ul class="nav nav-pills">
-            {
-              links.map((link, index) => (
-                <li class="nav-item">
-                  <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
-                    {link}
-                  </a>
-                </li>
-              ))
-            }
+            {links.map((link, index) => <li class="nav-item">
+              <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
+                {link}
+              </a>
+            </li>)}
           </ul>
         </div>
       </div>
       <CardBody>
         <div class="row row-cards">
-          {
-            stats.map((stat) => (
-              <div class="col-4">
-                <Card>
-                  <CardBody>
-                    <div class="subheader">{stat.label}</div>
-                    <div class="d-flex align-items-baseline">
-                      <div class="h1 mb-0 me-2">{stat.value}</div>
-                      <span class="text-green">{stat.change}</span>
-                    </div>
-                  </CardBody>
-                </Card>
-              </div>
-            ))
-          }
+          {stats.map((stat) => <div class="col-4">
+            <Card>
+              <CardBody>
+                <div class="subheader">{stat.label}</div>
+                <div class="d-flex align-items-baseline">
+                  <div class="h1 mb-0 me-2">{stat.value}</div>
+                  <span class="text-green">{stat.change}</span>
+                </div>
+              </CardBody>
+            </Card>
+          </div>)}
           <div class="col-12">
             <Card>
               <table class="table table-vcenter card-table">
@@ -71,16 +63,12 @@ const orders = [
                   </tr>
                 </thead>
                 <tbody>
-                  {
-                    orders.map((order) => (
-                      <tr>
-                        <td class="text-secondary">{order.id}</td>
-                        <td>{order.customer}</td>
-                        <td class="text-secondary">{order.status}</td>
-                        <td class="text-end">{order.total}</td>
-                      </tr>
-                    ))
-                  }
+                  {orders.map((order) => <tr>
+                    <td class="text-secondary">{order.id}</td>
+                    <td>{order.customer}</td>
+                    <td class="text-secondary">{order.status}</td>
+                    <td class="text-end">{order.total}</td>
+                  </tr>)}
                 </tbody>
               </table>
             </Card>

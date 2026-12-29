@@ -15,6 +15,10 @@ describe('Offcanvas', () => {
     for (const el of document.querySelectorAll('.offcanvas-backdrop')) {
       el.remove()
     }
+    // A test may end with its offcanvas open, so the page is still locked
+    document.body.removeAttribute('style')
+    document.body.removeAttribute('data-bs-overflow')
+    document.body.removeAttribute('data-bs-padding-right')
   })
 
   const createOffcanvasHTML = () =>
@@ -32,6 +36,7 @@ describe('Offcanvas', () => {
       expect(Offcanvas.Default.backdrop).toBe(true)
       expect(Offcanvas.Default.keyboard).toBe(true)
       expect(Offcanvas.Default.scroll).toBe(false)
+      expect(Offcanvas.Default.swipe).toBe(true)
     })
   })
 
@@ -607,6 +612,270 @@ describe('Offcanvas', () => {
 
         instance.show()
       })
+    })
+  })
+
+  describe('swipe to dismiss', () => {
+    const swipeDismisses = (placement: string, from: [number, number], to: [number, number], dir = 'ltr') => {
+      Object.defineProperty(document.documentElement, 'ontouchstart', { value: () => {}, configurable: true })
+      document.documentElement.dir = dir
+      fixtureEl.innerHTML = createOffcanvasHTML().replace('offcanvas-start', placement)
+      const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
+      const offcanvas = new Offcanvas(el)
+      const hide = vi.spyOn(offcanvas, 'hide')
+      offcanvas._isShown = true
+      const init = { bubbles: true, pointerType: 'touch' }
+      el.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: from[0], clientY: from[1] }))
+      el.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: to[0], clientY: to[1] }))
+      document.documentElement.dir = ''
+      delete (document.documentElement as Record<string, unknown>).ontouchstart
+      return hide.mock.calls.length === 1
+    }
+
+    it('should follow the placement', () => {
+      expect(swipeDismisses('offcanvas-start', [200, 0], [50, 0])).toBe(true)
+      expect(swipeDismisses('offcanvas-start', [50, 0], [200, 0])).toBe(false)
+      expect(swipeDismisses('offcanvas-end', [50, 0], [200, 0])).toBe(true)
+      expect(swipeDismisses('offcanvas-bottom', [0, 50], [0, 200])).toBe(true)
+      expect(swipeDismisses('offcanvas-top', [0, 200], [0, 50])).toBe(true)
+    })
+
+    it('should stay open on a mouse click that follows a cancelled touch scroll', () => {
+      Object.defineProperty(document.documentElement, 'ontouchstart', { value: () => {}, configurable: true })
+      fixtureEl.innerHTML = createOffcanvasHTML().replace('offcanvas-start', 'offcanvas-end')
+      const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
+      const offcanvas = new Offcanvas(el)
+      const hide = vi.spyOn(offcanvas, 'hide')
+      offcanvas._isShown = true
+
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: 300, clientY: 200 }))
+      el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch', clientX: 300, clientY: 60 }))
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', clientX: 300, clientY: 100 }))
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', clientX: 300, clientY: 100 }))
+
+      delete (document.documentElement as Record<string, unknown>).ontouchstart
+      expect(hide).not.toHaveBeenCalled()
+    })
+
+    it('should mirror horizontal placements in RTL', () => {
+      expect(swipeDismisses('offcanvas-start', [50, 0], [200, 0], 'rtl')).toBe(true)
+      expect(swipeDismisses('offcanvas-end', [200, 0], [50, 0], 'rtl')).toBe(true)
+    })
+  })
+
+  describe('open on load', () => {
+    it('should not open a panel that is not positioned as an overlay', () => {
+      fixtureEl.innerHTML = createOffcanvasHTML().replace('offcanvas-start', 'offcanvas-start show position-static')
+      const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
+      const overflow = document.body.style.overflow
+
+      window.dispatchEvent(new Event('load'))
+
+      expect(Offcanvas.getInstance(el)).toBeNull()
+      expect(document.querySelector('.offcanvas-backdrop')).toBeNull()
+      expect(document.body.style.overflow).toBe(overflow)
+    })
+  })
+
+  describe('data-bs-dismiss in a responsive offcanvas', () => {
+    it('should close .offcanvas-lg without data-bs-target', () => {
+      return new Promise<void>((resolve) => {
+        fixtureEl.innerHTML = ['<div class="offcanvas-lg offcanvas-start" tabindex="-1">', '  <div class="offcanvas-header">', '    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>', '  </div>', '  <div class="offcanvas-body">Content</div>', '</div>'].join('')
+
+        const el = fixtureEl.querySelector('.offcanvas-lg')!
+        const dismissBtn = fixtureEl.querySelector('[data-bs-dismiss="offcanvas"]') as HTMLElement
+        const instance = new Offcanvas(el)
+
+        el.addEventListener('shown.bs.offcanvas', () => {
+          dismissBtn.click()
+        })
+
+        el.addEventListener('hidden.bs.offcanvas', () => {
+          expect(instance._isShown).toBe(false)
+          resolve()
+        })
+
+        instance.show()
+      })
+    })
+
+    it('should close .offcanvas-md via data-tblr-dismiss without data-bs-target', () => {
+      return new Promise<void>((resolve) => {
+        fixtureEl.innerHTML = ['<div class="offcanvas-md offcanvas-end" tabindex="-1">', '  <div class="offcanvas-header">', '    <button type="button" class="btn-close" data-tblr-dismiss="offcanvas"></button>', '  </div>', '  <div class="offcanvas-body">Content</div>', '</div>'].join('')
+
+        const el = fixtureEl.querySelector('.offcanvas-md')!
+        const dismissBtn = fixtureEl.querySelector('[data-tblr-dismiss="offcanvas"]') as HTMLElement
+        const instance = new Offcanvas(el)
+
+        el.addEventListener('shown.bs.offcanvas', () => {
+          dismissBtn.click()
+        })
+
+        el.addEventListener('hidden.bs.offcanvas', () => {
+          expect(instance._isShown).toBe(false)
+          resolve()
+        })
+
+        instance.show()
+      })
+    })
+  })
+
+  describe('backdrop click', () => {
+    const shown = (el: Element, config: Record<string, unknown>) =>
+      new Promise<Offcanvas>((resolve) => {
+        const instance = new Offcanvas(el, config)
+        el.addEventListener('shown.bs.offcanvas', () => resolve(instance), { once: true })
+        instance.show()
+      })
+
+    it('should hide the offcanvas', async () => {
+      fixtureEl.innerHTML = createOffcanvasHTML()
+      const instance = await shown(fixtureEl.querySelector('.offcanvas')!, {})
+      const hide = vi.spyOn(instance, 'hide')
+
+      document.querySelector('.offcanvas-backdrop')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+
+      expect(hide).toHaveBeenCalledTimes(1)
+    })
+
+    it('should fire hidePrevented and stay open with a static backdrop', async () => {
+      fixtureEl.innerHTML = createOffcanvasHTML()
+      const el = fixtureEl.querySelector('.offcanvas')!
+      const instance = await shown(el, { backdrop: 'static' })
+      const hide = vi.spyOn(instance, 'hide')
+      const hidePrevented = vi.fn()
+      el.addEventListener('hidePrevented.bs.offcanvas', hidePrevented)
+
+      document.querySelector('.offcanvas-backdrop')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+
+      expect(hidePrevented).toHaveBeenCalledTimes(1)
+      expect(hide).not.toHaveBeenCalled()
+      expect(instance._isShown).toBe(true)
+    })
+  })
+
+  describe('data-api trigger', () => {
+    const click = (selector: string): MouseEvent => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+      fixtureEl.querySelector(selector)!.dispatchEvent(event)
+      return event
+    }
+
+    it('should hide an open offcanvas before showing another one', () => {
+      fixtureEl.innerHTML = ['<button data-bs-toggle="offcanvas" data-bs-target="#second">Open</button>', '<div class="offcanvas offcanvas-start show" id="first" tabindex="-1"></div>', '<div class="offcanvas offcanvas-end" id="second" tabindex="-1"></div>'].join('')
+      const first = new Offcanvas('#first')
+      const hide = vi.spyOn(first, 'hide')
+
+      click('button')
+
+      expect(hide).toHaveBeenCalledTimes(1)
+      expect((Offcanvas.getInstance(fixtureEl.querySelector('#second')!) as Offcanvas)._isShown).toBe(true)
+    })
+
+    it('should not follow a link trigger', () => {
+      fixtureEl.innerHTML = '<a href="#linked" data-bs-toggle="offcanvas">Open</a><div class="offcanvas offcanvas-start" id="linked" tabindex="-1"></div>'
+
+      expect(click('a').defaultPrevented).toBe(true)
+      expect(Offcanvas.getInstance(fixtureEl.querySelector('#linked')!)).not.toBeNull()
+    })
+
+    it('should ignore a disabled trigger and a trigger without a target', () => {
+      fixtureEl.innerHTML = ['<button class="disabled" data-bs-toggle="offcanvas" data-bs-target="#target">Open</button>', '<button id="lost" data-bs-toggle="offcanvas" data-bs-target="#missing">Open</button>', '<div class="offcanvas offcanvas-start" id="target" tabindex="-1"></div>'].join('')
+
+      click('button.disabled')
+      expect(() => click('#lost')).not.toThrow()
+
+      expect(Offcanvas.getInstance(fixtureEl.querySelector('#target')!)).toBeNull()
+    })
+  })
+
+  describe('open on load and resize', () => {
+    it('should show a panel that is rendered open as an overlay', () => {
+      fixtureEl.innerHTML = createOffcanvasHTML().replace('offcanvas-start', 'offcanvas-start show')
+      const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
+      el.style.position = 'fixed'
+
+      window.dispatchEvent(new Event('load'))
+
+      expect((Offcanvas.getInstance(el) as Offcanvas)._isShown).toBe(true)
+    })
+
+    it('should hide a responsive offcanvas that stops being an overlay on resize', () => {
+      fixtureEl.innerHTML = ['<div class="offcanvas-lg offcanvas-start show" id="inline" aria-modal="true" tabindex="-1"></div>', '<div class="offcanvas-lg offcanvas-start show" id="overlay" aria-modal="true" tabindex="-1" style="position: fixed"></div>'].join('')
+      const hide = vi.spyOn(Offcanvas.prototype, 'hide')
+
+      window.dispatchEvent(new Event('resize'))
+
+      expect(hide).toHaveBeenCalledTimes(1)
+      expect(Offcanvas.getInstance(fixtureEl.querySelector('#inline')!)).not.toBeNull()
+      expect(Offcanvas.getInstance(fixtureEl.querySelector('#overlay')!)).toBeNull()
+    })
+  })
+
+  describe('edge cases', () => {
+    it('should unlock the page when an open offcanvas is disposed', async () => {
+      fixtureEl.innerHTML = createOffcanvasHTML()
+      const instance = new Offcanvas(fixtureEl.querySelector('.offcanvas')!)
+      await instance.show()
+      expect(document.body.style.overflow).toBe('hidden')
+
+      instance.dispose()
+
+      expect(document.body.style.overflow).toBe('')
+      expect(document.querySelector('.offcanvas-backdrop')).toBeNull()
+    })
+
+    it('should leave the page alone when a closed offcanvas is disposed', async () => {
+      fixtureEl.innerHTML = createOffcanvasHTML() + createOffcanvasHTML()
+      const [first, second] = fixtureEl.querySelectorAll('.offcanvas')
+      const closed = new Offcanvas(first)
+      const open = new Offcanvas(second)
+      await open.show()
+
+      closed.dispose()
+      expect(document.body.style.overflow).toBe('hidden')
+
+      open.dispose()
+    })
+
+    it('should open next to a shown offcanvas without an instance', () => {
+      fixtureEl.innerHTML = `
+        <div class="offcanvas show" id="static"></div>
+        <button data-bs-toggle="offcanvas" data-bs-target="#target"></button>
+        <div class="offcanvas" id="target" tabindex="-1"></div>`
+
+      fixtureEl.querySelector('button')!.click()
+
+      const instance = Offcanvas.getInstance(fixtureEl.querySelector('#target')!) as Offcanvas
+      expect(instance._isShown).toBe(true)
+      instance.dispose()
+    })
+  })
+
+  describe('show() before hide() has finished', () => {
+    it('should stay a dialog with its backdrop, and release the page once hidden', async () => {
+      fixtureEl.innerHTML = '<div class="offcanvas" style="transition: transform 50ms"></div>'
+      const element = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
+      const instance = new Offcanvas(element)
+      const { overflow } = document.body.style
+      await instance.show()
+      void instance.hide()
+      await instance.show()
+      await new Promise((resolve) => setTimeout(resolve, 200))
+
+      expect(element.classList.contains('show')).toBe(true)
+      expect(element.classList.contains('hiding')).toBe(false)
+      expect(element.getAttribute('aria-modal')).toBe('true')
+      expect(element.getAttribute('role')).toBe('dialog')
+      expect(document.body.style.overflow).toBe('hidden')
+      expect(document.querySelectorAll('.offcanvas-backdrop')).toHaveLength(1)
+
+      await instance.hide()
+      expect(element.hasAttribute('aria-modal')).toBe(false)
+      expect(document.body.style.overflow).toBe(overflow)
+      instance.dispose()
+      expect(document.querySelectorAll('.offcanvas-backdrop')).toHaveLength(0)
     })
   })
 })

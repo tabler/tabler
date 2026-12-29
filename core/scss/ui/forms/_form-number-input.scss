@@ -4,15 +4,25 @@ Number input (a field with a decrease and an increase button)
 @use 'sass:map';
 @use '../../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start number-input-css-vars
+$number-input-tokens: () !default;
+$number-input-tokens: defaults(
+  (
+    --number-input-input-width: $number-input-input-width,
+    --number-input-bg: $number-input-bg,
+    --number-input-border-color: $number-input-border-color,
+    --number-input-border-radius: $number-input-border-radius,
+  ),
+  $number-input-tokens
+);
+// scss-docs-end number-input-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 // One bordered box, like a `.form-control`: the field in the middle and the
 // two buttons inside it have no border of their own.
 .number-input {
-  // scss-docs-start number-input-css-vars
-  --number-input-input-width: #{$number-input-input-width};
-  --number-input-bg: #{$number-input-bg};
-  --number-input-border-color: #{$number-input-border-color};
-  --number-input-border-radius: #{$number-input-border-radius};
-  // scss-docs-end number-input-css-vars
+  @include tokens($number-input-tokens);
   position: relative;
   display: inline-flex;
   align-items: stretch;
@@ -67,12 +77,14 @@ Number input (a field with a decrease and an increase button)
     // The field is too narrow for the validation icon, which would sit on
     // top of the number; the box border alone carries the state.
     // `!important` because forms/_validation.scss forces the icon padding
-    // with one.
+    // with one, and its dark-mode icon rule has the same specificity as this
+    // one and comes later.
     @each $state, $data in $form-validation-states {
       &.is-#{$state},
-      .was-validated &:#{$state} {
+      .was-validated &:#{$state},
+      #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:is(:user-#{$state}) {
         padding-inline-end: 0.25rem !important;
-        background-image: none;
+        background-image: none !important;
       }
     }
   }
@@ -124,7 +136,8 @@ Number input (a field with a decrease and an increase button)
 
   @each $state, $data in $form-validation-states {
     &:has(> .form-control.is-#{$state}),
-    .was-validated &:has(> .form-control:#{$state}) {
+    .was-validated &:has(> .form-control:#{$state}),
+    #{if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])')} &:has(> .form-control:is(:user-#{$state})) {
       border-color: map.get($data, 'border-color');
 
       &:focus-within {

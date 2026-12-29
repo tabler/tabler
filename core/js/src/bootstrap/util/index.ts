@@ -6,6 +6,7 @@
  */
 
 import type { JQueryPluginStatic, JQueryStaticLike } from '../types'
+import Manipulator from '../dom/manipulator'
 
 const MAX_UID = 1_000_000
 const MILLISECONDS_MULTIPLIER = 1000
@@ -188,6 +189,10 @@ const findShadowRoot = (element: Node): ShadowRoot | null => {
 
 const noop = (): void => {}
 
+const resolved = (): Promise<void> => Promise.resolve()
+
+const settle = (promises: Array<Promise<void>>): Promise<void> => Promise.all(promises).then(noop)
+
 /**
  * Trick to restart an element's animation
  *
@@ -200,7 +205,7 @@ const reflow = (element: HTMLElement): void => {
 const isRTL = (): boolean => document.documentElement.dir === 'rtl'
 
 const getjQuery = (): JQueryStaticLike | null => {
-  if (window.jQuery && !document.body.hasAttribute('data-bs-no-jquery') && !document.body.hasAttribute('data-tblr-no-jquery')) {
+  if (window.jQuery && !Manipulator.hasAttribute(document.body, 'no-jquery')) {
     return window.jQuery
   }
 
@@ -209,19 +214,27 @@ const getjQuery = (): JQueryStaticLike | null => {
 
 const DOMContentLoadedCallbacks: Array<() => void> = []
 
+const runDOMContentLoadedCallback = (callback: () => void): void => {
+  try {
+    callback()
+  } catch (error) {
+    console.error(error)
+  }
+}
+
 const onDOMContentLoaded = (callback: () => void): void => {
   if (document.readyState === 'loading') {
     if (!DOMContentLoadedCallbacks.length) {
       document.addEventListener('DOMContentLoaded', () => {
         for (const domCallback of DOMContentLoadedCallbacks) {
-          domCallback()
+          runDOMContentLoadedCallback(domCallback)
         }
       })
     }
 
     DOMContentLoadedCallbacks.push(callback)
   } else {
-    callback()
+    runDOMContentLoadedCallback(callback)
   }
 }
 
@@ -310,7 +323,9 @@ export {
   onDOMContentLoaded,
   parseSelector,
   reflow,
+  resolved,
   restoreFocus,
+  settle,
   triggerTransitionEnd,
   toType,
 }

@@ -1,10 +1,11 @@
+@use 'sass:list';
 @use 'sass:map';
 
 @use '../config' as *;
 
 @property --card-gradient-direction {
   syntax: '<angle>';
-  inherits: true;
+  inherits: false;
   initial-value: 180deg;
 }
 
@@ -24,7 +25,12 @@
   @include media-print() {
     border: none;
     box-shadow: none;
-    break-inside: avoid;
+  }
+
+  &.card-print-keep {
+    @include media-print() {
+      break-inside: avoid;
+    }
   }
 
   @at-root a#{&} {
@@ -73,7 +79,7 @@
   max-height: 100%;
   overflow: hidden;
   pointer-events: none;
-  border-start-end-radius: $border-radius;
+  border-start-end-radius: var(--card-border-radius, #{$card-border-radius});
   opacity: var(--card-stamp-opacity);
 }
 
@@ -93,7 +99,9 @@
   font-size: calc(var(--stamp-size) * 0.75);
   color: var(--card-bg, var(--bg-surface));
   background: var(--secondary);
-  transform: rotate(10deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(10deg));
   @include border-radius(var(--border-radius-pill));
 
   .icon {
@@ -101,6 +109,73 @@
     height: calc(var(--stamp-size) * 0.75);
     stroke-width: 2;
   }
+}
+
+// Card backdrop
+// A decoration under the content of the card: an image, an SVG or a
+// `.bg-pattern-*` class. It sits on one edge and fades towards the content.
+.card:has(> .card-backdrop) {
+  // With the negative `z-index` below, the backdrop stays above the background
+  // of the card and under its content.
+  isolation: isolate;
+}
+
+.card-backdrop {
+  // scss-docs-start card-backdrop-css-vars
+  --card-backdrop-width: #{$card-backdrop-width};
+  --card-backdrop-color: #{$card-backdrop-color};
+  --card-backdrop-fade: #{$card-backdrop-fade};
+  // scss-docs-end card-backdrop-css-vars
+  --card-backdrop-angle: -90deg;
+  --card-backdrop-position: #{dir-end()};
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  width: var(--card-backdrop-width);
+  overflow: hidden;
+  color: var(--card-backdrop-color);
+  pointer-events: none;
+
+  /* rtl:ignore */
+  mask-image: linear-gradient(calc(var(--dir) * var(--card-backdrop-angle)), #000, transparent var(--card-backdrop-fade));
+  @include border-radius(var(--card-inner-border-radius));
+
+  @include media-breakpoint-down($card-backdrop-breakpoint) {
+    display: none;
+  }
+
+  // Above the specificity of `.icon`, which sets the size of an icon
+  > img,
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    /* rtl:ignore */
+    object-position: var(--card-backdrop-position) 50%;
+  }
+}
+
+// A photo keeps its light colors in dark mode, so it is dimmed there
+@if $enable-dark-mode {
+  @include color-mode(dark) {
+    .card-backdrop > img {
+      opacity: $card-backdrop-image-opacity-dark;
+    }
+  }
+}
+
+// A pattern takes the color of the backdrop instead of the text color
+.card-backdrop[class*='bg-pattern-'] {
+  --pattern-color: var(--card-backdrop-color);
+}
+
+.card-backdrop-start {
+  --card-backdrop-angle: 90deg;
+  --card-backdrop-position: #{dir-start()};
+  inset-inline: 0 auto;
 }
 
 // Card image
@@ -181,7 +256,10 @@
 .card-cover {
   position: relative;
   padding: var(--card-spacer-y) var(--card-spacer-x);
-  background: #666 no-repeat center/cover;
+  background: var(--gray-600) no-repeat center/cover;
+  // With the negative `z-index` below, the overlay stays above the cover's
+  // image and under its content.
+  isolation: isolate;
 
   &::before {
     position: absolute;
@@ -189,13 +267,14 @@
     inset-inline-end: 0;
     top: 0;
     bottom: 0;
+    z-index: -1;
     content: '';
     background: color-transparent(var(--dark), 0.48);
   }
 
   &:first-child,
   &:first-child::before {
-    @include border-radius($border-radius $border-radius 0 0);
+    @include border-radius(var(--card-border-radius, #{$card-border-radius}) var(--card-border-radius, #{$card-border-radius}) 0 0);
   }
 }
 
@@ -211,6 +290,15 @@
   margin-block: calc(-1 * var(--card-actions-gutter));
   margin-inline: auto calc(-1 * var(--card-actions-gutter));
 
+  // `.btn-list` and `.btn-actions` bring their own row and gap
+  &:where(:not(.btn-list, .btn-actions)) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--card-actions-gutter) / 2);
+    align-items: center;
+    justify-content: flex-end;
+  }
+
   a {
     text-decoration: none;
   }
@@ -222,6 +310,12 @@
   align-items: center;
   color: inherit;
   background-color: var(--card-header-bg, var(--card-cap-bg));
+
+  // A card may be taller than a page, so the card itself is allowed to split.
+  // Only the header is kept together with the content that follows it.
+  @include media-print() {
+    break-after: avoid;
+  }
 
   &:first-child {
     @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
@@ -241,6 +335,11 @@
   @include border-radius(var(--card-border-radius) var(--card-border-radius) 0 0);
 }
 
+// Tabs inside a card sit on the card background, not on the page background
+.card .nav-tabs {
+  --nav-tabs-link-active-bg: var(--card-bg);
+}
+
 .card-header-pills {
   --card-header-pills-margin: #{$card-header-pills-margin};
   flex: 1;
@@ -251,12 +350,14 @@
 // Card rotate
 .card-rotate-left,
 .card-rotate-start {
-  transform: rotate(-1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-1.5deg));
 }
 
 .card-rotate-right,
 .card-rotate-end {
-  transform: rotate(1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 // Card link
@@ -266,13 +367,15 @@
   &:hover {
     color: inherit;
     text-decoration: none;
-    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
 .card-link-rotate:hover {
   opacity: 1;
-  transform: rotate(1.5deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 .card-link-pop:hover {
@@ -358,7 +461,7 @@
 .card-subtitle {
   --card-subtitle-margin-start: #{$card-subtitle-margin-start};
   margin-bottom: var(--card-title-spacer-y);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   color: var(--secondary);
 
   .card-header & {
@@ -418,6 +521,85 @@
   &:focus-visible {
     --focus-ring-offset: -2px;
     @include focus-ring(true);
+  }
+}
+
+// Card fullscreen
+.card-fullscreen {
+  --card-fullscreen-zindex: #{$card-fullscreen-zindex};
+  --card-border-radius: 0;
+  --card-inner-border-radius: 0;
+  position: fixed;
+  inset: 0;
+  z-index: var(--card-fullscreen-zindex);
+  margin: 0;
+
+  > .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+.card-fullscreen-open {
+  overflow: hidden;
+}
+
+[aria-pressed='true'] > .card-fullscreen-icon-expand,
+:not([aria-pressed='true']) > .card-fullscreen-icon-collapse {
+  display: none;
+}
+
+// Card toggle
+.card-toggle {
+  --card-toggle-size: #{$card-toggle-size};
+  --card-toggle-icon-size: #{$card-toggle-icon-size};
+  --card-toggle-color: var(--secondary);
+  --card-toggle-hover-color: var(--body-color);
+  --card-toggle-bg: var(--card-bg);
+  --card-toggle-hover-bg: color-mix(in oklab, var(--card-toggle-bg), var(--body-color) 6%);
+  --card-toggle-border-color: var(--card-border-color);
+  --card-toggle-hover-border-color: var(--border-active-color);
+  --card-toggle-focus-border-color: var(--primary);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-toggle-size);
+  height: var(--card-toggle-size);
+  padding: 0;
+  margin-inline: auto;
+  color: var(--card-toggle-color);
+  cursor: pointer;
+  background: var(--card-toggle-bg);
+  border: var(--card-border-width) var(--border-style) var(--card-toggle-border-color);
+  translate: 0 50%;
+  @include border-radius(var(--border-radius-pill));
+  @include focus-ring-transition(color $transition-time, background-color $transition-time, border-color $transition-time);
+
+  &:hover {
+    color: var(--card-toggle-hover-color);
+    background: var(--card-toggle-hover-bg);
+    border-color: var(--card-toggle-hover-border-color);
+  }
+
+  &:focus-visible {
+    color: var(--card-toggle-hover-color);
+    border-color: var(--card-toggle-focus-border-color);
+    @include focus-ring(true);
+  }
+
+  .icon {
+    width: var(--card-toggle-icon-size);
+    height: var(--card-toggle-icon-size);
+    @include transition(transform $transition-time);
+  }
+
+  &[aria-expanded='true'] .icon {
+    transform: rotate(180deg);
   }
 }
 
@@ -530,37 +712,36 @@
     }
   }
 
-  tbody {
-    tr {
-      &:last-child {
-        // stylelint-disable-next-line selector-max-type
-        td {
-          border-bottom: 0;
-        }
-      }
-    }
+  // The card's own border closes the table, so the last row of the table loses
+  // its bottom rule. Bootstrap draws that rule on the cells, not on the row, and
+  // it only goes when the row is the last one in the table: a `tbody` followed by
+  // a `tfoot` keeps the rule between the items and the totals. `.card-table` can
+  // also sit on a wrapper (`.card-table.table-responsive`) around the `.table`,
+  // which needs one more step to reach the row.
+  // stylelint-disable selector-max-compound-selectors
+  > :last-child > tr:last-child > *,
+  > .table > :last-child > tr:last-child > * {
+    border-bottom: 0;
   }
-
-  tfoot {
-    tr {
-      &:last-child {
-        border-bottom: 0;
-      }
-    }
-  }
+  // stylelint-enable selector-max-compound-selectors
 
   .card-body + & {
-    border-top: var(--border-width) var(--border-style) var(--table-border-color);
+    border-top: var(--border-width) var(--border-style) var(--table-border-color, var(--border-color));
   }
 }
 
+$card-table-responsive: ();
+@each $breakpoint in map.keys($grid-breakpoints) {
+  $card-table-responsive: list.append($card-table-responsive, '.table-responsive#{breakpoint-infix($breakpoint)}', comma);
+}
+
 .card > .card-table:first-child,
-.card > .table-responsive:first-child > .card-table {
+.card > :is(#{$card-table-responsive}):first-child > .card-table {
   --card-table-top-radius: var(--card-border-radius);
 }
 
 .card > .card-table:last-child,
-.card > .table-responsive:last-child > .card-table {
+.card > :is(#{$card-table-responsive}):last-child > .card-table {
   --card-table-bottom-radius: calc(var(--card-border-radius) - var(--card-border-width));
 }
 
@@ -571,7 +752,7 @@ Card code
   padding: 0;
   overflow: hidden;
 
-  // The code block is a dark box, so it follows the card's corners: rounded at
+  // The code block is a filled box, so it follows the card's corners: rounded at
   // the card's top or bottom edge, square when another section sits next to it.
   &:first-child {
     @include border-top-radius(var(--card-border-radius));
@@ -608,7 +789,7 @@ Card chart
   --card-avatar-ring-width: #{$card-avatar-ring-width};
   margin-inline-start: auto;
   margin-inline-end: auto;
-  margin-top: calc(-1 * calc(var(--avatar-size) * 0.5));
+  margin-top: calc(-1 * calc(var(--avatar-size, #{$avatar-size}) * 0.5));
   box-shadow: 0 0 0 var(--card-avatar-ring-width) var(--card-bg, var(--bg-surface));
 }
 
@@ -797,6 +978,11 @@ Card list group
 
 .card-gradient-animated {
   animation: gradient-animation 15s linear infinite;
+}
+
+.card-gradient-animated-hover:hover,
+.card-gradient-animated-hover:focus-visible {
+  animation: gradient-animation 6s linear infinite;
 }
 
 .card-gradient-bottom {

@@ -12,12 +12,8 @@ const { title, titleId, class: className } = Astro.props
 ---
 
 <div class:list={['offcanvas-header', className]}>
-  {
-    title && (
-      <h2 class="offcanvas-title" id={titleId}>
-        {title}
-      </h2>
-    )
-  }
+  {title && <h2 class="offcanvas-title" id={titleId}>
+    {title}
+  </h2>}
   <slot />
 </div>

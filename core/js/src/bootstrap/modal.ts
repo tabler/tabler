@@ -9,11 +9,14 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import Backdrop from './util/backdrop'
-import { enableDismissTrigger } from './util/component-functions'
+import { enableDismissTrigger, registerPlugin } from './util/component-functions'
+import { isEscapeHandledInside, markEscapeHandled } from './util/escape'
 import FocusTrap from './util/focustrap'
-import { defineJQueryPlugin, getFocusReturnTarget, isRTL, reflow, restoreFocus } from './util/index'
+import { defineJQueryPlugin, getFocusReturnTarget, isRTL, reflow, resolved, restoreFocus } from './util/index'
+import raiseAbove from './util/raise-above'
 import ScrollBarHelper from './util/scrollbar'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 /**
  * Constants
@@ -40,16 +43,20 @@ const CLASS_NAME_OPEN = 'modal-open'
 const CLASS_NAME_FADE = 'fade'
 const CLASS_NAME_SHOW = 'show'
 const CLASS_NAME_STATIC = 'modal-static'
+const CLASS_NAME_STACKED = 'modal-stacked'
+const STACK_ZINDEX_STEP = 10
 
 const OPEN_SELECTOR = '.modal.show'
+const SELECTOR_OPEN_OFFCANVAS = '[aria-modal][class*="offcanvas"]:not(.hiding)'
 const SELECTOR_DIALOG = '.modal-dialog'
 const SELECTOR_MODAL_BODY = '.modal-body'
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="modal"], [data-tblr-toggle="modal"]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'modal')
 
 type ComponentConfig = {
   backdrop: boolean | 'static'
   focus: boolean
   keyboard: boolean
+  stacked: boolean
 }
 
 type ComponentConfigInput = Partial<ComponentConfig> & Record<string, unknown>
@@ -58,12 +65,14 @@ const Default: ComponentConfig = {
   backdrop: true,
   focus: true,
   keyboard: true,
+  stacked: false,
 }
 
 const DefaultType: Record<keyof ComponentConfig, string> = {
   backdrop: '(boolean|string)',
   focus: 'boolean',
   keyboard: 'boolean',
+  stacked: 'boolean',
 }
 
 /**
@@ -78,8 +87,16 @@ class Modal extends BaseComponent {
   _focustrap: FocusTrap
   _isShown: boolean
   _isTransitioning: boolean
+  _holdsPage: boolean
+  _parent: Modal | null
+  _resetLayer: (() => void) | null
   _returnFocusTarget: HTMLElement | SVGElement | null
   _scrollBar: ScrollBarHelper
+  _onResize = (): void => {
+    if (this._isShown && !this._isTransitioning) {
+      this._adjustDialog()
+    }
+  }
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
@@ -89,6 +106,9 @@ class Modal extends BaseComponent {
     this._focustrap = this._initializeFocusTrap()
     this._isShown = false
     this._isTransitioning = false
+    this._holdsPage = false
+    this._parent = null
+    this._resetLayer = null
     this._returnFocusTarget = null
     this._scrollBar = new ScrollBarHelper()
 
@@ -107,13 +127,13 @@ class Modal extends BaseComponent {
     return NAME
   }
 
-  toggle(relatedTarget?: HTMLElement): void {
+  toggle(relatedTarget?: HTMLElement): Promise<void> | void {
     return this._isShown ? this.hide() : this.show(relatedTarget)
   }
 
-  show(relatedTarget?: HTMLElement): void {
+  show(relatedTarget?: HTMLElement): Promise<void> | void {
     if (this._isShown || this._isTransitioning) {
-      return
+      return resolved()
     }
 
     const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, {
@@ -121,31 +141,45 @@ class Modal extends BaseComponent {
     })
 
     if (showEvent?.defaultPrevented) {
-      return
+      return resolved()
     }
 
     this._returnFocusTarget = getFocusReturnTarget(relatedTarget, this._element)
     this._isShown = true
     this._isTransitioning = true
 
-    this._scrollBar.hide()
+    this._holdsPage = true
+    this._parent = this._config.stacked ? this._getParent() : null
+
+    if (this._parent) {
+      this._stackOnParent(this._parent)
+    } else {
+      this._scrollBar.hide()
+      this._resetLayer = raiseAbove(this._element, this._backdrop._getElement(), SELECTOR_OPEN_OFFCANVAS)
+    }
 
     document.body.classList.add(CLASS_NAME_OPEN)
 
     this._adjustDialog()
 
-    this._backdrop.show(() => this._showElement(relatedTarget))
+    return new Promise((resolve) => {
+      this._backdrop.show(() => resolve(this._element ? this._showElement(relatedTarget) : undefined))
+    })
   }
 
-  hide(): void {
+  hide(): Promise<void> | void {
     if (!this._isShown || this._isTransitioning) {
-      return
+      return resolved()
     }
 
     const hideEvent = EventHandler.trigger(this._element, EVENT_HIDE)
 
     if (hideEvent?.defaultPrevented) {
-      return
+      return resolved()
+    }
+
+    for (const child of this._getChildren()) {
+      void child.hide()
     }
 
     this._isShown = false
@@ -157,15 +191,36 @@ class Modal extends BaseComponent {
     const returnFocusTarget = this._returnFocusTarget
     this._returnFocusTarget = null
 
-    this._queueCallback(() => this._hideModal(returnFocusTarget), this._element, this._isAnimated())
+    return this._queueCallback(() => this._hideModal(returnFocusTarget), this._element, this._isAnimated())
   }
 
   dispose(): void {
-    EventHandler.off(window, EVENT_KEY)
+    // Only its own handler: the other modals on the page listen on `window` as well
+    EventHandler.off(window, EVENT_RESIZE, this._onResize)
     EventHandler.off(this._dialog, EVENT_KEY)
 
     this._backdrop.dispose()
     this._focustrap.deactivate()
+
+    // A modal stacked on this one keeps the page locked until it closes
+    const children = this._getChildren()
+    for (const child of children) {
+      child._parent = this._parent
+    }
+
+    if (children.length === 0) {
+      this._releasePage()
+    }
+
+    // Without the plugin nothing can close an open dialog, and one caught in the
+    // middle of closing would stay over the page as an invisible layer
+    if (this._isShown || this._isTransitioning) {
+      this._element.classList.remove(CLASS_NAME_SHOW, CLASS_NAME_STATIC, CLASS_NAME_STACKED)
+      this._setHidden()
+      this._resetAdjustments()
+    }
+
+    this._resetLayer?.()
 
     super.dispose()
   }
@@ -187,7 +242,7 @@ class Modal extends BaseComponent {
     })
   }
 
-  _showElement(relatedTarget?: HTMLElement): void {
+  _showElement(relatedTarget?: HTMLElement): Promise<void> {
     if (!document.body.contains(this._element)) {
       document.body.append(this._element)
     }
@@ -218,28 +273,30 @@ class Modal extends BaseComponent {
       })
     }
 
-    this._queueCallback(transitionComplete, this._dialog!, this._isAnimated())
+    return this._queueCallback(transitionComplete, this._dialog!, this._isAnimated())
   }
 
   _addEventListeners(): void {
     EventHandler.on(this._element, EVENT_KEYDOWN_DISMISS, (event: Event) => {
-      if ((event as KeyboardEvent).key !== ESCAPE_KEY) {
+      // A popover, tooltip or calendar opened from inside closes first
+      if ((event as KeyboardEvent).key !== ESCAPE_KEY || isEscapeHandledInside(event, this._element)) {
         return
       }
 
+      // A dialog around this one stays open
+      if (this._isShown) {
+        markEscapeHandled(event, this._element)
+      }
+
       if (this._config.keyboard) {
-        this.hide()
+        void this.hide()
         return
       }
 
       this._triggerBackdropTransition()
     })
 
-    EventHandler.on(window, EVENT_RESIZE, () => {
-      if (this._isShown && !this._isTransitioning) {
-        this._adjustDialog()
-      }
-    })
+    EventHandler.on(window, EVENT_RESIZE, this._onResize)
 
     EventHandler.on(this._element, EVENT_MOUSEDOWN_DISMISS, (event: Event) => {
       EventHandler.one(this._element, EVENT_CLICK_DISMISS, (event2: Event) => {
@@ -253,31 +310,100 @@ class Modal extends BaseComponent {
         }
 
         if (this._config.backdrop) {
-          this.hide()
+          void this.hide()
         }
       })
     })
   }
 
-  _hideModal(returnFocusTarget: HTMLElement | SVGElement | null): void {
+  _hideModal(returnFocusTarget: HTMLElement | SVGElement | null): Promise<void> {
+    const element = this._element
+
+    this._setHidden()
+    this._isTransitioning = false
+
+    return new Promise((resolve) => {
+      this._backdrop.hide(() => {
+        const parent = this._parent
+
+        if (this._element) {
+          this._resetAdjustments()
+          this._releasePage()
+          this._resetLayer?.()
+          this._resetLayer = null
+        }
+
+        EventHandler.trigger(element, EVENT_HIDDEN)
+
+        if (!Modal.getInstance(element)?._isShown) {
+          restoreFocus(returnFocusTarget, parent?._element ?? element)
+        }
+
+        resolve()
+      })
+    })
+  }
+
+  _setHidden(): void {
     this._element.style.display = 'none'
     this._element.setAttribute('aria-hidden', 'true')
     this._element.removeAttribute('aria-modal')
     this._element.removeAttribute('role')
-    this._isTransitioning = false
+  }
 
-    this._backdrop.hide(() => {
+  // Gives back what `show()` took: the parent modal, or the scroll of the page
+  _releasePage(): void {
+    if (!this._holdsPage) {
+      return
+    }
+
+    const parent = this._parent
+    this._holdsPage = false
+    this._parent = null
+
+    if (parent?._element) {
+      this._unstackFromParent(parent)
+    } else {
       document.body.classList.remove(CLASS_NAME_OPEN)
-      this._resetAdjustments()
       this._scrollBar.reset()
-      const element = this._element
+    }
+  }
 
-      EventHandler.trigger(element, EVENT_HIDDEN)
+  _getParent(): Modal | null {
+    const openModals = SelectorEngine.find(OPEN_SELECTOR)
+      .map((element) => Modal.getInstance(element))
+      .filter((modal): modal is Modal => Boolean(modal?._isShown) && modal !== this)
 
-      if (!(Modal.getInstance(element) as Modal | null)?._isShown) {
-        restoreFocus(returnFocusTarget, element)
-      }
-    })
+    return openModals.pop() ?? null
+  }
+
+  _getChildren(): Modal[] {
+    return SelectorEngine.find(OPEN_SELECTOR)
+      .map((element) => Modal.getInstance(element))
+      .filter((modal): modal is Modal => modal?._parent === this)
+  }
+
+  _stackOnParent(parent: Modal): void {
+    parent._focustrap.deactivate()
+    parent._element.classList.add(CLASS_NAME_STACKED)
+
+    const zIndex = Number.parseInt(window.getComputedStyle(parent._element).zIndex, 10)
+    if (Number.isNaN(zIndex)) {
+      return
+    }
+
+    this._element.style.zIndex = `${zIndex + STACK_ZINDEX_STEP}`
+    this._backdrop._getElement().style.zIndex = `${zIndex + STACK_ZINDEX_STEP / 2}`
+  }
+
+  _unstackFromParent(parent: Modal): void {
+    this._element.style.zIndex = ''
+    this._backdrop._getElement().style.zIndex = ''
+    parent._element.classList.remove(CLASS_NAME_STACKED)
+
+    if (parent._isShown && parent._config.focus) {
+      parent._focustrap.activate()
+    }
   }
 
   _isAnimated(): boolean {
@@ -301,9 +427,9 @@ class Modal extends BaseComponent {
     }
 
     this._element.classList.add(CLASS_NAME_STATIC)
-    this._queueCallback(() => {
+    void this._queueCallback(() => {
       this._element.classList.remove(CLASS_NAME_STATIC)
-      this._queueCallback(() => {
+      void this._queueCallback(() => {
         this._element.style.overflowY = initialOverflowY
       }, this._dialog!)
     }, this._dialog!)
@@ -353,25 +479,24 @@ class Modal extends BaseComponent {
  * Data API implementation
  */
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  const target = SelectorEngine.getElementFromSelector(this)
+registerPlugin(Modal, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ trigger, target }) => {
+        const data = Modal.getOrCreateInstance(target!)
 
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
+        const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
+        if (alreadyOpen && !(data._config.stacked && alreadyOpen !== target)) {
+          void Modal.getInstance(alreadyOpen)?.hide()
+        }
 
-  if (!target) {
-    return
-  }
-
-  const alreadyOpen = SelectorEngine.findOne(OPEN_SELECTOR)
-  if (alreadyOpen) {
-    ;(Modal.getInstance(alreadyOpen) as Modal).hide()
-  }
-
-  const data = Modal.getOrCreateInstance(target) as Modal
-
-  data.toggle(this)
+        void data.toggle(trigger)
+      },
+    },
+  ],
 })
 
 enableDismissTrigger(Modal)
@@ -379,3 +504,4 @@ enableDismissTrigger(Modal)
 defineJQueryPlugin(Modal)
 
 export default Modal
+export type { ComponentConfig as ModalConfig, ComponentConfigInput as ModalConfigInput }

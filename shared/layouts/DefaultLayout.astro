@@ -10,6 +10,8 @@ interface Props {
   title?: string | undefined
   /** Script/CSS library keys passed to BaseLayout */
   pageLibs?: string[]
+  /** extra tabler-<name>.css plugin sheets the page uses, passed to BaseLayout */
+  cssPlugins?: string[]
   /** title shown in the page header; defaults to `title`, pass false for no page header */
   pageHeader?: string | false | undefined
   /** renders a layout/headers/{file} component instead of the title block */
@@ -18,10 +20,10 @@ interface Props {
   pretitle?: string | undefined
   /** text below the page title */
   description?: string | undefined
-  /** active menu entry, e.g. "layout.vertical" */
+  /** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
   pageMenu?: string | undefined
-  /** where the main menu lives: the top navbar or the vertical sidebar */
-  navbarPosition?: 'horizontal' | 'vertical'
+  /** where the main menu lives: the top navbar, the vertical sidebar, or both at once */
+  navbarPosition?: 'horizontal' | 'vertical' | 'combined'
   /** container width: default, fluid or boxed */
   layout?: 'default' | 'fluid' | 'boxed'
   /** adds my-auto to the .container-xl */
@@ -52,7 +54,8 @@ interface Props {
   navbarSticky?: boolean
 }
 
-const { title, pageLibs, pageHeader, pageHeaderFile, pretitle, description, pageMenu, navbarPosition, layout, containerCentered, wrapperFull, containerClass, bodyClass, rtl, sidebarEnd, sidebarMode, sidebarFoldToggle, navbarTransparent, navbarCondensed, navbarDark, navbarSticky, navbarFloating } = Astro.props
+const { title, pageLibs, cssPlugins, pageHeader, pageHeaderFile, pretitle, description, pageMenu, navbarPosition, layout, containerCentered, wrapperFull, containerClass, bodyClass, rtl, sidebarEnd, sidebarMode, sidebarFoldToggle, navbarTransparent, navbarCondensed, navbarDark, navbarSticky, navbarFloating } =
+  Astro.props
 
 // Most pages repeat the page title verbatim, so `pageHeader` falls back to `title`.
 // Pages that deliberately have no header (blank, playgrounds) pass pageHeader={false}.
@@ -72,15 +75,13 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
 }
 ---
 
-<BaseLayout title={title} pageLibs={pageLibs} bodyClass={bodyClass} rtl={rtl} description={description} themeSettings={themeSettings}>
+<BaseLayout title={title} pageLibs={pageLibs} cssPlugins={cssPlugins} bodyClass={bodyClass} rtl={rtl} description={description} themeSettings={themeSettings}>
   <div class="page">
-    <!--  BEGIN SIDEBAR  -->
-    <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} breakpoint="lg" pageMenu={pageMenu} />
-    <!--  END SIDEBAR  -->
+    <slot name="banner" />
 
-    <!-- BEGIN NAVBAR  -->
+    <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} breakpoint="lg" pageMenu={pageMenu} />
+
     <Navbar hideSearch pageMenu={pageMenu} condensed={navbarCondensed} />
-    <!-- END NAVBAR  -->
 
     <div class:list={['page-wrapper', wrapperFull && 'page-wrapper-full']}>
       <main id="content" class="d-flex flex-column flex-fill">
@@ -92,22 +93,18 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
 
         <!-- BEGIN PAGE BODY -->
         <div class="page-body">
-          {
-            wrapperFull ? (
+          {wrapperFull ? (
+            <slot />
+          ) : (
+            <div class={`container-xl${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
               <slot />
-            ) : (
-              <div class={`container-xl${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
-                <slot />
-              </div>
-            )
-          }
+            </div>
+          )}
         </div>
         <!-- END PAGE BODY -->
       </main>
 
-      <!-- BEGIN FOOTER -->
       <Footer />
-      <!-- END FOOTER -->
     </div>
   </div>
 </BaseLayout>

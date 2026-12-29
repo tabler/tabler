@@ -7,9 +7,10 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type SparklineType = 'line' | 'bar' | 'circle' | 'tristate'
 type SparklineFill = 'none' | 'auto'
@@ -28,6 +29,8 @@ type ComponentConfig = {
   pad: number
   barGap: number
   barRadius: number
+  segments: number
+  segmentGap: number
   label: string | number | boolean | null
   threshold: number | null
   animation: number
@@ -51,7 +54,7 @@ const EVENT_UPDATED = `updated${EVENT_KEY}`
 const CLASS_NAME_SVG = 'sparkline-svg'
 const CLASS_NAME_LABEL = 'sparkline-label'
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 // Custom properties are declared on `.sparkline` in scss/ui/_sparkline.scss and
 // get the `--tblr-` prefix at build time.
@@ -70,6 +73,8 @@ const Default: ComponentConfig = {
   pad: 2,
   barGap: 2,
   barRadius: 2,
+  segments: 0,
+  segmentGap: 2,
   label: null,
   threshold: null,
   animation: 300,
@@ -87,6 +92,8 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   pad: 'number',
   barGap: 'number',
   barRadius: 'number',
+  segments: 'number',
+  segmentGap: 'number',
   label: '(string|number|boolean|null)',
   threshold: '(number|null)',
   animation: 'number',
@@ -113,6 +120,19 @@ const clampSpan = (min: number, max: number): number => {
   return span === 0 ? 1 : span
 }
 
+// An empty entry is a gap in the data, not a zero.
+const toNumbers = (list: unknown[]): number[] =>
+  list
+    .filter((value) => value !== null && !(typeof value === 'string' && value.trim() === ''))
+    .map(Number)
+    .filter(Number.isFinite)
+
+// As many bars as there are values always fit: a gap is never wider than a bar.
+const barLayout = (width: number, barGap: number, count: number): { barWidth: number; gap: number } => {
+  const gap = count > 1 ? Math.min(barGap, width / (2 * count - 1)) : 0
+  return { barWidth: (width - gap * (count - 1)) / count, gap }
+}
+
 // Accepts "3,4,2" as well as a JSON array literal "[3,4,2]".
 const parseNumberList = (input: unknown): number[] => {
   const raw = typeof input === 'string' ? input.trim() : ''
@@ -123,21 +143,18 @@ const parseNumberList = (input: unknown): number[] => {
   if (raw.startsWith('[')) {
     try {
       const arr = JSON.parse(raw) as unknown
-      return Array.isArray(arr) ? arr.map(Number).filter(Number.isFinite) : []
+      return Array.isArray(arr) ? toNumbers(arr as unknown[]) : []
     } catch {
       return []
     }
   }
 
-  return raw
-    .split(',')
-    .map((value) => Number(value.trim()))
-    .filter(Number.isFinite)
+  return toNumbers(raw.split(','))
 }
 
 const toValues = (input: unknown): number[] => {
   if (Array.isArray(input)) {
-    return input.map(Number).filter(Number.isFinite)
+    return toNumbers(input as unknown[])
   }
 
   if (typeof input === 'number') {
@@ -248,8 +265,7 @@ class Sparkline extends BaseComponent {
   // Public
   update(values: SparklineValuesInput): void {
     const serialized = Array.isArray(values) ? values.join(',') : String(values)
-    const attribute = this._element.hasAttribute('data-tblr-values') ? 'data-tblr-values' : 'data-bs-values'
-    this._element.setAttribute(attribute, serialized)
+    Manipulator.setDataAttribute(this._element, 'values', serialized)
 
     // The attribute is now the source of truth for the values.
     delete this._userConfig.values
@@ -335,7 +351,7 @@ class Sparkline extends BaseComponent {
     }
 
     if (type === 'circle') {
-      return `${Math.round(this._circleRatio() * 100)}%`
+      return this._segments() > 0 ? String(this._filledSegments()) : `${Math.round(this._circleRatio() * 100)}%`
     }
 
     return String(values[values.length - 1])
@@ -349,6 +365,16 @@ class Sparkline extends BaseComponent {
     const max = cfg.max ?? (cfg.values.length > 1 ? cfg.values[1] : 100)
     const min = cfg.min ?? 0
     return Math.max(0, Math.min(1, (value - min) / clampSpan(min, max)))
+  }
+
+  // A ring is split only from two segments up; one segment is a plain ring.
+  _segments(): number {
+    const segments = Math.floor(this._config.segments)
+    return segments > 1 ? segments : 0
+  }
+
+  _filledSegments(): number {
+    return Math.round(this._circleRatio() * this._segments())
   }
 
   _canAnimate(from: SVGSVGElement, to: SVGSVGElement): boolean {
@@ -497,8 +523,7 @@ class Sparkline extends BaseComponent {
     const { min, span } = rangeOf(cfg.values, cfg.min, cfg.max, 0, ...(cfg.threshold === null ? [] : [cfg.threshold]))
     const yOf = (value: number): number => cfg.height - ((value - min) / span) * cfg.height
 
-    const count = cfg.values.length
-    const barWidth = (cfg.width - cfg.barGap * (count - 1)) / count
+    const { barWidth, gap } = barLayout(cfg.width, cfg.barGap, cfg.values.length)
     // Bars grow from the zero line: upwards for positive values, downwards
     // (in the "negative" color) for negative ones. With no negative values the
     // zero line is the bottom edge; otherwise it is drawn as a hairline.
@@ -523,7 +548,7 @@ class Sparkline extends BaseComponent {
       const below = cfg.threshold === null ? value < 0 : value < cfg.threshold
       const bar = svgEl('rect')
       setAttr(bar, {
-        x: i * (barWidth + cfg.barGap),
+        x: i * (barWidth + gap),
         y: top,
         width: barWidth,
         height: bottom - top,
@@ -542,8 +567,7 @@ class Sparkline extends BaseComponent {
     const cfg = this._config
     const svg = this._createSvg()
 
-    const count = cfg.values.length
-    const barWidth = (cfg.width - cfg.barGap * (count - 1)) / count
+    const { barWidth, gap } = barLayout(cfg.width, cfg.barGap, cfg.values.length)
     const zeroY = cfg.height / 2
     const tick = Math.min(2, zeroY)
 
@@ -553,7 +577,7 @@ class Sparkline extends BaseComponent {
       const bar = svgEl('rect')
       const attrs = value > 0 ? { y: 0, height: zeroY, fill: 'stroke' } : value < 0 ? { y: zeroY, height: zeroY, fill: 'negative' } : { y: zeroY - tick / 2, height: tick, fill: 'track' }
       setAttr(bar, {
-        x: i * (barWidth + cfg.barGap),
+        x: i * (barWidth + gap),
         y: attrs.y,
         width: barWidth,
         height: attrs.height,
@@ -590,6 +614,35 @@ class Sparkline extends BaseComponent {
     svg.append(track)
 
     const ring = svgEl('circle')
+    const segments = this._segments()
+    if (segments > 0) {
+      // A round cap adds half the stroke width to each end of a dash, so the
+      // pattern gap is wider than the visible one.
+      const gap = Math.max(0, cfg.segmentGap) + strokeWidth
+      const dash = Math.max(0.01, circumference / segments - gap)
+      const filled = this._filledSegments()
+      // Starts at 12 o'clock with the middle of a gap on top.
+      const shared = {
+        'stroke-linecap': 'round',
+        'transform': `rotate(${-90 + (gap / 2 / clampSpan(0, circumference)) * 360} ${cx} ${cy})`,
+      }
+
+      setAttr(track, { ...shared, 'stroke-dasharray': `${dash} ${gap}` })
+      setAttr(ring, {
+        ...shared,
+        'cx': cx,
+        'cy': cy,
+        'r': radius,
+        'fill': 'none',
+        'stroke': filled > 0 ? cssVar('stroke') : 'none',
+        'stroke-width': strokeWidth,
+        'stroke-dasharray': [...Array.from({ length: Math.max(0, filled - 1) }, () => `${dash} ${gap}`), `${dash} ${circumference}`].join(' '),
+      })
+      svg.append(ring)
+
+      return svg
+    }
+
     setAttr(ring, {
       'cx': cx,
       'cy': cy,
@@ -613,7 +666,8 @@ class Sparkline extends BaseComponent {
  */
 
 // js-docs-start sparkline-init
-initAll(SELECTOR_DATA_TOGGLE, Sparkline)
+registerPlugin(Sparkline, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end sparkline-init
 
 export default Sparkline
+export type { ComponentConfig as SparklineConfig, ComponentConfigInput as SparklineConfigInput }

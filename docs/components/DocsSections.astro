@@ -1,0 +1,27 @@
+---
+// Section tabs below the docs navbar: one per top-level section of the menu
+// (Tabler UI, Icons, Illustrations, ...). The sidebar shows the active one.
+import { docsSections, getDocsSection } from '@lib/docs-sections'
+
+interface Props {
+  /** Page URL in the docs namespace, e.g. "/ui/components/alert". */
+  url: string
+}
+
+const { url } = Astro.props
+const active = getDocsSection(url)
+---
+
+<!-- BEGIN DOCS SECTIONS -->
+<nav class="docs-sections" aria-label="Tabler products">
+  <div class="container-fluid">
+    <ul class="docs-sections-list">
+      {docsSections.map((section) => <li>
+        <a href={section.url} class:list={['docs-sections-link', { active: section === active }]} aria-current={section === active ? 'true' : undefined}>
+          {section.label}
+        </a>
+      </li>)}
+    </ul>
+  </div>
+</nav>
+<!-- END DOCS SECTIONS -->

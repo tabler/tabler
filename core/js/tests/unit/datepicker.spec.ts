@@ -3,6 +3,7 @@ import * as VanillaCalendarPro from 'vanilla-calendar-pro'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Datepicker from '../../src/datepicker'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
+import FocusTrap from '../../src/bootstrap/util/focustrap'
 
 describe('Datepicker', () => {
   let fixtureEl: HTMLElement
@@ -45,6 +46,37 @@ describe('Datepicker', () => {
       expect(Datepicker.Default.placement).toBe('left')
       expect(Datepicker.Default.inline).toBe(false)
       expect(Datepicker.Default.displayMonthsCount).toBe(1)
+    })
+  })
+
+  describe('theme changes', () => {
+    it.each(['light', 'dark'])('follows page theme changes before and after opening from %s', async (initialTheme) => {
+      const page = document.documentElement
+      const originalTheme = page.getAttribute('data-bs-theme')
+      const nextTheme = initialTheme === 'light' ? 'dark' : 'light'
+      page.setAttribute('data-bs-theme', initialTheme)
+      fixtureEl.innerHTML = '<input type="text" data-bs-bound-input="#theme-date"><input type="hidden" id="theme-date" name="date">'
+      const instance = new Datepicker(input())
+
+      try {
+        page.setAttribute('data-bs-theme', nextTheme)
+        await tick()
+        await instance.show()
+        const popup = instance.calendar!.context.mainElement
+        expect(popup.getAttribute('data-bs-theme')).toBe(nextTheme)
+
+        page.setAttribute('data-bs-theme', initialTheme)
+        await tick()
+        expect(popup.getAttribute('data-bs-theme')).toBe(initialTheme)
+        expect(input().hasAttribute('data-bs-theme')).toBe(false)
+      } finally {
+        instance.dispose()
+        if (originalTheme === null) {
+          page.removeAttribute('data-bs-theme')
+        } else {
+          page.setAttribute('data-bs-theme', originalTheme)
+        }
+      }
     })
   })
 
@@ -179,6 +211,86 @@ describe('Datepicker', () => {
     })
   })
 
+  describe('closing after a selection', () => {
+    const pick = (instance: Datepicker, day: string): void => {
+      instance.calendar!.context.mainElement.querySelector<HTMLElement>(`[data-vc-date="${day}"] [data-vc-date-btn]`)!.click()
+    }
+    const open = async (config: Record<string, unknown>): Promise<{ instance: Datepicker; hidden: ReturnType<typeof vi.fn> }> => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { vcpOptions: { selectedMonth: 5, selectedYear: 2026 }, ...config })
+      const hidden = vi.fn()
+      input().addEventListener('hidden.bs.datepicker', hidden)
+      await instance.show()
+      return { instance, hidden }
+    }
+    const afterDelay = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 250))
+
+    it('should close after a single date', async () => {
+      const { instance, hidden } = await open({})
+      pick(instance, '2026-06-10')
+      expect(hidden).not.toHaveBeenCalled()
+
+      await vi.waitFor(() => expect(hidden).toHaveBeenCalledOnce())
+      expect(instance.getSelectedDates()).toEqual(['2026-06-10'])
+      instance.dispose()
+    })
+
+    it('should wait for the second date of a range', async () => {
+      const { instance, hidden } = await open({ selectionMode: 'multiple-ranged' })
+      pick(instance, '2026-06-10')
+      await afterDelay()
+      expect(hidden).not.toHaveBeenCalled()
+
+      pick(instance, '2026-06-12')
+      await vi.waitFor(() => expect(hidden).toHaveBeenCalledOnce())
+      instance.dispose()
+    })
+
+    it('should stay open when many dates can be picked', async () => {
+      const { instance, hidden } = await open({ selectionMode: 'multiple' })
+      pick(instance, '2026-06-10')
+      pick(instance, '2026-06-12')
+      await afterDelay()
+
+      expect(hidden).not.toHaveBeenCalled()
+      instance.dispose()
+    })
+
+    it('should not close after it is disposed', async () => {
+      const { instance, hidden } = await open({})
+      pick(instance, '2026-06-10')
+      instance.dispose()
+      await afterDelay()
+
+      expect(hidden).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('placement', () => {
+    it.each([
+      ['left', 'left: 0', 0],
+      ['right', 'right: 0', -100],
+    ])('should align an automatic popup with the %s edge of the wrapper', async (_name, side, shift) => {
+      fixtureEl.innerHTML = `<div class="input-icon" style="position: fixed; top: 0; ${side}; width: 100px"><input type="text"></div>`
+      const instance = new Datepicker(input(), { placement: 'auto' })
+      await instance.show()
+      const popup = instance.calendar!.context.mainElement
+      popup.style.width = '200px'
+      popup.style.boxSizing = 'border-box'
+      instance._alignToPositionElement()
+
+      const anchor = fixtureEl.querySelector('.input-icon')!.getBoundingClientRect()
+      expect(Number.parseFloat(popup.style.left)).toBeCloseTo(anchor.left + shift + window.scrollX, 1)
+      instance.dispose()
+    })
+
+    it('should accept a vertical and a horizontal side', () => {
+      fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
+
+      expect(() => new Datepicker(input(), { placement: ['top', 'right'] })).not.toThrow()
+    })
+  })
+
   describe('show and hide', () => {
     it('should fire show and shown, then hide and hidden', async () => {
       fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
@@ -234,6 +346,25 @@ describe('Datepicker', () => {
       fixtureEl.querySelector('button')!.focus()
 
       expect(instance._isShown).toBe(false)
+    })
+
+    it('should watch document focus only while shown', async () => {
+      fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
+      const add = vi.spyOn(document, 'addEventListener')
+      const remove = vi.spyOn(document, 'removeEventListener')
+      const count = (spy: typeof add): number => spy.mock.calls.filter(([type]) => type === 'focusin').length
+
+      const instance = new Datepicker(input())
+      expect(count(add)).toBe(0)
+
+      await instance.show()
+      expect(count(add)).toBe(1)
+
+      await instance.hide()
+      expect(count(remove)).toBe(1)
+
+      add.mockRestore()
+      remove.mockRestore()
     })
 
     it('should show again after the plugin throws while showing', async () => {
@@ -422,6 +553,88 @@ describe('Datepicker', () => {
       expect(instance.calendar!.context.selectedYear).toBe(1990)
     })
 
+    it('does not copy the page theme onto an inline calendar', () => {
+      document.documentElement.setAttribute('data-bs-theme', 'dark')
+      fixtureEl.innerHTML = '<div class="inline-calendar"></div>'
+      const element = fixtureEl.querySelector<HTMLElement>('.inline-calendar')!
+
+      try {
+        new Datepicker(element, { inline: true })
+        expect(element.hasAttribute('data-bs-theme')).toBe(false)
+      } finally {
+        document.documentElement.removeAttribute('data-bs-theme')
+      }
+    })
+
+    it('follows a theme set on the page after an open popup was created', async () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input())
+      await instance.show()
+      const popup = instance.calendar!.context.mainElement
+      expect(popup.hasAttribute('data-bs-theme')).toBe(false)
+
+      try {
+        document.documentElement.setAttribute('data-bs-theme', 'dark')
+        await tick()
+        expect(popup.getAttribute('data-bs-theme')).toBe('dark')
+      } finally {
+        document.documentElement.removeAttribute('data-bs-theme')
+      }
+    })
+
+    it('leaves an initial value it cannot read for sure untouched', () => {
+      fixtureEl.innerHTML = '<input type="text" value="05.03.2025">'
+      const instance = new Datepicker(input(), { locale: 'pl-PL' })
+
+      expect(input().value).toBe('05.03.2025')
+      expect(instance.getSelectedDates()).toEqual([])
+    })
+
+    it('does not open a button trigger on focus, so the click opens it once', async () => {
+      fixtureEl.innerHTML = '<button type="button" data-bs-toggle="datepicker"><span>Select date</span></button>'
+      const button = fixtureEl.querySelector<HTMLElement>('button')!
+      const instance = new Datepicker(button)
+
+      button.dispatchEvent(new FocusEvent('focus'))
+      await tick()
+      expect(instance._isShown).toBe(false)
+
+      button.click()
+      await tick()
+      expect(instance._isShown).toBe(true)
+
+      button.querySelector('span')!.click()
+      await tick()
+      expect(instance._isShown).toBe(false)
+    })
+
+    it('keeps an explicit openOnFocus from vcpOptions for a button trigger', () => {
+      fixtureEl.innerHTML = '<button type="button">Select date</button>'
+      const instance = new Datepicker(fixtureEl.querySelector<HTMLElement>('button')!, { vcpOptions: { openOnFocus: true } })
+
+      expect(instance._buildCalendarOptions().openOnFocus).toBe(true)
+    })
+
+    it('stays open when the focus moves into the popup of a field inside a modal', async () => {
+      fixtureEl.innerHTML = '<div class="modal" tabindex="-1" style="display: block"><button type="button" id="first">First</button><input type="text"></div>'
+      const first = fixtureEl.querySelector<HTMLElement>('#first')!
+      const trap = new FocusTrap({ trapElement: fixtureEl.querySelector<HTMLElement>('.modal')! })
+      trap.activate()
+
+      try {
+        const instance = new Datepicker(input())
+        await instance.show()
+        const day = instance.calendar!.context.mainElement.querySelector<HTMLElement>('[data-vc-date-btn]')!
+        day.focus()
+        day.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+        expect(document.activeElement).not.toBe(first)
+        expect(instance._isShown).toBe(true)
+      } finally {
+        trap.deactivate()
+      }
+    })
+
     it('opens on the month of an initial value', () => {
       fixtureEl.innerHTML = '<input type="text" value="1990-06-20">'
       const instance = new Datepicker(input())
@@ -450,6 +663,93 @@ describe('Datepicker', () => {
 
       instance.dispose()
       await new Promise((resolve) => setTimeout(resolve, 150))
+    })
+  })
+
+  describe('click on a day', () => {
+    const june2026 = { dateFormat: 'iso', vcpOptions: { selectedMonth: 5, selectedYear: 2026 } } as const
+
+    const open = async (config: Record<string, unknown>): Promise<{ instance: Datepicker; changes: string[][] }> => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { ...june2026, ...config })
+      const changes: string[][] = []
+      input().addEventListener('change.bs.datepicker', (event) => {
+        changes.push((event as Event & { dates: string[] }).dates)
+      })
+      await instance.show()
+      return { instance, changes }
+    }
+
+    const clickDay = (instance: Datepicker, date: string): void => {
+      const mainElement = instance.calendar!.context.mainElement as HTMLElement
+      mainElement.querySelector<HTMLElement>(`[data-vc-date="${date}"] [data-vc-date-btn]`)!.click()
+    }
+
+    it('writes a single date', async () => {
+      const { instance, changes } = await open({})
+
+      clickDay(instance, '2026-06-10')
+
+      expect(input().value).toBe('2026-06-10')
+      expect(changes).toEqual([['2026-06-10']])
+    })
+
+    it('writes multiple dates', async () => {
+      const { instance, changes } = await open({ selectionMode: 'multiple' })
+
+      clickDay(instance, '2026-06-10')
+      clickDay(instance, '2026-06-12')
+
+      expect(input().value).toBe('2026-06-10, 2026-06-12')
+      expect(changes).toEqual([['2026-06-10'], ['2026-06-10', '2026-06-12']])
+    })
+
+    it('writes a range', async () => {
+      const { instance, changes } = await open({ selectionMode: 'multiple-ranged' })
+
+      clickDay(instance, '2026-06-10')
+      clickDay(instance, '2026-06-18')
+
+      expect(input().value).toBe('2026-06-10 – 2026-06-18')
+      expect(changes).toEqual([['2026-06-10'], ['2026-06-10', '2026-06-18']])
+    })
+
+    it('clears a range when its start is clicked again', async () => {
+      const errors: unknown[] = []
+      const onError = (event: ErrorEvent): void => {
+        errors.push(event.error)
+      }
+      window.addEventListener('error', onError)
+
+      fixtureEl.innerHTML = '<input type="text"><input type="hidden" name="stay">'
+      const instance = new Datepicker(input(), { ...june2026, selectionMode: 'multiple-ranged', boundInput: 'input[name="stay"]' })
+      const changes: string[][] = []
+      input().addEventListener('change.bs.datepicker', (event) => {
+        changes.push((event as Event & { dates: string[] }).dates)
+      })
+      await instance.show()
+
+      clickDay(instance, '2026-06-10')
+      clickDay(instance, '2026-06-10')
+      window.removeEventListener('error', onError)
+
+      expect(errors).toEqual([])
+      expect(input().value).toBe('')
+      expect(fixtureEl.querySelector<HTMLInputElement>('input[name="stay"]')!.value).toBe('')
+      expect(changes).toEqual([['2026-06-10'], []])
+      expect(instance.getSelectedDates()).toEqual([])
+
+      clickDay(instance, '2026-06-12')
+      clickDay(instance, '2026-06-14')
+
+      expect(input().value).toBe('2026-06-12 – 2026-06-14')
+    })
+
+    it('skips invalid entries when it formats the field', () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { dateFormat: 'iso' })
+
+      expect(instance._formatDateForInput([undefined, '2026-06-10', 'June'] as unknown as string[])).toBe('2026-06-10')
     })
   })
 
@@ -619,6 +919,98 @@ describe('Datepicker', () => {
       expect(input().value).toBe('30.09.2026')
     })
 
+    describe('typed value', () => {
+      const bound = '<input type="hidden" id="due" name="due" value="2026-01-15">'
+      const hidden = (): HTMLInputElement => fixtureEl.querySelector<HTMLInputElement>('#due')!
+      const type = (value: string): void => {
+        input().value = value
+        input().dispatchEvent(new Event('change', { bubbles: true }))
+      }
+
+      it('updates the bound input and the selection from a typed date', () => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-locale="it-IT" data-bs-bound-input="#due">${bound}`
+        const instance = new Datepicker(input())
+        const changes: string[][] = []
+        input().addEventListener('change.bs.datepicker', (event) => changes.push((event as Event & { dates: string[] }).dates))
+
+        type('20/02/2026')
+
+        expect(hidden().value).toBe('2026-02-20')
+        expect(instance.getSelectedDates()).toEqual(['2026-02-20'])
+        expect(instance.calendar!.context.selectedMonth).toBe(1)
+        expect(changes).toEqual([['2026-02-20']])
+      })
+
+      it('reads a date typed without leading zeros and writes it the usual way', () => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-locale="pl-PL" data-bs-bound-input="#due">${bound}`
+        new Datepicker(input())
+
+        type('5.3.2026')
+
+        expect(hidden().value).toBe('2026-03-05')
+        expect(input().value).toBe('5.03.2026')
+      })
+
+      it('reads a date typed with the dateFormat pattern', () => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-date-format="DD/MM/YYYY" data-bs-bound-input="#due">${bound}`
+        new Datepicker(input())
+
+        type('20/02/2026')
+
+        expect(hidden().value).toBe('2026-02-20')
+      })
+
+      it('reads a typed range', () => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-date-format="DD.MM.YYYY" data-bs-selection-mode="multiple-ranged" data-bs-bound-input="#due">${bound}`
+        new Datepicker(input())
+
+        type('01.02.2026 – 03.02.2026')
+
+        expect(hidden().value.split(',')[0]).toBe('2026-02-01')
+        expect(hidden().value.split(',').at(-1)).toBe('2026-02-03')
+      })
+
+      it('clears the bound input when the field is emptied', () => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-locale="pl-PL" data-bs-bound-input="#due">${bound}`
+        const instance = new Datepicker(input())
+
+        type('')
+
+        expect(hidden().value).toBe('')
+        expect(instance.getSelectedDates()).toEqual([])
+      })
+
+      it('puts the selection back when the text cannot be read', () => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-locale="pl-PL" data-bs-bound-input="#due">${bound}`
+        new Datepicker(input())
+
+        type('31.02.2026')
+
+        expect(input().value).toBe('15.01.2026')
+        expect(hidden().value).toBe('2026-01-15')
+      })
+
+      it('leaves unreadable text alone in a field without a bound input', () => {
+        fixtureEl.innerHTML = '<input type="text" data-bs-locale="pl-PL">'
+        const instance = new Datepicker(input())
+        instance.setSelectedDates(['2026-01-15'])
+
+        type('next week')
+
+        expect(input().value).toBe('next week')
+        expect(instance.getSelectedDates()).toEqual(['2026-01-15'])
+      })
+
+      it('stops listening after dispose', () => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-locale="pl-PL" data-bs-bound-input="#due">${bound}`
+        new Datepicker(input()).dispose()
+
+        type('5.03.2026')
+
+        expect(hidden().value).toBe('2026-01-15')
+      })
+    })
+
     it('leaves a bound input outside the element in place on dispose', () => {
       fixtureEl.innerHTML = '<button type="button" data-bs-bound-input="#due">Pick</button><input type="hidden" id="due" name="due">'
       const hidden = fixtureEl.querySelector<HTMLInputElement>('#due')!
@@ -627,6 +1019,173 @@ describe('Datepicker', () => {
 
       expect(hidden.parentElement).toBe(fixtureEl)
       expect(fixtureEl.querySelector('button')!.contains(hidden)).toBe(false)
+    })
+  })
+
+  describe('form reset', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+
+    const pick = (value: string): void => {
+      input().value = value
+      input().dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    it('should clear the bound input and the selection', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-bs-bound-input="#due"><input type="hidden" id="due" name="due"></form>'
+      const instance = new Datepicker(input())
+      pick('2026-06-10')
+      expect(new FormData(fixtureEl.querySelector('form')!).get('due')).toBe('2026-06-10')
+
+      await reset()
+
+      expect(input().value).toBe('')
+      expect(new FormData(fixtureEl.querySelector('form')!).get('due')).toBe('')
+      expect(instance.getSelectedDates()).toEqual([])
+    })
+
+    it('should go back to the date the server filled in', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-bs-bound-input="#due"><input type="hidden" id="due" name="due" value="2026-01-02"></form>'
+      const instance = new Datepicker(input(), { dateFormat: 'iso' })
+      pick('2026-06-10')
+
+      await reset()
+
+      expect(input().value).toBe('2026-01-02')
+      expect(new FormData(fixtureEl.querySelector('form')!).get('due')).toBe('2026-01-02')
+      expect(instance.getSelectedDates()).toEqual(['2026-01-02'])
+    })
+
+    it('should go back to the value of the field', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" value="2026-01-02"></form>'
+      const instance = new Datepicker(input(), { dateFormat: 'iso' })
+      pick('2026-06-10')
+
+      await reset()
+
+      expect(input().value).toBe('2026-01-02')
+      expect(instance.getSelectedDates()).toEqual(['2026-01-02'])
+    })
+
+    it('should put the text of a button back', async () => {
+      fixtureEl.innerHTML = '<form><button type="button">Pick a date</button><input type="hidden" id="due" name="due"></form>'
+      const button = fixtureEl.querySelector('button')!
+      const instance = new Datepicker(button, { boundInput: '#due', displayElement: true })
+      instance.setSelectedDates(['2026-06-10'])
+      expect(button.textContent).not.toBe('Pick a date')
+
+      await reset()
+
+      expect(button.textContent).toBe('Pick a date')
+      expect(new FormData(fixtureEl.querySelector('form')!).get('due')).toBe('')
+    })
+  })
+
+  describe('typed dates and the limits', () => {
+    const typeDate = (value: string): void => {
+      input().value = value
+      input().dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    it.each([
+      ['2026-06-14', ''],
+      ['2026-06-15', '2026-06-15'],
+      ['2026-06-20', '2026-06-20'],
+      ['2026-06-21', ''],
+    ])('should handle %s', (typed, expected) => {
+      fixtureEl.innerHTML = '<input type="text" data-bs-date-min="2026-06-15" data-bs-date-max="2026-06-20" data-bs-date-format="iso" data-bs-bound-input="#due"><input type="hidden" id="due">'
+      new Datepicker(input())
+      const spy = vi.fn()
+      input().addEventListener('change.bs.datepicker', spy)
+
+      typeDate(typed)
+
+      expect(input().value).toBe(expected)
+      expect(fixtureEl.querySelector<HTMLInputElement>('#due')!.value).toBe(expected)
+      expect(spy).toHaveBeenCalledTimes(expected ? 1 : 0)
+    })
+
+    it('should go back to the previous date without a bound input', () => {
+      fixtureEl.innerHTML = '<input type="text" value="2026-06-16">'
+      const instance = new Datepicker(input(), { dateFormat: 'iso', dateMin: new Date(2026, 5, 15) })
+
+      typeDate('2020-01-01')
+
+      expect(input().value).toBe('2026-06-16')
+      expect(instance.getSelectedDates()).toEqual(['2026-06-16'])
+    })
+
+    it('should read "today" as a limit', () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      new Datepicker(input(), { dateFormat: 'iso', dateMin: 'today' })
+
+      typeDate('2020-01-01')
+      expect(input().value).toBe('')
+
+      typeDate('2099-01-01')
+      expect(input().value).toBe('2099-01-01')
+    })
+
+    it('should check both ends of a range', () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      new Datepicker(input(), { dateFormat: 'iso', selectionMode: 'multiple-ranged', dateMax: '2026-06-20' })
+
+      typeDate('2026-06-10 – 2026-06-25')
+      expect(input().value).toBe('')
+    })
+  })
+
+  describe('typed dates', () => {
+    const enter = (value: string, config: Record<string, unknown> = {}): Datepicker => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { dateFormat: 'iso', ...config })
+      input().value = value
+      input().dispatchEvent(new Event('change', { bubbles: true }))
+      return instance
+    }
+
+    // 2026-06-10 is a Wednesday
+    it.each([
+      ['disableDates', { disableDates: ['2026-06-10'] }],
+      ['a disableDates range', { disableDates: ['2026-06-08:2026-06-12'] }],
+      ['disableWeekdays', { disableWeekdays: [3] }],
+      ['disableAllDates', { disableAllDates: true, enableDates: ['2026-06-11'] }],
+      ['disableDatesPast', { disableDatesPast: true }],
+    ])('should refuse a date blocked by %s', (name, vcpOptions) => {
+      const date = name === 'disableDatesPast' ? '2020-06-10' : '2026-06-10'
+      const instance = enter(date, { vcpOptions })
+
+      expect(instance.getSelectedDates()).toEqual([])
+      expect(input().value).toBe('')
+    })
+
+    it.each([
+      ['another day', { disableDates: ['2026-06-11'], disableWeekdays: [4] }],
+      ['an enabled day', { disableAllDates: true, enableDates: ['2026-06-10'] }],
+      ['an enabled weekday', { disableWeekdays: [3], enableDates: ['2026-06-10'] }],
+    ])('should take %s', (_name, vcpOptions) => {
+      expect(enter('2026-06-10', { vcpOptions }).getSelectedDates()).toEqual(['2026-06-10'])
+    })
+
+    it('should agree with the calendar on disabled weekdays', async () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const instance = new Datepicker(input(), { vcpOptions: { disableWeekdays: [0, 3], displayDisabledDates: true, selectedMonth: 5, selectedYear: 2026 } })
+      await instance.show()
+      const days = [...instance.calendar!.context.mainElement.querySelectorAll<HTMLElement>('[data-vc-date^="2026-06"]')]
+
+      expect(days).toHaveLength(30)
+      for (const day of days) {
+        expect([day.dataset.vcDate, instance._isDisabledDate(day.dataset.vcDate!)]).toEqual([day.dataset.vcDate, day.hasAttribute('data-vc-date-disabled')])
+      }
+    })
+
+    it('should show a year below 100 as typed', () => {
+      const instance = enter('0026-01-02')
+
+      expect(input().value).toBe('0026-01-02')
+      expect(instance.getSelectedDates()).toEqual(['0026-01-02'])
     })
   })
 })

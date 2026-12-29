@@ -8,8 +8,9 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = Record<string, never>
 
@@ -32,7 +33,7 @@ const CLASS_NAME_DISABLED = 'disabled'
 const CLASS_NAME_LOADING = 'switch-icon-loading'
 
 const SELECTOR_SWITCH_ICON = '.switch-icon'
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 const Default: ComponentConfig = {}
 
@@ -176,7 +177,7 @@ class SwitchIcon extends BaseComponent {
  */
 
 // js-docs-start switch-icon-init
-initAll(SELECTOR_DATA_TOGGLE, SwitchIcon)
+registerPlugin(SwitchIcon, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end switch-icon-init
 
 export default SwitchIcon

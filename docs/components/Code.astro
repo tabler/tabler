@@ -1,0 +1,13 @@
+---
+// Highlighted code block for code that is built at render time (a version
+// number, an `integrity` hash), which a markdown fence cannot do. Astro's own
+// `<Code>` ignores `markdown.shikiConfig` and falls back to one dark theme, so
+// the themes are repeated here to match the fences in light and dark mode.
+import { Code as AstroCode } from 'astro:components'
+import type { ComponentProps } from 'astro/types'
+import { SHIKI_THEMES, SHIKI_TRANSFORMERS } from '@shared/lib/shiki-theme'
+
+type Props = Omit<ComponentProps<typeof AstroCode>, 'theme' | 'themes' | 'defaultColor'>
+---
+
+<AstroCode {...Astro.props} themes={SHIKI_THEMES} transformers={SHIKI_TRANSFORMERS} defaultColor={false} />

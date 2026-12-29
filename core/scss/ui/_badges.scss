@@ -1,17 +1,27 @@
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start badge-css-vars
+$badge-tokens: () !default;
+$badge-tokens: defaults(
+  (
+    --badge-padding-x: $badge-padding-x,
+    --badge-padding-y: $badge-padding-y,
+    --badge-font-size: $badge-font-size,
+    --badge-font-weight: $badge-font-weight,
+    --badge-color: $badge-color,
+    --badge-border-radius: $badge-border-radius,
+    --badge-icon-size: 1em,
+    --badge-line-height: 1,
+    --badge-gap: $badge-gap,
+  ),
+  $badge-tokens
+);
+// scss-docs-end badge-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .badge {
-  // scss-docs-start badge-css-vars
-  --badge-padding-x: #{$badge-padding-x};
-  --badge-padding-y: #{$badge-padding-y};
-  --badge-font-size: #{$badge-font-size};
-  --badge-font-weight: #{$badge-font-weight};
-  --badge-color: #{$badge-color};
-  --badge-border-radius: #{$badge-border-radius};
-  --badge-icon-size: 1em;
-  --badge-line-height: 1;
-  --badge-gap: #{$badge-gap};
-  // scss-docs-end badge-css-vars
+  @include tokens($badge-tokens);
   display: inline-flex;
   gap: var(--badge-gap);
   align-items: center;
@@ -32,7 +42,9 @@
   border: var(--border-width) var(--border-style) transparent;
   @include border-radius(var(--badge-border-radius));
 
-  @at-root a#{&} {
+  // `:where()` keeps the specificity of a single class, so `.badge-outline`
+  // and the other modifiers below still win on a link.
+  @at-root :where(a)#{&} {
     background: var(--fill-secondary);
   }
 
@@ -90,7 +102,7 @@
   z-index: 1;
 
   /* rtl:ignore */
-  transform: translate(calc(var(--dir) * 50%), -50%);
+  transform: translate(dir-flip(50%), -50%);
 }
 
 .badge-blink {

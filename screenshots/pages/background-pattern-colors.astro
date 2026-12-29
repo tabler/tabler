@@ -16,14 +16,10 @@ const patternColors = Object.keys(site.colors)
     <CardBody>
       <CardTitle>Pattern colors</CardTitle>
       <div class="row row-cols-4 g-3">
-        {
-          patternColors.map((color) => (
-            <div class="col">
-              <BackgroundPattern pattern="rectangles" color={color} class="border rounded mb-2" style="height: 5rem;" />
-              <code>.bg-pattern-{color}</code>
-            </div>
-          ))
-        }
+        {patternColors.map((color) => <div class="col">
+          <BackgroundPattern pattern="rectangles" color={color} class="border rounded mb-2" style="height: 5rem;" />
+          <code>.bg-pattern-{color}</code>
+        </div>)}
       </div>
     </CardBody>
   </Card>

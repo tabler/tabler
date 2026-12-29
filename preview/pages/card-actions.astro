@@ -1,4 +1,9 @@
 ---
+import CardToggle from '@ui/CardToggle.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import CardActions from '@ui/CardActions.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -8,16 +13,27 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Button from '@ui/Button.astro'
 import Avatar from '@ui/Avatar.astro'
-import Icon from '@ui/Icon.astro'
 import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
 import DocsLink from '@ui/DocsLink.astro'
+import CardBody from '@ui/CardBody.astro'
+import Chart from '@components/demo/Chart.astro'
 
 const person0 = requireIndex(people, 0)
 const person3 = requireIndex(people, 3)
+
+const usage = [
+  { name: 'CDN requests', cost: '$53.04' },
+  { name: 'Build CPU minutes', cost: '$38.70' },
+  { name: 'Active CPU', cost: '$6.21' },
+  { name: 'Origin transfer', cost: '$5.72' },
+  { name: 'Blob data transfer', cost: '$2.77' },
+  { name: 'Function invocations', cost: '$2.34' },
+]
+const [usageTop, ...usageRest] = usage
 ---
 
-<DefaultLayout title="Card actions" pageMenu="base.cards.actions">
+<DefaultLayout title="Card actions" pageLibs={['apexcharts']}>
   <DocsLink slot="page-header-actions" path="/ui/components/card" />
 
   <div class="row row-cards">
@@ -130,12 +146,13 @@ const person3 = requireIndex(people, 3)
           </div>
           <CardActions>
             <div class="dropdown">
-              <a href="#" class="btn btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions"><Icon name="dots-vertical" /></a>
-              <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item" href="#">Edit user</a>
-                <a class="dropdown-item" href="#">Change permissions</a>
-                <a class="dropdown-item text-danger" href="#">Delete user</a>
-              </div>
+              <Button icon="dots-vertical" iconOnly text="Actions" dropdown action caret aria-haspopup="true" aria-expanded="false" />
+              <DropdownMenu align="end">
+                <DropdownItem text="Edit user" />
+                <DropdownItem text="Change permissions" />
+                <div class="dropdown-divider"></div>
+                <DropdownItem text="Delete user" color="danger" />
+              </DropdownMenu>
             </div>
           </CardActions>
         </CardHeader>
@@ -150,14 +167,66 @@ const person3 = requireIndex(people, 3)
             <CardTitle>Icon toolbar</CardTitle>
             <CardSubtitle>A compact row of icon-only actions in the header.</CardSubtitle>
           </div>
-          <CardActions class="btn-actions">
-            <a href="#" class="btn btn-action" aria-label="Refresh"><Icon name="refresh" /></a>
-            <a href="#" class="btn btn-action" aria-label="Collapse"><Icon name="chevron-up" /></a>
-            <a href="#" class="btn btn-action" aria-label="More actions"><Icon name="dots-vertical" /></a>
-            <a href="#" class="btn btn-action" aria-label="Close"><Icon name="x" /></a>
+          <CardActions compact>
+            <Button href="#" icon="refresh" iconOnly text="Refresh" action />
+            <Button href="#" icon="chevron-up" iconOnly text="Collapse" action />
+            <Button href="#" icon="dots-vertical" iconOnly text="More actions" action />
+            <Button href="#" icon="x" iconOnly text="Close" action />
           </CardActions>
         </CardHeader>
         <BodyPlaceholder />
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Fullscreen</CardTitle>
+            <CardSubtitle>Add <code>data-bs-toggle="card-fullscreen"</code> to a header button to expand the card to the whole screen.</CardSubtitle>
+          </div>
+          <CardActions compact fullscreen>
+            <div class="dropdown">
+              <Button icon="dots-vertical" iconOnly text="More actions" dropdown action caret aria-haspopup="true" aria-expanded="false" />
+              <DropdownMenu align="end">
+                <DropdownItem text="Export as CSV" />
+                <DropdownItem text="Export as PNG" />
+              </DropdownMenu>
+            </div>
+          </CardActions>
+        </CardHeader>
+        <CardBody>
+          <Chart chartId="demo-area" height={15} label="Site traffic" />
+          <Button text="About this data" data-bs-toggle="tooltip" title="Data from the last 30 days" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Toggle</CardTitle>
+            <CardSubtitle>Add a <code>CardToggle</code> to show and hide the rest of the card.</CardSubtitle>
+          </div>
+        </CardHeader>
+        <div>
+          <ListGroup flush>
+            {usageTop && <ListGroupItem class="d-flex justify-content-between">
+              <span>{usageTop.name}</span>
+              <span>{usageTop.cost}</span>
+            </ListGroupItem>}
+          </ListGroup>
+        </div>
+        <div class="collapse" id="card-toggle-usage">
+          <div class="border-top">
+            <ListGroup flush>
+              {usageRest.map((item) => <ListGroupItem class="d-flex justify-content-between">
+                <span>{item.name}</span>
+                <span>{item.cost}</span>
+              </ListGroupItem>)}
+            </ListGroup>
+          </div>
+        </div>
+        <CardToggle target="card-toggle-usage" label="Toggle details" />
       </Card>
     </div>
   </div>

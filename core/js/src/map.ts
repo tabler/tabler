@@ -9,7 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 
 /**
@@ -23,10 +23,10 @@ const EVENT_KEY = `.${DATA_KEY}`
 const EVENT_LOAD = `load${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}.data-api`
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="map"], [data-tblr-toggle="map"]'
-const SELECTOR_MARKER = ':scope > [data-bs-lng], :scope > [data-tblr-lng]'
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'map')
+const SELECTOR_MARKER = `:scope > ${Manipulator.dataSelector('lng')}`
 const SELECTOR_THEME = '[data-bs-theme]'
-const SELECTOR_ACTION = '[data-bs-map-action], [data-tblr-map-action]'
+const SELECTOR_ACTION = Manipulator.dataSelector('map-action')
 
 const CLASS_NAME_CONTROLS = 'map-controls'
 const CLASS_NAME_CONTROL = 'btn btn-sm btn-icon'
@@ -166,6 +166,21 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   geojson: '(null|object|string)',
   layerColor: 'string',
   mapOptions: 'object',
+}
+
+// `import()` resolves a relative URL against this script, not against the page,
+// so the check must use the same base: with Tabler on a CDN, a relative URL points
+// to the CDN. The ES build knows its own URL; the UMD build has no `import.meta`,
+// so it reads the URL of the script tag while that script runs.
+const currentScript = typeof document === 'undefined' ? null : document.currentScript
+const scriptUrl: string | undefined = (import.meta as { url?: string }).url ?? ((currentScript as HTMLScriptElement | null)?.src || undefined)
+
+const isSameOrigin = (url: string): boolean => {
+  try {
+    return new URL(url, scriptUrl ?? window.location.href).origin === window.location.origin
+  } catch {
+    return false
+  }
 }
 
 // The buttons each name in the `controls` option stands for
@@ -350,7 +365,9 @@ class MapView extends BaseComponent {
   onStyle(callback: (map: MapInstance) => void): void {
     this._styleCallbacks.push(callback)
 
-    if (this._map?.isStyleLoaded()) {
+    // `isStyleLoaded()` also waits for the tiles, and no `style.load` follows
+    // them. `getStyle()` gives nothing until the style itself is ready.
+    if (this._map?.getStyle()) {
       callback(this._map)
     }
   }
@@ -401,6 +418,20 @@ class MapView extends BaseComponent {
   }
 
   // Private
+  _mergeConfigObj(config?: Record<string, unknown>, element?: HTMLElement): Record<string, unknown> {
+    const merged = super._mergeConfigObj(config, element)
+    const { library } = merged
+
+    // The module is imported and run, so markup alone must not be able to point
+    // it at another site: a data attribute may only name a same-origin URL.
+    if (typeof library === 'string' && library !== Default.library && config?.library === undefined && !isSameOrigin(library)) {
+      console.warn(`Tabler map: the "library" data attribute was ignored, because "${library}" is on another origin. Pass the URL in the config object instead.`)
+      merged.library = Default.library
+    }
+
+    return merged
+  }
+
   _initMap(library: MapLibrary): void {
     const { center, zoom, controls, globe, mapOptions } = this._config
     // The markers are read before MapLibre takes over the element
@@ -426,7 +457,8 @@ class MapView extends BaseComponent {
         map.setProjection({ type: 'globe' })
       }
 
-      for (const callback of this._styleCallbacks) {
+      // A copy: a callback added by another one has already run for this style
+      for (const callback of [...this._styleCallbacks]) {
         callback(map)
       }
     })
@@ -622,24 +654,31 @@ class MapView extends BaseComponent {
  */
 
 // js-docs-start map-init
-initAll(SELECTOR_DATA_TOGGLE, MapView)
+registerPlugin(MapView, {
+  selector: SELECTOR_DATA_TOGGLE,
+  triggers: [
+    {
+      // A button with `data-bs-map-action` acts on the map it is in, or on the
+      // map its `data-bs-target` points at.
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_ACTION,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger) ?? trigger.closest<HTMLElement>(SELECTOR_DATA_TOGGLE),
+      action: ({ trigger, target }) => {
+        const view = target && MapView.getInstance(target)
+        const actions: Record<string, () => void> = {
+          'zoom-in': () => view?.zoomIn(),
+          'zoom-out': () => view?.zoomOut(),
+          'north': () => view?.resetNorth(),
+          'locate': () => view?.locate(),
+          'fullscreen': () => view?.toggleFullscreen(),
+        }
 
-// A button with `data-bs-map-action` acts on the map it is in, or on the map
-// its `data-bs-target` points at.
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_ACTION, function (this: HTMLElement) {
-  const element = SelectorEngine.getElementFromSelector(this) ?? this.closest<HTMLElement>(SELECTOR_DATA_TOGGLE)
-  const view = element && (MapView.getInstance(element) as MapView | null)
-  const actions: Record<string, () => void> = {
-    'zoom-in': () => view?.zoomIn(),
-    'zoom-out': () => view?.zoomOut(),
-    'north': () => view?.resetNorth(),
-    'locate': () => view?.locate(),
-    'fullscreen': () => view?.toggleFullscreen(),
-  }
-
-  actions[this.getAttribute('data-bs-map-action') ?? this.getAttribute('data-tblr-map-action') ?? '']?.()
+        actions[Manipulator.getAttribute(trigger, 'map-action') ?? '']?.()
+      },
+    },
+  ],
 })
 // js-docs-end map-init
 
 export default MapView
-export type { ComponentConfig as MapConfig, MapInstance, MapLibrary, MapMarkerInstance }
+export type { ComponentConfig as MapConfig, ComponentConfigInput as MapConfigInput, MapInstance, MapLibrary, MapMarkerInstance }

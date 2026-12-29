@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 @use '../../config' as *;
 
@@ -9,11 +10,15 @@
 // padding, which makes it noticeably bigger than every other icon in the
 // design system. Match it to $input-btn-icon-size instead, the same token
 // `.btn`/`.btn-sm`/`.btn-lg` use for their own icons (see ui/_buttons.scss).
+// `--form-feedback-icon-end` is the distance to the end edge: the padding by
+// default, the width of the trailing addon in an `.input-icon`.
 %validation-icon-size {
   --form-feedback-icon-size: #{$input-btn-icon-size};
   --form-feedback-icon-inset: #{var-if-default($input-padding-x, $input-btn-padding-x, '--btn-input-padding-x')};
-  padding-inline-end: calc(var(--form-feedback-icon-size) + var(--form-feedback-icon-inset) * 2) !important;
-  background-position: right var(--form-feedback-icon-inset) center !important;
+  padding-inline-end: calc(var(--form-feedback-icon-size) + var(--form-feedback-icon-inset) + var(--form-feedback-icon-end, var(--form-feedback-icon-inset))) !important;
+
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-end, var(--form-feedback-icon-inset))) center !important;
   background-size: var(--form-feedback-icon-size) var(--form-feedback-icon-size) !important;
 }
 
@@ -28,7 +33,8 @@
 }
 
 %validation-icon-size-textarea {
-  background-position: top var(--form-feedback-icon-inset) right var(--form-feedback-icon-inset) !important;
+  /* rtl:ignore */
+  background-position: dir-end(var(--form-feedback-icon-end, var(--form-feedback-icon-inset))) var(--form-feedback-icon-inset) !important;
 }
 
 // `.form-select` layers a second background (the feedback icon) behind its
@@ -37,13 +43,16 @@
 // Tom Select copies the select's classes onto its `.ts-wrapper`, which is
 // what actually paints these backgrounds, so this rule reaches that too.
 %validation-icon-size-select {
-  --form-feedback-icon-size: #{$input-btn-icon-size};
+  // Same variable as the room the select reserves for it (mixins/bootstrap/_forms.scss)
+  --form-feedback-icon-size: #{list.nth($form-select-feedback-icon-size, 1)};
   background-size:
     #{$form-select-bg-size},
     var(--form-feedback-icon-size) var(--form-feedback-icon-size) !important;
 }
 
 @each $state, $data in $form-validation-states {
+  $user: if(sass($state == 'valid'): "form:is([data-bs-validate='valid'], [data-tblr-validate='valid'])"; else: 'form:is([data-bs-validate], [data-tblr-validate])');
+
   .form-control.is-#{$state}-lite {
     @extend %validation-lite;
   }
@@ -52,27 +61,48 @@
     @extend %validation-lite;
   }
 
-  .form-control.is-#{$state} {
+  .form-control.is-#{$state},
+  .was-validated .form-control:#{$state},
+  #{$user} .form-control:is(:user-#{$state}) {
     @extend %validation-icon-size;
   }
 
-  .form-select.is-#{$state} {
+  .form-select.is-#{$state},
+  .was-validated .form-select:#{$state},
+  #{$user} .form-select:is(:user-#{$state}) {
     @extend %validation-icon-size-select;
   }
 
-  .form-control-sm.is-#{$state} {
+  .form-control-sm.is-#{$state},
+  .was-validated .form-control-sm:#{$state},
+  #{$user} .form-control-sm:is(:user-#{$state}) {
     @extend %validation-icon-size-sm;
   }
 
-  .form-control-lg.is-#{$state} {
+  .form-control-lg.is-#{$state},
+  .was-validated .form-control-lg:#{$state},
+  #{$user} .form-control-lg:is(:user-#{$state}) {
     @extend %validation-icon-size-lg;
   }
 
-  textarea.form-control.is-#{$state} {
+  textarea.form-control.is-#{$state},
+  .was-validated textarea.form-control:#{$state},
+  #{$user} textarea.form-control:is(:user-#{$state}) {
     @extend %validation-icon-size-textarea;
   }
 
-  .otp.is-#{$state} .otp-slot {
+  .otp.is-#{$state} .otp-slot,
+  .was-validated .otp:has(> input:#{$state}) .otp-slot,
+  #{$user} .otp:has(> input:is(:user-#{$state})) .otp-slot {
     --otp-slot-border-color: #{map.get($data, 'border-color')};
+  }
+
+  // The state sits on the field inside `.otp`, next to which there is no feedback text
+  .was-validated .otp:has(> input:#{$state}),
+  #{$user} .otp:has(> input:is(:user-#{$state})) {
+    ~ .#{$state}-feedback,
+    ~ .#{$state}-tooltip {
+      display: block;
+    }
   }
 }

@@ -2,6 +2,8 @@
 // shared by index.astro and layout-vertical.astro.
 import Chart from '@shared/components/demo/Chart.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Legend from '@ui/Legend.astro'
 import LegendList from '@ui/LegendList.astro'
@@ -19,16 +21,10 @@ import ActivityCard from './cards/ActivityCard.astro'
 import DevelopmentActivity from './cards/DevelopmentActivity.astro'
 import IconsBanner from './cards/IconsBanner.astro'
 import MostVisitedPages from './cards/MostVisitedPages.astro'
-import Sponsor from './cards/Sponsor.astro'
+import AllPackage from './cards/AllPackage.astro'
 import SocialTraffic from './cards/SocialTraffic.astro'
 import Tasks from './cards/Tasks.astro'
 import Invoices from './cards/Invoices.astro'
-
-interface Props {
-  rtl?: boolean
-}
-
-const { rtl = false } = Astro.props
 ---
 
 <div class="row row-deck row-cards">
@@ -73,8 +69,8 @@ const { rtl = false } = Astro.props
   </div>
 
   <div class="col-lg-6">
-    <div class="card">
-      <div class="card-body">
+    <Card>
+      <CardBody>
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <CardTitle class="mb-0">Traffic summary</CardTitle>
           <LegendList id="traffic-summary-legend">
@@ -102,8 +98,8 @@ const { rtl = false } = Astro.props
           </script>
           <!-- END SCRIPT OF TRAFFIC SUMMARY LEGEND -->
         </CaptureScript>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   </div>
 
   <div class="col-lg-6">
@@ -134,7 +130,7 @@ const { rtl = false } = Astro.props
   </div>
 
   <div class="col-md-6 col-lg-4">
-    <Sponsor rtl={rtl} />
+    <AllPackage />
   </div>
 
   <div class="col-md-6 col-lg-4">

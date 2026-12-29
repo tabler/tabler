@@ -13,8 +13,9 @@
 //
 // Run: pnpm run check-markup-classes --html preview/dist --css core/dist/css --css core/dist/libs
 //      Targets can be a built directory or a running server (http://localhost:3000).
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { compareBaseline, readBaseline, writeBaseline } from './baseline'
 
 const BASELINE = resolve(__dirname, 'markup-classes-baseline.txt')
 
@@ -80,22 +81,14 @@ const main = async () => {
       }
     }
   }
-  const baseline = new Set(
-    existsSync(BASELINE)
-      ? readFileSync(BASELINE, 'utf8')
-          .split('\n')
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith('#'))
-      : [],
-  )
+  const baseline = readBaseline(BASELINE).entries
   if (updateBaseline) {
-    const header = '# Classes used in the rendered html that no stylesheet defines on purpose:\n# JavaScript hooks and demo-only markers. One per line; delete a line when the hook goes.\n'
-    writeFileSync(BASELINE, header + [...used.keys()].sort().join('\n') + '\n')
+    writeBaseline(BASELINE, ['# Classes used in the rendered html that no stylesheet defines on purpose:', '# JavaScript hooks and demo-only markers. One per line; delete a line when the hook goes.'], [...used.keys()].sort())
     console.log(`wrote ${used.size} classes to ${BASELINE}`)
     return
   }
-  const unknown = [...used].filter(([cls]) => !baseline.has(cls)).sort((a, b) => b[1].size - a[1].size)
-  const stale = [...baseline].filter((cls) => !used.has(cls))
+  const { added, stale } = compareBaseline(used.keys(), baseline.keys())
+  const unknown = added.map((cls) => [cls, used.get(cls)!] as const).sort((a, b) => b[1].size - a[1].size)
   for (const [cls, pages] of unknown) console.log(`✗ .${cls} — not in any stylesheet, used on ${pages.size} page(s), e.g. ${[...pages][0]}`)
   for (const cls of stale) console.log(`✗ .${cls} — listed in ${BASELINE} but no longer used (delete the line)`)
   if (unknown.length || stale.length) {

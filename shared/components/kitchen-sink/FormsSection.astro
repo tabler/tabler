@@ -1,0 +1,184 @@
+---
+import AvatarUpload from '@ui/AvatarUpload.astro'
+import Button from '@ui/Button.astro'
+import Check from '@ui/form/Check.astro'
+import Colorpicker from '@ui/Colorpicker.astro'
+import Datepicker from '@ui/Datepicker.astro'
+import Dropzone from '@ui/Dropzone.astro'
+import DropzoneItem from '@ui/DropzoneItem.astro'
+import FormFooter from '@ui/FormFooter.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import FormText from '@ui/FormText.astro'
+import HrText from '@ui/HrText.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+import InputMask from '@ui/form/InputMask.astro'
+import NumberInput from '@ui/NumberInput.astro'
+import OtpInput from '@ui/OtpInput.astro'
+import Range from '@ui/Range.astro'
+import Rating from '@ui/Rating.astro'
+import Select from '@ui/Select.astro'
+import Signature from '@ui/Signature.astro'
+import Strength from '@ui/Strength.astro'
+import Wysiwyg from '@ui/Wysiwyg.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+const countries = [
+  { value: 'pl', text: 'Poland', selected: true },
+  { value: 'de', text: 'Germany' },
+  { value: 'cz', text: 'Czech Republic' },
+  { value: 'br', text: 'Brazil' },
+]
+const tags = [
+  { value: 'high-volume', text: 'High volume', selected: true },
+  { value: 'wholesale', text: 'Wholesale', selected: true },
+  { value: 'newsletter', text: 'Newsletter' },
+  { value: 'vip', text: 'VIP' },
+]
+---
+
+<Section id="forms" title="Forms" description="Each control with its error, its disabled state and the control it sits next to in the product.">
+  <Cell title="FormGroup, FormText">
+    <FormGroup label="Company name" required for="ks-company" hint="It shows on every invoice you send.">
+      <Input id="ks-company" value="Tabler" required aria-describedby="ks-company-hint" />
+    </FormGroup>
+    <FormGroup label="Email address" for="ks-email" invalid error="Enter a full address, such as anna@example.com." class="mb-3">
+      <Input type="email" id="ks-email" value="anna@example" aria-describedby="ks-email-error" state="invalid" />
+    </FormGroup>
+    <FormGroup label="Notes" description="Optional" for="ks-notes">
+      <Textarea id="ks-notes" rows="3" placeholder="Anything the warehouse should know" />
+    </FormGroup>
+    <FormGroup label="Workspace URL" for="ks-url" class="mb-0">
+      <Input id="ks-url" value="tabler.io/acme" disabled />
+      <FormText>Only the owner can change it.</FormText>
+    </FormGroup>
+  </Cell>
+  <Cell title="Input beside a button">
+    <div class="d-flex gap-2 mb-3">
+      <div class="flex-fill"><Input type="email" placeholder="Invite by email" aria-label="Invite by email" /></div>
+      <Button text="Send invite" color="primary" />
+    </div>
+    <div class="d-flex gap-2 mb-3">
+      <div class="flex-fill"><Input placeholder="Promo code" aria-label="Promo code" size="sm" /></div>
+      <Button text="Apply" size="sm" />
+    </div>
+    <div class="d-flex gap-2 mb-3">
+      <div class="flex-fill"><Input placeholder="Search products" aria-label="Search products" size="lg" /></div>
+      <Button text="Search" size="lg" />
+    </div>
+    <div class="d-flex gap-2">
+      <NativeSelect aria-label="Country">
+        <option>All countries</option>
+        <option>Poland</option>
+      </NativeSelect>
+      <NativeSelect aria-label="Sort by" disabled>
+        <option>Highest spend</option>
+      </NativeSelect>
+    </div>
+  </Cell>
+  <Cell title="InputGroup">
+    <InputGroup id="ks-domain" prepend="https://" append=".tabler.io" placeholder="your-company" class="mb-2" />
+    <InputGroup id="ks-store" prepend="tabler.io/" inputClass="ps-1" flat value="acme" class="mb-2" />
+    <InputGroup id="ks-amount" prepend="$" value="1,2oo" invalid />
+    <InputGroup id="ks-plan" prepend="Seats" value="25" disabled class="mt-2" />
+  </Cell>
+  <Cell title="InputIcon">
+    <InputIcon icon="search" prepend placeholder="Search customers" ariaLabel="Search customers" class="mb-2" />
+    <InputIcon loader placeholder="Search customers" ariaLabel="Search customers, loading" class="mb-2" />
+    <InputIcon icon="mail" prepend readonly value="anna@example.com" ariaLabel="Billing email" />
+    <InputIcon icon="lock" prepend disabled value="Managed by your company" ariaLabel="Sign-in method" class="mt-2" />
+  </Cell>
+  <Cell title="Check, checkbox and radio">
+    <div class="row">
+      <div class="col-sm-6">
+        <Check title="Email me about new orders" checked />
+        <Check title="Send a weekly summary of sales, refunds and low stock to everyone in the workspace" />
+        <Check title="Compact list" size="sm" />
+        <Check title="Security alerts, always on" checked disabled />
+      </div>
+      <div class="col-sm-6">
+        <Check title="Standard, 3 to 5 days" type="radio" name="ks-delivery" checked />
+        <Check title="Express, next day" type="radio" name="ks-delivery" />
+      </div>
+    </div>
+  </Cell>
+  <Cell title="Check, switch">
+    <Check title="Push notifications" switch checked />
+    <Check title="Maintenance mode" switch />
+    <Check titleOn="Published" titleOff="Draft" switch size="lg" checked />
+  </Cell>
+  <Cell title="Select" class="col-md-6 col-lg-4">
+    <FormGroup label="Country" for="select-ks-country"><Select id="ks-country" options={countries} /></FormGroup>
+    <FormGroup label="Billing country" for="select-ks-billing"><Select id="ks-billing" disabled options={countries} /></FormGroup>
+    <FormGroup label="Tags" for="select-ks-tags"><Select id="ks-tags" multiple options={tags} placeholder="Add tags" /></FormGroup>
+    <FormGroup label="Tax region" for="select-ks-region" error="Choose a region to see the tax." class="mb-0"><Select id="ks-region" state="invalid" options={countries} /></FormGroup>
+  </Cell>
+  <Cell title="Datepicker" class="col-md-6 col-lg-4">
+    <Datepicker id="ks-due" layout="icon" value="2026-06-20" class="mb-2" />
+    <Datepicker id="ks-start" layout="icon-prepend" />
+    <Datepicker id="ks-closed" layout="icon" value="2026-06-02" disabled class="mt-2" />
+  </Cell>
+  <Cell title="Colorpicker" class="col-md-6 col-lg-4">
+    <Colorpicker id="ks-brand" value="#066fd1" ariaLabel="Brand color" class="mb-2" />
+    <Colorpicker id="ks-accent" value="#zz" invalid ariaLabel="Accent color" class="mb-2" />
+    <Colorpicker id="ks-locked" value="#2fb344" disabled ariaLabel="Locked color" />
+  </Cell>
+  <Cell title="NumberInput" class="col-md-6 col-lg-4">
+    <div class="d-flex flex-column align-items-start gap-2">
+      <NumberInput value={2} min={1} max={12} ariaLabel="Quantity" />
+      <NumberInput value={12} min={1} max={12} size="sm" ariaLabel="Quantity, at the limit" />
+      <NumberInput value={0} disabled ariaLabel="Quantity, out of stock" />
+    </div>
+  </Cell>
+  <Cell title="InputMask" class="col-md-6 col-lg-4">
+    <FormGroup label="Card expiry"><InputMask mask="00/00" ranges="1-12 0-99" placeholder="MM/YY" /></FormGroup>
+    <FormGroup label="Discount"><InputMask type="number" suffix=" %" scale={1} min={0} max={100} placeholder="0 %" /></FormGroup>
+    <FormGroup label="Tax number" class="mb-0"><InputMask mask="000-000-00-00" placeholder="000-000-00-00" disabled /></FormGroup>
+  </Cell>
+  <Cell title="OtpInput" class="col-md-6 col-lg-4">
+    <OtpInput length={6} groups={[3, 3]} ariaLabel="Verification code" class="mb-2" />
+    <OtpInput length={4} value="2580" mask disabled ariaLabel="PIN" />
+  </Cell>
+  <Cell title="Strength" class="col-md-6 col-lg-4">
+    <FormGroup label="New password" class="mb-0">
+      <Input type="password" autocomplete="new-password" value="tabler12" class="mb-2" />
+      <Strength>Use 8 characters or more, with letters and numbers.</Strength>
+    </FormGroup>
+  </Cell>
+  <Cell title="Range" class="col-md-6 col-lg-4">
+    <Range value={40} ariaLabel="Volume" class="mb-3" />
+    <Range value={[20, 80]} id="ks-budget" ariaLabel="Budget" tooltip />
+  </Cell>
+  <Cell title="Rating" class="col-md-6 col-lg-4">
+    <div class="d-flex flex-column gap-2">
+      <Rating id="ks-rating" value={4} color="yellow" ariaLabel="Rate this product" />
+      <Rating value={3.6} readonly color="yellow" ariaLabel="3.6 out of 5" />
+      <Rating value={2} disabled ariaLabel="Rating, closed" />
+    </div>
+  </Cell>
+  <Cell title="Dropzone, DropzoneItem">
+    <Dropzone id="ks-files" name="files" multiple title="Drop invoices here or click to upload" description="PDF, up to 10 MB each">
+      <DropzoneItem title="annual-report-2025-final-version-approved-by-the-board-of-directors.pdf" description="3.4 MB" status="uploading" value={62} />
+      <DropzoneItem title="invoice-364355.pdf" description="120 KB" status="success" />
+      <DropzoneItem title="scan.tiff" description="The file is larger than 10 MB." status="error" />
+    </Dropzone>
+  </Cell>
+  <Cell title="Wysiwyg">
+    <Wysiwyg id="ks-description" content="<p>A folding chair for the <b>garden</b>, made of oiled oak.</p>" />
+  </Cell>
+  <Cell title="Signature">
+    <Signature id="ks-signature" clear height={160} />
+  </Cell>
+  <Cell title="AvatarUpload, HrText, FormFooter">
+    <div class="d-flex align-items-center gap-3">
+      <AvatarUpload size="lg" />
+      <div class="text-secondary">JPG or PNG, at least 400 px wide.</div>
+    </div>
+    <HrText text="or" />
+    <FormFooter><Button text="Use a Gravatar photo" block /></FormFooter>
+  </Cell>
+</Section>

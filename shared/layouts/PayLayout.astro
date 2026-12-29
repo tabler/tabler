@@ -2,30 +2,33 @@
 // Minimal navbar (small logo + close button) then a .page with the content.
 import BaseLayout from './BaseLayout.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
+import Button from '@ui/Button.astro'
 
 interface Props {
   title?: string
   /** Script/CSS library keys passed to BaseLayout */
   pageLibs?: string[]
+  /** extra tabler-<name>.css plugin sheets the page uses, passed to BaseLayout */
+  cssPlugins?: string[]
   /** extra body classes, passed to BaseLayout */
   bodyClass?: string
 }
 
-const { title, pageLibs, bodyClass } = Astro.props
+const { title, pageLibs, cssPlugins, bodyClass } = Astro.props
 ---
 
-<BaseLayout title={title} pageLibs={pageLibs} bodyClass={bodyClass}>
-  <!-- BEGIN NAVBAR  -->
+<BaseLayout title={title} pageLibs={pageLibs} cssPlugins={cssPlugins} bodyClass={bodyClass}>
+  <!-- BEGIN NAVBAR -->
   <header class="navbar">
     <div class="container-fluid">
       <Logo smallLogo />
 
       <div>
-        <a href="." class="btn btn-close" aria-label="Close"></a>
+        <Button href="." icon="x" iconOnly text="Close" action />
       </div>
     </div>
   </header>
-  <!-- END NAVBAR  -->
+  <!-- END NAVBAR -->
 
   <!-- BEGIN PAGE BODY -->
   <main class="page" id="content">

@@ -1,69 +1,66 @@
 ---
+import ButtonList from '@ui/ButtonList.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import CardActions from '@ui/CardActions.astro'
-import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 import Progress from '@ui/Progress.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import crmDashboard from '@data/crm-dashboard.json'
+import Table from '@ui/Table.astro'
 
 const deals = crmDashboard.top_deals
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>Top deals</CardTitle>
-    <CardActions class="d-flex gap-2">
-      <button type="button" class="btn btn-sm">
-        <Icon name="filter" class="me-1" />
-        Filter
-      </button>
-      <button type="button" class="btn btn-primary btn-sm">
-        <Icon name="plus" class="me-1" />
-        Add deal
-      </button>
+    <CardActions>
+      <ButtonList>
+        <Button text="Filter" icon="filter" size="sm" />
+        <Button text="New deal" icon="plus" size="sm" />
+      </ButtonList>
     </CardActions>
-  </div>
+  </CardHeader>
 
-  <div class="table-responsive" tabindex="0">
-    <table class="table table-vcenter card-table text-nowrap">
-      <thead>
-        <tr>
-          {deals.columns.map((column) => <th>{column}</th>)}
-          <th class="w-1"><span class="visually-hidden">Actions</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          deals.items.map((item) => (
-            <tr>
-              <td>
-                <div class="fw-medium">{item.company}</div>
-                <div class="small text-secondary">{item.contact}</div>
-              </td>
-              <td>
-                <span class={`badge bg-${item.stage_color}-lt text-${item.stage_color}`}>{item.stage}</span>
-              </td>
-              <td class="fw-semibold">{item.value}</td>
-              <td>
-                <div class="d-flex align-items-center gap-2">
-                  <div class="w-100">
-                    <Progress size="sm" value={item.probability} color={item.probability_color} />
-                  </div>
-                  <span class="small text-secondary">{item.probability}%</span>
-                </div>
-              </td>
-              <td>
-                <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
-              </td>
-              <td>
-                <button type="button" class="btn btn-icon btn-sm" aria-label="Deal actions">
-                  <Icon name="dots" />
-                </button>
-              </td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-</div>
+  <Table label="Top deals" card>
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Stage</th>
+        <th class="text-end">Value</th>
+        <th>Probability</th>
+        <th>Owner</th>
+        <th class="w-1"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {deals.items.map((item) => <tr>
+        <td>
+          <div class="fw-medium">{item.company}</div>
+          <div class="text-secondary">{item.contact}</div>
+        </td>
+        <td>
+          <Badge text={item.stage} color={item.stage_color} light />
+        </td>
+        <td class="text-end text-nowrap text-tabular">{item.value}</td>
+        <td>
+          <div class="row g-2 align-items-center">
+            <div class="col">
+              <Progress size="sm" value={item.probability} aria-label={`${item.company} win probability`} />
+            </div>
+            <div class="col-auto text-secondary">{item.probability}%</div>
+          </div>
+        </td>
+        <td>
+          <Avatar placeholder={item.owner_initials} color={item.owner_color} size="sm" />
+        </td>
+        <td>
+          <Button icon="dots" iconOnly text="Deal actions" size="sm" action data-bs-toggle="tooltip" title="Deal actions" />
+        </td>
+      </tr>)}
+    </tbody>
+  </Table>
+</Card>

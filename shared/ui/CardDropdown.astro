@@ -1,4 +1,6 @@
 ---
+import DropdownMenu from './DropdownMenu.astro'
+import DropdownItem from './DropdownItem.astro'
 import Icon from './Icon.astro'
 
 interface Props {
@@ -13,10 +15,11 @@ const icon = 'dots-vertical'
   <button type="button" class="btn btn-action" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions">
     <Icon name={icon} />
   </button>
-  <div class="dropdown-menu dropdown-menu-end">
-    <button type="button" class="dropdown-item">Import</button>
-    <button type="button" class="dropdown-item">Export</button>
-    <button type="button" class="dropdown-item">Download</button>
-    <button type="button" class="dropdown-item text-danger">Delete</button>
-  </div>
+  <DropdownMenu align="end">
+    <DropdownItem text="Import" />
+    <DropdownItem text="Export" />
+    <DropdownItem text="Download" />
+    <div class="dropdown-divider"></div>
+    <DropdownItem text="Delete" color="danger" />
+  </DropdownMenu>
 </div>

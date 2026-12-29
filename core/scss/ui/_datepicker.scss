@@ -25,7 +25,7 @@
   --calendar-day-selected-bg: var(--primary);
   --calendar-day-selected-color: var(--primary-fg);
   --calendar-day-today-bg: var(--fill-tertiary);
-  --calendar-day-today-color: var(--primary);
+  --calendar-day-today-color: var(--primary-text);
   --calendar-day-disabled-color: var(--disabled-color);
   --calendar-day-size: #{$datepicker-calendar-day-size};
   --calendar-day-font-size: #{$datepicker-calendar-day-font-size};
@@ -79,20 +79,21 @@
 }
 
 [data-vc-arrow='prev']::before {
-  transform: rotate(90deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(90deg));
 }
 
 [data-vc-arrow='next']::before {
-  transform: rotate(-90deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-90deg));
 }
 
 // The controls overlay the header, so they repeat the calendar's own inset to
 // keep the arrows aligned with the content below.
 [data-vc='controls'] {
   position: absolute;
+  inset-inline: 0;
   top: 0;
-  right: 0;
-  left: 0;
   z-index: 20;
   display: flex;
   align-items: center;
@@ -400,6 +401,8 @@ button[data-vc-week-day] {
 
 [data-vc-date-selected] [data-vc-date-btn] {
   --calendar-day-bg: var(--calendar-day-selected-bg);
+  // A range can end in a day of the next month, which fades its background
+  --calendar-day-bg-opacity: 100%;
   color: var(--calendar-day-selected-color);
 }
 
@@ -441,7 +444,8 @@ button[data-vc-week-day] {
   --datepicker-border-radius: #{$datepicker-border-radius};
   --datepicker-box-shadow: #{$datepicker-box-shadow};
   --datepicker-min-width: #{$datepicker-min-width};
-  --datepicker-zindex: #{$zindex-dropdown};
+  // The popup sits on <body>, so it has to clear a modal or offcanvas around the field
+  --datepicker-zindex: #{$zindex-popover};
   --calendar-padding: var(--datepicker-padding);
   position: absolute;
   z-index: var(--datepicker-zindex);
@@ -467,7 +471,7 @@ button[data-vc-week-day] {
 }
 
 [data-vc-position='top'] {
-  margin-block-end: -0.25rem;
+  margin-block-start: -0.25rem;
 }
 
 // stylelint-enable selector-max-attribute, selector-no-qualifying-type

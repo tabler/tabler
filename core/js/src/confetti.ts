@@ -9,7 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { isDisabled } from './bootstrap/util/index'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
 
@@ -78,23 +78,23 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}.data-api`
 
 const CLASS_NAME_CANVAS = `${NAME}-canvas`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 // Palette names looked up as `--tblr-<name>` on the root element; the hex
 // values are the fallback for a page that loads the script without the CSS.
 const PALETTE: [string, string][] = [
   ['blue', '#066fd1'],
-  ['azure', '#4299e1'],
+  ['azure', '#1877bd'],
   ['indigo', '#4263eb'],
   ['purple', '#ae3ec9'],
-  ['pink', '#d6336c'],
-  ['red', '#d63939'],
-  ['orange', '#f76707'],
+  ['pink', '#d3306a'],
+  ['red', '#d33637'],
+  ['orange', '#c14e00'],
   ['yellow', '#f59f00'],
-  ['lime', '#74b816'],
-  ['green', '#2fb344'],
-  ['teal', '#0ca678'],
-  ['cyan', '#17a2b8'],
+  ['lime', '#4d7f00'],
+  ['green', '#008424'],
+  ['teal', '#00825d'],
+  ['cyan', '#017d90'],
 ]
 
 // The physics below is tuned for this viewport height; taller windows get
@@ -426,6 +426,11 @@ class Confetti extends BaseComponent {
         .filter(Boolean)
     }
 
+    // Pieces that do not move down never land, and the burst never ends
+    if (typeof config.speed === 'number' && !(config.speed > 0)) {
+      config.speed = Default.speed
+    }
+
     return config
   }
 
@@ -436,9 +441,25 @@ class Confetti extends BaseComponent {
     }
 
     // The palette is read at burst time, so a theme switched at runtime is
-    // picked up without re-creating the instance.
-    const style = getComputedStyle(document.documentElement)
-    return PALETTE.map(([name, fallback]) => style.getPropertyValue(`--tblr-${name}`).trim() || fallback)
+    // picked up without re-creating the instance. The custom properties hold
+    // `light-dark()`, which a canvas cannot paint with, so each one goes
+    // through a probe element and comes back as a plain colour.
+    const probe = document.createElement('span')
+    probe.style.display = 'none'
+    document.body.append(probe)
+
+    const style = getComputedStyle(probe)
+    const palette = PALETTE.map(([name, fallback]) => {
+      if (!style.getPropertyValue(`--tblr-${name}`).trim()) {
+        return fallback
+      }
+
+      probe.style.color = `var(--tblr-${name})`
+      return style.color || fallback
+    })
+
+    probe.remove()
+    return palette
   }
 }
 
@@ -449,27 +470,28 @@ class Confetti extends BaseComponent {
  * itself, so the events fire where the page can listen for them.
  */
 
-EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (this: HTMLElement, event: Event) {
-  if (['A', 'AREA'].includes(this.tagName)) {
-    event.preventDefault()
-  }
+registerPlugin(Confetti, {
+  triggers: [
+    {
+      event: EVENT_CLICK_DATA_API,
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger) || trigger,
+      action: ({ trigger, target }) => {
+        const config = Manipulator.getDataAttributes(trigger)
+        const instance = Confetti.getOrCreateInstance(target!, config)
 
-  if (isDisabled(this)) {
-    return
-  }
+        // The instance lives on the target and keeps the config it was created
+        // with, so re-read the trigger's options on every click; several triggers
+        // can then share one target with their own look.
+        if (target !== trigger) {
+          instance._config = instance._getConfig(config) as ComponentConfig
+        }
 
-  const target = SelectorEngine.getElementFromSelector(this) || this
-  const config = Manipulator.getDataAttributes(this)
-  const instance = Confetti.getOrCreateInstance(target, config) as Confetti
-
-  // The instance lives on the target and keeps the config it was created
-  // with, so re-read the trigger's options on every click; several triggers
-  // can then share one target with their own look.
-  if (target !== this) {
-    instance._config = instance._getConfig(config) as ComponentConfig
-  }
-
-  instance.burst()
+        instance.burst()
+      },
+    },
+  ],
 })
 
 export default Confetti
+export type { ComponentConfig as ConfettiConfig, ComponentConfigInput as ConfettiConfigInput }

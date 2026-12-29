@@ -118,6 +118,50 @@ describe('Alert', () => {
         alert.close()
       })
     })
+
+    it('should return a resolved promise if close event is prevented', async () => {
+      fixtureEl.innerHTML = '<div class="alert show"></div>'
+
+      const alertEl = document.querySelector('.alert')!
+      const alert = new Alert(alertEl)
+
+      alertEl.addEventListener('close.bs.alert', (event) => event.preventDefault())
+
+      await expect(alert.close()).resolves.toBeUndefined()
+      expect(alertEl.classList.contains('show')).toBe(true)
+      expect(Alert.getInstance(alertEl)).toBe(alert)
+    })
+  })
+
+  describe('jQueryInterface', () => {
+    const collectionOf = (element: Element) => ({ each: (callback: (this: HTMLElement) => void) => callback.call(element as HTMLElement) })
+
+    it('should create an alert', () => {
+      fixtureEl.innerHTML = '<div class="alert"></div>'
+
+      const alertEl = fixtureEl.querySelector('.alert')!
+      Alert.jQueryInterface.call(collectionOf(alertEl) as never)
+
+      expect(Alert.getInstance(alertEl)).toBeInstanceOf(Alert)
+      expect(fixtureEl.querySelector('.alert')).not.toBeNull()
+    })
+
+    it('should close an alert', () => {
+      fixtureEl.innerHTML = '<div class="alert"></div>'
+
+      const alertEl = fixtureEl.querySelector('.alert')!
+      Alert.jQueryInterface.call(collectionOf(alertEl) as never, 'close')
+
+      expect(fixtureEl.querySelector('.alert')).toBeNull()
+    })
+
+    it.each(['noMethod', '_destroyElement', 'constructor'])('should throw for "%s"', (method) => {
+      fixtureEl.innerHTML = '<div class="alert"></div>'
+
+      const alertEl = fixtureEl.querySelector('.alert')!
+
+      expect(() => Alert.jQueryInterface.call(collectionOf(alertEl) as never, method)).toThrow(new TypeError(`No method named "${method}"`))
+    })
   })
 
   describe('dispose', () => {

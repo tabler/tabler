@@ -1,15 +1,23 @@
 @use '../config' as *;
 
+// scss-docs-start carousel-css-vars
+$carousel-indicators-tokens: () !default;
+$carousel-indicators-tokens: defaults(
+  (
+    --carousel-indicator-width: $carousel-indicator-width,
+    --carousel-indicator-height: $carousel-indicator-height,
+    --carousel-indicator-spacer: $carousel-indicator-spacer,
+    --carousel-indicator-hit-area-height: $carousel-indicator-hit-area-height,
+    --carousel-indicator-dot-width: $carousel-indicator-dot-width,
+    --carousel-indicator-thumb-width: $carousel-indicator-thumb-width,
+    --carousel-indicator-thumb-opacity: $carousel-indicator-thumb-opacity,
+  ),
+  $carousel-indicators-tokens
+);
+// scss-docs-end carousel-css-vars
+
 .carousel-indicators {
-  // scss-docs-start carousel-css-vars
-  --carousel-indicator-width: #{$carousel-indicator-width};
-  --carousel-indicator-height: #{$carousel-indicator-height};
-  --carousel-indicator-spacer: #{$carousel-indicator-spacer};
-  --carousel-indicator-hit-area-height: #{$carousel-indicator-hit-area-height};
-  --carousel-indicator-dot-width: #{$carousel-indicator-dot-width};
-  --carousel-indicator-thumb-width: #{$carousel-indicator-thumb-width};
-  --carousel-indicator-thumb-opacity: #{$carousel-indicator-thumb-opacity};
-  // scss-docs-end carousel-css-vars
+  @include tokens($carousel-indicators-tokens);
 }
 
 .carousel-indicators-vertical {
@@ -22,6 +30,7 @@
   margin-inline: 0 var(--carousel-indicators-vertical-margin-inline-end);
 
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
     width: var(--carousel-indicator-height);
     height: var(--carousel-indicator-width);
@@ -34,6 +43,7 @@
 
 .carousel-indicators-dot {
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
     width: var(--carousel-indicator-dot-width);
     height: var(--carousel-indicator-dot-width);
@@ -45,13 +55,14 @@
 
 .carousel-indicators-thumb {
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
     width: calc(var(--carousel-indicator-thumb-width) * 0.5);
     height: auto;
     margin: 0 var(--carousel-indicator-spacer);
     background: no-repeat center/cover;
     border: 0;
-    box-shadow: $box-shadow;
+    box-shadow: var(--box-shadow);
     opacity: var(--carousel-indicator-thumb-opacity);
     @include border-radius(var(--border-radius));
 
@@ -66,8 +77,15 @@
     }
   }
 
+  // The opacity above has the specificity of Bootstrap's
+  // `.carousel-indicators .active` and comes later.
+  .active {
+    opacity: $carousel-indicator-active-opacity;
+  }
+
   &.carousel-indicators-vertical {
     [data-bs-target],
+    [data-tblr-target],
     [data-target] {
       margin: var(--carousel-indicator-spacer) 0;
     }
@@ -80,6 +98,50 @@
   inset-inline-end: 0;
   bottom: 0;
   height: 90%;
-  background: $dark;
-  background: linear-gradient(0deg, color-transparent(var(--dark), 0.9), color-transparent(var(--dark), 0));
+  background: scrim-gradient(180deg, var(--dark), 0.9);
+}
+
+.carousel-control-play-pause {
+  position: absolute;
+  inset-inline-end: $carousel-control-play-pause-spacer;
+  bottom: $carousel-control-play-pause-spacer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $carousel-control-play-pause-size;
+  height: $carousel-control-play-pause-size;
+  padding: 0;
+  color: $carousel-control-color;
+  background: color-transparent(var(--black), 0.5);
+  filter: var(--carousel-control-icon-filter);
+  border: 0;
+  @include border-radius(var(--border-radius));
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.carousel-control-pause-icon,
+.carousel-control-play-icon {
+  display: inline-block;
+  width: $carousel-control-play-pause-icon-size;
+  height: $carousel-control-play-pause-icon-size;
+  background-color: currentColor;
+  @include mask-icon($size: 100% 100%, $position: 50%);
+}
+
+.carousel-control-pause-icon {
+  mask-image: escape-svg($carousel-control-pause-icon-bg);
+}
+
+.carousel-control-play-icon {
+  mask-image: escape-svg($carousel-control-play-icon-bg);
+}
+
+.carousel-control-play-pause:not(.paused) .carousel-control-play-icon,
+.carousel-control-play-pause.paused .carousel-control-pause-icon {
+  display: none;
 }

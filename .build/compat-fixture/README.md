@@ -10,5 +10,5 @@ tree. `pnpm run check:compat-fixture` runs it against both.
   libraries from `dist/libs`, and the old JavaScript helpers.
 
 Do not update this project when Tabler changes. When a check fails, fix Tabler:
-see the `backward-compat` skill. Add to it only when a new kind of break shows
+see the `tabler-backward-compat` skill. Add to it only when a new kind of break shows
 that it missed something a real project does.

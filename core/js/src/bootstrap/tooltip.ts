@@ -9,7 +9,9 @@ import * as Popper from '@popperjs/core'
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
-import { defineJQueryPlugin, execute, findShadowRoot, getElement, getUID, isRTL, noop } from './util/index'
+import { markEscapeHandled } from './util/escape'
+import { defineJQueryPlugin, execute, findShadowRoot, getElement, getUID, isRTL, noop, resolved } from './util/index'
+import { linkPopup } from './util/popup'
 import { DefaultAllowlist } from './util/sanitizer'
 import TemplateFactory from './util/template-factory'
 import type { AllowList, ComponentConfig as BaseComponentConfig, JQueryCollectionLike, SanitizeFn } from './types'
@@ -27,8 +29,10 @@ const CLASS_NAME_SHOW = 'show'
 
 const SELECTOR_TOOLTIP_INNER = '.tooltip-inner'
 const SELECTOR_MODAL = `.${CLASS_NAME_MODAL}`
+const SELECTOR_OFFCANVAS = '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl'
 
 const EVENT_MODAL_HIDE = 'hide.bs.modal'
+const EVENT_OFFCANVAS_HIDE = 'hide.bs.offcanvas'
 
 const TRIGGER_HOVER = 'hover'
 const TRIGGER_FOCUS = 'focus'
@@ -45,6 +49,9 @@ const EVENT_FOCUSIN = 'focusin'
 const EVENT_FOCUSOUT = 'focusout'
 const EVENT_MOUSEENTER = 'mouseenter'
 const EVENT_MOUSELEAVE = 'mouseleave'
+const EVENT_KEYDOWN = 'keydown'
+
+const ESCAPE_KEY = 'Escape'
 
 type PopperOffsetData = { placement: Popper.Placement; reference: Popper.Rect; popper: Popper.Rect }
 type PopperOffsetFunction = (popperData: PopperOffsetData) => number[]
@@ -139,6 +146,7 @@ class Tooltip extends BaseComponent {
   declare _config: ComponentConfig
   _isEnabled: boolean
   _timeout: ReturnType<typeof setTimeout>
+  _settleTimeout?: () => void
   _isHovered: boolean | null
   _activeTrigger: Record<string, boolean>
   _popper: Popper.Instance | null
@@ -146,6 +154,10 @@ class Tooltip extends BaseComponent {
   _newContent: TooltipContentMap | null
   tip: HTMLElement | null
   _hideModalHandler: () => void
+  _isHoverable: boolean
+  _escapeHandler: (event: KeyboardEvent) => void
+  _tipHandler: (event: Event) => void
+  _titleObserver: MutationObserver | null
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     if (typeof Popper === 'undefined') {
@@ -161,11 +173,37 @@ class Tooltip extends BaseComponent {
     this._popper = null
     this._templateFactory = null
     this._newContent = null
+    this._titleObserver = null
 
     this.tip = null
     this._hideModalHandler = () => {
       if (this._element) {
-        this.hide()
+        void this.hide()
+      }
+    }
+
+    this._isHoverable = this._config.trigger.split(' ').includes(TRIGGER_HOVER)
+    this._escapeHandler = (event: KeyboardEvent) => {
+      if (event.key !== ESCAPE_KEY || !this._isShown()) {
+        return
+      }
+
+      void this.hide()
+
+      // Still shown when a listener prevented `hide`
+      if (!this._isShown()) {
+        markEscapeHandled(event, this._element)
+      }
+    }
+    this._tipHandler = (event: Event) => {
+      const isEnter = event.type === 'mouseover'
+      this._activeTrigger[TRIGGER_HOVER] = isEnter
+      if (isEnter) {
+        clearTimeout(this._timeout)
+        this._settleTimeout?.()
+        void this._enter()
+      } else {
+        void this._leave()
       }
     }
 
@@ -173,6 +211,8 @@ class Tooltip extends BaseComponent {
 
     if (!this._config.selector) {
       this._fixTitle()
+      this._titleObserver = new MutationObserver(() => this._updateTitle())
+      this._titleObserver.observe(this._element, { attributeFilter: ['title'] })
     }
   }
 
@@ -200,39 +240,43 @@ class Tooltip extends BaseComponent {
     this._isEnabled = !this._isEnabled
   }
 
-  toggle(): void {
+  toggle(): Promise<void> | void {
     if (!this._isEnabled) {
-      return
+      return resolved()
     }
 
-    if (this._isShown()) {
-      this._leave()
-      return
-    }
-
-    this._enter()
+    return this._isShown() ? this._leave() : this._enter()
   }
 
   dispose(): void {
     clearTimeout(this._timeout)
+    this._settleTimeout?.()
+    this._titleObserver?.disconnect()
 
     EventHandler.off(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
+    EventHandler.off(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
 
-    if (this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title')) {
-      this._element.setAttribute('title', this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title') || '')
+    if (Manipulator.getAttribute(this._element, 'original-title')) {
+      this._element.setAttribute('title', Manipulator.getAttribute(this._element, 'original-title') || '')
+    }
+
+    if (this._isShown() && 'ontouchstart' in document.documentElement) {
+      for (const element of Array.from(document.body.children)) {
+        EventHandler.off(element, 'mouseover', noop)
+      }
     }
 
     this._disposePopper()
     super.dispose()
   }
 
-  show(): void {
+  show(): Promise<void> | void {
     if (this._element.style.display === 'none') {
       throw new Error('Please use show on visible elements')
     }
 
     if (!(this._isWithContent() && this._isEnabled)) {
-      return
+      return resolved()
     }
 
     const showEvent = EventHandler.trigger(this._element, (this.constructor as typeof Tooltip).eventName(EVENT_SHOW))
@@ -240,7 +284,7 @@ class Tooltip extends BaseComponent {
     const isInTheDom = (shadowRoot || this._element.ownerDocument.documentElement).contains(this._element)
 
     if (showEvent?.defaultPrevented || !isInTheDom) {
-      return
+      return resolved()
     }
 
     this._disposePopper()
@@ -248,6 +292,8 @@ class Tooltip extends BaseComponent {
     const tip = this._getTipElement()!
 
     this._element.setAttribute('aria-describedby', tip.getAttribute('id')!)
+
+    linkPopup(tip, this._element)
 
     const { container } = this._config
 
@@ -261,6 +307,8 @@ class Tooltip extends BaseComponent {
 
     tip.classList.add(CLASS_NAME_SHOW)
 
+    this._toggleTipListeners(tip, true)
+
     if ('ontouchstart' in document.documentElement) {
       for (const element of Array.from(document.body.children)) {
         EventHandler.on(element, 'mouseover', noop)
@@ -271,27 +319,28 @@ class Tooltip extends BaseComponent {
       EventHandler.trigger(this._element, (this.constructor as typeof Tooltip).eventName(EVENT_SHOWN))
 
       if (this._isHovered === false) {
-        this._leave()
+        void this._leave()
       }
 
       this._isHovered = false
     }
 
-    this._queueCallback(complete, this.tip!, this._isAnimated())
+    return this._queueCallback(complete, this.tip!, this._isAnimated())
   }
 
-  hide(): void {
+  hide(): Promise<void> | void {
     if (!this._isShown()) {
-      return
+      return resolved()
     }
 
     const hideEvent = EventHandler.trigger(this._element, (this.constructor as typeof Tooltip).eventName(EVENT_HIDE))
     if (hideEvent?.defaultPrevented) {
-      return
+      return resolved()
     }
 
     const tip = this._getTipElement()
     tip!.classList.remove(CLASS_NAME_SHOW)
+    this._toggleTipListeners(tip, false)
 
     if ('ontouchstart' in document.documentElement) {
       for (const element of Array.from(document.body.children)) {
@@ -317,7 +366,7 @@ class Tooltip extends BaseComponent {
       EventHandler.trigger(this._element, (this.constructor as typeof Tooltip).eventName(EVENT_HIDDEN))
     }
 
-    this._queueCallback(complete, this.tip!, this._isAnimated())
+    return this._queueCallback(complete, this.tip!, this._isAnimated())
   }
 
   update(): void {
@@ -348,6 +397,14 @@ class Tooltip extends BaseComponent {
     tip.classList.remove(CLASS_NAME_FADE, CLASS_NAME_SHOW)
     tip.classList.add(`bs-${(this.constructor as typeof Tooltip).NAME}-auto`)
 
+    if (this._isHoverable) {
+      tip.classList.add(`bs-${(this.constructor as typeof Tooltip).NAME}-hoverable`)
+      const offset = this._getOffset()
+      if (Array.isArray(offset)) {
+        tip.style.setProperty(`--tblr-${(this.constructor as typeof Tooltip).NAME}-bridge`, `${offset[1]}px`)
+      }
+    }
+
     const tipId = getUID((this.constructor as typeof Tooltip).NAME).toString()
 
     tip.setAttribute('id', tipId)
@@ -363,7 +420,7 @@ class Tooltip extends BaseComponent {
     this._newContent = content
     if (this._isShown()) {
       this._disposePopper()
-      this.show()
+      void this.show()
     }
   }
 
@@ -388,11 +445,13 @@ class Tooltip extends BaseComponent {
   }
 
   _getTitle(): string | HTMLElement {
-    return this._resolvePossibleFunction(this._config.title) || this._element.getAttribute('data-bs-original-title') || this._element.getAttribute('data-tblr-original-title') || ''
+    return this._resolvePossibleFunction(this._config.title) || Manipulator.getAttribute(this._element, 'original-title') || ''
   }
 
   _initializeOnDelegatedTarget(event: Event & { delegateTarget?: HTMLElement }): Tooltip {
-    return (this.constructor as typeof Tooltip).getOrCreateInstance(event.delegateTarget!, this._getDelegateConfig()) as Tooltip
+    const context = (this.constructor as typeof Tooltip).getOrCreateInstance(event.delegateTarget!, this._getDelegateConfig())
+    context._isHoverable = this._isHoverable
+    return context
   }
 
   _isAnimated(): boolean {
@@ -481,7 +540,7 @@ class Tooltip extends BaseComponent {
         EventHandler.on(this._element, (this.constructor as typeof Tooltip).eventName(EVENT_CLICK), this._config.selector, (event: Event) => {
           const context = this._initializeOnDelegatedTarget(event)
           context._activeTrigger[TRIGGER_CLICK] = !(context._isShown() && context._activeTrigger[TRIGGER_CLICK])
-          context.toggle()
+          void context.toggle()
         })
       } else if (trigger !== TRIGGER_MANUAL) {
         const eventIn = trigger === TRIGGER_HOVER ? (this.constructor as typeof Tooltip).eventName(EVENT_MOUSEENTER) : (this.constructor as typeof Tooltip).eventName(EVENT_FOCUSIN)
@@ -490,18 +549,19 @@ class Tooltip extends BaseComponent {
         EventHandler.on(this._element, eventIn, this._config.selector, (event: Event) => {
           const context = this._initializeOnDelegatedTarget(event)
           context._activeTrigger[event.type === 'focusin' ? TRIGGER_FOCUS : TRIGGER_HOVER] = true
-          context._enter()
+          void context._enter()
         })
         EventHandler.on(this._element, eventOut, this._config.selector, (event: Event & { relatedTarget?: HTMLElement }) => {
           const context = this._initializeOnDelegatedTarget(event)
           context._activeTrigger[event.type === 'focusout' ? TRIGGER_FOCUS : TRIGGER_HOVER] = context._element.contains(event.relatedTarget as Node)
 
-          context._leave()
+          void context._leave()
         })
       }
     }
 
     EventHandler.on(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
+    EventHandler.on(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
   }
 
   _fixTitle(): void {
@@ -511,41 +571,57 @@ class Tooltip extends BaseComponent {
       return
     }
 
-    if (!this._element.getAttribute('aria-label') && !this._element.textContent.trim()) {
+    // The name taken from the previous title follows the new one
+    const label = this._element.getAttribute('aria-label')
+    if ((!label || label === this._element.getAttribute('data-bs-original-title')) && !this._element.textContent.trim()) {
       this._element.setAttribute('aria-label', title)
     }
 
-    this._element.setAttribute('data-bs-original-title', title)
+    Manipulator.setDataAttribute(this._element, 'original-title', title)
     this._element.removeAttribute('title')
   }
 
-  _enter(): void {
+  // A title set after the start, for example by a framework, replaces the first one
+  _updateTitle(): void {
+    if (!this._element?.getAttribute('title')) {
+      return
+    }
+
+    this._fixTitle()
+
+    if (!this.tip || this._newContent) {
+      return
+    }
+
+    const title = this._getTitle()
+    for (const [selector, content] of Object.entries(this._getContentForTemplate())) {
+      if (content === title) {
+        this._templateFactory!._setContent(this.tip, content, selector)
+      }
+    }
+
+    this.update()
+  }
+
+  _enter(): Promise<void> {
     if (this._isShown() || this._isHovered) {
       this._isHovered = true
-      return
+      return resolved()
     }
 
     this._isHovered = true
 
-    this._setTimeout(() => {
-      if (this._isHovered) {
-        this.show()
-      }
-    }, this._getDelay().show)
+    return this._setTimeout(() => (this._isHovered ? this.show() : undefined), this._getDelay().show)
   }
 
-  _leave(): void {
+  _leave(): Promise<void> {
     if (this._isWithActiveTrigger()) {
-      return
+      return resolved()
     }
 
     this._isHovered = false
 
-    this._setTimeout(() => {
-      if (!this._isHovered) {
-        this.hide()
-      }
-    }, this._getDelay().hide)
+    return this._setTimeout(() => (!this._isHovered ? this.hide() : undefined), this._getDelay().hide)
   }
 
   _getDelay(): { show: number; hide: number } {
@@ -553,9 +629,21 @@ class Tooltip extends BaseComponent {
     return typeof delay === 'number' ? { show: delay, hide: delay } : delay
   }
 
-  _setTimeout(handler: () => void, timeout: number): void {
+  _setTimeout(handler: () => Promise<void> | void, timeout: number): Promise<void> {
     clearTimeout(this._timeout)
-    this._timeout = setTimeout(handler, timeout)
+    this._settleTimeout?.()
+
+    return new Promise((resolve) => {
+      this._settleTimeout = resolve
+      this._timeout = setTimeout(() => {
+        this._settleTimeout = undefined
+        try {
+          resolve(handler())
+        } finally {
+          resolve()
+        }
+      }, timeout)
+    })
   }
 
   _isWithActiveTrigger(): boolean {
@@ -620,7 +708,25 @@ class Tooltip extends BaseComponent {
     return config
   }
 
+  _toggleTipListeners(tip: HTMLElement | null, add: boolean): void {
+    const method = add ? 'on' : 'off'
+    const eventName = (name: string) => (this.constructor as typeof Tooltip).eventName(name)
+
+    if (add) {
+      this._element.ownerDocument.addEventListener(EVENT_KEYDOWN, this._escapeHandler, true)
+    } else {
+      this._element.ownerDocument.removeEventListener(EVENT_KEYDOWN, this._escapeHandler, true)
+    }
+
+    if (tip && this._isHoverable) {
+      EventHandler[method](tip, eventName(EVENT_MOUSEENTER), this._tipHandler)
+      EventHandler[method](tip, eventName(EVENT_MOUSELEAVE), this._tipHandler)
+    }
+  }
+
   _disposePopper(): void {
+    this._toggleTipListeners(this.tip, false)
+
     if (this._popper) {
       this._popper.destroy()
       this._popper = null

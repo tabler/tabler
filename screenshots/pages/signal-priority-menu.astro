@@ -16,14 +16,10 @@ const priorities = [
 <ScreenshotLayout title="Signal priority menu" columns={1} zoom={1.5} class="d-flex justify-content-center">
   <div class="dropdown-menu show position-static">
     <h6 class="dropdown-header">Set priority</h6>
-    {
-      priorities.map((item) => (
-        <a href="#" class:list={['dropdown-item position-relative', item.active && 'active']}>
-          <Signal value={item.value} color={item.color} class="me-2" />
-          {item.label}
-          {item.active && <span class="cursor" />}
-        </a>
-      ))
-    }
+    {priorities.map((item) => <a href="#" class:list={['dropdown-item position-relative', item.active && 'active']}>
+      <Signal value={item.value} color={item.color} class="me-2" />
+      {item.label}
+      {item.active && <span class="cursor" />}
+    </a>)}
   </div>
 </ScreenshotLayout>

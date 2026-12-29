@@ -40,6 +40,7 @@ function createPointerEvent(type: string, opts: Partial<PointerEvent> = {}): Poi
     bubbles: true,
     cancelable: true,
     clientX: opts.clientX ?? 0,
+    clientY: opts.clientY ?? 0,
     pointerType: ((opts as Record<string, unknown>).pointerType as string) ?? 'touch',
     ...opts,
   })
@@ -181,6 +182,52 @@ describe('Swipe', () => {
       swipe.dispose()
     })
 
+    it('should not swipe on a mouse click that follows a cancelled touch', () => {
+      const leftCallback = vi.fn()
+      const rightCallback = vi.fn()
+      const downCallback = vi.fn()
+      const endCallback = vi.fn()
+
+      new Swipe(div, { leftCallback, rightCallback, downCallback, endCallback })
+
+      // A finger scroll: the browser cancels the touch, no `pointerup` follows
+      div.dispatchEvent(createPointerEvent('pointerdown', { clientX: 250, clientY: 120 }))
+      div.dispatchEvent(createPointerEvent('pointercancel', { clientX: 250, clientY: 40 }))
+
+      const mouse = { pointerType: 'mouse' } as Partial<PointerEvent>
+      div.dispatchEvent(createPointerEvent('pointerdown', { clientX: 100, clientY: 100, ...mouse }))
+      div.dispatchEvent(createPointerEvent('pointerup', { clientX: 100, clientY: 100, ...mouse }))
+
+      expect(leftCallback).not.toHaveBeenCalled()
+      expect(rightCallback).not.toHaveBeenCalled()
+      expect(downCallback).not.toHaveBeenCalled()
+      expect(endCallback).toHaveBeenCalledTimes(1)
+    })
+
+    it('should not swipe on a mouse click that follows a touch with no end', () => {
+      const rightCallback = vi.fn()
+
+      new Swipe(div, { rightCallback })
+
+      // The touch ends outside the element, so neither `pointerup` nor `pointercancel` arrives
+      div.dispatchEvent(createPointerEvent('pointerdown', { clientX: 250 }))
+      div.dispatchEvent(createPointerEvent('pointerup', { clientX: 250, pointerType: 'mouse' } as Partial<PointerEvent>))
+
+      expect(rightCallback).not.toHaveBeenCalled()
+    })
+
+    it('should forget a cancelled touch before the next swipe', () => {
+      const rightCallback = vi.fn()
+
+      new Swipe(div, { rightCallback })
+
+      div.dispatchEvent(createPointerEvent('pointerdown', { clientX: 250 }))
+      div.dispatchEvent(createPointerEvent('pointercancel', { clientX: 250 }))
+      div.dispatchEvent(createPointerEvent('pointerup', { clientX: 20 }))
+
+      expect(rightCallback).not.toHaveBeenCalled()
+    })
+
     it('should accept pen pointer type', () => {
       const leftCallback = vi.fn()
       const swipe = new Swipe(div, { leftCallback })
@@ -305,6 +352,8 @@ describe('Swipe', () => {
         endCallback: null,
         leftCallback: null,
         rightCallback: null,
+        upCallback: null,
+        downCallback: null,
       })
     })
 
@@ -313,7 +362,38 @@ describe('Swipe', () => {
         endCallback: '(function|null)',
         leftCallback: '(function|null)',
         rightCallback: '(function|null)',
+        upCallback: '(function|null)',
+        downCallback: '(function|null)',
       })
+    })
+  })
+
+  describe('vertical swipe', () => {
+    it('should call downCallback and upCallback on vertical pointer swipes', () => {
+      const downCallback = vi.fn()
+      const upCallback = vi.fn()
+      const rightCallback = vi.fn()
+      const swipe = new Swipe(div, { downCallback, upCallback, rightCallback })
+
+      div.dispatchEvent(createPointerEvent('pointerdown', { clientX: 100, clientY: 50 }))
+      div.dispatchEvent(createPointerEvent('pointerup', { clientX: 110, clientY: 150 }))
+      expect(downCallback).toHaveBeenCalledTimes(1)
+
+      div.dispatchEvent(createPointerEvent('pointerdown', { clientX: 100, clientY: 150 }))
+      div.dispatchEvent(createPointerEvent('pointerup', { clientX: 100, clientY: 50 }))
+      expect(upCallback).toHaveBeenCalledTimes(1)
+      expect(rightCallback).not.toHaveBeenCalled()
+      swipe.dispose()
+    })
+
+    it('should keep horizontal behaviour when no vertical callback is set', () => {
+      const rightCallback = vi.fn()
+      const swipe = new Swipe(div, { rightCallback })
+
+      div.dispatchEvent(createPointerEvent('pointerdown', { clientX: 0, clientY: 0 }))
+      div.dispatchEvent(createPointerEvent('pointerup', { clientX: 100, clientY: 150 }))
+      expect(rightCallback).toHaveBeenCalledTimes(1)
+      swipe.dispose()
     })
   })
 })

@@ -11,17 +11,13 @@ import DocsLink from '@ui/DocsLink.astro'
 const cols = [1, 2, 3, 4]
 ---
 
-<DefaultLayout title="Placeholder" pageMenu="base.placeholder" description="Placeholders mimic the shape of content that hasn't loaded yet.">
+<DefaultLayout title="Placeholder" description="Placeholders mimic the shape of content that hasn't loaded yet.">
   <DocsLink slot="page-header-actions" path="/ui/components/placeholder" />
 
   <div class="row row-cards">
-    {
-      cols.map(() => (
-        <div class="col-6 col-md-3">
-          <PlaceholderCard1 />
-        </div>
-      ))
-    }
+    {cols.map(() => <div class="col-6 col-md-3">
+      <PlaceholderCard1 />
+    </div>)}
     <div class="col-12 col-md-4">
       <div class="row row-cards">
         <div class="col-12">

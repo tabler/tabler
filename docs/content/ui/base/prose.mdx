@@ -1,11 +1,20 @@
 ---
 title: Prose
+icon: article
 summary: Use the `.prose` wrapper to style long-form content without adding classes to every element.
-description: Style long-form content with the prose class. Apply consistent typography to headings, paragraphs, lists, and tables without extra classes.
+description: Style long-form content with the prose class. Headings, paragraphs, lists and tables get typography styles without extra classes.
 related: [/ui/base/typography]
+classnames:
+  component:
+    - class: prose
+      desc: Wrapper that styles the long-form content inside it
+  modifier:
+    - class: prose-bleed
+      desc: Lets images and other media step out of the text column from the `md` breakpoint up
 ---
 import Example from '@components/Example.astro';
 import Prose from '@ui/Prose.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## How it works
 
@@ -13,12 +22,10 @@ Wrap your content in the `.prose` class to apply long-form typography styles to 
 
 - Sets a base `font-size` and `line-height` for comfortable reading.
 - Normalizes list spacing and nested list indentation.
-- Adds consistent `margin-bottom` on headings and paragraphs.
+- Adds `margin-bottom` on headings and paragraphs.
 - Gives blockquotes, code, and tables a readable default style.
 
 ## Example
-
-This example shows typical content wrapped in `.prose`.
 
 <Example>
 <Prose>
@@ -43,7 +50,7 @@ Wrap a short note in `.callout` to make it stand out from the surrounding text, 
 
 ## Inline HTML elements
 
-HTML provides a long list of inline tags. These are commonly used inside `.prose`.
+HTML has a long list of inline tags. These are commonly used inside `.prose`.
 
 - **Bold text** uses `<strong>`.
 - *Italic text* uses `<em>`.
@@ -91,19 +98,15 @@ Use ordered lists for steps and unordered lists for related points.
 
 ### Images
 
-Images should support the text and provide useful context.
-
 <Example>
 <Prose>
-  <img src="/static/photos/cup-of-coffee-and-an-open-book.jpg" alt="Open book and coffee" />
-  <img src="/static/photos/book-on-the-grass.jpg" alt="Book on the grass" />
-  <img src="/static/photos/stylish-workspace-with-macbook-pro.jpg" alt="Workspace with laptop" />
+  <img src={photoAt(59).src} alt={photoAt(59).title} />
+  <img src={photoAt(28).src} alt={photoAt(28).title} />
+  <img src={photoAt(44).src} alt={photoAt(44).title} />
 </Prose>
 </Example>
 
 ### Tables
-
-Tables work best for comparing related data points.
 
 <Example>
 <Prose>
@@ -141,10 +144,31 @@ Tables work best for comparing related data points.
 </Prose>
 </Example>
 
+## Bleed
+
+Media can step out of the text column, so an image is wider than the paragraphs around it. The `--tblr-prose-bleed` variable sets how far it goes on each side. It applies to `figure`, `img`, `video`, `iframe` and `picture` elements that are direct children of `.prose`, and to a paragraph that holds only an image.
+
+The default is `0`, because `.prose` often sits in a narrow box. Add the `.prose-bleed` class to turn it on: the bleed is then `2rem` from the `md` breakpoint up. It is always `0` in print.
+
+```html
+<div class="prose prose-bleed">
+  <p>…</p>
+  <img src="photo.jpg" alt="…" />
+</div>
+```
+
+Use it only when the column has at least `2rem` of free space on each side, for example inside a `.card-lg`. Otherwise the page gets a horizontal scrollbar. For another value, set the variable yourself:
+
+```css
+.article .prose {
+  --tblr-prose-bleed: 1rem;
+}
+```
+
 ## Accessibility
 
-- `prose` styles content you do not control, so the headings inside it have to keep a sensible order - do not jump from `h2` to `h4`.
+- `prose` styles content you don't control, so the headings inside it have to keep a sensible order. Don't jump from `h2` to `h4`.
 - Images in prose need `alt` text. Use `alt=""` only when the caption already says the same thing.
 - Links should make sense on their own. "Read more" repeated ten times gives a screen reader user a list of identical entries.
 - Tables in prose need a `th` row. Prose styles them, but only the markup makes them readable.
-- Do not rely on the prose colors for meaning. Keep the emphasis in `strong` and `em`.
+- Don't rely on the prose colors for meaning. Keep the emphasis in `strong` and `em`.

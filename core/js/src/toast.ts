@@ -1,25 +1,19 @@
 import { Toast } from './bootstrap'
+import { registerPlugin } from './bootstrap/util/component-functions'
+import Manipulator from './bootstrap/dom/manipulator'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { onDOMContentLoaded } from './bootstrap/util/index'
+
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'toast')
 
 // js-docs-start toast-init
-onDOMContentLoaded(() => {
-  for (const toastTriggerEl of document.querySelectorAll<HTMLElement>('[data-bs-toggle="toast"], [data-tblr-toggle="toast"]')) {
-    try {
-      // A trigger whose target is missing is left alone instead of getting a
-      // click handler that throws.
-      const toastEl = SelectorEngine.getElementFromSelector(toastTriggerEl)
-      if (!toastEl) {
-        continue
-      }
-
-      const toast = Toast.getOrCreateInstance(toastEl) as InstanceType<typeof Toast>
-      toastTriggerEl.addEventListener('click', () => {
-        toast.show()
-      })
-    } catch (error) {
-      console.error(error)
-    }
-  }
+registerPlugin(Toast, {
+  triggers: [
+    {
+      event: 'click.bs.toast.data-api',
+      selector: SELECTOR_DATA_TOGGLE,
+      targets: (trigger) => SelectorEngine.getElementFromSelector(trigger),
+      action: ({ target }) => void Toast.getOrCreateInstance(target!).show(),
+    },
+  ],
 })
 // js-docs-end toast-init

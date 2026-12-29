@@ -1,12 +1,15 @@
 import { Dropdown } from './bootstrap'
 import { onDOMContentLoaded } from './bootstrap/util/index'
+import Manipulator from './bootstrap/dom/manipulator'
+
+const SELECTOR_DROPDOWN_TOGGLE = Manipulator.dataSelector('toggle', 'dropdown')
 
 /*
 Folded sidebar toggle
  */
 // js-docs-start sidebar-folded-toggle
 const syncSidebarToggles = (folded: boolean): void => {
-  for (const toggle of document.querySelectorAll('[data-bs-toggle="sidebar-folded"], [data-tblr-toggle="sidebar-folded"]')) {
+  for (const toggle of document.querySelectorAll(Manipulator.dataSelector('toggle', 'sidebar-folded'))) {
     toggle.setAttribute('aria-pressed', String(folded))
   }
 }
@@ -14,9 +17,9 @@ const syncSidebarToggles = (folded: boolean): void => {
 const sidebarIsFolded = (): boolean => (document.documentElement.getAttribute('data-bs-sidebar') ?? '').startsWith('folded') || !!document.querySelector('.navbar-vertical.navbar-folded, .navbar-vertical.navbar-folded-hover')
 
 const hideSidebarDropdowns = (except?: Element | null): void => {
-  for (const toggle of document.querySelectorAll<HTMLElement>('.navbar-vertical [data-bs-toggle="dropdown"][aria-expanded="true"]')) {
+  for (const toggle of document.querySelectorAll<HTMLElement>(`.navbar-vertical ${SELECTOR_DROPDOWN_TOGGLE}[aria-expanded="true"]`)) {
     if (toggle !== except) {
-      ;(Dropdown.getInstance(toggle) as InstanceType<typeof Dropdown> | null)?.hide()
+      void Dropdown.getInstance(toggle)?.hide()
     }
   }
 }
@@ -35,7 +38,7 @@ document.addEventListener('click', (event: MouseEvent) => {
     return
   }
 
-  hideSidebarDropdowns(target.closest('.navbar-vertical [data-bs-toggle="dropdown"]'))
+  hideSidebarDropdowns(target.closest(`.navbar-vertical ${SELECTOR_DROPDOWN_TOGGLE}`))
 })
 
 // When a hover-expanding sidebar collapses back to the rail, close its open
@@ -70,13 +73,13 @@ onDOMContentLoaded(() => {
   if (folded) {
     for (const menu of document.querySelectorAll('.navbar-vertical .dropdown-menu.show')) {
       menu.classList.remove('show')
-      menu.parentElement?.querySelector('[data-bs-toggle="dropdown"]')?.setAttribute('aria-expanded', 'false')
+      menu.parentElement?.querySelector(SELECTOR_DROPDOWN_TOGGLE)?.setAttribute('aria-expanded', 'false')
     }
   }
 })
 
 document.addEventListener('click', (event: MouseEvent) => {
-  const trigger = event.target instanceof Element ? event.target.closest('[data-bs-toggle="sidebar-folded"], [data-tblr-toggle="sidebar-folded"]') : null
+  const trigger = event.target instanceof Element ? event.target.closest(Manipulator.dataSelector('toggle', 'sidebar-folded')) : null
   if (!trigger) {
     return
   }

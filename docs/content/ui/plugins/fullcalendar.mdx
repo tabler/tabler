@@ -1,12 +1,14 @@
 ---
 title: FullCalendar
+icon: calendar-month
 summary: A calendar shows events in a month, week, day, or list view. Use it for schedules, bookings, and team plans.
 docs-libs: [fullcalendar]
-description: Show events in a calendar.
+description: Show events in month, week, day and list views with the FullCalendar plugin, styled to match Tabler with theme colors.
+related: [/ui/plugins/date-picker]
 ---
 import Example from '@components/Example.astro';
 import CdnImportPlugin from '@components/CdnImportPlugin.astro';
-import { Code } from 'astro:components';
+import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
 
 ## Overview
@@ -40,9 +42,11 @@ The Tabler look comes from the vendors plugin. Include `tabler-vendors.css` next
 
 ## Usage
 
+The sections below cover the markup, how to start the calendar, its views, the toolbar, events, event colors and theming.
+
 ### Markup
 
-Add an empty element with an id. Do not put anything inside it, because FullCalendar replaces its content.
+Add an empty element with an id. Don't put anything inside it, because FullCalendar replaces its content.
 
 <Example codeOnly>
 <div id="calendar"></div>
@@ -146,6 +150,8 @@ Tabler sets the FullCalendar variables on `:root`. Override them to change all c
 
 ## Examples
 
+The example below places the calendar inside a card.
+
 ### Calendar in a card
 
 Put the calendar in a card body. This is the usual layout for a full page calendar.
@@ -160,7 +166,7 @@ Put the calendar in a card body. This is the usual layout for a full page calend
 
 - Give the calendar a heading, for example a card title, so its purpose is clear.
 - Offer the `listWeek` view as well. It reads as a normal list, which works better with a screen reader and on small screens.
-- Do not use color alone to mark a type of event. Repeat the type in the event title.
+- Don't use color alone to mark a type of event. Repeat the type in the event title.
 - Keep the toolbar buttons visible. They are real buttons, so they work with the keyboard.
 
 <script is:inline set:html={`

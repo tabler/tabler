@@ -47,13 +47,13 @@
 .carousel-item-next:not(.carousel-item-start),
 .active.carousel-item-end {
   /* rtl:ignore */
-  transform: translateX(calc(var(--dir) * 100%));
+  transform: translateX(dir-flip(100%));
 }
 
 .carousel-item-prev:not(.carousel-item-end),
 .active.carousel-item-start {
   /* rtl:ignore */
-  transform: translateX(calc(var(--dir) * -100%));
+  transform: translateX(dir-flip(-100%));
 }
 
 //
@@ -108,20 +108,26 @@
 
   // Hover/focus state
   &:hover,
-  &:focus {
+  &:focus-visible {
     color: $carousel-control-color;
     text-decoration: none;
-    outline: 0;
     opacity: $carousel-control-hover-opacity;
+  }
+
+  // In the icon color, which is picked to stand out on the slide, and drawn
+  // inside the control so a clipping parent does not cut it off.
+  &:focus-visible {
+    @include focus-ring($color: currentColor);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
 }
 .carousel-control-prev {
   inset-inline-start: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(90deg, color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
+  background-image: if(sass($enable-gradients): linear-gradient(dir-flip(90deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)) #{'/*rtl:ignore*/'}; else: null);
 }
 .carousel-control-next {
   inset-inline-end: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(270deg, color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
+  background-image: if(sass($enable-gradients): linear-gradient(dir-flip(270deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)) #{'/*rtl:ignore*/'}; else: null);
 }
 
 // Icons for within
@@ -132,13 +138,16 @@
   height: $carousel-control-icon-width;
   background-color: currentColor;
   @include mask-icon($size: 100% 100%, $position: 50%);
+
+  /* rtl:ignore */
+  scale: var(--dir) 1;
 }
 
 .carousel-control-prev-icon {
-  mask-image: escape-svg($carousel-control-prev-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-next-icon-bg) + '*/'};
+  mask-image: escape-svg($carousel-control-prev-icon-bg);
 }
 .carousel-control-next-icon {
-  mask-image: escape-svg($carousel-control-next-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-prev-icon-bg) + '*/'};
+  mask-image: escape-svg($carousel-control-next-icon-bg);
 }
 
 // Optional indicator pips/controls
@@ -160,6 +169,7 @@
   margin-inline-start: $carousel-control-width;
 
   [data-bs-target],
+  [data-tblr-target],
   [data-target] {
     box-sizing: content-box;
     flex: 0 1 auto;
@@ -190,6 +200,8 @@
 //
 
 .carousel-caption {
+  // Headings take their own colour, so point it at the caption's.
+  --heading-color: var(--carousel-caption-color);
   position: absolute;
   inset-inline: (100% - $carousel-caption-width) * 0.5;
   bottom: $carousel-caption-spacer;
@@ -199,7 +211,11 @@
   text-align: center;
 }
 
-// Dark mode carousel
+// Dark carousel
+//
+// Dark controls and captions for light slides. They sit on the image, not on the
+// page, so the color mode of the page does not turn them on: only the class does,
+// or a color mode set on the carousel itself.
 
 @mixin carousel-dark() {
   --carousel-indicator-active-bg: #{$carousel-indicator-active-bg-dark};
@@ -207,7 +223,12 @@
   --carousel-control-icon-filter: #{$carousel-control-icon-filter-dark};
 }
 
-.carousel-dark {
+// The `i` flag keeps the `[data-bs-theme='dark']` extends in `_extends.scss` out of
+// this rule; they would pull in a light carousel inside a dark body.
+.carousel-dark,
+.carousel.theme-dark,
+.carousel[data-bs-theme='dark' i],
+.carousel[data-theme='dark'] {
   @include carousel-dark();
 }
 
@@ -217,10 +238,4 @@
   --carousel-indicator-active-bg: #{$carousel-indicator-active-bg};
   --carousel-caption-color: #{$carousel-caption-color};
   --carousel-control-icon-filter: #{$carousel-control-icon-filter};
-}
-
-@if $enable-dark-mode {
-  @include color-mode(dark, true) {
-    @include carousel-dark();
-  }
 }

@@ -1,0 +1,41 @@
+---
+// Lightbox for the video recorder (`pnpm run record lightbox-animation`): a card
+// of thumbnails with the live plugin. steps/lightbox-animation.json clicks the
+// second photo, steps through the gallery with the arrow key and closes the
+// viewer with Escape. The viewer is a modal <dialog> in the top layer, so it
+// covers the whole frame and the fake cursor stays under its backdrop.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import BackgroundImage from '@ui/BackgroundImage.astro'
+import Lightbox from '@ui/Lightbox.astro'
+import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
+
+const photos = [
+  { file: photoAt(29).file, title: photoAt(29).title },
+  { file: photoAt(6).file, title: photoAt(6).title },
+  { file: photoAt(31).file, title: photoAt(31).title },
+  { file: photoAt(62).file, title: photoAt(62).title },
+  { file: photoAt(54).file, title: photoAt(54).title },
+  { file: photoAt(28).file, title: photoAt(28).title },
+  { file: photoAt(19).file, title: photoAt(19).title },
+  { file: photoAt(26).file, title: photoAt(26).title },
+].map((photo) => ({ ...photo, src: staticPath(`photos/${photo.file}`) }))
+---
+
+<ScreenshotLayout title="Lightbox animation" columns={2}>
+  <Card>
+    <CardBody>
+      <CardTitle>Photos</CardTitle>
+      <div class="row row-cols-4 g-2">
+        {photos.map((photo) => <div class="col">
+          <Lightbox href={photo.src} gallery="photos" caption={photo.title} aria-label={photo.title}>
+            <BackgroundImage src={photo.src} ratio="1x1" class="rounded border" />
+          </Lightbox>
+        </div>)}
+      </div>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

@@ -265,6 +265,33 @@ describe('CountUp', () => {
       expect(element().textContent).toBe('3:28 hrs')
     })
 
+    it('should keep the sign of a negative time', () => {
+      fixtureEl.innerHTML = '<h1 data-countup=\'{"format":"time"}\'>-1:30</h1>'
+      expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(-90)
+    })
+
+    it('should count to the first number of a text only', () => {
+      for (const [text, value] of [
+        ['24/7', 24],
+        ['3 of 10', 3],
+        ['1 234', 1234],
+        ['$99.5', 99.5],
+        ['-12', -12],
+        ['- .5', -0.5],
+      ] as const) {
+        fixtureEl.innerHTML = `<h1 data-countup>${text}</h1>`
+        expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(value)
+      }
+    })
+
+    it('should read a long text without digits in linear time', () => {
+      fixtureEl.innerHTML = `<h1 data-countup>${';'.repeat(100_000)}</h1>`
+
+      const started = performance.now()
+      new CountUp(element(), { autoAnimate: false, duration: 0 })
+      expect(performance.now() - started).toBeLessThan(500)
+    })
+
     it('should read a time behind a prefix and reject one without minutes', () => {
       fixtureEl.innerHTML = '<h1 data-countup=\'{"format":"time"}\'>~12:05</h1>'
       expect(new CountUp(element(), { autoAnimate: false, duration: 0 })._endVal).toBe(725)
@@ -358,6 +385,32 @@ describe('CountUp', () => {
       expect(element().textContent).toBe('30,000')
     })
 
+    it('should leave the end value on dispose in the middle of the animation', async () => {
+      const instance = quick({ duration: 1 })
+      await wait(50)
+      instance.dispose()
+
+      expect(element().textContent).toBe('30,000')
+    })
+
+    it('should keep the end value when the element is initialised again', async () => {
+      new CountUp(element())
+      expect(element().textContent).toBe('0')
+
+      quick()
+      await completed(element())
+
+      expect(element().textContent).toBe('30,000')
+    })
+
+    it('should read a source text written with the configured separators', async () => {
+      fixtureEl.innerHTML = `<h1 data-countup='{"separator":".","decimal":",","decimalPlaces":2}'>1.234,56</h1>`
+      quick()
+      await completed(element())
+
+      expect(element().textContent).toBe('1.234,56')
+    })
+
     it('should stop and remove the instance on dispose', async () => {
       const instance = quick({ duration: 1 })
       await wait(50)
@@ -406,6 +459,20 @@ describe('CountUp', () => {
       expect(() => new CountUp(element())).not.toThrow()
     })
 
+    it('watches the viewport again after reset, once the first run stopped the observer', () => {
+      const instance = new CountUp(element(), { duration: 0 })
+      instance._observerCallback([{ isIntersecting: true } as unknown as IntersectionObserverEntry])
+      expect(element().textContent).toBe('30,000')
+      expect(instance._observer).toBeNull()
+
+      instance.reset()
+      expect(element().textContent).toBe('0')
+      expect(instance._observer).not.toBeNull()
+
+      instance._observerCallback([{ isIntersecting: true } as unknown as IntersectionObserverEntry])
+      expect(element().textContent).toBe('30,000')
+    })
+
     it('lets the animation start again after reset', () => {
       const instance = quick()
       instance.update(40)
@@ -414,6 +481,57 @@ describe('CountUp', () => {
       instance.reset()
 
       expect(instance._started).toBe(false)
+    })
+  })
+
+  describe('text without a number', () => {
+    it('should stay after start() and reset()', async () => {
+      fixtureEl.innerHTML = '<h1>N/A</h1>'
+      const instance = quick()
+
+      instance.start()
+      instance.reset()
+      await wait(50)
+
+      expect(element().textContent).toBe('N/A')
+    })
+
+    it('should count after update() gives a number', async () => {
+      fixtureEl.innerHTML = '<h1>N/A</h1>'
+      const instance = quick()
+      const done = completed(element())
+
+      instance.update(50)
+      await done
+      expect(element().textContent).toBe('50')
+
+      instance.reset()
+      expect(element().textContent).toBe('0')
+    })
+  })
+
+  describe('start listener', () => {
+    it('should not run after dispose()', () => {
+      const instance = quick()
+      instance.reset()
+      element().addEventListener('start.bs.countup', () => instance.dispose())
+
+      expect(() => instance.start()).not.toThrow()
+      expect(element().textContent).toBe('30,000')
+    })
+
+    it('should stay at the start after pauseResume()', async () => {
+      const instance = quick()
+      instance.reset()
+      element().addEventListener('start.bs.countup', () => instance.pauseResume(), { once: true })
+      instance.start()
+      await wait(200)
+      expect(element().textContent).toBe('0')
+
+      const done = completed(element())
+      instance.pauseResume()
+      await done
+      expect(element().textContent).toBe('30,000')
     })
   })
 })

@@ -77,6 +77,23 @@ describe('VectorMap', () => {
       expect(() => new VectorMap(el())).toThrowError('VECTOR-MAP: Map "nowhere" is not loaded.')
     })
 
+    it('should work when the map is loaded after a failed start', () => {
+      fixtureEl.innerHTML = '<div class="vector-map" data-bs-map="later" data-bs-zoom="true"></div>'
+
+      expect(() => new VectorMap(el())).toThrowError('VECTOR-MAP: Map "later" is not loaded.')
+      expect(VectorMap.getInstance(el())).toBeNull()
+
+      VectorMap.addMap('later', squares)
+      const instance = VectorMap.getOrCreateInstance(el()) as VectorMap
+      expect(el().querySelectorAll(':scope > svg')).toHaveLength(1)
+
+      const spy = vi.fn()
+      el().addEventListener('regionclick.bs.vector-map', spy)
+      region('BB').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      expect(spy).toHaveBeenCalledTimes(1)
+      instance.dispose()
+    })
+
     it('should name the map for assistive technology when it has a label', () => {
       fixtureEl.innerHTML = '<div class="vector-map" data-bs-label="Sales by country"></div>'
 
@@ -184,6 +201,15 @@ describe('VectorMap', () => {
       expect(colorVar(4)).toBe('')
       // The share of a region stays the same, only the stylesheet reads it differently
       expect(ratio('BB')).toBe('0.5')
+    })
+
+    it('should read colors written with a percent sign', () => {
+      fixtureEl.innerHTML = `<div class="vector-map" data-bs-colors='["oklch(60% 0.2 250)", "hsl(210 50% 40%)"]'></div>`
+
+      new VectorMap(el(), { map: squares, values: { AA: 1, BB: 2 } })
+
+      expect(colorVar(1)).toBe('oklch(60% 0.2 250)')
+      expect(colorVar(2)).toBe('hsl(210 50% 40%)')
     })
 
     it('should keep the single color with fewer than two colors', () => {
@@ -762,6 +788,18 @@ describe('VectorMap', () => {
 
       pointer('pointermove', 0, 50)
       expect(viewBox()).toEqual([15, 2.5, 15, 5])
+    })
+
+    it('should stop following a pointer that is released outside the map', () => {
+      zoomable({ zoomMax: 2 })
+      wheel(-5000)
+
+      pointer('pointerdown', 100, 50)
+      document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse' }))
+
+      pointer('pointermove', 60, 50)
+      expect(viewBox()).toEqual([7.5, 2.5, 15, 5])
+      expect(el().classList.contains('vector-map-dragging')).toBe(false)
     })
 
     it('should not drag a map that cannot be zoomed', () => {

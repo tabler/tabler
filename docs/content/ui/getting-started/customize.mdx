@@ -1,13 +1,15 @@
 ---
 title: Customize Tabler
+icon: adjustments
 summary: Change fonts, colors, sizes and other design tokens with CSS variables or Sass to make Tabler match your brand.
 description: Customize Tabler fonts, colors, and styles with CSS variables and Sass to make the framework match your brand.
+related: [/ui/getting-started/color-modes, /ui/base/colors, /ui/plugins/theme-base-colors]
 ---
 import Example from '@components/Example.astro';
 
 ## Custom Google font
 
-To use a custom Google Fonts font in Tabler you must import the font in the `<head>` section of the page. In this example we will use the _Inter_ font:
+To use a custom Google Fonts font in Tabler, import the font in the `<head>` section of the page. This example uses the _Inter_ font:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +20,7 @@ To use a custom Google Fonts font in Tabler you must import the font in the `<he
 />
 ```
 
-Now you just need to tell Tabler to use your favorite font:
+Then tell Tabler to use that font:
 
 ```html
 <style>
@@ -59,7 +61,7 @@ Headings use `--tblr-font-size-h1` … `--tblr-font-size-h6` and `--tblr-line-he
 
 ## Custom primary color
 
-To change the primary color of Tabler you need to set the `--tblr-primary` variable in your CSS. You can use any color format you like (hex, rgb, hsl, etc). In this example we will use a custom red color:
+To change Tabler's primary color, set the `--tblr-primary` variable in your CSS. You can use any color format you like (hex, rgb, hsl, etc). This example uses a custom red:
 
 ```html
 <style>
@@ -69,7 +71,9 @@ To change the primary color of Tabler you need to set the `--tblr-primary` varia
 </style>
 ```
 
-Every tint, shade and transparent variant of the primary color is derived from `--tblr-primary` at runtime with `color-mix()`, so this one variable is enough. Optionally override `--tblr-primary-fg` (text/icon color used on primary backgrounds):
+Every tint, shade and transparent variant of the primary color is derived from `--tblr-primary` at runtime with `color-mix()`, so this one variable is enough.
+
+If you want, you can also override `--tblr-primary-fg`, the text and icon color used on primary backgrounds:
 
 ```html
 <style>
@@ -88,7 +92,9 @@ If you need a transparent version of a Tabler color in your own CSS, use `color-
 }
 ```
 
-The `--tblr-*-rgb` variables (for example `--tblr-primary-rgb: 6, 111, 209`) are deprecated. They are still emitted, but they are static: they don't follow an override of `--tblr-primary`, and they go away in 2.0. Replace `rgba(var(--tblr-primary-rgb), 0.5)` in your own CSS with `color-mix(in oklab, var(--tblr-primary) 50%, transparent)`.
+The `--tblr-*-rgb` variables (for example `--tblr-primary-rgb: 6, 111, 209`) are deprecated. They're still emitted, but they're static. They don't follow an override of `--tblr-primary`, and they go away in 2.0.
+
+Replace `rgba(var(--tblr-primary-rgb), 0.5)` in your own CSS with `color-mix(in oklab, var(--tblr-primary) 50%, transparent)`.
 
 ## Other system colors
 
@@ -126,3 +132,109 @@ You can override the full gray palette (`--tblr-gray-50` … `--tblr-gray-950`) 
   }
 </style>
 ```
+
+## Font
+
+Tabler uses the system fonts of the device by default, so no font files are downloaded. To use the fonts that ship with Tabler, load `tabler-fonts.css` after `tabler.css`:
+
+```html
+<link rel="stylesheet" href="dist/css/tabler.min.css" />
+<link rel="stylesheet" href="dist/css/tabler-fonts.min.css" />
+```
+
+- [Inter](https://rsms.me/inter/) sets the text.
+- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) sets code, `.font-monospace` and the monospace theme font.
+
+Both are variable fonts, and `tabler-fonts.css` loads them from the `dist/fonts` folder, next to `dist/css`. If you host the files yourself, copy both folders. Without the font files the page falls back to the system fonts.
+
+With a bundler, import the stylesheet in your JavaScript entry file. This also works when you compile Tabler from Sass:
+
+```js
+import '@tabler/core/dist/css/tabler.css'
+import '@tabler/core/dist/css/tabler-fonts.css'
+```
+
+To use another font, leave `tabler-fonts.css` out, load the font and set `--tblr-font-sans-serif` or `--tblr-font-monospace`:
+
+```html
+<style>
+  :root {
+    --tblr-font-sans-serif: 'Roboto', system-ui, sans-serif;
+  }
+</style>
+```
+
+A framework with its own font loader works the same way. With `next/font`, give the font a CSS variable and point Tabler at it:
+
+```css
+:root {
+  --tblr-font-sans-serif: var(--font-inter), system-ui, sans-serif;
+}
+```
+
+## Customize with Sass
+
+If CSS variables aren't enough, you can compile Tabler from its Sass sources and change the Sass variables. Install Sass and the PostCSS plugin that adds the `--tblr-` prefix:
+
+```shell
+npm install --save-dev sass postcss postcss-prefix-custom-properties
+```
+
+Set the variables you want to change with `@use … with ()`. Every variable in `scss/_variables.scss` has a `!default` value, so you can override any of them:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $primary: #f11d46,
+  $font-family-sans-serif: ('Inter', sans-serif)
+);
+```
+
+The Sass sources write custom properties without a prefix, such as `--primary`. Tabler adds the `--tblr-` prefix in a PostCSS step after Sass. Without that step, the compiled CSS has `--primary` instead of `--tblr-primary`, and code that reads `--tblr-*` variables stops working.
+
+Add the plugin to your PostCSS config. With Vite, that is a `postcss.config.mjs` file next to `package.json`, which Vite reads on its own. Other tools, such as Next.js or Nuxt, set up PostCSS their own way, so check their docs for where the plugin goes:
+
+```js
+import prefixCustomProperties from 'postcss-prefix-custom-properties'
+
+export default {
+  plugins: [
+    prefixCustomProperties({
+      prefix: 'tblr-',
+      // Third-party stylesheets read their own variable names, so leave them as they are
+      ignore: [/^--tblr-/, /^--apx-/, /^--bs-/, /^--fc-/, /^--gl-/, /^--litepicker-/, /^--plyr-/, /^--ts-/, '--section-bg'],
+    }),
+  ],
+}
+```
+
+### Component tokens
+
+Many components keep their CSS variables in a Sass map, named after the component: `$card-tokens`, `$btn-tokens`, `$alert-tokens`. Use the map to change a variable, add your own or remove one:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $card-tokens: (
+    --card-border-radius: 1rem,
+    --card-accent: #f11d46,
+    --card-box-shadow: null
+  )
+);
+```
+
+- Write the keys without the `tblr-` prefix. The PostCSS step adds it.
+- Keys you leave out keep their default value.
+- `null` removes the variable from the component.
+
+The map sets the variables on the main class of the component, such as `.card`. Sizes and colors, such as `.card-sm`, still set their own values.
+
+These maps are available:
+
+Group|Maps
+---|---
+Components|`$accordion-tokens`, `$alert-tokens`, `$avatar-tokens`, `$badge-tokens`, `$banner-tokens`, `$bento-tokens`, `$breadcrumb-tokens`, `$btn-tokens`, `$btn-close-tokens`, `$btn-group-tokens`, `$calendar-tokens`, `$callout-tokens`, `$card-tokens`, `$carousel-indicators-tokens`, `$chat-tokens`, `$code-block-tokens`, `$datagrid-tokens`, `$dropdown-tokens`, `$empty-tokens`, `$file-icon-tokens`, `$hover-gallery-tokens`, `$image-diff-tokens`, `$img-label-tokens`, `$kbd-tokens`, `$legend-tokens`, `$list-group-tokens`, `$list-icon-tokens`, `$list-marker-tokens`, `$markdown-tokens`, `$masonry-tokens`, `$mockup-browser-tokens`, `$modal-tokens`, `$modal-backdrop-tokens`, `$nav-tokens`, `$nav-segmented-tokens`, `$navbar-tokens`, `$navbar-nav-tokens`, `$offcanvas-tokens`, `$pagination-tokens`, `$placeholder-tokens`, `$popover-tokens`, `$pricing-tokens`, `$progress-tokens`, `$progress-header-tokens`, `$rail-tokens`, `$rating-tokens`, `$ribbon-tokens`, `$shape-tokens`, `$signal-tokens`, `$signature-tokens`, `$sparkline-tokens`, `$spinner-border-tokens`, `$spinner-grow-tokens`, `$stars-tokens`, `$status-tokens`, `$stepper-tokens`, `$steps-tokens`, `$switch-icon-tokens`, `$table-tokens`, `$tag-tokens`, `$text-shimmer-tokens`, `$timeline-tokens`, `$toast-tokens`, `$tooltip-tokens`, `$tracking-tokens`, `$trending-tokens`, `$vector-map-tokens`
+Forms|`$colorpicker-tokens`, `$colorpicker-panel-tokens`, `$control-tokens`, `$dropzone-tokens`, `$form-adorn-tokens`, `$form-check-tokens`, `$form-check-input-tokens`, `$form-floating-tokens`, `$form-imagecheck-tokens`, `$form-select-tokens`, `$form-switch-tokens`, `$input-group-tokens`, `$input-icon-tokens`, `$number-input-tokens`, `$otp-tokens`, `$range-tokens`, `$range-slider-tokens`, `$strength-tokens`
+Other stylesheets|`$flag-tokens` in `tabler-flags`, `$map-marker-tokens` in `tabler-vendors`, `$payment-tokens` in `tabler-payments`
+
+Most maps have the name of the class. `$control-tokens` is the map of text inputs: `.form-control`, `.form-select` and `.form-control-plaintext`. `$range-tokens` belongs to `.form-range`, `$dropdown-tokens` to `.dropdown-menu` and `$pricing-tokens` to `.pricing-card`.
+
+If you don't want a Sass or PostCSS step, use the compiled `dist/css/tabler.min.css` and override the CSS variables as shown in [Custom font sizes](#custom-font-sizes) and [Custom primary color](#custom-primary-color).

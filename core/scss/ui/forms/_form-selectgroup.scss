@@ -48,7 +48,7 @@ Select group
   background: $form-check-input-bg;
   border: var(--border-width) var(--border-style) $input-border-color;
   box-shadow: $input-box-shadow;
-  @include border-radius(var(--border-radius));
+  @include border-radius($input-border-radius);
   @include focus-ring-transition(border-color $transition-time, background $transition-time, color $transition-time);
 
   > .icon:only-child {
@@ -106,11 +106,18 @@ Select group
   border-color: #{$active-border-color};
 }
 
-.form-selectgroup-input:focus + .form-selectgroup-label {
+// :focus-visible, not :focus: after a click the ring and the color would stay,
+// and an option that was just cleared would still look selected.
+.form-selectgroup-input:focus-visible + .form-selectgroup-label {
   z-index: 2;
-  color: var(--primary);
+  color: var(--primary-text);
   border-color: var(--primary);
   @include focus-ring(true);
+}
+
+.form-selectgroup-input:disabled + .form-selectgroup-label {
+  pointer-events: none;
+  opacity: $form-check-input-disabled-opacity;
 }
 
 // Alternate version of form select group
@@ -126,7 +133,7 @@ Select group
       color: inherit;
 
       .form-selectgroup-title {
-        color: var(--primary);
+        color: var(--primary-text);
       }
 
       .form-selectgroup-label-content {

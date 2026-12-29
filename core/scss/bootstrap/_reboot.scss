@@ -245,6 +245,12 @@ a {
   }
 }
 
+// `:where()` keeps the specificity of one class, so a component can still draw its own focus style.
+// The ring has the color of the text, so it also shows on a link over a colored background.
+:where(a):focus-visible {
+  @include focus-ring(true, currentColor);
+}
+
 // And undo these styles for placeholder links/named anchors (without href).
 // It would be more straightforward to just use a[href] in previous block, but that
 // causes specificity issues in many other styles that are too complex to fix.
@@ -403,11 +409,6 @@ textarea {
   line-height: inherit;
 }
 
-// Remove the inheritance of text transform in Firefox
-button,
-select {
-  text-transform: none;
-}
 // Set the cursor for non-`<button>` buttons
 //
 // Details at https://github.com/twbs/bootstrap/pull/30562
@@ -451,13 +452,6 @@ button,
   }
 }
 
-// Remove inner border and padding from Firefox, but don't restore the outline like Normalize.
-
-::-moz-focus-inner {
-  padding: 0;
-  border-style: none;
-}
-
 // 1. Textareas should really only resize vertically so they don't break their (horizontal) containers.
 
 textarea {
@@ -493,7 +487,7 @@ legend {
   @include font-size($legend-font-size);
 
   + * {
-    clear: left; // 2
+    clear: inline-start; // 2
   }
 }
 
@@ -575,6 +569,7 @@ output {
 
 iframe {
   border: 0;
+  color-scheme: light dark;
 }
 
 // Summary

@@ -1,9 +1,11 @@
 // Agentic Resource Discovery manifest (https://agenticresourcediscovery.org):
 // the machine-readable resources this site offers, so registries can index
-// them. Everything listed here already exists elsewhere on the site.
+// them. Everything listed here already exists elsewhere on the site, or on
+// mcp.tabler.io for the MCP server.
 import type { APIRoute } from 'astro'
 import { site } from '@shared/lib/site'
 import { agentSkills } from '@lib/agent-skills'
+import { mcpServer } from '@lib/mcp-server'
 
 export const prerender = true
 
@@ -43,6 +45,15 @@ export const GET: APIRoute = () => {
         url: `${site.docsUrl}${skill.url}`,
         representativeQueries: ['Build an admin dashboard with Tabler', 'Install Tabler in my project', 'Which Tabler classes should I use for a settings page?'],
       })),
+      {
+        // how MCP clients find the server of a domain (SEP-2127)
+        identifier: urn('mcp', 'tabler'),
+        displayName: mcpServer.title,
+        description: mcpServer.description,
+        type: 'application/mcp-server-card+json',
+        url: mcpServer.cardUrl,
+        representativeQueries: ['Find a Tabler icon for a shopping cart', 'Search the Tabler docs', 'Find avatar images for a mockup'],
+      },
       {
         identifier: urn('docs', 'sitemap'),
         displayName: 'Sitemap',

@@ -1,4 +1,5 @@
 import corePackage from '@tabler/core/package.json'
+import { bundles } from './bundles'
 import iconsInfo from '../data/icons-info.json'
 import illustrationsInfo from '../data/illustrations-info.json'
 
@@ -24,7 +25,8 @@ export const site = {
   descriptionShort: 'Premium and Open Source dashboard template with responsive and high quality UI.',
   description: 'Tabler is packed with beautifully crafted components and powerful features. Jump in and start building a stunning dashboard — all for free!',
   themeColor: '#066fd1',
-  cssPlugins: ['flags', 'socials', 'payments', 'vendors', 'marketing', 'themes'],
+  // The plugin sheets of core/bundles.json, by the name a page asks for them.
+  cssPlugins: bundles.cssPlugins(),
   themeColors: ['blue', 'azure', 'indigo', 'purple', 'pink', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan'],
   themeFonts: ['sans-serif', 'serif', 'monospace', 'comic'],
   themeBases: ['slate', 'gray', 'zinc', 'neutral', 'stone', 'mist'],

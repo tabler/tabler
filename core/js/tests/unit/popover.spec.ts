@@ -219,6 +219,41 @@ describe('Popover', () => {
     })
   })
 
+  describe('jQueryInterface', () => {
+    const collectionOf = (element: Element) => ({ each: (callback: (this: HTMLElement) => void) => callback.call(element as HTMLElement) })
+
+    it('should create a popover with the given config', () => {
+      fixtureEl.innerHTML = '<a href="#">Trigger</a>'
+
+      const el = fixtureEl.querySelector('a')!
+      Popover.jQueryInterface.call(collectionOf(el) as never, { content: 'jQuery content' })
+
+      const popover = Popover.getInstance(el) as Popover
+      expect(popover).toBeInstanceOf(Popover)
+      expect(popover._getContent()).toBe('jQuery content')
+    })
+
+    it('should call a method', () => {
+      fixtureEl.innerHTML = '<a href="#" title="Popover">Trigger</a>'
+
+      const el = fixtureEl.querySelector('a')!
+      const popover = new Popover(el)
+      const spy = vi.spyOn(popover, 'show').mockImplementation(() => {})
+
+      Popover.jQueryInterface.call(collectionOf(el) as never, 'show')
+
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should throw for an unknown method', () => {
+      fixtureEl.innerHTML = '<a href="#">Trigger</a>'
+
+      const el = fixtureEl.querySelector('a')!
+
+      expect(() => Popover.jQueryInterface.call(collectionOf(el) as never, 'noMethod')).toThrow(new TypeError('No method named "noMethod"'))
+    })
+  })
+
   describe('getInstance', () => {
     it('should return null if no instance', () => {
       expect(Popover.getInstance(fixtureEl)).toBeNull()

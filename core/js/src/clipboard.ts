@@ -8,9 +8,10 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement } from './bootstrap/util/index'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   /** selector of the element to read the text from */
@@ -36,11 +37,9 @@ const EVENT_ERROR = `error${EVENT_KEY}`
 
 const CLASS_NAME_COPIED = 'copied'
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_LABEL = `.${NAME}-label`
 const SELECTOR_FEEDBACK = `.${NAME}-feedback`
-const ATTRIBUTE_TEXT = 'data-bs-text'
-const ATTRIBUTE_TEXT_ALIAS = 'data-tblr-text'
 
 const Default: ComponentConfig = {
   target: null,
@@ -108,6 +107,9 @@ class Clipboard extends BaseComponent {
       }
     }
 
+    // HTML saved while "Copied" was shown
+    this._endCopied()
+
     EventHandler.on(this._element, `click${EVENT_KEY}`, (event: Event) => {
       event.preventDefault()
       void this.copy()
@@ -159,7 +161,14 @@ class Clipboard extends BaseComponent {
     try {
       await navigator.clipboard.writeText(text)
     } catch {
-      EventHandler.trigger(this._element, EVENT_ERROR)
+      if (this._element) {
+        EventHandler.trigger(this._element, EVENT_ERROR)
+      }
+
+      return
+    }
+
+    if (!this._element) {
       return
     }
 
@@ -175,6 +184,7 @@ class Clipboard extends BaseComponent {
 
   dispose(): void {
     window.clearTimeout(this._timeout)
+    this._endCopied()
     super.dispose()
   }
 
@@ -182,7 +192,7 @@ class Clipboard extends BaseComponent {
   _mergeConfigObj(config?: Record<string, unknown>, element?: HTMLElement): Record<string, unknown> {
     // The text is copied as written: `data-bs-text="007"` or `"true"` must not
     // be read as a number or a boolean the way other data attributes are.
-    const raw = element?.getAttribute(ATTRIBUTE_TEXT) ?? element?.getAttribute(ATTRIBUTE_TEXT_ALIAS)
+    const raw = element ? Manipulator.getAttribute(element, 'text') : null
     const dataOptions: Record<string, unknown> = raw === null || raw === undefined ? {} : { text: raw }
 
     return super._mergeConfigObj({ ...dataOptions, ...config }, element)
@@ -194,6 +204,12 @@ class Clipboard extends BaseComponent {
 
     if (this._config.delay > 0) {
       this._timeout = window.setTimeout(() => this._toggleCopied(false), this._config.delay)
+    }
+  }
+
+  _endCopied(): void {
+    if (this._element.classList.contains(CLASS_NAME_COPIED)) {
+      this._toggleCopied(false)
     }
   }
 
@@ -215,7 +231,8 @@ class Clipboard extends BaseComponent {
  */
 
 // js-docs-start clipboard-init
-initAll(SELECTOR_DATA_TOGGLE, Clipboard)
+registerPlugin(Clipboard, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end clipboard-init
 
 export default Clipboard
+export type { ComponentConfig as ClipboardConfig, ComponentConfigInput as ClipboardConfigInput }

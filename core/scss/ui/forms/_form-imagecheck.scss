@@ -1,13 +1,26 @@
 // Image check
 @use '../../config' as *;
 
+$form-imagecheck-tokens: () !default;
+$form-imagecheck-tokens: defaults(
+  (
+    --form-imagecheck-radius: var(--border-radius),
+    --form-imagecheck-check-offset: $form-imagecheck-check-offset,
+    --form-imagecheck-caption-padding: $form-imagecheck-caption-padding,
+  ),
+  $form-imagecheck-tokens
+);
+
 .form-imagecheck {
-  --form-imagecheck-radius: var(--border-radius);
-  --form-imagecheck-check-offset: #{$form-imagecheck-check-offset};
-  --form-imagecheck-caption-padding: #{$form-imagecheck-caption-padding};
+  @include tokens($form-imagecheck-tokens);
   position: relative;
   margin: 0;
   cursor: pointer;
+}
+
+.form-imagecheck:has(.form-imagecheck-input:disabled) {
+  pointer-events: none;
+  opacity: $form-check-input-disabled-opacity;
 }
 
 .form-imagecheck-input {
@@ -25,7 +38,7 @@
   border: var(--border-width) var(--border-style) var(--border-color);
   @include border-radius(var(--form-imagecheck-radius));
 
-  .form-imagecheck-input:focus ~ & {
+  .form-imagecheck-input:focus-visible ~ & {
     border-color: var(--primary);
     @include focus-ring(true);
   }
@@ -42,7 +55,7 @@
     display: block;
     width: $form-check-input-width;
     height: $form-check-input-width;
-    color: $white;
+    color: var(--white);
     pointer-events: none;
     content: '';
     user-select: none;
@@ -87,7 +100,7 @@
   }
 
   .form-imagecheck:hover &,
-  .form-imagecheck-input:focus ~ .form-imagecheck-figure &,
+  .form-imagecheck-input:focus-visible ~ .form-imagecheck-figure &,
   .form-imagecheck-input:checked ~ .form-imagecheck-figure & {
     opacity: 1;
   }
@@ -105,7 +118,7 @@
   @include transition(color $transition-time);
 
   .form-imagecheck:hover &,
-  .form-imagecheck-input:focus ~ .form-imagecheck-figure &,
+  .form-imagecheck-input:focus-visible ~ .form-imagecheck-figure &,
   .form-imagecheck-input:checked ~ .form-imagecheck-figure & {
     color: var(--body-color);
   }

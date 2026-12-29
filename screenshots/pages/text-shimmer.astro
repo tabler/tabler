@@ -21,13 +21,9 @@ const steps = [
   <Card>
     <CardBody class="p-4">
       <div class="d-flex flex-column gap-3">
-        {
-          steps.map((step) => (
-            <TextShimmer class="text-secondary" style={`--tblr-text-shimmer-width: 40%; mask-position: ${step.position} 0`}>
-              {step.label}
-            </TextShimmer>
-          ))
-        }
+        {steps.map((step) => <TextShimmer class="text-secondary" style={`--tblr-text-shimmer-width: 40%; mask-position: ${step.position} 0`}>
+          {step.label}
+        </TextShimmer>)}
         <TextShimmer loader style="--tblr-text-shimmer-width: 40%; --tblr-text-shimmer-opacity: 0.3; mask-position: 50% 0">Thinking…</TextShimmer>
       </div>
     </CardBody>

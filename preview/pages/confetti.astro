@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import FormGroup from '@ui/FormGroup.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -9,9 +10,10 @@ import DocsLink from '@ui/DocsLink.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Badge from '@ui/Badge.astro'
+import Input from '@ui/form/Input.astro'
 ---
 
-<DefaultLayout title="Confetti" pageMenu="base.confetti" description="Confetti pours a short shower of colored pieces over the page to celebrate a finished task, a signup or a first success.">
+<DefaultLayout title="Confetti" description="Confetti pours a short shower of colored pieces over the page to celebrate a finished task, a signup or a first success.">
   <DocsLink slot="page-header-actions" path="/ui/components/confetti" />
   <CaptureScript>
     <!-- BEGIN SCRIPT OF CONFETTI ON LOAD -->
@@ -56,8 +58,8 @@ import Badge from '@ui/Badge.astro'
           <CardTitle>Colors</CardTitle>
           <CardSubtitle>By default the pieces use the Tabler palette. Pass a comma-separated list in <code>data-bs-colors</code> to use your own.</CardSubtitle>
           <ButtonList>
-            <Button text="Warm" data-bs-toggle="confetti" data-bs-colors="#f76707, #f59f00, #d63939, #d6336c" />
-            <Button text="Cool" data-bs-toggle="confetti" data-bs-colors="#066fd1, #4299e1, #4263eb, #17a2b8" />
+            <Button text="Warm" data-bs-toggle="confetti" data-bs-colors="#c14e00, #f59f00, #d33637, #d3306a" />
+            <Button text="Cool" data-bs-toggle="confetti" data-bs-colors="#066fd1, #1877bd, #4263eb, #017d90" />
             <Button text="Mono" data-bs-toggle="confetti" data-bs-colors="#182433, #667382, #dce1e7" />
           </ButtonList>
         </CardBody>
@@ -118,10 +120,9 @@ import Badge from '@ui/Badge.astro'
           <CardTitle>From JavaScript</CardTitle>
           <CardSubtitle>Call <code>burst()</code> on a <code>tabler.Confetti</code> instance when something else finishes, for example a form that was saved.</CardSubtitle>
           <form id="confetti-form" class="d-flex align-items-end gap-2">
-            <div class="flex-fill">
-              <label class="form-label" for="confetti-project">Project name</label>
-              <input type="text" id="confetti-project" class="form-control" value="Tabler" autocomplete="off" />
-            </div>
+            <FormGroup label="Project name" for="confetti-project" class="flex-fill">
+              <Input id="confetti-project" value="Tabler" autocomplete="off" />
+            </FormGroup>
             <Button type="submit" text="Create" />
           </form>
           <CaptureScript>

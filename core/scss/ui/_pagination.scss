@@ -5,9 +5,6 @@
   margin: 0;
   line-height: var(--body-line-height);
   user-select: none;
-  --pagination-gap: #{$pagination-gap};
-  --pagination-link-min-width: #{$pagination-link-min-width};
-  --page-text-padding-x: #{$page-text-padding-x};
 
   @include media-print() {
     display: none;
@@ -17,6 +14,12 @@
 .page-link {
   min-width: var(--pagination-link-min-width);
   @include border-radius(var(--pagination-border-radius));
+}
+
+// A numbered link stays square at every size: at least as wide as it is tall.
+.pagination-sm,
+.pagination-lg {
+  --pagination-link-min-width: calc(1lh + 2 * (var(--pagination-padding-y) + var(--pagination-border-width)));
 }
 
 .page-item:not(.active) .page-link:hover {
@@ -40,7 +43,8 @@
 
   &.page-prev,
   &.page-next {
-    flex: 0 0 50%;
+    // Minus half the gap each, so the two halves and the gap fill the row.
+    flex: 0 0 calc(50% - var(--pagination-gap) / 2);
     text-align: start;
   }
 
@@ -69,7 +73,7 @@
   color: var(--body-color);
 
   .page-link:hover & {
-    color: $link-color;
+    color: #{var-if-default($link-color, var(--primary), '--link-color')};
   }
 
   .page-item.disabled & {
@@ -80,7 +84,7 @@
 .pagination-outline {
   --pagination-border-color: var(--border-color);
   --pagination-disabled-border-color: var(--border-color);
-  --pagination-border-width: 1px;
+  --pagination-border-width: var(--border-width);
 }
 
 .pagination-circle {

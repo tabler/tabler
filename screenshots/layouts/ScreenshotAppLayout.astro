@@ -4,7 +4,7 @@
 // that only exist at layout level — the folded sidebar, the theme settings
 // panel, the navbar dropdowns.
 //
-// The frame is 1708x1068 CSS px — the capture viewport itself, not the
+// The frame is 1708x1281 CSS px — the capture viewport itself, not the
 // 1024x768 card frame of ScreenshotLayout — and the capture scales it down to
 // the 1280 px wide picture it asks for (data-screenshot-width), i.e. by 0.75.
 // That is how the screen fits more of the page than a 1280 px window would:
@@ -27,7 +27,7 @@ import PageHeader from '@shared/components/layout/PageHeader.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
 import ThemeSettings from '@shared/components/demo/ThemeSettings.astro'
 import { themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
-import libs from '@tabler/core/libs.json'
+import { resolvePageLibs } from '@shared/lib/page-libs'
 
 interface Props {
   title: string
@@ -40,7 +40,7 @@ interface Props {
   /** icon-only sidebar rail: folded, or folded until hovered */
   sidebarMode?: 'folded' | 'folded-hover'
   /** where the main menu lives */
-  navbarPosition?: 'horizontal' | 'vertical'
+  navbarPosition?: 'horizontal' | 'vertical' | 'combined'
   /** container width; fluid by default so the page fills the wide frame instead of centering a capped column */
   layout?: 'default' | 'fluid' | 'boxed'
   /** renders the theme settings offcanvas (needed for a capture of the panel) */
@@ -59,11 +59,6 @@ interface Props {
 
 const { title, pageHeader, description, pageMenu, sidebarMode, navbarPosition = 'vertical', layout = 'fluid', themeSettings = false, theme = {}, pageLibs = [], cssPlugins = [] } = Astro.props
 
-// tabler-vendors.css carries the third-party styling (the ApexCharts tokens
-// among them, which is what themes a chart's labels, grid and legend for the
-// color mode), so a page that pulls a lib in gets it without asking.
-const stylePlugins = [...new Set([...(pageLibs.length > 0 ? ['vendors'] : []), ...(Object.keys(theme).length > 0 ? ['themes'] : []), ...cssPlugins])]
-
 const headerTitle = pageHeader ?? title
 
 // Same as BaseLayout: the page states its own layout as data-bs-* on <html>.
@@ -73,15 +68,14 @@ const themeAttributes = themeDataAttributes({ ...theme, 'navbar-position': navba
 // whatever core's own watcher last emitted, which is unminified.
 const min = import.meta.env.DEV ? '' : '.min'
 
-type Lib = { npm?: string; js?: string[]; css?: string[]; module?: { file: string; global: string }; addon?: string; maps?: string[] }
-const pageLibEntries = Object.entries(libs as Record<string, Lib>).filter(([name]) => pageLibs.includes(name))
-const libHref = (lib: Lib, file: string) => `/dist/libs/${lib.npm}/${file}`
-const libCssFiles = pageLibEntries.flatMap(([, lib]) => (lib.css ?? []).map((file) => libHref(lib, file)))
-const libMaps = pageLibEntries.flatMap(([, lib]) => lib.maps ?? [])
-const libJsFiles = pageLibEntries.flatMap(([, lib]) => (lib.js ?? []).map((file) => libHref(lib, file)))
-// ES-module-only libraries: imported in a module script and exposed as a global (see BaseLayout)
-const libAddons = pageLibEntries.flatMap(([, lib]) => (lib.addon ? [lib.addon] : []))
-const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libHref(lib, lib.module.file)}'; window.${lib.module.global} = lib`] : []))
+const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
+  layout: 'ScreenshotAppLayout',
+  libs: pageLibs,
+  cssPlugins,
+  alwaysCssPlugins: Object.keys(theme).length > 0 ? ['fonts', 'themes'] : ['fonts'],
+  minified: min !== '',
+  url: (path) => `/${path}`,
+})
 ---
 
 <!doctype html>
@@ -95,26 +89,17 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
     <link rel="icon" href="./favicon-dev.ico" type="image/x-icon" />
 
     {/* Library styles first, so the Tabler overrides in tabler-vendors.css win (same order as BaseLayout) */}
-    {libCssFiles.map((href) => <link href={href} rel="stylesheet" />)}
+    {libCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
 
-    {stylePlugins.map((plugin) => <link href={`./dist/css/tabler-${plugin}${min}.css`} rel="stylesheet" />)}
-
-    <!-- Inter for the captures: Tabler ships system font stacks (no web font),
-    and the body's cv03/cv04/cv11 feature settings were tuned for Inter, so the
-    pictures show the face the design was drawn in — the same on every machine
-    that runs the capture. The serif and monospace theme variants keep their own
-    stacks; only the sans token is replaced. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    {pluginCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <style is:inline>
-      :root {
-        --tblr-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      }
-
       /* Deterministic screenshots: no mid-capture animation/transition frames, no blinking caret. */
       *,
       *::before,
@@ -134,8 +119,9 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
 
       .screenshot {
         width: 1708px;
-        height: 1068px;
+        height: 1281px;
         overflow: hidden;
+        background: var(--tblr-body-bg);
         /* containing block for the layout's position: fixed elements — see the
            frontmatter note */
         transform: translateZ(0);
@@ -146,6 +132,20 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
         height: 100%;
         overflow: hidden;
       }
+
+      /* Same as the preview's demo.css: with both navigations on screen the
+         sidebar keeps the brand and the menu, the top navbar the user menu. */
+      html[data-bs-navbar-position='combined'] .page > [class*='navbar-expand']:not(.navbar-vertical) :is(.navbar-brand, .navbar-toggler, .navbar-collapse) {
+        display: none !important;
+      }
+
+      html[data-bs-navbar-position='combined'] .page > .navbar:not(.navbar-vertical) .navbar-nav {
+        margin-inline-start: auto;
+      }
+
+      html[data-bs-navbar-position='combined'] .page > .navbar-vertical .navbar-footer {
+        display: none;
+      }
     </style>
 
     <!-- loaded early, before paint, so ?theme=dark applies before first render -->
@@ -154,6 +154,7 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
   <body>
     <div class="screenshot" id="screenshot" data-screenshot-width="1280">
       <div class="page">
+        <slot name="banner" />
         <Sidebar breakpoint="lg" folded={sidebarMode === 'folded'} foldedHover={sidebarMode === 'folded-hover'} pageMenu={pageMenu} />
 
         <Navbar hideSearch pageMenu={pageMenu} />
@@ -181,11 +182,19 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
       <a href="?theme=dark" class="nav-link active hide-theme-light">Dark</a>
     </nav>
 
-    {libJsFiles.map((src) => <script is:inline src={src} defer />)}
-    {libModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
+    {libJs.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {libModules.map((lib) => (
+      <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
+    ))}
     <script is:inline src={`/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => <script is:inline src={`/dist/js/${addon}${min}.js`} defer />)}
-    {libMaps.map((map) => <script is:inline src={`/dist/js/maps/${map}.js`} defer />)}
+    {addons.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {maps.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
 
     <PageScripts />
 

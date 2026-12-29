@@ -1,9 +1,17 @@
 @use '../config' as *;
 
+$calendar-tokens: () !default;
+$calendar-tokens: defaults(
+  (
+    --calendar-padding-y: $calendar-padding-y,
+    --calendar-date-padding: $calendar-date-padding,
+    --calendar-date-size: $calendar-date-size,
+  ),
+  $calendar-tokens
+);
+
 .calendar {
-  --calendar-padding-y: #{$calendar-padding-y};
-  --calendar-date-padding: #{$calendar-date-padding};
-  --calendar-date-size: #{$calendar-date-size};
+  @include tokens($calendar-tokens);
   display: block;
   font-size: $font-size-sm;
   border: var(--border-width) var(--border-style) var(--border-color);
@@ -60,10 +68,10 @@
     border: var(--border-width) var(--border-style) transparent;
     @include border-radius(var(--border-radius-pill));
     outline: 0;
-    @include focus-ring-transition(background $transition-time, border $transition-time, box-shadow 0.32s, color $transition-time);
+    @include focus-ring-transition(background $transition-time, border $transition-time, box-shadow $transition-time, color $transition-time);
 
     &:hover {
-      color: var(--primary);
+      color: var(--primary-text);
       text-decoration: none;
       background: var(--bg-surface);
       border-color: var(--border-color);
@@ -75,7 +83,7 @@
   }
 
   .date-today {
-    color: var(--primary);
+    color: var(--primary-text);
     border-color: var(--border-color);
   }
 }
@@ -97,7 +105,7 @@
   &.range-start,
   &.range-end {
     .date-item {
-      color: $white;
+      color: var(--primary-fg);
       background: var(--primary);
       border-color: var(--primary);
     }

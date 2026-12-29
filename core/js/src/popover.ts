@@ -1,19 +1,16 @@
 import { Popover } from './bootstrap'
+import { dataOption } from './data-option'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import Manipulator from './bootstrap/dom/manipulator'
-import { onDOMContentLoaded } from './bootstrap/util/index'
 
 // js-docs-start popover-init
-onDOMContentLoaded(() => {
-  for (const popoverTriggerEl of document.querySelectorAll<HTMLElement>('[data-bs-toggle="popover"], [data-tblr-toggle="popover"]')) {
-    try {
-      const options = {
-        delay: Manipulator.getDataAttribute(popoverTriggerEl, 'delay') ?? { show: 50, hide: 50 },
-        placement: Manipulator.getDataAttribute(popoverTriggerEl, 'placement') ?? 'auto',
-      }
-      Popover.getOrCreateInstance(popoverTriggerEl, options)
-    } catch (error) {
-      console.error(error)
-    }
-  }
+registerPlugin(Popover, {
+  selector: Manipulator.dataSelector('toggle', 'popover'),
+  when: 'interaction',
+  events: ['mouseover', 'focusin', 'click'],
+  config: (element) => ({
+    delay: dataOption(element, 'delay') ?? { show: 50, hide: 50 },
+    placement: dataOption(element, 'placement') ?? 'auto',
+  }),
 })
 // js-docs-end popover-init

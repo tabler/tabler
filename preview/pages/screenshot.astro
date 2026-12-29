@@ -4,7 +4,7 @@ import Logo from '@shared/components/navbar/Logo.astro'
 import { site } from '@shared/lib/site'
 ---
 
-<BaseLayout title="Screenshot">
+<BaseLayout title="Screenshot" cssPlugins={['marketing']}>
   <style is:inline>
     .screenshot {
       width: 1024px;
@@ -16,10 +16,9 @@ import { site } from '@shared/lib/site'
     .screenshot-card {
       padding: 64px;
       border-radius: 16px;
-      box-shadow:
-        0 1px 1px 0 rgba(0, 0, 0, 0.02),
-        0 8px 24px -4px rgba(0, 0, 0, 0.04),
-        0 24px 40px -8px rgba(0, 0, 0, 0.1);
+      /* The shadow draws its own edge */
+      border: 0;
+      box-shadow: var(--tblr-shadow-dropdown);
     }
 
     .screenshot-logo {
@@ -52,13 +51,9 @@ import { site } from '@shared/lib/site'
       </div>
       <div class="screenshot-card card p-6">
         <div class="row g-4">
-          {
-            site.themeColors.map((color) => (
-              <div class="col-2">
-                <div class={`p-5 bg-gradient bg-gradient-from-${color} bg-gradient-to-transparent bg-gradient-to-ts rounded ratio ratio-1x1 border`} />
-              </div>
-            ))
-          }
+          {site.themeColors.map((color) => <div class="col-2">
+            <div class={`p-5 bg-gradient bg-gradient-from-${color} bg-gradient-to-transparent bg-gradient-to-ts rounded ratio ratio-1x1 border`} />
+          </div>)}
         </div>
       </div>
 

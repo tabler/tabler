@@ -20,24 +20,20 @@ const people = [
       <h3 class="card-title">Add to project</h3>
     </div>
     <div class="list-group list-group-flush list-group-selectable">
-      {
-        people.map((person) => (
-          <label class="list-group-item">
-            <span class="list-group-item-media position-relative">
-              <input type="checkbox" class="form-check-input list-group-selectable-check m-0" checked={person.checked} />
-              {person.checked && <span class="cursor" style="top: 70%; left: 60%" />}
-            </span>
-            <span class="list-group-item-media">
-              <span class="avatar avatar-sm" style={`background-image: url(/static/avatars/${person.avatar}.jpg)`} />
-            </span>
-            <span class="list-group-item-content">
-              <span class="list-group-item-title">{person.name}</span>
-              <span class="list-group-item-description">{person.role}</span>
-            </span>
-            <span class="list-group-item-meta">{person.seen}</span>
-          </label>
-        ))
-      }
+      {people.map((person) => <label class="list-group-item">
+        <span class="list-group-item-media position-relative">
+          <input type="checkbox" class="form-check-input list-group-selectable-check m-0" checked={person.checked} />
+          {person.checked && <span class="cursor" style="top: 70%; left: 60%" />}
+        </span>
+        <span class="list-group-item-media">
+          <span class="avatar avatar-sm" style={`background-image: url(/static/avatars/${person.avatar}.jpg)`} />
+        </span>
+        <span class="list-group-item-content">
+          <span class="list-group-item-title">{person.name}</span>
+          <span class="list-group-item-description">{person.role}</span>
+        </span>
+        <span class="list-group-item-meta">{person.seen}</span>
+      </label>)}
     </div>
   </Card>
 </ScreenshotLayout>

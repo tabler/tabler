@@ -13,6 +13,16 @@ const typeInto = (input: HTMLInputElement, value: string): void => {
   input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
+// Firefox gives a synthetic paste event an empty `clipboardData`, so set it on the event itself
+const paste = (input: HTMLInputElement, text: string): ClipboardEvent => {
+  const clipboardData = new DataTransfer()
+  clipboardData.setData('text/plain', text)
+  const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'clipboardData', { value: clipboardData })
+  input.dispatchEvent(event)
+  return event
+}
+
 const pointerDownOnSlot = (input: HTMLInputElement, slot: HTMLElement): void => {
   const rect = slot.getBoundingClientRect()
   input.dispatchEvent(new PointerEvent('pointerdown', { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2, cancelable: true, bubbles: true }))
@@ -163,6 +173,45 @@ describe('OtpInput', () => {
       new OtpInput(otp())
       typeInto(input(), '123-456')
       expect(input().value).toBe('123456')
+    })
+
+    it('should sanitise a pasted text before cutting it to the length', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      const event = paste(input(), ' 123-456')
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(input().value).toBe('123456')
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should replace the whole selection with a shorter pasted text', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('123456')
+      input().focus()
+
+      input().setSelectionRange(1, 4)
+      paste(input(), '9')
+      expect(input().value).toBe('1956')
+
+      input().setSelectionRange(0, 4)
+      paste(input(), '78')
+      expect(input().value).toBe('78')
+    })
+
+    it('should replace a full value with a pasted whole code', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('123456')
+      input().focus()
+      paste(input(), '999999')
+      expect(input().value).toBe('999999')
+
+      instance.setValue('12')
+      input().focus()
+      paste(input(), '987654')
+      expect(input().value).toBe('987654')
     })
 
     it('should keep letters for an alphanumeric type', () => {
@@ -340,6 +389,18 @@ describe('OtpInput', () => {
       expect((spy.mock.calls[0][0] as Event & { value: string }).value).toBe('123456')
     })
 
+    it('should trigger complete.bs.otpInput again for a value filled in one step after clear()', () => {
+      const instance = new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      instance.setValue('123456')
+      instance.clear()
+      instance.setValue('654321')
+
+      expect(spy).toHaveBeenCalledTimes(2)
+    })
+
     it('should trigger input.bs.otpInput on every change', () => {
       new OtpInput(otp())
       const spy = vi.fn()
@@ -351,6 +412,59 @@ describe('OtpInput', () => {
       expect((spy.mock.calls[0][0] as Event & { value: string }).value).toBe('12')
     })
 
+    it('should fire a native input event on the field for typing, deleting and pasting', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().addEventListener('input', spy)
+      input().focus()
+
+      beforeInput(input(), { inputType: 'insertText', data: '1' })
+      beforeInput(input(), { inputType: 'deleteContentBackward' })
+
+      paste(input(), '123456')
+
+      expect(spy).toHaveBeenCalledTimes(3)
+      expect(input().value).toBe('123456')
+    })
+
+    it('should handle its own native input event only once', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('input.bs.otpInput', spy)
+      input().focus()
+
+      beforeInput(input(), { inputType: 'insertText', data: '1' })
+
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should fire a native change event on blur when the value changed', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().addEventListener('change', spy)
+
+      input().focus()
+      input().blur()
+      expect(spy).not.toHaveBeenCalled()
+
+      input().focus()
+      beforeInput(input(), { inputType: 'insertText', data: '4' })
+      input().blur()
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should not repeat a change the browser already fired', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      input().focus()
+      beforeInput(input(), { inputType: 'insertText', data: '4' })
+      input().dispatchEvent(new Event('change', { bubbles: true }))
+      input().addEventListener('change', spy)
+      input().blur()
+
+      expect(spy).not.toHaveBeenCalled()
+    })
+
     it('should not trigger input.bs.otpInput from setValue', () => {
       const instance = new OtpInput(otp())
       const spy = vi.fn()
@@ -359,6 +473,39 @@ describe('OtpInput', () => {
       instance.setValue('123456')
 
       expect(spy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('selectionchange', () => {
+    it('should listen on document when the input is focused before construction', () => {
+      input().focus()
+      const add = vi.spyOn(document, 'addEventListener')
+      const instance = new OtpInput(otp())
+
+      expect(add.mock.calls.filter(([type]) => type === 'selectionchange')).toHaveLength(1)
+
+      instance.dispose()
+      add.mockRestore()
+    })
+
+    it('should listen on document only while the input is focused', () => {
+      const add = vi.spyOn(document, 'addEventListener')
+      const remove = vi.spyOn(document, 'removeEventListener')
+      const instance = new OtpInput(otp())
+      const added = (): number => add.mock.calls.filter(([type]) => type === 'selectionchange').length
+      const removed = (): number => remove.mock.calls.filter(([type]) => type === 'selectionchange').length
+
+      expect(added()).toBe(0)
+
+      input().focus()
+      expect(added()).toBe(1)
+
+      input().blur()
+      expect(removed()).toBe(1)
+
+      instance.dispose()
+      add.mockRestore()
+      remove.mockRestore()
     })
   })
 
@@ -476,6 +623,243 @@ describe('OtpInput', () => {
 
       expect(input().type).toBe('text')
       expect(() => input().setSelectionRange(0, 0)).not.toThrow()
+    })
+  })
+
+  describe('focus and selection', () => {
+    it('focus() should focus the input and select the first empty slot', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+
+      instance.focus()
+
+      expect(document.activeElement).toBe(input())
+      expect(input().selectionStart).toBe(2)
+      expect(slots()[2].classList.contains('otp-slot-active')).toBe(true)
+    })
+
+    it('focus() should forget a tap that never focused the input', () => {
+      const instance = new OtpInput(otp())
+      layoutSlotsHorizontally(otp())
+      instance.setValue('123456')
+      pointerDownOnSlot(input(), slots()[1])
+
+      instance.focus()
+
+      expect(input().selectionStart).toBe(5)
+    })
+
+    it('should place the caret on the tapped slot once a tap focuses the input', () => {
+      const instance = new OtpInput(otp())
+      layoutSlotsHorizontally(otp())
+      instance.setValue('123456')
+
+      pointerDownOnSlot(input(), slots()[2])
+      input().focus()
+
+      expect(input().selectionStart).toBe(2)
+      expect(slots()[2].classList.contains('otp-slot-active')).toBe(true)
+    })
+
+    it('should move the active slot when the selection changes in the focused input', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('123456')
+      input().focus()
+
+      input().setSelectionRange(1, 2)
+      document.dispatchEvent(new Event('selectionchange'))
+
+      expect(slots()[1].classList.contains('otp-slot-active')).toBe(true)
+      expect(slots()[5].classList.contains('otp-slot-active')).toBe(false)
+    })
+
+    it('should ignore a selection change while another element has focus', () => {
+      fixtureEl.insertAdjacentHTML('beforeend', '<button type="button">Other</button>')
+      const instance = new OtpInput(otp())
+      instance.setValue('123456')
+      fixtureEl.querySelector('button')!.focus()
+      const render = vi.spyOn(instance, '_render')
+
+      document.dispatchEvent(new Event('selectionchange'))
+
+      expect(render).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('paste edge cases', () => {
+    it('should leave an empty paste to the browser', () => {
+      new OtpInput(otp())
+
+      expect(paste(input(), '').defaultPrevented).toBe(false)
+      expect(input().value).toBe('')
+    })
+
+    it('should leave a paste into a read-only input to the browser', () => {
+      input().readOnly = true
+      new OtpInput(otp())
+
+      expect(paste(input(), '123456').defaultPrevented).toBe(false)
+      expect(input().value).toBe('')
+    })
+
+    it('should keep the value when the pasted text has no allowed character', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+      const spy = vi.fn()
+      otp().addEventListener('input.bs.otpInput', spy)
+
+      expect(paste(input(), '--').defaultPrevented).toBe(true)
+      expect(input().value).toBe('12')
+      expect(spy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('paste of a text longer than the code', () => {
+    it('should take the code from a whole SMS that holds another digit', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      paste(input(), 'Your code is valid for 5 minutes: 548392')
+
+      expect(input().value).toBe('548392')
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(spy.mock.calls[0][0].value).toBe('548392')
+    })
+
+    it('should take the code from a WebOTP SMS that repeats it', () => {
+      new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+
+      paste(input(), 'Your code is 548392.\n\n@example.com #548392')
+
+      expect(input().value).toBe('548392')
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should take an alphanumeric code from a sentence', () => {
+      otp().setAttribute('data-bs-type', 'alphanumeric')
+      new OtpInput(otp())
+
+      paste(input(), 'Your code is AB12CD.')
+
+      expect(input().value).toBe('AB12CD')
+    })
+
+    it('should not fill the field when the text holds no run of the code length', () => {
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+      const onInput = vi.fn()
+      const complete = vi.fn()
+      otp().addEventListener('input.bs.otpInput', onInput)
+      otp().addEventListener('complete.bs.otpInput', complete)
+
+      expect(paste(input(), 'Code 123-456, valid for 5 minutes').defaultPrevented).toBe(true)
+      expect(paste(input(), '12345678').defaultPrevented).toBe(true)
+
+      expect(input().value).toBe('12')
+      expect(onInput).not.toHaveBeenCalled()
+      expect(complete).not.toHaveBeenCalled()
+    })
+
+    it('should not fill the field when two runs have the code length', () => {
+      new OtpInput(otp())
+      const complete = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', complete)
+
+      paste(input(), 'Order 771203, code 548392')
+
+      expect(input().value).toBe('')
+      expect(complete).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('dispose without an inner input', () => {
+    it('should remove the instance and not throw', () => {
+      fixtureEl.innerHTML = '<div class="otp"></div>'
+      const instance = new OtpInput(otp())
+
+      expect(() => instance.dispose()).not.toThrow()
+      expect(OtpInput.getInstance(otp())).toBeNull()
+    })
+  })
+
+  describe('form reset', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+
+    it('should empty the slots', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form>'
+      const instance = new OtpInput(otp())
+      instance.setValue('1234')
+
+      await reset()
+
+      expect(instance.getValue()).toBe('')
+      expect(slots().map((slot) => slot.textContent)).toEqual(['', '', '', ''])
+    })
+
+    it('should not fire a change on blur after a reset with the focus in the field', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form>'
+      const instance = new OtpInput(otp())
+      instance.setValue('12')
+      const spy = vi.fn()
+      input().addEventListener('change', spy)
+      input().focus()
+      await reset()
+      input().blur()
+
+      expect(input().value).toBe('')
+      expect(spy).not.toHaveBeenCalled()
+    })
+
+    it('should fire the complete event again after a reset', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form>'
+      const instance = new OtpInput(otp())
+      const spy = vi.fn()
+      otp().addEventListener('complete.bs.otpInput', spy)
+      instance.setValue('1234')
+      const calls = spy.mock.calls.length
+
+      await reset()
+      instance.setValue('5678')
+
+      expect(spy.mock.calls.length).toBe(calls + 1)
+    })
+
+    it('should ignore a prevented reset, another form and a disposed instance', async () => {
+      fixtureEl.innerHTML = '<form><div class="otp"><input type="text" maxlength="4" /></div></form><form id="other"></form>'
+      const instance = new OtpInput(otp())
+      instance.setValue('1234')
+      const spy = vi.spyOn(instance, '_render')
+
+      fixtureEl.querySelector<HTMLFormElement>('#other')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      fixtureEl.querySelector('form')!.addEventListener('reset', (event) => event.preventDefault(), { once: true })
+      await reset()
+      expect(spy).not.toHaveBeenCalled()
+
+      fixtureEl.querySelector('form')!.reset()
+      instance.dispose()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      expect(spy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('without a field', () => {
+    it('should ignore the methods', () => {
+      fixtureEl.innerHTML = '<div class="otp"></div>'
+      const instance = new OtpInput(otp())
+
+      expect(() => {
+        instance.setValue('123')
+        instance.clear()
+        instance.focus()
+      }).not.toThrow()
+      expect(instance.getValue()).toBe('')
     })
   })
 })

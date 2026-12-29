@@ -7,8 +7,15 @@
 // on top, then whatever is left in docs. The optional intro from
 // .github/release-notes/<version>.md goes above everything.
 //
-// Run: pnpm run release-notes [outputFile]
+// With `--changed-since <ref>` it builds the body of the version pull request
+// instead: only the packages whose version differs from the one at <ref> are
+// listed, each under its own version, and the intro shows only when core is one
+// of them. A pull request that bumps the demo and the docs alone then lists
+// their changes, not the notes of the last core release.
+//
+// Run: pnpm run release-notes [--changed-since <ref>] [outputFile]
 
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,10 +33,25 @@ interface PackageJson {
   version: string
 }
 
-const { version } = JSON.parse(readFileSync(join(repoRoot, 'core', 'package.json'), 'utf8')) as PackageJson
+const args = process.argv.slice(2)
+const sinceIndex = args.indexOf('--changed-since')
+const since = sinceIndex === -1 ? undefined : args[sinceIndex + 1]
+const outputFile = args.find((arg, index) => !arg.startsWith('--') && (sinceIndex === -1 || index !== sinceIndex + 1))
+
+if (sinceIndex !== -1 && !since) throw new Error('--changed-since needs a git ref')
+
+const versionOf = (dir: string): string => (JSON.parse(readFileSync(join(repoRoot, dir, 'package.json'), 'utf8')) as PackageJson).version
+
+const versionAt = (ref: string, dir: string): string => {
+  const source = execFileSync('git', ['show', `${ref}:${dir}/package.json`], { cwd: repoRoot, encoding: 'utf8' })
+  return (JSON.parse(source) as PackageJson).version
+}
+
+const coreVersion = versionOf('core')
+const isChanged = (dir: string): boolean => !since || versionOf(dir) !== versionAt(since, dir)
 
 // The `## <version>` block of a changelog, without its heading.
-const versionBlock = (changelog: string): string => {
+const versionBlock = (changelog: string, version: string): string => {
   const lines = changelog.split('\n')
   const start = lines.findIndex((line) => line.trim() === `## ${version}`)
   if (start === -1) return ''
@@ -56,14 +78,15 @@ const bullets = (block: string): string[] => {
 const seen = new Set<string>()
 const parts: string[] = []
 
-const intro = join(repoRoot, '.github', 'release-notes', `${version}.md`)
-if (existsSync(intro)) parts.push(readFileSync(intro, 'utf8').trim())
+const intro = join(repoRoot, '.github', 'release-notes', `${coreVersion}.md`)
+if (isChanged('core') && existsSync(intro)) parts.push(readFileSync(intro, 'utf8').trim())
 
 for (const { dir, title } of sections) {
   const changelog = join(repoRoot, dir, 'CHANGELOG.md')
-  if (!existsSync(changelog)) continue
+  if (!existsSync(changelog) || !isChanged(dir)) continue
 
-  const entries = bullets(versionBlock(readFileSync(changelog, 'utf8'))).filter((entry) => {
+  const version = since ? versionOf(dir) : coreVersion
+  const entries = bullets(versionBlock(readFileSync(changelog, 'utf8'), version)).filter((entry) => {
     if (seen.has(entry)) return false
     seen.add(entry)
     return true
@@ -73,7 +96,6 @@ for (const { dir, title } of sections) {
 }
 
 const body = `${parts.join('\n\n')}\n`
-const outputFile = process.argv[2]
 
 if (outputFile) writeFileSync(outputFile, body)
 else process.stdout.write(body)

@@ -1,118 +1,136 @@
 // Docs-only stylesheet, built by the `css` script through the shared css
 // pipeline (.build/build-css.ts, with --no-prefix) into tmp-assets/css/;
 // copy-assets serves it as /css/docs.css. Tabler variables are written with
-// their public `--tblr-` prefix here: the inlined DocSearch stylesheet below
-// has variables its JS sets at runtime, so the build must not rename any.
-@use '@docsearch/css/dist/style.css';
+// their public `--tblr-` prefix here.
 
-// DocSearch ships its own palette — an Algolia blue plus lavender greys — and
-// switches themes on `html[data-theme=dark]`, which Tabler never sets. Mapping
-// every colour onto a Tabler token fixes both: the modal matches the docs, and
-// it follows the color mode through the `light-dark()` tokens.
-:root {
-  --docsearch-primary-color: var(--tblr-primary);
-  --docsearch-highlight-color: var(--tblr-primary);
-  --docsearch-text-color: var(--tblr-body-color);
-  --docsearch-muted-color: var(--tblr-secondary);
-  --docsearch-secondary-text-color: var(--tblr-secondary);
-  --docsearch-icon-color: var(--tblr-secondary);
-  --docsearch-subtle-color: var(--tblr-border-color);
-  --docsearch-container-background: color-mix(in srgb, var(--tblr-backdrop-bg), transparent calc(100% - 32%));
-  --docsearch-modal-background: var(--tblr-bg-surface);
-  --docsearch-modal-shadow: var(--tblr-shadow-dropdown);
-  --docsearch-searchbox-background: var(--tblr-bg-surface);
-  --docsearch-searchbox-focus-background: var(--tblr-bg-surface);
-  --docsearch-hit-background: var(--tblr-bg-surface-secondary);
-  --docsearch-hit-color: var(--tblr-body-color);
-  --docsearch-hit-shadow: none;
-  --docsearch-footer-background: var(--tblr-bg-surface);
-  --docsearch-key-background: var(--tblr-bg-surface-secondary);
-  --docsearch-key-color: var(--tblr-secondary);
-  --docsearch-key-pressed-shadow: 0 0 0 1px var(--tblr-border-color);
+// Search dialog (components/DocsSearch.astro): a native <dialog>, so the top
+// layer, the focus trap and Escape come from the browser.
+.docs-search-dialog {
+  // the sidebar that holds the dialog is `visibility: hidden` while its
+  // offcanvas is closed on small screens; the shortcut must still open it
+  visibility: visible;
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(36rem, calc(100dvh - 6rem));
+  margin-top: 4rem;
+  padding: 0;
+  overflow: hidden;
+  color: var(--tblr-body-color);
+  background: var(--tblr-bg-surface);
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius-lg);
+  box-shadow: var(--tblr-shadow-dropdown);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--tblr-backdrop-bg), transparent 68%);
+    backdrop-filter: blur(2px);
+  }
 }
 
-.DocSearch-Button {
-  width: 100%;
-  box-shadow: 0 0 0 1px var(--tblr-border-color);
-  font-weight: var(--tblr-font-weight-normal);
-  transition: all 0.2s ease-in-out;
+.docs-search-dialog-header {
+  padding: 0.75rem;
+  border-bottom: var(--tblr-border-width) solid var(--tblr-border-color);
 }
 
-.DocSearch-SearchBar {
+.docs-search-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.docs-search-dialog-footer {
   display: flex;
-  padding: var(--docsearch-spacing) var(--docsearch-spacing) 0;
-  background-color: var(--tblr-bg-surface) !important;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  font-size: var(--tblr-font-size-h5);
+  color: var(--tblr-secondary);
+  border-top: var(--tblr-border-width) solid var(--tblr-border-color);
+
+  // no arrow keys to explain on a touch screen
+  @media (hover: none) {
+    display: none;
+  }
 }
 
-.DocSearch-Hit-source {
-  background: none !important;
+.docs-search-status {
+  margin: 0;
+  padding: 2rem 1rem;
+  color: var(--tblr-secondary);
+  text-align: center;
 }
 
-.DocSearch-Dropdown {
-  background-color: var(--tblr-bg-surface) !important;
+.docs-search-results {
+  padding: 0.5rem;
+
+  &:empty {
+    display: none;
+  }
 }
 
-.DocSearch-Hit a {
-  background-color: var(--tblr-bg-surface-secondary) !important;
-  border: 1px solid var(--tblr-border-color) !important;
-  color: var(--tblr-body-color) !important;
-  box-shadow: none !important;
+.docs-search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--tblr-border-radius);
 
   &:hover {
-    background-color: var(--tblr-bg-surface-tertiary) !important;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &[aria-selected='true'] {
+    background: var(--tblr-bg-surface-secondary);
+  }
+
+  // a new page starts a new group
+  &:not(.docs-search-hit-section):not(:first-child) {
+    margin-top: 0.5rem;
+  }
+
+  mark {
+    padding: 0;
+    font-weight: var(--tblr-font-weight-medium);
+    color: var(--tblr-primary);
+    background: none;
   }
 }
 
-.DocSearch-Hit-Container {
-  color: var(--tblr-body-color) !important;
-}
+// a heading inside the page above it
+.docs-search-hit-section {
+  margin-inline-start: 1rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 
-.DocSearch-Hit-title {
-  color: var(--tblr-body-color) !important;
-}
-
-.DocSearch-Hit-path {
-  color: var(--tblr-muted) !important;
-}
-
-// The selected hit is tinted like the active page in the sidebar rather than
-// filled with the primary color: DocSearch colors the matched words itself, and
-// on a solid fill they came out blue on blue.
-.DocSearch-Hit[aria-selected='true'] a {
-  background-color: color-mix(in srgb, var(--tblr-primary) 8%, transparent) !important;
-  border-color: var(--tblr-primary) !important;
-}
-
-.DocSearch-Modal {
-  background-color: var(--tblr-bg-surface) !important;
-  box-shadow: var(--tblr-shadow-dropdown) !important;
-}
-
-.DocSearch-Form {
-  background-color: var(--tblr-bg-surface-secondary) !important;
-  border: 1px solid var(--tblr-border-color) !important;
-}
-
-.DocSearch-Input {
-  color: var(--tblr-body-color) !important;
-
-  &::placeholder {
-    color: var(--tblr-muted) !important;
+  .docs-search-hit-title {
+    font-weight: var(--tblr-font-weight-normal);
   }
 }
 
-.DocSearch-Footer {
-  background-color: var(--tblr-bg-surface) !important;
-  border-top: 1px solid var(--tblr-border-color) !important;
-  box-shadow: none !important;
+.docs-search-hit-title {
+  font-weight: var(--tblr-font-weight-medium);
 }
 
-.DocSearch-Button-Key {
-  top: 0;
+.docs-search-hit-detail,
+.docs-search-hit-excerpt {
+  font-size: var(--tblr-font-size-h5);
+  color: var(--tblr-secondary);
 }
 
-.DocSearch-Container {
-  z-index: 10000;
+.docs-search-hit-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .no-transition {
@@ -131,14 +149,16 @@
   position: absolute !important;
 }
 
-// Highlighted code. Shiki writes the theme's own background and foreground
-// into a style attribute — `.shiki` comes from the docs components, and
-// `.astro-code` from markdown fences. Both follow Tabler's surface instead,
-// so only the token colors come from the shiki theme.
+// Highlighted code. Shiki writes a light and a dark color for every token as
+// `--shiki-light` / `--shiki-dark` — `.shiki` comes from the docs components,
+// and `.astro-code` from markdown fences. The surface is Tabler's own `pre`.
 .shiki,
 .astro-code {
-  background: var(--tblr-bg-surface-dark) !important;
-  color: var(--tblr-gray-300) !important;
+  border: 1px solid var(--tblr-border-color);
+
+  span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
 }
 
 code {
@@ -147,12 +167,24 @@ code {
   }
 }
 
+// The color-swatches hast plugin (lib/satteri-color-swatches.mjs) puts this in
+// front of inline code that is a color value.
+.docs-color-swatch {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: 0.375em;
+  vertical-align: -0.0625em;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
+}
+
 // -----------------------------------------------------------------------------
-// Docs layout: muted page canvas, elevated article panel, compact sidebar
-// navigation, "On this page" rail and joined example/code groups.
+// Docs layout: flat surface-colored page, bordered compact sidebar
+// navigation, "On this page" rail and example/code groups.
 // -----------------------------------------------------------------------------
 
-// Top navbar reads as a distinct bar on the muted canvas. Tabler's navbar
+// Top navbar. Tabler's navbar
 // already draws its edge with an inset box-shadow, so an explicit border
 // would double the line.
 header > .navbar {
@@ -172,22 +204,68 @@ header > .navbar {
   }
 }
 
-// Article panel: elevated surface holding the page content.
-.docs-article {
+// Section tabs below the navbar: Tabler UI, Icons, Illustrations, ... The
+// active tab is underlined on the header's bottom edge.
+.docs-sections {
   background-color: var(--tblr-bg-surface);
-  border: 1px solid var(--tblr-border-color);
-  border-radius: var(--tblr-border-radius-lg);
-  box-shadow: var(--tblr-shadow-xs);
-  margin-block: 1rem;
+  border-block-end: 1px solid var(--tblr-border-color);
+}
+
+.docs-sections-list {
+  display: flex;
+  gap: 1.5rem;
+  height: var(--docs-sections-height);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  // A narrow screen scrolls the tabs sideways instead of wrapping them.
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.docs-sections-link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  color: var(--tblr-secondary);
+  white-space: nowrap;
+  border-block-end: 2px solid transparent;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--tblr-body-color);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &.active {
+    font-weight: var(--tblr-font-weight-medium);
+    color: var(--tblr-body-color);
+    border-block-end-color: var(--tblr-primary);
+  }
+}
+
+// Flat page: the article sits straight on a surface-colored canvas.
+body {
+  background-color: var(--tblr-bg-surface);
+}
+
+.docs-article {
+  margin: 1.5rem 0.5rem;
 
   @media (min-width: 992px) {
-    margin: 1.5rem;
+    margin: 2rem 1.5rem;
   }
 }
 
 // Page footer below the article panel, aligned with the panel content.
 .docs-footer {
   margin-block-start: 2rem;
+  margin-inline: 0.5rem;
   padding: 0.5rem 0 2rem;
 
   @media (min-width: 992px) {
@@ -211,6 +289,22 @@ header > .navbar {
 // Sidebar navigation: compact rounded links.
 .col-docs {
   width: 15rem;
+
+  // The menu sticks below the header and scrolls on its own, like the table of
+  // contents. Below `lg` it is an offcanvas, which scrolls by itself.
+  @media (min-width: 992px) {
+    position: sticky;
+    top: var(--docs-header-height);
+    align-self: flex-start;
+    height: calc(100vh - var(--docs-header-height));
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--tblr-border-color);
+
+    // Room for the focus ring of the links, which the scroll box would clip.
+    width: 16.25rem;
+    padding-inline: 0.25rem 1rem;
+    margin-inline-start: -0.25rem;
+  }
 
   // Section subheaders line up with the link text, not the pill edge.
   .subheader {
@@ -290,6 +384,32 @@ header > .navbar {
 }
 
 .docs-article .prose {
+  // Bleed: boxes and media step out of the text column, so the text keeps its
+  // measure and an example, a code block or a picture gets more room. The
+  // article has a 1.5rem gutter from 992px, with the menu rule right behind
+  // it, so the full 2rem only fits once the column is centered (1200px).
+  @media (min-width: 992px) {
+    --tblr-prose-bleed: 1rem;
+  }
+
+  @media (min-width: 1200px) {
+    --tblr-prose-bleed: 2rem;
+  }
+
+  @media print {
+    --tblr-prose-bleed: 0rem;
+  }
+
+  // Core bleeds the media; the docs boxes follow it.
+  > :is(.docs-example, .docs-table, pre) {
+    margin-inline: calc(var(--tblr-prose-bleed) * -1);
+  }
+
+  // A <Picture> frame bleeds, the image centered in it keeps its own size.
+  > figure.d-flex img {
+    min-width: 0;
+  }
+
   // Heading scale: the defaults (h2 20px, h3 16px) leave h3 the same size as
   // body text, so subsections disappear. Margin below grows from 8px, which
   // glued the heading to its section while 40px separated it from the last.
@@ -379,7 +499,7 @@ header > .navbar {
     th {
       padding-top: 0.25rem;
       padding-bottom: 0.25rem;
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
       font-weight: var(--tblr-font-weight-semibold);
       color: var(--tblr-body-color);
       white-space: nowrap;
@@ -391,6 +511,12 @@ header > .navbar {
     // split would only spread wrapped fragments across the row.
     td:not(:last-child) {
       white-space: nowrap;
+    }
+
+    // A table whose leading cells are sentences (see the plugin): the text
+    // wraps, the code inside it does not.
+    &.docs-table-prose td:not(:last-child) {
+      white-space: normal;
     }
 
     // On a phone the box scrolls sideways; without a floor the description
@@ -415,6 +541,10 @@ header > .navbar {
   > :is(h2, h3, h4, h5, h6) {
     text-wrap: balance;
   }
+}
+
+.docs-table-prose td:not(:last-child) code {
+  white-space: nowrap;
 }
 
 // Table of contents: rail with a scrollspy indicator.
@@ -449,8 +579,8 @@ header > .navbar {
 }
 
 // Page tools under the table of contents: source, edit. One shape for both
-// links (copying the page as markdown moved to the "Copy to LLM" button above
-// the title, see DocsCopyMarkdownLink).
+// links (copying the page as markdown is in the "Copy prompt" menu above the
+// title, see DocsCopyPrompt).
 .docs-page-links {
   display: flex;
   flex-direction: column;
@@ -487,103 +617,95 @@ header > .navbar {
   }
 }
 
-// All Package promo card under the table of contents (.card-gradient-rainbow):
-// on hover the rainbow border starts rotating, reusing core's gradient-animation.
-.docs-promo-card:hover,
-.docs-promo-card:focus-visible {
-  animation: gradient-animation 6s linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-// Previous/next page navigation: a pair of cards on the page canvas below the
-// article panel, aligned with it and with the footer.
+// Previous/next page navigation: two plain text links on the page canvas below
+// the article panel, aligned with it and with the footer. A chevron on the outer
+// side gives the direction, so the page title is the whole link.
 .docs-pagination {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-block-end: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 0 0.5rem 1.5rem;
+  padding: 0.5rem 1.25rem;
 
   @media (min-width: 992px) {
     margin-inline: 1.5rem;
   }
 
   .docs-pagination-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 1rem 1.25rem;
-    border-radius: var(--tblr-border-radius-lg);
-    background-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    font-weight: var(--tblr-font-weight-medium);
+    color: var(--tblr-body-color);
     text-decoration: none;
-    transition: background-color 0.15s ease-in-out;
+    transition: color 0.15s ease-in-out;
+
+    .icon {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+      color: var(--tblr-secondary);
+      transition: transform 0.15s ease-in-out;
+    }
 
     &:hover,
     &:focus-visible {
-      background-color: color-mix(in srgb, var(--tblr-body-color) 4%, transparent);
+      color: var(--tblr-primary);
+
+      .icon {
+        color: inherit;
+        transform: translateX(-0.125rem);
+      }
+    }
+
+    &:focus-visible {
+      outline: 0;
+      border-radius: var(--tblr-border-radius);
+      box-shadow: 0 0 0 var(--tblr-focus-ring-width, 0.25rem) var(--tblr-focus-ring-color);
     }
   }
 
+  // Alone on the row (first page of a section) it still sits at the end.
   .docs-pagination-next {
-    grid-column: 2;
-    align-items: flex-end;
+    margin-inline-start: auto;
     text-align: end;
-  }
 
-  // Direction reads as an eyebrow label, so the page title carries the line.
-  .docs-pagination-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.6875rem;
-    font-weight: var(--tblr-font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--tblr-secondary);
-  }
-
-  .docs-pagination-title {
-    font-weight: var(--tblr-font-weight-medium);
-    color: var(--tblr-body-color);
-    transition: color 0.15s ease-in-out;
-  }
-
-  // Side by side leaves no room for a longer page title on a phone. Last in the
-  // block on purpose: it has to outrank the `grid-column: 2` rule above.
-  @media (max-width: 575.98px) {
-    grid-template-columns: 1fr;
-
-    .docs-pagination-next {
-      grid-column: 1;
+    &:hover .icon,
+    &:focus-visible .icon {
+      transform: translateX(0.125rem);
     }
+  }
+
+  // Side by side leaves no room for a longer page title on a phone.
+  @media (max-width: 575.98px) {
+    flex-direction: column;
   }
 }
 
-// Related pages use the same card language as prev/next: a quiet bordered
-// surface that takes the primary color on hover, and a title that leads.
+// Related pages are roomy cards: the page icon (when the page has one) on top,
+// then a title that leads and a smaller description. Hover only firms up
+// the border, so a row of them stays quiet under the article.
 .docs-related {
   .card {
     border-radius: var(--tblr-border-radius-lg);
     box-shadow: none;
-    transition:
-      border-color 0.15s ease-in-out,
-      box-shadow 0.15s ease-in-out;
+    transition: border-color 0.15s ease-in-out;
 
     &:hover,
     &:focus-visible {
-      border-color: var(--tblr-primary);
-      box-shadow: var(--tblr-shadow-xs);
-
-      .h3 {
-        color: var(--tblr-primary);
-      }
+      border-color: var(--tblr-border-active-color);
     }
   }
 
   .card-body {
-    padding: 1rem 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--tblr-body-color);
   }
 
   .h3 {
@@ -591,7 +713,6 @@ header > .navbar {
     font-size: 1rem;
     font-weight: var(--tblr-font-weight-medium);
     color: var(--tblr-body-color);
-    transition: color 0.15s ease-in-out;
   }
 
   p {
@@ -599,7 +720,7 @@ header > .navbar {
   }
 }
 
-// Example blocks: the demo and its code panel form one rounded group.
+// Example blocks: the demo and its code panel are two rounded boxes with a gap.
 .docs-example .example {
   margin: 0;
 }
@@ -609,9 +730,8 @@ header > .navbar {
   border-radius: var(--tblr-border-radius);
 }
 
-.docs-example-code-attached .shiki {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
+.docs-example-code-attached {
+  margin-top: 0.5rem;
 }
 
 // -----------------------------------------------------------------------------
@@ -686,13 +806,21 @@ body {
 }
 
 :root {
-  // Matches `$navbar-height` in core - the height of the docs navbar.
-  --docs-header-height: 3.5rem;
+  // The docs navbar (`$navbar-height` in core) plus the section tabs below it
+  // and their bottom border.
+  --docs-sections-height: 2.75rem;
+  --docs-header-height: calc(3.5rem + var(--docs-sections-height) + 1px);
 }
 
 // Anchors from the table of contents would otherwise land under the header.
 html {
   scroll-padding-top: var(--docs-header-height);
+}
+
+// Content column: capped and centered between the menu and the table of contents.
+.col-docs-content {
+  max-width: 50rem;
+  margin-inline: auto;
 }
 
 // Table of contents rail: a fixed width, so the content column takes the rest.
@@ -713,7 +841,10 @@ html {
 // The copy button on a code block turns green while `.copied` is on it
 // (core/js/src/clipboard.ts). The hover and active variants are set too: the
 // pointer is still over the button right after a click.
-.btn-dark.copied {
+.btn.copied {
+  --tblr-btn-color: var(--tblr-success-fg);
+  --tblr-btn-hover-color: var(--tblr-success-fg);
+  --tblr-btn-active-color: var(--tblr-success-fg);
   --tblr-btn-bg: var(--tblr-success);
   --tblr-btn-hover-bg: var(--tblr-success);
   --tblr-btn-active-bg: var(--tblr-success);

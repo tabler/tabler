@@ -9,9 +9,11 @@ import BaseComponent from './base-component'
 import Dropdown from './dropdown'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
-import { defineJQueryPlugin, onDOMContentLoaded } from './util/index'
+import { registerPlugin } from './util/component-functions'
+import { defineJQueryPlugin } from './util/index'
 import { DefaultIconAllowlist, sanitizeHtml } from './util/sanitizer'
 import type { ComponentConfig as BaseComponentConfig, ElementSelector, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 type MenuPlacement = 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start'
 
@@ -45,6 +47,7 @@ const EVENT_UPDATE = `update${EVENT_KEY}`
 const EVENT_OVERFLOW = `overflow${EVENT_KEY}`
 const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
+const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_TAB_SHOWN = 'shown.bs.tab'
 
 const CLASS_NAME_OVERFLOW = 'nav-overflow'
@@ -64,11 +67,13 @@ const SELECTOR_NAV_ITEM = '.nav-item'
 const SELECTOR_NAV_LINK = '.nav-link'
 const SELECTOR_OVERFLOW_TOGGLE = '.nav-overflow-toggle'
 const SELECTOR_OVERFLOW_MENU = '.nav-overflow-menu'
-const SELECTOR_CUSTOM_ICON = '[data-bs-overflow-icon], [data-tblr-overflow-icon]'
+const SELECTOR_CUSTOM_ICON = Manipulator.dataSelector('overflow-icon')
 const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_MENU_TOGGLE = '[data-bs-toggle="dropdown"], [data-tblr-toggle="dropdown"]'
-const SELECTOR_ANY_TOGGLE = '[data-bs-toggle], [data-tblr-toggle]'
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="nav-overflow"], [data-tblr-toggle="nav-overflow"]'
+const SELECTOR_MENU_TOGGLE = Manipulator.dataSelector('toggle', 'dropdown')
+const SELECTOR_ANY_TOGGLE = Manipulator.dataSelector('toggle')
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'nav-overflow')
+
+const ATTRIBUTES_TAB = ['role', 'aria-selected', 'aria-controls', 'tabindex']
 
 const DEFAULT_TEXT = 'More'
 
@@ -114,6 +119,7 @@ class NavOverflow extends BaseComponent {
   _collapseBelow: number
   _itemMenus: Map<HTMLElement, HTMLElement>
   _relocatedMenus: Map<HTMLElement, RelocatedMenu>
+  _onTabShown = (): void => this._syncStates()
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
     super(element, config)
@@ -121,7 +127,9 @@ class NavOverflow extends BaseComponent {
     const nav = SelectorEngine.findOne(SELECTOR_NAV, this._element)
 
     if (!nav) {
-      throw new TypeError(`${this._element.outerHTML} has no child ${SELECTOR_NAV} to collapse`)
+      const message = `${this._element.outerHTML} has no child ${SELECTOR_NAV} to collapse`
+      super.dispose()
+      throw new TypeError(message)
     }
 
     this._nav = nav
@@ -169,6 +177,7 @@ class NavOverflow extends BaseComponent {
     }
 
     EventHandler.off(this._element, EVENT_KEY)
+    EventHandler.off(this._element, EVENT_TAB_SHOWN, this._onTabShown)
     this._restoreItems()
 
     if (this._ownsToggle) {
@@ -199,7 +208,7 @@ class NavOverflow extends BaseComponent {
     }
 
     // Tabs switch on the original link, so copy the new state to the menu
-    EventHandler.on(this._element, `${EVENT_TAB_SHOWN}${EVENT_KEY}`, () => this._syncStates())
+    EventHandler.on(this._element, EVENT_TAB_SHOWN, this._onTabShown)
 
     this._collapseBelow = this._resolveCollapseBelow()
     this._createOverflowMenu()
@@ -277,8 +286,7 @@ class NavOverflow extends BaseComponent {
     }
 
     const iconClone = customIconElement.cloneNode(true) as HTMLElement
-    iconClone.removeAttribute('data-bs-overflow-icon')
-    iconClone.removeAttribute('data-tblr-overflow-icon')
+    Manipulator.removeDataAttribute(iconClone, 'overflow-icon')
     customIconElement.remove()
 
     return iconClone.outerHTML
@@ -494,7 +502,7 @@ class NavOverflow extends BaseComponent {
 
   _removeDataAttributes(element: HTMLElement): void {
     for (const name of element.getAttributeNames()) {
-      if ((name.startsWith('data-bs-') || name.startsWith('data-tblr-')) && !name.endsWith('-theme')) {
+      if (Manipulator.isDataAttributeName(name) && !name.endsWith('-theme')) {
         element.removeAttribute(name)
       }
     }
@@ -515,6 +523,13 @@ class NavOverflow extends BaseComponent {
     clonedLink.className = 'dropdown-item'
     clonedLink.removeAttribute('id')
     this._clones.set(clonedLink, link)
+
+    // The copy is a menu item; the original stays the tab
+    if (clonedLink.getAttribute('role') === 'tab') {
+      for (const name of ATTRIBUTES_TAB) {
+        clonedLink.removeAttribute(name)
+      }
+    }
 
     if (this._isActive(link)) {
       clonedLink.classList.add(CLASS_NAME_ACTIVE)
@@ -540,6 +555,14 @@ class NavOverflow extends BaseComponent {
         if (!clonedLink.hasAttribute('tabindex')) {
           clonedLink.setAttribute('tabindex', '0')
         }
+
+        // A link without `href` is not activated by the keyboard, so act like a button
+        EventHandler.on(clonedLink, EVENT_KEYDOWN, (event: KeyboardEvent) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            clonedLink.click()
+          }
+        })
       }
     }
 
@@ -579,7 +602,7 @@ class NavOverflow extends BaseComponent {
   }
 
   _restoreRelocatedMenus(): void {
-    for (const { menu, parent, nextSibling } of this._relocatedMenus.values()) {
+    for (const [item, { menu, parent, nextSibling }] of this._relocatedMenus) {
       const toggle = menu.previousElementSibling as HTMLElement | null
 
       if (toggle?.matches(SELECTOR_MENU_TOGGLE)) {
@@ -590,6 +613,12 @@ class NavOverflow extends BaseComponent {
         nextSibling.before(menu)
       } else {
         parent.append(menu)
+      }
+
+      // A Dropdown started while the menu was away has no menu, so let the next click start a new one
+      const link = SelectorEngine.findOne(SELECTOR_NAV_LINK, item)
+      if (link) {
+        Dropdown.getInstance(link)?.dispose()
       }
     }
 
@@ -640,11 +669,7 @@ class NavOverflow extends BaseComponent {
  */
 
 // js-docs-start nav-overflow-init
-onDOMContentLoaded(() => {
-  for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE)) {
-    NavOverflow.getOrCreateInstance(element)
-  }
-})
+registerPlugin(NavOverflow, { selector: SELECTOR_DATA_TOGGLE, when: 'ready' })
 // js-docs-end nav-overflow-init
 
 /**
@@ -654,3 +679,4 @@ onDOMContentLoaded(() => {
 defineJQueryPlugin(NavOverflow)
 
 export default NavOverflow
+export type { ComponentConfig as NavOverflowConfig, ComponentConfigInput as NavOverflowConfigInput }

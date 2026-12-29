@@ -1,0 +1,140 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import Icon from '@ui/Icon.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import Payment from '@ui/Payment.astro'
+import NumberInput from '@ui/NumberInput.astro'
+import Tag from '@ui/Tag.astro'
+import TagList from '@ui/TagList.astro'
+import Input from '@ui/form/Input.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+import { cartLines as lines, cartPricing, cartTotals, formatPrice as money, paymentProviderName } from '@shared/lib/store'
+import { staticPath } from '@shared/lib/assets'
+import type { PaymentProvider } from '@shared/lib/tokens'
+import CheckoutSteps from '@shared/components/parts/CheckoutSteps.astro'
+
+const { subtotal, discount, shipping, tax, total } = cartTotals
+const { freeShippingFrom } = cartPricing
+
+const providers: PaymentProvider[] = ['visa', 'mastercard', 'americanexpress', 'paypal', 'applepay']
+
+const deliveries = [
+  { id: 'standard', title: 'Standard', description: '3–5 business days', price: shipping, checked: true },
+  { id: 'express', title: 'Express', description: 'Tomorrow before noon', price: 14, checked: false },
+]
+---
+
+<DefaultLayout title="Shopping cart" cssPlugins={['payments']} description="A cart lists what the customer is about to buy, lets them change the quantity of each line and shows the total before checkout.">
+  <CheckoutSteps active={1} class="mb-4" />
+
+  <div class="row row-cards">
+    <div class="col-lg-8">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Your cart</CardTitle>
+            <CardSubtitle>{lines.length} items. Prices include the discount code <code>SPRING20</code>.</CardSubtitle>
+          </div>
+        </CardHeader>
+        <ListGroup card>
+          {lines.map((line) => <ListGroupItem>
+            <div class="row g-3 align-items-center">
+              <div class="col-auto">
+                <Avatar src={staticPath(`products/${line.image}`)} size="lg" shape="square" />
+              </div>
+              <div class="col">
+                <div class="fw-medium">{line.name}</div>
+                <div class="text-secondary">{line.variant} · {money(line.price)} each</div>
+                {line.quantity >= line.stock && <Badge text="Last in stock" color="orange" light class="mt-1" />}
+              </div>
+              <div class="col-12 col-sm-auto d-flex align-items-center gap-3">
+                <NumberInput value={line.quantity} min={1} max={line.stock} ariaLabel={`Quantity of ${line.name}`} />
+                <div class="fw-medium text-nowrap text-end text-tabular ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
+                <Button icon="trash" iconOnly text={`Remove ${line.name}`} action />
+              </div>
+            </div>
+          </ListGroupItem>)}
+        </ListGroup>
+        <CardFooter class="d-flex align-items-center">
+          <a href="./products.html" class="d-inline-flex align-items-center gap-1">
+            <Icon name="arrow-left" size="sm" />
+            Continue shopping
+          </a>
+          <Button text="Clear cart" variant="ghost" class="ms-auto" />
+        </CardFooter>
+      </Card>
+    </div>
+
+    <div class="col-lg-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Order summary</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <FormGroup label="Discount code" for="cart-promo">
+            <InputGroup>
+              <Input id="cart-promo" placeholder="Enter a code" aria-describedby="cart-promo-applied" />
+              <Button text="Apply" />
+            </InputGroup>
+          </FormGroup>
+          <div class="d-flex align-items-center gap-2" id="cart-promo-applied">
+            <span class="text-secondary">Applied:</span>
+            <TagList>
+              <Tag icon="rosette-discount" text="SPRING20" badge={`−${money(discount)}`} />
+            </TagList>
+          </div>
+        </CardBody>
+        <CardBody>
+          <FormGroup as="fieldset" label="Delivery" class="mb-0">
+            <SelectGroup variant="boxes">
+              {deliveries.map((delivery) => <SelectGroupItem box name="delivery" value={delivery.id} checked={delivery.checked} title={delivery.title} description={delivery.description}><div slot="end" class="fw-medium text-nowrap">{delivery.price === 0 ? 'Free' : money(delivery.price)}</div></SelectGroupItem>)}
+            </SelectGroup>
+          </FormGroup>
+        </CardBody>
+        <CardBody>
+          <dl class="row mb-0 text-tabular">
+            <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
+            <dd class="col-5 text-end">{money(subtotal)}</dd>
+            <dt class="col-7 fw-normal text-secondary">Discount</dt>
+            <dd class="col-5 text-end text-success">−{money(discount)}</dd>
+            <dt class="col-7 fw-normal text-secondary">Shipping</dt>
+            <dd class="col-5 text-end">{shipping === 0 ? 'Free' : money(shipping)}</dd>
+            <dt class="col-7 fw-normal text-secondary">Tax (8%)</dt>
+            <dd class="col-5 text-end mb-0">{money(tax)}</dd>
+          </dl>
+          <hr class="my-3" />
+          <div class="d-flex align-items-baseline">
+            <div class="h3 mb-0">Total</div>
+            <div class="h3 mb-0 ms-auto text-tabular">{money(total)}</div>
+          </div>
+          <div class="text-secondary mt-1">Includes {money(tax)} tax. Standard delivery is free on orders over {money(freeShippingFrom)}.</div>
+        </CardBody>
+        <CardBody>
+          <Button text="Proceed to checkout" href="./checkout.html" color="primary" class="w-100 mb-3" />
+          <div class="d-flex align-items-center justify-content-center gap-2">
+            {providers.map((provider) => (
+              <Payment payment={provider} size="sm" ariaLabel={paymentProviderName(provider)} />
+            ))}
+          </div>
+          <div class="text-secondary text-center mt-3 d-flex align-items-center justify-content-center gap-1">
+            <Icon name="lock" size="sm" />
+            Secure checkout, 30-day returns
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

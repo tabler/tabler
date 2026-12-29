@@ -12,8 +12,23 @@ export { default as Popover } from './bootstrap/popover'
 export { default as ScrollSpy } from './bootstrap/scrollspy'
 export { default as Tab } from './bootstrap/tab'
 export { default as Toast } from './bootstrap/toast'
+export { default as Toggler } from './bootstrap/toggler'
 export { default as Tooltip } from './bootstrap/tooltip'
 
+export type { CarouselConfig, CarouselConfigInput } from './bootstrap/carousel'
+export type { CollapseConfig, CollapseConfigInput } from './bootstrap/collapse'
+export type { DropdownConfig, DropdownConfigInput } from './bootstrap/dropdown'
+export type { ModalConfig, ModalConfigInput } from './bootstrap/modal'
+export type { NavOverflowConfig, NavOverflowConfigInput } from './bootstrap/nav-overflow'
+export type { OffcanvasConfig, OffcanvasConfigInput } from './bootstrap/offcanvas'
+export type { PopoverConfig, PopoverConfigInput } from './bootstrap/popover'
+export type { ScrollSpyConfig, ScrollSpyConfigInput } from './bootstrap/scrollspy'
+export type { ToastConfig, ToastConfigInput } from './bootstrap/toast'
+export type { TogglerConfig, TogglerConfigInput } from './bootstrap/toggler'
+export type { TooltipConfig, TooltipConfigInput } from './bootstrap/tooltip'
+export type { BootstrapEvent, DelegatedEvent } from './bootstrap/dom/event-handler'
+
+import { registerPlugin } from './bootstrap/util/component-functions'
 import Alert from './bootstrap/alert'
 import Button from './bootstrap/button'
 import Carousel from './bootstrap/carousel'
@@ -26,6 +41,7 @@ import Popover from './bootstrap/popover'
 import ScrollSpy from './bootstrap/scrollspy'
 import Tab from './bootstrap/tab'
 import Toast from './bootstrap/toast'
+import Toggler from './bootstrap/toggler'
 import Tooltip from './bootstrap/tooltip'
 
 export const bootstrap = {
@@ -41,5 +57,10 @@ export const bootstrap = {
   ScrollSpy,
   Tab,
   Toast,
+  Toggler,
   Tooltip,
+}
+
+for (const Plugin of Object.values(bootstrap)) {
+  registerPlugin(Plugin)
 }

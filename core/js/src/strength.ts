@@ -8,9 +8,11 @@
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement } from './bootstrap/util/index'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type StrengthLevel = 'weak' | 'fair' | 'good' | 'strong'
 
@@ -40,10 +42,11 @@ const EVENT_CHANGE = `change${EVENT_KEY}`
 
 const CLASS_NAME_ACTIVE = 'active'
 
-const SELECTOR_DATA_STRENGTH = `[data-bs-${NAME}], [data-tblr-${NAME}]`
+const SELECTOR_DATA_STRENGTH = Manipulator.dataSelector(NAME)
 const SELECTOR_SEGMENT = `.${NAME}-segment`
 const SELECTOR_TEXT = `.${NAME}-text`
-const SELECTOR_PASSWORD = 'input[type="password"]'
+// A password toggle turns the field into a text one, so `autocomplete` counts too.
+const SELECTOR_PASSWORD = 'input:is([type="password"], [autocomplete~="new-password"], [autocomplete~="current-password"])'
 
 const LEVELS: StrengthLevel[] = ['weak', 'fair', 'good', 'strong']
 
@@ -97,6 +100,7 @@ class Strength extends BaseComponent {
   // so a form can keep its password rules there until a level replaces them.
   _emptyText = ''
   _level: StrengthLevel | null = null
+  _offFormReset: (() => void) | null = null
   _onInput = (): void => this.evaluate()
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
@@ -118,6 +122,10 @@ class Strength extends BaseComponent {
     }
 
     this._input.addEventListener('input', this._onInput)
+    this._offFormReset = onFormReset(
+      (form) => form === this._input!.form,
+      () => this.evaluate(),
+    )
     this.evaluate()
   }
 
@@ -160,7 +168,14 @@ class Strength extends BaseComponent {
   }
 
   dispose(): void {
+    this._offFormReset?.()
     this._input?.removeEventListener('input', this._onInput)
+
+    // Puts the text from the markup back, for the next instance to read
+    if (this._level) {
+      this._render(null)
+    }
+
     super.dispose()
   }
 
@@ -240,7 +255,8 @@ class Strength extends BaseComponent {
 
   // Trailing underscore: `_level` is the field holding the current value.
   _level_(score: number): StrengthLevel | null {
-    if (score <= 0) {
+    // Written this way round to cover `NaN` from a custom `scorer`
+    if (!(score > 0)) {
       return null
     }
 
@@ -284,7 +300,8 @@ class Strength extends BaseComponent {
  */
 
 // js-docs-start strength-init
-initAll(SELECTOR_DATA_STRENGTH, Strength)
+registerPlugin(Strength, { selector: SELECTOR_DATA_STRENGTH })
 // js-docs-end strength-init
 
 export default Strength
+export type { ComponentConfig as StrengthConfig, ComponentConfigInput as StrengthConfigInput }

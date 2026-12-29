@@ -1,0 +1,19 @@
+---
+// One panel of a TabContent (.tab-pane). The tab with `tab="{id}"` opens it and gives it its name.
+interface Props {
+  id: string
+  /** the panel that is open first; its tab needs `active` too */
+  active?: boolean | undefined
+  /** fade in when the panel opens */
+  fade?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (tabindex, data-*, …) are forwarded to the panel */
+  [key: string]: unknown
+}
+
+const { id, active = false, fade = false, class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<div class:list={['tab-pane', fade && 'fade', active && 'active show', className]} id={id} role="tabpanel" aria-labelledby={`${id}-tab`} {...rest}>
+  <slot />
+</div>

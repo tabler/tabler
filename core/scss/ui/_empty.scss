@@ -1,17 +1,25 @@
 @use '../config' as *;
 
+// scss-docs-start empty-css-vars
+$empty-tokens: () !default;
+$empty-tokens: defaults(
+  (
+    --empty-padding: $empty-padding,
+    --empty-padding-md: $empty-padding-md,
+    --empty-icon-size: $empty-icon-size,
+    --empty-icon-margin-bottom: $empty-icon-margin-bottom,
+    --empty-img-margin-bottom: $empty-img-margin-bottom,
+    --empty-header-margin-bottom: $empty-header-margin-bottom,
+    --empty-header-font-size: $empty-header-font-size,
+    --empty-title-margin-bottom: $empty-title-margin-bottom,
+    --empty-action-margin-top: $empty-action-margin-top,
+  ),
+  $empty-tokens
+);
+// scss-docs-end empty-css-vars
+
 .empty {
-  // scss-docs-start empty-css-vars
-  --empty-padding: #{$empty-padding};
-  --empty-padding-md: #{$empty-padding-md};
-  --empty-icon-size: #{$empty-icon-size};
-  --empty-icon-margin-bottom: #{$empty-icon-margin-bottom};
-  --empty-img-margin-bottom: #{$empty-img-margin-bottom};
-  --empty-header-margin-bottom: #{$empty-header-margin-bottom};
-  --empty-header-font-size: #{$empty-header-font-size};
-  --empty-title-margin-bottom: #{$empty-title-margin-bottom};
-  --empty-action-margin-top: #{$empty-action-margin-top};
-  // scss-docs-end empty-css-vars
+  @include tokens($empty-tokens);
 
   display: flex;
   flex-direction: column;
@@ -30,6 +38,8 @@
   width: var(--empty-icon-size);
   height: var(--empty-icon-size);
   margin: 0 0 var(--empty-icon-margin-bottom);
+  // Sizes an icon font glyph, such as a Tabler Icons webfont `.ti`, to the box.
+  font-size: var(--empty-icon-size);
   line-height: 1;
   color: var(--secondary);
 

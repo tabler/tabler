@@ -21,10 +21,10 @@ import { beautifyHtml, extractMarkedSnippet } from '@shared/lib/code-example'
 import { extractMarkdownSources } from '@shared/lib/markdown-source'
 import { site } from '@shared/lib/site'
 import { callouts } from '@components/callouts/index.ts'
-import docs from '@data/docs.json'
+import { docsMenu } from '@shared/lib/docs-menu'
 import packageManagers from '@data/package-managers.json'
-import payments from '@data/payments.json'
-import { cdnCssTag, cdnJsTag, cdnPackageSnippet, cdnPluginSnippet, cdnThemeJsTag } from './cdn-snippets.ts'
+import { cdnCssTag, cdnJsTag, cdnPackageSnippet, cdnPluginSnippet, cdnThemeJsTag } from '@shared/lib/cdn-snippets.ts'
+import { resolveProseExpressions, siteValue } from './docs-expressions.ts'
 
 // Lazy raw imports, same as CodeDocs.astro — node:fs paths break once this is
 // bundled into dist/.prerender.
@@ -49,21 +49,9 @@ function resolveCodeTokens(snippet: string): string {
     .replace(/\$\{site\.(\w+)\}/g, (match, key: string) => siteValue(key) ?? match)
 }
 
-/** A string or number field of `site`, as the MDX pages read it; undefined for anything else. */
-function siteValue(key: string): string | undefined {
-  const value = (site as Record<string, unknown>)[key]
-  return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined
-}
-
-/**
- * JSX expressions the pages use in prose — `{ site.iconsCount }`,
- * `{ payments.length }` — and `${site.…}` inside template literals. MDX
- * evaluates them in the browser; the markdown mirror has to do it here.
- */
+/** Resolves the JSX expressions in prose and the `${site.…}` ones inside template literals. */
 function resolveExpressions(text: string): string {
-  return resolveCodeTokens(text)
-    .replace(/\{\s*site\.(\w+)\s*\}/g, (match, key: string) => siteValue(key) ?? match)
-    .replace(/\{\s*payments\.length\s*\}/g, String(payments.length))
+  return resolveProseExpressions(resolveCodeTokens(text))
 }
 
 /** Strip the common leading indentation from a block and trim blank edges. */
@@ -293,17 +281,8 @@ export function pageMarkdown(entry: CollectionEntry<'docs'>, url: string): Promi
   return cached
 }
 
-type MenuNode = { url?: string; children?: MenuNode[] }
-
 /** Docs urls in sidebar (docs.json) order — the shared reading order of llms.txt and llms-full.txt. */
-export function menuOrderedUrls(): string[] {
-  const normalize = (url: string) => {
-    const parts = url.split('/').filter(Boolean)
-    return parts.length ? `/${parts.join('/')}` : '/'
-  }
-  const walk = (nodes: MenuNode[]): string[] => nodes.flatMap((node) => [...(node.url ? [normalize(node.url)] : []), ...walk(node.children ?? [])])
-  return [...new Set(walk(docs.menu))]
-}
+export const menuOrderedUrls = (): string[] => docsMenu().urls
 
 /** Absolute in production, root-relative in dev — same rule as sitemap.xml.ts. */
 export const baseUrl = () => (process.env.NODE_ENV === 'development' ? '' : site.docsUrl)

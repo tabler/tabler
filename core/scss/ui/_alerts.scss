@@ -1,23 +1,38 @@
+@use 'sass:list';
+
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start alert-css-vars
+$alert-tokens: () !default;
+$alert-tokens: defaults(
+  (
+    --alert-variant-color: var(--body-color),
+    --alert-variant-text: var(--alert-variant-color),
+    --alert-color: var(--alert-variant-text),
+    --alert-bg: #{color-transparent(var(--alert-variant-color), 0.16, var(--bg-surface))},
+    --alert-padding-x: $alert-padding-x,
+    --alert-padding-y: $alert-padding-y,
+    --alert-margin-bottom: $alert-margin-bottom,
+    --alert-border-color: #{color-transparent(var(--alert-variant-color), 0.2, var(--bg-surface))},
+    --alert-border: var(--border-width) solid var(--alert-border-color),
+    --alert-border-radius: var(--border-radius),
+    --alert-link-color: inherit,
+    --alert-heading-font-weight: var(--font-weight-medium),
+    --alert-heading-margin-bottom: $alert-heading-margin-bottom,
+    --alert-icon-size: $alert-icon-size,
+    --alert-padding-inline-end: $alert-padding-inline-end,
+    --alert-gap: $alert-gap,
+    --alert-transition-duration: $alert-transition-duration,
+    --alert-transition-timing: $alert-transition-timing,
+  ),
+  $alert-tokens
+);
+// scss-docs-end alert-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .alert {
-  // scss-docs-start alert-css-vars
-  --alert-variant-color: var(--body-color);
-  --alert-color: var(--alert-variant-color);
-  --alert-bg: #{color-transparent(var(--alert-variant-color), 0.16, var(--bg-surface))};
-  --alert-padding-x: #{$alert-padding-x};
-  --alert-padding-y: #{$alert-padding-y};
-  --alert-margin-bottom: #{$alert-margin-bottom};
-  --alert-border-color: #{color-transparent(var(--alert-variant-color), 0.2, var(--bg-surface))};
-  --alert-border: var(--border-width) solid var(--alert-border-color);
-  --alert-border-radius: var(--border-radius);
-  --alert-link-color: inherit;
-  --alert-heading-font-weight: var(--font-weight-medium);
-  --alert-heading-margin-bottom: #{$alert-heading-margin-bottom};
-  --alert-icon-size: #{$alert-icon-size};
-  --alert-padding-inline-end: #{$alert-padding-inline-end};
-  --alert-gap: #{$alert-gap};
-  // scss-docs-end alert-css-vars
+  @include tokens($alert-tokens);
 
   position: relative;
   padding: var(--alert-padding-y) var(--alert-padding-x);
@@ -30,16 +45,24 @@
   &:has(> .alert-icon) {
     padding-inline-start: calc(var(--alert-padding-x) + var(--alert-icon-size) + var(--alert-gap));
   }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
 }
 
 .alert-heading {
   margin-bottom: var(--alert-heading-margin-bottom);
+  // The heading level is picked for the document outline, so it must not change
+  // the size: the icon is aligned with a line of the alert's own text.
+  font-size: inherit;
   font-weight: var(--alert-heading-font-weight);
+  line-height: inherit;
   color: inherit;
 }
 
 .alert-description {
-  color: var(--secondary);
+  color: var(--secondary-color);
 }
 
 .alert-icon {
@@ -89,6 +112,12 @@
   }
 }
 
+.alert.fade {
+  @if $enable-transitions {
+    transition: opacity var(--alert-transition-duration) var(--alert-transition-timing);
+  }
+}
+
 .alert-dismissible {
   padding-inline-end: var(--alert-padding-inline-end);
 
@@ -103,9 +132,12 @@
 
 .alert-important {
   // Set the shared color token so every child that reads it - text, icon,
-  // `.alert-action`, `.alert-link` - flips to white instead of the variant
+  // `.alert-action`, `.alert-link` - flips to the foreground instead of the variant
   // color, which is the background here.
-  --alert-color: var(--white);
+  // Without a color class the variant is the body color, so the fallback is
+  // the surface color: it contrasts with it in both color modes.
+  --alert-color: var(--alert-variant-fg, var(--bg-surface));
+  --alert-border-color: var(--alert-variant-color);
   background-color: var(--alert-variant-color);
 
   .alert-description {
@@ -118,8 +150,22 @@
   border-color: var(--border-color);
 }
 
+$alert-shaded-selectors: ();
+
 @each $name, $color in $theme-colors {
   .alert-#{$name} {
     --alert-variant-color: var(--#{$name});
+    --alert-variant-fg: var(--#{$name}-fg);
+    @if not has-runtime-text-shade($name) {
+      --alert-variant-text: var(--#{$name}-text);
+    }
   }
+
+  @if has-runtime-text-shade($name) {
+    $alert-shaded-selectors: list.append($alert-shaded-selectors, '.alert-#{$name}', $separator: comma);
+  }
+}
+
+#{$alert-shaded-selectors} {
+  --alert-variant-text: #{text-shade-css(var(--alert-variant-color))};
 }

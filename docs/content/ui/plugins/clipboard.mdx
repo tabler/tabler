@@ -1,5 +1,6 @@
 ---
 title: Clipboard
+icon: clipboard
 summary: A copy button puts the text of a field, a snippet or a literal string on the clipboard, and says so for a moment.
 description: Add copy to clipboard buttons that copy a field, an element or a literal string, with a copied state and events.
 added-in: '1.6.0'
@@ -10,7 +11,7 @@ import CodeDocs from '@components/CodeDocs.astro';
 
 ## Overview
 
-An API key, an invite link or an install command is there to be copied. Add `data-bs-toggle="clipboard"` to a button and point it at what to copy. Tabler writes the text with the browser's own clipboard API, so there is no library to load.
+An API key, an invite link or an install command is there to be copied. Add `data-bs-toggle="clipboard"` to a button and point it at what to copy. Tabler writes the text with the browser's own clipboard API, so there's no library to load.
 
 <Example centered>
 <div class="input-group">
@@ -51,7 +52,7 @@ The feedback element takes any utility, so a `text-green` check confirms the cop
 <div class="input-group input-group-flat">
   <input type="text" id="clipboard-green" class="form-control" value="tblr_live_8f2c41d0a7" readonly />
   <span class="input-group-text">
-    <button type="button" class="link-secondary input-group-link border-0 bg-transparent p-0" data-bs-toggle="clipboard" data-bs-target="#clipboard-green" aria-label="Copy the API key">
+    <button type="button" class="link-secondary input-group-link" data-bs-toggle="clipboard" data-bs-target="#clipboard-green" aria-label="Copy the API key">
       <svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard-label" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"/></svg>
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon clipboard-feedback text-green"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l5 5l10 -10" /></svg>
       <span class="clipboard-feedback visually-hidden">Copied</span>
@@ -62,7 +63,7 @@ The feedback element takes any utility, so a `text-green` check confirms the cop
 
 ### A literal string
 
-Use `data-bs-text` when the text is not on the page.
+Use `data-bs-text` when the text isn't on the page.
 
 <Example centered>
 <button type="button" class="btn" data-bs-toggle="clipboard" data-bs-text="https://tabler.io/">
@@ -92,7 +93,7 @@ Use `data-bs-text` when the text is not on the page.
 
 ## JavaScript
 
-Tabler ships a `Clipboard` component that works like the Bootstrap components: it is created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="clipboard"`. This is the code that runs:
+Tabler ships a `Clipboard` component that works like the Bootstrap components. It's created once per element and stored on it. On page load Tabler creates one for every element with `data-bs-toggle="clipboard"`. This is the code that runs:
 
 <CodeDocs name="clipboard-init" file="core/js/src/clipboard.ts" />
 
@@ -122,7 +123,7 @@ button.addEventListener('error.bs.clipboard', () => {
 ## Accessibility
 
 - Write both words in the markup. The feedback element is a `role="status"` and is revealed rather than restyled, so a screen reader announces the copy.
-- Keep the button a real `button` with `type="button"`, so it is reachable by keyboard and does not submit a form.
+- Keep the button a real `button` with `type="button"`, so it's reachable by keyboard and doesn't submit a form.
 - A button with only an icon needs an `aria-label` saying what it copies, for example `aria-label="Copy the API key"`.
 
 ## Browser support

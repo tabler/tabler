@@ -7,9 +7,10 @@
 
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
-import { initAll } from './bootstrap/util/component-functions'
+import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type CountUpFormat = 'number' | 'time'
 
@@ -46,9 +47,7 @@ const DATA_ATTRIBUTE = `data-${NAME}`
 const EVENT_START = `start${EVENT_KEY}`
 const EVENT_COMPLETE = `complete${EVENT_KEY}`
 
-const DATA_ATTRIBUTE_ALIAS = `data-tblr-${NAME}`
-
-const SELECTOR_DATA_COUNTUP = `[${DATA_ATTRIBUTE}], [${DATA_ATTRIBUTE_ALIAS}]`
+const SELECTOR_DATA_COUNTUP = `[${DATA_ATTRIBUTE}], ${Manipulator.dataSelector(NAME)}`
 
 const Default: ComponentConfig = {
   autoAnimate: true,
@@ -105,10 +104,9 @@ const coerceOptions = (options: Record<string, unknown>): Record<string, unknown
   return result
 }
 
-// Strips thousands separators, currency symbols and other non-numeric
-// characters, so formatted targets like "1,234", "1 234" or "$99.5" parse.
-// A `time` value like "3:28" is read as minutes.
-const parseValue = (input: string | number, format: CountUpFormat): number => {
+// Reads the first number of a formatted target, so "1,234", "1 234", "$99.5"
+// and "24/7" (24) parse. A `time` value like "3:28" is read as minutes.
+const parseValue = (input: string | number, { format, separator, decimal }: Pick<ComponentConfig, 'format' | 'separator' | 'decimal'>): number => {
   if (typeof input === 'number') {
     return input
   }
@@ -116,11 +114,31 @@ const parseValue = (input: string | number, format: CountUpFormat): number => {
   if (format === 'time') {
     // Anchored and bounded on purpose: an unanchored `\d+` would scan from
     // every position of a long digit string.
-    const match = /^\D{0,32}(\d{1,4}):(\d{1,2})/.exec(input)
-    return match ? Number(match[1]) * 60 + Number(match[2]) : Number.NaN
+    const match = /^(\D{0,32})(\d{1,4}):(\d{1,2})/.exec(input)
+    if (!match) {
+      return Number.NaN
+    }
+
+    const minutes = Number(match[2]) * 60 + Number(match[3])
+    return match[1].trimEnd().endsWith('-') ? -minutes : minutes
   }
 
-  return Number.parseFloat(input.replace(/[^0-9.-]/g, ''))
+  let text = separator ? input.split(separator).join('') : input
+  if (decimal && decimal !== '.') {
+    text = text.split(decimal).join('.')
+  }
+
+  const digit = text.search(/\d/)
+  if (digit === -1) {
+    return Number.NaN
+  }
+
+  const start = text[digit - 1] === '.' ? digit - 1 : digit
+  const run = /[\d\s.]*/y
+  run.lastIndex = start
+  const number = run.exec(text)![0].replace(/\s/g, '')
+
+  return Number.parseFloat((text.slice(0, start).includes('-') ? '-' : '') + number)
 }
 
 // easeOutExpo, the same curve countUp.js used
@@ -147,6 +165,7 @@ class CountUp extends BaseComponent {
   _running = false
   _paused = false
   _started = false
+  _parsed = false
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
     super(element, config)
@@ -155,11 +174,12 @@ class CountUp extends BaseComponent {
       return
     }
 
-    const value = parseValue(this._element.textContent ?? '', this._config.format)
+    const value = parseValue(this._element.textContent ?? '', this._config)
     if (Number.isNaN(value)) {
       return
     }
 
+    this._parsed = true
     this._endVal = value
     this._value = this._config.startVal
     this._print(this._value)
@@ -175,8 +195,7 @@ class CountUp extends BaseComponent {
       return
     }
 
-    this._observer = new IntersectionObserver((entries) => this._observerCallback(entries))
-    this._observer.observe(this._element)
+    this._observe()
   }
 
   // Getters
@@ -194,23 +213,38 @@ class CountUp extends BaseComponent {
 
   // Public
   start(): void {
+    // A text without a number, such as "N/A", stays as it is.
+    if (!this._parsed) {
+      return
+    }
+
     this._animate(this._value, this._endVal)
   }
 
   reset(): void {
+    if (!this._parsed) {
+      return
+    }
+
     this._stop()
     // Lets the observer start the animation again when the element comes into view.
     this._started = false
     this._value = this._config.startVal
     this._print(this._value)
+
+    // The observer stops after the first run, so a new one waits for the next view
+    if (this._config.autoAnimate && !this._observer && typeof IntersectionObserver !== 'undefined') {
+      this._observe()
+    }
   }
 
   update(value: number | string): void {
-    const parsed = parseValue(value, this._config.format)
+    const parsed = parseValue(value, this._config)
     if (Number.isNaN(parsed)) {
       return
     }
 
+    this._parsed = true
     this._endVal = parsed
     this._animate(this._value, this._endVal)
   }
@@ -228,6 +262,10 @@ class CountUp extends BaseComponent {
   dispose(): void {
     this._stop()
     this._observer?.disconnect()
+    if (this._parsed) {
+      this._print(this._endVal)
+    }
+
     super.dispose()
   }
 
@@ -236,7 +274,7 @@ class CountUp extends BaseComponent {
     // `data-countup='{"duration":4}'` carries the options as JSON; a bare
     // `data-countup` or invalid JSON means defaults.
     let dataOptions: Record<string, unknown> = {}
-    const raw = element?.getAttribute(DATA_ATTRIBUTE) ?? element?.getAttribute(DATA_ATTRIBUTE_ALIAS)
+    const raw = element ? (element.getAttribute(DATA_ATTRIBUTE) ?? Manipulator.getAttribute(element, NAME)) : null
 
     if (raw) {
       try {
@@ -251,6 +289,11 @@ class CountUp extends BaseComponent {
     }
 
     return super._mergeConfigObj({ ...coerceOptions(dataOptions), ...config }, element)
+  }
+
+  _observe(): void {
+    this._observer = new IntersectionObserver((entries) => this._observerCallback(entries))
+    this._observer.observe(this._element)
   }
 
   _observerCallback(entries: IntersectionObserverEntry[]): void {
@@ -279,7 +322,11 @@ class CountUp extends BaseComponent {
     this._elapsed = 0
     this._running = true
     EventHandler.trigger(this._element, EVENT_START)
-    this._run()
+
+    // A listener may have paused, reset or disposed the instance
+    if (this._running && !this._paused) {
+      this._run()
+    }
   }
 
   _run(): void {
@@ -350,7 +397,8 @@ class CountUp extends BaseComponent {
  */
 
 // js-docs-start countup-init
-initAll(SELECTOR_DATA_COUNTUP, CountUp)
+registerPlugin(CountUp, { selector: SELECTOR_DATA_COUNTUP })
 // js-docs-end countup-init
 
 export default CountUp
+export type { ComponentConfig as CountUpConfig, ComponentConfigInput as CountUpConfigInput }

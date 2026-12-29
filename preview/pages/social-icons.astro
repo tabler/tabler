@@ -1,4 +1,5 @@
 ---
+import Button from '@ui/Button.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Trending from '@ui/Trending.astro'
@@ -9,6 +10,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import socialTiles from '@data/social-tiles.json'
 import socials from '@data/socials.json'
 import DocsLink from '@ui/DocsLink.astro'
+import SocialIcon from '@ui/SocialIcon.astro'
 
 interface SocialTile {
   icon: string
@@ -27,34 +29,30 @@ const socialList = socials as Social[]
 const fillers = Array.from({ length: 21 })
 ---
 
-<DefaultLayout title="Social icons" pageMenu="base.social" description="Branded icons and helpers for linking out to, or signing in with, social networks.">
+<DefaultLayout title="Social icons" cssPlugins={['socials']} description="Branded icons and helpers for linking out to, or signing in with, social networks.">
   <DocsLink slot="page-header-actions" path="/ui/plugins/social-icons" />
 
   <div class="row row-cards">
     <div class="col-12">
       <div class="row g-3">
-        {
-          tiles.map((tile) => (
-            <div class="col-6 col-md-4 col-lg-3">
-              <Card>
-                <CardBody>
-                  <div class="row align-items-center">
-                    <div class="col-auto">
-                      <span class={`social social-md social-app-${tile.icon}`} />
-                    </div>
-                    <div class="col">
-                      <div>{tile.title}</div>
-                      <div class="text-secondary">{tile.description}</div>
-                    </div>
-                    <div class="col-auto">
-                      <Trending value={tile.trending} />
-                    </div>
-                  </div>
-                </CardBody>
-              </Card>
-            </div>
-          ))
-        }
+        {tiles.map((tile) => <div class="col-6 col-md-4 col-lg-3">
+          <Card>
+            <CardBody>
+              <div class="row align-items-center">
+                <div class="col-auto">
+                  <SocialIcon app={tile.icon} size="md" />
+                </div>
+                <div class="col">
+                  <div>{tile.title}</div>
+                  <div class="text-secondary">{tile.description}</div>
+                </div>
+                <div class="col-auto">
+                  <Trending value={tile.trending} />
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        </div>)}
       </div>
     </div>
     <div class="col-12">
@@ -63,14 +61,10 @@ const fillers = Array.from({ length: 21 })
           <CardTitle>Sign in with social media</CardTitle>
           <CardSubtitle>A button per provider, for a social sign-in screen.</CardSubtitle>
           <ButtonList>
-            {
-              socialList.map((social) => (
-                <button class="btn">
-                  <span class={`icon social social-app-${social.file}`} />
-                  Sign in with {social.name}
-                </button>
-              ))
-            }
+            {socialList.map((social) => <Button>
+              <SocialIcon app={social.file} inline />
+              Sign in with {social.name}
+            </Button>)}
           </ButtonList>
         </CardBody>
       </Card>
@@ -82,20 +76,17 @@ const fillers = Array.from({ length: 21 })
           <CardTitle>List of all social media icons</CardTitle>
           <CardSubtitle>Every brand icon shipped with the social icons plugin.</CardSubtitle>
         </CardBody>
-        <CardBody class="p-0">
-          <div class="demo-icons-list-wrap">
-            <div class="demo-icons-list">
-              {
-                socialList.map((social) => (
-                  <span class="demo-icons-list-item" title={social.name} data-bs-toggle="tooltip" data-bs-placement="top">
-                    <span class={`social social-app-${social.file}`} />
-                  </span>
-                ))
-              }
-              {fillers.map(() => <div />)}
-            </div>
+
+        <div class="demo-icons-list-wrap">
+          <div class="demo-icons-list">
+            {socialList.map((social) => <span class="demo-icons-list-item" title={social.name} data-bs-toggle="tooltip" data-bs-placement="top">
+              <SocialIcon app={social.file} />
+            </span>)}
+            {fillers.map(() => (
+              <div />
+            ))}
           </div>
-        </CardBody>
+        </div>
       </Card>
     </div>
   </div>

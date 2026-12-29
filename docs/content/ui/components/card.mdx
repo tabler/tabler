@@ -1,7 +1,8 @@
 ---
 title: Card
+icon: id
 summary: A card groups related content in one box, with an optional header, footer, image and actions, and it's the building block of most Tabler pages.
-description: Organize content with flexible cards. Combine headers, footers, images, and actions to build sections that work on any screen size.
+description: Group content in cards. Combine headers, footers, images, and actions.
 related: [/ui/components/card-gradient, /ui/components/ribbon]
 source: core/scss/ui/_cards.scss
 css-vars: card
@@ -26,22 +27,28 @@ classnames:
       desc: Slot for controls on the trailing edge of the header
     - class: card-btn
       desc: Full width action along the bottom edge
+    - class: card-toggle
+      desc: Round chevron button on the bottom edge that shows and hides a collapsed part
     - class: card-img-top
-      desc: Image above the body; card-img-end rounds the trailing corners instead
+      desc: Image above the body, while card-img-end rounds the trailing corners instead
     - class: card-img-overlay
-      desc: Content laid over an image; add card-img-overlay-dark for a scrim
+      desc: Content laid over an image. Add card-img-overlay-dark for a scrim
     - class: card-cover
-      desc: Header with a background photo and an overlay; card-cover-blurred blurs it
+      desc: Header with a background photo and an overlay, and card-cover-blurred blurs it
     - class: card-stamp
       desc: Large decorative mark in the corner
+    - class: card-backdrop
+      desc: Decoration under the content that fades towards it, on the trailing edge
+    - class: card-backdrop-start
+      desc: Moves the backdrop to the leading edge
     - class: card-status-top
-      desc: Colored bar on an edge; also -bottom and -start
+      desc: Colored bar on an edge, also -bottom and -start
     - class: card-progress
       desc: Progress bar attached to the card edge
     - class: card-tabs
       desc: Wrapper for a card whose header is a row of tabs
     - class: card-header-tabs
-      desc: Tabs inside the header; card-header-pills for the pill style
+      desc: Tabs inside the header, or card-header-pills for the pill style
     - class: card-table
       desc: Table that sits flush inside the card
     - class: card-code
@@ -55,20 +62,30 @@ classnames:
       desc: Removes the background and the border
     - class: card-dashed
       desc: Dashed border, for an empty or a placeholder card
+    - class: card-footer-borderless
+      desc: Removes the top border of the footer, keeps its background
   modifier:
     - class: card-stacked
       desc: Draws a second card behind this one
     - class: card-rotate-start
-      desc: Tilts the card; also -end, -left and -right
+      desc: Tilts the card, also -end, -left and -right
     - class: card-body-scrollable
       desc: Scrolls the body instead of growing the card
+    - class: card-fullscreen-icon-expand
+      desc: Icon in the fullscreen button, shown while the card is collapsed
+    - class: card-fullscreen-icon-collapse
+      desc: Icon in the fullscreen button, shown while the card is expanded
+    - class: card-print-keep
+      desc: Keeps the card on one page when printed
   behavior:
     - class: card-active
       desc: Marks the card as selected
     - class: card-inactive
       desc: Dims the card
+    - class: card-fullscreen
+      desc: Fixes the card over the whole viewport and scrolls its body
     - class: card-link
-      desc: Whole card is a link; -pop and -rotate add a hover effect
+      desc: Whole card is a link. The -pop and -rotate variants add a hover effect
   size:
     - class: card-sm
       desc: Tighter padding
@@ -79,10 +96,12 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
+import CodeDocs from '@components/CodeDocs.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Default card
 
-Use the `.card` and `.card-body` classes to create a card and use it as the basis for a more advanced card design. A card groups related content in one box with a border and a background, and it's the building block of most Tabler pages.
+Use the `.card` class for the box and `.card-body` for its content. The card adds a border and a background.
 
 <Example column>
 <div class="card">
@@ -92,7 +111,7 @@ Use the `.card` and `.card-body` classes to create a card and use it as the basi
 
 ## Card padding
 
-You can change the padding of a newly created card. To do it, use the `.card-sm`, `.card-md` or `.card-lg` classes.
+Change the padding of a card with the `.card-sm`, `.card-md` or `.card-lg` classes.
 
 `.card-sm` fits small items such as widgets, and `.card-lg` gives long text more room. On small screens the padding shrinks on its own.
 
@@ -105,7 +124,7 @@ You can change the padding of a newly created card. To do it, use the `.card-sm`
 
 ## Card with title
 
-Add a title to your card by including the `.card-title` class within `.card-body`. You can also place the title inside the `.card-header` element to separate the title from the content with a horizontal line.
+Add a `.card-title` inside `.card-body` to give the card a title. To separate the title from the content with a horizontal line, put it in a `.card-header` instead.
 
 <Example column>
 <div class="card">
@@ -126,7 +145,7 @@ Combine a title with an image at the top. The image takes the full card width an
 
 <Example column>
 <div class="card">
-  <div class="img-responsive img-responsive-21x9 card-img-top" style="background-image: url(/static/photos/cup-of-coffee-and-an-open-book.jpg)"></div>
+  <div class="img-responsive img-responsive-21x9 card-img-top" style={`background-image: url(${photoAt(59).src})`}></div>
   <div class="card-body">
     <h3 class="card-title">Card with title and image</h3>
     <p class="text-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem. </p>
@@ -140,7 +159,7 @@ A blog post card puts an image with the `.card-img-top` class at the top of the 
 
 <Example column>
 <div class="card d-flex flex-column">
-  <a href="#"><img class="card-img-top" src="/static/photos/book-on-the-grass.jpg" alt="" /></a>
+  <a href="#"><img class="card-img-top" src={photoAt(28).src} alt="" /></a>
   <div class="card-body d-flex flex-column">
     <h3 class="card-title"><a href="#">How do you know she is a witch?</a></h3>
     <div class="text-secondary">Are you suggesting that coconuts migrate? No, no, no! Yes, yes. A bit. But she's got a wart. You ...</div>
@@ -189,7 +208,7 @@ You can also put the image beside the text instead of above it. Use a `row row-0
   <div class="row row-0 flex-fill">
     <div class="col-md-3">
       <a href="#">
-        <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" class="w-100 h-100 object-cover" alt="Card side image" />
+        <img src={photoAt(38).src} class="w-100 h-100 object-cover" alt="Card side image" />
       </a>
     </div>
     <div class="col">
@@ -216,7 +235,7 @@ You can also put the image beside the text instead of above it. Use a `row row-0
 
 ## Card stamp
 
-Use a card stamp to put a large, faded icon in the top corner of a card. It is only a decoration, so it never covers the text and it does not react to clicks.
+Use a card stamp to put a large, faded icon in the top corner of a card. It's only a decoration, so it never covers the text and it doesn't react to clicks.
 
 Add a `.card-stamp` element as a direct child of the card, before the card body. Put the icon in a `.card-stamp-icon` element inside it.
 
@@ -263,9 +282,50 @@ Add the `card-stamp-lg` class to make the stamp bigger. Change the circle color 
 </div>
 </Example>
 
+## Card backdrop
+
+Use a card backdrop to put a decoration under the content of a card, for example on a promo banner. It sits on the trailing edge, takes half of the card and fades towards the text. It doesn't react to clicks, and it's hidden on small screens, where the text needs the whole width.
+
+Add a `.card-backdrop` element as a direct child of the card and set `aria-hidden="true"` on it. Fill it with a [background pattern](/ui/utilities/background-patterns) class, an image or an SVG.
+
+<Example column>
+<div class="card">
+  <div class="card-backdrop bg-pattern-dots" aria-hidden="true"></div>
+  <div class="card-body">
+    <h3 class="card-title">Card with a backdrop</h3>
+    <p class="text-secondary mb-0">The pattern fades out before it reaches the text.</p>
+  </div>
+</div>
+</Example>
+
+## Card backdrop position and color
+
+Add the `card-backdrop-start` class to move the backdrop to the leading edge. Set `--tblr-card-backdrop-color` to change the color of a pattern, or of an SVG that uses `currentColor`. Set `--tblr-card-backdrop-width` to change how much of the card the backdrop covers.
+
+<Example column>
+<div class="card">
+  <div class="card-backdrop card-backdrop-start bg-pattern-grid" style="--tblr-card-backdrop-color: var(--tblr-green); --tblr-card-backdrop-width: 33%" aria-hidden="true"></div>
+  <div class="card-body text-end">
+    <h3 class="card-title">Backdrop at the start</h3>
+    <p class="text-secondary mb-0">A green grid on a third of the card.</p>
+  </div>
+</div>
+</Example>
+
+An image fills the backdrop and keeps its own colors. In dark mode the image is dimmed, so a light photo does not stand out from the card.
+
+```html
+<div class="card">
+  <div class="card-backdrop" aria-hidden="true">
+    <img src="..." alt="" />
+  </div>
+  <div class="card-body">...</div>
+</div>
+```
+
 ## Stacked card
 
-The `card-stacked` class draws a second card edge behind the card, so it looks like a small pile. Use it to hint that there is more than one item, for example a group of similar entries.
+The `card-stacked` class draws a second card edge behind the card, so it looks like a small pile. Use it to hint that there's more than one item, for example a group of similar entries.
 
 <Example column>
 <div class="card card-stacked">
@@ -394,7 +454,7 @@ Add `card-subtitle` above a title for a small label, such as a category or a dat
 
 ## Card surfaces
 
-Change how solid a card looks. `card-borderless` drops the border, `card-dashed` draws it dashed, and `card-transparent` removes the background as well - useful for an "add new" tile.
+Change how solid a card looks. `card-borderless` drops the border, `card-dashed` draws it dashed, and `card-transparent` removes the background as well, which is useful for an "add new" tile.
 
 <Example>
 <div class="row row-deck">
@@ -428,6 +488,17 @@ Change how solid a card looks. `card-borderless` drops the border, `card-dashed`
   <div class="card-body">Paid on 12 May.</div>
   <div class="card-footer card-footer-transparent">
     <a href="#" class="link-primary">Download PDF</a>
+  </div>
+</div>
+</Example>
+
+Add `card-footer-borderless` to remove only the line between the body and the footer. The footer keeps its background and padding.
+
+<Example>
+<div class="card">
+  <div class="card-body">Your trial ends in 3 days.</div>
+  <div class="card-footer card-footer-borderless">
+    <a href="#" class="btn btn-primary">Upgrade now</a>
   </div>
 </div>
 </Example>
@@ -508,7 +579,7 @@ Make the whole card a link with `card-link`. Add `card-link-pop` to lift it on h
 
 ## Card states
 
-`card-active` marks the selected card, and `card-inactive` fades one out until it is hovered.
+`card-active` marks the selected card, and `card-inactive` fades one out until it's hovered.
 
 <Example>
 <div class="row row-deck">
@@ -531,7 +602,7 @@ Put content on top of an image with `card-img-overlay`. Add `card-img-overlay-da
 
 <Example>
 <div class="card">
-  <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" alt="" class="card-img" />
+  <img src={photoAt(38).src} alt="" class="card-img" />
   <div class="card-img-overlay card-img-overlay-dark">
     <h3 class="card-title text-white">Working from home</h3>
     <p class="text-white mb-0">Text stays readable over the photo.</p>
@@ -547,7 +618,7 @@ Use `card-cover` for a header with a background photo. It darkens the image with
 <div class="row row-cards">
   <div class="col-md-6">
     <div class="card">
-      <div class="card-cover text-center text-white" style="background-image: url(/static/photos/book-on-the-grass.jpg)">
+      <div class="card-cover text-center text-white" style={`background-image: url(${photoAt(28).src})`}>
         <div class="h1 m-0">Reading list</div>
         <div class="mt-1">12 books this year</div>
       </div>
@@ -556,7 +627,7 @@ Use `card-cover` for a header with a background photo. It darkens the image with
   </div>
   <div class="col-md-6">
     <div class="card">
-      <div class="card-cover card-cover-blurred text-center text-white" style="background-image: url(/static/photos/cup-of-coffee-and-an-open-book.jpg)">
+      <div class="card-cover card-cover-blurred text-center text-white" style={`background-image: url(${photoAt(59).src})`}>
         <div class="h1 m-0">Reading list</div>
         <div class="mt-1">12 books this year</div>
       </div>
@@ -597,7 +668,7 @@ Tabs in a card header take `card-header-tabs`. For the pill style, use `card-hea
       </div>
     </div>
     <div class="col-4">
-      <img src="/static/photos/book-on-the-grass.jpg" class="w-100 h-100 object-cover card-img-end" alt="" />
+      <img src={photoAt(28).src} class="w-100 h-100 object-cover card-img-end" alt="" />
     </div>
   </div>
 </div>
@@ -607,8 +678,8 @@ Tabs in a card header take `card-header-tabs`. For the pill style, use `card-hea
 
 Use `card-btn` for a full-width action at the bottom of a card. It gets a top border, centers its content and highlights on hover, so several of them side by side read as one button bar.
 
-<Example>
-<div class="card" style="max-width: 20rem">
+<Example column>
+<div class="card">
   <div class="card-body text-center">
     <span class="avatar avatar-xl mb-3" style="background-image: url(/static/avatars/029m.jpg)"></span>
     <div class="fw-medium">Egan Poetz</div>
@@ -621,7 +692,7 @@ Use `card-btn` for a full-width action at the bottom of a card. It gets a top bo
 </div>
 </Example>
 
-`card-meta` above is the muted secondary line that goes with a title - a role, a date, an author.
+`card-meta` above is the muted secondary line that goes with a title, such as a role, a date or an author.
 
 ## Rotated card
 
@@ -649,8 +720,8 @@ Add one of the `card-rotate-*` classes to tilt a card slightly. Use it for a sta
 
 `card-code` replaces the card body when the card holds a code block. It removes the body padding and the border the highlighter adds, so the code sits flush against the card edges.
 
-<Example>
-<div class="card" style="max-width: 24rem">
+<Example column>
+<div class="card">
   <div class="card-header">
     <h3 class="card-title">Card with code</h3>
   </div>
@@ -666,11 +737,100 @@ Add one of the `card-rotate-*` classes to tilt a card slightly. Use it for a sta
 
 Use it instead of `card-body`, not next to it.
 
+## Card toggle
+
+Add a `card-toggle` button to let users show and hide a part of the card. It sits in the middle of the bottom edge and works with the collapse plugin (`data-bs-toggle="collapse"`): point `data-bs-target` at the element to show. The chevron turns when `aria-expanded` is `true`.
+
+<Example>
+<div class="card">
+  <div class="card-body">
+    <h3 class="card-title">Usage</h3>
+    <p class="text-secondary">You used $99.03 of your $200 budget this month.</p>
+    <div class="collapse" id="card-toggle-example">
+      <p class="text-secondary mb-0">CDN requests cost $53.04, build minutes $38.70 and everything else $7.29.</p>
+    </div>
+  </div>
+  <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-example" aria-expanded="false" aria-controls="card-toggle-example" aria-label="Toggle details">
+    <Icon name="chevron-down" />
+  </button>
+</div>
+</Example>
+
+Put the button directly inside `card`, after the content. To start with the card expanded, add `show` to the collapsed element and set `aria-expanded="true"` on the button.
+
+## Fullscreen
+
+Add a button with `data-bs-toggle="card-fullscreen"` to the card header to let users expand the card to the whole screen. A second click, or `Escape`, puts it back. The button holds two icons, and CSS shows the right one from `aria-pressed`.
+
+<Example>
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Revenue</h3>
+    <div class="card-actions btn-actions">
+      <button type="button" class="btn btn-action" data-bs-toggle="card-fullscreen" aria-label="Expand" aria-pressed="false">
+        <Icon name="maximize" class="card-fullscreen-icon-expand" />
+        <Icon name="minimize" class="card-fullscreen-icon-collapse" />
+      </button>
+    </div>
+  </div>
+  <div class="card-body">Expand the card to see more of it.</div>
+</div>
+</Example>
+
+The expanded card gets the `card-fullscreen` class. It is fixed over the page, above the navbar and below offcanvas, modals, popovers and tooltips, so dropdowns, tooltips and popovers keep working inside it. The header stays at the top and the body scrolls. The page behind it does not scroll, and only one card can be expanded at a time.
+
+After every change Tabler fires `resize` on `window`, so charts, maps and sparklines inside the card redraw at the new size.
+
+If an ancestor of the card has `contain`, `transform` or `filter` (the boxed layout's `.page`, for example), a fixed card would stay inside that ancestor. In that case Tabler moves the card to the end of `<body>` while it is expanded and puts it back when it collapses. The card keeps the `data-bs-theme` of its old ancestor while it is moved.
+
+### Data attributes
+
+| Attribute | Default | Description |
+| --- | --- | --- |
+| `data-bs-toggle="card-fullscreen"` | | Makes the element a fullscreen toggle. |
+| `data-bs-target` | closest `.card` | Selector of the card to expand, for a button outside the card. |
+| `data-bs-label-expand` | `Expand` | Accessible name while the card is collapsed. |
+| `data-bs-label-collapse` | `Collapse` | Accessible name while the card is expanded. |
+
+Tabler sets the label on `aria-label`, and on `title` when the button has one. A button with visible text and neither attribute keeps its text.
+
+### JavaScript
+
+On page load Tabler creates a `CardFullscreen` component for every element with `data-bs-toggle="card-fullscreen"`. This is the code that runs:
+
+<CodeDocs name="card-fullscreen-init" file="core/js/src/card-fullscreen.ts" />
+
+For a card added later, call `tabler.init(element)`, or create the component yourself:
+
+```js
+const fullscreen = tabler.CardFullscreen.getOrCreateInstance(document.getElementById('revenue-fullscreen'));
+await fullscreen.show();
+```
+
+| Method | Description |
+| --- | --- |
+| `show()` | Expands the card and collapses any other expanded card. Returns a promise that resolves when the card is expanded. |
+| `hide()` | Puts the card back. Returns a promise. |
+| `toggle()` | Expands or collapses the card. Returns a promise. |
+| `dispose()` | Removes the listeners. If the card is expanded, puts it back first. |
+| `getInstance(element)` | Static. Returns the component for the button, or `null`. |
+| `getOrCreateInstance(element)` | Static. Returns the component for the button and creates it when needed. |
+
+The events fire on the card. `event.relatedTarget` is the toggle button.
+
+| Event | Description |
+| --- | --- |
+| `show.bs.card-fullscreen` | Fires before the card expands. Call `event.preventDefault()` to stop it. |
+| `shown.bs.card-fullscreen` | Fires after the card expands. |
+| `hide.bs.card-fullscreen` | Fires before the card collapses. Call `event.preventDefault()` to stop it. |
+| `hidden.bs.card-fullscreen` | Fires after the card collapses. |
+
 ## Accessibility
 
 A card is a container, so it has no role of its own. What matters is the content inside it.
 
 - Keep one heading per card and match its level to the page outline. `card-title` only sets the look, so use a real `h2`-`h4` element.
 - For a clickable card, wrap the card in a single `a` element (`card-link`) rather than putting a link only on the title. That way the whole card is one tab stop with one accessible name.
-- `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning - repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
+- `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning. Repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
+- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for dropdowns, popovers, modals and offcanvas opened from it. `Escape` closes the card, but an open dropdown, modal or offcanvas gets the key first.
 - Give an image inside a card a real `alt` when it carries information, or an empty `alt=""` when it is decorative.

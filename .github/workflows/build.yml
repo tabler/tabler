@@ -39,3 +39,7 @@ jobs:
         env:
           STRICT: ${{ startsWith(github.head_ref, 'changeset-release/') && '--strict' || '' }}
         run: pnpm run check:compat $STRICT
+
+      # Every path a project could import before `exports` was added must still resolve
+      - name: Check the package entry points
+        run: pnpm --filter @tabler/core test:exports

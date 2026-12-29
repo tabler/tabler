@@ -63,27 +63,27 @@ $utilities: map.merge(
     ),
     // Object Fit utilities
     'object-fit': (
-        responsive: true,
-        property: object-fit,
-        values: (
-          contain: contain,
-          cover: cover,
-          fill: fill,
-          scale: scale-down,
-          none: none,
-        ),
+      responsive: true,
+      property: object-fit,
+      values: (
+        contain: contain,
+        cover: cover,
+        fill: fill,
+        scale: scale-down,
+        none: none,
       ),
+    ),
     // Opacity utilities
     'opacity': (
-        property: opacity,
-        values: (
-          0: 0,
-          25: 0.25,
-          50: 0.5,
-          75: 0.75,
-          100: 1,
-        ),
+      property: opacity,
+      values: (
+        0: 0,
+        25: 0.25,
+        50: 0.5,
+        75: 0.75,
+        100: 1,
       ),
+    ),
     'overflow': (
       property: overflow,
       values: auto hidden visible scroll,
@@ -107,19 +107,57 @@ $utilities: map.merge(
       property: box-shadow,
       class: shadow,
       values: (
-        null: var(--box-shadow),
-        xs: var(--box-shadow-xs),
-        sm: var(--box-shadow-sm),
-        lg: var(--box-shadow-lg),
-        xl: var(--box-shadow-xl),
+        null: (
+          $box-shadow,
+          $box-shadow-ring-dark,
+        ),
+        xs: $box-shadow-xs,
+        sm: (
+          $box-shadow-sm,
+          $box-shadow-ring-dark,
+        ),
+        md: (
+          $box-shadow-md,
+          $box-shadow-ring-dark,
+        ),
+        lg: (
+          $box-shadow-lg,
+          $box-shadow-ring-dark,
+        ),
+        xl: (
+          $box-shadow-xl,
+          $box-shadow-ring-dark,
+        ),
+        '2xl': (
+          $box-shadow-2xl,
+          $box-shadow-ring-dark,
+        ),
         none: none,
+      ),
+    ),
+    'shadow-color': (
+      css-var: true,
+      css-variable-name: sc,
+      class: shadow,
+      values: $utilities-shadow-colors,
+    ),
+    'shadow-opacity': (
+      css-var: true,
+      css-variable-name: so,
+      class: shadow-opacity,
+      values: (
+        10: 0.2,
+        25: 0.5,
+        50: 1,
+        75: 1.5,
+        100: 2,
       ),
     ),
     'focus-ring': (
       css-var: true,
       css-variable-name: focus-ring-color,
       class: focus-ring,
-      values: map-loop($theme-colors, rgba-css-var, '$key', 'focus-ring'),
+      values: map-loop($theme-colors, focus-ring-css-var, '$key'),
     ),
     'position': (
       property: position,
@@ -147,8 +185,8 @@ $utilities: map.merge(
       property: transform,
       class: translate-middle,
       values: (
-        null: translate(calc(var(--dir) * -50%), -50%) #{'/*rtl:ignore*/'},
-        x: translateX(calc(var(--dir) * -50%)) #{'/*rtl:ignore*/'},
+        null: translate(dir-flip(-50%), -50%) #{'/*rtl:ignore*/'},
+        x: translateX(dir-flip(-50%)) #{'/*rtl:ignore*/'},
         y: translateY(-50%),
       ),
     ),
@@ -364,12 +402,12 @@ $utilities: map.merge(
     ),
     // Flex utilities
     'flex': (
-        responsive: true,
-        property: flex,
-        values: (
-          fill: 1 1 auto,
-        ),
+      responsive: true,
+      property: flex,
+      values: (
+        fill: 1 1 auto,
       ),
+    ),
     'flex-direction': (
       responsive: true,
       property: flex-direction,
@@ -447,6 +485,15 @@ $utilities: map.merge(
         stretch: stretch,
       ),
     ),
+    'justify-self': (
+      responsive: true,
+      property: justify-self,
+      values: (
+        start: start,
+        end: end,
+        center: center,
+      ),
+    ),
     'justify-items': (
       responsive: true,
       property: justify-items,
@@ -516,16 +563,16 @@ $utilities: map.merge(
     ),
     // Margin utilities
     'margin': (
-        responsive: true,
-        property: margin,
-        class: m,
-        values: map.merge(
-            $spacers,
-            (
-              auto: auto,
-            )
-          ),
-      ),
+      responsive: true,
+      property: margin,
+      class: m,
+      values: map.merge(
+          $spacers,
+          (
+            auto: auto,
+          )
+        ),
+    ),
     'margin-x': (
       responsive: true,
       property: margin-inline-end margin-inline-start,
@@ -594,11 +641,11 @@ $utilities: map.merge(
     ),
     // Negative margin utilities
     'negative-margin': (
-        responsive: true,
-        property: margin,
-        class: m,
-        values: $negative-spacers,
-      ),
+      responsive: true,
+      property: margin,
+      class: m,
+      values: $negative-spacers,
+    ),
     'negative-margin-x': (
       responsive: true,
       property: margin-inline-end margin-inline-start,
@@ -637,11 +684,11 @@ $utilities: map.merge(
     ),
     // Padding utilities
     'padding': (
-        responsive: true,
-        property: padding,
-        class: p,
-        values: $spacers,
-      ),
+      responsive: true,
+      property: padding,
+      class: p,
+      values: $spacers,
+    ),
     'padding-x': (
       responsive: true,
       property: padding-inline-end padding-inline-start,
@@ -680,11 +727,11 @@ $utilities: map.merge(
     ),
     // Gap utility
     'gap': (
-        responsive: true,
-        property: gap,
-        class: gap,
-        values: $spacers,
-      ),
+      responsive: true,
+      property: gap,
+      class: gap,
+      values: $spacers,
+    ),
     'row-gap': (
       responsive: true,
       property: row-gap,
@@ -737,15 +784,15 @@ $utilities: map.merge(
     // The four families the theme switcher can pick (data-bs-theme-font), as
     // utilities, so a font can be shown or previewed outside the body setting.
     'font-family': (
-        property: font-family,
-        class: font,
-        values: (
-          sans-serif: var(--font-sans-serif),
-          serif: var(--font-serif),
-          monospace: var(--font-monospace),
-          comic: var(--font-comic),
-        ),
+      property: font-family,
+      class: font,
+      values: (
+        sans-serif: var(--font-sans-serif),
+        serif: var(--font-serif),
+        monospace: var(--font-monospace),
+        comic: var(--font-comic),
       ),
+    ),
     'font-size': (
       property: font-size,
       class: fs,
@@ -776,6 +823,7 @@ $utilities: map.merge(
         1: 1,
         sm: $line-height-sm,
         base: $line-height-base,
+        md: $line-height-base,
         lg: $line-height-lg,
       ),
     ),
@@ -784,8 +832,8 @@ $utilities: map.merge(
       property: text-align,
       class: text,
       values: (
-        start: left,
-        end: right,
+        start: start,
+        end: end,
         center: center,
       ),
     ),
@@ -797,6 +845,13 @@ $utilities: map.merge(
       property: text-transform,
       class: text,
       values: lowercase uppercase capitalize,
+    ),
+    'font-variant-numeric': (
+      property: font-variant-numeric,
+      class: text,
+      values: (
+        tabular: tabular-nums,
+      ),
     ),
     'white-space': (
       property: white-space,
@@ -881,6 +936,16 @@ $utilities: map.merge(
         3: 0.375em,
       ),
     ),
+    'underline-offset': (
+      property: text-underline-offset,
+      class: underline-offset,
+      state: hover,
+      values: (
+        1: 0.125em,
+        2: 0.25em,
+        3: 0.375em,
+      ),
+    ),
     'underline-thickness': (
       property: text-decoration-thickness,
       class: underline-thickness,
@@ -908,6 +973,33 @@ $utilities: map.merge(
     'link-underline-opacity': (
       css-var: true,
       class: link-underline-opacity,
+      state: hover,
+      values: (
+        0: 0,
+        10: 0.1,
+        25: 0.25,
+        50: 0.5,
+        75: 0.75,
+        100: 1,
+      ),
+    ),
+    'underline': (
+      property: text-decoration-color,
+      class: underline,
+      local-vars: (
+        'link-underline-opacity': 1,
+      ),
+      values: map.merge(
+          $utilities-links-underline,
+          (
+            null: color-transparent(var(--link-color), calc(var(--link-underline-opacity, 1) * 100%)),
+          )
+        ),
+    ),
+    'underline-opacity': (
+      css-var: true,
+      css-variable-name: link-underline-opacity,
+      class: underline,
       state: hover,
       values: (
         0: 0,

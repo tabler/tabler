@@ -1,0 +1,64 @@
+---
+// Datatable doing its three jobs at once: a team table that is searched,
+// sorted and paged. The capture cannot type or click, so the state is in the
+// markup and the plugin draws it on load: the search field has a value, which
+// the plugin applies when it starts, and `data-bs-sort` with `data-bs-order`
+// sorts by the open tasks and puts the arrow on that header. The count line
+// and the page links are written by the plugin from that state.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import Table from '@ui/Table.astro'
+import TableSort from '@ui/TableSort.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+
+const team = [
+  { name: 'Elliot Fisher', role: 'Product designer', city: 'Adelaide', tasks: 12 },
+  { name: 'Beverly Mills', role: 'Frontend developer', city: 'Bristol', tasks: 7 },
+  { name: 'Arlo Bennett', role: 'Product manager', city: 'Calgary', tasks: 21 },
+  { name: 'Dana Whitfield', role: 'Brand designer', city: 'Denver', tasks: 4 },
+  { name: 'Mira Kowalczyk', role: 'Design lead', city: 'Gdańsk', tasks: 18 },
+  { name: 'Tomás Ortega', role: 'Support engineer', city: 'Seville', tasks: 9 },
+  { name: 'Ingrid Solberg', role: 'UX designer', city: 'Ålesund', tasks: 15 },
+  { name: 'Kenji Watanabe', role: 'Data analyst', city: 'Osaka', tasks: 3 },
+  { name: 'Priya Raman', role: 'Motion designer', city: 'Chennai', tasks: 6 },
+  { name: 'Lucas Meyer', role: 'Backend developer', city: 'Zürich', tasks: 11 },
+  { name: 'Amara Okafor', role: 'UI designer', city: 'Lagos', tasks: 24 },
+  { name: 'Noah Lindqvist', role: 'Design researcher', city: 'Malmö', tasks: 8 },
+]
+---
+
+<ScreenshotLayout title="Datatable" columns={2}>
+  <Card data-bs-toggle="datatable" data-bs-per-page="4" data-bs-sort="sort-tasks" data-bs-order="desc">
+    <div class="card-header">
+      <h3 class="card-title">Team</h3>
+      <div class="card-actions">
+        <InputIcon value="design" ariaLabel="Search the team" data-bs-datatable-search />
+      </div>
+    </div>
+    <Table card label="Team">
+      <thead>
+        <tr>
+          <th scope="col"><TableSort text="Name" sort="sort-name" /></th>
+          <th scope="col"><TableSort text="Role" sort="sort-role" /></th>
+          <th scope="col"><TableSort text="City" sort="sort-city" /></th>
+          <th scope="col" class="text-end"><TableSort text="Open tasks" sort="sort-tasks" /></th>
+        </tr>
+      </thead>
+      <tbody>
+        {team.map((person) => <tr>
+          <td class="sort-name">{person.name}</td>
+          <td class="sort-role text-secondary">{person.role}</td>
+          <td class="sort-city text-secondary">{person.city}</td>
+          <td class="sort-tasks text-end text-tabular">{person.tasks}</td>
+        </tr>)}
+      </tbody>
+    </Table>
+    <CardFooter class="d-flex align-items-center">
+      <p class="m-0 text-secondary">Showing <span data-bs-datatable-show="from">1</span> to <span data-bs-datatable-show="to">4</span> of <span data-bs-datatable-show="matched">7</span> entries</p>
+      <nav class="ms-auto" aria-label="Team pages">
+        <ul class="pagination m-0" data-bs-datatable-pagination></ul>
+      </nav>
+    </CardFooter>
+  </Card>
+</ScreenshotLayout>
