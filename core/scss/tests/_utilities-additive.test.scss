@@ -26,6 +26,11 @@
     }
   }
 
+  // `.contains-*` came from two keys once, so every rule was in the bundle twice.
+  @include it('declares the container-type utility under one key') {
+    @include assert-equal(map.has-key($utilities, 'container-type'), false);
+  }
+
   @include it('grid column counts emit .grid-cols-1…6 and .grid-cols-subgrid') {
     @include assert() {
       @include output() {
