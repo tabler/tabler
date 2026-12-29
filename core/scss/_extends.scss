@@ -98,11 +98,14 @@
   // "follow the page", so there is no rule for it.
   //
   // The two-row navbar keeps its menu row in a collapse wrapper next to the
-  // header, so that row is matched on its own.
+  // header, so that row is matched on its own. In a drawer navbar the row is
+  // inside an `.offcanvas` panel, which takes the theme below the breakpoint.
   html[data-bs-navbar-theme='dark'] .page > .navbar,
   html[data-bs-navbar-theme='primary'] .page > .navbar,
   html[data-bs-navbar-theme='dark'] .page > [class*='navbar-expand'] .navbar,
-  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
+  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar,
+  html[data-bs-navbar-theme='dark'] .page > [class*='navbar-expand'] > .offcanvas,
+  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] > .offcanvas {
     @extend [data-bs-theme='dark'];
   }
 }

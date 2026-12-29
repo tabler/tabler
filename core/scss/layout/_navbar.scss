@@ -3,6 +3,10 @@
 
 @use '../config' as *;
 
+// The menu of a navbar: `.navbar-collapse`, or the body of the panel in a drawer
+// navbar. Only for rules nested in a navbar.
+$-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
+
 @mixin navbar-vertical-nav {
   // Applies to every navbar-nav in the vertical navbar — the menu inside
   // .navbar-collapse and e.g. a .navbar-footer list outside of it.
@@ -98,7 +102,7 @@
     }
   }
 
-  .navbar-collapse {
+  #{$-navbar-menu} {
     flex-direction: column;
 
     [class^='container'] {
@@ -218,11 +222,16 @@
     opacity: 0;
   }
 
-  .navbar-collapse {
-    // Flyouts must escape the nav's scroll area; the folded rail therefore
-    // cannot scroll (documented — the hover variant is the escape hatch).
+  // Flyouts must escape the nav's scroll area; the folded rail therefore
+  // cannot scroll (documented — the hover variant is the escape hatch).
+  // Listed, not `:is()`: the folded selector has a `:has()` and must not end in
+  // a part with no class of its own.
+  .navbar-collapse,
+  .offcanvas-body {
     overflow: visible;
+  }
 
+  #{$-navbar-menu} {
     // The label text cannot fit the rail — indent it away (stays in the
     // accessibility tree, line box keeps the element height stable) and show
     // a short separator instead, centered within the WHOLE gap between the
@@ -303,7 +312,7 @@
   }
 
   // A sidebar on the end side opens its flyouts towards the page too.
-  &:is(.navbar-end, .navbar-right) .navbar-collapse {
+  &:is(.navbar-end, .navbar-right) #{$-navbar-menu} {
     .dropdown-menu {
       inset-inline-start: auto;
       inset-inline-end: 100%;
@@ -329,7 +338,7 @@
       display: none;
     }
 
-    .navbar-collapse & {
+    #{$-navbar-menu} & {
       flex-grow: 1;
     }
 
@@ -380,6 +389,15 @@
     }
   }
 
+  // Drawer navbar: the menu sits in an `.offcanvas` panel, which takes the colors
+  // of the navbar. The fallback is for the two-row navbar, where the panel is
+  // next to the `.navbar` of the menu row and not inside one.
+  [class*='navbar-expand'] .offcanvas,
+  .navbar .offcanvas {
+    --offcanvas-bg: var(--navbar-bg, var(--bg-surface));
+    --offcanvas-color: var(--navbar-color, var(--body-color));
+  }
+
   // The vertical navbar is a vertical list at every width: the stacked mobile
   // menu below its breakpoint, the sidebar from it up. Emitted once instead of
   // inside every breakpoint of both loops; it stays ahead of them in source
@@ -417,6 +435,20 @@
               }
             }
 
+            // Drawer navbar: the menu list brings its own inset, so the panel body
+            // adds none on the sides. A navbar inside the body (the menu row of
+            // the two-row navbar) is part of the panel there, not a bar.
+            .offcanvas-body {
+              padding: $sidebar-inset 0;
+
+              .navbar {
+                min-height: 0;
+                padding: 0;
+                background: transparent;
+                box-shadow: none;
+              }
+            }
+
             // Below the breakpoint the navbar-footer sits in the top bar row:
             // the avatar alone, with its menu dropping down instead of up.
             .navbar-footer {
@@ -435,7 +467,7 @@
         }
 
         @include media-breakpoint-up($next) {
-          .navbar-collapse {
+          #{$-navbar-menu} {
             flex: 1 1 auto;
             width: auto;
           }
@@ -664,6 +696,7 @@
   // The second selector is the menu row of the two-row navbar, which is not a
   // direct child of .page.
   html[data-bs-navbar-theme='primary'] .page > .navbar,
+  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] > .offcanvas,
   html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
     --navbar-bg: var(--primary);
     --navbar-border-color: transparent;
@@ -802,7 +835,7 @@
 
                 // The nav is the sidebar's scroll area — the brand above and the
                 // footer below stay pinned.
-                .navbar-collapse {
+                #{$-navbar-menu} {
                   align-items: stretch;
                   min-height: 0;
                   overflow-y: auto;
