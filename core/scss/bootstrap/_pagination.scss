@@ -6,7 +6,7 @@ $pagination-tokens: defaults(
   (
     --pagination-padding-x: $pagination-padding-x,
     --pagination-padding-y: $pagination-padding-y,
-    --pagination-font-size: #{rfs-token($pagination-font-size)},
+    --pagination-font-size: $pagination-font-size,
     --pagination-color: $pagination-color,
     --pagination-bg: $pagination-bg,
     --pagination-border-width: $pagination-border-width,
@@ -43,7 +43,7 @@ $pagination-tokens: defaults(
     position: relative;
     display: block;
     padding: var(--pagination-padding-y) var(--pagination-padding-x);
-    @include font-size(var(--pagination-font-size));
+    font-size: var(--pagination-font-size);
     color: var(--pagination-color);
     text-decoration: if(sass($link-decoration == none): null; else: none);
     background-color: var(--pagination-bg);

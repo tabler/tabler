@@ -86,7 +86,7 @@ $navbar-tokens: defaults(
     padding-top: var(--navbar-brand-padding-y);
     padding-bottom: var(--navbar-brand-padding-y);
     margin-inline-end: var(--navbar-brand-margin-end);
-    @include font-size(var(--navbar-brand-font-size));
+    font-size: var(--navbar-brand-font-size);
     color: var(--navbar-brand-color);
     text-decoration: if(sass($link-decoration == none): null; else: none);
     white-space: nowrap;
@@ -109,7 +109,7 @@ $navbar-nav-tokens: defaults(
   (
     --nav-link-padding-x: 0,
     --nav-link-padding-y: $nav-link-padding-y,
-    --nav-link-font-size: #{rfs-token($nav-link-font-size)},
+    --nav-link-font-size: $nav-link-font-size,
     --nav-link-font-weight: $nav-link-font-weight,
     --nav-link-color: var(--navbar-color),
     --nav-link-hover-color: var(--navbar-hover-color),
@@ -176,7 +176,7 @@ $navbar-nav-tokens: defaults(
   // Button for toggling the navbar when in its collapsed state
   .navbar-toggler {
     padding: var(--navbar-toggler-padding-y) var(--navbar-toggler-padding-x);
-    @include font-size(var(--navbar-toggler-font-size));
+    font-size: var(--navbar-toggler-font-size);
     line-height: 1;
     color: var(--navbar-color);
     background-color: transparent; // remove default button style
