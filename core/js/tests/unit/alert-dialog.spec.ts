@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import AlertDialog from '../../src/alert-dialog'
+import { markEscapeHandled } from '../../src/bootstrap/util/escape'
 
 const waitFor = async (selector: string): Promise<HTMLElement> => {
   for (let i = 0; i < 100; i++) {
@@ -142,6 +143,25 @@ describe('AlertDialog', () => {
     const button = await waitFor('[data-confirm]')
     button.click()
     expect(await promise).toBe(true)
+  })
+
+  it('settles when Escape is pressed while it is still opening', async () => {
+    const promise = AlertDialog.confirm('Quick')
+    const el = await waitFor('.alert-dialog')
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(await promise).toBe(false)
+  })
+
+  it('stays open when Escape closes a layer inside it', async () => {
+    const field = document.createElement('input')
+    field.addEventListener('keydown', (event) => markEscapeHandled(event, field))
+    const promise = AlertDialog.confirm({ title: 'Pick a date', message: field })
+    const el = await shown()
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await new Promise((r) => setTimeout(r, 400))
+    expect(el.classList.contains('show')).toBe(true)
+    el.querySelector<HTMLElement>('[data-cancel]')!.click()
+    await promise
   })
 
   it('returns focus to the opener', async () => {

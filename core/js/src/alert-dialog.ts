@@ -118,9 +118,10 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
         dismiss()
       }
     })
+    // `Modal` closes on Escape once it is open, but ignores the key while it is still opening
     root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        dismiss()
+      if (event.key === 'Escape' && !isShown) {
+        dismissRequested = true
       }
     })
     root.addEventListener('shown.bs.modal', () => {
