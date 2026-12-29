@@ -11,7 +11,7 @@ $nav-tokens: defaults(
   (
     --nav-link-padding-x: $nav-link-padding-x,
     --nav-link-padding-y: $nav-link-padding-y,
-    --nav-link-font-size: #{rfs-token($nav-link-font-size)},
+    --nav-link-font-size: $nav-link-font-size,
     --nav-link-font-weight: $nav-link-font-weight,
     --nav-link-color: $nav-link-color,
     --nav-link-hover-color: $nav-link-hover-color,
@@ -50,7 +50,7 @@ $nav-tokens: defaults(
   .nav-link {
     display: block;
     padding: var(--nav-link-padding-y) var(--nav-link-padding-x);
-    @include font-size(var(--nav-link-font-size));
+    font-size: var(--nav-link-font-size);
     font-weight: var(--nav-link-font-weight);
     color: var(--nav-link-color);
     text-decoration: if(sass($link-decoration == none): null; else: none);
