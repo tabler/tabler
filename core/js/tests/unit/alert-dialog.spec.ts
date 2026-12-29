@@ -63,12 +63,21 @@ describe('AlertDialog', () => {
     await promise
   })
 
-  it('renders a built-in icon and the start layout', async () => {
-    const promise = AlertDialog.confirm({ title: 'Delete?', icon: 'trash', variant: 'danger', align: 'start' })
+  it('renders a built-in icon in the color of the variant', async () => {
+    const promise = AlertDialog.confirm({ title: 'Delete?', icon: 'trash', variant: 'danger' })
     const el = await shown()
-    expect(el.querySelector('.avatar.bg-danger-lt svg path')).not.toBeNull()
-    expect(el.querySelector('.modal-body')?.classList.contains('d-flex')).toBe(true)
-    expect(el.querySelector('.modal-dialog')?.classList.contains('modal-sm')).toBe(false)
+    expect(el.querySelector('.alert-dialog-icon.text-danger svg path')).not.toBeNull()
+    expect(el.querySelector('.modal-body')?.firstElementChild?.className).toBe('alert-dialog-icon text-danger')
+    el.querySelector<HTMLElement>('[data-cancel]')!.click()
+    await promise
+  })
+
+  it('puts the confirm button first and can focus the cancel button', async () => {
+    const promise = AlertDialog.confirm({ title: 'Delete?', variant: 'danger', focus: 'cancel' })
+    const el = await shown()
+    expect(el.querySelector('.alert-dialog-icon')).toBeNull()
+    expect(Array.from(el.querySelectorAll('button'), (button) => button.className)).toEqual(['btn btn-danger', 'btn btn-ghost'])
+    expect(document.activeElement).toBe(el.querySelector('[data-cancel]'))
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise
   })
@@ -78,7 +87,7 @@ describe('AlertDialog', () => {
     icon.id = 'custom-icon'
     const promise = AlertDialog.alert({ title: 'Hi', icon })
     const el = await shown()
-    expect(el.querySelector('.avatar #custom-icon')).not.toBeNull()
+    expect(el.querySelector('.alert-dialog-icon #custom-icon')).not.toBeNull()
     el.querySelector('button')!.click()
     await promise
   })
@@ -98,8 +107,8 @@ describe('AlertDialog', () => {
   it('does not put an unknown variant into the markup', async () => {
     const promise = AlertDialog.confirm({ title: 'Hi', icon: 'trash', variant: 'x" onmouseover="alert(1)' as never })
     const el = await shown()
-    expect(el.querySelector('[data-confirm]')?.className).toBe('btn w-100 btn-primary')
-    expect(el.querySelector('.avatar')?.className).toBe('avatar avatar-lg flex-shrink-0 bg-primary-lt')
+    expect(el.querySelector('[data-confirm]')?.className).toBe('btn btn-primary')
+    expect(el.querySelector('.alert-dialog-icon')?.className).toBe('alert-dialog-icon text-primary')
     expect(el.querySelector('[onmouseover]')).toBeNull()
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise

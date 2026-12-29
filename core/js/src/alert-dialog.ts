@@ -10,7 +10,6 @@ export type AlertDialogOptions = {
   variant?: (typeof VARIANTS)[number]
   focus?: 'confirm' | 'cancel'
   icon?: string | Element
-  align?: 'center' | 'start'
 }
 
 const ICONS: Record<string, string> = {
@@ -25,8 +24,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 
 const createIcon = (icon: string | Element, variant: string): HTMLElement => {
   const badge = document.createElement('span')
-  badge.className = 'avatar avatar-lg flex-shrink-0'
-  badge.classList.add(`bg-${variant}-lt`)
+  badge.className = `alert-dialog-icon text-${variant}`
 
   if (icon instanceof Element) {
     badge.append(icon.cloneNode(true))
@@ -35,7 +33,7 @@ const createIcon = (icon: string | Element, variant: string): HTMLElement => {
 
   const svg = document.createElementNS(SVG_NS, 'svg')
   const path = document.createElementNS(SVG_NS, 'path')
-  const attributes = { 'class': 'icon icon-lg', 'width': '24', 'height': '24', 'viewBox': '0 0 24 24', 'fill': 'none', 'stroke': 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+  const attributes = { 'class': 'icon', 'width': '24', 'height': '24', 'viewBox': '0 0 24 24', 'fill': 'none', 'stroke': 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
   for (const [name, value] of Object.entries(attributes)) {
     svg.setAttribute(name, value)
   }
@@ -60,21 +58,18 @@ const waitForOpenModal = (): Promise<void> =>
 
 const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<boolean> =>
   new Promise((resolve) => {
-    const { title = withCancel ? 'Are you sure?' : 'Notice', message = '', confirmText = 'OK', cancelText = 'Cancel', variant = 'primary', focus = 'confirm', icon = '', align = 'center' } = typeof input === 'string' ? { title: input } : input
+    const { title = withCancel ? 'Are you sure?' : 'Notice', message = '', confirmText = 'OK', cancelText = 'Cancel', variant = 'primary', focus = 'confirm', icon = '' } = typeof input === 'string' ? { title: input } : input
     const color = VARIANTS.includes(variant) ? variant : 'primary'
     const id = `tblr-alert-dialog-${++counter}`
     const root = document.createElement('div')
-    const start = align === 'start'
-    const btn = start ? 'btn' : 'btn w-100'
-    const col = start ? 'col-auto' : 'col'
-    const cancel = withCancel ? `<div class="${col}"><button type="button" class="${btn}" data-cancel></button></div>` : ''
+    const cancel = withCancel ? '<button type="button" class="btn btn-ghost" data-cancel></button>' : ''
     const opener = document.activeElement as HTMLElement | null
 
-    root.className = 'modal modal-blur fade'
+    root.className = 'modal modal-blur alert-dialog fade'
     root.tabIndex = -1
     root.setAttribute('aria-labelledby', `${id}-title`)
     root.setAttribute('aria-describedby', `${id}-description`)
-    root.innerHTML = `<div class="modal-dialog ${start ? '' : 'modal-sm '}modal-dialog-centered" style="transition-duration: 0.15s"><div class="modal-content"><div class="modal-body py-4 ${start ? 'd-flex gap-3' : 'text-center'}">${start ? '<div>' : ''}<h3 id="${id}-title"></h3><div id="${id}-description" class="text-secondary"></div>${start ? '</div>' : ''}</div><div class="modal-footer" style="--tblr-modal-footer-padding-y: 0.375rem"><div class="row gx-2 ${start ? 'ms-auto' : 'w-100'}">${cancel}<div class="${col}"><button type="button" class="${btn}" data-confirm></button></div></div></div></div></div>`
+    root.innerHTML = `<div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><h3 id="${id}-title" class="alert-dialog-title"></h3><div id="${id}-description" class="text-secondary"></div><div class="alert-dialog-actions"><button type="button" class="btn" data-confirm></button>${cancel}</div></div></div></div>`
 
     const set = (selector: string, text: string) => {
       root.querySelector(selector)!.textContent = text
@@ -92,16 +87,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
     }
 
     if (icon) {
-      const badge = createIcon(icon, color)
-      const body = root.querySelector('.modal-body')!
-      if (start) {
-        body.prepend(badge)
-      } else {
-        const wrapper = document.createElement('div')
-        wrapper.className = 'mb-3'
-        wrapper.append(badge)
-        body.prepend(wrapper)
-      }
+      root.querySelector('.modal-body')!.prepend(createIcon(icon, color))
     }
 
     document.body.append(root)
@@ -113,7 +99,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
 
     const dismiss = () => {
       if (isShown) {
-        modal.hide()
+        void modal.hide()
       } else {
         dismissRequested = true
       }
@@ -136,7 +122,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
       root.setAttribute('role', 'alertdialog')
       root.querySelector<HTMLElement>(focus === 'cancel' ? '[data-cancel]' : '[data-confirm]')?.focus()
       if (dismissRequested) {
-        modal.hide()
+        void modal.hide()
       }
     })
     root.addEventListener('hidden.bs.modal', () => {
@@ -148,7 +134,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
       resolve(result)
     })
 
-    modal.show()
+    void modal.show()
   })
 
 const open = (input: string | AlertDialogOptions, withCancel: boolean): Promise<boolean> => {

@@ -2,9 +2,21 @@
 title: Alert dialog
 summary: An alert dialog is a small modal that interrupts the user to confirm an action or to show a short message. Use it instead of the browser's confirm() and alert().
 description: Replace window.confirm() and window.alert() with a styled modal opened from JavaScript that returns a Promise.
-added-in: '1.7.0'
+added-in: '1.9.0'
 related: [/ui/components/modal, /ui/components/alert, /ui/components/toast]
 source: core/js/src/alert-dialog.ts
+css-vars: alert-dialog
+classnames:
+  component:
+    - class: alert-dialog
+      desc: Set by the script on the modal it builds, next to the modal class
+  part:
+    - class: alert-dialog-icon
+      desc: Round badge with the icon, in the color of the variant
+    - class: alert-dialog-title
+      desc: Heading of the dialog
+    - class: alert-dialog-actions
+      desc: Column of buttons under the text
 ---
 
 import Example from '@components/Example.astro'
@@ -28,7 +40,7 @@ Unlike a normal [modal](/ui/components/modal), an alert dialog does not close wh
 ```js
 const ok = await tabler.AlertDialog.confirm({
   title: 'Delete 84 items?',
-  message: 'What you have done cannot be undone.',
+  message: 'You cannot undo this action.',
   confirmText: 'Delete',
   variant: 'danger',
 })
@@ -95,16 +107,7 @@ tabler.AlertDialog.alert({ icon: document.querySelector('#my-icon'), title: 'Don
 
 ## Layout
 
-By default the dialog is small and centered: the icon is on top, the text is centered and the buttons fill the width. Set `align: 'start'` for a wider dialog with the text aligned to the left, the icon next to the text and the buttons on the right.
-
-<Example centered>
-  <button type="button" class="btn" onclick="tabler.AlertDialog.confirm({ align: 'start', title: 'Sign out?', message: 'You will need to sign in again.', confirmText: 'Sign out' })">
-    Left aligned
-  </button>
-  <button type="button" class="btn btn-danger" onclick="tabler.AlertDialog.confirm({ align: 'start', icon: 'trash', title: 'Delete 84 items?', message: 'What you have done cannot be undone.', confirmText: 'Delete', variant: 'danger', focus: 'cancel' })">
-    With icon
-  </button>
-</Example>
+The dialog is narrow and centered. The icon is on top, the text is under it, and each button takes a full row: the confirm button first, the cancel button below. Keep the title short, because a long title wraps to many lines.
 
 The message is optional. A dialog with only a title is fine for a short question.
 
@@ -122,20 +125,24 @@ each call.
 ```js
 const field = document.createElement('div')
 field.innerHTML = `
-  <p>Choose who takes over the projects of this user.</p>
-  <select class="form-select">
+  <label class="d-block mb-2" for="owner">Choose who takes over the projects of this user.</label>
+  <select class="form-select" id="owner">
     <option value="1">Jane Doe</option>
     <option value="2">John Smith</option>
   </select>
 `
-const ok = await tabler.AlertDialog.confirm({ title: 'Delete user?', message: field, confirmText: 'Delete', variant: 'danger', align: 'start' })
+const ok = await tabler.AlertDialog.confirm({ title: 'Delete user?', message: field, confirmText: 'Delete', variant: 'danger', focus: 'cancel' })
 if (ok) {
   const owner = field.querySelector('select').value
 }
 ```
 
 <Example centered>
-  <button type="button" class="btn btn-danger" onclick="const field = document.createElement('div'); field.innerHTML = '<p>Choose who takes over the projects of this user.</p><select class=&quot;form-select&quot;><option>Jane Doe</option><option>John Smith</option></select>'; tabler.AlertDialog.confirm({ title: 'Delete user?', message: field, confirmText: 'Delete', variant: 'danger', align: 'start' })">
+  <button
+    type="button"
+    class="btn btn-danger"
+    onclick="const field = document.createElement('div'); field.innerHTML = '<label class=&quot;d-block mb-2&quot; for=&quot;owner&quot;>Choose who takes over the projects of this user.</label><select class=&quot;form-select&quot; id=&quot;owner&quot;><option>Jane Doe</option><option>John Smith</option></select>'; tabler.AlertDialog.confirm({ title: 'Delete user?', message: field, confirmText: 'Delete', variant: 'danger', focus: 'cancel' })"
+  >
     Delete user
   </button>
 </Example>
@@ -150,7 +157,6 @@ if (ok) {
 | `cancelText`  | `Cancel`                                                | The label of the cancel button. `confirm()` only.                                                                 |
 | `variant`     | `primary`                                               | The color of the confirm button.                                                                                  |
 | `icon`        | none                                                    | A built-in icon name or a DOM element, shown in a round badge in the color of the variant.                        |
-| `align`       | `center`                                                | `center` or `start`. See [Layout](#layout).                                                                       |
 | `focus`       | `confirm`                                               | Which button gets focus when the dialog opens: `confirm` or `cancel`. `confirm()` only.                           |
 
 For a destructive action, set `focus: 'cancel'` so a stray <kbd>Enter</kbd> does not confirm it.

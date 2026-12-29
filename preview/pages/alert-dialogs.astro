@@ -8,6 +8,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
 ---
 
 <DefaultLayout title="Alert dialogs" pageMenu="base.alert-dialogs" description="Alert dialogs replace the browser's confirm() and alert() with a modal that returns a Promise.">
@@ -76,16 +77,16 @@ import ButtonList from '@ui/ButtonList.astro'
           <CardSubtitle>Pass a DOM element as <code>message</code> to put a form field in the dialog and read it after the promise resolves.</CardSubtitle>
           <template id="alert-dialog-reassign">
             <div>
-              <p>Choose who takes over the projects of this user.</p>
-              <select class="form-select">
+              <label class="d-block mb-2" for="alert-dialog-owner">Choose who takes over the projects of this user.</label>
+              <NativeSelect id="alert-dialog-owner">
                 <option>Jane Doe</option>
                 <option>John Smith</option>
                 <option>Mary Jones</option>
-              </select>
+              </NativeSelect>
             </div>
           </template>
           <ButtonList>
-            <Button color="danger" text="Delete user" data-alert-dialog-template="alert-dialog-reassign" data-alert-dialog={JSON.stringify({ title: 'Delete user?', confirmText: 'Delete', variant: 'danger', align: 'start' })} />
+            <Button color="danger" text="Delete user" data-alert-dialog-template="alert-dialog-reassign" data-alert-dialog={JSON.stringify({ title: 'Delete user?', confirmText: 'Delete', variant: 'danger', focus: 'cancel' })} />
           </ButtonList>
         </CardBody>
       </Card>
@@ -119,35 +120,10 @@ import ButtonList from '@ui/ButtonList.astro'
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
-          <CardTitle>Icon on the left</CardTitle>
-          <CardSubtitle>Set <code>align: 'start'</code> for a wider dialog with the icon next to the text and the buttons on the right.</CardSubtitle>
-          <ButtonList>
-            <Button color="danger" text="Delete" data-alert-dialog={JSON.stringify({ icon: 'trash', variant: 'danger', align: 'start', title: 'Delete 84 items?', message: 'What you have done cannot be undone.', confirmText: 'Delete', focus: 'cancel' })} />
-            <Button text="Info" data-alert-dialog={JSON.stringify({ icon: 'info-circle', align: 'start', title: 'Enable notifications?', message: 'We will only send important updates.', confirmText: 'Enable' })} />
-          </ButtonList>
-        </CardBody>
-      </Card>
-    </div>
-
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
-          <CardTitle>Left aligned</CardTitle>
-          <CardSubtitle>Without an icon, <code>align: 'start'</code> left aligns the text.</CardSubtitle>
-          <ButtonList>
-            <Button text="Left aligned" data-alert-dialog={JSON.stringify({ align: 'start', title: 'Sign out?', message: 'You will need to sign in again.', confirmText: 'Sign out' })} />
-          </ButtonList>
-        </CardBody>
-      </Card>
-    </div>
-
-    <div class="col-md-6 col-lg-4">
-      <Card>
-        <CardBody>
           <CardTitle>Variants</CardTitle>
           <CardSubtitle>Set <code>variant</code> to color the confirm button.</CardSubtitle>
           <ButtonList>
-            <Button color="danger" text="Danger" data-alert-dialog={JSON.stringify({ title: 'Delete 84 items?', message: 'What you have done cannot be undone.', confirmText: 'Delete', variant: 'danger', focus: 'cancel' })} />
+            <Button color="danger" text="Danger" data-alert-dialog={JSON.stringify({ title: 'Delete 84 items?', message: 'You cannot undo this action.', confirmText: 'Delete', variant: 'danger', focus: 'cancel' })} />
             <Button color="warning" text="Warning" data-alert-dialog={JSON.stringify({ title: 'Leave this page?', message: 'You have unsaved changes.', confirmText: 'Leave', variant: 'warning' })} />
             <Button color="success" text="Success" data-alert-dialog={JSON.stringify({ alert: true, title: 'Payment received', message: 'Thank you for your order.', variant: 'success' })} />
           </ButtonList>
