@@ -75,7 +75,7 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
             groups.map((group) => {
               const groupActive = key === currentPage[0] && group.entries.some(([childKey]) => childKey === currentPage[1])
               return <Dropdown direction="end">
-                <DropdownItem href="#" text={group.title} icon={group.icon} active={groupActive} aria-current={undefined} class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false" />
+                <DropdownItem href="#" text={group.title} active={groupActive} aria-current={undefined} class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false" />
 
                 <DropdownMenu>
                   {group.entries.map(([childKey, child]) => (

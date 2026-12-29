@@ -100,7 +100,7 @@ describe('shared/data/menu.json', () => {
 describe('menuGroups', () => {
   const item = {
     title: 'Interface',
-    groups: { feedback: { title: 'Feedback', icon: 'bell' }, base: { title: 'Base' } },
+    groups: { feedback: { title: 'Feedback' }, base: { title: 'Base' } },
     children: {
       toasts: { title: 'Toasts', url: 'toasts.html', group: 'feedback' },
       colors: { title: 'Colors', url: 'colors.html', group: 'base' },
@@ -110,9 +110,9 @@ describe('menuGroups', () => {
 
   it('gives a submenu per group, in the declared order, with its entries by title', () => {
     const groups = menuGroups('base', item)
-    expect(groups.map((group) => [group.key, group.title, group.icon])).toEqual([
-      ['feedback', 'Feedback', 'bell'],
-      ['base', 'Base', undefined],
+    expect(groups.map((group) => [group.key, group.title])).toEqual([
+      ['feedback', 'Feedback'],
+      ['base', 'Base'],
     ])
     expect(groups[0]!.entries.map(([key]) => key)).toEqual(['alerts', 'toasts'])
   })
