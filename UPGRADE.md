@@ -152,6 +152,31 @@ Utility classes no longer carry `!important`. They win because `utilities` is th
 
 The design tokens on `:root`, the dark mode switches and `tabler-vendors.css` stay outside the layers.
 
+### Card group and horizontal list group
+
+`.card-group` and `.list-group-horizontal-{sm|md|lg|xl|xxl}` now change their layout with a container query, as in Bootstrap 6. Your markup does not need a change:
+
+| Where the element is | Width that decides |
+| --- | --- |
+| Inside an element with `.contains-inline` or `.contains-size` | The width of that element. This is new. |
+| Anywhere else | The width of the viewport, as in 1.x. |
+
+| Changed | What to do |
+| --- | --- |
+| A card group or a responsive horizontal list group that already sits inside `.contains-inline` or `.contains-size` | It now follows that element. In a container narrower than the breakpoint it stacks, also on a wide screen. Check these places. |
+| You want a group to follow its column | Add `.contains-inline` to the column or to another ancestor. The element must get its width from its parent, not from its content. |
+| You compile from Sass and want the Bootstrap 6 behavior, with no media query | Set `$enable-container-query-fallback: false`. A group with no query container around it then stays stacked. |
+| Your CSS overrides one of these rules inside `@media` | Keep it, and add the same rule in `@container` if you use query containers. |
+
+```diff
+- <div class="col-4">
++ <div class="col-4 contains-inline">
+    <div class="card-group">...</div>
+  </div>
+```
+
+`.list-group-horizontal` with no breakpoint is always a row and did not change.
+
 ## Upgrading to Tabler 1.5
 
 The 1.4 to 1.5 upgrade guide lives in the documentation: [Upgrade to 1.5](https://docs.tabler.io/ui/getting-started/upgrade/).
