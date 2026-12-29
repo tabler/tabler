@@ -43,6 +43,8 @@ interface Props extends PolymorphicProps {
   horizontal?: boolean
   /** .form-field: the grid of Bootstrap 6 for the label, the control, the hint and the error. The label is never wrapped around the control, so pass `for`. */
   field?: boolean
+  /** .form-group: the gap between the .form-field children, for checks, radios or switches under each other */
+  group?: boolean
   /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
@@ -50,7 +52,7 @@ interface Props extends PolymorphicProps {
 // Slots: `label` holds a label with markup (it replaces the `label` prop); `labelEnd` holds a link
 // shown next to the label but outside it, so it stays out of the control's name.
 
-const { as: Element = 'div', label, required, description, charCount, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, box = false, horizontal = false, field = false, slot: _slot, ...rest }: Props = Astro.props
+const { as: Element = 'div', label, required, description, charCount, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, box = false, horizontal = false, field = false, group = false, slot: _slot, ...rest }: Props = Astro.props
 
 // Hint/error ids exist only when the caller provides `for` — an auto-derived
 // id is unreferenceable by the slotted control anyway, and label-based slugs
@@ -71,10 +73,10 @@ const LabelRow = hasLabelEnd && Element !== 'fieldset' ? 'div' : Fragment
 const labelRowAttrs = LabelRow === 'div' ? { class: horizontal ? 'col-3 d-flex' : 'd-flex' } : {}
 const labelBase = horizontal ? (LabelRow === 'div' ? 'col-form-label' : 'col-3 col-form-label') : 'form-label'
 const Control = horizontal ? 'div' : Fragment
-const controlAttrs = horizontal ? { class: 'col' } : {}
+const controlAttrs = horizontal ? { class: group ? 'col form-group' : 'col' } : {}
 ---
 
-<Element class:list={[box && 'form-fieldset', field && !horizontal && 'form-field', className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
+<Element class:list={[box && 'form-fieldset', field && !horizontal && 'form-field', group && !horizontal && 'form-group', className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
   {hasLabel && htmlFor && <LabelRow {...labelRowAttrs}
     ><label class:list={[labelBase, required && 'required', labelClass]} for={htmlFor} id={labelId}>
       <slot name="label">{label}</slot>{required && <span class="visually-hidden"> (required)</span>}{counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}</label
