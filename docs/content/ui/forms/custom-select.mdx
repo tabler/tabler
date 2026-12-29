@@ -47,6 +47,7 @@ It is experimental. It uses the CSS customizable select API (`appearance: base-s
 <Example column>
   <SelectCustom
     id="custom-select-overview"
+    ariaLabel="Country"
     options={[
       { value: 'pl', text: 'Poland', flag: 'pl', selected: true },
       { value: 'de', text: 'Germany', flag: 'de' },
@@ -67,7 +68,7 @@ Add `.form-select-custom` to a `.form-select`. The select takes three kinds of c
 - The `<option>` elements, inside the listbox. Wrap the content of each one in a `.form-select-custom-option` row, with the text in a `.form-select-custom-option-text`.
 
 ```html
-<select class="form-select form-select-custom" id="language">
+<select class="form-select form-select-custom" id="language" aria-label="Language">
   <button type="button">
     <span class="form-select-custom-toggle">
       <selectedcontent></selectedcontent>
@@ -94,6 +95,7 @@ A browser without support ignores the button and the wrappers. It reads only the
 <Example column>
   <SelectCustom
     id="custom-select-plain"
+    ariaLabel="Language"
     options={[
       { value: 'html', text: 'HTML' },
       { value: 'js', text: 'JavaScript', selected: true },
@@ -112,6 +114,7 @@ Put an `.avatar.avatar-xs` before the text. The selected person shows in the but
 <Example column>
   <SelectCustom
     id="custom-select-avatar"
+    ariaLabel="Assignee"
     options={[
       { value: '1', text: 'Paweł Kuna', personId: 1 },
       { value: '2', text: 'Jeffie Lewzey', personId: 2, selected: true },
@@ -127,6 +130,7 @@ Put a `.flag.flag-xs` before the text to mark a country or a language. Load the 
 <Example column>
   <SelectCustom
     id="custom-select-flag"
+    ariaLabel="Country"
     options={[
       { value: 'pl', text: 'Poland', flag: 'pl', selected: true },
       { value: 'de', text: 'Germany', flag: 'de' },
@@ -142,6 +146,7 @@ Put a `.legend-dot` with a `.legend-{color}` class before the text for a color s
 <Example column>
   <SelectCustom
     id="custom-select-color"
+    ariaLabel="Label color"
     options={[
       { value: 'blue', text: 'Blue', color: 'blue', selected: true },
       { value: 'purple', text: 'Purple', color: 'purple' },
@@ -158,6 +163,7 @@ Put an `.icon` before the text. It takes the muted color of a dropdown item icon
 <Example column>
   <SelectCustom
     id="custom-select-icon"
+    ariaLabel="View"
     options={[
       { value: 'list', text: 'List', icon: 'list' },
       { value: 'board', text: 'Board', icon: 'layout-kanban', selected: true },
@@ -174,6 +180,7 @@ Put a `.payment.payment-xs` logo before the text. Load the payments stylesheet o
 <Example column>
   <SelectCustom
     id="custom-select-payment"
+    ariaLabel="Payment method"
     options={[
       { value: 'visa', text: 'Visa', payment: 'visa', selected: true },
       { value: 'mastercard', text: 'Mastercard', payment: 'mastercard' },
@@ -189,6 +196,7 @@ Put a `.badge` after the text. It moves to the end of the row.
 <Example column>
   <SelectCustom
     id="custom-select-badge"
+    ariaLabel="Action"
     options={[
       { value: 'copy', text: 'Copy', badge: 'cmd + C', badgeColor: 'secondary' },
       { value: 'paste', text: 'Paste', badge: 'cmd + V', badgeColor: 'secondary', selected: true },
@@ -204,6 +212,7 @@ Add a `.form-select-custom-option-description` inside the option text for a seco
 <Example column>
   <SelectCustom
     id="custom-select-description"
+    ariaLabel="Visibility"
     options={[
       { value: 'published', text: 'Published', description: 'Live on the web, available to anyone with the link.', selected: true },
       { value: 'draft', text: 'Draft', description: 'Not available on the web, no public access.' },
@@ -216,6 +225,7 @@ A description works with a picture or an icon before the text.
 <Example column>
   <SelectCustom
     id="custom-select-role"
+    ariaLabel="Role"
     options={[
       { value: 'owner', text: 'Owner', description: 'Full access, including billing.', icon: 'crown' },
       { value: 'editor', text: 'Editor', description: 'Can change content and settings.', icon: 'pencil', selected: true },
@@ -231,6 +241,7 @@ Add a `.form-select-custom-label` before `<selectedcontent>` to name the value i
 <Example column>
   <SelectCustom
     id="custom-select-label"
+    ariaLabel="Language"
     label="Language"
     options={[
       { value: 'en', text: 'English', selected: true },
@@ -247,6 +258,7 @@ Add `.form-select-custom-primary` to the select for a button in the primary colo
 <Example column>
   <SelectCustom
     id="custom-select-primary"
+    ariaLabel="Visibility"
     primary
     options={[
       { value: 'published', text: 'Published', selected: true },
@@ -264,6 +276,7 @@ Add `.scrollable` to the listbox to limit the height of a long menu. The menu op
 <Example column>
   <SelectCustom
     id="custom-select-groups"
+    ariaLabel="Color space"
     scrollable
     groups={[
       {
@@ -300,6 +313,7 @@ Add `disabled` to an option to turn it off, or to the select to turn off the who
 <Example column>
   <SelectCustom
     id="custom-select-disabled"
+    ariaLabel="Plan"
     options={[
       { value: 'starter', text: 'Starter', selected: true },
       { value: 'pro', text: 'Pro' },

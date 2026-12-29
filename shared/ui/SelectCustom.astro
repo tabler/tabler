@@ -42,6 +42,8 @@ interface Props {
   id: string
   class?: string
   label?: string
+  /** accessible name; use it when no <label for> points at the select */
+  ariaLabel?: string
   primary?: boolean
   scrollable?: boolean
   /** turns off the whole control */
@@ -50,7 +52,7 @@ interface Props {
   groups?: Group[]
 }
 
-const { id, class: className, label, primary, scrollable, disabled, options = [], groups = [] } = Astro.props
+const { id, class: className, label, ariaLabel, primary, scrollable, disabled, options = [], groups = [] } = Astro.props
 
 const selectClasses = ['form-select', 'form-select-custom', primary && 'form-select-custom-primary', className]
 const listboxClasses = ['form-select-custom-listbox', scrollable && 'scrollable']
@@ -60,7 +62,7 @@ const listboxClasses = ['form-select-custom-listbox', scrollable && 'scrollable'
 const renderGroups: Group[] = groups.length > 0 ? groups : [{ options }]
 ---
 
-<select id={id} class:list={selectClasses} disabled={disabled}>
+<select id={id} class:list={selectClasses} aria-label={ariaLabel} disabled={disabled}>
   <button type="button">
     <span class="form-select-custom-toggle">
       {label && <small class="form-select-custom-label">{label}</small>}
