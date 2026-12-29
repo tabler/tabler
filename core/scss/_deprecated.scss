@@ -18,6 +18,11 @@
 @use 'core';
 @use 'deprecated-props' as *;
 
+// deprecated(3.0): `$enable-rfs` used to turn responsive font sizes on
+@if $enable-rfs and $enable-deprecation-messages != false {
+  @warn '$enable-rfs has been removed in 2.0 together with RFS and no longer rescales font sizes. Set a clamp() value on the font-size variables you want fluid.';
+}
+
 @if $enable-deprecated {
   @include deprecated-color-props();
 

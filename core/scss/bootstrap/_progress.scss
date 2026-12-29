@@ -42,7 +42,7 @@ $progress-tokens: () !default;
 $progress-tokens: defaults(
   (
     --progress-height: $progress-height,
-    --progress-font-size: #{rfs-token($progress-font-size)},
+    --progress-font-size: $progress-font-size,
     --progress-bg: $progress-bg,
     --progress-border-radius: $progress-border-radius,
     --progress-box-shadow: $progress-box-shadow,
@@ -61,7 +61,7 @@ $progress-tokens: defaults(
     display: flex;
     height: var(--progress-height);
     overflow: hidden; // force rounded corners by cropping it
-    @include font-size(var(--progress-font-size));
+    font-size: var(--progress-font-size);
     background-color: var(--progress-bg);
     @include border-radius(var(--progress-border-radius));
     @include box-shadow(var(--progress-box-shadow));

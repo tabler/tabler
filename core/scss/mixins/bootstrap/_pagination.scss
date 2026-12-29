@@ -1,4 +1,3 @@
-@use 'rfs' as *;
 @use '../../config' as *;
 @use '../../colors' as *;
 @use '../../theme' as *;
@@ -10,6 +9,8 @@
 @mixin pagination-size($padding-y, $padding-x, $font-size, $border-radius) {
   --pagination-padding-x: #{$padding-x};
   --pagination-padding-y: #{$padding-y};
-  @include rfs($font-size, --pagination-font-size);
+  @if $font-size != null {
+    --pagination-font-size: #{$font-size};
+  }
   --pagination-border-radius: #{$border-radius};
 }

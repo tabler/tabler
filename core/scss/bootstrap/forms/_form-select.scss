@@ -97,7 +97,7 @@ $form-select-tokens: defaults(
     padding: var(--control-padding-y) var(--control-padding-x);
     padding-inline-end: var(--control-select-indicator-padding);
     font-family: $form-select-font-family;
-    @include font-size(var(--control-font-size));
+    font-size: var(--control-font-size);
     font-weight: $form-select-font-weight;
     line-height: var(--control-line-height);
     color: var(--control-fg);
@@ -145,7 +145,7 @@ $form-select-tokens: defaults(
   .form-select-sm {
     --control-padding-y: #{var-if-default($form-select-padding-y-sm, $input-btn-padding-y-sm, '--btn-input-sm-padding-y')};
     --control-padding-x: #{var-if-default($form-select-padding-x-sm, $input-btn-padding-x-sm, '--btn-input-sm-padding-x')};
-    @include rfs(var-if-default($form-select-font-size-sm, $input-btn-font-size-sm, '--btn-input-sm-font-size'), --control-font-size);
+    --control-font-size: #{var-if-default($form-select-font-size-sm, $input-btn-font-size-sm, '--btn-input-sm-font-size')};
     --control-line-height: #{var-if-default($input-line-height-sm, $input-btn-line-height-sm, '--btn-input-sm-line-height')};
     --control-border-radius: #{var-if-default($form-select-border-radius-sm, $input-btn-border-radius-sm, '--btn-input-sm-border-radius')};
   }
@@ -153,7 +153,7 @@ $form-select-tokens: defaults(
   .form-select-lg {
     --control-padding-y: #{var-if-default($form-select-padding-y-lg, $input-btn-padding-y-lg, '--btn-input-lg-padding-y')};
     --control-padding-x: #{var-if-default($form-select-padding-x-lg, $input-btn-padding-x-lg, '--btn-input-lg-padding-x')};
-    @include rfs(var-if-default($form-select-font-size-lg, $input-btn-font-size-lg, '--btn-input-lg-font-size'), --control-font-size);
+    --control-font-size: #{var-if-default($form-select-font-size-lg, $input-btn-font-size-lg, '--btn-input-lg-font-size')};
     --control-line-height: #{var-if-default($input-line-height-lg, $input-btn-line-height-lg, '--btn-input-lg-line-height')};
     --control-border-radius: #{var-if-default($form-select-border-radius-lg, $input-btn-border-radius-lg, '--btn-input-lg-border-radius')};
   }

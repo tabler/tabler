@@ -79,7 +79,7 @@ $badge-tokens: defaults(
   so `$badge-*` overrides keep working and the variables stay "used" for `lint:scss:vars`.
 - When a component has rules in both `bootstrap/` and `ui/` (or `layout/`), keep one map with all custom properties above the rule in `bootstrap/`, as in `bootstrap/_modal.scss`. The size and color classes come after it and still win.
 - Do not set a custom property again on the same class in `ui/`: that rule comes later, so it would also beat the modifiers from `bootstrap/`, such as `.btn-link` and `.btn-sm`.
-- A font size that went through `@include rfs($size, --x-font-size)` becomes `--x-font-size: #{rfs-token($size)}`: a map holds values, not media queries.
+- A font size is a plain value (`--x-font-size: $x-font-size`, `font-size: var(--x-font-size)`). RFS is gone: do not use the deprecated `font-size()` or `rfs()` mixins. A fluid size is a `clamp()` value.
 - Moving existing custom properties into a map must not change the compiled CSS. Keep their order, build before and after and compare `dist/css`. Add the map to the list in `tests/token-maps.test.mjs` and in `docs/content/ui/getting-started/customize.mdx`.
 - A value with no reason to be overridden can be a literal (`--badge-line-height: 1`).
 - The `custom-property-no-missing-var-function` lint fires on the map keys when the same
