@@ -102,14 +102,14 @@ When a page has two or more groups of cards, each group starts with a full-width
     <h2 class="subheader mb-0">Revenue</h2>
     <p class="page-section-description">Money coming in this month.</p>
   </div>
-  <div class="col-sm-6 col-lg-3">…</div>
+  <div class="sm:col-6 lg:col-3">…</div>
   <div class="col-12">
     <div class="d-flex align-items-baseline mt-3">
       <h2 class="subheader mb-0">Users</h2>
       <div class="ms-auto lh-1"><a href="#">View all</a></div>
     </div>
   </div>
-  <div class="col-sm-6 col-lg-3">…</div>
+  <div class="sm:col-6 lg:col-3">…</div>
 </div>
 ```
 
@@ -310,7 +310,7 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
 - The stat card is the default. Tiles with an icon are only a compact row of counters above the rest of the page, each about a different object. One row holds one kind.
 - The icon of a tile is a `bg-*-lt avatar avatar-square`. Not a solid `bg-*` with `text-white`.
 - A tile separates the label and the value: `subheader`, then `h3 m-0`, the change in a `col-auto` at the end. Not the number written into the label ("132 Sales").
-- At most four KPIs in a row, each with an `h1`. Six are two rows of three (`col-lg-4`), or the less important ones move to a table. Do not shrink the value to `h2` to fit more cards.
+- At most four KPIs in a row, each with an `h1`. Six are two rows of three (`lg:col-4`), or the less important ones move to a table. Do not shrink the value to `h2` to fit more cards.
 - A number is written in full with thousands separators up to 999,999. From a million it is abbreviated with one decimal, a capital letter and no space: "$2.4M", "1.9M".
 - A short unit is part of the value, at the same size: "$4,300", "68%", "182 ms". A unit that is a word goes into the label: "Storage, GB".
 - The comparison period is said once, short, in the `text-secondary` line under the value: "vs last month".
@@ -351,7 +351,7 @@ A card is the plain `card` with its border and the surface background. The modif
 
 ```html
 <div class="row row-deck row-cards">
-  <div class="col-md-6 col-lg-3">
+  <div class="md:col-6 lg:col-3">
     <a class="card card-link" href="#">
       <div class="card-body">
         <div class="fw-medium">Website redesign</div>
@@ -585,7 +585,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - Filters in a panel apply on "Apply": "Clear" and "Apply" are in the footer and the panel closes after applying. Filters in a card header still apply at once.
 - The preview of a row shows facts only: a `datagrid` in one column, and one action in the footer that leads to the full page ("Open invoice"). Editing happens on the page or in a modal.
 - Above a panel only a confirmation modal may open. No second panel, and no form in a modal over a panel.
-- Below `lg` a column of filters becomes a panel: `offcanvas-lg offcanvas-end offcanvas-floating`, opened by a "Filters" button in the page header.
+- Below `lg` a column of filters becomes a panel: `lg:offcanvas offcanvas-end offcanvas-floating`, opened by a "Filters" button in the page header.
 
 ```html
 <div class="offcanvas offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" role="dialog" id="filters" aria-labelledby="filters-title">
@@ -619,7 +619,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - Use the default look. `alert-important` is only for the state of the whole service (an outage, read-only mode), at most one on a page. No `alert-minor`.
 - An alert about the whole page is the first thing in the page body, before the `.row-cards`. Its built-in margin gives the 16px to the cards. Not a banner above the page header and not inside a card.
 - An alert about one card is the first child of its `.card-body`.
-- An alert is as wide as the content it is about. Above a form in a `col-lg-8` it stands in the same column.
+- An alert is as wide as the content it is about. Above a form in a `lg:col-8` it stands in the same column.
 - One alert per page or card. Several reasons are a `ul.alert-list` inside one alert.
 - In a form, an error of a field stands only at the field (`invalid-feedback`). An alert is for an error with no field: the server, a missing permission. No "Fix 1 error" summary.
 - `role="alert"` for danger and warning, `role="status"` for info.
