@@ -92,7 +92,7 @@ browsers keep a plain native select — the extra markup isn't rendered there.
 
     .form-select-custom-toggle {
       display: block;
-      overflow: hidden;
+      min-inline-size: 0;
     }
 
     .form-select-custom-label {
@@ -101,10 +101,11 @@ browsers keep a plain native select — the extra markup isn't rendered there.
       color: $form-secondary-color;
     }
 
+    // Cuts a long value, but leaves room for the 1px ring a flag or a payment logo draws outside its box.
     selectedcontent {
       display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow: clip;
+      overflow-clip-margin: 1px;
       white-space: nowrap;
     }
 
