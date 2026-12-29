@@ -45,6 +45,7 @@ $modal-tokens: defaults(
     --modal-body-title-margin-bottom: $modal-body-title-margin-bottom,
     --modal-footer-padding-y: $modal-footer-padding-y,
     --modal-stacked-transform: $modal-stacked-transform,
+    --modal-fade-transform: $modal-fade-transform,
   ),
   $modal-tokens
 );
@@ -110,7 +111,7 @@ $modal-tokens: defaults(
 
     // When fading in the modal, animate it to slide down
     .modal.fade & {
-      transform: $modal-fade-transform;
+      transform: var(--modal-fade-transform);
       @include transition($modal-transition);
     }
     .modal.show & {
@@ -121,6 +122,30 @@ $modal-tokens: defaults(
     .modal.modal-static & {
       transform: $modal-scale-transform;
     }
+  }
+
+  // Slide variants: where the modal comes from, and goes back to. They need `.fade`.
+  .modal-slide-down {
+    --modal-fade-transform: #{$modal-slide-down-transform};
+  }
+
+  .modal-slide-up {
+    --modal-fade-transform: #{$modal-slide-up-transform};
+  }
+
+  // Opens and closes with no transition, also with `.fade`
+  .modal.modal-instant {
+    &,
+    .modal-dialog,
+    &::backdrop {
+      transition: none;
+    }
+  }
+
+  // Opened with `show()` (`modal: false`): no backdrop, and the page behind it
+  // stays in use. `.modal` covers the viewport, so let the clicks through.
+  .modal-nonmodal {
+    pointer-events: none;
   }
 
   .modal-dialog-scrollable {

@@ -58,6 +58,9 @@ expectType<ModalConfigInput>({ keyboard: 'yes' })
 
 // The config types are exported, and the full config has every key
 assert<Equal<ModalConfig['keyboard'], boolean>>()
+assert<Equal<ModalConfig['modal'], boolean>>()
+assert<Equal<ModalConfig['backdrop'], boolean | 'static'>>()
+new Modal(element, { modal: false })
 assert<Equal<Required<CarouselConfigInput>['wrap'], boolean>>()
 expectType<keyof TooltipConfig>('placement')
 expectType<keyof DatepickerConfig>('dateMin')
