@@ -1,0 +1,88 @@
+// Output tests for `container-breakpoint-up-or-media()`: the container query of
+// Bootstrap 6 plus the media query that keeps markup written for 1.x working
+// when it has no query container around it.
+
+@use '../mixins/mixins' as *;
+
+@include describe('container-breakpoint-up-or-media') {
+  @include it('emits the container query and the viewport fallback') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include container-breakpoint-up-or-media(md) {
+            flex-direction: row;
+
+            > .item {
+              margin: 0;
+            }
+          }
+        }
+      }
+      @include expect() {
+        @container (width >= 768px) {
+          .t {
+            flex-direction: row;
+          }
+          .t > .item {
+            margin: 0;
+          }
+        }
+        @media (min-width: 768px) {
+          .t:not(:where(.contains-inline, .contains-size) *) {
+            flex-direction: row;
+          }
+          .t:not(:where(.contains-inline, .contains-size) *) > .item {
+            margin: 0;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('emits the content once, with no query, for the smallest breakpoint') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include container-breakpoint-up-or-media(xs) {
+            flex-direction: row;
+          }
+        }
+      }
+      @include expect() {
+        .t {
+          flex-direction: row;
+        }
+      }
+    }
+  }
+
+  @include it('uses a custom breakpoint map') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include container-breakpoint-up-or-media(
+            wide,
+            (
+              narrow: 0,
+              wide: 40rem,
+            )
+          ) {
+            display: flex;
+          }
+        }
+      }
+      @include expect() {
+        @container (width >= 40rem) {
+          .t {
+            display: flex;
+          }
+        }
+        @media (min-width: 40rem) {
+          .t:not(:where(.contains-inline, .contains-size) *) {
+            display: flex;
+          }
+        }
+      }
+    }
+  }
+}

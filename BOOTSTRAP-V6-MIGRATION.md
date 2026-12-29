@@ -404,6 +404,10 @@ Kept last because it is the most disruptive and the most optional.
 
 - Container-query utilities (`.contains-inline`, `.contains-size`) and grid utilities
   (`.grid-cols-*`, `.place-items`, `.justify-items`) are pure additions — take them.
+- `.card-group` and `.list-group-horizontal-*` on container queries: done. Inside a query container
+  (`.contains-inline`, `.contains-size`) they follow the container, as upstream. Outside of one they
+  keep the 1.x viewport behaviour through a media-query fallback behind
+  `$enable-container-query-fallback` — see open question 16.
 - The `md:` prefix syntax is **not adopted in 2.0**. Adopting it would mean
   rewriting roughly 1 800 class occurrences across ~200 files in `preview/`, `docs/` and `shared/`,
   and breaking every third-party Tabler template. v5 infix names (`.col-md-6`, `.d-md-none`) stay.
@@ -509,6 +513,14 @@ Open:
 12. Datepicker library: upstream picked Vanilla Calendar Pro; do we follow?
 13. `data-bs-*` → `data-tblr-*`: does 2.0 switch docs and markup and drop `data-bs-*`, or only keep
     the alias?
+16. Container-query components (`.card-group`, `.list-group-horizontal-*`): 2.0 ships the upstream
+    `@container` rules plus a viewport fallback for groups with no `.contains-*` ancestor, so 1.x
+    markup needs no change. Keep that fallback (default `true`) for all of 2.x, or flip
+    `$enable-container-query-fallback` to `false` in a later major to match upstream ("stacked
+    without a query container")? Making the component, or a common wrapper, a query container by
+    default was rejected for now: in Chrome 123–128 and other browsers of the supported range
+    `container-type` also makes a stacking context and a containing block, and the element can no
+    longer be sized by its content.
 
 ## 6. Task board
 
@@ -545,6 +557,7 @@ PR #2966 is parked.
 | — | 6 | Offcanvas on the same `DialogBase` | `core/scss/bootstrap/_offcanvas.scss`, `core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
+| — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_variables.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
 Dependencies: #2977 after #2969; the Sass split after #2977. #2972 and #2970 can land before the

@@ -51,6 +51,9 @@ classnames:
       desc: Replaces the body for a code block, removing the padding
     - class: card-list-group
       desc: List group that sits flush inside the card
+  layout:
+    - class: card-group
+      desc: Joins the cards inside it into one row with shared borders
   style:
     - class: card-borderless
       desc: Removes the border
@@ -190,6 +193,52 @@ Add the `.row-deck` class to `.row` to display several cards next to one another
   </div>
   <div class="col-md-4">
     <div class="card"><div class="card-body">Short content</div></div>
+  </div>
+</div>
+</Example>
+
+## Card group
+
+Wrap cards in `.card-group` to join them into one row. The cards share their borders and get the same width and height. In a narrow space they stack.
+
+<Example>
+<div class="card-group">
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Starter</h3>
+      <p class="text-secondary">For one project and a small team.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Team</h3>
+      <p class="text-secondary">For several projects with shared access.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Business</h3>
+      <p class="text-secondary">For a whole company, with single sign-on.</p>
+    </div>
+  </div>
+</div>
+</Example>
+
+By default the row starts when the viewport is at least `576px` wide. To follow the space the group gets, put it inside a [query container](/ui/utilities/container-queries), for example an element with `.contains-inline`. The row then starts when that element is at least `576px` wide, so the same group stacks in a narrow column and forms a row in a wide one. The first container below is `20rem` wide.
+
+<Example>
+<div class="contains-inline mb-3" style="width: 20rem">
+  <div class="card-group">
+    <div class="card"><div class="card-body">Starter</div></div>
+    <div class="card"><div class="card-body">Team</div></div>
+    <div class="card"><div class="card-body">Business</div></div>
+  </div>
+</div>
+<div class="contains-inline">
+  <div class="card-group">
+    <div class="card"><div class="card-body">Starter</div></div>
+    <div class="card"><div class="card-body">Team</div></div>
+    <div class="card"><div class="card-body">Business</div></div>
   </div>
 </div>
 </Example>
