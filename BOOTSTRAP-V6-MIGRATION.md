@@ -153,8 +153,9 @@ Class names survive but their values change, so old markup compiles and silently
 ### 1.8 Bootstrap moved onto Tabler's turf
 
 v6 adds components Tabler already ships under the same names: **avatar** (`core/scss/ui/_avatars.scss`),
-**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), plus progress and status work.
-It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**, **prose**,
+**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), **prose** (`_markdown.scss`, with
+the `.not-prose` opt-out), plus progress and status work.
+It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**,
 **form-adorn**, **password strength**, **nav-overflow**, **form-field**.
 
 The class names collide while the APIs and tokens do not. Before 2.0 we have to decide, per
@@ -427,7 +428,7 @@ extras stay as additive modifiers on top. Where Tabler's current name differs (`
 upgrade guide. This is the one deliberate exception to "v5 names stay", because these components
 have no v5 name to keep. Still to decide, per component, is whether to
 implement v6's genuinely new components ourselves: **otp-input**, **combobox**, **datepicker**,
-**password strength**, **prose**, **form-adorn**, **nav-overflow**, **form-field**.
+**password strength**, **form-adorn**, **nav-overflow**, **form-field**.
 
 Note that our datepicker plans and upstream's choice of Vanilla Calendar Pro may or may not agree —
 worth checking before committing to a library.
