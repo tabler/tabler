@@ -108,7 +108,7 @@ Global properties (`--dir`, colours, fonts, spacing) live in `_props.scss`, whic
 
 - Colour pairs are expressed with `light-dark()` where possible (`_variables.scss`, `layout/_root.scss`), so one declaration covers both modes.
 - What cannot be expressed that way goes to `_variables-dark.scss`, or to `layout/_dark.scss` for the visibility helpers.
-- Dark mode is keyed on `.theme-dark`, `[data-bs-theme='dark']` and `[data-theme='dark']` — match all three when you add a selector, and keep the whole block behind `@if $enable-dark-mode`.
+- Dark mode is keyed on `[data-bs-theme='dark']` and `[data-theme='dark']` — match both when you add a selector, and keep the whole block behind `@if $enable-dark-mode`.
 
 ## 5. `data-tblr-*` in selectors
 
@@ -186,7 +186,7 @@ pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tab
 - [ ] Partial in the right directory and `@forward`ed from that directory's `_index.scss` barrel (or `_core.scss` / its bundle for a barrel-less path)
 - [ ] Themeable values as custom properties in the component's token map, seeded from `!default` Sass variables
 - [ ] Custom properties written bare; new foreign names added to `cssVarIgnore`
-- [ ] Dark mode via `light-dark()` or all three dark selectors, behind `$enable-dark-mode`
+- [ ] Dark mode via `light-dark()` or both dark selectors, behind `$enable-dark-mode`
 - [ ] Selectors on user-written `data-bs-*` attributes also match `data-tblr-*`
 - [ ] Logical properties, or the `--dir` helpers; no physical `left` / `right` for anything that mirrors
 - [ ] No class, custom property, Sass variable or mixin parameter removed or renamed without an alias (`tabler-backward-compat`)

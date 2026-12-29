@@ -20,9 +20,9 @@ const person = requireIndex(people, personId - 1)
 <div class="nav-item">
   <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-label="Open user menu">
     <Avatar person={personById(personId)} size="sm" />
-    {!hideUsername && <div class="d-none xl:d-block ps-2">
+    {!hideUsername && <div class:list={['d-none xl:d-block ps-2', dark && 'text-white']}>
       <div>{person.full_name}</div>
-      <div class="mt-1 small text-secondary">{person.job_title}</div>
+      <div class:list={['mt-1 small', !dark && 'text-secondary']}>{person.job_title}</div>
     </div>}
   </a>
   <Menu arrow data-bs-theme={dark ? 'light' : undefined}>

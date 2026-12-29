@@ -7,6 +7,18 @@ names and public API. The full guide is written phase by phase on `v2-dev` and w
 move into the documentation before the release. The plan and the per-phase breaking
 changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 
+### Browser support
+
+The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Bootstrap 6. Opera and Samsung Internet move to the first releases built on Chromium 138 or later.
+
+| Browser | 1.x | 2.0 |
+| --- | --- | --- |
+| Chrome, Edge | 123 | 138 |
+| Firefox | 128 | 147 |
+| Safari, iOS Safari | 17.5 | 26 |
+| Opera | 109 | 122 |
+| Samsung Internet | 27 | 30 |
+
 ### Removed classes
 
 | Removed | Use instead |
@@ -17,6 +29,39 @@ changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 - <span class="badge badge-outline text-secondary">Label</span>
 + <span class="badge bg-secondary-lt">Label</span>
 ```
+
+### Dark mode class
+
+`.theme-dark` no longer turns on dark mode. Bootstrap 6 uses the `.theme-*` names for color roles, so the class would clash with them. Use the `data-bs-theme="dark"` attribute, on `<html>` for the whole page or on one element for a section.
+
+| Removed | Use instead |
+| --- | --- |
+| `.theme-dark` | `data-bs-theme="dark"` |
+| `.carousel.theme-dark` | `.carousel-dark`, or `data-bs-theme="dark"` on the carousel |
+
+```diff
+- <html class="theme-dark">
++ <html data-bs-theme="dark">
+```
+
+```diff
+- <div class="card theme-dark">
++ <div class="card" data-bs-theme="dark">
+```
+
+If your own CSS or JavaScript uses the class, change it too:
+
+```diff
+- .theme-dark .my-widget {
++ [data-bs-theme='dark'] .my-widget {
+```
+
+```diff
+- document.documentElement.classList.toggle('theme-dark', isDark)
++ document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light')
+```
+
+`.hide-theme-dark` and `.hide-theme-light` keep their names and follow the attribute.
 
 ### Accordion
 

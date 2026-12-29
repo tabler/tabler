@@ -31,12 +31,12 @@ const types = ['Programming', 'Design', 'Management / Finance', 'Customer Suppor
 const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
 ---
 
-<DefaultLayout title="Search for Jobs">
+<DefaultLayout title="Search for jobs">
   <HeaderActionsAddJob slot="page-header-actions" />
-  <div class="row g-4">
+  <div class="row g-3 lg:g-4">
     <div class="md:col-3">
       <form action="./" method="get" autocomplete="off" novalidate class="sticky-top">
-        <FormGroup as="fieldset" label="Job Types" class="mb-3">
+        <FormGroup as="fieldset" label="Job types" class="mb-3">
           {types.map((type, i) => (
             <Check title={type} name="form-type[]" value={i + 1} checked={i + 1 <= 2} />
           ))}
@@ -46,7 +46,7 @@ const salaries = ['$20K - $50K', '$50K - $100K', '> $100K']
           <Check switch={true} titleOn="On" titleOff="Off" />
         </FormGroup>
 
-        <FormGroup as="fieldset" label="Salary Range" class="mb-3">
+        <FormGroup as="fieldset" label="Salary range" class="mb-3">
           {salaries.map((salary, i) => (
             <Check title={salary} type="radio" name="form-salary" value={i + 1} checked={i === 0} />
           ))}
