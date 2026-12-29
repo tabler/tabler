@@ -1,0 +1,567 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Button from '@ui/Button.astro'
+import Datepicker from '@ui/Datepicker.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Dropzone from '@ui/Dropzone.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Icon from '@ui/Icon.astro'
+import NumberInput from '@ui/NumberInput.astro'
+import Range from '@ui/Range.astro'
+import Select from '@ui/Select.astro'
+import countries from '@data/countries.json'
+import { dietary, dinner, event, formatMoney, hotel, MAX_DINNER_GUESTS, promoCodes, shirtSizes, summarize, tickets, tracks, VAT_RATE, workshops } from '@shared/lib/event-registration'
+import { formatShortDate } from '@shared/lib/date-format'
+import { tablerJsPath } from '@shared/lib/assets'
+
+const NOTES_LIMIT = 300
+const defaultTicket = tickets[0]
+const initial = summarize({ ticketId: defaultTicket?.id ?? '', workshopIds: [], dinner: false, guests: 0, checkIn: '', checkOut: '', promo: '' })
+const dayLabel = (day: string) => formatShortDate(new Date(day))
+const stayScript = `
+  import { Datepicker } from '${tablerJsPath()}'
+
+  const defaults = ${JSON.stringify([hotel.window_start, hotel.window_end])}
+  const hotelSwitch = document.getElementById('reg-hotel')
+  const form = document.getElementById('reg-form')
+  const input = document.getElementById('datepicker-reg-stay')
+  const state = (window.tabler_reg_stay ??= { dates: [] })
+  let last = defaults
+
+  if (hotelSwitch && form && input) {
+    const picker = Datepicker.getOrCreateInstance(input)
+
+    hotelSwitch.addEventListener('change', () => {
+      if (hotelSwitch.checked) {
+        picker.setSelectedDates(last)
+        state.dates = [...last]
+      } else {
+        const picked = picker.getSelectedDates()
+        if (picked.length) last = picked
+        picker.setSelectedDates([])
+        state.dates = []
+      }
+      form.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
+`
+const eventDates = `${dayLabel(event.start)} – ${dayLabel(event.end)} 2027`
+---
+
+<DefaultLayout title="Event registration" description={`Register for ${event.name}: pick a ticket, add workshops and a gala dinner, book a hotel and watch the total update.`} pageLibs={['vanilla-calendar-pro', 'tom-select']} cssPlugins={['flags']}>
+  <DocsLink slot="page-header-actions" path="/ui/forms" />
+
+  <form id="reg-form" novalidate>
+    <div class="row row-cards">
+      <div class="col-lg-8">
+        <div class="row row-cards">
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Attendee</CardTitle>
+                  <CardSubtitle>{event.name} · {eventDates} · {event.venue}</CardSubtitle>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <div class="row">
+                  <FormGroup label="First name" for="reg-first-name" required class="col-sm-6 mb-3">
+                    <input type="text" class="form-control" id="reg-first-name" name="first-name" autocomplete="given-name" />
+                  </FormGroup>
+                  <FormGroup label="Last name" for="reg-last-name" required class="col-sm-6 mb-3">
+                    <input type="text" class="form-control" id="reg-last-name" name="last-name" autocomplete="family-name" />
+                  </FormGroup>
+                  <FormGroup label="Email" for="reg-email" required class="col-md-6 mb-3">
+                    <div class="input-icon">
+                      <span class="input-icon-addon"><Icon name="mail" /></span>
+                      <input type="email" class="form-control" id="reg-email" name="email" placeholder="you@company.com" autocomplete="email" />
+                    </div>
+                  </FormGroup>
+                  <FormGroup label="Phone" for="reg-phone" description="Optional" class="col-md-6 mb-3">
+                    <input type="text" class="form-control" id="reg-phone" name="phone" data-mask="+00 000 000 000" data-mask-visible="true" placeholder="+00 000 000 000" autocomplete="off" />
+                  </FormGroup>
+                  <FormGroup label="Company" for="reg-company" description="Optional" class="col-md-6 mb-3">
+                    <input type="text" class="form-control" id="reg-company" name="company" autocomplete="organization" />
+                  </FormGroup>
+                  <FormGroup label="Country" for="select-reg-country" class="col-md-6 mb-3">
+                    <Select
+                      id="reg-country"
+                      ariaLabel="Country"
+                      placeholder="Select a country"
+                      options={[{ value: '', text: '' }, ...(countries as { name: string; flag: string }[]).map((country) => ({ value: country.name, text: country.name, custom: `<span class='flag flag-xs flag-country-${country.flag}'></span>` }))]}
+                    />
+                  </FormGroup>
+                </div>
+
+                <div class="mb-3">
+                  <div class="form-label">Years of experience: <span id="reg-experience-value">5 years</span></div>
+                  <Range id="experience" ariaLabel="Years of experience" min={0} max={20} step={1} value={5} connect tooltip="always" ticks={5} />
+                </div>
+
+                <fieldset>
+                  <legend class="form-label">T-shirt size</legend>
+                  <div class="form-selectgroup">
+                    {shirtSizes.map((size) => <label class="form-selectgroup-item">
+                      <input type="radio" name="shirt" value={size} class="form-selectgroup-input" checked={size === 'M'} />
+                      <span class="form-selectgroup-label">{size}</span>
+                    </label>)}
+                  </div>
+                </fieldset>
+
+                <FormGroup label="Additional information" for="reg-notes" description="Optional" hint="Accessibility needs, allergies or anything else we should know." class="mt-3 mb-0">
+                  <textarea class="form-control" id="reg-notes" name="notes" rows="3" maxlength={NOTES_LIMIT} placeholder="e.g. I use a wheelchair and need step-free access to the workshop rooms."></textarea>
+                  <div class="form-text text-end" id="reg-notes-count">0 / {NOTES_LIMIT}</div>
+                </FormGroup>
+              </CardBody>
+            </Card>
+          </div>
+
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Ticket</CardTitle>
+                  <CardSubtitle>Every ticket covers all three conference days.</CardSubtitle>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <fieldset class="mb-3">
+                  <legend class="form-label">Ticket type</legend>
+                  <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+                    {tickets.map((ticket) => <label class="form-selectgroup-item flex-fill">
+                      <input type="radio" name="ticket" value={ticket.id} class="form-selectgroup-input" checked={ticket.id === defaultTicket?.id} />
+                      <div class="form-selectgroup-label d-flex align-items-center p-3">
+                        <div class="me-3">
+                          <span class="form-selectgroup-check"></span>
+                        </div>
+                        <div class="form-selectgroup-label-content flex-fill">
+                          <span class="form-selectgroup-title strong">{ticket.title}</span>
+                          <span class="d-block text-secondary">{ticket.description}</span>
+                        </div>
+                        <div class="strong ms-3">{formatMoney(ticket.price)}</div>
+                      </div>
+                    </label>)}
+                  </div>
+                </fieldset>
+
+                <div id="reg-student-block">
+                  <div class="form-label" id="reg-student-label">Student ID</div>
+                  <Dropzone id="reg-student-id" name="student-id" accept="image/*,application/pdf" maxFiles={1} title="Drop your student ID here or click to upload" description="PDF, JPG or PNG, one file" />
+                  <div class="form-text" id="reg-student-note">Only the student ticket needs a student ID.</div>
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Programme</CardTitle>
+                  <CardSubtitle>Workshops and the gala dinner are optional extras.</CardSubtitle>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <fieldset class="mb-3">
+                  <legend class="form-label">Workshops <span class="form-label-description" id="reg-workshops-note">{formatMoney(workshops[0]?.price ?? 0)} each</span></legend>
+                  <div class="row g-2">
+                    {workshops.map((workshop) => <div class="col-md-6">
+                      <label class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" name="workshops" value={workshop.id} data-workshop />
+                        <span class="form-check-label">{workshop.title}<span class="d-block text-secondary small">{dayLabel(workshop.day)}</span></span>
+                      </label>
+                    </div>)}
+                  </div>
+                </fieldset>
+
+                <FormGroup label="Tracks you care about" for="reg-tracks" description="Optional" hint="We use it to plan the room sizes.">
+                  <select id="reg-tracks" name="tracks" class="form-select" multiple data-placeholder="Pick one or more tracks">
+                    {tracks.map((track) => <option value={track.value}>{track.text}</option>)}
+                  </select>
+                </FormGroup>
+
+                <div class="row align-items-end">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-check form-switch mb-1">
+                      <input class="form-check-input" type="checkbox" name="dinner" id="reg-dinner" />
+                      <span class="form-check-label">Gala dinner · {dayLabel(dinner.date)} · {formatMoney(dinner.price)}</span>
+                    </label>
+                    <div class="form-text" id="reg-dinner-note">Add the dinner to your registration.</div>
+                  </div>
+                  <FormGroup label="Extra guests" for="reg-guests" hint={`Up to ${MAX_DINNER_GUESTS}, ${formatMoney(dinner.price)} each`} class="col-sm-6 col-md-3 mb-3">
+                    <NumberInput id="reg-guests" name="guests" value={0} min={0} max={MAX_DINNER_GUESTS} ariaLabel="Extra dinner guests" disabled />
+                  </FormGroup>
+                  <FormGroup label="Dietary needs" for="reg-dietary" class="col-sm-6 col-md-3 mb-3">
+                    <select class="form-select" id="reg-dietary" name="dietary">
+                      {dietary.map((option) => <option value={option.value}>{option.text}</option>)}
+                    </select>
+                  </FormGroup>
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Accommodation</CardTitle>
+                  <CardSubtitle>Book a room near the venue for {formatMoney(hotel.rate)} a night.</CardSubtitle>
+                </div>
+                <div class="card-actions">
+                  <label class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="accommodation" id="reg-hotel" aria-label="I need a hotel room" />
+                  </label>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <div class="row">
+                  <FormGroup label="Check-in and check-out" for="datepicker-reg-stay" class="col-md-6 mb-3">
+                    <Datepicker layout="icon" id="reg-stay" selectionMode="multiple-ranged" placeholder="Select your stay" dateMin={hotel.window_start} dateMax={hotel.window_end} firstWeekday={1} />
+                  </FormGroup>
+                  <div class="col-md-6 mb-3 d-flex align-items-end">
+                    <div class="text-secondary" id="reg-hotel-note" aria-live="polite">Turn on accommodation to pick your dates.</div>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="sticky-top">
+          <Card>
+            <CardHeader>
+              <CardTitle>Summary</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <div class="d-flex flex-column gap-2 mb-3" id="reg-lines">
+                {[...initial.lines, ...initial.hotelLines].map((line) => <div class="d-flex justify-content-between gap-3"><span>{line.label}</span><span>{formatMoney(line.amount)}</span></div>)}
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="reg-promo">Promo code</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="reg-promo" name="promo" placeholder="e.g. EARLY10" autocomplete="off" />
+                  <Button text="Apply" id="reg-promo-apply" />
+                </div>
+                <div class="form-text" id="reg-promo-note">Codes: {promoCodes.map((promo) => promo.code).join(', ')}</div>
+              </div>
+
+              <div class="d-flex flex-column gap-2 border-top pt-3">
+                <div class="d-flex justify-content-between text-secondary d-none" id="reg-discount-row"><span id="reg-discount-label">Discount</span><span id="reg-discount"></span></div>
+                <div class="d-flex justify-content-between text-secondary"><span>Subtotal</span><span id="reg-net">{formatMoney(initial.net)}</span></div>
+                <div class="d-flex justify-content-between text-secondary"><span>VAT {Math.round(VAT_RATE * 100)}%</span><span id="reg-vat">{formatMoney(initial.vat)}</span></div>
+                <div class="d-flex justify-content-between h3 mb-0"><span>Total</span><span id="reg-total">{formatMoney(initial.total)}</span></div>
+              </div>
+            </CardBody>
+            <CardFooter>
+              <div class="d-flex flex-column gap-2 mb-3">
+                <label class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" name="conduct" id="reg-conduct" />
+                  <span class="form-check-label">I accept the code of conduct <span class="text-danger">*</span></span>
+                </label>
+                <label class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" name="newsletter" id="reg-newsletter" checked />
+                  <span class="form-check-label">Send me news about the next edition</span>
+                </label>
+              </div>
+              <div class="alert alert-success d-none" role="status" id="reg-success"></div>
+              <Button text="Complete registration" type="submit" color="primary" block id="reg-submit" disabled />
+              <div class="form-text text-center mt-2 d-none" id="reg-submit-note" aria-live="polite"></div>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <CaptureScript>
+    <script is:inline define:vars={{ tickets, workshops, dinnerPrice: dinner.price, hotelRate: hotel.rate, hotelStart: hotel.window_start, hotelEnd: hotel.window_end, promoCodes, vatRate: VAT_RATE, maxGuests: MAX_DINNER_GUESTS, notesLimit: NOTES_LIMIT }}>
+      ;(function () {
+        var form = document.getElementById('reg-form')
+        var stay = (window.tabler_reg_stay = { dates: [] })
+        var saved = { workshops: null, dinner: null }
+        var appliedPromo = ''
+
+        function $(id) {
+          return document.getElementById(id)
+        }
+
+        function money(value) {
+          return '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        }
+
+        function round(value) {
+          return Math.round(value * 100) / 100
+        }
+
+        function currentTicket() {
+          var checked = form.querySelector('input[name="ticket"]:checked')
+          return tickets.filter(function (ticket) {
+            return checked && ticket.id === checked.value
+          })[0]
+        }
+
+        function workshopBoxes() {
+          return Array.prototype.slice.call(form.querySelectorAll('[data-workshop]'))
+        }
+
+        function stayRange() {
+          return { checkIn: stay.dates[0] || '', checkOut: stay.dates.length > 1 ? stay.dates[stay.dates.length - 1] : '' }
+        }
+
+        function nights() {
+          var range = stayRange()
+          if (!$('reg-hotel').checked || !range.checkIn || !range.checkOut) return 0
+          var count = Math.round((Date.parse(range.checkOut) - Date.parse(range.checkIn)) / 86400000)
+          return count > 0 ? count : 0
+        }
+
+        function findPromo(code) {
+          var normalized = code.trim().toUpperCase()
+          return promoCodes.filter(function (promo) {
+            return promo.code === normalized
+          })[0]
+        }
+
+        function row(label, amount) {
+          var line = document.createElement('div')
+          line.className = 'd-flex justify-content-between gap-3'
+          var name = document.createElement('span')
+          name.textContent = label
+          var value = document.createElement('span')
+          value.textContent = money(amount)
+          line.appendChild(name)
+          line.appendChild(value)
+          return line
+        }
+
+        function syncAvailability() {
+          var ticket = currentTicket()
+          var vip = Boolean(ticket && ticket.includes_workshops)
+          var student = Boolean(ticket && ticket.requires_student_id)
+          var dinnerBox = $('reg-dinner')
+
+          if (vip && saved.workshops === null) {
+            saved.workshops = workshopBoxes().map(function (box) {
+              return box.checked
+            })
+            saved.dinner = dinnerBox.checked
+          }
+          if (!vip && saved.workshops !== null) {
+            workshopBoxes().forEach(function (box, index) {
+              box.checked = saved.workshops[index]
+            })
+            dinnerBox.checked = saved.dinner
+            saved.workshops = null
+            saved.dinner = null
+          }
+
+          workshopBoxes().forEach(function (box) {
+            if (vip) box.checked = true
+            box.disabled = vip
+          })
+          $('reg-workshops-note').textContent = vip ? 'Included in your ticket' : money(workshops[0].price) + ' each'
+
+          if (vip) dinnerBox.checked = true
+          dinnerBox.disabled = Boolean(ticket && ticket.includes_dinner)
+          $('reg-dinner-note').textContent = ticket && ticket.includes_dinner ? 'Included in your ticket. Extra guests are charged.' : 'Add the dinner to your registration.'
+
+          var guests = $('reg-guests')
+          guests.disabled = !dinnerBox.checked
+          if (!dinnerBox.checked) guests.value = 0
+          var guestsBox = guests.closest('.number-input')
+          if (guestsBox)
+            guestsBox.querySelectorAll('button').forEach(function (button) {
+              button.disabled = !dinnerBox.checked
+            })
+
+          var studentInput = $('reg-student-id')
+          studentInput.disabled = !student
+          $('reg-student-block').classList.toggle('opacity-50', !student)
+          $('reg-student-block').classList.toggle('pe-none', !student)
+          $('reg-student-label').classList.toggle('required', student)
+          $('reg-student-note').textContent = student ? 'Required for the student ticket.' : 'Only the student ticket needs a student ID.'
+
+          var hotelOn = $('reg-hotel').checked
+          var stayInput = $('datepicker-reg-stay')
+          stayInput.disabled = !hotelOn
+          var suggested = stay.dates[0] === hotelStart && stay.dates[stay.dates.length - 1] === hotelEnd
+          $('reg-hotel-note').textContent = hotelOn ? (nights() ? nights() + (nights() === 1 ? ' night' : ' nights') + ' · ' + money(nights() * hotelRate) + (suggested ? ' · Suggested dates, change them if needed.' : '') : 'Pick a check-in and a later check-out date.') : 'Turn on accommodation to pick your dates.'
+        }
+
+        function updateSummary() {
+          syncAvailability()
+          var ticket = currentTicket()
+          var lines = []
+          if (ticket) lines.push([ticket.title + ' ticket', ticket.price])
+          if (ticket && !ticket.includes_workshops) {
+            workshopBoxes().forEach(function (box) {
+              if (!box.checked) return
+              var workshop = workshops.filter(function (item) {
+                return item.id === box.value
+              })[0]
+              if (workshop) lines.push([workshop.title, workshop.price])
+            })
+          }
+          var dinnerOn = $('reg-dinner').checked
+          var extra = dinnerOn ? Math.min(Math.max(Math.floor(Number($('reg-guests').value)) || 0, 0), maxGuests) : 0
+          if (ticket && dinnerOn && !ticket.includes_dinner) lines.push(['Gala dinner', dinnerPrice])
+          if (ticket && extra > 0) lines.push(['Gala dinner guest × ' + extra, extra * dinnerPrice])
+
+          var count = nights()
+          var hotelLines = count > 0 ? [['Hotel · ' + count + (count === 1 ? ' night' : ' nights'), count * hotelRate]] : []
+
+          var promo = findPromo(appliedPromo)
+          var discountable = lines.reduce(function (sum, line) {
+            return sum + line[1]
+          }, 0)
+          var discount = promo ? round((discountable * promo.percent) / 100) : 0
+          var hotelTotal = hotelLines.reduce(function (sum, line) {
+            return sum + line[1]
+          }, 0)
+          var net = round(discountable - discount + hotelTotal)
+          var vat = round(net * vatRate)
+
+          var list = $('reg-lines')
+          list.textContent = ''
+          lines.concat(hotelLines).forEach(function (line) {
+            list.appendChild(row(line[0], line[1]))
+          })
+          $('reg-discount-row').classList.toggle('d-none', !promo)
+          if (promo) {
+            $('reg-discount-label').textContent = 'Discount ' + promo.code + ' (' + promo.percent + '%)'
+            $('reg-discount').textContent = '−' + money(discount)
+          }
+          $('reg-net').textContent = money(net)
+          $('reg-vat').textContent = money(vat)
+          $('reg-total').textContent = money(round(net + vat))
+          syncSubmit()
+        }
+
+        function applyPromo() {
+          var input = $('reg-promo')
+          var note = $('reg-promo-note')
+          var code = input.value.trim()
+          var promo = findPromo(code)
+          appliedPromo = promo ? code : ''
+          input.classList.toggle('is-invalid', Boolean(code) && !promo)
+          input.classList.toggle('is-valid', Boolean(promo))
+          note.textContent = !code ? 'Enter a code to apply it.' : promo ? promo.percent + '% off your ticket, workshops and dinner.' : 'This code is not valid.'
+          updateSummary()
+        }
+
+        function emailOk() {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('reg-email').value.trim())
+        }
+
+        function hasStudentId() {
+          return Boolean($('reg-student-id').files && $('reg-student-id').files.length)
+        }
+
+        function syncSubmit() {
+          var errors = validate()
+          $('reg-submit').disabled = errors.length > 0
+          $('reg-submit-note').textContent = errors.length ? errors[0] : ''
+          $('reg-submit-note').classList.toggle('d-none', errors.length === 0)
+        }
+
+        function validate() {
+          var ticket = currentTicket()
+          var errors = []
+          if (!$('reg-first-name').value.trim() || !$('reg-last-name').value.trim()) errors.push('Enter your first and last name.')
+          if (!emailOk()) errors.push('Enter a valid email address.')
+          if (ticket && ticket.requires_student_id && !hasStudentId()) errors.push('Upload your student ID for the student ticket.')
+          if ($('reg-hotel').checked && !nights()) errors.push('Pick the check-in and check-out dates.')
+          if (!$('reg-conduct').checked) errors.push('Accept the code of conduct.')
+          return errors
+        }
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault()
+          if (validate().length) return
+          var success = $('reg-success')
+          success.classList.remove('d-none')
+          success.textContent = 'You are registered. We sent the confirmation to ' + $('reg-email').value.trim() + '.'
+        })
+
+        form.addEventListener('change', function (event) {
+          if (event.target.id === 'reg-promo') return
+          $('reg-success').classList.add('d-none')
+          updateSummary()
+        })
+        form.addEventListener('input', function (event) {
+          syncSubmit()
+          if (event.target.id === 'reg-notes') {
+            var count = $('reg-notes-count')
+            count.textContent = event.target.value.length + ' / ' + notesLimit
+            count.classList.toggle('text-danger', event.target.value.length >= notesLimit)
+          }
+          if (event.target.id === 'reg-guests') updateSummary()
+        })
+        $('reg-promo-apply').addEventListener('click', applyPromo)
+        $('reg-promo').addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            applyPromo()
+          }
+        })
+        $('datepicker-reg-stay').addEventListener('change.bs.datepicker', function (event) {
+          stay.dates = event.dates.slice().sort()
+          updateSummary()
+        })
+        form.querySelector('.range-slider input').addEventListener('input', function (event) {
+          var years = Number(event.target.value)
+          $('reg-experience-value').textContent = years + (years === 1 ? ' year' : ' years')
+        })
+
+        $('datepicker-reg-stay').readOnly = true
+        ;['added.bs.dropzone', 'removed.bs.dropzone'].forEach(function (name) {
+          $('reg-student-block')
+            .querySelector('.dropzone')
+            .addEventListener(name, function () {
+              setTimeout(syncSubmit, 0)
+            })
+        })
+
+        function initTracks() {
+          if (!window.TomSelect) return
+          var tracks = new TomSelect($('reg-tracks'), {
+            copyClassesToDropdown: false,
+            dropdownParent: 'body',
+            render: {
+              item: function (data, escape) {
+                return '<div>' + escape(data.text) + '<a href="javascript:void(0)" class="remove" tabindex="-1" aria-label="Remove ' + escape(data.text) + '">&times;</a></div>'
+              },
+            },
+          })
+          tracks.wrapper.classList.add('plugin-remove_button')
+          tracks.wrapper.addEventListener(
+            'click',
+            function (event) {
+              var remove = event.target.closest('.remove')
+              if (!remove) return
+              event.preventDefault()
+              event.stopPropagation()
+              tracks.removeItem(remove.parentElement.dataset.value)
+            },
+            true,
+          )
+        }
+
+        if (document.readyState !== 'loading') initTracks()
+        else document.addEventListener('DOMContentLoaded', initTracks, { once: true })
+        updateSummary()
+      })()
+    </script>
+    <script is:inline type="module" set:html={stayScript} /></CaptureScript>
+</DefaultLayout>
