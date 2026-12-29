@@ -153,8 +153,9 @@ Class names survive but their values change, so old markup compiles and silently
 ### 1.8 Bootstrap moved onto Tabler's turf
 
 v6 adds components Tabler already ships under the same names: **avatar** (`core/scss/ui/_avatars.scss`),
-**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), plus progress and status work.
-It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**, **prose**,
+**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), **prose** (`_markdown.scss`, with
+the `.not-prose` opt-out), plus progress and status work.
+It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**,
 **form-adorn**, **password strength**, **nav-overflow**, **form-field**.
 
 The class names collide while the APIs and tokens do not. Before 2.0 we have to decide, per
@@ -430,7 +431,7 @@ extras stay as additive modifiers on top. Where Tabler's current name differs (`
 upgrade guide. This is the one deliberate exception to "v5 names stay", because these components
 have no v5 name to keep. Still to decide, per component, is whether to
 implement v6's genuinely new components ourselves: **otp-input**, **combobox**, **datepicker**,
-**password strength**, **prose**, **form-adorn**, **nav-overflow**, **form-field**.
+**password strength**, **form-adorn**, **nav-overflow**, **form-field**.
 
 Note that our datepicker plans and upstream's choice of Vanilla Calendar Pro may or may not agree —
 worth checking before committing to a library.
@@ -552,7 +553,7 @@ PR #2966 is parked.
 | #2973 | 5 | ScrollSpy on `IntersectionObserver` with an activation line; drop the deprecated `offset` and `method` options | `core/js/src/bootstrap/scrollspy.ts`, its spec | vitest, preview smoke | M |
 | #2976 | 5 | ESM only: remove the UMD scripts from `core/package.json`, fix `exports`, document `<script type="module">` and the loss of `window.tabler` in the upgrade guide | `core/package.json`, `core/.build/vite.config.mts`, `docs/content/**` getting started | build, preview pages still initialise plugins | M |
 | #2975 | 8 | Additive utilities: `.contains-inline` / `.contains-size`, `.grid-cols-*`, `.place-items`, `.justify-items`, `.shadow-xs…xl`, `.border-keyline` | `core/scss/_utilities.scss`, docs utility pages, `classnames` front matter | `check-markup-classes` baseline extended | M |
-| #2971 | 6 | Framework icons drawn with `mask-image` + `currentcolor`; close button, toggler and breadcrumb are already done, so the scope is the form-control, select, carousel and validation SVGs and dropping their `-dark` variants; `.btn-close-white` kept as an empty alias | `core/scss/bootstrap/forms/**`, `bootstrap/_navbar.scss`, `_carousel.scss`, `ui/forms/**`, `ui/_close.scss` | visual review light/dark, `check:css-vars` | S–M |
+| #2971 | 6 | Framework icons drawn with `mask-image` and a colour from CSS. Done: check, radio, switch, close button, navbar toggler, carets, carousel controls, table sort, number input, date picker, tree, list markers, file icon, and the marks of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check`. Kept as `background-image`, with their `-dark` twins: the `.form-select` arrow and the validation icons, because `<select>`, `<input>` and `<textarea>` have no pseudo-element to mask (Bootstrap v6 keeps `--control-select-bg-dark` for the same reason); `.btn-close-white` kept as an empty alias | `core/scss/bootstrap/forms/**`, `bootstrap/_navbar.scss`, `_carousel.scss`, `ui/forms/**`, `ui/_close.scss` | visual review light/dark, `check:css-vars` | S–M |
 | — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (oklch, color-mix) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
 | — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
 | — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
@@ -562,6 +563,7 @@ PR #2966 is parked.
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_variables.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
+| — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
 Dependencies: #2977 after #2969; the Sass split after #2977. #2972 and #2970 can land before the
