@@ -1,5 +1,5 @@
 @use 'sass:list';
-@use '../config' as *;
+@use '../tokens' as *;
 
 // Sidebar
 //
@@ -9,6 +9,31 @@
 //
 // --sidebar-width and --sidebar-folded-width are not in the map: the elements
 // next to the sidebar read them too, so they live on :root (layout/_root.scss).
+
+// scss-docs-start sidebar-variables
+$sidebar-header-height: $navbar-height !default;
+$sidebar-brand-image-height: $navbar-brand-image-height !default;
+$sidebar-brand-padding-x: ($sidebar-folded-width - $sidebar-brand-image-height) * 0.5 !default;
+
+$sidebar-bg: var(--bg-surface) !default;
+$sidebar-color: $navbar-light-color !default;
+$sidebar-hover-color: $navbar-hover-color !default;
+$sidebar-active-color: $navbar-light-active-color !default;
+$sidebar-active-bg: $navbar-light-active-bg !default;
+$sidebar-disabled-color: $navbar-light-disabled-color !default;
+$sidebar-brand-color: $navbar-light-brand-color !default;
+$sidebar-border-width: $navbar-border-width !default;
+$sidebar-border-color: $navbar-border-color !default;
+
+$sidebar-dark-color: $navbar-dark-color !default;
+$sidebar-dark-hover-color: $navbar-dark-hover-color !default;
+$sidebar-dark-active-color: $navbar-dark-active-color !default;
+$sidebar-dark-active-bg: $navbar-dark-active-bg !default;
+$sidebar-dark-disabled-color: $navbar-dark-disabled-color !default;
+$sidebar-dark-brand-color: $navbar-dark-brand-color !default;
+
+$sidebar-floating-border-radius: $navbar-floating-border-radius !default;
+// scss-docs-end sidebar-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design
 // scss-docs-start sidebar-css-vars
