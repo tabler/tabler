@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
 import * as VanillaCalendarPro from 'vanilla-calendar-pro'
-import Dropdown from '../../src/bootstrap/dropdown'
+import Menu from '../../src/bootstrap/menu'
 import Modal from '../../src/bootstrap/modal'
 import Offcanvas from '../../src/bootstrap/offcanvas'
 import Popover from '../../src/bootstrap/popover'
@@ -180,13 +180,13 @@ describe('nested overlays', () => {
     fixtureEl.innerHTML = [
       '<form>',
       '  <select id="select"><option value="a">A</option><option value="b">B</option></select>',
-      '  <div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Actions</button><div class="dropdown-menu" id="menu"><a class="dropdown-item" href="#">Edit</a></div></div>',
+      '  <div><button type="button" id="toggle" data-bs-toggle="menu">Actions</button><div class="menu" id="menu"><a class="menu-item" href="#">Edit</a></div></div>',
       '</form>',
     ].join('')
     const combobox = track(new Combobox(find('#select'), { search: false }))
-    const dropdown = track(new Dropdown(find('#toggle')))
+    const dropdown = track(new Menu(find('#toggle')))
     combobox.show()
-    const items = [...fixtureEl.querySelectorAll<HTMLElement>('.combobox-menu .dropdown-item')]
+    const items = [...fixtureEl.querySelectorAll<HTMLElement>('.combobox-menu .menu-item')]
     items[0].focus()
     items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
 
@@ -225,11 +225,11 @@ describe('nested overlays', () => {
 
     it('closes a dropdown and a combobox when it is hidden from code', async () => {
       fixtureEl.innerHTML = html(
-        '<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Menu</button><div class="dropdown-menu"><a class="dropdown-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>',
+        '<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>',
       )
       const container = create(find('#dialog'))
       await container.show()
-      const dropdown = track(new Dropdown(find('#toggle')))
+      const dropdown = track(new Menu(find('#toggle')))
       const inline = track(new Combobox(find('#inline')))
       const onBody = track(new Combobox(find('#body'), { container: 'body' }))
       void dropdown.show()
@@ -280,9 +280,9 @@ describe('nested overlays', () => {
   })
 
   describe.each(['true', 'outside'])('a field in a dropdown with auto-close "%s"', (autoClose) => {
-    const openDropdown = (field: string): Dropdown => {
-      fixtureEl.innerHTML = `<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown" data-bs-auto-close="${autoClose}">Filters</button><div class="dropdown-menu">${field}</div></div>`
-      const dropdown = track(new Dropdown(find('#toggle')))
+    const openDropdown = (field: string): Menu => {
+      fixtureEl.innerHTML = `<div><button type="button" id="toggle" data-bs-toggle="menu" data-bs-auto-close="${autoClose}">Filters</button><div class="menu">${field}</div></div>`
+      const dropdown = track(new Menu(find('#toggle')))
       void dropdown.show()
       return dropdown
     }

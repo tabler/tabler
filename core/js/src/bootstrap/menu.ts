@@ -1,6 +1,6 @@
 /**
  * --------------------------------------------------------------------------
- * Bootstrap dropdown.ts
+ * Bootstrap menu.ts
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
  * --------------------------------------------------------------------------
  */
@@ -24,6 +24,9 @@ type ComponentConfig = {
   // A string is Popper's `clippingParents`, kept for v5 markup and mapped to `clippingAncestors`.
   boundary: Exclude<Boundary, string> | string
   display: 'dynamic' | 'static'
+  // Where the menu opens: a side (`top`, `bottom`, `start`, `end`) with an optional `-start` or `-end` alignment.
+  // A breakpoint prefix changes it from that width up: `bottom-start md:bottom-end`.
+  placement: string
   offset: number[] | string | ((state: MiddlewareState, element: HTMLElement) => number[])
   popperConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
   positionConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
@@ -40,8 +43,8 @@ type RelatedTarget = { relatedTarget: HTMLElement; clickEvent?: Event }
 
 type Point = { x: number; y: number }
 
-const NAME = 'dropdown'
-const DATA_KEY = 'bs.dropdown'
+const NAME = 'menu'
+const DATA_KEY = 'bs.menu'
 const EVENT_KEY = `.${DATA_KEY}`
 const DATA_API_KEY = '.data-api'
 
@@ -68,23 +71,18 @@ const EVENT_MOUSEMOVE = `mousemove${EVENT_KEY}`
 const EVENT_MOUSEOUT = `mouseout${EVENT_KEY}`
 
 const CLASS_NAME_SHOW = 'show'
-const CLASS_NAME_DROPUP = 'dropup'
-const CLASS_NAME_DROPEND = 'dropend'
-const CLASS_NAME_DROPSTART = 'dropstart'
-const CLASS_NAME_DROPUP_CENTER = 'dropup-center'
-const CLASS_NAME_DROPDOWN_CENTER = 'dropdown-center'
 
-const SELECTOR_DATA_TOGGLE = `${Manipulator.dataSelector('toggle', 'dropdown')}:not(.disabled):not(:disabled)`
+const SELECTOR_DATA_TOGGLE = `${Manipulator.dataSelector('toggle', 'menu')}:not(.disabled):not(:disabled)`
 const SELECTOR_DATA_TOGGLE_SHOWN = SELECTOR_DATA_TOGGLE.split(', ')
   .map((selector) => `${selector}.${CLASS_NAME_SHOW}`)
   .join(', ')
-const SELECTOR_MENU = '.dropdown-menu'
+const SELECTOR_MENU = '.menu'
 const SELECTOR_NAVBAR = '.navbar'
 const SELECTOR_NAVBAR_VERTICAL = '.navbar-vertical'
 const SELECTOR_NAVBAR_NAV = '.navbar-nav'
-const SELECTOR_VISIBLE_ITEMS = '.dropdown-menu .dropdown-item:not(.disabled):not(:disabled)'
+const SELECTOR_VISIBLE_ITEMS = '.menu .menu-item:not(.disabled):not(:disabled)'
 const SELECTOR_SUBMENU = '.submenu'
-const SELECTOR_SUBMENU_TOGGLE = `${SELECTOR_SUBMENU} > .dropdown-item`
+const SELECTOR_SUBMENU_TOGGLE = `${SELECTOR_SUBMENU} > .menu-item`
 const SELECTOR_SUBMENU_MENU = `${SELECTOR_SUBMENU} > ${SELECTOR_MENU}`
 
 const SUBMENU_TRIGGER_CLICK = 'click'
@@ -96,20 +94,51 @@ const SUBMENU_SHIFT_PADDING = 8
 // What the positioner writes on a submenu, removed again when it closes.
 const SUBMENU_STYLES = ['position', 'top', 'right', 'bottom', 'left', 'margin']
 
-const PLACEMENT_TOP = isRTL() ? 'top-end' : 'top-start'
-const PLACEMENT_TOPEND = isRTL() ? 'top-start' : 'top-end'
-const PLACEMENT_BOTTOM = isRTL() ? 'bottom-end' : 'bottom-start'
-const PLACEMENT_BOTTOMEND = isRTL() ? 'bottom-start' : 'bottom-end'
-const PLACEMENT_RIGHT = isRTL() ? 'left-start' : 'right-start'
-const PLACEMENT_LEFT = isRTL() ? 'right-start' : 'left-start'
-const PLACEMENT_TOPCENTER = 'top'
-const PLACEMENT_BOTTOMCENTER = 'bottom'
+const DEFAULT_PLACEMENT = 'bottom-start'
+
+// The placement for the current width: the last part of `bottom-start md:bottom-end` whose breakpoint matches.
+const getActivePlacement = (value: string): string => {
+  let active = DEFAULT_PLACEMENT
+
+  for (const part of value.trim().split(/\s+/)) {
+    const [placement, breakpoint] = part.split(':').reverse()
+    if (!placement) {
+      continue
+    }
+
+    const minWidth = breakpoint ? getComputedStyle(document.documentElement).getPropertyValue(`--tblr-breakpoint-${breakpoint}`).trim() : ''
+    if (!breakpoint || (minWidth && window.matchMedia(`(min-width: ${minWidth})`).matches)) {
+      active = placement
+    }
+  }
+
+  return active
+}
+
+// Turns the logical sides `start` and `end` into `left` and `right`, and mirrors the alignment of a
+// menu above or below its toggle, so a placement reads the same in both text directions.
+const resolvePlacement = (value: string): Placement => {
+  const [side = 'bottom', alignment] = getActivePlacement(value).split('-')
+  const rtl = isRTL()
+
+  if (side === 'start' || side === 'end') {
+    const physical = (side === 'start') === rtl ? 'right' : 'left'
+    return (alignment ? `${physical}-${alignment}` : physical) as Placement
+  }
+
+  if (!alignment || !rtl || (side !== 'top' && side !== 'bottom')) {
+    return (alignment ? `${side}-${alignment}` : side) as Placement
+  }
+
+  return `${side}-${alignment === 'start' ? 'end' : 'start'}` as Placement
+}
 
 const Default: ComponentConfig = {
   autoClose: true,
   boundary: 'clippingParents',
   display: 'dynamic',
   offset: [0, 2],
+  placement: DEFAULT_PLACEMENT,
   popperConfig: null,
   positionConfig: null,
   reference: 'toggle',
@@ -122,6 +151,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   boundary: '(string|element)',
   display: 'string',
   offset: '(array|string|function)',
+  placement: 'string',
   popperConfig: '(null|object|function)',
   positionConfig: '(null|object|function)',
   reference: '(string|element|object)',
@@ -131,7 +161,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
 
 const getSubmenu = (wrapper: Element | null): HTMLElement | null => wrapper && SelectorEngine.findOne(`:scope > ${SELECTOR_MENU}`, wrapper)
 
-const getSubmenuToggle = (wrapper: Element): HTMLElement | null => SelectorEngine.findOne(':scope > .dropdown-item', wrapper)
+const getSubmenuToggle = (wrapper: Element): HTMLElement | null => SelectorEngine.findOne(':scope > .menu-item', wrapper)
 
 // The menu a submenu hangs from, through every level; the element itself outside of a submenu.
 const getRootMenu = (element: HTMLElement): HTMLElement => {
@@ -154,7 +184,7 @@ const isHeadingTo = (point: Point, anchor: Point, element: Element): boolean => 
   return !(signs.some((sign) => sign < 0) && signs.some((sign) => sign > 0))
 }
 
-class Dropdown extends BaseComponent {
+class Menu extends BaseComponent {
   declare _element: HTMLElement
   declare _config: ComponentConfig
   _floatingUi: FloatingUi
@@ -339,32 +369,8 @@ class Dropdown extends BaseComponent {
     return Boolean(this._menu?.classList.contains(CLASS_NAME_SHOW))
   }
 
-  _getPlacement(): string {
-    const parentDropdown = this._parent
-
-    if (parentDropdown.classList.contains(CLASS_NAME_DROPEND)) {
-      return PLACEMENT_RIGHT
-    }
-
-    if (parentDropdown.classList.contains(CLASS_NAME_DROPSTART)) {
-      return PLACEMENT_LEFT
-    }
-
-    if (parentDropdown.classList.contains(CLASS_NAME_DROPUP_CENTER)) {
-      return PLACEMENT_TOPCENTER
-    }
-
-    if (parentDropdown.classList.contains(CLASS_NAME_DROPDOWN_CENTER)) {
-      return PLACEMENT_BOTTOMCENTER
-    }
-
-    const isEnd = getComputedStyle(this._menu).getPropertyValue('--bs-position').trim() === 'end'
-
-    if (parentDropdown.classList.contains(CLASS_NAME_DROPUP)) {
-      return isEnd ? PLACEMENT_TOPEND : PLACEMENT_TOP
-    }
-
-    return isEnd ? PLACEMENT_BOTTOMEND : PLACEMENT_BOTTOM
+  _getPlacement(): Placement {
+    return resolvePlacement(this._config.placement)
   }
 
   _detectNavbar(): boolean {
@@ -375,7 +381,7 @@ class Dropdown extends BaseComponent {
     const boundary = FloatingUi.getBoundary(this._config.boundary)
 
     const defaultBsConfig: FloatingConfig = {
-      placement: this._getPlacement() as Placement,
+      placement: this._getPlacement(),
       middleware: [offset(FloatingUi.parseOffset(this._config.offset, this._element)), flip({ boundary }), shift({ boundary })],
     }
 
@@ -673,7 +679,7 @@ class Dropdown extends BaseComponent {
     const openToggles = SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN)
 
     for (const toggle of openToggles) {
-      const context = Dropdown.getInstance(toggle)
+      const context = Menu.getInstance(toggle)
       if (!context || context._config.autoClose === false) {
         continue
       }
@@ -716,7 +722,7 @@ class Dropdown extends BaseComponent {
     }
 
     for (const toggle of SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN, event.target as Element)) {
-      const context = Dropdown.getInstance(toggle)
+      const context = Menu.getInstance(toggle)
       if (context && context._config.autoClose !== false) {
         void context.hide()
       }
@@ -737,7 +743,7 @@ class Dropdown extends BaseComponent {
       return
     }
 
-    // A key pressed in a submenu belongs to the dropdown the submenu is part of
+    // A key pressed in a submenu belongs to the menu the submenu is part of
     const menu = getRootMenu(this)
 
     const getToggleButton = menu.matches(SELECTOR_DATA_TOGGLE) ? menu : SelectorEngine.prev(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, menu.parentNode as Element)
@@ -746,10 +752,10 @@ class Dropdown extends BaseComponent {
       return
     }
 
-    const instance = Dropdown.getOrCreateInstance(getToggleButton)
+    const instance = Menu.getOrCreateInstance(getToggleButton)
 
-    // Another component can use `.dropdown-menu` next to a dropdown, as the
-    // combobox does; its keys must not open the dropdown beside it.
+    // Another component can use `.menu` next to a menu toggle, as the
+    // combobox does; its keys must not open the menu beside it.
     if (menu !== getToggleButton && menu !== instance._menu) {
       return
     }
@@ -791,7 +797,7 @@ class Dropdown extends BaseComponent {
 
   static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
     return this.each(function (this: HTMLElement) {
-      const data = Dropdown.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
+      const data = Menu.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
 
       if (typeof config !== 'string') {
         return
@@ -806,27 +812,27 @@ class Dropdown extends BaseComponent {
   }
 }
 
-EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE, Dropdown.dataApiKeydownHandler)
-EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Dropdown.dataApiKeydownHandler)
-EventHandler.on(document, EVENT_CLICK_DATA_API, Dropdown.clearMenus)
-EventHandler.on(document, EVENT_KEYUP_DATA_API, Dropdown.clearMenus)
+EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE, Menu.dataApiKeydownHandler)
+EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Menu.dataApiKeydownHandler)
+EventHandler.on(document, EVENT_CLICK_DATA_API, Menu.clearMenus)
+EventHandler.on(document, EVENT_KEYUP_DATA_API, Menu.clearMenus)
 for (const type of DIALOG_HIDE_EVENTS) {
-  document.addEventListener(type, Dropdown._hideInDialog)
+  document.addEventListener(type, Menu._hideInDialog)
 }
 
-registerPlugin(Dropdown, {
+registerPlugin(Menu, {
   triggers: [
     {
       event: EVENT_CLICK_DATA_API,
       // Without the `:not(.disabled)` of SELECTOR_DATA_TOGGLE: a disabled link must not navigate either.
-      selector: Manipulator.dataSelector('toggle', 'dropdown'),
+      selector: Manipulator.dataSelector('toggle', 'menu'),
       preventDefault: 'always',
-      action: ({ trigger }) => void Dropdown.getOrCreateInstance(trigger).toggle(),
+      action: ({ trigger }) => void Menu.getOrCreateInstance(trigger).toggle(),
     },
   ],
 })
 
-defineJQueryPlugin(Dropdown)
+defineJQueryPlugin(Menu)
 
-export default Dropdown
-export type { ComponentConfig as DropdownConfig, ComponentConfigInput as DropdownConfigInput }
+export default Menu
+export type { ComponentConfig as MenuConfig, ComponentConfigInput as MenuConfigInput }

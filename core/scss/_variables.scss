@@ -517,7 +517,7 @@ $mark-color: $body-color !default;
 $mark-bg: mix-color-css(var(--white), var(--yellow), 80%) !default;
 
 // Z-index
-$zindex-dropdown: 1000 !default;
+$zindex-menu: 1000 !default;
 $zindex-sticky: 1020 !default;
 $zindex-fixed: 1030 !default;
 $zindex-offcanvas: 1045 !default;
@@ -1503,76 +1503,75 @@ $empty-title-margin-bottom: 0.5rem !default;
 $empty-action-margin-top: 1.5rem !default;
 // scss-docs-end empty-variables
 
-// Dropdown
-// scss-docs-start dropdown-variables
-$dropdown-min-width: 11rem !default;
-$dropdown-padding-x: 0.25rem !default;
-$dropdown-padding-y: 0.25rem !default;
-// The menu draws its edge with the 1px ring in $dropdown-box-shadow, outside its box, so 1px of
+// Menu
+// scss-docs-start menu-variables
+$menu-min-width: 11rem !default;
+$menu-padding-x: 0.25rem !default;
+$menu-padding-y: 0.25rem !default;
+// The menu draws its edge with the 1px ring in $menu-box-shadow, outside its box, so 1px of
 // the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
 // gives with its default `offset: [0, 2]`.
-$dropdown-spacer: 2px !default;
-$dropdown-font-size: $font-size-base !default;
-$dropdown-color: var(--body-color) !default;
-$dropdown-bg: var(--bg-surface) !default;
-$dropdown-border-color: var(--border-color-translucent) !default;
-$dropdown-border-radius: var(--border-radius-lg) !default;
-$dropdown-border-width: var(--border-width) !default;
-$dropdown-inner-border-radius: calc(#{$dropdown-border-radius} - #{$dropdown-border-width}) !default; // stylelint-disable-line function-disallowed-list
-$dropdown-divider-bg: $dropdown-border-color !default;
+$menu-spacer: 2px !default;
+$menu-font-size: $font-size-base !default;
+$menu-color: var(--body-color) !default;
+$menu-bg: var(--bg-surface) !default;
+$menu-border-color: var(--border-color-translucent) !default;
+$menu-border-radius: var(--border-radius-lg) !default;
+$menu-border-width: var(--border-width) !default;
+$menu-inner-border-radius: calc(#{$menu-border-radius} - #{$menu-border-width}) !default; // stylelint-disable-line function-disallowed-list
+$menu-divider-bg: $menu-border-color !default;
 // The same gap as around the items, so the line sits evenly inside the menu.
-$dropdown-divider-margin-y: $dropdown-padding-y !default;
-$dropdown-box-shadow: var(--shadow-dropdown) !default;
+$menu-divider-margin-y: $menu-padding-y !default;
+$menu-box-shadow: var(--shadow-dropdown) !default;
 
-$dropdown-link-color: inherit !default;
-$dropdown-link-hover-color: inherit !default;
-$dropdown-link-hover-bg: var(--hover-bg) !default;
-$dropdown-link-active-color: var(--primary-text) !default;
-$dropdown-link-active-bg: var(--active-bg) !default;
-$dropdown-link-disabled-color: var(--tertiary-color) !default;
+$menu-item-color: inherit !default;
+$menu-item-hover-color: inherit !default;
+$menu-item-hover-bg: var(--hover-bg) !default;
+$menu-item-active-color: var(--primary-text) !default;
+$menu-item-active-bg: var(--active-bg) !default;
+$menu-item-disabled-color: var(--tertiary-color) !default;
 
-$dropdown-item-padding-y: 0.5rem !default;
-$dropdown-item-padding-x: 0.75rem !default;
+$menu-item-padding-y: 0.5rem !default;
+$menu-item-padding-x: 0.75rem !default;
 // A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
-$dropdown-item-spacing: 2px !default;
+$menu-item-spacing: 2px !default;
 // The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
-$dropdown-item-border-radius: calc(var(--dropdown-border-radius) - var(--dropdown-padding-x)) !default; // stylelint-disable-line function-disallowed-list
+$menu-item-border-radius: calc(var(--menu-border-radius) - var(--menu-padding-x)) !default; // stylelint-disable-line function-disallowed-list
 
-$dropdown-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
-$dropdown-header-padding-x: $dropdown-item-padding-x !default;
-$dropdown-header-padding-y: $dropdown-padding-y !default;
+$menu-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
+$menu-header-padding-x: $menu-item-padding-x !default;
+$menu-header-padding-y: $menu-padding-y !default;
 
-$dropdown-max-width: 25rem !default;
-$dropdown-scrollable-height: 13rem !default;
+$menu-max-width: 25rem !default;
+$menu-scrollable-height: 13rem !default;
 $combobox-menu-max-height: 300px !default;
 $combobox-search-gap: 0.375rem !default;
 $combobox-search-gap-x: 0.5rem !default;
-$dropdown-item-gap: 0.5rem !default;
-$dropdown-header-padding-bottom: 0.25rem !default;
-$dropdown-menu-columns-gap: 0.25rem !default;
-$dropdown-arrow-size: 0.75rem !default;
-$dropdown-arrow-offset: 0.25rem !default;
-$dropdown-arrow-inset: 0.75rem !default;
-$dropdown-dropend-offset: 0.25rem !default;
-$dropdown-menu-card-min-width: 20rem !default;
-$dropdown-enter-duration: 0.15s !default;
-$dropdown-enter-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
-$dropdown-enter-scale: 0.97 !default;
-// scss-docs-end dropdown-variables
+$menu-item-gap: 0.5rem !default;
+$menu-header-padding-bottom: 0.25rem !default;
+$menu-columns-gap: 0.25rem !default;
+$menu-arrow-size: 0.75rem !default;
+$menu-arrow-offset: 0.25rem !default;
+$menu-arrow-inset: 0.75rem !default;
+$menu-card-min-width: 20rem !default;
+$menu-enter-duration: 0.15s !default;
+$menu-enter-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+$menu-enter-scale: 0.97 !default;
+// scss-docs-end menu-variables
 
 // Dropdown dark
-$dropdown-dark-color: $gray-300 !default;
-$dropdown-dark-bg: $gray-800 !default;
-$dropdown-dark-border-color: $dropdown-border-color !default;
-$dropdown-dark-divider-bg: $dropdown-divider-bg !default;
-$dropdown-dark-box-shadow: $dropdown-box-shadow !default;
-$dropdown-dark-link-color: $dropdown-dark-color !default;
-$dropdown-dark-link-hover-color: $white !default;
-$dropdown-dark-link-hover-bg: color-transparent(var(--white), 0.15) !default;
-$dropdown-dark-link-active-color: $dropdown-link-active-color !default;
-$dropdown-dark-link-active-bg: $dropdown-link-active-bg !default;
-$dropdown-dark-link-disabled-color: $gray-500 !default;
-$dropdown-dark-header-color: $gray-500 !default;
+$menu-dark-color: $gray-300 !default;
+$menu-dark-bg: $gray-800 !default;
+$menu-dark-border-color: $menu-border-color !default;
+$menu-dark-divider-bg: $menu-divider-bg !default;
+$menu-dark-box-shadow: $menu-box-shadow !default;
+$menu-dark-link-color: $menu-dark-color !default;
+$menu-dark-link-hover-color: $white !default;
+$menu-dark-link-hover-bg: color-transparent(var(--white), 0.15) !default;
+$menu-dark-link-active-color: $menu-item-active-color !default;
+$menu-dark-link-active-bg: $menu-item-active-bg !default;
+$menu-dark-link-disabled-color: $gray-500 !default;
+$menu-dark-header-color: $gray-500 !default;
 
 // Tooltip
 // scss-docs-start tooltip-variables
@@ -2852,9 +2851,9 @@ $datepicker-calendar-day-size: 2rem !default;
 $datepicker-calendar-day-font-size: $font-size-sm !default;
 $datepicker-calendar-range-bg-opacity: 10% !default;
 $datepicker-padding: 1rem !default;
-$datepicker-bg: $dropdown-bg !default;
-$datepicker-border-radius: $dropdown-border-radius !default;
-$datepicker-box-shadow: $dropdown-box-shadow !default;
+$datepicker-bg: $menu-bg !default;
+$datepicker-border-radius: $menu-border-radius !default;
+$datepicker-box-shadow: $menu-box-shadow !default;
 $datepicker-min-width: 280px !default;
 // scss-docs-end datepicker-variables
 
@@ -2863,9 +2862,9 @@ $datepicker-min-width: 280px !default;
 $colorpicker-width: 240px !default;
 $colorpicker-padding: 0.75rem !default;
 $colorpicker-gap: 0.75rem !default;
-$colorpicker-bg: $dropdown-bg !default;
-$colorpicker-border-radius: $dropdown-border-radius !default;
-$colorpicker-box-shadow: $dropdown-box-shadow !default;
+$colorpicker-bg: $menu-bg !default;
+$colorpicker-border-radius: $menu-border-radius !default;
+$colorpicker-box-shadow: $menu-box-shadow !default;
 $colorpicker-area-height: 140px !default;
 $colorpicker-marker-size: 1rem !default;
 $colorpicker-swatch-size: 1.5rem !default;

@@ -1,28 +1,28 @@
 @use '../config' as *;
 
 @layer components {
-  @keyframes dropdown-enter {
+  @keyframes menu-enter {
     from {
       opacity: 0;
-      scale: var(--dropdown-enter-scale);
+      scale: var(--menu-enter-scale);
     }
   }
 
-  @keyframes dropdown-fade {
+  @keyframes menu-fade {
     from {
       opacity: 0;
     }
   }
 
-  .dropdown-menu {
+  .menu {
     user-select: none;
     background-clip: border-box;
 
     &.show[data-popper-placement]:not(.combobox-menu) {
-      animation: dropdown-fade var(--dropdown-enter-duration) var(--dropdown-enter-timing);
+      animation: menu-fade var(--menu-enter-duration) var(--menu-enter-timing);
 
       @media (prefers-reduced-motion: no-preference) {
-        animation-name: dropdown-enter;
+        animation-name: menu-enter;
       }
     }
 
@@ -56,7 +56,7 @@
 
     &.card {
       display: none;
-      min-width: var(--dropdown-max-width);
+      min-width: var(--menu-max-width);
       padding: 0;
 
       &.show {
@@ -69,12 +69,12 @@
     }
   }
 
-  .dropdown-item {
+  .menu-item {
     display: flex;
-    gap: var(--dropdown-item-gap, #{$dropdown-item-gap});
+    gap: var(--menu-item-gap, #{$menu-item-gap});
     align-items: center;
     // Less the menu padding, so the items do not widen a menu at its minimum width.
-    min-width: calc(var(--dropdown-min-width, #{$dropdown-min-width}) - 2 * var(--dropdown-padding-x, 0rem));
+    min-width: calc(var(--menu-min-width, #{$menu-min-width}) - 2 * var(--menu-padding-x, 0rem));
     margin: 0;
     line-height: $line-height-base;
 
@@ -85,79 +85,79 @@
     }
   }
 
-  // An item with a submenu sits in a `.submenu`, `.dropend` or `.dropstart` wrapper, which takes the same gap.
-  .dropdown-menu :is(.dropdown-item, .submenu, .dropend, .dropstart) + :is(.dropdown-item, .submenu, .dropend, .dropstart),
-  .dropdown-menu li + li > .dropdown-item {
-    margin-top: var(--dropdown-item-spacing);
+  // An item with a submenu sits in a `.submenu` wrapper, which takes the same gap.
+  .menu :is(.menu-item, .submenu) + :is(.menu-item, .submenu),
+  .menu li + li > .menu-item {
+    margin-top: var(--menu-item-spacing);
   }
 
   // A leading icon, control, avatar or flag gets the same gap on the side as above and below,
   // so the start padding reads the vertical padding on purpose.
-  .dropdown-item:has(> :is(.dropdown-item-icon, .form-check-input, .avatar, .flag):first-child) {
-    padding-inline-start: var(--dropdown-item-padding-y, #{$dropdown-item-padding-y});
+  .menu-item:has(> :is(.menu-item-icon, .form-check-input, .avatar, .flag):first-child) {
+    padding-inline-start: var(--menu-item-padding-y, #{$menu-item-padding-y});
   }
 
-  .dropdown-item-icon {
-    --icon-size: var(--dropdown-item-icon-size);
-    width: var(--dropdown-item-icon-size);
-    height: var(--dropdown-item-icon-size);
+  .menu-item-icon {
+    --icon-size: var(--menu-item-icon-size);
+    width: var(--menu-item-icon-size);
+    height: var(--menu-item-icon-size);
     // Sizes an icon font glyph, such as a Tabler Icons webfont `.ti`, to the box,
     // so its line fills the box and it lines up with the label.
-    font-size: var(--dropdown-item-icon-size);
+    font-size: var(--menu-item-icon-size);
     line-height: 1;
-    color: var(--dropdown-item-icon-color);
+    color: var(--menu-item-icon-color);
     text-align: center;
   }
 
-  .dropdown-item-indicator {
+  .menu-item-indicator {
     display: inline-flex;
     align-items: center;
-    height: var(--dropdown-item-icon-size);
+    height: var(--menu-item-icon-size);
     line-height: 1;
     vertical-align: bottom;
   }
 
-  .dropdown-header {
+  .menu-header {
     @include subheader();
-    padding-bottom: var(--dropdown-header-padding-bottom);
+    padding-bottom: var(--menu-header-padding-bottom);
     pointer-events: none;
   }
 
-  .dropdown-menu-scrollable {
+  .menu-scrollable {
     height: auto;
-    max-height: var(--dropdown-scrollable-height);
+    max-height: var(--menu-scrollable-height);
     overflow-x: hidden;
     overscroll-behavior: contain;
   }
 
-  .dropdown-menu-column {
-    min-width: var(--dropdown-min-width);
+  .menu-column {
+    min-width: var(--menu-min-width);
 
-    .dropdown-item {
+    .menu-item {
       min-width: 0;
     }
   }
 
-  .dropdown-menu-columns {
+  .menu-columns {
     display: flex;
-    gap: var(--dropdown-menu-columns-gap);
+    gap: var(--menu-columns-gap);
   }
 
-  .dropdown-menu-arrow {
+  .menu-arrow {
     &::before {
       position: absolute;
-      inset-inline-start: var(--dropdown-arrow-inset);
-      top: calc(-1 * var(--dropdown-arrow-offset));
+      inset-inline-start: var(--menu-arrow-inset);
+      top: calc(-1 * var(--menu-arrow-offset));
       z-index: -1;
       display: block;
-      width: var(--dropdown-arrow-size);
-      height: var(--dropdown-arrow-size);
-      clip-path: inset(0 calc(var(--dropdown-arrow-size) / 3) calc(var(--dropdown-arrow-size) / 3) 0);
+      width: var(--menu-arrow-size);
+      height: var(--menu-arrow-size);
+      clip-path: inset(0 calc(var(--menu-arrow-size) / 3) calc(var(--menu-arrow-size) / 3) 0);
       content: '';
       background: inherit;
-      // The menu draws its edge with the 1px ring in --dropdown-box-shadow and has
+      // The menu draws its edge with the 1px ring in --menu-box-shadow and has
       // no border, so `inherit` would give the arrow the text color.
-      border: var(--border-width) var(--border-style) var(--dropdown-border-color);
+      border: var(--border-width) var(--border-style) var(--menu-border-color);
       // clip-path + border + rotate renders garbled edges on Firefox; only the
       // top/left border survives the clip anyway, so drop the rest.
 
@@ -167,30 +167,16 @@
       transform-origin: center;
     }
 
-    &.dropdown-menu-end {
+    :is([data-bs-placement$='-end'], [data-tblr-placement$='-end']) ~ & {
       &::before {
         inset-inline-start: auto;
-        inset-inline-end: var(--dropdown-arrow-inset);
+        inset-inline-end: var(--menu-arrow-inset);
       }
     }
   }
 
-  .dropend {
-    > .dropdown-menu {
-      margin-inline-start: calc(-1 * var(--dropdown-dropend-offset));
-      margin-top: calc(-1 * var(--dropdown-padding-y) - 1px);
-    }
-
-    // Only a menu item pushes its caret to the end. A button keeps the caret next to its label.
-    .dropdown-item.dropdown-toggle {
-      &::after {
-        margin-inline-start: auto;
-      }
-    }
-  }
-
-  .dropdown-menu-card {
-    min-width: var(--dropdown-menu-card-min-width);
+  .menu-card {
+    min-width: var(--menu-card-min-width);
     padding: 0;
 
     > .card {

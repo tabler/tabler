@@ -6,7 +6,7 @@
  */
 
 import BaseComponent from './base-component'
-import Dropdown from './dropdown'
+import Menu from './menu'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
@@ -47,7 +47,6 @@ const EVENT_UPDATE = `update${EVENT_KEY}`
 const EVENT_OVERFLOW = `overflow${EVENT_KEY}`
 const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
-const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_TAB_SHOWN = 'shown.bs.tab'
 
 const CLASS_NAME_OVERFLOW = 'nav-overflow'
@@ -55,10 +54,7 @@ const CLASS_NAME_OVERFLOW_MENU = 'nav-overflow-menu'
 const CLASS_NAME_HIDDEN = 'd-none'
 const CLASS_NAME_KEEP = 'nav-overflow-keep'
 const CLASS_NAME_INITIALIZED = 'nav-overflow-initialized'
-const CLASS_NAME_SUBMENU = 'dropend'
-const CLASS_NAME_SUBMENU_START = 'dropstart'
-const CLASS_NAME_DROPUP = 'dropup'
-const CLASS_NAME_MENU_END = 'dropdown-menu-end'
+const CLASS_NAME_SUBMENU = 'submenu'
 const CLASS_NAME_SHOW = 'show'
 const CLASS_NAME_ACTIVE = 'active'
 
@@ -68,8 +64,8 @@ const SELECTOR_NAV_LINK = '.nav-link'
 const SELECTOR_OVERFLOW_TOGGLE = '.nav-overflow-toggle'
 const SELECTOR_OVERFLOW_MENU = '.nav-overflow-menu'
 const SELECTOR_CUSTOM_ICON = Manipulator.dataSelector('overflow-icon')
-const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_MENU_TOGGLE = Manipulator.dataSelector('toggle', 'dropdown')
+const SELECTOR_MENU = '.menu'
+const SELECTOR_MENU_TOGGLE = Manipulator.dataSelector('toggle', 'menu')
 const SELECTOR_ANY_TOGGLE = Manipulator.dataSelector('toggle')
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'nav-overflow')
 
@@ -229,16 +225,13 @@ class NavOverflow extends BaseComponent {
     const label = typeof moreText === 'string' ? moreText : ''
 
     const overflowItem = document.createElement('li')
-    overflowItem.className = 'nav-item dropdown nav-overflow-item'
-
-    if (menuPlacement.startsWith('top')) {
-      overflowItem.classList.add(CLASS_NAME_DROPUP)
-    }
+    overflowItem.className = 'nav-item nav-overflow-item'
 
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'nav-link nav-overflow-toggle'
-    button.setAttribute('data-bs-toggle', 'dropdown')
+    button.setAttribute('data-bs-toggle', 'menu')
+    button.setAttribute('data-bs-placement', menuPlacement)
     button.setAttribute('aria-expanded', 'false')
 
     if (label === '') {
@@ -264,11 +257,7 @@ class NavOverflow extends BaseComponent {
     }
 
     const menu = document.createElement('div')
-    menu.className = `dropdown-menu ${CLASS_NAME_OVERFLOW_MENU}`
-
-    if (menuPlacement.endsWith('end')) {
-      menu.classList.add(CLASS_NAME_MENU_END)
-    }
+    menu.className = `menu ${CLASS_NAME_OVERFLOW_MENU}`
 
     overflowItem.append(button, menu)
     this._nav.append(overflowItem)
@@ -415,13 +404,12 @@ class NavOverflow extends BaseComponent {
   }
 
   _applyOverflow(items: HTMLElement[], overflowItem: HTMLElement | null): void {
-    const hasSubmenu = this._moveToOverflow(items)
+    this._moveToOverflow(items)
 
     this._setHidden(this._overflowItems, overflowItem)
 
     if (this._overflowToggle && this._ownsToggle) {
-      Dropdown.getOrCreateInstance(this._overflowToggle, {
-        autoClose: hasSubmenu ? 'outside' : true,
+      Menu.getOrCreateInstance(this._overflowToggle, {
         popperConfig: { strategy: this._config.menuStrategy },
       })
     }
@@ -464,7 +452,7 @@ class NavOverflow extends BaseComponent {
     return hasSubmenu
   }
 
-  // Move the original menu (not a clone) so nested dropdowns, ids and state stay on one element
+  // Move the original menu (not a clone) so nested menus, ids and state stay on one element
   _relocateAsSubmenu(item: HTMLElement, link: HTMLElement, menu: HTMLElement): HTMLElement {
     this._resetMenu(link, menu)
     item.classList.remove(CLASS_NAME_SHOW)
@@ -475,9 +463,8 @@ class NavOverflow extends BaseComponent {
       nextSibling: menu.nextSibling,
     })
 
-    // An end-aligned menu sits at the inline end, so its submenus open towards the start
     const submenu = document.createElement('div')
-    submenu.className = this._overflowMenu?.classList.contains(CLASS_NAME_MENU_END) ? CLASS_NAME_SUBMENU_START : CLASS_NAME_SUBMENU
+    submenu.className = CLASS_NAME_SUBMENU
     submenu.append(this._cloneAsMenuItem(link, true), menu)
 
     return submenu
@@ -520,7 +507,7 @@ class NavOverflow extends BaseComponent {
 
   _cloneAsMenuItem(link: HTMLElement, submenu = false): HTMLElement {
     const clonedLink = link.cloneNode(true) as HTMLElement
-    clonedLink.className = 'dropdown-item'
+    clonedLink.className = 'menu-item'
     clonedLink.removeAttribute('id')
     this._clones.set(clonedLink, link)
 
@@ -542,10 +529,7 @@ class NavOverflow extends BaseComponent {
     if (submenu) {
       this._removeDataAttributes(clonedLink)
 
-      clonedLink.classList.add('dropdown-toggle')
       clonedLink.removeAttribute('href')
-      clonedLink.setAttribute('data-bs-toggle', 'dropdown')
-      clonedLink.setAttribute('data-bs-auto-close', 'outside')
       clonedLink.setAttribute('aria-haspopup', 'true')
       clonedLink.setAttribute('aria-expanded', 'false')
 
@@ -555,14 +539,6 @@ class NavOverflow extends BaseComponent {
         if (!clonedLink.hasAttribute('tabindex')) {
           clonedLink.setAttribute('tabindex', '0')
         }
-
-        // A link without `href` is not activated by the keyboard, so act like a button
-        EventHandler.on(clonedLink, EVENT_KEYDOWN, (event: KeyboardEvent) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            clonedLink.click()
-          }
-        })
       }
     }
 
@@ -594,7 +570,7 @@ class NavOverflow extends BaseComponent {
   }
 
   _resetMenu(toggle: HTMLElement, menu: HTMLElement): void {
-    Dropdown.getInstance(toggle)?.dispose()
+    Menu.getInstance(toggle)?.dispose()
     toggle.classList.remove(CLASS_NAME_SHOW)
     toggle.setAttribute('aria-expanded', 'false')
     toggle.parentElement?.classList.remove(CLASS_NAME_SHOW)
@@ -602,12 +578,13 @@ class NavOverflow extends BaseComponent {
   }
 
   _restoreRelocatedMenus(): void {
-    for (const [item, { menu, parent, nextSibling }] of this._relocatedMenus) {
-      const toggle = menu.previousElementSibling as HTMLElement | null
+    // An open submenu is closed by the menu that owns it, which also takes its position styles away
+    if (this._overflowToggle && this._relocatedMenus.size > 0) {
+      Menu.getInstance(this._overflowToggle)?._closeSubmenus()
+    }
 
-      if (toggle?.matches(SELECTOR_MENU_TOGGLE)) {
-        this._resetMenu(toggle, menu)
-      }
+    for (const [item, { menu, parent, nextSibling }] of this._relocatedMenus) {
+      menu.classList.remove(CLASS_NAME_SHOW)
 
       if (nextSibling) {
         nextSibling.before(menu)
@@ -615,10 +592,10 @@ class NavOverflow extends BaseComponent {
         parent.append(menu)
       }
 
-      // A Dropdown started while the menu was away has no menu, so let the next click start a new one
+      // A Menu started while the menu was away has no menu, so let the next click start a new one
       const link = SelectorEngine.findOne(SELECTOR_NAV_LINK, item)
       if (link) {
-        Dropdown.getInstance(link)?.dispose()
+        Menu.getInstance(link)?.dispose()
       }
     }
 
