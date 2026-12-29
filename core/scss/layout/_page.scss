@@ -96,9 +96,14 @@
 
   .page-header-border {
     padding: var(--page-padding-y) 0;
-    margin: 0;
     background-color: var(--bg-surface);
     border-bottom: var(--border-width) var(--border-style) var(--border-color);
+
+    // The second selector outranks the top margin .page-wrapper gives .page-header
+    &,
+    .page-wrapper & {
+      margin: 0;
+    }
   }
 
   .page-pretitle {
