@@ -1,0 +1,22 @@
+---
+// The panel of a drawer navbar: an `.offcanvas` with a header. The slot takes the `.offcanvas-body` that holds the menu.
+import Offcanvas from '@ui/Offcanvas.astro'
+import OffcanvasHeader from '@ui/OffcanvasHeader.astro'
+import CloseButton from '@ui/CloseButton.astro'
+
+interface Props {
+  /** id the navbar toggler points at */
+  id: string
+  /** title in the header of the panel */
+  title?: string | undefined
+}
+
+const { id, title = 'Menu' } = Astro.props
+---
+
+<Offcanvas direction="start" narrow id={id} aria-labelledby={`${id}-label`}>
+  <OffcanvasHeader title={title} titleId={`${id}-label`}>
+    <CloseButton label="Close" dismiss="offcanvas" />
+  </OffcanvasHeader>
+  <slot />
+</Offcanvas>

@@ -2,6 +2,7 @@
 import NavbarToggler from './NavbarToggler.astro'
 import Logo from './Logo.astro'
 import NavbarMenu from './NavbarMenu.astro'
+import NavbarDrawer from './NavbarDrawer.astro'
 import SidebarUser from './SidebarUser.astro'
 import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
@@ -22,11 +23,18 @@ interface Props {
   foldToggle?: boolean | undefined
   /** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
   pageMenu?: string | undefined
+  /** drawer navbar: below the breakpoint the menu opens in an offcanvas panel instead of a collapse */
+  drawer?: boolean | undefined
 }
 
-const { dark = false, breakpoint = 'lg', end = false, transparent = false, folded = false, foldedHover = false, foldToggle = false, pageMenu } = Astro.props
+const { dark = false, breakpoint = 'lg', end = false, transparent = false, folded = false, foldedHover = false, foldToggle = false, pageMenu, drawer = false } = Astro.props
 
 const isFolded = folded || foldedHover
+
+// A drawer navbar wraps the menu in an offcanvas panel; the default one renders the collapse as it is.
+// `<Panel>` is written on one line with the menu (prettier-ignore), so it adds no white space to the default markup.
+const Panel = drawer ? NavbarDrawer : Fragment
+const panelProps = drawer ? { id: 'sidebar-menu' } : {}
 
 const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expand-${breakpoint}`, transparent && 'navbar-transparent', folded && 'navbar-folded', foldedHover && 'navbar-folded-hover'].filter(Boolean).join(' ')
 ---
@@ -34,7 +42,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
 <!-- BEGIN SIDEBAR -->
 <aside class={asideClass} data-bs-theme={dark ? 'dark' : undefined}>
   <div class="container-fluid">
-    <NavbarToggler target="sidebar-menu" />
+    <NavbarToggler target="sidebar-menu" toggle={drawer ? 'offcanvas' : undefined} />
 
     {/* Small logo mark: the full wordmark would crop in the folded rail and jump during the hover-expand transition. */}
     <Logo header smallLogo>
@@ -49,7 +57,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
         stays in the top bar row; on desktop CSS order moves it to the bottom. */}
     <SidebarUser />
 
-    <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Sidebar">
+    {/* prettier-ignore */}<Panel {...panelProps}><nav class={drawer ? 'offcanvas-body' : 'collapse navbar-collapse'} id={drawer ? undefined : 'sidebar-menu'} aria-label="Sidebar">
       {/* A folded sidebar renders flyout submenus, so the active branch is not kept open inline. */}
       <NavbarMenu autoOpen={!isFolded} class="pt-lg-3" keepOpen={!isFolded} sections pageMenu={pageMenu} />
 
@@ -66,7 +74,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
         </ul>
       </div>
       <!-- END SIDEBAR SIDE -->
-    </nav>
+    </nav></Panel>
   </div>
 </aside>
 <!-- END SIDEBAR -->
