@@ -1,4 +1,3 @@
-@use 'rfs' as *;
 @use '../../settings' as *;
 @use '../../variables' as *;
 @use '../functions' as *;
@@ -10,7 +9,7 @@
 
 // Utility generator
 // Used to generate utilities & print utilities
-@mixin generate-utility($utility, $infix: '', $is-rfs-media-query: false) {
+@mixin generate-utility($utility, $infix: '') {
   $values: map.get($utility, values);
 
   // If the values are a list or string, convert it into a map
@@ -40,18 +39,6 @@
 
     // Don't prefix if value key is null (e.g. with shadow class)
     $property-class-modifier: if(sass($key): if(sass($property-class == '' and $infix == ''): ''; else: '-') + $key; else: '');
-
-    @if map.get($utility, rfs) {
-      // Inside the media query
-      @if $is-rfs-media-query {
-        $val: rfs-value($value);
-
-        // Do not render anything if fluid and non fluid values are the same
-        $value: if(sass($val == rfs-fluid-value($value)): null; else: $val);
-      } @else {
-        $value: rfs-fluid-value($value);
-      }
-    }
 
     $is-css-var: map.get($utility, css-var);
     $is-local-vars: map.get($utility, local-vars);

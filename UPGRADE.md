@@ -136,6 +136,32 @@ Utility classes no longer carry `!important`. They win because `utilities` is th
 
 The design tokens on `:root`, the dark mode switches and `tabler-vendors.css` stay outside the layers.
 
+### RFS
+
+RFS, the responsive font size engine from Bootstrap 5, is no longer part of the Sass source. Tabler shipped it turned off (`$enable-rfs: false`), so the compiled `tabler.css` is the same as before. Only projects that compile Tabler from Sass and used RFS are affected.
+
+| Removed or changed | What to do |
+| --- | --- |
+| `$enable-rfs: true` | No longer rescales anything. The variable is still declared, so your config compiles, and `true` prints a warning. Set a `clamp()` value on the font size variables you want fluid. |
+| `$rfs-base-value`, `$rfs-unit`, `$rfs-breakpoint`, `$rfs-breakpoint-unit`, `$rfs-two-dimensional`, `$rfs-factor`, `$rfs-mode`, `$rfs-class`, `$rfs-rem-value`, `$rfs-safari-iframe-resize-bug-fix` | Removed. Delete them from your Sass config. |
+| `font-size()` and `rfs()` mixins | Deprecated. They print the value as given and warn. Write the declaration directly. A `px` value is no longer converted to `rem`. |
+| `padding()`, `padding-top()`, `padding-bottom()`, `padding-inline-start()`, `padding-inline-end()`, `padding-left()`, `padding-right()` and the same `margin*()` mixins | Removed. Write the declaration directly. |
+| `rfs-value()` and `rfs-fluid-value()` functions | Removed. Use the value itself, or `clamp()`. |
+| `rfs: true` in a `$utilities` entry, and the third parameter of `generate-utility()` | Removed. The key is ignored. Put `clamp()` values in the utility's `values` map. |
+
+```diff
+- @include font-size($h1-font-size);
++ font-size: $h1-font-size;
+```
+
+For a fluid size, give the variable a `clamp()` value. With RFS on, a size above `1.25rem` grew with the viewport up to `1200px`. This is the same curve for a `3rem` heading:
+
+```diff
+- $enable-rfs: true;
+- $h1-font-size: 3rem;
++ $h1-font-size: clamp(1.425rem, 1.425rem + 2.1vw, 3rem);
+```
+
 ## Upgrading to Tabler 1.5
 
 The 1.4 to 1.5 upgrade guide lives in the documentation: [Upgrade to 1.5](https://docs.tabler.io/ui/getting-started/upgrade/).

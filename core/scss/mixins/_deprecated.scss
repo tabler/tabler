@@ -112,3 +112,17 @@
     }
   }
 }
+
+// deprecated(3.0): RFS is gone and font sizes are plain declarations. Write
+// `font-size: $value`, or a `clamp()` value for a fluid size. The value is
+// printed as given: nothing is rescaled and `px` is not converted to `rem`.
+@mixin font-size($value) {
+  @include deprecate('font-size()', '2.0', '3.0');
+  font-size: $value;
+}
+
+// deprecated(3.0): write the declaration directly, `#{$property}: $values`
+@mixin rfs($values, $property: font-size) {
+  @include deprecate('rfs()', '2.0', '3.0');
+  #{$property}: $values;
+}
