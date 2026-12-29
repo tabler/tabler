@@ -57,6 +57,7 @@ $btn-group-tokens: defaults(
 
     // Prevent double borders when buttons are next to each other
     > :not(.btn-check:first-child) + .btn,
+    > .btn.btn-check + .btn,
     > .btn-group:not(:first-child) {
       margin-inline-start: calc(-1 * var(--btn-group-border-width)); // stylelint-disable-line function-disallowed-list
     }
@@ -74,6 +75,7 @@ $btn-group-tokens: defaults(
     // - part of a btn-group which isn't the first child
     > .btn:nth-child(n + 3),
     > :not(.btn-check) + .btn,
+    > .btn.btn-check + .btn,
     > .btn-group:not(:first-child) > .btn {
       @include border-start-radius(0);
     }
@@ -161,6 +163,7 @@ $btn-group-tokens: defaults(
     // - part of a btn-group which isn't the first child
     > .btn:nth-child(n + 3),
     > :not(.btn-check) + .btn,
+    > .btn.btn-check + .btn,
     > .btn-group:not(:first-child) > .btn {
       @include border-top-radius(0);
     }

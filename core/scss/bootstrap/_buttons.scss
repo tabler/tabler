@@ -82,7 +82,8 @@ $btn-tokens: defaults(
       border-color: var(--btn-hover-border-color);
     }
 
-    .btn-check + &:hover {
+    // `:where(input)` keeps this off a label that follows a `.btn-check` label.
+    .btn-check:where(input) + &:hover {
       // override for the checkbox/radio buttons
       color: var(--btn-color);
       background-color: var(--btn-bg);
@@ -96,12 +97,14 @@ $btn-tokens: defaults(
       @include focus-ring(true);
     }
 
-    .btn-check:focus-visible + & {
+    .btn-check:focus-visible + &,
+    &.btn-check:has(> input:focus-visible) {
       border-color: var(--btn-hover-border-color);
       @include focus-ring(true);
     }
 
     .btn-check:checked + &,
+    &.btn-check:has(> input:checked),
     :not(.btn-check) + &:active,
     &:first-child:active,
     &.active,
@@ -127,7 +130,8 @@ $btn-tokens: defaults(
     }
 
     // The label of a disabled toggle drops its shadow like a disabled button.
-    .btn-check:disabled + & {
+    .btn-check:disabled + &,
+    &.btn-check:has(> input:disabled) {
       box-shadow: none;
     }
   }

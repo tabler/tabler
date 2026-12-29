@@ -270,18 +270,22 @@ $form-switch-tokens: defaults(
     margin-inline-end: $form-check-inline-margin-end;
   }
 
-  .btn-check {
+  // Toggle buttons. The input is hidden and its label is the button. The class
+  // goes on the input, followed by a `.btn` label, or on the `.btn` label with
+  // the input inside it: `<label class="btn btn-check"><input type="checkbox">`.
+  // `:where(input)` keeps the label of the second form visible.
+  .btn-check:where(input),
+  .btn-check > input {
     position: absolute;
     clip: rect(0, 0, 0, 0);
     pointer-events: none;
+  }
 
-    &[disabled],
-    &:disabled {
-      + .btn {
-        pointer-events: none;
-        filter: none;
-        opacity: $form-check-btn-check-disabled-opacity;
-      }
-    }
+  .btn-check:where(input)[disabled] + .btn,
+  .btn-check:where(input):disabled + .btn,
+  .btn-check:has(> input:disabled) {
+    pointer-events: none;
+    filter: none;
+    opacity: $form-check-btn-check-disabled-opacity;
   }
 }
