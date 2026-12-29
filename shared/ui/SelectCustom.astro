@@ -36,11 +36,13 @@ interface Props {
   label?: string
   primary?: boolean
   scrollable?: boolean
+  /** turns off the whole control */
+  disabled?: boolean
   options?: Option[]
   groups?: Group[]
 }
 
-const { id, class: className, label, primary, scrollable, options = [], groups = [] } = Astro.props
+const { id, class: className, label, primary, scrollable, disabled, options = [], groups = [] } = Astro.props
 
 const selectClasses = ['form-select', 'form-select-custom', primary && 'form-select-custom-primary', className]
 const listboxClasses = ['form-select-custom-listbox', scrollable && 'scrollable']
@@ -50,7 +52,7 @@ const listboxClasses = ['form-select-custom-listbox', scrollable && 'scrollable'
 const renderGroups: Group[] = groups.length > 0 ? groups : [{ options }]
 ---
 
-<select id={id} class:list={selectClasses}>
+<select id={id} class:list={selectClasses} disabled={disabled}>
   <button type="button">
     <span class="form-select-custom-toggle">
       {label && <small class="form-select-custom-label">{label}</small>}

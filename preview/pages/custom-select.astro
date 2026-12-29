@@ -1,0 +1,211 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import SelectCustom from '@ui/SelectCustom.astro'
+
+const plans = [
+  { value: 'starter', text: 'Starter', selected: true },
+  { value: 'pro', text: 'Pro' },
+  { value: 'enterprise', text: 'Enterprise' },
+]
+---
+
+<DefaultLayout title="Custom select" cssPlugins={['flags']} description="A custom select is a native select with rich options and a dropdown-like menu, built on the CSS customizable select API with no JavaScript.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/custom-select" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Add <code>.form-select-custom</code> to a <code>.form-select</code>. Browsers other than Chromium show a plain native select.</CardSubtitle>
+          <FormGroup label="Language" for="custom-select-basic" class="mb-0">
+            <SelectCustom
+              id="custom-select-basic"
+              options={[
+                { value: 'html', text: 'HTML' },
+                { value: 'js', text: 'JavaScript', selected: true },
+                { value: 'css', text: 'CSS' },
+                { value: 'bootstrap', text: 'Bootstrap' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Avatar</CardTitle>
+          <CardSubtitle>Put an <code>.avatar-xs</code> before the option text; the selected person shows in the button too.</CardSubtitle>
+          <FormGroup label="Assignee" for="custom-select-avatar" class="mb-0">
+            <SelectCustom
+              id="custom-select-avatar"
+              options={[
+                { value: '1', text: 'Paweł Kuna', personId: 1 },
+                { value: '2', text: 'Jeffie Lewzey', personId: 2, selected: true },
+                { value: '3', text: 'Mallory Hulme', personId: 3 },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Flag</CardTitle>
+          <CardSubtitle>Put a <code>.flag-xs</code> before the option text to mark a country or a language.</CardSubtitle>
+          <FormGroup label="Country" for="custom-select-flag" class="mb-0">
+            <SelectCustom
+              id="custom-select-flag"
+              options={[
+                { value: 'pl', text: 'Poland', flag: 'pl', selected: true },
+                { value: 'de', text: 'Germany', flag: 'de' },
+                { value: 'cz', text: 'Czech Republic', flag: 'cz' },
+                { value: 'br', text: 'Brazil', flag: 'br' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Badge</CardTitle>
+          <CardSubtitle>A <code>.badge</code> after the option text moves to the end of the row.</CardSubtitle>
+          <FormGroup label="Action" for="custom-select-badge" class="mb-0">
+            <SelectCustom
+              id="custom-select-badge"
+              options={[
+                { value: 'copy', text: 'Copy', badge: 'cmd + C', badgeColor: 'secondary' },
+                { value: 'paste', text: 'Paste', badge: 'cmd + V', badgeColor: 'secondary', selected: true },
+                { value: 'cut', text: 'Cut', badge: 'cmd + X', badgeColor: 'secondary' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Description</CardTitle>
+          <CardSubtitle>Add a <code>.form-select-custom-option-description</code> for a second line; the button shows only the first one.</CardSubtitle>
+          <FormGroup label="Visibility" for="custom-select-description" class="mb-0">
+            <SelectCustom
+              id="custom-select-description"
+              options={[
+                { value: 'published', text: 'Published', description: 'Live on the web, available to anyone with the link.', selected: true },
+                { value: 'draft', text: 'Draft', description: 'Not available on the web, no public access.' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Label in the button</CardTitle>
+          <CardSubtitle>Add a <code>.form-select-custom-label</code> before the selected value to name it inside the button.</CardSubtitle>
+          <FormGroup label="Color space" labelClass="visually-hidden" for="custom-select-label" class="mb-0">
+            <SelectCustom
+              id="custom-select-label"
+              label="Color space"
+              options={[
+                { value: 'srgb', text: 'srgb' },
+                { value: 'display-p3', text: 'display-p3', selected: true },
+                { value: 'oklch', text: 'oklch' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Groups and scrolling</CardTitle>
+          <CardSubtitle>Wrap options in <code>role="group"</code> with a <code>.form-select-custom-group-label</code>; <code>.scrollable</code> on the listbox limits the height.</CardSubtitle>
+          <FormGroup label="Color space" for="custom-select-groups" class="mb-0">
+            <SelectCustom
+              id="custom-select-groups"
+              scrollable
+              groups={[
+                {
+                  label: 'Standard',
+                  options: [
+                    { value: 'srgb', text: 'srgb' },
+                    { value: 'hsl', text: 'hsl' },
+                    { value: 'hwb', text: 'hwb' },
+                  ],
+                },
+                {
+                  label: 'HD',
+                  options: [
+                    { value: 'display-p3', text: 'display-p3' },
+                    { value: 'a98-rgb', text: 'a98-rgb' },
+                  ],
+                },
+                {
+                  label: 'Ultra HD',
+                  options: [
+                    { value: 'lch', text: 'lch' },
+                    { value: 'oklch', text: 'oklch', selected: true },
+                    { value: 'oklab', text: 'oklab' },
+                  ],
+                },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Primary</CardTitle>
+          <CardSubtitle>Add <code>.form-select-custom-primary</code> to the select for a button in the primary color.</CardSubtitle>
+          <FormGroup label="Status" for="custom-select-primary" class="mb-0">
+            <SelectCustom
+              id="custom-select-primary"
+              primary
+              options={[
+                { value: 'published', text: 'Published', selected: true },
+                { value: 'draft', text: 'Draft' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to an option to turn it off, or to the select to turn off the whole control.</CardSubtitle>
+          <FormGroup label="Disabled option" for="custom-select-disabled-option">
+            <SelectCustom
+              id="custom-select-disabled-option"
+              options={[
+                { value: 'starter', text: 'Starter', selected: true },
+                { value: 'pro', text: 'Pro' },
+                { value: 'enterprise', text: 'Enterprise', disabled: true, badge: 'Contact us', badgeColor: 'secondary' },
+              ]}
+            />
+          </FormGroup>
+          <FormGroup label="Disabled select" for="custom-select-disabled" class="mb-0">
+            <SelectCustom id="custom-select-disabled" disabled options={plans} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
