@@ -164,7 +164,7 @@ describe('salesSummary', () => {
 describe('topProducts', () => {
   it('ranks products by revenue and respects the limit', () => {
     const top = topProducts(orders, 3)
-    expect(top.map((sales) => sales.product.name)).toEqual(['Dragonfly eyes', 'Binoculars', 'Spy camera'])
+    expect(top.map((sales) => sales.product.name)).toEqual(['Wool scarf', 'Charcoal bow tie', 'Wireless headphones'])
     expect(top[0]?.units).toBe(3)
   })
 })

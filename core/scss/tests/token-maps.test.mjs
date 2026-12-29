@@ -13,6 +13,7 @@ const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const maps = {
   'accordion': '.accordion',
   'alert': '.alert',
+  'alert-dialog': '.alert-dialog',
   'avatar': '.avatar',
   'badge': '.badge',
   'banner': '.banner',
