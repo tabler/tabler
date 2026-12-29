@@ -38,6 +38,7 @@ const maps = {
   'file-icon': '.file-icon',
   'form-adorn': '.form-adorn',
   'form-check': '.form-check',
+  'form-field': '.form-field',
   'form-floating': '.form-floating',
   'form-imagecheck': '.form-imagecheck',
   'form-select': '.form-select',

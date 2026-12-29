@@ -196,7 +196,9 @@ The one `.form-check` component is now three, with the class names of Bootstrap 
 | `<input class="form-check-input" type="checkbox">` | `<input class="check" type="checkbox">` |
 | `<input class="form-check-input" type="radio">` | `<input class="radio" type="radio">` |
 | `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch"></div>` | `<div class="switch"><input type="checkbox" role="switch"></div>` |
+| `.form-check` around the input and the label | `.form-field`, see below |
 | `.form-check-sm` on the wrapper | `.check-sm`, `.radio-sm` or `.switch-sm` on the control, also `-lg` |
+| `.form-check-description` | a `.form-text` in a `.form-field-content` |
 
 The new `.switch` is a wrapper: it draws the track and the knob, and the checkbox inside covers it as an invisible layer. A `.check` and a `.radio` sit on the `<input>` itself.
 
@@ -220,6 +222,25 @@ Custom properties have new names, one set for each control. The 1.x names still 
 | The dot of a radio is a plain shape and no longer a mask. `--tblr-form-check-icon` does not change it. | Color it with `--tblr-radio-icon-color`. `$form-check-radio-checked-bg-image` is still used by the select group and the image check. |
 | The token map `$form-check-input-tokens` is now `$check-tokens` and `$radio-tokens`, with the new names as keys. `$form-switch-tokens` keeps only the width and the padding of the wrapper; the look moved to `$switch-tokens`. | Rename the keys in your `@use ... with ()`. The Sass variables (`$form-check-input-*`, `$form-switch-*`) did not change. |
 | A checkbox, a radio and a switch now have the same margin above and below. It is `0` at the default size, so nothing moves there. | Nothing, unless you changed the size of a control without changing `--tblr-form-check-min-height`. |
+
+### Form field
+
+`.form-field` is new: a grid for one control with its label, help text and feedback, with the name and the markup of Bootstrap 6. It comes with `.form-field-content`, `.form-field-card` and `.form-group`. It is opt-in. A `<div class="mb-3">` with a `.form-label` works as before.
+
+```diff
+- <label class="form-check">
+-   <input class="form-check-input" type="checkbox">
+-   <span class="form-check-label">Remember me</span>
+- </label>
++ <div class="form-field">
++   <input class="check" type="checkbox" id="remember">
++   <label for="remember">Remember me</label>
++ </div>
+```
+
+Unlike in Bootstrap 6, the field does not change the spacing of its parts: `.form-label` keeps its bottom margin, `.form-text` and the feedback keep their top margin.
+
+`.form-group` had no styles in 1.x. If your markup still has the class from Bootstrap 4, it is now a grid.
 
 ## Upgrading to Tabler 1.5
 

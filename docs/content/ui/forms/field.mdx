@@ -1,0 +1,207 @@
+---
+title: Field
+icon: forms
+seoTitle: Form field
+order: 2
+summary: A form field is a grid that lays out one control with its label, help text and validation message, and puts a checkbox, radio or switch next to its label.
+description: Lay out a control with its label, help text and error using the form field wrapper.
+added-in: '2.0.0'
+related: [/ui/forms/elements, /ui/forms/validation, /ui/forms/helpers, /ui/forms/fieldset]
+source: core/scss/bootstrap/forms/_form-field.scss
+css-vars: form-field
+sass-vars: form-field
+classnames:
+  component:
+    - class: form-field
+      desc: Grid for one control with its label, help text and feedback. Turns into two columns when a check, radio or switch is a direct child
+    - class: form-group
+      desc: Grid for a group of fields under one label, with a gap between the fields
+  part:
+    - class: form-field-content
+      desc: Column for the label and the text under it, next to a check, radio or switch
+  style:
+    - class: form-field-card
+      desc: Field drawn as a card that is one click target, highlighted while its control is checked
+---
+import Example from '@components/Example.astro';
+
+## Overview
+
+Wrap a control in a `form-field` to lay it out with its label, help text and validation message. The field is new in 2.0 and has the same name and markup as in Bootstrap 6. You do not have to use it: a `div` with `mb-3` and a `form-label` works as before, and looks the same.
+
+<Example column>
+<div class="form-field">
+  <label class="form-label" for="field-overview-email">Email address</label>
+  <input type="email" class="form-control" id="field-overview-email" placeholder="name@example.com" aria-describedby="field-overview-email-help" />
+  <small class="form-text" id="field-overview-email-help">We will never share your email with anyone else.</small>
+</div>
+</Example>
+
+The field sets no margin of its own. Put fields in a `vstack` with a gap, or add `mb-3` to each one.
+
+## Usage
+
+### Text fields
+
+The label, the control and the help text sit in one column. It works the same for an `input`, a `select`, a `textarea` and an input group.
+
+<Example column>
+<div class="vstack gap-3">
+  <div class="form-field">
+    <label class="form-label" for="field-country">Country</label>
+    <select class="form-select" id="field-country">
+      <option>Germany</option>
+      <option>Poland</option>
+      <option>Spain</option>
+    </select>
+  </div>
+  <div class="form-field">
+    <label class="form-label" for="field-message">Message</label>
+    <textarea class="form-control" id="field-message" rows="3" aria-describedby="field-message-help"></textarea>
+    <small class="form-text" id="field-message-help">Include the order number.</small>
+  </div>
+</div>
+</Example>
+
+### Checkbox, radio and switch
+
+When a `check`, a `radio` or a `switch` is a direct child, the field has two columns. The control goes to the first column and the label to the second. Give the `input` an `id` and point the `label` at it with `for`.
+
+<Example column>
+<div class="vstack gap-2">
+  <div class="form-field">
+    <input type="checkbox" class="check" id="field-check" checked />
+    <label for="field-check">Remember me</label>
+  </div>
+  <div class="form-field">
+    <input type="radio" class="radio" id="field-radio" name="field-radio" checked />
+    <label for="field-radio">Standard shipping</label>
+  </div>
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" id="field-switch" checked />
+    </div>
+    <label for="field-switch">Enable notifications</label>
+  </div>
+</div>
+</Example>
+
+### Description
+
+To add a text under the label, wrap both in a `form-field-content`.
+
+<Example column>
+<div class="vstack gap-2">
+  <div class="form-field">
+    <input type="checkbox" class="check" id="field-desc-check" aria-describedby="field-desc-check-help" />
+    <div class="form-field-content">
+      <label for="field-desc-check">Subscribe to updates</label>
+      <small class="form-text" id="field-desc-check-help">We send one email a week.</small>
+    </div>
+  </div>
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" id="field-desc-switch" aria-describedby="field-desc-switch-help" />
+    </div>
+    <div class="form-field-content">
+      <label for="field-desc-switch">Public profile</label>
+      <small class="form-text" id="field-desc-switch-help">Anyone with the link can see your profile.</small>
+    </div>
+  </div>
+</div>
+</Example>
+
+### Label above the control
+
+A `form-label` in a field with a check, radio or switch takes the full width and sits above the control.
+
+<Example column>
+<div class="form-field">
+  <span class="form-label" id="field-terms-label">Terms and conditions</span>
+  <input type="checkbox" class="check" id="field-terms" aria-describedby="field-terms-label" />
+  <label for="field-terms">I agree to the terms</label>
+</div>
+</Example>
+
+### Groups
+
+Use a `form-group` for a set of fields with one label. For checkboxes and radios, make it a `fieldset` and the label its `legend`, so the group has a name.
+
+<Example column>
+<fieldset class="form-group">
+  <legend class="form-label">Shipping method</legend>
+  <div class="form-field">
+    <input type="radio" class="radio" id="field-group-standard" name="field-group" checked />
+    <label for="field-group-standard">Standard</label>
+  </div>
+  <div class="form-field">
+    <input type="radio" class="radio" id="field-group-express" name="field-group" />
+    <label for="field-group-express">Express</label>
+  </div>
+  <small class="form-text">You can change it until the order ships.</small>
+</fieldset>
+</Example>
+
+### Cards
+
+Add `form-field-card` to each field of a group to draw it as a card. The whole card is the click target, and the checked one is highlighted.
+
+<Example column>
+<fieldset class="form-group">
+  <legend class="form-label">Plan</legend>
+  <div class="form-field form-field-card">
+    <input type="radio" class="radio" id="field-card-basic" name="field-card" checked />
+    <div class="form-field-content">
+      <label for="field-card-basic">Basic</label>
+      <small class="form-text">$9 a month, for one person.</small>
+    </div>
+  </div>
+  <div class="form-field form-field-card">
+    <input type="radio" class="radio" id="field-card-pro" name="field-card" />
+    <div class="form-field-content">
+      <label for="field-card-pro">Pro</label>
+      <small class="form-text">$29 a month, for a team.</small>
+    </div>
+  </div>
+</fieldset>
+</Example>
+
+### Validation
+
+Put `is-invalid` or `is-valid` on the control and the feedback after it. The message can also sit in the `form-field-content`, under the label. See [validation states](/ui/forms/validation) for the other ways to set the state.
+
+<Example column>
+<div class="vstack gap-3">
+  <div class="form-field">
+    <label class="form-label" for="field-invalid-email">Email address</label>
+    <input type="email" class="form-control is-invalid" id="field-invalid-email" value="not-an-email" aria-invalid="true" aria-describedby="field-invalid-email-error" />
+    <div class="invalid-feedback" id="field-invalid-email-error">Enter a valid email address.</div>
+  </div>
+  <div class="form-field">
+    <input type="checkbox" class="check is-invalid" id="field-invalid-check" aria-invalid="true" aria-describedby="field-invalid-check-error" />
+    <div class="form-field-content">
+      <label for="field-invalid-check">I agree to the terms</label>
+      <div class="invalid-feedback" id="field-invalid-check-error">You must agree before you continue.</div>
+    </div>
+  </div>
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" class="is-invalid" id="field-invalid-switch" aria-invalid="true" aria-describedby="field-invalid-switch-error" />
+    </div>
+    <label for="field-invalid-switch">Accept marketing emails</label>
+    <div class="invalid-feedback" id="field-invalid-switch-error">This setting is required.</div>
+  </div>
+</div>
+</Example>
+
+## Accessibility
+
+- The field is layout only. It does not name the control, so every control still needs a `label` with a matching `for`.
+- In a field with a check, radio or switch the label is not wrapped around the control. Without `for` and `id` a click on the label does nothing.
+- Tie the help text and the error to the control with `aria-describedby`.
+- Give a group of checkboxes or radios a name: use a `fieldset` with a `legend`. See [fieldsets](/ui/forms/fieldset).
+- In a `form-field-card` the label covers the whole card. Do not put a link or a button inside the card, because the label would sit over it.
+
+## Spacing
+
+The field has one custom property, `--tblr-form-field-column-gap`, for the gap between a check, radio or switch and its label. The space above and below the parts comes from the parts: `form-label`, `form-text` and the feedback keep their own margins.

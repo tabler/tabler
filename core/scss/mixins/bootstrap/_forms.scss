@@ -169,8 +169,13 @@
         box-shadow: $focus-box-shadow;
       }
 
-      ~ :is(.form-check-label, label) {
+      ~ :is(.form-check-label, label, .form-field-content) {
         color: $color;
+      }
+
+      // The feedback can sit next to the label, inside `.form-field-content`
+      ~ .form-field-content .#{$state}-feedback {
+        display: block;
       }
     }
   }

@@ -396,7 +396,10 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
   `<label>` is not adopted yet.
 - Move validation to `data-bs-validate` + `:user-invalid`; drop the built-in validation icons.
 - Make `.form-range` a wrapper with a JavaScript-driven filled track.
-- Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
+- ~~Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.~~ Done:
+  `.form-field`, `.form-field-content`, `.form-field-card` and `.form-group` ship as opt-in classes.
+  The field keeps the margins of `.form-label` and `.form-text` instead of a grid gap, so it looks
+  like the `.mb-3` + `.form-label` markup, which is not converted.
 
 **Files:** `core/scss/bootstrap/forms/**`, `core/scss/ui/forms/**`, `shared/ui/` form components,
 `docs/content/**` form pages.
