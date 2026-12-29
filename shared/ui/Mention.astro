@@ -12,14 +12,16 @@ interface Props {
   color?: string | undefined
   /** a number after the text, such as the posts with a tag */
   count?: number | string | undefined
+  /** shows a link in its hover or active state without the pointer */
+  state?: 'hover' | 'active' | undefined
   class?: string | undefined
 }
 
-const { text, href, avatar, app, color, count, class: className } = Astro.props
+const { text, href, avatar, app, color, count, state, class: className } = Astro.props
 const Element = href ? 'a' : 'span'
 ---
 
-<Element class:list={['mention', className]} href={href}
+<Element class:list={['mention', state, className]} href={href}
   >{avatar && <><span class="mention-avatar" style={`background-image: url('${avatar}')`} /><span class="visually-hidden">@</span></>}{app && <span class="mention-app" style={`background-image: url('${app}')`} />}{color && <span class={`mention-color bg-${color}`} />}{text}{count !== undefined && <span
     class="mention-count"
     >{count}</span
