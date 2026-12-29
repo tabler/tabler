@@ -43,6 +43,7 @@ export { init, dispose } from './src/init'
 export { getTheme, setTheme } from './src/theme'
 
 // Tabler's own components
+export { default as AlertDialog } from './src/alert-dialog'
 export { default as Autosize } from './src/autosize'
 export { default as Banner } from './src/banner'
 export { default as CardFullscreen } from './src/card-fullscreen'
