@@ -1324,6 +1324,14 @@ $card-status-offset: calc(-1 * var(--card-border-width)) !default;
 
 $card-stamp-opacity: 0.2 !default;
 
+// scss-docs-start card-backdrop-variables
+$card-backdrop-width: 50% !default;
+$card-backdrop-color: var(--primary) !default;
+// Where the fade towards the content ends, measured from the edge the backdrop sits on
+$card-backdrop-fade: 100% !default;
+$card-backdrop-breakpoint: sm !default;
+// scss-docs-end card-backdrop-variables
+
 $card-ribbon-margin: 0.25rem !default;
 $card-ribbon-border-radius: var(--border-radius) !default;
 $card-ribbon-font-size: $h6-font-size !default;
@@ -1640,6 +1648,9 @@ $modal-lg: 720px !default;
 $modal-xl: 1140px !default;
 
 $modal-fade-transform: translate(0, -1rem) !default;
+$modal-slide-down-transform: translate(0, -3rem) !default;
+$modal-slide-up-transform: translate(0, 3rem) !default;
+$modal-nonmodal-border-color: var(--border-color-translucent) !default;
 $modal-show-transform: none !default;
 $modal-transition: transform 0.3s ease-out !default;
 $modal-scale-transform: scale(1.02) !default;
@@ -1652,6 +1663,21 @@ $modal-footer-padding-y: 0.75rem !default;
 
 $modal-status-size: $border-width-wide !default;
 // scss-docs-end modal-variables
+
+// Alert dialog
+// scss-docs-start alert-dialog-variables
+$alert-dialog-width: 320px !default;
+$alert-dialog-border-radius: var(--border-radius-xl) !default;
+$alert-dialog-gap: 1.5rem !default;
+$alert-dialog-icon-size: 3.5rem !default;
+$alert-dialog-title-font-size: $h2-font-size !default;
+$alert-dialog-title-line-height: $h2-line-height !default;
+$alert-dialog-title-letter-spacing: -0.01em !default;
+$alert-dialog-btn-height: 2.75rem !default;
+$alert-dialog-fade-transform: scale(0.95) !default;
+$alert-dialog-transition-duration: 0.22s !default;
+$alert-dialog-transition-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+// scss-docs-end alert-dialog-variables
 
 // Nav
 // scss-docs-start nav-variables
@@ -2687,6 +2713,7 @@ $offcanvas-backdrop-bg: $backdrop-bg !default;
 $offcanvas-backdrop-opacity: $modal-backdrop-opacity !default;
 $offcanvas-backdrop-blur: 0px !default;
 $offcanvas-narrow-width: 20rem !default;
+$offcanvas-sheet-width: 760px !default;
 $offcanvas-margin: var(--floating-gap) !default;
 $offcanvas-border-radius: $modal-content-border-radius !default;
 // scss-docs-end offcanvas-variables

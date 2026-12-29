@@ -16,6 +16,7 @@ import Prose from '@ui/Prose.astro'
 import Avatar from '@ui/Avatar.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Stepper from '@ui/Stepper.astro'
+import { photoAt } from '@shared/lib/photos'
 ---
 
 <DefaultLayout title="Prose" description="Wrap long-form content in .prose to style headings, paragraphs, lists, and tables without adding classes to every element.">
@@ -102,7 +103,7 @@ import Stepper from '@ui/Stepper.astro'
             <h3>Supporting images</h3>
             <p>Images should support the text and provide useful context, not just decorate the page.</p>
             <figure>
-              <img src="./static/photos/cup-of-coffee-and-an-open-book.jpg" alt="Open book and coffee" />
+              <img src={photoAt(59).src} alt={photoAt(59).title} />
               <figcaption class="text-secondary small mt-2">A quiet spot makes for better writing sessions.</figcaption>
             </figure>
 

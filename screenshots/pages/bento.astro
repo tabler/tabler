@@ -14,6 +14,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import Progress from '@ui/Progress.astro'
 import Subheader from '@ui/Subheader.astro'
 import Trending from '@ui/Trending.astro'
+import { photoAt } from '@shared/lib/photos'
 
 const team = ['avatars/000m.jpg', 'avatars/002m.jpg', 'avatars/003f.jpg', 'avatars/004m.jpg']
 ---
@@ -25,7 +26,7 @@ const team = ['avatars/000m.jpg', 'avatars/002m.jpg', 'avatars/003f.jpg', 'avata
         <CardTitle>Plan the week together</CardTitle>
         <CardSubtitle>One board for tasks, notes and files, shared with the whole team.</CardSubtitle>
         <div class="flex-fill position-relative">
-          <img src="/static/photos/group-of-people-brainstorming-and-taking-notes.jpg" class="position-absolute top-0 start-0 w-100 h-100 object-cover rounded" alt="" />
+          <img src={photoAt(0).src} class="position-absolute top-0 start-0 w-100 h-100 object-cover rounded" alt="" />
         </div>
       </CardBody>
     </Card>
