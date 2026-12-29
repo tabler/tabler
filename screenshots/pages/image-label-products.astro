@@ -7,11 +7,12 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import ImageLabel from '@ui/ImageLabel.astro'
+import { photoAt } from '@shared/lib/photos'
 
 const products = [
-  { name: 'Morning coffee set', category: 'Kitchen', price: '$49', file: 'cup-of-coffee-and-an-open-book.jpg', label: 'AI', color: undefined },
-  { name: 'Designer sofa', category: 'Living room', price: '$849', file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', label: 'New', color: 'primary' },
-  { name: 'Bedside stool', category: 'Bedroom', price: '$59', file: 'books-and-purple-flowers-on-a-wooden-stool-by-the-bed.jpg', label: '-20%', color: 'red' },
+  { name: 'Morning coffee set', category: 'Kitchen', price: '$49', file: photoAt(59).file, label: 'AI', color: undefined },
+  { name: 'Designer sofa', category: 'Living room', price: '$849', file: photoAt(6).file, label: 'New', color: 'primary' },
+  { name: 'Record player', category: 'Living room', price: '$59', file: photoAt(75).file, label: '-20%', color: 'red' },
 ]
 ---
 
