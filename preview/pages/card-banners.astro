@@ -5,6 +5,7 @@ import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import CardBackdrop from '@ui/CardBackdrop.astro'
 import DocsLink from '@ui/DocsLink.astro'
+import { photoAt } from '@shared/lib/photos'
 ---
 
 <DefaultLayout title="Card banners" description="A banner is a card in one line: an icon, a short message and one action, for a status, a notice or a promotion.">
@@ -36,7 +37,7 @@ import DocsLink from '@ui/DocsLink.astro'
     </div>
     <div class="col-12">
       <BannerCard icon="users-plus" title="Bring your team" description="Invite people to work on projects together. The first five seats are free." action="Invite people" actionColor="primary" cardColor="primary" light>
-        <CardBackdrop slot="backdrop" src="./static/photos/a-woman-works-on-a-laptop-at-home.jpg" />
+        <CardBackdrop slot="backdrop" src={photoAt(38).src} />
       </BannerCard>
     </div>
     <div class="col-12">
