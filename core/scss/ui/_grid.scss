@@ -39,7 +39,9 @@ $grid-bento-row-spans: 4 !default;
       margin-inline-end: calc(-1 * var(--grid-row-gutter));
 
       > .col,
-      > [class*='col-'] {
+      > [class*='col-'],
+      > [class$=':col'],
+      > [class*=':col '] {
         padding-inline-start: var(--grid-row-gutter);
         padding-inline-end: var(--grid-row-gutter);
       }
@@ -60,11 +62,11 @@ $grid-bento-row-spans: 4 !default;
     }
 
     @each $breakpoint in map.keys($grid-breakpoints) {
-      $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+      $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
       @include media-breakpoint-up($breakpoint) {
         @for $i from 1 through $grid-bento-row-spans {
-          .g-row#{$infix}-#{$i} {
+          .#{$prefix}g-row-#{$i} {
             grid-row: auto / span $i;
           }
         }
@@ -74,7 +76,9 @@ $grid-bento-row-spans: 4 !default;
 
   .row-deck {
     > .col,
-    > [class*='col-'] {
+    > [class*='col-'],
+    > [class$=':col'],
+    > [class*=':col '] {
       display: flex;
       align-items: stretch;
 

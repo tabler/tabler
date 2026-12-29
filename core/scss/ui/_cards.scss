@@ -693,7 +693,7 @@ $card-toggle-icon-size: 1rem !default;
 $card-table-responsive: ();
 @layer components {
   @each $breakpoint in map.keys($grid-breakpoints) {
-    $card-table-responsive: list.append($card-table-responsive, '.table-responsive#{breakpoint-infix($breakpoint)}', comma) !global;
+    $card-table-responsive: list.append($card-table-responsive, '.#{breakpoint-prefix($breakpoint)}table-responsive', comma) !global;
   }
 
   .card > .card-table:first-child,

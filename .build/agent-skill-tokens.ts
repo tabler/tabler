@@ -50,7 +50,7 @@ const TABLES: Table[] = [
     title: 'Breakpoints and containers',
     rows: [
       ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `Breakpoint \`${name}\``, value: `map.get(s.$grid-breakpoints, ${name})` })),
-      ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `\`.container-${name}\` max width`, value: `map.get(v.$container-max-widths, ${name})` })),
+      ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `\`.${name}:container\` max width`, value: `map.get(v.$container-max-widths, ${name})` })),
       ...['slim', 'tight', 'narrow'].map((name) => ({ label: `\`.container-${name}\``, value: `map.get(v.$container-variations, ${name})` })),
     ],
   },

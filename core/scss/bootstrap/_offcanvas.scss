@@ -61,18 +61,18 @@ $offcanvas-tokens: defaults(
 
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
-    $infix: breakpoint-infix($next, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
-    .offcanvas#{$infix} {
+    .#{$prefix}offcanvas {
       @extend %offcanvas-css-vars;
     }
   }
 
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
-    $infix: breakpoint-infix($next, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
-    .offcanvas#{$infix} {
+    .#{$prefix}offcanvas {
       @include media-breakpoint-down($next) {
         // The panel is a native `<dialog>`. These reset what the browser gives it:
         // the centered box, its padding and border, and the size limits of a modal one.
@@ -160,7 +160,7 @@ $offcanvas-tokens: defaults(
         }
       }
 
-      @if not($infix == '') {
+      @if not($prefix == '') {
         @include media-breakpoint-up($next) {
           --offcanvas-height: auto;
           --offcanvas-border-width: 0;
