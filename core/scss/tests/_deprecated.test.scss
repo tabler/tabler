@@ -132,3 +132,45 @@
     }
   }
 }
+
+// RFS was off by default in 1.x, so its mixins printed the value they were
+// given. The aliases still do.
+@include describe('deprecated RFS mixins') {
+  @include it('font-size() prints a plain font-size') {
+    @include assert() {
+      @include output() {
+        @include font-size(3rem);
+      }
+      @include expect() {
+        font-size: 3rem;
+      }
+    }
+  }
+
+  @include it('rfs() prints the value on the given property') {
+    @include assert() {
+      @include output() {
+        @include rfs(1.5rem, --t-font-size);
+      }
+      @include expect() {
+        --t-font-size: 1.5rem;
+      }
+    }
+  }
+
+  @include it('rfs() prints nothing for null') {
+    @include assert() {
+      @include output() {
+        color: red;
+        @include rfs(null);
+      }
+      @include expect() {
+        color: red;
+      }
+    }
+  }
+
+  @include it('$enable-rfs is still declared and off') {
+    @include assert-equal($enable-rfs, false);
+  }
+}

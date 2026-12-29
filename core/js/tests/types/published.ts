@@ -10,6 +10,7 @@ import { MapView } from '@tabler/core/map'
 import type { MapConfigInput } from '@tabler/core/map'
 import { VectorMap } from '@tabler/core/vector-map'
 import type { VectorMapData } from '@tabler/core/vector-map'
+import { Rail } from '@tabler/core/rail'
 import { world } from '@tabler/core/maps/world'
 import '@tabler/core/theme'
 
@@ -18,6 +19,7 @@ const element = document.createElement('div')
 // Every entry point has its declarations
 new MapView(element, { zoom: 4 } satisfies MapConfigInput)
 new VectorMap(element)
+new Rail(element).update()
 const map: VectorMapData = world
 void map
 

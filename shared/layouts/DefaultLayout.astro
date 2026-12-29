@@ -80,14 +80,10 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
   <div class="page">
     <slot name="banner" />
 
-    <!--  BEGIN SIDEBAR  -->
     <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} pageMenu={pageMenu} />
     <SidebarBar />
-    <!--  END SIDEBAR  -->
 
-    <!-- BEGIN NAVBAR  -->
     <Navbar hideSearch pageMenu={pageMenu} condensed={navbarCondensed} />
-    <!-- END NAVBAR  -->
 
     <div class:list={['page-wrapper', wrapperFull && 'page-wrapper-full']}>
       <main id="content" class="d-flex flex-column flex-fill">
@@ -110,9 +106,7 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
         <!-- END PAGE BODY -->
       </main>
 
-      <!-- BEGIN FOOTER -->
       <Footer />
-      <!-- END FOOTER -->
     </div>
   </div>
 </BaseLayout>

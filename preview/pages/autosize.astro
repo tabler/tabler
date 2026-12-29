@@ -1,0 +1,294 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureModal from '@shared/components/CaptureModal.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Modal from '@ui/Modal.astro'
+import ModalBody from '@ui/ModalBody.astro'
+import ModalClose from '@ui/ModalClose.astro'
+import ModalFooter from '@ui/ModalFooter.astro'
+import ModalTitle from '@ui/ModalTitle.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import { tablerJsPath } from '@shared/lib/assets'
+
+const notes = ['Added a Rail component for narrow side navigation.', 'Fixed the focus ring of a linked card in dark mode.', 'Updated the icon set to the latest release.'].join('\n')
+
+// tabler.js is an ES module with no `window.tabler` global, so a script imports
+// the component it drives. Built as strings because the import path depends on
+// the build (`.min` outside development) and `define:vars` cannot carry an import.
+const autosizeUpdateScript = `
+      import { Autosize } from '${tablerJsPath()}'
+      function initAutosizeUpdate() {
+        const field = document.getElementById('autosize-update')
+        if (!field) return
+
+        const setValue = (value) => {
+          field.value = value
+          Autosize.getOrCreateInstance(field).update()
+        }
+
+        document.getElementById('autosize-update-fill')?.addEventListener('click', () => {
+          setValue('Hi Jane,\\n\\nThanks for the report. We found the cause and the fix goes out this week.\\n\\nBest,\\nPaweł')
+        })
+        document.getElementById('autosize-update-clear')?.addEventListener('click', () => {
+          setValue('')
+        })
+      }
+
+      document.readyState !== 'loading' ? initAutosizeUpdate() : document.addEventListener('DOMContentLoaded', initAutosizeUpdate, { once: true })
+    `
+
+const autosizeDisposeScript = `
+      import { Autosize } from '${tablerJsPath()}'
+      function initAutosizeDispose() {
+        const field = document.getElementById('autosize-dispose')
+        const toggle = document.getElementById('autosize-dispose-toggle')
+        if (!field || !toggle) return
+
+        toggle.addEventListener('click', () => {
+          const instance = Autosize.getInstance(field)
+          if (instance) {
+            instance.dispose()
+          } else {
+            Autosize.getOrCreateInstance(field).update()
+          }
+          toggle.textContent = instance ? 'Turn autosize on' : 'Turn autosize off'
+        })
+      }
+
+      document.readyState !== 'loading' ? initAutosizeDispose() : document.addEventListener('DOMContentLoaded', initAutosizeDispose, { once: true })
+    `
+
+const autosizeModalScript = `
+      import { Autosize } from '${tablerJsPath()}'
+      function initAutosizeModal() {
+        const modal = document.getElementById('modal-autosize')
+        const field = document.getElementById('autosize-modal-field')
+        if (!modal || !field) return
+
+        modal.addEventListener('shown.bs.modal', () => {
+          Autosize.getOrCreateInstance(field).update()
+        })
+      }
+
+      document.readyState !== 'loading' ? initAutosizeModal() : document.addEventListener('DOMContentLoaded', initAutosizeModal, { once: true })
+    `
+---
+
+<DefaultLayout title="Autosize" description="Autosize grows a textarea as the user types and shrinks it when text is removed, so long text stays visible.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/autosize" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Add <code>data-bs-toggle="autosize"</code> to a <code>textarea</code>. It grows as the user types and shrinks when text is removed.</CardSubtitle>
+          <FormGroup label="Comment" for="autosize-basic" class="mb-0">
+            <Textarea id="autosize-basic" autosize placeholder="Type a few lines…" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>One line</CardTitle>
+          <CardSubtitle>Set <code>rows="1"</code> to start with a single line.</CardSubtitle>
+          <FormGroup label="Message" for="autosize-one-line" class="mb-0">
+            <Textarea id="autosize-one-line" autosize rows="1" placeholder="Write a message…" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Starting height</CardTitle>
+          <CardSubtitle>A higher <code>rows</code> gives the field more room before it starts to grow.</CardSubtitle>
+          <FormGroup label="Description" for="autosize-rows" class="mb-0">
+            <Textarea id="autosize-rows" autosize rows="4" placeholder="Describe the issue…" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a value</CardTitle>
+          <CardSubtitle>A field that already holds text gets the right height when the page loads.</CardSubtitle>
+          <FormGroup label="Release notes" for="autosize-value" class="mb-0">
+            <Textarea id="autosize-value" autosize rows="1" value={notes} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Maximum height</CardTitle>
+          <CardSubtitle>Set a <code>max-height</code> to stop the growth. Past it the field scrolls.</CardSubtitle>
+          <FormGroup label="Notes" for="autosize-max" hint="At most four lines." class="mb-0">
+            <Textarea id="autosize-max" autosize rows="2" style="max-height: 6.5rem" placeholder="Keep typing to see the field stop growing…" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Sizes</CardTitle>
+          <CardSubtitle>Autosize works with <code>form-control-sm</code> and <code>form-control-lg</code>.</CardSubtitle>
+          <FormGroup label="Small" for="autosize-sm">
+            <Textarea id="autosize-sm" autosize rows="1" size="sm" placeholder="Small field…" />
+          </FormGroup>
+          <FormGroup label="Large" for="autosize-lg" class="mb-0">
+            <Textarea id="autosize-lg" autosize rows="1" size="lg" placeholder="Large field…" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Message composer</CardTitle>
+          <CardSubtitle>A one line field next to a button grows upwards in a chat or a comment box.</CardSubtitle>
+          <form class="d-flex align-items-end gap-2">
+            <div class="flex-fill">
+              <Textarea id="autosize-composer" autosize rows="1" placeholder="Write a reply…" aria-label="Reply" />
+            </div>
+            <Button text="Send" color="primary" icon="send" iconOnly />
+          </form>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Form reset</CardTitle>
+          <CardSubtitle>A <code>reset</code> of the form puts the field back to its starting height.</CardSubtitle>
+          <form>
+            <FormGroup label="Feedback" for="autosize-reset">
+              <Textarea id="autosize-reset" autosize rows="1" placeholder="Type a few lines, then reset…" />
+            </FormGroup>
+            <Button text="Reset" type="reset" />
+          </form>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Value set from code</CardTitle>
+          <CardSubtitle>Call <code>update()</code> after a script changes the value, because no <code>input</code> event fires then.</CardSubtitle>
+          <FormGroup label="Reply" for="autosize-update">
+            <Textarea id="autosize-update" autosize rows="1" placeholder="Pick a template…" />
+          </FormGroup>
+          <ButtonList>
+            <Button text="Insert template" id="autosize-update-fill" />
+            <Button text="Clear" id="autosize-update-clear" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Resize event</CardTitle>
+          <CardSubtitle>The field fires <code>resized.bs.autosize</code> every time its height changes.</CardSubtitle>
+          <FormGroup label="Message" for="autosize-event">
+            <Textarea id="autosize-event" autosize rows="1" placeholder="Add lines to change the height…" />
+          </FormGroup>
+          <div class="text-secondary" id="autosize-event-status" role="status">No change of height yet.</div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Turn off</CardTitle>
+          <CardSubtitle>Call <code>dispose()</code> to stop the plugin and give the field back its resize handle.</CardSubtitle>
+          <FormGroup label="Message" for="autosize-dispose">
+            <Textarea id="autosize-dispose" autosize rows="2" placeholder="Type a few lines…" />
+          </FormGroup>
+          <Button text="Turn autosize off" id="autosize-dispose-toggle" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>In a modal</CardTitle>
+          <CardSubtitle>A hidden field is not measured. Call <code>update()</code> when the modal is shown.</CardSubtitle>
+          <Button text="Open modal" modalId="autosize" />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <CaptureModal>
+    <Modal modalId="autosize">
+      <ModalClose />
+      <ModalBody>
+        <ModalTitle id="modal-autosize-title">Edit the release notes</ModalTitle>
+        <FormGroup label="Release notes" for="autosize-modal-field" class="mb-0">
+          <Textarea id="autosize-modal-field" autosize rows="1" value={notes} />
+        </FormGroup>
+      </ModalBody>
+      <ModalFooter>
+        <Button text="Cancel" dismiss />
+        <Button text="Save" color="primary" dismiss />
+      </ModalFooter>
+    </Modal>
+  </CaptureModal>
+
+  <CaptureScript>
+    <!-- BEGIN AUTOSIZE UPDATE -->
+    <script is:inline type="module" set:html={autosizeUpdateScript} />
+    <!-- END AUTOSIZE UPDATE -->
+
+    <!-- BEGIN AUTOSIZE EVENT -->
+    <script is:inline>
+      function initAutosizeEvent() {
+        const field = document.getElementById('autosize-event')
+        const status = document.getElementById('autosize-event-status')
+        if (!field || !status) return
+
+        let changes = 0
+        field.addEventListener('resized.bs.autosize', () => {
+          changes += 1
+          status.textContent = 'Height: ' + field.offsetHeight + ' px, changed ' + changes + (changes === 1 ? ' time.' : ' times.')
+        })
+      }
+
+      document.readyState !== 'loading' ? initAutosizeEvent() : document.addEventListener('DOMContentLoaded', initAutosizeEvent, { once: true })
+    </script>
+    <!-- END AUTOSIZE EVENT -->
+
+    <!-- BEGIN AUTOSIZE DISPOSE -->
+    <script is:inline type="module" set:html={autosizeDisposeScript} />
+    <!-- END AUTOSIZE DISPOSE -->
+
+    <!-- BEGIN AUTOSIZE MODAL -->
+    <script is:inline type="module" set:html={autosizeModalScript} />
+    <!-- END AUTOSIZE MODAL -->
+  </CaptureScript>
+</DefaultLayout>

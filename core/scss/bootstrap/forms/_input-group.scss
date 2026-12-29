@@ -14,7 +14,7 @@ $input-group-tokens: defaults(
   (
     --input-group-addon-padding-y: #{var-if-default($input-group-addon-padding-y, $input-btn-padding-y, '--btn-input-padding-y')},
     --input-group-addon-padding-x: #{var-if-default($input-group-addon-padding-x, $input-btn-padding-x, '--btn-input-padding-x')},
-    --input-group-addon-font-size: #{rfs-token(var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size'))},
+    --input-group-addon-font-size: #{var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size')},
     --input-group-addon-line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')},
     --input-group-addon-color: $input-group-addon-color,
     --input-group-addon-bg: $input-group-addon-bg,
@@ -77,7 +77,7 @@ $input-group-tokens: defaults(
     display: flex;
     align-items: center;
     padding: var(--input-group-addon-padding-y) var(--input-group-addon-padding-x);
-    @include font-size(var(--input-group-addon-font-size)); // Match inputs
+    font-size: var(--input-group-addon-font-size); // Match inputs
     font-weight: $input-group-addon-font-weight;
     line-height: var(--input-group-addon-line-height);
     color: var(--input-group-addon-color);
@@ -97,7 +97,7 @@ $input-group-tokens: defaults(
 @mixin -input-group-size($size) {
   --input-group-addon-padding-y: #{var-if-default(map.get($-input-group-sizes, $size, 'padding-y'), map.get($-input-group-sizes, $size, 'scale-padding-y'), '--btn-input-#{$size}-padding-y')};
   --input-group-addon-padding-x: #{var-if-default(map.get($-input-group-sizes, $size, 'padding-x'), map.get($-input-group-sizes, $size, 'scale-padding-x'), '--btn-input-#{$size}-padding-x')};
-  @include rfs(var-if-default(map.get($-input-group-sizes, $size, 'font-size'), map.get($-input-group-sizes, $size, 'scale-font-size'), '--btn-input-#{$size}-font-size'), --input-group-addon-font-size);
+  --input-group-addon-font-size: #{var-if-default(map.get($-input-group-sizes, $size, 'font-size'), map.get($-input-group-sizes, $size, 'scale-font-size'), '--btn-input-#{$size}-font-size')};
   --input-group-addon-line-height: #{var-if-default(map.get($-input-group-sizes, $size, 'line-height'), map.get($-input-group-sizes, $size, 'scale-line-height'), '--btn-input-#{$size}-line-height')};
   --input-group-addon-border-radius: #{var-if-default(map.get($-input-group-sizes, $size, 'border-radius'), map.get($-input-group-sizes, $size, 'scale-border-radius'), '--btn-input-#{$size}-border-radius')};
 
@@ -119,7 +119,7 @@ $input-group-tokens: defaults(
     line-height: map.get($-input-group-sizes, $size, 'line-height');
     min-height: map.get($-input-group-sizes, $size, 'height');
     padding: map.get($-input-group-sizes, $size, 'padding-y') map.get($-input-group-sizes, $size, 'padding-x');
-    @include font-size(map.get($-input-group-sizes, $size, 'font-size'));
+    font-size: map.get($-input-group-sizes, $size, 'font-size');
     @include border-radius(map.get($-input-group-sizes, $size, 'border-radius'));
   }
 }

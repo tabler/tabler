@@ -41,7 +41,11 @@ const sidebarClass = ['sidebar', breakpoint && `sidebar-expand-${breakpoint}`, e
   <div class="sidebar-header">
     {/* Small logo mark: the full wordmark would crop in the folded rail and jump during the hover-expand transition. */}
     <Logo sidebar smallLogo />
-    {foldToggle && <Button icon="pin" size="sm" action data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />}
+    {foldToggle && <Fragment>
+      <Fragment set:html={'<!-- BEGIN SIDEBAR TOGGLE -->'} />
+      <Button icon="pin" size="sm" action data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />
+      <Fragment set:html={'<!-- END SIDEBAR TOGGLE -->'} />
+    </Fragment>}
   </div>
 
   <nav class="sidebar-body" aria-label="Main">
@@ -49,6 +53,7 @@ const sidebarClass = ['sidebar', breakpoint && `sidebar-expand-${breakpoint}`, e
     <NavbarMenu listClass="sidebar-nav" autoOpen={!isFolded} keepOpen={!isFolded} sections pageMenu={pageMenu} />
   </nav>
 
+  <!-- BEGIN SIDEBAR FOOTER -->
   <div class="sidebar-footer">
     <ul class="sidebar-nav">
       <li class="nav-item">
@@ -60,5 +65,6 @@ const sidebarClass = ['sidebar', breakpoint && `sidebar-expand-${breakpoint}`, e
       <SidebarUser />
     </ul>
   </div>
+  <!-- END SIDEBAR FOOTER -->
 </dialog>
 <!-- END SIDEBAR -->

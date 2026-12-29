@@ -194,6 +194,10 @@ $card-tokens: defaults(
   // Card groups
   //
 
+  // Card groups lay out their cards in a row using a container query: inside a
+  // query container (e.g. the `.contains-inline` utility) the row starts when
+  // the container reaches the `sm` width. Outside of one the viewport width is
+  // used, see `container-breakpoint-up-or-media()`.
   .card-group {
     // The child selector allows nested `.card` within `.card-group`
     // to display properly.
@@ -201,7 +205,7 @@ $card-tokens: defaults(
       margin-bottom: var(--card-group-margin);
     }
 
-    @include media-breakpoint-up(sm) {
+    @include container-breakpoint-up-or-media(sm) {
       display: flex;
       flex-flow: row wrap;
       // The child selector allows nested `.card` within `.card-group`
