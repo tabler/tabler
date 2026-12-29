@@ -14,7 +14,6 @@ import site from '@data/site.json'
 import DocsLink from '@ui/DocsLink.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
-import Spinner from '@ui/Spinner.astro'
 import { personById } from '@shared/lib/people'
 
 type ColorEntry = [string, { title: string; icon?: string }]
@@ -150,7 +149,7 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
           <ButtonList>
             <Button text="Save" color="primary" loading disabled aria-busy="true" />
             <Button text="Save and continue" loading disabled aria-busy="true" />
-            <Button disabled aria-busy="true"><Spinner size="sm" class="me-2" aria-hidden="true" /> Saving</Button>
+            <Button disabled aria-busy="true"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Saving</Button>
           </ButtonList>
         </CardBody>
       </Card>
