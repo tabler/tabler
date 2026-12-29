@@ -61,7 +61,7 @@ $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
 
     &:is(summary)::before {
       background-color: var(--tree-toggle-color);
-      transition: transform $transition-time;
+      @include transition(transform $transition-time);
 
       transform: scaleX(var(--dir));
       @include mask-icon($tree-chevron, $size: 100%);
@@ -82,13 +82,14 @@ $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
     }
 
     &.active {
+      font-weight: var(--font-weight-medium);
       color: var(--tree-node-active-color);
       background: var(--tree-node-active-bg);
     }
 
     &.disabled {
+      color: var(--disabled-color);
       pointer-events: none;
-      opacity: 0.5;
     }
 
     .form-check-input {
@@ -115,7 +116,7 @@ $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
     padding: 0;
     background-color: var(--tree-toggle-color);
     border: 0;
-    transition: transform $transition-time;
+    @include transition(transform $transition-time);
 
     transform: scaleX(var(--dir));
     @include mask-icon($tree-chevron, $size: 100%);
