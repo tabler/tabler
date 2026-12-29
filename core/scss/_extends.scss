@@ -53,8 +53,10 @@
 }
 
 // Markdown tables pick up the styled table look (from `ui/_markdown.scss`)
-.prose > table,
-.markdown > table {
+// The suffix is the `.not-prose` opt-out, see `ui/_markdown.scss`.
+$-not-prose: ':not(:where(.not-prose, .not-prose *))';
+
+:is(.prose, .markdown) > table#{$-not-prose} {
   @extend .table;
 
   // An `@extend` cannot cross into a layer, so only the declarations are layered.

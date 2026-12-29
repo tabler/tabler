@@ -153,8 +153,9 @@ Class names survive but their values change, so old markup compiles and silently
 ### 1.8 Bootstrap moved onto Tabler's turf
 
 v6 adds components Tabler already ships under the same names: **avatar** (`core/scss/ui/_avatars.scss`),
-**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), plus progress and status work.
-It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**, **prose**,
+**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), **prose** (`_markdown.scss`, with
+the `.not-prose` opt-out), plus progress and status work.
+It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**,
 **form-adorn**, **password strength**, **nav-overflow**, **form-field**.
 
 The class names collide while the APIs and tokens do not. Before 2.0 we have to decide, per
@@ -434,7 +435,7 @@ extras stay as additive modifiers on top. Where Tabler's current name differs (`
 upgrade guide. This is the one deliberate exception to "v5 names stay", because these components
 have no v5 name to keep. Still to decide, per component, is whether to
 implement v6's genuinely new components ourselves: **otp-input**, **combobox**, **datepicker**,
-**password strength**, **prose**, **form-adorn**, **nav-overflow**, **form-field**.
+**password strength**, **form-adorn**, **nav-overflow**, **form-field**.
 
 Note that our datepicker plans and upstream's choice of Vanilla Calendar Pro may or may not agree —
 worth checking before committing to a library.
@@ -565,6 +566,7 @@ PR #2966 is parked.
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_config.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
+| — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
 Dependencies: #2977 after #2969; the Sass split after #2977. #2972 and #2970 can land before the
