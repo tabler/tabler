@@ -53,7 +53,8 @@ let queue: Promise<unknown> = Promise.resolve()
 
 const waitForOpenModal = (): Promise<void> =>
   new Promise((resolve) => {
-    const openModal = document.querySelector('.modal.show')
+    // A modal opened with `modal: false` leaves the page in use, so it does not hold the queue
+    const openModal = document.querySelector('.modal.show:not(.modal-nonmodal)')
     if (!openModal) {
       resolve()
       return

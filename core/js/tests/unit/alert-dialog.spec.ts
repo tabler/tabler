@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import AlertDialog from '../../src/alert-dialog'
+import Modal from '../../src/bootstrap/modal'
 
 const waitFor = async (selector: string): Promise<HTMLElement> => {
   for (let i = 0; i < 100; i++) {
@@ -142,6 +143,22 @@ describe('AlertDialog', () => {
     expect(next.querySelector('h3')?.textContent).toBe('Second')
     next.querySelector<HTMLElement>('[data-cancel]')!.click()
     expect(await second).toBe(false)
+  })
+
+  it('does not wait for a modal opened with `modal: false`', async () => {
+    const panel = document.createElement('dialog')
+    panel.className = 'modal'
+    panel.innerHTML = '<div class="modal-dialog"></div>'
+    document.body.append(panel)
+    const nonmodal = new Modal(panel, { modal: false })
+    await nonmodal.show()
+
+    const promise = AlertDialog.confirm('Sure?')
+    const el = await waitFor('.alert-dialog.show')
+    await new Promise((r) => setTimeout(r, 400))
+    el.querySelector<HTMLElement>('[data-confirm]')!.click()
+    expect(await promise).toBe(true)
+    nonmodal.dispose()
   })
 
   it('settles when dismissed while it is still opening', async () => {
