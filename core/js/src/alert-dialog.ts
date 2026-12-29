@@ -1,4 +1,5 @@
 import { Modal } from './bootstrap'
+import { isEscapeHandledInside } from './bootstrap/util/escape'
 
 const VARIANTS = ['primary', 'secondary', 'success', 'info', 'warning', 'danger'] as const
 
@@ -120,7 +121,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
     })
     // `Modal` closes on Escape once it is open, but ignores the key while it is still opening
     root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !isShown) {
+      if (event.key === 'Escape' && !isShown && !isEscapeHandledInside(event, root)) {
         dismissRequested = true
       }
     })
