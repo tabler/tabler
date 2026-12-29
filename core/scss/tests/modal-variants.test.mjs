@@ -90,9 +90,9 @@ describe('.modal-instant', () => {
 })
 
 describe('.modal-nonmodal', () => {
-  it('lets clicks outside the panel reach the page', () => {
+  it('lets clicks outside the panel reach the page, and gives the panel a border', () => {
     const [rule] = rulesFor(root, '.modal-nonmodal')
-    expect(declarations(rule)).toEqual({ 'pointer-events': 'none' })
+    expect(declarations(rule)).toEqual({ '--modal-border-color': 'var(--border-color-translucent)', 'pointer-events': 'none' })
 
     const [content] = rulesFor(root, '.modal-content')
     expect(declarations(content)['pointer-events']).toBe('auto')

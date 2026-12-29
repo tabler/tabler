@@ -143,8 +143,11 @@ $modal-tokens: defaults(
   }
 
   // Opened with `show()` (`modal: false`): no backdrop, and the page behind it
-  // stays in use. `.modal` covers the viewport, so let the clicks through.
+  // stays in use. `.modal` covers the viewport, so let the clicks through. With no
+  // backdrop to stand out from, the panel gets the border of a dropdown.
   .modal-nonmodal {
+    --modal-border-color: #{$modal-nonmodal-border-color};
+
     pointer-events: none;
   }
 
