@@ -195,6 +195,7 @@ Collapse and Toast now animate from CSS, as in Bootstrap 6. The JavaScript only 
 | --- | --- |
 | The collapse animation needs `interpolate-size`. A browser without it opens and closes the element at once. | Nothing. The content is never left hidden or cut. |
 | During a transition the element has `.collapse`, `.collapsing` and, on the way in, `.show`. In 1.x it had `.collapsing` only. | CSS or JavaScript that looks for `.collapsing` still works. A selector such as `.collapsing:not(.collapse)` does not match any more. |
+| In a group with `data-bs-parent`, a click on another item is ignored while one item is still opening or closing. In 1.x it opened the second item and left both open. | Nothing. |
 | No inline `height` or `width` on a collapsing element. | Remove code that reads `element.style.height` during the transition. Read `getBoundingClientRect()` instead. |
 | An open `.collapse-horizontal` is as wide as its content (`width: fit-content`). In 1.x it was as wide as its container. | Set a `width` on the element if it has to fill the container. |
 | `$transition-collapse` and `$transition-collapse-width` are used in one `transition`, together with `display`. | Keep each of them as a single `property duration easing` value. `$transition-collapse: null` turns the animation off. |

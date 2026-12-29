@@ -533,6 +533,15 @@ Open:
     default was rejected for now: in Chrome 123–128 and other browsers of the supported range
     `container-type` also makes a stacking context and a containing block, and the element can no
     longer be sized by its content.
+17. Animation above the browser baseline: Collapse animates only with `interpolate-size`, and a
+    toast has no fade-out where `display` is not animated (Firefox). Other browsers of the supported
+    range open and close at once, where 1.x animated everywhere. Accept this as progressive
+    enhancement, or keep a JavaScript path for Collapse in browsers without `interpolate-size`?
+18. Helper classes of the CSS transitions: `.collapsing` stays because the navbar needs it;
+    `.showing` and `.hide` on a toast are kept only for project CSS. Keep them for 2.x or remove
+    them as upstream did? And an open `.collapse-horizontal` is now `width: fit-content`, as
+    upstream: accept the layout change, or keep the 1.x width and let the animation run to the
+    container?
 
 ## 6. Task board
 
