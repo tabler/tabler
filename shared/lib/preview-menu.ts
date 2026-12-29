@@ -28,6 +28,8 @@ export interface PreviewMenuEntry extends PreviewMenuLink {
 /** A category of a dropdown: the entry that opens its submenu, and the entries the submenu lists. */
 export interface PreviewMenuGroup {
   title: string
+  /** splits the submenu into this many columns */
+  columns?: number
 }
 
 /** A top-level item of the navbar. */

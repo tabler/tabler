@@ -79,9 +79,17 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
                   <DropdownItem href="#" text={group.title} active={groupActive} aria-current={undefined} class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false" />
 
                   <DropdownMenu>
-                    {group.entries.map(([childKey, child]) => (
-                      <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
-                    ))}
+                    {group.columns ? (
+                      <div class="dropdown-menu-columns">
+                        {chunk(group.entries, Math.ceil(group.entries.length / group.columns)).map((column) => <div class="dropdown-menu-column">
+                          {column.map(([childKey, child]) => (
+                            <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
+                          ))}
+                        </div>)}
+                      </div>
+                    ) : (
+                      group.entries.map(([childKey, child]) => <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />)
+                    )}
                   </DropdownMenu>
                 </Dropdown>
               })}
