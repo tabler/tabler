@@ -232,7 +232,7 @@ config bites, per the existing SCSS module notes.
 ### Phase 2 — Colour system on oklch and theme tokens
 
 The point of no return for browser support, and we take it. The 2.0 browser baseline is the one of
-Bootstrap 6 (decided 2026-12-29): Chrome and Edge 130, Firefox 132, Safari and iOS 18. It is in
+Bootstrap 6 (decided 2026-12-29): Chrome and Edge 138, Firefox 147, Safari and iOS 26. It is in
 `.browserslistrc` and in the upgrade guide.
 
 - Convert colour variables to `oklch()`; generate tint/shade with `color-mix(in lab, …)`.
@@ -539,9 +539,9 @@ Phase 10 docs and gates
 Decided:
 
 1. Browser baseline: 2.0 requires `oklch()` and `color-mix()`. The floors are the ones of
-   Bootstrap 6's `.browserslistrc` (decided 2026-12-29): Chrome and Edge 130, Firefox 132, Safari
-   and iOS 18. Opera 115 and Samsung Internet 28 are Tabler's own lines, the first releases on
-   Chromium 130.
+   Bootstrap 6's `.browserslistrc` (decided 2026-12-29; branch `main`, 6.0.0-alpha.2): Chrome and
+   Edge 138, Firefox 147, Safari and iOS 26. Opera 122 and Samsung Internet 30 are Tabler's own
+   lines, the first releases on Chromium 138 or later.
 2. ESM only. The UMD bundle is dropped in 2.0.
 3. `.form-select` is untouched in 2.0.
 5. `.avatar` / `.chip` / `.stepper` / `.progress` / `.status` are unified with Bootstrap v6's
@@ -615,7 +615,7 @@ Open:
     `$enable-container-query-fallback` to `false` in a later major to match upstream ("stacked
     without a query container")? Making the component, or a common wrapper, a query container by
     default was rejected for now: in Chrome 123–128 and other browsers of the range supported at
-    the time (the floor is Chrome 130 since 2026-12-29, so this reason needs a new check)
+    the time (the floor is Chrome 138 since 2026-12-29, so this reason needs a new check)
     `container-type` also makes a stacking context and a containing block, and the element can no
     longer be sized by its content.
 
@@ -653,8 +653,9 @@ PR #2966 is parked.
 | — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (the Bootstrap 6 floors) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
 | — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
 | — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
-| — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `shared/ui/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
-| — | 6 | Offcanvas on the same `DialogBase` | `core/scss/bootstrap/_offcanvas.scss`, `core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
+| — | 6 | Done: Modal on native `<dialog>` under the v5 names, events and data attributes, on the shared `DialogBase`; the v6 dialog variants under `.modal-*` names: `.modal-slide-up`, `.modal-slide-down`, `.modal-instant`, the `modal` option with `.modal-nonmodal`, and `cancel.bs.modal`. Kept from Tabler instead of the v6 form: `.fade` turns the transition on, sizes and `.modal-dialog-scrollable` stay on `.modal-dialog`, a second modal replaces the first or stacks on it (no `.dialog-swap-in`), `.modal-open` stays on `<body>` | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `dialog-base.ts`, `shared/ui/Modal.astro`, docs modal page | vitest (`modal.spec.ts`, `dialog-base.spec.ts`), `modal-variants.test.mjs`, a11y checklist in the browser | L |
+| — | 6 | Done: Offcanvas on the same `DialogBase` as the modal (shown state, `showModal()` / `show()`, Escape, native `cancel` and `close`); no change in behaviour | `core/js/src/bootstrap/offcanvas.ts`, `dialog-base.ts` | `offcanvas.spec.ts` unchanged | M |
+| — | 6 | Done: the sheet variant, `.offcanvas-sheet` with the v6 name `.drawer-sheet` as an alias — CSS only, as upstream: a bottom panel with rounded top corners, capped at `--offcanvas-sheet-width` from `lg` | `core/scss/ui/_offcanvas.scss`, `_variables.scss`, `shared/ui/Offcanvas.astro`, offcanvas demo and docs pages | SCSS test, preview check on phone and desktop widths, light and dark | S |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_variables.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |

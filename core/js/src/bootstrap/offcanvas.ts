@@ -5,12 +5,12 @@
  * --------------------------------------------------------------------------
  */
 
-import BaseComponent from './base-component'
+import DialogBase from './dialog-base'
+import type { DialogBaseConfig, DialogBaseShowOptions } from './dialog-base'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import { enableDismissTrigger, registerPlugin } from './util/component-functions'
-import { defineJQueryPlugin, getFocusReturnTarget, isVisible, reflow, resolved } from './util/index'
-import ScrollBarHelper from './util/scrollbar'
+import { defineJQueryPlugin, isVisible, reflow, resolved } from './util/index'
 import Swipe from './util/swipe'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
 import Manipulator from './dom/manipulator'
@@ -23,7 +23,6 @@ const NAME = 'offcanvas'
 const DATA_KEY = 'bs.offcanvas'
 const EVENT_KEY = `.${DATA_KEY}`
 const DATA_API_KEY = '.data-api'
-const ESCAPE_KEY = 'Escape'
 
 const CLASS_NAME_SHOW = 'show'
 const CLASS_NAME_SHOWING = 'showing'
@@ -36,27 +35,17 @@ const SELECTOR_OPEN = 'dialog[open]:is([class*=offcanvas], .sidebar)'
 // Set by the stylesheet on a `.sidebar` below its breakpoint
 const CSS_VAR_SIDEBAR_DRAWER = '--tblr-sidebar-drawer'
 
-const EVENT_SHOW = `show${EVENT_KEY}`
 const EVENT_SHOWN = `shown${EVENT_KEY}`
 const EVENT_HIDE = `hide${EVENT_KEY}`
 const EVENT_HIDE_PREVENTED = `hidePrevented${EVENT_KEY}`
 const EVENT_HIDDEN = `hidden${EVENT_KEY}`
 const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
-const EVENT_KEYDOWN_DISMISS = `keydown.dismiss${EVENT_KEY}`
 const EVENT_MOUSEDOWN_DISMISS = `mousedown.dismiss${EVENT_KEY}`
-
-// Native events of the `<dialog>` element. They carry no namespace: `close` is
-// also the name of a custom event (`close.bs.alert`), so it can't be on the
-// list of native events `EventHandler` strips the namespace from.
-const EVENT_NATIVE_CANCEL = 'cancel'
-const EVENT_NATIVE_CLOSE = 'close'
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'offcanvas')
 
-type ComponentConfig = {
-  backdrop: boolean | 'static'
-  keyboard: boolean
+type ComponentConfig = DialogBaseConfig & {
   scroll: boolean
   swipe: boolean
 }
@@ -94,29 +83,18 @@ const isPanel = (element: HTMLElement): boolean => {
  * Class definition
  */
 
-class Offcanvas extends BaseComponent {
-  declare _element: HTMLDialogElement
+class Offcanvas extends DialogBase {
   declare _config: ComponentConfig
-  _isShown: boolean
   _isScrollLocked: boolean
-  _returnFocusTarget: HTMLElement | SVGElement | null
   _returnFocusFallback: HTMLElement | SVGElement | null
-  _scrollBar: ScrollBarHelper
   _swipeHelper: Swipe | null
-  _onCancel: (event: Event) => void
-  _onClose: () => void
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
 
-    this._isShown = false
     this._isScrollLocked = false
-    this._returnFocusTarget = null
     this._returnFocusFallback = null
-    this._scrollBar = new ScrollBarHelper()
     this._swipeHelper = null
-    this._onCancel = (event) => this._handleCancel(event)
-    this._onClose = () => this._handleClose()
     this._addEventListeners()
     this._initSwipe()
   }
@@ -133,29 +111,16 @@ class Offcanvas extends BaseComponent {
     return NAME
   }
 
-  toggle(relatedTarget?: HTMLElement): Promise<void> | void {
-    return this._isShown ? this.hide() : this.show(relatedTarget)
-  }
-
   show(relatedTarget?: HTMLElement): Promise<void> | void {
     if (this._isShown) {
       return resolved()
     }
 
-    if (typeof this._element.showModal !== 'function') {
-      throw new TypeError(`${NAME.toUpperCase()}: The offcanvas has to be a <dialog> element.`)
-    }
-
-    const showEvent = EventHandler.trigger(this._element, EVENT_SHOW, { relatedTarget })
-
-    if (showEvent?.defaultPrevented) {
+    if (!this._prepareShow(relatedTarget)) {
       return resolved()
     }
 
-    this._returnFocusTarget = getFocusReturnTarget(relatedTarget, this._element)
-    this._isShown = true
-
-    if (!this._config.scroll && !this._isScrollLocked) {
+    if (this._getShowOptions().preventBodyScroll && !this._isScrollLocked) {
       this._scrollBar.hide()
       this._isScrollLocked = true
     }
@@ -210,9 +175,6 @@ class Offcanvas extends BaseComponent {
   }
 
   dispose(): void {
-    EventHandler.off(this._element, EVENT_NATIVE_CANCEL, this._onCancel)
-    EventHandler.off(this._element, EVENT_NATIVE_CLOSE, this._onClose)
-
     if (this._element.open && (this._isShown || this._element.classList.contains(CLASS_NAME_HIDING))) {
       this._isShown = false
       this._closeElement(false)
@@ -225,26 +187,15 @@ class Offcanvas extends BaseComponent {
   // With a backdrop, or with the page scroll locked, the panel is a modal dialog:
   // the browser draws `::backdrop`, keeps the focus inside and makes the page inert.
   // Without both it is a non-modal dialog and the page stays in use.
-  _isModal(): boolean {
-    return Boolean(this._config.backdrop) || !this._config.scroll
+  _getShowOptions(): DialogBaseShowOptions {
+    const { backdrop, scroll } = this._config
+
+    return { modal: Boolean(backdrop) || !scroll, preventBodyScroll: !scroll }
   }
 
-  _openElement(): void {
-    // Still open while it slides out, or opened in the markup with `open`
-    if (this._element.open) {
-      return
-    }
-
-    // showModal() throws on a dialog that isn't connected to the document
-    if (!this._element.isConnected) {
-      document.body.append(this._element)
-    }
-
-    if (this._isModal()) {
-      this._element.showModal()
-    } else {
-      this._element.show()
-    }
+  _onNativeClose(): void {
+    this._isShown = false
+    this._closeElement()
   }
 
   _closeElement(notify = true): void {
@@ -301,10 +252,6 @@ class Offcanvas extends BaseComponent {
   }
 
   _addEventListeners(): void {
-    EventHandler.on(this._element, EVENT_NATIVE_CANCEL, this._onCancel)
-    EventHandler.on(this._element, EVENT_NATIVE_CLOSE, this._onClose)
-    EventHandler.on(this._element, EVENT_KEYDOWN_DISMISS, (event: Event) => this._handleKeydown(event as KeyboardEvent))
-
     // A click on `::backdrop` has the dialog as its target, and so has a click on
     // the border of the panel. The position tells them apart.
     EventHandler.on(this._element, EVENT_MOUSEDOWN_DISMISS, (event: Event) => {
@@ -325,58 +272,6 @@ class Offcanvas extends BaseComponent {
     const rect = this._element.getBoundingClientRect()
 
     return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
-  }
-
-  // Chrome lets the page cancel an Escape only once per user interaction. Cancel
-  // the key itself, so that `keyboard: false` and a prevented `hide` always hold.
-  _handleKeydown(event: KeyboardEvent): void {
-    if (event.key !== ESCAPE_KEY || event.defaultPrevented || event.isComposing || !this._isShown) {
-      return
-    }
-
-    // Another dialog inside this one
-    if ((event.target as Element).closest('dialog') !== this._element) {
-      return
-    }
-
-    event.preventDefault()
-    this._dismissByKeyboard()
-  }
-
-  // The browser fires `cancel` when it wants to close the dialog: the back gesture
-  // on Android, or Escape with the focus outside the panel. Stop it, so that `hide`
-  // fires and the panel slides out.
-  _handleCancel(event: Event): void {
-    // A file input inside the panel fires a `cancel` event that bubbles up here
-    if (event.target !== this._element || !this._isShown) {
-      return
-    }
-
-    event.preventDefault()
-    this._dismissByKeyboard()
-  }
-
-  _dismissByKeyboard(): void {
-    if (this._config.keyboard) {
-      void this.hide()
-      return
-    }
-
-    EventHandler.trigger(this._element, EVENT_HIDE_PREVENTED)
-  }
-
-  // `close` fires after every close. The ones that did not go through `hide()` are
-  // a `<form method="dialog">` submit, a direct `close()` call and an Escape the
-  // browser does not let the page cancel. They still need the cleanup.
-  _handleClose(): void {
-    // The event is queued: by the time it runs, a `hidden` listener may have
-    // opened the panel again.
-    if (!this._isShown || this._element.open) {
-      return
-    }
-
-    this._isShown = false
-    this._closeElement()
   }
 
   _initSwipe(): void {
