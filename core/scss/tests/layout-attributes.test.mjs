@@ -16,7 +16,7 @@ const flat = css.replace(/\s+/g, ' ')
 
 describe('container width', () => {
   it('keeps the class and the attribute route on the same rule', () => {
-    expect(flat).toContain('.layout-fluid .container-xl, html[data-bs-layout=fluid] .container-xl { max-width: 100%; }')
+    expect(flat).toContain('.layout-fluid .xl\\:container, html[data-bs-layout=fluid] .xl\\:container, .layout-fluid .container-xl, html[data-bs-layout=fluid] .container-xl { max-width: 100%; }')
     expect(flat).toContain('.layout-boxed, html[data-bs-layout=boxed] body {')
   })
 
@@ -39,7 +39,7 @@ describe('sticky navbar', () => {
 
 const HORIZONTAL = 'html:not([data-bs-navbar-position=vertical]):not([data-bs-navbar-position=combined]) .page:has(> [class*=navbar-expand])'
 // A plain `.sidebar` expands at lg, so it shares the selector of that breakpoint.
-const SIDEBAR_LG = '.sidebar:is(.sidebar-expand-lg, :not([class*=sidebar-expand]))'
+const SIDEBAR_LG = '.sidebar:is(.lg\\:sidebar-expand, :not([class*=sidebar-expand]))'
 
 describe('navbar position', () => {
   it('hides the sidebar when the attribute is absent, which is the horizontal default', () => {
@@ -76,7 +76,7 @@ describe('sidebar', () => {
   })
 
   it('tells the Offcanvas plugin when it is a drawer', () => {
-    expect(flat).toMatch(/@media \(max-width: 991\.98px\) \{ \.sidebar:is\(\.sidebar-expand-lg, :not\(\[class\*=sidebar-expand\]\)\) \{ --tblr-sidebar-drawer: 1;/)
+    expect(flat).toMatch(/@media \(max-width: 991\.98px\) \{ \.sidebar:is\(\.lg\\:sidebar-expand, :not\(\[class\*=sidebar-expand\]\)\) \{ --tblr-sidebar-drawer: 1;/)
   })
 
   it('stays out of the fade of a plain dialog', () => {

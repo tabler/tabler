@@ -23,7 +23,8 @@
     }
   }
 
-  .navbar-collapse [class^='container'] {
+  .navbar-collapse [class^='container'],
+  .navbar-collapse [class*=':container'] {
     flex-direction: column;
     align-items: stretch;
     padding: 0;
@@ -94,51 +95,49 @@
     }
   }
 
-  .navbar-expand {
-    @each $breakpoint in map.keys($grid-breakpoints) {
-      $next: breakpoint-next($breakpoint, $grid-breakpoints);
-      $infix: breakpoint-infix($next, $grid-breakpoints);
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
-      &#{$infix} {
-        @if $next {
-          @include media-breakpoint-down($next) {
-            @include navbar-stacked();
-          }
+    .#{$prefix}navbar-expand {
+      @if $next {
+        @include media-breakpoint-down($next) {
+          @include navbar-stacked();
+        }
+      }
+
+      @include media-breakpoint-up($next) {
+        .navbar-collapse {
+          flex: 1 1 auto;
+          width: auto;
         }
 
-        @include media-breakpoint-up($next) {
-          .navbar-collapse {
-            flex: 1 1 auto;
-            width: auto;
+        .nav-item.active {
+          position: relative;
+
+          .nav-link {
+            color: var(--navbar-active-color);
           }
 
-          .nav-item.active {
-            position: relative;
-
-            .nav-link {
-              color: var(--navbar-active-color);
-            }
-
-            &::after {
-              position: absolute;
-              inset-inline-start: 0;
-              inset-inline-end: 0;
-              bottom: -0.25rem;
-              content: '';
-              border: 0 var(--border-style) var(--navbar-active-border-color);
-              border-bottom-width: 2px;
-            }
+          &::after {
+            position: absolute;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
+            bottom: -0.25rem;
+            content: '';
+            border: 0 var(--border-style) var(--navbar-active-border-color);
+            border-bottom-width: 2px;
           }
         }
+      }
 
-        // In the first, tightest segment after a navbar expands there is no
-        // room for icons — hide them there, derived from the navbar's own
-        // navbar-expand-* breakpoint, so the markup needs no display utilities.
-        @if $next and breakpoint-next($next, $grid-breakpoints) {
-          @include media-breakpoint-only($next) {
-            .navbar-nav .nav-link-icon {
-              display: none;
-            }
+      // In the first, tightest segment after a navbar expands there is no
+      // room for icons — hide them there, derived from the navbar's own
+      // navbar-expand-* breakpoint, so the markup needs no display utilities.
+      @if $next and breakpoint-next($next, $grid-breakpoints) {
+        @include media-breakpoint-only($next) {
+          .navbar-nav .nav-link-icon {
+            display: none;
           }
         }
       }
@@ -355,11 +354,11 @@ $navbar-floating-attr: "html[data-bs-navbar-style='floating'] .page >";
 
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
-    $infix: breakpoint-infix($next, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
     @include media-breakpoint-up($next) {
-      .navbar-floating.navbar-expand#{$infix},
-      #{$navbar-floating-attr} .navbar-expand#{$infix} {
+      .navbar-floating.#{$prefix}navbar-expand,
+      #{$navbar-floating-attr} .#{$prefix}navbar-expand {
         --navbar-margin: #{$navbar-floating-margin};
         --navbar-border-radius: #{$navbar-floating-border-radius};
         --navbar-outline-width: var(--navbar-border-width);

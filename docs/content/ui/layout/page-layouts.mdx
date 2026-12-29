@@ -21,18 +21,18 @@ The `main` grows to fill the available space. Add an optional [page header](/ui/
 
 <Example>
 <div class="page">
-  <header class="navbar navbar-expand-md d-print-none">
-    <div class="container-xl">
-      <h1 class="navbar-brand navbar-brand-autodark pe-0 pe-md-3">
+  <header class="navbar md:navbar-expand print:d-none">
+    <div class="xl:container">
+      <h1 class="navbar-brand navbar-brand-autodark pe-0 md:pe-3">
         <a href="#">
           <img src="/static/logo.svg" width="110" height="32" alt="Tabler" class="navbar-brand-image" />
         </a>
       </h1>
-      <div class="navbar-nav flex-row order-md-last">
+      <div class="navbar-nav flex-row md:order-last">
         <div class="nav-item">
           <a href="#" class="nav-link d-flex lh-1 text-reset p-0">
             <span class="avatar avatar-sm" style="background-image: url(/static/avatars/002m.jpg)"></span>
-            <div class="d-none d-xl-block ps-2">
+            <div class="d-none xl:d-block ps-2">
               <div>Paweł Kuna</div>
               <div class="mt-1 small text-secondary">UI Designer</div>
             </div>
@@ -44,7 +44,7 @@ The `main` grows to fill the available space. Add an optional [page header](/ui/
   <div class="page-wrapper">
     <main class="d-flex flex-column flex-fill">
       <div class="page-body">
-        <div class="container-xl">
+        <div class="xl:container">
           <div class="row row-deck row-cards">
             <div class="col-4">
               <div class="card">
@@ -76,20 +76,20 @@ The `main` grows to fill the available space. Add an optional [page header](/ui/
 
 ## Footer
 
-Add a `footer` element with the `footer` class after `main`, inside `.page-wrapper`. `d-print-none` hides it when the page is printed, the same as the navbar. Use [`list-inline list-inline-dots`](/ui/components/list-group#inline-list) for the footer links.
+Add a `footer` element with the `footer` class after `main`, inside `.page-wrapper`. `print:d-none` hides it when the page is printed, the same as the navbar. Use [`list-inline list-inline-dots`](/ui/components/list-group#inline-list) for the footer links.
 
 <Example>
-<footer class="footer footer-transparent d-print-none">
-  <div class="container-xl">
+<footer class="footer footer-transparent print:d-none">
+  <div class="xl:container">
     <div class="row text-center align-items-center flex-row-reverse">
-      <div class="col-lg-auto ms-lg-auto">
+      <div class="lg:col-auto lg:ms-auto">
         <ul class="list-inline list-inline-dots mb-0">
           <li class="list-inline-item"><a href="#" class="link-secondary">Documentation</a></li>
           <li class="list-inline-item"><a href="#" class="link-secondary">License</a></li>
           <li class="list-inline-item"><a href="#" class="link-secondary">Source code</a></li>
         </ul>
       </div>
-      <div class="col-12 col-lg-auto mt-3 mt-lg-0">
+      <div class="col-12 lg:col-auto mt-3 lg:mt-0">
         <ul class="list-inline list-inline-dots mb-0">
           <li class="list-inline-item">Copyright &copy; 2026 <a href="#" class="link-secondary">Your company</a> . All rights reserved.</li>
           <li class="list-inline-item"><a href="#" class="link-secondary">v1.0.0</a></li>
@@ -108,7 +108,7 @@ Use the same content structure with a [sidebar](/ui/layout/sidebar). The sidebar
 
 <Example>
 <div class="page">
-  <dialog class="sidebar sidebar-expand-sm position-absolute" id="sidebar-menu" aria-label="Sidebar">
+  <dialog class="sidebar sm:sidebar-expand position-absolute" id="sidebar-menu" aria-label="Sidebar">
     <div class="sidebar-header">
       <a href="#" class="sidebar-brand sidebar-brand-autodark">
         <img src="/static/logo.svg" width="110" height="32" alt="Tabler" class="sidebar-brand-image" />
@@ -139,8 +139,8 @@ Use the same content structure with a [sidebar](/ui/layout/sidebar). The sidebar
       </ul>
     </nav>
   </dialog>
-  <div class="navbar d-sm-none">
-    <div class="container-xl justify-content-start">
+  <div class="navbar sm:d-none">
+    <div class="xl:container justify-content-start">
       <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-label="Open sidebar navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -148,8 +148,8 @@ Use the same content structure with a [sidebar](/ui/layout/sidebar). The sidebar
   </div>
   <div class="page-wrapper">
     <main class="d-flex flex-column flex-fill">
-      <div class="page-header d-print-none">
-        <div class="container-xl">
+      <div class="page-header print:d-none">
+        <div class="xl:container">
           <div class="row g-2 align-items-center">
             <div class="col">
               <h2 class="page-title">Vertical layout</h2>
@@ -158,29 +158,29 @@ Use the same content structure with a [sidebar](/ui/layout/sidebar). The sidebar
         </div>
       </div>
       <div class="page-body">
-        <div class="container-xl">
+        <div class="xl:container">
           <div class="row row-deck row-cards">
-            <div class="col-sm-6 col-lg-3">
+            <div class="sm:col-6 lg:col-3">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-sm-6 col-lg-3">
+            <div class="sm:col-6 lg:col-3">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-sm-6 col-lg-3">
+            <div class="sm:col-6 lg:col-3">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-sm-6 col-lg-3">
+            <div class="sm:col-6 lg:col-3">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-lg-6">
+            <div class="lg:col-6">
               <div class="row row-cards">
                 <div class="col-12">
                   <div class="card">
@@ -194,7 +194,7 @@ Use the same content structure with a [sidebar](/ui/layout/sidebar). The sidebar
                 </div>
               </div>
             </div>
-            <div class="col-lg-6">
+            <div class="lg:col-6">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
@@ -204,22 +204,22 @@ Use the same content structure with a [sidebar](/ui/layout/sidebar). The sidebar
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-md-12 col-lg-8">
+            <div class="md:col-12 lg:col-8">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-md-6 col-lg-4">
+            <div class="md:col-6 lg:col-4">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-md-6 col-lg-4">
+            <div class="md:col-6 lg:col-4">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
             </div>
-            <div class="col-md-12 col-lg-8">
+            <div class="md:col-12 lg:col-8">
               <div class="card">
                 <div class="card-body" style="height: 10rem"></div>
               </div>
@@ -277,10 +277,10 @@ Only the navbar that is a direct child of `.page` sticks. On the two-row navbar 
 <html data-bs-navbar-style="floating">
 ```
 
-The attribute covers whichever navigation the page shows. The sidebar keeps its width, and the page next to it moves over by the same gap. On the two-row navbar both rows float. The navigation floats only from its `navbar-expand-*` breakpoint up. Without the attribute, add the [`navbar-floating`](/ui/layout/navbars#floating-navbar) class to a navbar in your markup:
+The attribute covers whichever navigation the page shows. The sidebar keeps its width, and the page next to it moves over by the same gap. On the two-row navbar both rows float. The navigation floats only from its `{breakpoint}:navbar-expand` breakpoint up. Without the attribute, add the [`navbar-floating`](/ui/layout/navbars#floating-navbar) class to a navbar in your markup:
 
 ```html
-<header class="navbar navbar-expand-md navbar-floating">...</header>
+<header class="navbar md:navbar-expand navbar-floating">...</header>
 ```
 
 ### Floating offcanvas
@@ -307,7 +307,7 @@ This one needs the markup to cooperate. Render both navigations as direct childr
 ```html
 <div class="page">
   <dialog class="sidebar" id="sidebar" aria-label="Sidebar">...</dialog>
-  <header class="navbar navbar-expand-md">...</header>
+  <header class="navbar md:navbar-expand">...</header>
   <div class="page-wrapper">...</div>
 </div>
 ```
@@ -326,8 +326,8 @@ The demo pages use this. Every page renders both navigations, and the layout dem
 The attribute colors whichever navigation the page shows, the sidebar and the navbar alike. `default` means "follow the page color mode", so the navigation is light on a light page and dark on a dark one. `dark` gives it the dark palette on a light page, exactly like putting `data-bs-theme="dark"` on the navbar in your markup. `primary` paints it in the primary color and keeps the dark text palette, the same look as `.bg-primary` with `data-bs-theme="dark"`:
 
 ```html
-<header class="navbar navbar-expand-md" data-bs-theme="dark">...</header>
-<header class="navbar navbar-expand-md bg-primary" data-bs-theme="dark">...</header>
+<header class="navbar md:navbar-expand" data-bs-theme="dark">...</header>
+<header class="navbar md:navbar-expand bg-primary" data-bs-theme="dark">...</header>
 ```
 
 A light navigation inside a dark page isn't supported. A light-scoped subtree inside a dark page inherits the dark styles.
@@ -345,7 +345,7 @@ A layout is what a screen reader user navigates by, so the landmarks matter more
 ...
 <main id="content" class="d-flex flex-column flex-fill">
   <div class="page-body">
-    <div class="container-xl">...</div>
+    <div class="xl:container">...</div>
   </div>
 </main>
 ```
@@ -355,4 +355,4 @@ A layout is what a screen reader user navigates by, so the landmarks matter more
 - Label each navigation region. A page with a sidebar and a top bar has two `nav` elements, and `aria-label="Primary"` on one of them is what tells them apart.
 - The navbar toggler needs `aria-controls` pointing at the collapsing element and a name such as "Toggle navigation". Bootstrap keeps `aria-expanded` in sync.
 - Keep the DOM order close to the reading order. A sidebar that appears on the right visually should still come where it belongs in the markup.
-- `d-print-none` on the navbar and the footer removes them from print. Check that nothing users need exists only there.
+- `print:d-none` on the navbar and the footer removes them from print. Check that nothing users need exists only there.

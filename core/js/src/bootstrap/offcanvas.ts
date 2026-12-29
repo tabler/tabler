@@ -459,7 +459,7 @@ EventHandler.on(window, EVENT_RESIZE, () => {
   }
 })
 
-enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl, .sidebar')
+enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl, .sm\\:offcanvas, .md\\:offcanvas, .lg\\:offcanvas, .xl\\:offcanvas, .xxl\\:offcanvas, .sidebar')
 
 defineJQueryPlugin(Offcanvas)
 

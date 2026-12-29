@@ -41,7 +41,7 @@ classnames:
     - class: sidebar-end
       desc: Puts the sidebar on the end side of the page
   size:
-    - class: sidebar-expand-{breakpoint}
+    - class: '{breakpoint}:sidebar-expand'
       desc: Moves the breakpoint the sidebar expands at; sm, md, xl or xxl
     - class: sidebar-expand
       desc: Always expanded, never a drawer
@@ -60,7 +60,7 @@ The sidebar is a `<dialog class="sidebar">` with three zones: `sidebar-header`, 
 
 <Example height="30rem">
 <div class="page">
-  <dialog class="sidebar sidebar-expand-sm position-absolute" id="sidebar-sample" aria-label="Sidebar">
+  <dialog class="sidebar sm:sidebar-expand position-absolute" id="sidebar-sample" aria-label="Sidebar">
     <div class="sidebar-header">
       <a href="#" class="sidebar-brand sidebar-brand-autodark" aria-label="Tabler">
         <img src="/static/logo-small.svg" width="32" height="32" alt="" class="sidebar-brand-image" />
@@ -107,8 +107,8 @@ The sidebar is a `<dialog class="sidebar">` with three zones: `sidebar-header`, 
       </ul>
     </div>
   </dialog>
-  <div class="navbar d-sm-none">
-    <div class="container-xl justify-content-start">
+  <div class="navbar sm:d-none">
+    <div class="xl:container justify-content-start">
       <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-sample" aria-controls="sidebar-sample" aria-label="Open sidebar navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -117,7 +117,7 @@ The sidebar is a `<dialog class="sidebar">` with three zones: `sidebar-header`, 
   <div class="page-wrapper">
     <main class="d-flex flex-column flex-fill">
       <div class="page-body">
-        <div class="container-xl">
+        <div class="xl:container">
           <div class="row row-deck row-cards">
             <div class="col-6">
               <div class="card">
@@ -137,7 +137,7 @@ The sidebar is a `<dialog class="sidebar">` with three zones: `sidebar-header`, 
 </div>
 </Example>
 
-The example uses `position-absolute` and `sidebar-expand-sm` only to fit the preview frame. Leave both out on a real page.
+The example uses `position-absolute` and `sm:sidebar-expand` only to fit the preview frame. Leave both out on a real page.
 
 ## Zones
 
@@ -203,8 +203,8 @@ Below its breakpoint the sidebar is a drawer. It is hidden until a button with `
 
 ```html
 <dialog class="sidebar" id="sidebar" aria-label="Sidebar">...</dialog>
-<div class="navbar d-lg-none">
-  <div class="container-xl justify-content-start">
+<div class="navbar lg:d-none">
+  <div class="xl:container justify-content-start">
     <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -216,7 +216,7 @@ The drawer is opened by the [offcanvas](/ui/components/offcanvas) plugin, so a s
 
 ## Breakpoints
 
-A plain `sidebar` expands at the `lg` breakpoint. Add `sidebar-expand-sm`, `sidebar-expand-md`, `sidebar-expand-xl` or `sidebar-expand-xxl` to move the breakpoint, or `sidebar-expand` for a sidebar that is never a drawer.
+A plain `sidebar` expands at the `lg` breakpoint. Add `sm:sidebar-expand`, `md:sidebar-expand`, `xl:sidebar-expand` or `xxl:sidebar-expand` to move the breakpoint, or `sidebar-expand` for a sidebar that is never a drawer.
 
 Each breakpoint adds its own copy of the sidebar and folded sidebar styles to the CSS. If you build Tabler from Sass, list only the breakpoints you use in `$sidebar-breakpoints`. `xs` stands for the `sidebar-expand` class, and `$sidebar-breakpoint` sets the breakpoint of a plain `sidebar`:
 
@@ -226,7 +226,7 @@ Each breakpoint adds its own copy of the sidebar and folded sidebar styles to th
 );
 ```
 
-A sidebar with a breakpoint that is not in the list gets no sidebar layout. The `navbar-expand-*` classes are not affected.
+A sidebar with a breakpoint that is not in the list gets no sidebar layout. The `{breakpoint}:navbar-expand` classes are not affected.
 
 ## Sidebar on the end side
 
@@ -247,7 +247,7 @@ Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an
 
 <Example height="26rem">
 <div class="page">
-  <dialog class="sidebar sidebar-expand-sm sidebar-folded position-absolute" id="sidebar-folded" aria-label="Sidebar">
+  <dialog class="sidebar sm:sidebar-expand sidebar-folded position-absolute" id="sidebar-folded" aria-label="Sidebar">
     <div class="sidebar-header">
       <a href="#" class="sidebar-brand sidebar-brand-autodark">
         <img src="/static/logo-small.svg" width="32" height="32" alt="Tabler" class="sidebar-brand-image" />
@@ -281,8 +281,8 @@ Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an
       </ul>
     </nav>
   </dialog>
-  <div class="navbar d-sm-none">
-    <div class="container-xl justify-content-start">
+  <div class="navbar sm:d-none">
+    <div class="xl:container justify-content-start">
       <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-folded" aria-controls="sidebar-folded" aria-label="Open sidebar navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -291,7 +291,7 @@ Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an
   <div class="page-wrapper">
     <main class="d-flex flex-column flex-fill">
       <div class="page-body">
-        <div class="container-xl">
+        <div class="xl:container">
           <div class="row row-deck row-cards">
             <div class="col-6">
               <div class="card">

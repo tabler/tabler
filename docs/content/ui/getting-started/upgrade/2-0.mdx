@@ -1,17 +1,21 @@
 ---
 title: Upgrade to 2.0
-summary: Move a project from Tabler 1.9 to 2.0. The vertical navbar is a sidebar component of its own, with new class names and new markup.
-description: Upgrade guide from Tabler 1.9 to 2.0 with the breaking changes, the old and the new markup, and what to change in your HTML and Sass.
+summary: Move a project from Tabler 1.9 to 2.0. Responsive, print and hover classes are written with a prefix now, so col-md-6 becomes md:col-6, and the vertical navbar is a sidebar component of its own.
+description: Upgrade guide from Tabler 1.9 to 2.0 with the new prefix for responsive, print and hover classes, the script that rewrites your markup, the Sass function that replaces breakpoint-infix(), and the new sidebar markup.
 added-in: '2.0.0'
 order: 1
-related: [/ui/getting-started/upgrade/1-9, /ui/getting-started/customize]
+related: [/ui/getting-started/upgrade/1-9, /ui/layout/sidebar, /ui/layout/page-layouts, /ui/utilities/display]
 ---
 
 <Info>
   Tabler 2.0 is in development. This guide grows as breaking changes land, and it does not list all of them yet.
 </Info>
 
-Tabler 2.0 is a major release, so some names from 1.x are gone and you need to change your code.
+Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`, `.d-print-none` is `.print:d-none`, and `.link-opacity-50-hover` is `.hover:link-opacity-50`. This is the same naming as Bootstrap 6.
+
+The rename breaks nothing when you update. Every old name is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
+
+The vertical navbar is different. It is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed. You need to change that markup when you update.
 
 If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
 
@@ -19,15 +23,124 @@ If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upg
 
 If you…|You need to…
 ---|---
+Use responsive classes such as `.col-md-6`, `.d-lg-none` or `.navbar-expand-md`|Switch to the prefix before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Use print classes such as `.d-print-none`|Switch to `.print:d-none` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Use hover classes such as `.link-opacity-50-hover` or `.hover-shadow`|Switch to `.hover:link-opacity-50` and `.hover:shadow` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Select one of these classes in your own CSS or JavaScript|Escape the colon, see [Selectors in CSS and JavaScript](#selectors-in-css-and-javascript)
 Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
+Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
 Set `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` or `data-bs-sidebar` on `<html>`|Nothing
 
 ## Update the package
 
-```shell
-npm install @tabler/core@2
+Install the new version:
+
+```sh
+npm install --save @tabler/core@2.0.0
+```
+
+Or update the CDN links:
+
+```html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@tabler/core@2.0.0/dist/css/tabler.min.css"
+/>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@2.0.0/dist/js/tabler.min.js"></script>
+```
+
+## Variant classes have a prefix
+
+A variant is a class that applies only from a breakpoint, only in print, or only on hover. In 1.x the variant was a part inside the name. In 2.0 it is a prefix in front of the name, followed by a colon.
+
+1.x|2.0
+---|---
+`.col-md-6`|`.md:col-6`
+`.d-md-none`|`.md:d-none`
+`.offset-lg-2`, `.g-lg-3`|`.lg:offset-2`, `.lg:g-3`
+`.container-xl`|`.xl:container`
+`.navbar-expand-md`|`.md:navbar-expand`
+`.offcanvas-lg`|`.lg:offcanvas`
+`.table-responsive-md`|`.md:table-responsive`
+`.table-mobile-md`|`.md:table-mobile`
+`.list-group-horizontal-md`|`.md:list-group-horizontal`
+`.modal-fullscreen-md-down`|`.md:modal-fullscreen-down`
+`.dropdown-menu-md-end`|`.md:dropdown-menu-end`
+`.sticky-md-top`|`.md:sticky-top`
+`.stepper-horizontal-md`|`.md:stepper-horizontal`
+`.d-print-none`|`.print:d-none`
+`.link-opacity-50-hover`|`.hover:link-opacity-50`
+`.hover-shadow`, `.hover-shadow-sm`|`.hover:shadow`, `.hover:shadow-sm`
+
+The breakpoints are the same as before: `sm`, `md`, `lg`, `xl` and `xxl`. A class does the same thing under its new name. `.md:navbar-expand` expands from `md` up, as `.navbar-expand-md` did.
+
+```diff
+-<div class="col-12 col-md-6 col-lg-4 d-print-none">
++<div class="col-12 md:col-6 lg:col-4 print:d-none">
+```
+
+```diff
+-<header class="navbar navbar-expand-md">
+-  <div class="container-xl">
++<header class="navbar md:navbar-expand">
++  <div class="xl:container">
+```
+
+Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.modal-lg` and `.avatar-md`, and classes such as `.table-hover`, `.hover-elevate-up` and `.navbar-folded-hover`.
+
+The old names still work in 2.0. They are deprecated and will be removed in 3.0.
+
+### Rewrite your markup
+
+The Tabler repository has a script that does the rename for you. It only changes names from the list of renamed classes, so `.col-md-6` is rewritten and `.btn-sm` is left alone.
+
+Get a copy of the [Tabler repository](https://github.com/tabler/tabler) and run `pnpm install` in it. Then run the script from the root of your own project. It reads the files that git tracks there: HTML, Markdown, JSON, JavaScript and TypeScript, and templates such as `.astro`, `.jsx`, `.vue`, `.svelte`, `.php`, `.twig` and `.erb`.
+
+```sh
+# Show what would change
+npx tsx path/to/tabler/.build/codemod-class-prefix.ts --dry
+
+# Rewrite the files in these folders
+npx tsx path/to/tabler/.build/codemod-class-prefix.ts src/ templates/
+```
+
+Look at the diff before you commit. The script can't see a class that your code puts together from parts, such as `` `navbar-expand-${breakpoint}` ``. Change those by hand:
+
+```diff
+-const className = `navbar-expand-${breakpoint}`
++const className = `${breakpoint}:navbar-expand`
+```
+
+### Selectors in CSS and JavaScript
+
+A colon has a meaning in a selector, so escape it with a backslash when you select one of these classes yourself. In HTML you write the class as it is.
+
+```diff
+-.col-md-6 > .card {
++.md\:col-6 > .card {
+   height: 100%;
+ }
+```
+
+In a JavaScript string the backslash is doubled:
+
+```diff
+-document.querySelector('.offcanvas-lg')
++document.querySelector('.lg\\:offcanvas')
+```
+
+`classList` takes the plain name, with no backslash: `element.classList.add('md:d-none')`.
+
+An attribute selector that looks for the start of a class name may need a second form. `[class^='container']` matches `container-xl` but not `xl:container`:
+
+```diff
+-[class^='container'] {
++[class^='container'],
++[class*=':container'] {
+   padding: 0;
+ }
 ```
 
 ## Sidebar
@@ -81,8 +194,8 @@ The new sidebar is a `dialog` element with three zones. It has no `container-flu
     </ul>
   </div>
 </dialog>
-<div class="navbar d-lg-none">
-  <div class="container-xl justify-content-start">
+<div class="navbar lg:d-none">
+  <div class="xl:container justify-content-start">
     <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -95,7 +208,7 @@ What to do:
 - Change the element to `dialog`, give it an `id` and an `aria-label`, and remove the `container-fluid` wrapper.
 - Move the brand to `sidebar-header`, the menu to `sidebar-body` and the trailing links and the user block to `sidebar-footer`.
 - Rename `navbar-nav` to `sidebar-nav` inside the sidebar. `nav-item`, `nav-link`, `nav-link-icon`, `nav-link-title`, `nav-section-title` and the dropdowns stay the same.
-- Move the toggler out of the sidebar, into a plain `navbar` right after it. The button uses `data-bs-toggle="offcanvas"` now, because the sidebar opens as a drawer below its breakpoint. Hide that navbar from the breakpoint up, with `d-lg-none` for the default.
+- Move the toggler out of the sidebar, into a plain `navbar` right after it. The button uses `data-bs-toggle="offcanvas"` now, because the sidebar opens as a drawer below its breakpoint. Hide that navbar from the breakpoint up, with `lg:d-none` for the default.
 - Drop `navbar-expand-lg`. A plain `sidebar` expands at `lg`.
 
 ### Sidebar class names
@@ -104,7 +217,7 @@ What to do:
 ---|---
 `navbar navbar-vertical`|`sidebar`
 `navbar-expand-lg` on the sidebar|Nothing, `lg` is the default
-`navbar-expand-{sm\|md\|xl\|xxl}` on the sidebar|`sidebar-expand-{sm\|md\|xl\|xxl}`
+`navbar-expand-{sm\|md\|xl\|xxl}` on the sidebar|`{sm\|md\|xl\|xxl}:sidebar-expand`
 `navbar-expand` on the sidebar|`sidebar-expand`
 `navbar-folded`|`sidebar-folded`
 `navbar-folded-hover`|`sidebar-folded-hover`
@@ -124,7 +237,33 @@ The sidebar reads its own custom properties now, `--tblr-sidebar-*`. If your CSS
 
 ## Sass changes
 
-This part is only for projects that compile Tabler from `scss/`.
+This part is for projects that compile Tabler from `scss/`.
+
+`breakpoint-infix()` is deprecated. It still returns the 1.x part (`-md`), so Sass written for 1.x compiles to the same class names as before, and it prints a warning. It will be removed in 3.0.
+
+Deprecated|Use instead
+---|---
+`breakpoint-infix($name, $breakpoints)`|`breakpoint-prefix($name, $breakpoints)`
+
+`breakpoint-prefix()` returns the prefix with the escaped colon, or an empty string for the smallest breakpoint. Put it in front of the class name:
+
+```diff
+ @each $breakpoint in map.keys($grid-breakpoints) {
+-  $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
++  $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
+
+   @include media-breakpoint-up($breakpoint) {
+-    .sidebar#{$infix}-wide {
++    .#{$prefix}sidebar-wide {
+       width: 20rem;
+     }
+   }
+ }
+```
+
+Don't pass the result of `breakpoint-infix()` to `generate-utility()`. That mixin takes a prefix now.
+
+The sidebar variables have new names:
 
 Removed|Use instead
 ---|---
@@ -141,3 +280,7 @@ Removed|Use instead
 ```
 
 The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color` and the rest of the `$sidebar-*` family. Their defaults come from the matching `$navbar-*` variables, so a project that only sets the navbar ones keeps its sidebar colors.
+
+## Visual changes
+
+The rename changes no styles. A page looks the same with the old names and with the new ones.

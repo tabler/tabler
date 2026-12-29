@@ -1,5 +1,9 @@
 @use '../config' as *;
 
+// The hover variants of `.shadow-*` carry the `hover:` prefix like the generated
+// state utilities; the 1.x names (`.hover-shadow-sm`) are added back by
+// `.build/postcss-legacy-classes.ts`.
+// stylelint-disable selector-class-pattern -- the escaped `hover:` prefix is the 2.0 spelling, not kebab-case
 @layer utilities {
   @property --sc {
     syntax: '*';
@@ -11,19 +15,19 @@
     inherits: false;
   }
 
-  .hover-shadow-sm:hover {
+  .hover\:shadow-sm:hover {
     box-shadow: var(--box-shadow-sm);
   }
 
-  .hover-shadow:hover {
+  .hover\:shadow:hover {
     box-shadow: var(--box-shadow);
   }
 
-  .hover-shadow-lg:hover {
+  .hover\:shadow-lg:hover {
     box-shadow: var(--box-shadow-lg);
   }
 
-  .hover-shadow-none:hover {
+  .hover\:shadow-none:hover {
     box-shadow: none;
   }
 }

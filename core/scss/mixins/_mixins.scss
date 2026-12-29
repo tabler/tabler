@@ -490,16 +490,13 @@
 // sidebar that is expanded at every width. A plain `.sidebar` expands at
 // `$sidebar-breakpoint`, so it shares the selector of that breakpoint.
 @function sidebar-expand-selector($breakpoint) {
-  $infix: '';
-  @if $breakpoint {
-    $infix: '-#{$breakpoint}';
-  }
+  $class: '.#{breakpoint-prefix($breakpoint, $grid-breakpoints)}sidebar-expand';
 
   @if ($breakpoint or list.nth(map.keys($grid-breakpoints), 1)) == $sidebar-breakpoint {
-    @return ".sidebar:is(.sidebar-expand#{$infix}, :not([class*='sidebar-expand']))";
+    @return ".sidebar:is(#{$class}, :not([class*='sidebar-expand']))";
   }
 
-  @return '.sidebar.sidebar-expand#{$infix}';
+  @return '.sidebar#{$class}';
 }
 
 // Runs its content once for each breakpoint in `$sidebar-breakpoints`, with

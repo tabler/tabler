@@ -3,4 +3,4 @@
 "@tabler/docs": patch
 ---
 
-Added `$sidebar-breakpoints` to generate the sidebar only for the listed `.sidebar-expand-*` breakpoints.
+Added `$sidebar-breakpoints` to generate the sidebar only for the listed `.{breakpoint}:sidebar-expand` classes.

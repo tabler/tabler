@@ -10,7 +10,7 @@ interface Props {
   /** id of the sidebar, the target of the button that opens it as a drawer */
   id?: string
   dark?: boolean | undefined
-  /** sidebar-expand-{breakpoint}; a plain .sidebar expands at lg */
+  /** {breakpoint}:sidebar-expand; a plain .sidebar expands at lg */
   breakpoint?: Breakpoint | undefined
   /** sidebar-end: sidebar on the end side */
   end?: boolean | undefined
@@ -32,7 +32,7 @@ const { id = 'sidebar', dark = false, breakpoint, end = false, transparent = fal
 
 const isFolded = folded || foldedHover
 
-const sidebarClass = ['sidebar', breakpoint && `sidebar-expand-${breakpoint}`, end && 'sidebar-end', transparent && 'sidebar-transparent', floating && 'sidebar-floating', folded && 'sidebar-folded', foldedHover && 'sidebar-folded-hover']
+const sidebarClass = ['sidebar', breakpoint && `${breakpoint}:sidebar-expand`, end && 'sidebar-end', transparent && 'sidebar-transparent', floating && 'sidebar-floating', folded && 'sidebar-folded', foldedHover && 'sidebar-folded-hover']
 ---
 
 <!-- BEGIN SIDEBAR -->

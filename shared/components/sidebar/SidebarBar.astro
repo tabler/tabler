@@ -6,7 +6,7 @@ import type { Breakpoint } from '@shared/components/navbar/NavbarSide.astro'
 interface Props {
   /** id of the sidebar the button opens */
   target?: string
-  /** the sidebar's breakpoint: the bar is hidden from it up (d-{breakpoint}-none) */
+  /** the sidebar's breakpoint: the bar is hidden from it up ({breakpoint}:d-none) */
   breakpoint?: Breakpoint | undefined
 }
 
@@ -15,8 +15,8 @@ const { target = 'sidebar', breakpoint = 'lg' } = Astro.props
 
 <!-- BEGIN SIDEBAR BAR -->
 {/* The bar that opens the sidebar below its breakpoint: a plain .navbar, written right after the sidebar. */}
-<div class={`navbar d-${breakpoint}-none d-print-none`}>
-  <div class="container-xl justify-content-start gap-2">
+<div class={`navbar ${breakpoint}:d-none print:d-none`}>
+  <div class="xl:container justify-content-start gap-2">
     <NavbarToggler sidebar target={target} />
     <Logo />
   </div>
