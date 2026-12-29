@@ -8,6 +8,7 @@
 @use 'functions' as *;
 @use 'bootstrap/transition' as *;
 @use 'bootstrap/border-radius' as *;
+@use 'bootstrap/breakpoints' as *;
 
 // Emit a token map as CSS custom properties on the current selector.
 // Ported from Bootstrap v6 `scss/mixins/_tokens.scss`. Pair it with
@@ -20,6 +21,34 @@
   }
 }
 // scss-docs-end tokens-mixin
+
+// Container of at least the minimum breakpoint width, for a component that
+// used a media query before 2.0.
+//
+// Inside a query container the `@content` follows the width of that container,
+// as in Bootstrap 6. Outside of one a container query never matches, so the
+// same `@content` is emitted again in a media query, for elements with no
+// `.contains-inline` / `.contains-size` ancestor: markup written for 1.x keeps
+// its layout. Set `$enable-container-query-fallback: false` to drop that part.
+//
+// Include it inside the rule of the element that changes; the fallback selector
+// is built from `&`.
+//
+// scss-docs-start container-breakpoint-up-or-media
+@mixin container-breakpoint-up-or-media($name, $breakpoints: $grid-breakpoints) {
+  @include container-breakpoint-up($name, null, $breakpoints) {
+    @content;
+  }
+
+  @if $enable-container-query-fallback and breakpoint-min($name, $breakpoints) {
+    @include media-breakpoint-up($name, $breakpoints) {
+      &:not(:where(.contains-inline, .contains-size) *) {
+        @content;
+      }
+    }
+  }
+}
+// scss-docs-end container-breakpoint-up-or-media
 
 @mixin subheader($include-color: true, $include-line-height: true) {
   font-size: $h5-font-size;
