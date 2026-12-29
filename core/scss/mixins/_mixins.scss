@@ -22,6 +22,28 @@
 }
 // scss-docs-end tokens-mixin
 
+// Keeps the custom properties of a 1.x class name working on a component that
+// has new token names. `$aliases` maps a new name to the old one; the token is
+// then written as `--new: var(--old, <default>)`, so a value set under the old
+// name (`--tblr-form-check-bg`) still reaches the rules, which only read the
+// new one.
+//
+// scss-docs-start alias-tokens-function
+@function alias-tokens($tokens, $aliases) {
+  @each $name, $old in $aliases {
+    @if map.has-key($tokens, $name) {
+      $tokens: map.merge(
+        $tokens,
+        (
+          $name: var(#{$old}, #{map.get($tokens, $name)}),
+        )
+      );
+    }
+  }
+  @return $tokens;
+}
+// scss-docs-end alias-tokens-function
+
 // Container of at least the minimum breakpoint width, for a component that
 // used a media query before 2.0.
 //

@@ -1,0 +1,215 @@
+//
+// Switch
+//
+// `.switch` wraps the `<input type="checkbox" role="switch">`, as in Bootstrap 6:
+// the wrapper draws the track and the knob, the input is an invisible layer on
+// top of them. A `.form-check-input` inside a `.form-switch` is the same
+// component under its 1.x name; there the input draws both itself.
+
+@use '../../config' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start switch-css-vars
+$switch-tokens: () !default;
+$switch-tokens: defaults(
+  (
+    --switch-height: $form-switch-height,
+    --switch-width: $form-switch-width,
+    --switch-padding: calc(#{$form-switch-knob-offset} - var(--switch-border-width)),
+    --switch-margin-block: calc((var(--form-check-min-height, #{$form-check-min-height}) - var(--switch-height)) / 2),
+    --switch-bg: $form-switch-bg,
+    --switch-border-width: var(--border-width),
+    --switch-border-color: transparent,
+    --switch-border-radius: $form-switch-border-radius,
+    --switch-box-shadow: $form-check-input-box-shadow,
+    --switch-indicator-bg: $form-switch-color,
+    --switch-indicator-width: calc(var(--switch-height) - var(--switch-padding) * 2 - var(--switch-border-width) * 2),
+    --switch-indicator-height: var(--switch-indicator-width),
+    --switch-checked-bg: #{var-if-default($form-check-input-checked-bg-color, var(--primary), '--control-checked-bg')},
+    --switch-checked-border-color: #{var-if-default($form-check-input-checked-border-color, var(--border-color-translucent), '--control-checked-border-color')},
+    --switch-checked-indicator-bg: $form-switch-checked-color,
+    --switch-disabled-bg: #{var-if-default($form-switch-disabled-bg, var(--bg-forms-disabled), '--control-disabled-bg')},
+    --switch-disabled-border-color: $input-border-color,
+    --switch-disabled-indicator-bg: $form-switch-disabled-color,
+    --switch-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
+  ),
+  $switch-tokens
+);
+// scss-docs-end switch-css-vars
+
+// The `--form-switch-*` and `--form-check-*` names of 1.x, still read as an
+// override of the new token.
+$switch-token-aliases: (
+  --switch-height: --form-switch-height,
+  --switch-width: --form-switch-width,
+  --switch-bg: --form-switch-bg,
+  --switch-border-radius: --form-switch-border-radius,
+  --switch-box-shadow: --form-check-box-shadow,
+  --switch-indicator-bg: --form-switch-color,
+  --switch-checked-bg: --form-check-checked-bg,
+  --switch-checked-border-color: --form-check-checked-border-color,
+  --switch-checked-indicator-bg: --form-switch-checked-color,
+  --switch-disabled-bg: --form-switch-disabled-bg,
+  --switch-disabled-indicator-bg: --form-switch-disabled-color,
+  --switch-disabled-opacity: --form-check-disabled-opacity,
+) !default;
+// stylelint-enable custom-property-no-missing-var-function
+
+$switch-selector: '.switch' !default;
+$switch-legacy-selector: '.form-switch .form-check-input' !default;
+
+// The same state under both names: the wrapper looks at its input, the 1.x
+// input at itself. `:where()` keeps a state as specific as the base rule.
+@function -switch-when($state) {
+  @return '#{$switch-selector}:where(:has(input#{$state})), #{$switch-legacy-selector}:where(#{$state})';
+}
+
+@layer forms {
+  #{$switch-selector},
+  #{$switch-legacy-selector} {
+    @include tokens(alias-tokens($switch-tokens, $switch-token-aliases));
+
+    position: relative;
+    flex-shrink: 0;
+    width: var(--switch-width);
+    height: var(--switch-height);
+    margin-block: var(--switch-margin-block);
+    vertical-align: top;
+    appearance: none;
+    // An off switch is a filled track with no outline, so it reads as a switch
+    // and not as an empty input.
+    background-color: var(--switch-bg);
+    border: var(--switch-border-width) var(--border-style) var(--switch-border-color);
+    @include border-radius(var(--switch-border-radius), 0);
+    box-shadow: var(--switch-box-shadow);
+    print-color-adjust: exact; // Keep themed appearance for print
+    @include transition($form-switch-transition);
+    // Start the focus ring's `outline-color` transition from transparent, not `currentcolor`.
+    outline-color: transparent;
+
+    // The knob has the same gap to the outer edge of the track on every side,
+    // and its corners run parallel to the track's, so both follow the theme
+    // radius: round by default, square at `data-bs-theme-radius="0"`.
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline: var(--switch-padding) auto;
+      width: var(--switch-indicator-width);
+      height: var(--switch-indicator-height);
+      margin-block: auto;
+      pointer-events: none;
+      content: '';
+      background-color: var(--switch-indicator-bg);
+      // stylelint-disable-next-line property-disallowed-list
+      border-radius: calc(var(--switch-border-radius) - var(--switch-padding) - var(--switch-border-width));
+      @include transition($form-switch-knob-transition);
+    }
+  }
+
+  // The input of the wrapper form covers the whole switch, so a click anywhere
+  // on it toggles the input.
+  #{$switch-selector} {
+    display: inline-block;
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      appearance: none;
+      cursor: inherit;
+      background: none;
+      border: 0;
+      // stylelint-disable-next-line property-disallowed-list
+      border-radius: inherit;
+      outline: 0;
+    }
+  }
+
+  #{-switch-when(':active')} {
+    filter: var(--form-check-active-filter, #{$form-check-input-active-filter});
+  }
+
+  #{-switch-when(':focus-visible')} {
+    border-color: var(--form-check-focus-border-color, #{$form-check-input-focus-border});
+    @include focus-ring(true);
+  }
+
+  #{-switch-when(':checked')} {
+    background-color: var(--switch-checked-bg);
+    border-color: var(--switch-checked-border-color);
+
+    &::before {
+      background-color: var(--switch-checked-indicator-bg);
+      translate: calc(var(--dir) * (var(--switch-width) - var(--switch-indicator-width) - var(--switch-padding) * 2 - var(--switch-border-width) * 2)) 0;
+    }
+  }
+
+  #{-switch-when(':disabled')} {
+    pointer-events: none;
+    filter: none;
+    opacity: var(--switch-disabled-opacity);
+  }
+
+  // An off switch that is disabled fills its track like a disabled input, so it
+  // no longer looks like an off switch that can still be toggled.
+  #{-switch-when(':disabled:not(:checked)')} {
+    background-color: var(--switch-disabled-bg);
+    border-color: var(--switch-disabled-border-color);
+
+    &::before {
+      background-color: var(--switch-disabled-indicator-bg);
+    }
+  }
+
+  // Forced colors repaint a background with the canvas color: use system colors,
+  // so the track, the knob and the checked state stay visible.
+  @media (forced-colors: active) {
+    #{$switch-selector},
+    #{$switch-legacy-selector} {
+      border-color: ButtonText;
+
+      &::before {
+        background-color: ButtonText;
+      }
+    }
+
+    #{-switch-when(':checked')} {
+      background-color: Highlight;
+      border-color: Highlight;
+
+      &::before {
+        background-color: HighlightText;
+      }
+    }
+  }
+
+  .switch:has(input:disabled) ~ label {
+    cursor: default;
+    opacity: $form-check-label-disabled-opacity;
+  }
+
+  .switch-sm {
+    --switch-width: #{$form-switch-sm-width};
+    --switch-height: #{$form-switch-sm-height};
+    --switch-margin-block: calc((#{$form-check-sm-line-height} - var(--switch-height)) / 2);
+
+    + label {
+      font-size: $form-check-sm-font-size;
+      line-height: $form-check-sm-line-height;
+    }
+  }
+
+  .switch-lg {
+    --switch-width: #{$form-switch-lg-width};
+    --switch-height: #{$form-switch-lg-height};
+    --switch-padding: calc(#{$form-switch-lg-knob-offset} - var(--switch-border-width));
+    --switch-margin-block: calc((#{$form-check-lg-line-height} - var(--switch-height)) / 2);
+
+    + label {
+      font-size: $form-check-lg-font-size;
+      line-height: $form-check-lg-line-height;
+    }
+  }
+}

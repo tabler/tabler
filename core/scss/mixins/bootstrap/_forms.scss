@@ -154,7 +154,8 @@
     }
   }
 
-  .form-check-input {
+  // One compound selector for the three names keeps the selector lists short
+  :is(.form-check-input, .check, .radio) {
     @include form-validation-state-selector($state) {
       border-color: $border-color;
 
@@ -168,7 +169,7 @@
         box-shadow: $focus-box-shadow;
       }
 
-      ~ .form-check-label {
+      ~ :is(.form-check-label, label) {
         color: $color;
       }
     }

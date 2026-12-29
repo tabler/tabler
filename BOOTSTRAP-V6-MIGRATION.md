@@ -389,7 +389,11 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 
 - `.form-select` stays as it is in 2.0; nothing in markup, docs or SCSS changes for it. Revisit
   after 2.0.
-- Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.
+- ~~Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.~~
+  Done: `_check.scss`, `_radio.scss`, `_switch.scss` with their own token maps; `.check`, `.radio`
+  and `.switch` (with `-sm` / `-lg`) share one set of rules with `.form-check-input` and
+  `.form-switch`, which stay. `_form-check.scss` keeps the 1.x layout wrapper. `.btn-check` on the
+  `<label>` is not adopted yet.
 - Move validation to `data-bs-validate` + `:user-invalid`; drop the built-in validation icons.
 - Make `.form-range` a wrapper with a JavaScript-driven filled track.
 - Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
@@ -508,8 +512,9 @@ Open:
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
 10. Breakpoint values (`lg` 1024, `xl` 1280, `2xl` 1536): separate from the naming, undecided.
-11. Forms validation (`data-bs-validate`, `:user-invalid`, no `.was-validated`) and the
-    `_form-check` split — visible to every template user, not yet decided.
+11. Forms validation (`data-bs-validate`, `:user-invalid`, no `.was-validated`) — visible to every
+    template user, not yet decided. The `_form-check` split is done: the new names ship beside the
+    1.x ones.
 12. Datepicker library: upstream picked Vanilla Calendar Pro; do we follow?
 13. `data-bs-*` → `data-tblr-*`: does 2.0 switch docs and markup and drop `data-bs-*`, or only keep
     the alias?
@@ -573,7 +578,7 @@ upgrade guide runs alongside everything.
 | 6 navbar as drawer | prototype against the folded sidebar, then decide |
 | 8 classes removed by native components | accordion on `<details>` (phase 6, M, no issue yet) is blocked on this: it decides what happens to `.accordion-button` / `.accordion-collapse` (195 occurrences in 12 files) |
 | 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page |
-| 11 forms validation and `_form-check` split | phase 7 PRs |
+| 11 forms validation (the `_form-check` split is done) | phase 7 PRs |
 | 12 datepicker library | new component or nothing |
 | 13 `data-tblr-*` switch | docs and markup sweep, or nothing |
 
