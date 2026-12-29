@@ -216,7 +216,7 @@ If CSS variables aren't enough, you can compile Tabler from its Sass sources and
 npm install --save-dev sass postcss postcss-prefix-custom-properties
 ```
 
-Set the variables you want to change with `@use … with ()`. Every variable in `scss/_variables.scss` has a `!default` value, so you can override any of them:
+Set the variables you want to change with `@use … with ()`. Every variable with a `!default` value can be set this way. The shared ones are in `scss/_config.scss`, `_colors.scss`, `_theme.scss` and `_variables.scss`; a component's own variables are at the top of its file. You can override any of them:
 
 ```scss
 @use '@tabler/core/scss/tabler' with (

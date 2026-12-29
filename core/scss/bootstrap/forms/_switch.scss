@@ -6,7 +6,21 @@
 // top of them. A `.form-check-input` inside a `.form-switch` is the same
 // component under its 1.x name; there the input draws both itself.
 
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+$form-switch-bg: light-dark(var(--gray-300), #{color-transparent(var(--white), 0.25)}) !default;
+$form-switch-color: var(--white) !default;
+$form-switch-height: 1.25rem !default;
+$form-switch-knob-offset: 0.125rem !default;
+$form-switch-border-radius: var(--border-radius-xl) !default;
+$form-switch-transition:
+  background-color var(--control-transition-duration) var(--control-transition-timing),
+  border-color var(--control-transition-duration) var(--control-transition-timing),
+  $focus-ring-transition !default;
+$form-switch-knob-transition: translate var(--control-transition-duration) var(--control-transition-timing) !default;
+$form-switch-checked-color: var(--white) !default;
+$form-switch-disabled-bg: $input-disabled-bg !default;
+$form-switch-disabled-color: light-dark(var(--gray-400), var(--gray-600)) !default;
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start switch-css-vars
