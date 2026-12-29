@@ -240,7 +240,7 @@ Custom properties have new names, one set for each control. The 1.x names still 
 
 Unlike in Bootstrap 6, the field does not change the spacing of its parts: `.form-label` keeps its bottom margin, `.form-text` and the feedback keep their top margin.
 
-`.form-group` had no styles in 1.x. If your markup still has the class from Bootstrap 4, it is now a grid.
+`.form-group` had no styles in 1.x. If your markup still has the class from Bootstrap 4, it is now a grid. A label and a control inside it keep their order and spacing. The label is now only as wide as its text, and an inline child, such as a `<span>`, takes a full row. Remove the class to get the old layout back.
 
 ## Upgrading to Tabler 1.5
 
