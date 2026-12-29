@@ -28,6 +28,7 @@ Use print classes such as `.d-print-none`|Switch to `.print:d-none` before 3.0, 
 Use hover classes such as `.link-opacity-50-hover` or `.hover-shadow`|Switch to `.hover:link-opacity-50` and `.hover:shadow` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
 Select one of these classes in your own CSS or JavaScript|Escape the colon, see [Selectors in CSS and JavaScript](#selectors-in-css-and-javascript)
 Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
+Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
@@ -88,7 +89,7 @@ The breakpoints are the same as before: `sm`, `md`, `lg`, `xl` and `xxl`. A clas
 +  <div class="xl:container">
 ```
 
-Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.modal-lg` and `.avatar-md`, and classes such as `.table-hover`, `.hover-elevate-up` and `.navbar-folded-hover`.
+Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.modal-lg` and `.avatar-md`, and classes such as `.table-hover` and `.hover-elevate-up`.
 
 The old names still work in 2.0. They are deprecated and will be removed in 3.0.
 
@@ -211,6 +212,17 @@ What to do:
 - Move the toggler out of the sidebar, into a plain `navbar` right after it. The button uses `data-bs-toggle="offcanvas"` now, because the sidebar opens as a drawer below its breakpoint. Hide that navbar from the breakpoint up, with `lg:d-none` for the default.
 - Drop `navbar-expand-lg`. A plain `sidebar` expands at `lg`.
 
+### Your own `.sidebar` class
+
+`sidebar` is a common name. In 1.x Tabler had no styles for it, so your project may use it for an element of its own. In 2.0 that element gets the Tabler styles: it is `position: fixed` and turns into a hidden drawer below `lg`. Tabler's JavaScript looks for the class too. Search your markup, CSS and JavaScript for `sidebar`, `sidebar-header`, `sidebar-body`, `sidebar-nav`, `sidebar-footer` and `sidebar-brand`, and rename your class:
+
+```diff
+-<div class="sidebar">
++<div class="app-sidebar">
+```
+
+If you compile Tabler from `scss/` and don't use its sidebar, set `$enable-sidebar: false` to leave the styles out.
+
 ### Sidebar class names
 
 1.9|2.0
@@ -224,7 +236,7 @@ What to do:
 `navbar-end`, `navbar-right`|`sidebar-end`
 `navbar-transparent` on the sidebar|`sidebar-transparent`
 `navbar-floating` on the sidebar|`sidebar-floating`
-`navbar-brand`, `navbar-brand-image`, `navbar-brand-autodark` in the sidebar|`sidebar-brand`, `sidebar-brand-image`, `sidebar-brand-autodark`
+`navbar-brand`, `navbar-brand-image`, `navbar-brand-autodark`, `navbar-brand-gray` in the sidebar|`sidebar-brand`, `sidebar-brand-image`, `sidebar-brand-autodark`, `sidebar-brand-gray`
 `navbar-nav` in the sidebar|`sidebar-nav`
 `navbar-collapse` in the sidebar|`sidebar-body`
 `navbar-side`, `navbar-footer` in the sidebar|`sidebar-footer`
@@ -253,8 +265,8 @@ Deprecated|Use instead
 +  $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
    @include media-breakpoint-up($breakpoint) {
--    .sidebar#{$infix}-wide {
-+    .#{$prefix}sidebar-wide {
+-    .panel#{$infix}-wide {
++    .#{$prefix}panel-wide {
        width: 20rem;
      }
    }

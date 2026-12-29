@@ -578,6 +578,11 @@ Decided:
     Overlays appended to `<body>` are under the top layer while a modal is open, so inside a modal
     they must stay in its subtree. Tooltips, popovers, the color picker, the datepicker and the
     shared `Select` do that on their own.
+20. `.navbar-vertical` is removed in 2.0, not aliased (#4093, phase 6). The sidebar is its own
+    component, `<dialog class="sidebar">`, and a drawer opened by the Offcanvas plugin below its
+    breakpoint; the folded rail works only above it. This is a deliberate exception to "every 1.x
+    class stays": the markup changes too, so it ships with an upgrade-guide entry instead of an
+    alias. The horizontal navbar still uses Collapse, so question 6 stays open for it.
 
 Open:
 

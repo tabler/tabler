@@ -100,6 +100,7 @@ class Offcanvas extends BaseComponent {
   _isShown: boolean
   _isScrollLocked: boolean
   _returnFocusTarget: HTMLElement | SVGElement | null
+  _returnFocusFallback: HTMLElement | SVGElement | null
   _scrollBar: ScrollBarHelper
   _swipeHelper: Swipe | null
   _onCancel: (event: Event) => void
@@ -111,6 +112,7 @@ class Offcanvas extends BaseComponent {
     this._isShown = false
     this._isScrollLocked = false
     this._returnFocusTarget = null
+    this._returnFocusFallback = null
     this._scrollBar = new ScrollBarHelper()
     this._swipeHelper = null
     this._onCancel = (event) => this._handleCancel(event)
@@ -247,9 +249,10 @@ class Offcanvas extends BaseComponent {
 
   _closeElement(notify = true): void {
     const element = this._element
-    const returnFocusTarget = this._returnFocusTarget
+    const returnFocusTarget = this._visibleReturnFocusTarget()
 
     this._returnFocusTarget = null
+    this._returnFocusFallback = null
 
     element.classList.remove(CLASS_NAME_SHOW, CLASS_NAME_SHOWING, CLASS_NAME_HIDING, CLASS_NAME_NO_BACKDROP)
 
@@ -288,6 +291,13 @@ class Offcanvas extends BaseComponent {
     if ((target instanceof HTMLElement || target instanceof SVGElement) && target !== focusAfter && isVisible(target)) {
       target.focus()
     }
+  }
+
+  // The trigger is gone when it sits in another panel that closed to make room for
+  // this one, like a button in a sidebar drawer. Then the focus goes to the element
+  // that opened that panel.
+  _visibleReturnFocusTarget(): HTMLElement | SVGElement | null {
+    return this._returnFocusTarget && isVisible(this._returnFocusTarget) ? this._returnFocusTarget : this._returnFocusFallback
   }
 
   _addEventListeners(): void {
@@ -435,14 +445,20 @@ registerPlugin(Offcanvas, {
           return
         }
 
+        const offcanvas = Offcanvas.getOrCreateInstance<Offcanvas>(target!)
+
         for (const element of SelectorEngine.find(SELECTOR_OPEN)) {
-          const instance = Offcanvas.getInstance(element)
+          const instance = Offcanvas.getInstance<Offcanvas>(element)
           if (element !== target && instance?._isShown) {
+            if (element.contains(trigger)) {
+              offcanvas._returnFocusFallback = instance._visibleReturnFocusTarget()
+            }
+
             void instance.hide()
           }
         }
 
-        void Offcanvas.getOrCreateInstance(target!).toggle(trigger)
+        void offcanvas.toggle(trigger)
       },
     },
   ],

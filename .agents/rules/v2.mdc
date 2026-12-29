@@ -18,7 +18,7 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 
 ## Kept from Bootstrap v5 — the public contract
 
-- Class names: `.modal`, `.offcanvas`, `.dropdown-menu`, `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The responsive, print and state variants are the one exception — see below.
+- Class names: `.modal`, `.offcanvas`, `.dropdown-menu`, `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the component parity with v6 — see below.
 - `data-bs-*` attributes and their values (`data-bs-toggle="modal"`), with the `data-tblr-*` alias still working.
 - Event names (`shown.bs.modal`), JavaScript plugin names and methods (`Modal.getInstance`, `show`, `hide`, `dispose`).
 - The **values** behind existing utilities: `$spacers`, `.rounded-N`, `.fs-N`, breakpoints and container widths do not change silently.
@@ -26,7 +26,7 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 ## Adopted from v6, against the rule above
 
 - The **variant prefixes** (decided 2026-09-10). This is a deliberate exception to "v5 class names
-  stay" — it is the only one:
+  stay":
   - responsive `md:` — `.col-md-6` is now `.md\:col-6`, `.d-md-none` is `.md\:d-none`;
   - `print:` — `.d-print-none` is now `.print\:d-none`;
   - state `hover:` — `.link-opacity-50-hover` is now `.hover\:link-opacity-50`, `.hover-shadow-sm` is
@@ -36,10 +36,18 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
   second selector on the same rule, from the frozen list in `.build/legacy-class-map.txt`, for one
   major. A class renamed later is added to that list by hand; the list is never regenerated.
 - A prefix marks a **variant of an existing class**. A class whose name only contains the word stays
-  as it is: `.table-hover`, `.hover-elevate-up`, `.navbar-folded-hover`, `.focus-ring`, and every
+  as it is: `.table-hover`, `.hover-elevate-up`, `.sidebar-folded-hover`, `.focus-ring`, and every
   size modifier (`.btn-sm`, `.modal-lg`).
 - A pure rename, with no change in behaviour: `md:navbar-expand` expands from `md` up, exactly as
   `.navbar-expand-md` did, even though it now reads like the opposite of `md:table-mobile`.
+
+## Removed without an alias
+
+- The **sidebar** is a component of its own (#4093): `.navbar-vertical` is now `<dialog class="sidebar">`,
+  and its modifiers and zones are `.sidebar-*` (`.navbar-folded` is `.sidebar-folded`). The markup
+  changes too, so an alias on the old name could not work. The attributes on `<html>`
+  (`data-bs-navbar-position`, `data-bs-sidebar`, …) keep their names. The old and the new markup are
+  in the 2.0 upgrade guide.
 
 ## Not adopted from v6
 
@@ -56,7 +64,7 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 - Native `<dialog>` for modal/offcanvas, `<details>` for accordion, CSS scroll snap for carousel — under the v5 names, events and data attributes.
 - Floating UI instead of Popper; one `focus-ring()` mixin; the numeric `$radii` scale mapped so `.rounded-N` keeps its v5 values.
 - ESM-only JavaScript: no UMD bundle, no `window.tabler` global in 2.0.
-- Component parity with v6 for `.avatar`, `.chip`, `.stepper`, `.progress`, `.status`: Tabler's versions are reworked to match the v6 class names, modifiers and tokens; a Tabler-only name such as `.steps` stays as an alias for one major. This is the one agreed exception to "every 1.x class stays" — see phase 9 of the plan.
+- Component parity with v6 for `.avatar`, `.chip`, `.stepper`, `.progress`, `.status`: Tabler's versions are reworked to match the v6 class names, modifiers and tokens; a Tabler-only name such as `.steps` stays as an alias for one major. This is another agreed exception to "every 1.x class stays" — see phase 9 of the plan.
 - The internal Sass API (variable names, maps, mixins, file layout) is **not** promised and may change, as long as compiled output stays as intended.
 
 ## Proof per phase

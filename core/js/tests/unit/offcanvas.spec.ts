@@ -1120,6 +1120,30 @@ describe('Offcanvas', () => {
       expect((Offcanvas.getInstance(fixtureEl.querySelector('#settings')!) as Offcanvas)._isShown).toBe(true)
     })
 
+    it('should return focus to the sidebar toggler when the offcanvas was opened from the drawer', async () => {
+      fixtureEl.innerHTML = [
+        '<button id="toggler" data-bs-toggle="offcanvas" data-bs-target="#sidebar">Open</button>',
+        `<dialog class="sidebar" id="sidebar" ${drawer}>`,
+        '  <button id="customize" data-bs-toggle="offcanvas" data-bs-target="#settings">Customize</button>',
+        '</dialog>',
+        '<dialog class="offcanvas offcanvas-end" id="settings"><button>Save</button></dialog>',
+      ].join('')
+      const opened = (selector: string) => new Promise((resolve) => fixtureEl.querySelector(selector)!.addEventListener('shown.bs.offcanvas', resolve, { once: true }))
+      const closed = (selector: string) => new Promise((resolve) => fixtureEl.querySelector(selector)!.addEventListener('hidden.bs.offcanvas', resolve, { once: true }))
+
+      const sidebarOpened = opened('#sidebar')
+      click('#toggler')
+      await sidebarOpened
+
+      const switched = Promise.all([opened('#settings'), closed('#sidebar')])
+      click('#customize')
+      await switched
+
+      await (Offcanvas.getInstance(fixtureEl.querySelector('#settings')!) as Offcanvas).hide()
+
+      expect(document.activeElement).toBe(fixtureEl.querySelector('#toggler'))
+    })
+
     it('should hide an open sidebar that stops being a drawer on resize', () => {
       fixtureEl.innerHTML = `<dialog class="sidebar" id="sidebar" ${drawer}></dialog>`
       const el = fixtureEl.querySelector<HTMLElement>('#sidebar')!
