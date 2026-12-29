@@ -9,6 +9,7 @@ import DocsLink from '@ui/DocsLink.astro'
 import Icon from '@ui/Icon.astro'
 import ImageLabel from '@ui/ImageLabel.astro'
 import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
 const photo = (file: string) => staticPath(`photos/${file}`)
 
@@ -22,9 +23,9 @@ const positions = [
 const colors = ['primary', 'red', 'green', 'yellow']
 
 const products = [
-  { name: 'Reading corner', price: '$129', file: 'book-on-the-grass.jpg', label: 'AI' },
-  { name: 'Designer sofa', price: '$849', file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', label: 'New' },
-  { name: 'Bedside stool', price: '$59', file: 'books-and-purple-flowers-on-a-wooden-stool-by-the-bed.jpg', label: '-20%', color: 'red' },
+  { name: 'Reading corner', price: '$129', file: photoAt(28).file, label: 'AI' },
+  { name: 'Designer sofa', price: '$849', file: photoAt(6).file, label: 'New' },
+  { name: 'Record player', price: '$59', file: photoAt(75).file, label: '-20%', color: 'red' },
 ]
 ---
 
@@ -38,7 +39,7 @@ const products = [
           <CardTitle>Basic</CardTitle>
           <CardSubtitle>Wrap the image in <code>.img-labeled</code> and add an <code>.img-label</code> next to it.</CardSubtitle>
           <LabeledImage>
-            <img src={photo('book-on-the-grass.jpg')} class="rounded" width="240" alt="A book on the grass" />
+            <img src={photoAt(28).src} class="rounded" width="240" alt={photoAt(28).title} />
             <ImageLabel>AI</ImageLabel>
           </LabeledImage>
         </CardBody>
@@ -52,11 +53,11 @@ const products = [
           <CardSubtitle>A label can hold an icon, a text, or both. Add <code>.img-label-icon</code> to a label with only an icon.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
             <LabeledImage>
-              <img src={photo('brainstorming-session-with-creative-designers.jpg')} class="rounded" width="160" alt="A brainstorming session" />
+              <img src={photoAt(2).src} class="rounded" width="160" alt={photoAt(2).title} />
               <ImageLabel><Icon name="player-play" /> 1:24</ImageLabel>
             </LabeledImage>
             <LabeledImage>
-              <img src={photo('blond-using-her-laptop-at-her-bedroom.jpg')} class="rounded" width="160" alt="A woman using a laptop" />
+              <img src={photoAt(25).src} class="rounded" width="160" alt={photoAt(25).title} />
               <ImageLabel icon><Icon name="crown" /><span class="visually-hidden">Premium</span></ImageLabel>
             </LabeledImage>
           </div>
@@ -71,7 +72,7 @@ const products = [
           <CardSubtitle>Add a background utility such as <code>.bg-red</code> with its <code>.text-red-fg</code>.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
             {colors.map((color) => <LabeledImage>
-              <img src={photo('a-visit-to-the-bookstore.jpg')} class="rounded" width="110" alt="A visit to the bookstore" />
+              <img src={photoAt(74).src} class="rounded" width="110" alt={photoAt(74).title} />
               <ImageLabel color={color}>New</ImageLabel>
             </LabeledImage>)}
           </div>
@@ -86,7 +87,7 @@ const products = [
           <CardSubtitle>Move the label to another corner with <code>.img-label-top-start</code>, <code>.img-label-top-end</code> or <code>.img-label-bottom-start</code>.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
             {positions.map((item) => <LabeledImage>
-              <img src={photo('a-woman-works-on-a-laptop-at-home.jpg')} class="rounded" width="140" alt="A woman working on a laptop" />
+              <img src={photoAt(38).src} class="rounded" width="140" alt={photoAt(38).title} />
               <ImageLabel position={item.position}>{item.label}</ImageLabel>
             </LabeledImage>)}
           </div>
@@ -100,7 +101,7 @@ const products = [
           <CardTitle>Multiple labels</CardTitle>
           <CardSubtitle>Put several labels on one image, each in its own corner.</CardSubtitle>
           <LabeledImage>
-            <img src={photo('brainstorming-session-with-creative-designers-2.jpg')} class="rounded" width="320" alt="Designers at a brainstorming session" />
+            <img src={photoAt(42).src} class="rounded" width="320" alt={photoAt(42).title} />
             <ImageLabel position="top-start" color="red">Live</ImageLabel>
             <ImageLabel position="top-end"><Icon name="lock" /> Members</ImageLabel>
             <ImageLabel>4K</ImageLabel>
