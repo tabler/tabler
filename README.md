@@ -160,12 +160,12 @@ Tabler works in any current browser. The minimum versions of Chrome, Edge, Firef
 
 | Browser          | Minimum version |
 | ---------------- | --------------- |
-| Chrome, Edge     | 130             |
-| Firefox          | 132             |
-| Safari           | 18              |
-| Opera            | 115             |
-| iOS Safari       | 18              |
-| Samsung Internet | 28              |
+| Chrome, Edge     | 138             |
+| Firefox          | 147             |
+| Safari           | 26              |
+| Opera            | 122             |
+| iOS Safari       | 26              |
+| Samsung Internet | 30              |
 
 See the [browser support page](https://docs.tabler.io/ui/getting-started/browser-support/) for details.
 

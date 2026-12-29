@@ -6,7 +6,7 @@ $tree-node-padding-x: 0.5rem !default;
 $tree-node-gap: 0.5rem !default;
 $tree-node-color: inherit !default;
 $tree-node-hover-bg: $hover-bg !default;
-$tree-node-active-color: var(--primary) !default;
+$tree-node-active-color: $active-color !default;
 $tree-node-active-bg: var(--active-bg) !default;
 $tree-node-border-radius: var(--border-radius) !default;
 $tree-toggle-size: 1rem !default;
@@ -126,19 +126,35 @@ $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
   }
 
   .tree-toggle {
+    @include focus-ring-transition();
     flex-shrink: 0;
     width: var(--tree-toggle-size);
     height: var(--tree-toggle-size);
     padding: 0;
-    background-color: var(--tree-toggle-color);
+    background: transparent;
     border: 0;
-    @include transition(transform $transition-time);
+    @include border-radius(var(--border-radius-sm));
 
-    transform: scaleX(var(--dir));
-    @include mask-icon($tree-chevron, $size: 100%);
+    // The chevron is a mask on a pseudo-element: on the button itself the mask
+    // would also clip the focus ring.
+    &::before {
+      display: block;
+      width: 100%;
+      height: 100%;
+      content: '';
+      background-color: var(--tree-toggle-color);
+      @include transition(transform $transition-time);
 
-    &[aria-expanded='true'] {
+      transform: scaleX(var(--dir));
+      @include mask-icon($tree-chevron, $size: 100%);
+    }
+
+    &[aria-expanded='true']::before {
       transform: scaleX(var(--dir)) rotate(90deg);
+    }
+
+    &:focus-visible {
+      @include focus-ring();
     }
   }
 

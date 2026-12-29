@@ -1,8 +1,8 @@
 @use '../tokens' as *;
 
 @layer components {
-  // Forced-colors (Windows High Contrast) support: the UA strips box-shadow there,
-  // and Tabler's focus indicator is shadow-based, so restore an outline-drawn one.
+  // Forced-colors (Windows High Contrast) support: draw the focus outline in the
+  // system highlight color instead of the theme's focus ring color.
   @media (forced-colors: active) {
     :focus-visible {
       outline: 2px solid Highlight;

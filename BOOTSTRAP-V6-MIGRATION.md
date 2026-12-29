@@ -239,7 +239,7 @@ config bites, per the existing SCSS module notes.
 ### Phase 2 — Colour system on oklch and theme tokens
 
 The point of no return for browser support, and we take it. The 2.0 browser baseline is the one of
-Bootstrap 6 (decided 2026-12-29): Chrome and Edge 130, Firefox 132, Safari and iOS 18. It is in
+Bootstrap 6 (decided 2026-12-29): Chrome and Edge 138, Firefox 147, Safari and iOS 26. It is in
 `.browserslistrc` and in the upgrade guide.
 
 - Convert colour variables to `oklch()`; generate tint/shade with `color-mix(in lab, …)`.
@@ -546,9 +546,9 @@ Phase 10 docs and gates
 Decided:
 
 1. Browser baseline: 2.0 requires `oklch()` and `color-mix()`. The floors are the ones of
-   Bootstrap 6's `.browserslistrc` (decided 2026-12-29): Chrome and Edge 130, Firefox 132, Safari
-   and iOS 18. Opera 115 and Samsung Internet 28 are Tabler's own lines, the first releases on
-   Chromium 130.
+   Bootstrap 6's `.browserslistrc` (decided 2026-12-29; branch `main`, 6.0.0-alpha.2): Chrome and
+   Edge 138, Firefox 147, Safari and iOS 26. Opera 122 and Samsung Internet 30 are Tabler's own
+   lines, the first releases on Chromium 138 or later.
 2. ESM only. The UMD bundle is dropped in 2.0.
 3. `.form-select` is untouched in 2.0.
 5. `.avatar` / `.chip` / `.stepper` / `.progress` / `.status` are unified with Bootstrap v6's
@@ -617,7 +617,7 @@ Open:
     `$enable-container-query-fallback` to `false` in a later major to match upstream ("stacked
     without a query container")? Making the component, or a common wrapper, a query container by
     default was rejected for now: in Chrome 123–128 and other browsers of the range supported at
-    the time (the floor is Chrome 130 since 2026-12-29, so this reason needs a new check)
+    the time (the floor is Chrome 138 since 2026-12-29, so this reason needs a new check)
     `container-type` also makes a stacking context and a containing block, and the element can no
     longer be sized by its content.
 
