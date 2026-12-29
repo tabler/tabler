@@ -1,0 +1,140 @@
+---
+title: Theme classes
+icon: color-swatch
+summary: Color a component, or everything inside a container, with one theme class. The class names and the tokens match Bootstrap 6.
+description: Theme classes set the color of a component or of a whole container with one class, the same way as in Bootstrap 6.
+related: [/ui/base/colors, /ui/components/button, /ui/getting-started/color-modes]
+classnames:
+  color:
+    - class: theme-{color}
+      desc: Sets the theme tokens for one color, for example theme-success or theme-azure
+  behavior:
+    - class: theme-reset
+      desc: Clears the theme tokens, so the element and what is in it drop an inherited theme
+  modifier:
+    - class: theme-contrast
+      desc: Uses the contrast color of the theme for text
+    - class: theme-muted
+      desc: Uses the emphasis color of the theme for text
+---
+
+import Example from '@components/Example.astro';
+import Icon from '@ui/Icon.astro';
+
+## Overview
+
+A theme class sets the color of the component it is on. Add `.theme-{color}` next to the component class, and the component takes that color.
+
+<Example vertical separated>
+<div class="alert theme-success" role="alert">Your changes are saved.</div>
+<div class="alert theme-danger" role="alert">The payment did not go through.</div>
+</Example>
+
+The classes work the same way as in Bootstrap 6, with the same names. Every [base color](/ui/base/colors) has one, except two: `.theme-dark` turns on [dark mode](/ui/getting-started/color-modes), and `.theme-muted` is a modifier.
+
+The older color classes, such as `.alert-success` or `.btn-primary`, still work. When an element has both, the color class of the component wins.
+
+## Usage
+
+### On a component
+
+These components read the theme:
+
+- [Buttons](/ui/components/button#theme-classes) with a variant class: `.btn-solid`, `.btn-outline`, `.btn-subtle` and `.btn-text`
+- [Alerts](/ui/components/alert)
+- [Banners](/ui/components/banner)
+- [Toasts](/ui/components/toast)
+- [Progress bars](/ui/components/progress)
+- [Ribbons](/ui/components/ribbon)
+- [Signals](/ui/components/signal)
+- [Legends](/ui/components/legend)
+
+<Example>
+<div class="space-y-3">
+<div class="banner theme-primary">We have a new pricing page. <a href="#">Take a look</a></div>
+<div class="progress theme-success">
+  <div class="progress-bar" style="width: 62%" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="62% complete"></div>
+</div>
+<div class="d-flex align-items-center gap-3">
+  <span class="signal theme-warning" role="img" aria-label="Level 2 of 3">
+    <span class="signal-bar active"></span>
+    <span class="signal-bar active"></span>
+    <span class="signal-bar"></span>
+  </span>
+  <span class="legend-dot theme-purple"></span>
+  <span class="legend-dot theme-teal"></span>
+</div>
+</div>
+</Example>
+
+### On a container
+
+The theme is inherited. Put the class on a card, a form or a section, and every component inside that reads the theme takes its color. This keeps an alert and its button in one color with one class.
+
+<Example>
+<div class="alert theme-danger" role="alert">
+  <h4 class="alert-heading">The payment did not go through</h4>
+  <div class="alert-description">Check the card details and try again.</div>
+  <div class="btn-list mt-3">
+    <a href="#" class="btn btn-solid">Update the card</a>
+    <a href="#" class="btn btn-text">Dismiss</a>
+  </div>
+</div>
+</Example>
+
+### Components that need the class on themselves
+
+A plain button, a ghost button and a list group item are neutral by default, so the theme of a container does not change them. To color one, put the theme class on the element itself.
+
+<Example>
+<div class="list-group theme-danger">
+  <a href="#" class="list-group-item list-group-item-action">This item stays neutral</a>
+  <a href="#" class="list-group-item list-group-item-action theme-success">This item has its own theme</a>
+  <a href="#" class="list-group-item list-group-item-action theme-warning">And so does this one</a>
+</div>
+</Example>
+
+### Reset the theme
+
+Add `.theme-reset` to stop an inherited theme. The element and everything inside it go back to their default colors.
+
+<Example>
+<div class="alert theme-success" role="alert">
+  <div>The alert and the first button use the theme. The second button does not.</div>
+  <div class="btn-list mt-3">
+    <a href="#" class="btn btn-solid">Themed</a>
+    <a href="#" class="btn btn-solid theme-reset">Reset</a>
+  </div>
+</div>
+</Example>
+
+## Theme tokens
+
+A theme class sets nine CSS variables. A component reads the one it needs, with its own variable as the fallback, for example `var(--tblr-theme-bg, var(--tblr-progress-bar-bg))`.
+
+| Variable | Use |
+| --- | --- |
+| `--tblr-theme-base` | The color itself |
+| `--tblr-theme-bg` | Solid background |
+| `--tblr-theme-contrast` | Text on the solid background |
+| `--tblr-theme-fg` | Text in the color, on the page background |
+| `--tblr-theme-fg-emphasis` | Stronger text in the color |
+| `--tblr-theme-bg-subtle` | Soft tint for a background |
+| `--tblr-theme-bg-muted` | Stronger tint, for a hover state |
+| `--tblr-theme-border` | Border in the color |
+| `--tblr-theme-focus-ring` | Focus ring |
+
+Use them in your own component to make it follow the theme:
+
+```css
+.my-tag {
+  color: var(--tblr-theme-fg, var(--tblr-body-color));
+  background: var(--tblr-theme-bg-subtle, var(--tblr-bg-surface-secondary));
+}
+```
+
+The variable names follow Bootstrap 6, with the `--tblr-` prefix of Tabler.
+
+## Accessibility
+
+Color alone does not carry meaning for every user. Keep a text label or an icon next to a themed component, and keep the `role` and `aria-*` attributes the component needs.

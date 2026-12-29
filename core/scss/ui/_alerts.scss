@@ -8,8 +8,10 @@
 $alert-tokens: () !default;
 $alert-tokens: defaults(
   (
-    --alert-variant-color: var(--body-color),
-    --alert-variant-text: var(--alert-variant-color),
+    // A theme class on the alert, or on an element around it, sets the color.
+    // An `.alert-{color}` class comes later and wins.
+    --alert-variant-color: var(--theme-base, var(--body-color)),
+    --alert-variant-text: var(--theme-fg, var(--alert-variant-color)),
     --alert-color: var(--alert-variant-text),
     --alert-bg: #{color-transparent(var(--alert-variant-color), 0.16, var(--bg-surface))},
     --alert-padding-x: $alert-padding-x,
@@ -135,7 +137,7 @@ $alert-tokens: defaults(
     // color, which is the background here.
     // Without a color class the variant is the body color, so the fallback is
     // the surface color: it contrasts with it in both color modes.
-    --alert-color: var(--alert-variant-fg, var(--bg-surface));
+    --alert-color: var(--alert-variant-fg, var(--theme-contrast, var(--bg-surface)));
     --alert-border-color: var(--alert-variant-color);
     background-color: var(--alert-variant-color);
 

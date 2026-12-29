@@ -8,7 +8,7 @@
   //
   .legend-dot {
     --legend-size: #{$legend-size};
-    --legend-color: #{$legend-bg};
+    --legend-color: var(--theme-base, #{$legend-bg});
     display: inline-block;
     flex-shrink: 0;
     width: var(--legend-size);
@@ -23,7 +23,7 @@
 $legend-tokens: () !default;
 $legend-tokens: defaults(
   (
-    --legend-color: $legend-bg,
+    --legend-color: var(--theme-base, #{$legend-bg}),
     --legend-gap: $legend-gap,
     --legend-padding-y: $legend-padding-y,
     --legend-padding-x: $legend-padding-x,
