@@ -109,22 +109,29 @@ describe('menuGroups', () => {
   }
 
   it('gives a submenu per group, in the declared order, with its entries by title', () => {
-    const groups = menuGroups('base', item)
+    const { groups, ungrouped } = menuGroups('base', item)
     expect(groups.map((group) => [group.key, group.title])).toEqual([
       ['feedback', 'Feedback'],
       ['base', 'Base'],
     ])
     expect(groups[0]!.entries.map(([key]) => key)).toEqual(['alerts', 'toasts'])
+    expect(ungrouped).toEqual([])
   })
 
-  it('refuses an entry that names no declared group', () => {
-    expect(() => menuGroups('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html' } } })).toThrow('base.tabs names no group')
-    expect(() => menuGroups('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html', group: 'nav' } } })).toThrow('base.tabs names no group')
+  it('keeps an entry without a group, by title, outside the groups', () => {
+    const children = { ...item.children, tabs: { title: 'Tabs', url: 'tabs.html' }, steps: { title: 'Steps', url: 'steps.html' } }
+    const { groups, ungrouped } = menuGroups('base', { ...item, children })
+    expect(ungrouped.map(([key]) => key)).toEqual(['steps', 'tabs'])
+    expect(groups.flatMap((group) => group.entries)).toHaveLength(3)
   })
 
-  it('sorts every entry of the real menu into a group', () => {
+  it('refuses an entry that names an undeclared group', () => {
+    expect(() => menuGroups('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html', group: 'nav' } } })).toThrow('base.tabs names "nav"')
+  })
+
+  it('declares only groups the real menu can render', () => {
     for (const [key, entry] of previewMenu().items) {
-      if (entry.groups) expect(menuGroups(key, entry).flatMap((group) => group.entries)).toHaveLength(Object.keys(entry.children ?? {}).length)
+      if (entry.groups) expect(() => menuGroups(key, entry)).not.toThrow()
     }
   })
 })

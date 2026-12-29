@@ -125,19 +125,25 @@ export interface PreviewMenuGroupEntries extends PreviewMenuGroup {
 
 /**
  * The submenus of a dropdown whose item has `groups`, in the order the groups
- * are declared, each with its entries by title. An entry without a group, or
- * with one the item does not declare, is an error: it would silently drop out
- * of the menu.
+ * are declared, each with its entries by title. An entry without a group is
+ * returned in `ungrouped`, so that a page added without one still shows in the
+ * menu. A group the item does not declare is a typo, and an error.
  */
-export function menuGroups(itemKey: string, item: PreviewMenuItem): PreviewMenuGroupEntries[] {
+export function menuGroups(itemKey: string, item: PreviewMenuItem): { groups: PreviewMenuGroupEntries[]; ungrouped: [key: string, entry: PreviewMenuEntry][] } {
   const groups = new Map<string, PreviewMenuGroupEntries>(Object.entries(item.groups ?? {}).map(([key, group]) => [key, { ...group, key, entries: [] }]))
+  const ungrouped: [key: string, entry: PreviewMenuEntry][] = []
 
   for (const [key, entry] of Object.entries(item.children ?? {})) {
-    const group = entry.group === undefined ? undefined : groups.get(entry.group)
-    if (!group) throw new Error(`Preview menu: ${itemKey}.${key} names no group of ${itemKey}.groups`)
+    if (entry.group === undefined) {
+      ungrouped.push([key, entry])
+      continue
+    }
+    const group = groups.get(entry.group)
+    if (!group) throw new Error(`Preview menu: ${itemKey}.${key} names "${entry.group}", which is no group of ${itemKey}.groups`)
     group.entries.push([key, entry])
   }
 
-  for (const group of groups.values()) group.entries.sort(([, a], [, b]) => a.title.localeCompare(b.title, 'en'))
-  return [...groups.values()]
+  const byTitle = ([, a]: [string, PreviewMenuEntry], [, b]: [string, PreviewMenuEntry]) => a.title.localeCompare(b.title, 'en')
+  for (const group of groups.values()) group.entries.sort(byTitle)
+  return { groups: [...groups.values()], ungrouped: ungrouped.sort(byTitle) }
 }

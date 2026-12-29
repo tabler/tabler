@@ -45,7 +45,7 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
     const active = key === currentPage[0] || item.active
     const hasChildren = !!item.children
     const children = Object.entries(item.children ?? {})
-    const groups = item.groups ? menuGroups(key, item) : null
+    const grouped = item.groups ? menuGroups(key, item) : null
     const columns = item.columns ? chunk(children, Math.ceil(children.length / item.columns)) : null
     const title = longTitles ? (item['title-long'] ?? item.title) : item.title
 
@@ -71,19 +71,24 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
         </a>
 
         {hasChildren && <DropdownMenu align={item.right ? 'end' : undefined} show={autoOpen && key === currentPage[0]}>
-          {groups ? (
-            groups.map((group) => {
-              const groupActive = key === currentPage[0] && group.entries.some(([childKey]) => childKey === currentPage[1])
-              return <Dropdown direction="end">
-                <DropdownItem href="#" text={group.title} active={groupActive} aria-current={undefined} class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false" />
+          {grouped ? (
+            <Fragment>
+              {grouped.groups.map((group) => {
+                const groupActive = key === currentPage[0] && group.entries.some(([childKey]) => childKey === currentPage[1])
+                return <Dropdown direction="end">
+                  <DropdownItem href="#" text={group.title} active={groupActive} aria-current={undefined} class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false" />
 
-                <DropdownMenu>
-                  {group.entries.map(([childKey, child]) => (
-                    <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
-                  ))}
-                </DropdownMenu>
-              </Dropdown>
-            })
+                  <DropdownMenu>
+                    {group.entries.map(([childKey, child]) => (
+                      <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
+                    ))}
+                  </DropdownMenu>
+                </Dropdown>
+              })}
+              {grouped.ungrouped.map(([childKey, child]) => (
+                <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
+              ))}
+            </Fragment>
           ) : columns ? (
             <div class="dropdown-menu-columns">
               {columns.map((column) => <div class="dropdown-menu-column">
