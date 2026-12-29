@@ -15,7 +15,7 @@ const plans = [
 ]
 ---
 
-<DefaultLayout title="Custom select" cssPlugins={['flags']} description="A custom select is a native select with rich options and a dropdown-like menu, built on the CSS customizable select API with no JavaScript.">
+<DefaultLayout title="Custom select" cssPlugins={['flags', 'payments']} description="A custom select is a native select with rich options and a dropdown-like menu, built on the CSS customizable select API with no JavaScript.">
   <DocsLink slot="page-header-actions" path="/ui/forms/custom-select" />
 
   <div class="row row-cards">
@@ -78,6 +78,65 @@ const plans = [
     <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
+          <CardTitle>Color</CardTitle>
+          <CardSubtitle>Put a <code>.legend-dot</code> with a <code>{'.legend-{color}'}</code> class before the option text for a color swatch.</CardSubtitle>
+          <FormGroup label="Label color" for="custom-select-color" class="mb-0">
+            <SelectCustom
+              id="custom-select-color"
+              options={[
+                { value: 'blue', text: 'Blue', color: 'blue', selected: true },
+                { value: 'azure', text: 'Azure', color: 'azure' },
+                { value: 'purple', text: 'Purple', color: 'purple' },
+                { value: 'red', text: 'Red', color: 'red' },
+                { value: 'orange', text: 'Orange', color: 'orange' },
+                { value: 'green', text: 'Green', color: 'green' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Icon</CardTitle>
+          <CardSubtitle>Put an <code>.icon</code> before the option text; it takes the muted color of a dropdown item icon.</CardSubtitle>
+          <FormGroup label="View" for="custom-select-icon" class="mb-0">
+            <SelectCustom
+              id="custom-select-icon"
+              options={[
+                { value: 'list', text: 'List', icon: 'list' },
+                { value: 'board', text: 'Board', icon: 'layout-kanban', selected: true },
+                { value: 'grid', text: 'Grid', icon: 'layout-grid' },
+                { value: 'calendar', text: 'Calendar', icon: 'calendar' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Payment method</CardTitle>
+          <CardSubtitle>Put a <code>.payment-xs</code> logo before the option text.</CardSubtitle>
+          <FormGroup label="Pay with" for="custom-select-payment" class="mb-0">
+            <SelectCustom
+              id="custom-select-payment"
+              options={[
+                { value: 'visa', text: 'Visa', payment: 'visa', selected: true },
+                { value: 'mastercard', text: 'Mastercard', payment: 'mastercard' },
+                { value: 'paypal', text: 'PayPal', payment: 'paypal' },
+                { value: 'blik', text: 'BLIK', payment: 'blik' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
           <CardTitle>Badge</CardTitle>
           <CardSubtitle>A <code>.badge</code> after the option text moves to the end of the row.</CardSubtitle>
           <FormGroup label="Action" for="custom-select-badge" class="mb-0">
@@ -104,6 +163,42 @@ const plans = [
               options={[
                 { value: 'published', text: 'Published', description: 'Live on the web, available to anyone with the link.', selected: true },
                 { value: 'draft', text: 'Draft', description: 'Not available on the web, no public access.' },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Avatar with description</CardTitle>
+          <CardSubtitle>An avatar and a description work together: the menu shows both lines, the button only the name.</CardSubtitle>
+          <FormGroup label="Owner" for="custom-select-avatar-description" class="mb-0">
+            <SelectCustom
+              id="custom-select-avatar-description"
+              options={[
+                { value: '1', text: 'Paweł Kuna', description: 'UI Designer', personId: 1, selected: true },
+                { value: '2', text: 'Jeffie Lewzey', description: 'Chemical Engineer', personId: 2 },
+                { value: '3', text: 'Mallory Hulme', description: 'Geologist IV', personId: 3 },
+              ]}
+            />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Icon with description</CardTitle>
+          <CardSubtitle>An icon and a description explain a choice, such as a role or a permission.</CardSubtitle>
+          <FormGroup label="Role" for="custom-select-icon-description" class="mb-0">
+            <SelectCustom
+              id="custom-select-icon-description"
+              options={[
+                { value: 'owner', text: 'Owner', description: 'Full access, including billing.', icon: 'crown' },
+                { value: 'editor', text: 'Editor', description: 'Can change content and settings.', icon: 'pencil', selected: true },
+                { value: 'viewer', text: 'Viewer', description: 'Can only read.', icon: 'eye' },
               ]}
             />
           </FormGroup>

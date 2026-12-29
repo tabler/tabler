@@ -164,8 +164,8 @@ browsers keep a plain native select — the extra markup isn't rendered there.
         background: transparent;
       }
 
-      // As in .dropdown-item: a leading avatar or flag gets the same gap on the side as above and below.
-      &:has(> .form-select-custom-option > :is(.avatar, .flag):first-child) {
+      // As in .dropdown-item: a leading avatar, flag, logo or icon gets the same gap on the side as above and below.
+      &:has(> .form-select-custom-option > :is(.avatar, .flag, .payment, .icon):first-child) {
         padding-inline-start: $dropdown-item-padding-y;
       }
     }
@@ -186,7 +186,7 @@ browsers keep a plain native select — the extra markup isn't rendered there.
         opacity: 0.7;
       }
 
-      .form-select-custom-caret {
+      > button .icon {
         color: inherit;
       }
     }
@@ -200,10 +200,9 @@ browsers keep a plain native select — the extra markup isn't rendered there.
   align-items: center;
   justify-content: space-between;
 
-  &:has(.form-select-custom-option-description) {
-    display: grid;
-    gap: 0.125rem;
-    justify-items: start;
+  // As .dropdown-item-icon
+  > .icon {
+    color: var(--tertiary);
   }
 }
 

@@ -9,8 +9,10 @@ import StatusDot from './StatusDot.astro'
 import Avatar from './Avatar.astro'
 import Flag from './Flag.astro'
 import Badge from './Badge.astro'
+import LegendDot from './LegendDot.astro'
+import Payment from './Payment.astro'
 import { personById } from '@shared/lib/people'
-import type { FlagCountry } from '@shared/lib/tokens'
+import type { FlagCountry, PaymentProvider } from '@shared/lib/tokens'
 
 interface Option {
   value: string
@@ -19,8 +21,14 @@ interface Option {
   selected?: boolean
   disabled?: boolean
   dot?: string
+  /** color swatch before the text: a base color name, as in legend-{color} */
+  color?: string
+  /** icon before the text */
+  icon?: string
   personId?: number
   flag?: FlagCountry
+  /** payment provider logo before the text */
+  payment?: PaymentProvider
   badge?: string
   badgeColor?: string
 }
@@ -68,8 +76,11 @@ const renderGroups: Group[] = groups.length > 0 ? groups : [{ options }]
       {group.options.map((option) => <option value={option.value} selected={option.selected || undefined} disabled={option.disabled || undefined}>
         <div class="form-select-custom-option">
           {option.dot && <StatusDot color={option.dot} />}
+          {option.color && <LegendDot color={option.color} />}
+          {option.icon && <Icon name={option.icon} />}
           {option.personId && <Avatar person={personById(option.personId)} size="xs" />}
           {option.flag && <Flag flag={option.flag} size="xs" />}
+          {option.payment && <Payment payment={option.payment} size="xs" />}
           <span class="form-select-custom-option-text">
             {option.text}
             {option.description && <span class="form-select-custom-option-description">{option.description}</span>}

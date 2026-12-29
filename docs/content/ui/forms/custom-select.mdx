@@ -3,10 +3,10 @@ title: Custom select
 icon: select
 seoTitle: Custom select (CSS customizable select)
 order: 6
-summary: A native select whose options can hold an avatar, a flag, a badge or a description, and whose menu looks like a dropdown, with no JavaScript.
+summary: A native select whose options can hold an avatar, a flag, an icon, a color, a badge or a description, and whose menu looks like a dropdown, with no JavaScript.
 description: Style a native select with the CSS customizable select API. Chromium shows the rich menu, other browsers show a plain select that still works.
 added-in: '1.9.0'
-css-plugins: [flags]
+css-plugins: [flags, payments]
 related: [/ui/plugins/advanced-select, /ui/forms/combobox, /ui/components/dropdown]
 source: core/scss/ui/forms/_form-select-custom.scss
 classnames:
@@ -40,7 +40,7 @@ import SelectCustom from '@ui/SelectCustom.astro'
 
 ## Overview
 
-A custom select is a native `<select>` with rich options. An option can hold an avatar, a flag, a badge or a second line of text. The menu looks and moves like a [dropdown](/ui/components/dropdown). It needs no JavaScript.
+A custom select is a native `<select>` with rich options. An option can hold an avatar, a flag, an icon, a color, a logo, a badge or a second line of text. The menu looks and moves like a [dropdown](/ui/components/dropdown). It needs no JavaScript.
 
 It is experimental. It uses the CSS customizable select API (`appearance: base-select`), which only Chromium browsers support today. Other browsers show a plain native select with the same options, so the form always works.
 
@@ -120,6 +120,68 @@ Put an `.avatar.avatar-xs` before the text. The selected person shows in the but
   />
 </Example>
 
+### Flag
+
+Put a `.flag.flag-xs` before the text to mark a country or a language. Load the flags stylesheet on the page.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-flag"
+    options={[
+      { value: 'pl', text: 'Poland', flag: 'pl', selected: true },
+      { value: 'de', text: 'Germany', flag: 'de' },
+      { value: 'cz', text: 'Czech Republic', flag: 'cz' },
+    ]}
+  />
+</Example>
+
+### Color
+
+Put a `.legend-dot` with a `.legend-{color}` class before the text for a color swatch.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-color"
+    options={[
+      { value: 'blue', text: 'Blue', color: 'blue', selected: true },
+      { value: 'purple', text: 'Purple', color: 'purple' },
+      { value: 'red', text: 'Red', color: 'red' },
+      { value: 'green', text: 'Green', color: 'green' },
+    ]}
+  />
+</Example>
+
+### Icon
+
+Put an `.icon` before the text. It takes the muted color of a dropdown item icon.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-icon"
+    options={[
+      { value: 'list', text: 'List', icon: 'list' },
+      { value: 'board', text: 'Board', icon: 'layout-kanban', selected: true },
+      { value: 'grid', text: 'Grid', icon: 'layout-grid' },
+      { value: 'calendar', text: 'Calendar', icon: 'calendar' },
+    ]}
+  />
+</Example>
+
+### Payment logo
+
+Put a `.payment.payment-xs` logo before the text. Load the payments stylesheet on the page.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-payment"
+    options={[
+      { value: 'visa', text: 'Visa', payment: 'visa', selected: true },
+      { value: 'mastercard', text: 'Mastercard', payment: 'mastercard' },
+      { value: 'paypal', text: 'PayPal', payment: 'paypal' },
+    ]}
+  />
+</Example>
+
 ### Badge
 
 Put a `.badge` after the text. It moves to the end of the row.
@@ -145,6 +207,19 @@ Add a `.form-select-custom-option-description` inside the option text for a seco
     options={[
       { value: 'published', text: 'Published', description: 'Live on the web, available to anyone with the link.', selected: true },
       { value: 'draft', text: 'Draft', description: 'Not available on the web, no public access.' },
+    ]}
+  />
+</Example>
+
+A description works with a picture or an icon before the text.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-role"
+    options={[
+      { value: 'owner', text: 'Owner', description: 'Full access, including billing.', icon: 'crown' },
+      { value: 'editor', text: 'Editor', description: 'Can change content and settings.', icon: 'pencil', selected: true },
+      { value: 'viewer', text: 'Viewer', description: 'Can only read.', icon: 'eye' },
     ]}
   />
 </Example>
