@@ -2,6 +2,9 @@
 // A modal, a native <dialog> (core/scss/bootstrap/_modal.scss, ui/_modals.scss). It holds a ModalHeader, a ModalBody and a ModalFooter;
 // a short message has no header and starts with ModalClose instead. Wrap it in <CaptureModal> to render it at the end
 // of <body>, and open it with <Button modalId="…" />.
+/** core/scss/bootstrap/_modal.scss `.modal-{animation}` classes: where the modal slides in from, or no transition at all */
+type ModalAnimation = 'slide-down' | 'slide-up' | 'instant'
+
 interface Props {
   /** the modal gets the id `modal-{modalId}`; its title has to have the id `modal-{modalId}-title` */
   modalId: string
@@ -13,6 +16,10 @@ interface Props {
   top?: boolean | undefined
   /** data-bs-stacked="true": opens on top of an open modal instead of replacing it */
   stacked?: boolean | undefined
+  /** modal-slide-down, modal-slide-up or modal-instant, instead of the default short slide from the top */
+  animation?: ModalAnimation | undefined
+  /** data-bs-modal="false": opens with no backdrop and no focus trap, and the page behind it stays in use */
+  nonModal?: boolean | undefined
   /** modal-dialog-scrollable: the body scrolls and the header and footer stay in place */
   scrollable?: boolean | undefined
   /** the `open` attribute: open in its place on the page, without a backdrop */
@@ -26,18 +33,19 @@ interface Props {
   [key: string]: unknown
 }
 
-const { modalId, size, status, top, stacked, scrollable, show, inline, height, class: className, ...rest } = Astro.props
+const { modalId, size, status, top, stacked, animation, nonModal, scrollable, show, inline, height, class: className, ...rest } = Astro.props
 const open = show || inline
 ---
 
 <!-- BEGIN MODAL -->
 <dialog
-  class:list={['modal modal-blur fade', inline && 'position-relative rounded d-block bg-surface-backdrop py-6 w-auto h-auto z-0', className, open && 'show']}
+  class:list={['modal modal-blur fade', animation && `modal-${animation}`, inline && 'position-relative rounded d-block bg-surface-backdrop py-6 w-auto h-auto z-0', className, open && 'show']}
   style={height && `max-height: ${height}`}
   id={`modal-${modalId}`}
   aria-labelledby={`modal-${modalId}-title`}
   open={open || undefined}
   data-bs-stacked={stacked ? 'true' : undefined}
+  data-bs-modal={nonModal ? 'false' : undefined}
   {...rest}
 >
   <div class:list={['modal-dialog', size && `modal-${size}`, !top && 'modal-dialog-centered', scrollable && 'modal-dialog-scrollable']}>
