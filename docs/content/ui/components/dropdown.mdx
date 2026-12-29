@@ -31,6 +31,8 @@ classnames:
       desc: Splits a long menu into columns, holding dropdown-menu-column elements
     - class: dropdown-menu-card
       desc: Lets the menu hold card content instead of a list
+    - class: submenu
+      desc: Wrapper of an item and the nested menu it opens. Adds a caret to the item
   style:
     - class: dropdown-menu-arrow
       desc: Adds a pointer towards the trigger
@@ -45,7 +47,7 @@ classnames:
     - class: dropdown-menu-end
       desc: Aligns the menu to the trailing edge. The -{breakpoint}- variants apply above a width
     - class: dropend
-      desc: Opens a nested menu to the side, for a submenu
+      desc: Opens the menu to the side of its toggle
 ---
 import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
@@ -269,11 +271,100 @@ A long menu can be split into columns instead of scrolling. Wrap the items in `d
 
 ## Submenu
 
-Nest a dropdown inside a menu item and add `dropend` to open the child menu to the side instead of below.
+Wrap a `.dropdown-item` and a nested `.dropdown-menu` in a `.submenu` to open a menu from an item. The item gets a caret, and the submenu opens to the side, on the other side when there is no room. It opens on click, on hover and with the arrow keys.
 
-<Example>
+The submenu belongs to the dropdown around it, so its item needs no `data-bs-toggle`. Use a `button` for the item.
+
+<Example height="260px">
 <div class="dropdown">
   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
+  <div class="dropdown-menu">
+    <button class="dropdown-item" type="button">Edit</button>
+    <div class="submenu">
+      <button class="dropdown-item" type="button" aria-haspopup="true" aria-expanded="false">Move to</button>
+      <div class="dropdown-menu">
+        <button class="dropdown-item" type="button">Inbox</button>
+        <button class="dropdown-item" type="button">Archive</button>
+      </div>
+    </div>
+    <div class="submenu">
+      <button class="dropdown-item" type="button" aria-haspopup="true" aria-expanded="false">Share</button>
+      <div class="dropdown-menu">
+        <button class="dropdown-item" type="button">Email</button>
+        <button class="dropdown-item" type="button">Copy link</button>
+      </div>
+    </div>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item" type="button">Delete</button>
+  </div>
+</div>
+</Example>
+
+### Nested submenus
+
+A submenu can hold another `.submenu`. Opening a submenu closes the other submenus on the same level.
+
+<Example height="260px">
+<div class="dropdown">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">File</button>
+  <div class="dropdown-menu">
+    <button class="dropdown-item" type="button">New file</button>
+    <div class="submenu">
+      <button class="dropdown-item" type="button" aria-haspopup="true" aria-expanded="false">Open recent</button>
+      <div class="dropdown-menu">
+        <button class="dropdown-item" type="button">Annual report</button>
+        <div class="submenu">
+          <button class="dropdown-item" type="button" aria-haspopup="true" aria-expanded="false">More</button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" type="button">Meeting notes</button>
+            <button class="dropdown-item" type="button">Release plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="dropdown-item" type="button">Save</button>
+  </div>
+</div>
+</Example>
+
+### Submenu options
+
+Set the options on the dropdown toggle, as `data-bs-*` attributes or in JavaScript. They apply to every submenu of that dropdown.
+
+| Option | Attribute | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `submenuTrigger` | `data-bs-submenu-trigger` | string | `'both'` | How a submenu opens: `'click'`, `'hover'` or `'both'`. The keyboard always works. |
+| `submenuDelay` | `data-bs-submenu-delay` | number | `100` | Time in milliseconds a submenu stays open after the pointer has left it. |
+
+<Example height="220px">
+<div class="dropdown">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-submenu-trigger="click" aria-expanded="false">Click only</button>
+  <div class="dropdown-menu">
+    <button class="dropdown-item" type="button">Rename</button>
+    <div class="submenu">
+      <button class="dropdown-item" type="button" aria-haspopup="true" aria-expanded="false">Label</button>
+      <div class="dropdown-menu">
+        <button class="dropdown-item" type="button">Bug</button>
+        <button class="dropdown-item" type="button">Feature</button>
+      </div>
+    </div>
+  </div>
+</div>
+</Example>
+
+While the pointer moves from an item towards its open submenu, the submenu stays open, even when the pointer crosses other items on the way.
+
+In a collapsed navbar and in a vertical navbar the menus are part of the page flow. A submenu there opens below its item, on click only.
+
+A menu that scrolls, such as `.dropdown-menu-scrollable`, cuts off its submenus. Do not put a submenu in one.
+
+### Nested dropdown
+
+Before `.submenu`, a submenu was a second dropdown inside the menu, with its own toggle in a `.dropend` wrapper. This markup still works. It opens on click only, and the outer toggle needs `data-bs-auto-close="outside"` to stay open.
+
+<Example height="220px">
+<div class="dropdown">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Actions</button>
   <div class="dropdown-menu">
     <a class="dropdown-item" href="#">Edit</a>
     <div class="dropdown dropend">
@@ -325,6 +416,8 @@ The Promise never rejects. It also resolves, without doing anything, when the ca
 
 - The trigger must be a `button`, or an `a` with an `href`. Bootstrap toggles `aria-expanded` on it for you, so don't set it by hand.
 - Focus stays on the trigger when the menu opens. <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> move through the items, and <kbd>Escape</kbd> closes the menu and returns focus to the trigger. That only works while the items are `.dropdown-item` elements inside `.dropdown-menu`.
+- On the item of a `.submenu`, <kbd>ArrowRight</kbd>, <kbd>Enter</kbd> and <kbd>Space</kbd> open the submenu and move focus to its first item. <kbd>ArrowLeft</kbd> and <kbd>Escape</kbd> close it and return focus to that item. The two arrows swap in a right-to-left page. The arrow keys move through one level only.
+- Tabler sets `aria-haspopup="true"` on the item of a `.submenu` and keeps its `aria-expanded` in sync. It does so when the dropdown is first used, so write both attributes in the markup too, as in the examples above.
 - An icon-only trigger needs an `aria-label`. The caret is decorative and carries no name.
 - A dropdown used as a menu of actions should hold `button` items, and one used for navigation should hold links. Mixing them makes the keyboard behavior inconsistent.
 - Use `.dropdown-header` for a group title and `.dropdown-divider` for a separator, rather than styling a plain item to look like one.
