@@ -4,7 +4,7 @@
 
 @if $enable-dark-mode {
   :root {
-    &:not(.theme-dark):not([data-bs-theme='dark'], [data-theme='dark']) {
+    &:not([data-bs-theme='dark'], [data-theme='dark']) {
       .hide-theme-light {
         display: none;
       }
@@ -14,7 +14,6 @@
       }
     }
 
-    &.theme-dark,
     &[data-bs-theme='dark'],
     &[data-theme='dark'] {
       .hide-theme-dark {
@@ -58,7 +57,6 @@
   @include media-print() {
     :root,
     iframe,
-    .theme-dark,
     [data-bs-theme='dark'],
     [data-theme='dark'] {
       color-scheme: light !important; // stylelint-disable-line declaration-no-important

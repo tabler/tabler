@@ -586,6 +586,10 @@ Decided:
     Overlays appended to `<body>` are under the top layer while a modal is open, so inside a modal
     they must stay in its subtree. Tooltips, popovers, the color picker, the datepicker and the
     shared `Select` do that on their own.
+20. `.theme-dark` no longer turns on dark mode and has no alias (phase 2, decided 2026-12-29). The
+    `.theme-*` names are the color roles of v6, so an alias would keep the clash. This is a
+    deliberate exception to "every 1.x class stays": markup moves to `data-bs-theme="dark"`. No
+    `.theme-dark` color class is added either, and `entry-points.test.mjs` guards it.
 
 Open:
 

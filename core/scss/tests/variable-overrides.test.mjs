@@ -59,7 +59,7 @@ beforeAll(() => {
 
 // [config, selectors that go away, selectors next to them that have to stay]
 const flags = [
-  ['$enable-dark-mode: false', ['[data-bs-theme=dark]', '.theme-dark'], [':root']],
+  ['$enable-dark-mode: false', ['[data-bs-theme=dark]', '[data-theme=dark]'], [':root']],
   ['$enable-deprecated: false', ['.form-hint'], ['.form-text']],
   ['$enable-negative-margins: false', ['.m-n1'], ['.m-1']],
   ['$enable-grid-classes: false', ['.row', '.col'], ['.container']],
