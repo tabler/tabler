@@ -41,9 +41,10 @@ Color Input
       width: 100%;
       height: 100%;
       content: '';
-      background: no-repeat center center/$form-check-input-checked-bg-size;
-      background-image: escape-svg(svg-icon-color($form-check-input-checked-bg-image, $form-check-input-checked-color));
+      // The tick is painted through a CSS mask, so its colour is a plain `background-color`
+      background-color: $form-check-input-checked-color;
       opacity: 0;
+      @include mask-icon(escape-svg($form-check-input-checked-bg-image), $form-check-input-checked-bg-size);
       @include transition(opacity $transition-time);
 
       .form-colorinput-input:checked ~ & {
@@ -58,7 +59,7 @@ Color Input
 
     @at-root .form-colorinput-light & {
       &::before {
-        background-image: escape-svg(svg-icon-color($form-check-input-checked-bg-image, $body-color));
+        background-color: $body-color;
       }
     }
   }

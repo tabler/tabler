@@ -103,9 +103,10 @@ $scrim-gradient-stops: (
 }
 
 // Paints a monochrome svg data uri (authored with `black`) in a Sass colour, for
-// the few places that cannot use `mask-icon()`: a pseudo-element that already
-// carries a background, or a form control without pseudo-elements. Pass a Sass
-// colour, never `var()` — an svg image cannot resolve custom properties.
+// the few places that cannot use `mask-icon()`: a form control without
+// pseudo-elements, such as `<select>` or `<input>`. Tabler's own styles no longer
+// call it. Pass a Sass colour, never `var()` — an svg image cannot resolve custom
+// properties.
 @function svg-icon-color($svg, $color) {
   @return str-replace($svg, "'black'", "'#{$color}'");
 }
