@@ -1,0 +1,343 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import WarehouseNav from '@shared/components/warehouse/WarehouseNav.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Icon from '@ui/Icon.astro'
+import Progress from '@ui/Progress.astro'
+import AlertModal from '@shared/components/warehouse/AlertModal.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import Chart from '@shared/components/demo/Chart.astro'
+import CrmStats from '@shared/components/cards/CrmStats.astro'
+import { staticPath } from '@shared/lib/assets'
+import { formatPrice } from '@shared/lib/store'
+import { alerts, alertSeverities, alertTypes, deliveries, deliveryStatuses, formatEta, formatMovementDate, flowPeriods, formatQuantity, mostOrdered, movements, movementTypes, needsReorder, stock, stockStatuses, stockValue, DEMO_NOW, onShiftNow, staff, totalUnits, zones, zoneUsage } from '@shared/lib/warehouse'
+
+const reorderList = needsReorder(stock).slice(0, 5)
+const present = onShiftNow()
+const topOrdered = mostOrdered()
+const incoming = deliveries.filter((delivery) => delivery.status !== 'received')
+
+const stats = [
+  { title: 'Units in stock', value: totalUnits(stock).toLocaleString('en-US'), icon: 'packages', color: 'primary', change: '+4.2' },
+  { title: 'Stock value', value: formatPrice(stockValue(stock)), icon: 'currency-dollar', color: 'green', change: '+1.8' },
+  { title: 'Items to reorder', value: String(needsReorder(stock).length), icon: 'alert-triangle', color: 'orange', change: '+2', inverted: true },
+  { title: 'Incoming deliveries', value: String(incoming.length), icon: 'truck-delivery', color: 'azure', change: '+3' },
+]
+---
+
+<DefaultLayout title="Warehouse dashboard" pageLibs={['apexcharts']} description="A warehouse dashboard sums up what is on the shelves, what moved today, what needs reordering and which deliveries are on the way.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export report" icon="download" />
+    <Button text="Receive goods" icon="plus" color="primary" href="./warehouse-deliveries.html" />
+  </ButtonList>
+
+  <WarehouseNav current="dashboard" />
+
+  <div class="row row-cards">
+    {stats.map((stat) => <div class="col-sm-6 col-xl-3">
+      <CrmStats color={stat.color} icon={stat.icon} lt title={stat.title} description={stat.value} changeValue={stat.change} changeInverted={stat.inverted ?? false} />
+    </div>)}
+
+    <div class="col-lg-8">
+      <Card class="h-100">
+        <CardHeader>
+          <div>
+            <CardTitle>Goods flow</CardTitle>
+            <CardSubtitle><span id="warehouse-flow-subtitle">{flowPeriods[0]?.subtitle}</span></CardSubtitle>
+          </div>
+          <div class="card-actions flex-shrink-0">
+            <select class="form-select form-select-sm" id="warehouse-flow-period" aria-label="Period">
+              {flowPeriods.map((period, index) => <option value={period.key} selected={index === 0}>{period.label}</option>)}
+            </select>
+          </div>
+        </CardHeader>
+        <CardBody>
+          <Chart chartId="warehouse-flow" height={18} label="Units received and shipped per day" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-4">
+      <Card class="h-100">
+        <CardHeader>
+          <CardTitle>Zone occupancy</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+            {zones.map((zone) => <li>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="fw-medium">{zone.name}</span>
+                <span class="ms-auto fw-medium">{zoneUsage(zone)}%</span>
+              </div>
+              <Progress value={zoneUsage(zone)} color={zone.color} size="sm" />
+              <div class="text-secondary mt-1">{zone.used.toLocaleString('en-US')} of {zone.capacity.toLocaleString('en-US')} bins</div>
+            </li>)}
+          </ul>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-5">
+      <Card class="h-100">
+        <CardHeader>
+          <CardTitle>Needs reorder</CardTitle>
+          <div class="card-actions">
+            <a href="./warehouse-stock.html">View all</a>
+          </div>
+        </CardHeader>
+        <div class="table-responsive" tabindex="0">
+          <table class="table card-table table-vcenter text-nowrap">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="text-end">On hand</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reorderList.map((item) => <tr>
+                <td class="text-wrap">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm d-none d-sm-inline-flex" style={`background-image: url(${staticPath(`products/${item.product.image}`)})`} />
+                    <div>
+                      <div class="fw-medium">{item.product.name}</div>
+                      <div class="text-secondary">{item.product.sku}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end fw-medium">{item.on_hand}</td>
+                <td>
+                  <Badge text={stockStatuses[item.status].label} color={stockStatuses[item.status].color} light />
+                </td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+
+    <div class="col-lg-7">
+      <Card class="h-100">
+        <CardHeader>
+          <CardTitle>Recent movements</CardTitle>
+          <div class="card-actions">
+            <a href="./warehouse-movements.html">View all</a>
+          </div>
+        </CardHeader>
+        <div class="table-responsive" tabindex="0">
+          <table class="table card-table table-vcenter text-nowrap">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Product</th>
+                <th class="text-end">Qty</th>
+                <th class="d-none d-md-table-cell">When</th>
+                <th class="d-none d-md-table-cell">Operator</th>
+              </tr>
+            </thead>
+            <tbody>
+              {movements.slice(0, 6).map((movement) => <tr>
+                <td>
+                  <Badge text={movementTypes[movement.type].label} color={movementTypes[movement.type].color} icon={movementTypes[movement.type].icon} light />
+                </td>
+                <td class="text-wrap">{movement.product.name}</td>
+                <td class:list={['text-end fw-medium', movement.quantity > 0 ? 'text-green' : 'text-red']}>{formatQuantity(movement.quantity)}</td>
+                <td class="text-secondary d-none d-md-table-cell">{formatMovementDate(movement.date)}</td>
+                <td class="d-none d-md-table-cell">
+                  <div class="d-flex align-items-center gap-2">
+                    <Avatar person={movement.operator} size="xs" />
+                    {movement.operator.first_name}
+                  </div>
+                </td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+
+    <div class="col-lg-5">
+      <Card class="h-100">
+        <CardHeader>
+          <CardTitle>Alerts</CardTitle>
+          <div class="card-actions">
+            <a href="#">Mark all as read</a>
+          </div>
+        </CardHeader>
+        <div class="list-group list-group-flush">
+          {alerts.map((alert) => <a href="#" class="list-group-item list-group-item-action" data-bs-toggle="modal" data-bs-target={`#modal-alert-${alert.id.toLowerCase()}`}>
+            <div class="row align-items-center">
+              <div class="col-auto">
+                <span class={`avatar avatar-sm bg-${alertSeverities[alert.severity].color}-lt`}>
+                  <Icon name={alertTypes[alert.type].icon} />
+                </span>
+              </div>
+              <div class="col text-truncate">
+                <div class="fw-medium text-wrap">{alert.title}</div>
+                <div class="text-secondary text-truncate">{alert.description}</div>
+                <div class="text-secondary d-sm-none">{formatMovementDate(alert.date)}</div>
+              </div>
+              <div class="col-auto text-secondary d-none d-sm-block">{formatMovementDate(alert.date)}</div>
+            </div>
+          </a>)}
+        </div>
+      </Card>
+    </div>
+
+    <div class="col-lg-7">
+      <Card class="h-100">
+        <CardHeader>
+          <div>
+            <CardTitle>On shift now</CardTitle>
+            <CardSubtitle>{present.length} of {staff.length} people at work as of {DEMO_NOW}</CardSubtitle>
+          </div>
+        </CardHeader>
+        <div class="table-responsive" tabindex="0">
+          <table class="table card-table table-vcenter text-nowrap">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th class="d-none d-sm-table-cell">Area</th>
+                <th>Shift</th>
+              </tr>
+            </thead>
+            <tbody>
+              {present.map((member) => <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <Avatar person={member.person} size="sm" status="green" statusLabel="On shift" />
+                    <div>
+                      <div class="fw-medium">{member.person.full_name}</div>
+                      <div class="text-secondary">{member.role}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-secondary d-none d-sm-table-cell">{member.zone}</td>
+                <td class="text-secondary">{member.shift_start} – {member.shift_end}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+
+    <div class="col-lg-5">
+      <Card class="h-100">
+        <CardHeader>
+          <CardTitle>Most ordered products</CardTitle>
+          <div class="card-actions">
+            <a href="./warehouse-stock.html">View stock</a>
+          </div>
+        </CardHeader>
+        <div class="table-responsive" tabindex="0">
+          <table class="table card-table table-vcenter text-nowrap">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="text-end">Ordered</th>
+                <th class="text-end d-none d-sm-table-cell">On hand</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topOrdered.map(({ product, units, stock: item }) => <tr>
+                <td class="text-wrap">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm d-none d-sm-inline-flex" style={`background-image: url(${staticPath(`products/${product.image}`)})`} />
+                    <div>
+                      <div class="fw-medium">{product.name}</div>
+                      <div class="text-secondary">{product.sku}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end fw-medium">{units}</td>
+                <td class="text-end d-none d-sm-table-cell">{item?.on_hand ?? 0}</td>
+                <td>{item && <Badge text={stockStatuses[item.status].label} color={stockStatuses[item.status].color} light />}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+
+    <div class="col-lg-7">
+      <Card class="h-100">
+        <CardHeader>
+          <CardTitle>Incoming deliveries</CardTitle>
+          <div class="card-actions">
+            <a href="./warehouse-deliveries.html">View all</a>
+          </div>
+        </CardHeader>
+        <div class="table-responsive" tabindex="0">
+          <table class="table card-table table-vcenter text-nowrap">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th class="d-none d-md-table-cell">Supplier</th>
+                <th>Product</th>
+                <th class="text-end d-none d-sm-table-cell">Qty</th>
+                <th class="d-none d-sm-table-cell">ETA</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {incoming.slice(0, 4).map((delivery) => <tr>
+                <td class="fw-medium">{delivery.id}</td>
+                <td class="d-none d-md-table-cell">{delivery.supplier}</td>
+                <td class="text-wrap">{delivery.product.name}</td>
+                <td class="text-end d-none d-sm-table-cell">{delivery.quantity}</td>
+                <td class="text-secondary d-none d-sm-table-cell"><Icon name="calendar" class="me-1" />{formatEta(delivery.eta)}</td>
+                <td>
+                  <Badge text={deliveryStatuses[delivery.status].label} color={deliveryStatuses[delivery.status].color} light />
+                </td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  </div>
+
+  <CaptureScript>
+    <!-- BEGIN WAREHOUSE FLOW SWITCH -->
+    <script is:inline define:vars={{ periods: flowPeriods, selectId: 'warehouse-flow-period', subtitleId: 'warehouse-flow-subtitle', chartKey: 'chart-warehouse-flow' }}>
+      function initWarehouseFlowSwitch() {
+        const select = document.getElementById(selectId)
+        const subtitle = document.getElementById(subtitleId)
+        if (!select || !subtitle) return
+
+        select.addEventListener('change', () => {
+          const period = periods.find((item) => item.key === select.value)
+          if (!period) return
+
+          subtitle.textContent = period.subtitle
+          const chart = window.tabler_chart && window.tabler_chart[chartKey]
+          if (!chart) return
+
+          chart.updateOptions({
+            xaxis: { categories: period.categories },
+            series: [
+              { name: 'Received', data: period.received },
+              { name: 'Shipped', data: period.shipped },
+            ],
+          })
+        })
+      }
+
+      document.readyState !== 'loading' ? initWarehouseFlowSwitch() : document.addEventListener('DOMContentLoaded', initWarehouseFlowSwitch, { once: true })
+    </script>
+    <!-- END WAREHOUSE FLOW SWITCH -->
+  </CaptureScript>
+
+  {alerts.map((alert) => (
+    <AlertModal alert={alert} />
+  ))}
+</DefaultLayout>

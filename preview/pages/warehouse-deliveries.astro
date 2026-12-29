@@ -1,0 +1,108 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import DeliveryModal from '@shared/components/warehouse/DeliveryModal.astro'
+import WarehouseNav from '@shared/components/warehouse/WarehouseNav.astro'
+import Alert from '@ui/Alert.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import Icon from '@ui/Icon.astro'
+import CrmStats from '@shared/components/cards/CrmStats.astro'
+import { staticPath } from '@shared/lib/assets'
+import { deliveries, deliveryStatuses, formatEta, type DeliveryStatus } from '@shared/lib/warehouse'
+
+const countByStatus = (status: DeliveryStatus): number => deliveries.filter((delivery) => delivery.status === status).length
+
+const stats = [
+  { title: 'Expected', status: 'expected', icon: 'calendar', color: 'secondary' },
+  { title: 'In transit', status: 'in-transit', icon: 'truck-delivery', color: 'azure' },
+  { title: 'Delayed', status: 'delayed', icon: 'alert-triangle', color: 'red' },
+  { title: 'Received this week', status: 'received', icon: 'package', color: 'green' },
+] as const
+
+const tabs = [{ title: 'All', count: deliveries.length }, ...(Object.keys(deliveryStatuses) as DeliveryStatus[]).map((status) => ({ title: deliveryStatuses[status].label, count: countByStatus(status) }))]
+const delayed = deliveries.filter((delivery) => delivery.status === 'delayed')
+---
+
+<DefaultLayout title="Deliveries" description="A deliveries page tracks purchase orders from the supplier to the dock, with the expected date and a clear flag on anything running late.">
+  <ButtonList slot="page-header-actions">
+    <Button text="Export" icon="download" />
+    <Button text="New purchase order" icon="plus" color="primary" href="./warehouse-new-order.html" />
+  </ButtonList>
+
+  <WarehouseNav current="deliveries" />
+
+  <div class="row row-cards">
+    {stats.map((stat) => <div class="col-sm-6 col-xl-3">
+      <CrmStats color={stat.color} icon={stat.icon} lt title={stat.title} description={String(countByStatus(stat.status))} />
+    </div>)}
+
+    {delayed.length > 0 && <div class="col-12">
+      <Alert color="danger" titleAs="h2" title={`${delayed.length} ${delayed.length === 1 ? 'delivery is' : 'deliveries are'} running late`} description={`${delayed.map((delivery) => `${delivery.id} from ${delivery.supplier}`).join(', ')} missed the expected date. Contact the supplier to confirm a new one.`} />
+    </div>}
+
+    <div class="col-12">
+      <Card>
+        <div class="card-header">
+          <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-x-auto text-nowrap" aria-label="Delivery status">
+            {tabs.map((tab, index) => <li class="nav-item">
+              <a href="#" class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'true' : undefined}>
+                {tab.title}
+                <Badge text={String(tab.count)} color="secondary" light class="ms-2" />
+              </a>
+            </li>)}
+          </ul>
+        </div>
+        <div class="table-responsive" tabindex="0">
+          <table class="table card-table table-vcenter text-nowrap">
+            <thead>
+              <tr>
+                <th>Purchase order</th>
+                <th class="d-none d-lg-table-cell">Supplier</th>
+                <th class="d-none d-sm-table-cell">Product</th>
+                <th class="text-end d-none d-sm-table-cell">Qty</th>
+                <th class="d-none d-sm-table-cell">ETA</th>
+                <th>Status</th>
+                <th class="w-1 d-none d-sm-table-cell"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {deliveries.map((delivery) => <tr>
+                <td>
+                  <a href="#" class="fw-medium text-reset" data-bs-toggle="modal" data-bs-target={`#modal-delivery-${delivery.id.toLowerCase()}`}>
+                    {delivery.id}
+                  </a>
+                  <div class="text-secondary d-sm-none">{delivery.product.name}</div>
+                  <div class="text-secondary d-none d-sm-block d-lg-none">{delivery.supplier}</div>
+                </td>
+                <td class="d-none d-lg-table-cell">{delivery.supplier}</td>
+                <td class="text-wrap d-none d-sm-table-cell">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm d-none d-sm-inline-flex" style={`background-image: url(${staticPath(`products/${delivery.product.image}`)})`} />
+                    <div>
+                      <div>{delivery.product.name}</div>
+                      <div class="text-secondary">{delivery.product.sku}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end fw-medium d-none d-sm-table-cell">{delivery.quantity}</td>
+                <td class:list={[delivery.status === 'delayed' ? 'text-red' : 'text-secondary', 'd-none d-sm-table-cell']}><Icon name="calendar" class="me-1" />{formatEta(delivery.eta)}</td>
+                <td>
+                  <Badge text={deliveryStatuses[delivery.status].label} color={deliveryStatuses[delivery.status].color} light />
+                </td>
+                <td class="d-none d-sm-table-cell">
+                  {delivery.status === 'received' ? <a href="#" class="btn btn-sm">View</a> : <button type="button" class="btn btn-sm">Receive</button>}
+                </td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  </div>
+
+  {deliveries.map((delivery) => (
+    <DeliveryModal delivery={delivery} />
+  ))}
+</DefaultLayout>

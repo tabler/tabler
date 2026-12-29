@@ -1,0 +1,476 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import PurchaseOrderLine from '@shared/components/warehouse/PurchaseOrderLine.astro'
+import WarehouseNav from '@shared/components/warehouse/WarehouseNav.astro'
+import Alert from '@ui/Alert.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Datepicker from '@ui/Datepicker.astro'
+import Dropzone from '@ui/Dropzone.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Icon from '@ui/Icon.astro'
+import Payment from '@ui/Payment.astro'
+import Select from '@ui/Select.astro'
+import Check from '@ui/form/Check.astro'
+import type { PaymentProvider } from '@shared/lib/tokens'
+import { APPROVAL_THRESHOLD, billingEntities, costCenters, currencies, needsReorder, nextOrderId, paymentTerms, shippingRates, stock, suggestedQuantity, suppliers, zones, type PaymentTerms } from '@shared/lib/warehouse'
+
+const orderId = nextOrderId()
+const defaultSupplier = suppliers[0]
+const initialLines = needsReorder(stock).slice(0, 3)
+const supplierData = suppliers.map((supplier) => ({ id: supplier.id, name: supplier.name, contact: supplier.contact, email: supplier.email, leadDays: supplier.lead_days, terms: supplier.payment_terms, currency: supplier.currency }))
+const receivingZones = zones.filter((zone) => zone.id !== 'returns')
+const paymentMethods: { value: string; title: string; description: string; providers: PaymentProvider[] }[] = [
+  { value: 'transfer', title: 'Bank transfer', description: 'Pay from the company account', providers: ['wire-transfer', 'ach-transfer', 'wise'] },
+  { value: 'card', title: 'Company card', description: 'Charged when the order ships', providers: ['visa', 'mastercard', 'americanexpress'] },
+  { value: 'paypal', title: 'PayPal', description: 'Pay with the business account', providers: ['paypal'] },
+  { value: 'invoice', title: 'Invoice', description: 'Pay later, on the terms above', providers: [] },
+]
+const priorities = [
+  { value: 'standard', title: 'Standard', description: 'Ships at the supplier’s normal pace' },
+  { value: 'urgent', title: 'Urgent', description: 'Ask the supplier to expedite' },
+]
+---
+
+<DefaultLayout title="New purchase order" description="A purchase order form collects the supplier, the terms, the order lines and the delivery details, and keeps the totals up to date as you type." cssPlugins={['payments']} pageLibs={['vanilla-calendar-pro', 'tom-select']}>
+  <ButtonList slot="page-header-actions">
+    <Button text="Cancel" href="./warehouse-deliveries.html" />
+    <Button text="Save draft" icon="device-floppy" type="submit" form="po-form" id="po-save-draft" />
+  </ButtonList>
+
+  <WarehouseNav current="deliveries" />
+
+  <form id="po-form" novalidate>
+    <div class="row row-cards">
+      <div class="col-lg-8">
+        <div class="row row-cards">
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Supplier and terms</CardTitle>
+                  <CardSubtitle>Who you are ordering from, and when you need it.</CardSubtitle>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <div class="row">
+                  <FormGroup label="Supplier" for="select-supplier" required class="col-md-6 mb-3">
+                    <Select id="supplier" ariaLabel="Supplier" options={suppliers.map((supplier) => ({ value: supplier.id, text: supplier.name, selected: supplier.id === defaultSupplier?.id }))} />
+                  </FormGroup>
+                  <FormGroup label="Order number" for="po-number" class="col-md-3 mb-3">
+                    <input type="text" class="form-control" id="po-number" name="number" value={orderId} readonly />
+                  </FormGroup>
+                  <FormGroup label="Reference" for="po-reference" description="Optional" class="col-md-3 mb-3">
+                    <input type="text" class="form-control" id="po-reference" name="reference" placeholder="e.g. Q3 restock" autocomplete="off" />
+                  </FormGroup>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 text-secondary mb-3" id="po-supplier-info" aria-live="polite">
+                  <Icon name="user" class="mt-1" />
+                  <span id="po-supplier-text"></span>
+                </div>
+
+                <div class="row">
+                  <FormGroup label="Order date" for="po-order-date" class="col-sm-6 col-md-3 mb-3">
+                    <input type="text" class="form-control" id="po-order-date" name="order-date" value="2 Jun 2026" readonly />
+                  </FormGroup>
+                  <FormGroup label="Expected delivery" for="datepicker-po-expected-date" required class="col-sm-6 col-md-3 mb-3">
+                    <Datepicker layout="icon" id="po-expected-date" value="2026-06-08" dateMin="2026-06-02" />
+                  </FormGroup>
+                  <FormGroup label="Payment terms" for="po-terms" class="col-sm-6 col-md-3 mb-3">
+                    <select class="form-select" id="po-terms" name="terms">
+                      {(Object.keys(paymentTerms) as PaymentTerms[]).map((key) => <option value={key} selected={key === defaultSupplier?.payment_terms}>{paymentTerms[key]}</option>)}
+                    </select>
+                  </FormGroup>
+                  <FormGroup label="Currency" for="po-currency" class="col-sm-6 col-md-3 mb-3">
+                    <select class="form-select" id="po-currency" name="currency">
+                      {currencies.map((key) => <option value={key} selected={key === defaultSupplier?.currency}>{key}</option>)}
+                    </select>
+                  </FormGroup>
+                </div>
+
+                <fieldset>
+                  <legend class="form-label">Priority</legend>
+                  <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-sm-row">
+                    {priorities.map((priority, index) => <label class="form-selectgroup-item flex-fill">
+                      <input type="radio" name="priority" value={priority.value} class="form-selectgroup-input" checked={index === 0} />
+                      <div class="form-selectgroup-label d-flex align-items-center p-3">
+                        <div class="me-3">
+                          <span class="form-selectgroup-check"></span>
+                        </div>
+                        <div class="form-selectgroup-label-content">
+                          <span class="form-selectgroup-title strong">{priority.title}</span>
+                          <span class="d-block text-secondary">{priority.description}</span>
+                        </div>
+                      </div>
+                    </label>)}
+                  </div>
+                </fieldset>
+              </CardBody>
+            </Card>
+          </div>
+
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Order lines</CardTitle>
+                  <CardSubtitle>Products below their reorder point are filled in for you.</CardSubtitle>
+                </div>
+                <div class="card-actions">
+                  <Button text="Add line" icon="plus" size="sm" id="po-add-line" />
+                </div>
+              </CardHeader>
+              <CardBody>
+                <div class="row g-2 text-secondary fw-medium d-none d-md-flex mb-2" aria-hidden="true">
+                  <div class="col-md-5">Product</div>
+                  <div class="col-md-2">Quantity</div>
+                  <div class="col-md-2 text-end">Unit cost</div>
+                  <div class="col-md-2 text-end">Total</div>
+                  <div class="col-md-1"></div>
+                </div>
+                <div class="d-flex flex-column gap-3" id="po-lines">
+                  {initialLines.map((item) => (
+                    <PurchaseOrderLine products={stock} selected={item.product.id} quantity={suggestedQuantity(item)} />
+                  ))}
+                </div>
+                <div class="text-secondary text-center py-4 d-none" id="po-empty">No lines yet. Add a product to start the order.</div>
+                <template id="po-line-template">
+                  <PurchaseOrderLine products={stock} />
+                </template>
+              </CardBody>
+            </Card>
+          </div>
+
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Delivery</CardTitle>
+                  <CardSubtitle>Where the goods arrive and how the dock should handle them.</CardSubtitle>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <div class="row">
+                  <FormGroup label="Receiving zone" for="po-zone" class="col-md-6 mb-3">
+                    <select class="form-select" id="po-zone" name="zone">
+                      {receivingZones.map((zone) => <option value={zone.id}>{zone.name}</option>)}
+                    </select>
+                  </FormGroup>
+                  <FormGroup label="Dock" for="po-dock" class="col-md-6 mb-3">
+                    <select class="form-select" id="po-dock" name="dock">
+                      <option>Dock 1 · Main entrance</option>
+                      <option>Dock 2 · Side entrance</option>
+                      <option>Dock 3 · Cold chain</option>
+                    </select>
+                  </FormGroup>
+                  <FormGroup label="Delivery instructions" for="po-instructions" description="Optional" class="col-12 mb-3">
+                    <textarea class="form-control" id="po-instructions" name="instructions" rows="3" placeholder="Gate code, opening hours, who to call on arrival…"></textarea>
+                  </FormGroup>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                  <Check switch title="Accept partial deliveries" name="partial" checked />
+                  <Check switch title="Require a delivery appointment" name="appointment" />
+                  <Check switch title="Email me when the order ships" name="notify" checked />
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Payment</CardTitle>
+                  <CardSubtitle>How the order is paid for and which budget it is charged to.</CardSubtitle>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <div class="mb-3 d-none" id="po-payment-note" aria-live="polite">
+                  <div class="d-flex align-items-start gap-2 text-secondary">
+                    <Icon name="info-circle" class="mt-1" />
+                    <span id="po-payment-note-text"></span>
+                  </div>
+                </div>
+                <fieldset class="border-0 p-0 m-0 min-w-0" id="po-payment-fields">
+                  <fieldset class="mb-3">
+                    <legend class="form-label">Payment method</legend>
+                    <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+                      {paymentMethods.map((method, index) => <label class="form-selectgroup-item flex-fill">
+                        <input type="radio" name="payment-method" value={method.value} class="form-selectgroup-input" checked={index === 0} />
+                        <div class="form-selectgroup-label d-flex flex-column flex-sm-row align-items-start align-items-sm-center p-3">
+                          <div class="d-flex align-items-center">
+                            <div class="me-3">
+                              <span class="form-selectgroup-check"></span>
+                            </div>
+                            <div class="form-selectgroup-label-content">
+                              <span class="form-selectgroup-title strong">{method.title}</span>
+                              <span class="d-block text-secondary">{method.description}</span>
+                            </div>
+                          </div>
+                          {method.providers.length > 0 && <div class="d-flex align-items-center gap-1 ms-sm-auto mt-2 mt-sm-0">
+                            {method.providers.map((provider) => (
+                              <Payment payment={provider} size="sm" />
+                            ))}
+                          </div>}
+                        </div>
+                      </label>)}
+                    </div>
+                  </fieldset>
+
+                  <div class="row">
+                    <FormGroup label="Billing entity" for="po-entity" class="col-md-4 mb-3">
+                      <select class="form-select" id="po-entity" name="entity">
+                        {billingEntities.map((entity) => <option value={entity.name} data-tax-rate={entity.taxRate}>{entity.name}</option>)}
+                      </select>
+                    </FormGroup>
+                    <FormGroup label="Cost center" for="po-cost-center" class="col-md-4 mb-3">
+                      <select class="form-select" id="po-cost-center" name="cost-center">
+                        {costCenters.map((center) => <option>{center}</option>)}
+                      </select>
+                    </FormGroup>
+                    <FormGroup label="Budget code" for="po-budget" description="Optional" class="col-md-4 mb-3">
+                      <input type="text" class="form-control" id="po-budget" name="budget" placeholder="WH-2026-014" autocomplete="off" data-mask="WH-0000-000" data-mask-visible="true" />
+                    </FormGroup>
+                  </div>
+                </fieldset>
+              </CardBody>
+            </Card>
+          </div>
+
+          <div class="col-12">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Attachments and notes</CardTitle>
+                  <CardSubtitle>Quotes, specifications or anything the approver should see.</CardSubtitle>
+                </div>
+              </CardHeader>
+              <CardBody>
+                <div class="mb-3">
+                  <Dropzone id="po-attachments" name="attachments" multiple title="Drop files here or click to upload" description="PDF, JPG or PNG, up to 10 MB each" />
+                </div>
+                <FormGroup label="Internal notes" for="po-notes" description="Not sent to the supplier" class="mb-0">
+                  <textarea class="form-control" id="po-notes" name="notes" rows="3" placeholder="Why this order is needed, budget code, approvals already given…"></textarea>
+                </FormGroup>
+              </CardBody>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="sticky-lg-top pt-lg-4 mt-lg-n4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Order summary</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <dl class="row mb-0 gy-2">
+                <dt class="col-6 text-secondary fw-normal">Supplier</dt>
+                <dd class="col-6 text-end mb-0" id="po-sum-supplier"></dd>
+                <dt class="col-6 text-secondary fw-normal">Lines</dt>
+                <dd class="col-6 text-end mb-0" id="po-sum-lines">0</dd>
+                <dt class="col-6 text-secondary fw-normal">Units</dt>
+                <dd class="col-6 text-end mb-0" id="po-sum-units">0</dd>
+                <dt class="col-6 text-secondary fw-normal">Subtotal</dt>
+                <dd class="col-6 text-end mb-0" id="po-sum-subtotal">$0.00</dd>
+                <dt class="col-6 text-secondary fw-normal" id="po-sum-shipping-label">Shipping</dt>
+                <dd class="col-6 text-end mb-0" id="po-sum-shipping">$0.00</dd>
+                <dt class="col-6 text-secondary fw-normal" id="po-sum-tax-label">Tax</dt>
+                <dd class="col-6 text-end mb-0" id="po-sum-tax">$0.00</dd>
+              </dl>
+            </CardBody>
+            <CardBody class="border-top">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-medium">Total</span>
+                <span class="h2 mb-0" id="po-sum-total">$0.00</span>
+              </div>
+              <div class="text-secondary mt-1" id="po-sum-due"></div>
+            </CardBody>
+            <div class="card-body border-top d-none" id="po-approval">
+              <Alert color="warning" title="Needs approval" description={`Orders above $${APPROVAL_THRESHOLD.toLocaleString('en-US')} are sent to a manager before they go to the supplier.`} class="mb-0" />
+            </div>
+            <CardFooter>
+              <div class="d-grid gap-2">
+                <Button text="Submit order" icon="send" color="primary" type="submit" id="po-submit" />
+                <div class="text-secondary text-center" id="po-status" role="status"></div>
+              </div>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <CaptureScript>
+    <!-- BEGIN PURCHASE ORDER FORM -->
+    <script is:inline define:vars={{ supplierData, threshold: APPROVAL_THRESHOLD, termLabels: paymentTerms, shippingRates, emptyMessage: 'Add at least one product to submit the order.' }}>
+      function initPurchaseOrder() {
+        var form = document.getElementById('po-form')
+        var list = document.getElementById('po-lines')
+        var template = document.getElementById('po-line-template')
+        if (!form || !list || !template) return
+        var expected = document.getElementById('datepicker-po-expected-date')
+        if (expected) expected.readOnly = true
+
+        var status = document.getElementById('po-status')
+
+        function byId(id) {
+          return document.getElementById(id)
+        }
+
+        function currency() {
+          return byId('po-currency').value
+        }
+
+        function money(value) {
+          return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency() }).format(value)
+        }
+
+        function number(value) {
+          var parsed = parseFloat(value)
+          return isNaN(parsed) || parsed < 0 ? 0 : parsed
+        }
+
+        function lines() {
+          return Array.prototype.slice.call(list.querySelectorAll('[data-line]'))
+        }
+
+        function supplier() {
+          var select = byId('select-supplier')
+          return supplierData.filter(function (entry) {
+            return entry.id === select.value
+          })[0]
+        }
+
+        function renumber() {
+          lines().forEach(function (line, index) {
+            line.querySelector('[data-line-product]').name = 'lines[' + index + '][product]'
+            line.querySelector('[data-line-qty]').name = 'lines[' + index + '][quantity]'
+            line.querySelector('[data-line-cost]').name = 'lines[' + index + '][unit_cost]'
+          })
+        }
+
+        function updateHint(line) {
+          var option = line.querySelector('[data-line-product]').selectedOptions[0]
+          var hint = line.querySelector('[data-line-hint]')
+          hint.textContent = option && option.value ? option.dataset.onHand + ' on hand, reorder at ' + option.dataset.reorder : 'Pick a product to see its stock'
+        }
+
+        function updateSummary() {
+          var rows = lines()
+          var subtotal = 0
+          var units = 0
+          var filled = 0
+          rows.forEach(function (line) {
+            var quantity = Math.floor(number(line.querySelector('[data-line-qty]').value))
+            var total = line.querySelector('[data-line-product]').value ? quantity * number(line.querySelector('[data-line-cost]').value) : 0
+            line.querySelector('[data-line-total]').textContent = money(total)
+            line.querySelector('[data-line-cost-label]').textContent = line.querySelector('[data-line-product]').value ? money(number(line.querySelector('[data-line-cost]').value)) : '—'
+            if (!line.querySelector('[data-line-product]').value) return
+            subtotal += total
+            units += quantity
+            filled += 1
+          })
+          var priority = form.elements['priority'].value
+          var shipping = filled ? shippingRates[priority] : 0
+          var taxRate = number(byId('po-entity').selectedOptions[0].dataset.taxRate)
+          var tax = Math.round((subtotal + shipping) * taxRate) / 100
+          var total = Math.round((subtotal + shipping + tax) * 100) / 100
+          byId('po-sum-lines').textContent = String(filled)
+          byId('po-sum-units').textContent = String(units)
+          byId('po-sum-subtotal').textContent = money(subtotal)
+          byId('po-sum-tax').textContent = money(tax)
+          byId('po-sum-tax-label').textContent = 'Tax (' + taxRate + '%)'
+          byId('po-sum-shipping').textContent = money(shipping)
+          byId('po-sum-shipping-label').textContent = 'Shipping (' + priority + ')'
+          byId('po-sum-total').textContent = money(total)
+          byId('po-submit').disabled = filled === 0
+          if (filled === 0) status.textContent = emptyMessage
+          else if (status.textContent === emptyMessage) status.textContent = ''
+          byId('po-sum-due').textContent = termLabels[byId('po-terms').value]
+          var terms = byId('po-terms').value
+          var deferred = terms !== 'prepaid'
+          byId('po-payment-fields').disabled = deferred
+          byId('po-payment-fields').classList.toggle('opacity-50', deferred)
+          byId('po-payment-note').classList.toggle('d-none', !deferred)
+          byId('po-payment-note-text').textContent = termLabels[terms] + ': the invoice is paid after delivery, so there is nothing to choose yet.'
+          byId('po-approval').classList.toggle('d-none', total <= threshold)
+          byId('po-empty').classList.toggle('d-none', rows.length > 0)
+        }
+
+        function updateSupplier() {
+          var current = supplier()
+          if (!current) return
+          byId('po-terms').value = current.terms
+          byId('po-currency').value = current.currency
+          byId('po-supplier-text').textContent = current.contact + ' · ' + current.email + ' · usually delivers in ' + current.leadDays + ' days'
+          byId('po-sum-supplier').textContent = current.name
+          updateSummary()
+        }
+
+        function addLine() {
+          list.appendChild(template.content.cloneNode(true))
+          renumber()
+          updateSummary()
+          var added = lines().pop()
+          added.querySelector('[data-line-product]').focus()
+        }
+
+        list.addEventListener('change', function (event) {
+          var line = event.target.closest('[data-line]')
+          if (!line) return
+          if (event.target.matches('[data-line-product]')) {
+            var option = event.target.selectedOptions[0]
+            line.querySelector('[data-line-cost]').value = option && option.dataset.cost ? option.dataset.cost : 0
+            updateHint(line)
+          }
+          updateSummary()
+        })
+
+        list.addEventListener('input', updateSummary)
+
+        list.addEventListener('click', function (event) {
+          var button = event.target.closest('[data-line-remove]')
+          if (!button) return
+          button.closest('[data-line]').remove()
+          renumber()
+          updateSummary()
+        })
+
+        byId('po-add-line').addEventListener('click', addLine)
+        byId('select-supplier').addEventListener('change', updateSupplier)
+        ;['po-entity', 'po-terms', 'po-currency'].forEach(function (id) {
+          byId(id).addEventListener('input', updateSummary)
+          byId(id).addEventListener('change', updateSummary)
+        })
+
+        Array.prototype.forEach.call(form.elements['priority'], function (radio) {
+          radio.addEventListener('change', updateSummary)
+        })
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault()
+          var submitter = event.submitter
+          var draft = submitter && submitter.id === 'po-save-draft'
+          var total = byId('po-sum-total').textContent
+          status.textContent = draft ? 'Draft saved.' : byId('po-approval').classList.contains('d-none') ? 'Order sent to the supplier (' + total + ').' : 'Order sent to a manager for approval (' + total + ').'
+        })
+
+        renumber()
+        updateSupplier()
+      }
+
+      document.readyState !== 'loading' ? initPurchaseOrder() : document.addEventListener('DOMContentLoaded', initPurchaseOrder, { once: true })
+    </script>
+    <!-- END PURCHASE ORDER FORM -->
+  </CaptureScript>
+</DefaultLayout>

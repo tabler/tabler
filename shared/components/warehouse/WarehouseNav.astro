@@ -1,0 +1,25 @@
+---
+import Icon from '@ui/Icon.astro'
+
+type WarehousePage = 'dashboard' | 'stock' | 'movements' | 'deliveries'
+
+interface Props {
+  current: WarehousePage
+}
+
+const { current } = Astro.props
+
+const pages: { key: WarehousePage; title: string; shortTitle?: string; icon: string; href: string }[] = [
+  { key: 'dashboard', title: 'Dashboard', icon: 'layout-dashboard', href: './warehouse-dashboard.html' },
+  { key: 'stock', title: 'Stock levels', shortTitle: 'Stock', icon: 'packages', href: './warehouse-stock.html' },
+  { key: 'movements', title: 'Movements', icon: 'arrows-exchange', href: './warehouse-movements.html' },
+  { key: 'deliveries', title: 'Deliveries', icon: 'truck-delivery', href: './warehouse-deliveries.html' },
+]
+---
+
+<nav class="nav nav-segmented d-flex d-md-inline-flex flex-nowrap overflow-x-auto mb-3" aria-label="Warehouse">
+  {pages.map((page) => <a href={page.href} class:list={['nav-link', page.key === current && 'active']} aria-current={page.key === current ? 'page' : undefined}>
+    <Icon name={page.icon} class="nav-link-icon d-none d-sm-block" />
+    {page.shortTitle ? <Fragment><span class="d-none d-sm-inline">{page.title}</span><span class="d-sm-none">{page.shortTitle}</span></Fragment> : page.title}
+  </a>)}
+</nav>
