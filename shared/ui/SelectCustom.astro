@@ -60,8 +60,9 @@ const renderGroups: Group[] = groups.length > 0 ? groups : [{ options }]
     <Icon name="chevron-down" class="form-select-custom-caret" />
   </button>
   <div class:list={listboxClasses}>
-    {renderGroups.map((group) => <div role={group.label ? 'group' : undefined}>
-      {group.label && <label class="form-select-custom-group-label">{group.label}</label>}
+    {renderGroups.map((group, index) => <div role={group.label ? 'group' : undefined} aria-labelledby={group.label ? `${id}-group-${index}` : undefined}>
+      {/* a <div>, not a <label>: a label inside the picker takes the focus from the selected option when it opens */}
+      {group.label && <div class="form-select-custom-group-label" id={`${id}-group-${index}`}>{group.label}</div>}
       {group.options.map((option) => <option value={option.value} selected={option.selected || undefined} disabled={option.disabled || undefined}>
         <div class="form-select-custom-option">
           {option.dot && <StatusDot color={option.dot} />}

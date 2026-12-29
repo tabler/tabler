@@ -12,35 +12,48 @@ browsers keep a plain native select — the extra markup isn't rendered there.
     border: 0;
     box-shadow: none;
 
-    // The picker looks like a .dropdown-menu: same tokens, the edge drawn by the ring in the shadow.
+    // The picker only places the menu. The listbox inside looks like a .dropdown-menu: same tokens,
+    // the edge drawn by the ring in the shadow. It is the listbox that animates, because the
+    // container query below can tell an element inside the picker which side it opened on.
     &::picker(select) {
-      --dropdown-enter-scale: #{$dropdown-enter-scale};
       min-inline-size: max(anchor-size(self-inline), #{$dropdown-min-width});
-      padding: $dropdown-padding-y $dropdown-padding-x;
+      padding: 0;
       margin-block: $dropdown-spacer;
+      overflow: visible;
+      appearance: base-select;
+      container-type: anchored;
+      background: none;
+      border: 0;
+    }
+
+    .form-select-custom-listbox {
+      --dropdown-enter-scale: #{$dropdown-enter-scale};
+      padding: $dropdown-padding-y $dropdown-padding-x;
       @include font-size($dropdown-font-size);
       color: $dropdown-color;
-      appearance: base-select;
       user-select: none;
       background-color: $dropdown-bg;
-      border: 0;
       @include border-radius($dropdown-border-radius);
       @include box-shadow($dropdown-box-shadow);
       transform-origin: top;
+      animation: dropdown-fade $dropdown-enter-duration $dropdown-enter-timing;
 
-      &:popover-open {
-        animation: dropdown-fade $dropdown-enter-duration $dropdown-enter-timing;
+      @media (prefers-reduced-motion: no-preference) {
+        animation-name: dropdown-enter;
+      }
 
-        @media (prefers-reduced-motion: no-preference) {
-          animation-name: dropdown-enter;
-        }
+      &.scrollable {
+        max-block-size: $dropdown-scrollable-height;
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
     }
 
-    // The picker scrolls, not the listbox: a scrolling element inside would take the focus from the options.
-    &:has(.form-select-custom-listbox.scrollable)::picker(select) {
-      max-block-size: $dropdown-scrollable-height;
-      overscroll-behavior: contain;
+    // The picker opened above the field: the menu grows from its bottom edge.
+    @container anchored(fallback: self-start span-self-end) or anchored(fallback: self-start span-self-start) {
+      .form-select-custom-listbox {
+        transform-origin: bottom;
+      }
     }
 
     &::picker-icon {
@@ -102,17 +115,15 @@ browsers keep a plain native select — the extra markup isn't rendered there.
       @include transition(transform 0.2s ease);
     }
 
-    .form-select-custom-listbox {
-      .form-select-custom-group-label {
-        position: sticky;
-        inset-block-start: 0;
-        z-index: 1;
-        display: block;
-        padding: $dropdown-header-padding-y $dropdown-header-padding-x $dropdown-header-padding-bottom;
-        @include subheader();
-        white-space: nowrap;
-        background: $dropdown-bg;
-      }
+    .form-select-custom-group-label {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      display: block;
+      padding: $dropdown-header-padding-y $dropdown-header-padding-x $dropdown-header-padding-bottom;
+      @include subheader();
+      white-space: nowrap;
+      background: $dropdown-bg;
     }
 
     option {
