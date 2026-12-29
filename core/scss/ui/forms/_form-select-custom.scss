@@ -12,27 +12,35 @@ browsers keep a plain native select — the extra markup isn't rendered there.
     border: 0;
     box-shadow: none;
 
+    // The picker looks like a .dropdown-menu: same tokens, the edge drawn by the ring in the shadow.
     &::picker(select) {
-      min-inline-size: calc(anchor-size(self-inline) + #{$dropdown-item-padding-x * 2}); // stylelint-disable-line function-disallowed-list
+      --dropdown-enter-scale: #{$dropdown-enter-scale};
+      min-inline-size: max(anchor-size(self-inline), #{$dropdown-min-width});
       padding: $dropdown-padding-y $dropdown-padding-x;
       margin-block: $dropdown-spacer;
+      @include font-size($dropdown-font-size);
       color: $dropdown-color;
       appearance: base-select;
+      user-select: none;
       background-color: $dropdown-bg;
-      border: $dropdown-border-width solid $dropdown-border-color;
+      border: 0;
       @include border-radius($dropdown-border-radius);
       @include box-shadow($dropdown-box-shadow);
-      @include transition(opacity 0.15s ease, transform 0.15s ease);
-
-      &:not(:popover-open) {
-        opacity: 0;
-        transform: scale(0.96);
-      }
+      transform-origin: top;
 
       &:popover-open {
-        opacity: 1;
-        transform: scale(1);
+        animation: dropdown-fade $dropdown-enter-duration $dropdown-enter-timing;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation-name: dropdown-enter;
+        }
       }
+    }
+
+    // The picker scrolls, not the listbox: a scrolling element inside would take the focus from the options.
+    &:has(.form-select-custom-listbox.scrollable)::picker(select) {
+      max-block-size: $dropdown-scrollable-height;
+      overscroll-behavior: contain;
     }
 
     &::picker-icon {
@@ -95,22 +103,15 @@ browsers keep a plain native select — the extra markup isn't rendered there.
     }
 
     .form-select-custom-listbox {
-      &.scrollable {
-        max-block-size: 20lh;
-        overflow-y: auto;
-        scrollbar-width: thin;
-      }
-
       .form-select-custom-group-label {
         position: sticky;
         inset-block-start: 0;
         z-index: 1;
         display: block;
-        padding: $dropdown-header-padding-y $dropdown-header-padding-x;
-        font-weight: var(--font-weight-medium);
-        color: $dropdown-header-color;
-        background: var(--bg-surface-tertiary);
-        @include font-size($font-size-sm);
+        padding: $dropdown-header-padding-y $dropdown-header-padding-x $dropdown-header-padding-bottom;
+        @include subheader();
+        white-space: nowrap;
+        background: $dropdown-bg;
       }
     }
 
@@ -119,16 +120,26 @@ browsers keep a plain native select — the extra markup isn't rendered there.
       gap: $dropdown-item-gap;
       align-items: center;
       padding: $dropdown-item-padding-y $dropdown-item-padding-x;
+      font-weight: $font-weight-normal;
+      line-height: $line-height-base;
+      color: $dropdown-link-color;
+      white-space: nowrap;
       cursor: pointer;
-      @include border-radius($dropdown-item-border-radius);
+      @include border-radius(calc(#{$dropdown-border-radius} - #{$dropdown-padding-x}));
 
+      // The selected option is marked the way an active .dropdown-item is, by its color.
       &::checkmark {
-        color: $dropdown-link-active-color;
+        display: none;
       }
 
-      &:is(:hover, :focus-visible) {
+      &:is(:hover, :focus) {
         color: $dropdown-link-hover-color;
         background: $dropdown-link-hover-bg;
+      }
+
+      &:focus-visible {
+        @include focus-ring();
+        outline-offset: calc(-1 * var(--focus-ring-width));
       }
 
       &:checked {
@@ -139,7 +150,17 @@ browsers keep a plain native select — the extra markup isn't rendered there.
       &:disabled {
         color: $dropdown-link-disabled-color;
         cursor: not-allowed;
+        background: transparent;
       }
+
+      // As in .dropdown-item: a leading avatar or flag gets the same gap on the side as above and below.
+      &:has(> .form-select-custom-option > :is(.avatar, .flag):first-child) {
+        padding-inline-start: $dropdown-item-padding-y;
+      }
+    }
+
+    option + option {
+      margin-block-start: $dropdown-item-spacing;
     }
 
     &.form-select-custom-primary {
