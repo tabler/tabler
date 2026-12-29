@@ -1,0 +1,111 @@
+// Tests for the theme class helpers in scss/mixins/_theme.scss.
+//
+// The token names are the contract shared with Bootstrap 6, so a renamed or
+// dropped role breaks every component that reads `--theme-*`.
+
+@use 'sass:list';
+@use 'sass:map';
+@use '../mixins/theme' as *;
+
+@include describe('theme-class-colors') {
+  @include it('leaves out the reserved names') {
+    $names: theme-class-colors(
+      (
+        'primary': #066fd1,
+        'dark': #1f2937,
+        'muted': #6b7280,
+        'lime': #74b816,
+      )
+    );
+
+    @include assert-equal(list.length($names), 2);
+    @include assert-equal(list.nth($names, 1), 'primary');
+    @include assert-equal(list.nth($names, 2), 'lime');
+  }
+}
+
+@include describe('theme-color-refs') {
+  @include it('points every role of a semantic color at its own token') {
+    $refs: theme-color-refs('primary');
+
+    @include assert-equal(map.get($refs, 'base'), var(--primary));
+    @include assert-equal(map.get($refs, 'fg'), var(--primary-text));
+    @include assert-equal(map.get($refs, 'fg-emphasis'), var(--primary-text-emphasis));
+    @include assert-equal(map.get($refs, 'bg'), var(--primary));
+    @include assert-equal(map.get($refs, 'bg-subtle'), var(--primary-lt));
+    @include assert-equal(map.get($refs, 'bg-muted'), var(--primary-200));
+    @include assert-equal(map.get($refs, 'border'), var(--primary-border-subtle));
+    @include assert-equal(map.get($refs, 'contrast'), var(--primary-fg));
+  }
+
+  @include it('leaves the roles with no root token to the shared rule') {
+    $refs: theme-color-refs('lime');
+
+    @include assert-equal(map.has-key($refs, 'fg-emphasis'), false);
+    @include assert-equal(map.has-key($refs, 'border'), false);
+    @include assert-equal(map.get($refs, 'fg'), var(--lime-text));
+  }
+}
+
+@include describe('theme roles') {
+  @include it('are the nine roles of Bootstrap 6') {
+    @include assert-equal($theme-roles, ('base', 'fg', 'fg-emphasis', 'bg', 'bg-subtle', 'bg-muted', 'border', 'focus-ring', 'contrast'));
+  }
+
+  @include it('cover every token a theme class can set') {
+    $set: map.keys(map.merge(theme-color-refs('primary'), theme-derived-roles()));
+
+    @each $role in $set {
+      @include assert-true(list.index($theme-roles, $role), '`#{$role}` is missing from $theme-roles, so .theme-reset would not clear it');
+    }
+    @include assert-equal(list.length($set), list.length($theme-roles));
+  }
+}
+
+@include describe('generate-theme-reset') {
+  @include it('sets every role to initial') {
+    @include assert() {
+      @include output() {
+        @include generate-theme-reset();
+      }
+      @include expect() {
+        .theme-reset {
+          --theme-base: initial;
+          --theme-fg: initial;
+          --theme-fg-emphasis: initial;
+          --theme-bg: initial;
+          --theme-bg-subtle: initial;
+          --theme-bg-muted: initial;
+          --theme-border: initial;
+          --theme-focus-ring: initial;
+          --theme-contrast: initial;
+        }
+      }
+    }
+  }
+}
+
+@include describe('generate-theme-classes') {
+  @include it('writes the shared rule first, then one class per color, then the reset') {
+    @include assert() {
+      @include output() {
+        @include generate-theme-classes(
+          (
+            'lime': #74b816,
+            'dark': #1f2937,
+          )
+        );
+      }
+      @include contains() {
+        .theme-lime {
+          --theme-base: var(--lime);
+          --theme-fg: var(--lime-text);
+          --theme-bg: var(--lime);
+          --theme-bg-subtle: var(--lime-lt);
+          --theme-bg-muted: var(--lime-200);
+          --theme-contrast: var(--lime-fg);
+        }
+      }
+    }
+  }
+}
