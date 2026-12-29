@@ -1,0 +1,235 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import { staticPath } from '@shared/lib/assets'
+import { people } from '@shared/lib/people'
+import Avatar from '@ui/Avatar.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+
+const photos = [
+  { file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', label: 'Living room' },
+  { file: 'home-office-desk-with-macbook-iphone-calendar-watch-and-organizer.jpg', label: 'Home office' },
+  { file: 'young-woman-working-in-a-cafe.jpg', label: 'Cafe' },
+  { file: 'everything-you-need-to-work-from-your-bed.jpg', label: 'Bedroom' },
+]
+const covers = [
+  { file: 'brainstorming-session-with-creative-designers.jpg', label: 'Brainstorming' },
+  { file: 'group-of-people-sightseeing-in-the-city.jpg', label: 'City' },
+  { file: 'color-palette-guide-sample-colors-catalog-.jpg', label: 'Color palette' },
+  { file: 'young-entrepreneur-working-from-a-modern-cafe.jpg', label: 'Modern cafe' },
+]
+const members = people.filter((person) => person.photo).slice(0, 4)
+---
+
+<DefaultLayout title="Image check" description="An image check is a checkbox or a radio with an image as its label, for picking a template, a photo or a person.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/image-check" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>A <code>form-imagecheck</code> label holds a hidden <code>form-imagecheck-input</code> and a <code>form-imagecheck-figure</code> with the image. Checkboxes let the user pick several images.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Photos</legend>
+            <div class="row g-2">
+              {photos.map((photo, index) => <div class="col-6">
+                <label class="form-imagecheck">
+                  <input name="image-check-basic" type="checkbox" value={photo.label} class="form-imagecheck-input" checked={index === 1 || index === 2} />
+                  <span class="form-imagecheck-figure">
+                    <img src={staticPath(`photos/${photo.file}`)} alt={photo.label} class="form-imagecheck-image" />
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Radio buttons</CardTitle>
+          <CardSubtitle>Change the input type to <code>radio</code> when only one image can be picked. The check mark becomes round.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Cover photo</legend>
+            <div class="row g-2">
+              {covers.map((photo, index) => <div class="col-6">
+                <label class="form-imagecheck">
+                  <input name="image-check-radio" type="radio" value={photo.label} class="form-imagecheck-input" checked={index === 1} />
+                  <span class="form-imagecheck-figure">
+                    <img src={staticPath(`photos/${photo.file}`)} alt={photo.label} class="form-imagecheck-image" />
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a caption</CardTitle>
+          <CardSubtitle>Put a <code>form-imagecheck-caption</code> after the image to name the option.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Template</legend>
+            <div class="row g-2">
+              {photos.map((photo, index) => <div class="col-6">
+                <label class="form-imagecheck">
+                  <input name="image-check-caption" type="radio" value={photo.label} class="form-imagecheck-input" checked={index === 0} />
+                  <span class="form-imagecheck-figure">
+                    <img src={staticPath(`photos/${photo.file}`)} alt="" class="form-imagecheck-image" />
+                    <span class="form-imagecheck-caption d-block">{photo.label}</span>
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a label</CardTitle>
+          <CardSubtitle>Wrap the set in a <code>fieldset</code>. Its <code>legend</code> names the group.</CardSubtitle>
+          <FormGroup as="fieldset" label="Gallery photos" class="mb-0">
+            <div class="row g-2">
+              {covers.map((photo, index) => <div class="col-6">
+                <label class="form-imagecheck">
+                  <input name="image-check-label" type="checkbox" value={photo.label} class="form-imagecheck-input" checked={index === 0 || index === 3} />
+                  <span class="form-imagecheck-figure">
+                    <img src={staticPath(`photos/${photo.file}`)} alt={photo.label} class="form-imagecheck-image" />
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Three in a row</CardTitle>
+          <CardSubtitle>The images take the width of their columns, so the grid sets their size.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Photos</legend>
+            <div class="row g-2">
+              {[...photos, ...covers].slice(0, 6).map((photo, index) => <div class="col-4">
+                <label class="form-imagecheck">
+                  <input name="image-check-grid" type="checkbox" value={photo.label} class="form-imagecheck-input" checked={index === 0 || index === 4} />
+                  <span class="form-imagecheck-figure">
+                    <img src={staticPath(`photos/${photo.file}`)} alt={photo.label} class="form-imagecheck-image" />
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to an input to turn one image off.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Photos</legend>
+            <div class="row g-2">
+              {photos.map((photo, index) => <div class="col-6">
+                <label class="form-imagecheck">
+                  <input name="image-check-disabled" type="checkbox" value={photo.label} class="form-imagecheck-input" checked={index === 0} disabled={index > 1} />
+                  <span class="form-imagecheck-figure">
+                    <img src={staticPath(`photos/${photo.file}`)} alt={photo.label} class="form-imagecheck-image" />
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Avatars</CardTitle>
+          <CardSubtitle>Put an <code>avatar</code> in a <code>form-imagecheck-image</code> when the options are people.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Members</legend>
+            <div class="row g-2">
+              {members.map((person, index) => <div class="col-auto">
+                <label class="form-imagecheck">
+                  <input name="image-check-avatars" type="checkbox" value={person.id} class="form-imagecheck-input" checked={index === 1 || index === 3} aria-label={person.full_name} />
+                  <span class="form-imagecheck-figure">
+                    <span class="form-imagecheck-image">
+                      <Avatar person={person} size="lg" />
+                    </span>
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Avatars with a name</CardTitle>
+          <CardSubtitle>Add a <code>form-imagecheck-caption</code> under the avatar to show who the person is.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Assignee</legend>
+            <div class="row g-2">
+              {members.slice(0, 3).map((person, index) => <div class="col-auto">
+                <label class="form-imagecheck">
+                  <input name="image-check-avatars-caption" type="radio" value={person.id} class="form-imagecheck-input" checked={index === 0} />
+                  <span class="form-imagecheck-figure">
+                    <span class="form-imagecheck-image">
+                      <Avatar person={person} size="xl" />
+                    </span>
+                    <span class="form-imagecheck-caption d-block">{person.first_name}</span>
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Custom radius</CardTitle>
+          <CardSubtitle>Set <code>--tblr-form-imagecheck-radius</code> to change the corners of the figure and the image.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Cover photo</legend>
+            <div class="row g-2">
+              {covers.map((photo, index) => <div class="col-6">
+                <label class="form-imagecheck" style="--tblr-form-imagecheck-radius: var(--tblr-border-radius-lg)">
+                  <input name="image-check-radius" type="radio" value={photo.label} class="form-imagecheck-input" checked={index === 2} />
+                  <span class="form-imagecheck-figure">
+                    <img src={staticPath(`photos/${photo.file}`)} alt={photo.label} class="form-imagecheck-image" />
+                  </span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
