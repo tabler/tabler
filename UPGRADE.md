@@ -7,6 +7,18 @@ names and public API. The full guide is written phase by phase on `v2-dev` and w
 move into the documentation before the release. The plan and the per-phase breaking
 changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 
+### Browser support
+
+The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Bootstrap 6. Opera and Samsung Internet move to the first releases built on Chromium 130.
+
+| Browser | 1.x | 2.0 |
+| --- | --- | --- |
+| Chrome, Edge | 123 | 130 |
+| Firefox | 128 | 132 |
+| Safari, iOS Safari | 17.5 | 18 |
+| Opera | 109 | 115 |
+| Samsung Internet | 27 | 28 |
+
 ### Removed classes
 
 | Removed | Use instead |
