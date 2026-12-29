@@ -97,7 +97,9 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   </head>
 
   <body class={bodyClass}>
+    <!-- BEGIN SKIP LINK -->
     <a href="#content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+    <!-- END SKIP LINK -->
 
     <!-- BEGIN GLOBAL THEME SCRIPT -->
     <script is:inline src={`${base}/dist/js/tabler-theme${min}.js`}></script>
@@ -132,7 +134,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
     <PageScripts />
 
-    <!-- BEGIN PAGE SCRIPTS -->
+    <!-- BEGIN THEME SETTINGS SCRIPT -->
     <script is:inline define:vars={{ themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys }}>
       /*
 			This script handles the theme settings offcanvas functionality
@@ -307,7 +309,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
         checkItems()
       })
     </script>
-    <!-- END PAGE SCRIPTS -->
+    <!-- END THEME SETTINGS SCRIPT -->
 
     {isProduction && <PromoBanner ref="tabler-preview-top-banner" />}
   </body>
