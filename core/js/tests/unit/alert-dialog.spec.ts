@@ -82,6 +82,14 @@ describe('AlertDialog', () => {
     await promise
   })
 
+  it.each(['trsh', 'constructor'])('shows no badge for the unknown icon name "%s"', async (icon) => {
+    const promise = AlertDialog.alert({ title: 'Hi', icon })
+    const el = await shown()
+    expect(el.querySelector('.alert-dialog-icon')).toBeNull()
+    el.querySelector('button')!.click()
+    await promise
+  })
+
   it('accepts an icon element', async () => {
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     icon.id = 'custom-icon'

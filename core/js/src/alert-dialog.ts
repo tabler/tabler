@@ -22,7 +22,12 @@ const ICONS: Record<string, string> = {
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
-const createIcon = (icon: string | Element, variant: string): HTMLElement => {
+// An unknown name gives no icon, so a typo does not leave an empty badge
+const createIcon = (icon: string | Element, variant: string): HTMLElement | null => {
+  if (!(icon instanceof Element) && !Object.keys(ICONS).includes(icon)) {
+    return null
+  }
+
   const badge = document.createElement('span')
   badge.className = `alert-dialog-icon text-${variant}`
 
@@ -37,7 +42,7 @@ const createIcon = (icon: string | Element, variant: string): HTMLElement => {
   for (const [name, value] of Object.entries(attributes)) {
     svg.setAttribute(name, value)
   }
-  path.setAttribute('d', ICONS[icon] ?? '')
+  path.setAttribute('d', ICONS[icon])
   svg.append(path)
   badge.append(svg)
   return badge
@@ -86,8 +91,9 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
       set('[data-cancel]', cancelText)
     }
 
-    if (icon) {
-      root.querySelector('.modal-body')!.prepend(createIcon(icon, color))
+    const badge = createIcon(icon, color)
+    if (badge) {
+      root.querySelector('.modal-body')!.prepend(badge)
     }
 
     document.body.append(root)
