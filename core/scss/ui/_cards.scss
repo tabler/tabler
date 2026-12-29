@@ -158,6 +158,15 @@
   }
 }
 
+// A photo keeps its light colors in dark mode, so it is dimmed there
+@if $enable-dark-mode {
+  @include color-mode(dark) {
+    .card-backdrop > img {
+      opacity: $card-backdrop-image-opacity-dark;
+    }
+  }
+}
+
 // A pattern takes the color of the backdrop instead of the text color
 .card-backdrop[class*='bg-pattern-'] {
   --pattern-color: var(--card-backdrop-color);
