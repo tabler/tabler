@@ -53,7 +53,7 @@ Never start a build or `astro check` while a dev server runs (`lsof -iTCP -sTCP:
 - An unquoted value that contains `: ` breaks the build - flag it as an error.
 - Only keys from the schema. `source` points to a file that exists. `related` urls resolve.
 - `classnames` group names are one of the eight types in the `tabler-class-reference` skill. The schema accepts any name, so the build does not catch a group like `state` or `items`.
-- Component pages have `classnames`; every `*-css-vars` marker in the page's partial is named in `css-vars`, and every `<name>-variables` marker in `_variables.scss` in `css-vars` or `sass-vars`.
+- Component pages have `classnames`; every `*-css-vars` marker in the page's partial is named in `css-vars`, and every `<name>-variables` marker in `core/scss` in `css-vars` or `sass-vars`.
 
 ### 4. Accuracy against the code
 
