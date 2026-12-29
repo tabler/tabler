@@ -14,6 +14,7 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import Prose from '@ui/Prose.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## How it works
 
@@ -99,9 +100,9 @@ Use ordered lists for steps and unordered lists for related points.
 
 <Example>
 <Prose>
-  <img src="/static/photos/cup-of-coffee-and-an-open-book.jpg" alt="Open book and coffee" />
-  <img src="/static/photos/book-on-the-grass.jpg" alt="Book on the grass" />
-  <img src="/static/photos/stylish-workspace-with-macbook-pro.jpg" alt="Workspace with laptop" />
+  <img src={photoAt(59).src} alt={photoAt(59).title} />
+  <img src={photoAt(28).src} alt={photoAt(28).title} />
+  <img src={photoAt(44).src} alt={photoAt(44).title} />
 </Prose>
 </Example>
 

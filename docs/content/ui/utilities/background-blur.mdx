@@ -18,6 +18,7 @@ classnames:
       desc: White text on a dark background at 24% opacity
 ---
 import Example from '@components/Example.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Overview
 
@@ -51,13 +52,13 @@ A sticky navbar or a footer bar over scrolling content is the same pattern. Keep
 Add `bg-cover` to an element with a `background-image`. The image is centered, doesn't repeat and fills the element. Parts of the image are cropped when its shape differs from the element.
 
 <Example>
-<div class="bg-cover rounded" style="height: 12rem; background-image: url(/static/photos/tropical-palm-leaves-floral-pattern-background.jpg)"></div>
+<div class="bg-cover rounded" style={`height: 12rem; background-image: url(${photoAt(26).src})`}></div>
 </Example>
 
 Use `bg-dark-overlay` or `bg-white-overlay` for content placed over an image. Both set white text on a dark or light background at 24% opacity. Add `bg-blur` to soften the image behind the label.
 
 <Example>
-<div class="card bg-cover" style="height: 15rem; background-image: url(/static/photos/colorful-exotic-flowers-and-greenery.jpg)">
+<div class="card bg-cover" style={`height: 15rem; background-image: url(${photoAt(29).src})`}>
   <div class="card-body d-flex flex-column align-items-start justify-content-end gap-2">
     <span class="bg-dark-overlay rounded px-2 py-1">Dark overlay</span>
     <span class="bg-white-overlay rounded px-2 py-1">White overlay</span>

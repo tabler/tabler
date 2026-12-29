@@ -72,6 +72,7 @@ const maps = {
   'progress-header': '.progress-header',
   'range': '.form-range',
   'range-slider': '.range-slider',
+  'rail': '.rail',
   'rating': '.rating',
   'ribbon': '.ribbon',
   'shape': '.shape',

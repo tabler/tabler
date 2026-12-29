@@ -35,6 +35,8 @@ interface Props extends PolymorphicProps {
   invalid?: boolean
   /** error message shown under the control (.invalid-feedback) */
   error?: string
+  /** form-fieldset: a box with a background and a border around the group; use it with as="fieldset" */
+  box?: boolean
   /** nest the control in the label when `for` is omitted (default true) */
   associate?: boolean
   /** label in a .col-3 column next to the control (.row); pass pt-0 in labelClass for a group of checks */
@@ -46,7 +48,7 @@ interface Props extends PolymorphicProps {
 // Slots: `label` holds a label with markup (it replaces the `label` prop); `labelEnd` holds a link
 // shown next to the label but outside it, so it stays out of the control's name.
 
-const { as: Element = 'div', label, required, description, charCount, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, horizontal = false, slot: _slot, ...rest }: Props = Astro.props
+const { as: Element = 'div', label, required, description, charCount, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, box = false, horizontal = false, slot: _slot, ...rest }: Props = Astro.props
 
 // Hint/error ids exist only when the caller provides `for` — an auto-derived
 // id is unreferenceable by the slotted control anyway, and label-based slugs
@@ -69,7 +71,7 @@ const Control = horizontal ? 'div' : Fragment
 const controlAttrs = horizontal ? { class: 'col' } : {}
 ---
 
-<Element class:list={[className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
+<Element class:list={[box && 'form-fieldset', className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
   {hasLabel && htmlFor && <LabelRow {...labelRowAttrs}
     ><label class:list={[labelBase, required && 'required', labelClass]} for={htmlFor} id={labelId}>
       <slot name="label">{label}</slot>{required && <span class="visually-hidden"> (required)</span>}{counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}</label

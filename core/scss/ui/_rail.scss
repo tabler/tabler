@@ -1,0 +1,208 @@
+//
+// Rail
+//
+// A graph of lines and nodes next to the rows of a list or a table: stops of a
+// route, commits of a repository. `tabler-rail.js` puts the rows on lanes and
+// draws the lines; the sizes and the colors are set here.
+//
+@use '../config' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start rail-css-vars
+$rail-tokens: () !default;
+$rail-tokens: defaults(
+  (
+    --rail-lanes: 1,
+    --rail-lane-width: $rail-lane-width,
+    --rail-line-width: $rail-line-width,
+    --rail-color: var(--primary),
+    --rail-upcoming-color: color-mix(in oklab, var(--secondary) 40%, var(--bg-surface)),
+    --rail-line-dash: $rail-line-dash,
+    --rail-node-size: $rail-node-size,
+    --rail-node-size-lg: $rail-node-size-lg,
+    --rail-node-content-size: $rail-node-content-size,
+    --rail-node-icon-size: $rail-node-icon-size,
+    --rail-node-font-size: $rail-node-font-size,
+    --rail-node-color: var(--primary-fg),
+    --rail-node-bg: var(--bg-surface),
+    --rail-node-ring-width: $rail-node-ring-width,
+    --rail-gap: $rail-gap,
+    --rail-item-padding-y: $rail-item-padding-y,
+    --rail-item-padding-x: $rail-item-padding-x,
+    --rail-item-border-width: 0px,
+  ),
+  $rail-tokens
+);
+// scss-docs-end rail-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+// The node sits on the first line of text. Set `--rail-node-offset` for a row
+// that starts with something else than one line of text.
+//
+// The offset is worked out once, on the cell, from the line height of the row.
+// The property is registered as a length, so the node and the lines inherit
+// the result. Without that, each of them would work `lh` out again from its
+// own line height, and a node with its own font size would sit off the lines.
+@property --rail-offset {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+$rail-node-offset: var(--rail-offset);
+$rail-width: calc(var(--rail-lanes) * var(--rail-lane-width));
+
+.rail {
+  @include tokens($rail-tokens);
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+// A node with an icon, an avatar or a number in it is wider than a lane, so the lanes make room
+.rail:has(.rail-node-content) {
+  --rail-lane-width: calc(var(--rail-node-content-size) + #{$rail-lane-width * 0.5});
+}
+
+@each $name, $size in $rail-sizes {
+  .rail-#{$name} {
+    @each $property, $value in $size {
+      --rail-#{$property}: #{$value};
+    }
+  }
+}
+
+.rail-item {
+  position: relative;
+  padding: var(--rail-item-padding-y) var(--rail-item-padding-x);
+  padding-inline-start: calc(var(--rail-item-padding-x) + #{$rail-width} + var(--rail-gap));
+}
+
+.list-group-item.rail-item {
+  --rail-item-padding-y: var(--list-group-item-padding-y);
+  --rail-item-padding-x: var(--list-group-item-padding-x);
+  --rail-item-border-width: var(--list-group-border-width);
+}
+
+.rail-cell {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  --rail-offset: var(--rail-node-offset, calc(var(--rail-item-padding-y) + 0.5lh));
+  width: calc(var(--rail-item-padding-x) + #{$rail-width});
+  pointer-events: none;
+}
+
+// In a table the cell is a column of its own, as tall as the row
+.rail td.rail-cell,
+.rail th.rail-cell {
+  --rail-item-padding-y: var(--table-cell-padding-y);
+  --rail-item-padding-x: var(--table-cell-padding-x);
+  --rail-item-border-width: var(--table-border-width);
+  position: relative;
+  inset: auto;
+  box-sizing: content-box;
+  min-width: calc(var(--rail-item-padding-x) + #{$rail-width});
+  padding: 0;
+}
+
+// The lines are drawn in lanes and rows, not in pixels, and stretched to the
+// size of the row. The first drawing holds the node and every curve, and keeps
+// its height; the second one only has straight lines and takes what is left of
+// a tall row, down to the middle of the border below it.
+.rail-lines {
+  position: absolute;
+  inset-inline-start: var(--rail-item-padding-x);
+  top: 0;
+  width: $rail-width;
+  height: calc(2 * #{$rail-node-offset});
+  overflow: visible;
+  fill: none;
+
+  /* rtl:ignore */
+  transform: scaleX(var(--dir));
+
+  path {
+    stroke: var(--rail-color);
+    stroke-width: var(--rail-line-width);
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+// The line to a row that is still to come, and the node of that row
+.rail-line-upcoming,
+.rail-node-upcoming {
+  --rail-color: var(--rail-upcoming-color);
+}
+
+.rail-line-dashed {
+  stroke-dasharray: var(--rail-line-dash);
+}
+
+.rail-lines-rest {
+  top: calc(2 * #{$rail-node-offset});
+  // An <svg> does not stretch between `top` and `bottom`, so the height is spelled out
+  height: calc(100% - 2 * #{$rail-node-offset} + var(--rail-item-border-width));
+}
+
+.rail-node {
+  position: absolute;
+  inset-inline-start: calc(var(--rail-item-padding-x) + (var(--rail-lane, 0) + 0.5) * var(--rail-lane-width));
+  top: $rail-node-offset;
+  width: var(--rail-node-size);
+  height: var(--rail-node-size);
+  margin-block-start: calc(var(--rail-node-size) / -2);
+  margin-inline-start: calc(var(--rail-node-size) / -2);
+  background: var(--rail-color);
+  border: var(--rail-line-width) solid var(--rail-color);
+  @include border-radius(var(--border-radius-pill));
+}
+
+.rail-node-hollow {
+  background: var(--rail-node-bg);
+}
+
+// Where the route is now. The ring is stronger in dark mode, where a faint
+// tint of the color is lost on the dark surface. The color is mixed here and
+// not in a token, so the ring follows the color of its own row. The first
+// line is for a browser without `light-dark()`.
+.rail-node-current {
+  box-shadow: 0 0 0 var(--rail-node-ring-width) color-mix(in oklab, var(--rail-color) #{$rail-node-ring-opacity}, transparent);
+  box-shadow: 0 0 0 var(--rail-node-ring-width) light-dark(color-mix(in oklab, var(--rail-color) #{$rail-node-ring-opacity}, transparent), color-mix(in oklab, var(--rail-color) #{$rail-node-ring-opacity-dark}, transparent));
+}
+
+.rail-node-lg {
+  --rail-node-size: var(--rail-node-size-lg);
+}
+
+// A node written in the markup, with an icon, an avatar or a number in it
+.rail-node-content {
+  --rail-node-size: var(--rail-node-content-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--rail-node-font-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  color: var(--rail-node-color);
+
+  .icon {
+    width: var(--rail-node-icon-size);
+    height: var(--rail-node-icon-size);
+  }
+
+  // The border of the node is a ring around the avatar
+  .avatar {
+    --avatar-size: 100%;
+    --avatar-border-radius: var(--border-radius-pill);
+    --avatar-box-shadow: none;
+  }
+
+  &.rail-node-hollow {
+    color: var(--rail-color);
+  }
+
+  &.rail-node-upcoming {
+    color: var(--secondary);
+    background: var(--rail-node-bg);
+  }
+}

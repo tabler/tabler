@@ -129,7 +129,7 @@ pre {
   --scrollbar-color: #{$pre-color};
   padding: $pre-padding;
   font-size: $pre-font-size;
-  line-height: $line-height-base;
+  line-height: $pre-line-height;
   color: $pre-color;
   background: $pre-bg;
   @include border-radius(var(--border-radius));
@@ -221,11 +221,19 @@ a:hover:has(.icon) {
 
   @at-root a#{&} {
     cursor: pointer;
+    @include transition(background-color 0.15s ease-in-out);
 
+    // The chip already sits on `--fill-tertiary`, which is also `--hover-bg`,
+    // so the hover takes the next fill up.
     &:hover,
     &.hover {
-      text-decoration: underline;
-      background: var(--hover-bg);
+      text-decoration: none;
+      background: var(--fill-secondary);
+    }
+
+    &:active,
+    &.active {
+      background: var(--fill-primary);
     }
   }
 }

@@ -1,0 +1,193 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import FormText from '@ui/FormText.astro'
+import Input from '@ui/form/Input.astro'
+import Textarea from '@ui/form/Textarea.astro'
+
+const helpContent = "<p>Use the US or the Canadian format. A ZIP+4 code finds the address more exactly.</p><p class='mb-0'><a href='#'>ZIP code lookup</a></p>"
+const helpSizes = [
+  { size: '1.25rem', font: '0.625rem' },
+  { size: '1.5rem', font: '0.75rem' },
+  { size: '2rem', font: '1rem' },
+]
+---
+
+<DefaultLayout title="Form helpers" description="Form helpers add information around a field: a required marker, a hint under the field, a text in the label and a help popover.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/helpers" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Required field</CardTitle>
+          <CardSubtitle>Add <code>required</code> to the label to show the asterisk. Set the <code>required</code> attribute on the field too.</CardSubtitle>
+          <FormGroup label="Full name" for="helpers-required" required class="mb-0">
+            <Input id="helpers-required" required autocomplete="off" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Hint</CardTitle>
+          <CardSubtitle>Put a <code>form-text</code> under the field and point the field at it with <code>aria-describedby</code>.</CardSubtitle>
+          <FormGroup label="Email address" for="helpers-hint" hint="We will never share your email with anyone else." class="mb-0">
+            <Input type="email" id="helpers-hint" placeholder="name@example.com" aria-describedby="helpers-hint-hint" autocomplete="off" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Hint with a link</CardTitle>
+          <CardSubtitle>A <code>form-text</code> can hold a link or other inline markup.</CardSubtitle>
+          <FormGroup label="API token" for="helpers-hint-link" class="mb-0">
+            <Input id="helpers-hint-link" aria-describedby="helpers-hint-link-text" autocomplete="off" class="font-monospace" />
+            <FormText id="helpers-hint-link-text">Create a token in the <a href="#">developer settings</a>.</FormText>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Text in the label</CardTitle>
+          <CardSubtitle>A <code>form-label-description</code> puts a short text at the end of the label.</CardSubtitle>
+          <FormGroup label="Company" for="helpers-description" description="Optional" class="mb-0">
+            <Input id="helpers-description" autocomplete="off" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Character counter</CardTitle>
+          <CardSubtitle>The same place can hold a <code>char-count</code> that follows the <code>maxlength</code> of the field.</CardSubtitle>
+          <FormGroup label="Bio" for="helpers-counter" charCount class="mb-0">
+            <Textarea id="helpers-counter" rows="3" maxlength="100" placeholder="A few words about you…" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Link next to the label</CardTitle>
+          <CardSubtitle>Keep a link outside the <code>label</code>, so it does not become part of the name of the field.</CardSubtitle>
+          <FormGroup label="Password" for="helpers-label-link" class="mb-0">
+            <a slot="labelEnd" href="#" class="form-label-description ms-auto">Forgot password?</a>
+            <Input type="password" id="helpers-label-link" autocomplete="off" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Help icon</CardTitle>
+          <CardSubtitle>A <code>form-help</code> button next to the field opens a popover with more detail.</CardSubtitle>
+          <FormGroup label="ZIP code" for="helpers-help" class="mb-0">
+            <div class="row g-2">
+              <div class="col">
+                <Input id="helpers-help" placeholder="94103" autocomplete="off" />
+              </div>
+              <div class="col-auto align-self-center">
+                <button type="button" class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Use the US or the Canadian format, for example 94103 or K1A 0B1." aria-label="Help">?</button>
+              </div>
+            </div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Help icon by the label</CardTitle>
+          <CardSubtitle>Put the <code>form-help</code> after the label to keep the field at full width.</CardSubtitle>
+          <FormGroup label="Tax ID" for="helpers-help-label" class="mb-0">
+            <button slot="labelEnd" type="button" class="form-help ms-2" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="The number on your tax registration, without spaces." aria-label="Help">?</button>
+            <Input id="helpers-help-label" autocomplete="off" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Help with markup</CardTitle>
+          <CardSubtitle>Add <code>data-bs-html="true"</code> to show paragraphs and links in the popover.</CardSubtitle>
+          <FormGroup label="ZIP code" for="helpers-help-html" class="mb-0">
+            <div class="row g-2">
+              <div class="col">
+                <Input id="helpers-help-html" placeholder="94103" autocomplete="off" />
+              </div>
+              <div class="col-auto align-self-center">
+                <button type="button" class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-html="true" data-bs-content={helpContent} aria-label="Help">?</button>
+              </div>
+            </div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Help icon size</CardTitle>
+          <CardSubtitle>Set <code>--tblr-form-help-size</code> and <code>--tblr-form-help-font-size</code> to change the size of the button.</CardSubtitle>
+          <div class="d-flex align-items-center gap-3">
+            {helpSizes.map((size) => <button type="button" class="form-help" style={`--tblr-form-help-size: ${size.size}; --tblr-form-help-font-size: ${size.font}`} data-bs-toggle="popover" data-bs-placement="top" data-bs-content={`A help button of ${size.size}.`} aria-label={`Help, ${size.size}`}>?</button>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Hint and error</CardTitle>
+          <CardSubtitle>Show the error under the field and keep the hint. One <code>aria-describedby</code> can point at both.</CardSubtitle>
+          <FormGroup label="Username" for="helpers-error" required invalid error="This username is already taken." hint="Use 3 to 20 letters, numbers or dashes." class="mb-0">
+            <Input id="helpers-error" value="jane" required state="invalid" aria-describedby="helpers-error-error helpers-error-hint" autocomplete="off" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>All together</CardTitle>
+          <CardSubtitle>A field can use the asterisk, the counter, the help button and the hint at once.</CardSubtitle>
+          <FormGroup label="Project name" for="helpers-all" required charCount hint="Shown in the sidebar and in emails." class="mb-0">
+            <div class="row g-2">
+              <div class="col">
+                <Input id="helpers-all" required maxlength="40" aria-describedby="helpers-all-hint" autocomplete="off" />
+              </div>
+              <div class="col-auto align-self-center">
+                <button type="button" class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="You can rename the project later in its settings." aria-label="Help">?</button>
+              </div>
+            </div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

@@ -48,6 +48,7 @@ const entries = {
   '/theme': 'dist/js/tabler-theme.js',
   '/map': 'dist/js/tabler-map.js',
   '/vector-map': 'dist/js/tabler-vector-map.js',
+  '/rail': 'dist/js/tabler-rail.js',
   '/maps/world': 'dist/js/maps/world.js',
 }
 
