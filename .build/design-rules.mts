@@ -322,7 +322,14 @@ function componentPath(source: string, file: string, folder: string): string | n
 
 // ── The rules ───────────────────────────────────────────────────────────────
 
-const matches = (name: string, patterns: readonly string[]) => patterns.some((pattern) => (pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern))
+// A variant prefix does not change what a class is for: `md:col-6` places a
+// component just as `col-6` does, so it is allowed wherever `col-*` is.
+const withoutVariant = (name: string) => name.replace(/^(?:sm|md|lg|xl|xxl|print|hover):/, '')
+
+const matches = (name: string, patterns: readonly string[]) => {
+  const bare = withoutVariant(name)
+  return patterns.some((pattern) => (pattern.endsWith('*') ? bare.startsWith(pattern.slice(0, -1)) : bare === pattern))
+}
 
 const words = (strings: string[]) => strings.flatMap((text) => text.split(/\s+/)).filter((word) => word && !word.includes(HOLE))
 

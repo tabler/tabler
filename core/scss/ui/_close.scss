@@ -10,7 +10,6 @@ $btn-close-tokens: defaults(
     --btn-close-bg: #{escape-svg($btn-close-bg)},
     --btn-close-opacity: $btn-close-opacity,
     --btn-close-hover-opacity: $btn-close-hover-opacity,
-    --btn-close-focus-shadow: $btn-close-focus-shadow,
     --btn-close-focus-opacity: $btn-close-focus-opacity,
     --btn-close-disabled-opacity: $btn-close-disabled-opacity,
     --btn-close-size: $btn-close-width,
@@ -23,6 +22,7 @@ $btn-close-tokens: defaults(
 
 @layer components {
   .btn-close {
+    @include focus-ring-transition();
     @include tokens($btn-close-tokens);
     position: relative;
     display: block;

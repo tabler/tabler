@@ -122,7 +122,7 @@ Updating from an older version? Read the [upgrade guide](https://docs.tabler.io/
 
 ## Browser support
 
-Tabler works in any current browser. The CSS uses `light-dark()`, `color-mix()`, `:has()` and `@property` without a fallback. That sets the floor at Chrome and Edge 123, Firefox 128, Safari 17.5, Opera 109, iOS 17.5 and Samsung Internet 27. See the [browser support page](https://docs.tabler.io/ui/getting-started/browser-support/) for details.
+Tabler works in any current browser. The CSS uses `light-dark()`, `color-mix()`, `:has()` and `@property` without a fallback. The minimum versions are Chrome and Edge 138, Firefox 147, Safari and iOS 26, the same as in Bootstrap 6, plus Opera 122 and Samsung Internet 30. See the [browser support page](https://docs.tabler.io/ui/getting-started/browser-support/) for details.
 
 ## Documentation
 

@@ -15,7 +15,7 @@ function compileWith(breakpoints) {
 function fixedSidebars(root) {
   const found = new Map()
   root.walkRules((rule) => {
-    const match = rule.selector.match(/^\.navbar-vertical\.navbar-expand(-[a-z]+)?$/)
+    const match = rule.selector.match(/^\.navbar-vertical\.(?:([a-z]+)\\:)?navbar-expand$/)
     if (!match) return
     if (!rule.nodes.some((node) => node.type === 'decl' && node.prop === 'position' && node.value === 'fixed')) return
     const media = rule.parent.type === 'atrule' && rule.parent.name === 'media' ? rule.parent.params : null
@@ -36,11 +36,11 @@ describe('$navbar-vertical-breakpoints', () => {
   it('generates the fixed sidebar for every breakpoint by default', () => {
     expect(fixedSidebars(compileWith())).toEqual(
       new Map([
-        ['-sm', '(min-width: 576px)'],
-        ['-md', '(min-width: 768px)'],
-        ['-lg', '(min-width: 992px)'],
-        ['-xl', '(min-width: 1200px)'],
-        ['-xxl', '(min-width: 1400px)'],
+        ['sm', '(min-width: 576px)'],
+        ['md', '(min-width: 768px)'],
+        ['lg', '(min-width: 992px)'],
+        ['xl', '(min-width: 1200px)'],
+        ['xxl', '(min-width: 1400px)'],
         ['', null],
       ]),
     )
@@ -50,20 +50,20 @@ describe('$navbar-vertical-breakpoints', () => {
     const root = compileWith('(xs, lg)')
     expect(fixedSidebars(root)).toEqual(
       new Map([
-        ['-lg', '(min-width: 992px)'],
+        ['lg', '(min-width: 992px)'],
         ['', null],
       ]),
     )
-    expect(selectorsMatching(root, /\.navbar-vertical\.navbar-expand-(sm|md|xl|xxl)\b/)).toEqual([])
-    expect(selectorsMatching(root, /\.banner:has\(~ \.navbar-vertical\.navbar-expand-lg\)/)).toHaveLength(1)
-    expect(selectorsMatching(root, /\.banner:has\(~ \.navbar-vertical\.navbar-expand-md\)/)).toEqual([])
+    expect(selectorsMatching(root, /\.navbar-vertical\.(sm|md|xl|xxl)\\:navbar-expand\b/)).toEqual([])
+    expect(selectorsMatching(root, /\.banner:has\(~ \.navbar-vertical\.lg\\:navbar-expand\)/)).toHaveLength(1)
+    expect(selectorsMatching(root, /\.banner:has\(~ \.navbar-vertical\.md\\:navbar-expand\)/)).toEqual([])
   })
 
   it('keeps the horizontal navbar-expand classes for every breakpoint', () => {
     const root = compileWith('()')
     expect(fixedSidebars(root).size).toBe(0)
-    for (const infix of ['-sm', '-md', '-lg', '-xl', '-xxl']) {
-      expect(selectorsMatching(root, new RegExp(`^\\.navbar-expand${infix} \\.navbar-collapse$`)).length).toBeGreaterThan(0)
+    for (const breakpoint of ['sm', 'md', 'lg', 'xl', 'xxl']) {
+      expect(selectorsMatching(root, new RegExp(`^\\.${breakpoint}\\\\:navbar-expand \\.navbar-collapse$`)).length).toBeGreaterThan(0)
     }
   })
 })

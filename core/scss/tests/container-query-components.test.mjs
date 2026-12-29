@@ -1,4 +1,4 @@
-// `.card-group` and `.list-group-horizontal-*` change layout with a container
+// `.card-group` and `.{breakpoint}:list-group-horizontal` change layout with a container
 // query, as in Bootstrap 6. A media query is left only as the fallback for
 // markup with no query container around it, and only while
 // `$enable-container-query-fallback` is on.
@@ -68,17 +68,21 @@ describe('.list-group-horizontal', () => {
   })
 
   for (const [name, width] of Object.entries(breakpoints)) {
-    it(`.list-group-horizontal-${name} follows the container at ${width}`, () => {
-      const queries = queriesFor(root, `.list-group-horizontal-${name}`)
+    // The source emits the 2.0 spelling with the escaped colon. The 1.x name is
+    // added at build time by the legacy-classes postcss plugin, on the same rule.
+    const cls = `.${name}\\:list-group-horizontal`
+
+    it(`.${name}:list-group-horizontal follows the container at ${width}`, () => {
+      const queries = queriesFor(root, cls)
       expect([...queries.keys()].sort()).toEqual([`@container (width >= ${width})`, `@media (min-width: ${width})`])
-      expect(queries.get(`@container (width >= ${width})`)).toContain(`.list-group-horizontal-${name}`)
+      expect(queries.get(`@container (width >= ${width})`)).toContain(cls)
       for (const selector of queries.get(`@media (min-width: ${width})`)) {
-        expect(selector.startsWith(`.list-group-horizontal-${name}${FALLBACK}`)).toBe(true)
+        expect(selector.startsWith(`${cls}${FALLBACK}`)).toBe(true)
       }
     })
 
-    it(`.list-group-horizontal-${name} has no media query when the fallback is off`, () => {
-      expect([...queriesFor(strict, `.list-group-horizontal-${name}`).keys()]).toEqual([`@container (width >= ${width})`])
+    it(`.${name}:list-group-horizontal has no media query when the fallback is off`, () => {
+      expect([...queriesFor(strict, cls).keys()]).toEqual([`@container (width >= ${width})`])
     })
   }
 })

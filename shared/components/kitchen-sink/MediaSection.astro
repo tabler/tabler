@@ -27,7 +27,7 @@ const code = `<div class="card">
 ---
 
 <Section id="media" title="Media and content" description="Pictures, video, code and longer text.">
-  <Cell title="Carousel, ImageDiff" class="col-md-6 col-lg-4">
+  <Cell title="Carousel, ImageDiff" class="md:col-6 lg:col-4">
     <Carousel id="ks-carousel" interval={false} aria-roledescription="carousel" aria-label="Living room ideas" class="mb-3">
       {slides.map((slide, index) => <div class:list={['carousel-item', index === 0 && 'active']}><img class="d-block w-100" src={staticPath(`photos/${slide.file}`)} alt={slide.alt} /></div>)}
       <Fragment slot="controls">
@@ -37,14 +37,14 @@ const code = `<div class="card">
     </Carousel>
     <ImageDiff class="rounded" before={{ src: staticPath(`photos/${slides[1]!.file}`), alt: `${slides[1]!.alt}, in color` }} after={{ src: staticPath(`photos/${slides[1]!.file}`), alt: `${slides[1]!.alt}, in black and white`, style: 'filter: grayscale(1)' }} />
   </Cell>
-  <Cell title="HoverGallery, ImageLabel" class="col-md-6 col-lg-4">
+  <Cell title="HoverGallery, ImageLabel" class="md:col-6 lg:col-4">
     <HoverGallery images={backpack} showIndicators aspectRatio="3 / 2" class="rounded mb-3" />
     <LabeledImage>
       <img class="rounded" src={backpack[0]!.src} alt={backpack[0]!.alt} width="160" />
       <ImageLabel position="top-end"><Icon name="tag" /> Sale</ImageLabel>
     </LabeledImage>
   </Cell>
-  <Cell title="InlinePlayer" class="col-md-6 col-lg-4">
+  <Cell title="InlinePlayer" class="md:col-6 lg:col-4">
     <InlinePlayer id="ks-player" src={staticPath('videos/hover-gallery.mp4')} poster={staticPath('videos/hover-gallery.jpg')} title="Hover gallery" />
   </Cell>
   <Cell title="MockupBrowser, Illustration">

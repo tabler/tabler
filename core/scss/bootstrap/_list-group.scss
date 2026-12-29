@@ -152,9 +152,9 @@ $list-group-tokens: defaults(
   // `container-breakpoint-up-or-media()`.
 
   @each $breakpoint in map.keys($grid-breakpoints) {
-    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+    $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
-    .list-group-horizontal#{$infix} {
+    .#{$prefix}list-group-horizontal {
       @include container-breakpoint-up-or-media($breakpoint) {
         flex-direction: row;
 
@@ -228,24 +228,25 @@ $list-group-variant-selectors: ();
 
     .list-group-item-#{$state} {
       --list-group-variant: var(--#{$state});
+      --list-group-variant-text: var(--#{$state}-text);
       --list-group-variant-lt: var(--#{$state}-lt);
       --list-group-variant-fg: var(--#{$state}-fg);
     }
   }
 
   #{$list-group-variant-selectors} {
-    --list-group-color: var(--list-group-variant);
+    --list-group-color: var(--list-group-variant-text);
     --list-group-bg: var(--list-group-variant-lt);
     --list-group-border-color: #{color-transparent(var(--list-group-variant), $list-group-variant-border-alpha)};
-    --list-group-action-color: var(--list-group-variant);
-    --list-group-action-hover-color: var(--list-group-variant);
+    --list-group-action-color: var(--list-group-variant-text);
+    --list-group-action-hover-color: var(--list-group-variant-text);
     --list-group-action-hover-bg: #{color-transparent(var(--list-group-variant), $list-group-variant-hover-alpha)};
     --list-group-action-active-color: var(--list-group-variant-fg);
     --list-group-action-active-bg: var(--list-group-variant);
     // The selected row keeps the tint: `.list-group-item.active` paints its own
     // neutral highlight, so a solid fill here would only show through as text
     // on a background it was never matched against.
-    --list-group-active-color: var(--list-group-variant);
+    --list-group-active-color: var(--list-group-variant-text);
     --list-group-active-bg: var(--list-group-variant-lt);
     --list-group-active-border-color: #{color-transparent(var(--list-group-variant), $list-group-variant-border-alpha)};
   }
