@@ -374,8 +374,11 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 - Rebuild the accordion on `<details>`/`<summary>`; `.accordion-button` disappears, so the docs
   class reference and every accordion example need updating (~126 occurrences across 6 files).
 - Rebuild the carousel on CSS scroll snap.
-- Consider the responsive navbar moving from Collapse to a drawer — but Tabler's navbar and sidebar
-  are heavily customised, including the 1.5 folded sidebar, so evaluate this separately.
+- Done: the drawer navbar, as an option next to Collapse. The menu sits in a
+  `<dialog class="offcanvas">` inside the navbar and the toggler uses `data-bs-toggle="offcanvas"`;
+  from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.offcanvas-body`
+  stands in for `.navbar-collapse`. It works in the horizontal navbar and in the sidebar, the folded
+  one included. Upstream removed the Collapse path; Tabler keeps it as the default.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
 **Files:** `core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
@@ -503,7 +506,8 @@ Decided:
 Open:
 
 4. `$spacers`: keep the v5 scale, or accept the silent reflow of every template?
-6. Does the v6 navbar-as-drawer pattern survive contact with the folded sidebar from 1.5?
+6. The drawer navbar works with the folded sidebar and ships as an option. Still open: does it
+   become the default in the layouts, in place of the Collapse navbar?
 8. Classes that native components remove (`.accordion-button`, `.accordion-collapse`,
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
@@ -556,6 +560,7 @@ PR #2966 is parked.
 | — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `shared/ui/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
 | — | 6 | Offcanvas on the same `DialogBase` | `core/scss/bootstrap/_offcanvas.scss`, `core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
+| — | 6 | Done: drawer navbar under the v5 names (`.offcanvas` panel in `.navbar`, `data-bs-toggle="offcanvas"`), next to the Collapse navbar, which stays the default; `aria-expanded` kept in step on offcanvas triggers; `navbarDrawer` layout option | `core/scss/bootstrap/_navbar.scss`, `core/scss/layout/_navbar.scss`, `core/js/src/offcanvas.ts`, `shared/components/navbar/**` | sass tests, vitest browser test, preview smoke | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_variables.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
@@ -570,7 +575,7 @@ upgrade guide runs alongside everything.
 | Open question | Task once answered |
 | --- | --- |
 | 4 `$spacers` | either nothing, or a remap PR plus a codemod for every template |
-| 6 navbar as drawer | prototype against the folded sidebar, then decide |
+| 6 drawer navbar as the default | either nothing, or `navbarDrawer` on by default in `shared/layouts/` and new markup in the docs examples |
 | 8 classes removed by native components | accordion on `<details>` (phase 6, M, no issue yet) is blocked on this: it decides what happens to `.accordion-button` / `.accordion-collapse` (195 occurrences in 12 files) |
 | 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page |
 | 11 forms validation and `_form-check` split | phase 7 PRs |

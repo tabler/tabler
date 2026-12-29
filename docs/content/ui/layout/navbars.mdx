@@ -3,8 +3,64 @@ title: Navbars
 icon: layout-navbar
 summary: A navbar is the horizontal bar at the top of the page with the logo, the main links and controls such as search or a user menu.
 description: Responsive navigation bars, with the markup, the variants and a language selector.
-related: [/ui/layout/page-layouts, /ui/components/dropdown]
+related: [/ui/layout/page-layouts, /ui/components/dropdown, /ui/components/offcanvas]
 sass-vars: navbar
+source: core/scss/layout/_navbar.scss
+classnames:
+  component:
+    - class: navbar
+      desc: The bar itself, on a `header`, `nav` or `aside` element
+  part:
+    - class: navbar-brand
+      desc: Logo or product name
+    - class: navbar-brand-image
+      desc: Logo image, set to the height of the brand
+    - class: navbar-toggler
+      desc: Button that opens the menu below the breakpoint
+    - class: navbar-toggler-icon
+      desc: Icon of three lines inside the toggler
+    - class: navbar-collapse
+      desc: Wrapper of the menu that opens in place, used with `collapse`
+    - class: navbar-nav
+      desc: List of links
+    - class: navbar-text
+      desc: Plain text set in line with the links
+    - class: navbar-side
+      desc: Trailing group of links, pinned to the bottom of a sidebar
+    - class: navbar-footer
+      desc: Group at the bottom of a sidebar, for example a user menu
+  style:
+    - class: navbar-dark
+      desc: Light text for a navbar with a dark background
+    - class: navbar-transparent
+      desc: Removes the background and the border
+    - class: navbar-floating
+      desc: Detaches the bar from the page edges, with a margin and rounded corners
+    - class: navbar-brand-autodark
+      desc: Turns the logo white in the dark color mode and on a dark navbar
+    - class: navbar-brand-gray
+      desc: Fades the logo to gray
+  modifier:
+    - class: navbar-overlap
+      desc: Extends the navbar background under the top of the page content
+    - class: navbar-nav-scroll
+      desc: Lets a long open menu scroll, up to `--tblr-scroll-height`
+  behavior:
+    - class: navbar-expand-{breakpoint}
+      desc: Shows the menu as a row from the breakpoint up; sm, md, lg, xl or xxl
+    - class: navbar-expand
+      desc: Shows the menu as a row at every width
+    - class: navbar-folded
+      desc: Narrows a sidebar to its icons
+    - class: navbar-folded-hover
+      desc: Narrows a sidebar to its icons and opens it on hover or focus
+  direction:
+    - class: navbar-vertical
+      desc: Turns the navbar into a sidebar from the breakpoint up
+    - class: navbar-end
+      desc: Puts the sidebar on the end side of the page
+    - class: navbar-right
+      desc: Same as `navbar-end`
 ---
 
 import Example from '@components/Example.astro'
@@ -13,7 +69,7 @@ import Icon from '@ui/Icon.astro'
 
 A navbar is the horizontal bar at the top of the page. It holds the logo, the main links and often a search field, [buttons](/ui/components/button) or [dropdown menus](/ui/components/dropdown) such as a user menu.
 
-On small screens the links collapse behind a toggle button, and the same markup works in the light and the dark color mode.
+On small screens the links collapse behind a toggle button, and the same markup works in the light and the dark color mode. The menu opens in place, or in a panel that slides over the page: the [drawer navbar](#drawer-navbar).
 
 ## Sample navbar
 
@@ -83,6 +139,132 @@ Inside it, a `container-xl` keeps the content aligned with the page. The full ma
 </header>
 </Example>
 
+## Drawer navbar
+
+By default the menu of a collapsed navbar opens in place and pushes the page down. A drawer navbar opens it in a panel instead: the menu slides in from the side over a backdrop, and the page behind it does not move. From the `navbar-expand-*` breakpoint up both navbars look the same.
+
+To build one, put the menu in an [offcanvas](/ui/components/offcanvas) panel instead of `.navbar-collapse`, and point the toggler at it with `data-bs-toggle="offcanvas"`:
+
+- The panel is a `<dialog class="offcanvas offcanvas-start">` inside the navbar. Use `offcanvas-end` to open it from the other side.
+- `.offcanvas-header` holds the title and the close button. It shows only in the open panel.
+- `.offcanvas-body` holds the menu. From the breakpoint up it takes the place of `.navbar-collapse`.
+
+Resize the window below the `md` breakpoint to see the toggler in this example:
+
+<Example>
+<header class="navbar navbar-expand-md d-print-none">
+  <div class="container-xl">
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbar-drawer" aria-controls="navbar-drawer" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <Logo class="me-3" />
+    <dialog class="offcanvas offcanvas-start" id="navbar-drawer" aria-labelledby="navbar-drawer-label">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="navbar-drawer-label">Menu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <ul class="navbar-nav">
+          <li class="nav-item active">
+            <a class="nav-link" href="#" aria-current="page">
+              <span class="nav-link-icon">
+                <Icon name="home" />
+              </span>
+              <span class="nav-link-title">Home</span>
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false">
+              <span class="nav-link-icon">
+                <Icon name="package" />
+              </span>
+              <span class="nav-link-title">Interface</span>
+            </a>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" href="#">Alerts</a>
+              <a class="dropdown-item" href="#">Buttons</a>
+              <a class="dropdown-item" href="#">Cards</a>
+            </div>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <span class="nav-link-icon">
+                <Icon name="checkbox" />
+              </span>
+              <span class="nav-link-title">Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </dialog>
+  </div>
+</header>
+</Example>
+
+A navbar with no `navbar-expand-*` class never expands, so its menu is always in the drawer. This one opens from the end side:
+
+<Example>
+<header class="navbar d-print-none">
+  <div class="container-xl">
+    <Logo />
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbar-drawer-always" aria-controls="navbar-drawer-always" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <dialog class="offcanvas offcanvas-end" id="navbar-drawer-always" aria-labelledby="navbar-drawer-always-label">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="navbar-drawer-always-label">Menu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <ul class="navbar-nav">
+          <li class="nav-item active">
+            <a class="nav-link" href="#" aria-current="page">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Profile</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Settings</a>
+          </li>
+        </ul>
+      </div>
+    </dialog>
+  </div>
+</header>
+</Example>
+
+The panel is a regular offcanvas, so its classes and options apply:
+
+- The panel takes the background and the text color of the navbar, also in a dark navbar (`data-bs-theme="dark"` on the `.navbar`).
+- `offcanvas-narrow` makes the panel as wide as a sidebar. To set another width, change `--tblr-offcanvas-width` on the panel.
+- `data-bs-backdrop`, `data-bs-scroll` and `data-bs-keyboard` on the panel work as on any [offcanvas](/ui/components/offcanvas#backdrop-and-page-scroll).
+- Below the breakpoint a dropdown in the panel opens in the flow of the menu, as in a collapsed navbar.
+- When the window grows past the breakpoint while the panel is open, the panel closes and the menu shows in the navbar.
+
+The vertical sidebar takes the same markup. Below its breakpoint the sidebar is a top bar, and the menu opens in the drawer:
+
+```html
+<aside class="navbar navbar-vertical navbar-expand-lg">
+  <div class="container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <a class="navbar-brand" href=".">...</a>
+    <dialog class="offcanvas offcanvas-start offcanvas-narrow" id="sidebar-menu" aria-labelledby="sidebar-menu-label">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="sidebar-menu-label">Menu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <nav class="offcanvas-body" aria-label="Sidebar">
+        <ul class="navbar-nav">...</ul>
+      </nav>
+    </dialog>
+  </div>
+</aside>
+```
+
+The navbar with `.navbar-collapse` and `data-bs-toggle="collapse"` stays the default and works as before.
+
 ## Floating navbar
 
 Add `navbar-floating` to keep a gap between the navbar and the edges around it. The navbar gets a border on every side and rounded corners. It floats only from its `navbar-expand-*` breakpoint up. Below the breakpoint it stays attached to the edges, like a regular navbar.
@@ -139,6 +321,7 @@ The preview navbar renders it from `shared/data/languages.json` with the `showLa
 
 - Wrap each navigation region in `nav` and give it an `aria-label`, so a sidebar and a top bar can be told apart.
 - The toggler needs `aria-controls` pointing at the collapsing element and a label such as "Toggle navigation". Bootstrap manages `aria-expanded`.
+- In a drawer navbar the toggler also starts with `aria-expanded="false"`, and Tabler keeps it in sync with the panel. Give the panel a name with `aria-labelledby` pointing at its `.offcanvas-title`. The open panel is a modal dialog: the browser keeps the focus inside it, Escape closes it and the focus returns to the toggler. A closed panel is not rendered below the breakpoint, so its links cannot be reached with the keyboard.
 - Mark the current page with `aria-current="page"`.
 - The brand link should say where it goes. A logo alone needs an `aria-label` or `visually-hidden` text.
 - A dropdown in the navbar follows the [dropdown](/ui/components/dropdown) rules. The trigger is a `button` or a link with an `href`.
