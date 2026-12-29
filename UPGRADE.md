@@ -254,6 +254,42 @@ For a fluid size, give the variable a `clamp()` value. With RFS on, a size above
 
 `.list-group-horizontal` with no breakpoint is always a row and did not change.
 
+### Grid gutters
+
+`.row` now spaces its columns with the native CSS `gap`, as in Bootstrap 6. A row has no negative margins and a column has no gutter padding. Class names, breakpoints and gutter sizes did not change, and most layouts look the same.
+
+| Changed | What to do |
+| --- | --- |
+| A column has no gutter padding | A column with a border or a background is now as wide as its content, and the gutter is outside it. Put the padding you need on an element inside the column. |
+| `.p-0` or `.px-0` on a column no longer removes its gutter | Use `.g-0` or `.gx-0` on the row. Other `.px-*` classes on a column are now added to the gutter. |
+| Columns sized with `.w-50`, `.w-25` or your own percentage width | They leave no room for the gap, so the last one wraps. Use `.col-6` and `.col-3`, or subtract the gap from your width. |
+| A row has no negative margins | Remove wrappers and `overflow` rules that only hid the part of a row that stuck out. A row with `.w-100` or `.mw-100` now fills its parent exactly. |
+| `.mt-*` on a row with a vertical gutter (`.g-*`, `.gy-*`, `.row-cards`) | It used to replace the negative margin, so the gutter was added to it. Now it is the whole space above the row. Use a larger class if you want the old distance. |
+| A row with a vertical gutter right after a `<legend>` | The gutter is no longer added above the row, so the space is the same as under a `<label>`. |
+| `.mt-*` or `.mt-0` on a column | It used to replace the vertical gutter. Now it is added to the gutter. |
+| `.gap-*` on a `.row` | Do not use it. The column widths follow `.g-*`, `.gx-*` and `.gy-*`, so use these. |
+| A numbered column that is also a `.row`, or has its own `.g-*` | Its width would follow its own gutter and not the one of the row around it. Put the inner row in the column. |
+| A gutter set to a bare `0` in your CSS (`--tblr-gutter-x: 0`) | Write `0px`. The column widths use it in `calc()`, which needs a unit. |
+| Your CSS that repeats `calc(var(--tblr-gutter-x) * .5)` as padding or margin | Remove it inside a row. Containers still use this padding. |
+| `make-col()` and `make-col-offset()` in Sass, outside a row | Pass `$gap: 0px` to get a plain percentage. |
+
+```diff
+  <div class="row g-3">
+-   <div class="col-6 bg-surface border">
+-     Content
++   <div class="col-6">
++     <div class="bg-surface border p-2">Content</div>
+    </div>
+  </div>
+```
+
+```diff
+- <div class="row g-3 mt-1">
++ <div class="row g-3 mt-3">
+```
+
+A column class outside a row, for example `.placeholder.col-6`, keeps its plain percentage width. The same is true in a class of your own built with `make-row()`: use `make-col()` for its columns there.
+
 ## Upgrading to Tabler 1.5
 
 The 1.4 to 1.5 upgrade guide lives in the documentation: [Upgrade to 1.5](https://docs.tabler.io/ui/getting-started/upgrade/).

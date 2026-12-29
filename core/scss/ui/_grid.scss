@@ -9,6 +9,20 @@
 
   .col-separator {
     border-inline-start: var(--border-width) var(--border-style) var(--border-color);
+
+    // In a row the line sits in the middle of the gap, not against the content
+    .row > & {
+      position: relative;
+      border-inline-start: 0;
+
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(-0.5 * var(--gutter-x));
+        content: '';
+        border-inline-start: var(--border-width) var(--border-style) var(--border-color);
+      }
+    }
   }
 
   .container {
@@ -20,19 +34,12 @@
     }
   }
 
-  @each $name, $value in (0: 0, sm: $grid-row-gutter-sm, md: $grid-row-gutter-md, lg: $grid-row-gutter-lg) {
+  // `--grid-row-gutter` is the space on one side of a column, so the gap is twice as wide
+  // stylelint-disable-next-line length-zero-no-unit -- `calc()` needs the unit
+  @each $name, $value in (0: 0px, sm: $grid-row-gutter-sm, md: $grid-row-gutter-md, lg: $grid-row-gutter-lg) {
     .row-#{$name} {
       --grid-row-gutter: #{$value};
-      margin-inline-start: calc(-1 * var(--grid-row-gutter));
-      margin-inline-end: calc(-1 * var(--grid-row-gutter));
-
-      > .col,
-      > [class*='col-'],
-      > [class$=':col'],
-      > [class*=':col '] {
-        padding-inline-start: var(--grid-row-gutter);
-        padding-inline-end: var(--grid-row-gutter);
-      }
+      --gutter-x: calc(2 * var(--grid-row-gutter));
 
       .card {
         margin-bottom: calc(2 * var(--grid-row-gutter));
