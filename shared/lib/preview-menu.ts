@@ -20,7 +20,16 @@ export interface PreviewMenuLink {
 export interface PreviewMenuEntry extends PreviewMenuLink {
   icon?: string
   color?: string
+  /** key of the group of the parent item (`groups`) this entry is listed under */
+  group?: string
   children?: Record<string, PreviewMenuLink>
+}
+
+/** A category of a dropdown: the entry that opens its submenu, and the entries the submenu lists. */
+export interface PreviewMenuGroup {
+  title: string
+  /** splits the submenu into this many columns */
+  columns?: number
 }
 
 /** A top-level item of the navbar. */
@@ -34,6 +43,8 @@ export interface PreviewMenuItem {
   'disabled'?: boolean
   'right'?: boolean
   'columns'?: number
+  /** categories the children are sorted into, each with a submenu of its own; every child then names one in `group` */
+  'groups'?: Record<string, PreviewMenuGroup>
   /** section label rendered before this item (sidebar only, needs the `sections` prop) */
   'section'?: string
   'children'?: Record<string, PreviewMenuEntry>
@@ -107,4 +118,34 @@ export function previewMenu(data: PreviewMenuData = menu): PreviewMenu {
       return (key ?? keyOf(pathname))?.split('.') ?? []
     },
   }
+}
+
+export interface PreviewMenuGroupEntries extends PreviewMenuGroup {
+  key: string
+  entries: [key: string, entry: PreviewMenuEntry][]
+}
+
+/**
+ * The submenus of a dropdown whose item has `groups`, in the order the groups
+ * are declared, each with its entries by title. An entry without a group is
+ * returned in `ungrouped`, so that a page added without one still shows in the
+ * menu. A group the item does not declare is a typo, and an error.
+ */
+export function menuGroups(itemKey: string, item: PreviewMenuItem): { groups: PreviewMenuGroupEntries[]; ungrouped: [key: string, entry: PreviewMenuEntry][] } {
+  const groups = new Map<string, PreviewMenuGroupEntries>(Object.entries(item.groups ?? {}).map(([key, group]) => [key, { ...group, key, entries: [] }]))
+  const ungrouped: [key: string, entry: PreviewMenuEntry][] = []
+
+  for (const [key, entry] of Object.entries(item.children ?? {})) {
+    if (entry.group === undefined) {
+      ungrouped.push([key, entry])
+      continue
+    }
+    const group = groups.get(entry.group)
+    if (!group) throw new Error(`Preview menu: ${itemKey}.${key} names "${entry.group}", which is no group of ${itemKey}.groups`)
+    group.entries.push([key, entry])
+  }
+
+  const byTitle = ([, a]: [string, PreviewMenuEntry], [, b]: [string, PreviewMenuEntry]) => a.title.localeCompare(b.title, 'en')
+  for (const group of groups.values()) group.entries.sort(byTitle)
+  return { groups: [...groups.values()], ungrouped: ungrouped.sort(byTitle) }
 }
