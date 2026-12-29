@@ -1,0 +1,23 @@
+---
+import type { AvatarSize } from './Avatar.astro'
+import type { FlagCountry } from '../lib/tokens'
+
+interface Props {
+  /** country code from the `$flag-countries` SCSS list */
+  flag: FlagCountry
+  /** packages/core/scss/_variables.scss `$flag-sizes` (aliased to `$avatar-sizes`) */
+  size?: AvatarSize | undefined
+  class?: string
+  /** accessible name (role="img" + aria-label) */
+  ariaLabel?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+// `slot` places it in a parent component, such as ListGroupItem; it is not an attribute to forward
+const { flag, size, class: className, ariaLabel, slot: _slot, ...rest } = Astro.props
+
+const classes = ['flag', size && `flag-${size}`, `flag-country-${flag.toLowerCase()}`, className]
+---
+
+<span class:list={classes} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} {...rest}></span>

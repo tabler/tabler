@@ -46,7 +46,7 @@ export default defineConfig({
         '@data': fileURLToPath(new URL('../shared/data', import.meta.url)),
         // Astro components/lib shared with preview (single source of truth)
         '@shared': fileURLToPath(new URL('../shared', import.meta.url)),
-        '@ui': fileURLToPath(new URL('../shared/ui', import.meta.url)),
+        '@ui': fileURLToPath(new URL('../packages/astro/src/components', import.meta.url)),
         // docs-only components (Example, DocsMenu, …)
         '@components': fileURLToPath(new URL('./components', import.meta.url)),
         // docs-only layouts (DocsLayout)
@@ -79,10 +79,10 @@ export default defineConfig({
           requiredFile: path('./tmp-assets/css/docs.css'),
         },
         {
-          from: path('../core/dist'),
+          from: path('../packages/core/dist'),
           to: path('./public/dist'),
           label: '@tabler/core',
-          requiredFile: path('../core/dist/css/tabler.css'),
+          requiredFile: path('../packages/core/dist/css/tabler.css'),
         },
         {
           // preview's demo assets, from its tmp-assets/ (not dist/ — see copy-assets.ts).
@@ -99,7 +99,7 @@ export default defineConfig({
         },
       ],
       syncDirs: [
-        { from: path('../core/dist'), to: path('./public/dist') },
+        { from: path('../packages/core/dist'), to: path('./public/dist') },
         { from: path('../preview/tmp-assets'), to: path('./public/preview') },
         { from: path('./assets'), to: path('./public') },
         { from: path('./tmp-assets/css'), to: path('./public/css') },

@@ -1,0 +1,24 @@
+---
+import type { HTMLTag } from 'astro/types'
+import type { AspectRatio } from '../lib/tokens'
+
+// A photo drawn as a cover background. With `ratio` it keeps that shape at any width (.img-responsive);
+// without it, it fills the element, which sizes itself from its content (.img-bg).
+interface Props {
+  src: string
+  /** img-responsive-{ratio}, from `$aspect-ratios` */
+  ratio?: AspectRatio | undefined
+  /** card-img-{edge}: the photo sits on the top or bottom edge of a Card, with its corners */
+  edge?: 'top' | 'bottom' | undefined
+  /** an accessible name (role="img"); leave it out for a decorative photo */
+  label?: string | undefined
+  as?: HTMLTag | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { src, ratio, edge, label, as: Element = 'div', class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<Element class:list={[ratio ? ['img-responsive', `img-responsive-${ratio}`] : 'img-bg', edge && `card-img-${edge}`, className]} style={`background-image: url(${src})`} role={label ? 'img' : undefined} aria-label={label} {...rest}><slot /></Element>

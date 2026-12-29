@@ -27,11 +27,11 @@ The guide is only as good as the list of changes behind it. Never write it from 
 1. Find the base commit: the `chore: update versions` commit of the previous release (`git log --oneline --grep "update versions"`), or the last release tag when tags exist.
 2. Read every changeset in `.changeset/*.md`. The `minor` ones with "Removed", "Renamed", "Replaced" or "Updated" are the candidates.
 3. Diff the things a user can depend on, from that base to `HEAD`:
-   - Sass variables and functions: `git diff <base> HEAD -- core/scss | grep -E '^[-+][$@]'`, then split into removed, added and changed. A variable that is removed from `@use … with (…)` is a compile error for the user, so every removed `$var` must be on the page.
-   - Custom properties: look at `core/scss/_props.scss` and `_root.scss` for removed `--*` names. Remember the runtime prefix is `--tblr-`, and the sources are written without it.
-   - JavaScript exports: `git diff <base> HEAD -- core/js/tabler.ts core/js/src/*.ts | grep '^[-+]export'`. A removed export, a renamed data attribute or a changed global breaks user code.
-   - Third-party libraries: `core/libs.json` and `core/package.json`. A library that left `dist/libs` breaks every `<script src="/dist/libs/…">`.
-   - Class names: `git diff <base> HEAD -- core/scss | grep -E '^-\.[a-z]'` for removed selectors, and the `check-markup-classes` baseline when it changed.
+   - Sass variables and functions: `git diff <base> HEAD -- packages/core/scss | grep -E '^[-+][$@]'`, then split into removed, added and changed. A variable that is removed from `@use … with (…)` is a compile error for the user, so every removed `$var` must be on the page.
+   - Custom properties: look at `packages/core/scss/_props.scss` and `_root.scss` for removed `--*` names. Remember the runtime prefix is `--tblr-`, and the sources are written without it.
+   - JavaScript exports: `git diff <base> HEAD -- packages/core/js/tabler.ts packages/core/js/src/*.ts | grep '^[-+]export'`. A removed export, a renamed data attribute or a changed global breaks user code.
+   - Third-party libraries: `packages/core/libs.json` and `packages/core/package.json`. A library that left `dist/libs` breaks every `<script src="/dist/libs/…">`.
+   - Class names: `git diff <base> HEAD -- packages/core/scss | grep -E '^-\.[a-z]'` for removed selectors, and the `check-markup-classes` baseline when it changed.
 4. Read the docs diff of each PR (`git show <sha> -- docs`) — the component page usually already has the new usage, and the guide should agree with it word for word.
 5. Verify every name you're about to print against the current source. A wrong attribute in a guide is worse than no guide.
 

@@ -2,9 +2,9 @@
 name: design-system
 description: >-
   Tabler's visual system — the colour, type, spacing, radius, shadow, state
-  and motion scales extracted from `core/scss`, plus 24 do/don't rules with
+  and motion scales extracted from `packages/core/scss`, plus 24 do/don't rules with
   markup examples. Use whenever a change adds or alters something visible:
-  a new component or variant in `core/scss/ui/` or `shared/ui/`, a demo page
+  a new component or variant in `packages/core/scss/ui/` or `packages/astro/src/components/`, a demo page
   or docs example, a colour or size token, dark-mode styling. Also the
   checklist behind the `design-reviewer` agent. Not for the SCSS module
   mechanics (that is `tabler-core-scss`) or page structure (`tabler-demo-pages`).
@@ -12,7 +12,7 @@ description: >-
 
 # Tabler visual system
 
-The visual language of Tabler, extracted from `core/scss` (last synced with `v2-dev` on 2026-09-08). Every value here is what the framework does today. When a value in this file and the code disagree, the code wins and this file needs a fix — say so in the report.
+The visual language of Tabler, extracted from `packages/core/scss` (last synced with `v2-dev` on 2026-09-08). Every value here is what the framework does today. When a value in this file and the code disagree, the code wins and this file needs a fix — say so in the report.
 
 Use it in two ways:
 
@@ -21,7 +21,7 @@ Use it in two ways:
 
 Section 9 lists where the code contradicts its own rules and what the maintainer decided for each; they are known deviations, not fresh findings. [rules-of-thumb.md](rules-of-thumb.md) holds 24 short do/don't rules with markup examples.
 
-Sources: `core/scss/_variables.scss`, `_variables-dark.scss`, `_settings.scss`, `_props.scss`,
+Sources: `packages/core/scss/_variables.scss`, `_variables-dark.scss`, `_settings.scss`, `_props.scss`,
 `layout/_root.scss`, `layout/_dark.scss`, `layout/_accessibility.scss`,
 `ui/_buttons.scss`, `ui/_icons.scss`, `ui/_type.scss`, `ui/_cards.scss`. The custom-property
 pattern itself (tokens on the root rule, the build-time `--tblr-` prefix) is in the `tabler-core-scss` skill.
@@ -313,7 +313,7 @@ Every interactive component expresses the same five states with the same tokens:
 | Progress bar | `width 0.6s ease` |
 | Reveal on hover (`$transition-time`) | `0.3s` — list-group item actions, card options, switch-icon fade/scale/flip; an opacity fade, not a colour change |
 | Icon animations | pulse 2s, tada 3s, rotate 3s (`.icon-*`); `.btn-animate-icon-*` pulse/shake/tada 0.9s once on hover |
-| Everything else | `$transition-time` 0.3s or `0.15s`; no other durations in `core/scss/ui` |
+| Everything else | `$transition-time` 0.3s or `0.15s`; no other durations in `packages/core/scss/ui` |
 
 `prefers-reduced-motion`: decorative loops (blink, pulse, tada, rotate, animated gradient,
 waves) are removed; loaders and indeterminate progress keep animating but at 3s so state is

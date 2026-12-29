@@ -24,7 +24,7 @@ export default defineConfig({
       alias: {
         '@data': fileURLToPath(new URL('../shared/data', import.meta.url)),
         '@shared': fileURLToPath(new URL('../shared', import.meta.url)),
-        '@ui': fileURLToPath(new URL('../shared/ui', import.meta.url)),
+        '@ui': fileURLToPath(new URL('../packages/astro/src/components', import.meta.url)),
         '@components': fileURLToPath(new URL('../shared/components', import.meta.url)),
       },
     },
@@ -57,10 +57,10 @@ export default defineConfig({
         { from: path('./assets/favicon.ico'), to: path('./public/favicon.ico'), label: '@tabler/screenshots' },
         { from: path('./assets/favicon-dev.ico'), to: path('./public/favicon-dev.ico'), label: '@tabler/screenshots' },
       ],
-      // Watch the real core/dist, not the node_modules symlink the startup copy
+      // Watch the real packages/core/dist, not the node_modules symlink the startup copy
       // reads from — same directory.
       syncDirs: [
-        { from: path('../core/dist'), to: path('./public/dist') },
+        { from: path('../packages/core/dist'), to: path('./public/dist') },
         { from: path('../shared/static'), to: path('./public/static') },
       ],
     }),

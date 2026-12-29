@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the body of the GitHub release for the version in core/package.json.
+// Builds the body of the GitHub release for the version in packages/core/package.json.
 //
 // `changesets` writes one changelog per package, and a changeset that touches
 // several packages lands in each of them. So the entries are grouped by the
@@ -24,7 +24,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
 
 const sections = [
-  { dir: 'core', title: 'Core changes' },
+  { dir: 'packages/core', title: 'Core changes' },
   { dir: 'preview', title: 'Demo changes' },
   { dir: 'docs', title: 'Docs changes' },
 ]
@@ -47,7 +47,7 @@ const versionAt = (ref: string, dir: string): string => {
   return (JSON.parse(source) as PackageJson).version
 }
 
-const coreVersion = versionOf('core')
+const coreVersion = versionOf('packages/core')
 const isChanged = (dir: string): boolean => !since || versionOf(dir) !== versionAt(since, dir)
 
 // The `## <version>` block of a changelog, without its heading.
@@ -79,7 +79,7 @@ const seen = new Set<string>()
 const parts: string[] = []
 
 const intro = join(repoRoot, '.github', 'release-notes', `${coreVersion}.md`)
-if (isChanged('core') && existsSync(intro)) parts.push(readFileSync(intro, 'utf8').trim())
+if (isChanged('packages/core') && existsSync(intro)) parts.push(readFileSync(intro, 'utf8').trim())
 
 for (const { dir, title } of sections) {
   const changelog = join(repoRoot, dir, 'CHANGELOG.md')

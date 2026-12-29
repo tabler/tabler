@@ -9,7 +9,7 @@ import { tokenMapDeclarations, tokenMapName } from '@shared/lib/scss-token-map'
 
 // Vite inlines the sources at build time — `node:fs` paths would break once
 // this module is bundled into dist/.prerender during `astro build`.
-const scssSources = import.meta.glob('../../core/scss/**/*.scss', { query: '?raw', import: 'default' })
+const scssSources = import.meta.glob('../../packages/core/scss/**/*.scss', { query: '?raw', import: 'default' })
 
 export interface ScssDocsBlock {
   /** repo-relative path of the file the block comes from */
@@ -97,7 +97,7 @@ export async function cssSection(cssVars?: string | string[], sassVars: string |
   for (const name of asList(cssVars)) {
     const marker = (await scssDocsBlock(`${name}-css-vars`)) ? `${name}-css-vars` : await familyCssVarsMarker(name)
     const block = marker ? await scssDocsBlock(marker) : undefined
-    if (!block) throw new Error(`css-vars: no "// scss-docs-start ${name}-css-vars" marker in core/scss`)
+    if (!block) throw new Error(`css-vars: no "// scss-docs-start ${name}-css-vars" marker in packages/core/scss`)
     css.push(block)
   }
   const sass: ScssDocsBlock[] = []
@@ -105,7 +105,7 @@ export async function cssSection(cssVars?: string | string[], sassVars: string |
   for (const name of asList(sassVars)) {
     const block = await scssDocsBlock(`${name}-variables`)
     if (block) sass.push(block)
-    else if (explicit) throw new Error(`sass-vars: no "// scss-docs-start ${name}-variables" marker in core/scss`)
+    else if (explicit) throw new Error(`sass-vars: no "// scss-docs-start ${name}-variables" marker in packages/core/scss`)
   }
   return { css, sass }
 }

@@ -10,8 +10,8 @@ coding agents — worth reading as a ready-made checklist.
 
 Diff size: `scss/` 150 files, +11 585 / −8 889. `js/src/` 36 files, +6 208 / −2 149.
 
-Tabler's exposure: `core/scss/bootstrap/` holds ~5 000 lines of vendored upstream Sass and
-`core/js/src/bootstrap/` ~4 900 lines of a vendored TypeScript port of the v5 plugins.
+Tabler's exposure: `packages/core/scss/bootstrap/` holds ~5 000 lines of vendored upstream Sass and
+`packages/core/js/src/bootstrap/` ~4 900 lines of a vendored TypeScript port of the v5 plugins.
 
 ---
 
@@ -152,7 +152,7 @@ Class names survive but their values change, so old markup compiles and silently
 
 ### 1.8 Bootstrap moved onto Tabler's turf
 
-v6 adds components Tabler already ships under the same names: **avatar** (`core/scss/ui/_avatars.scss`),
+v6 adds components Tabler already ships under the same names: **avatar** (`packages/core/scss/ui/_avatars.scss`),
 **chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), plus progress and status work.
 It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**, **prose**,
 **form-adorn**, **password strength**, **nav-overflow**, **form-field**.
@@ -212,7 +212,7 @@ committed on `v2-dev` (it currently sits there untracked).
 
 Restructure without changing a single byte of compiled CSS.
 
-- Split `core/scss/_variables.scss`, `_variables-dark.scss` and `_maps.scss` into `_config.scss`,
+- Split `packages/core/scss/_variables.scss`, `_variables-dark.scss` and `_maps.scss` into `_config.scss`,
   `_colors.scss`, `_theme.scss`, reworking `_props.scss` / `_root` accordingly.
 - Add `index.scss` per directory (`ui/`, `forms/`, `mixins/`, `helpers/`, `layout/`) and route
   `tabler.scss` through them.
@@ -220,9 +220,9 @@ Restructure without changing a single byte of compiled CSS.
   mechanism.
 - Keep `@layer` out of this phase — it lands in phase 3b, after the byte-diff-gated phases.
 
-**Files:** `core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_config.scss`,
+**Files:** `packages/core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_config.scss`,
 `_props.scss`, `_settings.scss`, `_core.scss`, `tabler.scss`.
-**Gate:** `html-diff` must show zero diff; byte-diff of `core/dist/css/tabler.css`.
+**Gate:** `html-diff` must show zero diff; byte-diff of `packages/core/dist/css/tabler.css`.
 **Risk:** low mechanically, high in volume. This is the phase where `@use … as *` writing back to
 config bites, per the existing SCSS module notes.
 
@@ -238,8 +238,8 @@ supports `oklch()` and `color-mix()`; write that baseline into the upgrade guide
 - Decide whether Tabler's colour variants keep emitting `.btn-primary` etc. as thin compositions
   over `.theme-primary`, so v5 markup keeps working.
 
-**Files:** `core/scss/_colors.scss` (new), `_theme.scss` (new), `_props.scss`, all of
-`core/scss/ui/**` that uses `-rgb`.
+**Files:** `packages/core/scss/_colors.scss` (new), `_theme.scss` (new), `_props.scss`, all of
+`packages/core/scss/ui/**` that uses `-rgb`.
 **Gate:** contrast gate from the a11y work; visual review of dark mode; `html-diff` will legitimately
 differ here, so review it by hand.
 **Risk:** high. The earlier standalone `light-dark()` / `color-mix()` attempt (issue #2720, branch
@@ -262,7 +262,7 @@ of `color-scheme`, the token-dump verification harness) but not its code.
 - Consider the layered shadow scale (`.shadow-xs`…`.shadow-xl`) and `.border-keyline`.
 - Skip the `.fs-*` renaming — it inverts the scale direction and breaks every page.
 
-**Files:** `core/scss/_config.scss`, `_props.scss`, `core/scss/mixins/**`, `core/scss/_utilities.scss`.
+**Files:** `packages/core/scss/_config.scss`, `_props.scss`, `packages/core/scss/mixins/**`, `packages/core/scss/_utilities.scss`.
 **Gate:** `html-diff` zero diff for the radius and focus-ring work.
 
 ### Phase 3b — Cascade layers
@@ -270,7 +270,7 @@ of `color-scheme`, the token-dump verification harness) but not its code.
 One PR, decided 2026-09-08 (section 5, item 9). Placed after phase 3 because it is the first phase
 whose CSS output changes by design, so it must not sit under the byte-diff-gated phases.
 
-- Declare the layer order once, with Bootstrap v6's flat names, in `core/scss/_layers.scss`,
+- Declare the layer order once, with Bootstrap v6's flat names, in `packages/core/scss/_layers.scss`,
   forwarded by every entry that emits layered rules:
   `colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities`.
   No `tabler.*` nesting; the Tailwind v4 name overlap is accepted, as upstream accepts it.
@@ -310,7 +310,7 @@ whose CSS output changes by design, so it must not sit under the byte-diff-gated
 - Docs: a "Cascade layers" section in the customisation guide and an upgrade-guide entry — unlayered
   project CSS now wins on every property, and project `!important` no longer beats Tabler's.
 
-**Files:** `core/scss/_layers.scss` (order), every partial under `core/scss/bootstrap/**`, `ui/**`,
+**Files:** `packages/core/scss/_layers.scss` (order), every partial under `packages/core/scss/bootstrap/**`, `ui/**`,
 `layout/**`, `marketing/**`, `helpers/**`, `utils/**`, `mixins/bootstrap/_utilities.scss`,
 `_variables.scss`, `_deprecated.scss`, `_extends.scss`, the bundle entries. The build needs no
 change: cssnano keeps the order statement first in the minified files.
@@ -349,18 +349,18 @@ Decorative rotations and gradients are not mirrored.
 
 ### Phase 5 — JavaScript runtime
 
-- ESM only. Drop the UMD build from `core/package.json` (`js:build:standalone`, `js:min:*`); no
+- ESM only. Drop the UMD build from `packages/core/package.json` (`js:build:standalone`, `js:min:*`); no
   compatibility bundle. `<script type="module">` becomes
   the documented way to load `tabler.js`, and the `window.tabler` global goes with the bundle.
 - Finish the Floating UI migration (#2966). The option is `positionConfig`, not v6's
   `floatingConfig`; `popperConfig` stays as a deprecated alias for one major.
 - Take the ScrollSpy rewrite (`IntersectionObserver` + activation line) into
-  `core/js/src/bootstrap/scrollspy.ts`.
+  `packages/core/js/src/bootstrap/scrollspy.ts`.
 - Prepare to delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` — but only after
   phase 6 lands, since they are what the native `<dialog>` replaces.
 
-**Files:** `core/js/src/bootstrap/**` (~4 900 lines), `core/js/src/tabler.ts`, `core/package.json`,
-`core/.build/vite.config.mts`.
+**Files:** `packages/core/js/src/bootstrap/**` (~4 900 lines), `packages/core/js/src/tabler.ts`, `packages/core/package.json`,
+`packages/core/.build/vite.config.mts`.
 **Gate:** `core` vitest suites; browser smoke test of every preview page that initialises a plugin.
 
 ### Phase 6 — Native components
@@ -378,9 +378,9 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
   are heavily customised, including the 1.5 folded sidebar, so evaluate this separately.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
-**Files:** `core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
-`core/scss/ui/_modals.scss`, `_offcanvas.scss`, `_carousel.scss`, `_accordion.scss`, `_close.scss`,
-`core/js/src/bootstrap/{modal,offcanvas,carousel,collapse}.ts`, plus `shared/ui/**` and
+**Files:** `packages/core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
+`packages/core/scss/ui/_modals.scss`, `_offcanvas.scss`, `_carousel.scss`, `_accordion.scss`, `_close.scss`,
+`packages/core/js/src/bootstrap/{modal,offcanvas,carousel,collapse}.ts`, plus `packages/astro/src/components/**` and
 `preview/pages/**` markup.
 **Gate:** `html-diff` will differ by design — review page by page; keyboard and screen-reader passes.
 **Risk:** high, but each component can ship independently.
@@ -394,7 +394,7 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 - Make `.form-range` a wrapper with a JavaScript-driven filled track.
 - Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
 
-**Files:** `core/scss/bootstrap/forms/**`, `core/scss/ui/forms/**`, `shared/ui/` form components,
+**Files:** `packages/core/scss/bootstrap/forms/**`, `packages/core/scss/ui/forms/**`, `packages/astro/src/components/` form components,
 `docs/content/**` form pages.
 **Risk:** medium-high, and the most visible to template users.
 
@@ -525,25 +525,25 @@ PR #2966 is parked.
 
 | Issue | Phase | Task | Files | Gate | Size |
 | --- | --- | --- | --- | --- | --- |
-| #2966 (PR) | 5 | Finish Floating UI: apply the parked `boundary: viewport/document` fix (stash on the branch, tests green), reworded changeset, merge | `core/js/src/bootstrap/util/floating-ui.ts`, `dropdown.ts`, `tooltip.ts` | vitest, tsc | S |
-| #2969 | 1 | `_index.scss` per directory (`ui/`, `forms/`, `mixins/`, `layout/`, `utils/`) and route `tabler.scss` through them | `core/scss/**/_index.scss`, `tabler.scss` | byte-identical `tabler.css` | S |
-| #2977 | 1 | `defaults()` and `tokens()` mixins; card, badge and avatar converted to per-component token maps (`$card-tokens` rendered on `.card`) as the reference pattern; further components as small follow-up PRs | `core/scss/mixins/**`, `core/scss/ui/_cards.scss`, `_badges.scss`, `_avatars.scss`, `_variables.scss` | byte-identical `tabler.css`, SCSS unit tests | S |
-| — | 1 | Split `_variables` / `_variables-dark` / `_maps` into `_config` / `_colors` / `_theme` / `_root`, introduce `defaults()` + `tokens()` | `core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_props.scss`, `_settings.scss`, `_core.scss` | byte-identical `tabler.css`, zero `html-diff` | L |
-| #2972 | 3 | One `focus-ring()` mixin over `--focus-ring*` tokens, replacing 46 `*-focus-box-shadow` sites; same values for now | `core/scss/mixins/**`, `core/scss/ui/**`, `_config.scss` | byte-identical `tabler.css` | M |
+| #2966 (PR) | 5 | Finish Floating UI: apply the parked `boundary: viewport/document` fix (stash on the branch, tests green), reworded changeset, merge | `packages/core/js/src/bootstrap/util/floating-ui.ts`, `dropdown.ts`, `tooltip.ts` | vitest, tsc | S |
+| #2969 | 1 | `_index.scss` per directory (`ui/`, `forms/`, `mixins/`, `layout/`, `utils/`) and route `tabler.scss` through them | `packages/core/scss/**/_index.scss`, `tabler.scss` | byte-identical `tabler.css` | S |
+| #2977 | 1 | `defaults()` and `tokens()` mixins; card, badge and avatar converted to per-component token maps (`$card-tokens` rendered on `.card`) as the reference pattern; further components as small follow-up PRs | `packages/core/scss/mixins/**`, `packages/core/scss/ui/_cards.scss`, `_badges.scss`, `_avatars.scss`, `_variables.scss` | byte-identical `tabler.css`, SCSS unit tests | S |
+| — | 1 | Split `_variables` / `_variables-dark` / `_maps` into `_config` / `_colors` / `_theme` / `_root`, introduce `defaults()` + `tokens()` | `packages/core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_props.scss`, `_settings.scss`, `_core.scss` | byte-identical `tabler.css`, zero `html-diff` | L |
+| #2972 | 3 | One `focus-ring()` mixin over `--focus-ring*` tokens, replacing 46 `*-focus-box-shadow` sites; same values for now | `packages/core/scss/mixins/**`, `packages/core/scss/ui/**`, `_config.scss` | byte-identical `tabler.css` | M |
 | #2970 | 3 | Numeric `$radii` map and `--radius-0…9`, with `$border-radius-*` and `.rounded-*` mapped to today's values | `_config.scss`, `_props.scss`, `_utilities.scss` | byte-identical `tabler.css` | S |
-| #3016 | 3b | Cascade `@layer` with the flat v6 layer order, per-partial wrapping, `input-group`/`validation` hoisted to `components`, vendors and `@property` unlayered, utilities without `!important`; docs and upgrade-guide entry | `core/scss/_layers.scss`, `bootstrap/**`, `ui/**`, `layout/**`, `helpers/**`, `utils/**`, `_utilities.scss`, `_extends.scss`, `_config.scss`, docs customisation page | zero `html-diff`, screenshots, `getComputedStyle` comparison, utility-beats-component control test | M |
-| #2974 | 4 | Logical properties on the block axis of spacing and border utilities (inline axis is already logical), class names unchanged; keep rtlcss and `--dir` for transforms | `core/scss/_utilities.scss`, `_extends.scss`, `bootstrap/_spinners.scss` | diff limited to renamed properties in `tabler.css` and `tabler.rtl.css`, zero `html-diff` | S–M |
-| #2973 | 5 | ScrollSpy on `IntersectionObserver` with an activation line; drop the deprecated `offset` and `method` options | `core/js/src/bootstrap/scrollspy.ts`, its spec | vitest, preview smoke | M |
-| #2976 | 5 | ESM only: remove the UMD scripts from `core/package.json`, fix `exports`, document `<script type="module">` and the loss of `window.tabler` in the upgrade guide | `core/package.json`, `core/.build/vite.config.mts`, `docs/content/**` getting started | build, preview pages still initialise plugins | M |
-| #2975 | 8 | Additive utilities: `.contains-inline` / `.contains-size`, `.grid-cols-*`, `.place-items`, `.justify-items`, `.shadow-xs…xl`, `.border-keyline` | `core/scss/_utilities.scss`, docs utility pages, `classnames` front matter | `check-markup-classes` baseline extended | M |
-| #2971 | 6 | Framework icons drawn with `mask-image` + `currentcolor`; close button, toggler and breadcrumb are already done, so the scope is the form-control, select, carousel and validation SVGs and dropping their `-dark` variants; `.btn-close-white` kept as an empty alias | `core/scss/bootstrap/forms/**`, `bootstrap/_navbar.scss`, `_carousel.scss`, `ui/forms/**`, `ui/_close.scss` | visual review light/dark, `check:css-vars` | S–M |
+| #3016 | 3b | Cascade `@layer` with the flat v6 layer order, per-partial wrapping, `input-group`/`validation` hoisted to `components`, vendors and `@property` unlayered, utilities without `!important`; docs and upgrade-guide entry | `packages/core/scss/_layers.scss`, `bootstrap/**`, `ui/**`, `layout/**`, `helpers/**`, `utils/**`, `_utilities.scss`, `_extends.scss`, `_config.scss`, docs customisation page | zero `html-diff`, screenshots, `getComputedStyle` comparison, utility-beats-component control test | M |
+| #2974 | 4 | Logical properties on the block axis of spacing and border utilities (inline axis is already logical), class names unchanged; keep rtlcss and `--dir` for transforms | `packages/core/scss/_utilities.scss`, `_extends.scss`, `bootstrap/_spinners.scss` | diff limited to renamed properties in `tabler.css` and `tabler.rtl.css`, zero `html-diff` | S–M |
+| #2973 | 5 | ScrollSpy on `IntersectionObserver` with an activation line; drop the deprecated `offset` and `method` options | `packages/core/js/src/bootstrap/scrollspy.ts`, its spec | vitest, preview smoke | M |
+| #2976 | 5 | ESM only: remove the UMD scripts from `packages/core/package.json`, fix `exports`, document `<script type="module">` and the loss of `window.tabler` in the upgrade guide | `packages/core/package.json`, `packages/core/.build/vite.config.mts`, `docs/content/**` getting started | build, preview pages still initialise plugins | M |
+| #2975 | 8 | Additive utilities: `.contains-inline` / `.contains-size`, `.grid-cols-*`, `.place-items`, `.justify-items`, `.shadow-xs…xl`, `.border-keyline` | `packages/core/scss/_utilities.scss`, docs utility pages, `classnames` front matter | `check-markup-classes` baseline extended | M |
+| #2971 | 6 | Framework icons drawn with `mask-image` + `currentcolor`; close button, toggler and breadcrumb are already done, so the scope is the form-control, select, carousel and validation SVGs and dropping their `-dark` variants; `.btn-close-white` kept as an empty alias | `packages/core/scss/bootstrap/forms/**`, `bootstrap/_navbar.scss`, `_carousel.scss`, `ui/forms/**`, `ui/_close.scss` | visual review light/dark, `check:css-vars` | S–M |
 | — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (oklch, color-mix) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
-| — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
-| — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
-| — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `shared/ui/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
-| — | 6 | Offcanvas on the same `DialogBase` | `core/scss/bootstrap/_offcanvas.scss`, `core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
-| — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
-| — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
+| — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `packages/core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
+| — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `packages/core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
+| — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `packages/core/scss/bootstrap/_modal.scss`, `packages/core/scss/ui/_modals.scss`, `packages/core/js/src/bootstrap/modal.ts`, `packages/astro/src/components/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
+| — | 6 | Offcanvas on the same `DialogBase` | `packages/core/scss/bootstrap/_offcanvas.scss`, `packages/core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
+| — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `packages/core/scss/bootstrap/_carousel.scss`, `packages/core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
+| — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `packages/core/js/src/bootstrap/util/**` | vitest | S |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
 Dependencies: #2977 after #2969; the Sass split after #2977. #2972 and #2970 can land before the

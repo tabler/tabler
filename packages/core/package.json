@@ -1,0 +1,267 @@
+{
+  "name": "@tabler/core",
+  "version": "1.8.7",
+  "description": "Premium and Open Source dashboard template with responsive and high quality UI.",
+  "homepage": "https://tabler.io",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run watch",
+    "dev:prepare": "pnpm run clean && concurrently \"pnpm run css:dev\" \"pnpm run js:build\" \"pnpm run copy:libs\" \"pnpm run copy:fonts\" && pnpm run copy:img",
+    "build": "pnpm run clean && pnpm run build:assets && pnpm run copy",
+    "build:assets": "concurrently \"pnpm run css\" \"pnpm run js\"",
+    "clean": "shx rm -rf dist",
+    "css": "tsx ../../.build/build-css.ts scss dist/css --minify --banner",
+    "css:dev": "tsx ../../.build/build-css.ts scss dist/css",
+    "lint": "pnpm run lint:scss && pnpm run lint:scss:vars",
+    "lint:scss": "stylelint \"scss/**/*.scss\" --config ../../stylelint.config.mjs",
+    "lint:scss:fix": "pnpm run lint:scss --fix",
+    "lint:scss:vars": "find-unused-sass-variables scss/ --ignoreFiles scss/_variables-deprecated.scss",
+    "js": "pnpm run js:build && pnpm run js:min && pnpm run js:types",
+    "js:types": "tsc -p tsconfig.types.json && tsx .build/strip-private-types.ts",
+    "js:build": "tsx .build/build-js.ts build",
+    "js:min": "tsx .build/build-js.ts min",
+    "copy": "concurrently \"pnpm run copy:img\" \"pnpm run copy:libs\" \"pnpm run copy:fonts\"",
+    "copy:img": "tsx .build/copy-img.ts",
+    "copy:fonts": "shx mkdir -p dist/fonts && shx cp -rf fonts/* dist/fonts",
+    "copy:libs": "tsx .build/copy-libs.ts",
+    "watch": "concurrently \"pnpm run watch:css\" \"pnpm run watch:js\"",
+    "watch:css": "nodemon --watch scss/ --ext scss --exec \"pnpm run css:dev\"",
+    "watch:js": "nodemon --watch js/ --ext ts,js --exec \"pnpm run js:build\"",
+    "bundlewatch": "bundlewatch",
+    "type-check": "tsc --noEmit",
+    "test:exports": "node .build/check-exports.mjs",
+    "test:types": "pnpm run js:types && tsc -p tsconfig.types-test.json",
+    "test": "concurrently \"pnpm run test:js\" \"pnpm run test:scss\"",
+    "test:js": "vitest run",
+    "test:scss": "vitest run --config vitest.scss.config.mjs",
+    "test:js:watch": "vitest",
+    "test:js:coverage": "vitest run --coverage",
+    "test:scss:watch": "vitest --config vitest.scss.config.mjs",
+    "test:watch": "pnpm run test:js:watch",
+    "test:coverage": "pnpm run test:js:coverage"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tabler/tabler.git"
+  },
+  "keywords": [
+    "css",
+    "sass",
+    "mobile-first",
+    "responsive",
+    "front-end",
+    "framework",
+    "web"
+  ],
+  "author": "codecalm",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/tabler/tabler/issues"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/codecalm"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist/**/*",
+    "js/**/*.{ts,js,map}",
+    "!js/tests/**",
+    "scss/**/*.scss",
+    "!scss/tests/**",
+    "libs.json",
+    "bundles.json"
+  ],
+  "style": "dist/css/tabler.css",
+  "sass": "scss/tabler.scss",
+  "main": "dist/js/tabler.js",
+  "module": "dist/js/tabler.js",
+  "types": "dist/types/tabler.d.ts",
+  "unpkg": "dist/js/tabler.min.js",
+  "jsdelivr": "dist/js/tabler.min.js",
+  "sideEffects": [
+    "./js/**",
+    "./scss/**",
+    "./dist/css/**",
+    "./dist/js/tabler*.js",
+    "./dist/libs/**"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/tabler.d.ts",
+      "sass": "./scss/tabler.scss",
+      "style": "./dist/css/tabler.css",
+      "import": "./dist/js/tabler.js"
+    },
+    "./theme": {
+      "types": "./dist/types/tabler-theme.d.ts",
+      "import": "./dist/js/tabler-theme.js"
+    },
+    "./map": {
+      "types": "./dist/types/tabler-map.d.ts",
+      "import": "./dist/js/tabler-map.js"
+    },
+    "./vector-map": {
+      "types": "./dist/types/tabler-vector-map.d.ts",
+      "import": "./dist/js/tabler-vector-map.js"
+    },
+    "./maps/*": {
+      "types": "./dist/types/maps/*.d.ts",
+      "import": "./dist/js/maps/*.js"
+    },
+    "./package.json": "./package.json",
+    "./libs.json": "./libs.json",
+    "./bundles.json": "./bundles.json",
+    "./scss/*": "./scss/*",
+    "./js/*.ts": "./js/*.ts",
+    "./js/*": "./js/*.ts",
+    "./dist/*": "./dist/*"
+  },
+  "bundlewatch": {
+    "files": [
+      {
+        "path": "./dist/css/tabler.css",
+        "maxSize": "110.5 kB"
+      },
+      {
+        "path": "./dist/css/tabler.min.css",
+        "maxSize": "103.5 kB"
+      },
+      {
+        "path": "./dist/css/tabler-flags.css",
+        "maxSize": "2.6 kB"
+      },
+      {
+        "path": "./dist/css/tabler-flags.min.css",
+        "maxSize": "2.6 kB"
+      },
+      {
+        "path": "./dist/css/tabler-fonts.css",
+        "maxSize": "1.1 kB"
+      },
+      {
+        "path": "./dist/css/tabler-fonts.min.css",
+        "maxSize": "1.1 kB"
+      },
+      {
+        "path": "./dist/css/tabler-marketing.css",
+        "maxSize": "9.5 kB"
+      },
+      {
+        "path": "./dist/css/tabler-marketing.min.css",
+        "maxSize": "8.5 kB"
+      },
+      {
+        "path": "./dist/css/tabler-payments.css",
+        "maxSize": "3.5 kB"
+      },
+      {
+        "path": "./dist/css/tabler-payments.min.css",
+        "maxSize": "3.25 kB"
+      },
+      {
+        "path": "./dist/css/tabler-props.css",
+        "maxSize": "4.3 kB"
+      },
+      {
+        "path": "./dist/css/tabler-props.min.css",
+        "maxSize": "3.9 kB"
+      },
+      {
+        "path": "./dist/css/tabler-socials.css",
+        "maxSize": "3.6 kB"
+      },
+      {
+        "path": "./dist/css/tabler-socials.min.css",
+        "maxSize": "3.5 kB"
+      },
+      {
+        "path": "./dist/css/tabler-themes.css",
+        "maxSize": "2.2 kB"
+      },
+      {
+        "path": "./dist/css/tabler-themes.min.css",
+        "maxSize": "2 kB"
+      },
+      {
+        "path": "./dist/css/tabler-vendors.css",
+        "maxSize": "5.75 kB"
+      },
+      {
+        "path": "./dist/css/tabler-vendors.min.css",
+        "maxSize": "5.5 kB"
+      },
+      {
+        "path": "./dist/js/tabler.js",
+        "maxSize": "139.5 kB"
+      },
+      {
+        "path": "./dist/js/tabler.min.js",
+        "maxSize": "95.5 kB"
+      },
+      {
+        "path": "./dist/js/tabler-map.js",
+        "maxSize": "12 kB"
+      },
+      {
+        "path": "./dist/js/tabler-map.min.js",
+        "maxSize": "8 kB"
+      },
+      {
+        "path": "./dist/js/tabler-theme.js",
+        "maxSize": "1.5 kB"
+      },
+      {
+        "path": "./dist/js/tabler-theme.min.js",
+        "maxSize": "1 kB"
+      },
+      {
+        "path": "./dist/js/tabler-vector-map.js",
+        "maxSize": "13 kB"
+      },
+      {
+        "path": "./dist/js/tabler-vector-map.min.js",
+        "maxSize": "9 kB"
+      },
+      {
+        "path": "./dist/js/maps/world.js",
+        "maxSize": "28 kB"
+      },
+      {
+        "path": "./dist/js/maps/world.min.js",
+        "maxSize": "27.5 kB"
+      }
+    ]
+  },
+  "peerDependencies": {
+    "vanilla-calendar-pro": "^3.3.2"
+  },
+  "peerDependenciesMeta": {
+    "vanilla-calendar-pro": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-istanbul": "5.1.2",
+    "apexcharts": "7.0.0",
+    "find-unused-sass-variables": "^6.2.1",
+    "fullcalendar": "^6.1.22",
+    "hugerte": "^1.0.15",
+    "maplibre-gl": "^6.23.0",
+    "picomatch": "4.0.7",
+    "playwright": "1.66.1",
+    "sass": "1.109.0",
+    "sass-true": "^10.1.0",
+    "sortablejs": "^1.15.7",
+    "typescript": "^6.0.3",
+    "vanilla-calendar-pro": "^3.4.3",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0"
+  }
+}

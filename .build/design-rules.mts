@@ -1,13 +1,13 @@
 // The rules behind `pnpm run check:design-rules`. Nothing here names a token, a
 // component or a class: the tokens and the class policy come from DESIGN.md, the
-// rules of each component from its `<name>.meta.ts` file in shared/ui.
+// rules of each component from its `<name>.meta.ts` file in packages/astro/src/components.
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { join, posix, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import astro from 'eslint-plugin-astro'
 import tseslint from 'typescript-eslint'
 import { parse as parseYaml } from 'yaml'
-import type { ComponentMeta } from '../shared/lib/component-meta.ts'
+import type { ComponentMeta } from '../packages/astro/src/lib/component-meta.ts'
 
 export interface DesignSystem {
   /** the folder of the reusable components */
@@ -315,7 +315,7 @@ function readPage(file: string, code: string): Page {
 /** `@ui/Card.astro` and `../ui/Card.astro` are the same component, under any local name. */
 function componentPath(source: string, file: string, folder: string): string | null {
   if (!source.endsWith('.astro')) return null
-  const alias = source.replace(/^@ui\//, `${folder}/`).replace(/^@shared\//, 'shared/')
+  const alias = source.replace(/^(@ui|@tabler\/astro)\//, `${folder}/`).replace(/^@shared\//, 'shared/')
   const path = alias.startsWith('.') ? posix.join(posix.dirname(file), alias) : alias
   return path.startsWith(`${folder}/`) ? path.slice(folder.length + 1, -'.astro'.length) : null
 }

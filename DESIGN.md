@@ -1,5 +1,5 @@
 ---
-# Generated from core/scss by .build/generate-design.ts - DO NOT EDIT.
+# Generated from packages/core/scss by .build/generate-design.ts - DO NOT EDIT.
 # Regenerate with: pnpm run generate:design
 version: alpha
 name: Tabler
@@ -140,9 +140,9 @@ deprecated:
 
 Tabler is an admin interface: dense, neutral and regular. Surfaces are gray on white, one accent color carries meaning, and everything sits on a 4px grid.
 
-The values above are generated from `core/scss`, which is the source of truth. To change or add a token, edit the Sass, then run `pnpm run generate:design`. `pnpm run lint` fails when the two differ.
+The values above are generated from `packages/core/scss`, which is the source of truth. To change or add a token, edit the Sass, then run `pnpm run generate:design`. `pnpm run lint` fails when the two differ.
 
-In CSS a token is a custom property with the `--tblr-` prefix: `body-bg` is `--tblr-body-bg`. In `core/scss` it is written without the prefix, which the build adds.
+In CSS a token is a custom property with the `--tblr-` prefix: `body-bg` is `--tblr-body-bg`. In `packages/core/scss` it is written without the prefix, which the build adds.
 
 Rules for spacing, sizes and page composition are in the `tabler-design` skill: `@docs/lib/agent-skills/tabler-design/SKILL.md`.
 
@@ -257,7 +257,7 @@ Controls change state in 150ms with `ease-in-out`.
 
 The reusable components are the files in one folder:
 
-- `shared/ui`
+- `packages/astro/src/components`
 
 Each has a `<name>.meta.ts` file next to it that says when not to use it, its limits and a call to copy. Read it before using the component, and use the component instead of writing its classes by hand. Everything else in `shared/components` and `preview/pages` is product code.
 

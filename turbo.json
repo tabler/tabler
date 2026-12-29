@@ -15,21 +15,21 @@
     "@tabler/preview#build": {
       "dependsOn": ["^build", "@tabler/preview#assets"],
       "env": ["NODE_ENV", "VERCEL_ENV", "POSTHOG_KEY"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/packages/astro/src/**", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
       "outputs": ["dist/**"],
       "cache": true
     },
     "@tabler/docs#build": {
       "dependsOn": ["@tabler/core#build", "@tabler/preview#assets"],
       "env": ["NODE_ENV", "VERCEL_ENV", "POSTHOG_KEY"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/packages/astro/src/**", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
       "outputs": ["dist/**", "tmp-assets/**", ".vercel/output/**"],
       "cache": true
     },
     "@tabler/screenshots#build": {
       "dependsOn": ["^build"],
       "env": ["NODE_ENV", "VERCEL_ENV", "POSTHOG_KEY"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.build/**", "$TURBO_ROOT$/.browserslistrc", "$TURBO_ROOT$/packages/astro/src/**", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
       "outputs": ["dist/**"],
       "cache": true
     },
@@ -74,10 +74,26 @@
     },
     "type-check": {
       "dependsOn": ["^type-check"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/astro/src/**", "$TURBO_ROOT$/shared/**", "!$TURBO_ROOT$/shared/.turbo/**", "!$TURBO_ROOT$/shared/.astro/**", "!$TURBO_ROOT$/shared/**/node_modules/**"],
       "cache": true
     },
     "test": {
+      "cache": false
+    },
+    "@tabler/astro#test:demo": {
+      "dependsOn": ["@tabler/core#build"],
+      "cache": false
+    },
+    "@tabler/react#test": {
+      "dependsOn": ["@tabler/core#build"],
+      "cache": false
+    },
+    "@tabler/svelte#test": {
+      "dependsOn": ["@tabler/core#build"],
+      "cache": false
+    },
+    "@tabler/vue#test": {
+      "dependsOn": ["@tabler/core#build"],
       "cache": false
     },
     "test:watch": {

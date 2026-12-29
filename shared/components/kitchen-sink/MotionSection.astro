@@ -5,7 +5,7 @@ import { sassTiming } from '@shared/lib/kitchen-sink'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
 
-const variables = Object.values(import.meta.glob<string>('../../../core/scss/_variables.scss', { query: '?raw', import: 'default', eager: true })).join('\n')
+const variables = Object.values(import.meta.glob<string>('../../../packages/core/scss/_variables.scss', { query: '?raw', import: 'default', eager: true })).join('\n')
 
 const motions = [
   { name: 'Button changes color', variables: ['btn-transition-duration', 'btn-transition-timing'] },
