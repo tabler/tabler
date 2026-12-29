@@ -10,12 +10,13 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Icon from '@ui/Icon.astro'
+import { photoAt } from '@shared/lib/photos'
 
 const homes = [
-  { title: 'Loft in Mitte', price: '$420k', beds: 2, baths: 1, area: 78, photo: 'spiral-staircase-seen-from-above.jpg', lng: 13.3989, lat: 52.5246 },
-  { title: 'Flat by the park', price: '$365k', beds: 2, baths: 1, area: 64, photo: 'scandinavian-living-room-with-a-green-sofa.jpg', lng: 13.4336, lat: 52.5287 },
-  { title: 'Studio in Kreuzberg', price: '$240k', beds: 1, baths: 1, area: 38, photo: 'houseplants-on-a-shelf-in-a-sunlit-corner.jpg', lng: 13.4107, lat: 52.4993 },
-  { title: 'Family home', price: '$690k', beds: 4, baths: 2, area: 142, photo: 'modern-home-office-with-plants-in-morning-light.jpg', lng: 13.3458, lat: 52.5083 },
+  { title: photoAt(4).title, price: '$420k', beds: 2, baths: 1, area: 78, photo: photoAt(4).file, lng: 13.3989, lat: 52.5246 },
+  { title: photoAt(6).title, price: '$365k', beds: 2, baths: 1, area: 64, photo: photoAt(6).file, lng: 13.4336, lat: 52.5287 },
+  { title: photoAt(14).title, price: '$240k', beds: 1, baths: 1, area: 38, photo: photoAt(14).file, lng: 13.4107, lat: 52.4993 },
+  { title: photoAt(7).title, price: '$690k', beds: 4, baths: 2, area: 142, photo: photoAt(7).file, lng: 13.3458, lat: 52.5083 },
 ]
 ---
 

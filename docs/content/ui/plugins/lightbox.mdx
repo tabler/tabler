@@ -43,14 +43,15 @@ classnames:
 
 import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Overview
 
 The lightbox shows a full-size picture or a video above the page. Add `data-bs-toggle="lightbox"` to a link and set `href` to the file. A click opens the viewer instead of following the link.
 
 <Example background="primary" centered>
-<a data-bs-toggle="lightbox" href="/static/photos/scandinavian-living-room-with-a-green-sofa.jpg" data-bs-caption="Green sofa in a Scandinavian living room">
-  <img src="/static/photos/scandinavian-living-room-with-a-green-sofa.jpg" class="rounded border" width="240" alt="Green sofa in a Scandinavian living room" />
+<a data-bs-toggle="lightbox" href={photoAt(6).src} data-bs-caption={photoAt(6).title}>
+  <img src={photoAt(6).src} class="rounded border" width="240" alt={photoAt(6).title} />
 </a>
 </Example>
 
@@ -63,8 +64,8 @@ The Lightbox plugin is part of `tabler.js`, so it needs no extra script or style
 A link without a gallery opens alone. The viewer shows no arrows and no counter. The link content can be anything, for example a thumbnail.
 
 <Example background="primary" centered>
-<a data-bs-toggle="lightbox" href="/static/photos/friends-around-a-campfire-under-the-stars.jpg">
-  <img src="/static/photos/friends-around-a-campfire-under-the-stars.jpg" class="rounded border" width="240" alt="Friends around a campfire" />
+<a data-bs-toggle="lightbox" href={photoAt(62).src}>
+  <img src={photoAt(62).src} class="rounded border" width="240" alt={photoAt(62).title} />
 </a>
 </Example>
 
@@ -75,23 +76,23 @@ Give the same `data-bs-gallery` value to several links. They become one gallery,
 <Example background="primary">
 <div class="row row-cols-2 row-cols-md-4 g-3">
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/woman-working-on-a-laptop-in-a-sunny-cafe.jpg" aria-label="Young woman working in a cafe">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/woman-working-on-a-laptop-in-a-sunny-cafe.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href={photoAt(8).src} aria-label={photoAt(8).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(8).src})`}></div>
     </a>
   </div>
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/modern-home-office-with-plants-in-morning-light.jpg" aria-label="Home office with plants in morning light">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/modern-home-office-with-plants-in-morning-light.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href={photoAt(7).src} aria-label={photoAt(7).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(7).src})`}></div>
     </a>
   </div>
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/stack-of-coins-and-a-growing-plant.jpg" aria-label="Stack of coins and a growing plant">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/stack-of-coins-and-a-growing-plant.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href={photoAt(3).src} aria-label={photoAt(3).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(3).src})`}></div>
     </a>
   </div>
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/team-brainstorming-around-a-whiteboard.jpg" aria-label="Brainstorming session with designers">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/team-brainstorming-around-a-whiteboard.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href={photoAt(2).src} aria-label={photoAt(2).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(2).src})`}></div>
     </a>
   </div>
 </div>
@@ -106,23 +107,23 @@ Use a different `data-bs-gallery` value for each group. Slides from one group ne
 <Example background="primary">
 <div class="row row-cols-2 row-cols-md-4 g-3">
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="places" href="/static/photos/bookstore-shelves-filled-with-colorful-books.jpg" aria-label="A visit to the bookstore">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/bookstore-shelves-filled-with-colorful-books.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="places" href={photoAt(74).src} aria-label={photoAt(74).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(74).src})`}></div>
     </a>
   </div>
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="places" href="/static/photos/sourdough-bread-on-a-cutting-board.jpg" aria-label="Sourdough bread on a cutting board">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/sourdough-bread-on-a-cutting-board.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="places" href={photoAt(56).src} aria-label={photoAt(56).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(56).src})`}></div>
     </a>
   </div>
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="desks" href="/static/photos/minimalist-desk-with-laptop-and-ceramic-lamp.jpg" aria-label="Minimalist desk with a laptop">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/minimalist-desk-with-laptop-and-ceramic-lamp.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="desks" href={photoAt(44).src} aria-label={photoAt(44).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(44).src})`}></div>
     </a>
   </div>
   <div class="col">
-    <a data-bs-toggle="lightbox" data-bs-gallery="desks" href="/static/photos/colleagues-laughing-in-a-bright-meeting-room.jpg" aria-label="Colleagues in a bright meeting room">
-      <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/colleagues-laughing-in-a-bright-meeting-room.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="desks" href={photoAt(69).src} aria-label={photoAt(69).title}>
+      <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(69).src})`}></div>
     </a>
   </div>
 </div>
@@ -133,8 +134,8 @@ Use a different `data-bs-gallery` value for each group. Slides from one group ne
 Set `data-bs-caption` to show a text under the picture. The caption is plain text. It is also the `alt` text of the picture in the viewer.
 
 <Example background="primary" centered>
-<a data-bs-toggle="lightbox" href="/static/photos/hiker-standing-on-a-cliff-above-the-clouds.jpg" data-bs-caption="A hiker standing on a cliff above the clouds">
-  <img src="/static/photos/hiker-standing-on-a-cliff-above-the-clouds.jpg" class="rounded border" width="240" alt="A hiker on a cliff above the clouds" />
+<a data-bs-toggle="lightbox" href={photoAt(54).src} data-bs-caption={photoAt(54).title}>
+  <img src={photoAt(54).src} class="rounded border" width="240" alt={photoAt(54).title} />
 </a>
 </Example>
 
@@ -143,8 +144,8 @@ Set `data-bs-caption` to show a text under the picture. The caption is plain tex
 The link doesn't have to hold a picture. Any link with `data-bs-toggle="lightbox"` opens the viewer.
 
 <Example background="primary" centered>
-<a class="btn btn-primary" data-bs-toggle="lightbox" data-bs-gallery="text-links" href="/static/photos/friends-around-a-campfire-under-the-stars.jpg" data-bs-caption="Friends around a campfire">Open photo</a>
-<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="text-links" href="/static/photos/hiker-standing-on-a-cliff-above-the-clouds.jpg" data-bs-caption="A hiker on a cliff above the clouds">Open second photo</a>
+<a class="btn btn-primary" data-bs-toggle="lightbox" data-bs-gallery="text-links" href={photoAt(62).src} data-bs-caption={photoAt(62).title}>Open photo</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="text-links" href={photoAt(54).src} data-bs-caption={photoAt(54).title}>Open second photo</a>
 </Example>
 
 ### Videos
@@ -179,8 +180,8 @@ Set `data-bs-type` when the URL does not say what the file is, for example a vid
 Use `data-bs-src` when the link should point somewhere else than the file. The viewer shows `data-bs-src`, and `href` stays the normal link target. It is used when the page loads without JavaScript, or when the user opens the link in a new tab.
 
 ```html
-<a data-bs-toggle="lightbox" data-bs-gallery="gallery" data-bs-src="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg" href="/photos/12">
-  <img src="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg" class="rounded" alt="A cozy reading nook" />
+<a data-bs-toggle="lightbox" data-bs-gallery="gallery" data-bs-src="/static/photos/photo.jpg" href="/photos/12">
+  <img src="/static/photos/photo.jpg" class="rounded" alt="A cozy reading nook" />
 </a>
 ```
 
@@ -189,9 +190,9 @@ Use `data-bs-src` when the link should point somewhere else than the file. The v
 A gallery goes around: the next slide after the last one is the first. Set `data-bs-loop="false"` to stop at both ends. The arrow buttons are then disabled on the first and the last slide. The option is read from the link that opened the viewer, so set it on every link of the gallery.
 
 <Example background="primary" centered>
-<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg" data-bs-caption="A cozy reading nook">First photo</a>
-<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href="/static/photos/breakfast-table-with-croissants-and-orange-juice.jpg" data-bs-caption="Breakfast table with croissants">Second photo</a>
-<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href="/static/photos/city-skyline-at-blue-hour.jpg" data-bs-caption="City skyline at blue hour">Third photo</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href={photoAt(28).src} data-bs-caption={photoAt(28).title}>First photo</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href={photoAt(19).src} data-bs-caption={photoAt(19).title}>Second photo</a>
+<a class="btn" data-bs-toggle="lightbox" data-bs-gallery="no-loop" data-bs-loop="false" href={photoAt(31).src} data-bs-caption={photoAt(31).title}>Third photo</a>
 </Example>
 
 ## Examples
@@ -203,30 +204,30 @@ Mix column sizes to build a photo grid. All links share one `data-bs-gallery` va
 <Example background="primary">
 <div class="row g-3">
   <div class="col-6">
-    <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/ocean-waves-on-a-sandy-beach-at-golden-hour.jpg" aria-label="Ocean waves on a sandy beach">
-      <div class="img-responsive img-responsive-4x3 rounded border" style="background-image: url(/static/photos/ocean-waves-on-a-sandy-beach-at-golden-hour.jpg)"></div>
+    <a data-bs-toggle="lightbox" data-bs-gallery="grid" href={photoAt(1).src} aria-label={photoAt(1).title}>
+      <div class="img-responsive img-responsive-4x3 rounded border" style={`background-image: url(${photoAt(1).src})`}></div>
     </a>
   </div>
   <div class="col-6">
     <div class="row g-3">
       <div class="col-6">
-        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg" aria-label="A cozy reading nook">
-          <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg)"></div>
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href={photoAt(28).src} aria-label={photoAt(28).title}>
+          <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(28).src})`}></div>
         </a>
       </div>
       <div class="col-6">
-        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/breakfast-table-with-croissants-and-orange-juice.jpg" aria-label="Breakfast table with croissants">
-          <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/breakfast-table-with-croissants-and-orange-juice.jpg)"></div>
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href={photoAt(19).src} aria-label={photoAt(19).title}>
+          <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(19).src})`}></div>
         </a>
       </div>
       <div class="col-6">
-        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/city-skyline-at-blue-hour.jpg" aria-label="City skyline at blue hour">
-          <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/city-skyline-at-blue-hour.jpg)"></div>
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href={photoAt(31).src} aria-label={photoAt(31).title}>
+          <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(31).src})`}></div>
         </a>
       </div>
       <div class="col-6">
-        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href="/static/photos/tropical-monstera-leaves-close-up.jpg" aria-label="Tropical monstera leaves">
-          <div class="img-responsive img-responsive-1x1 rounded border" style="background-image: url(/static/photos/tropical-monstera-leaves-close-up.jpg)"></div>
+        <a data-bs-toggle="lightbox" data-bs-gallery="grid" href={photoAt(26).src} aria-label={photoAt(26).title}>
+          <div class="img-responsive img-responsive-1x1 rounded border" style={`background-image: url(${photoAt(26).src})`}></div>
         </a>
       </div>
     </div>
@@ -244,18 +245,18 @@ Put the gallery inside a card to show it next to other page content.
   <div class="card-body">
     <div class="row row-cols-3 g-2">
       <div class="col">
-        <a data-bs-toggle="lightbox" data-bs-gallery="card" href="/static/photos/old-town-street-with-colorful-facades.jpg" aria-label="Old town street with colorful facades">
-          <div class="img-responsive img-responsive-1x1 rounded" style="background-image: url(/static/photos/old-town-street-with-colorful-facades.jpg)"></div>
+        <a data-bs-toggle="lightbox" data-bs-gallery="card" href={photoAt(12).src} aria-label={photoAt(12).title}>
+          <div class="img-responsive img-responsive-1x1 rounded" style={`background-image: url(${photoAt(12).src})`}></div>
         </a>
       </div>
       <div class="col">
-        <a data-bs-toggle="lightbox" data-bs-gallery="card" href="/static/photos/fresh-pasta-with-basil-on-a-rustic-table.jpg" aria-label="Fresh pasta with basil on a rustic table">
-          <div class="img-responsive img-responsive-1x1 rounded" style="background-image: url(/static/photos/fresh-pasta-with-basil-on-a-rustic-table.jpg)"></div>
+        <a data-bs-toggle="lightbox" data-bs-gallery="card" href={photoAt(45).src} aria-label={photoAt(45).title}>
+          <div class="img-responsive img-responsive-1x1 rounded" style={`background-image: url(${photoAt(45).src})`}></div>
         </a>
       </div>
       <div class="col">
-        <a data-bs-toggle="lightbox" data-bs-gallery="card" href="/static/photos/cup-of-coffee-and-an-open-notebook-on-a-wooden-table.jpg" aria-label="Cup of coffee and an open notebook">
-          <div class="img-responsive img-responsive-1x1 rounded" style="background-image: url(/static/photos/cup-of-coffee-and-an-open-notebook-on-a-wooden-table.jpg)"></div>
+        <a data-bs-toggle="lightbox" data-bs-gallery="card" href={photoAt(59).src} aria-label={photoAt(59).title}>
+          <div class="img-responsive img-responsive-1x1 rounded" style={`background-image: url(${photoAt(59).src})`}></div>
         </a>
       </div>
     </div>
@@ -370,11 +371,11 @@ Until version 1.8 the lightbox was the [fslightbox](https://fslightbox.com/) lib
 
 ```html
 <!-- Before -->
-<a data-fslightbox="gallery" href="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg">…</a>
+<a data-fslightbox="gallery" href="/static/photos/photo.jpg">…</a>
 <script src="dist/libs/fslightbox/index.js"></script>
 
 <!-- After -->
-<a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg">…</a>
+<a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/static/photos/photo.jpg">…</a>
 ```
 
 A link with `data-fslightbox` and no value was part of one shared gallery. To keep that, give those links the same `data-bs-gallery` value.

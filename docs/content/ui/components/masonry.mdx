@@ -18,6 +18,7 @@ classnames:
 import Example from '@components/Example.astro';
 import Masonry from '@ui/Masonry.astro';
 import MasonryItem from '@ui/MasonryItem.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Overview
 
@@ -31,14 +32,14 @@ Add `.masonry` to a list and `.masonry-item` to each tile. A tile takes any cont
 
 <Example background="primary" centered>
 <Masonry class="w-100" min="9rem">
-  <MasonryItem><img src="/static/photos/woman-with-curly-hair-reading-by-a-window.jpg" class="img-fluid rounded d-block w-100" alt="Woman reading by a window" width="1280" height="1920" loading="lazy" /></MasonryItem>
-  <MasonryItem><img src="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg" class="img-fluid rounded d-block w-100" alt="Cozy reading nook" width="1280" height="853" loading="lazy" /></MasonryItem>
-  <MasonryItem><img src="/static/photos/city-skyline-at-blue-hour.jpg" class="img-fluid rounded d-block w-100" alt="City skyline at blue hour" width="1280" height="853" loading="lazy" /></MasonryItem>
-  <MasonryItem><img src="/static/photos/houseplants-on-a-shelf-in-a-sunlit-corner.jpg" class="img-fluid rounded d-block w-100" alt="Houseplants on a shelf in a sunlit corner" width="1280" height="1920" loading="lazy" /></MasonryItem>
-  <MasonryItem><img src="/static/photos/lavender-field-at-sunset.jpg" class="img-fluid rounded d-block w-100" alt="Lavender field at sunset" width="1280" height="853" loading="lazy" /></MasonryItem>
-  <MasonryItem><img src="/static/photos/pastel-architecture-detail-with-palm-shadow.jpg" class="img-fluid rounded d-block w-100" alt="Pastel architecture detail with a palm shadow" width="1280" height="1920" loading="lazy" /></MasonryItem>
-  <MasonryItem><img src="/static/photos/cup-of-coffee-and-an-open-notebook-on-a-wooden-table.jpg" class="img-fluid rounded d-block w-100" alt="Cup of coffee and an open notebook" width="1280" height="853" loading="lazy" /></MasonryItem>
-  <MasonryItem><img src="/static/photos/rooftop-terrace-with-string-lights.jpg" class="img-fluid rounded d-block w-100" alt="Rooftop terrace with string lights" width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(38).src} class="img-fluid rounded d-block w-100" alt={photoAt(38).title} width="1280" height="1920" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(28).src} class="img-fluid rounded d-block w-100" alt={photoAt(28).title} width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(31).src} class="img-fluid rounded d-block w-100" alt={photoAt(31).title} width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(14).src} class="img-fluid rounded d-block w-100" alt={photoAt(14).title} width="1280" height="1920" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(29).src} class="img-fluid rounded d-block w-100" alt={photoAt(29).title} width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(70).src} class="img-fluid rounded d-block w-100" alt={photoAt(70).title} width="1280" height="1920" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(59).src} class="img-fluid rounded d-block w-100" alt={photoAt(59).title} width="1280" height="853" loading="lazy" /></MasonryItem>
+  <MasonryItem><img src={photoAt(22).src} class="img-fluid rounded d-block w-100" alt={photoAt(22).title} width="1280" height="853" loading="lazy" /></MasonryItem>
 </Masonry>
 </Example>
 
@@ -73,7 +74,7 @@ The masonry makes as many lanes as fit in its width. Set `--tblr-masonry-min` to
   </MasonryItem>
   <MasonryItem>
     <div class="card">
-      <img src="/static/photos/lavender-field-at-sunset.jpg" class="card-img-top" alt="Lavender field at sunset" />
+      <img src={photoAt(29).src} class="card-img-top" alt={photoAt(29).title} />
       <div class="card-body">
         <h3 class="card-title">Botanical garden</h3>
         <p class="text-secondary mb-0">Open every day from 9 to 5.</p>

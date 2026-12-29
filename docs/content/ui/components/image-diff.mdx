@@ -21,6 +21,7 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import ImageDiff from '@ui/ImageDiff.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Overview
 
@@ -33,7 +34,7 @@ Use it to compare two versions of the same picture, for example a photo before a
 Put the first image in `.image-diff-before` and the second in `.image-diff-after`. Add an empty `.image-diff-resizer` as the last element. Add `tabindex="0"` to the component and to the first item, so keyboard users can reach both. Give the component and both items `role="group"` with an `aria-label`, so screen readers can name them.
 
 <Example background="primary" centered>
-<ImageDiff class="rounded w-66" before={{ src: '/static/photos/scandinavian-living-room-with-a-green-sofa.jpg', alt: 'Living room with a green sofa, in color' }} after={{ src: '/static/photos/scandinavian-living-room-with-a-green-sofa.jpg', alt: 'Living room with a green sofa, in black and white', style: 'filter: grayscale(1)' }} />
+<ImageDiff class="rounded w-66" before={{ src: photoAt(6).src, alt: `${photoAt(6).title}, in color` }} after={{ src: photoAt(6).src, alt: `${photoAt(6).title}, in black and white`, style: 'filter: grayscale(1)' }} />
 </Example>
 
 Both images are cropped to fill the component, so use two images of the same size. The split starts in the middle.
@@ -54,7 +55,7 @@ The items take any content, not only images. The direct child of each item fills
 The component has a 16:9 shape by default. Set `--tblr-image-diff-aspect-ratio` to change it.
 
 <Example background="primary" centered>
-<ImageDiff class="rounded w-66" aspectRatio="21 / 9" before={{ src: '/static/photos/lavender-field-at-sunset.jpg', alt: 'Lavender field at sunset, in color' }} after={{ src: '/static/photos/lavender-field-at-sunset.jpg', alt: 'Lavender field at sunset, in sepia', style: 'filter: sepia(1)' }} />
+<ImageDiff class="rounded w-66" aspectRatio="21 / 9" before={{ src: photoAt(29).src, alt: `${photoAt(29).title}, in color` }} after={{ src: photoAt(29).src, alt: `${photoAt(29).title}, in sepia`, style: 'filter: sepia(1)' }} />
 </Example>
 
 ## Divider and handle
@@ -62,7 +63,7 @@ The component has a 16:9 shape by default. Set `--tblr-image-diff-aspect-ratio` 
 The divider and the handle are white. Use `--tblr-image-diff-divider-width` and `--tblr-image-diff-divider-color` to change the divider. Use `--tblr-image-diff-handle-bg`, `--tblr-image-diff-handle-width` and `--tblr-image-diff-handle-height` to change the handle.
 
 <Example background="primary" centered>
-<ImageDiff class="rounded w-66" style="--tblr-image-diff-divider-width: 4px; --tblr-image-diff-divider-color: var(--tblr-primary); --tblr-image-diff-handle-bg: var(--tblr-primary)" before={{ src: '/static/photos/city-skyline-at-blue-hour.jpg', alt: 'City skyline at blue hour, sharp' }} after={{ src: '/static/photos/city-skyline-at-blue-hour.jpg', alt: 'City skyline at blue hour, blurred', style: 'filter: blur(8px)' }} />
+<ImageDiff class="rounded w-66" style="--tblr-image-diff-divider-width: 4px; --tblr-image-diff-divider-color: var(--tblr-primary); --tblr-image-diff-handle-bg: var(--tblr-primary)" before={{ src: photoAt(31).src, alt: `${photoAt(31).title}, sharp` }} after={{ src: photoAt(31).src, alt: `${photoAt(31).title}, blurred`, style: 'filter: blur(8px)' }} />
 </Example>
 
 ## Touch devices

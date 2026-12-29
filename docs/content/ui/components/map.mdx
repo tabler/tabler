@@ -38,6 +38,7 @@ classnames:
       desc: The aspect to hold, for example ratio-16x9 or ratio-21x9
 ---
 import Example from '@components/Example.astro';
+import { photoAt } from '@shared/lib/photos';
 import Map from '@shared/components/demo/Map.astro';
 import Icon from '@ui/Icon.astro';
 import CodeDocs from '@components/CodeDocs.astro';
@@ -168,7 +169,7 @@ For richer content, put a `<template>` inside the marker. Its content becomes th
   <span class="map-marker map-marker-pin" data-bs-lng="13.4019" data-bs-lat="52.5169" data-bs-anchor="bottom" data-bs-popup-open="true">
     <Icon name="map-pin" />
     <template class="map-popup-card" data-bs-close-button="true">
-      <div class="img-responsive img-responsive-21x9" style="background-image: url(/static/photos/bookstore-shelves-filled-with-colorful-books.jpg)"></div>
+      <div class="img-responsive img-responsive-21x9" style={`background-image: url(${photoAt(74).src})`}></div>
       <div class="p-3">
         <div class="fw-medium">Museum Island</div>
         <div class="text-secondary mb-3">Five museums on the Spree, open daily.</div>

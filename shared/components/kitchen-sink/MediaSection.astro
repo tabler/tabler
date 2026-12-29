@@ -13,11 +13,12 @@ import Prose from '@ui/Prose.astro'
 import { staticPath } from '@shared/lib/assets'
 import Cell from './Cell.astro'
 import Section from './Section.astro'
+import { photoAt } from '@shared/lib/photos'
 
 const backpack = ['Black leather backpack, front view', 'Black leather backpack, view from the front left', 'Black leather backpack, side view'].map((alt, index) => ({ src: staticPath(`products/backpack-${index + 1}.jpg`), alt }))
 const slides = [
-  { file: 'scandinavian-living-room-with-a-green-sofa.jpg', alt: 'Green sofa in a living room' },
-  { file: 'city-skyline-at-blue-hour.jpg', alt: 'City skyline at blue hour' },
+  { file: photoAt(6).file, alt: photoAt(6).title },
+  { file: photoAt(31).file, alt: photoAt(31).title },
 ]
 const code = `<div class="card">
   <div class="card-body">

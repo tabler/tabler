@@ -10,6 +10,7 @@ import Masonry from '@ui/Masonry.astro'
 import MasonryItem from '@ui/MasonryItem.astro'
 import { staticPath } from '@shared/lib/assets'
 import { personById } from '@shared/lib/people'
+import { photoAt } from '@shared/lib/photos'
 
 interface Photo {
   file: string
@@ -19,20 +20,20 @@ interface Photo {
 }
 
 const photos: Photo[] = [
-  { file: 'woman-with-curly-hair-reading-by-a-window.jpg', alt: 'Woman reading by a window', height: 1920 },
-  { file: 'cozy-reading-nook-with-armchair-and-bookshelf.jpg', alt: 'Cozy reading nook', height: 853 },
-  { file: 'city-skyline-at-blue-hour.jpg', alt: 'City skyline at blue hour', height: 853 },
-  { file: 'houseplants-on-a-shelf-in-a-sunlit-corner.jpg', alt: 'Houseplants on a shelf in a sunlit corner', height: 1920 },
-  { file: 'lavender-field-at-sunset.jpg', alt: 'Lavender field at sunset', height: 853 },
-  { file: 'pastel-architecture-detail-with-palm-shadow.jpg', alt: 'Pastel architecture detail with a palm shadow', height: 1920 },
-  { file: 'cup-of-coffee-and-an-open-notebook-on-a-wooden-table.jpg', alt: 'Cup of coffee and an open notebook', height: 853 },
-  { file: 'rooftop-terrace-with-string-lights.jpg', alt: 'Rooftop terrace with string lights', height: 853 },
-  { file: 'spiral-staircase-seen-from-above.jpg', alt: 'Spiral staircase seen from above', height: 1920 },
-  { file: 'scandinavian-living-room-with-a-green-sofa.jpg', alt: 'Living room with a green sofa', height: 853 },
-  { file: 'iced-coffee-in-a-glass-on-a-marble-table.jpg', alt: 'Iced coffee in a glass', height: 1920 },
-  { file: 'bedroom-with-linen-bedding-in-soft-morning-light.jpg', alt: 'Bedroom with linen bedding', height: 853 },
-  { file: 'tall-waterfall-in-a-green-canyon.jpg', alt: 'Tall waterfall in a green canyon', height: 1920 },
-  { file: 'vinyl-records-and-a-turntable.jpg', alt: 'Vinyl records and a turntable', height: 853 },
+  { file: photoAt(38).file, alt: photoAt(38).title, height: 1920 },
+  { file: photoAt(28).file, alt: photoAt(28).title, height: 853 },
+  { file: photoAt(31).file, alt: photoAt(31).title, height: 853 },
+  { file: photoAt(14).file, alt: photoAt(14).title, height: 1920 },
+  { file: photoAt(29).file, alt: photoAt(29).title, height: 853 },
+  { file: photoAt(70).file, alt: photoAt(70).title, height: 1920 },
+  { file: photoAt(59).file, alt: photoAt(59).title, height: 853 },
+  { file: photoAt(22).file, alt: photoAt(22).title, height: 853 },
+  { file: photoAt(4).file, alt: photoAt(4).title, height: 1920 },
+  { file: photoAt(6).file, alt: photoAt(6).title, height: 853 },
+  { file: photoAt(77).file, alt: photoAt(77).title, height: 1920 },
+  { file: photoAt(9).file, alt: photoAt(9).title, height: 853 },
+  { file: photoAt(67).file, alt: photoAt(67).title, height: 1920 },
+  { file: photoAt(75).file, alt: photoAt(75).title, height: 853 },
 ]
 
 // Heights in rem of the numbered tiles, in markup order
@@ -82,7 +83,7 @@ const author = personById(4)
       <Masonry min="16rem">
         <MasonryItem>
           <Card>
-            <img src={staticPath('photos/cup-of-coffee-and-an-open-notebook-on-a-wooden-table.jpg')} class="card-img-top" alt="Cup of coffee and an open notebook" width="1280" height="853" loading="lazy" />
+            <img src={photoAt(59).src} class="card-img-top" alt={photoAt(59).title} width="1280" height="853" loading="lazy" />
             <CardBody>
               <CardTitle as="h3">Slow mornings</CardTitle>
               <p class="text-secondary mb-0">A short reading list for the first coffee of the day.</p>
@@ -111,7 +112,7 @@ const author = personById(4)
         </MasonryItem>
         <MasonryItem>
           <Card>
-            <img src={staticPath('photos/pastel-architecture-detail-with-palm-shadow.jpg')} class="card-img" alt="Pastel architecture detail with a palm shadow" width="1280" height="1920" loading="lazy" />
+            <img src={photoAt(70).src} class="card-img" alt={photoAt(70).title} width="1280" height="1920" loading="lazy" />
           </Card>
         </MasonryItem>
         <MasonryItem>
@@ -138,7 +139,7 @@ const author = personById(4)
         </MasonryItem>
         <MasonryItem>
           <Card>
-            <img src={staticPath('photos/lavender-field-at-sunset.jpg')} class="card-img-top" alt="Lavender field at sunset" width="1280" height="853" loading="lazy" />
+            <img src={photoAt(29).src} class="card-img-top" alt={photoAt(29).title} width="1280" height="853" loading="lazy" />
             <CardBody>
               <CardTitle as="h3">Botanical garden</CardTitle>
               <p class="text-secondary mb-0">Open every day from 9 to 5. The greenhouse is the warmest place in town in winter, and the quietest one on a weekday morning.</p>
@@ -155,7 +156,7 @@ const author = personById(4)
         </MasonryItem>
         <MasonryItem>
           <Card>
-            <img src={staticPath('photos/city-skyline-at-blue-hour.jpg')} class="card-img" alt="City skyline at blue hour" width="1280" height="853" loading="lazy" />
+            <img src={photoAt(31).src} class="card-img" alt={photoAt(31).title} width="1280" height="853" loading="lazy" />
           </Card>
         </MasonryItem>
       </Masonry>

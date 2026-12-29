@@ -11,16 +11,17 @@ import CardTitle from '@ui/CardTitle.astro'
 import BackgroundImage from '@ui/BackgroundImage.astro'
 import Lightbox from '@ui/Lightbox.astro'
 import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
 const photos = [
-  { file: 'lavender-field-at-sunset.jpg', title: 'Lavender field at sunset' },
-  { file: 'scandinavian-living-room-with-a-green-sofa.jpg', title: 'Green sofa in a Scandinavian living room' },
-  { file: 'city-skyline-at-blue-hour.jpg', title: 'City skyline at blue hour' },
-  { file: 'friends-around-a-campfire-under-the-stars.jpg', title: 'Friends around a campfire under the stars' },
-  { file: 'hiker-standing-on-a-cliff-above-the-clouds.jpg', title: 'Hiker standing on a cliff above the clouds' },
-  { file: 'cozy-reading-nook-with-armchair-and-bookshelf.jpg', title: 'Cozy reading nook' },
-  { file: 'breakfast-table-with-croissants-and-orange-juice.jpg', title: 'Breakfast table with croissants and orange juice' },
-  { file: 'tropical-monstera-leaves-close-up.jpg', title: 'Tropical monstera leaves' },
+  { file: photoAt(29).file, title: photoAt(29).title },
+  { file: photoAt(6).file, title: photoAt(6).title },
+  { file: photoAt(31).file, title: photoAt(31).title },
+  { file: photoAt(62).file, title: photoAt(62).title },
+  { file: photoAt(54).file, title: photoAt(54).title },
+  { file: photoAt(28).file, title: photoAt(28).title },
+  { file: photoAt(19).file, title: photoAt(19).title },
+  { file: photoAt(26).file, title: photoAt(26).title },
 ].map((photo) => ({ ...photo, src: staticPath(`photos/${photo.file}`) }))
 ---
 

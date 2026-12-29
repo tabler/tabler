@@ -11,5 +11,5 @@ export const masonryMeta = {
   ],
   aliases: ['photo wall', 'waterfall layout', 'pinterest grid'],
   replaces: ['.masonry'],
-  example: '<Masonry min="9rem"><MasonryItem><img src="/static/photos/cozy-reading-nook-with-armchair-and-bookshelf.jpg" class="img-fluid rounded d-block w-100" alt="Cozy reading nook" width="1280" height="853" /></MasonryItem></Masonry>',
+  example: '<Masonry min="9rem"><MasonryItem><img src="/static/photos/photo.jpg" class="img-fluid rounded d-block w-100" alt="Cozy reading nook" width="1280" height="853" /></MasonryItem></Masonry>',
 } satisfies ComponentMeta

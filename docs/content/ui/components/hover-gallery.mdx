@@ -19,6 +19,7 @@ classnames:
       desc: Adds a bar for each item at the bottom edge and lights the one on display
 ---
 import Example from '@components/Example.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Overview
 
@@ -58,9 +59,9 @@ The gallery is a square by default and the images are cropped to fill it. Set `-
 
 <Example centered>
 <div class="hover-gallery hover-gallery-indicators rounded w-50" style="--tblr-hover-gallery-aspect-ratio: 16 / 9">
-  <div class="hover-gallery-item"><img src="/static/photos/scandinavian-living-room-with-a-green-sofa.jpg" alt="Green sofa in a living room" /></div>
-  <div class="hover-gallery-item"><img src="/static/photos/city-skyline-at-blue-hour.jpg" alt="City skyline at blue hour" /></div>
-  <div class="hover-gallery-item"><img src="/static/photos/lavender-field-at-sunset.jpg" alt="Lavender field at sunset" /></div>
+  <div class="hover-gallery-item"><img src={photoAt(6).src} alt={photoAt(6).title} /></div>
+  <div class="hover-gallery-item"><img src={photoAt(31).src} alt={photoAt(31).title} /></div>
+  <div class="hover-gallery-item"><img src={photoAt(29).src} alt={photoAt(29).title} /></div>
 </div>
 </Example>
 

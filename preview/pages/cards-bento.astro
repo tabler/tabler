@@ -9,9 +9,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import Icon from '@ui/Icon.astro'
 import Progress from '@ui/Progress.astro'
-import { staticPath } from '@shared/lib/assets'
-
-const photo = (file: string) => staticPath(`photos/${file}`)
+import { photoAt } from '@shared/lib/photos'
 
 const features = [
   { icon: 'bolt', color: 'yellow', title: 'Fast by default', text: 'Plain CSS and a few kilobytes of JavaScript, so pages load in an instant.' },
@@ -36,7 +34,7 @@ const stats = [
           <CardTitle>Build any layout</CardTitle>
           <CardSubtitle>Add <code>.grid-bento</code> to a <code>.grid</code> and size each tile with <code>.g-col-*</code> and <code>.g-row-*</code>.</CardSubtitle>
           <div class="ratio ratio-21x9 mt-auto">
-            <img src={photo('woman-with-curly-hair-reading-by-a-window.jpg')} class="rounded object-cover" alt="A woman reading by a window" />
+            <img src={photoAt(38).src} class="rounded object-cover" alt={photoAt(38).title} />
           </div>
         </CardBody>
       </Card>
@@ -75,7 +73,7 @@ const stats = [
         </CardBody>
       </Card>)}
       <Card class="g-col-12 g-col-md-4 g-row-md-2 overflow-hidden">
-        <img src={photo('scandinavian-living-room-with-a-green-sofa.jpg')} class="w-100 h-100 object-cover" alt="A green sofa in a living room" />
+        <img src={photoAt(6).src} class="w-100 h-100 object-cover" alt={photoAt(6).title} />
       </Card>
       <Card class="g-col-12 g-col-md-8">
         <CardBody>
