@@ -49,6 +49,7 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Default dropdown
 
@@ -217,7 +218,7 @@ A menu can hold [card](/ui/components/card) content, such as a short profile or 
   <div class="dropdown-menu dropdown-menu-card" style="max-width: 16rem">
     <div class="card d-flex flex-column">
       <a href="#">
-        <img class="card-img-top" src="/static/photos/friends-at-a-restaurant-drinking-wine.jpg" alt="How do you know she is a witch?" />
+        <img class="card-img-top" src={photoAt(34).src} alt="How do you know she is a witch?" />
       </a>
       <div class="card-body d-flex flex-column">
         <h3 class="card-title"><a href="#">How do you know she is a witch?</a></h3>
@@ -247,7 +248,7 @@ A menu can hold [card](/ui/components/card) content, such as a short profile or 
 
 A long menu can be split into columns instead of scrolling. Wrap the items in `dropdown-menu-columns`, then group them into `dropdown-menu-column` elements, one per column.
 
-<Example>
+<Example height="220px">
 <div class="dropdown">
   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Components</button>
   <div class="dropdown-menu">
@@ -271,9 +272,9 @@ A long menu can be split into columns instead of scrolling. Wrap the items in `d
 
 Nest a dropdown inside a menu item and add `dropend` to open the child menu to the side instead of below.
 
-<Example>
+<Example height="260px">
 <div class="dropdown">
-  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Actions</button>
   <div class="dropdown-menu">
     <a class="dropdown-item" href="#">Edit</a>
     <div class="dropdown dropend">

@@ -44,6 +44,7 @@ export { init, dispose } from './src/init'
 export { getTheme, setTheme } from './src/theme'
 
 // Tabler's own components
+export { default as AlertDialog } from './src/alert-dialog'
 export { default as Autosize } from './src/autosize'
 export { default as Banner } from './src/banner'
 export { default as CardFullscreen } from './src/card-fullscreen'
@@ -77,6 +78,7 @@ export { default as Typed } from './src/typed'
 export { default as Tree } from './src/tree'
 
 // Config types of Tabler's own components
+export type { AlertDialogOptions } from './src/alert-dialog'
 export type { CharCountConfig, CharCountConfigInput } from './src/char-count'
 export type { ClipboardConfig, ClipboardConfigInput } from './src/clipboard'
 export type { ColorpickerConfig, ColorpickerConfigInput } from './src/colorpicker'

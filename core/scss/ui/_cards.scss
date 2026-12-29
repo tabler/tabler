@@ -32,6 +32,16 @@ $card-toggle-size: 1.5rem !default;
 $card-toggle-icon-size: 1rem !default;
 // scss-docs-end card-variables
 
+// scss-docs-start card-backdrop-variables
+$card-backdrop-width: 50% !default;
+$card-backdrop-color: var(--primary) !default;
+// Where the fade towards the content ends, measured from the edge the backdrop sits on
+$card-backdrop-fade: 100% !default;
+$card-backdrop-breakpoint: sm !default;
+// An image in `.card-backdrop`, in dark mode
+$card-backdrop-image-opacity-dark: 0.5 !default;
+// scss-docs-end card-backdrop-variables
+
 @layer components {
   @property --card-gradient-direction {
     syntax: '<angle>';
@@ -138,6 +148,69 @@ $card-toggle-icon-size: 1rem !default;
       height: calc(var(--stamp-size) * 0.75);
       stroke-width: 1;
     }
+  }
+
+  // Card backdrop
+  // A decoration under the content of the card: an image, an SVG or a
+  // `.bg-pattern-*` class. It sits on one edge and fades towards the content.
+  .card:has(> .card-backdrop) {
+    // With the negative `z-index` below, the backdrop stays above the background
+    // of the card and under its content.
+    isolation: isolate;
+  }
+
+  .card-backdrop {
+    // scss-docs-start card-backdrop-css-vars
+    --card-backdrop-width: #{$card-backdrop-width};
+    --card-backdrop-color: #{$card-backdrop-color};
+    --card-backdrop-fade: #{$card-backdrop-fade};
+    // scss-docs-end card-backdrop-css-vars
+    --card-backdrop-angle: -90deg;
+    --card-backdrop-position: #{dir-end()};
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: -1;
+    width: var(--card-backdrop-width);
+    overflow: hidden;
+    color: var(--card-backdrop-color);
+    pointer-events: none;
+    mask-image: linear-gradient(calc(var(--dir) * var(--card-backdrop-angle)), #000, transparent var(--card-backdrop-fade));
+    @include border-radius(var(--card-inner-border-radius));
+
+    @include media-breakpoint-down($card-backdrop-breakpoint) {
+      display: none;
+    }
+
+    // Above the specificity of `.icon`, which sets the size of an icon
+    > img,
+    > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: var(--card-backdrop-position) 50%;
+    }
+  }
+
+  // A photo keeps its light colors in dark mode, so it is dimmed there
+  @if $enable-dark-mode {
+    @include color-mode(dark) {
+      .card-backdrop > img {
+        opacity: $card-backdrop-image-opacity-dark;
+      }
+    }
+  }
+
+  // A pattern takes the color of the backdrop instead of the text color
+  .card-backdrop[class*='bg-pattern-'] {
+    --pattern-color: var(--card-backdrop-color);
+  }
+
+  .card-backdrop-start {
+    --card-backdrop-angle: 90deg;
+    --card-backdrop-position: #{dir-start()};
+    inset-inline: 0 auto;
   }
 
   // Card image
