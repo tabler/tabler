@@ -65,9 +65,9 @@ const SELECTOR_DATA_TOGGLE_SHOWN = SELECTOR_DATA_TOGGLE.split(', ')
   .map((selector) => `${selector}.${CLASS_NAME_SHOW}`)
   .join(', ')
 const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_NAVBAR = '.navbar, .sidebar'
+const SELECTOR_NAV_CONTAINER = '.navbar, .sidebar'
 const SELECTOR_SIDEBAR = '.sidebar'
-const SELECTOR_NAVBAR_NAV = '.navbar-nav, .sidebar-nav'
+const SELECTOR_NAV_LIST = '.navbar-nav, .sidebar-nav'
 const SELECTOR_VISIBLE_ITEMS = '.dropdown-menu .dropdown-item:not(.disabled):not(:disabled)'
 
 const PLACEMENT_TOP = isRTL() ? 'top-end' : 'top-start'
@@ -149,7 +149,7 @@ class Dropdown extends BaseComponent {
 
     this._createFloatingUi()
 
-    if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAVBAR_NAV)) {
+    if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAV_LIST)) {
       for (const element of Array.from(document.body.children)) {
         EventHandler.on(element, 'mouseover', noop)
       }
@@ -291,7 +291,7 @@ class Dropdown extends BaseComponent {
   }
 
   _detectNavbar(): boolean {
-    return this._element.closest(SELECTOR_NAVBAR) !== null
+    return this._element.closest(SELECTOR_NAV_CONTAINER) !== null
   }
 
   _getFloatingConfig(): FloatingConfig {
