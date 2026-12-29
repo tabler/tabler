@@ -1,0 +1,117 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import HrText from '@ui/HrText.astro'
+---
+
+<DefaultLayout title="Dividers" description="Dividers are horizontal lines between blocks of content, with an optional text label.">
+  <DocsLink slot="page-header-actions" path="/ui/components/divider" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>A plain <code>hr</code> draws a line between two blocks.</CardSubtitle>
+          <p>Your plan renews on the first day of each month.</p>
+          <hr />
+          <p class="mb-0">You can cancel at any time in the billing settings.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With text</CardTitle>
+          <CardSubtitle>The <code>hr-text</code> class draws a line with a label in the middle.</CardSubtitle>
+          <p>Your plan renews on the first day of each month.</p>
+          <HrText text="See also" />
+          <p class="mb-0">You can cancel at any time in the billing settings.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Text at the start</CardTitle>
+          <CardSubtitle>Add <code>hr-text-start</code> to move the label to the start of the line.</CardSubtitle>
+          <p>Your plan renews on the first day of each month.</p>
+          <HrText text="Billing" position="start" />
+          <p class="mb-0">You can cancel at any time in the billing settings.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Text at the end</CardTitle>
+          <CardSubtitle>Add <code>hr-text-end</code> to move the label to the end of the line.</CardSubtitle>
+          <p>Your plan renews on the first day of each month.</p>
+          <HrText text="Billing" position="end" />
+          <p class="mb-0">You can cancel at any time in the billing settings.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Spaceless</CardTitle>
+          <CardSubtitle>Add <code>hr-text-spaceless</code> when the blocks around the line already have their own margin.</CardSubtitle>
+          <p>Your plan renews on the first day of each month.</p>
+          <HrText text="See also" class="hr-text-spaceless" />
+          <p class="mt-3 mb-0">You can cancel at any time in the billing settings.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Between two actions</CardTitle>
+          <CardSubtitle>A short label such as "or" separates two ways to do the same thing.</CardSubtitle>
+          <Button text="Sign in with email" color="primary" block />
+          <HrText text="or" />
+          <Button text="Sign in with a passkey" icon="key" block />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Between card sections</CardTitle>
+          <CardSubtitle>As a direct child of a <code>card</code>, the divider has no margin and reaches both edges.</CardSubtitle>
+        </CardBody>
+        <HrText text="Details" />
+        <CardBody>
+          <p class="mb-0">The next section of the card starts right below the line.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Vertical</CardTitle>
+          <CardSubtitle>The <code>vr</code> class draws a vertical line between items in a flex row.</CardSubtitle>
+          <div class="d-flex gap-3">
+            <span>Profile</span>
+            <div class="vr" aria-hidden="true"></div>
+            <span>Billing</span>
+            <div class="vr" aria-hidden="true"></div>
+            <span>Team</span>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

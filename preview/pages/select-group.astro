@@ -1,0 +1,231 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import { paymentProviderName } from '@shared/lib/store'
+import type { PaymentProvider } from '@shared/lib/tokens'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Icon from '@ui/Icon.astro'
+import Payment from '@ui/Payment.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
+
+const languages = ['HTML', 'CSS', 'PHP', 'JavaScript']
+const sizes = ['S', 'M', 'L', 'XL']
+const topics = ['Design', 'Development', 'Marketing', 'Sales', 'Support']
+const plans = ['Free', 'Team', 'Business', 'Enterprise']
+const weather = [
+  { icon: 'sun', label: 'Sun' },
+  { icon: 'moon', label: 'Moon' },
+  { icon: 'cloud-rain', label: 'Rain' },
+  { icon: 'cloud', label: 'Cloud' },
+]
+const views = [
+  { icon: 'list', label: 'List' },
+  { icon: 'layout-grid', label: 'Grid' },
+  { icon: 'calendar', label: 'Calendar' },
+]
+const visibility = [
+  { title: 'Private', description: 'Only you can open the project.' },
+  { title: 'Team', description: 'Every member of the team can open it.' },
+  { title: 'Public', description: 'Anyone with the link can open it.' },
+]
+const notifications = [
+  { title: 'Comments', description: 'Someone replies to your comment.' },
+  { title: 'Mentions', description: 'Someone mentions you in a task.' },
+  { title: 'Releases', description: 'A new version is published.' },
+]
+const deliveries = [
+  { title: 'Standard', description: 'Delivery in 3 to 5 days.', price: 'Free' },
+  { title: 'Express', description: 'Delivery in 1 to 2 days.', price: '$9.00' },
+  { title: 'Same day', description: 'Order before 12:00.', price: '$19.00' },
+]
+const payments: { provider: PaymentProvider; digits?: string }[] = [{ provider: 'visa', digits: '7998' }, { provider: 'mastercard', digits: '2807' }, { provider: 'paypal' }]
+const reports = [
+  { title: 'Simple', description: 'Totals for the chosen period.' },
+  { title: 'Detailed', description: 'Every entry with its date and author.' },
+  { title: 'Monthly', description: 'One row for each month of the year.' },
+  { title: 'Custom', description: 'Pick the columns and the filters yourself.' },
+]
+---
+
+<DefaultLayout title="Select group" description="A select group is a set of radios or checkboxes drawn as buttons or boxes, with a text, an icon or both." cssPlugins={['payments']}>
+  <DocsLink slot="page-header-actions" path="/ui/forms/select-group" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Put <code>form-selectgroup-item</code> labels in a <code>form-selectgroup</code>. Radios let the user pick one option.</CardSubtitle>
+          <SelectGroup ariaLabel="Language">
+            {languages.map((language, index) => (
+              <SelectGroupItem name="select-group-basic" value={language} checked={index === 0} title={language} />
+            ))}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Multiple choices</CardTitle>
+          <CardSubtitle>Change the input type to <code>checkbox</code> to let the user pick more than one option.</CardSubtitle>
+          <SelectGroup ariaLabel="Languages">
+            {languages.map((language, index) => (
+              <SelectGroupItem type="checkbox" name="select-group-multiple" value={language} checked={index < 2} title={language} />
+            ))}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a label</CardTitle>
+          <CardSubtitle>Wrap the group in a <code>fieldset</code>. Its <code>legend</code> names the group.</CardSubtitle>
+          <FormGroup as="fieldset" label="T-shirt size" class="mb-0">
+            <SelectGroup>
+              {sizes.map((size) => (
+                <SelectGroupItem name="select-group-size" value={size} checked={size === 'M'} title={size} />
+              ))}
+            </SelectGroup>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Icons</CardTitle>
+          <CardSubtitle>The <code>form-selectgroup-label</code> can hold an icon alone. Give each option an <code>aria-label</code>.</CardSubtitle>
+          <SelectGroup ariaLabel="Weather">
+            {weather.map((item, index) => <SelectGroupItem type="checkbox" name="select-group-icons" value={item.icon} checked={index === 0} ariaLabel={item.label}>
+              <Icon name={item.icon} />
+            </SelectGroupItem>)}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Icons and text</CardTitle>
+          <CardSubtitle>Put an icon before the text to make an option easier to find.</CardSubtitle>
+          <SelectGroup ariaLabel="View">
+            {views.map((view, index) => <SelectGroupItem name="select-group-views" value={view.label} checked={index === 0}>
+              <Icon name={view.icon} class="me-1" />
+              {view.label}
+            </SelectGroupItem>)}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Pills</CardTitle>
+          <CardSubtitle>Add <code>form-selectgroup-pills</code> to the group to round the ends of each option.</CardSubtitle>
+          <SelectGroup variant="pills" ariaLabel="Topics">
+            {topics.map((topic, index) => (
+              <SelectGroupItem type="checkbox" name="select-group-pills" value={topic} checked={index === 0 || index === 2} title={topic} />
+            ))}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to an input to turn one option off.</CardSubtitle>
+          <SelectGroup ariaLabel="Plan">
+            {plans.map((plan) => (
+              <SelectGroupItem name="select-group-disabled" value={plan} checked={plan === 'Free'} disabled={plan === 'Enterprise'} title={plan} />
+            ))}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Boxes</CardTitle>
+          <CardSubtitle>Add <code>form-selectgroup-boxes</code> to turn each option into a box with a <code>form-selectgroup-check</code>, a title and a description.</CardSubtitle>
+          <SelectGroup variant="boxes" ariaLabel="Visibility">
+            {visibility.map((item, index) => (
+              <SelectGroupItem box name="select-group-boxes" value={item.title} checked={index === 0} title={item.title} description={item.description} />
+            ))}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Boxes with checkboxes</CardTitle>
+          <CardSubtitle>With <code>checkbox</code> inputs the check mark of a box is a square.</CardSubtitle>
+          <SelectGroup variant="boxes" ariaLabel="Notifications">
+            {notifications.map((item, index) => (
+              <SelectGroupItem box type="checkbox" name="select-group-boxes-multiple" value={item.title} checked={index !== 1} title={item.title} description={item.description} />
+            ))}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Boxes with a value</CardTitle>
+          <CardSubtitle>Put a price or a badge at the end of a box with <code>ms-auto</code>.</CardSubtitle>
+          <SelectGroup variant="boxes" ariaLabel="Delivery">
+            {deliveries.map((delivery, index) => <SelectGroupItem box name="select-group-delivery" value={delivery.title} checked={index === 0} title={delivery.title} description={delivery.description}>
+              <div slot="end" class="fw-medium text-nowrap">{delivery.price}</div>
+            </SelectGroupItem>)}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Payment methods</CardTitle>
+          <CardSubtitle>A box can hold any content, such as a payment logo with the last digits of a card.</CardSubtitle>
+          <SelectGroup variant="boxes" ariaLabel="Payment method">
+            {payments.map((payment, index) => <SelectGroupItem box name="select-group-payment" value={payment.provider} checked={index === 1}>
+              <Payment payment={payment.provider} size="xs" ariaLabel={paymentProviderName(payment.provider)} class="me-2" />
+              {payment.digits && <>ending in <strong>{payment.digits}</strong></>}
+            </SelectGroupItem>)}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-lg-8">
+      <Card>
+        <CardBody>
+          <CardTitle>Boxes in a grid</CardTitle>
+          <CardSubtitle>Put the boxes in the columns of a <code>row</code> to show them next to each other. Set the gap with <code>--tblr-gutter-x</code> and <code>--tblr-gutter-y</code>.</CardSubtitle>
+          <SelectGroup variant="grid" ariaLabel="Report type" style="--tblr-gutter-x: 0.5rem; --tblr-gutter-y: 0.5rem">
+            {reports.map((report, index) => <div class="col-md-6 d-flex">
+              <SelectGroupItem box name="select-group-grid" value={report.title} checked={index === 0} title={report.title} description={report.description} />
+            </div>)}
+          </SelectGroup>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

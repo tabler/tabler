@@ -1,0 +1,157 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Spinner from '@ui/Spinner.astro'
+import { site } from '@shared/lib/site'
+
+const colors = site.themeColors
+const buttonColors = ['primary', 'danger', 'success', undefined]
+---
+
+<DefaultLayout title="Spinners" description="Spinners show that a component or page is loading and an action is still running.">
+  <DocsLink slot="page-header-actions" path="/ui/components/spinner" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>The <code>spinner-border</code> class draws a rotating ring.</CardSubtitle>
+          <Spinner aria-label="Loading" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Growing</CardTitle>
+          <CardSubtitle>The <code>spinner-grow</code> class pulses instead of rotating.</CardSubtitle>
+          <Spinner type="grow" aria-label="Loading" />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Sizes</CardTitle>
+          <CardSubtitle>Add <code>spinner-border-sm</code> or <code>spinner-grow-sm</code> for a small spinner.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <Spinner aria-label="Loading" />
+            <Spinner size="sm" aria-label="Loading" />
+            <Spinner type="grow" aria-label="Loading" />
+            <Spinner type="grow" size="sm" aria-label="Loading" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Colors</CardTitle>
+          <CardSubtitle>Set the color with a <code>text-*</code> class.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            {colors.map((color) => (
+              <Spinner color={color} aria-label="Loading" />
+            ))}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Growing colors</CardTitle>
+          <CardSubtitle>The growing spinner takes the same <code>text-*</code> classes.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            {colors.map((color) => (
+              <Spinner type="grow" color={color} aria-label="Loading" />
+            ))}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>In a button</CardTitle>
+          <CardSubtitle>Put a small spinner before the label and disable the button while the action runs.</CardSubtitle>
+          <ButtonList>
+            {buttonColors.map((color) => <Button color={color} disabled>
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+              Saving
+            </Button>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Loading button</CardTitle>
+          <CardSubtitle>The <code>btn-loading</code> class replaces the label with a spinner and keeps the button width.</CardSubtitle>
+          <ButtonList>
+            <Button text="Save changes" color="primary" loading disabled />
+            <Button text="Save changes" loading disabled />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Animated dots</CardTitle>
+          <CardSubtitle>Add an <code>animated-dots</code> span after a text for a lighter indicator.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div role="status">Loading<span class="animated-dots"></span></div>
+            <Button color="primary" disabled>Sending<span class="animated-dots"></span></Button>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Loader</CardTitle>
+          <CardSubtitle>The <code>loader</code> is a thin ring. Size it with <code>--tblr-loader-size</code> and color it with <code>--tblr-loader-color</code>.</CardSubtitle>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="loader" role="status" aria-label="Loading"></div>
+            <div class="loader" role="status" aria-label="Loading" style="--tblr-loader-size: 1.5rem; --tblr-loader-color: var(--tblr-red)"></div>
+            <div class="loader" role="status" aria-label="Loading" style="--tblr-loader-size: 1rem; --tblr-loader-color: var(--tblr-green)"></div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Dimmer</CardTitle>
+          <CardSubtitle>A <code>dimmer</code> with the <code>active</code> class fades its content and shows the loader over it.</CardSubtitle>
+          <div class="dimmer active" aria-busy="true">
+            <div class="loader" role="status" aria-label="Loading"></div>
+            <div class="dimmer-content">
+              <p class="mb-0">The report is being prepared. This text fades and takes no clicks while the dimmer is active.</p>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Centered in a card</CardTitle>
+          <CardSubtitle>Center the spinner where the content will appear, with a short text under it.</CardSubtitle>
+          <div class="d-flex flex-column align-items-center gap-2 py-4" aria-busy="true">
+            <Spinner color="primary" aria-label="Loading" />
+            <div class="text-secondary">Loading invoices</div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
