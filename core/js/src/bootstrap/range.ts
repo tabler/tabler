@@ -48,6 +48,7 @@ const CLASS_NAME_TICK_LABEL = 'form-range-tick-label'
 // The build prefixes the custom properties of the stylesheet, so the plugin
 // writes the prefixed name.
 const PROPERTY_FILL = '--tblr-range-fill'
+const ATTRIBUTE_VALUE_TEXT = 'aria-valuetext'
 
 const Default: ComponentConfig = {
   bubble: false,
@@ -72,6 +73,7 @@ class Range extends BaseComponent {
   _bubbleArrow: HTMLElement | null = null
   _bubbleText: HTMLElement | null = null
   _ticks: HTMLElement | null = null
+  _setsValueText = false
   _updateHandler = (): void => this._update()
   // A form sets the values back after its `reset` event, so read them a moment later
   _resetHandler = (): void => void setTimeout(() => this._element && this._update())
@@ -91,6 +93,9 @@ class Range extends BaseComponent {
     }
 
     this._form = this._input.form
+    // The bubble is hidden from assistive technology, so the formatted text goes to
+    // `aria-valuetext`. A value the author wrote is left alone.
+    this._setsValueText = typeof this._config.formatter === 'function' && !this._input.hasAttribute(ATTRIBUTE_VALUE_TEXT)
 
     if (this._config.bubble) {
       this._createBubble()
@@ -116,15 +121,25 @@ class Range extends BaseComponent {
 
   // Public
   update(): void {
-    if (this._input) {
-      this._update()
+    if (!this._input) {
+      return
     }
+
+    // `min`, `max` or the `<datalist>` may have changed, so the ticks are built again
+    this._ticks?.remove()
+    this._ticks = null
+    this._createTicks()
+    this._update()
   }
 
   dispose(): void {
     if (this._input) {
       EventHandler.off(this._input, EVENT_INPUT, this._updateHandler)
       EventHandler.off(this._input, EVENT_CHANGE, this._updateHandler)
+
+      if (this._setsValueText) {
+        this._input.removeAttribute(ATTRIBUTE_VALUE_TEXT)
+      }
     }
 
     if (this._form) {
@@ -185,6 +200,10 @@ class Range extends BaseComponent {
       }
 
       this._bubbleText!.textContent = this._format(this._value())
+    }
+
+    if (this._setsValueText) {
+      this._input!.setAttribute(ATTRIBUTE_VALUE_TEXT, this._format(this._value()))
     }
 
     EventHandler.trigger(this._input!, EVENT_CHANGED, { value: this._value() })

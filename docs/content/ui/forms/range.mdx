@@ -5,7 +5,7 @@ seoTitle: Range input with a filled track, value bubble and ticks
 order: 15
 summary: A range input for one value, with a filled track, an optional value bubble above the thumb and ticks from a datalist.
 description: Enhance a native range input with a filled track, a value bubble and tick marks. The input stays a normal form field.
-added-in: '1.9.0'
+added-in: '2.0.0'
 related: [/ui/plugins/range-slider, /ui/forms/elements, /ui/forms/number-input]
 source: core/scss/bootstrap/forms/_form-range.scss
 css-vars: range
@@ -220,13 +220,13 @@ input.value = 80;
 Range.getInstance(input.closest('.form-range')).update();
 ```
 
-`update()` does not read the `<datalist>` again. To change the ticks, call `dispose()` and create the instance again.
+`update()` also builds the ticks again, so call it after you change the options of the `<datalist>`.
 
 ### Methods
 
 | Method | Description |
 | --- | --- |
-| `update()` | Reads `value`, `min` and `max` of the input again and moves the fill and the bubble. |
+| `update()` | Reads `value`, `min` and `max` of the input again, moves the fill and the bubble, and builds the ticks again. |
 | `dispose()` | Removes the bubble, the ticks and the fill, stops listening and removes the instance. |
 | `getInstance(element)` | Static. Returns the instance for the wrapper, or `null`. |
 | `getOrCreateInstance(element, config)` | Static. Returns the instance for the wrapper and creates it when needed. |
@@ -253,7 +253,7 @@ The control is a native range input, so screen readers announce its value, and t
 
 - Give the input a name with a `<label>` or `aria-label`.
 - The bubble and the ticks are hidden from screen readers with `aria-hidden`, because the input already has the value. Tick labels such as "Low" and "High" are not read out, so do not put information only there.
-- A `formatter` changes the bubble only. When the number alone is unclear, set `aria-valuetext` on the input yourself and update it in a `changed.bs.range` listener.
+- With a `formatter`, the plugin also writes the formatted text to `aria-valuetext` on the input, so a screen reader reads "$350" and not "350". An `aria-valuetext` that you set yourself is not changed.
 - Keep a typed input as an alternative when the exact value matters. Dragging is hard for people with limited motor control.
 
 The fill stays visible in forced colors mode, and the fill and the bubble follow the text direction in right-to-left pages. Nothing in the component animates.

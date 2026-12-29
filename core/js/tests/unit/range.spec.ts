@@ -278,6 +278,40 @@ describe('Range', () => {
       expect(bubbleText()).toBe('50%')
     })
 
+    it('should write the formatted text to aria-valuetext and remove it on dispose', () => {
+      fixtureEl.innerHTML = getRangeHtml()
+      const range = new Range(wrapper(), { formatter: (value) => `${value}%` })
+
+      expect(input().getAttribute('aria-valuetext')).toBe('50%')
+
+      input().value = '70'
+      input().dispatchEvent(createEvent('input'))
+
+      expect(input().getAttribute('aria-valuetext')).toBe('70%')
+
+      range.dispose()
+
+      expect(input().hasAttribute('aria-valuetext')).toBe(false)
+    })
+
+    it('should not set aria-valuetext without a formatter', () => {
+      fixtureEl.innerHTML = getRangeHtml('data-bs-bubble')
+      new Range(wrapper())
+
+      expect(input().hasAttribute('aria-valuetext')).toBe(false)
+    })
+
+    it('should leave an aria-valuetext of the author alone', () => {
+      fixtureEl.innerHTML = getRangeHtml('', 'min="0" max="100" value="50" aria-valuetext="half"')
+      const range = new Range(wrapper(), { formatter: (value) => `${value}%` })
+
+      expect(input().getAttribute('aria-valuetext')).toBe('half')
+
+      range.dispose()
+
+      expect(input().getAttribute('aria-valuetext')).toBe('half')
+    })
+
     it('should reject an option of the wrong type', () => {
       fixtureEl.innerHTML = getRangeHtml()
 
@@ -335,6 +369,27 @@ describe('Range', () => {
 
       expect(fixtureEl.querySelector<HTMLElement>('.form-range-ticks')!.style.gridTemplateColumns).toBe('0.5fr 0.5fr 0fr')
       expect([...fixtureEl.querySelectorAll('.form-range-tick-label')].map((label) => label.textContent)).toEqual(['Half', 'Over'])
+    })
+
+    it('should build the ticks again when update() is called', () => {
+      fixtureEl.innerHTML = getTicksHtml()
+      const range = new Range(wrapper())
+      const ticks = (): HTMLElement[] => [...fixtureEl.querySelectorAll<HTMLElement>('.form-range-ticks')]
+
+      expect(ticks()[0].style.gridTemplateColumns).toBe('0fr 0.1fr 0.9fr 0fr')
+
+      input().max = '200'
+      fixtureEl.querySelector('datalist')!.innerHTML = '<option value="50"></option>'
+      range.update()
+
+      expect(ticks()).toHaveLength(1)
+      expect(ticks()[0].querySelectorAll('.form-range-tick')).toHaveLength(1)
+      expect(ticks()[0].style.gridTemplateColumns).toBe('0.25fr 0.75fr')
+
+      fixtureEl.querySelector('datalist')!.innerHTML = ''
+      range.update()
+
+      expect(ticks()).toHaveLength(0)
     })
 
     it('should do nothing when there is no linked datalist', () => {
