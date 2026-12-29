@@ -1,0 +1,53 @@
+---
+// Rail as a commit graph: a table of commits, newest first, with two branches
+// that leave the main line and merge back. The last commit has a parent that
+// is not in the table, so its line runs on to the end.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import RailItem from '@ui/RailItem.astro'
+import Table from '@ui/Table.astro'
+
+interface Commit {
+  hash: string
+  parents: string[]
+  message: string
+  author: string
+  color?: string
+  branch?: string
+}
+
+const commits: Commit[] = [
+  { hash: '9f2c1ab', parents: ['4be07d3', 'c81e5f0'], message: 'Merge pull request #412', author: 'Mallory Hulme', branch: 'main' },
+  { hash: 'c81e5f0', parents: ['7a3d9e2'], message: 'Add the rail docs page', author: 'Dunn Slane', color: 'green', branch: 'feat/rail' },
+  { hash: '4be07d3', parents: ['e05b6c4'], message: 'Update dependencies', author: 'Emmy Levet' },
+  { hash: '7a3d9e2', parents: ['b62a0f9'], message: 'Draw curves between lanes', author: 'Dunn Slane', color: 'green' },
+  { hash: 'e05b6c4', parents: ['b62a0f9', '35c7d18'], message: 'Merge pull request #409', author: 'Mallory Hulme' },
+  { hash: '35c7d18', parents: ['0a9e4b7'], message: 'Fix tooltip position in RTL', author: 'Maryjo Lebarree', color: 'orange', branch: 'fix/tooltip' },
+  { hash: 'b62a0f9', parents: ['0a9e4b7'], message: 'Release 1.8.7', author: 'Mallory Hulme' },
+  { hash: '0a9e4b7', parents: ['f3e2d1c'], message: 'Fix card footer padding', author: 'Emmy Levet' },
+]
+---
+
+<ScreenshotLayout title="Rail commit graph" columns={2} pageLibs={['rail']}>
+  <Card>
+    <Table label="Commits" card nowrap rail style="--tblr-rail-lanes: 3">
+      <thead>
+        <tr>
+          <th class="rail-cell"><span class="visually-hidden">Graph</span></th>
+          <th>Commit</th>
+          <th>Author</th>
+        </tr>
+      </thead>
+      <tbody>
+        {commits.map((commit) => <RailItem as="tr" nodeId={commit.hash} parents={commit.parents} color={commit.color}>
+          <td>
+            {commit.branch && <Badge text={commit.branch} color={commit.color ?? 'blue'} light class="me-1" />}
+            {commit.message}
+          </td>
+          <td class="text-secondary">{commit.author}</td>
+        </RailItem>)}
+      </tbody>
+    </Table>
+  </Card>
+</ScreenshotLayout>
