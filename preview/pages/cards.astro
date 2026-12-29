@@ -22,6 +22,7 @@ import DocsLink from '@ui/DocsLink.astro'
 const cardsStack = ['First', 'Second', 'Third']
 const cardsStackColors = ['red', 'green', 'blue']
 const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`)
+import { photoAt } from '@shared/lib/photos'
 ---
 
 <DefaultLayout title="Cards">
@@ -188,7 +189,7 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
             </div>
             <div class="col-md-6">
               <Card>
-                <CardBackdrop src="./static/photos/a-woman-works-on-a-laptop-at-home.jpg" />
+                <CardBackdrop src={photoAt(38).src} />
                 <CardBody>
                   <CardTitle>Card with an image backdrop</CardTitle>
                   <p class="text-secondary mb-0">The image is dimmed in dark mode.</p>
