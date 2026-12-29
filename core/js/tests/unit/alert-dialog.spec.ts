@@ -17,6 +17,13 @@ const shown = async () => {
   return el
 }
 
+// Without the stylesheet the dialog opens at once, so waiting for the element is too late
+const whileOpening = (callback: (el: HTMLElement) => void) => {
+  document.addEventListener('show.bs.modal', (event) => callback(event.target as HTMLElement), { once: true })
+}
+
+const pressEscape = (el: HTMLElement) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
 describe('AlertDialog', () => {
   afterEach(() => {
     document.body.innerHTML = ''
@@ -42,7 +49,7 @@ describe('AlertDialog', () => {
 
     const second = AlertDialog.confirm('Sure?')
     const el2 = await shown()
-    el2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    pressEscape(el2)
     expect(await second).toBe(false)
   })
 
@@ -139,16 +146,14 @@ describe('AlertDialog', () => {
   })
 
   it('settles when dismissed while it is still opening', async () => {
+    whileOpening((el) => el.querySelector<HTMLElement>('[data-confirm]')!.click())
     const promise = AlertDialog.confirm('Quick')
-    const button = await waitFor('[data-confirm]')
-    button.click()
     expect(await promise).toBe(true)
   })
 
   it('settles when Escape is pressed while it is still opening', async () => {
+    whileOpening(pressEscape)
     const promise = AlertDialog.confirm('Quick')
-    const el = await waitFor('.alert-dialog')
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(await promise).toBe(false)
   })
 
@@ -157,10 +162,24 @@ describe('AlertDialog', () => {
     field.addEventListener('keydown', (event) => markEscapeHandled(event, field))
     const promise = AlertDialog.confirm({ title: 'Pick a date', message: field })
     const el = await shown()
-    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    pressEscape(field)
     await new Promise((r) => setTimeout(r, 400))
     expect(el.classList.contains('show')).toBe(true)
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
+    await promise
+  })
+
+  it('stays open when Escape closes a layer inside it while it is still opening', async () => {
+    const field = document.createElement('input')
+    field.addEventListener('keydown', (event) => markEscapeHandled(event, field))
+    let settled = false
+    whileOpening(() => pressEscape(field))
+    const promise = AlertDialog.confirm({ title: 'Pick a date', message: field }).then(() => {
+      settled = true
+    })
+    await new Promise((r) => setTimeout(r, 400))
+    expect(settled).toBe(false)
+    document.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise
   })
 
