@@ -39,7 +39,11 @@ An object of top-level groups, each with nested `children`:
 | `badge` | small label on the entry, e.g. `"New"` |
 | `columns` | split a long child list into N columns |
 | `active`, `disabled`, `right` | force highlight, grey out, push to the right side |
+| `groups` | categories of a top-level item, each with a submenu of its own (`base` has them) |
+| `group` | on a child: the key of the parent's `groups` entry it is listed under |
 | `children` | nested entries (a third level is allowed) |
+
+**Every child of an item with `groups` needs a `group`.** An entry without one still renders, but loose under the submenus, next to the categories. `preview-menu.test.ts` fails on it. Pick the category by what the component does: Popovers go to `actions` (Actions & overlays), Spinners to `feedback`.
 
 **The active entry follows from the page's address.** The entry whose `url` is the page (`badges.html` for `preview/pages/badges.astro`) is highlighted; the page says nothing about the menu. `previewMenu()` in `shared/lib/preview-menu.ts` does the lookup for `NavbarMenu.astro`, and throws when two entries share a url.
 
@@ -83,11 +87,12 @@ pnpm run check:docs-links
 
 It resolves, from source and without a build: markdown links and `related:` in `docs/content/**/*.mdx`, menu and link URLs in `shared/data/docs.json`, redirect sources and destinations from `docs/lib/redirects.ts`, `href` literals in docs components, `<DocsLink path="…">` and `getDocsUrl('…')` in the demo site, plus asset paths that really render. Anchors are checked against real heading slugs.
 
-It does **not** check `menu.json`. That is covered by `shared/lib/preview-menu.test.ts` (`pnpm --dir shared run test`): every url of the preview menu has to be a page under `preview/pages`.
+It does **not** check `menu.json`. That is covered by `shared/lib/preview-menu.test.ts` (`pnpm --dir shared run test`): every url of the preview menu has to be a page under `preview/pages`, and every child of an item with `groups` has to name a `group`.
 
 ## 5. Checklist
 
 - [ ] New preview page added to `menu.json` with a `.html` url; no `pageMenu` on the page
+- [ ] Entry under an item with `groups` (Interface) names a `group`
 - [ ] New docs page added to `docs.json` at the right depth, url absolute and extension-free
 - [ ] Renamed or removed docs URL has a 301 in `docs/lib/redirects.ts`
 - [ ] `related:` entries and `<DocsLink path="…">` updated to the new path

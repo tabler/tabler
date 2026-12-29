@@ -1,0 +1,92 @@
+@use '../config' as *;
+
+// The modal that `AlertDialog` builds. It sits on the `.modal` element, so it
+// loads after the modal styles.
+
+// scss-docs-start alert-dialog-css-vars
+$alert-dialog-tokens: () !default;
+$alert-dialog-tokens: defaults(
+  (
+    --modal-width: $alert-dialog-width,
+    --modal-border-radius: $alert-dialog-border-radius,
+    --alert-dialog-gap: $alert-dialog-gap,
+    --alert-dialog-icon-size: $alert-dialog-icon-size,
+    --alert-dialog-title-font-size: $alert-dialog-title-font-size,
+    --alert-dialog-btn-height: $alert-dialog-btn-height,
+    --alert-dialog-transition-duration: $alert-dialog-transition-duration,
+    --alert-dialog-transition-timing: $alert-dialog-transition-timing,
+  ),
+  $alert-dialog-tokens
+);
+// scss-docs-end alert-dialog-css-vars
+
+@layer components {
+  .alert-dialog {
+    @include tokens($alert-dialog-tokens);
+
+    // The dialog keeps its width on a phone and stays in the middle
+    .modal-dialog {
+      max-width: min(var(--modal-width), 100% - 2 * var(--modal-margin));
+      margin-inline: auto;
+    }
+
+    .modal-body {
+      text-align: center;
+    }
+
+    &.fade {
+      @include transition-tokens(opacity, var(--alert-dialog-transition-duration), var(--alert-dialog-transition-timing));
+
+      .modal-dialog {
+        @include transition-tokens(transform, var(--alert-dialog-transition-duration), var(--alert-dialog-transition-timing));
+      }
+    }
+
+    // Closing is faster than opening
+    &.fade:not(.show) {
+      &,
+      .modal-dialog {
+        transition-duration: calc(var(--alert-dialog-transition-duration) * 0.7);
+      }
+
+      .modal-dialog {
+        transform: $alert-dialog-fade-transform;
+      }
+    }
+  }
+
+  .alert-dialog-icon {
+    display: grid;
+    place-items: center;
+    width: var(--alert-dialog-icon-size);
+    height: var(--alert-dialog-icon-size);
+    margin: 0 auto 1rem;
+    background: color-transparent(currentColor, 0.12);
+    @include border-radius($border-radius-pill);
+
+    > * {
+      width: 50%;
+      height: 50%;
+    }
+  }
+
+  .alert-dialog-title {
+    margin-bottom: 0.25rem;
+    font-size: var(--alert-dialog-title-font-size);
+    line-height: $alert-dialog-title-line-height;
+    text-wrap: balance;
+    letter-spacing: $alert-dialog-title-letter-spacing;
+    overflow-wrap: anywhere;
+  }
+
+  .alert-dialog-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: var(--alert-dialog-gap);
+
+    .btn {
+      min-height: var(--alert-dialog-btn-height);
+    }
+  }
+}
