@@ -96,6 +96,59 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 | Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
 | Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
 
+### Dropdown is now Menu
+
+The dropdown is the Menu now, with the names of Bootstrap 6. The old classes, attributes, events and exports are removed, so change them when you update.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `.dropdown-menu` | `.menu` |
+| `.dropdown-item` | `.menu-item` |
+| `.dropdown-item-text` | `.menu-text` |
+| `.dropdown-header`, `.dropdown-divider` | `.menu-header`, `.menu-divider` |
+| `.dropdown-toggle`, `.dropdown-toggle-split` | `.menu-toggle`, `.menu-toggle-split` |
+| `.dropdown-menu-arrow`, `.dropdown-menu-card`, `.dropdown-menu-columns`, `.dropdown-menu-column`, `.dropdown-menu-dark`, `.dropdown-menu-scrollable` | `.menu-arrow`, `.menu-card`, `.menu-columns`, `.menu-column`, `.menu-dark`, `.menu-scrollable` |
+| `.dropdown-item-icon`, `.dropdown-item-indicator` | `.menu-item-icon`, `.menu-item-indicator` |
+| `.dropdown` wrapper | Remove the class. The wrapper needs no class. |
+| `data-bs-toggle="dropdown"` | `data-bs-toggle="menu"` |
+| `.dropup`, `.dropend`, `.dropstart` on the wrapper | `data-bs-placement="top-start"`, `"end-start"`, `"start-start"` on the toggle |
+| `.dropdown-center`, `.dropup-center` on the wrapper | `data-bs-placement="bottom"`, `"top"` on the toggle |
+| `.dropdown-menu-end` on the menu | `data-bs-placement="bottom-end"` on the toggle |
+| `.dropdown-menu-md-end` on the menu | `data-bs-placement="bottom-start md:bottom-end"` on the toggle |
+| `show.bs.dropdown`, `shown.bs.dropdown`, `hide.bs.dropdown`, `hidden.bs.dropdown` | `show.bs.menu`, `shown.bs.menu`, `hide.bs.menu`, `hidden.bs.menu` |
+| `Dropdown` export, `DropdownConfig` type | `Menu`, `MenuConfig` |
+| `--tblr-dropdown-*`, `--tblr-dropdown-link-*` | `--tblr-menu-*`, `--tblr-menu-item-*` |
+| `$dropdown-*`, `$zindex-dropdown` | `$menu-*`, `$zindex-menu` |
+| A menu in a `.dropend` wrapper inside a menu | A `.submenu` wrapper, see [Menu](docs/content/ui/components/menu.mdx) |
+
+```diff
+- <div class="dropdown">
+-   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown">Actions</button>
+-   <div class="dropdown-menu dropdown-menu-end">
+-     <a class="dropdown-item" href="#">Edit</a>
+-     <div class="dropdown-divider"></div>
+-     <a class="dropdown-item" href="#">Delete</a>
++ <div>
++   <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end">Actions</button>
++   <div class="menu">
++     <a class="menu-item" href="#">Edit</a>
++     <div class="menu-divider"></div>
++     <a class="menu-item" href="#">Delete</a>
+    </div>
+  </div>
+```
+
+```diff
+- import { Dropdown } from '@tabler/core'
+- Dropdown.getOrCreateInstance(toggle).show()
+- toggle.addEventListener('shown.bs.dropdown', onShown)
++ import { Menu } from '@tabler/core'
++ Menu.getOrCreateInstance(toggle).show()
++ toggle.addEventListener('shown.bs.menu', onShown)
+```
+
+The shadow token `--tblr-shadow-dropdown` keeps its name.
+
 ### ScrollSpy
 
 `ScrollSpy` now marks the section that crosses one activation line, 12% below the top of the scroll area.

@@ -29,7 +29,7 @@ This skill is about distances and sizes. For the markup of a component read its 
 | Label to its control | 8px | built into `.form-label` |
 | Control to its hint | 4px | built into `.form-text` |
 | Card title to its subtitle in a card header | none | stack `.card-title` and `.card-subtitle` in one `<div>` |
-| Icon to the text next to it | 8px | built into `.btn`, `.dropdown-item`, `.nav-link`; `me-2` on the icon anywhere else |
+| Icon to the text next to it | 8px | built into `.btn`, `.menu-item`, `.nav-link`; `me-2` on the icon anywhere else |
 | Buttons, badges or tags side by side | 8px | `.btn-list`, `.badge-list`, `.tag-list` |
 | A control and the button that submits it | 8px | `.row.g-2` with `.col` and `.col-auto` |
 | Fields next to each other in a form row | 16px | `.row.g-3` |

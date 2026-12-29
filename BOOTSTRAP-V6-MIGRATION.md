@@ -177,8 +177,8 @@ findings from our a11y audit) · Floating UI (already in progress on
 the `md:` prefix syntax (decided 2026-09-10, phase 8).
 
 **Skip or defer:**
-the `modal`→`dialog`, `offcanvas`→`drawer`, `dropdown`→`menu` renames
-(take the implementations, keep the v5 names) · the `$spacers` and `.rounded-*` remapping ·
+the `modal`→`dialog`, `offcanvas`→`drawer` renames
+(take the implementations, keep the v5 names; the `dropdown`→`menu` rename was adopted on 2026-12-30) · the `$spacers` and `.rounded-*` remapping ·
 `.text-*` → `.fg-*`.
 
 **Cannot be taken halfway:**
@@ -641,7 +641,8 @@ PR #2966 is parked.
 | — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `shared/ui/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
 | — | 6 | Offcanvas on the same `DialogBase` | `core/scss/bootstrap/_offcanvas.scss`, `core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
-| — done | 5 | Dropdown submenus as in the v6 Menu: the `.submenu` wrapper around a `.dropdown-item` and a nested `.dropdown-menu`, the `submenuTrigger` and `submenuDelay` options, arrow keys and the safe triangle. `.submenu` is the v6 name, taken as it is because v5 has no class for it; the item and menu classes keep their v5 names. A nested `.dropend` dropdown keeps working | `core/js/src/bootstrap/dropdown.ts`, `core/scss/bootstrap/_dropdown.scss`, `shared/ui/DropdownSubmenu.astro`, `docs/content/ui/components/dropdown.mdx` | vitest, preview smoke, keyboard pass | M |
+| — done | 5 | Dropdown submenus as in the v6 Menu: the `.submenu` wrapper around a `.dropdown-item` and a nested `.dropdown-menu`, the `submenuTrigger` and `submenuDelay` options, arrow keys and the safe triangle. `.submenu` is the v6 name, taken as it is because v5 has no class for it; the item and menu classes kept their v5 names until the Menu rename below | `core/js/src/bootstrap/menu.ts`, `core/scss/bootstrap/_menu.scss`, `shared/ui/Submenu.astro`, `docs/content/ui/components/menu.mdx` | vitest, preview smoke, keyboard pass | M |
+| — done | 5 | Dropdown → Menu, as in v6: `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `*.bs.menu`, the `Menu` export and `data-bs-placement` on the toggle in place of `.dropup`/`.dropend`/`.dropstart`/`.dropdown-menu-end`. No aliases. `.menu-toggle` stays as Tabler's caret class | `core/js/src/bootstrap/menu.ts`, `core/scss/bootstrap/_menu.scss`, `shared/ui/Menu.astro`, `docs/content/ui/components/menu.mdx` | vitest, sass-true, preview smoke | L |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_variables.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |

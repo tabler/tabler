@@ -516,7 +516,7 @@ Add `card-body-scrollable` with a height to keep a long list inside the card ins
     <h3 class="card-title">Changelog</h3>
   </div>
   <div class="card-body card-body-scrollable" style="height: 10rem">
-    <p>Fixed the dropdown position inside a card.</p>
+    <p>Fixed the menu position inside a card.</p>
     <p>Added a dark variant to the image overlay.</p>
     <p>Improved the contrast of muted text.</p>
     <p>Removed the unused card options markup.</p>
@@ -780,7 +780,7 @@ Add a button with `data-bs-toggle="card-fullscreen"` to the card header to let u
 </div>
 </Example>
 
-The expanded card gets the `card-fullscreen` class. It is fixed over the page, above the navbar and below offcanvas, modals, popovers and tooltips, so dropdowns, tooltips and popovers keep working inside it. The header stays at the top and the body scrolls. The page behind it does not scroll, and only one card can be expanded at a time.
+The expanded card gets the `card-fullscreen` class. It is fixed over the page, above the navbar and below offcanvas, modals, popovers and tooltips, so menus, tooltips and popovers keep working inside it. The header stays at the top and the body scrolls. The page behind it does not scroll, and only one card can be expanded at a time.
 
 After every change Tabler fires `resize` on `window`, so charts, maps and sparklines inside the card redraw at the new size.
 
@@ -837,5 +837,5 @@ A card is a container, so it has no role of its own. What matters is the content
 - Keep one heading per card and match its level to the page outline. `card-title` only sets the look, so use a real `h2`-`h4` element.
 - For a clickable card, wrap the card in a single `a` element (`card-link`) rather than putting a link only on the title. That way the whole card is one tab stop with one accessible name.
 - `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning. Repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
-- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for dropdowns, popovers, modals and offcanvas opened from it. `Escape` closes the card, but an open dropdown, modal or offcanvas gets the key first.
+- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for menus, popovers, modals and offcanvas opened from it. `Escape` closes the card, but an open menu, modal or offcanvas gets the key first.
 - Give an image inside a card a real `alt` when it carries information, or an empty `alt=""` when it is decorative.

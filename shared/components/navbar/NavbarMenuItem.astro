@@ -1,9 +1,8 @@
 ---
-import Dropdown from '@ui/Dropdown.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Submenu from '@ui/Submenu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Badge from '@ui/Badge.astro'
-// Dropdown menu item, optionally with a nested menu that opens to the end.
+// Menu item, optionally with a nested menu that opens to the end.
 import type { PreviewMenuEntry } from '@shared/lib/preview-menu'
 import { isExternal } from '@shared/lib/url'
 import Icon from '@ui/Icon.astro'
@@ -17,7 +16,7 @@ interface Props {
   keepOpen?: boolean
 }
 
-const { level1Key, itemKey, item, currentPage, keepOpen = false } = Astro.props
+const { level1Key, itemKey, item, currentPage } = Astro.props
 
 const hasChildren = !!item.children
 const relative = (url?: string) => (isExternal(url) ? url : `./${url}`)
@@ -29,25 +28,19 @@ const isCurrentPage = active && !hasChildren
 ---
 
 <!-- BEGIN NAVBAR ITEM -->{hasChildren ? (
-  <Dropdown direction="end">
-    <DropdownItem href="#" text={item.title} color={item.color} {active} aria-current={undefined} class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close={keepOpen ? 'false' : 'outside'} role="button" aria-haspopup="true" aria-expanded="false">
-      {item.icon && <Icon slot="start" name={item.icon} inline class="me-1" />}
-      {item.badge && <Badge text={String(item.badge)} size="sm" color="green" light class="ms-auto" />}
-    </DropdownItem>
-
-    <DropdownMenu>
-      {Object.entries(item.children!).map(([childKey, child]) => {
-        const childActive = level1Key === currentPage[0] && itemKey === currentPage[1] && childKey === currentPage[2]
-        return <DropdownItem text={child.title} active={childActive} href={relative(child.url)} aria-current={childActive ? 'page' : undefined}>
-          {child.badge && <Badge text={String(child.badge)} size="sm" color="green" light class="ms-auto" />}
-        </DropdownItem>
-      })}
-    </DropdownMenu>
-  </Dropdown>
+  <Submenu text={item.title} icon={item.icon} color={item.color} {active}>
+    {item.badge && <Badge slot="item" text={String(item.badge)} size="sm" color="green" light class="ms-auto" />}
+    {Object.entries(item.children!).map(([childKey, child]) => {
+      const childActive = level1Key === currentPage[0] && itemKey === currentPage[1] && childKey === currentPage[2]
+      return <MenuItem text={child.title} active={childActive} href={relative(child.url)} aria-current={childActive ? 'page' : undefined}>
+        {child.badge && <Badge text={String(child.badge)} size="sm" color="green" light class="ms-auto" />}
+      </MenuItem>
+    })}
+  </Submenu>
 ) : (
-  <DropdownItem href={relative(item.url)} text={item.title} color={item.color} {active} target={isExternal(item.url) ? '_blank' : undefined} rel={isExternal(item.url) ? 'noopener' : undefined} aria-current={isCurrentPage ? 'page' : undefined}>
+  <MenuItem href={relative(item.url)} text={item.title} color={item.color} {active} target={isExternal(item.url) ? '_blank' : undefined} rel={isExternal(item.url) ? 'noopener' : undefined} aria-current={isCurrentPage ? 'page' : undefined}>
     {item.icon && <Icon slot="start" name={item.icon} inline class="me-1" />}
     {item.badge && <Badge text={String(item.badge)} size="sm" color="green" light class="ms-auto" />}
-  </DropdownItem>
+  </MenuItem>
 )}
 <!-- END NAVBAR ITEM -->

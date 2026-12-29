@@ -436,7 +436,7 @@ describe('Menu', () => {
     })
 
     it('should read the placement from the toggle', () => {
-      const cases = { 'bottom-end': 'bottom-end', 'top-end': 'top-end', 'end-start': 'right-start', 'start-start': 'left-start', top: 'top', bottom: 'bottom' }
+      const cases = { 'bottom-end': 'bottom-end', 'top-end': 'top-end', 'end-start': 'right-start', 'start-start': 'left-start', 'top': 'top', 'bottom': 'bottom' }
 
       for (const [placement, expected] of Object.entries(cases)) {
         fixtureEl.innerHTML = ['<div>', `  <button class="btn menu-toggle" data-bs-toggle="menu" data-bs-placement="${placement}">Menu</button>`, '  <div class="menu"></div>', '</div>'].join('')

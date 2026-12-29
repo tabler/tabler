@@ -177,12 +177,7 @@ describe('nested overlays', () => {
   })
 
   it('keeps the arrow keys of a combobox away from a dropdown beside it', () => {
-    fixtureEl.innerHTML = [
-      '<form>',
-      '  <select id="select"><option value="a">A</option><option value="b">B</option></select>',
-      '  <div><button type="button" id="toggle" data-bs-toggle="menu">Actions</button><div class="menu" id="menu"><a class="menu-item" href="#">Edit</a></div></div>',
-      '</form>',
-    ].join('')
+    fixtureEl.innerHTML = ['<form>', '  <select id="select"><option value="a">A</option><option value="b">B</option></select>', '  <div><button type="button" id="toggle" data-bs-toggle="menu">Actions</button><div class="menu" id="menu"><a class="menu-item" href="#">Edit</a></div></div>', '</form>'].join('')
     const combobox = track(new Combobox(find('#select'), { search: false }))
     const dropdown = track(new Menu(find('#toggle')))
     combobox.show()
@@ -224,9 +219,7 @@ describe('nested overlays', () => {
     })
 
     it('closes a dropdown and a combobox when it is hidden from code', async () => {
-      fixtureEl.innerHTML = html(
-        '<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>',
-      )
+      fixtureEl.innerHTML = html('<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>')
       const container = create(find('#dialog'))
       await container.show()
       const dropdown = track(new Menu(find('#toggle')))

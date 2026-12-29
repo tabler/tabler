@@ -1,7 +1,7 @@
 ---
 import CardToggle from '@ui/CardToggle.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
@@ -145,14 +145,14 @@ const [usageTop, ...usageRest] = usage
             </div>
           </div>
           <CardActions>
-            <div class="dropdown">
-              <Button icon="dots-vertical" iconOnly text="Actions" dropdown action caret aria-haspopup="true" aria-expanded="false" />
-              <DropdownMenu align="end">
-                <DropdownItem text="Edit user" />
-                <DropdownItem text="Change permissions" />
-                <div class="dropdown-divider"></div>
-                <DropdownItem text="Delete user" color="danger" />
-              </DropdownMenu>
+            <div>
+              <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text="Actions" menu action caret aria-haspopup="true" aria-expanded="false" />
+              <Menu>
+                <MenuItem text="Edit user" />
+                <MenuItem text="Change permissions" />
+                <div class="menu-divider"></div>
+                <MenuItem text="Delete user" color="danger" />
+              </Menu>
             </div>
           </CardActions>
         </CardHeader>
@@ -185,12 +185,12 @@ const [usageTop, ...usageRest] = usage
             <CardSubtitle>Add <code>data-bs-toggle="card-fullscreen"</code> to a header button to expand the card to the whole screen.</CardSubtitle>
           </div>
           <CardActions compact fullscreen>
-            <div class="dropdown">
-              <Button icon="dots-vertical" iconOnly text="More actions" dropdown action caret aria-haspopup="true" aria-expanded="false" />
-              <DropdownMenu align="end">
-                <DropdownItem text="Export as CSV" />
-                <DropdownItem text="Export as PNG" />
-              </DropdownMenu>
+            <div>
+              <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text="More actions" menu action caret aria-haspopup="true" aria-expanded="false" />
+              <Menu>
+                <MenuItem text="Export as CSV" />
+                <MenuItem text="Export as PNG" />
+              </Menu>
             </div>
           </CardActions>
         </CardHeader>
