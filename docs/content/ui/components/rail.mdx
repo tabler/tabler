@@ -1,0 +1,396 @@
+---
+title: Rail
+icon: git-branch
+docs-libs: [rail]
+description: Draw lines and nodes next to the rows of a list or a table, for the stops of a route, the commits of a repository or the steps of a process, from data attributes.
+summary: A rail draws a graph of lines and nodes next to the rows of a list or a table. Tabler puts the rows on lanes and draws the branches and merges from data attributes.
+added-in: '1.9.0'
+related: [/ui/components/timeline, /ui/components/step]
+source: core/scss/ui/_rail.scss
+css-vars: rail
+classnames:
+  component:
+    - class: rail
+      desc: Element that holds the rows and the custom properties of the rail
+  part:
+    - class: rail-item
+      desc: One row with one node; a list item, a block or a table row
+    - class: rail-cell
+      desc: Box at the start of a row that holds the drawing; added by JavaScript when the row has none
+    - class: rail-lines
+      desc: The part of the drawing with the node and the curves, added by JavaScript
+    - class: rail-lines-rest
+      desc: The straight lines below the node in a tall row, added by JavaScript
+    - class: rail-node
+      desc: The dot of a row, added by JavaScript; write it in the cell yourself to put an icon, an avatar or a number in it
+  style:
+    - class: rail-node-hollow
+      desc: A ring instead of a dot, set by JavaScript for data-bs-rail-node="hollow"
+    - class: rail-line-dashed
+      desc: A dashed line, set by JavaScript for data-bs-rail-line="dashed"
+    - class: rail-node-content
+      desc: A larger node with an icon, an avatar or a number in it, set by JavaScript on a node from the markup that isn't empty
+  state:
+    - class: rail-node-current
+      desc: A node with a ring around it, set by JavaScript for data-bs-rail-state="current"
+    - class: rail-node-upcoming
+      desc: A muted node, set by JavaScript for data-bs-rail-state="upcoming"
+    - class: rail-line-upcoming
+      desc: A muted line to a row with data-bs-rail-state="upcoming", set by JavaScript
+  size:
+    - class: rail-sm
+      desc: A rail with narrower lanes, smaller nodes and less padding in the rows
+    - class: rail-lg
+      desc: A rail with wider lanes, larger nodes and more padding in the rows
+    - class: rail-node-lg
+      desc: A larger node, set by JavaScript for data-bs-rail-node="lg"
+---
+import Example from '@components/Example.astro';
+import CodeDocs from '@components/CodeDocs.astro';
+import Icon from '@ui/Icon.astro';
+
+## Overview
+
+A rail is a narrow graph next to a list. Every row has one node, and lines join the nodes. Use it for the stops of a route, the commits of a repository or the steps of a process that splits and joins again.
+
+You write the rows in HTML, with any content. Tabler reads which rows belong together, puts them on lanes and draws the lines.
+
+For a plain list of events with no branches, use a [timeline](/ui/components/timeline). For the steps of a form, use [steps](/ui/components/step).
+
+## Installation
+
+The rail isn't part of `tabler.js`, so pages without one don't load it. Add its file after `tabler.js`:
+
+```html
+<script type="module" src="dist/js/tabler.min.js"></script>
+<script type="module" src="dist/js/tabler-rail.min.js"></script>
+```
+
+The styles are part of `tabler.css`.
+
+With a bundler, import the component:
+
+```js
+import { Rail } from '@tabler/core/rail';
+```
+
+Without a bundler, add `@tabler/core/rail` to the [import map](/ui/getting-started/installation#with-the-script-tag).
+
+## Default markup
+
+Add `.rail` and `data-bs-toggle="rail"` to the list, and `.rail-item` to every row. A row is joined to the row before it.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail">
+<li class="rail-item">Warsaw</li>
+<li class="rail-item">Łódź</li>
+<li class="rail-item">Wrocław</li>
+<li class="rail-item">Prague</li>
+</ul>
+</Example>
+
+## Nodes
+
+Set `data-bs-rail-node` to change the node of a row. `hollow` draws a ring, for example for a stop on request. `lg` draws a larger node, for example for the first and the last stop. Use both with `hollow lg`.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail">
+<li class="rail-item" data-bs-rail-node="lg">Central Station</li>
+<li class="rail-item">Market Hall</li>
+<li class="rail-item" data-bs-rail-node="hollow">Old Church <span class="badge">On request</span></li>
+<li class="rail-item">Mill Bridge</li>
+<li class="rail-item" data-bs-rail-node="lg">Bus Depot</li>
+</ul>
+</Example>
+
+## Icons in nodes
+
+To put something in a node, write the node yourself: a `.rail-cell` at the start of the row, with a `.rail-node` in it. Tabler keeps the node and what is in it, and adds the lines. A node with content is larger, and the lanes get wider to fit it.
+
+Put one small thing in a node: an icon, or one or two characters. The attributes of the row work as before: `hollow` shows the icon in the color of the row, and `upcoming` mutes it.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail" style="--tblr-rail-color: var(--tblr-green)">
+<li class="rail-item"><span class="rail-cell"><span class="rail-node"><Icon name="git-branch" /></span></span>Checkout</li>
+<li class="rail-item"><span class="rail-cell"><span class="rail-node"><Icon name="package" /></span></span>Build</li>
+<li class="rail-item" data-bs-rail-state="current" aria-current="step"><span class="rail-cell"><span class="rail-node"><Icon name="player-play" /></span></span>Tests <span class="badge">Running</span></li>
+<li class="rail-item" data-bs-rail-state="upcoming"><span class="rail-cell"><span class="rail-node"><Icon name="rocket" /></span></span>Deploy</li>
+</ul>
+</Example>
+
+Use a number for the steps of a process:
+
+<Example background="primary" centered>
+<ol class="rail" data-bs-toggle="rail">
+<li class="rail-item"><span class="rail-cell"><span class="rail-node">1</span></span>Choose a plan</li>
+<li class="rail-item"><span class="rail-cell"><span class="rail-node">2</span></span>Add your team</li>
+<li class="rail-item" data-bs-rail-node="hollow"><span class="rail-cell"><span class="rail-node">3</span></span>Set up billing</li>
+</ol>
+</Example>
+
+The cell is hidden from assistive technology, so an icon or a number in a node is decoration. Say what it means in the text of the row.
+
+## Avatars in nodes
+
+Put an [avatar](/ui/components/avatar) in the node to show who did a step. The avatar fills the node, and the color of the row is a ring around it.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail" style="--tblr-rail-lanes: 2">
+<li class="rail-item" data-bs-rail-id="opened"><span class="rail-cell"><span class="rail-node"><span class="avatar" style="background-image: url(/static/avatars/002f.jpg)"></span></span></span>Opened the pull request</li>
+<li class="rail-item" data-bs-rail-id="design" data-bs-rail-parents="opened" data-bs-rail-color="purple"><span class="rail-cell"><span class="rail-node"><span class="avatar" style="background-image: url(/static/avatars/004f.jpg)"></span></span></span>Reviewed the design</li>
+<li class="rail-item" data-bs-rail-id="code" data-bs-rail-parents="opened"><span class="rail-cell"><span class="rail-node"><span class="avatar" style="background-image: url(/static/avatars/016f.jpg)"></span></span></span>Reviewed the code</li>
+<li class="rail-item" data-bs-rail-parents="code design"><span class="rail-cell"><span class="rail-node"><span class="avatar" style="background-image: url(/static/avatars/022m.jpg)"></span></span></span>Merged the pull request</li>
+</ul>
+</Example>
+
+In a table, the cell is a `<td class="rail-cell">` at the start of the row.
+
+## Sizes
+
+Add `.rail-sm` or `.rail-lg` to the rail to make it smaller or larger. The class changes the width of the lanes, the size of the nodes, the gap before the content and the padding of the rows.
+
+<Example background="primary" centered>
+<ul class="rail rail-sm" data-bs-toggle="rail">
+<li class="rail-item" data-bs-rail-node="lg">Central Station</li>
+<li class="rail-item">Market Hall</li>
+<li class="rail-item" data-bs-rail-node="hollow">Old Church</li>
+<li class="rail-item" data-bs-rail-node="lg">Bus Depot</li>
+</ul>
+</Example>
+
+<Example background="primary" centered>
+<ul class="rail rail-lg" data-bs-toggle="rail">
+<li class="rail-item" data-bs-rail-node="lg">Central Station</li>
+<li class="rail-item">Market Hall</li>
+<li class="rail-item" data-bs-rail-node="hollow">Old Church</li>
+<li class="rail-item" data-bs-rail-node="lg">Bus Depot</li>
+</ul>
+</Example>
+
+In a list group and in a table, the rows keep the padding of the list group or the table.
+
+## Branches
+
+Give a row a name with `data-bs-rail-id`. Another row names the rows it comes from in `data-bs-rail-parents`, separated by spaces.
+
+- Without `data-bs-rail-parents`, a row is joined to the row before it.
+- With an empty `data-bs-rail-parents=""`, a row starts a new line.
+- With two or more names, the lines merge in the row.
+- When two rows name the same parent, the line splits there.
+
+A row stays on the lane of its first parent. A new branch takes the first free lane.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail" style="--tblr-rail-lanes: 2">
+<li class="rail-item" data-bs-rail-node="lg">Central Station</li>
+<li class="rail-item" data-bs-rail-id="hotel">President Hotel</li>
+<li class="rail-item" data-bs-rail-id="depot" data-bs-rail-parents="" data-bs-rail-node="lg">Bus Depot</li>
+<li class="rail-item" data-bs-rail-id="long">Long Street</li>
+<li class="rail-item" data-bs-rail-parents="hotel long">Market Hall</li>
+<li class="rail-item">Academy of Arts</li>
+</ul>
+</Example>
+
+The rows stay in the order you wrote them. The rail doesn't sort them.
+
+### Parents below the row
+
+A parent can be above or below the row. A commit log lists the newest commit first, so the parents of a commit come after it. The markup is the same.
+
+### Missing parents
+
+When a row names a parent that isn't on the page, its line runs down to the end of the rail. Use this for a list that is cut, such as the first page of a commit log.
+
+## Lanes
+
+Set `data-bs-rail-lane` to keep a row on a lane. Lanes are counted from `0`, and the rows after it follow. Use it when the automatic layout doesn't put a line where you want it.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail" style="--tblr-rail-lanes: 2">
+<li class="rail-item">Weavers Street</li>
+<li class="rail-item" data-bs-rail-lane="1">Senator Street</li>
+<li class="rail-item">Common Street</li>
+<li class="rail-item" data-bs-rail-lane="0">Riverside Boulevard</li>
+</ul>
+</Example>
+
+The rail is as wide as its lanes, and the script sets their number in `--tblr-rail-lanes`. Set the same number in the `style` attribute, as above, and the text doesn't move when the script runs.
+
+## Colors
+
+The rail uses the primary color. Set `--tblr-rail-color` on the rail to change it for every row.
+
+Set `data-bs-rail-color` to the name of a color to change one row. The node gets the color, and so does the line that joins the row to its parent.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail" style="--tblr-rail-lanes: 3">
+<li class="rail-item" data-bs-rail-id="draft">Draft</li>
+<li class="rail-item" data-bs-rail-id="copy">Copy editing</li>
+<li class="rail-item" data-bs-rail-id="design" data-bs-rail-parents="draft" data-bs-rail-color="purple">Design review</li>
+<li class="rail-item" data-bs-rail-id="legal" data-bs-rail-parents="draft" data-bs-rail-color="orange">Legal review</li>
+<li class="rail-item" data-bs-rail-parents="copy design legal" data-bs-rail-node="lg">Published</li>
+</ul>
+</Example>
+
+## Progress
+
+Set `data-bs-rail-state` to show how far a route or a process is. `current` draws a ring around the node, which is stronger in dark mode. `upcoming` mutes the node and the line that leads to it, and its color is ignored. `done` is the default look, so you can leave it out.
+
+Add `aria-current="step"` to the current row, and say the state in the text, so the rail doesn't carry it alone.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail" style="--tblr-rail-color: var(--tblr-green)">
+<li class="rail-item" data-bs-rail-state="done" data-bs-rail-node="lg">Order placed</li>
+<li class="rail-item" data-bs-rail-state="done">Packed</li>
+<li class="rail-item" data-bs-rail-state="current" aria-current="step">In transit <span class="badge">Now</span></li>
+<li class="rail-item" data-bs-rail-state="upcoming">Out for delivery</li>
+<li class="rail-item" data-bs-rail-state="upcoming" data-bs-rail-node="lg">Delivered</li>
+</ul>
+</Example>
+
+## Dashed lines
+
+Set `data-bs-rail-line="dashed"` to dash the line that leads to a row, for example for a planned part of a route.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail">
+<li class="rail-item" data-bs-rail-node="lg">Central Station</li>
+<li class="rail-item">Market Hall</li>
+<li class="rail-item">Old Church</li>
+<li class="rail-item" data-bs-rail-line="dashed" data-bs-rail-node="hollow">North Park <span class="badge">Planned</span></li>
+<li class="rail-item" data-bs-rail-line="dashed" data-bs-rail-node="hollow lg">Airport <span class="badge">Planned</span></li>
+</ul>
+</Example>
+
+## Tall rows
+
+A row can hold more than one line of text. The node stays on the first line, and the line runs down the rest of the row.
+
+<Example background="primary" centered>
+<ul class="rail" data-bs-toggle="rail" style="max-width: 24rem">
+<li class="rail-item" data-bs-rail-color="green"><div class="fw-medium">Build</div><div class="text-secondary">Compiled 214 modules in 38 seconds.</div></li>
+<li class="rail-item" data-bs-rail-color="green"><div class="fw-medium">Preview</div><div class="text-secondary">Deployed to a preview address. Two reviewers were asked to check the checkout page before the release.</div></li>
+<li class="rail-item" data-bs-rail-color="yellow" data-bs-rail-node="hollow"><div class="fw-medium">Production</div><div class="text-secondary">Waiting for approval.</div></li>
+</ul>
+</Example>
+
+The node is placed half a line below the top padding of the row. When a row starts with something else than one line of text, such as an avatar, set `--tblr-rail-node-offset` on the row to the distance from the top of the row to the middle of the node.
+
+## List group
+
+Add `.rail-item` to the items of a list group. The rail takes the padding and the border of the list group.
+
+<Example background="primary" centered>
+<div class="card" style="width: 20rem">
+<ul class="list-group list-group-flush rail" data-bs-toggle="rail">
+<li class="list-group-item rail-item" data-bs-rail-node="lg">Central Station</li>
+<li class="list-group-item rail-item">President Hotel</li>
+<li class="list-group-item rail-item" data-bs-rail-node="hollow">Old Church</li>
+<li class="list-group-item rail-item" data-bs-rail-node="lg">Bus Depot</li>
+</ul>
+</div>
+</Example>
+
+## Table
+
+In a table, add `.rail-item` to the rows. The rail gets a column of its own at the start of the table. Add an empty `<th class="rail-cell">` to the header row, so the header has the same number of cells.
+
+<Example background="primary" centered>
+<div class="card">
+<div class="table-responsive">
+<table class="table card-table rail" data-bs-toggle="rail" style="--tblr-rail-lanes: 2">
+<thead>
+<tr><th class="rail-cell"><span class="visually-hidden">Graph</span></th><th>Commit</th><th>Author</th></tr>
+</thead>
+<tbody>
+<tr class="rail-item" data-bs-rail-id="9f2c1ab" data-bs-rail-parents="4be07d3 c81e5f0"><td>Merge pull request #412</td><td class="text-secondary">Mallory Hulme</td></tr>
+<tr class="rail-item" data-bs-rail-id="c81e5f0" data-bs-rail-parents="b62a0f9" data-bs-rail-color="green"><td>Add the rail docs page</td><td class="text-secondary">Dunn Slane</td></tr>
+<tr class="rail-item" data-bs-rail-id="4be07d3" data-bs-rail-parents="b62a0f9"><td>Update dependencies</td><td class="text-secondary">Emmy Levet</td></tr>
+<tr class="rail-item" data-bs-rail-id="b62a0f9" data-bs-rail-parents="0a9e4b7"><td>Release 1.8.7</td><td class="text-secondary">Mallory Hulme</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</Example>
+
+The last commit names a parent that isn't in the table, so its line runs on to the end.
+
+## Options
+
+Every attribute also works with the `data-tblr-` prefix.
+
+| Attribute | On | Description |
+| --- | --- | --- |
+| `data-bs-toggle="rail"` | the rail | Draws the rail when the page is loaded. |
+| `data-bs-rail-id` | a row | Name of the row, for `data-bs-rail-parents` of other rows. |
+| `data-bs-rail-parents` | a row | Names of the rows this row comes from, separated by spaces. Empty starts a new line. |
+| `data-bs-rail-lane` | a row | Lane of the node, counted from `0`. |
+| `data-bs-rail-color` | a row | Name of a color, such as `green` or `primary`. |
+| `data-bs-rail-node` | a row | `hollow`, `lg` or both. |
+| `data-bs-rail-state` | a row | `done`, `current` or `upcoming`. |
+| `data-bs-rail-line` | a row | `dashed` dashes the line that leads to the row. |
+
+## JavaScript
+
+Tabler wraps the element in a `Rail` component that works like the Bootstrap components. It's created once per element and stored on it. When the page is loaded, Tabler creates one for every element with `data-bs-toggle="rail"`. This is the code that runs:
+
+<CodeDocs name="rail-init" file="core/js/src/rail.ts" />
+
+The rail doesn't watch the rows. After you add, remove or change rows, call `update()`:
+
+```js
+import { Rail } from '@tabler/core/rail';
+
+const rail = Rail.getOrCreateInstance(document.getElementById('commits'));
+
+document.getElementById('commits').insertAdjacentHTML('beforeend', '<li class="rail-item">One more commit</li>');
+rail.update();
+```
+
+| Method | Description |
+| --- | --- |
+| `update()` | Reads the rows and their attributes again and draws the rail. |
+| `dispose()` | Removes the drawing and the component from the element. |
+| `getInstance(element)` | Static. Returns the component for the element, or `null`. |
+| `getOrCreateInstance(element)` | Static. Returns the component for the element and creates it when needed. |
+
+When the data is wrong, the rail leaves out the wrong line, draws the rest and writes a warning to the console. This happens when two rows have the same `data-bs-rail-id`, or when a row names itself as a parent.
+
+## Custom properties
+
+The rail reads its sizes and colors from custom properties. Change them for one rail with a `style` attribute, or for a section with a class.
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `--tblr-rail-lanes` | `1` | Number of lanes. Set by the script; set it yourself to keep the width before the script runs. |
+| `--tblr-rail-lane-width` | `1rem` | Width of one lane. Wider when a node has content. |
+| `--tblr-rail-line-width` | `2px` | Width of the lines and of the ring of a hollow node. |
+| `--tblr-rail-color` | `var(--tblr-primary)` | Color of the lines and the nodes. |
+| `--tblr-rail-upcoming-color` | a muted gray | Color of a row that is still to come and of the line that leads to it. |
+| `--tblr-rail-line-dash` | `4px` | Length of the dashes and of the gaps of a dashed line. |
+| `--tblr-rail-node-size` | `0.5rem` | Diameter of a node. |
+| `--tblr-rail-node-size-lg` | `0.75rem` | Diameter of a node with `data-bs-rail-node="lg"`. |
+| `--tblr-rail-node-content-size` | `1.5rem` | Diameter of a node with an icon, an avatar or a number in it. |
+| `--tblr-rail-node-icon-size` | `0.875rem` | Size of an icon in a node. |
+| `--tblr-rail-node-font-size` | `0.75rem` | Size of the text in a node. |
+| `--tblr-rail-node-color` | `var(--tblr-primary-fg)` | Color of the icon or the text in a node. A row with `data-bs-rail-color` sets it to match. |
+| `--tblr-rail-node-bg` | `var(--tblr-bg-surface)` | Color inside a hollow node. |
+| `--tblr-rail-node-ring-width` | `0.25rem` | Width of the ring around the current node. |
+| `--tblr-rail-gap` | `0.75rem` | Space between the rail and the content of a row. |
+| `--tblr-rail-item-padding-y` | `0.5rem` | Padding above and below a row. |
+| `--tblr-rail-item-padding-x` | `0` | Padding before the rail and after the content. |
+| `--tblr-rail-node-offset` | none | Distance from the top of a row to the middle of its node. Without it, the node is on the first line of text. |
+
+## Accessibility
+
+- The drawing is hidden from assistive technology. A screen reader reads the rows as a plain list or table, in the order of the markup.
+- Don't let the drawing carry meaning alone. When a branch or a merge matters, say it in the text of the row, for example "Merged from feat/rail".
+- The same goes for color, for the state of a row and for hollow nodes. A stop on request needs a label, not only a ring.
+- Use a real list (`<ul>` or `<ol>`) or a table, so the number of rows is announced.
+- In a table, give the header cell of the rail a hidden name, such as `<span class="visually-hidden">Graph</span>`.
+- A node with an icon, an avatar or a number is hidden too. Don't put a link or a button in it.
+- The rail has no interactive parts. Links and buttons inside the rows work as usual.
+
+## Variables
+
+<CodeDocs name="rail-variables" file="core/scss/_variables.scss" />

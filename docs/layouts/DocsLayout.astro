@@ -337,12 +337,12 @@ const relatedPages = await Promise.all(
 			});
 		</script>
 		<!-- END GLOBAL THEME SCRIPT -->
-		<!-- BEGIN NAVBAR  -->
+		<!-- BEGIN NAVBAR -->
 		<header role="banner" class="sticky-top">
 			<DocsNavbar />
 			<DocsSections url={docsUrl} />
 		</header>
-		<!-- END NAVBAR  -->
+		<!-- END NAVBAR -->
 		<!-- BEGIN PAGE BODY -->
 		<main id="content" class="flex-fill">
 			<div class="container-fluid">
@@ -378,7 +378,9 @@ const relatedPages = await Promise.all(
 									(breadcrumbs || markdownUrl) && (
 										<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
 											{breadcrumbs && (
-												<nav aria-label="Breadcrumb">
+												<Fragment>
+													<Fragment set:html={'<!-- BEGIN BREADCRUMB -->'} />
+													<nav aria-label="Breadcrumb">
 													<ol class="breadcrumb breadcrumb-arrows breadcrumb-muted mb-0">
 														{breadcrumbs.map((item, index) =>
 															index < breadcrumbs.length - 1 ? (
@@ -392,7 +394,9 @@ const relatedPages = await Promise.all(
 															),
 														)}
 													</ol>
-												</nav>
+													</nav>
+													<Fragment set:html={'<!-- END BREADCRUMB -->'} />
+												</Fragment>
 											)}
 											{markdownUrl && canonicalMarkdownUrl && (
 												<DocsCopyPrompt title={title} section={pageSection} url={markdownUrl} absoluteUrl={canonicalMarkdownUrl} class="ms-auto d-none d-sm-block" />
@@ -461,6 +465,7 @@ const relatedPages = await Promise.all(
 
 						{!hidePagination && <DocsPagination url={docsUrl} only="pagination" />}
 
+						<!-- BEGIN FOOTER -->
 						<footer class="docs-footer">
 							<nav class="d-md-none mb-3" aria-label="Tabler sites">
 								<ul class="list-inline list-inline-dots mb-0 text-secondary">
@@ -517,6 +522,7 @@ const relatedPages = await Promise.all(
 								</div>
 							</div>
 						</footer>
+						<!-- END FOOTER -->
 					</div>
 					<!-- BEGIN DOCS TOC -->
 					<div class="col-docs-toc d-none d-xxl-block">
