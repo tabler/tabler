@@ -37,6 +37,10 @@ classnames:
       desc: Header with a background photo and an overlay, and card-cover-blurred blurs it
     - class: card-stamp
       desc: Large decorative mark in the corner
+    - class: card-backdrop
+      desc: Decoration under the content that fades towards it, on the trailing edge
+    - class: card-backdrop-start
+      desc: Moves the backdrop to the leading edge
     - class: card-status-top
       desc: Colored bar on an edge, also -bottom and -start
     - class: card-progress
@@ -276,6 +280,47 @@ Add the `card-stamp-lg` class to make the stamp bigger. Change the circle color 
   </div>
 </div>
 </Example>
+
+## Card backdrop
+
+Use a card backdrop to put a decoration under the content of a card, for example on a promo banner. It sits on the trailing edge, takes half of the card and fades towards the text. It doesn't react to clicks, and it's hidden on small screens, where the text needs the whole width.
+
+Add a `.card-backdrop` element as a direct child of the card and set `aria-hidden="true"` on it. Fill it with a [background pattern](/ui/utilities/background-patterns) class, an image or an SVG.
+
+<Example column>
+<div class="card">
+  <div class="card-backdrop bg-pattern-dots" aria-hidden="true"></div>
+  <div class="card-body">
+    <h3 class="card-title">Card with a backdrop</h3>
+    <p class="text-secondary mb-0">The pattern fades out before it reaches the text.</p>
+  </div>
+</div>
+</Example>
+
+## Card backdrop position and color
+
+Add the `card-backdrop-start` class to move the backdrop to the leading edge. Set `--tblr-card-backdrop-color` to change the color of a pattern, or of an SVG that uses `currentColor`. Set `--tblr-card-backdrop-width` to change how much of the card the backdrop covers.
+
+<Example column>
+<div class="card">
+  <div class="card-backdrop card-backdrop-start bg-pattern-grid" style="--tblr-card-backdrop-color: var(--tblr-green); --tblr-card-backdrop-width: 33%" aria-hidden="true"></div>
+  <div class="card-body text-end">
+    <h3 class="card-title">Backdrop at the start</h3>
+    <p class="text-secondary mb-0">A green grid on a third of the card.</p>
+  </div>
+</div>
+</Example>
+
+An image fills the backdrop and keeps its own colors.
+
+```html
+<div class="card">
+  <div class="card-backdrop" aria-hidden="true">
+    <img src="..." alt="" />
+  </div>
+  <div class="card-body">...</div>
+</div>
+```
 
 ## Stacked card
 

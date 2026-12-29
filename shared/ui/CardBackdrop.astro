@@ -1,0 +1,28 @@
+---
+// Decoration under the content of a card (.card-backdrop): an image, an SVG or a background pattern.
+
+/** core/scss/ui/_patterns.scss `.bg-pattern-{pattern}` classes */
+type BackdropPattern = 'transparent' | 'diagonal' | 'diagonal-2' | 'dots' | 'rectangles' | 'lines' | 'lines-vertical' | 'grid' | 'grid-diagonal' | 'blueprint'
+
+interface Props {
+  /** the edge the backdrop sits on; 'start' adds .card-backdrop-start */
+  position?: 'start' | 'end'
+  /** image shown in the backdrop; leave it out to pass an SVG in the slot or to use `pattern` */
+  src?: string | undefined
+  /** bg-pattern-{pattern}: a repeated pattern in place of an image */
+  pattern?: BackdropPattern | undefined
+  /** --tblr-card-backdrop-color: the color of an SVG that uses `currentColor` and of the pattern; primary when not set */
+  color?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (id, style, data-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { position = 'end', src, pattern, color, class: className, style: callerStyle, slot: _slot, ...rest } = Astro.props
+
+const style = [color && `--tblr-card-backdrop-color: var(--tblr-${color})`, typeof callerStyle === 'string' && callerStyle.trim().replace(/;$/, '')].filter(Boolean).join('; ') || undefined
+---
+
+<div class:list={['card-backdrop', position === 'start' && 'card-backdrop-start', pattern && `bg-pattern-${pattern}`, className]} style={style} aria-hidden="true" {...rest}>
+  {src ? <img src={src} alt="" /> : <slot />}
+</div>
