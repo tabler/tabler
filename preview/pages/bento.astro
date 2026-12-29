@@ -12,7 +12,7 @@ import DocsLink from '@ui/DocsLink.astro'
 import Progress from '@ui/Progress.astro'
 import Subheader from '@ui/Subheader.astro'
 import Trending from '@ui/Trending.astro'
-import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
 const team = ['avatars/000m.jpg', 'avatars/002m.jpg', 'avatars/003f.jpg', 'avatars/004m.jpg']
 
@@ -49,7 +49,7 @@ const columns = [
           <CardTitle>Plan the week together</CardTitle>
           <CardSubtitle>One board for tasks, notes and files, shared with the whole team.</CardSubtitle>
           <div class="flex-fill position-relative">
-            <img src={staticPath('photos/group-of-people-brainstorming-and-taking-notes.jpg')} class="position-absolute top-0 start-0 w-100 h-100 object-cover rounded" alt="People taking notes at a table" />
+            <img src={photoAt(0).src} class="position-absolute top-0 start-0 w-100 h-100 object-cover rounded" alt={photoAt(0).title} />
           </div>
         </CardBody>
       </Card>

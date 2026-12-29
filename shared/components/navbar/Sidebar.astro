@@ -38,7 +38,11 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
 
     {/* Small logo mark: the full wordmark would crop in the folded rail and jump during the hover-expand transition. */}
     <Logo header smallLogo>
-      {foldToggle && <Button icon="pin" size="sm" action class="d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />}
+      {foldToggle && <Fragment>
+        <Fragment set:html={'<!-- BEGIN SIDEBAR TOGGLE -->'} />
+        <Button icon="pin" size="sm" action class="d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />
+        <Fragment set:html={'<!-- END SIDEBAR TOGGLE -->'} />
+      </Fragment>}
     </Logo>
 
     {/* Before the collapse, like the regular navbar's side items — on mobile it
@@ -50,6 +54,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
       <NavbarMenu autoOpen={!isFolded} class="pt-lg-3" keepOpen={!isFolded} sections pageMenu={pageMenu} />
 
       {/* .navbar-side: the menu's trailing group, pinned to the bottom of the sidebar. */}
+      <!-- BEGIN SIDEBAR SIDE -->
       <div class="navbar-side">
         <ul class="navbar-nav">
           <li class="nav-item">
@@ -60,6 +65,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
           </li>
         </ul>
       </div>
+      <!-- END SIDEBAR SIDE -->
     </nav>
   </div>
 </aside>

@@ -9,14 +9,14 @@ import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import ImageDiff from '@ui/ImageDiff.astro'
-import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
-const living = staticPath('photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg')
+const living = photoAt(6).src
 ---
 
 <ScreenshotLayout title="Image diff" columns={2}>
   <Card>
-    <ImageDiff class="card-img-top" before={{ src: living, alt: 'Living room with a blue sofa, in color' }} after={{ src: living, alt: 'Living room with a blue sofa, in black and white', style: 'filter: grayscale(1)' }} />
+    <ImageDiff class="card-img-top" before={{ src: living, alt: 'Living room with a green sofa, in color' }} after={{ src: living, alt: 'Living room with a green sofa, in black and white', style: 'filter: grayscale(1)' }} />
     <CardBody>
       <CardTitle>Color and black and white</CardTitle>
       <CardSubtitle>Drag the handle to compare the two versions of the photo.</CardSubtitle>

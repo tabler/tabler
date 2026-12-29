@@ -1,0 +1,68 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import BannerCard from '@shared/components/cards/BannerCard.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import CardBackdrop from '@ui/CardBackdrop.astro'
+import DocsLink from '@ui/DocsLink.astro'
+---
+
+<DefaultLayout title="Card banners" description="A banner is a card in one line: an icon, a short message and one action, for a status, a notice or a promotion.">
+  <DocsLink slot="page-header-actions" path="/ui/components/card" />
+
+  <div class="row row-cards">
+    <div class="col-lg-6">
+      <BannerCard icon="circle-check" color="green" title="License activated" titleColor="green" description="Your license renews on March 15, 2027." action="Manage license" />
+    </div>
+    <div class="col-lg-6">
+      <BannerCard icon="credit-card" color="yellow" title="Your card expires soon" description="Update the payment method before April 1." action="Update card" />
+    </div>
+    <div class="col-lg-6">
+      <BannerCard icon="database" color="red" title="Storage is almost full" titleColor="red" description="You use 9.2 GB of 10 GB." action="Upgrade plan" actionColor="primary" />
+    </div>
+    <div class="col-lg-6">
+      <BannerCard icon="refresh" color="azure" title="A new version is ready" description="Version 2.4 brings faster search.">
+        <ButtonList slot="actions">
+          <Button text="Later" variant="ghost" />
+          <Button text="Update now" color="primary" />
+        </ButtonList>
+      </BannerCard>
+    </div>
+
+    <div class="col-12">
+      <BannerCard icon="world-bolt" title="Deliver content faster" description="Turn on the CDN to serve your files from the place closest to each visitor." action="Enable CDN" actionColor="primary" gradient="primary" gradientPosition="end">
+        <CardBackdrop slot="backdrop" pattern="dots" />
+      </BannerCard>
+    </div>
+    <div class="col-12">
+      <BannerCard icon="users-plus" title="Bring your team" description="Invite people to work on projects together. The first five seats are free." action="Invite people" actionColor="primary" cardColor="primary" light>
+        <CardBackdrop slot="backdrop" src="./static/photos/a-woman-works-on-a-laptop-at-home.jpg" />
+      </BannerCard>
+    </div>
+    <div class="col-12">
+      <BannerCard icon="rocket" title="Upgrade to Pro" description="Unlimited projects, priority support and advanced reports." action="See plans" cardColor="primary" size="md">
+        <CardBackdrop slot="backdrop" pattern="grid" color="white" style="--tblr-pattern-opacity-factor: 4" />
+      </BannerCard>
+    </div>
+    <div class="col-12">
+      <BannerCard icon="shield-check" color="green" title="Turn on two-step verification" description="Add a second step to keep your account safe." action="Set up" gradient="green" gradientPosition="start">
+        <CardBackdrop slot="backdrop" position="start" pattern="lines" color="green" />
+      </BannerCard>
+    </div>
+    <div class="col-12">
+      <BannerCard icon="gift" color="purple" title="Give a month, get a month" description="Each friend who joins gives both of you a free month." action="Copy invite link" cardColor="purple" light>
+        <CardBackdrop slot="backdrop" pattern="diagonal" color="purple" />
+      </BannerCard>
+    </div>
+
+    <div class="col-md-4">
+      <BannerCard size="sm" href="#" icon="book" title="Read the guide" description="Set up a project in five steps." />
+    </div>
+    <div class="col-md-4">
+      <BannerCard size="sm" href="#" icon="headset" color="green" title="Talk to support" description="We answer within one hour." />
+    </div>
+    <div class="col-md-4">
+      <BannerCard size="sm" href="#" icon="sparkles" color="purple" title="See what is new" description="Twelve changes in this release." />
+    </div>
+  </div>
+</DefaultLayout>
