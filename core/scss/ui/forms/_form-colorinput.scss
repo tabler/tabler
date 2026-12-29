@@ -61,6 +61,11 @@ Color Input
       &::before {
         background-color: $body-color;
       }
+
+      // A `.bg-*-lt` tint turns dark in dark mode, so its mark follows the theme
+      &[class*='-lt']::before {
+        background-color: var(--body-color);
+      }
     }
   }
 }
