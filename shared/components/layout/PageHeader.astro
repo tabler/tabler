@@ -46,7 +46,7 @@ const actionsSlot = ((await Astro.slots.render('actions')) ?? '').trim();
 					{actionsSlot && (
 						<Fragment>
 							<Fragment set:html={'<!-- BEGIN PAGE HEADER ACTIONS -->'} />
-							<div class="col-auto ms-auto d-print-none">
+							<div class="col-auto ms-auto print:d-none">
 								<Fragment set:html={actionsSlot} />
 							</div>
 							<Fragment set:html={'<!-- END PAGE HEADER ACTIONS -->'} />
