@@ -6,6 +6,7 @@
 @use '../variables-deprecated' as *;
 @use '../maps' as *;
 @use 'functions' as *;
+@use 'theme' as *;
 @use 'bootstrap/transition' as *;
 @use 'bootstrap/border-radius' as *;
 
@@ -219,6 +220,31 @@
 @mixin button-color-variants($colors) {
   $shaded-selectors: ();
 
+  // The variant classes take their color from a theme class: `.btn-solid.theme-success`.
+  // They read the `--theme-*` tokens into the --btn-variant* tokens, so the
+  // shared rules below serve them and the color classes alike. A variant with
+  // no theme is primary. This rule comes before the color classes, so
+  // `.btn-outline.btn-danger` keeps the color of its own class.
+  // `.btn-ghost` alone stays neutral, so it needs the theme class on the button itself.
+  $theme-selectors: ();
+  @each $color in theme-class-colors() {
+    $theme-selectors: list.append($theme-selectors, '.theme-#{$color}', $separator: comma);
+  }
+  $btn-ghost-theme: if(sass(list.length($theme-selectors) > 0): '.btn-ghost:is(#{$theme-selectors})'; else: null);
+
+  // scss-docs-start btn-theme-variants
+  #{list.join(('.btn-solid', '.btn-outline', '.btn-subtle', '.btn-text'), if(sass($btn-ghost-theme): ($btn-ghost-theme,); else: ()), $separator: comma)} {
+    --btn-variant: var(--theme-bg, var(--primary));
+    --btn-variant-fg: var(--theme-contrast, var(--primary-fg));
+    --btn-variant-text: var(--theme-fg, var(--primary-text));
+    --btn-variant-darken: #{adjust-lightness-css(var(--btn-variant), -6%)};
+
+    &:focus-visible {
+      outline-color: var(--theme-focus-ring, var(--focus-ring-color));
+    }
+  }
+  // scss-docs-end btn-theme-variants
+
   @each $color in $colors {
     .btn-#{$color},
     .btn-outline-#{$color},
@@ -242,7 +268,8 @@
     }
   }
 
-  #{btn-color-selectors($colors, '.btn-{c}')} {
+  #{btn-color-selectors($colors, '.btn-{c}')},
+  .btn-solid {
     --btn-border-color: #{$btn-variant-border-color};
     --btn-hover-border-color: #{$btn-variant-border-color};
     --btn-active-border-color: #{$btn-variant-border-color};
@@ -271,6 +298,7 @@
   }
 
   #{btn-color-selectors($colors, '.btn-outline-{c}')},
+  .btn-outline,
   .btn-outline:is(#{btn-color-selectors($colors, '.btn-{c}')}) {
     --btn-color: var(--btn-variant-text, var(--btn-variant));
     --btn-bg: transparent;
@@ -289,6 +317,7 @@
   }
 
   #{btn-color-selectors($colors, '.btn-ghost-{c}')},
+  #{$btn-ghost-theme},
   .btn-ghost:is(#{btn-color-selectors($colors, '.btn-{c}')}) {
     --btn-color: var(--btn-variant-text, var(--btn-variant));
     --btn-bg: transparent;
@@ -304,6 +333,42 @@
     --btn-disabled-bg: transparent;
     --btn-disabled-border-color: transparent;
     --gradient: none;
+    --btn-gradient: none;
+    --btn-box-shadow: none;
+  }
+
+  // The tinted button of Bootstrap 6: a soft fill of the theme color.
+  .btn-subtle {
+    --btn-color: var(--btn-variant-text);
+    --btn-bg: var(--theme-bg-subtle, var(--primary-lt));
+    --btn-border-color: transparent;
+    --btn-hover-color: var(--theme-fg-emphasis, var(--primary-text-emphasis));
+    --btn-hover-bg: var(--theme-bg-muted, var(--primary-200));
+    --btn-hover-border-color: transparent;
+    --btn-active-color: var(--theme-fg-emphasis, var(--primary-text-emphasis));
+    --btn-active-bg: var(--theme-bg-muted, var(--primary-200));
+    --btn-active-border-color: transparent;
+    --btn-disabled-color: var(--btn-variant-text);
+    --btn-disabled-bg: var(--theme-bg-subtle, var(--primary-lt));
+    --btn-disabled-border-color: transparent;
+    --btn-gradient: none;
+    --btn-box-shadow: none;
+  }
+
+  // The text button of Bootstrap 6: no fill and no border, a soft fill on hover.
+  .btn-text {
+    --btn-color: var(--btn-variant-text);
+    --btn-bg: transparent;
+    --btn-border-color: transparent;
+    --btn-hover-color: var(--btn-variant-text);
+    --btn-hover-bg: var(--theme-bg-subtle, var(--primary-lt));
+    --btn-hover-border-color: transparent;
+    --btn-active-color: var(--btn-variant-text);
+    --btn-active-bg: var(--theme-bg-muted, var(--primary-200));
+    --btn-active-border-color: transparent;
+    --btn-disabled-color: var(--btn-variant-text);
+    --btn-disabled-bg: transparent;
+    --btn-disabled-border-color: transparent;
     --btn-gradient: none;
     --btn-box-shadow: none;
   }
