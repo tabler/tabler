@@ -8,8 +8,8 @@
  * declaration or a wrong `exports` entry fails the second run.
  */
 
-import { Colorpicker, Combobox, Datepicker, Dropdown, Modal, PasswordToggle, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
-import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, DropdownConfig, DropdownConfigInput, ModalConfig, ModalConfigInput, PasswordToggleConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
+import { Colorpicker, Combobox, Datepicker, Dropdown, Modal, PasswordToggle, Range, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
+import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, DropdownConfig, DropdownConfigInput, ModalConfig, ModalConfigInput, PasswordToggleConfigInput, RangeConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 const expectType = <Expected>(value: Expected): Expected => value
@@ -52,6 +52,7 @@ new Dropdown(element, { submenuTrigger: 'click', submenuDelay: 200 } satisfies D
 new Combobox(element, {} satisfies ComboboxConfigInput)
 new Colorpicker(element, {} satisfies ColorpickerConfigInput)
 new Datepicker(element)
+new Range(element, { bubble: true, formatter: (value) => `${value}%` } satisfies RangeConfigInput).update()
 new PasswordToggle(element, { target: '#password' } satisfies PasswordToggleConfigInput).show()
 
 // @ts-expect-error `keyboard` is a boolean

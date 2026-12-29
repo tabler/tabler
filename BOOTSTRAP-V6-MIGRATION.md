@@ -393,7 +393,10 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
   after 2.0.
 - Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.
 - Move validation to `data-bs-validate` + `:user-invalid`; drop the built-in validation icons.
-- Make `.form-range` a wrapper with a JavaScript-driven filled track.
+- `.form-range` as a wrapper with a JavaScript-driven filled track: done, added beside the v5
+  markup. A `.form-range` that is not an input is the v6 wrapper around `.form-range-input`, and the
+  `Range` plugin draws the fill, the value bubble and the ticks. An `<input class="form-range">`
+  renders as in 1.x and gets no plugin. Tabler's own `range-slider` stays for two handles.
 - Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
 
 **Files:** `core/scss/bootstrap/forms/**`, `core/scss/ui/forms/**`, `shared/ui/` form components,
@@ -641,6 +644,7 @@ PR #2966 is parked.
 | — done | 5 | Dropdown submenus as in the v6 Menu: the `.submenu` wrapper around a `.dropdown-item` and a nested `.dropdown-menu`, the `submenuTrigger` and `submenuDelay` options, arrow keys and the safe triangle. `.submenu` is the v6 name, taken as it is because v5 has no class for it; the item and menu classes keep their v5 names. A nested `.dropend` dropdown keeps working | `core/js/src/bootstrap/dropdown.ts`, `core/scss/bootstrap/_dropdown.scss`, `shared/ui/DropdownSubmenu.astro`, `docs/content/ui/components/dropdown.mdx` | vitest, preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_variables.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
+| — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
 | — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
