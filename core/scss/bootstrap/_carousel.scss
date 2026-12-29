@@ -138,6 +138,13 @@ $carousel-tokens: defaults(
       @include focus-ring($color: currentColor);
       outline-offset: calc(var(--focus-ring-width) * -1);
     }
+
+    // With `ends: stop` the control at the end has nowhere to go.
+    &:disabled,
+    &.disabled {
+      pointer-events: none;
+      opacity: $carousel-control-disabled-opacity;
+    }
   }
   .carousel-control-prev {
     inset-inline-start: 0;

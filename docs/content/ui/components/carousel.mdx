@@ -472,7 +472,7 @@ The `ends` option says what happens after the last slide and before the first on
 | Value | What it does |
 | --- | --- |
 | `wrap` | Jumps from the last slide back to the first, and from the first to the last. This is the default behavior. |
-| `stop` | Stops at the first and the last slide. Autoplay stops on the last slide and the play/pause button switches to Play. |
+| `stop` | Stops at the first and the last slide. The control that has nowhere to go is disabled: a `<button>` gets `disabled`, a link gets `aria-disabled="true"` and the `disabled` class. Autoplay stops on the last slide and the play/pause button switches to Play. |
 | `loop` | Goes on in the same direction: after the last slide the first one comes in from the same side, so the carousel never runs backwards. |
 
 The `ends` option replaces `wrap: false` and `wrap: true`. When both are set, `ends` wins.

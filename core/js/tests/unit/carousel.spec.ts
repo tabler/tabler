@@ -1043,6 +1043,60 @@ describe('Carousel', () => {
         carousel.dispose()
       })
 
+      it('should disable the control that has nowhere to go when ends is stop', async () => {
+        const controls = '<button type="button" id="prev" data-bs-target="#myCarousel" data-bs-slide="prev"></button><a id="next" href="#myCarousel" role="button" data-bs-slide="next"></a>'
+        const element = mount({ count: 7, attributes: `${three} data-bs-ends="stop"`, extra: controls })
+        const prev = fixtureEl.querySelector<HTMLButtonElement>('#prev')!
+        const next = fixtureEl.querySelector<HTMLElement>('#next')!
+        const carousel = new Carousel(element)
+        await settle()
+
+        expect(prev.disabled).toBe(true)
+        expect(next.getAttribute('aria-disabled')).toBeNull()
+
+        let slid = nextSlid(element)
+        carousel.next()
+        await slid
+        await settle()
+
+        expect(prev.disabled).toBe(false)
+        expect(next.classList.contains('disabled')).toBe(false)
+
+        prev.focus()
+        slid = nextSlid(element)
+        carousel.to(0)
+        await slid
+        await settle()
+
+        expect(prev.disabled).toBe(true)
+        expect(document.activeElement).toBe(next)
+
+        slid = nextSlid(element)
+        carousel.to(4)
+        await slid
+        await settle()
+
+        expect(prev.disabled).toBe(false)
+        expect(next.getAttribute('aria-disabled')).toBe('true')
+        expect(next.classList.contains('disabled')).toBe(true)
+
+        carousel.dispose()
+
+        expect(prev.disabled).toBe(false)
+        expect(next.getAttribute('aria-disabled')).toBeNull()
+        expect(next.classList.contains('disabled')).toBe(false)
+      })
+
+      it('should leave the controls alone when ends is not stop', async () => {
+        const controls = '<button type="button" id="prev" data-bs-target="#myCarousel" data-bs-slide="prev"></button>'
+        const element = mount({ count: 7, attributes: three, extra: controls })
+        const carousel = new Carousel(element)
+        await settle()
+
+        expect(fixtureEl.querySelector<HTMLButtonElement>('#prev')!.disabled).toBe(false)
+        carousel.dispose()
+      })
+
       it('should stop autoplay on the last view when ends is stop', async () => {
         const element = mount({ count: 4, attributes: `${three} data-bs-ends="stop"` })
         const carousel = new Carousel(element)

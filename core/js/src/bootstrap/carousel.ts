@@ -80,7 +80,9 @@ const SELECTOR_ACTIVE_ITEM = SELECTOR_ACTIVE + SELECTOR_ITEM
 const SELECTOR_INNER = '.carousel-inner'
 const SELECTOR_INDICATORS = '.carousel-indicators'
 const SELECTOR_DATA_SLIDE = `${Manipulator.dataSelector('slide')}, ${Manipulator.dataSelector('slide-to')}`
-const SELECTOR_DATA_RIDE = `${Manipulator.dataSelector('ride', 'carousel')}, .carousel${Manipulator.dataSelector('autoplay', 'true')}`
+// `ends: stop` is here for its end controls: they are disabled from the start.
+const SELECTOR_DATA_RIDE = `${Manipulator.dataSelector('ride', 'carousel')}, .carousel${Manipulator.dataSelector('autoplay', 'true')}, .carousel${Manipulator.dataSelector('ends', 'stop')}`
+const SELECTOR_DATA_SLIDE_CONTROL = Manipulator.dataSelector('slide')
 const SELECTOR_PLAY_PAUSE = '.carousel-control-play-pause'
 const SELECTOR_PLAY_PAUSE_WITH_TARGET = `${SELECTOR_PLAY_PAUSE}:is(${Manipulator.dataSelector('target')}, [href])`
 
@@ -147,6 +149,7 @@ class Carousel extends BaseComponent {
 
     this._addEventListeners()
     this._observeItems()
+    this._updateControls()
 
     if (this._config.ride === CLASS_NAME_CAROUSEL) {
       this.cycle()
@@ -281,6 +284,8 @@ class Carousel extends BaseComponent {
       item.inert = false
     }
 
+    this._updateControls(true)
+
     super.dispose()
   }
 
@@ -362,6 +367,42 @@ class Carousel extends BaseComponent {
     const progress = Math.abs(this._viewport?.scrollLeft ?? 0)
 
     return maxScroll > 0 && (isNext ? progress >= maxScroll - 1 : progress <= 1)
+  }
+
+  // With `ends: stop` the control that has nowhere to go is disabled. A link
+  // cannot be, so it says so with `aria-disabled`. Focus on a control that
+  // goes off moves to the other one. `reset` puts every control back.
+  _updateControls(reset = false): void {
+    if (this._config.ends !== ENDS_STOP) {
+      return
+    }
+
+    const items = this._getItems()
+    const index = this._getItemIndex(this._activeElement ?? this._getActive() ?? items[0])
+    const scrollable = this._maxScroll() > 0
+    const controls = SelectorEngine.find(SELECTOR_DATA_SLIDE_CONTROL).filter((control) => SelectorEngine.getElementFromSelector(control) === this._element)
+
+    for (const control of controls) {
+      const isNext = Manipulator.getDataAttribute(control, 'slide') === 'next'
+      const atEdge = scrollable ? this._isAtEdge(isNext) : index === (isNext ? items.length - 1 : 0)
+      const disabled = !reset && items.length > 0 && atEdge
+
+      if (disabled && control === document.activeElement) {
+        const other = controls.find((candidate) => (Manipulator.getDataAttribute(candidate, 'slide') === 'next') !== isNext)
+        ;(other ?? this._viewport)?.focus({ preventScroll: true })
+      }
+
+      if (control instanceof HTMLButtonElement) {
+        control.disabled = disabled
+      } else {
+        control.classList.toggle('disabled', disabled)
+        if (disabled) {
+          control.setAttribute('aria-disabled', 'true')
+        } else {
+          control.removeAttribute('aria-disabled')
+        }
+      }
+    }
   }
 
   // The slide that rests at the start of the viewport when `element` is asked
@@ -569,6 +610,8 @@ class Carousel extends BaseComponent {
     if (maxRatio >= 0.5) {
       this._setActive(items[ratios.findIndex((ratio) => ratio >= maxRatio - ACTIVE_RATIO_TOLERANCE)])
     }
+
+    this._updateControls()
   }
 
   // The target of a slide started from code has come to rest.
@@ -702,6 +745,7 @@ class Carousel extends BaseComponent {
     this._setActiveIndicatorElement(toIndex)
     this._activeElement = toElement
     this._isSliding = false
+    this._updateControls()
 
     EventHandler.trigger(this._element, EVENT_SLID, {
       relatedTarget: toElement,
