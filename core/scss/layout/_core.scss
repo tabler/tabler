@@ -98,12 +98,27 @@
       }
 
       // Whichever navbar opens the frame: the first child on a page that has
-      // only a navbar, or the first `<header>` on a page that renders the
-      // sidebar before it.
+      // only a navbar, or, after a sidebar, the first navbar of its element type
+      // (the `<div>` bar that opens the drawer and the `<header>` navbar).
       > .navbar:first-child,
       > .navbar:first-of-type {
         border-start-start-radius: var(--theme-boxed-border-radius);
         border-start-end-radius: var(--theme-boxed-border-radius);
+      }
+
+      // The sidebar is as tall as the frame, so it rounds the two corners on its
+      // side. A floating one keeps its own radius, and an open drawer is attached
+      // to the window, not to the frame.
+      @if $enable-sidebar {
+        > .sidebar:not([open], .sidebar-end) {
+          border-start-start-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+          border-end-start-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+        }
+
+        > .sidebar-end:not([open]) {
+          border-start-end-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+          border-end-end-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+        }
       }
     }
   }

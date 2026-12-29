@@ -79,8 +79,26 @@ describe('sidebar', () => {
     expect(flat).toMatch(/@media \(max-width: 991\.98px\) \{ \.sidebar:is\(\.lg\\:sidebar-expand, :not\(\[class\*=sidebar-expand\]\)\) \{ --tblr-sidebar-drawer: 1;/)
   })
 
+  it('colors the link of the active item', () => {
+    expect(flat).toContain('.sidebar-nav .nav-item.active > .nav-link { color: var(--tblr-sidebar-active-color); }')
+  })
+
+  it('crops a brand wider than the folded rail', () => {
+    expect(flat).toMatch(/\.sidebar-brand \{ flex-shrink: 1; min-width: 0; overflow: hidden; \}/)
+  })
+
   it('stays out of the fade of a plain dialog', () => {
     expect(flat).toContain('dialog:where(:not(.modal, .sidebar, [class*=offcanvas]))')
+  })
+})
+
+describe('sidebar in the boxed frame', () => {
+  const page = 'html[data-bs-layout=boxed] body .page >'
+  const radius = 'var(--tblr-sidebar-border-radius, var(--tblr-theme-boxed-border-radius))'
+
+  it('rounds the corners on its own side, and not those of an open drawer', () => {
+    expect(flat).toContain(`${page} .sidebar:not([open], .sidebar-end) { border-start-start-radius: ${radius}; border-end-start-radius: ${radius}; }`)
+    expect(flat).toContain(`${page} .sidebar-end:not([open]) { border-start-end-radius: ${radius}; border-end-end-radius: ${radius}; }`)
   })
 })
 

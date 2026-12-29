@@ -98,6 +98,8 @@ $sidebar-tokens: defaults(
   }
 
   .sidebar-brand {
+    flex-shrink: 1;
+    min-width: 0;
     overflow: hidden;
   }
 
@@ -440,6 +442,11 @@ $sidebar-tokens: defaults(
         color: var(--sidebar-brand-color);
         text-decoration: none;
       }
+
+      // The folded rail crops the brand, its logo and text keep their size.
+      > * {
+        flex-shrink: 0;
+      }
     }
 
     .sidebar-brand-image {
@@ -506,6 +513,12 @@ $sidebar-tokens: defaults(
         display: flex;
         flex-direction: column;
         justify-content: center;
+      }
+
+      // The menu marks the current page on the item, not on the link.
+      // stylelint-disable-next-line selector-max-class
+      .nav-item.active > .nav-link {
+        color: var(--sidebar-active-color);
       }
 
       .nav-link {
