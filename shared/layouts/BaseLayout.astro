@@ -25,13 +25,19 @@ interface Props {
   description?: string | undefined
   /** layout settings the page renders as data-bs-* on <html>; the switcher's stored choice still wins */
   themeSettings?: Partial<Record<ThemeKey, string | undefined>> | undefined
+  /** keys of `themeSettings` the page always starts with, whatever the visitor has stored */
+  pinnedThemeKeys?: ThemeKey[] | undefined
 }
 
-const { title, pageLibs = [], cssPlugins = [], bodyClass, rtl = false, base = '.', description, themeSettings = {} } = Astro.props
+const { title, pageLibs = [], cssPlugins = [], bodyClass, rtl = false, base = '.', description, themeSettings = {}, pinnedThemeKeys = [] } = Astro.props
 
 // The page's own layout, in the switcher's vocabulary: rendered before the theme
 // script runs, so a page keeps its variant until the visitor chooses otherwise.
 const themeAttributes = themeDataAttributes(themeSettings)
+
+// A page that demonstrates one setting has to show it on every visit, so these
+// values are put back after the theme script has applied the stored choices.
+const pinnedSettings = Object.fromEntries(pinnedThemeKeys.map((key) => [key, themeSettings[key] ?? themeDefaults[key]]))
 
 // Development build: unminified assets, dev favicon (same rule as DocsLayout).
 const environment = process.env.NODE_ENV || 'production'
@@ -103,6 +109,17 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     <script is:inline src={`${base}/dist/js/tabler-theme${min}.js`}></script>
     <!-- END GLOBAL THEME SCRIPT -->
 
+    {pinnedThemeKeys.length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PINNED SETTINGS -->'} />
+      <script is:inline define:vars={{ pinnedSettings }}>
+        // This page demonstrates these settings, so they win over the stored choice.
+        for (var key in pinnedSettings) {
+          document.documentElement.setAttribute('data-bs-' + key, pinnedSettings[key])
+        }
+      </script>
+      <Fragment set:html={'<!-- END PINNED SETTINGS -->'} />
+    </Fragment>}
+
     <slot />
 
     <PageModals />
@@ -135,7 +152,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     <PageScripts />
 
     <!-- BEGIN THEME SETTINGS SCRIPT -->
-    <script is:inline define:vars={{ themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys }}>
+    <script is:inline define:vars={{ themeDefaults, pinnedSettings, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys }}>
       /*
 			This script handles the theme settings offcanvas functionality
 			It saves the selected settings to localStorage and applies them to the document
@@ -174,8 +191,10 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
         // Color mode is the exception: data-bs-theme holds the resolved value,
         // so "auto" on a light system looks exactly like an explicit "light"
         // and reading it back would silently turn the default into a choice.
+        //
+        // A setting the page pins ignores the stored choice, so the panel does too.
         var currentValue = function (key) {
-          var stored = window.localStorage['tabler-' + key]
+          var stored = key in pinnedSettings ? null : window.localStorage['tabler-' + key]
           var rendered = key === 'theme' ? null : document.documentElement.getAttribute('data-bs-' + key)
 
           return stored || rendered || themeDefaults[key]
@@ -294,7 +313,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
         resetButton.addEventListener('click', function () {
           for (var key in themeDefaults) {
-            applyValue(key, themeDefaults[key])
+            applyValue(key, pinnedSettings[key] || themeDefaults[key])
             window.localStorage.removeItem('tabler-' + key)
             url.searchParams.delete(key)
           }

@@ -74,9 +74,12 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
   'navbar-theme': navbarDark ? 'dark' : undefined,
   'sidebar': sidebarMode,
 }
+
+// The folded demos always show the folded sidebar; elsewhere the stored choice wins.
+const pinnedThemeKeys: ThemeKey[] | undefined = sidebarMode ? ['navbar-position', 'sidebar'] : undefined
 ---
 
-<BaseLayout title={title} pageLibs={pageLibs} cssPlugins={cssPlugins} bodyClass={bodyClass} rtl={rtl} description={description} themeSettings={themeSettings}>
+<BaseLayout title={title} pageLibs={pageLibs} cssPlugins={cssPlugins} bodyClass={bodyClass} rtl={rtl} description={description} themeSettings={themeSettings} pinnedThemeKeys={pinnedThemeKeys}>
   <div class="page">
     <slot name="banner" />
 
