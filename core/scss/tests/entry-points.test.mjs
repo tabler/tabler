@@ -54,5 +54,16 @@ describe('entry points', () => {
     it('leaves no Sass variable or interpolation in a value', () => {
       expect(uncompiledValues(css)).toEqual([])
     })
+
+    // `.theme-*` is the color role family of Bootstrap 6, which has no `dark`.
+    // Dark mode is keyed on `data-bs-theme` / `data-theme`. The visibility
+    // helper `.hide-theme-dark` does not match.
+    it('has no `.theme-dark` selector', () => {
+      const found = []
+      postcss.parse(css).walkRules((rule) => {
+        if (/\.theme-dark(?![\w-])/.test(rule.selector)) found.push(rule.selector)
+      })
+      expect(found).toEqual([])
+    })
   })
 })

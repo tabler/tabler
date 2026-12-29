@@ -30,6 +30,39 @@ The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Boo
 + <span class="badge bg-secondary-lt">Label</span>
 ```
 
+### Dark mode class
+
+`.theme-dark` no longer turns on dark mode. Bootstrap 6 uses the `.theme-*` names for color roles, so the class would clash with them. Use the `data-bs-theme="dark"` attribute, on `<html>` for the whole page or on one element for a section.
+
+| Removed | Use instead |
+| --- | --- |
+| `.theme-dark` | `data-bs-theme="dark"` |
+| `.carousel.theme-dark` | `.carousel-dark`, or `data-bs-theme="dark"` on the carousel |
+
+```diff
+- <html class="theme-dark">
++ <html data-bs-theme="dark">
+```
+
+```diff
+- <div class="card theme-dark">
++ <div class="card" data-bs-theme="dark">
+```
+
+If your own CSS or JavaScript uses the class, change it too:
+
+```diff
+- .theme-dark .my-widget {
++ [data-bs-theme='dark'] .my-widget {
+```
+
+```diff
+- document.documentElement.classList.toggle('theme-dark', isDark)
++ document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light')
+```
+
+`.hide-theme-dark` and `.hide-theme-light` keep their names and follow the attribute.
+
 ### Accordion
 
 The accordion is now built on the native `<details>` and `<summary>` elements. It no longer uses Collapse, so it works without JavaScript.
