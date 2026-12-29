@@ -111,6 +111,28 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 + <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-top-margin="96px">
 ```
 
+### Check marks drawn as masks
+
+The tick and the dot of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check` are now CSS masks, like the mark of `.form-check-input`. The SVG no longer has a colour inside. The colour is the `background-color` of a pseudo-element.
+
+| Changed | What to do |
+| --- | --- |
+| `.form-selectgroup-check` draws its mark in `::before` | To change the icon, set `mask-image` on `.form-selectgroup-check::before`. A `background-image` on the element no longer replaces the mark. |
+| `.form-imagecheck-figure` draws its mark in `::after`; `::before` is only the box | To change the icon, set `mask-image` on `.form-imagecheck-figure::after`. Move your own `::after` content to another element. |
+| `.form-colorinput-color::before` is a mask | To change the icon, set `mask-image`. To change its colour, set `background-color`. |
+| `$form-check-input-checked-bg-repeat` | Deprecated. It still compiles, but nothing reads it. A mask is never repeated. |
+
+```diff
+- .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check {
+-   background-image: url('star-white.svg');
+- }
++ .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check::before {
++   mask-image: url('star.svg');
++ }
+```
+
+The arrow of `.form-select` and the validation icons stay background images, because a `<select>` and an `<input>` have no pseudo-element to mask.
+
 ### Cascade layers
 
 Every rule of `tabler.css` now sits in a cascade layer. The order is declared once, at the top of the file:
@@ -135,6 +157,57 @@ Utility classes no longer carry `!important`. They win because `utilities` is th
 ```
 
 The design tokens on `:root`, the dark mode switches and `tabler-vendors.css` stay outside the layers.
+
+### RFS
+
+RFS, the responsive font size engine from Bootstrap 5, is no longer part of the Sass source. Tabler shipped it turned off (`$enable-rfs: false`), so the compiled `tabler.css` is the same as before. Only projects that compile Tabler from Sass and used RFS are affected.
+
+| Removed or changed | What to do |
+| --- | --- |
+| `$enable-rfs: true` | No longer rescales anything. The variable is still declared, so your config compiles, and `true` prints a warning. Set a `clamp()` value on the font size variables you want fluid. |
+| `$rfs-base-value`, `$rfs-unit`, `$rfs-breakpoint`, `$rfs-breakpoint-unit`, `$rfs-two-dimensional`, `$rfs-factor`, `$rfs-mode`, `$rfs-class`, `$rfs-rem-value`, `$rfs-safari-iframe-resize-bug-fix`, `$rfs-mq-value` | Removed. Delete them from your Sass config. |
+| `font-size()` and `rfs()` mixins | Deprecated. They print the value as given and warn. Write the declaration directly. A `px` value is no longer converted to `rem`. |
+| `padding()`, `padding-top()`, `padding-bottom()`, `padding-inline-start()`, `padding-inline-end()`, `padding-left()`, `padding-right()` and the same `margin*()` mixins | Removed. Write the declaration directly. |
+| `rfs-value()`, `rfs-fluid-value()` and `rfs-token()` functions | Removed. Use the value itself, or `clamp()`. |
+| `rfs: true` in a `$utilities` entry, and the third parameter of `generate-utility()` | Removed. The key is ignored. Put `clamp()` values in the utility's `values` map. |
+
+```diff
+- @include font-size($h1-font-size);
++ font-size: $h1-font-size;
+```
+
+For a fluid size, give the variable a `clamp()` value. With RFS on, a size above `1.25rem` grew with the viewport up to `1200px`. This is the same curve for a `3rem` heading:
+
+```diff
+- $enable-rfs: true;
+- $h1-font-size: 3rem;
++ $h1-font-size: clamp(1.425rem, 1.425rem + 2.1vw, 3rem);
+```
+
+### Card group and horizontal list group
+
+`.card-group` and `.list-group-horizontal-{sm|md|lg|xl|xxl}` now change their layout with a container query, as in Bootstrap 6. Your markup does not need a change:
+
+| Where the element is | Width that decides |
+| --- | --- |
+| Inside an element with `.contains-inline` or `.contains-size` | The width of that element. This is new. |
+| Anywhere else | The width of the viewport, as in 1.x. |
+
+| Changed | What to do |
+| --- | --- |
+| A card group or a responsive horizontal list group that already sits inside `.contains-inline` or `.contains-size` | It now follows that element. In a container narrower than the breakpoint it stacks, also on a wide screen. Check these places. |
+| You want a group to follow its column | Add `.contains-inline` to the column or to another ancestor. The element must get its width from its parent, not from its content. |
+| You compile from Sass and want the Bootstrap 6 behavior, with no media query | Set `$enable-container-query-fallback: false`. A group with no query container around it then stays stacked. |
+| Your CSS overrides one of these rules inside `@media` | Keep it, and add the same rule in `@container` if you use query containers. |
+
+```diff
+- <div class="col-4">
++ <div class="col-4 contains-inline">
+    <div class="card-group">...</div>
+  </div>
+```
+
+`.list-group-horizontal` with no breakpoint is always a row and did not change.
 
 ## Upgrading to Tabler 1.5
 

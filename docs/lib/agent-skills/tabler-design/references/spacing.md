@@ -63,8 +63,8 @@ Incorrect:
 
 ```html
 <div class="row">
-  <div class="col-md-6"><div class="card mb-4">…</div></div>
-  <div class="col-md-6"><div class="card mb-4">…</div></div>
+  <div class="md:col-6"><div class="card mb-4">…</div></div>
+  <div class="md:col-6"><div class="card mb-4">…</div></div>
 </div>
 ```
 
@@ -72,8 +72,8 @@ Correct:
 
 ```html
 <div class="row row-deck row-cards">
-  <div class="col-md-6"><div class="card">…</div></div>
-  <div class="col-md-6"><div class="card">…</div></div>
+  <div class="md:col-6"><div class="card">…</div></div>
+  <div class="md:col-6"><div class="card">…</div></div>
 </div>
 ```
 
@@ -81,8 +81,8 @@ To stack several cards inside one column of the grid, nest a second `.row.row-ca
 
 ```html
 <div class="row row-cards">
-  <div class="col-lg-8"><div class="card">…</div></div>
-  <div class="col-lg-4">
+  <div class="lg:col-8"><div class="card">…</div></div>
+  <div class="lg:col-4">
     <div class="row row-cards">
       <div class="col-12"><div class="card">…</div></div>
       <div class="col-12"><div class="card">…</div></div>
@@ -145,11 +145,11 @@ Correct:
 ```html
 <form>
   <div class="row g-3 mb-3">
-    <div class="col-md">
+    <div class="md:col">
       <label class="form-label" for="first-name">First name</label>
       <input type="text" class="form-control" id="first-name" />
     </div>
-    <div class="col-md">
+    <div class="md:col">
       <label class="form-label" for="last-name">Last name</label>
       <input type="text" class="form-control" id="last-name" />
     </div>

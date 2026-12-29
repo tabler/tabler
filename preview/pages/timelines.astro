@@ -1,0 +1,139 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import ActivityTimeline from '@components/demo/Timeline.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Timeline from '@ui/Timeline.astro'
+import TimelineEvent from '@ui/TimelineEvent.astro'
+---
+
+<DefaultLayout title="Timelines" description="Timelines list events in order, with an icon and a card for each event, for activity feeds and histories.">
+  <DocsLink slot="page-header-actions" path="/ui/components/timeline" />
+
+  <div class="row row-cards">
+    <div class="lg:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>A <code>timeline</code> list of <code>timeline-event</code> items, each with an icon and a card.</CardSubtitle>
+          <Timeline>
+            <TimelineEvent icon="check" title="Database backup completed" time="2 hrs ago" titleAs="h3">
+              <p class="text-secondary mb-0">The nightly backup finished without errors.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="briefcase" title="3 new products were added" time="1 day ago" titleAs="h3">
+              <p class="text-secondary mb-0">They are already visible in the catalog.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="settings" title="System updated to v2.02" time="2 weeks ago" titleAs="h3">
+              <p class="text-secondary mb-0">The update took 4 minutes and needed no restart.</p>
+            </TimelineEvent>
+          </Timeline>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="lg:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Simple</CardTitle>
+          <CardSubtitle>Add <code>timeline-simple</code> to pull the cards to the edge, for a narrow column.</CardSubtitle>
+          <Timeline simple>
+            <TimelineEvent icon="check" title="Database backup completed" time="2 hrs ago" titleAs="h3">
+              <p class="text-secondary mb-0">The nightly backup finished without errors.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="briefcase" title="3 new products were added" time="1 day ago" titleAs="h3">
+              <p class="text-secondary mb-0">They are already visible in the catalog.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="settings" title="System updated to v2.02" time="2 weeks ago" titleAs="h3">
+              <p class="text-secondary mb-0">The update took 4 minutes and needed no restart.</p>
+            </TimelineEvent>
+          </Timeline>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="lg:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Light icon colors</CardTitle>
+          <CardSubtitle>Add a <code>bg-*-lt</code> class to the icon to tell event types apart.</CardSubtitle>
+          <Timeline>
+            <TimelineEvent icon="check" color="green-lt" title="Deployment finished" time="5 min ago" titleAs="h3">
+              <p class="text-secondary mb-0">Version 2.4.1 is live in production.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="alert-triangle" color="red-lt" title="Build failed" time="20 min ago" titleAs="h3">
+              <p class="text-secondary mb-0">Two tests failed on the release branch.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="git-pull-request" color="blue-lt" title="Pull request opened" time="1 hr ago" titleAs="h3">
+              <p class="text-secondary mb-0">Add a retry to the payment webhook.</p>
+            </TimelineEvent>
+          </Timeline>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="lg:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Solid icon colors</CardTitle>
+          <CardSubtitle>A <code>bg-*</code> class with its <code>text-*-fg</code> class fills the icon with a strong color.</CardSubtitle>
+          <Timeline>
+            <TimelineEvent icon="check" color="green" title="Payment received" time="Today" titleAs="h3">
+              <p class="text-secondary mb-0">$240.00 from Acme Inc.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="send" color="blue" title="Invoice sent" time="Yesterday" titleAs="h3">
+              <p class="text-secondary mb-0">Invoice INV-0042 was sent by email.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="file-invoice" color="orange" title="Invoice drafted" time="3 days ago" titleAs="h3">
+              <p class="text-secondary mb-0">Four items, due in 14 days.</p>
+            </TimelineEvent>
+          </Timeline>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="lg:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Pending events</CardTitle>
+          <CardSubtitle>Mute the title of an event that has not happened yet with <code>text-secondary</code>.</CardSubtitle>
+          <Timeline>
+            <TimelineEvent icon="shopping-cart" color="green-lt" title="Order placed" time="Jun 1" titleAs="h3">
+              <p class="text-secondary mb-0">We got your order and your payment.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="package" color="green-lt" title="Packed" time="Jun 2" titleAs="h3">
+              <p class="text-secondary mb-0">Your parcel is ready in the warehouse.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="truck" title="Shipped" titleAs="h3" pending>
+              <p class="text-secondary mb-0">Waiting for the courier.</p>
+            </TimelineEvent>
+            <TimelineEvent icon="home" title="Delivered" titleAs="h3" pending>
+              <p class="text-secondary mb-0">Expected on Jun 5.</p>
+            </TimelineEvent>
+          </Timeline>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="lg:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Titles only</CardTitle>
+          <CardSubtitle>An event can hold a title and a time alone, for a compact history.</CardSubtitle>
+          <Timeline>
+            <TimelineEvent icon="user-plus" title="Account created" time="Mar 4" titleAs="h3" />
+            <TimelineEvent icon="mail-check" title="Email address confirmed" time="Mar 4" titleAs="h3" />
+            <TimelineEvent icon="credit-card" title="Payment method added" time="Mar 6" titleAs="h3" />
+            <TimelineEvent icon="rocket" title="First project published" time="Mar 12" titleAs="h3" />
+          </Timeline>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Activity feed</CardTitle>
+          <CardSubtitle>Each event card takes any content: text with links, avatars or photos.</CardSubtitle>
+          <ActivityTimeline titleAs="h3" />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

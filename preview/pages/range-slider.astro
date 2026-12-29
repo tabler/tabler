@@ -1,0 +1,110 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Range from '@ui/Range.astro'
+---
+
+<DefaultLayout title="Range slider" description="A range slider lets users pick a value or a range by dragging one or two handles on a track.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/range-slider" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>A plain <code>form-range</code> input is a slider with no fill.</CardSubtitle>
+          <Range value={40} ariaLabel="Volume" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a fill</CardTitle>
+          <CardSubtitle>Add <code>data-bs-toggle="range-slider"</code> to fill the track up to the handle.</CardSubtitle>
+          <Range value={40} ariaLabel="Brightness" connect />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Two handles</CardTitle>
+          <CardSubtitle>Two inputs in one <code>range-slider</code> box select a range. The handles cannot cross.</CardSubtitle>
+          <Range value={[200, 700]} max={1000} step={50} ariaLabel="Price" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Small steps</CardTitle>
+          <CardSubtitle>The <code>min</code>, <code>max</code> and <code>step</code> attributes of the input set the bounds.</CardSubtitle>
+          <Range value={2.5} min={0} max={5} step={0.5} ariaLabel="Rating" connect tooltip />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Tooltip</CardTitle>
+          <CardSubtitle>Set <code>data-bs-tooltip="true"</code> to show the value while a handle is dragged or focused.</CardSubtitle>
+          <Range value={60} ariaLabel="Zoom" tooltip suffix="%" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Tooltip always visible</CardTitle>
+          <CardSubtitle>Set <code>data-bs-tooltip="always"</code> to keep the value above each handle.</CardSubtitle>
+          <Range value={[250, 750]} max={1000} step={50} ariaLabel="Price" tooltip="always" prefix="$" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Ticks</CardTitle>
+          <CardSubtitle>Set <code>data-bs-ticks</code> to the distance between two ticks. Each tick shows its value.</CardSubtitle>
+          <Range value={35} step={5} ariaLabel="Opacity" ticks={25} suffix="%" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Value as text</CardTitle>
+          <CardSubtitle>Set <code>data-bs-output</code> to a selector to write the current value into that element.</CardSubtitle>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Price</span>
+            <span class="text-secondary" id="range-price-output"></span>
+          </div>
+          <Range value={[200, 700]} max={1000} step={50} ariaLabel="Price" output="#range-price-output" prefix="$" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Color</CardTitle>
+          <CardSubtitle>Set <code>--tblr-range-slider-thumb-bg</code> on the box to color the handles and the fill.</CardSubtitle>
+          <Range value={60} ariaLabel="Progress" color="green" connect />
+          <Range value={[30, 80]} ariaLabel="Temperature" color="red" />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

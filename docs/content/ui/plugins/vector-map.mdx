@@ -69,6 +69,8 @@ ${cdnScriptTag('tabler-vector-map')}
 ${cdnScriptTag('maps/world')}`}
 />
 
+The map data is loaded with an `import`, which can't carry an `integrity` attribute. The `modulepreload` link in front of it does: the browser checks the file there, and the `import` of the same URL uses the checked file. Keep the two tags together.
+
 The styles are part of `tabler.css`.
 
 With a bundler, import the component and the map, then register the map under a name:

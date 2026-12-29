@@ -1,0 +1,23 @@
+---
+// Rail (.rail): a graph of lines and nodes next to the rows of a list, drawn by tabler-rail.js.
+// The page needs `pageLibs={['rail']}`. For a table, use <Table rail> with <RailItem as="tr"> rows.
+import type { HTMLTag } from 'astro/types'
+
+// `as` must stay out of the Props body: Astro's frontmatter scanner bails on a member
+// literally named `as` and silently falls back to untyped props.
+type PolymorphicProps = { as?: HTMLTag }
+
+interface Props extends PolymorphicProps {
+  /** how many lanes the rail needs (`--tblr-rail-lanes`); set it to reserve the width before the script runs */
+  lanes?: number | undefined
+  /** rail-sm / rail-lg: smaller or larger lanes, nodes and row padding */
+  size?: 'sm' | 'lg' | undefined
+  class?: string
+  /** remaining attributes (id, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { as: Element = 'ul', lanes, size, class: className, ...rest }: Props = Astro.props
+---
+
+<Element class:list={['rail', size && `rail-${size}`, className]} data-bs-toggle="rail" style={lanes ? `--tblr-rail-lanes: ${lanes}` : undefined} {...rest}><slot /></Element>

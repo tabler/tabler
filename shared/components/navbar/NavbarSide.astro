@@ -7,7 +7,7 @@ import NavbarSideApps from './NavbarSideApps.astro'
 import NavbarSideLanguage from './NavbarSideLanguage.astro'
 import NavbarSideUser from './NavbarSideUser.astro'
 
-/** Bootstrap responsive breakpoint used for `d-{breakpoint}-flex` — $grid-breakpoints minus xs */
+/** Bootstrap responsive breakpoint used for `{breakpoint}:d-flex` — $grid-breakpoints minus xs */
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 
 interface Props {
@@ -47,13 +47,13 @@ const allPackageUrl = 'https://tabler.io/pricing?ref=tabler-preview-navbar#bundl
 
 <!-- BEGIN NAVBAR ACTIONS -->
 <div class:list={['navbar-nav flex-row', className]}>
-  {!condensed && isVercelDeploy && <div class={`nav-item d-none d-${breakpoint}-flex me-3`}>
+  {!condensed && isVercelDeploy && <div class={`nav-item d-none ${breakpoint}:d-flex me-3`}>
     <ButtonList>
       <Button icon="package" iconColor="blue" text="All Package" href={allPackageUrl} external />
     </ButtonList>
   </div>}
 
-  {(showThemeToggle || showNotifications || showApps || showLanguageSelector) && <div class={`d-none d-${breakpoint}-flex me-3`}>
+  {(showThemeToggle || showNotifications || showApps || showLanguageSelector) && <div class={`d-none ${breakpoint}:d-flex me-3`}>
     {showThemeToggle && <NavbarSideTheme />}
     {showNotifications && <NavbarSideNotifications />}
     {showApps && <NavbarSideApps />}

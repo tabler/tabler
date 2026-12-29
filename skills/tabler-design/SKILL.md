@@ -20,7 +20,7 @@ This skill is about distances and sizes. For the markup of a component read its 
 7. **One control size per row.** Default controls are 40px high. Do not mix `btn-sm` with a default input, or `btn-lg` with a default button, in the same line.
 8. **Size by class, never by number.** `icon`, `avatar-sm`, `card-md`, `btn-sm`, `modal-lg`. No inline `width`, `height` or `font-size`.
 9. **Do not set a radius.** Components carry the right one. Use a `rounded-*` utility only on your own elements, and keep it smaller than the radius of the surface around it.
-10. **One container per region.** `.page-header` and `.page-body` each hold one `.container-xl`. Do not nest containers and do not add `py-*` to the page.
+10. **One container per region.** `.page-header` and `.page-body` each hold one `.xl:container`. Do not nest containers and do not add `py-*` to the page.
 
 ## Pick a step by relationship
 
@@ -52,7 +52,7 @@ Steps `5` and `6` are rare inside an app page. If you reach for `mb-5` between o
 | Avatar | 40px `avatar` | 32px `avatar-sm` in dense lists, 20px `avatar-xs` inline with text | 48px `avatar-lg`, 80px `avatar-xl` in a profile header |
 | Card | `card`, 20px padding | `card-sm`, 16px: small repeated tiles | `card-md`: one focused card on a page (sign in, checkout). `card-lg`: a document (FAQ, licence, terms) |
 | Modal | 540px | `modal-sm` 380px: a confirmation | `modal-lg` 720px, `modal-xl` 1140px: a form with columns, a table |
-| Page width | `container-xl` | `container-tight` 512px: sign in and other auth pages. `container-narrow` 990px: a reading page | `container-fluid`: full-width tools |
+| Page width | `xl:container` | `container-tight` 512px: sign in and other auth pages. `container-narrow` 990px: a reading page | `container-fluid`: full-width tools |
 
 An icon inside a control takes the size from the control. Do not add a size class to an icon in a button.
 
@@ -74,4 +74,4 @@ An icon inside a control takes the size from the control. Do not add a size clas
 - Every card is a direct child of a column in a `.row.row-cards`, or the only card in its container.
 - No spacing utility above step `4` inside a card.
 - Controls in one line share one size.
-- The page has one `.container-xl` in the header and one in the body.
+- The page has one `.xl:container` in the header and one in the body.

@@ -1,0 +1,123 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Input from '@ui/form/Input.astro'
+
+const placements = ['Top', 'Right', 'Bottom', 'Left']
+---
+
+<DefaultLayout title="Popovers" description="Popovers are small overlays with a title and a body, for information that does not fit in a tooltip.">
+  <DocsLink slot="page-header-actions" path="/ui/components/popover" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Add <code>data-bs-toggle="popover"</code>, a <code>title</code> and <code>data-bs-content</code>.</CardSubtitle>
+          <Button text="Click to toggle" data-bs-toggle="popover" title="Storage is almost full" data-bs-content="You have used 9.2 GB of 10 GB. Delete old files or upgrade your plan." />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Without a title</CardTitle>
+          <CardSubtitle>Leave out <code>title</code> to show the body alone.</CardSubtitle>
+          <Button text="Click to toggle" data-bs-toggle="popover" data-bs-content="Invoices are sent on the first day of each month." />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Placement</CardTitle>
+          <CardSubtitle>Set <code>data-bs-placement</code> to <code>top</code>, <code>right</code>, <code>bottom</code> or <code>left</code>.</CardSubtitle>
+          <ButtonList>
+            {placements.map((placement) => (
+              <Button text={placement} data-bs-toggle="popover" data-bs-placement={placement.toLowerCase()} data-bs-content={`Popover on ${placement.toLowerCase()}`} />
+            ))}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>On hover</CardTitle>
+          <CardSubtitle>Set <code>data-bs-trigger="hover focus"</code> to open the popover without a click.</CardSubtitle>
+          <Button text="Hover to toggle" color="primary" data-bs-toggle="popover" data-bs-trigger="hover focus" title="Pro plan" data-bs-content="Unlimited projects, 50 GB of storage and priority support." />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Dismiss on next click</CardTitle>
+          <CardSubtitle>Set <code>data-bs-trigger="focus"</code> to close the popover when focus leaves the trigger.</CardSubtitle>
+          <Button text="Dismissible popover" href="#" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Link copied" data-bs-content="Click anywhere else to close this popover." />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With HTML</CardTitle>
+          <CardSubtitle>Set <code>data-bs-html="true"</code> to allow HTML in the title and the body.</CardSubtitle>
+          <Button text="Popover with HTML" data-bs-toggle="popover" data-bs-html="true" title="Password rules" data-bs-content="Use <b>12 characters</b> or more, with at least <em>one number</em>." />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Options in one attribute</CardTitle>
+          <CardSubtitle>Set several options together as JSON in <code>data-bs-config</code>.</CardSubtitle>
+          <Button text="Popover with config" data-bs-toggle="popover" data-bs-config='{"placement": "bottom", "trigger": "hover focus"}' data-bs-content="Popover set with data-bs-config" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Help icon</CardTitle>
+          <CardSubtitle>A <code>form-help</code> button next to a field explains it in a popover.</CardSubtitle>
+          <FormGroup label="ZIP code" for="popover-zip">
+            <div class="row g-2">
+              <div class="col">
+                <Input id="popover-zip" placeholder="94103" />
+              </div>
+              <div class="col-auto align-self-center">
+                <button type="button" class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Use the US or the Canadian format, for example 94103 or K1A 0B1." aria-label="Help">?</button>
+              </div>
+            </div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>On a link</CardTitle>
+          <CardSubtitle>A link in a sentence takes the same attributes as a button.</CardSubtitle>
+          <p class="mb-0">Your trial ends in 3 days. See <a href="#" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="After the trial" data-bs-content="Your projects stay read-only until you choose a plan.">what happens next</a>.</p>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

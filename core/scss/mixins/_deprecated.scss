@@ -82,6 +82,19 @@
   @return $merged-maps;
 }
 
+// deprecated(3.0): use `breakpoint-prefix()` and put it in front of the class
+// name: `.#{$prefix}col-6`, not `.col#{$infix}-6`. This one is the 2.0 rename,
+// so it leaves a major later than the rest of the file. It still returns the
+// 1.x infix (`-md`), so Sass written for 1.x compiles to the class names it
+// always produced. Do not pass the result to `generate-utility()`: that mixin
+// takes a prefix now.
+@function breakpoint-infix($name, $breakpoints: $grid-breakpoints) {
+  @if $enable-deprecation-messages != false {
+    @warn 'breakpoint-infix() has been deprecated as of 2.0. It will be removed entirely in 3.0. Use breakpoint-prefix() instead.';
+  }
+  @return if(sass(breakpoint-min($name, $breakpoints) == null): ''; else: '-#{$name}');
+}
+
 // deprecated(2.0): only `media-breakpoint-down-than()` needed it
 @function breakpoint-prev($name, $breakpoints: $grid-breakpoints, $breakpoint-names: map.keys($breakpoints)) {
   $warned: -deprecated('breakpoint-prev()', '');
@@ -111,4 +124,18 @@
       @content;
     }
   }
+}
+
+// deprecated(3.0): RFS is gone and font sizes are plain declarations. Write
+// `font-size: $value`, or a `clamp()` value for a fluid size. The value is
+// printed as given: nothing is rescaled and `px` is not converted to `rem`.
+@mixin font-size($value) {
+  @include deprecate('font-size()', '2.0', '3.0');
+  font-size: $value;
+}
+
+// deprecated(3.0): write the declaration directly, `#{$property}: $values`
+@mixin rfs($values, $property: font-size) {
+  @include deprecate('rfs()', '2.0', '3.0');
+  #{$property}: $values;
 }

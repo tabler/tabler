@@ -6,6 +6,11 @@
 @use '../config' as *;
 
 @include describe('deprecated functions') {
+  @include it('breakpoint-infix keeps the 1.x infix') {
+    @include assert-equal(breakpoint-infix(xs), '');
+    @include assert-equal(breakpoint-infix(md), '-md');
+  }
+
   @include it('theme-color-lighter mixes 10% of the colour into the background') {
     @include assert-equal(theme-color-lighter(#000), color.mix(#000, #fff, 10%));
     @include assert-equal(theme-color-lighter(#fff, #000), color.mix(#fff, #000, 10%));
@@ -130,5 +135,47 @@
         }
       }
     }
+  }
+}
+
+// RFS was off by default in 1.x, so its mixins printed the value they were
+// given. The aliases still do.
+@include describe('deprecated RFS mixins') {
+  @include it('font-size() prints a plain font-size') {
+    @include assert() {
+      @include output() {
+        @include font-size(3rem);
+      }
+      @include expect() {
+        font-size: 3rem;
+      }
+    }
+  }
+
+  @include it('rfs() prints the value on the given property') {
+    @include assert() {
+      @include output() {
+        @include rfs(1.5rem, --t-font-size);
+      }
+      @include expect() {
+        --t-font-size: 1.5rem;
+      }
+    }
+  }
+
+  @include it('rfs() prints nothing for null') {
+    @include assert() {
+      @include output() {
+        color: red;
+        @include rfs(null);
+      }
+      @include expect() {
+        color: red;
+      }
+    }
+  }
+
+  @include it('$enable-rfs is still declared and off') {
+    @include assert-equal($enable-rfs, false);
   }
 }

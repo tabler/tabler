@@ -32,7 +32,7 @@ $dropdown-tokens: defaults(
     --dropdown-padding-x: $dropdown-padding-x,
     --dropdown-padding-y: $dropdown-padding-y,
     --dropdown-spacer: $dropdown-spacer,
-    --dropdown-font-size: #{rfs-token($dropdown-font-size)},
+    --dropdown-font-size: $dropdown-font-size,
     --dropdown-color: $dropdown-color,
     --dropdown-bg: $dropdown-bg,
     --dropdown-border-color: $dropdown-border-color,
@@ -86,7 +86,7 @@ $dropdown-tokens: defaults(
     min-width: var(--dropdown-min-width);
     padding: var(--dropdown-padding-y) var(--dropdown-padding-x);
     margin: 0; // Override default margin of ul
-    @include font-size(var(--dropdown-font-size));
+    font-size: var(--dropdown-font-size);
     color: var(--dropdown-color);
     text-align: start; // Ensures proper alignment if parent has it changed (e.g., modal footer)
     list-style: none;
@@ -120,9 +120,9 @@ $dropdown-tokens: defaults(
 
   @each $breakpoint in map.keys($grid-breakpoints) {
     @include media-breakpoint-up($breakpoint) {
-      $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+      $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
-      .dropdown-menu#{$infix}-start {
+      .#{$prefix}dropdown-menu-start {
         --bs-position: start;
 
         &[data-bs-popper],
@@ -132,7 +132,7 @@ $dropdown-tokens: defaults(
         }
       }
 
-      .dropdown-menu#{$infix}-end {
+      .#{$prefix}dropdown-menu-end {
         --bs-position: end;
 
         &[data-bs-popper],
@@ -285,7 +285,7 @@ $dropdown-tokens: defaults(
     display: block;
     padding: var(--dropdown-header-padding-y) var(--dropdown-header-padding-x);
     margin-bottom: 0; // for use with heading elements
-    @include font-size($font-size-sm);
+    font-size: $font-size-sm;
     color: var(--dropdown-header-color);
     white-space: nowrap; // as with > li > a
   }

@@ -94,13 +94,13 @@ const tags = [
   </Cell>
   <Cell title="Check, checkbox and radio">
     <div class="row">
-      <div class="col-sm-6">
+      <div class="sm:col-6">
         <Check title="Email me about new orders" checked />
         <Check title="Send a weekly summary of sales, refunds and low stock to everyone in the workspace" />
         <Check title="Compact list" size="sm" />
         <Check title="Security alerts, always on" checked disabled />
       </div>
-      <div class="col-sm-6">
+      <div class="sm:col-6">
         <Check title="Standard, 3 to 5 days" type="radio" name="ks-delivery" checked />
         <Check title="Express, next day" type="radio" name="ks-delivery" />
       </div>
@@ -111,49 +111,49 @@ const tags = [
     <Check title="Maintenance mode" switch />
     <Check titleOn="Published" titleOff="Draft" switch size="lg" checked />
   </Cell>
-  <Cell title="Select" class="col-md-6 col-lg-4">
+  <Cell title="Select" class="md:col-6 lg:col-4">
     <FormGroup label="Country" for="select-ks-country"><Select id="ks-country" options={countries} /></FormGroup>
     <FormGroup label="Billing country" for="select-ks-billing"><Select id="ks-billing" disabled options={countries} /></FormGroup>
     <FormGroup label="Tags" for="select-ks-tags"><Select id="ks-tags" multiple options={tags} placeholder="Add tags" /></FormGroup>
     <FormGroup label="Tax region" for="select-ks-region" error="Choose a region to see the tax." class="mb-0"><Select id="ks-region" state="invalid" options={countries} /></FormGroup>
   </Cell>
-  <Cell title="Datepicker" class="col-md-6 col-lg-4">
+  <Cell title="Datepicker" class="md:col-6 lg:col-4">
     <Datepicker id="ks-due" layout="icon" value="2026-06-20" class="mb-2" />
     <Datepicker id="ks-start" layout="icon-prepend" />
     <Datepicker id="ks-closed" layout="icon" value="2026-06-02" disabled class="mt-2" />
   </Cell>
-  <Cell title="Colorpicker" class="col-md-6 col-lg-4">
+  <Cell title="Colorpicker" class="md:col-6 lg:col-4">
     <Colorpicker id="ks-brand" value="#066fd1" ariaLabel="Brand color" class="mb-2" />
     <Colorpicker id="ks-accent" value="#zz" invalid ariaLabel="Accent color" class="mb-2" />
     <Colorpicker id="ks-locked" value="#2fb344" disabled ariaLabel="Locked color" />
   </Cell>
-  <Cell title="NumberInput" class="col-md-6 col-lg-4">
+  <Cell title="NumberInput" class="md:col-6 lg:col-4">
     <div class="d-flex flex-column align-items-start gap-2">
       <NumberInput value={2} min={1} max={12} ariaLabel="Quantity" />
       <NumberInput value={12} min={1} max={12} size="sm" ariaLabel="Quantity, at the limit" />
       <NumberInput value={0} disabled ariaLabel="Quantity, out of stock" />
     </div>
   </Cell>
-  <Cell title="InputMask" class="col-md-6 col-lg-4">
+  <Cell title="InputMask" class="md:col-6 lg:col-4">
     <FormGroup label="Card expiry"><InputMask mask="00/00" ranges="1-12 0-99" placeholder="MM/YY" /></FormGroup>
     <FormGroup label="Discount"><InputMask type="number" suffix=" %" scale={1} min={0} max={100} placeholder="0 %" /></FormGroup>
     <FormGroup label="Tax number" class="mb-0"><InputMask mask="000-000-00-00" placeholder="000-000-00-00" disabled /></FormGroup>
   </Cell>
-  <Cell title="OtpInput" class="col-md-6 col-lg-4">
+  <Cell title="OtpInput" class="md:col-6 lg:col-4">
     <OtpInput length={6} groups={[3, 3]} ariaLabel="Verification code" class="mb-2" />
     <OtpInput length={4} value="2580" mask disabled ariaLabel="PIN" />
   </Cell>
-  <Cell title="Strength" class="col-md-6 col-lg-4">
+  <Cell title="Strength" class="md:col-6 lg:col-4">
     <FormGroup label="New password" class="mb-0">
       <Input type="password" autocomplete="new-password" value="tabler12" class="mb-2" />
       <Strength>Use 8 characters or more, with letters and numbers.</Strength>
     </FormGroup>
   </Cell>
-  <Cell title="Range" class="col-md-6 col-lg-4">
+  <Cell title="Range" class="md:col-6 lg:col-4">
     <Range value={40} ariaLabel="Volume" class="mb-3" />
     <Range value={[20, 80]} id="ks-budget" ariaLabel="Budget" tooltip />
   </Cell>
-  <Cell title="Rating" class="col-md-6 col-lg-4">
+  <Cell title="Rating" class="md:col-6 lg:col-4">
     <div class="d-flex flex-column gap-2">
       <Rating id="ks-rating" value={4} color="yellow" ariaLabel="Rate this product" />
       <Rating value={3.6} readonly color="yellow" ariaLabel="3.6 out of 5" />
