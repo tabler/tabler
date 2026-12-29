@@ -187,6 +187,23 @@ For a fluid size, give the variable a `clamp()` value. With RFS on, a size above
 
 `.list-group-horizontal` with no breakpoint is always a row and did not change.
 
+### Collapse and toast transitions
+
+Collapse and Toast now animate from CSS, as in Bootstrap 6. The JavaScript only changes classes: it no longer measures the element or writes a `height` or `width` to its `style`. Markup, `data-bs-*` attributes, options, methods and the `show`, `shown`, `hide` and `hidden` events did not change.
+
+| Changed | What to do |
+| --- | --- |
+| The collapse animation needs `interpolate-size`. A browser without it opens and closes the element at once. | Nothing. The content is never left hidden or cut. |
+| During a transition the element has `.collapse`, `.collapsing` and, on the way in, `.show`. In 1.x it had `.collapsing` only. | CSS or JavaScript that looks for `.collapsing` still works. A selector such as `.collapsing:not(.collapse)` does not match any more. |
+| No inline `height` or `width` on a collapsing element. | Remove code that reads `element.style.height` during the transition. Read `getBoundingClientRect()` instead. |
+| An open `.collapse-horizontal` is as wide as its content (`width: fit-content`). In 1.x it was as wide as its container. | Set a `width` on the element if it has to fill the container. |
+| `$transition-collapse` and `$transition-collapse-width` are used in one `transition`, together with `display`. | Keep each of them as a single `property duration easing` value. `$transition-collapse: null` turns the animation off. |
+| A toast loses `.show` when `hide()` starts, not when it ends. `isShown()` is `false` from that moment. | Use `hidden.bs.toast` to know that the toast has left the screen. |
+| `.toast.showing` no longer sets `opacity: 0`. The class is still on the toast while it hides, and `.hide` after it. | Remove CSS that restyles `.toast.showing` to change the fade. Set `--tblr-toast-transition-duration`, `--tblr-toast-transition-timing` or `--tblr-toast-enter-offset` instead. |
+| `show()` on a toast that is hiding, or `hide()` on one that is still fading in, reverses the animation. Only the last call fires its `shown` or `hidden` event. | Nothing. In 1.x the toast could end hidden after `show()`. |
+
+Firefox does not animate `display` yet, so a toast fades in there and disappears without the fade-out.
+
 ## Upgrading to Tabler 1.5
 
 The 1.4 to 1.5 upgrade guide lives in the documentation: [Upgrade to 1.5](https://docs.tabler.io/ui/getting-started/upgrade/).

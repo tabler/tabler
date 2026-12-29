@@ -112,6 +112,10 @@ This is the substantive part of the release, not the renames.
 - **Vanilla Calendar Pro** added as a peer dependency for the new Datepicker.
 - ScrollSpy rewritten on `IntersectionObserver` with an activation line (`topMargin`, default `12%`);
   the deprecated `offset` and `method` options are gone.
+- **Show and hide transitions moved to CSS.** Collapse no longer measures the element or sets an
+  inline size: `.show` is the only state, the size animates through `interpolate-size`, and
+  `@starting-style` plus a discrete `display` transition cover the way in and out. Toast, tooltip,
+  popover, menu and tab panes fade the same way. `.collapsing` and `.showing` are gone upstream.
 - New plugins: `Menu`, `Dialog`, `Drawer`, `Combobox`, `Chips`, `OtpInput`, `Strength`, `Range`,
   `Toggler`, `Datepicker`, `NavOverflow`.
 
@@ -358,6 +362,14 @@ Decorative rotations and gradients are not mirrored.
   `core/js/src/bootstrap/scrollspy.ts`.
 - Prepare to delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` — but only after
   phase 6 lands, since they are what the native `<dialog>` replaces.
+- Show and hide transitions from CSS. Done for Collapse and Toast: the JavaScript only toggles
+  classes and waits for the transition. Different from upstream on purpose: `.collapsing` stays on
+  the element for the time of the transition and carries the animation and `overflow: clip`, because
+  a permanent clip on `.collapse` would cut the dropdowns of `.navbar-collapse`; the animation sits
+  in `@supports (interpolate-size: allow-keywords)`, so other browsers open and close at once;
+  `.showing` and `.hide` are still set on a toast. Left for later: tooltip, popover, dropdown, tab
+  panes and alert still fade through `.fade` + `.show` with a reflow in JavaScript; modal and
+  offcanvas belong to the `DialogBase` task.
 
 **Files:** `core/js/src/bootstrap/**` (~4 900 lines), `core/js/src/tabler.ts`, `core/package.json`,
 `core/.build/vite.config.mts`.
@@ -558,6 +570,8 @@ PR #2966 is parked.
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_variables.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
+| — | 5 | Done: Collapse and Toast animate from CSS (`interpolate-size`, `@starting-style`, discrete `display`); the JavaScript no longer measures or sets a size; `.collapsing` and `.showing` kept on the element | `core/scss/bootstrap/_transitions.scss`, `_toasts.scss`, `ui/_toasts.scss`, `core/js/src/bootstrap/collapse.ts`, `toast.ts`, `UPGRADE.md`, docs toast page | vitest in Chromium, Firefox and WebKit, preview check with reduced motion | S |
+| — | 5 | The same pattern for tooltip, popover, dropdown, tab panes and alert: fade from `@starting-style`, no `reflow()` in the plugin | `core/scss/bootstrap/_tooltip.scss`, `_popover.scss`, `_dropdown.scss`, `_nav.scss`, `core/js/src/bootstrap/tooltip.ts`, `tab.ts`, `alert.ts` | vitest, preview smoke | M |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
 Dependencies: #2977 after #2969; the Sass split after #2977. #2972 and #2970 can land before the
