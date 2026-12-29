@@ -1,0 +1,274 @@
+---
+title: Range
+icon: adjustments
+seoTitle: Range input with a filled track, value bubble and ticks
+order: 15
+summary: A range input for one value, with a filled track, an optional value bubble above the thumb and ticks from a datalist.
+description: Enhance a native range input with a filled track, a value bubble and tick marks. The input stays a normal form field.
+added-in: '1.9.0'
+related: [/ui/plugins/range-slider, /ui/forms/elements, /ui/forms/number-input]
+source: core/scss/bootstrap/forms/_form-range.scss
+css-vars: range
+classnames:
+  component:
+    - class: form-range
+      desc: On an element that is not an input, the wrapper the Range plugin enhances. On the input itself, a plain range input with no plugin
+  part:
+    - class: form-range-input
+      desc: The range input inside a .form-range wrapper
+    - class: form-range-bubble
+      desc: The value above the thumb; created by the plugin with the bubble option, together with the tooltip classes
+    - class: form-range-ticks
+      desc: The row of ticks under the track; created by the plugin from the linked datalist
+    - class: form-range-tick
+      desc: One tick; created by the plugin for every option with a number
+    - class: form-range-tick-label
+      desc: The text under a tick; created by the plugin from the label of the option
+---
+
+import Example from '@components/Example.astro';
+import CodeDocs from '@components/CodeDocs.astro';
+
+## Overview
+
+A range input lets users pick one value by dragging a thumb on a track. Use it when the rough position matters more than the exact number, for example a volume level.
+
+The Range plugin works on a native `<input type="range">`. It fills the track up to the thumb, and it can show the value in a bubble and draw ticks under the track. The input stays the field that the form submits, and it keeps the keyboard and screen reader support of the browser.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label for="range-overview" class="form-label">Volume</label>
+  <div class="form-range" data-bs-bubble>
+    <input type="range" class="form-range-input" id="range-overview" min="0" max="100" value="60" list="range-overview-ticks" />
+  </div>
+  <datalist id="range-overview-ticks">
+    <option value="0" label="Low"></option>
+    <option value="50"></option>
+    <option value="100" label="High"></option>
+  </datalist>
+</div>
+</Example>
+
+## Usage
+
+Put the input in a wrapper with the `.form-range` class and give the input the `.form-range-input` class. Tabler finds every wrapper on page load and fills the track. No other attribute is needed.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label for="range-basic" class="form-label">Brightness</label>
+  <div class="form-range">
+    <input type="range" class="form-range-input" id="range-basic" min="0" max="100" value="40" />
+  </div>
+</div>
+</Example>
+
+Only a `.form-range` element that is not an input is a wrapper. A `.form-range` class on the input itself still works as before: a plain slider with no plugin and no fill.
+
+```html
+<input type="range" class="form-range" min="0" max="100" value="40" aria-label="Brightness" />
+```
+
+### Value bubble
+
+Add `data-bs-bubble` to the wrapper to show the value above the thumb. The bubble is always visible and uses the look of a [tooltip](/ui/components/tooltip). The wrapper keeps room for it above the track, so nothing moves when the plugin starts.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label for="range-bubble" class="form-label">Brightness</label>
+  <div class="form-range" data-bs-bubble>
+    <input type="range" class="form-range-input" id="range-bubble" min="0" max="100" value="60" />
+  </div>
+</div>
+</Example>
+
+To change the text of the bubble, pass a `formatter` function from JavaScript. See [Formatter](#formatter).
+
+### Ticks
+
+Ticks have no option. Point the input at a `<datalist>` with the `list` attribute. The plugin draws one tick for every `<option>` whose `value` is a number, at the place of that value. The values do not have to be even.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label for="range-ticks" class="form-label">Opacity</label>
+  <div class="form-range">
+    <input type="range" class="form-range-input" id="range-ticks" min="0" max="100" step="25" value="50" list="range-ticks-list" />
+  </div>
+  <datalist id="range-ticks-list">
+    <option value="0"></option>
+    <option value="25"></option>
+    <option value="50"></option>
+    <option value="75"></option>
+    <option value="100"></option>
+  </datalist>
+</div>
+</Example>
+
+Add a `label` to an option to print text under its tick. The label is printed as you write it. A formatter does not change it.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label for="range-labels" class="form-label">Quality</label>
+  <div class="form-range">
+    <input type="range" class="form-range-input" id="range-labels" min="0" max="100" value="20" list="range-labels-list" />
+  </div>
+  <datalist id="range-labels-list">
+    <option value="0" label="Draft"></option>
+    <option value="20" label="Low"></option>
+    <option value="60" label="Good"></option>
+    <option value="100" label="Best"></option>
+  </datalist>
+</div>
+</Example>
+
+The ticks are read once, when the plugin starts. An option outside `min` and `max` is drawn at the end of the track.
+
+### Min, max and step
+
+The bounds come from the `min`, `max` and `step` attributes of the input. Without them the browser uses 0, 100 and 1. A step can be a fraction.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label for="range-step" class="form-label">Rating</label>
+  <div class="form-range" data-bs-bubble>
+    <input type="range" class="form-range-input" id="range-step" min="0" max="5" step="0.5" value="2.5" />
+  </div>
+</div>
+</Example>
+
+### Disabled
+
+Add `disabled` to the input. The fill and the thumb turn grey, and the input does not react.
+
+<Example background="primary" centered>
+<div class="w-full" style="max-width: 25rem">
+  <label for="range-disabled" class="form-label">Volume</label>
+  <div class="form-range" data-bs-bubble>
+    <input type="range" class="form-range-input" id="range-disabled" min="0" max="100" value="40" disabled />
+  </div>
+</div>
+</Example>
+
+### Without JavaScript
+
+Before the script runs, or when it does not load, the input in the wrapper is a normal range input. It has no fill, no bubble and no ticks, and the form still submits its value.
+
+## Range or range slider?
+
+Use the Range plugin for one value with a filled track, a bubble that is always visible and ticks from a `<datalist>`. Use the [range slider](/ui/plugins/range-slider) for two or more handles, a tooltip that shows only while dragging, a prefix or suffix around the value, a value written into another element, or a tick every N values.
+
+## Options
+
+Set an option with a `data-bs-*` attribute on the wrapper (the `data-tblr-*` alias also works), or pass it to the constructor.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `bubble` | boolean | `false` | Shows the value above the thumb. A bare `data-bs-bubble` attribute means `true`. |
+| `formatter` | function or null | `null` | Gets the value as a number and returns the text of the bubble. JavaScript only. |
+
+## JavaScript
+
+Tabler creates a `Range` for every `.form-range` element that is not an input, when the page is ready:
+
+<CodeDocs name="range-init" file="core/js/src/bootstrap/range.ts" />
+
+For markup added later, call `init()` with the element that holds it:
+
+```js
+import { init } from '@tabler/core'
+
+init(document.getElementById('settings-panel'));
+```
+
+Or create one instance yourself:
+
+```js
+import { Range } from '@tabler/core'
+
+const range = new Range(document.getElementById('volume-range'), { bubble: true });
+```
+
+The bundle also exposes the class as `bootstrap.Range`.
+
+### Formatter
+
+A function cannot be set with an attribute, so `formatter` is passed to the constructor. On a page that Tabler has already started, the wrapper has an instance, and `getOrCreateInstance()` returns that one without the new options. Remove it first:
+
+```js
+import { Range } from '@tabler/core'
+
+const wrapper = document.getElementById('budget-range');
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+Range.getInstance(wrapper)?.dispose();
+
+new Range(wrapper, {
+  bubble: true,
+  formatter: (value) => money.format(value),
+});
+```
+
+Keep `data-bs-bubble` on the wrapper in the markup too. It keeps the room for the bubble before the script runs.
+
+### Changing the value from code
+
+The plugin follows dragging, the keyboard and a form reset. Browsers send no event when a script sets `value`, `min` or `max`, so call `update()` after that:
+
+```js
+const input = document.getElementById('volume');
+input.value = 80;
+
+Range.getInstance(input.closest('.form-range')).update();
+```
+
+`update()` does not read the `<datalist>` again. To change the ticks, call `dispose()` and create the instance again.
+
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `update()` | Reads `value`, `min` and `max` of the input again and moves the fill and the bubble. |
+| `dispose()` | Removes the bubble, the ticks and the fill, stops listening and removes the instance. |
+| `getInstance(element)` | Static. Returns the instance for the wrapper, or `null`. |
+| `getOrCreateInstance(element, config)` | Static. Returns the instance for the wrapper and creates it when needed. |
+
+### Events
+
+The input fires the usual `input` and `change` events. The plugin adds one event, fired on the input.
+
+| Event | Description |
+| --- | --- |
+| `changed.bs.range` | Fired after the plugin reads the value: on `input`, on `change`, after a form reset, after `update()` and once when the plugin starts. `event.value` is the value as a number. |
+
+```js
+document.getElementById('volume').addEventListener('changed.bs.range', (event) => {
+  console.log(event.value);
+});
+```
+
+The plugin writes the position of the thumb to `--tblr-range-fill` on the wrapper, as a number from 0 to 1. The styles read it for the fill and for the place of the bubble.
+
+## Accessibility
+
+The control is a native range input, so screen readers announce its value, and the arrow, Page Up, Page Down, Home and End keys work. What is left to you:
+
+- Give the input a name with a `<label>` or `aria-label`.
+- The bubble and the ticks are hidden from screen readers with `aria-hidden`, because the input already has the value. Tick labels such as "Low" and "High" are not read out, so do not put information only there.
+- A `formatter` changes the bubble only. When the number alone is unclear, set `aria-valuetext` on the input yourself and update it in a `changed.bs.range` listener.
+- Keep a typed input as an alternative when the exact value matters. Dragging is hard for people with limited motor control.
+
+The fill stays visible in forced colors mode, and the fill and the bubble follow the text direction in right-to-left pages. Nothing in the component animates.
+
+## Sass variables
+
+The wrapper sets its custom properties from `$form-range-*` Sass variables in `core/scss/_variables.scss`. These are the ones for the bubble and the ticks:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `$form-range-bubble-gap` | `0.25rem` | Extra room the wrapper keeps above the track for the bubble. |
+| `$form-range-tick-width` | `1px` | Width of a tick. |
+| `$form-range-tick-height` | `0.375rem` | Height of a tick. |
+| `$form-range-tick-bg` | `light-dark(var(--gray-300), var(--gray-600))` | Color of a tick. |
+| `$form-range-tick-label-font-size` | `$font-size-sm` | Font size of a tick label. |
+| `$form-range-tick-label-color` | `var(--secondary-color)` | Color of a tick label. |
+
+In the list of custom properties below, `--tblr-range-fill-from` and `--tblr-range-fill-to` are the two ends of the fill. The styles set them from `--tblr-range-fill`, so change the color with `--tblr-range-fill-bg` instead.
