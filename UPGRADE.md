@@ -111,6 +111,28 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 + <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-top-margin="96px">
 ```
 
+### Check marks drawn as masks
+
+The tick and the dot of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check` are now CSS masks, like the mark of `.form-check-input`. The SVG no longer has a colour inside. The colour is the `background-color` of a pseudo-element.
+
+| Changed | What to do |
+| --- | --- |
+| `.form-selectgroup-check` draws its mark in `::before` | To change the icon, set `mask-image` on `.form-selectgroup-check::before`. A `background-image` on the element no longer replaces the mark. |
+| `.form-imagecheck-figure` draws its mark in `::after`; `::before` is only the box | To change the icon, set `mask-image` on `.form-imagecheck-figure::after`. Move your own `::after` content to another element. |
+| `.form-colorinput-color::before` is a mask | To change the icon, set `mask-image`. To change its colour, set `background-color`. |
+| `$form-check-input-checked-bg-repeat` | Deprecated. It still compiles, but nothing reads it. A mask is never repeated. |
+
+```diff
+- .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check {
+-   background-image: url('star-white.svg');
+- }
++ .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check::before {
++   mask-image: url('star.svg');
++ }
+```
+
+The arrow of `.form-select` and the validation icons stay background images, because a `<select>` and an `<input>` have no pseudo-element to mask.
+
 ### Cascade layers
 
 Every rule of `tabler.css` now sits in a cascade layer. The order is declared once, at the top of the file:
