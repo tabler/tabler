@@ -1,0 +1,242 @@
+---
+title: Custom select
+icon: select
+seoTitle: Custom select (CSS customizable select)
+order: 6
+summary: A native select whose options can hold an avatar, a flag, a badge or a description, and whose menu looks like a dropdown, with no JavaScript.
+description: Style a native select with the CSS customizable select API. Chromium shows the rich menu, other browsers show a plain select that still works.
+added-in: '1.9.0'
+css-plugins: [flags]
+related: [/ui/plugins/advanced-select, /ui/forms/combobox, /ui/components/dropdown]
+source: core/scss/ui/forms/_form-select-custom.scss
+classnames:
+  component:
+    - class: form-select-custom
+      desc: Added to a .form-select. Turns on the customizable select in browsers that support it
+  part:
+    - class: form-select-custom-toggle
+      desc: Text area of the button. Holds the optional label and the selected option
+    - class: form-select-custom-label
+      desc: Small secondary line above the selected option
+    - class: form-select-custom-caret
+      desc: Icon at the end of the button. Turns over while the menu is open
+    - class: form-select-custom-listbox
+      desc: The menu. Wraps the options and looks like a dropdown menu
+    - class: form-select-custom-group-label
+      desc: Heading of a group of options. Stays at the top while its group scrolls
+    - class: form-select-custom-option
+      desc: Row inside an option. Lays out the picture, the text and the badge
+    - class: form-select-custom-option-text
+      desc: Text of an option. Takes the free space of the row
+    - class: form-select-custom-option-description
+      desc: Second line of an option. Shown in the menu, hidden in the button
+  style:
+    - class: form-select-custom-primary
+      desc: Button in the primary color
+---
+
+import Example from '@components/Example.astro'
+import SelectCustom from '@ui/SelectCustom.astro'
+
+## Overview
+
+A custom select is a native `<select>` with rich options. An option can hold an avatar, a flag, a badge or a second line of text. The menu looks and moves like a [dropdown](/ui/components/dropdown). It needs no JavaScript.
+
+It is experimental. It uses the CSS customizable select API (`appearance: base-select`), which only Chromium browsers support today. Other browsers show a plain native select with the same options, so the form always works.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-overview"
+    options={[
+      { value: 'pl', text: 'Poland', flag: 'pl', selected: true },
+      { value: 'de', text: 'Germany', flag: 'de' },
+      { value: 'cz', text: 'Czech Republic', flag: 'cz' },
+      { value: 'br', text: 'Brazil', flag: 'br' },
+    ]}
+  />
+</Example>
+
+Use it when the same rich options in every browser are not required. When they are, use the [advanced select](/ui/plugins/advanced-select) plugin.
+
+## Usage
+
+Add `.form-select-custom` to a `.form-select`. The select takes three kinds of children:
+
+- A `<button type="button">` as the first child. It replaces the closed select. Put a `.form-select-custom-toggle` with an empty `<selectedcontent>` element in it, and a `.form-select-custom-caret` icon after it. The browser copies the selected option into `<selectedcontent>`.
+- A `.form-select-custom-listbox` element. It is the menu.
+- The `<option>` elements, inside the listbox. Wrap the content of each one in a `.form-select-custom-option` row, with the text in a `.form-select-custom-option-text`.
+
+```html
+<select class="form-select form-select-custom" id="language">
+  <button type="button">
+    <span class="form-select-custom-toggle">
+      <selectedcontent></selectedcontent>
+    </span>
+    <svg class="icon form-select-custom-caret">...</svg>
+  </button>
+  <div class="form-select-custom-listbox">
+    <option value="html">
+      <div class="form-select-custom-option">
+        <span class="form-select-custom-option-text">HTML</span>
+      </div>
+    </option>
+    <option value="css" selected>
+      <div class="form-select-custom-option">
+        <span class="form-select-custom-option-text">CSS</span>
+      </div>
+    </option>
+  </div>
+</select>
+```
+
+A browser without support ignores the button and the wrappers. It reads only the text of each option.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-plain"
+    options={[
+      { value: 'html', text: 'HTML' },
+      { value: 'js', text: 'JavaScript', selected: true },
+      { value: 'css', text: 'CSS' },
+      { value: 'bootstrap', text: 'Bootstrap' },
+    ]}
+  />
+</Example>
+
+## Variants
+
+### Avatar
+
+Put an `.avatar.avatar-xs` before the text. The selected person shows in the button too.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-avatar"
+    options={[
+      { value: '1', text: 'Paweł Kuna', personId: 1 },
+      { value: '2', text: 'Jeffie Lewzey', personId: 2, selected: true },
+      { value: '3', text: 'Mallory Hulme', personId: 3 },
+    ]}
+  />
+</Example>
+
+### Badge
+
+Put a `.badge` after the text. It moves to the end of the row.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-badge"
+    options={[
+      { value: 'copy', text: 'Copy', badge: 'cmd + C', badgeColor: 'secondary' },
+      { value: 'paste', text: 'Paste', badge: 'cmd + V', badgeColor: 'secondary', selected: true },
+      { value: 'cut', text: 'Cut', badge: 'cmd + X', badgeColor: 'secondary' },
+    ]}
+  />
+</Example>
+
+### Description
+
+Add a `.form-select-custom-option-description` inside the option text for a second line. The menu shows it. The button shows only the first line.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-description"
+    options={[
+      { value: 'published', text: 'Published', description: 'Live on the web, available to anyone with the link.', selected: true },
+      { value: 'draft', text: 'Draft', description: 'Not available on the web, no public access.' },
+    ]}
+  />
+</Example>
+
+### Label in the button
+
+Add a `.form-select-custom-label` before `<selectedcontent>` to name the value inside the button.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-label"
+    label="Language"
+    options={[
+      { value: 'en', text: 'English', selected: true },
+      { value: 'pl', text: 'Polish' },
+      { value: 'de', text: 'German' },
+    ]}
+  />
+</Example>
+
+### Primary
+
+Add `.form-select-custom-primary` to the select for a button in the primary color.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-primary"
+    primary
+    options={[
+      { value: 'published', text: 'Published', selected: true },
+      { value: 'draft', text: 'Draft' },
+    ]}
+  />
+</Example>
+
+### Groups and scrolling
+
+Wrap each group of options in an element with `role="group"`. Start it with a `.form-select-custom-group-label` heading and point the group at it with `aria-labelledby`. Use a `<div>` for the heading, not a `<label>`: a label inside the menu takes the focus from the selected option.
+
+Add `.scrollable` to the listbox to limit the height of a long menu. The menu opens at the selected option, and each heading stays at the top while its group scrolls.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-groups"
+    scrollable
+    groups={[
+      {
+        label: 'Standard',
+        options: [
+          { value: 'srgb', text: 'srgb' },
+          { value: 'hsl', text: 'hsl' },
+          { value: 'hwb', text: 'hwb' },
+        ],
+      },
+      {
+        label: 'HD',
+        options: [
+          { value: 'display-p3', text: 'display-p3' },
+          { value: 'a98-rgb', text: 'a98-rgb' },
+        ],
+      },
+      {
+        label: 'Ultra HD',
+        options: [
+          { value: 'lch', text: 'lch' },
+          { value: 'oklch', text: 'oklch', selected: true },
+          { value: 'oklab', text: 'oklab' },
+        ],
+      },
+    ]}
+  />
+</Example>
+
+### Disabled
+
+Add `disabled` to an option to turn it off, or to the select to turn off the whole control.
+
+<Example column>
+  <SelectCustom
+    id="custom-select-disabled"
+    options={[
+      { value: 'starter', text: 'Starter', selected: true },
+      { value: 'pro', text: 'Pro' },
+      { value: 'enterprise', text: 'Enterprise', disabled: true, badge: 'Contact us', badgeColor: 'secondary' },
+    ]}
+  />
+</Example>
+
+## Accessibility
+
+- It is a real `<select>`. The keyboard, the form value and the screen reader role come from the browser.
+- Give it a name. Use a `<label>` with a `for` attribute that matches the `id` of the select, or an `aria-label`.
+- Keep real text in every option. A picture or a badge alone has no name, and the fallback select shows only the text.
+- Name each group with `aria-labelledby`, as shown in [Groups and scrolling](#groups-and-scrolling).
+- The menu animation follows `prefers-reduced-motion`: it only fades when the user asks for less motion.
