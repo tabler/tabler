@@ -39,7 +39,7 @@ sits in an exempt file.
 | Responsive/state prefix | `PREFIX` regex in the block below (the leading `["' .]` keeps SCSS pseudo-classes like `&:focus:not(…)` out) | infix: `.col-md-6`, `.d-md-none`, `.opacity-50-hover` |
 | Dialog classes | `\.dialog(-[a-z-]+)?\b` | `.modal`, `.modal-header`, `.modal-body`, `.modal-footer`, `.modal-title`, `.modal-sm/lg/xl/fullscreen` |
 | Drawer classes | `\.drawer(-[a-z-]+)?\b` | `.offcanvas`, `.offcanvas-start/end/top/bottom`, `.offcanvas-header/body/title` |
-| Menu classes | `\.menu(-item|-header|-divider)?\b`, `\.submenu\b` | `.dropdown-menu`, `.dropdown-item`, `.dropdown-header`, `.dropdown-divider` |
+| Menu classes | `\.menu(-item|-header|-divider)?\b` (`.submenu` is not a hit: v5 has no class for it, so the dropdown submenu wrapper keeps the v6 name) | `.dropdown-menu`, `.dropdown-item`, `.dropdown-header`, `.dropdown-divider` |
 | Button composition | `\.btn-(solid|subtle|text|styled)\b` (`.btn-outline` alone is an existing Tabler class — not a hit) | `.btn-primary`, `.btn-outline-primary`, `.btn-ghost-*` (Tabler) |
 | Badge composition | `\.badge-subtle\b` | `.badge.bg-*`, Tabler badge variants |
 | Data attributes | `data-bs-toggle="(dialog|drawer|menu|toggler)"`, `data-bs-dismiss="(dialog|drawer)"`, `data-bs-(autoplay|ends|validate|bubble)\b`, `data-bs-modal=` | `modal`, `offcanvas`, `dropdown`; `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
@@ -56,7 +56,7 @@ Copy-ready form of the patterns (extended regex, run over added lines only):
 ```bash
 git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e '(^|["'"'"' .])(sm|md|lg|xl|2xl|hover|focus|active|print)(-down)?\\?:[a-z][a-z0-9-]*' \
-  -e '\.(dialog|drawer)(-[a-z-]+)?\b' -e '\.menu(-item|-header|-divider)?\b' -e '\.submenu\b' \
+  -e '\.(dialog|drawer)(-[a-z-]+)?\b' -e '\.menu(-item|-header|-divider)?\b' \
   -e '\.btn-(solid|subtle|text|styled)\b' -e '\.badge-subtle\b' \
   -e 'data-bs-toggle="(dialog|drawer|menu|toggler)"' -e 'data-bs-dismiss="(dialog|drawer)"' \
   -e 'data-bs-(autoplay|ends|validate|bubble|modal)\b' \
