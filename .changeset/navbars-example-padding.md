@@ -2,4 +2,4 @@
 "@tabler/docs": patch
 ---
 
-Updated the examples on the Navbars page: navbars sit flush with the frame and the open language menu fits inside.
+Updated the Navbars, Page layouts and Dropdown docs examples: top bars sit flush with the frame and open menus fit inside.
