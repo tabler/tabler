@@ -14,6 +14,7 @@ import Avatar from '@ui/Avatar.astro'
 import Icon from '@ui/Icon.astro'
 import { staticPath, tablerMapJsPath } from '@shared/lib/assets'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import { photoAt } from '@shared/lib/photos'
 
 type MapData = { title?: string; card?: boolean }
 const mapEntries = Object.entries(maps as Record<string, MapData>)
@@ -73,9 +74,9 @@ const destinations = [
 ]
 
 const places = [
-  { name: 'Museum Island', text: 'Five museums on the Spree, open daily.', photo: 'a-visit-to-the-bookstore.jpg', lat: 52.5169, lng: 13.4019, open: true },
-  { name: 'Bellevue Palace', text: 'Residence by the Tiergarten park.', photo: 'book-on-the-grass.jpg', lat: 52.5176, lng: 13.3531, open: false },
-  { name: 'Weissensee', text: 'A lake with a beach in the north-east.', photo: 'brainstorming-session-with-creative-designers.jpg', lat: 52.5546, lng: 13.4633, open: false },
+  { name: 'Museum Island', text: 'Five museums on the Spree, open daily.', photo: photoAt(74).file, lat: 52.5169, lng: 13.4019, open: true },
+  { name: 'Bellevue Palace', text: 'Residence by the Tiergarten park.', photo: photoAt(28).file, lat: 52.5176, lng: 13.3531, open: false },
+  { name: 'Weissensee', text: 'A lake with a beach in the north-east.', photo: photoAt(2).file, lat: 52.5546, lng: 13.4633, open: false },
 ]
 
 // `MapView` is exported by the tabler-map.js add-on, an ES module with no

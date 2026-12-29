@@ -2,6 +2,7 @@
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CardStamp from '@ui/CardStamp.astro'
+import CardBackdrop from '@ui/CardBackdrop.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -21,6 +22,7 @@ import DocsLink from '@ui/DocsLink.astro'
 const cardsStack = ['First', 'Second', 'Third']
 const cardsStackColors = ['red', 'green', 'blue']
 const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`)
+import { photoAt } from '@shared/lib/photos'
 ---
 
 <DefaultLayout title="Cards">
@@ -155,6 +157,53 @@ const scrollItems = Array.from({ length: 16 }, (_, i) => `Notification ${i + 1}`
             </div>
             <div class="md:col-6 lg:col-4">
               <CardBackgroundIcon />
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Card backdrop</CardTitle>
+          <CardSubtitle>Put a pattern or an image under the content. It fades towards the text and is hidden on small screens.</CardSubtitle>
+          <div class="row row-cards">
+            <div class="md:col-6">
+              <Card>
+                <CardBackdrop pattern="dots" />
+                <CardBody>
+                  <CardTitle>Card with a pattern backdrop</CardTitle>
+                  <p class="text-secondary mb-0">The pattern sits on the trailing edge.</p>
+                </CardBody>
+              </Card>
+            </div>
+            <div class="md:col-6">
+              <Card>
+                <CardBackdrop position="start" pattern="diagonal" color="green" />
+                <CardBody>
+                  <CardTitle>Card with a backdrop at the start</CardTitle>
+                  <p class="text-secondary mb-0">A green pattern on the leading edge.</p>
+                </CardBody>
+              </Card>
+            </div>
+            <div class="md:col-6">
+              <Card>
+                <CardBackdrop src={photoAt(38).src} />
+                <CardBody>
+                  <CardTitle>Card with an image backdrop</CardTitle>
+                  <p class="text-secondary mb-0">The image is dimmed in dark mode.</p>
+                </CardBody>
+              </Card>
+            </div>
+            <div class="md:col-6">
+              <Card color="primary">
+                <CardBackdrop pattern="grid" color="white" style="--tblr-pattern-opacity-factor: 4" />
+                <CardBody>
+                  <CardTitle>Card with a backdrop on a color</CardTitle>
+                  <p class="opacity-75 mb-0">A white pattern works on a card with a solid background.</p>
+                </CardBody>
+              </Card>
             </div>
           </div>
         </CardBody>
