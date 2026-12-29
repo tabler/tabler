@@ -14,13 +14,15 @@ interface Props {
   /** --tblr-card-backdrop-color: the color of an SVG that uses `currentColor` and of the pattern; primary when not set */
   color?: string | undefined
   class?: string | undefined
-  /** remaining attributes (id, style, data-*, …) are forwarded to the element */
+  /** inline styles as a string, added after the color; an object is not accepted */
+  style?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the element */
   [key: string]: unknown
 }
 
 const { position = 'end', src, pattern, color, class: className, style: callerStyle, slot: _slot, ...rest } = Astro.props
 
-const style = [color && `--tblr-card-backdrop-color: var(--tblr-${color})`, typeof callerStyle === 'string' && callerStyle.trim().replace(/;$/, '')].filter(Boolean).join('; ') || undefined
+const style = [color && `--tblr-card-backdrop-color: var(--tblr-${color})`, callerStyle && callerStyle.trim().replace(/;$/, '')].filter(Boolean).join('; ') || undefined
 ---
 
 <div class:list={['card-backdrop', position === 'start' && 'card-backdrop-start', pattern && `bg-pattern-${pattern}`, className]} style={style} aria-hidden="true" {...rest}>
