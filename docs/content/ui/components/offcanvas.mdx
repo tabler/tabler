@@ -26,6 +26,10 @@ classnames:
       desc: Keeps a 0.5rem gap between the panel and the viewport edges
     - class: offcanvas-inset
       desc: Same as `offcanvas-floating`, sized by `--tblr-offcanvas-inset`
+    - class: offcanvas-sheet
+      desc: Bottom sheet with rounded top corners, at most 760px wide from the `lg` breakpoint
+    - class: drawer-sheet
+      desc: Same as `offcanvas-sheet`, under its Bootstrap 6 name
   direction:
     - class: offcanvas-start
       desc: Slides in from the leading edge
@@ -36,7 +40,7 @@ classnames:
     - class: offcanvas-bottom
       desc: Slides in from the bottom
   size:
-    - class: offcanvas-{breakpoint}
+    - class: "{breakpoint}:offcanvas"
       desc: Behaves as an offcanvas below the breakpoint and as normal content above it
 ---
 import Example from '@components/Example.astro';
@@ -71,7 +75,7 @@ Add `offcanvas-narrow` for a panel thinner than the default. It suits a short li
 
 ## Floating panel
 
-Add `offcanvas-floating` to keep a gap between the panel and the edges of the screen. The panel gets a border on every side and rounded corners, so it looks like a card over the page. It works with every direction and with the responsive `offcanvas-{breakpoint}` classes.
+Add `offcanvas-floating` to keep a gap between the panel and the edges of the screen. The panel gets a border on every side and rounded corners, so it looks like a card over the page. It works with every direction and with the responsive `{breakpoint}:offcanvas` classes.
 
 <Example raw code={`<dialog class="offcanvas offcanvas-end offcanvas-floating" id="offcanvas-floating" aria-labelledby="offcanvas-floating-label"> <div class="offcanvas-header"> <h2 class="offcanvas-title" id="offcanvas-floating-label">Settings</h2> <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button> </div> <div class="offcanvas-body">The panel does not touch the edges of the screen.</div> </dialog>`}>
 <dialog class="offcanvas offcanvas-end offcanvas-floating show position-static" open id="offcanvas-floating" aria-labelledby="offcanvas-floating-label"> <div class="offcanvas-header"> <h2 class="offcanvas-title" id="offcanvas-floating-label">Settings</h2> <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button> </div> <div class="offcanvas-body">The panel does not touch the edges of the screen.</div> </dialog>
@@ -82,6 +86,20 @@ The gap is `0.5rem` by default. It follows `--tblr-floating-gap`, the gap shared
 `offcanvas-inset` is the same variant under another name, with the gap set by `--tblr-offcanvas-inset`. It follows `--tblr-offcanvas-margin` unless you override it. On a phone, `offcanvas-bottom offcanvas-inset` works as a bottom sheet.
 
 To float every panel on the page without touching the markup, set [`data-bs-offcanvas-style="floating"`](/ui/layout/page-layouts#floating-offcanvas) on `<html>`.
+
+## Bottom sheet
+
+Add `offcanvas-sheet` to `offcanvas-bottom` for a sheet: a panel on the bottom edge with rounded top corners. On a phone it is as wide as the screen. From the `lg` breakpoint it is at most `760px` wide and sits in the middle of the edge.
+
+<Example raw code={`<dialog class="offcanvas offcanvas-bottom offcanvas-sheet h-auto" id="offcanvas-sheet" aria-labelledby="offcanvas-sheet-label"> <div class="offcanvas-header"> <h2 class="offcanvas-title" id="offcanvas-sheet-label">Share</h2> <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button> </div> <div class="offcanvas-body">Pick the people you want to share this page with.</div> </dialog>`}>
+<dialog class="offcanvas offcanvas-bottom offcanvas-sheet h-auto show position-static" open id="offcanvas-sheet" aria-labelledby="offcanvas-sheet-label"> <div class="offcanvas-header"> <h2 class="offcanvas-title" id="offcanvas-sheet-label">Share</h2> <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button> </div> <div class="offcanvas-body">Pick the people you want to share this page with.</div> </dialog>
+</Example>
+
+The height is `--tblr-offcanvas-height`, as for every bottom panel. Add `h-auto` to make the sheet as tall as its content. It never grows past the viewport: when the content is longer, `offcanvas-body` scrolls. On a phone with a home indicator the sheet adds padding at the bottom, so the content stays above it.
+
+To change the width limit, set `--tblr-offcanvas-sheet-width` on the panel, or on `:root` for every sheet. In SCSS use `$offcanvas-sheet-width`. The corners follow `--tblr-offcanvas-border-radius`.
+
+A sheet stays on the edge when it is also floating, and when `data-bs-offcanvas-style="floating"` is set on `<html>`. `drawer-sheet` is the same variant under its Bootstrap 6 name.
 
 ## Swipe to dismiss
 
@@ -108,8 +126,8 @@ By default the panel is a modal dialog: the page behind it is dimmed, can't be u
 
 An offcanvas at the bottom edge also works as a cookie banner. It stays visible until the user answers. Add `data-bs-backdrop="false"` to leave the page in use while the banner is open.
 
-<Example raw code={`<dialog class="offcanvas offcanvas-bottom h-auto" id="offcanvasBottom" data-bs-scroll="true"> <div class="offcanvas-body"> <div class="container"> <div class="row align-items-center"> <div class="col"> <strong>Do you like cookies?</strong> 🍪 We use cookies to ensure you get the best experience on our website. <a href="#">Learn more</a> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas"> Essential Cookies Only </button> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas"> Allow All Cookies </button> </div> </div> </div> </div> </dialog>`}>
-<dialog class="offcanvas offcanvas-bottom h-auto show position-static" open id="offcanvasBottom" data-bs-scroll="true" > <div class="offcanvas-body"> <div class="container"> <div class="row align-items-center"> <div class="col"> <strong>Do you like cookies?</strong> 🍪 We use cookies to ensure you get the best experience on our website. <a href="#">Learn more</a> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas"> Essential Cookies Only </button> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas"> Allow All Cookies </button> </div> </div> </div> </div> </dialog>
+<Example raw code={`<dialog class="offcanvas offcanvas-bottom h-auto" id="offcanvasBottom" data-bs-scroll="true"> <div class="offcanvas-body"> <div class="container"> <div class="row align-items-center"> <div class="col"> <strong>Do you like cookies?</strong> 🍪 We use cookies to ensure you get the best experience on our website. <a href="#">Learn more</a> </div> <div class="col-auto"> <button type="button" class="btn" data-bs-dismiss="offcanvas"> Essential cookies only </button> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas"> Allow all cookies </button> </div> </div> </div> </div> </dialog>`}>
+<dialog class="offcanvas offcanvas-bottom h-auto show position-static" open id="offcanvasBottom" data-bs-scroll="true" > <div class="offcanvas-body"> <div class="container"> <div class="row align-items-center"> <div class="col"> <strong>Do you like cookies?</strong> 🍪 We use cookies to ensure you get the best experience on our website. <a href="#">Learn more</a> </div> <div class="col-auto"> <button type="button" class="btn" data-bs-dismiss="offcanvas"> Essential cookies only </button> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas"> Allow all cookies </button> </div> </div> </div> </div> </dialog>
 </Example>
 
 ## JavaScript

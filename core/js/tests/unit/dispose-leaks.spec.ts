@@ -64,6 +64,11 @@ const SCENARIOS: Record<string, Scenario> = {
     markup: '<div class="number-input" data-bs-toggle="number-input"><button type="button" data-bs-number-input-action="decrement">-</button><input type="text" value="1"><button type="button" data-bs-number-input-action="increment">+</button></div>',
     element: '.number-input',
   },
+  'range': {
+    markup: '<form><div class="form-range" data-bs-bubble><input type="range" class="form-range-input" value="40" list="disposeRangeTicks"></div><datalist id="disposeRangeTicks"><option value="0"></option><option value="100"></option></datalist></form>',
+    element: '.form-range',
+    exercise: call('update'),
+  },
   'rangeSlider': {
     markup: '<div class="range-slider" data-bs-toggle="range-slider" data-bs-tooltip="true"><input type="range" value="20"><input type="range" value="70"></div>',
     element: '.range-slider',

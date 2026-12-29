@@ -21,7 +21,7 @@ import Example from '@components/Example.astro';
 
 ## Overview
 
-The `bg-blur` class sets `backdrop-filter: blur(4px)` on an element. The blur applies to the content behind the element, not to the element itself, so pair it with a translucent background such as `bg-white-lt` or an `rgba()` color. On an opaque background the blur has nothing to show through.
+The `bg-blur` class sets `backdrop-filter: blur(4px)` on an element. The blur applies to the content behind the element, not to the element itself, so pair it with a translucent background such as `bg-white-lt` or a `color-mix()` of `--tblr-bg-surface`, which follows the color mode. On an opaque background the blur has nothing to show through.
 
 ## Usage
 
@@ -29,7 +29,7 @@ Place the blurred element over an image or a pattern. The text stays sharp while
 
 <Example>
 <div class="bg-pattern-dots bg-primary-lt rounded p-4">
-  <div class="card bg-blur" style="background-color: rgba(255, 255, 255, 0.6)">
+  <div class="card bg-blur" style="background-color: color-mix(in srgb, var(--tblr-bg-surface) 60%, transparent)">
     <div class="card-body">
       <h3 class="card-title">Floating card</h3>
       <p class="mb-0">The dots behind this card are blurred by <code>bg-blur</code> .</p>
@@ -41,7 +41,7 @@ Place the blurred element over an image or a pattern. The text stays sharp while
 A sticky navbar or a footer bar over scrolling content is the same pattern. Keep the bar translucent and add `bg-blur`.
 
 ```html
-<header class="navbar sticky-top bg-blur" style="background-color: rgba(255, 255, 255, 0.8)">
+<header class="navbar sticky-top bg-blur" style="background-color: color-mix(in srgb, var(--tblr-bg-surface) 80%, transparent)">
   ...
 </header>
 ```

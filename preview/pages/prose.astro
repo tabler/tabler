@@ -5,6 +5,13 @@ import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Badge from '@ui/Badge.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Table from '@ui/Table.astro'
 import Prose from '@ui/Prose.astro'
 import Avatar from '@ui/Avatar.astro'
 import DocsLink from '@ui/DocsLink.astro'
@@ -15,7 +22,7 @@ import Stepper from '@ui/Stepper.astro'
   <DocsLink slot="page-header-actions" path="/ui/base/prose" />
 
   <div class="row justify-content-center">
-    <div class="col-lg-9 col-xl-8">
+    <div class="lg:col-9 xl:col-8">
       <Card size="lg">
         <CardBody>
           <Prose bleed>
@@ -132,6 +139,59 @@ import Stepper from '@ui/Stepper.astro'
                 </tr>
               </tbody>
             </table>
+
+            <h3>Embedding components</h3>
+            <p>Wrap a component in <code>.not-prose</code> to keep the prose styles away from it. The card, the table, the list and the code block below look the same as they do outside the article:</p>
+            <div class="not-prose my-4">
+              <div class="row row-cards">
+                <div class="col-md-6">
+                  <Card>
+                    <CardHeader title="Review queue" as="h4" />
+                    <ListGroup flush>
+                      <ListGroupItem>Getting started guide</ListGroupItem>
+                      <ListGroupItem>API reference</ListGroupItem>
+                      <ListGroupItem>Release notes</ListGroupItem>
+                    </ListGroup>
+                    <CardFooter>
+                      <ButtonList>
+                        <Button text="Approve all" color="primary" />
+                        <Button text="Skip" />
+                      </ButtonList>
+                    </CardFooter>
+                  </Card>
+                </div>
+                <div class="col-md-6">
+                  <Card>
+                    <CardHeader title="Page views" as="h4" />
+                    <Table card label="Page views">
+                      <thead>
+                        <tr>
+                          <th>Page</th>
+                          <th class="text-end">Views</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Installation</td>
+                          <td class="text-end">4,896</td>
+                        </tr>
+                        <tr>
+                          <td>Customize</td>
+                          <td class="text-end">3,652</td>
+                        </tr>
+                        <tr>
+                          <td>Dark mode</td>
+                          <td class="text-end">2,140</td>
+                        </tr>
+                      </tbody>
+                    </Table>
+                  </Card>
+                </div>
+                <div class="col-12">
+                  <pre><code>{`<div class="prose">\n  <p>Styled as prose.</p>\n  <div class="not-prose">\n    <!-- Not styled as prose -->\n  </div>\n</div>`}</code></pre>
+                </div>
+              </div>
+            </div>
           </Prose>
         </CardBody>
       </Card>
