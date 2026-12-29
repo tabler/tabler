@@ -200,7 +200,8 @@ class emission must go through `check-markup-classes`.
 
 No code. Settle the things that later phases cannot proceed without.
 
-- Browser baseline: `oklch()` and `color-mix()` are in. Phases 2 and 3 can start.
+- Browser baseline: `oklch()` and `color-mix()` are in, and the floors are the ones of Bootstrap 6
+  (section 5, decision 1). Phases 2 and 3 can start.
 - Distribution: ESM only, the UMD `tabler.js` bundle is dropped. Phase 5 can start.
 - Class-name policy: confirm v5 names stay, and write down the exceptions we are willing to make.
 - Component namespace policy for `.avatar` / `.chip` / `.stepper`: unify with upstream (see phase 9).
@@ -230,8 +231,9 @@ config bites, per the existing SCSS module notes.
 
 ### Phase 2 — Colour system on oklch and theme tokens
 
-The point of no return for browser support, and we take it. The 2.0 browser baseline is whatever
-supports `oklch()` and `color-mix()`; write that baseline into the upgrade guide.
+The point of no return for browser support, and we take it. The 2.0 browser baseline is the one of
+Bootstrap 6 (decided 2026-12-29): Chrome and Edge 138, Firefox 147, Safari and iOS 26. It is in
+`.browserslistrc` and in the upgrade guide.
 
 - Convert colour variables to `oklch()`; generate tint/shade with `color-mix(in lab, …)`.
 - Introduce `--theme-bg` / `--theme-fg` / `--theme-border` / `--theme-contrast` and a `.theme-*`
@@ -536,7 +538,10 @@ Phase 10 docs and gates
 
 Decided:
 
-1. Browser baseline: 2.0 requires `oklch()` and `color-mix()`.
+1. Browser baseline: 2.0 requires `oklch()` and `color-mix()`. The floors are the ones of
+   Bootstrap 6's `.browserslistrc` (decided 2026-12-29; branch `main`, 6.0.0-alpha.2): Chrome and
+   Edge 138, Firefox 147, Safari and iOS 26. Opera 122 and Samsung Internet 30 are Tabler's own
+   lines, the first releases on Chromium 138 or later.
 2. ESM only. The UMD bundle is dropped in 2.0.
 3. `.form-select` is untouched in 2.0.
 5. `.avatar` / `.chip` / `.stepper` / `.progress` / `.status` are unified with Bootstrap v6's
@@ -581,6 +586,10 @@ Decided:
     Overlays appended to `<body>` are under the top layer while a modal is open, so inside a modal
     they must stay in its subtree. Tooltips, popovers, the color picker, the datepicker and the
     shared `Select` do that on their own.
+20. `.theme-dark` no longer turns on dark mode and has no alias (phase 2, decided 2026-12-29). The
+    `.theme-*` names are the color roles of v6, so an alias would keep the clash. This is a
+    deliberate exception to "every 1.x class stays": markup moves to `data-bs-theme="dark"`. No
+    `.theme-dark` color class is added either, and `entry-points.test.mjs` guards it.
 
 Open:
 
@@ -600,7 +609,8 @@ Open:
     markup needs no change. Keep that fallback (default `true`) for all of 2.x, or flip
     `$enable-container-query-fallback` to `false` in a later major to match upstream ("stacked
     without a query container")? Making the component, or a common wrapper, a query container by
-    default was rejected for now: in Chrome 123–128 and other browsers of the supported range
+    default was rejected for now: in Chrome 123–128 and other browsers of the range supported at
+    the time (the floor is Chrome 138 since 2026-12-29, so this reason needs a new check)
     `container-type` also makes a stacking context and a containing block, and the element can no
     longer be sized by its content.
 
@@ -635,11 +645,12 @@ PR #2966 is parked.
 | ~~—~~ done | 8 | ~~Codemod over our own markup (923 names in 157 files) plus the agent rules and the policy reviewer, which stated the opposite naming rule~~ | `.build/codemod-class-prefix.ts`, `preview/**`, `docs/**`, `shared/**`, `core/js/tests/**`, `screenshots/**`, `.agents/**` | inverse-rename equality against the pre-codemod tree, `check-markup-classes` | M |
 | ~~—~~ done | 8 | ~~`classnames` front matter and prose on the dropdown, list-group, modal, offcanvas, table and llms pages, which no codemod reaches~~ | `docs/content/**` | docs build, `check-markup-classes` | M |
 | #2971 | 6 | Framework icons drawn with `mask-image` and a colour from CSS. Done: check, radio, switch, close button, navbar toggler, carets, carousel controls, table sort, number input, date picker, tree, list markers, file icon, and the marks of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check`. Kept as `background-image`, with their `-dark` twins: the `.form-select` arrow and the validation icons, because `<select>`, `<input>` and `<textarea>` have no pseudo-element to mask (Bootstrap v6 keeps `--control-select-bg-dark` for the same reason); `.btn-close-white` kept as an empty alias | `core/scss/bootstrap/forms/**`, `bootstrap/_navbar.scss`, `_carousel.scss`, `ui/forms/**`, `ui/_close.scss` | visual review light/dark, `check:css-vars` | S–M |
-| — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (oklch, color-mix) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
+| — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (the Bootstrap 6 floors) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
 | — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
 | — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
-| — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `shared/ui/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
-| — | 6 | Offcanvas on the same `DialogBase` | `core/scss/bootstrap/_offcanvas.scss`, `core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
+| — | 6 | Done: Modal on native `<dialog>` under the v5 names, events and data attributes, on the shared `DialogBase`; the v6 dialog variants under `.modal-*` names: `.modal-slide-up`, `.modal-slide-down`, `.modal-instant`, the `modal` option with `.modal-nonmodal`, and `cancel.bs.modal`. Kept from Tabler instead of the v6 form: `.fade` turns the transition on, sizes and `.modal-dialog-scrollable` stay on `.modal-dialog`, a second modal replaces the first or stacks on it (no `.dialog-swap-in`), `.modal-open` stays on `<body>` | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `dialog-base.ts`, `shared/ui/Modal.astro`, docs modal page | vitest (`modal.spec.ts`, `dialog-base.spec.ts`), `modal-variants.test.mjs`, a11y checklist in the browser | L |
+| — | 6 | Done: Offcanvas on the same `DialogBase` as the modal (shown state, `showModal()` / `show()`, Escape, native `cancel` and `close`); no change in behaviour | `core/js/src/bootstrap/offcanvas.ts`, `dialog-base.ts` | `offcanvas.spec.ts` unchanged | M |
+| — | 6 | Done: the sheet variant, `.offcanvas-sheet` with the v6 name `.drawer-sheet` as an alias — CSS only, as upstream: a bottom panel with rounded top corners, capped at `--offcanvas-sheet-width` from `lg` | `core/scss/ui/_offcanvas.scss`, `_variables.scss`, `shared/ui/Offcanvas.astro`, offcanvas demo and docs pages | SCSS test, preview check on phone and desktop widths, light and dark | S |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — done | 5 | Dropdown submenus as in the v6 Menu: the `.submenu` wrapper around a `.dropdown-item` and a nested `.dropdown-menu`, the `submenuTrigger` and `submenuDelay` options, arrow keys and the safe triangle. `.submenu` is the v6 name, taken as it is because v5 has no class for it; the item and menu classes keep their v5 names. A nested `.dropend` dropdown keeps working | `core/js/src/bootstrap/dropdown.ts`, `core/scss/bootstrap/_dropdown.scss`, `shared/ui/DropdownSubmenu.astro`, `docs/content/ui/components/dropdown.mdx` | vitest, preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
