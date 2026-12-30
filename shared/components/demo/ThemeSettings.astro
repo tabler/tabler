@@ -1,7 +1,7 @@
 ---
-import Offcanvas from '@ui/Offcanvas.astro'
+import Drawer from '@ui/Drawer.astro'
 import CloseButton from '@ui/CloseButton.astro'
-// Offcanvas behavior script lives in BaseLayout (after global scripts).
+// Drawer behavior script lives in BaseLayout (after global scripts).
 import FormGroup from '@ui/FormGroup.astro'
 import FormText from '@ui/FormText.astro'
 import Button from '@ui/Button.astro'
@@ -78,7 +78,7 @@ const tileSvg = (key: string, value: string): string => {
       return value === 'floating'
         ? svg(frame(page) + `<rect x="5" y="5" width="86" height="14" rx="4" fill="${primary}" />` + [11, 29, 47].map((x) => `<rect x="${x}" y="10" width="14" height="4" rx="2" fill="${onAccent}" />`).join('') + lines(12, 30, [46, 72, 30], border) + outline)
         : svg(frame(page) + topBar(primary) + [8, 26, 44].map((x) => `<rect x="${x}" y="8" width="14" height="4" rx="2" fill="${onAccent}" />`).join('') + lines(12, 30, [46, 72, 30], border) + outline)
-    case 'offcanvas-style':
+    case 'drawer-style':
       // A panel open on the end side, over the dimmed page: flush with the edges, or a card with a gap.
       return value === 'floating'
         ? svg(frame(page) + lines(10, 12, [40, 48, 28], border) + `<rect x="0.5" y="0.5" width="95" height="63" rx="6" fill="var(--tblr-gray-900)" opacity="0.18" /><rect x="53" y="5" width="38" height="54" rx="4" fill="${surface}" stroke="${border}" />` + lines(59, 12, [20, 26, 14], border) + outline)
@@ -119,19 +119,19 @@ const tileSvg = (key: string, value: string): string => {
 
 <!-- BEGIN THEME SETTINGS -->
 <div class="settings">
-  <Button icon="brush" iconOnly text="Customize" color="primary" class="btn-floating" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-settings" aria-controls="offcanvas-settings" />
+  <Button icon="brush" iconOnly text="Customize" color="primary" class="btn-floating" data-bs-toggle="drawer" data-bs-target="#drawer-settings" aria-controls="drawer-settings" />
 
-  <Offcanvas direction="start" floating id="offcanvas-settings" aria-labelledby="offcanvas-settings-title">
+  <Drawer direction="start" floating id="drawer-settings" aria-labelledby="drawer-settings-title">
     <form class="d-flex flex-column flex-fill overflow-hidden">
     <div class="position-absolute top-0 end-0 m-3 z-1">
-      <CloseButton label="Close" dismiss="offcanvas" />
+      <CloseButton label="Close" dismiss="drawer" />
     </div>
 
     {/* The body is the only scrolling area, so the actions below stay reachable. */}
-    <div class="offcanvas-body p-0">
+    <div class="drawer-body p-0">
       <section class="p-4 text-center border-bottom">
         <Illustration image="computer-fix" height={120} class="mb-3" />
-        <h2 class="offcanvas-title mb-1" id="offcanvas-settings-title">Make {site.title} your own</h2>
+        <h2 class="drawer-title mb-1" id="drawer-settings-title">Make {site.title} your own</h2>
         <p class="text-secondary m-0">Pick the look and layout of this preview. Your choices are saved in this browser.</p>
       </section>
 
@@ -220,11 +220,11 @@ const tileSvg = (key: string, value: string): string => {
       }
     </div>
 
-    <div class="offcanvas-footer border-top space-y-2">
+    <div class="drawer-footer border-top space-y-2">
       <Button text="Reset changes" icon="rotate" id="reset-changes" block />
-      <Button text="Save" color="primary" block data-bs-dismiss="offcanvas" />
+      <Button text="Save" color="primary" block data-bs-dismiss="drawer" />
     </div>
     </form>
-  </Offcanvas>
+  </Drawer>
 </div>
 <!-- END THEME SETTINGS -->

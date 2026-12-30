@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { dispose, init } from '../../src/init'
 import Menu from '../../src/bootstrap/menu'
-import Modal from '../../src/bootstrap/modal'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Dialog from '../../src/bootstrap/dialog'
+import Drawer from '../../src/bootstrap/drawer'
 import Popover from '../../src/bootstrap/popover'
 import Tooltip from '../../src/bootstrap/tooltip'
 import Clipboard from '../../src/clipboard'
@@ -279,51 +279,50 @@ describe('plugin lifecycle', () => {
   })
 
   describe('dispose() of an open overlay', () => {
-    const transition = '<style>.fade,.offcanvas{transition:opacity .2s linear}</style>'
+    const transition = '<style>.dialog,.drawer{transition:opacity .2s linear}</style>'
 
-    it.each(['open', 'closing'])('takes a modal that is %s off the page', async (state) => {
-      fixtureEl.innerHTML = `${transition}<dialog class="modal fade" id="dialog"><div class="modal-dialog"></div></dialog>`
+    it.each(['open', 'closing'])('takes a dialog that is %s off the page', async (state) => {
+      fixtureEl.innerHTML = `${transition}<dialog class="dialog" id="dialog"></dialog>`
       const element = find<HTMLDialogElement>('#dialog')
-      const modal = new Modal(element)
-      await modal.show()
+      const dialog = new Dialog(element)
+      await dialog.show()
       if (state === 'closing') {
-        void modal.hide()
+        void dialog.hide()
       }
-      modal.dispose()
+      dialog.dispose()
 
       expect(element.open).toBe(false)
-      expect(element.classList.contains('show')).toBe(false)
+      expect(element.classList.contains('hiding')).toBe(false)
 
-      const next = new Modal(element)
+      const next = new Dialog(element)
       await next.show()
       expect(element.open).toBe(true)
       next.dispose()
     })
 
-    it('leaves a modal alone that the plugin did not open', () => {
-      fixtureEl.innerHTML = '<dialog class="modal show" id="dialog" open><div class="modal-dialog"></div></dialog>'
-      new Modal(find('#dialog')).dispose()
+    it('leaves a dialog alone that the plugin did not open', () => {
+      fixtureEl.innerHTML = '<dialog class="dialog" id="dialog" open></dialog>'
+      new Dialog(find('#dialog')).dispose()
 
       expect(find<HTMLDialogElement>('#dialog').open).toBe(true)
-      expect(find('#dialog').classList.contains('show')).toBe(true)
     })
 
-    it.each(['opening', 'open', 'closing'])('takes an offcanvas that is %s off the page', async (state) => {
-      fixtureEl.innerHTML = `${transition}<dialog class="offcanvas" id="dialog"></dialog>`
+    it.each(['opening', 'open', 'closing'])('takes a drawer that is %s off the page', async (state) => {
+      fixtureEl.innerHTML = `${transition}<dialog class="drawer" id="dialog"></dialog>`
       const element = find<HTMLDialogElement>('#dialog')
-      const offcanvas = new Offcanvas(element)
-      const shown = offcanvas.show()
+      const drawer = new Drawer(element)
+      const shown = drawer.show()
       if (state !== 'opening') {
         await shown
       }
       if (state === 'closing') {
-        void offcanvas.hide()
+        void drawer.hide()
       }
-      offcanvas.dispose()
+      drawer.dispose()
 
       // On a touch device the swipe support leaves its own class, which has no styles here
       element.classList.remove('pointer-event')
-      expect(element.className).toBe('offcanvas')
+      expect(element.className).toBe('drawer')
       expect(element.open).toBe(false)
     })
 

@@ -94,6 +94,30 @@
       --otp-slot-border-color: #{map.get($data, 'border-color')};
     }
 
+    // `.switch` is a wrapper: the state sits on the input inside it
+    .switch:has(> input.is-#{$state}),
+    .was-validated .switch:has(> input:#{$state}),
+    #{$user} .switch:has(> input:is(:user-#{$state})) {
+      --focus-ring-color: #{map.get($data, 'focus-ring-color') or focus-ring-color(map.get($data, 'color'))};
+
+      border-color: map.get($data, 'border-color');
+
+      &:has(> input:checked) {
+        background-color: map.get($data, 'color');
+      }
+
+      ~ label,
+      ~ .form-field-content {
+        color: map.get($data, 'color');
+      }
+
+      ~ .#{$state}-feedback,
+      ~ .#{$state}-tooltip,
+      ~ .form-field-content .#{$state}-feedback {
+        display: block;
+      }
+    }
+
     // The state sits on the field inside `.otp`, next to which there is no feedback text
     .was-validated .otp:has(> input:#{$state}),
     #{$user} .otp:has(> input:is(:user-#{$state})) {

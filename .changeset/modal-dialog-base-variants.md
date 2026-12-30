@@ -4,4 +4,4 @@
 "@tabler/preview": patch
 ---
 
-Added `.modal-slide-up`, `.modal-slide-down`, `.modal-instant`, non-modal modals (`data-bs-modal="false"`) and `cancel.bs.modal`.
+Added `.dialog-slide-up`, `.dialog-slide-down`, `.dialog-instant`, non-modal dialogs (`data-bs-modal="false"`) and `cancel.bs.dialog`.

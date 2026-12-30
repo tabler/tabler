@@ -807,6 +807,14 @@ Add a `card-toggle` button to let users show and hide a part of the card. It sit
 
 Put the button directly inside `card`, after the content. To start with the card expanded, add `show` to the collapsed element and set `aria-expanded="true"` on the button.
 
+Add `data-bs-hash` to the collapsed element to open it from a link to its `id`, on page load and each time the hash changes. The page then scrolls to it. This works for every element with the `collapse` class, not only in a card:
+
+```html
+<a href="#shipping">Shipping details</a>
+…
+<div class="collapse" id="shipping" data-bs-hash>…</div>
+```
+
 ## Fullscreen
 
 Add a button with `data-bs-toggle="card-fullscreen"` to the card header to let users expand the card to the whole screen. A second click, or `Escape`, puts it back. The button holds two icons, and CSS shows the right one from `aria-pressed`.
@@ -826,7 +834,7 @@ Add a button with `data-bs-toggle="card-fullscreen"` to the card header to let u
 </div>
 </Example>
 
-The expanded card gets the `card-fullscreen` class. It is fixed over the page, above the navbar and below offcanvas, modals, popovers and tooltips, so menus, tooltips and popovers keep working inside it. The header stays at the top and the body scrolls. The page behind it does not scroll, and only one card can be expanded at a time.
+The expanded card gets the `card-fullscreen` class. It is fixed over the page, above the navbar and below drawer, dialogs, popovers and tooltips, so menus, tooltips and popovers keep working inside it. The header stays at the top and the body scrolls. The page behind it does not scroll, and only one card can be expanded at a time.
 
 After every change Tabler fires `resize` on `window`, so charts, maps and sparklines inside the card redraw at the new size.
 
@@ -883,5 +891,5 @@ A card is a container, so it has no role of its own. What matters is the content
 - Keep one heading per card and match its level to the page outline. `card-title` only sets the look, so use a real `h2`-`h4` element.
 - For a clickable card, wrap the card in a single `a` element (`card-link`) rather than putting a link only on the title. That way the whole card is one tab stop with one accessible name.
 - `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning. Repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
-- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for menus, popovers, modals and offcanvas opened from it. `Escape` closes the card, but an open menu, modal or offcanvas gets the key first.
+- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for menus, popovers, dialogs and drawer opened from it. `Escape` closes the card, but an open menu, dialog or drawer gets the key first.
 - Give an image inside a card a real `alt` when it carries information, or an empty `alt=""` when it is decorative.

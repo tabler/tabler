@@ -15,24 +15,20 @@ const dialogs = [
 <ScreenshotLayout title="Alert dialog" columns={3}>
   <div class="row g-3 align-items-center">
     {dialogs.map((dialog) => <div class="col-4">
-      <div class="modal alert-dialog position-static d-block h-auto overflow-visible" style="--tblr-modal-border-color: var(--tblr-border-color); --tblr-modal-margin: 0px">
-        <div class="modal-dialog my-0">
-          <div class="modal-content" role="alertdialog">
-            <div class="modal-body">
-              {dialog.icon && <span class={`alert-dialog-icon text-${dialog.variant}`}>
-                <Icon name={dialog.icon} />
-              </span>}
-              <h3 class="alert-dialog-title">{dialog.title}</h3>
-              <div class="text-secondary">{dialog.message}</div>
-              <div class="alert-dialog-actions">
-                <button type="button" class={`btn btn-${dialog.variant}`}>
-                  {dialog.confirm}
-                </button>
-                {dialog.cancel && <button type="button" class="btn">
-                  {dialog.cancel}
-                </button>}
-              </div>
-            </div>
+      <div class="dialog alert-dialog d-flex" role="alertdialog" style="--tblr-dialog-border-color: var(--tblr-border-color); --tblr-dialog-margin: 0px; max-height: none">
+        <div class="dialog-body">
+          {dialog.icon && <span class={`alert-dialog-icon text-${dialog.variant}`}>
+            <Icon name={dialog.icon} />
+          </span>}
+          <h3 class="alert-dialog-title">{dialog.title}</h3>
+          <div class="text-secondary">{dialog.message}</div>
+          <div class="alert-dialog-actions">
+            <button type="button" class={`btn btn-${dialog.variant}`}>
+              {dialog.confirm}
+            </button>
+            {dialog.cancel && <button type="button" class="btn">
+              {dialog.cancel}
+            </button>}
           </div>
         </div>
       </div>

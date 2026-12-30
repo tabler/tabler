@@ -4,6 +4,8 @@
 //    transition, momentum and touch gestures instead of a JS transform/float engine.
 // 2. .active.carousel-item is the current slide, kept in sync by an IntersectionObserver
 //    in carousel.ts — it no longer controls layout, only indicator/API state.
+// 3. --carousel-items, --carousel-items-gap and --carousel-items-peek set how many
+//    slides are in view, the space between them and how much of the neighbours shows.
 
 @use '../tokens' as *;
 
@@ -32,6 +34,13 @@ $carousel-transition-duration: 0.6s !default;
 $carousel-dark-indicator-active-bg: $black !default; // Deprecated in v5.3.4
 $carousel-dark-caption-color: $black !default; // Deprecated in v5.3.4
 $carousel-dark-control-icon-filter: invert(1) grayscale(100) !default; // Deprecated in v5.3.4
+
+// The length tokens keep their unit: they are used in `calc()`.
+$carousel-items: 1 !default;
+$carousel-items-gap: 0px !default;
+$carousel-items-peek: 0px !default;
+$carousel-overlay-controls-spacer: 1rem !default;
+$carousel-control-disabled-opacity: 0.25 !default;
 // scss-docs-end carousel-variables
 
 //
@@ -46,19 +55,35 @@ $carousel-indicator-active-bg-dark: $carousel-dark-indicator-active-bg !default;
 $carousel-caption-color-dark: $carousel-dark-caption-color !default;
 $carousel-control-icon-filter-dark: $carousel-dark-control-icon-filter !default;
 
+// scss-docs-start carousel-items-css-vars
+$carousel-tokens: () !default;
+$carousel-tokens: defaults(
+  (
+    --carousel-items: $carousel-items,
+    --carousel-items-gap: $carousel-items-gap,
+    --carousel-items-peek: $carousel-items-peek,
+  ),
+  $carousel-tokens
+);
+// scss-docs-end carousel-items-css-vars
+
 @layer components {
   .carousel {
+    @include tokens($carousel-tokens);
     position: relative;
   }
 
   .carousel-inner {
     position: relative;
     display: flex;
+    gap: var(--carousel-items-gap);
     width: 100%;
+    padding-inline: var(--carousel-items-peek);
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--carousel-items-peek);
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -72,10 +97,26 @@ $carousel-control-icon-filter-dark: $carousel-dark-control-icon-filter !default;
 
   .carousel-item {
     position: relative;
-    flex: 0 0 100%;
+    // `100%` is the content box of `.carousel-inner`, already without the peek.
+    flex: 0 0 calc((100% - (var(--carousel-items) - 1) * var(--carousel-items-gap)) / var(--carousel-items));
+    min-width: 0;
     scroll-snap-align: start;
     scroll-snap-stop: always;
     backface-visibility: hidden;
+  }
+
+  //
+  // Layout variants
+  //
+
+  // The active slide sits in the middle; pairs with `--carousel-items-peek`.
+  .carousel-center .carousel-item {
+    scroll-snap-align: center;
+  }
+
+  // Every slide has its own width; each one is still a snap point.
+  .carousel-auto .carousel-item {
+    flex-basis: auto;
   }
 
   //
@@ -142,6 +183,13 @@ $carousel-control-icon-filter-dark: $carousel-dark-control-icon-filter !default;
     &:focus-visible {
       @include focus-ring($color: currentColor);
       outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    // With `ends: stop` the control at the end has nowhere to go.
+    &:disabled,
+    &.disabled {
+      pointer-events: none;
+      opacity: $carousel-control-disabled-opacity;
     }
   }
   .carousel-control-prev {
@@ -214,6 +262,28 @@ $carousel-control-icon-filter-dark: $carousel-dark-control-icon-filter !default;
 
     .active {
       opacity: $carousel-indicator-active-opacity;
+    }
+  }
+
+  // Overlay layout
+  //
+  // One row over the bottom of the slides for controls that would otherwise sit
+  // in the flow: buttons, a play/pause button, indicators.
+
+  .carousel-overlay .carousel-overlay-controls {
+    position: absolute;
+    inset-inline: $carousel-overlay-controls-spacer;
+    bottom: $carousel-overlay-controls-spacer;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    // Back in the row: on their own they are placed over the slides.
+    .carousel-indicators,
+    .carousel-control-play-pause {
+      position: static;
+      margin: 0;
     }
   }
 

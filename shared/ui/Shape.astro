@@ -1,4 +1,5 @@
 ---
+import { colorClass } from '@shared/lib/theme-class'
 import type { AvatarSize } from './Avatar.astro'
 import Icon from './Icon.astro'
 import type { ExtraColor } from '@shared/lib/tokens'
@@ -10,7 +11,7 @@ interface Props {
   icon?: string | undefined
   /** shape-{size}, from `$avatar-sizes` */
   size?: AvatarSize | undefined
-  /** shape-{color}: the tint and the icon color; primary when left out */
+  /** theme-{color}: the tint and the icon color; primary when left out */
   color?: ExtraColor | undefined
   as?: 'span' | 'div' | undefined
   class?: string | undefined
@@ -21,4 +22,4 @@ interface Props {
 const { icon, size, color, as: Element = 'span', class: className, slot: _slot, ...rest } = Astro.props
 ---
 
-<Element class:list={['shape', size && `shape-${size}`, color && `shape-${color}`, className]} {...rest}>{icon && <Icon name={icon} />}<slot /></Element>
+<Element class:list={['shape', size && `shape-${size}`, colorClass('shape', color), className]} {...rest}>{icon && <Icon name={icon} />}<slot /></Element>

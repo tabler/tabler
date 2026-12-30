@@ -38,7 +38,7 @@ const legacy = {
   '/js/tabler.ts': 'js/tabler.ts',
   '/js/tabler': 'js/tabler.ts',
   '/js/src/theme-config': 'js/src/theme-config.ts',
-  '/js/src/bootstrap/modal': 'js/src/bootstrap/modal.ts',
+  '/js/src/bootstrap/dialog': 'js/src/bootstrap/dialog.ts',
 }
 
 const entries = {

@@ -1,12 +1,12 @@
 # Recurring patterns
 
-Small pieces that return on every page: a card header, a table, a modal, a card footer, a list. Several of them can be built in two ways that both render. Use the one given here, so every page of a project looks the same. Whole pages are in [layout.md](layout.md).
+Small pieces that return on every page: a card header, a table, a dialog, a card footer, a list. Several of them can be built in two ways that both render. Use the one given here, so every page of a project looks the same. Whole pages are in [layout.md](layout.md).
 
 ## Buttons
 
 | Role | Class |
 | --- | --- |
-| The main action of a page, a form or a modal | `btn btn-primary`, one per group |
+| The main action of a page, a form or a dialog | `btn btn-primary`, one per group |
 | Any other action next to it | plain `btn` |
 | "Skip" or "Back" in a wizard | `btn btn-link`, at the start of the footer |
 | An action that deletes, before the confirmation | `btn btn-text theme-danger` |
@@ -18,7 +18,7 @@ Small pieces that return on every page: a card header, a table, a modal, a card 
 - A button with only an icon (`btn btn-icon`) is for a toolbar, a table or list row and `.card-actions`, always with an `aria-label` and a tooltip with the same text (see "Tooltips and popovers"). Actions of a page or a form have a text; the "more" menu of a page header is the exception.
 - Separate actions are in a `.btn-list`. `.btn-group` is only for a previous/next pair and a button with an attached menu.
 - A button that is working gets `btn-loading` and `disabled`. It keeps its width; do not swap the text for "Saving…" with a spinner.
-- `w-100` is only for a narrow container: sign in, a `modal-sm`, a pricing card. In a card of the page grid a button is as wide as its text.
+- `w-100` is only for a narrow container: sign in, a `dialog-sm`, a pricing card. In a card of the page grid a button is as wide as its text.
 - A button always has the default shape: no `btn-pill`, no `btn-square`.
 - `btn-text` is used only with `theme-danger`. A quiet action with a text is a plain `btn`; a quiet action with an icon is `btn btn-action`.
 - A button in a `.card-header` is never `btn-primary`: the main action of the view is in the page header. "New invoice" above a table in a card is a plain `btn btn-sm` with the plus icon.
@@ -27,7 +27,7 @@ Labels:
 
 - The main action is a verb and a noun in sentence case: "Send invoice". A verb alone is enough only where the object is obvious: "Save", "Cancel", "Delete" in a confirmation that names the thing. Never "Submit", "OK", "Yes" or "No".
 - The page button that opens a form is "New invoice". The button that saves that form is "Create invoice". "Add" is for attaching an existing thing to another one: "Add member".
-- A label has at most three words and never wraps. The details go in the title of the modal or in the text beside the button.
+- A label has at most three words and never wraps. The details go in the title of the dialog or in the text beside the button.
 - "Close" is for a view with nothing to give up: a preview, a message. "Cancel" is for a form or an action that waits for a confirmation.
 - In a wizard the next button is "Continue" with an arrow at the end. The last step names what happens, without an arrow: "Create workspace". Not "Next" and "Finish".
 - Of two equal decisions ("Accept", "Decline") the one expected more often is `btn-primary`, the other a plain `btn`. Not a green and a red button.
@@ -230,20 +230,20 @@ A card of on/off settings is a `.list-group.list-group-flush`: the name and its 
 
 A single switch among the fields of a form stays a `form-check form-switch` with its label after it.
 
-## Modal frame
+## Dialog frame
 
-- Every modal is `modal modal-blur fade` with a `modal-dialog modal-dialog-centered`.
-- The header holds the title and the close button, nothing else. A sentence that explains the modal is the first paragraph of the body, as `text-secondary`.
-- Every modal has a `.btn-close`. Without a header it is the first element of `.modal-content`, where it sits in the corner.
+- Every dialog is a `<dialog class="dialog dialog-blur">`, in the middle of the window. The header, the body and the footer are its direct children.
+- The header holds the title and the close button, nothing else. A sentence that explains the dialog is the first paragraph of the body, as `text-secondary`.
+- Every dialog has a `.btn-close`. Without a header it is the first element of the `.dialog`, where it sits in the corner.
 
-## A form in a modal
+## A form in a dialog
 
-- All fields go in one `.modal-body`, 16px apart (`mb-3`), the same as in a card. Not `mb-4`.
-- Up to six fields: one column in a default modal. Seven or more: `modal-lg` with two columns in a `.row.g-3`.
-- The submit button is in the `.modal-footer`, next to Cancel. A full-width button inside the body is for a `modal-sm` only.
-- A second `.modal-body` (it draws a line) is for content of another kind than fields: a summary, a list of attachments. Not for the second half of the form.
+- All fields go in one `.dialog-body`, 16px apart (`mb-3`), the same as in a card. Not `mb-4`.
+- Up to six fields: one column in a default dialog. Seven or more: `dialog-lg` with two columns in a `.row.g-3`.
+- The submit button is in the `.dialog-footer`, next to Cancel. A full-width button inside the body is for a `dialog-sm` only.
+- A second `.dialog-body` (it draws a line) is for content of another kind than fields: a summary, a list of attachments. Not for the second half of the form.
 
-## Modal footer
+## Dialog footer
 
 - Buttons sit at the end, the primary one last, the same as in a card footer: `<a class="btn">Cancel</a>` then `<a class="btn btn-primary">Save</a>`.
 - Cancel is a plain `btn`, not `btn-link`.
@@ -251,26 +251,24 @@ A single switch among the fields of a form stays a `form-check form-switch` with
 
 ## Confirmation
 
-A confirmation or a result message with no form fields is a `modal-sm` with a `.modal-status` bar, a centred body and two buttons that share the width. This is the one exception to the modal footer above. A confirmation that has a field, such as typing the name of the thing to delete, is a form: a default modal with a header, the field in the body and a `btn-danger` in the footer.
+A confirmation or a result message with no form fields is a `dialog-sm` with a `.dialog-status` bar, a centred body and two buttons that share the width. This is the one exception to the dialog footer above. A confirmation that has a field, such as typing the name of the thing to delete, is a form: a default dialog with a header, the field in the body and a `btn-danger` in the footer.
 
 ```html
-<div class="modal-dialog modal-sm modal-dialog-centered">
-  <div class="modal-content">
-    <div class="modal-status bg-danger"></div>
-    <div class="modal-body text-center py-4">
-      <h3>Are you sure?</h3>
-      <div class="text-secondary">This removes 84 files. It cannot be undone.</div>
-    </div>
-    <div class="modal-footer">
-      <div class="w-100">
-        <div class="row">
-          <div class="col"><button type="button" class="btn w-100" data-bs-dismiss="modal">Cancel</button></div>
-          <div class="col"><button type="button" class="btn btn-danger w-100">Delete 84 items</button></div>
-        </div>
+<dialog class="dialog dialog-blur dialog-sm" id="delete-files" aria-labelledby="delete-files-title">
+  <div class="dialog-status bg-danger"></div>
+  <div class="dialog-body text-center py-4">
+    <h3 id="delete-files-title">Are you sure?</h3>
+    <div class="text-secondary">This removes 84 files. It cannot be undone.</div>
+  </div>
+  <div class="dialog-footer">
+    <div class="w-100">
+      <div class="row">
+        <div class="col"><button type="button" class="btn w-100" data-bs-dismiss="dialog">Cancel</button></div>
+        <div class="col"><button type="button" class="btn btn-danger w-100">Delete 84 items</button></div>
       </div>
     </div>
   </div>
-</div>
+</dialog>
 ```
 
 ## Card footer
@@ -572,34 +570,34 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 </div>
 ```
 
-## Offcanvas
+## Drawer
 
-- An offcanvas is for content beside which the page should stay visible: filters, the preview of a row. A decision or a short form is a modal. A long form gets its own page.
-- Content of the page opens from the end: `offcanvas-end`. `offcanvas-start` is only for navigation. No `offcanvas-top` and no `offcanvas-bottom` in an app.
-- Every panel is floating: `offcanvas offcanvas-end offcanvas-floating`. It stands off the edges and has rounded corners.
-- Two widths: the default 400px, and `offcanvas-narrow` (320px) for a panel that holds only controls, such as filters. No `w-50` and no custom width.
-- A panel always has an `.offcanvas-header` with an `h2.offcanvas-title` that names the thing ("INV-001401", "Filters") and a `btn-close`.
-- Buttons are in an `.offcanvas-footer`, in a `.btn-list.justify-content-end`, the primary one last, the same as in a modal. Not full width and not at the end of the body.
-- Fields stand directly in the `.offcanvas-body`. A section starts with an `h3.subheader.mb-3`, and every section after the first adds `mt-4`. No cards in a panel.
+- A drawer is for content beside which the page should stay visible: filters, the preview of a row. A decision or a short form is a dialog. A long form gets its own page.
+- Content of the page opens from the end: `drawer-end`. `drawer-start` is only for navigation. No `drawer-top` and no `drawer-bottom` in an app.
+- Every panel is floating: `drawer drawer-end drawer-floating`. It stands off the edges and has rounded corners.
+- Two widths: the default 400px, and `drawer-narrow` (320px) for a panel that holds only controls, such as filters. No `w-50` and no custom width.
+- A panel always has a `.drawer-header` with an `h2.drawer-title` that names the thing ("INV-001401", "Filters") and a `btn-close`.
+- Buttons are in a `.drawer-footer`, in a `.btn-list.justify-content-end`, the primary one last, the same as in a dialog. Not full width and not at the end of the body.
+- Fields stand directly in the `.drawer-body`. A section starts with an `h3.subheader.mb-3`, and every section after the first adds `mt-4`. No cards in a panel.
 - A panel keeps its backdrop. No `data-bs-backdrop="false"`.
 - Filters in a panel apply on "Apply": "Clear" and "Apply" are in the footer and the panel closes after applying. Filters in a card header still apply at once.
-- The preview of a row shows facts only: a `datagrid` in one column, and one action in the footer that leads to the full page ("Open invoice"). Editing happens on the page or in a modal.
-- Above a panel only a confirmation modal may open. No second panel, and no form in a modal over a panel.
-- Below `lg` a column of filters becomes a panel: `lg:offcanvas offcanvas-end offcanvas-floating`, opened by a "Filters" button in the page header.
+- The preview of a row shows facts only: a `datagrid` in one column, and one action in the footer that leads to the full page ("Open invoice"). Editing happens on the page or in a dialog.
+- Above a panel only a confirmation dialog may open. No second panel, and no form in a dialog over a panel.
+- Below `lg` a column of filters becomes a panel: `lg:drawer drawer-end drawer-floating`, opened by a "Filters" button in the page header.
 
 ```html
-<div class="offcanvas offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" role="dialog" id="filters" aria-labelledby="filters-title">
-  <div class="offcanvas-header">
-    <h2 class="offcanvas-title" id="filters-title">Filters</h2>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+<div class="drawer drawer-end drawer-floating drawer-narrow" tabindex="-1" role="dialog" id="filters" aria-labelledby="filters-title">
+  <div class="drawer-header">
+    <h2 class="drawer-title" id="filters-title">Filters</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
   </div>
-  <div class="offcanvas-body">
+  <div class="drawer-body">
     <div class="mb-3">
       <label class="form-label" for="filter-status">Status</label>
       <select class="form-select" id="filter-status">…</select>
     </div>
   </div>
-  <div class="offcanvas-footer">
+  <div class="drawer-footer">
     <div class="btn-list justify-content-end">
       <button type="button" class="btn">Clear</button>
       <button type="submit" class="btn btn-primary">Apply</button>
@@ -726,7 +724,7 @@ A tooltip names a thing that shows no name. A popover explains, on click, someth
 - A disabled action shows its reason as visible text next to it, for example a `text-secondary` line at the start of the card footer. Only an icon-only button in a toolbar gets a tooltip, on a `span.d-inline-block` with `tabindex="0"` around the disabled button.
 - The hint of a field is a `.form-text` under it. A `.form-help` with a popover is only for extra detail that the user does not need to fill the field in: two sentences or more, or a link.
 - A popover opens on click: no `data-bs-trigger`. Its content is a `popover-body` only, with one or two short paragraphs and at most one link at the end; no title.
-- A popover only explains. A menu of actions is a `menu`, a form is a modal.
+- A popover only explains. A menu of actions is a `menu`, a form is a dialog.
 
 ## Facts in a datagrid
 
@@ -780,7 +778,7 @@ Label and value pairs of one record (an invoice, a customer, a server) are a `da
 - All values have the same weight. No `strong` on one of them; a number that must stand out belongs to the page header or to a stat card.
 - A label is a noun of one to three words, written in sentence case ("Payment method"), with no colon and no question. The component turns it into small capitals, so a long label is hard to read.
 - Up to eight pairs are one datagrid. More are split into groups in the same card: each group has a `card-title`, the second and later ones a `card-title mt-4`.
-- Editing is one "Edit" as `btn btn-sm` in `.card-actions`, which opens a modal or the edit page. No pencil beside each value and no edit button in the footer.
+- Editing is one "Edit" as `btn btn-sm` in `.card-actions`, which opens a dialog or the edit page. No pencil beside each value and no edit button in the footer.
 
 ## Dates, times and numbers
 

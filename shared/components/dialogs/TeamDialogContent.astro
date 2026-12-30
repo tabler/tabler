@@ -1,0 +1,34 @@
+---
+import Button from '@ui/Button.astro'
+import AvatarUpload from '@ui/AvatarUpload.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
+import Input from '@ui/form/Input.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import InputColor from '../parts/form/InputColor.astro'
+---
+
+<DialogHeader title="Add a new team" titleId="dialog-team-title" />
+<DialogBody>
+  <div class="row mb-3 align-items-end">
+    <div class="col-auto">
+      <AvatarUpload shape="square" size="xl" />
+    </div>
+    <FormGroup label="Name" for="team-name" class="col">
+      <Input id="team-name" />
+    </FormGroup>
+  </div>
+
+  <InputColor label="Pick your team color" />
+
+  <FormGroup label="Additional info" for="team-additional-info" class="">
+    <Textarea id="team-additional-info" />
+  </FormGroup>
+</DialogBody>
+
+<DialogFooter>
+  <Button text="Close" dismiss class="me-auto" />
+  <Button text="Add team" color="primary" dismiss />
+</DialogFooter>

@@ -24,19 +24,18 @@ const NAME = 'tooltip'
 const DISALLOWED_ATTRIBUTES = new Set(['sanitize', 'allowList', 'sanitizeFn'])
 
 const CLASS_NAME_FADE = 'fade'
-const CLASS_NAME_MODAL = 'modal'
 const CLASS_NAME_SHOW = 'show'
 
 const SELECTOR_TOOLTIP_INNER = '.tooltip-inner'
-const SELECTOR_MODAL = `.${CLASS_NAME_MODAL}`
+const SELECTOR_DIALOG = '.dialog'
 // The components built on `<dialog>`, which open in the top layer
-const SELECTOR_DIALOG = `${SELECTOR_MODAL}, .offcanvas`
-const SELECTOR_OFFCANVAS = '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl, .sm\\:offcanvas, .md\\:offcanvas, .lg\\:offcanvas, .xl\\:offcanvas, .xxl\\:offcanvas'
+const SELECTOR_TOP_LAYER = `${SELECTOR_DIALOG}, .drawer`
+const SELECTOR_DRAWER = ':is(.drawer, [class*=":drawer"])'
 
 const PLACEMENT_AUTO = 'auto'
 
-const EVENT_MODAL_HIDE = 'hide.bs.modal'
-const EVENT_OFFCANVAS_HIDE = 'hide.bs.offcanvas'
+const EVENT_DIALOG_HIDE = 'hide.bs.dialog'
+const EVENT_DRAWER_HIDE = 'hide.bs.drawer'
 
 const TRIGGER_HOVER = 'hover'
 const TRIGGER_FOCUS = 'focus'
@@ -74,6 +73,8 @@ export type TooltipConfig = {
   customClass: string | ((this: HTMLElement, element: HTMLElement) => string)
   delay: TooltipDelay
   fallbackPlacements: string[]
+  // The Bootstrap 6 name of `positionConfig`; it wins when both are set.
+  floatingConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
   html: boolean
   offset: number[] | string | ((state: MiddlewareState, element: HTMLElement) => number[])
   placement: TooltipPlacement
@@ -109,6 +110,7 @@ const Default: ComponentConfig = {
   customClass: '',
   delay: 0,
   fallbackPlacements: ['top', 'right', 'bottom', 'left'],
+  floatingConfig: null,
   html: false,
   offset: [0, 6],
   placement: 'top',
@@ -130,6 +132,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   customClass: '(string|function)',
   delay: '(number|object)',
   fallbackPlacements: 'array',
+  floatingConfig: '(null|object|function)',
   html: 'boolean',
   offset: '(array|string|function)',
   placement: '(string|function)',
@@ -159,7 +162,7 @@ class Tooltip extends BaseComponent {
   _templateFactory: TemplateFactory | null
   _newContent: TooltipContentMap | null
   tip: HTMLElement | null
-  _hideModalHandler: () => void
+  _hideDialogHandler: () => void
   _isHoverable: boolean
   _escapeHandler: (event: KeyboardEvent) => void
   _tipHandler: (event: Event) => void
@@ -178,7 +181,7 @@ class Tooltip extends BaseComponent {
     this._titleObserver = null
 
     this.tip = null
-    this._hideModalHandler = () => {
+    this._hideDialogHandler = () => {
       if (this._element) {
         void this.hide()
       }
@@ -263,8 +266,8 @@ class Tooltip extends BaseComponent {
     this._settleTimeout?.()
     this._titleObserver?.disconnect()
 
-    EventHandler.off(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
-    EventHandler.off(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
+    EventHandler.off(this._element.closest(SELECTOR_DIALOG), EVENT_DIALOG_HIDE, this._hideDialogHandler)
+    EventHandler.off(this._element.closest(SELECTOR_DRAWER), EVENT_DRAWER_HIDE, this._hideDialogHandler)
 
     if (Manipulator.getAttribute(this._element, 'original-title')) {
       this._element.setAttribute('title', Manipulator.getAttribute(this._element, 'original-title') || '')
@@ -509,7 +512,7 @@ class Tooltip extends BaseComponent {
       middleware,
     }
 
-    const positionConfig = execute(this._config.positionConfig ?? this._config.popperConfig, [undefined, defaultBsConfig])
+    const positionConfig = execute(this._config.floatingConfig ?? this._config.positionConfig ?? this._config.popperConfig, [undefined, defaultBsConfig])
     return {
       ...defaultBsConfig,
       ...(typeof positionConfig === 'object' && positionConfig !== null ? positionConfig : {}),
@@ -544,8 +547,8 @@ class Tooltip extends BaseComponent {
       }
     }
 
-    EventHandler.on(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
-    EventHandler.on(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideModalHandler)
+    EventHandler.on(this._element.closest(SELECTOR_DIALOG), EVENT_DIALOG_HIDE, this._hideDialogHandler)
+    EventHandler.on(this._element.closest(SELECTOR_DRAWER), EVENT_DRAWER_HIDE, this._hideDialogHandler)
   }
 
   _fixTitle(): void {
@@ -654,8 +657,8 @@ class Tooltip extends BaseComponent {
   }
 
   _configAfterMerge(config: ComponentConfig): ComponentConfig {
-    // A modal or an offcanvas is a `<dialog>` in the top layer: a tip on `<body>` would be under it
-    config.container = config.container === false ? (this._element.closest<HTMLElement>(SELECTOR_DIALOG) ?? document.body) : (getElement(config.container) as HTMLElement)
+    // A dialog or a drawer is a `<dialog>` in the top layer: a tip on `<body>` would be under it
+    config.container = config.container === false ? (this._element.closest<HTMLElement>(SELECTOR_TOP_LAYER) ?? document.body) : (getElement(config.container) as HTMLElement)
 
     if (typeof config.delay === 'number') {
       config.delay = {

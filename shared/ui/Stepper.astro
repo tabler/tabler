@@ -1,4 +1,5 @@
 ---
+import { colorClass } from '@shared/lib/theme-class'
 import { range } from '@shared/lib/array'
 
 type StepperBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
@@ -21,7 +22,7 @@ interface Props {
   horizontal?: boolean | StepperBreakpoint
   /** stepper-dots: a small dot instead of the number */
   dots?: boolean
-  /** stepper-{color}: any base color for the active steps, or its soft tint, such as `green-lt` */
+  /** theme-{color}: any theme color for the active steps; `stepper-{color}` for a soft tint, such as `green-lt` */
   color?: string
   /** wraps the stepper in .stepper-overflow so a long one scrolls sideways */
   overflow?: boolean
@@ -34,7 +35,7 @@ const { steps, count = 0, active = 0, horizontal, dots, color, overflow, class: 
 
 const horizontalClass = horizontal === true ? 'stepper-horizontal' : horizontal ? `${horizontal}:stepper-horizontal` : undefined
 
-const classes = ['stepper', horizontalClass, dots && 'stepper-dots', color && `stepper-${color}`, className]
+const classes = ['stepper', horizontalClass, dots && 'stepper-dots', colorClass('stepper', color), className]
 
 const Wrapper = overflow ? 'div' : Fragment
 const wrapperProps = overflow ? { class: 'stepper-overflow' } : {}

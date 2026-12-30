@@ -94,7 +94,7 @@ Colours are Bootstrap-style names: `primary`, `secondary`, `success`, `warning`,
 
 ## Interactive components
 
-Menus, modals, offcanvas, tooltips, popovers, toasts, tabs and collapse use the Bootstrap 5 data API: `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`. Tooltips and popovers are initialised automatically by `tabler.min.js` when the element has `data-bs-toggle="tooltip"` or `data-bs-toggle="popover"`. No extra JavaScript is needed for the rest.
+Menus, dialogs, drawer, tooltips, popovers, toasts, tabs and collapse use the Bootstrap data API: `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`. Tooltips and popovers are initialised automatically by `tabler.min.js` when the element has `data-bs-toggle="tooltip"` or `data-bs-toggle="popover"`. No extra JavaScript is needed for the rest. A dialog is a native `<dialog class="dialog">` element, opened with `data-bs-toggle="dialog"`.
 
 ## Rules of thumb
 

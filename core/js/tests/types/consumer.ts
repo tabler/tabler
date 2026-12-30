@@ -8,8 +8,8 @@
  * declaration or a wrong `exports` entry fails the second run.
  */
 
-import { Colorpicker, Combobox, Datepicker, Menu, Modal, PasswordToggle, Range, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
-import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, MenuConfig, MenuConfigInput, ModalConfig, ModalConfigInput, PasswordToggleConfigInput, RangeConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
+import { Colorpicker, Combobox, Datepicker, Dialog, Menu, PasswordToggle, Range, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
+import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, MenuConfig, MenuConfigInput, DialogConfig, DialogConfigInput, PasswordToggleConfigInput, RangeConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 const expectType = <Expected>(value: Expected): Expected => value
@@ -23,60 +23,62 @@ const expectExact =
 const element = document.createElement('div')
 
 // The instance getters return the class they are called on
-const modal = expectExact<Modal>()(Modal.getOrCreateInstance(element))
+const dialog = expectExact<Dialog>()(Dialog.getOrCreateInstance(element))
 expectExact<Tab | null>()(Tab.getInstance(element))
 expectExact<Combobox>()(Combobox.getOrCreateInstance(element))
 expectExact<Colorpicker>()(Colorpicker.getOrCreateInstance(element))
 expectExact<Menu>()(bootstrap.Menu.getOrCreateInstance(element))
 
-// @ts-expect-error a Modal is typed as a Modal, not as the base class
-expectExact<{ dispose(): void }>()(Modal.getOrCreateInstance(element))
+// @ts-expect-error a Dialog is typed as a Dialog, not as the base class
+expectExact<{ dispose(): void }>()(Dialog.getOrCreateInstance(element))
 
-// @ts-expect-error a Modal is not a Tooltip
-expectType<Tooltip>(Modal.getOrCreateInstance(element))
+// @ts-expect-error a Dialog is not a Tooltip
+expectType<Tooltip>(Dialog.getOrCreateInstance(element))
 
 // Public methods are callable without a cast
-void modal.show()
-void modal.hide()
-modal.dispose()
+void dialog.show()
+void dialog.hide()
+dialog.dispose()
 void Tab.getInstance(element)?.show()
 void Toast.getOrCreateInstance(element).show()
 
 // Constructors take the element or a selector, and a partial config
-const modalConfig: ModalConfigInput = { backdrop: 'static', keyboard: false }
-new Modal(element, modalConfig)
-new Modal('#modal')
+const dialogConfig: DialogConfigInput = { backdrop: 'static', keyboard: false }
+new Dialog(element, dialogConfig)
+new Dialog('#dialog')
 new Toast(element, { delay: 1000 } satisfies ToastConfigInput)
 new Tooltip(element, { title: 'Hello', placement: 'top' } satisfies TooltipConfigInput)
 new Menu(element, { submenuTrigger: 'click', submenuDelay: 200 } satisfies MenuConfigInput)
+new Menu(element, { container: true, floatingConfig: { strategy: 'fixed' }, menu: element, strategy: 'fixed' } satisfies MenuConfigInput)
 new Combobox(element, {} satisfies ComboboxConfigInput)
+new Combobox(element, { allowCustom: true, createOnBlur: true, input: '#value', separator: ',' } satisfies ComboboxConfigInput).add('new')
 new Colorpicker(element, {} satisfies ColorpickerConfigInput)
 new Datepicker(element)
 new Range(element, { bubble: true, formatter: (value) => `${value}%` } satisfies RangeConfigInput).update()
 new PasswordToggle(element, { target: '#password' } satisfies PasswordToggleConfigInput).show()
 
 // @ts-expect-error `keyboard` is a boolean
-expectType<ModalConfigInput>({ keyboard: 'yes' })
+expectType<DialogConfigInput>({ keyboard: 'yes' })
 
 // The config types are exported, and the full config has every key
-assert<Equal<ModalConfig['keyboard'], boolean>>()
+assert<Equal<DialogConfig['keyboard'], boolean>>()
 assert<Equal<MenuConfig['submenuTrigger'], 'both' | 'click' | 'hover'>>()
-assert<Equal<ModalConfig['modal'], boolean>>()
-assert<Equal<ModalConfig['backdrop'], boolean | 'static'>>()
-new Modal(element, { modal: false })
+assert<Equal<DialogConfig['modal'], boolean>>()
+assert<Equal<DialogConfig['backdrop'], boolean | 'static'>>()
+new Dialog(element, { modal: false })
 assert<Equal<Required<CarouselConfigInput>['wrap'], boolean>>()
 expectType<keyof TooltipConfig>('placement')
 expectType<keyof DatepickerConfig>('dateMin')
 expectType<keyof ColorpickerConfig>('swatches')
 
 // Static members
-expectType<string>(Modal.NAME)
-expectType<string>(Modal.DATA_KEY)
-expectType<string>(Modal.EVENT_KEY)
-expectType<string>(Modal.VERSION)
+expectType<string>(Dialog.NAME)
+expectType<string>(Dialog.DATA_KEY)
+expectType<string>(Dialog.EVENT_KEY)
+expectType<string>(Dialog.VERSION)
 
 // An event with a payload keeps the payload keys
-const shown = new Event('shown.bs.modal') as BootstrapEvent<{ relatedTarget: HTMLElement | null }>
+const shown = new Event('shown.bs.dialog') as BootstrapEvent<{ relatedTarget: HTMLElement | null }>
 expectType<HTMLElement | null>(shown.relatedTarget)
 expectType<boolean>(shown.defaultPrevented)
 

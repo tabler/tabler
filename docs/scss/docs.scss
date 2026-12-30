@@ -7,7 +7,7 @@
 // layer, the focus trap and Escape come from the browser.
 .docs-search-dialog {
   // the sidebar that holds the dialog is `visibility: hidden` while its
-  // offcanvas is closed on small screens; the shortcut must still open it
+  // drawer is closed on small screens; the shortcut must still open it
   visibility: visible;
   width: min(40rem, calc(100vw - 2rem));
   max-height: min(36rem, calc(100dvh - 6rem));
@@ -139,8 +139,8 @@
   }
 }
 
-.example > .modal,
-.example > .offcanvas {
+.example > .dialog,
+.example > .drawer {
   display: block !important;
   position: relative !important;
 }
@@ -293,7 +293,7 @@ body {
   width: 15rem;
 
   // The menu sticks below the header and scrolls on its own, like the table of
-  // contents. Below `lg` it is an offcanvas, which scrolls by itself.
+  // contents. Below `lg` it is a drawer, which scrolls by itself.
   @media (min-width: 992px) {
     position: sticky;
     top: var(--docs-header-height);

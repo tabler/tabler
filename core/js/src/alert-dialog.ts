@@ -1,4 +1,4 @@
-import { Modal } from './bootstrap'
+import { Dialog } from './bootstrap'
 
 const VARIANTS = ['primary', 'secondary', 'success', 'info', 'warning', 'danger'] as const
 
@@ -51,16 +51,17 @@ const createIcon = (icon: string | Element, variant: string): HTMLElement | null
 let counter = 0
 let queue: Promise<unknown> = Promise.resolve()
 
-const waitForOpenModal = (): Promise<void> =>
-  new Promise((resolve) => {
-    // A modal opened with `modal: false` leaves the page in use, so it does not hold the queue
-    const openModal = document.querySelector('.modal.show:not(.modal-nonmodal)')
-    if (!openModal) {
-      resolve()
-      return
-    }
-    openModal.addEventListener('hidden.bs.modal', () => resolve(), { once: true })
-  })
+const waitForOpenDialog = async (): Promise<void> => {
+  // A dialog opened with `modal: false` leaves the page in use, so it does not hold the queue
+  const openDialog = document.querySelector('.dialog:modal')
+  if (!openDialog) {
+    return
+  }
+  // `close` covers a dialog with no `Dialog` instance. The browser holds it back until the next frame.
+  await new Promise((resolve) => ['hidden.bs.dialog', 'close'].forEach((name) => openDialog.addEventListener(name, resolve, { once: true })))
+  // Another dialog may have taken its place, or it was stacked on one that is still open
+  await waitForOpenDialog()
+}
 
 const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<boolean> =>
   new Promise((resolve) => {
@@ -70,11 +71,11 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
     const root = document.createElement('dialog')
     const cancel = withCancel ? '<button type="button" class="btn" data-cancel></button>' : ''
 
-    root.className = 'modal modal-blur alert-dialog fade'
+    root.className = 'dialog dialog-blur alert-dialog'
     root.setAttribute('role', 'alertdialog')
     root.setAttribute('aria-labelledby', `${id}-title`)
     root.setAttribute('aria-describedby', `${id}-description`)
-    root.innerHTML = `<div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><h3 id="${id}-title" class="alert-dialog-title"></h3><div id="${id}-description" class="text-secondary"></div><div class="alert-dialog-actions"><button type="button" class="btn" data-confirm></button>${cancel}</div></div></div></div>`
+    root.innerHTML = `<div class="dialog-body"><h3 id="${id}-title" class="alert-dialog-title"></h3><div id="${id}-description" class="text-secondary"></div><div class="alert-dialog-actions"><button type="button" class="btn" data-confirm></button>${cancel}</div></div>`
 
     const set = (selector: string, text: string) => {
       root.querySelector(selector)!.textContent = text
@@ -93,7 +94,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
 
     const badge = createIcon(icon, color)
     if (badge) {
-      root.querySelector('.modal-body')!.prepend(badge)
+      root.querySelector('.dialog-body')!.prepend(badge)
     }
 
     // `showModal()` moves the focus here at once, so a key pressed during the
@@ -102,52 +103,27 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
 
     document.body.append(root)
 
+    const dialog = new Dialog(root, { backdrop: 'static', keyboard: true })
     let result = false
-    let isShown = false
-    let dismissRequested = false
-
-    const dismiss = () => {
-      if (isShown) {
-        void modal.hide()
-      } else {
-        dismissRequested = true
-      }
-    }
 
     root.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLElement>('[data-confirm], [data-cancel]')
       if (button) {
         result = 'confirm' in button.dataset
-        dismiss()
+        void dialog.hide()
       }
     })
-    // `Modal` closes on Escape once it is open, but ignores the key while it is still
-    // opening. It cancels the event too, so this listener has to be added before its own.
-    root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && !isShown) {
-        dismissRequested = true
-      }
-    })
-
-    const modal = new Modal(root, { backdrop: 'static', keyboard: true })
-
-    root.addEventListener('shown.bs.modal', () => {
-      isShown = true
-      if (dismissRequested) {
-        void modal.hide()
-      }
-    })
-    root.addEventListener('hidden.bs.modal', () => {
-      modal.dispose()
+    root.addEventListener('hidden.bs.dialog', () => {
+      dialog.dispose()
       root.remove()
       resolve(result)
     })
 
-    void modal.show()
+    void dialog.show()
   })
 
 const open = (input: string | AlertDialogOptions, withCancel: boolean): Promise<boolean> => {
-  const result = queue.then(waitForOpenModal).then(() => show(input, withCancel))
+  const result = queue.then(waitForOpenDialog).then(() => show(input, withCancel))
   queue = result.catch(() => undefined)
   return result
 }

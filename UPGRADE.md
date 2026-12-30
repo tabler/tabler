@@ -3,7 +3,7 @@
 ## Upgrading to Tabler 2.0
 
 Tabler 2.0 adopts Bootstrap v6's architecture while keeping the Bootstrap v5 class
-names and public API. The full guide is written phase by phase on `v2-dev` and will
+names and public API, with the exceptions listed below. The full guide is written phase by phase on `v2-dev` and will
 move into the documentation before the release. The plan and the per-phase breaking
 changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 
@@ -30,6 +30,19 @@ The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Boo
 ```diff
 - <span class="badge badge-outline text-secondary">Label</span>
 + <span class="badge bg-secondary-lt">Label</span>
+```
+
+### Toggle buttons
+
+`.btn-check` can now go on the label, with the input inside it, as in Bootstrap 6. The old form, `.btn-check` on the input followed by a `.btn` label, still works and looks the same. Nothing has to change.
+
+```diff
+- <input type="checkbox" class="btn-check" id="option-1" autocomplete="off">
+- <label class="btn" for="option-1">Option</label>
++ <label class="btn btn-check">
++   <input type="checkbox" autocomplete="off">
++   Option
++ </label>
 ```
 
 ### Dark mode class
@@ -101,48 +114,123 @@ The accordion is now built on the native `<details>` and `<summary>` elements. I
 
 The panel height animates only in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
 
-### Modal
+### Carousel
 
-The modal is a native `<dialog>` element. Change the `.modal` element in your markup and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+The carousel can now show several slides at once, put its controls in an overlay row and loop. All of it is opt-in. Two details changed for every carousel:
+
+- A slide that is fully out of view gets the `inert` attribute, so the keyboard and screen readers skip its links and buttons. The attribute is removed when the slide comes into view. Do not rely on focusing an element inside a hidden slide.
+- A move started by a control, an indicator, the keyboard or a method is a 300 ms animation run by the plugin. `slid.bs.carousel` fires when the slide rests. With `prefers-reduced-motion` the slide changes at once.
+
+`ends: "loop"` is now a valid value. Before, it threw a `TypeError`.
+
+### Modal is now Dialog
+
+The modal takes the name, the markup and the JavaScript API of the Bootstrap 6 dialog. The old names are removed, with no alias. The dialog is a native `<dialog>` element, and it is the panel itself: the header, the body and the footer go directly inside it.
 
 ```diff
-- <div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
-+ <dialog class="modal fade" id="example" aria-labelledby="example-title">
-    <div class="modal-dialog">...</div>
+- <button data-bs-toggle="modal" data-bs-target="#example">Open</button>
+- <div class="modal modal-blur fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
+-   <div class="modal-dialog modal-lg modal-dialog-centered">
+-     <div class="modal-content">
+-       <div class="modal-header">
+-         <h5 class="modal-title" id="example-title">Title</h5>
+-         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+-       </div>
+-       <div class="modal-body">...</div>
+-       <div class="modal-footer">...</div>
+-     </div>
+-   </div>
 - </div>
++ <button data-bs-toggle="dialog" data-bs-target="#example">Open</button>
++ <dialog class="dialog dialog-blur dialog-lg" id="example" aria-labelledby="example-title">
++   <div class="dialog-header">
++     <h5 class="dialog-title" id="example-title">Title</h5>
++     <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
++   </div>
++   <div class="dialog-body">...</div>
++   <div class="dialog-footer">...</div>
 + </dialog>
 ```
 
-| Removed or changed | What to do |
+| Removed or changed | Use instead |
 | --- | --- |
-| `.modal` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
-| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.modal::backdrop`, or set `--tblr-modal-backdrop-bg`, `--tblr-modal-backdrop-opacity` and `--tblr-modal-backdrop-blur` on `.modal`. |
-| The `focus` option | Remove it. The browser always moves focus into an open modal, to the first control or the one with `autofocus`. |
-| `backdrop: false` | It still turns off closing on an outside click, but the page behind the modal is dimmed and can't be used. |
-| Popups appended to `<body>` | Append them to the modal. An open modal covers everything outside it. |
-| Markup with `.modal.show` and `display: block` to show a modal in the page | Use `<dialog class="modal show" open>`. |
+| `.modal` on a `<div>` | `.dialog` on a `<dialog>`. `show()` throws an error on any other element. |
+| `.modal-dialog`, `.modal-content` | Remove both elements. Move the size class to the `<dialog>`. |
+| `.modal-header`, `.modal-title`, `.modal-body`, `.modal-footer`, `.modal-status`, `.modal-blur` | The same names with `dialog`. |
+| `.modal-sm`, `.modal-lg`, `.modal-xl`, `.modal-full-width`, `.modal-fullscreen` | `.dialog-sm`, `.dialog-lg`, `.dialog-xl`, `.dialog-full-width`, `.dialog-fullscreen`, on the `<dialog>`. `.dialog-2xl` is new. |
+| `.modal-fullscreen-{sm\|md\|lg\|xl\|xxl}-down` | `.{sm\|md\|lg\|xl\|xxl}-down:dialog-fullscreen` |
+| `.modal-dialog-centered` | Remove it. A dialog is in the middle of the window. Add `.dialog-top` to keep it at the top. |
+| `.modal-dialog-scrollable` | `.dialog-scrollable`, on the `<dialog>`. |
+| `.fade` | Remove it. A dialog always has a transition, and `.dialog-instant` turns it off. With `.fade` left on it, the dialog stays invisible. |
+| `.show` on an open modal, `display: block` | The `open` attribute: `.dialog[open]` in CSS, `dialog.open` in JavaScript. While it closes, the dialog has the class `.hiding`. |
+| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.dialog::backdrop`, or set `--tblr-dialog-backdrop-bg` and `--tblr-dialog-backdrop-blur` on `.dialog`. |
+| `.modal-open` on `<body>` | `.dialog-open` on `<html>`. |
+| `.modal-static` | `.dialog-static` |
+| `data-bs-toggle="modal"`, `data-bs-dismiss="modal"` | `data-bs-toggle="dialog"`, `data-bs-dismiss="dialog"` |
+| The `Modal` export | `Dialog`, with the same methods. |
+| `show.bs.modal`, `shown.bs.modal`, `hide.bs.modal`, `hidden.bs.modal`, `hidePrevented.bs.modal` | The same names with `.bs.dialog`. |
+| The `focus` option | Remove it. The browser always moves focus into an open dialog, to the first control or the one with `autofocus`. |
+| `backdrop: false` | The page is not dimmed, but it can't be used while the dialog is open. Set `modal: false` to keep the page in use. |
+| Popups and toasts appended to `<body>` | Append them to the dialog. An open dialog covers everything outside it. |
 
-### Offcanvas
+A button that opens a dialog from inside another dialog replaces the first one, as before. The new dialog now opens before the old one closes, so `show.bs.dialog` of the new one fires before `hide.bs.dialog` of the old one, and either can stop the change.
 
-The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` element, and the responsive `.offcanvas-{sm|md|lg|xl|xxl}` ones, and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+`AlertDialog` looks and works the same, but it builds the `.dialog` markup now. Change your own CSS for `.alert-dialog .modal-body`, and listen to `hidden.bs.dialog` in place of `hidden.bs.modal`.
+
+The variables changed too:
+
+| Removed | Use instead |
+| --- | --- |
+| `--tblr-modal-*` | `--tblr-dialog-*` |
+| `--tblr-modal-backdrop-opacity` | Put the opacity in the color of `--tblr-dialog-backdrop-bg`. For the backdrop of every component, set `--tblr-backdrop-opacity`. |
+| `--tblr-modal-header-padding-x`, `--tblr-modal-header-padding-y` | `--tblr-dialog-header-padding` |
+| `--tblr-modal-footer-padding-y` | `--tblr-dialog-footer-padding`. `--tblr-dialog-footer-gap` is the space between the buttons, which have no margin of their own now. |
+| `$modal-*` | `$dialog-*`. The widths are `$dialog-width` and the `$dialog-sizes` map. |
+| `$zindex-modal` | `$zindex-dialog` |
+| The `overlay-backdrop()` mixin | Removed. The browser draws the backdrop. |
+
+### Offcanvas is now Drawer
+
+The offcanvas takes the name and the JavaScript API of the Bootstrap 6 drawer. The old names are removed, with no alias. The drawer is a native `<dialog>` element, so change the element too, and remove the attributes the browser now sets on its own.
 
 ```diff
+- <button data-bs-toggle="offcanvas" data-bs-target="#example">Open</button>
 - <div class="offcanvas offcanvas-start" id="example" tabindex="-1" aria-labelledby="example-title">
-+ <dialog class="offcanvas offcanvas-start" id="example" aria-labelledby="example-title">
-    <div class="offcanvas-header">...</div>
+-   <div class="offcanvas-header">
+-     <h5 class="offcanvas-title" id="example-title">Title</h5>
+-     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+-   </div>
+-   <div class="offcanvas-body">...</div>
 - </div>
++ <button data-bs-toggle="drawer" data-bs-target="#example">Open</button>
++ <dialog class="drawer drawer-start" id="example" aria-labelledby="example-title">
++   <div class="drawer-header">
++     <h5 class="drawer-title" id="example-title">Title</h5>
++     <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
++   </div>
++   <div class="drawer-body">...</div>
 + </dialog>
 ```
 
-| Removed or changed | What to do |
+| Removed or changed | Use instead |
 | --- | --- |
-| `.offcanvas` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
-| `.offcanvas-backdrop`, `$zindex-offcanvas-backdrop` | Style `.offcanvas::backdrop`, or set `--tblr-offcanvas-backdrop-bg`, `--tblr-offcanvas-backdrop-opacity` and `--tblr-offcanvas-backdrop-blur` on `.offcanvas`. |
+| `.offcanvas` on a `<div>` | `.drawer` on a `<dialog>`. `show()` throws an error on any other element. |
+| `.offcanvas-header`, `.offcanvas-title`, `.offcanvas-body`, `.offcanvas-footer` | The same names with `drawer`. |
+| `.offcanvas-start`, `.offcanvas-end`, `.offcanvas-top`, `.offcanvas-bottom` | The same names with `drawer`. `.drawer-fullscreen` is new. |
+| `.offcanvas-narrow`, `.offcanvas-floating`, `.offcanvas-inset` | The same names with `drawer`. |
+| `.offcanvas-{sm\|md\|lg\|xl\|xxl}` | `.{sm\|md\|lg\|xl\|xxl}:drawer` |
+| `.show` and `.showing` on an open panel | The `open` attribute: `.drawer[open]` in CSS, `panel.open` in JavaScript. While it closes, the panel has the class `.hiding`. |
+| `.offcanvas.show` in the markup, to open a panel when the page loads | The `open` attribute: `<dialog class="drawer drawer-start" open>`. The panel has no backdrop then, and the page stays in use. For a modal panel call `Drawer.getOrCreateInstance(panel).show()`. |
+| `.offcanvas-backdrop`, `$zindex-offcanvas-backdrop` | Style `.drawer::backdrop`, or set `--tblr-drawer-backdrop-bg`, `--tblr-drawer-backdrop-opacity` and `--tblr-drawer-backdrop-blur` on `.drawer`. |
+| `data-bs-toggle="offcanvas"`, `data-bs-dismiss="offcanvas"` | `data-bs-toggle="drawer"`, `data-bs-dismiss="drawer"` |
+| The `Offcanvas` export | `Drawer`, with the same methods and options. |
+| `show.bs.offcanvas`, `shown.bs.offcanvas`, `hide.bs.offcanvas`, `hidden.bs.offcanvas`, `hidePrevented.bs.offcanvas` | The same names with `.bs.drawer`. |
+| `data-bs-offcanvas-style="floating"` on `<html>`, `offcanvas-style` in the theme settings | `data-bs-drawer-style="floating"`, `drawer-style`. A choice saved in the browser under the old name (`tabler-offcanvas-style`) is not read. |
+| `--tblr-offcanvas-*`, `$offcanvas-*`, `$zindex-offcanvas` | `--tblr-drawer-*`, `$drawer-*`, `$zindex-drawer` |
 | `backdrop: false` | The page is not dimmed, but it can't be used while the panel is open. Add `scroll: true` to keep the page usable next to the panel. |
 | `tabindex="-1"` on the panel | Remove it. The browser moves focus into an open panel, to the first control or the one with `autofocus`. |
 | Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
-| Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
-| A `.offcanvas` inside a `.{breakpoint}:navbar-expand` navbar | From the breakpoint up the panel has no box of its own (`display: contents`). Move styles from `.offcanvas` to `.offcanvas-body`, which is the flex item now. |
+| A panel inside a `.{breakpoint}:navbar-expand` navbar | From the breakpoint up the panel has no box of its own (`display: contents`). Move styles from `.offcanvas` to `.drawer-body`, which is the flex item now. |
 
 ### Dropdown is now Menu
 
@@ -325,6 +413,61 @@ For a fluid size, give the variable a `clamp()` value. With RFS on, a size above
 ```
 
 `.list-group-horizontal` with no breakpoint is always a row and did not change.
+
+### Checkbox, radio and switch
+
+The one `.form-check` component is now three, with the class names of Bootstrap 6: `.check`, `.radio` and `.switch`. Your markup does not need a change. Every 1.x class still works and looks the same: `.form-check`, `.form-check-input`, `.form-check-label`, `.form-switch`, `.form-check-inline`, `.form-check-reverse`, `.form-check-sm`, `.form-switch-lg`, `.form-check-single` and `.btn-check`.
+
+| 1.x | 2.0, next to the old name |
+| --- | --- |
+| `<input class="form-check-input" type="checkbox">` | `<input class="check" type="checkbox">` |
+| `<input class="form-check-input" type="radio">` | `<input class="radio" type="radio">` |
+| `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch"></div>` | `<div class="switch"><input type="checkbox" role="switch"></div>` |
+| `.form-check` around the input and the label | `.form-field`, see below |
+| `.form-check-sm` on the wrapper | `.check-sm`, `.radio-sm` or `.switch-sm` on the control, also `-lg` |
+| `.form-check-description` | a `.form-text` in a `.form-field-content` |
+
+The new `.switch` is a wrapper: it draws the track and the knob, and the checkbox inside covers it as an invisible layer. A `.check` and a `.radio` sit on the `<input>` itself.
+
+Custom properties have new names, one set for each control. The 1.x names still work as an override, on the input or on an element around it:
+
+| 1.x | 2.0 |
+| --- | --- |
+| `--tblr-form-check-input-width` | `--tblr-check-size`, `--tblr-radio-size` |
+| `--tblr-form-check-{bg,box-shadow,icon-color,focus-border-color,active-filter,checked-bg,checked-border-color,disabled-opacity,transition}` | `--tblr-check-*` and `--tblr-radio-*` with the same ending |
+| `--tblr-form-check-border-radius`, `--tblr-form-check-indeterminate-{bg,border-color}` | `--tblr-check-*` with the same ending |
+| `--tblr-form-check-icon` | `--tblr-check-icon-checked`; the dash is `--tblr-check-icon-indeterminate` |
+| `--tblr-form-check-border` | still read; the color alone is `--tblr-check-border-color` and `--tblr-radio-border-color` |
+| `--tblr-form-switch-{width,height,bg,border-radius,disabled-bg}` | `--tblr-switch-*` with the same ending |
+| `--tblr-form-switch-color`, `-checked-color`, `-disabled-color` | `--tblr-switch-indicator-bg`, `--tblr-switch-checked-indicator-bg`, `--tblr-switch-disabled-indicator-bg` |
+
+| Changed | What to do |
+| --- | --- |
+| `--tblr-form-check-*` and `--tblr-form-switch-*` are no longer declared on `.form-check-input` and `.form-switch` (except `--tblr-form-switch-width` and `--tblr-form-switch-padding-start`). They are read only as overrides. | If your CSS reads one with `var()`, read the new name, or give `var()` a fallback. Setting one still works. |
+| `--tblr-form-switch-focus-color` is gone and `$form-switch-focus-color` is deprecated: it still compiles, but has no effect. The knob keeps its color on focus. | Remove them. Use `--tblr-switch-indicator-bg` for the knob. |
+| `--tblr-form-switch-knob-offset`, `-knob-size`, `-knob-inset` and `-knob-travel` are gone. | Use `--tblr-switch-padding` and `--tblr-switch-indicator-width`. |
+| The dot of a radio is a plain shape and no longer a mask. `--tblr-form-check-icon` does not change it. | Color it with `--tblr-radio-icon-color`. `$form-check-radio-checked-bg-image` is still used by the select group and the image check. |
+| The token map `$form-check-input-tokens` is now `$check-tokens` and `$radio-tokens`, with the new names as keys. `$form-switch-tokens` keeps only the width and the padding of the wrapper; the look moved to `$switch-tokens`. | Rename the keys in your `@use ... with ()`. The Sass variables (`$form-check-input-*`, `$form-switch-*`) did not change. |
+| A checkbox, a radio and a switch now have the same margin above and below. It is `0` at the default size, so nothing moves there. | Nothing, unless you changed the size of a control without changing `--tblr-form-check-min-height`. |
+
+### Form field
+
+`.form-field` is new: a grid for one control with its label, help text and feedback, with the name and the markup of Bootstrap 6. It comes with `.form-field-content`, `.form-field-card` and `.form-group`. It is opt-in. A `<div class="mb-3">` with a `.form-label` works as before.
+
+```diff
+- <label class="form-check">
+-   <input class="form-check-input" type="checkbox">
+-   <span class="form-check-label">Remember me</span>
+- </label>
++ <div class="form-field">
++   <input class="check" type="checkbox" id="remember">
++   <label for="remember">Remember me</label>
++ </div>
+```
+
+Unlike in Bootstrap 6, the field does not change the spacing of its parts: `.form-label` keeps its bottom margin, `.form-text` and the feedback keep their top margin.
+
+`.form-group` had no styles in 1.x. If your markup still has the class from Bootstrap 4, it is now a grid. A label and a control inside it keep their order and spacing. The label is now only as wide as its text, and an inline child, such as a `<span>`, takes a full row. Remove the class to get the old layout back.
 
 ### Grid gutters
 

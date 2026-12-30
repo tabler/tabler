@@ -1,0 +1,29 @@
+---
+import Button from '@ui/Button.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Wysiwyg from '@ui/Wysiwyg.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
+import Input from '@ui/form/Input.astro'
+---
+
+<DialogHeader title="New message" titleId="dialog-new-email-title" />
+
+<DialogBody>
+  <form>
+    <FormGroup label="To" for="new-email-to">
+      <Input id="new-email-to" placeholder="Example@email.com" />
+    </FormGroup>
+    <FormGroup label="Subject" for="new-email-subject">
+      <Input id="new-email-subject" placeholder="Your subject" />
+    </FormGroup>
+    <FormGroup label="Message" for="hugerte-email-message" class="">
+      <Wysiwyg id="email-message" />
+    </FormGroup>
+  </form>
+</DialogBody>
+<DialogFooter>
+  <Button text="Cancel" dismiss class="me-auto" />
+  <Button text="Send message" icon="send" color="primary" dismiss />
+</DialogFooter>

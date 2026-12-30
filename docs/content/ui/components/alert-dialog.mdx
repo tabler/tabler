@@ -1,15 +1,15 @@
 ---
 title: Alert dialog
-summary: An alert dialog is a small modal that interrupts the user to confirm an action or to show a short message. Use it instead of the browser's confirm() and alert().
-description: Replace window.confirm() and window.alert() with a styled modal opened from JavaScript that returns a Promise.
+summary: An alert dialog is a small dialog that interrupts the user to confirm an action or to show a short message. Use it instead of the browser's confirm() and alert().
+description: Replace window.confirm() and window.alert() with a styled dialog opened from JavaScript that returns a Promise.
 added-in: '1.9.0'
-related: [/ui/components/modal, /ui/components/alert, /ui/components/toast]
+related: [/ui/components/dialog, /ui/components/alert, /ui/components/toast]
 source: core/js/src/alert-dialog.ts
 css-vars: alert-dialog
 classnames:
   component:
     - class: alert-dialog
-      desc: Set by the script on the modal it builds, next to the modal class
+      desc: Set by the script on the dialog it builds, next to the dialog class
   part:
     - class: alert-dialog-icon
       desc: Round badge with the icon, in the color of the variant
@@ -23,9 +23,9 @@ import Example from '@components/Example.astro'
 
 ## Overview
 
-`AlertDialog` builds a small modal at run time and gives you the answer as a Promise. There is no markup to write. It is made for two jobs: asking the user to confirm something, and telling the user something they must acknowledge.
+`AlertDialog` builds a small dialog at run time and gives you the answer as a Promise. There is no markup to write. It is made for two jobs: asking the user to confirm something, and telling the user something they must acknowledge.
 
-Unlike a normal [modal](/ui/components/modal), an alert dialog does not close when the user clicks the backdrop. The user has to choose a button, or press <kbd>Esc</kbd> to cancel.
+Unlike a normal [dialog](/ui/components/dialog), an alert dialog does not close when the user clicks the backdrop. The user has to choose a button, or press <kbd>Esc</kbd> to cancel.
 
 <Example centered>
   <button type="button" class="btn btn-primary" id="alert-dialog-delete">
@@ -180,7 +180,7 @@ For a destructive action, set `focus: 'cancel'` so a stray <kbd>Enter</kbd> does
 
 - The dialog has `role="alertdialog"` and is named and described by its title and message with `aria-labelledby` and `aria-describedby`.
 - Focus moves into the dialog when it opens and stays inside until it closes, then returns to the element that opened it.
-- Only one dialog is open at a time. If you call `confirm()` or `alert()` while another dialog or modal is open, the new dialog waits and opens after the other one closes.
+- Only one dialog is open at a time. If you call `confirm()` or `alert()` while another dialog is open, the new dialog waits and opens after the other one closes.
 - <kbd>Esc</kbd> cancels the dialog. Clicking the backdrop does nothing, so an answer is never given by accident.
 - Keep the title short and the button labels specific, for example `Delete` instead of `Yes`.
 

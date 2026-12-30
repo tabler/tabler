@@ -51,7 +51,7 @@ Correct:
 | Columns of fields | `.row.g-3` | 16px |
 | A field and its button | `.row.g-2` | 8px |
 | Blocks stacked in a column | `.space-y` (16px), `.space-y-2`, `.space-y-4` | by step |
-| Rows separated by a line | `.divide-y` | by the component |
+| Rows separated by a line | `.divide-y`, plus `.py-3` on each row | 16px above and below the line |
 
 Use `.btn-list.justify-content-end` to push a group of actions to the right, not `ms-auto` on the first button.
 
@@ -131,7 +131,7 @@ Correct:
 - A control with a button that sends it ("Send invite", "Search") on the same line: `.row.g-2` with `.col` and `.col-auto`. A button that acts on the value of the field (copy, show the password) is attached with `.input-group`.
 - The submit row of a form in a card is a `.card-footer` with a `.btn-list.justify-content-end`, the primary button last. Add Cancel before it when there is a place to go back to (create, edit from a list); a settings page has Save alone. `.form-footer` with the button at the start is only for a form without a card, such as sign in.
 - The label is above its control. Do not build horizontal forms with `col-form-label`; when a form is too long, use two columns in a `.row.g-3`.
-- A required field has `class="form-label required"` on the label and `required` on the control. When every field is required (sign in, a modal with two or three fields), mark none.
+- A required field has `class="form-label required"` on the label and `required` on the control. When every field is required (sign in, a dialog with two or three fields), mark none.
 - A hint is a `.form-text` under the control. `.form-label-description` is only for short metadata of the label: a counter, a "Forgot password" link. A `.form-help` popover is only for extra detail, see [patterns.md](patterns.md).
 - No placeholder by default. Use one only as an example of a format that is not obvious (`https://example.com`), and in a field without a visible label, such as a search, which then has an `aria-label`. A placeholder never repeats the label and never carries an instruction.
 - A short value (postal code, year, CVC) shares a `.row.g-3` with a related field: `col-4` and `col-8`. Without a related field it stays full width. Do not leave a narrow field alone in its line.

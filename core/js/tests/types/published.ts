@@ -5,7 +5,7 @@
  * `.build/strip-private-types.ts` removes from `dist/types`.
  */
 
-import { Modal, Tooltip } from '@tabler/core'
+import { Dialog, Tooltip } from '@tabler/core'
 import { MapView } from '@tabler/core/map'
 import type { MapConfigInput } from '@tabler/core/map'
 import { VectorMap } from '@tabler/core/vector-map'
@@ -24,16 +24,16 @@ const map: VectorMapData = world
 void map
 
 // Private members are not part of the published types
-const modal = new Modal(element)
+const dialog = new Dialog(element)
 // @ts-expect-error `_config` is private
-void modal._config
+void dialog._config
 // @ts-expect-error `_element` is private
-void modal._element
+void dialog._element
 // @ts-expect-error `_isShown` is private
-void modal._isShown
+void dialog._isShown
 // @ts-expect-error `_getTipElement()` is private
 void new Tooltip(element)._getTipElement
 
 // The public members are still there
-void modal.show()
-modal.dispose()
+void dialog.show()
+dialog.dispose()

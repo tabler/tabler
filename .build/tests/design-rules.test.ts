@@ -92,7 +92,7 @@ describe('the element a component renders', () => {
 
   it('reads the `as` prop when it sets the outer element', () => {
     expect(componentTag('---\ntype P = { as?: HTMLTag }\nconst { as: Element = \'div\' } = Astro.props\n---\n\n<!-- BEGIN -->\n<Element class="card"><slot /></Element>\n')).toEqual({ default: 'div', accepts: 'any' })
-    expect(componentTag("---\ninterface Props { as?: 'div' | 'form' | undefined }\nconst { as: Element = 'div' } = Astro.props\n---\n\n<Element class=\"offcanvas\" />\n")).toEqual({ default: 'div', accepts: ['div', 'form'] })
+    expect(componentTag("---\ninterface Props { as?: 'div' | 'form' | undefined }\nconst { as: Element = 'div' } = Astro.props\n---\n\n<Element class=\"drawer\" />\n")).toEqual({ default: 'div', accepts: ['div', 'form'] })
   })
 
   it('ignores an `as` that sets an element inside the component, and a component without one', () => {
@@ -284,9 +284,9 @@ describe('limits', () => {
   })
 
   it('counts a prop value per view: a card, a dialog, a side panel or a tab', () => {
-    const imports = "import Button from '@ui/Button.astro'\nimport Card from '@ui/Card.astro'\nimport Modal from '@ui/Modal.astro'"
-    expect(page('<Card><Button color="primary" /></Card><Card><div><Button color="primary" /></div></Card><Modal><Button color="primary" /></Modal><Button color="primary" />', imports)).toEqual([])
-    expect(page('<div class="tab-pane"><Button color="primary" /></div><div class:list={["offcanvas", open && "show"]}><Button color="primary" /></div>')).toEqual([])
+    const imports = "import Button from '@ui/Button.astro'\nimport Card from '@ui/Card.astro'\nimport Dialog from '@ui/Dialog.astro'"
+    expect(page('<Card><Button color="primary" /></Card><Card><div><Button color="primary" /></div></Card><Dialog><Button color="primary" /></Dialog><Button color="primary" />', imports)).toEqual([])
+    expect(page('<div class="tab-pane"><Button color="primary" /></div><div class:list={["drawer", floating && "drawer-floating"]}><Button color="primary" /></div>')).toEqual([])
     expect(page('<TabPane id="a"><Button color="primary" /></TabPane><TabPane id="b"><Button color="primary" /></TabPane>', `${imports}\nimport TabPane from '@ui/TabPane.astro'`)).toEqual([])
     expect(keys(page('<Card><Button color="primary" /><p><Button color="primary" /></p></Card>', imports))).toEqual(['too-many Button color=primary'])
     expect(keys(page('<Card><Card><Button color="primary" /></Card><Button color="primary" /></Card>', imports))).toEqual([])

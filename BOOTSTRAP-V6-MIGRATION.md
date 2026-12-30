@@ -139,6 +139,9 @@ Class names survive but their values change, so old markup compiles and silently
 - `link-*` utilities folded into `underline-*`.
 - New `.contains-inline` / `.contains-size` container-query utilities, `.grid-cols-*`,
   `.place-items`, `.justify-items`, `.border-keyline` (0.5px).
+- New `.space-x-*` / `.space-y-*` (margin on the children) and `.divide-x` / `.divide-y` (border
+  between the children), built on a `child-selector` option of the utilities API. Tabler 1.x had
+  classes with the same names and another meaning.
 
 ### 1.7 Forms
 
@@ -181,8 +184,7 @@ findings from our a11y audit) · Floating UI (already in progress on
 the `md:` prefix syntax (decided 2026-09-10, phase 8).
 
 **Skip or defer:**
-the `modal`→`dialog`, `offcanvas`→`drawer` renames
-(take the implementations, keep the v5 names; the `dropdown`→`menu` rename was adopted on 2026-12-30) · the `$spacers` and `.rounded-*` remapping ·
+the `$spacers` and `.rounded-*` remapping ·
 `.text-*` → `.fg-*`.
 
 **Cannot be taken halfway:**
@@ -367,8 +369,14 @@ Decorative rotations and gradients are not mirrored.
 - ESM only. Drop the UMD build from `core/package.json` (`js:build:standalone`, `js:min:*`); no
   compatibility bundle. `<script type="module">` becomes
   the documented way to load `tabler.js`, and the `window.tabler` global goes with the bundle.
-- Finish the Floating UI migration (#2966). The option is `positionConfig`, not v6's
-  `floatingConfig`; `popperConfig` stays as a deprecated alias for one major.
+- Finish the Floating UI migration (#2966). The option is `positionConfig`; v6's `floatingConfig`
+  works next to it and wins when both are set. `popperConfig` stays as a deprecated alias for one
+  major.
+- The JavaScript API of v6 works next to Tabler's own names. Done: `container`, `strategy`, `menu`
+  and `floatingConfig` of the menu, `data-bs-hash` for collapse and tab, and the v6 options and
+  methods of the combobox, the OTP input, the strength meter and the datepicker. Left out: the chip
+  selection of the v6 combobox (`selectChip()`, `clearSelection()`, `getSelectedValues()`,
+  `removeSelected()` and its `select` event), because Tabler's tags sit inside the toggle button.
 - Take the ScrollSpy rewrite (`IntersectionObserver` + activation line) into
   `core/js/src/bootstrap/scrollspy.ts`.
 - Prepare to delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` — but only after
@@ -388,25 +396,24 @@ Decorative rotations and gradients are not mirrored.
 
 ### Phase 6 — Native components
 
-The phase with the best effort-to-value ratio: less code, better accessibility, same class names.
+The phase with the best effort-to-value ratio: less code, better accessibility.
 
-- Rebuild the modal on `<dialog>` while keeping `.modal` / `.modal-header` / `.modal-body` /
-  `data-bs-toggle="modal"`. Watch for Tabler's own modal variants and the `preview/` modal
-  architecture.
-- Rebuild offcanvas on the same `DialogBase`.
+- Rebuild the modal on `<dialog>`, then rename it to Dialog (decision 22). Watch for Tabler's own
+  variants and the `preview/` dialog architecture.
+- Rebuild offcanvas on the same `DialogBase`, then rename it to Drawer (decision 23).
 - Rebuild the accordion on `<details>`/`<summary>`; `.accordion-button` disappears, so the docs
   class reference and every accordion example need updating (~126 occurrences across 6 files).
 - Rebuild the carousel on CSS scroll snap.
 - Done: the drawer navbar, as an option next to Collapse. The menu sits in a
-  `<dialog class="offcanvas">` inside the navbar and the toggler uses `data-bs-toggle="offcanvas"`;
-  from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.offcanvas-body`
+  `<dialog class="drawer">` inside the navbar and the toggler uses `data-bs-toggle="drawer"`;
+  from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.drawer-body`
   stands in for `.navbar-collapse`. The sidebar needs no such panel: it is a drawer of its own
   (decision 21). Upstream removed the Collapse path; Tabler keeps it as the default.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
-**Files:** `core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
-`core/scss/ui/_modals.scss`, `_offcanvas.scss`, `_carousel.scss`, `_accordion.scss`, `_close.scss`,
-`core/js/src/bootstrap/{modal,offcanvas,carousel,collapse}.ts`, plus `shared/ui/**` and
+**Files:** `core/scss/bootstrap/_dialog.scss`, `_drawer.scss`, `_carousel.scss`,
+`core/scss/ui/_dialogs.scss`, `_drawer.scss`, `_carousel.scss`, `_accordion.scss`, `_close.scss`,
+`core/js/src/bootstrap/{dialog,drawer,carousel,collapse}.ts`, plus `shared/ui/**` and
 `preview/pages/**` markup.
 **Gate:** `html-diff` will differ by design — review page by page; keyboard and screen-reader passes.
 **Risk:** high, but each component can ship independently.
@@ -415,13 +422,20 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 
 - `.form-select` stays as it is in 2.0; nothing in markup, docs or SCSS changes for it. Revisit
   after 2.0.
-- Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.
+- ~~Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.~~
+  Done: `_check.scss`, `_radio.scss`, `_switch.scss` with their own token maps; `.check`, `.radio`
+  and `.switch` (with `-sm` / `-lg`) share one set of rules with `.form-check-input` and
+  `.form-switch`, which stay. `_form-check.scss` keeps the 1.x layout wrapper. `.btn-check` on the
+  `<label>` is not adopted yet.
 - Move validation to `data-bs-validate` + `:user-invalid`; drop the built-in validation icons.
 - `.form-range` as a wrapper with a JavaScript-driven filled track: done, added beside the v5
   markup. A `.form-range` that is not an input is the v6 wrapper around `.form-range-input`, and the
   `Range` plugin draws the fill, the value bubble and the ticks. An `<input class="form-range">`
   renders as in 1.x and gets no plugin. Tabler's own `range-slider` stays for two handles.
-- Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
+- ~~Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.~~ Done:
+  `.form-field`, `.form-field-content`, `.form-field-card` and `.form-group` ship as opt-in classes.
+  The field keeps the margins of `.form-label` and `.form-text` instead of a grid gap, so it looks
+  like the `.mb-3` + `.form-label` markup, which is not converted.
 
 **Files:** `core/scss/bootstrap/forms/**`, `core/scss/ui/forms/**`, `shared/ui/` form components,
 `docs/content/**` form pages.
@@ -569,7 +583,7 @@ Decided:
 5. `.avatar` / `.chip` / `.stepper` / `.progress` / `.status` are unified with Bootstrap v6's
    components; old names aliased for one major (phase 9).
 7. The option that replaces `popperConfig` is `positionConfig` (#2966); `popperConfig` is kept as a
-   deprecated alias. v6's `floatingConfig` is not adopted.
+   deprecated alias. v6's `floatingConfig` is accepted as well and wins over `positionConfig`.
 9. Cascade `@layer` lands as phase 3b, one PR after the token scales: flat Bootstrap v6 layer
    names (no `tabler.*` nesting), `:root` tokens unlayered as upstream really does, utilities without
    `!important` and `$enable-important-utilities` removed (decided 2026-09-08).
@@ -613,10 +627,34 @@ Decided:
     deliberate exception to "every 1.x class stays": markup moves to `data-bs-theme="dark"`. No
     `.theme-dark` color class is added either, and `entry-points.test.mjs` guards it.
 21. `.navbar-vertical` is removed in 2.0, not aliased (#4093, phase 6). The sidebar is its own
-    component, `<dialog class="sidebar">`, and a drawer opened by the Offcanvas plugin below its
+    component, `<dialog class="sidebar">`, and a drawer opened by the Drawer plugin below its
     breakpoint; the folded rail works only above it. This is a deliberate exception to "every 1.x
     class stays": the markup changes too, so it ships with an upgrade-guide entry instead of an
     alias. The horizontal navbar uses Collapse by default, so question 6 stays open for it.
+22. Modal takes the Bootstrap 6 name: Dialog (decided 2026-12-30). Classes, custom properties,
+    markup structure, `data-bs-toggle` / `data-bs-dismiss` values, events and the export follow
+    upstream, and the v5 names are removed with no alias. Tabler keeps its design and its default
+    values. This replaces the names in decision 19. The differences from upstream are: `xxl`
+    instead of `2xl` in the prefixes, the `stacked` option, a dialog taller than the window scrolls
+    instead of running off-screen, and Tabler's own classes (`.dialog-status`, `.dialog-blur`,
+    `.dialog-full-width`, `.dialog-top`).
+23. Offcanvas takes the Bootstrap 6 name: Drawer (decided 2026-12-30). Classes, custom properties,
+    `data-bs-toggle` / `data-bs-dismiss` values, events and the export follow upstream, and the v5
+    names are removed with no alias. The state is the `open` attribute in place of `.show`, so a
+    panel opened by the browser (`command="show-modal"`) works too. Tabler keeps its design: a panel
+    is attached to the edge unless it has `.drawer-floating`, while upstream floats every one. The
+    other differences from upstream are: `xxl` instead of `2xl` in the prefixes, the `swipe` option,
+    `.drawer-narrow`, `.drawer-floating` and `.drawer-inset`. Left out: `.drawer-fit-content`, the
+    bounce of a `static` panel, and `role="presentation"` on a responsive panel above its breakpoint.
+25. `.space-*` and `.divide-*` take the Bootstrap 6 meaning (#3513, phase 8, decided 2026-12-30).
+    `.space-*` sets a margin on every child except the last one, where 1.x made the container a flex
+    box with a `gap`. `.divide-*` sets only the border, where 1.x added padding too, and
+    `.divide-x-0` / `.divide-y-0` remove the border. This is a deliberate exception to "the values
+    behind existing utilities do not change silently": the names stay and the behaviour changes, so
+    no alias can cover it and it ships with an upgrade-guide entry. `.divide-x-1`…`.divide-x-6` and
+    `.divide-y-1`…`.divide-y-6` keep the 1.x border and padding as deprecated aliases for one major.
+    The rules are wrapped in `:where()`, as upstream, so a utility on the child wins. One difference
+    from upstream: `.space-x` and `.space-y` without a number stay and use `$spacer`.
 
 Open:
 
@@ -627,8 +665,9 @@ Open:
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
 10. Breakpoint values (`lg` 1024, `xl` 1280, `2xl` 1536): separate from the naming, undecided.
-11. Forms validation (`data-bs-validate`, `:user-invalid`, no `.was-validated`) and the
-    `_form-check` split — visible to every template user, not yet decided.
+11. Forms validation (`data-bs-validate`, `:user-invalid`, no `.was-validated`) — visible to every
+    template user, not yet decided. The `_form-check` split is done: the new names ship beside the
+    1.x ones.
 12. Datepicker library: upstream picked Vanilla Calendar Pro; do we follow?
 13. `data-bs-*` → `data-tblr-*`: does 2.0 switch docs and markup and drop `data-bs-*`, or only keep
     the alias?
@@ -686,16 +725,19 @@ PR #2966 is parked.
 | — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
 | — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
 | — | 6 | Done: Modal on native `<dialog>` under the v5 names, events and data attributes, on the shared `DialogBase`; the v6 dialog variants under `.modal-*` names: `.modal-slide-up`, `.modal-slide-down`, `.modal-instant`, the `modal` option with `.modal-nonmodal`, and `cancel.bs.modal`. Kept from Tabler instead of the v6 form: `.fade` turns the transition on, sizes and `.modal-dialog-scrollable` stay on `.modal-dialog`, a second modal replaces the first or stacks on it (no `.dialog-swap-in`), `.modal-open` stays on `<body>` | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `dialog-base.ts`, `shared/ui/Modal.astro`, docs modal page | vitest (`modal.spec.ts`, `dialog-base.spec.ts`), `modal-variants.test.mjs`, a11y checklist in the browser | L |
-| — | 6 | Done: Offcanvas on the same `DialogBase` as the modal (shown state, `showModal()` / `show()`, Escape, native `cancel` and `close`); no change in behaviour | `core/js/src/bootstrap/offcanvas.ts`, `dialog-base.ts` | `offcanvas.spec.ts` unchanged | M |
+| — | 6 | Done: Modal renamed to Dialog with the v6 markup, classes, `--dialog-*` tokens, `data-bs-toggle="dialog"`, `*.bs.dialog` events and the `Dialog` export; `util/backdrop.ts` deleted. The row above describes the state before it | `core/scss/bootstrap/_dialog.scss`, `core/scss/ui/_dialogs.scss`, `core/js/src/bootstrap/dialog.ts`, `shared/ui/Dialog*.astro`, docs dialog page | `dialog.spec.ts`, `dialog.test.mjs`, a11y checklist in the browser | L |
+| — | 6 | Done: Offcanvas on the same `DialogBase` as the dialog (shown state, `showModal()` / `show()`, Escape, native `cancel` and `close`); no change in behaviour | `core/js/src/bootstrap/offcanvas.ts`, `dialog-base.ts` | `offcanvas.spec.ts` unchanged | M |
+| — | 6 | Done: Offcanvas renamed to Drawer with the v6 classes, `--drawer-*` tokens, `data-bs-toggle="drawer"`, `*.bs.drawer` events and the `Drawer` export (decision 23), plus `.drawer-fullscreen`, `.drawer-translucent` and `.drawer-instant`. The rows around it use the names from before it | `core/scss/bootstrap/_drawer.scss`, `core/scss/ui/_drawer.scss`, `core/js/src/bootstrap/drawer.ts`, `shared/ui/Drawer*.astro`, docs drawer page | `drawer.spec.ts`, `drawer.test.mjs`, browser check in light, dark and RTL | M |
 | — | 6 | Done: the sheet variant, `.offcanvas-sheet` with the v6 name `.drawer-sheet` as an alias — CSS only, as upstream: a bottom panel with rounded top corners, capped at `--offcanvas-sheet-width` from `lg` | `core/scss/ui/_offcanvas.scss`, `_variables.scss`, `shared/ui/Offcanvas.astro`, offcanvas demo and docs pages | SCSS test, preview check on phone and desktop widths, light and dark | S |
-| — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
+| — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options (`wrap`, `stop`, `loop`); multi-item slides (`--carousel-items`, `-gap`, `-peek`, `.carousel-center`, `.carousel-auto`) and `.carousel-overlay`; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — | 6 | Done: drawer navbar under the v5 names (`.offcanvas` panel in `.navbar`, `data-bs-toggle="offcanvas"`), next to the Collapse navbar, which stays the default; `aria-expanded` kept in step on offcanvas triggers; `navbarDrawer` layout option | `core/scss/bootstrap/_navbar.scss`, `core/scss/layout/_navbar.scss`, `core/js/src/offcanvas.ts`, `shared/components/navbar/**` | sass tests, vitest browser test, preview smoke | M |
 | — done | 5 | Dropdown submenus as in the v6 Menu: the `.submenu` wrapper around a `.dropdown-item` and a nested `.dropdown-menu`, the `submenuTrigger` and `submenuDelay` options, arrow keys and the safe triangle. `.submenu` is the v6 name, taken as it is because v5 has no class for it; the item and menu classes kept their v5 names until the Menu rename below | `core/js/src/bootstrap/menu.ts`, `core/scss/bootstrap/_menu.scss`, `shared/ui/Submenu.astro`, `docs/content/ui/components/menu.mdx` | vitest, preview smoke, keyboard pass | M |
 | — done | 5 | Dropdown → Menu, as in v6: `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `*.bs.menu`, the `Menu` export and `data-bs-placement` on the toggle in place of `.dropup`/`.dropend`/`.dropstart`/`.dropdown-menu-end`. No aliases. `.menu-toggle` stays as Tabler's caret class | `core/js/src/bootstrap/menu.ts`, `core/scss/bootstrap/_menu.scss`, `shared/ui/Menu.astro`, `docs/content/ui/components/menu.mdx` | vitest, sass-true, preview smoke | L |
-| — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
+| — | 5 | Delete `util/focustrap.ts` and `util/scrollbar.ts` once nothing uses them (`util/backdrop.ts` is gone) | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_config.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 8 | Done: the flexbox grid on native `gap` (alpha 2): no negative row margins, no column gutter padding, column widths and offsets subtract the gaps; class names and gutter sizes unchanged | `core/scss/mixins/bootstrap/_grid.scss`, `core/scss/ui/_grid.scss`, `UPGRADE.md` | SCSS tests, layout comparison of preview, docs and screenshots pages at several widths and in RTL | M |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
+| #3513 | 8 | `.space-*` and `.divide-*` with the v6 meaning (decision 25), responsive variants, and the `child-selector` option of the utilities API | `core/scss/_utilities.scss`, `mixins/bootstrap/_utilities.scss`, `ui/_grid.scss`, `_deprecated.scss`, docs space / divide pages, upgrade guide | SCSS tests, layout comparison of preview and docs pages on the old and new CSS | S |
 | — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 5 | Done: Collapse and Toast animate from CSS (`interpolate-size`, `@starting-style`, discrete `display`); the JavaScript no longer measures or sets a size; `.collapsing` and `.showing` kept on the element | `core/scss/bootstrap/_transitions.scss`, `_toasts.scss`, `ui/_toasts.scss`, `core/js/src/bootstrap/collapse.ts`, `toast.ts`, `UPGRADE.md`, docs toast page | vitest in Chromium, Firefox and WebKit, preview check with reduced motion | S |
 | — | 5 | The same pattern for tooltip, popover, dropdown, tab panes and alert: fade from `@starting-style`, no `reflow()` in the plugin | `core/scss/bootstrap/_tooltip.scss`, `_popover.scss`, `_dropdown.scss`, `_nav.scss`, `core/js/src/bootstrap/tooltip.ts`, `tab.ts`, `alert.ts` | vitest, preview smoke | M |
@@ -715,7 +757,7 @@ and should go in before the codemod, so the gate can police the sweep.
 | 6 drawer navbar as the default | either nothing, or `navbarDrawer` on by default in `shared/layouts/` and new markup in the docs examples |
 | 8 classes removed by native components | accordion on `<details>` (phase 6, M, no issue yet) is blocked on this: it decides what happens to `.accordion-button` / `.accordion-collapse` (195 occurrences in 12 files) |
 | 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page; also decides whether `css-escape-ident()` is needed for `2xl` |
-| 11 forms validation and `_form-check` split | phase 7 PRs |
+| 11 forms validation (the `_form-check` split is done) | phase 7 PRs |
 | 12 datepicker library | new component or nothing |
 | 13 `data-tblr-*` switch | docs and markup sweep, or nothing |
 

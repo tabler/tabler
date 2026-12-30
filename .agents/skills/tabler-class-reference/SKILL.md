@@ -37,7 +37,7 @@ Rendered in this order regardless of the order in the file, so group by meaning 
 | `style` | surface treatment | `btn-outline`, `btn-text`, `alert-minor` |
 | `modifier` | shape or box changes | `btn-pill`, `btn-square`, `accordion-flush` |
 | `behavior` | state and motion | `btn-loading`, `icon-pulse`, `table-hover` |
-| `direction` | placement and orientation | `offcanvas-start`, `steps-vertical` |
+| `direction` | placement and orientation | `drawer-start`, `steps-vertical` |
 | `color` | color variants | `alert-{color}`, `btn-{color}` |
 | `size` | size variants | `btn-sm`, `avatar-{size}` |
 
@@ -60,7 +60,7 @@ Collapse when the family is mechanical and complete. Keep separate rows when the
 
 ## 4. Leave out
 
-- Classes a script toggles rather than an author writes: `carousel-item-next`, `modal-backdrop`, `accordion-collapse`, `active`, `show`.
+- Classes a script toggles rather than an author writes: `carousel-item-next`, `dialog-static`, `accordion-collapse`, `active`, `show`.
 - Bootstrap utilities that are not part of the component.
 - Classes that do not exist. The gate in section 6 fails on them.
 

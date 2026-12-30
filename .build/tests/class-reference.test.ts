@@ -61,7 +61,7 @@ describe('classReferenceDrift: unlisted', () => {
   })
 
   it('takes a family as listing every class it matches', () => {
-    const { unlisted } = classReferenceDrift([page('modal', { component: ['modal'], size: ['modal-fullscreen-{breakpoint}-down'] })], ['modal', 'modal-fullscreen-sm-down', 'modal-fullscreen-lg-down'])
+    const { unlisted } = classReferenceDrift([page('dialog', { component: ['dialog'], size: ['{breakpoint}-down:dialog-fullscreen'] })], ['dialog', 'sm-down:dialog-fullscreen', 'lg-down:dialog-fullscreen'])
     expect(unlisted).toEqual([])
   })
 

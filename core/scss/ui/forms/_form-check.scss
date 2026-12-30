@@ -5,17 +5,10 @@ Form check
 
 $form-check-label-required-gap: 0.25rem !default;
 $form-check-description-margin-top: 0.25rem !default;
-$form-check-sm-font-size: var(--btn-input-sm-font-size) !default;
-$form-check-sm-line-height: var(--btn-input-sm-line-height) !default;
-$form-check-sm-input-width: 1rem !default;
 $form-check-sm-padding-start: 1.5rem !default;
 $form-check-sm-margin-bottom: 0.5rem !default;
-$form-switch-sm-width: 1.625rem !default;
-$form-switch-sm-height: 1rem !default;
 $form-switch-lg-padding-start: 3.5rem !default;
 $form-switch-lg-min-height: 1.5rem !default;
-$form-switch-lg-height: 1.5rem !default;
-$form-switch-lg-width: 2.75rem !default;
 $form-switch-lg-bg-size: 1.5rem !default;
 $form-switch-lg-input-offset: -3.5rem !default;
 $form-switch-lg-label-padding-top: 0.125rem !default;
@@ -49,12 +42,6 @@ $form-switch-lg-label-padding-top: 0.125rem !default;
     .form-check-input:not(:checked) ~ .form-check-label-on {
       display: none;
     }
-  }
-
-  .form-check-input {
-    margin-top: calc((#{$form-check-min-height} - var(--form-check-input-width)) / 2);
-    background-size: var(--form-check-input-width);
-    box-shadow: var(--form-check-box-shadow);
   }
 
   .form-check-label {
@@ -97,12 +84,8 @@ $form-switch-lg-label-padding-top: 0.125rem !default;
     line-height: #{$form-check-sm-line-height};
 
     .form-check-input {
-      --form-check-input-width: #{$form-check-sm-input-width};
-      margin-top: calc((var(--form-check-min-height) - var(--form-check-input-width)) / 2);
-    }
-
-    &.form-switch .form-check-input {
-      margin-top: calc((var(--form-check-min-height) - var(--form-switch-height)) / 2);
+      --check-size: #{$form-check-sm-input-width};
+      --radio-size: #{$form-check-sm-input-width};
     }
   }
 
@@ -112,23 +95,6 @@ $form-switch-lg-label-padding-top: 0.125rem !default;
     .form-check-input,
     &.form-check-sm .form-check-input {
       margin: 0;
-    }
-  }
-
-  /*
-Form switch
- */
-  .form-switch {
-    .form-check-input {
-      height: var(--form-switch-height);
-      margin-top: calc((#{$form-check-min-height} - var(--form-switch-height)) / 2);
-
-      // An off switch that is disabled fills its track like a disabled input,
-      // so it no longer looks like an off switch that can still be toggled.
-      &:disabled:not(:checked) {
-        --form-switch-color: var(--form-switch-disabled-color);
-        background-color: var(--form-switch-disabled-bg);
-      }
     }
   }
 
@@ -145,11 +111,10 @@ Form switch
     padding-inline-start: var(--form-switch-lg-padding-start);
 
     .form-check-input {
-      --form-switch-knob-offset: 0.1875rem;
-      --form-switch-knob-size: calc(var(--form-switch-lg-height) - var(--form-switch-knob-offset) * 2);
-      --form-switch-knob-travel: calc(var(--form-switch-lg-width) - var(--form-switch-knob-size) - var(--form-switch-knob-offset) * 2);
-      width: var(--form-switch-lg-width);
-      height: var(--form-switch-lg-height);
+      --switch-width: var(--form-switch-lg-width);
+      --switch-height: var(--form-switch-lg-height);
+      --switch-padding: calc(#{$form-switch-lg-knob-offset} - var(--switch-border-width));
+      --switch-margin-block: 0;
       margin-inline-start: var(--form-switch-lg-input-offset);
     }
 

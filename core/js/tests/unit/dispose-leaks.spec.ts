@@ -105,9 +105,9 @@ const SCENARIOS: Record<string, Scenario> = {
     element: '[data-bs-toggle="menu"]',
     exercise: call('show'),
   },
-  'modal': { markup: '<dialog class="modal"><div class="modal-dialog"><div class="modal-content"><button type="button" data-bs-dismiss="modal">Close</button></div></div></dialog>', element: '.modal', exercise: call('show') },
+  'dialog': { markup: '<dialog class="dialog"><button type="button" data-bs-dismiss="dialog">Close</button></dialog>', element: '.dialog', exercise: call('show') },
   'navoverflow': { markup: '<div class="nav-overflow"><ul class="nav"><li class="nav-item"><a class="nav-link" href="#">Link</a></li></ul></div>', element: '.nav-overflow' },
-  'offcanvas': { markup: '<dialog class="offcanvas offcanvas-start"><button type="button" data-bs-dismiss="offcanvas">Close</button></dialog>', element: '.offcanvas', exercise: call('show') },
+  'drawer': { markup: '<dialog class="drawer drawer-start"><button type="button" data-bs-dismiss="drawer">Close</button></dialog>', element: '.drawer', exercise: call('show') },
   'popover': { markup: '<a href="#" title="Title" data-bs-content="Body">Trigger</a>', element: 'a', exercise: call('show') },
   'scrollspy': {
     markup: '<nav id="spy-nav"><a href="#spy-one">One</a></nav><div data-bs-target="#spy-nav" style="height: 50px; overflow: auto"><div id="spy-one" style="height: 100px"></div></div>',
@@ -163,7 +163,7 @@ describe('dispose', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     clearFixture()
-    document.body.classList.remove('modal-open')
+    document.documentElement.classList.remove('dialog-open')
     document.body.removeAttribute('style')
   })
 

@@ -17,7 +17,7 @@ $signal-tokens: () !default;
 $signal-tokens: defaults(
   (
     --signal-size: $signal-size,
-    --signal-color: #{var-if-default($text-secondary, $gray-500, '--secondary')},
+    --signal-color: var(--theme-base, #{var-if-default($text-secondary, $gray-500, '--secondary')}),
     --signal-bars: 3,
     --signal-bar-border-radius: $signal-bar-border-radius,
     --signal-bar-inactive-opacity: $signal-bar-inactive-opacity,
@@ -72,7 +72,8 @@ $signal-tokens: defaults(
     }
   }
 
-  @each $name, $color in $theme-colors {
+  // Deprecated for the colors that have a theme class: use `.signal.theme-{color}`.
+  @each $name, $color in component-color-classes() {
     .signal-#{$name} {
       --signal-color: var(--#{$name});
     }

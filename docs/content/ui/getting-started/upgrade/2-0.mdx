@@ -15,10 +15,13 @@ Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`
 
 The old variant names don't break when you update. Every one of them is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
 
-Three changes are different, and you need to change their markup when you update:
+Six changes are different, and you need to change their markup when you update:
 
 - The vertical navbar is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed.
 - The dropdown is now the [Menu](#dropdown-is-now-menu), and the old `dropdown-*` classes are removed.
+- The modal is now the [Dialog](#modal-is-now-dialog), and the old `modal-*` classes are removed.
+- The offcanvas is now the [Drawer](#offcanvas-is-now-drawer), and the old `offcanvas-*` classes are removed.
+- `.space-*` and `.divide-*` keep their names but [work differently](#space-and-divide).
 - The [ghost buttons](#ghost-buttons-are-removed), `btn-ghost` and `btn-ghost-*`, are removed.
 
 If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
@@ -30,11 +33,15 @@ If you…|You need to…
 Use responsive classes such as `.col-md-6`, `.d-lg-none` or `.navbar-expand-md`|Switch to the prefix before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
 Use print classes such as `.d-print-none`|Switch to `.print:d-none` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
 Use hover classes such as `.link-opacity-50-hover` or `.hover-shadow`|Switch to `.hover:link-opacity-50` and `.hover:shadow` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Use a modal|Change it to a dialog when you update, see [Modal is now Dialog](#modal-is-now-dialog)
+Use an offcanvas|Change it to a drawer when you update, see [Offcanvas is now Drawer](#offcanvas-is-now-drawer)
 Select one of these classes in your own CSS or JavaScript|Escape the colon, see [Selectors in CSS and JavaScript](#selectors-in-css-and-javascript)
 Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
 Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
+Use `.space-*` or `.divide-*`|Check the containers and add padding to the divided children, see [Space and divide](#space-and-divide)
+Color a component with `.alert-{color}`, `.banner-{color}`, `.legend-{color}`, `.signal-{color}`, `.list-group-item-{color}` or `.map-marker-{color}`|Switch to a theme class before 3.0, see [Theme classes](#theme-classes)
 Use `.btn-ghost` or `.btn-ghost-danger`|Switch to `.btn` or `.btn-text`, see [Ghost buttons are removed](#ghost-buttons-are-removed)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
@@ -58,6 +65,59 @@ Or update the CDN links:
 <script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@2.0.0/dist/js/tabler.min.js"></script>
 ```
 
+## Modal is now Dialog
+
+The modal takes the name, the markup and the JavaScript API of the Bootstrap 6 dialog. The old names are removed, so change them when you update.
+
+- `.modal` is `.dialog`, on a native `<dialog>` element. The same goes for the parts and the sizes: `.dialog-header`, `.dialog-body`, `.dialog-lg`.
+- `.modal-dialog` and `.modal-content` are gone. The header, the body and the footer go directly inside the `<dialog>`, and the size class goes on it.
+- Remove `.fade` and `.modal-dialog-centered`. A dialog has a transition and opens in the middle of the window on its own.
+- `data-bs-toggle` and `data-bs-dismiss` take the value `dialog`.
+- In JavaScript, `Modal` is `Dialog` and the events end with `.bs.dialog`.
+
+```diff
+-<div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
+-  <div class="modal-dialog modal-lg modal-dialog-centered">
+-    <div class="modal-content">
+-      <div class="modal-header">...</div>
+-      <div class="modal-body">...</div>
+-      <div class="modal-footer">...</div>
+-    </div>
+-  </div>
+-</div>
++<dialog class="dialog dialog-lg" id="example" aria-labelledby="example-title">
++  <div class="dialog-header">...</div>
++  <div class="dialog-body">...</div>
++  <div class="dialog-footer">...</div>
++</dialog>
+```
+
+`.modal-fullscreen-md-down` is `.md-down:dialog-fullscreen`. Every other option is on the [Dialog](/ui/components/dialog) page.
+
+## Offcanvas is now Drawer
+
+The offcanvas takes the name and the JavaScript API of the Bootstrap 6 drawer. The old names are removed, so change them when you update.
+
+- `.offcanvas` is `.drawer`, on a native `<dialog>` element. The same goes for the parts and the directions: `.drawer-header`, `.drawer-body`, `.drawer-end`.
+- `.offcanvas-lg` is `.lg:drawer`, for every breakpoint.
+- `data-bs-toggle` and `data-bs-dismiss` take the value `drawer`.
+- An open panel has the `open` attribute in place of the `.show` class. To show a panel when the page loads, write `open` in the markup.
+- In JavaScript, `Offcanvas` is `Drawer` and the events end with `.bs.drawer`.
+- The theme setting `data-bs-offcanvas-style` is `data-bs-drawer-style`.
+
+```diff
+-<div class="offcanvas offcanvas-end" id="example" tabindex="-1" aria-labelledby="example-title">
+-  <div class="offcanvas-header">...</div>
+-  <div class="offcanvas-body">...</div>
+-</div>
++<dialog class="drawer drawer-end" id="example" aria-labelledby="example-title">
++  <div class="drawer-header">...</div>
++  <div class="drawer-body">...</div>
++</dialog>
+```
+
+Every option is on the [Drawer](/ui/components/drawer) page.
+
 ## Variant classes have a prefix
 
 A variant is a class that applies only from a breakpoint, only in print, or only on hover. In 1.x the variant was a part inside the name. In 2.0 it is a prefix in front of the name, followed by a colon.
@@ -69,11 +129,9 @@ A variant is a class that applies only from a breakpoint, only in print, or only
 `.offset-lg-2`, `.g-lg-3`|`.lg:offset-2`, `.lg:g-3`
 `.container-xl`|`.xl:container`
 `.navbar-expand-md`|`.md:navbar-expand`
-`.offcanvas-lg`|`.lg:offcanvas`
 `.table-responsive-md`|`.md:table-responsive`
 `.table-mobile-md`|`.md:table-mobile`
 `.list-group-horizontal-md`|`.md:list-group-horizontal`
-`.modal-fullscreen-md-down`|`.md:modal-fullscreen-down`
 `.sticky-md-top`|`.md:sticky-top`
 `.stepper-horizontal-md`|`.md:stepper-horizontal`
 `.d-print-none`|`.print:d-none`
@@ -94,7 +152,7 @@ The breakpoints are the same as before: `sm`, `md`, `lg`, `xl` and `xxl`. A clas
 +  <div class="xl:container">
 ```
 
-Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.modal-lg` and `.avatar-md`, and classes such as `.table-hover` and `.hover-elevate-up`.
+Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.dialog-lg` and `.avatar-md`, and classes such as `.table-hover` and `.hover-elevate-up`.
 
 The old names still work in 2.0. They are deprecated and will be removed in 3.0.
 
@@ -133,8 +191,8 @@ A colon has a meaning in a selector, so escape it with a backslash when you sele
 In a JavaScript string the backslash is doubled:
 
 ```diff
--document.querySelector('.offcanvas-lg')
-+document.querySelector('.lg\\:offcanvas')
+-document.querySelector('.navbar-expand-lg')
++document.querySelector('.lg\\:navbar-expand')
 ```
 
 `classList` takes the plain name, with no backslash: `element.classList.add('md:d-none')`.
@@ -202,7 +260,7 @@ The new sidebar is a `dialog` element with three zones. It has no `container-flu
 </dialog>
 <div class="navbar lg:d-none">
   <div class="xl:container justify-content-start">
-    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
   </div>
@@ -214,7 +272,7 @@ What to do:
 - Change the element to `dialog`, give it an `id` and an `aria-label`, and remove the `container-fluid` wrapper.
 - Move the brand to `sidebar-header`, the menu to `sidebar-body` and the trailing links and the user block to `sidebar-footer`.
 - Rename `navbar-nav` to `sidebar-nav` inside the sidebar. `nav-item`, `nav-link`, `nav-link-icon`, `nav-link-title` and `nav-section-title` stay the same. Submenus use the [new menu names](#dropdown-is-now-menu).
-- Move the toggler out of the sidebar, into a plain `navbar` right after it. The button uses `data-bs-toggle="offcanvas"` now, because the sidebar opens as a drawer below its breakpoint. Hide that navbar from the breakpoint up, with `lg:d-none` for the default.
+- Move the toggler out of the sidebar, into a plain `navbar` right after it. The button uses `data-bs-toggle="drawer"` now, because the sidebar opens as a drawer below its breakpoint. Hide that navbar from the breakpoint up, with `lg:d-none` for the default.
 - Drop `navbar-expand-lg`. A plain `sidebar` expands at `lg`.
 
 ### Your own `.sidebar` class
@@ -305,6 +363,74 @@ A menu in a `.dropend` wrapper inside a menu|A `.submenu` wrapper, see [Menu](/u
 
 The shadow token `--tblr-shadow-dropdown` keeps its name.
 
+## Space and divide
+
+`.space-*` and `.divide-*` have the same meaning as in Bootstrap 6 now. They only style the direct children of the container.
+
+Class|1.x|2.0
+---|---|---
+`.space-x-*`, `.space-y-*`|Makes the container a flex box with a `gap`|Adds a margin after every child except the last one. The container keeps its `display`.
+`.divide-x`, `.divide-y`|Adds a border and padding between the children|Adds only the border
+`.divide-x-0`, `.divide-y-0`|Adds a border without padding|Removes the border
+
+Add `d-flex` where you used `.space-x-*` to put items in a row:
+
+```diff
+-<div class="space-x-2">
++<div class="d-flex space-x-2">
+```
+
+`.space-y-*` needs block children. If the children are inline, such as buttons or badges, use `vstack gap-*`:
+
+```diff
+-<div class="space-y-2">
++<div class="vstack gap-2">
+```
+
+Put the padding on the children of `.divide-*`:
+
+```diff
+ <div class="divide-y">
+-  <div>First</div>
+-  <div>Second</div>
++  <div class="py-3">First</div>
++  <div class="py-3">Second</div>
+ </div>
+```
+
+If you used `.divide-x-0` or `.divide-y-0`, change it to `.divide-x` or `.divide-y`. The classes `.divide-x-1` to `.divide-x-6` and `.divide-y-1` to `.divide-y-6` still add a border and padding. They are deprecated and go away in 3.0.
+
+Both utilities have responsive variants, such as `.md:space-y-4` and `.md:divide-x`. See [Space](/ui/utilities/space) and [Divide](/ui/utilities/divide).
+
+## Theme classes
+
+Tabler 2.0 has the [theme classes](/ui/base/theme-classes) of Bootstrap 6. One class, `.theme-{color}`, sets the color of a component, and of the components inside a container.
+
+The color classes of these components still work in 2.0, and they will be removed in 3.0:
+
+Deprecated|Use instead
+---|---
+`.alert-{color}`|`.alert.theme-{color}`
+`.banner-{color}`|`.banner.theme-{color}`
+`.legend-{color}`|`.theme-{color}` on the `.legend` or the `.legend-dot`
+`.signal-{color}`|`.signal.theme-{color}`
+`.list-group-item-{color}`|`.list-group-item.theme-{color}`
+`.map-marker-{color}`|`.map-marker.theme-{color}`
+
+```diff
+-<div class="alert alert-success" role="alert">Your changes are saved.</div>
++<div class="alert theme-success" role="alert">Your changes are saved.</div>
+```
+
+Two things are different from the old classes:
+
+- **The theme is inherited.** A theme class on an alert also colors a button with a variant class inside it, such as `.btn-solid`. Add `.theme-reset` to an element that must keep its default color.
+- **`dark` has no theme class.** In 1.x `.theme-dark` turned on dark mode, so the name is not used for a color. Keep `.alert-dark`, `.banner-dark` and the other `-dark` classes; they are not deprecated.
+
+If you compile Tabler from `scss/`, set `$enable-deprecated: false` to build without the deprecated classes and check that your markup no longer needs them.
+
+Other color classes are not deprecated, because a theme class does not replace them: buttons (`.btn-primary`), `.table-{color}` on a row or a cell, `.list-marker-{color}` on one entry and `.stepper-{color}-lt`.
+
 ## Ghost buttons are removed
 
 The `btn-ghost` classes are removed and have no alias. A button that still has one looks like a plain `.btn`. The colored ones are replaced by the text button of Bootstrap 6: `.btn-text` sets the look and a `theme-{color}` class sets the color.
@@ -370,4 +496,4 @@ The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color
 
 ## Visual changes
 
-The rename of the variant classes changes no styles. A page looks the same with the old names and with the new ones.
+The renamed classes change no styles. A page looks the same with the old names and with the new ones. The exception is [`.space-*` and `.divide-*`](#space-and-divide), which keep their names and work differently.

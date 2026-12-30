@@ -3,8 +3,8 @@ import Alert from '../../src/bootstrap/alert'
 import Collapse from '../../src/bootstrap/collapse'
 import Menu from '../../src/bootstrap/menu'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
-import Modal from '../../src/bootstrap/modal'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Dialog from '../../src/bootstrap/dialog'
+import Drawer from '../../src/bootstrap/drawer'
 import Tab from '../../src/bootstrap/tab'
 import Toast from '../../src/bootstrap/toast'
 import Tooltip from '../../src/bootstrap/tooltip'
@@ -23,7 +23,7 @@ describe('transition promises', () => {
     clearFixture()
     clearBodyAndDocument()
     vi.restoreAllMocks()
-    document.body.classList.remove('modal-open')
+    document.documentElement.classList.remove('dialog-open')
     for (const el of document.querySelectorAll('.tooltip, .popover')) {
       el.remove()
     }
@@ -57,7 +57,7 @@ describe('transition promises', () => {
     expect(el.classList.contains('show')).toBe(true)
 
     await collapse.hide()
-    expect(el.classList.contains('show')).toBe(false)
+    expect(el.classList.contains('hiding')).toBe(false)
 
     await collapse.toggle()
     expect(el.classList.contains('show')).toBe(true)
@@ -78,60 +78,61 @@ describe('transition promises', () => {
     expect(fixtureEl.querySelector('.menu')!.classList.contains('show')).toBe(true)
 
     await dropdown.hide()
-    expect(fixtureEl.querySelector('.menu')!.classList.contains('show')).toBe(false)
+    expect(fixtureEl.querySelector('.menu')!.classList.contains('hiding')).toBe(false)
   })
 
-  it('Modal show and hide resolve after shown and hidden', async () => {
-    fixtureEl.innerHTML = '<dialog class="modal fade"><div class="modal-dialog"></div></dialog>'
-    const el = fixtureEl.querySelector<HTMLElement>('.modal')!
-    const modal = new Modal(el)
+  it('Dialog show and hide resolve after shown and hidden', async () => {
+    fixtureEl.innerHTML = '<dialog class="dialog"></dialog>'
+    const el = fixtureEl.querySelector<HTMLElement>('.dialog')!
+    const dialog = new Dialog(el)
     const events: string[] = []
-    EventHandler.on(el, 'shown.bs.modal', () => events.push('shown'))
-    EventHandler.on(el, 'hidden.bs.modal', () => events.push('hidden'))
+    EventHandler.on(el, 'shown.bs.dialog', () => events.push('shown'))
+    EventHandler.on(el, 'hidden.bs.dialog', () => events.push('hidden'))
 
-    await modal.show()
+    await dialog.show()
     expect(events).toEqual(['shown'])
 
-    await modal.hide()
+    await dialog.hide()
     expect(events).toEqual(['shown', 'hidden'])
   })
 
-  it('Modal#toggle returns a promise', async () => {
-    fixtureEl.innerHTML = '<dialog class="modal"><div class="modal-dialog"></div></dialog>'
-    const modal = new Modal(fixtureEl.querySelector<HTMLElement>('.modal')!)
+  it('Dialog#toggle returns a promise', async () => {
+    fixtureEl.innerHTML = '<dialog class="dialog"></dialog>'
+    const dialog = new Dialog(fixtureEl.querySelector<HTMLElement>('.dialog')!)
 
-    await modal.toggle()
-    await modal.toggle()
+    await dialog.toggle()
+    await dialog.toggle()
 
-    expect(fixtureEl.querySelector('.modal')!.classList.contains('show')).toBe(false)
+    expect(fixtureEl.querySelector('.dialog')!.classList.contains('hiding')).toBe(false)
   })
 
-  it.each(['show', 'hide'] as const)('Modal#%s resolves when the modal is disposed during the transition', async (method) => {
-    fixtureEl.innerHTML = '<dialog class="modal fade" style="transition: opacity 0.05s"><div class="modal-dialog" style="transition: transform 0.05s"></div></dialog>'
-    const el = fixtureEl.querySelector<HTMLDialogElement>('.modal')!
-    const modal = new Modal(el)
+  it.each(['show', 'hide'] as const)('Dialog#%s resolves when the dialog is disposed during the transition', async (method) => {
+    fixtureEl.innerHTML = '<dialog class="dialog" style="transition: opacity 0.05s"></dialog>'
+    const el = fixtureEl.querySelector<HTMLDialogElement>('.dialog')!
+    const dialog = new Dialog(el)
     if (method === 'hide') {
-      await modal.show()
+      await dialog.show()
     }
 
-    const promise = modal[method]()
-    modal.dispose()
+    const promise = dialog[method]()
+    dialog.dispose()
 
     expect(await settlesWithin(promise)).toBe(true)
     expect(el.open).toBe(false)
-    expect(document.body.classList.contains('modal-open')).toBe(false)
+    expect(document.documentElement.classList.contains('dialog-open')).toBe(false)
   })
 
-  it('Offcanvas show and hide resolve after shown and hidden', async () => {
-    fixtureEl.innerHTML = '<dialog class="offcanvas"></dialog>'
-    const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
-    const offcanvas = new Offcanvas(el)
+  it('Drawer show and hide resolve after shown and hidden', async () => {
+    fixtureEl.innerHTML = '<dialog class="drawer"></dialog>'
+    const el = fixtureEl.querySelector<HTMLDialogElement>('.drawer')!
+    const drawer = new Drawer(el)
 
-    await offcanvas.show()
-    expect(el.classList.contains('show')).toBe(true)
+    await drawer.show()
+    expect(el.open).toBe(true)
 
-    await offcanvas.hide()
-    expect(el.classList.contains('show')).toBe(false)
+    await drawer.hide()
+    expect(el.open).toBe(false)
+    expect(el.classList.contains('hiding')).toBe(false)
   })
 
   it('Tab#show resolves after both panes switched', async () => {
@@ -148,7 +149,7 @@ describe('transition promises', () => {
 
     expect(second.classList.contains('active')).toBe(true)
     expect(fixtureEl.querySelector('#b')!.classList.contains('show')).toBe(true)
-    expect(fixtureEl.querySelector('#a')!.classList.contains('show')).toBe(false)
+    expect(fixtureEl.querySelector('#a')!.classList.contains('hiding')).toBe(false)
   })
 
   it('Tab#show resolves after the new pane finishes fading in', async () => {
@@ -181,7 +182,7 @@ describe('transition promises', () => {
     expect(el.classList.contains('show')).toBe(true)
 
     await toast.hide()
-    expect(el.classList.contains('show')).toBe(false)
+    expect(el.classList.contains('hiding')).toBe(false)
   })
 
   it.each([true, false])('Toast#show resolves when the toast is disposed in shown.bs.toast (animation: %s)', async (animation) => {

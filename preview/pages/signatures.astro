@@ -8,13 +8,13 @@ import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import CaptureModal from '@shared/components/CaptureModal.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
 import DocsLink from '@ui/DocsLink.astro'
-import Modal from '@ui/Modal.astro'
-import ModalBody from '@ui/ModalBody.astro'
-import ModalClose from '@ui/ModalClose.astro'
-import ModalFooter from '@ui/ModalFooter.astro'
-import ModalTitle from '@ui/ModalTitle.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogClose from '@ui/DialogClose.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogTitle from '@ui/DialogTitle.astro'
 import Input from '@ui/form/Input.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import { tablerJsPath } from '@shared/lib/assets'
@@ -127,7 +127,7 @@ const signatureScript = `
         <div class="col-12">
           <Card>
             <CardBody>
-              <Button text="Open signature modal" modalId="signature" />
+              <Button text="Open signature dialog" dialogId="signature" />
             </CardBody>
           </Card>
         </div>
@@ -141,19 +141,19 @@ const signatureScript = `
     <!-- END SIGNATURE DEMO -->
   </CaptureScript>
 
-  <CaptureModal>
-    <Modal modalId="signature" top>
-      <ModalClose />
-      <ModalBody>
-        <ModalTitle id="modal-signature-title">Save your signature</ModalTitle>
-        <Signature id="modal" clear />
+  <CaptureDialog>
+    <Dialog dialogId="signature" top>
+      <DialogClose />
+      <DialogBody>
+        <DialogTitle id="dialog-signature-title">Save your signature</DialogTitle>
+        <Signature id="dialog" clear />
 
         <div class="text-secondary fs-5 mt-4">I agree that the signature and initials will be the electronic representation of my signature and initials for all purposes when I (or my agent) use them on documents, including legally binding contracts - just the same as a pen-and-paper signature or initial.</div>
-      </ModalBody>
-      <ModalFooter>
+      </DialogBody>
+      <DialogFooter>
         <Button text="Close" dismiss class="me-auto" />
         <Button text="Save my signature" color="primary" dismiss />
-      </ModalFooter>
-    </Modal>
-  </CaptureModal>
+      </DialogFooter>
+    </Dialog>
+  </CaptureDialog>
 </DefaultLayout>

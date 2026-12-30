@@ -49,7 +49,7 @@ Keep one pattern per row. A row of four KPI cards followed by a row of two chart
 ## The side column
 
 - What controls the content comes before it: filters and navigation are on the left. What sums it up comes after it: a summary, totals, details of the owner are on the right.
-- The split starts at `lg`. Below it a summary column stacks under the content, in source order. A column of filters becomes an offcanvas below `lg` (`lg:offcanvas`, see [patterns.md](patterns.md)), so the results stay at the top. Do not reorder columns with `order-*` and do not hide a side column with `d-none`.
+- The split starts at `lg`. Below it a summary column stacks under the content, in source order. A column of filters becomes a drawer below `lg` (`lg:drawer`, see [patterns.md](patterns.md)), so the results stay at the top. Do not reorder columns with `order-*` and do not hide a side column with `d-none`.
 - The side column scrolls with the page. Do not add `sticky-top`: it has no offset, so the card sticks to the very edge of the viewport.
 - Cards that stand side by side as equals (KPIs, charts, lists) are in a `row row-deck row-cards`, so they share one height. A main column next to a side column is two stacks: no `row-deck` there.
 - Navigation between the sections of one area (settings, an inbox, a chat) is not a side column. It is one card split by `.row.g-0`, with the menu in a column with `border-end`.
@@ -68,7 +68,7 @@ The markup of the navbar and the sidebar is in `https://docs.tabler.io/ui/layout
 - Unread notifications are an empty `<span class="badge bg-red"></span>` inside the `nav-link` of the icon. The only other place for an empty badge is presence on an avatar. A badge with a number goes only on a menu item with a text.
 - The user block in the sidebar is the `sidebar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
 
-The pieces these pages are built from (card headers, tables, modals, card footers, lists) are in [patterns.md](patterns.md).
+The pieces these pages are built from (card headers, tables, dialogs, card footers, lists) are in [patterns.md](patterns.md).
 
 ## Dashboard
 

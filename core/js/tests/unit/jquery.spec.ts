@@ -3,8 +3,8 @@ import { clearFixture, getFixture } from '../helpers/fixture'
 import Carousel from '../../src/bootstrap/carousel'
 import Collapse from '../../src/bootstrap/collapse'
 import Menu from '../../src/bootstrap/menu'
-import Modal from '../../src/bootstrap/modal'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Dialog from '../../src/bootstrap/dialog'
+import Drawer from '../../src/bootstrap/drawer'
 import ScrollSpy from '../../src/bootstrap/scrollspy'
 import Tab from '../../src/bootstrap/tab'
 import Toast from '../../src/bootstrap/toast'
@@ -82,7 +82,7 @@ const collectionOf = (...elements: Element[]) => ({
   },
 })
 
-const modalMarkup = '<dialog class="modal"><div class="modal-dialog"></div></dialog>'
+const dialogMarkup = '<dialog class="dialog"></dialog>'
 
 describe('jQuery', () => {
   let fixtureEl: HTMLElement
@@ -104,8 +104,8 @@ describe('jQuery', () => {
     { Plugin: Carousel, markup: '<div class="carousel"><div class="carousel-inner"></div></div>', method: 'pause', guarded: true },
     { Plugin: Collapse, markup: '<div class="collapse"></div>', method: 'show', guarded: false },
     { Plugin: Menu, markup: '<div><button data-bs-toggle="menu"></button><div class="menu"></div></div>', method: 'show', guarded: false },
-    { Plugin: Modal, markup: modalMarkup, method: 'show', guarded: false },
-    { Plugin: Offcanvas, markup: '<div class="offcanvas"></div>', method: 'show', guarded: true },
+    { Plugin: Dialog, markup: dialogMarkup, method: 'show', guarded: false },
+    { Plugin: Drawer, markup: '<div class="drawer"></div>', method: 'show', guarded: true },
     { Plugin: ScrollSpy, markup: '<div style="overflow: auto"></div>', method: 'refresh', guarded: true },
     { Plugin: Tab, markup: '<div class="nav" role="tablist"><button data-bs-toggle="tab"></button></div>', method: 'show', guarded: true },
     { Plugin: Toast, markup: '<div class="toast"></div>', method: 'show', guarded: false },
@@ -168,11 +168,11 @@ describe('jQuery', () => {
       expect(spy).toHaveBeenCalledExactlyOnceWith(2)
     })
 
-    it('should pass the related target to the modal', () => {
-      fixtureEl.innerHTML = `${modalMarkup}<button></button>`
+    it('should pass the related target to the dialog', () => {
+      fixtureEl.innerHTML = `${dialogMarkup}<button></button>`
       const button = fixtureEl.querySelector('button')!
-      const spy = vi.spyOn(Modal.prototype, 'show').mockReturnValue(undefined)
-      Modal.jQueryInterface.call(collectionOf(fixtureEl.querySelector('.modal')!) as never, 'show', button)
+      const spy = vi.spyOn(Dialog.prototype, 'show').mockReturnValue(undefined)
+      Dialog.jQueryInterface.call(collectionOf(fixtureEl.querySelector('.dialog')!) as never, 'show', button)
 
       expect(spy).toHaveBeenCalledExactlyOnceWith(button)
     })
@@ -210,24 +210,24 @@ describe('jQuery', () => {
     it('should register the plugin and give the name back on noConflict()', () => {
       const $ = createJQuery()
       const previous = vi.fn() as unknown as JQueryPluginFunction
-      $.fn.modal = previous
+      $.fn.dialog = previous
       window.jQuery = $ as never
-      defineJQueryPlugin(Modal)
+      defineJQueryPlugin(Dialog)
 
-      expect($.fn.modal).toBe(Modal.jQueryInterface)
-      expect($.fn.modal.Constructor).toBe(Modal)
+      expect($.fn.dialog).toBe(Dialog.jQueryInterface)
+      expect($.fn.dialog.Constructor).toBe(Dialog)
 
-      expect($.fn.modal.noConflict!()).toBe(Modal.jQueryInterface)
-      expect($.fn.modal).toBe(previous)
+      expect($.fn.dialog.noConflict!()).toBe(Dialog.jQueryInterface)
+      expect($.fn.dialog).toBe(previous)
     })
 
     it.each(['data-bs-no-jquery', 'data-tblr-no-jquery'])('should not register the plugin with %s on the body', (attribute) => {
       const $ = createJQuery()
       window.jQuery = $ as never
       document.body.setAttribute(attribute, '')
-      defineJQueryPlugin(Modal)
+      defineJQueryPlugin(Dialog)
 
-      expect($.fn.modal).toBeUndefined()
+      expect($.fn.dialog).toBeUndefined()
     })
   })
 
@@ -246,9 +246,9 @@ describe('jQuery', () => {
       const relatedTarget = document.createElement('button')
       const onJQuery = vi.fn()
       const onNative = vi.fn()
-      $(element).on('show.bs.modal', onJQuery)
-      element.addEventListener('show.bs.modal', onNative)
-      EventHandler.trigger(element, 'show.bs.modal', { relatedTarget })
+      $(element).on('show.bs.dialog', onJQuery)
+      element.addEventListener('show.bs.dialog', onNative)
+      EventHandler.trigger(element, 'show.bs.dialog', { relatedTarget })
 
       expect(onJQuery).toHaveBeenCalledOnce()
       expect(onJQuery.mock.calls[0][0].relatedTarget).toBe(relatedTarget)
@@ -257,19 +257,18 @@ describe('jQuery', () => {
     })
 
     it('should let a jQuery listener cancel a component', async () => {
-      fixtureEl.innerHTML = modalMarkup
-      const modalEl = fixtureEl.querySelector<HTMLDialogElement>('.modal')!
-      $(modalEl).on('show.bs.modal', (event) => event.preventDefault())
-      await new Modal(modalEl).show()
+      fixtureEl.innerHTML = dialogMarkup
+      const dialogEl = fixtureEl.querySelector<HTMLDialogElement>('.dialog')!
+      $(dialogEl).on('show.bs.dialog', (event) => event.preventDefault())
+      await new Dialog(dialogEl).show()
 
-      expect($.events.map((event) => event.type)).toEqual(['show.bs.modal'])
-      expect(modalEl.classList.contains('show')).toBe(false)
-      expect(modalEl.open).toBe(false)
+      expect($.events.map((event) => event.type)).toEqual(['show.bs.dialog'])
+      expect(dialogEl.open).toBe(false)
     })
 
     it('should tell jQuery when a native listener prevents the event', () => {
-      element.addEventListener('hide.bs.modal', (event) => event.preventDefault())
-      const event = EventHandler.trigger(element, 'hide.bs.modal')
+      element.addEventListener('hide.bs.dialog', (event) => event.preventDefault())
+      const event = EventHandler.trigger(element, 'hide.bs.dialog')
 
       expect(event!.defaultPrevented).toBe(true)
       expect($.events[0].isDefaultPrevented()).toBe(true)
@@ -278,11 +277,11 @@ describe('jQuery', () => {
     it('should not bubble natively after stopPropagation()', () => {
       const onElement = vi.fn()
       const onParent = vi.fn()
-      element.addEventListener('show.bs.modal', onElement)
-      fixtureEl.addEventListener('show.bs.modal', onParent, { once: true })
-      $(element).on('show.bs.modal', (event) => event.stopPropagation())
-      EventHandler.trigger(element, 'show.bs.modal')
-      fixtureEl.removeEventListener('show.bs.modal', onParent)
+      element.addEventListener('show.bs.dialog', onElement)
+      fixtureEl.addEventListener('show.bs.dialog', onParent, { once: true })
+      $(element).on('show.bs.dialog', (event) => event.stopPropagation())
+      EventHandler.trigger(element, 'show.bs.dialog')
+      fixtureEl.removeEventListener('show.bs.dialog', onParent)
 
       expect(onElement).toHaveBeenCalledOnce()
       expect(onParent).not.toHaveBeenCalled()
@@ -290,9 +289,9 @@ describe('jQuery', () => {
 
     it('should not dispatch natively after stopImmediatePropagation()', () => {
       const onNative = vi.fn()
-      element.addEventListener('show.bs.modal', onNative)
-      $(element).on('show.bs.modal', (event) => event.stopImmediatePropagation())
-      EventHandler.trigger(element, 'show.bs.modal')
+      element.addEventListener('show.bs.dialog', onNative)
+      $(element).on('show.bs.dialog', (event) => event.stopImmediatePropagation())
+      EventHandler.trigger(element, 'show.bs.dialog')
 
       expect(onNative).not.toHaveBeenCalled()
     })
@@ -300,8 +299,8 @@ describe('jQuery', () => {
     it.each(['data-bs-no-jquery', 'data-tblr-no-jquery'])('should skip jQuery with %s on the body', (attribute) => {
       document.body.setAttribute(attribute, '')
       const onNative = vi.fn()
-      element.addEventListener('show.bs.modal', onNative)
-      EventHandler.trigger(element, 'show.bs.modal')
+      element.addEventListener('show.bs.dialog', onNative)
+      EventHandler.trigger(element, 'show.bs.dialog')
 
       expect($.events).toEqual([])
       expect(onNative).toHaveBeenCalledOnce()

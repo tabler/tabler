@@ -79,7 +79,7 @@ $btn-pill-icon-padding-x: 15px !default;
 
     // Not for a checked one: this would outrank `.btn-check:checked + .btn` and
     // the button would lose its checked look under the pointer.
-    .btn-check:not(:checked) + &:hover {
+    .btn-check:where(input):not(:checked) + &:hover {
       color: var(--btn-hover-color);
       background-color: var(--btn-hover-bg);
       border-color: var(--btn-hover-border-color);
@@ -244,6 +244,11 @@ $btn-pill-icon-padding-x: 15px !default;
       animation: spinner-border 0.75s linear infinite;
       @include border-radius(var(--border-radius-pill));
     }
+  }
+
+  // A checked `.btn-check` label would restore the label color.
+  .btn-loading.btn-check:has(> input:checked) {
+    color: transparent;
   }
 
   //

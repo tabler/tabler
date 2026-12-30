@@ -35,7 +35,7 @@ export function cleanUrl(url: string, hosts: string[]): string {
 
     const kept = new URLSearchParams()
     parsed.searchParams.forEach((value, name) => {
-      if (/^(theme|navbar-|offcanvas-|utm_)|^(layout|sidebar|navbar|ref)$/.test(name)) kept.append(name, value)
+      if (/^(theme|navbar-|drawer-|utm_)|^(layout|sidebar|navbar|ref)$/.test(name)) kept.append(name, value)
     })
     parsed.search = kept.toString()
 
@@ -130,7 +130,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
   function placementOf(link: Element): string {
     if (link.closest('.banner')) return 'top-banner'
     if (link.closest('.col-docs-toc')) return 'toc'
-    if (link.closest('aside, #docs-menu-offcanvas')) return 'sidebar'
+    if (link.closest('aside, #docs-menu-drawer')) return 'sidebar'
     if (link.closest('footer')) return 'footer'
     if (link.closest('header, .navbar')) return 'navbar'
     return 'content'

@@ -933,9 +933,9 @@ describe('Tooltip', () => {
     })
   })
 
-  describe('inside a modal', () => {
-    it('should append the tip to the modal', async () => {
-      fixtureEl.innerHTML = '<dialog class="modal"><a href="#" title="Tooltip">Trigger</a></dialog>'
+  describe('inside a dialog', () => {
+    it('should append the tip to the dialog', async () => {
+      fixtureEl.innerHTML = '<dialog class="dialog"><a href="#" title="Tooltip">Trigger</a></dialog>'
       fixtureEl.querySelector('dialog')!.showModal()
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
 
@@ -945,8 +945,8 @@ describe('Tooltip', () => {
       tooltip.dispose()
     })
 
-    it('should append the tip to the offcanvas', async () => {
-      fixtureEl.innerHTML = '<dialog class="offcanvas offcanvas-end"><a href="#" title="Tooltip">Trigger</a></dialog>'
+    it('should append the tip to the drawer', async () => {
+      fixtureEl.innerHTML = '<dialog class="drawer drawer-end"><a href="#" title="Tooltip">Trigger</a></dialog>'
       fixtureEl.querySelector('dialog')!.showModal()
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
 
@@ -957,12 +957,12 @@ describe('Tooltip', () => {
       fixtureEl.querySelector('dialog')!.close()
     })
 
-    it('should hide when the modal hides', () => {
-      fixtureEl.innerHTML = '<div class="modal"><a href="#" title="Tooltip">Trigger</a></div>'
+    it('should hide when the dialog hides', () => {
+      fixtureEl.innerHTML = '<div class="dialog"><a href="#" title="Tooltip">Trigger</a></div>'
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
       const hide = vi.spyOn(tooltip, 'hide')
 
-      fixtureEl.querySelector('.modal')!.dispatchEvent(new Event('hide.bs.modal'))
+      fixtureEl.querySelector('.dialog')!.dispatchEvent(new Event('hide.bs.dialog'))
 
       expect(hide).toHaveBeenCalledTimes(1)
     })
@@ -999,6 +999,30 @@ describe('Tooltip', () => {
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { content: 42 } as never)
 
       expect((tooltip._config as unknown as Record<string, unknown>).content).toBe('42')
+    })
+  })
+
+  describe('floatingConfig', () => {
+    const create = (config: object): Tooltip => {
+      fixtureEl.innerHTML = '<a href="#" title="Tooltip">Trigger</a>'
+      return new Tooltip(fixtureEl.querySelector('a')!, config)
+    }
+
+    it('should be null by default', () => {
+      expect(Tooltip.Default.floatingConfig).toBeNull()
+    })
+
+    it('should win over positionConfig and popperConfig', () => {
+      const tooltip = create({ floatingConfig: { strategy: 'fixed' }, positionConfig: { strategy: 'absolute' }, popperConfig: { strategy: 'absolute' } })
+
+      expect(tooltip._getFloatingConfig('top').strategy).toBe('fixed')
+    })
+
+    it('should accept a function that gets the default config', () => {
+      const floatingConfig = vi.fn(() => ({ strategy: 'fixed' }))
+
+      expect(create({ floatingConfig })._getFloatingConfig('top')).toMatchObject({ placement: 'top', strategy: 'fixed' })
+      expect(floatingConfig).toHaveBeenCalledWith(expect.objectContaining({ placement: 'top' }))
     })
   })
 })
