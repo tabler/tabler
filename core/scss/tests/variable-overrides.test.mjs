@@ -85,9 +85,9 @@ describe('feature flags', () => {
     for (const selector of kept) expect(selectors, selector).toContain(selector)
   })
 
-  it('$enable-navbar-vertical: false drops the sidebar rules and keeps the navbar', () => {
-    const sidebar = (root) => [...selectorsOf(root)].filter((selector) => selector.includes('.navbar-vertical')).length
-    const root = compileWith('$enable-navbar-vertical: false')
+  it('$enable-sidebar: false drops the sidebar rules and keeps the navbar', () => {
+    const sidebar = (root) => [...selectorsOf(root)].filter((selector) => selector.includes('.sidebar')).length
+    const root = compileWith('$enable-sidebar: false')
 
     expect(sidebar(root)).toBeLessThan(sidebar(base))
     expect(selectorsOf(root)).toContain('.navbar')

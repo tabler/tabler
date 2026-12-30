@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '../tokens' as *;
 
 @layer components {
@@ -16,15 +17,60 @@
     }
   }
 
-  .collapsing {
-    height: 0;
-    overflow: hidden;
-    @include transition($transition-collapse);
+  // An open horizontal collapse is as wide as its content, so the width
+  // animates to the content and not to the container.
+  .collapse-horizontal {
+    width: fit-content;
+  }
 
-    &.collapse-horizontal {
-      width: 0;
-      height: auto;
-      @include transition($transition-collapse-width);
+  // The Collapse plugin adds `.collapsing` for the time of the transition and
+  // the browser animates the size itself: `interpolate-size` lets the `0` of
+  // the closed state interpolate to the `auto` of the open one, and `display`
+  // transitions discretely, so the element stays laid out until the size
+  // reaches `0`. Browsers without `interpolate-size` get none of this and open
+  // and close the element at once.
+  @if $enable-transitions and $transition-collapse {
+    // `display` takes the duration of `$transition-collapse`
+    $duration: 0.35s;
+    @if list.separator($transition-collapse) == space and list.length($transition-collapse) > 1 {
+      $duration: list.nth($transition-collapse, 2);
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+      // The plugin's timer can end the transition a frame before the browser
+      // does. Without this a `display` transition that is still running would
+      // keep the closed element on screen at its full size until it ends.
+      .collapse:not(.show, .collapsing) {
+        transition-property: none;
+      }
+
+      .collapsing {
+        overflow: clip;
+        interpolate-size: allow-keywords;
+        @include transition($transition-collapse, $transition-collapse-width, display $duration allow-discrete);
+
+        &:not(.show) {
+          height: 0;
+        }
+
+        // A closed collapse is not rendered, so the open side needs a start
+        // value of its own.
+        @starting-style {
+          height: 0;
+        }
+
+        &.collapse-horizontal {
+          &:not(.show) {
+            width: 0;
+            height: auto;
+          }
+
+          @starting-style {
+            width: 0;
+            height: auto;
+          }
+        }
+      }
     }
   }
   // scss-docs-end collapse-classes

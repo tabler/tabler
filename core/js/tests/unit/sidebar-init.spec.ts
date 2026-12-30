@@ -11,8 +11,8 @@ async function runSidebarScript(): Promise<void> {
 }
 
 const sidebarHTML = [
-  '<aside class="navbar navbar-vertical">',
-  '  <div><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>',
+  '<aside class="sidebar">',
+  '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>',
   '</aside>',
   '<button type="button" data-bs-toggle="sidebar-folded" aria-pressed="false">Toggle</button>',
   '<button type="button" data-tblr-toggle="sidebar-folded">Toggle</button>',
@@ -55,9 +55,9 @@ describe('sidebar init', () => {
     expect(pressed()).toEqual(['false', 'false'])
   })
 
-  it('leaves an open dropdown outside the sidebar alone', async () => {
+  it('leaves an open menu outside the sidebar alone', async () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded')
-    fixtureEl.innerHTML = '<div><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>'
+    fixtureEl.innerHTML = '<div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>'
 
     await runSidebarScript()
 
