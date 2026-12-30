@@ -122,6 +122,10 @@ By default the panel is a modal dialog: the page behind it is dimmed, can't be u
 | `data-bs-backdrop="false"` | No backdrop. The page still can't be used until the panel closes. |
 | `data-bs-backdrop="false"` and `data-bs-scroll="true"` | A non-modal panel. The page stays in use next to it. |
 
+## In a navbar
+
+An offcanvas inside a `.navbar` holds the menu of a [drawer navbar](/ui/layout/navbars#drawer-navbar). Below the `{breakpoint}:navbar-expand` breakpoint it is a regular panel. From the breakpoint up it is part of the navbar and can't be opened.
+
 ## Cookies banner
 
 An offcanvas at the bottom edge also works as a cookie banner. It stays visible until the user answers. Add `data-bs-backdrop="false"` to leave the page in use while the banner is open.
@@ -148,6 +152,6 @@ The Promise never rejects. It also resolves, without doing anything, when the ca
 
 - Point `aria-labelledby` at the offcanvas title so the panel is announced by name.
 - The browser moves focus into the panel, to the first control or the one with `autofocus`, and keeps it there while a modal panel is open. Bootstrap returns it to the trigger on close.
-- The toggle needs `aria-controls` with the panel id. Bootstrap manages `aria-expanded` itself.
+- The toggle needs `aria-controls` with the panel id. To announce its state, start it with `aria-expanded="false"`: Tabler then updates the attribute when the panel opens and closes. A toggle without the attribute is left as it is.
 - <kbd>Escape</kbd> closes the panel unless you set `data-bs-keyboard="false"`. If you do turn it off, keep a visible close button.
 - Content behind a modal panel stays in the DOM, but the browser makes it inert. Don't add `role`, `aria-modal` or `tabindex` to the panel: the `<dialog>` element has them built in.

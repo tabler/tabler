@@ -140,6 +140,7 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 | `tabindex="-1"` on the panel | Remove it. The browser moves focus into an open panel, to the first control or the one with `autofocus`. |
 | Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
 | Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
+| A `.offcanvas` inside a `.{breakpoint}:navbar-expand` navbar | From the breakpoint up the panel has no box of its own (`display: contents`). Move styles from `.offcanvas` to `.offcanvas-body`, which is the flex item now. |
 
 ### ScrollSpy
 
