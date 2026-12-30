@@ -241,68 +241,82 @@ $navbar-nav-tokens: defaults(
   }
 
   // scss-docs-start navbar-expand-loop
-  // Generate series of `.{bp}\:navbar-expand` responsive classes for configuring
-  // where your navbar collapses.
+  // `.{bp}\:navbar-expand` only says where the navbar expands: it sets
+  // `--navbar-expanded` to `1` from its breakpoint up. The rules of the expanded
+  // navbar are written once, in the style query below, and not once for every
+  // breakpoint. The custom property inherits, so a `.navbar` inside a
+  // `navbar-expand` wrapper follows the wrapper.
+  [class*='navbar-expand'] {
+    --navbar-expanded: 0;
+  }
+
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
     $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
     .#{$prefix}navbar-expand {
       @include media-breakpoint-up($next) {
+        --navbar-expanded: 1;
+        // A style query reads the parent, never the element itself, so the two
+        // declarations of the navbar's own box stay here.
         flex-wrap: nowrap;
         justify-content: flex-start;
+      }
+    }
+  }
 
-        .navbar-nav {
-          flex-direction: row;
+  @container style(--navbar-expanded: 1) {
+    [class*='navbar-expand'] {
+      .navbar-nav {
+        flex-direction: row;
 
-          .menu {
-            position: absolute;
-          }
-
-          .nav-link {
-            padding-inline-end: var(--navbar-nav-link-padding-x);
-            padding-inline-start: var(--navbar-nav-link-padding-x);
-          }
+        .menu {
+          position: absolute;
         }
 
-        .navbar-nav-scroll {
-          overflow: visible;
+        .nav-link {
+          padding-inline-end: var(--navbar-nav-link-padding-x);
+          padding-inline-start: var(--navbar-nav-link-padding-x);
         }
+      }
 
-        .navbar-collapse {
-          // No `!important`: this rule comes after `.collapse:not(.show)` in the same
-          // layer, and a layered `!important` would beat every rule of a project.
-          display: flex;
-          flex-basis: auto;
-        }
+      .navbar-nav-scroll {
+        overflow: visible;
+      }
 
-        .navbar-toggler {
-          display: none;
-        }
+      .navbar-collapse {
+        // No `!important`: this rule comes after `.collapse:not(.show)` in the same
+        // layer, and a layered `!important` would beat every rule of a project.
+        display: flex;
+        flex-basis: auto;
+      }
 
-        // The drawer navbar. From the breakpoint up the panel is part of the
-        // navbar: it gives up its box, open or not, and `.offcanvas-body` takes
-        // the place of `.navbar-collapse`. `dialog` lifts the rule over
-        // `.offcanvas:not([open])`, which comes later in the same layer.
-        dialog.offcanvas {
-          // Not an overlay here: by this the plugin knows to close a panel
-          // that is open when the navbar expands, and it closes at once.
-          position: static;
-          display: contents;
-          @include transition(none);
-        }
+      .navbar-toggler {
+        display: none;
+      }
 
-        .offcanvas-header {
-          display: none;
-        }
+      // The drawer navbar. From the breakpoint up the panel is part of the
+      // navbar: it gives up its box, open or not, and `.offcanvas-body` takes
+      // the place of `.navbar-collapse`. `dialog` lifts the rule over
+      // `.offcanvas:not([open])`, which comes later in the same layer.
+      dialog.offcanvas {
+        // Not an overlay here: by this the plugin knows to close a panel
+        // that is open when the navbar expands, and it closes at once.
+        position: static;
+        display: contents;
+        @include transition(none);
+      }
 
-        .offcanvas-body {
-          display: flex;
-          flex-basis: auto;
-          align-items: center;
-          padding: 0;
-          overflow-y: visible;
-        }
+      .offcanvas-header {
+        display: none;
+      }
+
+      .offcanvas-body {
+        display: flex;
+        flex-basis: auto;
+        align-items: center;
+        padding: 0;
+        overflow-y: visible;
       }
     }
   }

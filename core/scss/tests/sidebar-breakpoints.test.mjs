@@ -99,7 +99,7 @@ describe('$sidebar-breakpoints', () => {
     const root = compileWith('$sidebar-breakpoints: ()')
     expect(expandedSidebars(root).size).toBe(0)
     for (const breakpoint of ['sm', 'md', 'lg', 'xl', 'xxl']) {
-      expect(selectorsMatching(root, new RegExp(`^\\.${breakpoint}\\\\:navbar-expand \\.navbar-collapse$`)).length).toBeGreaterThan(0)
+      expect(selectorsMatching(root, new RegExp(`^\\.${breakpoint}\\\\:navbar-expand$`)).length).toBeGreaterThan(0)
     }
   })
 })
@@ -120,6 +120,6 @@ describe('$enable-sidebar', () => {
     const root = compileWith('$enable-sidebar: false')
     // What is left only keeps a `<dialog class="sidebar">` out of the plain dialog rule.
     expect(selectorsMatching(root, /\.sidebar\b/).filter((selector) => !selector.startsWith('dialog:where('))).toEqual([])
-    expect(selectorsMatching(root, /^\.md\\:navbar-expand \.navbar-nav \.nav-section-title$/).length).toBeGreaterThan(0)
+    expect(selectorsMatching(root, /^\[class\*=navbar-expand\] \.navbar-nav \.nav-section-title$/).length).toBeGreaterThan(0)
   })
 })

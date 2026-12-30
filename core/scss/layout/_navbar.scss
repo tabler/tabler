@@ -115,66 +115,79 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
     --offcanvas-color: var(--navbar-color, var(--body-color));
   }
 
+  // The rules below follow `--navbar-expanded`, which `.{bp}\:navbar-expand`
+  // sets (see bootstrap/_navbar.scss), so each is written once and not once for
+  // every breakpoint.
+  @container style(--navbar-expanded: 0) {
+    [class*='navbar-expand'] {
+      @include navbar-stacked();
+
+      // Drawer navbar: the menu list brings its own inset, so the panel body
+      // adds none on the sides. A navbar inside the body (the menu row of
+      // the two-row navbar) is part of the panel there, not a bar.
+      .offcanvas-body {
+        padding: $sidebar-inset 0;
+
+        .navbar {
+          min-height: 0;
+          padding: 0;
+          background: transparent;
+          box-shadow: none;
+        }
+      }
+    }
+  }
+
+  @container style(--navbar-expanded: 1) {
+    [class*='navbar-expand'] {
+      #{$-navbar-menu} {
+        flex: 1 1 auto;
+        width: auto;
+      }
+
+      .nav-item.active {
+        position: relative;
+
+        .nav-link {
+          color: var(--navbar-active-color);
+        }
+
+        &::after {
+          position: absolute;
+          inset-inline-start: 0;
+          inset-inline-end: 0;
+          bottom: -0.25rem;
+          content: '';
+          border: 0 var(--border-style) var(--navbar-active-border-color);
+          border-bottom-width: 2px;
+        }
+      }
+    }
+  }
+
+  // In the first, tightest segment after a navbar expands there is no
+  // room for icons — hide them there, derived from the navbar's own
+  // navbar-expand-* breakpoint, so the markup needs no display utilities.
+  [class*='navbar-expand'] {
+    --navbar-compact: 0;
+  }
+
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
     $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
-    .#{$prefix}navbar-expand {
-      @if $next {
-        @include media-breakpoint-down($next) {
-          @include navbar-stacked();
-
-          // Drawer navbar: the menu list brings its own inset, so the panel body
-          // adds none on the sides. A navbar inside the body (the menu row of
-          // the two-row navbar) is part of the panel there, not a bar.
-          .offcanvas-body {
-            padding: $sidebar-inset 0;
-
-            .navbar {
-              min-height: 0;
-              padding: 0;
-              background: transparent;
-              box-shadow: none;
-            }
-          }
-        }
-      }
-
-      @include media-breakpoint-up($next) {
-        #{$-navbar-menu} {
-          flex: 1 1 auto;
-          width: auto;
-        }
-
-        .nav-item.active {
-          position: relative;
-
-          .nav-link {
-            color: var(--navbar-active-color);
-          }
-
-          &::after {
-            position: absolute;
-            inset-inline-start: 0;
-            inset-inline-end: 0;
-            bottom: -0.25rem;
-            content: '';
-            border: 0 var(--border-style) var(--navbar-active-border-color);
-            border-bottom-width: 2px;
-          }
-        }
-      }
-
-      // In the first, tightest segment after a navbar expands there is no
-      // room for icons — hide them there, derived from the navbar's own
-      // navbar-expand-* breakpoint, so the markup needs no display utilities.
-      @if $next and breakpoint-next($next, $grid-breakpoints) {
+    @if $next and breakpoint-next($next, $grid-breakpoints) {
+      .#{$prefix}navbar-expand {
         @include media-breakpoint-only($next) {
-          .navbar-nav .nav-link-icon {
-            display: none;
-          }
+          --navbar-compact: 1;
         }
       }
+    }
+  }
+
+  @container style(--navbar-compact: 1) {
+    [class*='navbar-expand'] .navbar-nav .nav-link-icon {
+      display: none;
     }
   }
 
