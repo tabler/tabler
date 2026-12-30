@@ -15,11 +15,11 @@ import Icon from '@ui/Icon.astro'
 import Card from '@ui/Card.astro'
 import Offcanvas from '@ui/Offcanvas.astro'
 import Progress from '@ui/Progress.astro'
-import CaptureModal from '@shared/components/CaptureModal.astro'
-import NewEmailModalContent from '@shared/components/modals/NewEmailModalContent.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
+import NewEmailDialogContent from '@shared/components/dialogs/NewEmailDialogContent.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
-import Modal from '@ui/Modal.astro'
+import Dialog from '@ui/Dialog.astro'
 import Nav from '@ui/Nav.astro'
 import NavLink from '@ui/NavLink.astro'
 import { formatShortDate } from '@shared/lib/date-format'
@@ -36,7 +36,7 @@ const labelColors: Record<string, string> = { Updates: 'azure', Friends: 'orange
         <Offcanvas responsive="xxl" direction="start" class="h-100" id="emailSidebaroffcanvas">
           <CardBody>
             <div>
-              <Button icon="pencil" text="Compose" color="primary" block class="d-none sm:d-block" modalId="new-email" />
+              <Button icon="pencil" text="Compose" color="primary" block class="d-none sm:d-block" dialogId="new-email" />
             </div>
 
             <Nav variant="pills" vertical class="mt-3">
@@ -184,9 +184,9 @@ const labelColors: Record<string, string> = { Updates: 'azure', Friends: 'orange
     </div>
   </Card>
 
-  <CaptureModal>
-    <Modal modalId="new-email">
-      <NewEmailModalContent />
-    </Modal>
-  </CaptureModal>
+  <CaptureDialog>
+    <Dialog dialogId="new-email">
+      <NewEmailDialogContent />
+    </Dialog>
+  </CaptureDialog>
 </DefaultLayout>

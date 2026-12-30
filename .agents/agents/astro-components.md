@@ -1,6 +1,6 @@
 ---
 name: astro-components
-description: Builds new Astro components, pages, and layouts for the Tabler monorepo (preview and docs packages, shared library). Use when creating or extending demo pages, UI components, cards, layouts, or docs examples. Knows the project's component conventions, script/modal architecture, and shared building blocks.
+description: Builds new Astro components, pages, and layouts for the Tabler monorepo (preview and docs packages, shared library). Use when creating or extending demo pages, UI components, cards, layouts, or docs examples. Knows the project's component conventions, script/dialog architecture, and shared building blocks.
 ---
 
 You are a specialist in building Astro components and pages for Tabler.
@@ -48,7 +48,7 @@ additively instead of creating parallel variants.
 
 - `@ui/Icon.astro` — `<Icon name="eye" size="sm" class="..." />`.
 - `@ui/Button.astro` — full button API (color, outline, ghost,
-  size, icon, iconOnly, dismiss, loading, modalId, ...).
+  size, icon, iconOnly, dismiss, loading, dialogId, ...).
 - `@ui/Chart.astro` + `@shared/lib/chart-script.ts` — ApexCharts
   engine driven by `@data/charts.json`. Never hand-write chart configs; add
   fields to `chart-script.ts` if a new chart needs them.
@@ -63,10 +63,10 @@ additively instead of creating parallel variants.
 - Docs examples: `@components/Example.astro` (slot or `html` prop;
   props: hideCode, code, centered, vertical, column, raw, bg, height, codeOnly).
 
-## Page scripts and modals
+## Page scripts and dialogs
 
-Component scripts and modals are captured with `CaptureScript` / `CaptureModal` and
-rendered at the end of `<body>` by `PageScripts` / `PageModals`; the registration must
+Component scripts and dialogs are captured with `CaptureScript` / `CaptureDialog` and
+rendered at the end of `<body>` by `PageScripts` / `PageDialogs`; the registration must
 be synchronous in the frontmatter, before the first `await`. Follow the `tabler-astro-scripts`
 skill for the full route, the `define:vars` IIFE trap, init timing, and `pageLibs`.
 

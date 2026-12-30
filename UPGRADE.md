@@ -3,7 +3,7 @@
 ## Upgrading to Tabler 2.0
 
 Tabler 2.0 adopts Bootstrap v6's architecture while keeping the Bootstrap v5 class
-names and public API. The full guide is written phase by phase on `v2-dev` and will
+names and public API, with the exceptions listed below. The full guide is written phase by phase on `v2-dev` and will
 move into the documentation before the release. The plan and the per-phase breaking
 changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 
@@ -108,26 +108,71 @@ The carousel can now show several slides at once, put its controls in an overlay
 
 `ends: "loop"` is now a valid value. Before, it threw a `TypeError`.
 
-### Modal
+### Modal is now Dialog
 
-The modal is a native `<dialog>` element. Change the `.modal` element in your markup and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+The modal takes the name, the markup and the JavaScript API of the Bootstrap 6 dialog. The old names are removed, with no alias. The dialog is a native `<dialog>` element, and it is the panel itself: the header, the body and the footer go directly inside it.
 
 ```diff
-- <div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
-+ <dialog class="modal fade" id="example" aria-labelledby="example-title">
-    <div class="modal-dialog">...</div>
+- <button data-bs-toggle="modal" data-bs-target="#example">Open</button>
+- <div class="modal modal-blur fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
+-   <div class="modal-dialog modal-lg modal-dialog-centered">
+-     <div class="modal-content">
+-       <div class="modal-header">
+-         <h5 class="modal-title" id="example-title">Title</h5>
+-         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+-       </div>
+-       <div class="modal-body">...</div>
+-       <div class="modal-footer">...</div>
+-     </div>
+-   </div>
 - </div>
++ <button data-bs-toggle="dialog" data-bs-target="#example">Open</button>
++ <dialog class="dialog dialog-blur dialog-lg" id="example" aria-labelledby="example-title">
++   <div class="dialog-header">
++     <h5 class="dialog-title" id="example-title">Title</h5>
++     <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
++   </div>
++   <div class="dialog-body">...</div>
++   <div class="dialog-footer">...</div>
 + </dialog>
 ```
 
-| Removed or changed | What to do |
+| Removed or changed | Use instead |
 | --- | --- |
-| `.modal` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
-| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.modal::backdrop`, or set `--tblr-modal-backdrop-bg`, `--tblr-modal-backdrop-opacity` and `--tblr-modal-backdrop-blur` on `.modal`. |
-| The `focus` option | Remove it. The browser always moves focus into an open modal, to the first control or the one with `autofocus`. |
-| `backdrop: false` | It still turns off closing on an outside click, but the page behind the modal is dimmed and can't be used. |
-| Popups appended to `<body>` | Append them to the modal. An open modal covers everything outside it. |
-| Markup with `.modal.show` and `display: block` to show a modal in the page | Use `<dialog class="modal show" open>`. |
+| `.modal` on a `<div>` | `.dialog` on a `<dialog>`. `show()` throws an error on any other element. |
+| `.modal-dialog`, `.modal-content` | Remove both elements. Move the size class to the `<dialog>`. |
+| `.modal-header`, `.modal-title`, `.modal-body`, `.modal-footer`, `.modal-status`, `.modal-blur` | The same names with `dialog`. |
+| `.modal-sm`, `.modal-lg`, `.modal-xl`, `.modal-full-width`, `.modal-fullscreen` | `.dialog-sm`, `.dialog-lg`, `.dialog-xl`, `.dialog-full-width`, `.dialog-fullscreen`, on the `<dialog>`. `.dialog-2xl` is new. |
+| `.modal-fullscreen-{sm\|md\|lg\|xl\|xxl}-down` | `.{sm\|md\|lg\|xl\|xxl}-down:dialog-fullscreen` |
+| `.modal-dialog-centered` | Remove it. A dialog is in the middle of the window. Add `.dialog-top` to keep it at the top. |
+| `.modal-dialog-scrollable` | `.dialog-scrollable`, on the `<dialog>`. |
+| `.fade` | Remove it. A dialog always has a transition, and `.dialog-instant` turns it off. With `.fade` left on it, the dialog stays invisible. |
+| `.show` on an open modal, `display: block` | The `open` attribute: `.dialog[open]` in CSS, `dialog.open` in JavaScript. While it closes, the dialog has the class `.hiding`. |
+| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.dialog::backdrop`, or set `--tblr-dialog-backdrop-bg` and `--tblr-dialog-backdrop-blur` on `.dialog`. |
+| `.modal-open` on `<body>` | `.dialog-open` on `<html>`. |
+| `.modal-static` | `.dialog-static` |
+| `data-bs-toggle="modal"`, `data-bs-dismiss="modal"` | `data-bs-toggle="dialog"`, `data-bs-dismiss="dialog"` |
+| The `Modal` export | `Dialog`, with the same methods. |
+| `show.bs.modal`, `shown.bs.modal`, `hide.bs.modal`, `hidden.bs.modal`, `hidePrevented.bs.modal` | The same names with `.bs.dialog`. |
+| The `focus` option | Remove it. The browser always moves focus into an open dialog, to the first control or the one with `autofocus`. |
+| `backdrop: false` | The page is not dimmed, but it can't be used while the dialog is open. Set `modal: false` to keep the page in use. |
+| Popups and toasts appended to `<body>` | Append them to the dialog. An open dialog covers everything outside it. |
+
+A button that opens a dialog from inside another dialog replaces the first one, as before. The new dialog now opens before the old one closes, so `show.bs.dialog` of the new one fires before `hide.bs.dialog` of the old one, and either can stop the change.
+
+`AlertDialog` looks and works the same, but it builds the `.dialog` markup now. Change your own CSS for `.alert-dialog .modal-body`, and listen to `hidden.bs.dialog` in place of `hidden.bs.modal`.
+
+The variables changed too:
+
+| Removed | Use instead |
+| --- | --- |
+| `--tblr-modal-*` | `--tblr-dialog-*` |
+| `--tblr-modal-backdrop-opacity` | Put the opacity in the color of `--tblr-dialog-backdrop-bg`. For the backdrop of every component, set `--tblr-backdrop-opacity`. |
+| `--tblr-modal-header-padding-x`, `--tblr-modal-header-padding-y` | `--tblr-dialog-header-padding` |
+| `--tblr-modal-footer-padding-y` | `--tblr-dialog-footer-padding`. `--tblr-dialog-footer-gap` is the space between the buttons, which have no margin of their own now. |
+| `$modal-*` | `$dialog-*`. The widths are `$dialog-width` and the `$dialog-sizes` map. |
+| `$zindex-modal` | `$zindex-dialog` |
+| The `overlay-backdrop()` mixin | Removed. The browser draws the backdrop. |
 
 ### Offcanvas
 

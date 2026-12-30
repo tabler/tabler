@@ -399,9 +399,9 @@ describe('Datepicker', () => {
     })
   })
 
-  describe('modal reparenting', () => {
-    it('should move the popup into the dialog when the input is inside a modal', async () => {
-      fixtureEl.innerHTML = '<dialog class="modal"><div class="modal-dialog"><div class="modal-content"><div class="modal-body"><input type="text" data-bs-toggle="datepicker"></div></div></div></dialog>'
+  describe('dialog reparenting', () => {
+    it('should move the popup into the dialog when the input is inside a dialog', async () => {
+      fixtureEl.innerHTML = '<dialog class="dialog"><div class="dialog-body"><input type="text" data-bs-toggle="datepicker"></div></dialog>'
       const dialog = fixtureEl.querySelector('dialog')!
 
       const instance = new Datepicker(input())
@@ -411,8 +411,8 @@ describe('Datepicker', () => {
       expect(mainElement.parentElement).toBe(dialog)
     })
 
-    it('should keep the popup at the field in a scrolled modal', async () => {
-      fixtureEl.innerHTML = '<dialog class="modal" style="position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto"><div style="height: 300px"></div><input type="text" style="display: block"><div style="height: 3000px"></div></dialog>'
+    it('should keep the popup at the field in a scrolled dialog', async () => {
+      fixtureEl.innerHTML = '<dialog class="dialog" style="position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto"><div style="height: 300px"></div><input type="text" style="display: block"><div style="height: 3000px"></div></dialog>'
       const dialog = fixtureEl.querySelector('dialog')!
       dialog.showModal()
       const instance = new Datepicker(input(), { placement: ['bottom', 'left'] })
@@ -430,7 +430,7 @@ describe('Datepicker', () => {
     })
 
     it('should cancel Escape only while the popup is open', async () => {
-      fixtureEl.innerHTML = '<dialog class="modal"><input type="text"></dialog>'
+      fixtureEl.innerHTML = '<dialog class="dialog"><input type="text"></dialog>'
       const instance = new Datepicker(input())
       const press = () => {
         const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
@@ -445,7 +445,7 @@ describe('Datepicker', () => {
       expect(press()).toBe(false)
     })
 
-    it('should leave the popup on <body> outside a modal', async () => {
+    it('should leave the popup on <body> outside a dialog', async () => {
       fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker">'
 
       const instance = new Datepicker(input())

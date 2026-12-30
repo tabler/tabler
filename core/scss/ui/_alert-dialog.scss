@@ -14,15 +14,15 @@ $alert-dialog-transition-duration: 0.22s !default;
 $alert-dialog-transition-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
 // scss-docs-end alert-dialog-variables
 
-// The modal that `AlertDialog` builds. It sits on the `.modal` element, so it
-// loads after the modal styles.
+// The dialog that `AlertDialog` builds. It sits on the `.dialog` element, so it
+// loads after the dialog styles.
 
 // scss-docs-start alert-dialog-css-vars
 $alert-dialog-tokens: () !default;
 $alert-dialog-tokens: defaults(
   (
-    --modal-width: $alert-dialog-width,
-    --modal-border-radius: $alert-dialog-border-radius,
+    --dialog-width: $alert-dialog-width,
+    --dialog-border-radius: $alert-dialog-border-radius,
     --alert-dialog-gap: $alert-dialog-gap,
     --alert-dialog-icon-size: $alert-dialog-icon-size,
     --alert-dialog-title-font-size: $alert-dialog-title-font-size,
@@ -38,34 +38,17 @@ $alert-dialog-tokens: defaults(
   .alert-dialog {
     @include tokens($alert-dialog-tokens);
 
-    // The dialog keeps its width on a phone and stays in the middle
-    .modal-dialog {
-      max-width: min(var(--modal-width), 100% - 2 * var(--modal-margin));
-      margin-inline: auto;
-    }
-
-    .modal-body {
-      text-align: center;
-    }
-
-    &.fade {
-      @include transition-tokens(opacity, var(--alert-dialog-transition-duration), var(--alert-dialog-transition-timing));
-
-      .modal-dialog {
-        @include transition-tokens(transform, var(--alert-dialog-transition-duration), var(--alert-dialog-transition-timing));
-      }
-    }
+    --dialog-fade-transform: #{$alert-dialog-fade-transform};
+    --dialog-transition-duration: var(--alert-dialog-transition-duration);
+    --dialog-transition-timing: var(--alert-dialog-transition-timing);
 
     // Closing is faster than opening
-    &.fade:not(.show) {
-      &,
-      .modal-dialog {
-        transition-duration: calc(var(--alert-dialog-transition-duration) * 0.7);
-      }
+    &.hiding {
+      --dialog-transition-duration: calc(var(--alert-dialog-transition-duration) * 0.7);
+    }
 
-      .modal-dialog {
-        transform: $alert-dialog-fade-transform;
-      }
+    .dialog-body {
+      text-align: center;
     }
   }
 

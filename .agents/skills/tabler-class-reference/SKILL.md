@@ -60,7 +60,7 @@ Collapse when the family is mechanical and complete. Keep separate rows when the
 
 ## 4. Leave out
 
-- Classes a script toggles rather than an author writes: `carousel-item-next`, `modal-backdrop`, `accordion-collapse`, `active`, `show`.
+- Classes a script toggles rather than an author writes: `carousel-item-next`, `dialog-static`, `accordion-collapse`, `active`, `show`.
 - Bootstrap utilities that are not part of the component.
 - Classes that do not exist. The gate in section 6 fails on them.
 

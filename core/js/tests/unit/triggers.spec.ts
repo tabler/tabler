@@ -20,7 +20,7 @@ vi.mock('@popperjs/core', () => ({
 const triggers = getTriggers() as Trigger[]
 const label = (trigger: Trigger): string => `${trigger.Plugin.NAME}: ${trigger.event}`
 
-// The first data attribute the selector asks for: [data-bs-toggle="modal"] or [data-bs-slide]
+// The first data attribute the selector asks for: [data-bs-toggle="dialog"] or [data-bs-slide]
 const attributeOf = (trigger: Trigger): { name: string; value: string } => {
   const match = /\[data-bs-([\w-]+)(?:="([^"]*)")?\]/.exec(trigger.selector)
   if (!match) {

@@ -1,6 +1,6 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import AlertDialog from '../../src/alert-dialog'
-import Modal from '../../src/bootstrap/modal'
+import Dialog from '../../src/bootstrap/dialog'
 
 const waitFor = async (selector: string): Promise<HTMLElement> => {
   for (let i = 0; i < 100; i++) {
@@ -12,14 +12,19 @@ const waitFor = async (selector: string): Promise<HTMLElement> => {
 }
 
 const shown = async () => {
-  const el = await waitFor('.modal.show')
+  const el = await waitFor('.dialog[open]')
   await new Promise((r) => setTimeout(r, 400))
   return el
 }
 
-// Without the stylesheet the dialog opens at once, so waiting for the element is too late
-const whileOpening = (callback: (el: HTMLElement) => void) => {
-  document.addEventListener('show.bs.modal', (event) => callback(event.target as HTMLElement), { once: true })
+// Without the stylesheet the dialog opens at once, so give it a transition to be in the middle of
+const whileOpening = async (callback: (el: HTMLElement) => void) => {
+  document.body.insertAdjacentHTML('beforeend', '<style>.dialog { transition: opacity 0.3s } @starting-style { .dialog[open] { opacity: 0 } }</style>')
+  const isShown = vi.fn()
+  document.addEventListener('shown.bs.dialog', isShown, { once: true })
+  const el = await waitFor('.dialog[open]')
+  expect(isShown).not.toHaveBeenCalled()
+  callback(el)
 }
 
 const pressEscape = (el: HTMLElement) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
@@ -38,7 +43,7 @@ describe('AlertDialog', () => {
     expect(el.querySelector('.btn-danger')?.textContent).toBe('Delete')
     el.querySelector<HTMLElement>('[data-confirm]')!.click()
     expect(await promise).toBe(true)
-    expect(document.querySelector('.modal')).toBeNull()
+    expect(document.querySelector('.dialog')).toBeNull()
   })
 
   it('confirm resolves false on cancel and on Escape', async () => {
@@ -58,7 +63,7 @@ describe('AlertDialog', () => {
     const el = await shown()
     el.click()
     await new Promise((r) => setTimeout(r, 400))
-    expect(document.querySelector('.modal.show')).not.toBeNull()
+    expect(document.querySelector('.dialog[open]')).not.toBeNull()
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise
   })
@@ -75,7 +80,7 @@ describe('AlertDialog', () => {
     const promise = AlertDialog.confirm({ title: 'Delete?', icon: 'trash', variant: 'danger' })
     const el = await shown()
     expect(el.querySelector('.alert-dialog-icon.text-danger svg path')).not.toBeNull()
-    expect(el.querySelector('.modal-body')?.firstElementChild?.className).toBe('alert-dialog-icon text-danger')
+    expect(el.querySelector('.dialog-body')?.firstElementChild?.className).toBe('alert-dialog-icon text-danger')
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise
   })
@@ -135,7 +140,7 @@ describe('AlertDialog', () => {
     const second = AlertDialog.confirm('Second')
     const el = await shown()
     expect(el.querySelector('h3')?.textContent).toBe('First')
-    expect(document.querySelectorAll('.modal')).toHaveLength(1)
+    expect(document.querySelectorAll('.dialog')).toHaveLength(1)
     el.querySelector<HTMLElement>('[data-confirm]')!.click()
     expect(await first).toBe(true)
 
@@ -145,31 +150,59 @@ describe('AlertDialog', () => {
     expect(await second).toBe(false)
   })
 
-  it('does not wait for a modal opened with `modal: false`', async () => {
+  it('does not wait for a dialog opened with `modal: false`', async () => {
     const panel = document.createElement('dialog')
-    panel.className = 'modal'
-    panel.innerHTML = '<div class="modal-dialog"></div>'
+    panel.className = 'dialog'
+    panel.innerHTML = '<div class="dialog-body"></div>'
     document.body.append(panel)
-    const nonmodal = new Modal(panel, { modal: false })
+    const nonmodal = new Dialog(panel, { modal: false })
     await nonmodal.show()
 
     const promise = AlertDialog.confirm('Sure?')
-    const el = await waitFor('.alert-dialog.show')
+    const el = await waitFor('.alert-dialog[open]')
     await new Promise((r) => setTimeout(r, 400))
     el.querySelector<HTMLElement>('[data-confirm]')!.click()
     expect(await promise).toBe(true)
     nonmodal.dispose()
   })
 
+  it('waits until no dialog is open: neither one that was swapped in, nor a stacked one', async () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<dialog class="dialog" id="first"><button type="button" data-bs-toggle="dialog" data-bs-target="#second"></button></dialog>
+      <dialog class="dialog" id="second"></dialog>
+      <dialog class="dialog" id="stacked" data-bs-stacked="true"></dialog>`,
+    )
+    const [first, second, stacked] = Array.from(document.querySelectorAll<HTMLDialogElement>('.dialog'), (el) => Dialog.getOrCreateInstance<Dialog>(el))
+    await first.show()
+
+    const promise = AlertDialog.confirm('Sure?')
+    first._element.querySelector('button')!.click()
+    await stacked.show()
+    await new Promise((r) => setTimeout(r, 100))
+    expect((first._element as HTMLDialogElement).open).toBe(false)
+    expect((second._element as HTMLDialogElement).open).toBe(true)
+    expect(document.querySelector('.alert-dialog')).toBeNull()
+
+    await stacked.hide()
+    await new Promise((r) => setTimeout(r, 100))
+    expect(document.querySelector('.alert-dialog')).toBeNull()
+
+    await second.hide()
+    const el = await waitFor('.alert-dialog[open]')
+    el.querySelector<HTMLElement>('[data-confirm]')!.click()
+    expect(await promise).toBe(true)
+  })
+
   it('settles when dismissed while it is still opening', async () => {
-    whileOpening((el) => el.querySelector<HTMLElement>('[data-confirm]')!.click())
     const promise = AlertDialog.confirm('Quick')
+    await whileOpening((el) => el.querySelector<HTMLElement>('[data-confirm]')!.click())
     expect(await promise).toBe(true)
   })
 
   it('settles when Escape is pressed while it is still opening', async () => {
-    whileOpening(pressEscape)
     const promise = AlertDialog.confirm('Quick')
+    await whileOpening(pressEscape)
     expect(await promise).toBe(false)
   })
 
@@ -180,7 +213,7 @@ describe('AlertDialog', () => {
     const el = await shown()
     pressEscape(field)
     await new Promise((r) => setTimeout(r, 400))
-    expect(el.classList.contains('show')).toBe(true)
+    expect((el as HTMLDialogElement).open).toBe(true)
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise
   })
@@ -189,10 +222,10 @@ describe('AlertDialog', () => {
     const field = document.createElement('input')
     field.addEventListener('keydown', (event) => event.preventDefault())
     let settled = false
-    whileOpening(() => pressEscape(field))
     const promise = AlertDialog.confirm({ title: 'Pick a date', message: field }).then(() => {
       settled = true
     })
+    await whileOpening(() => pressEscape(field))
     await new Promise((r) => setTimeout(r, 400))
     expect(settled).toBe(false)
     document.querySelector<HTMLElement>('[data-cancel]')!.click()

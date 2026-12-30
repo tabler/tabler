@@ -1,0 +1,385 @@
+---
+import CloseButton from '@ui/CloseButton.astro'
+// Most dialogs are `inline` examples: open, and in their place on the page. The
+// stacked one and the one with popups open for real.
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import CardActions from '@ui/CardActions.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import SimpleDialogContent from '@shared/components/dialogs/SimpleDialogContent.astro'
+import LargeDialogContent from '@shared/components/dialogs/LargeDialogContent.astro'
+import SmallDialogContent from '@shared/components/dialogs/SmallDialogContent.astro'
+import FullWidthDialogContent from '@shared/components/dialogs/FullWidthDialogContent.astro'
+import ScrollableDialogContent from '@shared/components/dialogs/ScrollableDialogContent.astro'
+import ReportDialogContent from '@shared/components/dialogs/ReportDialogContent.astro'
+import SuccessDialogContent from '@shared/components/dialogs/SuccessDialogContent.astro'
+import DangerDialogContent from '@shared/components/dialogs/DangerDialogContent.astro'
+import TeamDialogContent from '@shared/components/dialogs/TeamDialogContent.astro'
+import SignatureDialogContent from '@shared/components/dialogs/SignatureDialogContent.astro'
+import NewEmailDialogContent from '@shared/components/dialogs/NewEmailDialogContent.astro'
+import NewEventDialogContent from '@shared/components/dialogs/NewEventDialogContent.astro'
+import NewTaskDialogContent from '@shared/components/dialogs/NewTaskDialogContent.astro'
+import EditProfileDialogContent from '@shared/components/dialogs/EditProfileDialogContent.astro'
+import ConfirmDeleteDialogContent from '@shared/components/dialogs/ConfirmDeleteDialogContent.astro'
+import DeleteRepositoryDialogContent from '@shared/components/dialogs/DeleteRepositoryDialogContent.astro'
+import ChangePasswordDialogContent from '@shared/components/dialogs/ChangePasswordDialogContent.astro'
+import AddTaskDialogContent from '@shared/components/dialogs/AddTaskDialogContent.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Datepicker from '@ui/Datepicker.astro'
+import DataSelect from '@components/demo/DataSelect.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
+import Input from '@ui/form/Input.astro'
+import Nav from '@ui/Nav.astro'
+import NavLink from '@ui/NavLink.astro'
+import { tablerJsPath } from '@shared/lib/assets'
+
+// tabler.js is an ES module with no `window.tabler` global, so the script imports
+// the component it drives. Built as a string because the import path depends on
+// the build (`.min` outside development) and `define:vars` cannot carry an import.
+const stackedDialogsScript = `
+  import { Dialog } from '${tablerJsPath()}'
+
+  // Hiding a dialog also hides the dialogs stacked on top of it.
+  function initStackedDialogs() {
+    document.getElementById('stacked-discard-confirm').addEventListener('click', () => {
+      Dialog.getInstance('#dialog-stacked-invite').hide()
+    })
+  }
+
+  document.readyState !== 'loading' ? initStackedDialogs() : document.addEventListener('DOMContentLoaded', initStackedDialogs, { once: true })
+`
+---
+
+<DefaultLayout title="Dialogs" pageLibs={['hugerte', 'vanilla-calendar-pro']} description="Dialogs interrupt the page to ask for input, confirmation, or a focused action.">
+  <DocsLink slot="page-header-actions" path="/ui/components/dialog" />
+
+  <Card>
+    <CardBody>
+      <div class="row g-5">
+        <div class="d-none md:d-block col-3">
+          <div class="sticky-top pt-4">
+            <Nav vertical>
+              <NavLink href="#dialog-simple" text="Simple dialog" />
+              <NavLink href="#dialog-large" text="Large dialog" />
+              <NavLink href="#dialog-small" text="Small dialog" />
+              <NavLink href="#dialog-full-width" text="Full width dialog" />
+              <NavLink href="#dialog-scrollable" text="Scrollable dialog" />
+              <NavLink href="#dialog-report" text="Dialog with form" />
+              <NavLink href="#dialog-success" text="Success dialog" />
+              <NavLink href="#dialog-danger" text="Danger dialog" />
+              <NavLink href="#dialog-team" text="Dialog with simple form" />
+              <NavLink href="#dialog-signature" text="Dialog with signature form" />
+              <NavLink href="#dialog-new-email" text="New email dialog" />
+              <NavLink href="#dialog-new-event" text="New event dialog" />
+              <NavLink href="#dialog-new-task" text="New task dialog" />
+              <NavLink href="#dialog-edit-profile" text="Edit profile dialog" />
+              <NavLink href="#dialog-confirm-delete" text="Confirm delete dialog" />
+              <NavLink href="#dialog-delete-repository" text="Delete repository dialog" />
+              <NavLink href="#dialog-change-password" text="Change password dialog" />
+              <NavLink href="#dialog-add-task" text="Add task dialog" />
+              <NavLink href="#dialog-stacked" text="Stacked dialogs" />
+              <NavLink href="#dialog-animations" text="Animations" />
+              <NavLink href="#dialog-non-modal" text="Non-modal" />
+              <NavLink href="#dialog-popups" text="Popups in a dialog" />
+              <NavLink href="#dialog-native" text="Plain dialog element" />
+            </Nav>
+          </div>
+        </div>
+        <div class="col">
+          <div class="space-y-6">
+            <div>
+              <h2>Simple dialog</h2>
+              <Dialog dialogId="simple" inline>
+                <SimpleDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Large dialog</h2>
+              <Dialog dialogId="large" size="lg" inline>
+                <LargeDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Small dialog</h2>
+              <Dialog dialogId="small" size="sm" inline>
+                <SmallDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Full width dialog</h2>
+              <Dialog dialogId="full-width" size="full-width" inline>
+                <FullWidthDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Scrollable dialog</h2>
+              <Dialog dialogId="scrollable" scrollable height="30rem" inline>
+                <ScrollableDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Dialog with form</h2>
+              <Dialog dialogId="report" size="lg" inline>
+                <ReportDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Success dialog</h2>
+              <Dialog dialogId="success" size="sm" status="success" inline>
+                <SuccessDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Danger dialog</h2>
+              <Dialog dialogId="danger" size="sm" status="danger" inline>
+                <DangerDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Dialog with simple form</h2>
+              <Dialog dialogId="team" inline>
+                <TeamDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Dialog with signature form</h2>
+              <Dialog dialogId="signature" inline>
+                <SignatureDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>New email dialog</h2>
+              <Dialog dialogId="new-email" inline>
+                <NewEmailDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>New event dialog</h2>
+              <Dialog dialogId="new-event" inline>
+                <NewEventDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>New task dialog</h2>
+              <Dialog dialogId="new-task" inline>
+                <NewTaskDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Edit profile dialog</h2>
+              <Dialog dialogId="edit-profile" size="lg" inline>
+                <EditProfileDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Confirm delete dialog</h2>
+              <Dialog dialogId="confirm-delete" size="sm" status="danger" inline>
+                <ConfirmDeleteDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Delete repository dialog</h2>
+              <Dialog dialogId="delete-repository" inline>
+                <DeleteRepositoryDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Change password dialog</h2>
+              <Dialog dialogId="change-password" inline>
+                <ChangePasswordDialogContent />
+              </Dialog>
+            </div>
+            <div>
+              <h2>Add task dialog</h2>
+              <Dialog dialogId="add-task" inline>
+                <AddTaskDialogContent />
+              </Dialog>
+            </div>
+            <div id="dialog-stacked">
+              <h2>Stacked dialogs</h2>
+              <p class="text-secondary">A dialog with <code>data-bs-stacked="true"</code> opens on top of the dialog that is already open instead of replacing it. Closing it brings the user back to the dialog below, with focus on the button that opened it.</p>
+              <Button dialogId="stacked-team" color="primary" text="Open team settings" />
+              <Dialog dialogId="stacked-team">
+                <DialogHeader title="Team settings" titleId="dialog-stacked-team-title" />
+                <DialogBody>
+                  <FormGroup label="Team name" for="stacked-team-name">
+                    <Input id="stacked-team-name" value="Design" />
+                  </FormGroup>
+                  <FormGroup label="Members" associate={false}>
+                    <div class="text-secondary">Three people have access to this team.</div>
+                  </FormGroup>
+                  <Button dialogId="stacked-invite" icon="plus" text="Invite member" />
+                </DialogBody>
+                <DialogFooter>
+                  <Button text="Cancel" dismiss class="me-auto" />
+                  <Button text="Save changes" color="primary" dismiss />
+                </DialogFooter>
+              </Dialog>
+              <Dialog dialogId="stacked-invite" size="sm" stacked>
+                <DialogHeader title="Invite member" titleId="dialog-stacked-invite-title" />
+                <DialogBody>
+                  <FormGroup label="Email address" for="stacked-invite-email" class="mb-0">
+                    <Input type="email" id="stacked-invite-email" placeholder="name@example.com" />
+                  </FormGroup>
+                </DialogBody>
+                <DialogFooter>
+                  <Button dialogId="stacked-discard" text="Cancel" class="me-auto" />
+                  <Button text="Send invite" color="primary" dismiss />
+                </DialogFooter>
+              </Dialog>
+              <Dialog dialogId="stacked-discard" size="sm" stacked>
+                <DialogBody align="center">
+                  <h3 id="dialog-stacked-discard-title">Discard the invite?</h3>
+                  <div class="text-secondary">The address you typed will be lost.</div>
+                </DialogBody>
+                <DialogFooter>
+                  <div class="w-100">
+                    <div class="row">
+                      <div class="col"><Button text="Keep editing" dismiss block /></div>
+                      <div class="col"><Button text="Discard" color="danger" id="stacked-discard-confirm" block /></div>
+                    </div>
+                  </div>
+                </DialogFooter>
+              </Dialog>
+            </div>
+            <div id="dialog-animations">
+              <h2>Animations</h2>
+              <p class="text-secondary">A dialog slides a short way down as it fades in. <code>.dialog-slide-down</code> and <code>.dialog-slide-up</code> make it travel further, from the top or from the bottom, and <code>.dialog-instant</code> opens and closes it with no transition.</p>
+              <ButtonList>
+                {/* design-rules-allow too-many: each section of this demo page opens its own example */}
+                <Button dialogId="slide-down" color="primary" text="Slide down" />
+                <Button dialogId="slide-up" text="Slide up" />
+                <Button dialogId="instant" text="Instant" />
+              </ButtonList>
+              <Dialog dialogId="slide-down" animation="slide-down">
+                <DialogHeader title="Slide down" titleId="dialog-slide-down-title" />
+                <DialogBody>This dialog comes down from the top of the window and goes back the same way.</DialogBody>
+                <DialogFooter>
+                  <Button text="Close" dismiss class="me-auto" />
+                  <Button text="Save changes" color="primary" dismiss />
+                </DialogFooter>
+              </Dialog>
+              <Dialog dialogId="slide-up" animation="slide-up">
+                <DialogHeader title="Slide up" titleId="dialog-slide-up-title" />
+                <DialogBody>This dialog comes up from the bottom of the window and goes back the same way.</DialogBody>
+                <DialogFooter>
+                  <Button text="Close" dismiss class="me-auto" />
+                  <Button text="Save changes" color="primary" dismiss />
+                </DialogFooter>
+              </Dialog>
+              <Dialog dialogId="instant" animation="instant">
+                <DialogHeader title="Instant" titleId="dialog-instant-title" />
+                <DialogBody>This dialog and its backdrop appear and disappear at once.</DialogBody>
+                <DialogFooter>
+                  <Button text="Close" dismiss class="me-auto" />
+                  <Button text="Save changes" color="primary" dismiss />
+                </DialogFooter>
+              </Dialog>
+            </div>
+            <div id="dialog-non-modal">
+              <h2>Non-modal</h2>
+              <p class="text-secondary">A dialog with <code>data-bs-modal="false"</code> opens with no backdrop and no focus trap. The page behind it stays in use: it scrolls, and its links and buttons work. <kbd>Esc</kbd> closes it while the focus is inside.</p>
+              {/* design-rules-allow too-many: each section of this demo page opens its own example */}
+              <Button dialogId="shortcuts" color="primary" text="Open non-modal" />
+              <Dialog dialogId="shortcuts" size="sm" nonModal>
+                <DialogHeader title="Shortcuts" titleId="dialog-shortcuts-title" />
+                <DialogBody>Keep this panel open while you work on the page. Scroll the page or open another example to check that nothing is blocked.</DialogBody>
+                <DialogFooter>
+                  <Button text="Close" dismiss />
+                </DialogFooter>
+              </Dialog>
+            </div>
+            <div id="dialog-popups">
+              <h2>Popups in a dialog</h2>
+              <p class="text-secondary">An open dialog covers everything outside it, so the menu of a select, the calendar and a tooltip are placed inside the dialog.</p>
+              {/* design-rules-allow too-many: each section of this demo page opens its own example */}
+              <Button dialogId="popups-task" color="primary" text="Assign task" />
+              <Dialog dialogId="popups-task">
+                <DialogHeader title="Assign task" titleId="dialog-popups-task-title" />
+                <DialogBody>
+                  <FormGroup label="Assignee" for="select-popups-assignee">
+                    <DataSelect id="popups-assignee" values={['Alice', 'Bob', 'Carol']} />
+                  </FormGroup>
+                  <FormGroup label="Due date" for="datepicker-popups-date">
+                    <Datepicker id="popups-date" />
+                  </FormGroup>
+                  <Button text="Notify the team" icon="bell" data-bs-toggle="tooltip" title="Sends an email to everyone on the project" />
+                </DialogBody>
+                <DialogFooter>
+                  <Button text="Cancel" dismiss class="me-auto" />
+                  <Button text="Assign" color="primary" dismiss />
+                </DialogFooter>
+              </Dialog>
+            </div>
+            <div id="dialog-native">
+              <h2>Plain dialog element</h2>
+              <p class="text-secondary">
+                A native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>. The browser paints the backdrop and Tabler styles it to match the one of <code>.dialog</code>, with <code>.dialog-blur</code> blurring the page behind it. The dialog and its backdrop fade in and out without any script. Buttons
+                inside <code>&lt;form method="dialog"&gt;</code> close the dialog without any script. The panel uses the card classes on a child element, because the dialog classes read CSS variables set on <code>.dialog</code>, and a <code>display</code> value on the dialog itself would keep it visible when closed.
+              </p>
+              <ButtonList>
+                {/* design-rules-allow too-many: each section of this demo page opens its own example */}
+                <Button element="button" color="primary" id="native-dialog-open" text="Open native dialog" />
+                <Button element="button" id="native-dialog-open-blur" text="Open with blur" />
+              </ButtonList>
+              <dialog id="native-dialog" class="p-0 border-0 bg-transparent" style="width: 28rem; max-width: calc(100% - 2rem)">
+                <Card as="form" method="dialog">
+                  <CardHeader>
+                    <CardTitle as="h3">Native dialog</CardTitle>
+                    <CardActions>
+                      <CloseButton label="Close" type="submit" />
+                    </CardActions>
+                  </CardHeader>
+                  <CardBody>
+                    <p>The browser keeps the page behind this dialog inert, traps focus inside it and closes it on Esc.</p>
+                  </CardBody>
+                  <CardFooter class="text-end">
+                    <Button element="button" type="submit" color="primary" text="Close" />
+                  </CardFooter>
+                </Card>
+              </dialog>
+            </div>
+          </div>
+        </div>
+      </div>
+    </CardBody>
+  </Card>
+
+  <CaptureScript>
+    <!-- BEGIN NATIVE DIALOG SCRIPT -->
+    <script is:inline>
+      // Only opening a native <dialog> needs a script. Closing is handled by the
+      // <form method="dialog"> buttons inside it and by the Esc key.
+      function initNativeDialog() {
+        const nativeDialog = document.getElementById('native-dialog')
+
+        const openNativeDialog = (blur) => {
+          nativeDialog.classList.toggle('dialog-blur', blur)
+          nativeDialog.showModal()
+        }
+
+        document.getElementById('native-dialog-open').addEventListener('click', () => openNativeDialog(false))
+        document.getElementById('native-dialog-open-blur').addEventListener('click', () => openNativeDialog(true))
+      }
+
+      document.readyState !== 'loading' ? initNativeDialog() : document.addEventListener('DOMContentLoaded', initNativeDialog, { once: true })
+    </script>
+    <!-- END NATIVE DIALOG SCRIPT -->
+  </CaptureScript>
+
+  <CaptureScript>
+    <!-- BEGIN STACKED DIALOGS SCRIPT -->
+    <script is:inline type="module" set:html={stackedDialogsScript} />
+    <!-- END STACKED DIALOGS SCRIPT -->
+  </CaptureScript>
+</DefaultLayout>

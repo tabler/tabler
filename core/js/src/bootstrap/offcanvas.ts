@@ -255,7 +255,7 @@ class Offcanvas extends DialogBase {
     // A click on `::backdrop` has the dialog as its target, and so has a click on
     // the border of the panel. The position tells them apart.
     EventHandler.on(this._element, EVENT_MOUSEDOWN_DISMISS, (event: Event) => {
-      if (event.target !== this._element || !this._isShown || !this._config.backdrop || !this._isOutside(event as MouseEvent)) {
+      if (!this._isShown || !this._config.backdrop || !this._isOutside(event as MouseEvent)) {
         return
       }
 
@@ -266,12 +266,6 @@ class Offcanvas extends DialogBase {
 
       void this.hide()
     })
-  }
-
-  _isOutside(event: MouseEvent): boolean {
-    const rect = this._element.getBoundingClientRect()
-
-    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
   }
 
   _initSwipe(): void {

@@ -1,0 +1,17 @@
+---
+import type { HTMLTag } from 'astro/types'
+
+// The title of a dialog that has no header (.dialog-title). It goes inside DialogBody.
+
+type PolymorphicProps = { as?: HTMLTag }
+
+interface Props extends PolymorphicProps {
+  /** `dialog-{dialogId}-title`, the id the dialog is labelled by */
+  id: string
+  class?: string | undefined
+}
+
+const { as: Tag = 'h2', id, class: className }: Props = Astro.props
+---
+
+<Tag class:list={['dialog-title', className]} id={id}><slot /></Tag>

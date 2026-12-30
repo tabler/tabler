@@ -105,11 +105,11 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | `.menu-item` padding, vertical | 8px (0.5rem) |  |
 | `.menu-item` padding, horizontal | 12px (0.75rem) |  |
 | Menu minimum width | 176px (11rem) |  |
-| Modal padding | 24px (1.5rem) |  |
-| Modal width, `.modal-sm` | 380px |  |
-| Modal width, default | 540px |  |
-| Modal width, `.modal-lg` | 720px |  |
-| Modal width, `.modal-xl` | 1140px |  |
+| Dialog padding | 24px (1.5rem) |  |
+| Dialog width, `.dialog-sm` | 380px |  |
+| Dialog width, default | 540px |  |
+| Dialog width, `.dialog-lg` | 720px |  |
+| Dialog width, `.dialog-xl` | 1140px |  |
 | `.alert` padding, vertical | 12px (0.75rem) |  |
 | `.alert` padding, horizontal | 16px (1rem) |  |
 | `.empty` padding, from `md` up | 48px (3rem) |  |
@@ -145,7 +145,7 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | `--tblr-border-radius-xs` | 4px | badges, checkboxes, `kbd`; no utility class |
 | `.rounded-1` | 6px | `-sm` controls, menu items |
 | `.rounded` / `.rounded-2` | 8px | tooltips, toasts, alerts; controls set their own: 10px, `-lg` 14px, `btn-xl` 18px |
-| `.rounded-3` | 12px | cards, modals, menus, popovers |
+| `.rounded-3` | 12px | cards, dialogs, menus, popovers |
 | `.rounded-4` | 16px |  |
 | `.rounded-5` | 32px |  |
 

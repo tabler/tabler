@@ -177,30 +177,26 @@ The swatch follows `.form-control-sm` and `.form-control-lg`, and the field keep
 </div>
 </Example>
 
-### In a modal
+### In a dialog
 
-Inside a modal or an offcanvas the panel is appended to that dialog instead of `<body>`, so it opens above it and can take focus. <kbd>Escape</kbd> closes the panel first, and the dialog on the next press.
+Inside a dialog or an offcanvas the panel is appended to that dialog instead of `<body>`, so it opens above it and can take focus. <kbd>Escape</kbd> closes the panel first, and the dialog on the next press.
 
 <Example centered>
-<button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#colorpicker-modal">Edit label</button>
-<dialog class="modal" id="colorpicker-modal" aria-labelledby="colorpicker-modal-title">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="colorpicker-modal-title">Edit label</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <label class="form-label" for="colorpicker-modal-color">Color</label>
-        <div class="colorpicker">
-          <input type="text" class="form-control" id="colorpicker-modal-color" data-bs-toggle="colorpicker" value="#d63939" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save</button>
-      </div>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#colorpicker-dialog">Edit label</button>
+<dialog class="dialog" id="colorpicker-dialog" aria-labelledby="colorpicker-dialog-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="colorpicker-dialog-title">Edit label</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">
+    <label class="form-label" for="colorpicker-dialog-color">Color</label>
+    <div class="colorpicker">
+      <input type="text" class="form-control" id="colorpicker-dialog-color" data-bs-toggle="colorpicker" value="#d63939" />
     </div>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" class="btn me-auto" data-bs-dismiss="dialog">Cancel</button>
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Save</button>
   </div>
 </dialog>
 </Example>
@@ -317,7 +313,7 @@ const colorpicker = new Colorpicker(document.getElementById('my-color'), {
 | `value` | string | `null` | Starting color for a trigger that is not an input and has no hidden input. |
 | `placement` | string | `'bottom-start'` | Where the popup lines up with the field, as a Popper placement. `start` and `end` follow the text direction. The popup follows the field when the page around it moves. |
 | `positionElement` | string, element | `null` | Element the popup lines up with. Defaults to the `.colorpicker` wrapper, or the field itself. |
-| `container` | string, element | `null` | Element the popup is appended to. By default the modal or offcanvas the field is in, or `<body>`. |
+| `container` | string, element | `null` | Element the popup is appended to. By default the dialog or offcanvas the field is in, or `<body>`. |
 | `colorpickerTheme` | string | `null` | Force the panel's theme to `'light'`, `'dark'` or `'auto'`, which follows the system setting. By default it follows the nearest `[data-bs-theme]`. |
 | `labels` | object | English texts | Texts read by assistive technology: `dialog`, `instruction`, `marker`, `hue`, `alpha`, `input`, `format`, `swatch`, `clear` and `close`. Keys you leave out keep the default. |
 
@@ -372,7 +368,7 @@ document.getElementById('my-color').addEventListener('change.bs.colorpicker', (e
 | <kbd>Shift</kbd> + arrow keys | Handle in the gradient | Change saturation and brightness by 10. |
 | Arrow keys | Hue and opacity sliders | Move the slider, as in any range input. |
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Swatch | Picks that color. |
-| <kbd>Escape</kbd> | Anywhere | Closes the panel. Inside a modal, the modal stays open. |
+| <kbd>Escape</kbd> | Anywhere | Closes the panel. Inside a dialog, the dialog stays open. |
 
 ## Migration from Coloris
 
