@@ -116,14 +116,45 @@
   }
 
   @media (forced-colors: active) {
-    &[type='range'] {
-      --range-track-bg: GrayText;
-      --range-thumb-bg: ButtonText;
-      --range-thumb-active-bg: ButtonText;
-      --range-thumb-disabled-bg: GrayText;
-      --range-thumb-border: 2px solid Canvas;
-      --focus-ring-color: Highlight;
-      forced-color-adjust: none;
+    &::-webkit-slider-runnable-track {
+      color: inherit;
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+
+    &::-moz-range-track {
+      color: inherit;
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+
+    // A solid border keeps the track from showing through the thumb.
+    &::-webkit-slider-thumb {
+      box-sizing: border-box;
+      border-width: calc(var(--range-thumb-width) / 2);
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      border-width: calc(var(--range-thumb-width) / 2);
+    }
+
+    &:focus::-webkit-slider-thumb {
+      outline: 2px solid;
+      outline-offset: 2px;
+    }
+
+    &:focus::-moz-range-thumb {
+      outline: 2px solid;
+      outline-offset: 2px;
+    }
+
+    &:disabled::-webkit-slider-runnable-track {
+      outline-style: dashed;
+    }
+
+    &:disabled::-moz-range-track {
+      outline-style: dashed;
     }
   }
 }
