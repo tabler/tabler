@@ -28,6 +28,11 @@ export const buttonMeta = {
       why: 'The component has a prop for it, so every menu button is written the same way.',
       instead: '`caret`',
     },
+    {
+      when: 'An icon or a short word inside a field, such as "Clear search"',
+      why: 'A button has its own height and padding, so it does not fit inside an input.',
+      instead: '`<InputGroupLink secondary aria-label="Clear search">` inside `InputGroupText`',
+    },
   ],
   limits: {
     maxLabelChars: 24,

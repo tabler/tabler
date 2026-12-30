@@ -30,6 +30,8 @@ export interface DesignSystem {
   components: Map<string, ComponentMeta>
   /** path → the element a component renders, for those with an `as` prop */
   tags?: Map<string, ComponentTag>
+  /** path → the props that change how a component looks or behaves, for the messages */
+  props?: Map<string, string[]>
 }
 
 export interface ComponentTag {
@@ -48,6 +50,16 @@ export function componentTag(source: string): ComponentTag | undefined {
   if (!prop || !fallback?.[2] || root?.[1] !== fallback[1]) return undefined
   const literals = [...(prop[1] ?? '').matchAll(/'([a-z][a-z0-9]*)'/g)].map((match) => match[1] ?? '')
   return { default: fallback[2], accepts: literals.length > 0 ? literals : 'any' }
+}
+
+// Every component takes these, and none of them replaces a class
+const COMMON_PROPS = ['class', 'id', 'href', 'type']
+
+/** The names in the `Props` of a component, read from its source */
+export function componentProps(source: string): string[] {
+  const [, frontmatter = ''] = source.split(/^---$/m)
+  const body = /\binterface Props\b[^{]*\{\n([\s\S]*?)^\}/m.exec(frontmatter)?.[1] ?? /\btype Props = [^{]*\{\n([\s\S]*?)^\}/m.exec(frontmatter)?.[1] ?? ''
+  return [...body.matchAll(/^ {2}(\w+)\??:/gm)].map((match) => match[1] ?? '').filter((name) => !COMMON_PROPS.includes(name))
 }
 
 /** The fix for `<name class="…">` written in place of a component */
@@ -123,18 +135,21 @@ export async function loadDesignSystem(root: string): Promise<DesignSystem> {
   const folder = join(root, design.componentFolder)
   const components = new Map<string, ComponentMeta>()
   const tags = new Map<string, ComponentTag>()
+  const props = new Map<string, string[]>()
   for (const file of globSync('**/*.meta.ts', { cwd: folder }).sort()) {
     const exported = Object.values((await import(pathToFileURL(join(folder, file)).href)) as Record<string, unknown>)
     const meta = exported.find((item): item is ComponentMeta => typeof item === 'object' && item !== null && 'component' in item && 'whenNotToUse' in item)
     if (!meta) throw new Error(`${design.componentFolder}/${file} exports no component metadata.`)
     const path = toPosix(file).replace(/\.meta\.ts$/, '')
     components.set(path, meta)
-    const source = join(folder, `${path}.astro`)
-    const tag = existsSync(source) ? componentTag(readFileSync(source, 'utf8')) : undefined
+    const astroFile = join(folder, `${path}.astro`)
+    const source = existsSync(astroFile) ? readFileSync(astroFile, 'utf8') : ''
+    const tag = componentTag(source)
     if (tag) tags.set(path, tag)
+    props.set(path, componentProps(source))
   }
   if (components.size === 0) throw new Error(`No *.meta.ts file in ${design.componentFolder}.`)
-  return { ...design, components, tags }
+  return { ...design, components, tags, props }
 }
 
 // ── Colors ──────────────────────────────────────────────────────────────────
@@ -217,33 +232,59 @@ const isNode = (value: unknown): value is Node => typeof value === 'object' && v
 // A name built around an expression, as in `bg-${color}`, is not a name anyone can check.
 const HOLE = '\0'
 
-function stringsOf(value: unknown): string[] {
-  if (!isNode(value)) return []
+/** What the names in a file stand for, so that `class={extra}` can be read like `class="p-5"` */
+interface Scope {
+  /** `const extra = 'p-5'` */
+  constants: Map<string, Node[]>
+  /** `{ title: 'A', class: 'p-5' }`, for `item.class` */
+  properties: Map<string, Node[]>
+}
+
+const push = (map: Map<string, Node[]>, name: string, node: Node) => map.set(name, [...(map.get(name) ?? []), node])
+
+/**
+ * Every string a value can be. With a scope it also follows a name to the constant or the object property it comes
+ * from. A name from `Astro.props` leads nowhere: the caller of that component is the one who writes the class.
+ */
+function stringsOf(value: unknown, scope?: Scope, seen: Node[] = []): string[] {
+  if (!isNode(value) || seen.includes(value)) return []
+  const read = (inner: unknown) => stringsOf(inner, scope, [...seen, value])
   switch (value.type) {
+    case 'Identifier':
+      return (scope?.constants.get(value.name as string) ?? []).flatMap(read)
+    case 'MemberExpression':
+      return value.computed ? [] : (scope?.properties.get((value.property as Node).name as string) ?? []).flatMap(read)
+    case 'CallExpression': {
+      // ['a', on && 'b'].filter(Boolean).join(' ')
+      const callee = value.callee as Node
+      const method = callee.type === 'MemberExpression' ? ((callee.property as Node).name as string) : ''
+      return scope && ['filter', 'join', 'trim'].includes(method) ? read(callee.object) : []
+    }
     case 'Literal':
       return typeof value.value === 'string' ? [value.value] : []
     case 'TemplateLiteral': {
       const quasis = (value.quasis as Node[]).map((quasi) => (quasi.value as { cooked: string }).cooked)
       const own = quasis.join(HOLE)
       // `card ${active ? 'is-on' : ''}`: a whole word of its own. `bg-${a ? 'x' : 'y'}`: the end of a word.
-      const inner = (value.expressions as Node[]).flatMap((expression, i) => stringsOf(expression).filter((text) => /^\s/.test(text) || /(^|\s)$/.test(quasis[i] ?? '')))
+      const inner = (value.expressions as Node[]).flatMap((expression, i) => read(expression).filter((text) => /^\s/.test(text) || /(^|\s)$/.test(quasis[i] ?? '')))
       return [own, ...inner]
     }
     case 'JSXExpressionContainer':
     case 'TSAsExpression':
     case 'TSNonNullExpression':
-      return stringsOf(value.expression)
+    case 'TSSatisfiesExpression':
+      return read(value.expression)
     case 'ConditionalExpression':
-      return [...stringsOf(value.consequent), ...stringsOf(value.alternate)]
+      return [...read(value.consequent), ...read(value.alternate)]
     case 'LogicalExpression':
-      return [...(value.operator === '&&' ? [] : stringsOf(value.left)), ...stringsOf(value.right)]
+      return [...(value.operator === '&&' ? [] : read(value.left)), ...read(value.right)]
     case 'ArrayExpression':
-      return (value.elements as unknown[]).flatMap(stringsOf)
+      return (value.elements as unknown[]).flatMap(read)
     case 'ObjectExpression':
       // class:list={{ active: isActive }}
       return (value.properties as Node[]).flatMap((property) => {
         const key = property.key as Node | undefined
-        return key?.type === 'Identifier' && !property.computed ? [key.name as string] : stringsOf(key)
+        return key?.type === 'Identifier' && !property.computed ? [key.name as string] : read(key)
       })
     default:
       return []
@@ -252,7 +293,45 @@ function stringsOf(value: unknown): string[] {
 
 const attributeName = (name: Node): string => (name.type === 'JSXNamespacedName' ? `${attributeName(name.namespace as Node)}:${attributeName(name.name as Node)}` : (name.name as string))
 
-function readElement(node: Node): Element | null {
+/** The objects a spread can be: `{...{ class: 'p-5' }}`, `{...(on ? { class: 'p-5' } : {})}`, `{...extra}` */
+function objectsOf(value: unknown, scope: Scope, seen: Node[] = []): Node[] {
+  if (!isNode(value) || seen.includes(value)) return []
+  const read = (inner: unknown) => objectsOf(inner, scope, [...seen, value])
+  switch (value.type) {
+    case 'ObjectExpression':
+      return [value]
+    case 'Identifier':
+      return (scope.constants.get(value.name as string) ?? []).flatMap(read)
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+      return read(value.expression)
+    case 'ConditionalExpression':
+      return [...read(value.consequent), ...read(value.alternate)]
+    case 'LogicalExpression':
+      return [...read(value.left), ...read(value.right)]
+    default:
+      return []
+  }
+}
+
+const isClass = (name: string) => name === 'class' || name === 'class:list'
+
+function readAttributes(attribute: Node, scope: Scope): Attribute[] {
+  if (attribute.type === 'JSXSpreadAttribute') {
+    const properties = objectsOf(attribute.argument, scope).flatMap((object) => (object.properties as Node[]).filter((property) => property.type === 'Property' && !property.computed))
+    return properties.flatMap((property) => {
+      const key = property.key as Node
+      return (key.name ?? key.value) === 'class' ? [{ name: 'class', strings: stringsOf(property.value, scope), literal: undefined }] : []
+    })
+  }
+  if (!isNode(attribute.name)) return []
+  const name = attributeName(attribute.name)
+  const value = attribute.value as Node | null
+  const inner = value?.type === 'JSXExpressionContainer' ? (value.expression as Node) : value
+  return [{ name, strings: stringsOf(value, isClass(name) ? scope : undefined), literal: inner?.type === 'Literal' && typeof inner.value === 'string' ? inner.value : undefined }]
+}
+
+function readElement(node: Node, scope: Scope): Element | null {
   const opening = node.openingElement as Node
   const name = opening.name as Node
   if (name.type !== 'JSXIdentifier') return null
@@ -262,13 +341,7 @@ function readElement(node: Node): Element | null {
     name: name.name as string,
     offset: opening.range[0],
     end: opening.range[1],
-    attributes: (opening.attributes as Node[]).flatMap((attribute) => {
-      if (!isNode(attribute.name)) return []
-      const strings = stringsOf(attribute.value)
-      const value = attribute.value as Node | null
-      const inner = value?.type === 'JSXExpressionContainer' ? (value.expression as Node) : value
-      return [{ name: attributeName(attribute.name), strings, literal: inner?.type === 'Literal' && typeof inner.value === 'string' ? inner.value : undefined }]
-    }),
+    attributes: (opening.attributes as Node[]).flatMap((attribute) => readAttributes(attribute, scope)),
     text: only && (only.type === 'JSXText' || only.type === 'AstroRawText') ? String(only.value).replace(/\s+/g, ' ').trim() : undefined,
     ancestors: [],
   }
@@ -289,8 +362,26 @@ function parsePage(file: string, code: string): Node {
   }
 }
 
+const childrenOf = (node: Node) => Object.keys(node).flatMap((key) => (key === 'parent' || key === 'tokens' || key === 'comments' ? [] : [node[key]]))
+
+function readScope(ast: Node): Scope {
+  const scope: Scope = { constants: new Map(), properties: new Map() }
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(visit)
+    if (!isNode(value)) return
+    const name = (value.type === 'VariableDeclarator' ? value.id : value.type === 'Property' && !value.computed ? value.key : undefined) as Node | undefined
+    if (value.type === 'VariableDeclarator' && name?.type === 'Identifier' && isNode(value.init)) push(scope.constants, name.name as string, value.init)
+    if (value.type === 'Property' && name?.type === 'Identifier' && isNode(value.value)) push(scope.properties, name.name as string, value.value)
+    childrenOf(value).forEach(visit)
+  }
+  visit(ast)
+  return scope
+}
+
 function readPage(file: string, code: string): Page {
   const page: Page = { elements: [], imports: new Map() }
+  const ast = parsePage(file, code)
+  const scope = readScope(ast)
   const visit = (value: unknown, ancestors: number[] = []): void => {
     if (Array.isArray(value)) return value.forEach((item) => visit(item, ancestors))
     if (!isNode(value)) return
@@ -300,15 +391,15 @@ function readPage(file: string, code: string): Page {
     }
     let inner = ancestors
     if (value.type === 'JSXElement') {
-      const element = readElement(value)
+      const element = readElement(value, scope)
       if (element) {
         element.ancestors = ancestors
         inner = [...ancestors, page.elements.push(element) - 1]
       }
     }
-    for (const key in value) if (key !== 'parent' && key !== 'tokens' && key !== 'comments') visit(value[key], inner)
+    for (const child of childrenOf(value)) visit(child, inner)
   }
-  visit(parsePage(file, code))
+  visit(ast)
   return page
 }
 
@@ -345,6 +436,21 @@ const COLOR = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgb|hsl|oklch)a?\(
 // {/* design-rules-allow too-many: why this element may break the rule */}
 const EXCEPTION = /\{\/\*\s*design-rules-allow\b([\s\S]*?)\*\/\}\s*/g
 
+const advice = ({ why, instead }: ComponentMeta['whenNotToUse'][number]) => `${why} Instead: ${instead}.`
+
+/**
+ * What the metadata says about a class it names as `class="…"`, also when DESIGN.md lets every caller add it. A case
+ * that says "inside `Parent`" counts only there. `md:w-100` is not `w-100`: no prop covers one breakpoint.
+ */
+function refusalFor(meta: ComponentMeta, name: string, parents: string[]): string | undefined {
+  const entry = meta.whenNotToUse.find(({ when }) => {
+    const named = [...when.matchAll(/`class="([^"`]*)"`/g)].flatMap((match) => (match[1] ?? '').split(/\s+/))
+    const parent = /\binside `(\w+)`/.exec(when)?.[1]
+    return named.includes(name) && (!parent || parents.includes(parent))
+  })
+  return entry && advice(entry)
+}
+
 /** The reason and the fix the metadata gives for a class, when one of its cases names the class. */
 function adviceFor(meta: ComponentMeta, name: string): string | undefined {
   const entry = meta.whenNotToUse.find(({ when }) =>
@@ -353,7 +459,7 @@ function adviceFor(meta: ComponentMeta, name: string): string | undefined {
       codes(when).flatMap((code) => code.replace(/^class="(.*)"$/, '$1').split(/\s+/)),
     ),
   )
-  return entry && `${entry.why} Instead: ${entry.instead}.`
+  return entry && advice(entry)
 }
 
 export function checkSource(file: string, code: string, system: DesignSystem): Finding[] {
@@ -384,6 +490,11 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
     return classes.some((item) => VIEW_CLASSES.includes(item))
   }
   const viewOf = (element: Element) => [...element.ancestors].reverse().find((index) => isView(elements[index])) ?? -1
+
+  const propsOf = (path: string | null, { component }: ComponentMeta) => {
+    const props = system.props?.get(path ?? '') ?? []
+    return props.length > 0 ? `a prop of ${component} (${props.join(', ')})` : `a prop of ${component}`
+  }
 
   const rawColorsAllowed = system.rawColorFolders.some((folder) => file.startsWith(`${folder}/`))
   const reportColors = (offset: number, text: string) => {
@@ -429,17 +540,20 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
     if (!meta) continue
 
     // What a caller adds to a component
+    const parents = element.ancestors.map((index) => posix.basename(imports.get(elements[index]?.name ?? '') ?? '', '.astro'))
     for (const item of classes) {
-      if (deprecatedClass(item) || matches(item, system.allowedClasses) || matches(item, meta.allowedClasses ?? [])) continue
-      const advice = adviceFor(meta, item) ?? `A caller only places a component. Use a prop of ${meta.component}, or put the class on an element around or inside it.`
-      report(offset, 'component-class', `${meta.component}.${item}`, `\`${item}\` is not allowed on <${name}>. ${advice}`)
+      if (deprecatedClass(item)) continue
+      const refusal = refusalFor(meta, item, parents)
+      if (!refusal && (matches(item, system.allowedClasses) || matches(item, meta.allowedClasses ?? []))) continue
+      const fix = refusal ?? adviceFor(meta, item) ?? `A caller only places a component. ${system.props?.get(path ?? '')?.length === 0 ? `${meta.component} has no prop for its look: put` : `Use ${propsOf(path, meta)}, or put`} the class on an element around or inside it.`
+      report(offset, 'component-class', `${meta.component}.${item}`, `\`${item}\` is not allowed on <${name}>. ${fix}`)
     }
     const styles = (find('style')?.strings ?? []).flatMap((style) => style.split(';')).map((declaration) => declaration.split(':')[0]?.trim() ?? '')
     for (const key of styles) {
       // A component can have a prop called `style` that is not css
       if (!key || key.includes(HOLE) || !find('style')?.strings.some((style) => style.includes(':'))) continue
       if (matches(key, system.allowedStyles) || matches(key, meta.allowedStyles ?? [])) continue
-      report(offset, 'component-style', `${meta.component}.${key}`, `The style \`${key}\` is not allowed on <${name}>. Use a prop of ${meta.component}, or one of: ${[...system.allowedStyles, ...(meta.allowedStyles ?? [])].join(', ')}.`)
+      report(offset, 'component-style', `${meta.component}.${key}`, `The style \`${key}\` is not allowed on <${name}>. Use ${propsOf(path, meta)}, or one of these styles: ${[...system.allowedStyles, ...(meta.allowedStyles ?? [])].join(', ')}.`)
     }
 
     // Limits
