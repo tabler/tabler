@@ -5,6 +5,8 @@
 
 @use 'sass:list';
 @use 'sass:map';
+@use 'sass:string';
+@use '../mixins/functions' as *;
 @use '../mixins/theme' as *;
 
 @include describe('theme-class-colors') {
@@ -86,7 +88,7 @@
 }
 
 @include describe('generate-theme-classes') {
-  @include it('writes the shared rule first, then one class per color, then the reset') {
+  @include it('writes the color tokens of a class') {
     @include assert() {
       @include output() {
         @include generate-theme-classes(
@@ -106,6 +108,102 @@
           --theme-contrast: var(--lime-fg);
         }
       }
+    }
+  }
+
+  // The order is what makes the cascade work: the shared rule first, so a color
+  // with its own `fg-emphasis` and `border` wins, and the reset last, so it
+  // wins over a color class on the same element.
+  @include it('writes the shared rule first, then one class per color, then the reset') {
+    $derived: theme-derived-roles();
+
+    @include assert() {
+      @include output() {
+        @include generate-theme-classes(
+          (
+            'primary': #066fd1,
+            'dark': #1f2937,
+            'lime': #74b816,
+            'muted': #6b7280,
+          )
+        );
+      }
+      @include expect() {
+        .theme-primary,
+        .theme-lime {
+          --theme-fg-emphasis: #{map.get($derived, 'fg-emphasis')};
+          --theme-border: #{map.get($derived, 'border')};
+          --theme-focus-ring: #{map.get($derived, 'focus-ring')};
+        }
+
+        .theme-primary {
+          --theme-base: var(--primary);
+          --theme-fg: var(--primary-text);
+          --theme-bg: var(--primary);
+          --theme-bg-subtle: var(--primary-lt);
+          --theme-bg-muted: var(--primary-200);
+          --theme-contrast: var(--primary-fg);
+          --theme-fg-emphasis: var(--primary-text-emphasis);
+          --theme-border: var(--primary-border-subtle);
+        }
+
+        .theme-lime {
+          --theme-base: var(--lime);
+          --theme-fg: var(--lime-text);
+          --theme-bg: var(--lime);
+          --theme-bg-subtle: var(--lime-lt);
+          --theme-bg-muted: var(--lime-200);
+          --theme-contrast: var(--lime-fg);
+        }
+
+        .theme-reset {
+          --theme-base: initial;
+          --theme-fg: initial;
+          --theme-fg-emphasis: initial;
+          --theme-bg: initial;
+          --theme-bg-subtle: initial;
+          --theme-bg-muted: initial;
+          --theme-border: initial;
+          --theme-focus-ring: initial;
+          --theme-contrast: initial;
+        }
+      }
+    }
+  }
+
+  @include it('writes only the reset when every name is reserved') {
+    @include assert() {
+      @include output() {
+        @include generate-theme-classes(
+          (
+            'dark': #1f2937,
+            'muted': #6b7280,
+          )
+        );
+      }
+      @include expect() {
+        @include generate-theme-reset();
+      }
+    }
+  }
+}
+
+@include describe('theme-derived-roles') {
+  @include it('mixes every derived role from --theme-base and from no other theme token') {
+    @each $role, $value in theme-derived-roles() {
+      $text: '#{$value}';
+
+      @include assert-true(string.index($text, 'var(--theme-base)'), '`#{$role}` does not read --theme-base');
+      @include assert-equal(string.index(str-replace($text, 'var(--theme-base)', ''), '--theme-'), null, '`#{$role}` reads another theme token');
+    }
+  }
+
+  @include it('holds exactly the roles a color class does not set for an extra color') {
+    $own: map.keys(theme-color-refs('lime'));
+    $derived: map.keys(theme-derived-roles());
+
+    @each $role in $theme-roles {
+      @include assert-true(list.index($own, $role) or list.index($derived, $role), '`.theme-lime` never sets `#{$role}`');
     }
   }
 }
