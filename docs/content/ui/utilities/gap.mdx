@@ -54,6 +54,29 @@ All gap classes have responsive variants, for example `.md:gap-4`, `.lg:row-gap-
 <div class="d-flex gap-2 md:gap-4">...</div>
 ```
 
+## Gutters in a row
+
+A `.row` also uses `gap` to space its columns, but the column widths depend on the gutter. Use the gutter classes there, not `.gap-*`:
+
+Class|Sets
+---|---
+`.g-*`|The space between columns and between lines
+`.gx-*`|Only the space between columns
+`.gy-*`|Only the space between lines
+
+The sizes are `0` to `6`, and each class has responsive variants, for example `.md:g-4`. A row starts with a horizontal gutter of `1rem` (`0.5rem` below `lg`) and no vertical one.
+
+<Example background="primary">
+<div class="row g-2">
+  <div class="col-6"><div class="p-2 bg-primary-lt rounded">One</div></div>
+  <div class="col-6"><div class="p-2 bg-primary-lt rounded">Two</div></div>
+  <div class="col-6"><div class="p-2 bg-primary-lt rounded">Three</div></div>
+  <div class="col-6"><div class="p-2 bg-primary-lt rounded">Four</div></div>
+</div>
+</Example>
+
+The gutter is outside the columns, and a column has no padding of its own. When the content needs padding, add it to an element inside the column.
+
 ## Horizontal stack
 
 `.hstack` puts the children in a row and centers them vertically. It has no space of its own, so add a gap class.
