@@ -69,6 +69,18 @@ new Popover(el, { customClass: 'popover-wide', trigger: 'focus' });
 
 To read or control the existing instance without changing its options, use `Popover.getInstance(el)` or `Popover.getOrCreateInstance(el)`.
 
+### Position options
+
+Pass your own [Floating UI](https://floating-ui.com/docs/computePosition) options in `floatingConfig`. It is an object, or a function that gets the default options and returns the ones to change:
+
+```js
+import { Popover } from '@tabler/core';
+
+new Popover(el, { floatingConfig: { strategy: 'fixed' } });
+```
+
+`positionConfig` is another name for this option. When both are set, `floatingConfig` is used.
+
 ### Promise return values
 
 `show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.popover` or `hidden.bs.popover` fires. Use it to run code after the popover has finished opening or closing:
