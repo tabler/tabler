@@ -13,7 +13,7 @@ import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
 import FloatingUi, { type FloatingConfig } from './util/floating-ui'
 import { defineJQueryPlugin, execute, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop, resolved } from './util/index'
-import { DIALOG_HIDE_EVENTS, isPopupEventInside } from './util/popup'
+import { isPopupEventInside, onOverlayHide } from './util/popup'
 import type { DelegatedEvent } from './dom/event-handler'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
 
@@ -191,6 +191,7 @@ class Menu extends BaseComponent {
   _parent: HTMLElement
   _menu: HTMLElement
   _inNavbar: boolean
+  _offOverlayHide: (() => void) | null
   // The open submenus with their positioner, which is `null` for a submenu the stylesheet places.
   _submenus: Map<HTMLElement, FloatingUi | null>
   _submenuTimeouts: Map<HTMLElement, number>
@@ -207,6 +208,7 @@ class Menu extends BaseComponent {
     this._parent = this._element.parentNode as HTMLElement
     this._menu = SelectorEngine.next(this._element, SELECTOR_MENU)[0] || SelectorEngine.prev(this._element, SELECTOR_MENU)[0] || SelectorEngine.findOne(SELECTOR_MENU, this._parent)!
     this._inNavbar = this._detectNavbar()
+    this._offOverlayHide = null
     this._submenus = new Map()
     this._submenuTimeouts = new Map()
     this._submenuHovered = new Set()
@@ -216,6 +218,11 @@ class Menu extends BaseComponent {
     if (this._menu) {
       this._addSubmenuListeners()
       this._initSubmenuTriggers()
+
+      // Written open in the markup
+      if (this._isShown()) {
+        this._hideWithOverlay()
+      }
     }
   }
 
@@ -263,6 +270,7 @@ class Menu extends BaseComponent {
 
     this._menu.classList.add(CLASS_NAME_SHOW)
     this._element.classList.add(CLASS_NAME_SHOW)
+    this._hideWithOverlay()
     EventHandler.trigger(this._element, EVENT_SHOWN, relatedTarget)
     return resolved()
   }
@@ -295,6 +303,7 @@ class Menu extends BaseComponent {
     }
 
     this._closeSubmenus()
+    this._offOverlayHide?.()
     EventHandler.off(this._menu, EVENT_KEY)
 
     super.dispose()
@@ -335,8 +344,20 @@ class Menu extends BaseComponent {
     EventHandler.trigger(this._element, EVENT_HIDDEN, relatedTarget)
   }
 
+  // A menu inside an overlay that closes would still be open the next time it is shown
+  _hideWithOverlay(): void {
+    this._offOverlayHide?.()
+    this._offOverlayHide = onOverlayHide(this._element, () => {
+      if (this._config.autoClose !== false) {
+        void this.hide()
+      }
+    })
+  }
+
   _setHidden(): void {
     this._closeSubmenus()
+    this._offOverlayHide?.()
+    this._offOverlayHide = null
     this._menu.classList.remove(CLASS_NAME_SHOW)
     this._element.classList.remove(CLASS_NAME_SHOW)
     this._element.setAttribute('aria-expanded', 'false')
@@ -715,20 +736,6 @@ class Menu extends BaseComponent {
     }
   }
 
-  // The menus inside a dialog that closes would still be open the next time it is shown
-  static _hideInDialog(event: Event): void {
-    if (event.defaultPrevented) {
-      return
-    }
-
-    for (const toggle of SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN, event.target as Element)) {
-      const context = Menu.getInstance(toggle)
-      if (context && context._config.autoClose !== false) {
-        void context.hide()
-      }
-    }
-  }
-
   static dataApiKeydownHandler(this: HTMLElement, event: KeyboardEvent): void {
     const isInput = /input|textarea/i.test((event.target as HTMLElement).tagName)
     const isEscapeEvent = event.key === ESCAPE_KEY
@@ -816,9 +823,6 @@ EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE, Menu.dat
 EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Menu.dataApiKeydownHandler)
 EventHandler.on(document, EVENT_CLICK_DATA_API, Menu.clearMenus)
 EventHandler.on(document, EVENT_KEYUP_DATA_API, Menu.clearMenus)
-for (const type of DIALOG_HIDE_EVENTS) {
-  document.addEventListener(type, Menu._hideInDialog)
-}
 
 registerPlugin(Menu, {
   triggers: [

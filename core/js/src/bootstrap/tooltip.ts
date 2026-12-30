@@ -10,8 +10,8 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import FloatingUi, { type FloatingConfig } from './util/floating-ui'
-import { defineJQueryPlugin, execute, findShadowRoot, getElement, getUID, isRTL, noop, resolved } from './util/index'
-import { linkPopup } from './util/popup'
+import { defineJQueryPlugin, execute, findShadowRoot, getUID, isRTL, noop, resolved } from './util/index'
+import { getOverlay, getPopupContainer, linkPopup, onOverlayHide } from './util/popup'
 import { DefaultAllowlist } from './util/sanitizer'
 import TemplateFactory from './util/template-factory'
 import type { AllowList, ComponentConfig as BaseComponentConfig, JQueryCollectionLike, SanitizeFn } from './types'
@@ -27,15 +27,8 @@ const CLASS_NAME_FADE = 'fade'
 const CLASS_NAME_SHOW = 'show'
 
 const SELECTOR_TOOLTIP_INNER = '.tooltip-inner'
-const SELECTOR_DIALOG = '.dialog'
-// The components built on `<dialog>`, which open in the top layer
-const SELECTOR_TOP_LAYER = `${SELECTOR_DIALOG}, .offcanvas`
-const SELECTOR_OFFCANVAS = '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl, .sm\\:offcanvas, .md\\:offcanvas, .lg\\:offcanvas, .xl\\:offcanvas, .xxl\\:offcanvas'
 
 const PLACEMENT_AUTO = 'auto'
-
-const EVENT_DIALOG_HIDE = 'hide.bs.dialog'
-const EVENT_OFFCANVAS_HIDE = 'hide.bs.offcanvas'
 
 const TRIGGER_HOVER = 'hover'
 const TRIGGER_FOCUS = 'focus'
@@ -158,7 +151,7 @@ class Tooltip extends BaseComponent {
   _templateFactory: TemplateFactory | null
   _newContent: TooltipContentMap | null
   tip: HTMLElement | null
-  _hideDialogHandler: () => void
+  _offOverlayHide: (() => void) | null
   _isHoverable: boolean
   _escapeHandler: (event: KeyboardEvent) => void
   _tipHandler: (event: Event) => void
@@ -177,12 +170,7 @@ class Tooltip extends BaseComponent {
     this._titleObserver = null
 
     this.tip = null
-    this._hideDialogHandler = () => {
-      if (this._element) {
-        void this.hide()
-      }
-    }
-
+    this._offOverlayHide = null
     this._isHoverable = this._config.trigger.split(' ').includes(TRIGGER_HOVER)
     this._escapeHandler = (event: KeyboardEvent) => {
       if (event.key !== ESCAPE_KEY || !this._isShown()) {
@@ -198,9 +186,9 @@ class Tooltip extends BaseComponent {
 
       // One Escape closes one layer: without this the browser would also close the
       // `<dialog>` around the trigger, unless another dialog is open over it.
-      const dialog = this._element.closest('dialog[open]')
-      const focused = event.target instanceof Element ? event.target.closest('dialog[open]') : null
-      if (dialog && (focused ?? dialog) === dialog) {
+      const overlay = getOverlay(this._element)
+      const focused = event.target instanceof Element ? getOverlay(event.target) : null
+      if (overlay && (focused ?? overlay) === overlay) {
         event.preventDefault()
       }
     }
@@ -262,8 +250,7 @@ class Tooltip extends BaseComponent {
     this._settleTimeout?.()
     this._titleObserver?.disconnect()
 
-    EventHandler.off(this._element.closest(SELECTOR_DIALOG), EVENT_DIALOG_HIDE, this._hideDialogHandler)
-    EventHandler.off(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideDialogHandler)
+    this._offOverlayHide?.()
 
     if (Manipulator.getAttribute(this._element, 'original-title')) {
       this._element.setAttribute('title', Manipulator.getAttribute(this._element, 'original-title') || '')
@@ -303,12 +290,11 @@ class Tooltip extends BaseComponent {
     this._element.setAttribute('aria-describedby', tip.getAttribute('id')!)
 
     linkPopup(tip, this._element)
-
-    const { container } = this._config
+    this._offOverlayHide?.()
+    this._offOverlayHide = onOverlayHide(this._element, () => void this.hide())
 
     if (!this._element.ownerDocument.documentElement.contains(this.tip)) {
-      // `_configAfterMerge` resolved the container to an element
-      ;(container as HTMLElement).append(tip)
+      getPopupContainer(this._element, this._config.container).append(tip)
       EventHandler.trigger(this._element, (this.constructor as typeof Tooltip).eventName(EVENT_INSERTED))
     }
 
@@ -350,6 +336,8 @@ class Tooltip extends BaseComponent {
     const tip = this._getTipElement()
     tip!.classList.remove(CLASS_NAME_SHOW)
     this._toggleTipListeners(tip, false)
+    this._offOverlayHide?.()
+    this._offOverlayHide = null
 
     if ('ontouchstart' in document.documentElement) {
       for (const element of Array.from(document.body.children)) {
@@ -542,9 +530,6 @@ class Tooltip extends BaseComponent {
         })
       }
     }
-
-    EventHandler.on(this._element.closest(SELECTOR_DIALOG), EVENT_DIALOG_HIDE, this._hideDialogHandler)
-    EventHandler.on(this._element.closest(SELECTOR_OFFCANVAS), EVENT_OFFCANVAS_HIDE, this._hideDialogHandler)
   }
 
   _fixTitle(): void {
@@ -653,9 +638,6 @@ class Tooltip extends BaseComponent {
   }
 
   _configAfterMerge(config: ComponentConfig): ComponentConfig {
-    // A dialog or an offcanvas is a `<dialog>` in the top layer: a tip on `<body>` would be under it
-    config.container = config.container === false ? (this._element.closest<HTMLElement>(SELECTOR_TOP_LAYER) ?? document.body) : (getElement(config.container) as HTMLElement)
-
     if (typeof config.delay === 'number') {
       config.delay = {
         show: config.delay,

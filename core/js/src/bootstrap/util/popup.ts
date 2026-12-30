@@ -5,6 +5,8 @@
  * --------------------------------------------------------------------------
  */
 
+import { getElement } from './index'
+
 // A tip, a calendar or a combobox menu often sits on <body>, far from the
 // element that opened it. For the layers around that element it is still inside
 // them: a dialog must not take the focus away from it, and a click in it is not
@@ -32,28 +34,67 @@ const isInside = (container: Element, node: Node): boolean => {
 // and its target is no longer in the page by the time the event gets here
 const isPopupEventInside = (event: Event, container: Element): boolean => event.composedPath().some((node) => triggers.has(node) && isInside(container, node as Node))
 
-const DIALOG_HIDE_EVENTS = ['hide.bs.dialog', 'hide.bs.offcanvas']
+// An overlay is a `<dialog>` that is open over the page: a Dialog, an Offcanvas, a
+// lightbox, or a sidebar while it is a drawer. The attribute tells them from the ones
+// that are part of the page now, like a sidebar or a responsive offcanvas above its
+// breakpoint, so ask when the popup opens and do not keep the answer.
+const SELECTOR_OVERLAY = 'dialog[open]'
+
+// Cancelable, and fired before the exit transition
+const OVERLAY_HIDE_EVENTS = ['hide.bs.dialog', 'hide.bs.offcanvas']
+// For an overlay no plugin closes. It does not bubble.
+const EVENT_NATIVE_CLOSE = 'close'
+
+/** The overlay `element` is in, or `null` when it is part of the page. */
+const getOverlay = (element: Element): HTMLElement | null => element.closest<HTMLElement>(SELECTOR_OVERLAY)
+
+const hasOpenOverlay = (): boolean => document.querySelector(SELECTOR_OVERLAY) !== null
 
 /**
- * Calls back when a dialog or an offcanvas around `trigger` starts to close.
+ * The element to append the popup of `element` to: the `container` option when it is
+ * set, or the overlay around the element. On `<body>` the popup would be under it.
+ */
+const getPopupContainer = (element: Element, container?: unknown): HTMLElement => getElement(container) ?? getOverlay(element) ?? document.body
+
+/**
+ * Calls back when an overlay around `element` starts to close.
  * Returns a function that removes the listeners.
  */
-const onDialogHide = (trigger: Element, callback: () => void): (() => void) => {
+const onOverlayHide = (element: Element, callback: () => void): (() => void) => {
   const listener = (event: Event): void => {
-    if (!event.defaultPrevented && isInside(event.target as Element, trigger)) {
+    const overlay = event.target
+
+    // Other elements can fire a `close` of their own. The one of a dialog is
+    // queued, so the overlay can be open again by now.
+    if (event.defaultPrevented || (event.type === EVENT_NATIVE_CLOSE && (!(overlay instanceof HTMLDialogElement) || overlay.open))) {
+      return
+    }
+
+    if (isInside(overlay as Element, element)) {
       callback()
     }
   }
 
-  for (const type of DIALOG_HIDE_EVENTS) {
-    document.addEventListener(type, listener)
+  // The events of an overlay in a shadow root do not leave it
+  const roots = new Set([document, element.getRootNode()])
+
+  for (const root of roots) {
+    for (const type of OVERLAY_HIDE_EVENTS) {
+      root.addEventListener(type, listener)
+    }
+
+    root.addEventListener(EVENT_NATIVE_CLOSE, listener, true)
   }
 
   return () => {
-    for (const type of DIALOG_HIDE_EVENTS) {
-      document.removeEventListener(type, listener)
+    for (const root of roots) {
+      for (const type of OVERLAY_HIDE_EVENTS) {
+        root.removeEventListener(type, listener)
+      }
+
+      root.removeEventListener(EVENT_NATIVE_CLOSE, listener, true)
     }
   }
 }
 
-export { DIALOG_HIDE_EVENTS, isInside, isPopupEventInside, linkPopup, onDialogHide }
+export { getOverlay, getPopupContainer, hasOpenOverlay, isInside, isPopupEventInside, linkPopup, onOverlayHide }

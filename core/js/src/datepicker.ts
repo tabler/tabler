@@ -10,7 +10,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
-import { linkPopup, onDialogHide } from './bootstrap/util/popup'
+import { getOverlay, linkPopup, onOverlayHide } from './bootstrap/util/popup'
 import { getElement, isDisabled } from './bootstrap/util/index'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
@@ -35,9 +35,6 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
-// The elements that open in the top layer: a dialog, and an offcanvas while it is
-// open. A responsive offcanvas above its breakpoint is closed and part of the page.
-const SELECTOR_DIALOG = '.dialog, dialog[class*="offcanvas"][open], dialog.sidebar[open]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
@@ -247,7 +244,7 @@ class Datepicker extends BaseComponent {
   _displayElement: HTMLElement | false | null = null
   _themeObserver: MutationObserver | null = null
   _onFocusIn: ((event: Event) => void) | null = null
-  _offDialogHide: (() => void) | null = null
+  _offOverlayHide: (() => void) | null = null
   _onResize = (): void => this._positionPopup()
   // The plugin closes the popup on Escape, in a listener on the document. This one
   // runs before it, in the capture phase. Without it the browser would also
@@ -375,7 +372,7 @@ class Datepicker extends BaseComponent {
     this._themeObserver?.disconnect()
     window.removeEventListener('resize', this._onResize)
     document.removeEventListener('keydown', this._onDialogKeydown, true)
-    this._offDialogHide?.()
+    this._offOverlayHide?.()
     this._element.removeEventListener('change', this._onInputChange)
     this._offFormReset?.()
 
@@ -611,44 +608,41 @@ class Datepicker extends BaseComponent {
     }
   }
 
-  _getDialog(): HTMLElement | null {
-    return this._element.closest<HTMLElement>(SELECTOR_DIALOG)
-  }
-
-  // The plugin appends the popup to <body>. A dialog or an open offcanvas is a
-  // `<dialog>` in the top layer, where everything outside it is covered and inert,
-  // so the popup has to live inside it.
-  _reparentIntoDialog(element: HTMLElement | undefined): void {
+  // The plugin appends the popup to <body>, or to the shadow root of the field.
+  // Everything outside an overlay is covered and inert, so there the popup has to
+  // live inside the overlay. It leaves a `<dialog>` that is not an overlay any more:
+  // a sidebar that changed from a drawer to a part of the page.
+  _reparentIntoOverlay(element: HTMLElement | undefined): void {
     // Before the first show, mainElement is the input
     if (!element || element === this._element) {
       return
     }
 
-    const dialog = this._getDialog()
-    if (dialog && element.parentElement !== dialog) {
-      dialog.append(element)
+    const container = getOverlay(this._element) ?? (element.parentElement instanceof HTMLDialogElement ? document.body : null)
+    if (container && element.parentElement !== container) {
+      container.append(element)
     }
   }
 
   _positionPopup(): void {
     this._alignToPositionElement()
-    this._adjustPositionForDialog()
+    this._adjustPositionForOverlay()
   }
 
   // The plugin and `_alignToPositionElement()` give the popup a position on the
-  // page. Inside a dialog it has to be a position within the dialog's scroll area.
-  _adjustPositionForDialog(): void {
+  // page. Inside an overlay it has to be a position within the overlay's scroll area.
+  _adjustPositionForOverlay(): void {
     const mainElement = this._calendar?.context?.mainElement
-    const dialog = this._getDialog()
-    if (!mainElement || !dialog || this._isInline) {
+    const overlay = getOverlay(this._element)
+    if (!mainElement || !overlay || this._isInline) {
       return
     }
 
-    const { top, left } = dialog.getBoundingClientRect()
+    const { top, left } = overlay.getBoundingClientRect()
     const { style } = mainElement
 
-    style.top = `${Number.parseFloat(style.top) - window.scrollY - top - dialog.clientTop + dialog.scrollTop}px`
-    style.left = `${Number.parseFloat(style.left) - window.scrollX - left - dialog.clientLeft + dialog.scrollLeft}px`
+    style.top = `${Number.parseFloat(style.top) - window.scrollY - top - overlay.clientTop + overlay.scrollTop}px`
+    style.left = `${Number.parseFloat(style.left) - window.scrollX - left - overlay.clientLeft + overlay.scrollLeft}px`
   }
 
   _setupThemeObserver(): void {
@@ -718,11 +712,11 @@ class Datepicker extends BaseComponent {
     this._isShown = true
     const { mainElement } = calendar.context
     this._syncThemeAttribute(mainElement)
-    this._reparentIntoDialog(mainElement)
+    this._reparentIntoOverlay(mainElement)
     this._positionPopup()
     window.removeEventListener('resize', this._onResize)
     window.addEventListener('resize', this._onResize)
-    if (this._getDialog()) {
+    if (getOverlay(this._element)) {
       document.addEventListener('keydown', this._onDialogKeydown, true)
     }
     if (this._onFocusIn) {
@@ -730,8 +724,8 @@ class Datepicker extends BaseComponent {
       EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
     }
     linkPopup(calendar.context.mainElement, this._element)
-    this._offDialogHide?.()
-    this._offDialogHide = onDialogHide(this._element, () => void this.hide())
+    this._offOverlayHide?.()
+    this._offOverlayHide = onOverlayHide(this._element, () => void this.hide())
 
     if (!wasShown) {
       EventHandler.trigger(this._element, EVENT_SHOWN)
@@ -759,7 +753,7 @@ class Datepicker extends BaseComponent {
     if (this._onFocusIn) {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
     }
-    this._offDialogHide?.()
+    this._offOverlayHide?.()
     EventHandler.trigger(this._element, EVENT_HIDDEN)
   }
 
@@ -809,7 +803,7 @@ class Datepicker extends BaseComponent {
       onClickDate: (self, event) => this._handleDateClick(self, event),
       onInit: (self) => {
         this._syncThemeAttribute(self.context.mainElement)
-        this._reparentIntoDialog(self.context.mainElement)
+        this._reparentIntoOverlay(self.context.mainElement)
       },
       onShow: () => this._handlePluginShow(),
       onHide: () => this._handlePluginHide(),

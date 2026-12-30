@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled, resolved } from './bootstrap/util/index'
+import { hasOpenOverlay } from './bootstrap/util/popup'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -43,10 +44,9 @@ const CLASS_NAME_OPEN = 'card-fullscreen-open'
 
 const SELECTOR_CARD = '.card'
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
-const SELECTOR_OPEN_OVERLAY = '.dialog[open], .offcanvas.show, .offcanvas.showing'
 const SELECTOR_OPEN_MENU = `.menu.show, ${Manipulator.dataSelector('toggle', 'menu')}[aria-expanded="true"]`
 // Floating layers appended to <body> that may take focus while a card is expanded.
-const SELECTOR_FLOATING = '.menu, .popover, .tooltip, .dialog, .offcanvas'
+const SELECTOR_FLOATING = '.menu, .popover, .tooltip'
 
 const Default: ComponentConfig = {
   target: null,
@@ -107,7 +107,7 @@ const onKeydown = (event: KeyboardEvent): void => {
     return
   }
 
-  if (event.key !== ESCAPE_KEY || event.defaultPrevented || SelectorEngine.findOne(SELECTOR_OPEN_OVERLAY) || (event.target as Element | null)?.closest?.(SELECTOR_OPEN_MENU)) {
+  if (event.key !== ESCAPE_KEY || event.defaultPrevented || hasOpenOverlay() || (event.target as Element | null)?.closest?.(SELECTOR_OPEN_MENU)) {
     return
   }
 
@@ -127,7 +127,7 @@ const onFocusin = (event: FocusEvent): void => {
   const target = event.target
   const { card } = expanded
 
-  if (target === document || isInside(card, target) || (target as Element | null)?.closest?.(SELECTOR_FLOATING) || SelectorEngine.findOne(SELECTOR_OPEN_OVERLAY)) {
+  if (target === document || isInside(card, target) || (target as Element | null)?.closest?.(SELECTOR_FLOATING) || hasOpenOverlay()) {
     return
   }
 
