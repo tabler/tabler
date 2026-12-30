@@ -1,9 +1,10 @@
 ---
+import { colorClass } from '@shared/lib/theme-class'
 import type { HTMLTag } from 'astro/types'
 import Icon from './Icon.astro'
 import CloseButton from './CloseButton.astro'
 
-/** alert-{color} — matches defaultIcons below */
+/** theme-{color} — matches defaultIcons below */
 type AlertColor = 'success' | 'warning' | 'danger' | 'info'
 
 interface Props {
@@ -33,7 +34,7 @@ const defaultIcons: Record<AlertColor, string> = {
 }
 const icon = defaultIcons[color]
 
-const classes = ['alert', variant && `alert-${variant}`, `alert-${color}`, showClose && 'alert-dismissible fade show', className]
+const classes = ['alert', variant && `alert-${variant}`, colorClass('alert', color), showClose && 'alert-dismissible fade show', className]
 ---
 
 <div class:list={classes} role="alert" {...rest}>
