@@ -26,7 +26,7 @@ interface BaseProps {
   sticky?: boolean | undefined
   /** limits the height of the wrapper, for example `20rem`, so its rows scroll */
   maxHeight?: string | undefined
-  /** table-mobile-md: rows become stacked blocks on a phone; give each <td> a `data-label` */
+  /** md:table-mobile: rows become stacked blocks on a phone; give each <td> a `data-label` */
   mobile?: boolean | undefined
   /** rail: draws a rail next to the rows, with tabler-rail.js (`pageLibs={['rail']}`); the rows are `<RailItem as="tr">` */
   rail?: boolean | 'sm' | 'lg' | undefined
@@ -69,7 +69,7 @@ const classes = [
   'table',
   size && `table-${size}`,
   align === 'middle' && 'table-vcenter',
-  mobile && 'table-mobile-md',
+  mobile && 'md:table-mobile',
   card && 'card-table',
   striped && 'table-striped',
   hover && 'table-hover',

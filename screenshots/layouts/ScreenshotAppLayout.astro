@@ -2,7 +2,7 @@
 // Chrome-full counterpart to ScreenshotLayout: a whole app screen (sidebar,
 // navbar, page header and body) inside one capture frame, for the features
 // that only exist at layout level — the folded sidebar, the theme settings
-// panel, the navbar dropdowns.
+// panel, the navbar menus.
 //
 // The frame is 1708x1281 CSS px — the capture viewport itself, not the
 // 1024x768 card frame of ScreenshotLayout — and the capture scales it down to
@@ -163,7 +163,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
           <PageHeader title={headerTitle} description={description} />
 
           <main id="content" class="page-body">
-            <div class="container-xl">
+            <div class="xl:container">
               <slot />
             </div>
           </main>
@@ -189,7 +189,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
     ))}
     <!-- ESM-only build: load as a module and re-expose the namespace as a local
-    shim so the capture pages' window.tabler.Dropdown/Offcanvas calls keep working.
+    shim so the capture pages' window.tabler.Menu/Offcanvas calls keep working.
     A static import (not import()) so window.tabler is set before DOMContentLoaded,
     the way the old classic script guaranteed. -->
     <script is:inline type="module" set:html={`import * as tabler from '/dist/js/tabler${min}.js';\nwindow.tabler = { ...tabler };`} />

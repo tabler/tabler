@@ -78,7 +78,12 @@ Check first whether a dev server is running (`lsof -iTCP -sTCP:LISTEN -P | grep 
 - `pnpm run check:sri` is expected to match the previous version until the new one is on npm; report it as INFO, not FAIL.
 - Skip any gate that needs a build (`check:html`, `check:markup-classes`, a fresh `check:compat`) while a dev server is running; name each one and point to the CI run that covers it.
 
-### 8. Public API drift (patch releases)
+### 8. Preview menu
+
+- Every child of an item with `groups` in `shared/data/menu.json` names a `group`; one without it shows loose under the categories of the dropdown. `pnpm --dir shared run test preview-menu` checks this and that every menu url is a page. A failure is a FAIL; name each entry and the category it belongs to.
+- Every page added to `preview/pages/` since the last tag (`git diff --name-only --diff-filter=A @tabler/core@<previous>..origin/dev -- preview/pages`) has an entry in the menu. A missing one is a WARN, because some pages are left out on purpose.
+
+### 9. Public API drift (patch releases)
 
 For a patch release, `git diff @tabler/core@<previous>..origin/dev --stat -- core/scss core/js/src` should contain no `minor` changeset. A new component or class in a patch is a WARN: the bump is wrong, not the code.
 

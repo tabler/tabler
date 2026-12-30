@@ -1,10 +1,15 @@
 @use 'sass:color';
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+//
+// Dark mode
+//
+$darken-dark: adjust-lightness-css(var(--dark), -2%) !default;
 
 @if $enable-dark-mode {
   :root {
-    &:not(.theme-dark):not([data-bs-theme='dark'], [data-theme='dark']) {
+    &:not([data-bs-theme='dark'], [data-theme='dark']) {
       .hide-theme-light {
         display: none;
       }
@@ -14,7 +19,6 @@
       }
     }
 
-    &.theme-dark,
     &[data-bs-theme='dark'],
     &[data-theme='dark'] {
       .hide-theme-dark {
@@ -58,7 +62,6 @@
   @include media-print() {
     :root,
     iframe,
-    .theme-dark,
     [data-bs-theme='dark'],
     [data-theme='dark'] {
       color-scheme: light !important; // stylelint-disable-line declaration-no-important

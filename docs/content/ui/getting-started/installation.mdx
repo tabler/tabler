@@ -65,7 +65,7 @@ Put the stylesheet in `<head>` and the script at the end of `<body>`. The file t
 </html>`}
 />
 
-That's the whole setup. The CSS covers the layout and components, and the script adds the interactive parts such as dropdowns and modals.
+That's the whole setup. The CSS covers the layout and components, and the script adds the interactive parts such as menus and modals.
 
 The `integrity` attribute lets the browser check that the file it downloaded is the one Tabler published. `crossorigin="anonymous"` is what makes that check possible on a CDN.
 
@@ -148,7 +148,7 @@ The [map](/ui/components/map) and the [vector map](/ui/plugins/vector-map) are s
 Tabler's JavaScript file contains Bootstrap's JavaScript. Don't load `bootstrap.bundle.js` or `import 'bootstrap'` next to it.
 
 <Warning title="Load Bootstrap only once">
-  With two copies on the page, every `data-bs-toggle` element gets two handlers. One click then opens two backdrops for a modal or an offcanvas, and dropdowns and tooltips open twice.
+  With two copies on the page, every `data-bs-toggle` element gets two handlers. One click then opens two backdrops for a modal or an offcanvas, and menus and tooltips open twice.
 </Warning>
 
 Import the Bootstrap components from Tabler instead:
@@ -175,7 +175,7 @@ init(fragment)
 
 `init()` also starts what the page does on load. That covers a carousel with `data-bs-ride="carousel"`, a scrollspy, an active tab and an offcanvas that is open in the markup. It also removes a banner the user has already closed.
 
-Tooltips, popovers, dropdowns, modals, offcanvases, collapses and tabs don't need a call. They're created on the first hover, focus or click. `init()` still creates tooltips, popovers and dropdowns under the root right away, so you can get their instances before the first interaction.
+Tooltips, popovers, menus, modals, offcanvases, collapses and tabs don't need a call. They're created on the first hover, focus or click. `init()` still creates tooltips, popovers and menus under the root right away, so you can get their instances before the first interaction.
 
 Before you remove or replace markup, release the instances on it, so their listeners, observers and timers go with it:
 

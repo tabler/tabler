@@ -1,5 +1,5 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
+import Menu from '@ui/Menu.astro'
 import CardBody from '@ui/CardBody.astro'
 import { staticPath } from '@shared/lib/assets'
 import Button from '@ui/Button.astro'
@@ -11,12 +11,12 @@ import brands from '@data/brands.json'
 ---
 
 <!-- BEGIN APPS -->
-<div class="nav-item dropdown d-none d-md-flex">
-  <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" aria-label="Show app menu" data-bs-auto-close="outside" aria-expanded="false">
+<div class="nav-item d-none md:d-flex">
+  <a href="#" class="nav-link px-0" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-label="Show app menu" data-bs-auto-close="outside" aria-expanded="false">
     <Icon name="apps" />
   </a>
   <!-- BEGIN NAVBAR APPS -->
-  <DropdownMenu align="end" arrow card>
+  <Menu arrow card>
     <Card>
       <CardHeader title="My apps">
         <CardActions compact>
@@ -34,7 +34,7 @@ import brands from '@data/brands.json'
         </div>
       </CardBody>
     </Card>
-  </DropdownMenu>
+  </Menu>
   <!-- END NAVBAR APPS -->
 </div>
 <!-- END APPS -->

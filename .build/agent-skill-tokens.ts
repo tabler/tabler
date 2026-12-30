@@ -50,7 +50,7 @@ const TABLES: Table[] = [
     title: 'Breakpoints and containers',
     rows: [
       ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `Breakpoint \`${name}\``, value: `map.get(s.$grid-breakpoints, ${name})` })),
-      ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `\`.container-${name}\` max width`, value: `map.get(v.$container-max-widths, ${name})` })),
+      ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `\`.${name}:container\` max width`, value: `map.get(v.$container-max-widths, ${name})` })),
       ...['slim', 'tight', 'narrow'].map((name) => ({ label: `\`.container-${name}\``, value: `map.get(v.$container-variations, ${name})` })),
     ],
   },
@@ -104,9 +104,9 @@ const TABLES: Table[] = [
       { label: '`.table-sm` cell padding', value: 'v.$table-cell-padding-y-sm' },
       { label: '`.list-group-item` vertical padding', value: 'v.$list-group-item-padding-y' },
       { label: '`.list-group-item` horizontal padding', value: 'v.$list-group-item-padding-x' },
-      { label: '`.dropdown-item` padding, vertical', value: 'v.$dropdown-item-padding-y' },
-      { label: '`.dropdown-item` padding, horizontal', value: 'v.$dropdown-item-padding-x' },
-      { label: 'Dropdown minimum width', value: 'v.$dropdown-min-width' },
+      { label: '`.menu-item` padding, vertical', value: 'v.$menu-item-padding-y' },
+      { label: '`.menu-item` padding, horizontal', value: 'v.$menu-item-padding-x' },
+      { label: 'Menu minimum width', value: 'v.$menu-min-width' },
       { label: 'Modal padding', value: 'v.$modal-inner-padding' },
       ...['sm', 'md', 'lg', 'xl'].map((name) => ({ label: name === 'md' ? 'Modal width, default' : `Modal width, \`.modal-${name}\``, value: `v.$modal-${name}` })),
       { label: '`.alert` padding, vertical', value: 'v.$alert-padding-y' },
@@ -137,9 +137,9 @@ const TABLES: Table[] = [
     rows: [
       { label: '`.rounded-0`', value: '0' },
       { label: '`--tblr-border-radius-xs`', value: 'v.$border-radius-xs', note: 'badges, checkboxes, `kbd`; no utility class' },
-      { label: '`.rounded-1`', value: 'v.$border-radius-sm', note: '`-sm` controls, dropdown items' },
+      { label: '`.rounded-1`', value: 'v.$border-radius-sm', note: '`-sm` controls, menu items' },
       { label: '`.rounded` / `.rounded-2`', value: 'v.$border-radius', note: 'tooltips, toasts, alerts; controls set their own: 10px, `-lg` 14px, `btn-xl` 18px' },
-      { label: '`.rounded-3`', value: 'v.$border-radius-lg', note: 'cards, modals, dropdowns, popovers' },
+      { label: '`.rounded-3`', value: 'v.$border-radius-lg', note: 'cards, modals, menus, popovers' },
       { label: '`.rounded-4`', value: 'v.$border-radius-xl' },
       { label: '`.rounded-5`', value: 'v.$border-radius-xxl' },
     ],
@@ -172,10 +172,10 @@ const evaluate = (expressions: string[]): string[] => {
   const results = new Map<number, string>()
   const entry = `
 @use 'sass:map';
-@use 'variables' as v;
-@use 'settings' as s;
+@use 'tabler' as v;
+@use 'tabler' as s;
 @use 'mixins/mixins' as mx;
-.list { @include mx.elements-list; }
+.agent-skill-list { @include mx.elements-list; }
 ${expressions.map((expression, index) => (expression === LIST_GAP ? '' : `@debug 'TOKEN ${index}=#{${expression}}';`)).join('\n')}
 `
 
@@ -192,7 +192,7 @@ ${expressions.map((expression, index) => (expression === LIST_GAP ? '' : `@debug
     },
   })
 
-  const listGap = css.match(/--list-gap:\s*([^;]+);/)?.[1]?.trim()
+  const listGap = css.match(/\.agent-skill-list\s*\{[^}]*?--list-gap:\s*([^;]+);/)?.[1]?.trim()
 
   return expressions.map((expression, index) => {
     const result = expression === LIST_GAP ? listGap : results.get(index)

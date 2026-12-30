@@ -7,6 +7,18 @@ names and public API. The full guide is written phase by phase on `v2-dev` and w
 move into the documentation before the release. The plan and the per-phase breaking
 changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 
+### Browser support
+
+The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Bootstrap 6. Opera and Samsung Internet move to the first releases built on Chromium 138 or later.
+
+| Browser | 1.x | 2.0 |
+| --- | --- | --- |
+| Chrome, Edge | 123 | 138 |
+| Firefox | 128 | 147 |
+| Safari, iOS Safari | 17.5 | 26 |
+| Opera | 109 | 122 |
+| Samsung Internet | 27 | 30 |
+
 ### Removed classes
 
 | Removed | Use instead |
@@ -17,6 +29,39 @@ changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 - <span class="badge badge-outline text-secondary">Label</span>
 + <span class="badge bg-secondary-lt">Label</span>
 ```
+
+### Dark mode class
+
+`.theme-dark` no longer turns on dark mode. Bootstrap 6 uses the `.theme-*` names for color roles, so the class would clash with them. Use the `data-bs-theme="dark"` attribute, on `<html>` for the whole page or on one element for a section.
+
+| Removed | Use instead |
+| --- | --- |
+| `.theme-dark` | `data-bs-theme="dark"` |
+| `.carousel.theme-dark` | `.carousel-dark`, or `data-bs-theme="dark"` on the carousel |
+
+```diff
+- <html class="theme-dark">
++ <html data-bs-theme="dark">
+```
+
+```diff
+- <div class="card theme-dark">
++ <div class="card" data-bs-theme="dark">
+```
+
+If your own CSS or JavaScript uses the class, change it too:
+
+```diff
+- .theme-dark .my-widget {
++ [data-bs-theme='dark'] .my-widget {
+```
+
+```diff
+- document.documentElement.classList.toggle('theme-dark', isDark)
++ document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light')
+```
+
+`.hide-theme-dark` and `.hide-theme-light` keep their names and follow the attribute.
 
 ### Accordion
 
@@ -95,6 +140,60 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 | `tabindex="-1"` on the panel | Remove it. The browser moves focus into an open panel, to the first control or the one with `autofocus`. |
 | Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
 | Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
+| A `.offcanvas` inside a `.{breakpoint}:navbar-expand` navbar | From the breakpoint up the panel has no box of its own (`display: contents`). Move styles from `.offcanvas` to `.offcanvas-body`, which is the flex item now. |
+
+### Dropdown is now Menu
+
+The dropdown is the Menu now, with the names of Bootstrap 6. The old classes, attributes, events and exports are removed, so change them when you update.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `.dropdown-menu` | `.menu` |
+| `.dropdown-item` | `.menu-item` |
+| `.dropdown-item-text` | `.menu-text` |
+| `.dropdown-header`, `.dropdown-divider` | `.menu-header`, `.menu-divider` |
+| `.dropdown-toggle`, `.dropdown-toggle-split` | `.menu-toggle`, `.menu-toggle-split` |
+| `.dropdown-menu-arrow`, `.dropdown-menu-card`, `.dropdown-menu-columns`, `.dropdown-menu-column`, `.dropdown-menu-dark`, `.dropdown-menu-scrollable` | `.menu-arrow`, `.menu-card`, `.menu-columns`, `.menu-column`, `.menu-dark`, `.menu-scrollable` |
+| `.dropdown-item-icon`, `.dropdown-item-indicator` | `.menu-item-icon`, `.menu-item-indicator` |
+| `.dropdown` wrapper | Remove the class. The wrapper needs no class. |
+| `data-bs-toggle="dropdown"` | `data-bs-toggle="menu"` |
+| `.dropup`, `.dropend`, `.dropstart` on the wrapper | `data-bs-placement="top-start"`, `"end-start"`, `"start-start"` on the toggle |
+| `.dropdown-center`, `.dropup-center` on the wrapper | `data-bs-placement="bottom"`, `"top"` on the toggle |
+| `.dropdown-menu-end` on the menu | `data-bs-placement="bottom-end"` on the toggle |
+| `.dropdown-menu-md-end` on the menu | `data-bs-placement="bottom-start md:bottom-end"` on the toggle |
+| `show.bs.dropdown`, `shown.bs.dropdown`, `hide.bs.dropdown`, `hidden.bs.dropdown` | `show.bs.menu`, `shown.bs.menu`, `hide.bs.menu`, `hidden.bs.menu` |
+| `Dropdown` export, `DropdownConfig` type | `Menu`, `MenuConfig` |
+| `--tblr-dropdown-*`, `--tblr-dropdown-link-*` | `--tblr-menu-*`, `--tblr-menu-item-*` |
+| `$dropdown-*`, `$zindex-dropdown` | `$menu-*`, `$zindex-menu` |
+| A menu in a `.dropend` wrapper inside a menu | A `.submenu` wrapper, see [Menu](docs/content/ui/components/menu.mdx) |
+
+```diff
+- <div class="dropdown">
+-   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown">Actions</button>
+-   <div class="dropdown-menu dropdown-menu-end">
+-     <a class="dropdown-item" href="#">Edit</a>
+-     <div class="dropdown-divider"></div>
+-     <a class="dropdown-item" href="#">Delete</a>
++ <div>
++   <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end">Actions</button>
++   <div class="menu">
++     <a class="menu-item" href="#">Edit</a>
++     <div class="menu-divider"></div>
++     <a class="menu-item" href="#">Delete</a>
+    </div>
+  </div>
+```
+
+```diff
+- import { Dropdown } from '@tabler/core'
+- Dropdown.getOrCreateInstance(toggle).show()
+- toggle.addEventListener('shown.bs.dropdown', onShown)
++ import { Menu } from '@tabler/core'
++ Menu.getOrCreateInstance(toggle).show()
++ toggle.addEventListener('shown.bs.menu', onShown)
+```
+
+The shadow token `--tblr-shadow-dropdown` keeps its name.
 
 ### ScrollSpy
 
@@ -110,6 +209,44 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 - <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-offset="96">
 + <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-top-margin="96px">
 ```
+
+### Sass files
+
+The compiled CSS is the same, and `@use '@tabler/core/scss/tabler' with (…)` takes the same variables as before. Only projects that load single Sass files from `scss/` need a change.
+
+| Changed | What to do |
+| --- | --- |
+| `scss/_settings.scss`, `_variables-dark.scss` and `_maps.scss` | Removed. Their variables are in `_config.scss` (flags, spacing, type, grid, breakpoints), `_colors.scss` (the palette) and `_theme.scss` (theme colors, dark values, utility maps). |
+| `scss/_variables.scss` | Now holds only the values that more than one component reads. A variable that one component reads is at the top of that component's file, for example `$alert-padding-y` in `ui/_alerts.scss`. |
+| `$flag-countries`, `$payment-providers` and `$social-apps` | Moved out of `_variables.scss`. Load `scss/ui/flags`, `scss/ui/payments` or `scss/ui/social` to read them. |
+| `scss/_config.scss` | Used to forward every variable and mixin. It now holds the configuration only. The file that forwards everything is `scss/_tokens.scss`. |
+
+```diff
+- @use '@tabler/core/scss/config' as *;
++ @use '@tabler/core/scss/tokens' as *;
+```
+
+### Check marks drawn as masks
+
+The tick and the dot of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check` are now CSS masks, like the mark of `.form-check-input`. The SVG no longer has a colour inside. The colour is the `background-color` of a pseudo-element.
+
+| Changed | What to do |
+| --- | --- |
+| `.form-selectgroup-check` draws its mark in `::before` | To change the icon, set `mask-image` on `.form-selectgroup-check::before`. A `background-image` on the element no longer replaces the mark. |
+| `.form-imagecheck-figure` draws its mark in `::after`; `::before` is only the box | To change the icon, set `mask-image` on `.form-imagecheck-figure::after`. Move your own `::after` content to another element. |
+| `.form-colorinput-color::before` is a mask | To change the icon, set `mask-image`. To change its colour, set `background-color`. |
+| `$form-check-input-checked-bg-repeat` | Deprecated. It still compiles, but nothing reads it. A mask is never repeated. |
+
+```diff
+- .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check {
+-   background-image: url('star-white.svg');
+- }
++ .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check::before {
++   mask-image: url('star.svg');
++ }
+```
+
+The arrow of `.form-select` and the validation icons stay background images, because a `<select>` and an `<input>` have no pseudo-element to mask.
 
 ### Cascade layers
 
@@ -186,6 +323,42 @@ For a fluid size, give the variable a `clamp()` value. With RFS on, a size above
 ```
 
 `.list-group-horizontal` with no breakpoint is always a row and did not change.
+
+### Grid gutters
+
+`.row` now spaces its columns with the native CSS `gap`, as in Bootstrap 6. A row has no negative margins and a column has no gutter padding. Class names, breakpoints and gutter sizes did not change, and most layouts look the same.
+
+| Changed | What to do |
+| --- | --- |
+| A column has no gutter padding | A column with a border or a background is now as wide as its content, and the gutter is outside it. Put the padding you need on an element inside the column. |
+| `.p-0` or `.px-0` on a column no longer removes its gutter | Use `.g-0` or `.gx-0` on the row. Other `.px-*` classes on a column are now added to the gutter. |
+| Columns sized with `.w-50`, `.w-25` or your own percentage width | They leave no room for the gap, so the last one wraps. Use `.col-6` and `.col-3`, or subtract the gap from your width. |
+| A row has no negative margins | Remove wrappers and `overflow` rules that only hid the part of a row that stuck out. A row with `.w-100` or `.mw-100` now fills its parent exactly. |
+| `.mt-*` on a row with a vertical gutter (`.g-*`, `.gy-*`, `.row-cards`) | It used to replace the negative margin, so the gutter was added to it. Now it is the whole space above the row. Use a larger class if you want the old distance. |
+| A row with a vertical gutter right after a `<legend>` | The gutter is no longer added above the row, so the space is the same as under a `<label>`. |
+| `.mt-*` or `.mt-0` on a column | It used to replace the vertical gutter. Now it is added to the gutter. |
+| `.gap-*` on a `.row` | Do not use it. The column widths follow `.g-*`, `.gx-*` and `.gy-*`, so use these. |
+| A numbered column that is also a `.row`, or has its own `.g-*` | Its width would follow its own gutter and not the one of the row around it. Put the inner row in the column. |
+| A gutter set to a bare `0` in your CSS (`--tblr-gutter-x: 0`) | Write `0px`. The column widths use it in `calc()`, which needs a unit. |
+| Your CSS that repeats `calc(var(--tblr-gutter-x) * .5)` as padding or margin | Remove it inside a row. Containers still use this padding. |
+| `make-col()` and `make-col-offset()` in Sass, outside a row | Pass `$gap: 0px` to get a plain percentage. |
+
+```diff
+  <div class="row g-3">
+-   <div class="col-6 bg-surface border">
+-     Content
++   <div class="col-6">
++     <div class="bg-surface border p-2">Content</div>
+    </div>
+  </div>
+```
+
+```diff
+- <div class="row g-3 mt-1">
++ <div class="row g-3 mt-3">
+```
+
+A column class outside a row, for example `.placeholder.col-6`, keeps its plain percentage width. The same is true in a class of your own built with `make-row()`: use `make-col()` for its columns there.
 
 ### Collapse and toast transitions
 

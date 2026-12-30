@@ -2,7 +2,45 @@
 // Check/radio
 //
 
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+$form-check-margin-bottom: 0.75rem !default;
+$form-check-padding-start: 2rem !default;
+$form-check-label-color: null !default;
+$form-check-label-cursor: null !default;
+
+$form-check-transition: $focus-ring-transition !default;
+$form-check-mark-transition-property: opacity, transform !default;
+$form-check-mark-transition-timing: var(--control-transition-timing), var(--control-transition-overshoot) !default;
+
+$form-check-input-active-filter: brightness(90%) !default;
+
+$form-check-input-focus-border: $input-focus-border-color !default;
+
+$form-check-input-indeterminate-color: $component-active-color !default;
+$form-check-input-indeterminate-bg-color: var(--primary) !default;
+$form-check-input-indeterminate-border-color: $form-check-input-indeterminate-bg-color !default;
+$form-check-input-indeterminate-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/></svg>") !default;
+
+$form-check-label-disabled-opacity: $text-secondary-opacity;
+$form-check-btn-check-disabled-opacity: $btn-disabled-opacity !default;
+$form-check-inline-margin-end: 1rem !default;
+
+$form-switch-bg: light-dark(var(--gray-300), #{color-transparent(var(--white), 0.25)}) !default;
+$form-switch-color: var(--white) !default;
+$form-switch-width: 2rem !default;
+$form-switch-height: 1.25rem !default;
+$form-switch-padding-start: $form-switch-width + 0.5rem !default;
+$form-switch-border-radius: var(--border-radius-xl) !default;
+$form-switch-transition:
+  background-color var(--control-transition-duration) var(--control-transition-timing),
+  border-color var(--control-transition-duration) var(--control-transition-timing),
+  $focus-ring-transition !default;
+$form-switch-knob-transition: translate var(--control-transition-duration) var(--control-transition-timing) !default;
+$form-switch-focus-color: var(--white) !default;
+$form-switch-checked-color: var(--white) !default;
+$form-switch-disabled-bg: $input-disabled-bg !default;
+$form-switch-disabled-color: light-dark(var(--gray-400), var(--gray-600)) !default;
 
 // scss-docs-start form-check-css-vars
 $form-check-tokens: () !default;

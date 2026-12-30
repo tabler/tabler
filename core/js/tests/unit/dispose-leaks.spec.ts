@@ -45,7 +45,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'clipboard': { markup: '<input id="api-key" value="key"><button type="button" data-bs-toggle="clipboard" data-bs-target="#api-key">Copy</button>', element: 'button' },
   'colorpicker': { markup: '<div class="colorpicker"><input type="text" class="form-control" data-bs-toggle="colorpicker" value="#066fd1"></div>', element: 'input', exercise: call('show') },
   'combobox': {
-    markup: '<form><button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox"><span class="combobox-value"></span></button><div class="dropdown-menu"><button class="dropdown-item" type="button" data-bs-value="a">Alpha</button></div></form>',
+    markup: '<form><button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox"><span class="combobox-value"></span></button><div class="menu"><button class="menu-item" type="button" data-bs-value="a">Alpha</button></div></form>',
     element: '[data-bs-toggle="combobox"]',
     exercise: call('show'),
   },
@@ -63,6 +63,11 @@ const SCENARIOS: Record<string, Scenario> = {
   'numberInput': {
     markup: '<div class="number-input" data-bs-toggle="number-input"><button type="button" data-bs-number-input-action="decrement">-</button><input type="text" value="1"><button type="button" data-bs-number-input-action="increment">+</button></div>',
     element: '.number-input',
+  },
+  'range': {
+    markup: '<form><div class="form-range" data-bs-bubble><input type="range" class="form-range-input" value="40" list="disposeRangeTicks"></div><datalist id="disposeRangeTicks"><option value="0"></option><option value="100"></option></datalist></form>',
+    element: '.form-range',
+    exercise: call('update'),
   },
   'rangeSlider': {
     markup: '<div class="range-slider" data-bs-toggle="range-slider" data-bs-tooltip="true"><input type="range" value="20"><input type="range" value="70"></div>',
@@ -95,9 +100,9 @@ const SCENARIOS: Record<string, Scenario> = {
   'button': { markup: '<button data-bs-toggle="button">Toggle</button>', element: 'button', exercise: call('toggle') },
   'carousel': { markup: '<div class="carousel slide"><div class="carousel-inner"><div class="carousel-item active"></div><div class="carousel-item"></div></div></div>', element: '.carousel', exercise: call('cycle') },
   'collapse': { markup: '<div class="collapse"></div>', element: '.collapse', exercise: call('show') },
-  'dropdown': {
-    markup: '<div class="dropdown"><button class="dropdown-toggle" data-bs-toggle="dropdown">Menu</button><div class="dropdown-menu"><a class="dropdown-item" href="#">Link</a></div></div>',
-    element: '[data-bs-toggle="dropdown"]',
+  'menu': {
+    markup: '<div><button class="menu-toggle" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Link</a></div></div>',
+    element: '[data-bs-toggle="menu"]',
     exercise: call('show'),
   },
   'modal': { markup: '<dialog class="modal"><div class="modal-dialog"><div class="modal-content"><button type="button" data-bs-dismiss="modal">Close</button></div></div></dialog>', element: '.modal', exercise: call('show') },

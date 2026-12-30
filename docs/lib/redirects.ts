@@ -19,6 +19,8 @@ export const redirects: Record<string, Redirect> = {
   '/icons/static-files/eps': { status: 301, destination: '/icons/static-files/pdf' },
   // The page covers skills as well as llms.txt, so it took the broader name.
   '/ui/getting-started/llms': { status: 301, destination: '/ui/getting-started/ai' },
+  // The Dropdown became the Menu in 2.0.
+  '/ui/components/dropdown': { status: 301, destination: '/ui/components/menu' },
   // pre-Astro plural slugs, still present in the Google index and backlinks
   ...Object.fromEntries(
     [
@@ -27,7 +29,7 @@ export const redirects: Record<string, Redirect> = {
       ['badges', 'badge'],
       ['buttons', 'button'],
       ['cards', 'card'],
-      ['dropdowns', 'dropdown'],
+      ['dropdowns', 'menu'],
       ['icons', 'icon'],
       ['modals', 'modal'],
       ['ribbons', 'ribbon'],

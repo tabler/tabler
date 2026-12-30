@@ -18,10 +18,11 @@ classnames:
       desc: White text on a dark background at 24% opacity
 ---
 import Example from '@components/Example.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Overview
 
-The `bg-blur` class sets `backdrop-filter: blur(4px)` on an element. The blur applies to the content behind the element, not to the element itself, so pair it with a translucent background such as `bg-white-lt` or an `rgba()` color. On an opaque background the blur has nothing to show through.
+The `bg-blur` class sets `backdrop-filter: blur(4px)` on an element. The blur applies to the content behind the element, not to the element itself, so pair it with a translucent background such as `bg-white-lt` or a `color-mix()` of `--tblr-bg-surface`, which follows the color mode. On an opaque background the blur has nothing to show through.
 
 ## Usage
 
@@ -29,7 +30,7 @@ Place the blurred element over an image or a pattern. The text stays sharp while
 
 <Example>
 <div class="bg-pattern-dots bg-primary-lt rounded p-4">
-  <div class="card bg-blur" style="background-color: rgba(255, 255, 255, 0.6)">
+  <div class="card bg-blur" style="background-color: color-mix(in srgb, var(--tblr-bg-surface) 60%, transparent)">
     <div class="card-body">
       <h3 class="card-title">Floating card</h3>
       <p class="mb-0">The dots behind this card are blurred by <code>bg-blur</code> .</p>
@@ -41,7 +42,7 @@ Place the blurred element over an image or a pattern. The text stays sharp while
 A sticky navbar or a footer bar over scrolling content is the same pattern. Keep the bar translucent and add `bg-blur`.
 
 ```html
-<header class="navbar sticky-top bg-blur" style="background-color: rgba(255, 255, 255, 0.8)">
+<header class="navbar sticky-top bg-blur" style="background-color: color-mix(in srgb, var(--tblr-bg-surface) 80%, transparent)">
   ...
 </header>
 ```
@@ -51,13 +52,13 @@ A sticky navbar or a footer bar over scrolling content is the same pattern. Keep
 Add `bg-cover` to an element with a `background-image`. The image is centered, doesn't repeat and fills the element. Parts of the image are cropped when its shape differs from the element.
 
 <Example>
-<div class="bg-cover rounded" style="height: 12rem; background-image: url(/static/photos/tropical-palm-leaves-floral-pattern-background.jpg)"></div>
+<div class="bg-cover rounded" style={`height: 12rem; background-image: url(${photoAt(26).src})`}></div>
 </Example>
 
 Use `bg-dark-overlay` or `bg-white-overlay` for content placed over an image. Both set white text on a dark or light background at 24% opacity. Add `bg-blur` to soften the image behind the label.
 
 <Example>
-<div class="card bg-cover" style="height: 15rem; background-image: url(/static/photos/colorful-exotic-flowers-and-greenery.jpg)">
+<div class="card bg-cover" style={`height: 15rem; background-image: url(${photoAt(29).src})`}>
   <div class="card-body d-flex flex-column align-items-start justify-content-end gap-2">
     <span class="bg-dark-overlay rounded px-2 py-1">Dark overlay</span>
     <span class="bg-white-overlay rounded px-2 py-1">White overlay</span>
