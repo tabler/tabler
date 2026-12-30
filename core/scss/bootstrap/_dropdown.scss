@@ -255,6 +255,34 @@ $dropdown-tokens: defaults(
     }
   }
 
+  // A menu inside a menu: the wrapper holds the item that opens it and the nested menu.
+  // The Dropdown plugin places the nested menu; the offsets below only apply before it has.
+  // scss-docs-start submenu
+  .submenu {
+    position: relative;
+
+    > .dropdown-item {
+      @include caret(end);
+
+      // The caret sits at the end of the item, away from the label
+      &::after {
+        margin-inline-start: auto;
+      }
+    }
+
+    > .dropdown-menu {
+      top: 0;
+      inset-inline-start: 100%;
+    }
+
+    // The item stays highlighted while its submenu is open
+    &.show > .dropdown-item:not(.active) {
+      color: var(--dropdown-link-hover-color);
+      @include gradient-bg(var(--dropdown-link-hover-bg));
+    }
+  }
+  // scss-docs-end submenu
+
   // Dividers (basically an `<hr>`) within the dropdown
   .dropdown-divider {
     height: 0;
