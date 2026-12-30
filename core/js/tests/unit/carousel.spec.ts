@@ -709,7 +709,7 @@ describe('Carousel', () => {
     it('should reject an unknown ends value', () => {
       fixtureEl.innerHTML = markup()
 
-      expect(() => new Carousel('#myCarousel', { ends: 'loop' })).toThrow(TypeError)
+      expect(() => new Carousel('#myCarousel', { ends: 'bounce' })).toThrow(TypeError)
     })
 
     it('should keep a carousel paused by the button after mouseleave and slide controls', () => {
@@ -917,6 +917,581 @@ describe('Carousel', () => {
       expect(carouselEl().querySelector('.carousel-item.active')!.textContent).toBe('2')
       expect(carouselEl().querySelector('[data-bs-slide-to="1"]')!.getAttribute('aria-current')).toBe('true')
       carousel.dispose()
+    })
+  })
+
+  // The suites below run on a real layout and the real IntersectionObserver: the
+  // rules are those of `scss/bootstrap/_carousel.scss` that the engine depends on.
+  describe('with a layout', () => {
+    const css = `
+      .carousel { --tblr-carousel-items: 1; --tblr-carousel-items-gap: 0px; --tblr-carousel-items-peek: 0px; position: relative; width: 300px; }
+      .carousel-inner { box-sizing: border-box; display: flex; gap: var(--tblr-carousel-items-gap); width: 100%; padding-inline: var(--tblr-carousel-items-peek); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--tblr-carousel-items-peek); scrollbar-width: none; }
+      .carousel-item { flex: 0 0 calc((100% - (var(--tblr-carousel-items) - 1) * var(--tblr-carousel-items-gap)) / var(--tblr-carousel-items)); min-width: 0; height: 50px; scroll-snap-align: start; scroll-snap-stop: always; }
+      .carousel-center .carousel-item { scroll-snap-align: center; }
+      .carousel-auto .carousel-item { flex-basis: auto; }
+    `
+
+    type SlideEvent = Event & { from: number; to: number; direction: string; relatedTarget: HTMLElement }
+
+    const mount = ({ count = 3, attributes = '', classes = '', extra = '', itemAttributes = '' } = {}): HTMLElement => {
+      const items = Array.from({ length: count }, (_, index) => `<div class="carousel-item${index === 0 ? ' active' : ''}" id="slide-${index}" ${itemAttributes}><a href="#">${index}</a></div>`).join('')
+
+      fixtureEl.innerHTML = `<style>${css}</style><div id="myCarousel" class="carousel ${classes}" ${attributes}><div class="carousel-inner">${items}</div>${extra}</div>`
+
+      return fixtureEl.querySelector<HTMLElement>('#myCarousel')!
+    }
+
+    const indicators = (count: number): string => `<div class="carousel-indicators">${Array.from({ length: count }, (_, index) => `<button type="button" data-bs-target="#myCarousel" data-bs-slide-to="${index}"${index === 0 ? ' class="active" aria-current="true"' : ''}></button>`).join('')}</div>`
+
+    const nextSlid = (element: HTMLElement): Promise<SlideEvent> => new Promise((resolve) => element.addEventListener('slid.bs.carousel', (event) => resolve(event as SlideEvent), { once: true }))
+
+    // the observer reports after the next rendering
+    const settle = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 20))))
+
+    const viewportOf = (element: HTMLElement): HTMLElement => element.querySelector<HTMLElement>('.carousel-inner')!
+    const activeIndex = (element: HTMLElement): number => [...element.querySelectorAll('.carousel-item')].indexOf(element.querySelector('.carousel-item.active')!)
+    const three = 'style="--tblr-carousel-items: 3"'
+
+    beforeEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    describe('several slides in view', () => {
+      it('should size the slides by the items, gap and peek tokens', () => {
+        const element = mount({ count: 7, attributes: 'style="--tblr-carousel-items: 3; --tblr-carousel-items-gap: 12px"' })
+
+        expect(element.querySelector<HTMLElement>('.carousel-item')!.offsetWidth).toBe(92)
+
+        element.style.setProperty('--tblr-carousel-items-peek', '18px')
+
+        expect(element.querySelector<HTMLElement>('.carousel-item')!.offsetWidth).toBe(80)
+      })
+
+      it('should step by one slide', async () => {
+        const element = mount({ count: 7, attributes: three })
+        const carousel = new Carousel(element)
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.next()
+        const event = await slid
+
+        expect(event.from).toBe(0)
+        expect(event.to).toBe(1)
+        expect(activeIndex(element)).toBe(1)
+        expect(viewportOf(element).scrollLeft).toBe(100)
+        carousel.dispose()
+      })
+
+      it('should take the first slide of the last view for a slide that cannot reach the start', async () => {
+        const element = mount({ count: 7, attributes: three })
+        const carousel = new Carousel(element)
+        const slide = vi.fn()
+        element.addEventListener('slide.bs.carousel', slide)
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.to(6)
+        const event = await slid
+
+        expect(event.to).toBe(4)
+        expect(activeIndex(element)).toBe(4)
+        expect(viewportOf(element).scrollLeft).toBe(400)
+
+        // the view is at its end: slides 5 and 6 are the same place
+        carousel.to(5)
+        expect(slide).toHaveBeenCalledTimes(1)
+        carousel.dispose()
+      })
+
+      it('should wrap from the last view to the first slide and back', async () => {
+        const element = mount({ count: 7, attributes: three })
+        const carousel = new Carousel(element)
+        await settle()
+
+        let slid = nextSlid(element)
+        carousel.prev()
+        expect((await slid).to).toBe(4)
+        await settle()
+
+        slid = nextSlid(element)
+        carousel.next()
+        const event = await slid
+
+        expect(event.from).toBe(4)
+        expect(event.to).toBe(0)
+        expect(viewportOf(element).scrollLeft).toBe(0)
+        carousel.dispose()
+      })
+
+      it('should stop at the last view when ends is stop', async () => {
+        const element = mount({ count: 7, attributes: `${three} data-bs-ends="stop"` })
+        const carousel = new Carousel(element)
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.to(4)
+        await slid
+        await settle()
+
+        const slide = vi.fn()
+        element.addEventListener('slide.bs.carousel', slide)
+        carousel.next()
+
+        expect(slide).not.toHaveBeenCalled()
+        expect(carousel._isAtEnd()).toBe(true)
+        carousel.dispose()
+      })
+
+      it('should disable the control that has nowhere to go when ends is stop', async () => {
+        const controls = '<button type="button" id="prev" data-bs-target="#myCarousel" data-bs-slide="prev"></button><a id="next" href="#myCarousel" role="button" data-bs-slide="next"></a>'
+        const element = mount({ count: 7, attributes: `${three} data-bs-ends="stop"`, extra: controls })
+        const prev = fixtureEl.querySelector<HTMLButtonElement>('#prev')!
+        const next = fixtureEl.querySelector<HTMLElement>('#next')!
+        const carousel = new Carousel(element)
+        await settle()
+
+        expect(prev.disabled).toBe(true)
+        expect(next.getAttribute('aria-disabled')).toBeNull()
+
+        let slid = nextSlid(element)
+        carousel.next()
+        await slid
+        await settle()
+
+        expect(prev.disabled).toBe(false)
+        expect(next.classList.contains('disabled')).toBe(false)
+
+        prev.focus()
+        slid = nextSlid(element)
+        carousel.to(0)
+        await slid
+        await settle()
+
+        expect(prev.disabled).toBe(true)
+        expect(document.activeElement).toBe(next)
+
+        slid = nextSlid(element)
+        carousel.to(4)
+        await slid
+        await settle()
+
+        expect(prev.disabled).toBe(false)
+        expect(next.getAttribute('aria-disabled')).toBe('true')
+        expect(next.classList.contains('disabled')).toBe(true)
+
+        carousel.dispose()
+
+        expect(prev.disabled).toBe(false)
+        expect(next.getAttribute('aria-disabled')).toBeNull()
+        expect(next.classList.contains('disabled')).toBe(false)
+      })
+
+      it('should leave the controls alone when ends is not stop', async () => {
+        const controls = '<button type="button" id="prev" data-bs-target="#myCarousel" data-bs-slide="prev"></button>'
+        const element = mount({ count: 7, attributes: three, extra: controls })
+        const carousel = new Carousel(element)
+        await settle()
+
+        expect(fixtureEl.querySelector<HTMLButtonElement>('#prev')!.disabled).toBe(false)
+        carousel.dispose()
+      })
+
+      it('should stop autoplay on the last view when ends is stop', async () => {
+        const element = mount({ count: 4, attributes: `${three} data-bs-ends="stop"` })
+        const carousel = new Carousel(element)
+        await settle()
+
+        carousel.cycle()
+        const slid = nextSlid(element)
+        carousel.nextWhenVisible()
+
+        expect(carousel._interval).toBeNull()
+        expect((await slid).to).toBe(1)
+        carousel.dispose()
+      })
+
+      it('should mark the indicator of the first slide in view', async () => {
+        const element = mount({ count: 7, attributes: three, extra: indicators(7) })
+        const carousel = new Carousel(element)
+        const buttons = element.querySelectorAll<HTMLElement>('[data-bs-slide-to]')
+        await settle()
+
+        let slid = nextSlid(element)
+        carousel.next()
+        await slid
+
+        expect(buttons[1].classList.contains('active')).toBe(true)
+        expect(buttons[1].getAttribute('aria-current')).toBe('true')
+        expect(element.querySelectorAll('.carousel-indicators .active')).toHaveLength(1)
+        await settle()
+
+        slid = nextSlid(element)
+        buttons[6].click()
+        await slid
+
+        expect(buttons[4].classList.contains('active')).toBe(true)
+        expect(buttons[6].classList.contains('active')).toBe(false)
+        carousel.dispose()
+      })
+
+      it('should step with the arrow keys', async () => {
+        const element = mount({ count: 7, attributes: three })
+        const carousel = new Carousel(element)
+        await settle()
+
+        let slid = nextSlid(element)
+        element.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        expect((await slid).to).toBe(1)
+        await settle()
+
+        slid = nextSlid(element)
+        element.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+        expect((await slid).to).toBe(0)
+        carousel.dispose()
+      })
+
+      it('should follow a scroll made by hand', async () => {
+        const element = mount({ count: 7, attributes: three })
+        const carousel = new Carousel(element)
+        await settle()
+
+        const slid = nextSlid(element)
+        viewportOf(element).scrollTo({ left: 200, behavior: 'instant' })
+        const event = await slid
+
+        expect(event.from).toBe(0)
+        expect(event.to).toBe(2)
+        expect(activeIndex(element)).toBe(2)
+        carousel.dispose()
+      })
+
+      it('should turn the drag off with touch set to false', () => {
+        const carousel = new Carousel(mount({ attributes: 'data-bs-touch="false"' }))
+
+        expect(viewportOf(carousel._element).style.touchAction).toBe('none')
+        carousel.dispose()
+      })
+
+      it('should rest a slide after the peek', async () => {
+        const element = mount({ count: 4, attributes: 'style="--tblr-carousel-items-peek: 30px"' })
+        const carousel = new Carousel(element)
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.next()
+        await slid
+
+        const slide = element.querySelectorAll('.carousel-item')[1].getBoundingClientRect()
+
+        expect(slide.width).toBe(240)
+        expect(Math.round(slide.left - viewportOf(element).getBoundingClientRect().left)).toBe(30)
+        carousel.dispose()
+      })
+
+      it('should rest a slide in the middle with carousel-center', async () => {
+        const element = mount({ count: 4, classes: 'carousel-center carousel-auto', itemAttributes: 'style="width: 100px"' })
+        const carousel = new Carousel(element)
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.to(2)
+        await slid
+
+        const slide = element.querySelectorAll('.carousel-item')[2].getBoundingClientRect()
+        const viewport = viewportOf(element).getBoundingClientRect()
+
+        expect(Math.round(slide.left + slide.width / 2)).toBe(Math.round(viewport.left + viewport.width / 2))
+        carousel.dispose()
+      })
+
+      it('should step in RTL', async () => {
+        document.documentElement.dir = 'rtl'
+
+        try {
+          const element = mount({ count: 7, attributes: three })
+          const carousel = new Carousel(element)
+          await settle()
+
+          const slid = nextSlid(element)
+          carousel.next()
+          const event = await slid
+
+          expect(event.to).toBe(1)
+          expect(event.direction).toBe('right')
+          expect(viewportOf(element).scrollLeft).toBe(-100)
+          carousel.dispose()
+        } finally {
+          document.documentElement.removeAttribute('dir')
+        }
+      })
+    })
+
+    describe('slides out of view', () => {
+      it('should take no focus until they come into view', async () => {
+        const element = mount()
+        const carousel = new Carousel(element)
+        const items = element.querySelectorAll<HTMLElement>('.carousel-item')
+        await settle()
+
+        expect([...items].map((item) => item.inert)).toEqual([false, true, true])
+
+        const slid = nextSlid(element)
+        carousel.next()
+        await slid
+        await settle()
+
+        expect([...items].map((item) => item.inert)).toEqual([true, false, true])
+
+        carousel.dispose()
+
+        expect([...items].map((item) => item.inert)).toEqual([false, false, false])
+      })
+
+      it('should keep a slide that holds the focus', async () => {
+        const element = mount()
+        const carousel = new Carousel(element)
+        const items = element.querySelectorAll<HTMLElement>('.carousel-item')
+        await settle()
+
+        items[0].querySelector('a')!.focus({ preventScroll: true })
+        const slid = nextSlid(element)
+        carousel.next()
+        await slid
+        await settle()
+
+        expect(items[0].inert).toBe(false)
+        carousel.dispose()
+      })
+
+      it('should leave the peeking slides alone', async () => {
+        const element = mount({ count: 4, attributes: 'style="--tblr-carousel-items-peek: 30px"' })
+        const carousel = new Carousel(element)
+        const items = element.querySelectorAll<HTMLElement>('.carousel-item')
+        await settle()
+
+        expect([...items].map((item) => item.inert)).toEqual([false, false, true, true])
+        carousel.dispose()
+      })
+    })
+
+    describe('loop', () => {
+      it('should accept ends="loop" and go past the ends', () => {
+        const carousel = new Carousel(mount({ attributes: 'data-bs-ends="loop"' }))
+
+        expect(carousel._config.ends).toBe('loop')
+        expect(carousel._config.wrap).toBe(true)
+        carousel.dispose()
+      })
+
+      it('should go on from the last slide into the first', async () => {
+        const element = mount({ attributes: 'data-bs-ends="loop"' })
+        const carousel = new Carousel(element)
+        const viewport = viewportOf(element)
+        await settle()
+
+        let slid = nextSlid(element)
+        carousel.to(2)
+        await slid
+        await settle()
+
+        slid = nextSlid(element)
+        carousel.next()
+
+        const clone = viewport.querySelector<HTMLElement>('.carousel-item-clone')!
+
+        expect(clone).toBe(viewport.lastElementChild)
+        expect(clone.id).toBe('')
+        expect(clone.classList.contains('active')).toBe(false)
+        expect(clone.getAttribute('aria-hidden')).toBe('true')
+        expect(clone.inert).toBe(true)
+        expect(carousel._getItems()).toHaveLength(3)
+
+        const event = await slid
+
+        expect(event.from).toBe(2)
+        expect(event.to).toBe(0)
+        expect(event.direction).toBe('left')
+        expect(event.relatedTarget).toBe(element.querySelector('#slide-0'))
+        expect(viewport.querySelector('.carousel-item-clone')).toBeNull()
+        expect(viewport.scrollLeft).toBe(0)
+        expect(viewport.style.scrollSnapType).toBe('')
+        expect(activeIndex(element)).toBe(0)
+        carousel.dispose()
+      })
+
+      it('should go on from the first slide into the last', async () => {
+        const element = mount({ attributes: 'data-bs-ends="loop"' })
+        const carousel = new Carousel(element)
+        const viewport = viewportOf(element)
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.prev()
+
+        expect(viewport.firstElementChild!.classList.contains('carousel-item-clone')).toBe(true)
+        // the first slide stays where it was
+        expect(viewport.scrollLeft).toBe(300)
+
+        const event = await slid
+
+        expect(event.from).toBe(0)
+        expect(event.to).toBe(2)
+        expect(event.direction).toBe('right')
+        expect(viewport.querySelector('.carousel-item-clone')).toBeNull()
+        expect(viewport.scrollLeft).toBe(600)
+        expect(activeIndex(element)).toBe(2)
+        carousel.dispose()
+      })
+
+      it('should not slide again while a loop runs', async () => {
+        const element = mount({ attributes: 'data-bs-ends="loop"' })
+        const carousel = new Carousel(element)
+        const slide = vi.fn()
+        element.addEventListener('slide.bs.carousel', slide)
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.prev()
+        carousel.prev()
+        carousel.next()
+
+        expect(slide).toHaveBeenCalledTimes(1)
+        expect(viewportOf(element).querySelectorAll('.carousel-item-clone')).toHaveLength(1)
+        await slid
+        carousel.dispose()
+      })
+
+      it('should scroll, not loop, between two slides that are not the ends', async () => {
+        const element = mount({ attributes: 'data-bs-ends="loop"' })
+        const carousel = new Carousel(element)
+        const loop = vi.spyOn(carousel, '_loopTo')
+        await settle()
+
+        let slid = nextSlid(element)
+        carousel.next()
+        await slid
+        await settle()
+
+        slid = nextSlid(element)
+        carousel.to(0)
+        await slid
+
+        expect(loop).not.toHaveBeenCalled()
+        carousel.dispose()
+      })
+
+      it('should wrap with several slides in view', async () => {
+        const element = mount({ count: 7, attributes: `${three} data-bs-ends="loop"` })
+        const carousel = new Carousel(element)
+        const loop = vi.spyOn(carousel, '_loopTo')
+        await settle()
+
+        const slid = nextSlid(element)
+        carousel.prev()
+
+        expect((await slid).to).toBe(4)
+        expect(loop).not.toHaveBeenCalled()
+        carousel.dispose()
+      })
+
+      it('should wrap at once for users who prefer reduced motion', async () => {
+        const element = mount({ attributes: 'data-bs-ends="loop"' })
+        const carousel = new Carousel(element)
+        const loop = vi.spyOn(carousel, '_loopTo')
+        const slid = vi.fn()
+        element.addEventListener('slid.bs.carousel', slid)
+        await settle()
+
+        vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: query.includes('reduce'), media: query }) as MediaQueryList)
+        carousel.prev()
+
+        expect(loop).not.toHaveBeenCalled()
+        expect(slid).toHaveBeenCalledTimes(1)
+        expect(viewportOf(element).scrollLeft).toBe(600)
+        expect(activeIndex(element)).toBe(2)
+        carousel.dispose()
+      })
+
+      it('should drop the clone and snap again on dispose', async () => {
+        const element = mount({ attributes: 'data-bs-ends="loop"' })
+        const carousel = new Carousel(element)
+        const viewport = viewportOf(element)
+        await settle()
+
+        carousel.prev()
+        carousel.dispose()
+
+        expect(viewport.querySelector('.carousel-item-clone')).toBeNull()
+        expect(viewport.style.scrollSnapType).toBe('')
+      })
+
+      it('should loop on autoplay', async () => {
+        const element = mount({ count: 2, attributes: 'data-bs-ends="loop" data-bs-autoplay="true" data-bs-interval="40"' })
+        const carousel = new Carousel(element)
+        const loop = vi.spyOn(carousel, '_loopTo')
+
+        await nextSlid(element)
+        const event = await nextSlid(element)
+
+        expect(event.to).toBe(0)
+        expect(loop).toHaveBeenCalledTimes(1)
+        expect(carousel._interval).not.toBeNull()
+        carousel.dispose()
+      })
+    })
+
+    describe('overlay', () => {
+      const overlay = `
+        <div class="carousel-overlay-controls">
+          <div>
+            <button type="button" class="btn btn-icon" data-bs-target="#myCarousel" data-bs-slide="prev" aria-label="Previous"></button>
+            <button type="button" class="btn btn-icon" data-bs-target="#myCarousel" data-bs-slide="next" aria-label="Next"></button>
+          </div>
+          ${indicators(3)}
+          <button type="button" class="carousel-control-play-pause" aria-label="Pause"></button>
+        </div>`
+
+      it('should drive the slides from the controls in the overlay row', async () => {
+        const element = mount({ classes: 'carousel-overlay', extra: overlay })
+        const carousel = new Carousel(element)
+        const buttons = element.querySelectorAll<HTMLElement>('[data-bs-slide-to]')
+        await settle()
+
+        let slid = nextSlid(element)
+        element.querySelector<HTMLElement>('[data-bs-slide="next"]')!.click()
+        expect((await slid).to).toBe(1)
+        expect(buttons[1].getAttribute('aria-current')).toBe('true')
+        await settle()
+
+        slid = nextSlid(element)
+        buttons[2].click()
+        expect((await slid).to).toBe(2)
+        await settle()
+
+        slid = nextSlid(element)
+        element.querySelector<HTMLElement>('[data-bs-slide="prev"]')!.click()
+        expect((await slid).to).toBe(1)
+        carousel.dispose()
+      })
+
+      it('should pause and play from the button in the overlay row', () => {
+        const element = mount({ classes: 'carousel-overlay', attributes: 'data-bs-autoplay="true"', extra: overlay })
+        const carousel = new Carousel(element)
+        const button = element.querySelector<HTMLElement>('.carousel-control-play-pause')!
+
+        button.click()
+
+        expect(carousel._interval).toBeNull()
+        expect(button.classList.contains('paused')).toBe(true)
+        expect(button.getAttribute('aria-label')).toBe('Play')
+
+        button.click()
+
+        expect(carousel._interval).not.toBeNull()
+        expect(button.getAttribute('aria-label')).toBe('Pause')
+        carousel.dispose()
+      })
     })
   })
 })
