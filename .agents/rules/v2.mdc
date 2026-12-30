@@ -18,9 +18,9 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 
 ## Kept from Bootstrap v5 — the public contract
 
-- Class names: `.modal`, `.offcanvas`, `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the component parity with v6 — see below.
-- `data-bs-*` attributes and their values (`data-bs-toggle="modal"`), with the `data-tblr-*` alias still working.
-- Event names (`shown.bs.modal`), JavaScript plugin names and methods (`Modal.getInstance`, `show`, `hide`, `dispose`).
+- Class names: `.offcanvas`, `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the component parity with v6 — see below.
+- `data-bs-*` attributes and their values (`data-bs-toggle="tooltip"`), with the `data-tblr-*` alias still working.
+- Event names (`shown.bs.tooltip`), JavaScript plugin names and methods (`Tooltip.getInstance`, `show`, `hide`, `dispose`).
 - The **values** behind existing utilities: `$spacers`, `.rounded-N`, `.fs-N`, breakpoints and container widths do not change silently.
 
 ## Adopted from v6, against the rule above
@@ -37,7 +37,7 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
   major. A class renamed later is added to that list by hand; the list is never regenerated.
 - A prefix marks a **variant of an existing class**. A class whose name only contains the word stays
   as it is: `.table-hover`, `.hover-elevate-up`, `.sidebar-folded-hover`, `.focus-ring`, and every
-  size modifier (`.btn-sm`, `.modal-lg`).
+  size modifier (`.btn-sm`, `.dialog-lg`).
 - A pure rename, with no change in behaviour: `md:navbar-expand` expands from `md` up, exactly as
   `.navbar-expand-md` did, even though it now reads like the opposite of `md:table-mobile`.
 
@@ -52,8 +52,9 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 ## Not adopted from v6
 
 - The `dark:` prefix. v6 emits it inside `@media (prefers-color-scheme: dark)`, while our colour mode is attribute-driven (`[data-bs-theme='dark']`), so it would ignore the theme toggle.
-- Renames: `.dialog`, `.drawer`, `.fg-*`, `.bg-1`…`.bg-4`, `.fs-xs`…`.fs-6xl`, `.max-w-*`, `.underline-*`, `data-bs-toggle="dialog|drawer"`, `*.bs.dialog|drawer` events, `Dialog`/`Drawer` exports.
-- The Menu is the exception (decided 2026-12-30): the dropdown takes the v6 names. `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `*.bs.menu` events and the `Menu` export replace `.dropdown-menu`, `.dropdown-item`, `.dropup`/`.dropend`/`.dropstart`, `.dropdown-menu-end` and `Dropdown`, with no aliases. `.menu-toggle` is Tabler's name for the caret class, because v6 has none.
+- Renames: `.drawer`, `.fg-*`, `.bg-1`…`.bg-4`, `.fs-xs`…`.fs-6xl`, `.max-w-*`, `.underline-*`, `data-bs-toggle="drawer"`, `*.bs.drawer` events, the `Drawer` export.
+- The Menu is an exception (decided 2026-12-30): the dropdown takes the v6 names. `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `*.bs.menu` events and the `Menu` export replace `.dropdown-menu`, `.dropdown-item`, `.dropup`/`.dropend`/`.dropstart`, `.dropdown-menu-end` and `Dropdown`, with no aliases. `.menu-toggle` is Tabler's name for the caret class, because v6 has none.
+- The Dialog is the other exception (decided 2026-12-30): the modal takes the v6 names. `<dialog class="dialog">` with `.dialog-header`, `.dialog-body` and `.dialog-footer` directly inside, `data-bs-toggle="dialog"`, `data-bs-dismiss="dialog"`, `*.bs.dialog` events, the `--dialog-*` tokens and the `Dialog` export replace `.modal`, `.modal-dialog`, `.modal-content`, `.modal-*` and `Modal`, with no aliases. `.dialog-status`, `.dialog-blur`, `.dialog-full-width` and `.dialog-top` are Tabler's own.
 - The v6 remaps of `$spacers` (0–9) and `.rounded-*`.
 - Removing `.form-select` — it stays untouched in 2.0.
 
@@ -62,7 +63,7 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 - Token files `_config` / `_colors` / `_theme` / `_root` with the `defaults()` + `tokens()` pattern; cascade `@layer`; custom properties prefixed by PostCSS, never by a Sass `$prefix`.
 - `oklch()` colours, `color-mix()` scales, `.theme-*` tokens — **emitted by the v5 classes**, not replacing them in markup (`.btn-primary` sets the theme tokens; markup never needs `.btn-solid .theme-primary`).
 - Logical properties in spacing and border utilities (class names unchanged).
-- Native `<dialog>` for modal/offcanvas, `<details>` for accordion, CSS scroll snap for carousel — under the v5 names, events and data attributes.
+- Native `<dialog>` for dialog and offcanvas, `<details>` for accordion, CSS scroll snap for carousel — the accordion and the carousel under the v5 names, events and data attributes.
 - Floating UI instead of Popper; one `focus-ring()` mixin; the numeric `$radii` scale mapped so `.rounded-N` keeps its v5 values.
 - ESM-only JavaScript: no UMD bundle, no `window.tabler` global in 2.0.
 - Component parity with v6 for `.avatar`, `.chip`, `.stepper`, `.progress`, `.status`: Tabler's versions are reworked to match the v6 class names, modifiers and tokens; a Tabler-only name such as `.steps` stays as an alias for one major. This is another agreed exception to "every 1.x class stays" — see phase 9 of the plan.

@@ -39,7 +39,7 @@ type ComponentConfig = {
   closeButton: boolean
   /** 'light', 'dark' or 'auto' for the panel only; null inherits from the nearest `[data-bs-theme]` */
   colorpickerTheme: string | null
-  /** element the panel is appended to; null picks the modal or offcanvas the element is in, or `<body>` */
+  /** element the panel is appended to; null picks the dialog or offcanvas the element is in, or `<body>` */
   container: string | HTMLElement | null
   /** colour the panel shows while the field is empty */
   defaultColor: string
@@ -115,7 +115,7 @@ const CLASS_NAME_CLOSE = `${NAME}-close`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_WRAPPER = `.${NAME}`
-const SELECTOR_DIALOG = '.modal, .offcanvas'
+const SELECTOR_DIALOG = '.dialog, .offcanvas'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector(`${NAME}-display`)
 const SELECTOR_FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
@@ -826,7 +826,7 @@ class Colorpicker extends BaseComponent {
   }
 
   // Runs in the capture phase and stops the event, so Escape closes the panel
-  // and not the modal or offcanvas around it
+  // and not the dialog or offcanvas around it
   _handleDocumentKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault()
@@ -857,7 +857,7 @@ class Colorpicker extends BaseComponent {
 
   // Position and theme
 
-  // Inside a modal or an offcanvas the panel has to live in it: on `<body>` it
+  // Inside a dialog or an offcanvas the panel has to live in it: on `<body>` it
   // would sit under the dialog, and the dialog's focus trap would take focus back
   _getContainer(): HTMLElement {
     return getElement(this._config.container) ?? this._element.closest<HTMLElement>(SELECTOR_DIALOG) ?? document.body

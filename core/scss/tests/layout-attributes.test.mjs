@@ -97,7 +97,7 @@ describe('sidebar', () => {
   })
 
   it('stays out of the fade of a plain dialog', () => {
-    expect(flat).toContain('dialog:where(:not(.modal, .sidebar, [class*=offcanvas]))')
+    expect(flat).toContain('dialog:where(:not(.dialog, .sidebar, [class*=offcanvas]))')
   })
 })
 

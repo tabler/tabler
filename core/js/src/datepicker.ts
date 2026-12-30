@@ -35,9 +35,9 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
-// The dialogs that open in the top layer: a modal, and an offcanvas while it is
+// The elements that open in the top layer: a dialog, and an offcanvas while it is
 // open. A responsive offcanvas above its breakpoint is closed and part of the page.
-const SELECTOR_MODAL = '.modal, dialog[class*="offcanvas"][open], dialog.sidebar[open]'
+const SELECTOR_DIALOG = '.dialog, dialog[class*="offcanvas"][open], dialog.sidebar[open]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
@@ -252,7 +252,7 @@ class Datepicker extends BaseComponent {
   // The plugin closes the popup on Escape, in a listener on the document. This one
   // runs before it, in the capture phase. Without it the browser would also
   // close the `<dialog>` around it.
-  _onModalKeydown = (event: KeyboardEvent): void => {
+  _onDialogKeydown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
       event.preventDefault()
     }
@@ -374,7 +374,7 @@ class Datepicker extends BaseComponent {
     window.clearTimeout(this._hideTimeout)
     this._themeObserver?.disconnect()
     window.removeEventListener('resize', this._onResize)
-    document.removeEventListener('keydown', this._onModalKeydown, true)
+    document.removeEventListener('keydown', this._onDialogKeydown, true)
     this._offDialogHide?.()
     this._element.removeEventListener('change', this._onInputChange)
     this._offFormReset?.()
@@ -611,45 +611,44 @@ class Datepicker extends BaseComponent {
     }
   }
 
-  _getModal(): HTMLElement | null {
-    return this._element.closest<HTMLElement>(SELECTOR_MODAL)
+  _getDialog(): HTMLElement | null {
+    return this._element.closest<HTMLElement>(SELECTOR_DIALOG)
   }
 
-  // The plugin appends the popup to <body>. A modal or an open offcanvas is a
+  // The plugin appends the popup to <body>. A dialog or an open offcanvas is a
   // `<dialog>` in the top layer, where everything outside it is covered and inert,
-  // so the popup has to live inside it. It goes into `.modal` and not into
-  // `.modal-dialog`, which has a `transform` while the modal opens.
-  _reparentIntoModal(element: HTMLElement | undefined): void {
+  // so the popup has to live inside it.
+  _reparentIntoDialog(element: HTMLElement | undefined): void {
     // Before the first show, mainElement is the input
     if (!element || element === this._element) {
       return
     }
 
-    const modal = this._getModal()
-    if (modal && element.parentElement !== modal) {
-      modal.append(element)
+    const dialog = this._getDialog()
+    if (dialog && element.parentElement !== dialog) {
+      dialog.append(element)
     }
   }
 
   _positionPopup(): void {
     this._alignToPositionElement()
-    this._adjustPositionForModal()
+    this._adjustPositionForDialog()
   }
 
   // The plugin and `_alignToPositionElement()` give the popup a position on the
-  // page. Inside a modal it has to be a position within the modal's scroll area.
-  _adjustPositionForModal(): void {
+  // page. Inside a dialog it has to be a position within the dialog's scroll area.
+  _adjustPositionForDialog(): void {
     const mainElement = this._calendar?.context?.mainElement
-    const modal = this._getModal()
-    if (!mainElement || !modal || this._isInline) {
+    const dialog = this._getDialog()
+    if (!mainElement || !dialog || this._isInline) {
       return
     }
 
-    const { top, left } = modal.getBoundingClientRect()
+    const { top, left } = dialog.getBoundingClientRect()
     const { style } = mainElement
 
-    style.top = `${Number.parseFloat(style.top) - window.scrollY - top - modal.clientTop + modal.scrollTop}px`
-    style.left = `${Number.parseFloat(style.left) - window.scrollX - left - modal.clientLeft + modal.scrollLeft}px`
+    style.top = `${Number.parseFloat(style.top) - window.scrollY - top - dialog.clientTop + dialog.scrollTop}px`
+    style.left = `${Number.parseFloat(style.left) - window.scrollX - left - dialog.clientLeft + dialog.scrollLeft}px`
   }
 
   _setupThemeObserver(): void {
@@ -719,12 +718,12 @@ class Datepicker extends BaseComponent {
     this._isShown = true
     const { mainElement } = calendar.context
     this._syncThemeAttribute(mainElement)
-    this._reparentIntoModal(mainElement)
+    this._reparentIntoDialog(mainElement)
     this._positionPopup()
     window.removeEventListener('resize', this._onResize)
     window.addEventListener('resize', this._onResize)
-    if (this._getModal()) {
-      document.addEventListener('keydown', this._onModalKeydown, true)
+    if (this._getDialog()) {
+      document.addEventListener('keydown', this._onDialogKeydown, true)
     }
     if (this._onFocusIn) {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
@@ -756,7 +755,7 @@ class Datepicker extends BaseComponent {
 
     this._isShown = false
     window.removeEventListener('resize', this._onResize)
-    document.removeEventListener('keydown', this._onModalKeydown, true)
+    document.removeEventListener('keydown', this._onDialogKeydown, true)
     if (this._onFocusIn) {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
     }
@@ -810,7 +809,7 @@ class Datepicker extends BaseComponent {
       onClickDate: (self, event) => this._handleDateClick(self, event),
       onInit: (self) => {
         this._syncThemeAttribute(self.context.mainElement)
-        this._reparentIntoModal(self.context.mainElement)
+        this._reparentIntoDialog(self.context.mainElement)
       },
       onShow: () => this._handlePluginShow(),
       onHide: () => this._handlePluginHide(),

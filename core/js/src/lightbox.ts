@@ -167,7 +167,7 @@ const createViewer = (): Viewer => {
   EventHandler.on(previous, 'click', () => step(-1))
   EventHandler.on(next, 'click', () => step(1))
 
-  // A click next to the picture closes the viewer, like a click on a modal backdrop.
+  // A click next to the picture closes the viewer, like a click on the backdrop of a dialog.
   EventHandler.on(dialog, 'click', (event: Event) => {
     if (event.target === dialog || event.target === stage) {
       open?.owner.hide()

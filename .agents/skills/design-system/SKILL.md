@@ -38,7 +38,7 @@ Five sentences that describe the look. Everything in later sections derives from
    where it carries meaning: links, the active item, the primary action, focus.
 3. **Edges come from borders, not shadows.** A 1px translucent border plus a barely visible
    `xs` shadow separates a card from the page. Big shadows are reserved for things that
-   float (dropdowns, popovers, modals).
+   float (dropdowns, popovers, dialogs).
 4. **Everything sits on a 4px grid.** Spacing, line heights, control heights and icon sizes
    are all multiples of 4px.
 5. **Dark mode is the same design with the tokens flipped.** Every colour is a
@@ -57,7 +57,7 @@ Five sentences that describe the look. Everything in later sections derives from
 | Secondary text | `gray-500` | `gray-400` | `--secondary` |
 | Tertiary text / icons | `gray-400` | `gray-400` | `--tertiary`, `--icon-color` |
 | Page background | `gray-50` | `gray-900` | `--body-bg` |
-| Surface (card, dropdown, modal) | `white` | `gray-800` | `--bg-surface` |
+| Surface (card, dropdown, dialog) | `white` | `gray-800` | `--bg-surface` |
 | Surface secondary (badge bg, disabled) | `gray-50` | `gray-900` | `--bg-surface-secondary` |
 | Surface tertiary (card cap, table head, striped rows) | `gray-50` | `gray-800` | `--bg-surface-tertiary` |
 | Inverted surface (tooltip) | `gray-900` | `gray-100` | `--bg-surface-inverted` |
@@ -137,7 +137,7 @@ Heading margin-bottom is `--spacer` (8px). Headings and `strong` share the semib
 ### Where each weight is used
 
 - **400** body text, lead (lead is body-size in the secondary colour, not larger).
-- **500** buttons, form labels, badges, `kbd`, card titles, modal and offcanvas titles, ribbons,
+- **500** buttons, form labels, badges, `kbd`, card titles, dialog and offcanvas titles, ribbons,
   the chat bubble author, and the active item of a vertical nav, list or step (the active colour
   already carries the state).
 - **600** headings, `strong`, navbar brand, alert links.
@@ -148,7 +148,7 @@ Heading margin-bottom is `--spacer` (8px). Headings and `strong` share the semib
 | --- | --- | --- | --- |
 | Card title | h3 (16px) | 500 | heading colour |
 | Card subtitle | h4 (14px) when inline | 400 | secondary |
-| Modal / offcanvas title | h3 (16px) | 500 | heading colour |
+| Dialog / offcanvas title | h3 (16px) | 500 | heading colour |
 | Page title | h2 (20px / 28px) | headings weight | |
 | Form label | h4 (14px), margin-bottom 8px | 500 | body |
 | Fieldset legend as a label (`legend.form-label`) | inherits 14px (the reboot's bare `legend` is 24px) | 500 | body |
@@ -208,7 +208,7 @@ Height is line-height + 2 × padding-y + 2px border.
 | Card body, card header, list-group item | 20px (`1.25rem`); `.card-sm` 16px, `.card-lg` 32px |
 | List or table inside a card | `card-list-group` / `card-table` (own borders and padding; never a bare `list-group-flush` in `card-body p-0`) |
 | Card actions gutter | 8px |
-| Modal | 24px; footer 12px vertical; header height 56px |
+| Dialog | 24px; footer 12px vertical; header height 56px |
 | Alert | 12px / 16px, gap 16px |
 | Accordion | 16px / 20px |
 | Menu item | 8px / 12px; menu min-width 176px; menu padding-y 4px |
@@ -230,7 +230,7 @@ Height is line-height + 2 × padding-y + 2px border.
 | Grid gutter | 16px; card grid gap = page padding |
 | Navbar height | 56px |
 | Sidebar | 256px, folded 64px, inset 8px, nav padding 12px, icon 24×20 |
-| Modal widths | sm 380 · md 540 · lg 720 · xl 1140 (px today, `rem` in 2.0, decision #8) |
+| Dialog widths | sm 380 · md 540 · lg 720 · xl 1140 (px today, `rem` in 2.0, decision #8) |
 | Datagrid item | 240px |
 
 ---
@@ -244,7 +244,7 @@ Height is line-height + 2 × padding-y + 2px border.
 | `xs` | 2px | `avatar-xs`, card status corners |
 | `sm` | 4px | `btn-sm`, `input-sm`, `pagination-sm` |
 | `md` (default) | 6px | buttons, inputs, badges, dropdown, tooltip, tags, pills nav, accordion, toast, kbd, checkbox |
-| `lg` | 8px | cards, modals, popovers, `btn-lg`, `input-lg` |
+| `lg` | 8px | cards, dialogs, popovers, `btn-lg`, `input-lg` |
 | `xl` / `xxl` | 16px / 32px | utilities only |
 | `pill` | 100rem | avatars, pill buttons |
 
@@ -253,9 +253,9 @@ Rule of thumb: **controls 6px, containers 8px, small controls 4px.** A global
 
 ### Borders
 
-- Width 1px; `wide` 2px (nav-bordered active, steps, modal status, progress ring, card status bar, blockquote rule). Components write `var(--border-width)`, not `1px`.
+- Width 1px; `wide` 2px (nav-bordered active, steps, dialog status, progress ring, card status bar, blockquote rule). Components write `var(--border-width)`, not `1px`.
 - Colour: `--border-color-translucent` for cards, tables, dropdowns, alerts (blends on any
-  background); `--border-color` for navbars, modals headers, list groups, tabs, popovers.
+  background); `--border-color` for navbars, dialog headers, list groups, tabs, popovers.
 - Hover on a control raises the border to `--border-active-color`.
 
 ### Shadows
@@ -263,15 +263,15 @@ Rule of thumb: **controls 6px, containers 8px, small controls 4px.** A global
 | Token | Value | Applied to |
 | --- | --- | --- |
 | `xs` | `0 1px 2px rgba(18,18,23,.05)` | **cards, inputs, buttons** (`--shadow-card`, `--shadow-input`) |
-| `sm` | two layers, ≤ 3px | modal on `xs` screens |
-| `md` (default `--shadow`) | two layers, ≤ 6px | modals, toasts |
+| `sm` | two layers, ≤ 3px | dialog on `xs` screens |
+| `md` (default `--shadow`) | two layers, ≤ 6px | dialogs, toasts |
 | `lg` | two layers, ≤ 15px | popovers, card hover |
 | `xl` / `2xl` | up to 50px | utilities |
 | `overlay` | four layers + 1px ring | **dropdowns** |
 | `border` | 1px ring only | utility |
 
 Shadow colour is always `rgb(18,18,23)` at 3–25%. Flat surfaces get `xs`; floating
-surfaces get `overlay` (dropdown) or `lg`/`md` (popover, modal).
+surfaces get `overlay` (dropdown) or `lg`/`md` (popover, dialog).
 
 ---
 
@@ -309,7 +309,7 @@ Every interactive component expresses the same five states with the same tokens:
 | Base | `all 0.2s ease-in-out` |
 | Fade | `opacity 0.15s linear` |
 | Collapse | `height 0.35s ease` |
-| Modal | `transform 0.3s ease-out`, slides down 16px; static backdrop scales 1.02 |
+| Dialog | `opacity` and `transform 0.2s ease-out`, slides down 16px; static backdrop scales 1.02 |
 | Progress bar | `width 0.6s ease` |
 | Reveal on hover (`$transition-time`) | `0.3s` — list-group item actions, card options, switch-icon fade/scale/flip; an opacity fade, not a colour change |
 | Icon animations | pulse 2s, tada 3s, rotate 3s (`.icon-*`); `.btn-animate-icon-*` pulse/shake/tada 0.9s once on hover |
@@ -348,7 +348,7 @@ Places where the code contradicts its own rules, found on 2026-09-08 and decided
 | 5 | Two focus indicators: the ring everywhere, but `outline: 2px solid var(--primary)` on `.btn-action:focus-visible` (`_buttons.scss`), `.date-item:focus-visible` (`_calendars.scss`) and `.switch-icon:focus-visible` (`_switch-icon.scss`). | buttons, calendars, switch-icon | **Fix.** All three go through `@include focus-ring()`; added to the scope of issue #2972. | tracked, #2972 |
 | 6 | Hex literals outside the variable files: `--card-gradient-*`, `.card-cover` `#666`, `.card-note` `#fff7dd/#fff1c9`, calendar `#66758c` and `#fefeff`. | `ui/_cards.scss`, `ui/_calendars.scss` | **Fix, with one exception.** `.card-note`, `.card-cover` and the calendar get `light-dark()` tokens. The gradients stay literal: they are artwork, nobody rethemes them. | planned, no remap |
 | 7 | `$menu-header-color: $gray-600` and the `$menu-dark-*` family are not `light-dark()` pairs. | `bootstrap/_menu.scss` | **Fix in 2.0.** Header colour → `--secondary`. The `$menu-dark-*` Sass variables go; `.menu-dark` keeps emitting through the menu tokens (v5 class, section 5 question 8). | planned 2.0 |
-| 8 | Tooltip 200px, popover 276px, modals 380/540/720/1140px and toast 350px are the only pixel widths. | `bootstrap/_tooltip.scss`, `_popover.scss`, `_modal.scss`, `_toasts.scss` | **Fix in 2.0.** Move to `rem` (12.5 · 17.25 · 23.75/33.75/45/71.25 · 21.875rem) so overlays scale with the user's font size. Section 5 entry. | planned 2.0 |
+| 8 | Tooltip 200px, popover 276px, dialogs 380/540/720/1140px and toast 350px are the only pixel widths. | `bootstrap/_tooltip.scss`, `_popover.scss`, `_dialog.scss`, `_toasts.scss` | **Fix in 2.0.** Move to `rem` (12.5 · 17.25 · 23.75/33.75/45/71.25 · 21.875rem) so overlays scale with the user's font size. Section 5 entry. | planned 2.0 |
 | 9 | `icon-md` 40px and `icon-lg` 56px drop the stroke to 1; `icon-sm` keeps 1.5. | `ui/_icons.scss` | **Intended.** Rule: stroke 1.5 up to 24px, stroke 1 from 40px. Recorded in section 8. | closed, exception |
 | 10 | Table hover uses `--emphasis-color` at 7.5% while every other hover uses `$hover-bg` (`--secondary` at 8%). | `bootstrap/_tables.scss` | **Fix in 2.0.** `$table-hover-bg: $hover-bg`. Short section 5 entry. | planned 2.0 |
 | 13 | Demo pages nest example cards inside a section card (`SectionCard` > `SectionCardBody` > `Card`), and `cards.astro` documents "Cards inside card"; rule 12 forbids a card in a card body. | `preview/pages/cards.astro` and every `SectionCard` page | **Intended.** The demo section wrapper is exempt from rule 12: it frames the examples, it is not product markup. The "cards inside card" demo stays. | closed, exception |

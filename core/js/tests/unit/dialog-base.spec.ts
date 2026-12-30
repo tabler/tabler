@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import DialogBase from '../../src/bootstrap/dialog-base'
 import type { DialogBaseShowOptions } from '../../src/bootstrap/dialog-base'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
-import Modal from '../../src/bootstrap/modal'
+import Dialog from '../../src/bootstrap/dialog'
 import Offcanvas from '../../src/bootstrap/offcanvas'
 import { clearFixture, getFixture } from '../helpers/fixture'
 
@@ -107,10 +107,10 @@ describe('DialogBase', () => {
   })
 
   describe('subclasses', () => {
-    it('should be the base class of Modal and Offcanvas', () => {
-      fixtureEl.innerHTML = '<dialog class="modal"><div class="modal-dialog"></div></dialog><dialog class="offcanvas offcanvas-start"></dialog>'
+    it('should be the base class of Dialog and Offcanvas', () => {
+      fixtureEl.innerHTML = '<dialog class="dialog"></dialog><dialog class="offcanvas offcanvas-start"></dialog>'
 
-      expect(new Modal(fixtureEl.querySelector<HTMLElement>('.modal')!)).toBeInstanceOf(DialogBase)
+      expect(new Dialog(fixtureEl.querySelector<HTMLElement>('.dialog')!)).toBeInstanceOf(DialogBase)
       expect(new Offcanvas(fixtureEl.querySelector<HTMLElement>('.offcanvas')!)).toBeInstanceOf(DialogBase)
     })
   })

@@ -198,26 +198,26 @@ describe('EventHandler', () => {
     it('should hydrate the event with extra args', () => {
       let receivedEvent: Event | null = null
 
-      EventHandler.on(div, 'show.bs.modal', (event: unknown) => {
+      EventHandler.on(div, 'show.bs.dialog', (event: unknown) => {
         receivedEvent = event as Event
       })
 
-      EventHandler.trigger(div, 'show.bs.modal', { relatedTarget: div })
+      EventHandler.trigger(div, 'show.bs.dialog', { relatedTarget: div })
 
       expect((receivedEvent as unknown as Record<string, unknown>).relatedTarget).toBe(div)
 
-      EventHandler.off(div, 'show.bs.modal')
+      EventHandler.off(div, 'show.bs.dialog')
     })
 
     it('should trigger a custom (non-native) event', () => {
       const handler = vi.fn()
 
-      EventHandler.on(div, 'show.bs.modal', handler)
-      EventHandler.trigger(div, 'show.bs.modal')
+      EventHandler.on(div, 'show.bs.dialog', handler)
+      EventHandler.trigger(div, 'show.bs.dialog')
 
       expect(handler).toHaveBeenCalledOnce()
 
-      EventHandler.off(div, 'show.bs.modal')
+      EventHandler.off(div, 'show.bs.dialog')
     })
 
     it('should allow preventing the default action', () => {

@@ -13,12 +13,12 @@ import FormGroup from '@ui/FormGroup.astro'
 import site from '@data/site.json'
 import DocsLink from '@ui/DocsLink.astro'
 import Button from '@ui/Button.astro'
-import Modal from '@ui/Modal.astro'
-import ModalBody from '@ui/ModalBody.astro'
-import ModalFooter from '@ui/ModalFooter.astro'
-import ModalHeader from '@ui/ModalHeader.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
 import Input from '@ui/form/Input.astro'
-import CaptureModal from '@shared/components/CaptureModal.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 
 const colors = Object.values(site.colors) as { hex: string; title: string }[]
@@ -154,9 +154,9 @@ const alphaFormats = [
     <div class="md:col-6">
       <Card>
         <CardBody>
-          <CardTitle>In a modal</CardTitle>
-          <CardSubtitle>The panel opens over the modal and closes before the modal does.</CardSubtitle>
-          <Button text="Edit label" modalId="colorpicker" />
+          <CardTitle>In a dialog</CardTitle>
+          <CardSubtitle>The panel opens over the dialog and closes before the dialog does.</CardSubtitle>
+          <Button text="Edit label" dialogId="colorpicker" />
         </CardBody>
       </Card>
     </div>
@@ -207,21 +207,21 @@ const alphaFormats = [
     <!-- END COLORPICKER LIVE PREVIEW -->
   </CaptureScript>
 
-  <CaptureModal>
-    <Modal modalId="colorpicker">
-      <ModalHeader title="Edit label" titleId="modal-colorpicker-title" />
-      <ModalBody>
-        <FormGroup label="Name" for="colorpicker-modal-name">
-          <Input id="colorpicker-modal-name" value="Bug" />
+  <CaptureDialog>
+    <Dialog dialogId="colorpicker">
+      <DialogHeader title="Edit label" titleId="dialog-colorpicker-title" />
+      <DialogBody>
+        <FormGroup label="Name" for="colorpicker-dialog-name">
+          <Input id="colorpicker-dialog-name" value="Bug" />
         </FormGroup>
-        <FormGroup label="Color" for="colorpicker-modal-color" class="mb-0">
-          <Colorpicker value="#d63939" id="colorpicker-modal-color" />
+        <FormGroup label="Color" for="colorpicker-dialog-color" class="mb-0">
+          <Colorpicker value="#d63939" id="colorpicker-dialog-color" />
         </FormGroup>
-      </ModalBody>
-      <ModalFooter>
+      </DialogBody>
+      <DialogFooter>
         <Button text="Cancel" dismiss class="me-auto" />
         <Button text="Save" color="primary" dismiss />
-      </ModalFooter>
-    </Modal>
-  </CaptureModal>
+      </DialogFooter>
+    </Dialog>
+  </CaptureDialog>
 </DefaultLayout>

@@ -9,9 +9,9 @@ export const cardTitleMeta = {
       instead: 'No class',
     },
     {
-      when: 'The title of a modal',
-      why: 'A modal title has its own size and spacing, and the modal is labelled by it.',
-      instead: '<ModalHeader title="…" titleId="…" />, or <ModalTitle id="…"> when the modal has no header',
+      when: 'The title of a dialog',
+      why: 'A dialog title has its own size and spacing, and the dialog is labelled by it.',
+      instead: '<DialogHeader title="…" titleId="…" />, or <DialogTitle id="…"> when the dialog has no header',
     },
   ],
   aliases: ['card heading'],

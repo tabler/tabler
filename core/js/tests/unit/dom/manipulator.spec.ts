@@ -112,9 +112,9 @@ describe('Manipulator', () => {
     })
 
     it('should match a value exactly', () => {
-      fixtureEl.innerHTML = '<i id="bs" data-bs-toggle="modal"></i><i id="tblr" data-tblr-toggle="modal"></i><i id="other" data-bs-toggle="modal-x"></i>'
+      fixtureEl.innerHTML = '<i id="bs" data-bs-toggle="dialog"></i><i id="tblr" data-tblr-toggle="dialog"></i><i id="other" data-bs-toggle="dialog-x"></i>'
 
-      const ids = [...fixtureEl.querySelectorAll(Manipulator.dataSelector('toggle', 'modal'))].map((element) => element.id)
+      const ids = [...fixtureEl.querySelectorAll(Manipulator.dataSelector('toggle', 'dialog'))].map((element) => element.id)
       expect(ids).toEqual(['bs', 'tblr'])
     })
 
@@ -249,11 +249,11 @@ describe('Manipulator', () => {
     })
 
     it('should collect data-bs-* attributes', () => {
-      div.setAttribute('data-bs-toggle', 'modal')
+      div.setAttribute('data-bs-toggle', 'dialog')
 
       const attrs = Manipulator.getDataAttributes(div)
 
-      expect(attrs.toggle).toBe('modal')
+      expect(attrs.toggle).toBe('dialog')
     })
 
     it('should prioritize tblr over bs for the same key', () => {

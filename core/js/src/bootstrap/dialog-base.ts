@@ -39,7 +39,7 @@ const EVENT_NATIVE_CLOSE = 'close'
  * Class definition
  *
  * Shared base class of the components built on the native `<dialog>` element:
- * Modal and Offcanvas. It holds what they have in common:
+ * Dialog and Offcanvas. It holds what they have in common:
  * - the shown state and the element that gets the focus back
  * - opening with `showModal()` or `show()`
  * - Escape and the native `cancel` event, with the `keyboard` option
@@ -158,6 +158,14 @@ abstract class DialogBase extends BaseComponent {
     } else {
       this._element.show()
     }
+  }
+
+  // The browser gives a click on `::backdrop` the dialog as its target, the same as a
+  // click on the border of the panel. The position tells them apart.
+  _isOutside(event: MouseEvent): boolean {
+    const { left, right, top, bottom } = this._element.getBoundingClientRect()
+
+    return event.target === this._element && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)
   }
 
   _addDialogListeners(): void {

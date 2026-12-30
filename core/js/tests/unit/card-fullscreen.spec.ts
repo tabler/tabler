@@ -248,8 +248,8 @@ describe('CardFullscreen', () => {
       expect(isExpanded()).toBe(false)
     })
 
-    it('should leave Escape to an open modal', async () => {
-      fixtureEl.insertAdjacentHTML('beforeend', '<div class="modal show"></div>')
+    it('should leave Escape to an open dialog', async () => {
+      fixtureEl.insertAdjacentHTML('beforeend', '<dialog class="dialog" open></dialog>')
       await instance().show()
 
       escape()

@@ -1906,7 +1906,7 @@ describe('Combobox', () => {
       expect(toggle.getAttribute('aria-expanded')).toBe('false')
       expect(outer).not.toHaveBeenCalled()
 
-      // A closed menu leaves the key to the page, for example to a modal
+      // A closed menu leaves the key to the page, for example to a dialog
       key(toggle, 'Escape')
       expect(outer).toHaveBeenCalledTimes(1)
       fixtureEl.removeEventListener('keydown', outer)
@@ -2009,7 +2009,7 @@ describe('Combobox', () => {
   })
 
   describe('container', () => {
-    it.each(['modal', 'offcanvas'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
+    it.each(['dialog', 'offcanvas'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
       fixtureEl.innerHTML = `<div class="${className}" style="display: block; visibility: visible">${markup()}</div><div id="outside"></div>`
       const combobox = new Combobox(fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, { container: '#outside' })
       const onFocusIn = vi.fn()
@@ -2022,7 +2022,7 @@ describe('Combobox', () => {
       expect(onFocusIn).not.toHaveBeenCalled()
     })
 
-    it('should let focus events through outside a modal', () => {
+    it('should let focus events through outside a dialog', () => {
       setup()
       const onFocusIn = vi.fn()
       document.addEventListener('focusin', onFocusIn)

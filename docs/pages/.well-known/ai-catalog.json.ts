@@ -35,7 +35,7 @@ export const GET: APIRoute = () => {
         description: 'The whole Tabler documentation as a single markdown file, including the markup of every example.',
         type: 'text/markdown',
         url: `${site.docsUrl}/llms-full.txt`,
-        representativeQueries: ['Give me the complete Tabler documentation', 'How do I build a dashboard layout with Tabler?', 'Show the markup of a Tabler modal'],
+        representativeQueries: ['Give me the complete Tabler documentation', 'How do I build a dashboard layout with Tabler?', 'Show the markup of a Tabler dialog'],
       },
       ...agentSkills.map((skill) => ({
         identifier: urn('skills', skill.name),
