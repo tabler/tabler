@@ -1,0 +1,17 @@
+---
+import CloseButton from './CloseButton.astro'
+// The header of a dialog (.dialog-header): the title and the close button.
+interface Props {
+  title: string
+  /** `dialog-{dialogId}-title`, the id the dialog is labelled by */
+  titleId: string
+  class?: string | undefined
+}
+
+const { title, titleId, class: className } = Astro.props
+---
+
+<div class:list={['dialog-header', className]}>
+  <h2 class="dialog-title" id={titleId}>{title}</h2>
+  <CloseButton label="Close" dismiss="dialog" />
+</div>

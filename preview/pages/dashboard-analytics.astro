@@ -181,9 +181,9 @@ const lists: Record<string, TopListItem[]> = {
 }
 ---
 
-<DefaultLayout title="Web Analytics" description="Traffic, caching and performance of your sites over the last 24 hours." pageLibs={['apexcharts']}>
+<DefaultLayout title="Web analytics" description="Traffic, caching and performance of your sites over the last 24 hours." pageLibs={['apexcharts']}>
   <div class="row row-deck row-cards">
-    {stats.map((stat) => <div class="col-sm-6 col-lg-4">
+    {stats.map((stat) => <div class="sm:col-6 lg:col-4">
       <Card>
         <CardBody>
           <Subheader>{stat.title}</Subheader>
@@ -196,7 +196,7 @@ const lists: Record<string, TopListItem[]> = {
       </Card>
     </div>)}
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardHeader title="Requests over time">
           <CardActions
@@ -212,7 +212,7 @@ const lists: Record<string, TopListItem[]> = {
         </CardBody>
       </Card>
     </div>
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardHeader title="Data transfer">
           <CardActions
@@ -229,7 +229,7 @@ const lists: Record<string, TopListItem[]> = {
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardHeader title="Requests by status code" />
         <CardBody>
@@ -242,7 +242,7 @@ const lists: Record<string, TopListItem[]> = {
         </CardBody>
       </Card>
     </div>
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardHeader title="Requests by cache status" />
         <CardBody>
@@ -256,7 +256,7 @@ const lists: Record<string, TopListItem[]> = {
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardHeader title="Edge TTFB percentiles" />
         <CardBody>
@@ -269,13 +269,13 @@ const lists: Record<string, TopListItem[]> = {
         </CardBody>
       </Card>
     </div>
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <TopList title="Top paths" items={lists['Top paths'] ?? []} />
     </div>
 
     {Object.entries(lists)
       .filter(([title]) => title !== 'Top paths')
-      .map(([title, items]) => <div class="col-lg-6">
+      .map(([title, items]) => <div class="lg:col-6">
         <TopList title={title} items={items} />
       </div>)}
   </div>

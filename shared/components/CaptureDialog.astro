@@ -1,0 +1,8 @@
+---
+// Captures slot markup (typically a dialog) into page-dialogs; BaseLayout emits
+// it at the end of <body> via <PageDialogs />.
+// Registration is synchronous (a promise) — see page-dialogs.ts.
+import { addPageDialog } from '@shared/lib/page-dialogs'
+
+addPageDialog(Astro.request, Astro.slots.render('default'))
+---

@@ -15,21 +15,21 @@ const tags = ['business', 'evening', 'leisure', 'party']
 
 <form action="./" method="get" autocomplete="off" novalidate>
   <Subheader class="mb-2">Category</Subheader>
-  <ListGroup as="nav" transparent class="mb-3">
+  <ListGroup as="nav" transparent class="mb-3" style="--tblr-list-group-item-padding-x: 0.5rem">
     {categories.map((item, i) => <ListGroupItem as="a" action active={i === 0} class="d-flex align-items-center" href="#">
       {item}
       <small class="text-secondary ms-auto">{randomNumber(i + 1, 11, 200)}</small>
     </ListGroupItem>)}
   </ListGroup>
 
-  <fieldset class="border-0 p-0 mb-3">
+  <fieldset class="form-group border-0 p-0 mb-3">
     <Subheader as="legend" class="mb-2 float-none">Rating</Subheader>
     {ratings.map((item, i) => (
       <Check title={item} type="radio" name="form-stars" value={item} checked={i === 0} />
     ))}
   </fieldset>
 
-  <fieldset class="border-0 p-0 mb-3">
+  <fieldset class="form-group border-0 p-0 mb-3">
     <Subheader as="legend" class="mb-2 float-none">Tags</Subheader>
     {tags.map((item, i) => (
       <Check title={item} name="form-tags[]" value={item} checked={i === 0} />

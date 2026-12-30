@@ -3,7 +3,18 @@
 // Disable animation if transitions are disabled
 
 // scss-docs-start progress-keyframes
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start progress-variables
+$progress-font-size: $font-size-base * 0.75 !default;
+$progress-bg: var(--fill-secondary) !default;
+$progress-border-radius: var(--border-radius) !default;
+$progress-box-shadow: var(--box-shadow-inset) !default;
+$progress-bar-color: $white !default;
+$progress-bar-bg: var(--primary) !default;
+$progress-bar-animation-timing: 1s linear infinite !default;
+$progress-bar-transition: width 0.6s ease !default;
+// scss-docs-end progress-variables
 
 @layer components {
   @if $enable-transitions {

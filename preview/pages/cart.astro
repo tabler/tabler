@@ -41,7 +41,7 @@ const deliveries = [
   <CheckoutSteps active={1} class="mb-4" />
 
   <div class="row row-cards">
-    <div class="col-lg-8">
+    <div class="lg:col-8">
       <Card>
         <CardHeader>
           <div>
@@ -60,9 +60,9 @@ const deliveries = [
                 <div class="text-secondary">{line.variant} · {money(line.price)} each</div>
                 {line.quantity >= line.stock && <Badge text="Last in stock" color="orange" light class="mt-1" />}
               </div>
-              <div class="col-12 col-sm-auto d-flex align-items-center gap-3">
+              <div class="col-12 sm:col-auto d-flex align-items-center gap-3">
                 <NumberInput value={line.quantity} min={1} max={line.stock} ariaLabel={`Quantity of ${line.name}`} />
-                <div class="fw-medium text-nowrap text-end text-tabular ms-auto ms-sm-0">{money(line.price * line.quantity)}</div>
+                <div class="fw-medium text-nowrap text-end text-tabular ms-auto sm:ms-0">{money(line.price * line.quantity)}</div>
                 <Button icon="trash" iconOnly text={`Remove ${line.name}`} action />
               </div>
             </div>
@@ -78,7 +78,7 @@ const deliveries = [
       </Card>
     </div>
 
-    <div class="col-lg-4">
+    <div class="lg:col-4">
       <Card>
         <CardHeader>
           <CardTitle>Order summary</CardTitle>
@@ -123,7 +123,7 @@ const deliveries = [
           <div class="text-secondary mt-1">Includes {money(tax)} tax. Standard delivery is free on orders over {money(freeShippingFrom)}.</div>
         </CardBody>
         <CardBody>
-          <Button text="Proceed to checkout" href="./checkout.html" color="primary" class="w-100 mb-3" />
+          <Button text="Proceed to checkout" href="./checkout.html" color="primary" block class="mb-3" />
           <div class="d-flex align-items-center justify-content-center gap-2">
             {providers.map((provider) => (
               <Payment payment={provider} size="sm" ariaLabel={paymentProviderName(provider)} />

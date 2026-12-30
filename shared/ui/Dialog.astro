@@ -1,0 +1,51 @@
+---
+// A dialog, a native <dialog> (core/scss/bootstrap/_dialog.scss, ui/_dialogs.scss). It holds a DialogHeader, a DialogBody and a DialogFooter;
+// a short message has no header and starts with DialogClose instead. Wrap it in <CaptureDialog> to render it at the end
+// of <body>, and open it with <Button dialogId="…" />.
+/** core/scss/bootstrap/_dialog.scss `.dialog-{animation}` classes: where the dialog slides in from, or no transition at all */
+type DialogAnimation = 'slide-down' | 'slide-up' | 'instant'
+
+interface Props {
+  /** the dialog gets the id `dialog-{dialogId}`; its title has to have the id `dialog-{dialogId}-title` */
+  dialogId: string
+  /** core/scss/bootstrap/_dialog.scss + ui/_dialogs.scss `.dialog-{size}` modifier classes */
+  size?: 'sm' | 'lg' | 'xl' | 'fullscreen' | 'full-width' | undefined
+  /** dialog-status: the colored line at the top edge */
+  status?: 'danger' | 'success' | undefined
+  /** at the top of the window instead of in the middle */
+  top?: boolean | undefined
+  /** data-bs-stacked="true": opens on top of an open dialog instead of replacing it */
+  stacked?: boolean | undefined
+  /** dialog-slide-down, dialog-slide-up or dialog-instant, instead of the default short slide from the top */
+  animation?: DialogAnimation | undefined
+  /** data-bs-modal="false": opens with no backdrop and no focus trap, and the page behind it stays in use */
+  nonModal?: boolean | undefined
+  /** dialog-scrollable: the body scrolls and the header and footer stay in place */
+  scrollable?: boolean | undefined
+  /** the `open` attribute: open in its place on the page, without a backdrop */
+  show?: boolean | undefined
+  /** an open dialog shown as an example in the page, on its own backdrop; it is not modal, so the page around it stays in use */
+  inline?: boolean | undefined
+  /** the height of the area behind an `inline` dialog, which limits the dialog too: "30rem" */
+  height?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (style, data-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { dialogId, size, status, top, stacked, animation, nonModal, scrollable, show, inline, height, class: className, ...rest } = Astro.props
+const open = show || inline
+const classes = ['dialog dialog-blur', size && `dialog-${size}`, animation && `dialog-${animation}`, scrollable && 'dialog-scrollable', top && 'dialog-top', inline && 'position-relative z-0', className]
+// The backdrop belongs to the top layer, so an example in the page gets a painted one
+const Wrapper = inline ? 'div' : Fragment
+const wrapperProps = inline ? { class: 'bg-surface-backdrop rounded overflow-hidden py-6', style: height && `height: ${height}` } : {}
+---
+
+<!-- BEGIN DIALOG -->
+<Wrapper {...wrapperProps}>
+  <dialog class:list={classes} id={`dialog-${dialogId}`} aria-labelledby={`dialog-${dialogId}-title`} open={open || undefined} data-bs-stacked={stacked ? 'true' : undefined} data-bs-modal={nonModal ? 'false' : undefined} {...rest}>
+    {status && <div class={`dialog-status bg-${status}`}></div>}
+    <slot />
+  </dialog>
+</Wrapper>
+<!-- END DIALOG -->

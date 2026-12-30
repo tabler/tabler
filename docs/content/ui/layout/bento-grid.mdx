@@ -13,12 +13,12 @@ classnames:
       desc: Added to a .grid element, gives every row the same minimum height
   size:
     - class: g-col-{n}
-      desc: Makes the tile span n of the 12 columns, also with a breakpoint, for example g-col-md-6
+      desc: Makes the tile span n of the 12 columns, also with a breakpoint, for example md:g-col-6
     - class: g-row-{n}
-      desc: Makes the tile span n rows, from 1 to 4, also with a breakpoint, for example g-row-lg-2
+      desc: Makes the tile span n rows, from 1 to 4, also with a breakpoint, for example lg:g-row-2
   direction:
     - class: g-start-{n}
-      desc: Starts the tile in column n, also with a breakpoint, for example g-start-md-3
+      desc: Starts the tile in column n, also with a breakpoint, for example md:g-start-3
 ---
 import Example from '@components/Example.astro';
 
@@ -53,20 +53,20 @@ Add `.grid` and `.grid-bento` to the wrapper. Give each card a `.g-col-*` class 
 
 ### Responsive tiles
 
-Both classes take a breakpoint, like `.g-col-md-6` and `.g-row-lg-2`. Start with `.g-col-12` so every tile is full width on small screens, then set the bento layout from a breakpoint up.
+Both classes take a breakpoint, like `.md:g-col-6` and `.lg:g-row-2`. Start with `.g-col-12` so every tile is full width on small screens, then set the bento layout from a breakpoint up.
 
 <Example>
 <div class="grid grid-bento">
-  <div class="card g-col-12 g-col-lg-6 g-row-lg-2">
+  <div class="card g-col-12 lg:g-col-6 lg:g-row-2">
     <div class="card-body">Full width on small screens, a large tile from lg up</div>
   </div>
-  <div class="card g-col-12 g-col-md-6 g-col-lg-3">
+  <div class="card g-col-12 md:g-col-6 lg:g-col-3">
     <div class="card-body">Tile</div>
   </div>
-  <div class="card g-col-12 g-col-md-6 g-col-lg-3">
+  <div class="card g-col-12 md:g-col-6 lg:g-col-3">
     <div class="card-body">Tile</div>
   </div>
-  <div class="card g-col-12 g-col-lg-6">
+  <div class="card g-col-12 lg:g-col-6">
     <div class="card-body">Wide tile</div>
   </div>
 </div>

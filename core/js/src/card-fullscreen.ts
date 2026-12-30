@@ -43,10 +43,10 @@ const CLASS_NAME_OPEN = 'card-fullscreen-open'
 
 const SELECTOR_CARD = '.card'
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
-const SELECTOR_OPEN_OVERLAY = '.modal.show, .offcanvas.show, .offcanvas.showing'
-const SELECTOR_OPEN_DROPDOWN = `.dropdown-menu.show, ${Manipulator.dataSelector('toggle', 'dropdown')}[aria-expanded="true"]`
+const SELECTOR_OPEN_OVERLAY = '.dialog[open], .offcanvas.show, .offcanvas.showing'
+const SELECTOR_OPEN_MENU = `.menu.show, ${Manipulator.dataSelector('toggle', 'menu')}[aria-expanded="true"]`
 // Floating layers appended to <body> that may take focus while a card is expanded.
-const SELECTOR_FLOATING = '.dropdown-menu, .popover, .tooltip, .modal, .offcanvas'
+const SELECTOR_FLOATING = '.menu, .popover, .tooltip, .dialog, .offcanvas'
 
 const Default: ComponentConfig = {
   target: null,
@@ -107,7 +107,7 @@ const onKeydown = (event: KeyboardEvent): void => {
     return
   }
 
-  if (event.key !== ESCAPE_KEY || event.defaultPrevented || SelectorEngine.findOne(SELECTOR_OPEN_OVERLAY) || (event.target as Element | null)?.closest?.(SELECTOR_OPEN_DROPDOWN)) {
+  if (event.key !== ESCAPE_KEY || event.defaultPrevented || SelectorEngine.findOne(SELECTOR_OPEN_OVERLAY) || (event.target as Element | null)?.closest?.(SELECTOR_OPEN_MENU)) {
     return
   }
 
@@ -118,7 +118,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 }
 
 // Keeps keyboard focus inside the expanded card. Overlays opened from it
-// (dropdowns, popovers, modals, offcanvas) live outside the card and are allowed.
+// (menus, popovers, dialogs, offcanvas) live outside the card and are allowed.
 const onFocusin = (event: FocusEvent): void => {
   if (!expanded) {
     return

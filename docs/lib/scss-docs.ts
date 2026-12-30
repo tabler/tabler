@@ -1,7 +1,7 @@
 // The "CSS" section of a component page, cut from the SCSS sources the way the
 // Bootstrap docs do it: the custom-property block (`// scss-docs-start
 // <prefix>-css-vars` in the component's file) and the Sass defaults
-// (`<name>-variables` in `_variables.scss`). Shared by the page, which needs
+// (`<name>-variables`, in the component's file and in `_variables.scss`). Shared by the page, which needs
 // to know which headings exist for the table of contents, and by DocsCssVars,
 // which renders them.
 import { extractMarkedSnippet } from '@shared/lib/code-example'
@@ -38,8 +38,20 @@ function sources() {
 
 /** The block between the `<name>` markers in the first file that has it. */
 export async function scssDocsBlock(name: string): Promise<ScssDocsBlock | undefined> {
-  const file = (await sources()).find(({ source }) => source.includes(`// scss-docs-start ${name}\n`))
-  if (!file) return undefined
+  return (await scssDocsBlocks(name))[0]
+}
+
+/**
+ * The block between the `<name>` markers in every file that has it. A
+ * component's Sass variables can sit in several files: its own partial, and
+ * `_variables.scss` for the ones another component reads too.
+ */
+export async function scssDocsBlocks(name: string): Promise<ScssDocsBlock[]> {
+  const files = (await sources()).filter(({ source }) => source.includes(`// scss-docs-start ${name}\n`))
+  return files.map((file) => markedBlock(file, name))
+}
+
+function markedBlock(file: { path: string; source: string }, name: string): ScssDocsBlock {
   const snippet = extractMarkedSnippet(file.source.replaceAll(' !default', ''), 'scss-docs', name)
   if (snippet === null) throw new Error(`"${name}" has no matching scss-docs-end marker in ${file.path}`)
   const lines = snippet.split('\n').filter((line) => !/^\s*\/\//.test(line))
@@ -103,9 +115,9 @@ export async function cssSection(cssVars?: string | string[], sassVars: string |
   const sass: ScssDocsBlock[] = []
   const explicit = sassVars !== cssVars
   for (const name of asList(sassVars)) {
-    const block = await scssDocsBlock(`${name}-variables`)
-    if (block) sass.push(block)
-    else if (explicit) throw new Error(`sass-vars: no "// scss-docs-start ${name}-variables" marker in core/scss`)
+    const blocks = await scssDocsBlocks(`${name}-variables`)
+    sass.push(...blocks)
+    if (!blocks.length && explicit) throw new Error(`sass-vars: no "// scss-docs-start ${name}-variables" marker in core/scss`)
   }
   return { css, sass }
 }

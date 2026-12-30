@@ -1,0 +1,35 @@
+---
+import Button from '@ui/Button.astro'
+import Datepicker from '@ui/Datepicker.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
+import Input from '@ui/form/Input.astro'
+import Textarea from '@ui/form/Textarea.astro'
+---
+
+<DialogHeader title="New event" titleId="dialog-new-event-title" />
+
+<DialogBody>
+  <form>
+    <FormGroup label="Title" for="event-title">
+      <Input id="event-title" placeholder="Event title" />
+    </FormGroup>
+    <FormGroup label="Description" for="event-description">
+      <Textarea id="event-description" rows="3" placeholder="Event description" />
+    </FormGroup>
+    <div class="row">
+      <div class="col">
+        <FormGroup label="Start" for="datepicker-event-start">
+          <Datepicker layout="icon" id="event-start" value="2020-06-20" />
+        </FormGroup>
+      </div>
+      <div class="col">
+        <FormGroup label="End" for="datepicker-event-end">
+          <Datepicker layout="icon" id="event-end" value="2020-06-20" />
+        </FormGroup>
+      </div>
+    </div>
+    <Button type="submit" text="Create event" color="primary" block />
+  </form>
+</DialogBody>

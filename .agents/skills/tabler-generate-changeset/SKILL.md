@@ -119,7 +119,7 @@ Too long — trim it:
 Over 130 but justified — the list of components is the content, and cutting it would say nothing:
 
 ```text
-(137) Added missing ARIA roles and states to `Pagination`, `NavSegmented`, `Accordion`, `Steps`, tabs, `Modal`, `Offcanvas` and `CarouselCard`.
+(137) Added missing ARIA roles and states to `Pagination`, `NavSegmented`, `Accordion`, `Steps`, tabs, `Dialog`, `Offcanvas` and `CarouselCard`.
 ```
 
 Write in **simple English**, even if the user asked in another language.

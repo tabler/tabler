@@ -8,7 +8,7 @@
 @use '../mixins/bootstrap/color-mode' as *;
 
 @include describe('color-mode') {
-  @include it('scopes dark content under the theme class and attribute selectors') {
+  @include it('scopes dark content under the theme attribute selectors only') {
     @include assert() {
       @include output() {
         @include color-mode(dark) {
@@ -18,7 +18,6 @@
         }
       }
       @include expect() {
-        .theme-dark .x,
         [data-bs-theme='dark'] .x,
         [data-theme='dark'] .x {
           color: red;

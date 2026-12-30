@@ -110,8 +110,8 @@ const Manipulator = {
   },
 
   // A selector for elements with the attribute under either prefix, optionally
-  // with a value: dataSelector('toggle', 'modal'). It is one compound selector,
-  // so it can be joined with others: `.dropdown-item${dataSelector('value')}`.
+  // with a value: dataSelector('toggle', 'dialog'). It is one compound selector,
+  // so it can be joined with others: `.menu-item${dataSelector('value')}`.
   dataSelector(key: string, value?: string): string {
     const match = value === undefined ? '' : `="${value}"`
     return `:is(${[...PREFIXES]

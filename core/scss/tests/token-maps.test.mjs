@@ -13,6 +13,7 @@ const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const maps = {
   'accordion': '.accordion',
   'alert': '.alert',
+  'alert-dialog': '.alert-dialog',
   'avatar': '.avatar',
   'badge': '.badge',
   'banner': '.banner',
@@ -24,20 +25,22 @@ const maps = {
   'calendar': '.calendar',
   'callout': '.callout',
   'card': '.card',
+  'carousel': '.carousel',
   'carousel-indicators': '.carousel-indicators',
   'chat': '.chat',
+  'check': '.check',
   'code-block': '.code-block',
   'colorpicker': '.colorpicker',
   'colorpicker-panel': '.colorpicker-panel',
   'control': '.form-control',
   'datagrid': '.datagrid',
-  'dropdown': '.dropdown-menu',
+  'dialog': '.dialog',
   'dropzone': '.dropzone',
   'empty': '.empty',
   'file-icon': '.file-icon',
   'form-adorn': '.form-adorn',
   'form-check': '.form-check',
-  'form-check-input': '.form-check-input',
+  'form-field': '.form-field',
   'form-floating': '.form-floating',
   'form-imagecheck': '.form-imagecheck',
   'form-select': '.form-select',
@@ -54,8 +57,8 @@ const maps = {
   'list-marker': '.list-marker',
   'markdown': '.markdown',
   'masonry': '.masonry',
+  'menu': '.menu',
   'mockup-browser': '.mockup-browser',
-  'modal': '.modal',
   'nav': '.nav',
   'nav-segmented': '.nav-segmented',
   'navbar': '.navbar',
@@ -69,12 +72,14 @@ const maps = {
   'pricing': '.pricing-card',
   'progress': '.progress',
   'progress-header': '.progress-header',
+  'radio': '.radio',
   'range': '.form-range',
   'range-slider': '.range-slider',
   'rail': '.rail',
   'rating': '.rating',
   'ribbon': '.ribbon',
   'shape': '.shape',
+  'sidebar': '.sidebar',
   'signal': '.signal',
   'signature': '.signature',
   'sparkline': '.sparkline',
@@ -85,6 +90,7 @@ const maps = {
   'stepper': '.stepper',
   'steps': '.steps',
   'strength': '.strength',
+  'switch': '.switch',
   'switch-icon': '.switch-icon',
   'table': '.table',
   'tag': '.tag',
@@ -147,7 +153,10 @@ describe('token maps of the components', () => {
       for (const selector of decl.parent.selectors) order.push(`${selector} ${decl.prop}`)
     })
     expect(tokensOf(result, '.btn')).toMatchObject({ '--btn-padding-x': '9rem', '--btn-color': 'red' })
-    for (const [modifier, prop] of [['.btn-sm', '--btn-padding-x'], ['.btn-link', '--btn-color']]) {
+    for (const [modifier, prop] of [
+      ['.btn-sm', '--btn-padding-x'],
+      ['.btn-link', '--btn-color'],
+    ]) {
       expect(order).toContain(`${modifier} ${prop}`)
       expect(order.lastIndexOf(`.btn ${prop}`)).toBeLessThan(order.indexOf(`${modifier} ${prop}`))
     }

@@ -28,7 +28,7 @@ interface Props {
 
 const { photo, person, index, hideLikes } = Astro.props
 
-const heartClass = (index > 2 && index < 9) || index === 10 ? 'icon-filled text-red' : undefined
+const liked = (index > 2 && index < 9) || index === 10
 ---
 
 <Card size="sm">
@@ -46,7 +46,7 @@ const heartClass = (index > 2 && index < 9) || index === 10 ? 'icon-filled text-
           {randomNumber(index, 300, 600)}
         </a>
         <a href="#" class="ms-3 text-secondary">
-          <Icon name="heart" inline class={heartClass} />
+          <Icon name="heart" inline filled={liked} color={liked ? 'red' : undefined} />
           {randomNumber(index, 20, 100)}
         </a>
       </div>}

@@ -3,7 +3,7 @@ title: Button
 icon: hand-click
 summary: Buttons in every color, size and shape, with icons, loading states, social styles and button groups.
 description: Buttons in many colors, sizes and shapes, with icons, loading states and social styles.
-related: [/ui/components/dropdown]
+related: [/ui/components/menu]
 css-plugins: [socials]
 source: core/scss/ui/_buttons.scss
 css-vars: [btn, btn-group]
@@ -239,46 +239,46 @@ Add the `.btn-icon` class for a button that holds only an icon. It removes the h
 </a>
 ```
 
-## Dropdown buttons
+## Menu buttons
 
-A [dropdown](/ui/components/dropdown) button opens a menu with more options. It can have a label with an icon, or only an icon when space is tight.
+A [menu](/ui/components/menu) button opens a menu with more options. It can have a label with an icon, or only an icon when space is tight.
 
 <Example centered hideCode height="260px">
 <div class="btn-list">
-  <div class="dropdown">
-    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown">
+  <div>
+    <button type="button" class="btn menu-toggle" data-bs-toggle="menu">
       <Icon name="calendar" />
     </button>
-    <div class="dropdown-menu">
-      <a class="dropdown-item" href="#">Action</a>
-      <a class="dropdown-item" href="#">Another action</a>
+    <div class="menu">
+      <a class="menu-item" href="#">Action</a>
+      <a class="menu-item" href="#">Another action</a>
     </div>
   </div>
-  <div class="dropdown">
-    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown"><Icon name="calendar" /> Show calendar</button>
-    <div class="dropdown-menu">
-      <a class="dropdown-item" href="#">Action</a>
-      <a class="dropdown-item" href="#">Another action</a>
+  <div>
+    <button type="button" class="btn menu-toggle" data-bs-toggle="menu"><Icon name="calendar" /> Show calendar</button>
+    <div class="menu">
+      <a class="menu-item" href="#">Action</a>
+      <a class="menu-item" href="#">Another action</a>
     </div>
   </div>
-  <div class="dropdown">
-    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown">Show calendar</button>
-    <div class="dropdown-menu">
-      <a class="dropdown-item" href="#">Action</a>
-      <a class="dropdown-item" href="#">Another action</a>
+  <div>
+    <button type="button" class="btn menu-toggle" data-bs-toggle="menu">Show calendar</button>
+    <div class="menu">
+      <a class="menu-item" href="#">Action</a>
+      <a class="menu-item" href="#">Another action</a>
     </div>
   </div>
 </div>
 </Example>
 
 ```html
-<div class="dropdown">
-  <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown">
+<div>
+  <button type="button" class="btn menu-toggle" data-bs-toggle="menu">
     <svg>...</svg>
   </button>
-  <div class="dropdown-menu">
-    <a class="dropdown-item" href="#">Action</a>
-    <a class="dropdown-item" href="#">Another action</a>
+  <div class="menu">
+    <a class="menu-item" href="#">Action</a>
+    <a class="menu-item" href="#">Another action</a>
   </div>
 </div>
 ```
@@ -304,8 +304,9 @@ The class hides the label and draws a spinner in its place. It sets `pointer-eve
 
 Add the `.w-100` class to make a button span the full width of its container, for example the submit button of a sign-in form.
 
-<Example separated>
-<a href="#" class="btn btn-primary w-100">Full width button</a> <a href="#" class="btn btn-outline-secondary w-100">Full width outline button</a>
+<Example columnFullWidth>
+<a href="#" class="btn btn-primary w-100">Full width button</a>
+<a href="#" class="btn w-100">Full width secondary button</a>
 </Example>
 
 ## List of buttons
@@ -314,9 +315,9 @@ Put several buttons in a `.btn-list` container to lay them out in a row with a c
 
 <Example centered>
 <div class="btn-list">
-  <a href="#" class="btn btn-success">Save changes</a>
+  <a href="#" class="btn btn-primary">Save changes</a>
   <a href="#" class="btn">Save and continue</a>
-  <a href="#" class="btn btn-danger">Cancel</a>
+  <a href="#" class="btn">Cancel</a>
 </div>
 </Example>
 
@@ -538,7 +539,7 @@ A screen reader reads a toggle button as a checkbox or a radio, not as a button.
 
 ## Floating button
 
-Add `btn-floating` to pin a button to the bottom corner of the viewport. It stays there while the page scrolls, casts a dropdown shadow, and is hidden when the page is printed. Pair it with `btn-icon` for the usual round action button.
+Add `btn-floating` to pin a button to the bottom corner of the viewport. It stays there while the page scrolls, casts a menu shadow, and is hidden when the page is printed. Pair it with `btn-icon` for the usual round action button.
 
 ```html
 <a href="#" class="btn btn-primary btn-icon btn-floating" aria-label="New message">
@@ -552,5 +553,5 @@ Add `btn-floating` to pin a button to the bottom corner of the viewport. It stay
 - An icon-only button has no text, so give it an `aria-label` that says what it does. `btn-icon` only removes the horizontal padding. It doesn't add a name.
 - Mark a disabled link with `aria-disabled="true"` and `tabindex="-1"`. The `disabled` class is styling only.
 - Pair `btn-loading` with `aria-busy="true"` and a disabled state. The class blanks the label with `color: transparent`, so the old text is still what a screen reader reads.
-- A button that toggles something needs `aria-pressed`, and one that opens a panel needs `aria-expanded`. A `data-bs-toggle="button"` button gets `aria-pressed` on load (from `.active`) if you left it out, and the attribute stays in sync on click. Writing `aria-pressed="false"` in the markup is still the clearest. Bootstrap sets `aria-expanded` for you on dropdown and collapse triggers.
+- A button that toggles something needs `aria-pressed`, and one that opens a panel needs `aria-expanded`. A `data-bs-toggle="button"` button gets `aria-pressed` on load (from `.active`) if you left it out, and the attribute stays in sync on click. Writing `aria-pressed="false"` in the markup is still the clearest. Bootstrap sets `aria-expanded` for you on menu and collapse triggers.
 - Color alone shouldn't carry the meaning. `btn-danger` looks alarming, but the label has to say what happens.

@@ -2,7 +2,27 @@
 Number input (a field with a decrease and an increase button)
  */
 @use 'sass:map';
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+// NumberInput
+
+// scss-docs-start number-input-variables
+$number-input-input-width: 3.5rem !default;
+$number-input-input-widths: (
+  'sm': 3rem,
+  'lg': 4rem,
+) !default;
+$number-input-icon-sizes: (
+  'sm': $input-btn-icon-size-sm,
+  'lg': $input-btn-icon-size-lg,
+) !default;
+$number-input-bg: $input-bg !default;
+$number-input-border-color: var(--border-color) !default;
+$number-input-border-radius: $input-border-radius !default;
+// Monochrome icons, painted with `currentColor` through `mask-icon()` on an empty button.
+$number-input-icon-decrement: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 12h14'/></svg>") !default;
+$number-input-icon-increment: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 5v14M5 12h14'/></svg>") !default;
+// scss-docs-end number-input-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start number-input-css-vars

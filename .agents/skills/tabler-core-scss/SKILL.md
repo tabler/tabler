@@ -4,7 +4,7 @@ description: >-
   Write or change styles in `core/scss/` — the framework itself. Use whenever a
   component needs a new class, modifier, size or colour variant, when a Sass or
   CSS custom property is added or renamed, when dark mode or RTL behaviour is
-  involved, and before touching `_variables.scss`, `_props.scss` or anything
+  involved, and before touching `_config.scss`, `_theme.scss`, `_variables.scss`, `_props.scss` or anything
   under `core/scss/ui/`. Covers where a style goes, the custom-property
   pattern and its build-time `--tblr-` prefix, dark mode, RTL, the docs
   markers, the SCSS unit tests and the lint/size gates.
@@ -34,7 +34,7 @@ Each directory has a forward-only `_index.scss` barrel (`bootstrap/`, `layout/`,
 
 **Cascade layers.** `_layers.scss` declares the order once (`colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities`, the Bootstrap v6 names) and every CSS-emitting partial wraps its rules in one top-level `@layer x { … }` block: `ui/*`, `bootstrap/_buttons` … `_toasts`, `layout/_navbar`, `_page`, `_core` → `components`; `bootstrap/forms/*` and `ui/forms/*` → `forms`, except the ones that restyle a component (`_input-group`, `_validation`, `_form-number-input`, `_combobox`, `_phone-input`), which sit in `components`; `type`, `images`, `tables`, `ui/typo` → `content`; `containers`, `grid`, `ui/_grid` → `layout`; `helpers` → `helpers`; `utils/*` and `utilities/_api` → `utilities`. A rule that must beat another layer goes into its own top-level block of that layer in the same file (`.divide-*` in `ui/_grid`, the thumb width in `ui/_carousel`). Never nest a named layer in another: `@layer components { @layer helpers { … } }` creates the sub-layer `components.helpers`, which loses to the rest of `components`. Keep outside the block: `@use`, `$variables` (a list appended to inside a block needs `!global`), `@mixin`/`@function`, `@property`, `@keyframes`, `@font-face`, and a rule that `@extend`s something (give it a nested `@layer` for its own declarations, as `_deprecated.scss` does). The `:root` token files (`bootstrap/_root`, `_props`, `layout/_root`, `tabler-themes`), `layout/_dark.scss` and `vendor/*` stay unlayered; a token set on `<html>` or `:root` must be unlayered too, or the `:root` default beats it. In `vendor/*` only Tabler's own components (map markers) are layered: a layered override of a library loses to the library. Utilities carry no `!important` — the `utilities` layer wins by order — so do not add one, and remember that a layered `!important` beats every later layer and every project rule. A partial with no block is still compiled, just unlayered, so a forgotten wrapper shows up as a rule that beats every utility; `scss/tests/cascade-layers.test.mjs` catches that.
 
-The module graph uses `@use` / `@forward`: a partial starts with `@use '../config' as *`, which is the hub forwarding `settings`, `variables`, `variables-dark`, `maps`, `mixins` and `utilities`. Cross-module `@extend` rules must stay in `_extends.scss`, which loads last.
+The module graph uses `@use` / `@forward`: a partial starts with `@use '../tokens' as *`, which is the hub forwarding `config`, `colors`, `theme`, `variables`, `variables-deprecated`, `mixins` and `utilities`. The layers load in that order and each one reads only the ones before it: `_config.scss` (flags and scales with no color in them; the functions in `mixins/` read it, so nothing in it may call one), `_colors.scss` (the palette), `_theme.scss` (what the colors mean, the dark values and the maps the utilities read), `_variables.scss` (values that more than one component reads). Cross-module `@extend` rules must stay in `_extends.scss`, which loads last.
 
 ## 2. The component pattern
 
@@ -44,10 +44,10 @@ read `var(--badge-*)`, never the Sass variable directly.
 
 The root-class tokens come from **one per-component map**, declared in the partial and
 rendered with `tokens()` (both helpers live in `core/scss/mixins/`, forwarded through
-`config`):
+`tokens`):
 
 ```scss
-@use '../config' as *;
+@use '../tokens' as *;
 
 // stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design
 // scss-docs-start badge-css-vars
@@ -77,7 +77,7 @@ $badge-tokens: defaults(
   `.badge { --badge-font-size: 1rem }`. Setting a key to `null` in the override removes the token.
 - Map values point at the existing `!default` Sass variables (`--badge-font-size: $badge-font-size`),
   so `$badge-*` overrides keep working and the variables stay "used" for `lint:scss:vars`.
-- When a component has rules in both `bootstrap/` and `ui/` (or `layout/`), keep one map with all custom properties above the rule in `bootstrap/`, as in `bootstrap/_modal.scss`. The size and color classes come after it and still win.
+- When a component has rules in both `bootstrap/` and `ui/` (or `layout/`), keep one map with all custom properties above the rule in `bootstrap/`, as in `bootstrap/_dialog.scss`. The size and color classes come after it and still win.
 - Do not set a custom property again on the same class in `ui/`: that rule comes later, so it would also beat the modifiers from `bootstrap/`, such as `.btn-link` and `.btn-sm`.
 - A font size is a plain value (`--x-font-size: $x-font-size`, `font-size: var(--x-font-size)`). RFS is gone: do not use the deprecated `font-size()` or `rfs()` mixins. A fluid size is a `clamp()` value.
 - Moving existing custom properties into a map must not change the compiled CSS. Keep their order, build before and after and compare `dist/css`. Add the map to the list in `tests/token-maps.test.mjs` and in `docs/content/ui/getting-started/customize.mdx`.
@@ -87,7 +87,9 @@ $badge-tokens: defaults(
   `stylelint-disable`/`enable` pair shown above.
 - **Only the root class gets a map.** Modifiers still set custom properties inline
   (`.badge-sm { --badge-font-size: … }`), and so do one-off tokens on sub-elements.
-- Sass variables go to `_variables.scss` with `!default`, dark-mode counterparts to `_variables-dark.scss`.
+- A Sass variable that only this component reads is declared with `!default` at the top of its partial, after the `@use` lines and inside `// scss-docs-start <name>-variables` markers. A variable that another partial, a mixin or a utility reads too goes to `_variables.scss`; a flag or a scale goes to `_config.scss`, a color to `_colors.scss`, a theme value and its dark-mode counterpart to `_theme.scss`.
+- Never `@use` one component partial from another to read its variable: move the variable to `_variables.scss` instead. Only the hub is configured by `@use 'tabler' with (…)`.
+- A partial that `tabler.scss` does not forward (`ui/_flags`, `ui/_payments`, `ui/_social`, `vendor/*`, `marketing/*`) keeps its `!default` variables in `_variables.scss`, so `@use 'tabler' with (…)` can still set them.
 - Most `ui/` components now use this pattern (`$<component>-tokens`). A few small ones still
   declare one or two custom properties inline at the top of the root rule
   (`--icon-size: #{$icon-size};`) — that is fine; reach for a map once there is a cluster.
@@ -106,9 +108,9 @@ Global properties (`--dir`, colours, fonts, spacing) live in `_props.scss`, whic
 
 ## 4. Dark mode
 
-- Colour pairs are expressed with `light-dark()` where possible (`_variables.scss`, `layout/_root.scss`), so one declaration covers both modes.
-- What cannot be expressed that way goes to `_variables-dark.scss`, or to `layout/_dark.scss` for the visibility helpers.
-- Dark mode is keyed on `.theme-dark`, `[data-bs-theme='dark']` and `[data-theme='dark']` — match all three when you add a selector, and keep the whole block behind `@if $enable-dark-mode`.
+- Colour pairs are expressed with `light-dark()` where possible (`_theme.scss`, `layout/_root.scss`), so one declaration covers both modes.
+- What cannot be expressed that way goes to the `*-dark` variables in `_theme.scss`, or to `layout/_dark.scss` for the visibility helpers.
+- Dark mode is keyed on `[data-bs-theme='dark']` and `[data-theme='dark']` — match both when you add a selector, and keep the whole block behind `@if $enable-dark-mode`.
 
 ## 5. `data-tblr-*` in selectors
 
@@ -186,7 +188,7 @@ pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tab
 - [ ] Partial in the right directory and `@forward`ed from that directory's `_index.scss` barrel (or `_core.scss` / its bundle for a barrel-less path)
 - [ ] Themeable values as custom properties in the component's token map, seeded from `!default` Sass variables
 - [ ] Custom properties written bare; new foreign names added to `cssVarIgnore`
-- [ ] Dark mode via `light-dark()` or all three dark selectors, behind `$enable-dark-mode`
+- [ ] Dark mode via `light-dark()` or both dark selectors, behind `$enable-dark-mode`
 - [ ] Selectors on user-written `data-bs-*` attributes also match `data-tblr-*`
 - [ ] Logical properties, or the `--dir` helpers; no physical `left` / `right` for anything that mirrors
 - [ ] No class, custom property, Sass variable or mixin parameter removed or renamed without an alias (`tabler-backward-compat`)

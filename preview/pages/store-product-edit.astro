@@ -26,9 +26,9 @@ const product = requireIndex(products, 12)
 const description = '<p>A hand-finished silk bow tie with a polka dot pattern. It comes pre-tied, with a hook that adjusts to any collar.</p><ul><li>Pre-tied, with an adjustable band</li><li>Woven polka dot pattern</li><li>Gift box included</li></ul>'
 
 const photos = [
-  { title: 'housefly-sky-blue-front.jpg', description: '1.8 MB' },
-  { title: 'housefly-sky-blue-side.jpg', description: '1.6 MB' },
-  { title: 'housefly-black-front.jpg', description: '2.1 MB' },
+  { title: 'silk-bow-tie-sky-blue-front.jpg', description: '1.8 MB' },
+  { title: 'silk-bow-tie-sky-blue-side.jpg', description: '1.6 MB' },
+  { title: 'silk-bow-tie-black-front.jpg', description: '2.1 MB' },
 ]
 
 const colorNames: Record<string, string> = { azure: 'Sky blue', dark: 'Black' }
@@ -61,7 +61,7 @@ const channels = [
   </ButtonList>
 
   <form class="row row-cards">
-    <div class="col-lg-8">
+    <div class="lg:col-8">
       <div class="row row-deck row-cards">
         <div class="col-12">
           <Card>
@@ -94,7 +94,7 @@ const channels = [
           </Card>
         </div>
 
-        <div class="col-md-6">
+        <div class="md:col-6">
           <Card>
             <CardHeader>
               <CardTitle>Pricing</CardTitle>
@@ -122,7 +122,7 @@ const channels = [
           </Card>
         </div>
 
-        <div class="col-md-6">
+        <div class="md:col-6">
           <Card>
             <CardHeader>
               <CardTitle>Inventory</CardTitle>
@@ -191,7 +191,7 @@ const channels = [
       </div>
     </div>
 
-    <div class="col-lg-4">
+    <div class="lg:col-4">
       <div class="row row-cards">
         <div class="col-12">
           <Card>
@@ -204,7 +204,7 @@ const channels = [
                   {statuses.map((status) => <option selected={status.toLowerCase() === product.status}>{status}</option>)}
                 </NativeSelect>
               </FormGroup>
-              <FormGroup as="fieldset" label="Sales channels" class="mb-0">
+              <FormGroup as="fieldset" label="Sales channels" group class="mb-0">
                 {channels.map((channel) => (
                   <Check title={channel.label} name={channel.name} checked={channel.checked} />
                 ))}

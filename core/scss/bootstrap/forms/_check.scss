@@ -1,0 +1,180 @@
+//
+// Checkbox
+//
+// `.check` goes on the `<input type="checkbox">` itself, as in Bootstrap 6.
+// `.form-check-input` on a checkbox is the same component under its 1.x name.
+
+@use '../../tokens' as *;
+
+$form-check-input-indeterminate-color: $component-active-color !default;
+$form-check-input-indeterminate-border-color: $form-check-input-indeterminate-bg-color !default;
+$form-check-input-indeterminate-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/></svg>") !default;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start check-css-vars
+$check-tokens: () !default;
+$check-tokens: defaults(
+  (
+    --check-size: $form-check-input-width,
+    --check-margin-block: calc((var(--form-check-min-height, #{$form-check-min-height}) - var(--check-size)) / 2),
+    --check-bg: $form-check-input-bg,
+    --check-border-color: $input-border-color,
+    --check-border-radius: $form-check-input-border-radius,
+    --check-box-shadow: $form-check-input-box-shadow,
+    --check-icon-color: $form-check-input-checked-color,
+    --check-icon-checked: #{escape-svg($form-check-input-checked-bg-image)},
+    --check-icon-indeterminate: #{escape-svg($form-check-input-indeterminate-bg-image)},
+    --check-focus-border-color: $form-check-input-focus-border,
+    --check-active-filter: $form-check-input-active-filter,
+    --check-checked-bg: #{var-if-default($form-check-input-checked-bg-color, var(--primary), '--control-checked-bg')},
+    --check-checked-border-color: #{var-if-default($form-check-input-checked-border-color, var(--border-color-translucent), '--control-checked-border-color')},
+    --check-indeterminate-bg: #{var-if-default($form-check-input-indeterminate-bg-color, var(--primary), '--control-checked-bg')},
+    --check-indeterminate-icon-color: $form-check-input-indeterminate-color,
+    --check-indeterminate-border-color: #{var-if-default($form-check-input-indeterminate-border-color, var(--primary), '--check-indeterminate-bg')},
+    --check-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
+    --check-transition: $form-check-transition,
+  ),
+  $check-tokens
+);
+// scss-docs-end check-css-vars
+
+// The `--form-check-*` names of 1.x, still read as an override of the new token.
+$check-token-aliases: (
+  --check-size: --form-check-input-width,
+  --check-bg: --form-check-bg,
+  --check-border-radius: --form-check-border-radius,
+  --check-box-shadow: --form-check-box-shadow,
+  --check-icon-color: --form-check-icon-color,
+  --check-icon-checked: --form-check-icon,
+  --check-focus-border-color: --form-check-focus-border-color,
+  --check-active-filter: --form-check-active-filter,
+  --check-checked-bg: --form-check-checked-bg,
+  --check-checked-border-color: --form-check-checked-border-color,
+  --check-indeterminate-bg: --form-check-indeterminate-bg,
+  --check-indeterminate-border-color: --form-check-indeterminate-border-color,
+  --check-disabled-opacity: --form-check-disabled-opacity,
+  --check-transition: --form-check-transition,
+) !default;
+// stylelint-enable custom-property-no-missing-var-function
+
+// A `.form-check-input` that is not a radio and not inside a `.form-switch`.
+// `:where()` keeps it as specific as `.check`.
+$check-selector: ".check, .form-check-input:where(:not([type='radio'], .form-switch *))" !default;
+
+@layer forms {
+  // The checked, indeterminate and disabled tokens read the shared state colors
+  // on `:root` (`--control-checked-bg` and friends) until the Sass variable is
+  // configured, so one override retunes checks, radios and switches together.
+  #{$check-selector} {
+    @include tokens(alias-tokens($check-tokens, $check-token-aliases));
+
+    position: relative;
+    flex-shrink: 0;
+    width: var(--check-size);
+    height: var(--check-size);
+    margin-block: var(--check-margin-block);
+    vertical-align: top;
+    appearance: none;
+    background-color: var(--check-bg);
+    // `--form-check-border` is the 1.x token for the whole border
+    border: var(--form-check-border, #{if(sass($form-check-input-border == (var(--border-width) var(--border-style) $input-border-color)): var(--border-width) var(--border-style) var(--check-border-color); else: $form-check-input-border)});
+    @include border-radius(var(--check-border-radius));
+    box-shadow: var(--check-box-shadow);
+    print-color-adjust: exact; // Keep themed appearance for print
+    @include transition(var(--check-transition));
+    // Start the focus ring's `outline-color` transition from transparent, not `currentcolor`.
+    outline-color: transparent;
+
+    // The check or the dash is a pseudo-element painted through a CSS mask, so
+    // its colour comes from `--check-icon-color` instead of a colour baked into
+    // the svg. Hidden until the input is checked or indeterminate.
+    &::before {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: '';
+      background-color: var(--check-icon-color);
+      opacity: 0;
+      transform: scale(0.5);
+      @include mask-icon(var(--check-icon-checked));
+      @include transition-tokens($form-check-mark-transition-property, var(--control-transition-duration), $form-check-mark-transition-timing);
+    }
+
+    &:active {
+      filter: var(--check-active-filter);
+    }
+
+    &:focus-visible {
+      border-color: var(--check-focus-border-color);
+      @include focus-ring(true);
+    }
+
+    &:checked {
+      background-color: var(--check-checked-bg);
+      border-color: var(--check-checked-border-color);
+
+      &::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    &:indeterminate {
+      --check-icon-color: var(--check-indeterminate-icon-color);
+
+      background-color: var(--check-indeterminate-bg);
+      border-color: var(--check-indeterminate-border-color);
+
+      &::before {
+        opacity: 1;
+        mask-image: var(--check-icon-indeterminate);
+        transform: scale(1);
+      }
+    }
+
+    &:disabled {
+      pointer-events: none;
+      filter: none;
+      opacity: var(--check-disabled-opacity);
+    }
+
+    // The mark is a mask filled with a background color, which forced colors
+    // would repaint with the canvas color: use system colors there.
+    @media (forced-colors: active) {
+      &:checked,
+      &:indeterminate {
+        background-color: Highlight;
+        border-color: Highlight;
+
+        &::before {
+          background-color: HighlightText;
+        }
+      }
+    }
+  }
+
+  .check:disabled ~ label {
+    cursor: default;
+    opacity: $form-check-label-disabled-opacity;
+  }
+
+  .check-sm {
+    --check-size: #{$form-check-sm-input-width};
+    --check-margin-block: calc((#{$form-check-sm-line-height} - var(--check-size)) / 2);
+
+    + label {
+      font-size: $form-check-sm-font-size;
+      line-height: $form-check-sm-line-height;
+    }
+  }
+
+  .check-lg {
+    --check-size: #{$form-check-lg-input-width};
+    --check-margin-block: calc((#{$form-check-lg-line-height} - var(--check-size)) / 2);
+
+    + label {
+      font-size: $form-check-lg-font-size;
+      line-height: $form-check-lg-line-height;
+    }
+  }
+}

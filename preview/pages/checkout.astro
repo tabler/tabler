@@ -42,16 +42,16 @@ const paymentMethods: { id: string; title: string; description: string; provider
   <CheckoutSteps active={2} class="mb-4" />
 
   <div class="row row-cards">
-    <div class="col-lg-8">
+    <div class="lg:col-8">
       <Card as="form">
         <CardBody>
           <CardTitle>Contact</CardTitle>
           <CardSubtitle class="mb-3">We send the order confirmation and delivery updates here.</CardSubtitle>
           <div class="row g-3">
-            <FormGroup label="Email address" for="checkout-email" class="col-md-6">
+            <FormGroup label="Email address" for="checkout-email" class="md:col-6">
               <Input type="email" id="checkout-email" value={customer.email} autocomplete="email" />
             </FormGroup>
-            <FormGroup label="Phone number" for="checkout-phone" class="col-md-6">
+            <FormGroup label="Phone number" for="checkout-phone" class="md:col-6">
               <Input type="tel" id="checkout-phone" placeholder="+1 555 010 0199" autocomplete="tel" />
             </FormGroup>
             <div class="col-12">
@@ -63,10 +63,10 @@ const paymentMethods: { id: string; title: string; description: string; provider
         <CardBody>
           <CardTitle>Shipping address</CardTitle>
           <div class="row g-3">
-            <FormGroup label="First name" for="checkout-first-name" class="col-md-6">
+            <FormGroup label="First name" for="checkout-first-name" class="md:col-6">
               <Input id="checkout-first-name" value={customer.first_name} autocomplete="given-name" />
             </FormGroup>
-            <FormGroup label="Last name" for="checkout-last-name" class="col-md-6">
+            <FormGroup label="Last name" for="checkout-last-name" class="md:col-6">
               <Input id="checkout-last-name" value={customer.last_name} autocomplete="family-name" />
             </FormGroup>
             <FormGroup label="Address" for="checkout-address" class="col-12">
@@ -75,15 +75,15 @@ const paymentMethods: { id: string; title: string; description: string; provider
             <FormGroup label="Apartment, suite, etc." description="Optional" for="checkout-address-2" class="col-12">
               <Input id="checkout-address-2" autocomplete="address-line2" />
             </FormGroup>
-            <FormGroup label="City" for="checkout-city" class="col-md-5">
+            <FormGroup label="City" for="checkout-city" class="md:col-5">
               <Input id="checkout-city" value={shippingAddress.city} autocomplete="address-level2" />
             </FormGroup>
-            <FormGroup label="Country" for="checkout-country" class="col-md-4">
+            <FormGroup label="Country" for="checkout-country" class="md:col-4">
               <NativeSelect id="checkout-country" autocomplete="country-name">
                 {countries.map((country, index) => <option selected={index === 0}>{country.name}</option>)}
               </NativeSelect>
             </FormGroup>
-            <FormGroup label="Postal code" for="checkout-postal-code" class="col-md-3">
+            <FormGroup label="Postal code" for="checkout-postal-code" class="md:col-3">
               <Input id="checkout-postal-code" value={shippingAddress.postalCode} autocomplete="postal-code" />
             </FormGroup>
             <div class="col-12">
@@ -114,17 +114,17 @@ const paymentMethods: { id: string; title: string; description: string; provider
               >)}
             </SelectGroup>
           </fieldset>
-          <div class="row g-3 mt-1">
+          <div class="row g-3 mt-3">
             <FormGroup label="Card number" for="checkout-card-number" class="col-12">
               <Input id="checkout-card-number" placeholder="1234 5678 9012 3456" inputmode="numeric" autocomplete="cc-number" />
             </FormGroup>
-            <FormGroup label="Name on card" for="checkout-card-name" class="col-md-6">
+            <FormGroup label="Name on card" for="checkout-card-name" class="md:col-6">
               <Input id="checkout-card-name" value={customer.full_name} autocomplete="cc-name" />
             </FormGroup>
-            <FormGroup label="Expiry date" for="checkout-card-expiry" class="col-6 col-md-3">
+            <FormGroup label="Expiry date" for="checkout-card-expiry" class="col-6 md:col-3">
               <Input id="checkout-card-expiry" placeholder="MM / YY" inputmode="numeric" autocomplete="cc-exp" />
             </FormGroup>
-            <FormGroup label="Security code" for="checkout-card-cvc" class="col-6 col-md-3">
+            <FormGroup label="Security code" for="checkout-card-cvc" class="col-6 md:col-3">
               <Input id="checkout-card-cvc" placeholder="CVC" inputmode="numeric" autocomplete="cc-csc" />
             </FormGroup>
           </div>
@@ -140,7 +140,7 @@ const paymentMethods: { id: string; title: string; description: string; provider
       </Card>
     </div>
 
-    <div class="col-lg-4">
+    <div class="lg:col-4">
       <Card class="sticky-top">
         <CardHeader>
           <div>

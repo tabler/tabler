@@ -45,15 +45,15 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
   <Button slot="page-header-actions" href="./cart.html" icon="shopping-cart" text="Cart (4)" />
 
   <div class="row row-cards">
-    <div class="col-lg-3">
-      <Button icon="adjustments-horizontal" text="Filters" block class="d-lg-none mb-3" data-bs-toggle="collapse" data-bs-target="#product-filters" aria-expanded="false" aria-controls="product-filters" />
-      <div class="collapse d-lg-block" id="product-filters">
+    <div class="lg:col-3">
+      <Button icon="adjustments-horizontal" text="Filters" block class="lg:d-none mb-3" data-bs-toggle="collapse" data-bs-target="#product-filters" aria-expanded="false" aria-controls="product-filters" />
+      <div class="collapse lg:d-block" id="product-filters">
         <Card as="form">
           <CardHeader>
             <CardTitle>Filters</CardTitle>
           </CardHeader>
           <CardBody>
-            <FormGroup as="fieldset" label="Category" class="mb-0">
+            <FormGroup as="fieldset" label="Category" group class="mb-0">
               {categories.map((category, index) => (
                 <Check title={category} name="category" value={category} checked={index === 0} />
               ))}
@@ -85,7 +85,7 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
             </FormGroup>
           </CardBody>
           <CardBody>
-            <FormGroup as="fieldset" label="Rating" class="mb-0">
+            <FormGroup as="fieldset" label="Rating" group class="mb-0">
               {ratings.map((rating) => (
                 <Check title={rating.label} type="radio" name="rating" value={rating.value} checked={rating.checked} />
               ))}
@@ -102,10 +102,10 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
       </div>
     </div>
 
-    <div class="col-lg-9">
-      <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 mb-3">
+    <div class="lg:col-9">
+      <div class="d-flex flex-column sm:flex-row sm:align-items-center gap-2 mb-3">
         <div class="text-secondary">Showing <span class="text-body fw-medium">1–{catalog.length}</span> of <span class="text-body fw-medium">{totalProducts}</span> products</div>
-        <div class="d-flex align-items-center gap-2 ms-sm-auto">
+        <div class="d-flex align-items-center gap-2 sm:ms-auto">
           <label for="product-sort" class="text-secondary text-nowrap">Sort by</label>
           <NativeSelect id="product-sort">
             {sortOptions.map((option, index) => <option selected={index === 0}>{option}</option>)}
@@ -114,13 +114,13 @@ const sortOptions = ['Most popular', 'Newest', 'Price: low to high', 'Price: hig
       </div>
 
       <div class="row row-deck row-cards">
-        {catalog.map((product) => <div class="col-sm-6 col-xl-4">
+        {catalog.map((product) => <div class="sm:col-6 xl:col-4">
           <ProductCard product={product} href="./product.html" />
         </div>)}
       </div>
 
       <div class="d-flex mt-4">
-        <Pagination count={pages} class="m-0 ms-auto" ariaLabel="Product pages" />
+        <Pagination count={pages} class="ms-auto" ariaLabel="Product pages" />
       </div>
     </div>
   </div>

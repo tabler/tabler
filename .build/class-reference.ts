@@ -30,13 +30,22 @@ export interface ClassReferenceDrift {
   unlisted: ClassReferenceFinding[]
 }
 
+// A class name in a selector, css escapes included: 2.0 writes a variant as a
+// prefix, so `md:col-6` reaches the stylesheet as `.md\\:col-6`.
+const ESCAPE = String.raw`\\[0-9a-fA-F]{1,6}[ \t\r\n\f]?|\\[^\n0-9a-fA-F]`
+const CLASS_SELECTOR = new RegExp(String.raw`\.(-?(?:${ESCAPE}|[_a-zA-Z])(?:${ESCAPE}|[-\w])*)`, 'g')
+const unescape = (ident: string): string => ident.replace(/\\([0-9a-fA-F]{1,6})[ \t\r\n\f]?|\\(.)/g, (_, hex: string | undefined, char: string | undefined) => (hex === undefined ? char! : String.fromCodePoint(parseInt(hex, 16))))
+
+// `md-down:dialog-fullscreen` belongs to `dialog`: the variant prefix is not part of the component's name.
+const withoutVariant = (cls: string): string => cls.replace(/^[a-z0-9-]+:/, '')
+
 /** Every class a stylesheet has a rule for. Reads selectors only, so a `.svg` in a url() is not a class. */
 export function definedClasses(css: string): Set<string> {
   const classes = new Set<string>()
   postcss.parse(css).walkRules((rule) => {
     // An attribute selector or a string can hold a dot that starts no class.
     const selector = rule.selector.replace(/\[[^\]]*\]/g, '').replace(/(["']).*?\1/g, '')
-    for (const [, name] of selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) classes.add(name)
+    for (const [, name] of selector.matchAll(CLASS_SELECTOR)) classes.add(unescape(name))
   })
   return classes
 }
@@ -80,7 +89,8 @@ export function classReferenceDrift(pages: ClassReferencePage[], defined: Iterab
   for (const cls of definedList) {
     if (listed.some((matches) => matches(cls))) continue
     // `card-stamp-icon` belongs to `card-stamp` when a page documents that, not to `card`.
-    const owner = [...owners.keys()].filter((name) => cls.startsWith(`${name}-`)).sort((a, b) => b.length - a.length)[0]
+    const bare = withoutVariant(cls)
+    const owner = [...owners.keys()].filter((name) => bare.startsWith(`${name}-`) || (bare !== cls && bare === name)).sort((a, b) => b.length - a.length)[0]
     if (owner === undefined) continue
     for (const page of owners.get(owner)!) unlisted.push({ page, class: cls })
   }

@@ -7,7 +7,7 @@ import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
-import CardDropdown from '@ui/CardDropdown.astro'
+import CardMenu from '@ui/CardMenu.astro'
 import UsersList from '@shared/components/cards/UsersList.astro'
 import UsersList2 from '@shared/components/cards/UsersList2.astro'
 import UsersListHeaders from '@shared/components/cards/UsersListHeaders.astro'
@@ -98,7 +98,7 @@ const notifications = (notificationsData as { title: string; description: string
   <DocsLink slot="page-header-actions" path="/ui/components/list-group" />
 
   <div class="row row-cards">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Text only</CardTitle>
@@ -110,7 +110,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Title and description</CardTitle>
@@ -124,7 +124,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>With icon</CardTitle>
@@ -138,7 +138,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>With avatar</CardTitle>
@@ -152,7 +152,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>With meta</CardTitle>
@@ -166,7 +166,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>All slots</CardTitle>
@@ -176,13 +176,13 @@ const notifications = (notificationsData as { title: string; description: string
           {team.map((person, index) => <ListGroupItem title={person.full_name} description={person.job_title}>
             <Avatar slot="media" person={person} />
             <Fragment slot="meta">{index === 0 ? <Badge color="green" light text="Owner" /> : `${index * 3} d`}</Fragment>
-            <CardDropdown slot="actions" />
+            <CardMenu slot="actions" />
           </ListGroupItem>)}
         </ListGroup>
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Links</CardTitle>
@@ -197,7 +197,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Actions on hover</CardTitle>
@@ -212,7 +212,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Buttons</CardTitle>
@@ -227,7 +227,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Checkboxes</CardTitle>
@@ -244,7 +244,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Radios</CardTitle>
@@ -259,7 +259,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Switches</CardTitle>
@@ -274,7 +274,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Wrapped description</CardTitle>
@@ -289,7 +289,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Nested items</CardTitle>
@@ -316,7 +316,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Drag handle</CardTitle>
@@ -335,7 +335,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    {sizes.map((item) => <div class="col-md-6 col-lg-4">
+    {sizes.map((item) => <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>{item.title}</CardTitle>
@@ -351,7 +351,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>)}
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardHeader title="Notifications" />
         <ListGroup flush>
@@ -363,7 +363,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardHeader title="Transactions" />
         <ListGroup flush>
@@ -377,7 +377,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardHeader title="Files" />
         <ListGroup flush>
@@ -389,7 +389,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardHeader title="Visits by country" />
         <ListGroup flush>
@@ -402,7 +402,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Inside a card body</CardTitle>
@@ -417,7 +417,7 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardHeader title="Loading" />
         <ListGroup flush class="placeholder-glow" aria-hidden="true">
@@ -430,23 +430,23 @@ const notifications = (notificationsData as { title: string; description: string
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardHeader title="Empty" />
         <Empty icon="inbox-off" title="No messages" description="New messages from your team show up here." />
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <UsersList offset={8} checkbox checkedIds={[2, 5, 8]} title="Contacts" />
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <UsersList hoverable />
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <UsersListHeaders />
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <UsersList2 />
     </div>
   </div>

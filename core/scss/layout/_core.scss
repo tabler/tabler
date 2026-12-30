@@ -1,7 +1,7 @@
 @use 'sass:list';
 @use 'sass:map';
 
-@use '../config' as *;
+@use '../tokens' as *;
 
 @layer components {
   html {
@@ -63,7 +63,7 @@
     }
 
     @each $breakpoint, $container-max-width in $container-max-widths {
-      .container-#{$breakpoint} {
+      .#{breakpoint-prefix($breakpoint, $container-max-widths)}container {
         max-width: 100%;
       }
     }
@@ -84,8 +84,8 @@
     }
 
     .page {
-      // Makes the frame the containing block of the fixed vertical navbar, so a
-      // sidebar stays inside the boxed page instead of pinning to the viewport.
+      // Makes the frame the containing block of the fixed sidebar, so it stays
+      // inside the boxed page instead of pinning to the viewport.
       contain: layout;
       max-width: var(--theme-boxed-width);
       margin: 0 auto;
@@ -97,13 +97,28 @@
         border: var(--border-width) var(--border-style) var(--border-color);
       }
 
-      // Whichever navbar opens the frame: the first child on a page that has one
-      // navbar, or the horizontal navbar on a page that renders the vertical
-      // sidebar before it.
+      // Whichever navbar opens the frame: the first child on a page that has
+      // only a navbar, or, after a sidebar, the first navbar of its element type
+      // (the `<div>` bar that opens the drawer and the `<header>` navbar).
       > .navbar:first-child,
-      > .navbar:not(.navbar-vertical):first-of-type {
+      > .navbar:first-of-type {
         border-start-start-radius: var(--theme-boxed-border-radius);
         border-start-end-radius: var(--theme-boxed-border-radius);
+      }
+
+      // The sidebar is as tall as the frame, so it rounds the two corners on its
+      // side. A floating one keeps its own radius, and an open drawer is attached
+      // to the window, not to the frame.
+      @if $enable-sidebar {
+        > .sidebar:not([open], .sidebar-end) {
+          border-start-start-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+          border-end-start-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+        }
+
+        > .sidebar-end:not([open]) {
+          border-start-end-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+          border-end-end-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+        }
       }
     }
   }

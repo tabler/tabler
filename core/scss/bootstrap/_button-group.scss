@@ -1,5 +1,5 @@
 // Make the div behave like a button
-@use '../config' as *;
+@use '../tokens' as *;
 // Loaded for the `@extend .btn-sm/.btn-lg` targets below.
 @use 'buttons';
 
@@ -63,8 +63,8 @@ $btn-group-tokens: defaults(
     }
 
     // Reset rounded corners
-    > .btn:not(:last-child):not(.dropdown-toggle),
-    > .btn.dropdown-toggle-split:first-child,
+    > .btn:not(:last-child):not(.menu-toggle),
+    > .btn.menu-toggle-split:first-child,
     > .btn-group:not(:last-child) > .btn {
       @include border-end-radius(0);
     }
@@ -93,37 +93,35 @@ $btn-group-tokens: defaults(
   }
 
   //
-  // Split button dropdowns
+  // Split menu toggles
   //
 
-  .dropdown-toggle-split {
+  .menu-toggle-split {
     padding-inline-end: $btn-padding-x * 0.75;
     padding-inline-start: $btn-padding-x * 0.75;
 
-    &::after,
-    .dropup &::after,
-    .dropend &::after {
+    &::after {
       margin-inline-start: 0;
     }
 
-    .dropstart &::before {
+    &::before {
       margin-inline-end: 0;
     }
   }
 
-  .btn-sm + .dropdown-toggle-split {
+  .btn-sm + .menu-toggle-split {
     padding-inline-end: $btn-padding-x-sm * 0.75;
     padding-inline-start: $btn-padding-x-sm * 0.75;
   }
 
-  .btn-lg + .dropdown-toggle-split {
+  .btn-lg + .menu-toggle-split {
     padding-inline-end: $btn-padding-x-lg * 0.75;
     padding-inline-start: $btn-padding-x-lg * 0.75;
   }
 
   // The clickable button for toggling the menu
   // Set the same inset shadow as the :active state
-  .btn-group.show .dropdown-toggle {
+  .btn-group.show .menu-toggle {
     @include box-shadow($btn-active-box-shadow);
 
     // Show no shadow for `.btn-link` since it has no other button styles.
@@ -152,7 +150,7 @@ $btn-group-tokens: defaults(
     }
 
     // Reset rounded corners
-    > .btn:not(:last-child):not(.dropdown-toggle),
+    > .btn:not(:last-child):not(.menu-toggle),
     > .btn-group:not(:last-child) > .btn {
       @include border-bottom-radius(0);
     }
