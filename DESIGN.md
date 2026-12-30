@@ -130,6 +130,9 @@ motion:
 shadows:
   shadow-card: var(--tblr-box-shadow-xs)
   shadow-dropdown: var(--tblr-shadow-overlay)
+  shadow-input: var(--tblr-box-shadow-xs)
+  shadow-card-hover: var(--tblr-box-shadow-md)
+  shadow-border: "0 0 0 1px light-dark(color-mix(in oklab, var(--tblr-shadow-color) 10%, transparent), color-mix(in oklab, #fff 12%, transparent))"
 deprecated:
   muted: secondary
 ---
@@ -202,13 +205,13 @@ A fill is the text color over a transparent background, so it shows on any surfa
   - Avoid: `text-green` or `bg-green-lt` for a status. A palette name does not say what it means, use `text-success` or `bg-success-lt`.
 - **warning**: Something that needs attention soon.
   - Use: Expiring, close to a limit.
-  - Avoid: `text-yellow` or `bg-yellow-lt` for a status, use `text-warning` or `bg-warning-lt`.
+  - Avoid: `text-yellow` or `bg-yellow-lt` for a status. Yellow is a category color and is too light to read as text, use `text-warning` or `bg-warning-lt`.
 - **danger**: A failure or a destructive action.
   - Use: Errors, overdue, delete.
-  - Avoid: `text-red` or `bg-red-lt` for a status, use `text-danger` or `bg-danger-lt`.
+  - Avoid: `text-red` or `bg-red-lt` for a status. Red can also be a category, so it does not say that something failed, use `text-danger` or `bg-danger-lt`.
 - **info**: A neutral notice.
   - Use: In progress, a message with no action.
-  - Avoid: `text-blue` or `bg-azure-lt` for a status, use `text-info` or `bg-info-lt`.
+  - Avoid: `text-blue` or `bg-azure-lt` for a status. Blue is also the accent color, so it reads as a link or an active item, use `text-info` or `bg-info-lt`.
 
 Palette names are for categories, where the color only tells one group from another.
 
@@ -235,6 +238,14 @@ A border separates a card from the page; the shadow only supports it. Larger sha
   - Use: Cards.
 - **shadow-dropdown**: The shadow of a layer above the page.
   - Use: Menus and other floating layers.
+- **shadow-input**: The shadow of a control at rest.
+  - Use: Buttons, inputs, selects.
+- **shadow-card-hover**: The shadow of a card that is a link, under the pointer.
+  - Use: Linked cards on hover.
+- **shadow-border**: A hairline drawn as a shadow, so it takes no space.
+  - Use: The edge of flags, payment logos and map controls.
+
+The steps from `box-shadow-xs` to `box-shadow-2xl` are primitives. Use a role wherever one fits.
 
 ## Shapes
 
@@ -248,6 +259,10 @@ Components set their own radius. An element inside a rounded surface has a small
   - Use: Tooltips, toasts, alerts. Buttons and inputs multiply it: 10px, 14px for `-lg`, 18px for `btn-xl`.
 - **border-radius-lg**: Surfaces that hold other elements.
   - Use: Cards, modals, menus, popovers.
+- **border-radius-xl**: The parts of a control that slides or fills up.
+  - Use: Switches, range tracks and thumbs, strength meters. Also the alert dialog.
+- **border-radius-pill**: Fully round ends.
+  - Use: Avatars, dots, round icon buttons, `btn-pill`, `badge-pill`.
 
 ## Motion
 

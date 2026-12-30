@@ -112,6 +112,10 @@ This is the substantive part of the release, not the renames.
 - **Vanilla Calendar Pro** added as a peer dependency for the new Datepicker.
 - ScrollSpy rewritten on `IntersectionObserver` with an activation line (`topMargin`, default `12%`);
   the deprecated `offset` and `method` options are gone.
+- **Show and hide transitions moved to CSS.** Collapse no longer measures the element or sets an
+  inline size: `.show` is the only state, the size animates through `interpolate-size`, and
+  `@starting-style` plus a discrete `display` transition cover the way in and out. Toast, tooltip,
+  popover, menu and tab panes fade the same way. `.collapsing` and `.showing` are gone upstream.
 - New plugins: `Menu`, `Dialog`, `Drawer`, `Combobox`, `Chips`, `OtpInput`, `Strength`, `Range`,
   `Toggler`, `Datepicker`, `NavOverflow`.
 
@@ -369,6 +373,14 @@ Decorative rotations and gradients are not mirrored.
   `core/js/src/bootstrap/scrollspy.ts`.
 - Prepare to delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` — but only after
   phase 6 lands, since they are what the native `<dialog>` replaces.
+- Show and hide transitions from CSS. Done for Collapse and Toast: the JavaScript only toggles
+  classes and waits for the transition. Different from upstream on purpose: `.collapsing` stays on
+  the element for the time of the transition and carries the animation and `overflow: clip`, because
+  a permanent clip on `.collapse` would cut the dropdowns of `.navbar-collapse`; the animation sits
+  in `@supports (interpolate-size: allow-keywords)`, so other browsers open and close at once;
+  `.showing` and `.hide` are still set on a toast. Left for later: tooltip, popover, dropdown, tab
+  panes and alert still fade through `.fade` + `.show` with a reflow in JavaScript; modal and
+  offcanvas belong to the `DialogBase` task.
 
 **Files:** `core/js/src/bootstrap/**` (~4 900 lines), `core/js/src/tabler.ts`, `core/package.json`,
 `core/.build/vite.config.mts`.
@@ -388,8 +400,8 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 - Done: the drawer navbar, as an option next to Collapse. The menu sits in a
   `<dialog class="offcanvas">` inside the navbar and the toggler uses `data-bs-toggle="offcanvas"`;
   from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.offcanvas-body`
-  stands in for `.navbar-collapse`. It works in the horizontal navbar and in the sidebar, the folded
-  one included. Upstream removed the Collapse path; Tabler keeps it as the default.
+  stands in for `.navbar-collapse`. The sidebar needs no such panel: it is a drawer of its own
+  (decision 21). Upstream removed the Collapse path; Tabler keeps it as the default.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
 **Files:** `core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
@@ -600,12 +612,17 @@ Decided:
     `.theme-*` names are the color roles of v6, so an alias would keep the clash. This is a
     deliberate exception to "every 1.x class stays": markup moves to `data-bs-theme="dark"`. No
     `.theme-dark` color class is added either, and `entry-points.test.mjs` guards it.
+21. `.navbar-vertical` is removed in 2.0, not aliased (#4093, phase 6). The sidebar is its own
+    component, `<dialog class="sidebar">`, and a drawer opened by the Offcanvas plugin below its
+    breakpoint; the folded rail works only above it. This is a deliberate exception to "every 1.x
+    class stays": the markup changes too, so it ships with an upgrade-guide entry instead of an
+    alias. The horizontal navbar uses Collapse by default, so question 6 stays open for it.
 
 Open:
 
 4. `$spacers`: keep the v5 scale, or accept the silent reflow of every template?
-6. The drawer navbar works with the folded sidebar and ships as an option. Still open: does it
-   become the default in the layouts, in place of the Collapse navbar?
+6. The drawer navbar ships as an option for the horizontal navbar. Still open: does it become the
+   default in the layouts, in place of the Collapse navbar?
 8. Classes that native components remove (`.accordion-button`, `.accordion-collapse`,
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
@@ -624,6 +641,15 @@ Open:
     the time (the floor is Chrome 138 since 2026-12-29, so this reason needs a new check)
     `container-type` also makes a stacking context and a containing block, and the element can no
     longer be sized by its content.
+17. Animation above the browser baseline: Collapse animates only with `interpolate-size`, and a
+    toast has no fade-out where `display` is not animated (Firefox). Other browsers of the supported
+    range open and close at once, where 1.x animated everywhere. Accept this as progressive
+    enhancement, or keep a JavaScript path for Collapse in browsers without `interpolate-size`?
+18. Helper classes of the CSS transitions: `.collapsing` stays because the navbar needs it;
+    `.showing` and `.hide` on a toast are kept only for project CSS. Keep them for 2.x or remove
+    them as upstream did? And an open `.collapse-horizontal` is now `width: fit-content`, as
+    upstream: accept the layout change, or keep the 1.x width and let the animation run to the
+    container?
 
 ## 6. Task board
 
@@ -671,6 +697,8 @@ PR #2966 is parked.
 | — | 8 | Done: the flexbox grid on native `gap` (alpha 2): no negative row margins, no column gutter padding, column widths and offsets subtract the gaps; class names and gutter sizes unchanged | `core/scss/mixins/bootstrap/_grid.scss`, `core/scss/ui/_grid.scss`, `UPGRADE.md` | SCSS tests, layout comparison of preview, docs and screenshots pages at several widths and in RTL | M |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
 | — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
+| — | 5 | Done: Collapse and Toast animate from CSS (`interpolate-size`, `@starting-style`, discrete `display`); the JavaScript no longer measures or sets a size; `.collapsing` and `.showing` kept on the element | `core/scss/bootstrap/_transitions.scss`, `_toasts.scss`, `ui/_toasts.scss`, `core/js/src/bootstrap/collapse.ts`, `toast.ts`, `UPGRADE.md`, docs toast page | vitest in Chromium, Firefox and WebKit, preview check with reduced motion | S |
+| — | 5 | The same pattern for tooltip, popover, dropdown, tab panes and alert: fade from `@starting-style`, no `reflow()` in the plugin | `core/scss/bootstrap/_tooltip.scss`, `_popover.scss`, `_dropdown.scss`, `_nav.scss`, `core/js/src/bootstrap/tooltip.ts`, `tab.ts`, `alert.ts` | vitest, preview smoke | M |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
 Dependencies: #2977 after #2969; the Sass split after #2977. #2972 and #2970 can land before the

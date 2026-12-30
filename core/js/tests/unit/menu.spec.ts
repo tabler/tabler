@@ -550,8 +550,8 @@ describe('Menu', () => {
       })
     })
 
-    it('should mark the menu static in a vertical navbar flyout', () => {
-      fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical navbar-expand-lg">', '  <div>', '    <button class="btn menu-toggle" data-bs-toggle="menu">Menu</button>', '    <div class="menu" style="position: absolute"></div>', '  </div>', '</aside>'].join('')
+    it('should mark the menu static in a sidebar', () => {
+      fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div>', '    <button class="btn menu-toggle" data-bs-toggle="menu">Menu</button>', '    <div class="menu" style="position: absolute"></div>', '  </div>', '</aside>'].join('')
 
       const btn = fixtureEl.querySelector('[data-bs-toggle="menu"]')!
       const menu = fixtureEl.querySelector('.menu')!

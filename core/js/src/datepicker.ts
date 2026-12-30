@@ -37,7 +37,7 @@ const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
 // The dialogs that open in the top layer: a modal, and an offcanvas while it is
 // open. A responsive offcanvas above its breakpoint is closed and part of the page.
-const SELECTOR_MODAL = '.modal, dialog[class*="offcanvas"][open]'
+const SELECTOR_MODAL = '.modal, dialog[class*="offcanvas"][open], dialog.sidebar[open]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'

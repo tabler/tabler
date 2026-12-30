@@ -77,6 +77,7 @@ const maps = {
   'rating': '.rating',
   'ribbon': '.ribbon',
   'shape': '.shape',
+  'sidebar': '.sidebar',
   'signal': '.signal',
   'signature': '.signature',
   'sparkline': '.sparkline',
@@ -149,7 +150,10 @@ describe('token maps of the components', () => {
       for (const selector of decl.parent.selectors) order.push(`${selector} ${decl.prop}`)
     })
     expect(tokensOf(result, '.btn')).toMatchObject({ '--btn-padding-x': '9rem', '--btn-color': 'red' })
-    for (const [modifier, prop] of [['.btn-sm', '--btn-padding-x'], ['.btn-link', '--btn-color']]) {
+    for (const [modifier, prop] of [
+      ['.btn-sm', '--btn-padding-x'],
+      ['.btn-link', '--btn-color'],
+    ]) {
       expect(order).toContain(`${modifier} ${prop}`)
       expect(order.lastIndexOf(`.btn ${prop}`)).toBeLessThan(order.indexOf(`${modifier} ${prop}`))
     }
