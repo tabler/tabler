@@ -2,16 +2,16 @@
 // Parts that do not belong to the sections above. The menu, tooltip and spinner are still plain markup.
 import Menu from '@ui/Menu.astro'
 import MenuItem from '@ui/MenuItem.astro'
-import CaptureModal from '@shared/components/CaptureModal.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
 import Accordion from '@shared/components/demo/Accordion.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import Modal from '@ui/Modal.astro'
-import ModalBody from '@ui/ModalBody.astro'
-import ModalFooter from '@ui/ModalFooter.astro'
-import ModalHeader from '@ui/ModalHeader.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
 import Input from '@ui/form/Input.astro'
 import { formatOrderDate, formatPrice, orders, orderStatuses } from '@shared/lib/store'
 import Cell from './Cell.astro'
@@ -60,7 +60,7 @@ import Table from '@ui/Table.astro'
   <Cell title="Accordion">
     <Accordion id="ks" count={3} />
   </Cell>
-  <Cell title="Menu, modal">
+  <Cell title="Menu, dialog">
     <ButtonList>
       <div>
         <Button text="Order actions" menu caret aria-expanded="false" />
@@ -71,20 +71,20 @@ import Table from '@ui/Table.astro'
           <MenuItem text="Cancel order" color="danger" />
         </Menu>
       </div>
-      <Button text="Rename project" modalId="ks-rename" />
+      <Button text="Rename project" dialogId="ks-rename" />
     </ButtonList>
-    <CaptureModal>
-      <Modal modalId="ks-rename" size="sm">
-        <ModalHeader title="Rename project" titleId="modal-ks-rename-title" />
-        <ModalBody>
+    <CaptureDialog>
+      <Dialog dialogId="ks-rename" size="sm">
+        <DialogHeader title="Rename project" titleId="dialog-ks-rename-title" />
+        <DialogBody>
           <FormGroup label="Project name" for="ks-project" class="mb-0"><Input id="ks-project" value="Website redesign" /></FormGroup>
-        </ModalBody>
-        <ModalFooter>
+        </DialogBody>
+        <DialogFooter>
           <Button text="Cancel" dismiss class="me-auto" />
           <Button text="Rename" color="primary" dismiss />
-        </ModalFooter>
-      </Modal>
-    </CaptureModal>
+        </DialogFooter>
+      </Dialog>
+    </CaptureDialog>
   </Cell>
   <Cell title="Tooltip, popover, spinner">
     <ButtonList>

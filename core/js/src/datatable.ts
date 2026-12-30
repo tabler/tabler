@@ -216,7 +216,7 @@ class Datatable extends BaseComponent {
     this._fitColumns()
     this._render(false)
 
-    // Also hears a table that was hidden at the start, in a tab or a modal
+    // Also hears a table that was hidden at the start, in a tab or a dialog
     if (typeof ResizeObserver !== 'undefined') {
       this._observer = new ResizeObserver(this._onResize)
       this._observer.observe(this._element)

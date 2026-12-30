@@ -8,8 +8,8 @@ export { default as Alert } from './bootstrap/alert'
 export { default as Button } from './bootstrap/button'
 export { default as Carousel } from './bootstrap/carousel'
 export { default as Collapse } from './bootstrap/collapse'
+export { default as Dialog } from './bootstrap/dialog'
 export { default as Menu } from './bootstrap/menu'
-export { default as Modal } from './bootstrap/modal'
 export { default as NavOverflow } from './bootstrap/nav-overflow'
 export { default as Offcanvas } from './bootstrap/offcanvas'
 export { default as Popover } from './bootstrap/popover'
@@ -22,8 +22,8 @@ export { default as Tooltip } from './bootstrap/tooltip'
 
 export type { CarouselConfig, CarouselConfigInput } from './bootstrap/carousel'
 export type { CollapseConfig, CollapseConfigInput } from './bootstrap/collapse'
+export type { DialogConfig, DialogConfigInput } from './bootstrap/dialog'
 export type { MenuConfig, MenuConfigInput } from './bootstrap/menu'
-export type { ModalConfig, ModalConfigInput } from './bootstrap/modal'
 export type { NavOverflowConfig, NavOverflowConfigInput } from './bootstrap/nav-overflow'
 export type { OffcanvasConfig, OffcanvasConfigInput } from './bootstrap/offcanvas'
 export type { PopoverConfig, PopoverConfigInput } from './bootstrap/popover'
@@ -39,8 +39,8 @@ import Alert from './bootstrap/alert'
 import Button from './bootstrap/button'
 import Carousel from './bootstrap/carousel'
 import Collapse from './bootstrap/collapse'
+import Dialog from './bootstrap/dialog'
 import Menu from './bootstrap/menu'
-import Modal from './bootstrap/modal'
 import NavOverflow from './bootstrap/nav-overflow'
 import Offcanvas from './bootstrap/offcanvas'
 import Popover from './bootstrap/popover'
@@ -56,8 +56,8 @@ export const bootstrap = {
   Button,
   Carousel,
   Collapse,
+  Dialog,
   Menu,
-  Modal,
   NavOverflow,
   Offcanvas,
   Popover,

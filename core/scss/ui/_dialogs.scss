@@ -1,0 +1,83 @@
+@use '../tokens' as *;
+
+// scss-docs-start dialog-variables
+$dialog-fade-translate: 0 -1rem !default;
+// scss-docs-end dialog-variables
+
+// What Tabler adds to the Bootstrap dialog
+@layer components {
+  .dialog-status {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    bottom: 0;
+    clip-path: inset(0 0 calc(100% - var(--dialog-status-size)) 0);
+    pointer-events: none;
+    background: var(--secondary);
+    @include border-top-radius(var(--dialog-inner-border-radius));
+  }
+
+  // At the top of the window instead of in the middle
+  .dialog-top {
+    margin-top: var(--dialog-margin);
+  }
+
+  .dialog-full-width {
+    --dialog-width: 100%;
+    --dialog-margin: #{$dialog-margin};
+  }
+
+  .dialog-blur {
+    --dialog-backdrop-blur: #{$backdrop-blur};
+  }
+
+  // Set by the script on a dialog while another one is open on top of it
+  .dialog-stacked {
+    transform: var(--dialog-stacked-transform);
+  }
+
+  //
+  // Native dialog
+  //
+  // Make the backdrop of a plain `<dialog>` match the backdrop of `.dialog` and
+  // of an offcanvas, and fade the dialog in and out with no script. A `.dialog`,
+  // an offcanvas and a sidebar are left out: their plugins run the transitions.
+  //
+  // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
+  // blurs the page instead of blending a blurred copy over the sharp one.
+  dialog:where(:not(.dialog, .sidebar, [class*='offcanvas'])) {
+    @include transition(opacity $dialog-transition-duration linear, translate $dialog-transition-duration ease-out, overlay $dialog-transition-duration allow-discrete, display $dialog-transition-duration allow-discrete);
+
+    @starting-style {
+      opacity: 0;
+      translate: $dialog-fade-translate;
+    }
+
+    &::backdrop {
+      background: color-transparent(var(--backdrop-bg), calc(var(--backdrop-opacity) * 100%));
+      @include transition(background-color $dialog-transition-duration linear, backdrop-filter $dialog-transition-duration linear, overlay $dialog-transition-duration allow-discrete, display $dialog-transition-duration allow-discrete);
+
+      @starting-style {
+        background-color: transparent;
+      }
+    }
+
+    &.dialog-blur::backdrop {
+      backdrop-filter: var(--backdrop-filter);
+
+      @starting-style {
+        backdrop-filter: blur(0);
+      }
+    }
+
+    &:not([open], :popover-open) {
+      opacity: 0;
+      translate: $dialog-fade-translate;
+
+      &::backdrop {
+        background-color: transparent;
+        backdrop-filter: blur(0);
+      }
+    }
+  }
+}

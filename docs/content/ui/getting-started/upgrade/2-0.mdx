@@ -15,10 +15,11 @@ Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`
 
 The old variant names don't break when you update. Every one of them is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
 
-Two changes are different, and you need to change their markup when you update:
+Three changes are different, and you need to change their markup when you update:
 
 - The vertical navbar is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed.
 - The dropdown is now the [Menu](#dropdown-is-now-menu), and the old `dropdown-*` classes are removed.
+- The modal is now the [Dialog](#modal-is-now-dialog), and the old `modal-*` classes are removed.
 
 If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
 
@@ -29,6 +30,7 @@ If you…|You need to…
 Use responsive classes such as `.col-md-6`, `.d-lg-none` or `.navbar-expand-md`|Switch to the prefix before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
 Use print classes such as `.d-print-none`|Switch to `.print:d-none` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
 Use hover classes such as `.link-opacity-50-hover` or `.hover-shadow`|Switch to `.hover:link-opacity-50` and `.hover:shadow` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Use a modal|Change it to a dialog when you update, see [Modal is now Dialog](#modal-is-now-dialog)
 Select one of these classes in your own CSS or JavaScript|Escape the colon, see [Selectors in CSS and JavaScript](#selectors-in-css-and-javascript)
 Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
@@ -56,6 +58,35 @@ Or update the CDN links:
 <script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@2.0.0/dist/js/tabler.min.js"></script>
 ```
 
+## Modal is now Dialog
+
+The modal takes the name, the markup and the JavaScript API of the Bootstrap 6 dialog. The old names are removed, so change them when you update.
+
+- `.modal` is `.dialog`, on a native `<dialog>` element. The same goes for the parts and the sizes: `.dialog-header`, `.dialog-body`, `.dialog-lg`.
+- `.modal-dialog` and `.modal-content` are gone. The header, the body and the footer go directly inside the `<dialog>`, and the size class goes on it.
+- Remove `.fade` and `.modal-dialog-centered`. A dialog has a transition and opens in the middle of the window on its own.
+- `data-bs-toggle` and `data-bs-dismiss` take the value `dialog`.
+- In JavaScript, `Modal` is `Dialog` and the events end with `.bs.dialog`.
+
+```diff
+-<div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
+-  <div class="modal-dialog modal-lg modal-dialog-centered">
+-    <div class="modal-content">
+-      <div class="modal-header">...</div>
+-      <div class="modal-body">...</div>
+-      <div class="modal-footer">...</div>
+-    </div>
+-  </div>
+-</div>
++<dialog class="dialog dialog-lg" id="example" aria-labelledby="example-title">
++  <div class="dialog-header">...</div>
++  <div class="dialog-body">...</div>
++  <div class="dialog-footer">...</div>
++</dialog>
+```
+
+`.modal-fullscreen-md-down` is `.md-down:dialog-fullscreen`. Every other option is on the [Dialog](/ui/components/dialog) page.
+
 ## Variant classes have a prefix
 
 A variant is a class that applies only from a breakpoint, only in print, or only on hover. In 1.x the variant was a part inside the name. In 2.0 it is a prefix in front of the name, followed by a colon.
@@ -71,7 +102,6 @@ A variant is a class that applies only from a breakpoint, only in print, or only
 `.table-responsive-md`|`.md:table-responsive`
 `.table-mobile-md`|`.md:table-mobile`
 `.list-group-horizontal-md`|`.md:list-group-horizontal`
-`.modal-fullscreen-md-down`|`.md:modal-fullscreen-down`
 `.sticky-md-top`|`.md:sticky-top`
 `.stepper-horizontal-md`|`.md:stepper-horizontal`
 `.d-print-none`|`.print:d-none`
@@ -92,7 +122,7 @@ The breakpoints are the same as before: `sm`, `md`, `lg`, `xl` and `xxl`. A clas
 +  <div class="xl:container">
 ```
 
-Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.modal-lg` and `.avatar-md`, and classes such as `.table-hover` and `.hover-elevate-up`.
+Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.dialog-lg` and `.avatar-md`, and classes such as `.table-hover` and `.hover-elevate-up`.
 
 The old names still work in 2.0. They are deprecated and will be removed in 3.0.
 

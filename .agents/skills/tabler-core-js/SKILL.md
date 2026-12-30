@@ -58,7 +58,7 @@ switchesTriggerList.map(function (switchTriggerEl: HTMLElement) {
 
 ## 4. `data-bs-*` and the `data-tblr-*` alias
 
-Since 1.5 every attribute a user writes works with both prefixes: `data-bs-toggle="modal"` and `data-tblr-toggle="modal"` do the same. Markup, examples and docs keep `data-bs-*`. Switching the markup and removing `data-bs-*` waits for 2.0, so never drop the `bs` spelling.
+Since 1.5 every attribute a user writes works with both prefixes: `data-bs-toggle="dialog"` and `data-tblr-toggle="dialog"` do the same. Markup, examples and docs keep `data-bs-*`. Switching the markup and removing `data-bs-*` waits for 2.0, so never drop the `bs` spelling.
 
 `Manipulator` (`bootstrap/dom/manipulator.ts`) is the only module that knows the two prefixes, and `tblr` wins when an element has both. Never write `data-tblr-` yourself; `data-attribute-alias.spec.ts` fails when a module does. When you add or change an attribute:
 

@@ -933,9 +933,9 @@ describe('Tooltip', () => {
     })
   })
 
-  describe('inside a modal', () => {
-    it('should append the tip to the modal', async () => {
-      fixtureEl.innerHTML = '<dialog class="modal"><a href="#" title="Tooltip">Trigger</a></dialog>'
+  describe('inside a dialog', () => {
+    it('should append the tip to the dialog', async () => {
+      fixtureEl.innerHTML = '<dialog class="dialog"><a href="#" title="Tooltip">Trigger</a></dialog>'
       fixtureEl.querySelector('dialog')!.showModal()
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
 
@@ -957,12 +957,12 @@ describe('Tooltip', () => {
       fixtureEl.querySelector('dialog')!.close()
     })
 
-    it('should hide when the modal hides', () => {
-      fixtureEl.innerHTML = '<div class="modal"><a href="#" title="Tooltip">Trigger</a></div>'
+    it('should hide when the dialog hides', () => {
+      fixtureEl.innerHTML = '<div class="dialog"><a href="#" title="Tooltip">Trigger</a></div>'
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
       const hide = vi.spyOn(tooltip, 'hide')
 
-      fixtureEl.querySelector('.modal')!.dispatchEvent(new Event('hide.bs.modal'))
+      fixtureEl.querySelector('.dialog')!.dispatchEvent(new Event('hide.bs.dialog'))
 
       expect(hide).toHaveBeenCalledTimes(1)
     })

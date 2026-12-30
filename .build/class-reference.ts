@@ -36,8 +36,8 @@ const ESCAPE = String.raw`\\[0-9a-fA-F]{1,6}[ \t\r\n\f]?|\\[^\n0-9a-fA-F]`
 const CLASS_SELECTOR = new RegExp(String.raw`\.(-?(?:${ESCAPE}|[_a-zA-Z])(?:${ESCAPE}|[-\w])*)`, 'g')
 const unescape = (ident: string): string => ident.replace(/\\([0-9a-fA-F]{1,6})[ \t\r\n\f]?|\\(.)/g, (_, hex: string | undefined, char: string | undefined) => (hex === undefined ? char! : String.fromCodePoint(parseInt(hex, 16))))
 
-// `md:modal-fullscreen-down` belongs to `modal`: the variant prefix is not part of the component's name.
-const withoutVariant = (cls: string): string => cls.replace(/^[a-z0-9]+:/, '')
+// `md-down:dialog-fullscreen` belongs to `dialog`: the variant prefix is not part of the component's name.
+const withoutVariant = (cls: string): string => cls.replace(/^[a-z0-9-]+:/, '')
 
 /** Every class a stylesheet has a rule for. Reads selectors only, so a `.svg` in a url() is not a class. */
 export function definedClasses(css: string): Set<string> {

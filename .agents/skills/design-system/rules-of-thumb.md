@@ -212,18 +212,18 @@ is not product markup (deviation #13, closed).
 </div>
 ```
 
-### 13. Modals live in the DOM and open with `data-bs-toggle`
+### 13. Dialogs live in the DOM and open with `data-bs-toggle`
 
-Kumo's "never conditionally render dialogs" becomes: never inject a modal with a script or
+Kumo's "never conditionally render dialogs" becomes: never inject a dialog with a script or
 toggle it with `display`. The framework owns the fade, the backdrop and the focus trap.
 
 ```html
 <!-- Recommended -->
-<a href="#" class="btn" data-bs-toggle="modal" data-bs-target="#modal-edit">Edit</a>
-<div class="modal" id="modal-edit" tabindex="-1">…</div>
+<a href="#" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-edit">Edit</a>
+<dialog class="dialog" id="dialog-edit" aria-labelledby="dialog-edit-title">…</dialog>
 
 <!-- Avoid -->
-<a href="#" class="btn" onclick="document.getElementById('modal-edit').style.display='block'">Edit</a>
+<a href="#" class="btn" onclick="document.getElementById('dialog-edit').style.display='block'">Edit</a>
 ```
 
 ### 14. Maintain content size during collapse animations
@@ -301,7 +301,7 @@ Today: 0 × `text-muted` anywhere in `preview/pages`, `shared/` and `docs/conten
 Sizes come from utilities or a component token, so they follow the scale and the theme.
 Today: 0 inline sizes in `preview/pages`; demo-only sizes live as classes in
 `preview/scss/demo.scss` (`demo-photo-placeholder`, `demo-dropdown-menu-wide`,
-`modal-demo-scrollable`). In `shared/` three scroll-container heights stay inline on purpose (deviation #16): a scroll
+`dialog-demo-scrollable`). In `shared/` three scroll-container heights stay inline on purpose (deviation #16): a scroll
 height is a per-instance layout choice, not a scale value.
 The exceptions are data, not layout: SVG illustration fills, `background-image` URLs and
 progress-bar widths that carry the value.

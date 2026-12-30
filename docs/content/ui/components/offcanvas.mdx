@@ -3,7 +3,7 @@ title: Offcanvas
 icon: layout-sidebar-right
 summary: An offcanvas is a hidden panel that slides in from the edge of the screen, for navigation, filters or settings.
 description: Sidebar panel that slides in from the edge of the viewport.
-related: [/ui/components/modal]
+related: [/ui/components/dialog]
 source: core/scss/ui/_offcanvas.scss
 css-vars: offcanvas
 classnames:
@@ -113,7 +113,7 @@ The backdrop is the `::backdrop` of the dialog. Set `--tblr-offcanvas-backdrop-b
 
 ## Backdrop and page scroll
 
-By default the panel is a modal dialog: the page behind it is dimmed, can't be used and doesn't scroll.
+By default the panel is modal: the page behind it is dimmed, can't be used and doesn't scroll.
 
 | Attributes | Result |
 | --- | --- |
@@ -151,7 +151,7 @@ The Promise never rejects. It also resolves, without doing anything, when the ca
 ## Accessibility
 
 - Point `aria-labelledby` at the offcanvas title so the panel is announced by name.
-- The browser moves focus into the panel, to the first control or the one with `autofocus`, and keeps it there while a modal panel is open. Bootstrap returns it to the trigger on close.
+- The browser moves focus into the panel, to the first control or the one with `autofocus`, and keeps it there while a dialog panel is open. Bootstrap returns it to the trigger on close.
 - The toggle needs `aria-controls` with the panel id. To announce its state, start it with `aria-expanded="false"`: Tabler then updates the attribute when the panel opens and closes. A toggle without the attribute is left as it is.
 - <kbd>Escape</kbd> closes the panel unless you set `data-bs-keyboard="false"`. If you do turn it off, keep a visible close button.
 - Content behind a modal panel stays in the DOM, but the browser makes it inert. Don't add `role`, `aria-modal` or `tabindex` to the panel: the `<dialog>` element has them built in.

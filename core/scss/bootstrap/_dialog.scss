@@ -1,0 +1,328 @@
+@use 'sass:map';
+
+// .dialog-open   - class on the root element that stops the page scroll
+// .dialog        - the native `<dialog>`: the panel itself, with its own `::backdrop`
+
+@use '../tokens' as *;
+
+// scss-docs-start dialog-variables
+$dialog-margin-sm-up: 1.75rem !default;
+
+$dialog-color: var(--body-color) !default;
+$dialog-bg: var(--bg-surface) !default;
+$dialog-border-color: transparent !default;
+
+$dialog-backdrop-blur: 0px !default;
+
+$dialog-header-padding: 1rem $dialog-padding !default;
+$dialog-header-height: 3.5rem !default;
+$dialog-header-bg: transparent !default;
+$dialog-header-border-color: var(--border-color) !default;
+$dialog-header-border-width: var(--border-width) !default;
+
+$dialog-body-title-margin-bottom: 1rem !default;
+
+$dialog-footer-padding: 1.125rem $dialog-padding !default;
+$dialog-footer-gap: 0.75rem !default;
+$dialog-footer-bg: var(--fill-quaternary) !default;
+$dialog-footer-border-color: $dialog-header-border-color !default;
+$dialog-footer-border-width: var(--border-width) !default;
+
+$dialog-width: 540px !default;
+$dialog-sizes: () !default;
+$dialog-sizes: defaults(
+  (
+    sm: 380px,
+    lg: 720px,
+    xl: 1140px,
+    2xl: 1440px,
+  ),
+  $dialog-sizes
+);
+
+$dialog-transition-property: opacity, transform !default;
+$dialog-transition-timing: ease-out !default;
+$dialog-fade-transform: translate(0, -1rem) !default;
+$dialog-slide-down-transform: translate(0, -3rem) !default;
+$dialog-slide-up-transform: translate(0, 3rem) !default;
+$dialog-static-transform: scale(1.02) !default;
+$dialog-stacked-transform: scale(0.96) !default;
+$dialog-nonmodal-border-color: var(--border-color-translucent) !default;
+
+$dialog-status-size: $border-width-wide !default;
+// scss-docs-end dialog-variables
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start dialog-css-vars
+$dialog-tokens: () !default;
+$dialog-tokens: defaults(
+  (
+    --dialog-zindex: $zindex-dialog,
+    --dialog-width: $dialog-width,
+    --dialog-padding: $dialog-padding,
+    --dialog-margin: $dialog-margin,
+    --dialog-color: $dialog-color,
+    --dialog-bg: $dialog-bg,
+    --dialog-border-color: $dialog-border-color,
+    --dialog-border-width: $dialog-border-width,
+    --dialog-border-radius: $dialog-border-radius,
+    --dialog-inner-border-radius: calc(var(--dialog-border-radius) - var(--dialog-border-width)),
+    --dialog-box-shadow: $dialog-box-shadow,
+    --dialog-transition-property: $dialog-transition-property,
+    --dialog-transition-duration: $dialog-transition-duration,
+    --dialog-transition-timing: $dialog-transition-timing,
+    --dialog-fade-transform: $dialog-fade-transform,
+    --dialog-stacked-transform: $dialog-stacked-transform,
+    --dialog-backdrop-bg: $dialog-backdrop-bg,
+    --dialog-backdrop-blur: $dialog-backdrop-blur,
+    --dialog-header-padding: $dialog-header-padding,
+    --dialog-header-height: $dialog-header-height,
+    --dialog-header-bg: $dialog-header-bg,
+    --dialog-header-border-color: $dialog-header-border-color,
+    --dialog-header-border-width: $dialog-header-border-width,
+    --dialog-title-line-height: $dialog-title-line-height,
+    --dialog-body-title-margin-bottom: $dialog-body-title-margin-bottom,
+    --dialog-footer-padding: $dialog-footer-padding,
+    --dialog-footer-gap: $dialog-footer-gap,
+    --dialog-footer-bg: $dialog-footer-bg,
+    --dialog-footer-border-color: $dialog-footer-border-color,
+    --dialog-footer-border-width: $dialog-footer-border-width,
+    --dialog-status-size: $dialog-status-size,
+  ),
+  $dialog-tokens
+);
+// scss-docs-end dialog-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@mixin dialog-fullscreen() {
+  --dialog-width: 100vw;
+  --dialog-margin: 0px;
+  --dialog-border-radius: 0px;
+  --dialog-border-width: 0px;
+
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+
+  .dialog-body {
+    overflow-y: auto;
+  }
+}
+
+@layer components {
+  :root.dialog-open {
+    overflow: hidden;
+  }
+
+  .dialog {
+    @include tokens($dialog-tokens);
+
+    display: none;
+    flex-direction: column;
+    width: var(--dialog-width);
+    max-width: calc(100% - var(--dialog-margin) * 2);
+    max-height: calc(100% - var(--dialog-margin) * 2);
+    padding: 0;
+    margin: auto;
+    // A menu inside the dialog may reach past its edges
+    overflow: visible;
+    overscroll-behavior: contain;
+    color: var(--dialog-color);
+    background-color: var(--dialog-bg);
+    background-clip: padding-box;
+    border: var(--dialog-border-width) solid var(--dialog-border-color);
+    outline: 0;
+    @include border-radius(var(--dialog-border-radius));
+    @include box-shadow(var(--dialog-box-shadow));
+    @include transition-tokens(var(--dialog-transition-property), var(--dialog-transition-duration), var(--dialog-transition-timing));
+
+    &[open] {
+      display: flex;
+    }
+
+    &::backdrop {
+      background-color: var(--dialog-backdrop-bg);
+      backdrop-filter: blur(var(--dialog-backdrop-blur));
+      @include transition-tokens((background-color, backdrop-filter), var(--dialog-transition-duration), linear);
+    }
+
+    // The script closes the dialog when this transition ends: close() removes the
+    // dialog and its backdrop from the page at once.
+    &.hiding {
+      opacity: 0;
+      transform: var(--dialog-fade-transform);
+
+      &::backdrop {
+        background-color: transparent;
+        backdrop-filter: blur(0);
+      }
+    }
+
+    // The dialog refused to close
+    &.dialog-static:not(.hiding) {
+      transform: $dialog-static-transform;
+    }
+
+    @include media-print() {
+      display: none !important; // stylelint-disable-line declaration-no-important
+    }
+  }
+
+  // A closed dialog is not rendered, so the entry needs its starting values here
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      transform: var(--dialog-fade-transform);
+    }
+
+    .dialog::backdrop {
+      background-color: transparent;
+      backdrop-filter: blur(0);
+    }
+
+    // Takes over from the backdrop of the dialog it replaces, with no flicker
+    .dialog.dialog-swap-in::backdrop {
+      background-color: var(--dialog-backdrop-bg);
+      backdrop-filter: blur(var(--dialog-backdrop-blur));
+    }
+  }
+
+  // Where the dialog comes from, and goes back to
+  .dialog-slide-down {
+    --dialog-fade-transform: #{$dialog-slide-down-transform};
+  }
+
+  .dialog-slide-up {
+    --dialog-fade-transform: #{$dialog-slide-up-transform};
+  }
+
+  // Opens and closes with no transition
+  .dialog.dialog-instant {
+    &,
+    &::backdrop {
+      transition: none;
+    }
+  }
+
+  // `backdrop: false`: the page is still covered, but nothing dims it
+  .dialog.dialog-no-backdrop::backdrop {
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+
+  // Opened with `show()` (`modal: false`): outside the top layer, so it needs a
+  // position of its own. With no backdrop to stand out from, the panel gets a border.
+  .dialog-nonmodal {
+    --dialog-border-color: #{$dialog-nonmodal-border-color};
+
+    position: fixed;
+    inset: 0;
+    z-index: var(--dialog-zindex);
+    height: fit-content;
+  }
+
+  // The header and the footer stay in place, and the body scrolls
+  .dialog-scrollable .dialog-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  // Set by the script on a dialog that doesn't fit in the window
+  .dialog-overflowing {
+    overflow-y: auto;
+  }
+
+  .dialog-header {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--dialog-header-height);
+    padding: var(--dialog-header-padding);
+    // Room for the close button
+    padding-inline-end: var(--dialog-header-height);
+    background: var(--dialog-header-bg);
+    border-bottom: var(--dialog-header-border-width) solid var(--dialog-header-border-color);
+    @include border-top-radius(var(--dialog-inner-border-radius));
+  }
+
+  .dialog,
+  .dialog-header {
+    > .btn-close {
+      position: absolute;
+      inset-inline-end: 0;
+      top: 0;
+      z-index: 10;
+      width: var(--dialog-header-height);
+      height: var(--dialog-header-height);
+      padding: 0;
+      margin: 0;
+    }
+  }
+
+  .dialog-title {
+    margin-bottom: 0;
+    font-size: $h3-font-size;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--dialog-title-line-height);
+    color: var(--heading-color, var(--emphasis-color));
+  }
+
+  .dialog-body {
+    position: relative;
+    flex: 1 1 auto;
+    padding: var(--dialog-padding);
+    overscroll-behavior: contain;
+    @include scrollbar();
+
+    .dialog-title {
+      margin-bottom: var(--dialog-body-title-margin-bottom);
+    }
+
+    & + & {
+      border-top: var(--border-width) var(--border-style) var(--border-color);
+    }
+  }
+
+  .dialog-footer {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: var(--dialog-footer-gap);
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--dialog-footer-padding);
+    background-color: var(--dialog-footer-bg);
+    border-top: var(--dialog-footer-border-width) solid var(--dialog-footer-border-color);
+    @include border-bottom-radius(var(--dialog-inner-border-radius));
+  }
+
+  @include media-breakpoint-up(sm) {
+    .dialog {
+      --dialog-margin: #{$dialog-margin-sm-up};
+    }
+  }
+
+  @each $size, $width in $dialog-sizes {
+    .dialog-#{$size} {
+      --dialog-width: #{$width};
+    }
+  }
+
+  // scss-docs-start dialog-fullscreen-loop
+  .dialog-fullscreen {
+    @include dialog-fullscreen();
+  }
+
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    @if breakpoint-prefix($breakpoint, $grid-breakpoints) != '' {
+      @include media-breakpoint-down($breakpoint) {
+        .#{$breakpoint}-down\:dialog-fullscreen {
+          @include dialog-fullscreen();
+        }
+      }
+    }
+  }
+  // scss-docs-end dialog-fullscreen-loop
+}

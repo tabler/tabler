@@ -9,7 +9,7 @@ import Carousel from '../../src/bootstrap/carousel'
 import Offcanvas from '../../src/bootstrap/offcanvas'
 import ScrollSpy from '../../src/bootstrap/scrollspy'
 import Tab from '../../src/bootstrap/tab'
-import Modal from '../../src/bootstrap/modal'
+import Dialog from '../../src/bootstrap/dialog'
 import Autosize from '../../src/autosize'
 import PhoneInput from '../../src/phone-input'
 import SwitchIcon from '../../src/switch-icon'
@@ -158,11 +158,11 @@ describe('init and dispose', () => {
   })
 
   it('disposes plugins that only start from a trigger', () => {
-    fixtureEl.innerHTML = '<div class="banner" id="banner"></div><button id="burst"></button><div class="modal" id="modal"></div>'
+    fixtureEl.innerHTML = '<div class="banner" id="banner"></div><button id="burst"></button><div class="dialog" id="dialog"></div>'
     const banner = Banner.getOrCreateInstance(fixtureEl.querySelector<HTMLElement>('#banner')!)
     const confetti = Confetti.getOrCreateInstance(fixtureEl.querySelector<HTMLElement>('#burst')!)
-    const modal = Modal.getOrCreateInstance(fixtureEl.querySelector<HTMLElement>('#modal')!)
-    const spies = [banner, confetti, modal].map((instance) => vi.spyOn(instance as { dispose(): void }, 'dispose'))
+    const dialog = Dialog.getOrCreateInstance(fixtureEl.querySelector<HTMLElement>('#dialog')!)
+    const spies = [banner, confetti, dialog].map((instance) => vi.spyOn(instance as { dispose(): void }, 'dispose'))
 
     dispose(fixtureEl)
 

@@ -18,7 +18,7 @@ const run = (css, classes) => postcss([legacyClasses(classes ? { classes } : {})
 
 describe('the frozen 1.x class map', () => {
   it('covers the full renamed surface', () => {
-    expect(map.size).toBe(2610)
+    expect(map.size).toBe(2605)
   })
 
   it('pairs every 2.0 name with a distinct 1.x name', () => {
@@ -28,7 +28,6 @@ describe('the frozen 1.x class map', () => {
   it('carries all three kinds of rename', () => {
     expect(map.get('md:col-6')).toBe('col-md-6')
     expect(map.get('md:list-group-horizontal')).toBe('list-group-horizontal-md')
-    expect(map.get('md:modal-fullscreen-down')).toBe('modal-fullscreen-md-down')
     expect(map.get('print:d-none')).toBe('d-print-none')
     expect(map.get('hover:link-opacity-50')).toBe('link-opacity-50-hover')
     expect(map.get('hover:shadow-sm')).toBe('hover-shadow-sm')
@@ -38,7 +37,7 @@ describe('the frozen 1.x class map', () => {
   // map keeps `.btn-sm` from turning into a bogus `.sm\\:btn`. Pinned here so
   // nobody replaces the map with a parser.
   it('leaves size modifiers alone', () => {
-    for (const name of ['btn-sm', 'card-md', 'modal-lg', 'icon-sm', 'table-sm']) expect([...map.values()]).not.toContain(name)
+    for (const name of ['btn-sm', 'card-md', 'dialog-lg', 'icon-sm', 'table-sm']) expect([...map.values()]).not.toContain(name)
   })
 })
 

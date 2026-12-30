@@ -146,7 +146,7 @@ const SELECTOR_ITEM_INDICATOR = '.menu-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
 const SELECTOR_TAG = '.combobox-tag'
 const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
-const SELECTOR_FOCUS_TRAP = '.modal, .offcanvas'
+const SELECTOR_FOCUS_TRAP = '.dialog, .offcanvas'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
@@ -1115,7 +1115,7 @@ class Combobox extends BaseComponent {
     EventHandler.on(this._menu, EVENT_KEYDOWN, (event: KeyboardEvent) => this._handleMenuKeydown(event))
     EventHandler.on(this._menu, EVENT_FOCUSIN, SELECTOR_ITEM, () => this._highlight(null))
 
-    // A menu moved out of a modal would lose the focus to the focus trap of the modal
+    // A menu moved out of a dialog would lose the focus to the focus trap of the dialog
     EventHandler.on(this._menu, EVENT_FOCUSIN, (event: FocusEvent) => {
       const trap = this._toggle.closest(SELECTOR_FOCUS_TRAP)
 

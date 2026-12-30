@@ -32,10 +32,10 @@ const isInside = (container: Element, node: Node): boolean => {
 // and its target is no longer in the page by the time the event gets here
 const isPopupEventInside = (event: Event, container: Element): boolean => event.composedPath().some((node) => triggers.has(node) && isInside(container, node as Node))
 
-const DIALOG_HIDE_EVENTS = ['hide.bs.modal', 'hide.bs.offcanvas']
+const DIALOG_HIDE_EVENTS = ['hide.bs.dialog', 'hide.bs.offcanvas']
 
 /**
- * Calls back when a modal or an offcanvas around `trigger` starts to close.
+ * Calls back when a dialog or an offcanvas around `trigger` starts to close.
  * Returns a function that removes the listeners.
  */
 const onDialogHide = (trigger: Element, callback: () => void): (() => void) => {
