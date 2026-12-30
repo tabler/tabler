@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -152,14 +152,14 @@ const invoiceStatus = {
                     </div>
                   </div>
                   {method.isDefault && <Badge slot="end" text="Default" color="primary" light class="me-2" />}
-                  <div slot="actions" class="dropdown">
-                    <Button icon="dots-vertical" iconOnly text={`Actions for ${method.title}`} size="sm" dropdown action aria-expanded="false" />
-                    <DropdownMenu align="end">
-                      {!method.isDefault && <DropdownItem icon="star" text="Set as default" />}
-                      <DropdownItem icon="pencil" text="Edit" />
-                      <div class="dropdown-divider"></div>
-                      <DropdownItem icon="trash" text="Remove" color="danger" />
-                    </DropdownMenu>
+                  <div slot="actions">
+                    <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text={`Actions for ${method.title}`} size="sm" menu action aria-expanded="false" />
+                    <Menu>
+                      {!method.isDefault && <MenuItem icon="star" text="Set as default" />}
+                      <MenuItem icon="pencil" text="Edit" />
+                      <div class="menu-divider"></div>
+                      <MenuItem icon="trash" text="Remove" color="danger" />
+                    </Menu>
                   </div>
                 </SelectGroupItem>)}
               </SelectGroup>

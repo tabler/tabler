@@ -135,21 +135,21 @@ const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invali
 const DISALLOWED_ATTRIBUTES = ['allowList', 'load', 'render', 'sanitize', 'sanitizeFn'] as const
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'combobox')
-const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_ITEM = `.dropdown-item${Manipulator.dataSelector('value')}`
-const SELECTOR_LIST_CHILD = '.dropdown-item, .dropdown-header, .dropdown-divider'
+const SELECTOR_MENU = '.menu'
+const SELECTOR_ITEM = `.menu-item${Manipulator.dataSelector('value')}`
+const SELECTOR_LIST_CHILD = '.menu-item, .menu-header, .menu-divider'
 const SELECTOR_CREATE = '.combobox-create'
 const SELECTOR_ACTION_ITEM = `${SELECTOR_ITEM}, ${SELECTOR_CREATE}`
 const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled), ${SELECTOR_CREATE}`
-const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span:first-child'
-const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
+const SELECTOR_ITEM_LABEL = '.menu-item-label, .menu-item-content > span:first-child'
+const SELECTOR_ITEM_INDICATOR = '.menu-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
 const SELECTOR_TAG = '.combobox-tag'
 const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
 const SELECTOR_FOCUS_TRAP = '.modal, .offcanvas'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
-const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
+const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
 
 const getItemAttribute = (item: HTMLElement, name: string): string | null => Manipulator.getAttribute(item, name)
 
@@ -324,7 +324,7 @@ class Combobox extends BaseComponent {
       this._toggle = this._createToggle(this._select)
       this._valueDisplay = SelectorEngine.findOne(SELECTOR_VALUE, this._toggle) as HTMLElement
       this._menu = document.createElement('div')
-      this._menu.className = 'dropdown-menu'
+      this._menu.className = 'menu'
       this._list = this._createList()
       this._noResults = null
       this._searchInput = null
@@ -353,7 +353,7 @@ class Combobox extends BaseComponent {
     if (this._config.create) {
       this._createItem = Object.assign(document.createElement('button'), {
         type: 'button',
-        className: `dropdown-item combobox-create ${CLASS_NAME_HIDDEN}`,
+        className: `menu-item combobox-create ${CLASS_NAME_HIDDEN}`,
         id: `${this._uid}-create`,
         role: 'option',
         ariaSelected: 'false',
@@ -700,7 +700,7 @@ class Combobox extends BaseComponent {
   _buildMenu(): void {
     const select = this._select!
 
-    for (const element of SelectorEngine.find(`${SELECTOR_ITEM}, .dropdown-header`, this._list)) {
+    for (const element of SelectorEngine.find(`${SELECTOR_ITEM}, .menu-header`, this._list)) {
       element.remove()
     }
 
@@ -708,7 +708,7 @@ class Combobox extends BaseComponent {
 
     for (const child of Array.from(select.children)) {
       if (child instanceof HTMLOptGroupElement) {
-        this._list.append(Object.assign(document.createElement('div'), { className: 'dropdown-header', textContent: child.label }))
+        this._list.append(Object.assign(document.createElement('div'), { className: 'menu-header', textContent: child.label }))
 
         for (const option of Array.from(child.children)) {
           this._appendOption(option as HTMLOptionElement, child.disabled)
@@ -730,7 +730,7 @@ class Combobox extends BaseComponent {
 
     const item = document.createElement('button')
     item.type = 'button'
-    item.className = 'dropdown-item'
+    item.className = 'menu-item'
     item.dataset.bsValue = option.value
     item.disabled = option.disabled || groupDisabled
     this._optionByItem.set(item, option)
@@ -748,15 +748,15 @@ class Combobox extends BaseComponent {
 
       if (custom) {
         const indicator = document.createElement('span')
-        indicator.className = 'dropdown-item-indicator'
+        indicator.className = 'menu-item-indicator'
         indicator.innerHTML = this._sanitize(custom)
         item.append(indicator)
       }
 
-      item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-label', textContent: option.textContent }))
+      item.append(Object.assign(document.createElement('span'), { className: 'menu-item-label', textContent: option.textContent }))
 
       if (option.dataset.hint) {
-        item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-hint', textContent: option.dataset.hint }))
+        item.append(Object.assign(document.createElement('span'), { className: 'menu-item-hint', textContent: option.dataset.hint }))
       }
     }
 
@@ -776,7 +776,7 @@ class Combobox extends BaseComponent {
     const rendered = render({
       value: getItemValue(item)!,
       label: this._getItemLabel(item),
-      hint: option ? (option.dataset.hint ?? null) : (SelectorEngine.findOne('.dropdown-item-hint', item)?.textContent ?? null),
+      hint: option ? (option.dataset.hint ?? null) : (SelectorEngine.findOne('.menu-item-hint', item)?.textContent ?? null),
       disabled: isDisabled(item),
       dataset: (option ?? item).dataset,
     })
@@ -859,8 +859,8 @@ class Combobox extends BaseComponent {
 
     let header: HTMLElement | null = null
 
-    for (const element of SelectorEngine.find(`.dropdown-header, ${SELECTOR_ITEM}`, list)) {
-      if (element.matches('.dropdown-header')) {
+    for (const element of SelectorEngine.find(`.menu-header, ${SELECTOR_ITEM}`, list)) {
+      if (element.matches('.menu-header')) {
         element.id ||= `${this._uid}-group-${this._nextId++}`
         element.setAttribute('role', 'presentation')
         header = element
@@ -1033,7 +1033,7 @@ class Combobox extends BaseComponent {
     const items = new Map(SelectorEngine.find(SELECTOR_ITEM, this._list).map((item) => [getItemValue(item), item]))
 
     if (replace) {
-      for (const header of SelectorEngine.find('.dropdown-header', this._list)) {
+      for (const header of SelectorEngine.find('.menu-header', this._list)) {
         header.remove()
       }
 
@@ -1434,7 +1434,7 @@ class Combobox extends BaseComponent {
         this._appendOption(option, false)
         item = this._list.lastElementChild as HTMLElement
       } else {
-        item = Object.assign(document.createElement('button'), { type: 'button', className: 'dropdown-item', textContent: label })
+        item = Object.assign(document.createElement('button'), { type: 'button', className: 'menu-item', textContent: label })
         item.dataset.bsValue = value
         this._list.append(item)
       }
@@ -1678,7 +1678,7 @@ class Combobox extends BaseComponent {
     let headerHasMatch = false
 
     for (const element of Array.from(this._list.children) as HTMLElement[]) {
-      if (element.matches('.dropdown-header')) {
+      if (element.matches('.menu-header')) {
         header?.style.setProperty('display', headerHasMatch ? '' : 'none')
         header = element
         headerHasMatch = false

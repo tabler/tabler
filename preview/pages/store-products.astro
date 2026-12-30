@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -121,15 +121,15 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
           </td>
           <td class="text-end fw-medium text-tabular">{formatPrice(product.price)}</td>
           <td>
-            <div class="dropdown">
-              <Button icon="dots-vertical" iconOnly text={`Actions for ${product.name}`} dropdown action data-bs-popper-config='{"strategy":"fixed"}' />
-              <DropdownMenu align="end">
-                <DropdownItem text="Edit" href="./store-product-edit.html" />
-                <DropdownItem text="View in store" href="./product.html" />
-                <DropdownItem text="Duplicate" />
-                <div class="dropdown-divider"></div>
-                <DropdownItem text="Delete" color="danger" />
-              </DropdownMenu>
+            <div>
+              <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text={`Actions for ${product.name}`} menu action data-bs-popper-config='{"strategy":"fixed"}' />
+              <Menu>
+                <MenuItem text="Edit" href="./store-product-edit.html" />
+                <MenuItem text="View in store" href="./product.html" />
+                <MenuItem text="Duplicate" />
+                <div class="menu-divider"></div>
+                <MenuItem text="Delete" color="danger" />
+              </Menu>
             </div>
           </td>
         </tr>)}

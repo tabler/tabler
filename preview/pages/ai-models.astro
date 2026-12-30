@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import { aiBrand } from '@shared/lib/ai-brands'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@components/CaptureScript.astro'
@@ -35,18 +35,18 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
     </div>
     <div class="col-7 sm:col-5 md:col-4 lg:col-3">
       <ComboboxToggle id="model-provider" name="provider" aria-label="Provider" />
-      <DropdownMenu>
-        <DropdownItem selected data-bs-value="all">
+      <Menu>
+        <MenuItem selected data-bs-value="all">
           <Icon slot="indicator" name="apps" />
-          <span class="dropdown-item-label">All providers</span>
-          <Icon name="check" class="dropdown-item-check" />
-        </DropdownItem>
-        {providers.map((provider) => <DropdownItem data-bs-value={provider.slug}>
+          <span class="menu-item-label">All providers</span>
+          <Icon name="check" class="menu-item-check" />
+        </MenuItem>
+        {providers.map((provider) => <MenuItem data-bs-value={provider.slug}>
           <AiLogo slot="indicator" brand={provider.slug} />
-          <span class="dropdown-item-label">{provider.name}</span>
-          <Icon name="check" class="dropdown-item-check" />
-        </DropdownItem>)}
-      </DropdownMenu>
+          <span class="menu-item-label">{provider.name}</span>
+          <Icon name="check" class="menu-item-check" />
+        </MenuItem>)}
+      </Menu>
     </div>
   </div>
   <div class="row row-deck row-cards" id="model-list">

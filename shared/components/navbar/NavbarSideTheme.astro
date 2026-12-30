@@ -1,6 +1,6 @@
 ---
-import DropdownItem from '@ui/DropdownItem.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import Menu from '@ui/Menu.astro'
 import Icon from '@ui/Icon.astro'
 import { themeStyles } from '@shared/lib/theme-config'
 
@@ -25,14 +25,14 @@ const swatch = (values: (typeof themeStyles)[number]['values']) =>
 <!-- END THEME TOGGLE -->
 
 <!-- BEGIN THEME STYLE -->
-<div class="nav-item dropdown">
-  <a href="#" role="button" class="nav-link px-0" data-bs-toggle="dropdown" aria-label="Select theme style" aria-expanded="false">
+<div class="nav-item">
+  <a href="#" role="button" class="nav-link px-0" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-label="Select theme style" aria-expanded="false">
     <Icon name="palette" />
   </a>
-  <DropdownMenu arrow align="end">
-    {themeStyles.map((style) => <DropdownItem text={style.label} class="gap-4" data-theme-style={style.value}>
+  <Menu arrow>
+    {themeStyles.map((style) => <MenuItem text={style.label} class="gap-4" data-theme-style={style.value}>
       <Fragment set:html={swatch(style.values)} />
-    </DropdownItem>)}
-  </DropdownMenu>
+    </MenuItem>)}
+  </Menu>
 </div>
 <!-- END THEME STYLE -->

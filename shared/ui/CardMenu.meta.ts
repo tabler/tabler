@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '../lib/component-meta'
 
-export const cardDropdownMeta = {
-  component: 'CardDropdown',
+export const cardMenuMeta = {
+  component: 'CardMenu',
   whenNotToUse: [],
   aliases: ['card menu'],
-  example: '<CardDropdown slot="actions" />',
+  example: '<CardMenu slot="actions" />',
 } satisfies ComponentMeta

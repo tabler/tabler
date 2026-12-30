@@ -7,7 +7,7 @@ import Nav from '@ui/Nav.astro'
 import NavItem from '@ui/NavItem.astro'
 import TabContent from '@ui/TabContent.astro'
 import TabPane from '@ui/TabPane.astro'
-import DropdownMenuExample from '@shared/components/demo/DropdownMenuExample.astro'
+import MenuExample from '@shared/components/demo/MenuExample.astro'
 
 interface Props {
   id: string
@@ -16,12 +16,12 @@ interface Props {
   justified?: boolean
   activity?: boolean
   disabled?: boolean
-  dropdown?: boolean
+  menu?: boolean
   settings?: boolean
   animation?: boolean
 }
 
-const { id, icons, reverse = false, justified, activity, disabled, dropdown, settings, animation } = Astro.props
+const { id, icons, reverse = false, justified, activity, disabled, menu, settings, animation } = Astro.props
 ---
 
 <Card>
@@ -40,7 +40,7 @@ const { id, icons, reverse = false, justified, activity, disabled, dropdown, set
         Disabled
       </NavItem>}
 
-      {dropdown && <NavItem text="Dropdown"><DropdownMenuExample slot="menu" /></NavItem>}
+      {menu && <NavItem text="Menu"><MenuExample slot="menu" /></NavItem>}
       {settings && <NavItem tab={`tabs-settings-${id}`} title="Settings" class={reverse ? 'me-auto' : 'ms-auto'}><Icon name="settings" /></NavItem>}
     </Nav>
   </CardHeader>

@@ -12,8 +12,8 @@ import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import site from '@data/site.json'
 import DocsLink from '@ui/DocsLink.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import Menu from '@ui/Menu.astro'
 import { personById } from '@shared/lib/people'
 
 type ColorEntry = [string, { title: string; icon?: string }]
@@ -181,29 +181,29 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
     <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
-          <CardTitle>Dropdown buttons</CardTitle>
-          <CardSubtitle>A <code>dropdown-toggle</code> button opens a menu. It can hold an icon, a label or both.</CardSubtitle>
+          <CardTitle>Menu buttons</CardTitle>
+          <CardSubtitle>A <code>menu-toggle</code> button opens a menu. It can hold an icon, a label or both.</CardSubtitle>
           <ButtonList>
-            <div class="dropdown">
-              <Button icon="calendar" aria-label="Show calendar" dropdown caret />
-              <DropdownMenu>
-                <DropdownItem href="#" text="Action" />
-                <DropdownItem href="#" text="Another action" />
-              </DropdownMenu>
+            <div>
+              <Button icon="calendar" aria-label="Show calendar" menu caret />
+              <Menu>
+                <MenuItem href="#" text="Action" />
+                <MenuItem href="#" text="Another action" />
+              </Menu>
             </div>
-            <div class="dropdown">
-              <Button icon="calendar" text="Show calendar" dropdown caret />
-              <DropdownMenu>
-                <DropdownItem href="#" text="Action" />
-                <DropdownItem href="#" text="Another action" />
-              </DropdownMenu>
+            <div>
+              <Button icon="calendar" text="Show calendar" menu caret />
+              <Menu>
+                <MenuItem href="#" text="Action" />
+                <MenuItem href="#" text="Another action" />
+              </Menu>
             </div>
-            <div class="dropdown">
-              <Button text="Show calendar" dropdown caret />
-              <DropdownMenu>
-                <DropdownItem href="#" text="Action" />
-                <DropdownItem href="#" text="Another action" />
-              </DropdownMenu>
+            <div>
+              <Button text="Show calendar" menu caret />
+              <Menu>
+                <MenuItem href="#" text="Action" />
+                <MenuItem href="#" text="Another action" />
+              </Menu>
             </div>
           </ButtonList>
         </CardBody>
