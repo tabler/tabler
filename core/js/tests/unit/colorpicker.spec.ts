@@ -494,17 +494,17 @@ describe('Colorpicker', () => {
       expect(panels()[0]!.getAttribute('data-bs-theme')).toBe('light')
     })
 
-    it('opens inside the modal the field is in', async () => {
-      fixtureEl.innerHTML = '<div class="modal"><div class="colorpicker"><input type="text" data-bs-toggle="colorpicker" value="#fff"></div></div>'
+    it('opens inside the dialog the field is in', async () => {
+      fixtureEl.innerHTML = '<div class="dialog"><div class="colorpicker"><input type="text" data-bs-toggle="colorpicker" value="#fff"></div></div>'
       const instance = new Colorpicker(fixtureEl.querySelector('input')!)
 
       await instance.show()
 
-      expect(panels()[0]!.parentElement).toBe(fixtureEl.querySelector('.modal'))
+      expect(panels()[0]!.parentElement).toBe(fixtureEl.querySelector('.dialog'))
     })
 
-    it('honours an explicit container over the modal', async () => {
-      fixtureEl.innerHTML = '<div class="modal"><input type="text" data-bs-toggle="colorpicker" data-bs-container="body" value="#fff"></div>'
+    it('honours an explicit container over the dialog', async () => {
+      fixtureEl.innerHTML = '<div class="dialog"><input type="text" data-bs-toggle="colorpicker" data-bs-container="body" value="#fff"></div>'
       const instance = new Colorpicker(fixtureEl.querySelector('input')!)
 
       await instance.show()

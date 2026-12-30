@@ -19,7 +19,7 @@ Buttons, inputs and selects share one height ladder, so they line up when they s
 - A button with only an icon is `btn btn-icon`; it becomes a square of the same height. Give it an `aria-label`.
 - Controls in a `.card-header` are always small: buttons, selects and search fields. The borderless `btn btn-action` is the exception and keeps its 40px. The header keeps its height either way, but a 40px button there competes with the page action.
 - One named action in a table row is `btn btn-sm`. A default `btn` makes every row 20px higher. Several actions per row become one `btn btn-action btn-sm` that opens a menu.
-- Full-width buttons (`w-100`) belong to narrow containers: an auth card, a modal on a phone, a sidebar. Not to a card in the page grid.
+- Full-width buttons (`w-100`) belong to narrow containers: an auth card, a dialog on a phone, a sidebar. Not to a card in the page grid.
 
 Incorrect:
 
@@ -47,7 +47,7 @@ Correct:
 | `icon icon-sm` | 16px | next to small text, inside a badge |
 | `icon icon-inline` | 16px | in the middle of a sentence; it aligns to the text baseline |
 | `icon icon-md` | 40px | a feature tile, a large status |
-| `icon icon-lg` | 56px | an empty state, a confirmation modal |
+| `icon icon-lg` | 56px | an empty state, a confirmation dialog |
 
 - An icon inside `.btn`, `.menu-item`, `.nav-link` or `.avatar` takes its size and its gap from the parent. Write `class="icon"` and nothing else.
 - Do not change the stroke width, and do not set `width` or `height` on the `<svg>`.
@@ -125,14 +125,14 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 - A status in a row is a `badge bg-*-lt` with its text; an empty `.badge` is not a status. The other rules for badges are in [patterns.md](patterns.md).
 - Do not change the padding of single cells. Choose `table` or `table-sm` for the whole table.
 
-## Modals and containers
+## Dialogs and containers
 
 | Class | Width | Use it for |
 | --- | --- | --- |
-| `modal-sm` | 380px | a confirmation, a short message (see the confirmation pattern in [patterns.md](patterns.md)) |
+| `dialog-sm` | 380px | a confirmation, a short message (see the confirmation pattern in [patterns.md](patterns.md)) |
 | none | 540px | a form with one column |
-| `modal-lg` | 720px | a form with two columns |
-| `modal-xl` | 1140px | a table or a preview |
+| `dialog-lg` | 720px | a form with two columns |
+| `dialog-xl` | 1140px | a table or a preview |
 
 | Class | Width | Use it for |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Radius is part of each component. You should almost never write a radius class.
 | 4px | badges, checkboxes, `kbd` |
 | 6px | small controls, menu items |
 | 8px | default and large controls, tooltips, toasts |
-| 12px | cards, modals, menus, popovers |
+| 12px | cards, dialogs, menus, popovers |
 
 - Inside a rounded surface, a nested element has a smaller radius than the surface, never a larger one.
 - An image at the top or bottom of a card uses `card-img-top` or `card-img-bottom`, which round only the outer corners.

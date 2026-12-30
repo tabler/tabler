@@ -9,15 +9,15 @@ import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
-import CaptureModal from '@shared/components/CaptureModal.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import tasks from '@data/tasks.json'
 import { requireIndex } from '@shared/lib/array'
 import CardTitle from '@ui/CardTitle.astro'
-import Modal from '@ui/Modal.astro'
-import ModalBody from '@ui/ModalBody.astro'
-import ModalFooter from '@ui/ModalFooter.astro'
-import ModalHeader from '@ui/ModalHeader.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
 import Input from '@ui/form/Input.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
@@ -40,7 +40,7 @@ interface Column {
 const columns = (tasks as { columns: Column[] }).columns
 const peopleList = people
 
-// Assignable people for the add-task modal.
+// Assignable people for the add-task dialog.
 const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1))
 ---
 
@@ -51,7 +51,7 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
         <CardHeader>
           <CardTitle>{section.name}</CardTitle>
           <CardActions>
-            <Button text="New task" icon="plus" modalId="add-task" size="sm" />
+            <Button text="New task" icon="plus" dialogId="add-task" size="sm" />
           </CardActions>
         </CardHeader>
         <Table label={section.name} card selectable data-bs-toggle="select-all">
@@ -112,11 +112,11 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
     </div>)}
   </div>
 
-  <CaptureModal>
-    <Modal modalId="add-task">
-      <ModalHeader title="Add task" titleId="modal-add-task-title" />
+  <CaptureDialog>
+    <Dialog dialogId="add-task">
+      <DialogHeader title="Add task" titleId="dialog-add-task-title" />
 
-      <ModalBody>
+      <DialogBody>
         <form>
           <FormGroup label="Name" for="tasks-list-add-task-name">
             <Input id="tasks-list-add-task-name" placeholder="Task name" />
@@ -138,12 +138,12 @@ const selectedPeople = [5, 6, 2, 3].map((id) => requireIndex(peopleList, id - 1)
             <Textarea id="tasks-list-add-task-description" rows="3" placeholder="Task description" />
           </FormGroup>
         </form>
-      </ModalBody>
+      </DialogBody>
 
-      <ModalFooter>
+      <DialogFooter>
         <Button text="Cancel" dismiss class="me-auto" />
         <Button text="Save" color="primary" dismiss />
-      </ModalFooter>
-    </Modal>
-  </CaptureModal>
+      </DialogFooter>
+    </Dialog>
+  </CaptureDialog>
 </DefaultLayout>

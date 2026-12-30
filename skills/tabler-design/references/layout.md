@@ -68,7 +68,7 @@ The markup of the navbar and the sidebar is in `https://docs.tabler.io/ui/layout
 - Unread notifications are an empty `<span class="badge bg-red"></span>` inside the `nav-link` of the icon. The only other place for an empty badge is presence on an avatar. A badge with a number goes only on a menu item with a text.
 - The user block in the sidebar is the `sidebar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
 
-The pieces these pages are built from (card headers, tables, modals, card footers, lists) are in [patterns.md](patterns.md).
+The pieces these pages are built from (card headers, tables, dialogs, card footers, lists) are in [patterns.md](patterns.md).
 
 ## Dashboard
 

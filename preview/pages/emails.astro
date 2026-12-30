@@ -12,9 +12,9 @@ import CaptureScript from '@shared/components/CaptureScript.astro'
 import { site } from '@shared/lib/site'
 import emails from '@data/emails.json'
 import DocsLink from '@ui/DocsLink.astro'
-import Modal from '@ui/Modal.astro'
-import ModalBody from '@ui/ModalBody.astro'
-import ModalClose from '@ui/ModalClose.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogClose from '@ui/DialogClose.astro'
 
 const emailEntries = Object.entries(emails)
 ---
@@ -42,7 +42,7 @@ const emailEntries = Object.entries(emails)
     <div class="col-12">
       <Masonry as="div" min="20rem">
         {emailEntries.map(([key, email]) => <MasonryItem as="div">
-          <a href={`./static/emails/${key}.jpg`} data-bs-toggle="modal" data-bs-target="#modal-email" data-bs-title={email.descriptionShort} data-bs-description={email.descriptionLong} data-bs-image={`./static/emails/${key}.jpg`}>
+          <a href={`./static/emails/${key}.jpg`} data-bs-toggle="dialog" data-bs-target="#dialog-email" data-bs-title={email.descriptionShort} data-bs-description={email.descriptionLong} data-bs-image={`./static/emails/${key}.jpg`}>
             <img src={`./static/emails/${key}.jpg`} class="img-fluid rounded" alt={email.descriptionShort} width={email.width} height={email.height} />
           </a>
         </MasonryItem>)}
@@ -50,9 +50,9 @@ const emailEntries = Object.entries(emails)
     </div>
   </div>
 
-  <Modal modalId="email" size="xl">
-    <ModalClose />
-    <ModalBody padding="none">
+  <Dialog dialogId="email" size="xl">
+    <DialogClose />
+    <DialogBody padding="none">
       <div class="row g-0">
         <div class="col-6">
           <div class="p-6 bg-surface-secondary rounded-start">
@@ -62,7 +62,7 @@ const emailEntries = Object.entries(emails)
         <div class="col-6">
           <div class="p-7">
             <Prose>
-              <h3 id="modal-email-title" data-email-title></h3>
+              <h3 id="dialog-email-title" data-email-title></h3>
               <p data-email-description></p>
             </Prose>
 
@@ -72,14 +72,14 @@ const emailEntries = Object.entries(emails)
           </div>
         </div>
       </div>
-    </ModalBody>
-  </Modal>
+    </DialogBody>
+  </Dialog>
   <CaptureScript>
-    <!-- BEGIN EMAIL MODAL SCRIPT -->
+    <!-- BEGIN EMAIL DIALOG SCRIPT -->
     <script is:inline>
-      const emailModal = document.getElementById('modal-email')
-      if (emailModal) {
-        emailModal.addEventListener('show.bs.modal', function (e) {
+      const emailDialog = document.getElementById('dialog-email')
+      if (emailDialog) {
+        emailDialog.addEventListener('show.bs.dialog', function (e) {
           const button = e.relatedTarget
           if (!(button instanceof HTMLElement)) return
 
@@ -87,12 +87,12 @@ const emailEntries = Object.entries(emails)
             title = button.getAttribute('data-bs-title'),
             description = button.getAttribute('data-bs-description')
 
-          emailModal.querySelector('[data-email-title]').textContent = title
-          emailModal.querySelector('[data-email-description]').textContent = description
-          emailModal.querySelector('[data-email-image]').src = image
+          emailDialog.querySelector('[data-email-title]').textContent = title
+          emailDialog.querySelector('[data-email-description]').textContent = description
+          emailDialog.querySelector('[data-email-image]').src = image
         })
       }
     </script>
-    <!-- END EMAIL MODAL SCRIPT -->
+    <!-- END EMAIL DIALOG SCRIPT -->
   </CaptureScript>
 </DefaultLayout>

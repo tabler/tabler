@@ -158,7 +158,7 @@ Grays and the twelve palette colors are primitives: they say nothing about the j
 - **body-bg**: The page background.
   - Use: Behind everything, set once on the body.
 - **bg-surface**: The raised surface that holds content.
-  - Use: Cards, menus, modals.
+  - Use: Cards, menus, dialogs.
 - **bg-surface-secondary**: A sunken area.
   - Use: Disabled controls, areas set back from a card.
 - **bg-surface-inverted**: The opposite of the page: dark in light mode, light in dark mode.
@@ -258,7 +258,7 @@ Components set their own radius. An element inside a rounded surface has a small
 - **border-radius**: The base radius.
   - Use: Tooltips, toasts, alerts. Buttons and inputs multiply it: 10px, 14px for `-lg`, 18px for `btn-xl`.
 - **border-radius-lg**: Surfaces that hold other elements.
-  - Use: Cards, modals, menus, popovers.
+  - Use: Cards, dialogs, menus, popovers.
 - **border-radius-xl**: The parts of a control that slides or fills up.
   - Use: Switches, range tracks and thumbs, strength meters. Also the alert dialog.
 - **border-radius-pill**: Fully round ends.

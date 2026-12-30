@@ -65,7 +65,7 @@ type TriggerTargets = (trigger: HTMLElement) => HTMLElement | null | HTMLElement
 type TriggerPreventDefault = 'link' | 'always' | ((trigger: HTMLElement, event: Event) => boolean)
 
 interface TriggerOptions {
-  /** The event, with its namespace: `click.bs.modal.data-api` */
+  /** The event, with its namespace: `click.bs.dialog.data-api` */
   event: string
   /** The elements that act as the trigger, in both attribute spellings (`Manipulator.dataSelector`). */
   selector: string

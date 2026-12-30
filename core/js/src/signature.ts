@@ -147,7 +147,7 @@ class Signature extends BaseComponent {
     EventHandler.on(this._element, EVENT_CLICK, SELECTOR_ACTION, (event: DelegatedEvent) => this._action(event))
 
     // A canvas has a size in pixels of its own. It follows the size of the box, also when the
-    // pad first shows in a modal or a tab, and the drawing is put back after every change.
+    // pad first shows in a dialog or a tab, and the drawing is put back after every change.
     if (typeof ResizeObserver !== 'undefined') {
       this._resizeObserver = new ResizeObserver(() => this._resize())
       this._resizeObserver.observe(canvas)

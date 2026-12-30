@@ -11,7 +11,7 @@ export const toastMeta = {
     {
       when: 'The user has to answer, as with cookie consent',
       why: 'A toast is easy to miss and does not take focus.',
-      instead: '<Banner>, or a modal',
+      instead: '<Banner>, or a dialog',
     },
   ],
   aliases: ['snackbar', 'notification'],
