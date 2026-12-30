@@ -570,34 +570,34 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 </div>
 ```
 
-## Offcanvas
+## Drawer
 
-- An offcanvas is for content beside which the page should stay visible: filters, the preview of a row. A decision or a short form is a dialog. A long form gets its own page.
-- Content of the page opens from the end: `offcanvas-end`. `offcanvas-start` is only for navigation. No `offcanvas-top` and no `offcanvas-bottom` in an app.
-- Every panel is floating: `offcanvas offcanvas-end offcanvas-floating`. It stands off the edges and has rounded corners.
-- Two widths: the default 400px, and `offcanvas-narrow` (320px) for a panel that holds only controls, such as filters. No `w-50` and no custom width.
-- A panel always has an `.offcanvas-header` with an `h2.offcanvas-title` that names the thing ("INV-001401", "Filters") and a `btn-close`.
-- Buttons are in an `.offcanvas-footer`, in a `.btn-list.justify-content-end`, the primary one last, the same as in a dialog. Not full width and not at the end of the body.
-- Fields stand directly in the `.offcanvas-body`. A section starts with an `h3.subheader.mb-3`, and every section after the first adds `mt-4`. No cards in a panel.
+- A drawer is for content beside which the page should stay visible: filters, the preview of a row. A decision or a short form is a dialog. A long form gets its own page.
+- Content of the page opens from the end: `drawer-end`. `drawer-start` is only for navigation. No `drawer-top` and no `drawer-bottom` in an app.
+- Every panel is floating: `drawer drawer-end drawer-floating`. It stands off the edges and has rounded corners.
+- Two widths: the default 400px, and `drawer-narrow` (320px) for a panel that holds only controls, such as filters. No `w-50` and no custom width.
+- A panel always has a `.drawer-header` with an `h2.drawer-title` that names the thing ("INV-001401", "Filters") and a `btn-close`.
+- Buttons are in a `.drawer-footer`, in a `.btn-list.justify-content-end`, the primary one last, the same as in a dialog. Not full width and not at the end of the body.
+- Fields stand directly in the `.drawer-body`. A section starts with an `h3.subheader.mb-3`, and every section after the first adds `mt-4`. No cards in a panel.
 - A panel keeps its backdrop. No `data-bs-backdrop="false"`.
 - Filters in a panel apply on "Apply": "Clear" and "Apply" are in the footer and the panel closes after applying. Filters in a card header still apply at once.
 - The preview of a row shows facts only: a `datagrid` in one column, and one action in the footer that leads to the full page ("Open invoice"). Editing happens on the page or in a dialog.
 - Above a panel only a confirmation dialog may open. No second panel, and no form in a dialog over a panel.
-- Below `lg` a column of filters becomes a panel: `lg:offcanvas offcanvas-end offcanvas-floating`, opened by a "Filters" button in the page header.
+- Below `lg` a column of filters becomes a panel: `lg:drawer drawer-end drawer-floating`, opened by a "Filters" button in the page header.
 
 ```html
-<div class="offcanvas offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" role="dialog" id="filters" aria-labelledby="filters-title">
-  <div class="offcanvas-header">
-    <h2 class="offcanvas-title" id="filters-title">Filters</h2>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+<div class="drawer drawer-end drawer-floating drawer-narrow" tabindex="-1" role="dialog" id="filters" aria-labelledby="filters-title">
+  <div class="drawer-header">
+    <h2 class="drawer-title" id="filters-title">Filters</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
   </div>
-  <div class="offcanvas-body">
+  <div class="drawer-body">
     <div class="mb-3">
       <label class="form-label" for="filter-status">Status</label>
       <select class="form-select" id="filter-status">…</select>
     </div>
   </div>
-  <div class="offcanvas-footer">
+  <div class="drawer-footer">
     <div class="btn-list justify-content-end">
       <button type="button" class="btn">Clear</button>
       <button type="submit" class="btn btn-primary">Apply</button>

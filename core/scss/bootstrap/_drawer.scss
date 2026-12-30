@@ -1,0 +1,238 @@
+// stylelint-disable function-disallowed-list
+
+@use 'sass:map';
+
+@use '../tokens' as *;
+
+// Drawer
+
+// scss-docs-start drawer-variables
+$drawer-padding-y: $dialog-padding !default;
+$drawer-padding-x: $dialog-padding !default;
+$drawer-horizontal-width: 400px !default;
+$drawer-vertical-height: 30vh !default;
+
+$drawer-border-color: var(--border-color) !default;
+$drawer-border-width: $dialog-border-width !default;
+
+$drawer-bg-color: var(--bg-surface) !default;
+$drawer-color: var(--body-color) !default;
+
+$drawer-margin: var(--floating-gap) !default;
+$drawer-border-radius: $dialog-border-radius !default;
+// scss-docs-end drawer-variables
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start drawer-css-vars
+$drawer-tokens: () !default;
+$drawer-tokens: defaults(
+  (
+    --drawer-zindex: $zindex-drawer,
+    --drawer-width: $drawer-horizontal-width,
+    --drawer-height: $drawer-vertical-height,
+    --drawer-padding-x: $drawer-padding-x,
+    --drawer-padding-y: $drawer-padding-y,
+    --drawer-margin: $drawer-margin,
+    --drawer-inset: var(--drawer-margin),
+    --drawer-color: $drawer-color,
+    --drawer-bg: $drawer-bg-color,
+    --drawer-border-width: $drawer-border-width,
+    --drawer-border-color: $drawer-border-color,
+    --drawer-box-shadow: $drawer-box-shadow,
+    --drawer-transition: #{transform $drawer-transition-duration ease-in-out},
+    --drawer-title-line-height: $drawer-title-line-height,
+    --drawer-border-radius: $drawer-border-radius,
+    --drawer-backdrop-bg: $drawer-backdrop-bg,
+    --drawer-backdrop-opacity: $drawer-backdrop-opacity,
+  ),
+  $drawer-tokens
+);
+// scss-docs-end drawer-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  %drawer-css-vars {
+    @include tokens($drawer-tokens);
+  }
+
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
+
+    .#{$prefix}drawer {
+      @extend %drawer-css-vars;
+    }
+  }
+
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
+
+    .#{$prefix}drawer {
+      @include media-breakpoint-down($next) {
+        // The panel is a native `<dialog>`. These reset what the browser gives it:
+        // the centered box, its padding and border, and the size limits of a modal one.
+        position: fixed;
+        inset: auto;
+        z-index: var(--drawer-zindex);
+        display: flex;
+        flex-direction: column;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: 100%;
+        padding: 0;
+        margin: 0;
+        overflow: visible;
+        color: var(--drawer-color);
+        background-color: var(--drawer-bg);
+        background-clip: padding-box;
+        border: 0;
+        outline: 0;
+        @include box-shadow(var(--drawer-box-shadow));
+        @include transition(var(--drawer-transition));
+
+        &:not([open]) {
+          display: none;
+        }
+
+        // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
+        // blurs the page instead of blending a blurred copy over the sharp one.
+        &::backdrop {
+          background-color: color-transparent(var(--drawer-backdrop-bg), calc(var(--drawer-backdrop-opacity) * 100%));
+          // No token of its own: the fallback lets `--drawer-backdrop-blur` come from `:root`.
+          backdrop-filter: blur(var(--drawer-backdrop-blur, #{$drawer-backdrop-blur}));
+          @include transition(background-color $drawer-transition-duration ease-in-out, backdrop-filter $drawer-transition-duration ease-in-out);
+        }
+
+        // The plugin sets `.drawer-no-backdrop` for `backdrop: false`. With the page
+        // scroll locked the panel is still modal, but nothing dims the page.
+        &.hiding::backdrop,
+        &.drawer-no-backdrop::backdrop {
+          background-color: transparent;
+          backdrop-filter: blur(0);
+        }
+
+        &.drawer-start {
+          --drawer-closed-transform: translateX(calc(var(--dir) * (-100% - var(--drawer-inset))));
+          top: 0;
+          bottom: 0;
+          inset-inline-start: 0;
+          width: var(--drawer-width);
+          border-inline-end: var(--drawer-border-width) solid var(--drawer-border-color);
+        }
+
+        &.drawer-end {
+          --drawer-closed-transform: translateX(calc(var(--dir) * (100% + var(--drawer-inset))));
+          top: 0;
+          bottom: 0;
+          inset-inline-end: 0;
+          width: var(--drawer-width);
+          border-inline-start: var(--drawer-border-width) solid var(--drawer-border-color);
+        }
+
+        &.drawer-top {
+          --drawer-closed-transform: translateY(calc(-100% - var(--drawer-inset)));
+          top: 0;
+          inset-inline: 0;
+          height: var(--drawer-height);
+          max-height: 100%;
+          border-bottom: var(--drawer-border-width) solid var(--drawer-border-color);
+        }
+
+        &.drawer-bottom {
+          --drawer-closed-transform: translateY(calc(100% + var(--drawer-inset)));
+          bottom: 0;
+          inset-inline: 0;
+          height: var(--drawer-height);
+          max-height: 100%;
+          border-top: var(--drawer-border-width) solid var(--drawer-border-color);
+        }
+
+        &.drawer-fullscreen {
+          --drawer-closed-transform: translateY(calc(100% + var(--drawer-inset)));
+          inset: 0;
+        }
+
+        // Where the panel goes while it closes. The script closes the dialog when this
+        // transition ends: close() removes the dialog and its backdrop at once.
+        &.hiding {
+          transform: var(--drawer-closed-transform);
+        }
+
+        // A closed dialog is not rendered, so the entry needs its starting values
+        // here. The state is `[open]`, so a dialog opened by the browser, with
+        // `command="show-modal"`, slides in too.
+        @starting-style {
+          &[open] {
+            transform: var(--drawer-closed-transform);
+          }
+
+          &::backdrop {
+            background-color: transparent;
+            backdrop-filter: blur(0);
+          }
+        }
+      }
+
+      @if not($prefix == '') {
+        @include media-breakpoint-up($next) {
+          --drawer-height: auto;
+          --drawer-border-width: 0;
+          --drawer-margin: 0px;
+          // Part of the page here, open or not: undo the box of a closed `<dialog>`.
+          position: static;
+          display: block;
+          width: auto;
+          max-width: none;
+          height: auto;
+          max-height: none;
+          padding: 0;
+          margin: 0;
+          color: inherit;
+          background-color: transparent !important; // stylelint-disable-line declaration-no-important
+          border: 0;
+
+          .drawer-header {
+            display: none;
+          }
+
+          .drawer-body {
+            display: flex;
+            flex-grow: 0;
+            padding: 0;
+            overflow-y: visible;
+            // Reset `background-color` in case `.bg-*` classes are used in a drawer
+            background-color: transparent !important; // stylelint-disable-line declaration-no-important
+          }
+        }
+      }
+    }
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    padding: var(--drawer-padding-y) var(--drawer-padding-x);
+
+    .btn-close {
+      padding: calc(var(--drawer-padding-y) * 0.5) calc(var(--drawer-padding-x) * 0.5);
+      // Split properties to avoid invalid calc() function if value is 0
+      margin-top: calc(-0.5 * var(--drawer-padding-y));
+      margin-inline-end: calc(-0.5 * var(--drawer-padding-x));
+      margin-bottom: calc(-0.5 * var(--drawer-padding-y));
+      margin-inline-start: auto;
+    }
+  }
+
+  .drawer-title {
+    margin-bottom: 0;
+    line-height: var(--drawer-title-line-height);
+  }
+
+  .drawer-body {
+    flex-grow: 1;
+    padding: var(--drawer-padding-y) var(--drawer-padding-x);
+    overflow-y: auto;
+  }
+}

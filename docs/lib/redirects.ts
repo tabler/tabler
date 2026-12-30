@@ -21,6 +21,8 @@ export const redirects: Record<string, Redirect> = {
   '/ui/getting-started/llms': { status: 301, destination: '/ui/getting-started/ai' },
   // The Dropdown became the Menu in 2.0.
   '/ui/components/dropdown': { status: 301, destination: '/ui/components/menu' },
+  // The Offcanvas became the Drawer in 2.0.
+  '/ui/components/offcanvas': { status: 301, destination: '/ui/components/drawer' },
   // pre-Astro plural slugs, still present in the Google index and backlinks
   ...Object.fromEntries(
     [

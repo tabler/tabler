@@ -19,7 +19,7 @@ export const themeDefaults = {
   'navbar-position': 'horizontal',
   'navbar-style': 'default',
   'navbar-theme': 'default',
-  'offcanvas-style': 'default',
+  'drawer-style': 'default',
   'sidebar': 'default',
 } as const
 

@@ -4,7 +4,7 @@ import Carousel from '../../src/bootstrap/carousel'
 import Collapse from '../../src/bootstrap/collapse'
 import Menu from '../../src/bootstrap/menu'
 import Dialog from '../../src/bootstrap/dialog'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Drawer from '../../src/bootstrap/drawer'
 import ScrollSpy from '../../src/bootstrap/scrollspy'
 import Tab from '../../src/bootstrap/tab'
 import Toast from '../../src/bootstrap/toast'
@@ -105,7 +105,7 @@ describe('jQuery', () => {
     { Plugin: Collapse, markup: '<div class="collapse"></div>', method: 'show', guarded: false },
     { Plugin: Menu, markup: '<div><button data-bs-toggle="menu"></button><div class="menu"></div></div>', method: 'show', guarded: false },
     { Plugin: Dialog, markup: dialogMarkup, method: 'show', guarded: false },
-    { Plugin: Offcanvas, markup: '<div class="offcanvas"></div>', method: 'show', guarded: true },
+    { Plugin: Drawer, markup: '<div class="drawer"></div>', method: 'show', guarded: true },
     { Plugin: ScrollSpy, markup: '<div style="overflow: auto"></div>', method: 'refresh', guarded: true },
     { Plugin: Tab, markup: '<div class="nav" role="tablist"><button data-bs-toggle="tab"></button></div>', method: 'show', guarded: true },
     { Plugin: Toast, markup: '<div class="toast"></div>', method: 'show', guarded: false },

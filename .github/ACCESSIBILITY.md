@@ -21,7 +21,7 @@ In practice we work on these things first:
 
 - A focus ring on every focusable element, with an outline fallback in forced-colors mode (Windows High Contrast).
 - Decorative and looping animations are turned off under `prefers-reduced-motion: reduce`.
-- The JavaScript components (dialog, dropdown, offcanvas, tabs, tooltip and others) manage focus, keyboard interaction and ARIA state.
+- The JavaScript components (dialog, dropdown, drawer, tabs, tooltip and others) manage focus, keyboard interaction and ARIA state.
 - The layouts in the preview include a "Skip to main content" link.
 - `.visually-hidden` and `.visually-hidden-focusable` for text that only assistive technology needs.
 

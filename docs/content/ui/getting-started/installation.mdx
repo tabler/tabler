@@ -148,13 +148,13 @@ The [map](/ui/components/map) and the [vector map](/ui/plugins/vector-map) are s
 Tabler's JavaScript file contains Bootstrap's JavaScript. Don't load `bootstrap.bundle.js` or `import 'bootstrap'` next to it.
 
 <Warning title="Load Bootstrap only once">
-  With two copies on the page, every `data-bs-toggle` element gets two handlers. One click then opens two backdrops for a dialog or an offcanvas, and menus and tooltips open twice.
+  With two copies on the page, every `data-bs-toggle` element gets two handlers. One click then opens two backdrops for a dialog or a drawer, and menus and tooltips open twice.
 </Warning>
 
 Import the Bootstrap components from Tabler instead:
 
 ```js
-import { Dialog, Offcanvas } from '@tabler/core'
+import { Dialog, Drawer } from '@tabler/core'
 ```
 
 If you need your own copy of Bootstrap's JavaScript, load only Tabler's CSS and leave `tabler.js` out.
@@ -173,9 +173,9 @@ init(fragment)
 
 `init()` creates the plugins for the elements under the given root and leaves elements that already have an instance alone. Without an argument it covers the whole document.
 
-`init()` also starts what the page does on load. That covers a carousel with `data-bs-ride="carousel"`, a scrollspy, an active tab and an offcanvas that is open in the markup. It also removes a banner the user has already closed.
+`init()` also starts what the page does on load. That covers a carousel with `data-bs-ride="carousel"`, a scrollspy, an active tab and a drawer that is open in the markup. It also removes a banner the user has already closed.
 
-Tooltips, popovers, menus, dialogs, offcanvases, collapses and tabs don't need a call. They're created on the first hover, focus or click. `init()` still creates tooltips, popovers and menus under the root right away, so you can get their instances before the first interaction.
+Tooltips, popovers, menus, dialogs, drawers, collapses and tabs don't need a call. They're created on the first hover, focus or click. `init()` still creates tooltips, popovers and menus under the root right away, so you can get their instances before the first interaction.
 
 Before you remove or replace markup, release the instances on it, so their listeners, observers and timers go with it:
 

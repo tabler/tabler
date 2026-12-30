@@ -37,7 +37,7 @@ Rendered in this order regardless of the order in the file, so group by meaning 
 | `style` | surface treatment | `btn-outline`, `btn-ghost`, `alert-minor` |
 | `modifier` | shape or box changes | `btn-pill`, `btn-square`, `accordion-flush` |
 | `behavior` | state and motion | `btn-loading`, `icon-pulse`, `table-hover` |
-| `direction` | placement and orientation | `offcanvas-start`, `steps-vertical` |
+| `direction` | placement and orientation | `drawer-start`, `steps-vertical` |
 | `color` | color variants | `alert-{color}`, `btn-{color}` |
 | `size` | size variants | `btn-sm`, `avatar-{size}` |
 
