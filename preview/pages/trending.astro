@@ -80,9 +80,7 @@ const plans = [
           <CardTitle>Sizes</CardTitle>
           <CardSubtitle>The text takes the font size of its parent. Set <code>--tblr-trending-icon-size</code> to resize the icon.</CardSubtitle>
           <div class="d-flex flex-wrap align-items-center gap-4">
-            {sizes.map((item) => (
-              <Trending value={15} class={item.class} style={item.iconSize ? `--tblr-trending-icon-size: ${item.iconSize}` : undefined} />
-            ))}
+            {sizes.map((item) => <span class:list={['d-inline-flex', item.class]}><Trending value={15} style={item.iconSize ? `--tblr-trending-icon-size: ${item.iconSize}` : undefined} /></span>)}
           </div>
         </CardBody>
       </Card>
