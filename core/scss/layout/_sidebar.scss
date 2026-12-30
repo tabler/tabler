@@ -259,6 +259,8 @@ $sidebar-tokens: defaults(
 
 // The sidebar from its breakpoint up: a fixed column next to the page.
 @mixin sidebar-expanded {
+  // Read by the style query of the folded sidebar, see the end of this file.
+  --sidebar-expanded: 1;
   z-index: $zindex-fixed;
   width: var(--sidebar-width);
 
@@ -319,15 +321,6 @@ $sidebar-tokens: defaults(
       padding-inline-start: 0;
       padding-inline-end: var(--sidebar-width);
     }
-  }
-
-  // Folded state, both routes; the hover variant folds only while not hovered
-  // and not holding visible keyboard focus. Plain :focus-within would keep the
-  // sidebar stuck open after a mouse click, because the clicked link keeps focus.
-  // One :is() instead of a selector list — the mixin's rules are long and a
-  // list would repeat each of them three times.
-  &:is(.sidebar-folded, .sidebar-folded-hover:not(:hover, :has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover, :has(:focus-visible))) {
-    @include sidebar-folded();
   }
 
   &.sidebar-folded-hover,
@@ -658,6 +651,25 @@ $sidebar-tokens: defaults(
       @include media-breakpoint-up($breakpoint) {
         #{$sidebar} {
           @include sidebar-expanded();
+        }
+      }
+    }
+
+    // Folded state, both routes; the hover variant folds only while not hovered
+    // and not holding visible keyboard focus. Plain :focus-within would keep the
+    // sidebar stuck open after a mouse click, because the clicked link keeps focus.
+    // One :is() instead of a selector list — the mixin's rules are long and a
+    // list would repeat each of them three times.
+    //
+    // A sidebar folds only while it is a fixed column. The rules are long, so
+    // they are written once, in a style query on `--sidebar-expanded`, which the
+    // sidebar sets on itself from its breakpoint up, and not once for every
+    // breakpoint. The query reads the parent of an element, which is why only
+    // rules for what is inside the sidebar can be here: all of sidebar-folded().
+    @if list.length($sidebar-breakpoints) > 0 {
+      @container style(--sidebar-expanded: 1) {
+        .sidebar:is(.sidebar-folded, .sidebar-folded-hover:not(:hover, :has(:focus-visible)), [data-bs-sidebar='folded'] *, [data-bs-sidebar='folded-hover'] :not(:hover, :has(:focus-visible))) {
+          @include sidebar-folded();
         }
       }
     }
