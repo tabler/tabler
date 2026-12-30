@@ -5,7 +5,7 @@ import { compileString } from 'sass'
 import postcss from 'postcss'
 
 // The drawer navbar: an `.offcanvas` panel in a navbar holds the menu. Below the
-// breakpoint of `.navbar-expand-*` it is the offcanvas, from it up it is part of
+// breakpoint of `.{breakpoint}:navbar-expand` it is the offcanvas, from it up it is part of
 // the navbar and `.offcanvas-body` stands in for `.navbar-collapse`.
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -41,7 +41,7 @@ function declarations(selector) {
 describe('drawer navbar', () => {
   it('makes the panel part of the navbar from each breakpoint up', () => {
     for (const [name, width] of Object.entries(BREAKPOINTS)) {
-      const panel = declarations(`.navbar-expand-${name} dialog.offcanvas`)
+      const panel = declarations(`.${name}\\:navbar-expand dialog.offcanvas`)
       expect([...panel.keys()], name).toEqual([`(min-width: ${width})`])
       expect(panel.get(`(min-width: ${width})`), name).toEqual({ position: 'static', display: 'contents', transition: 'none' })
     }
@@ -60,8 +60,8 @@ describe('drawer navbar', () => {
 
   it('hides the panel header and resets the body from the breakpoint up', () => {
     const media = '(min-width: 768px)'
-    expect(declarations('.navbar-expand-md .offcanvas-header').get(media)).toEqual({ display: 'none' })
-    expect(declarations('.navbar-expand-md .offcanvas-body').get(media)).toMatchObject({ 'align-items': 'center', padding: '0', 'overflow-y': 'visible' })
+    expect(declarations('.md\\:navbar-expand .offcanvas-header').get(media)).toEqual({ display: 'none' })
+    expect(declarations('.md\\:navbar-expand .offcanvas-body').get(media)).toMatchObject({ 'align-items': 'center', padding: '0', 'overflow-y': 'visible' })
   })
 
   it('needs no `!important` to do so', () => {
@@ -72,10 +72,10 @@ describe('drawer navbar', () => {
 
   it('lays the body out like `.navbar-collapse` from the breakpoint up', () => {
     const media = '(min-width: 768px)'
-    const collapse = declarations('.navbar-expand-md .navbar-collapse').get(media)
+    const collapse = declarations('.md\\:navbar-expand .navbar-collapse').get(media)
     expect(collapse).toEqual({ display: 'flex', 'flex-basis': 'auto' })
-    expect(declarations('.navbar-expand-md .offcanvas-body').get(media)).toMatchObject(collapse)
-    expect(declarations(`.navbar-expand-md ${MENU}`).get(media)).toEqual({ flex: '1 1 auto', width: 'auto' })
+    expect(declarations('.md\\:navbar-expand .offcanvas-body').get(media)).toMatchObject(collapse)
+    expect(declarations(`.md\\:navbar-expand ${MENU}`).get(media)).toEqual({ flex: '1 1 auto', width: 'auto' })
   })
 
   it('styles the body like `.navbar-collapse` wherever a navbar styles its menu', () => {
@@ -90,14 +90,14 @@ describe('drawer navbar', () => {
   })
 
   it('keeps the dropdowns of the panel in the flow of the menu below the breakpoint', () => {
-    const menu = declarations(`.navbar-expand-md ${MENU} .dropdown-menu`)
+    const menu = declarations(`.md\\:navbar-expand ${MENU} .dropdown-menu`)
     expect(menu.get('(max-width: 767.98px)')).toMatchObject({ position: 'static' })
   })
 
   it('removes the side padding of the body below the breakpoint, where the menu brings its own', () => {
     for (const [name, width] of Object.entries(BREAKPOINTS)) {
       const max = `(max-width: ${Number.parseFloat(width) - 0.02}px)`
-      expect(declarations(`.navbar-expand-${name} .offcanvas-body`).get(max), name).toEqual({ padding: '0.5rem 0' })
+      expect(declarations(`.${name}\\:navbar-expand .offcanvas-body`).get(max), name).toEqual({ padding: '0.5rem 0' })
     }
   })
 

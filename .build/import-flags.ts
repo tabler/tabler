@@ -18,7 +18,7 @@ import { optimizeSvgDir } from './optimize-svg.js'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
 const imgDir = join(repoRoot, 'core', 'img', 'flags')
-const scssFile = join(repoRoot, 'core', 'scss', '_variables.scss')
+const scssFile = join(repoRoot, 'core', 'scss', 'ui', '_flags.scss')
 const deprecatedScssFile = join(repoRoot, 'core', 'scss', '_variables-deprecated.scss')
 const dataFile = join(repoRoot, 'shared', 'data', 'flags.json')
 

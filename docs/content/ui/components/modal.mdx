@@ -31,6 +31,15 @@ classnames:
   state:
     - class: modal-stacked
       desc: Set by the script on a modal while another modal is stacked on top of it
+    - class: modal-nonmodal
+      desc: Set by the script on a modal opened with the modal option off, so clicks outside the panel reach the page
+  behavior:
+    - class: modal-slide-down
+      desc: Slides the dialog in from further up, next to fade
+    - class: modal-slide-up
+      desc: Slides the dialog in from below, next to fade
+    - class: modal-instant
+      desc: Opens and closes with no transition, also next to fade
   modifier:
     - class: modal-dialog-centered
       desc: Centers the dialog vertically
@@ -39,7 +48,7 @@ classnames:
     - class: modal-full-width
       desc: Lets the dialog use the full viewport width
     - class: modal-fullscreen
-      desc: Fills the viewport, or with modal-fullscreen-{breakpoint}-down only below that width
+      desc: Fills the viewport, or with {breakpoint}:modal-fullscreen-down only below that width
   size:
     - class: modal-sm
       desc: Small dialog
@@ -93,7 +102,7 @@ To create a modal, add a `.modal` class to a native `<dialog>` element. Inside i
 A modal also works as a prompt or an alert: a short message with one or two buttons.
 
 <Example centered>
-<button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#exampleModal2">Launch delete prompt</button>
+<button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#exampleModal2">Launch delete prompt</button>
 <dialog class="modal" id="exampleModal2" aria-labelledby="exampleModal2Title">
   <div class="modal-dialog modal-sm">
     <div class="modal-content">
@@ -126,7 +135,7 @@ A modal also works as a prompt or an alert: a short message with one or two butt
 </Example>
 
 <Example centered>
-<button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#exampleModal3">Launch success prompt</button>
+<button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#exampleModal3">Launch success prompt</button>
 <dialog class="modal" id="exampleModal3" aria-labelledby="exampleModal3Title">
   <div class="modal-dialog modal-sm">
     <div class="modal-content">
@@ -159,7 +168,7 @@ A modal also works as a prompt or an alert: a short message with one or two butt
 A form inside a modal keeps the user on the page. Put the fields in the body and the submit button in the footer.
 
 <Example centered>
-<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal4">Launch report modal</button>
+<button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#exampleModal4">Launch report modal</button>
 <dialog class="modal" id="exampleModal4" aria-labelledby="exampleModal4Title">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -174,7 +183,7 @@ A form inside a modal keeps the user on the page. Put the fields in the body and
         </div>
         <label class="form-label">Report type</label>
         <div class="form-selectgroup-boxes row mb-3">
-          <div class="col-md-6">
+          <div class="md:col-6">
             <label class="form-selectgroup-item">
               <input type="radio" name="report-type" value="1" class="form-selectgroup-input" checked />
               <span class="form-selectgroup-label d-flex align-items-center p-3">
@@ -186,7 +195,7 @@ A form inside a modal keeps the user on the page. Put the fields in the body and
               </span>
             </label>
           </div>
-          <div class="col-md-6">
+          <div class="md:col-6">
             <label class="form-selectgroup-item">
               <input type="radio" name="report-type" value="1" class="form-selectgroup-input" />
               <span class="form-selectgroup-label d-flex align-items-center p-3">
@@ -200,7 +209,7 @@ A form inside a modal keeps the user on the page. Put the fields in the body and
           </div>
         </div>
         <div class="row">
-          <div class="col-lg-8">
+          <div class="lg:col-8">
             <div class="mb-3">
               <label class="form-label">Report url</label>
               <div class="input-group input-group-flat">
@@ -209,7 +218,7 @@ A form inside a modal keeps the user on the page. Put the fields in the body and
               </div>
             </div>
           </div>
-          <div class="col-lg-4">
+          <div class="lg:col-4">
             <div class="mb-3">
               <label class="form-label">Visibility</label>
               <select class="form-select">
@@ -223,19 +232,19 @@ A form inside a modal keeps the user on the page. Put the fields in the body and
       </div>
       <div class="modal-body">
         <div class="row">
-          <div class="col-lg-6">
+          <div class="lg:col-6">
             <div class="mb-3">
               <label class="form-label">Client name</label>
               <input type="text" class="form-control" />
             </div>
           </div>
-          <div class="col-lg-6">
+          <div class="lg:col-6">
             <div class="mb-3">
               <label class="form-label">Reporting period</label>
               <input type="date" class="form-control" />
             </div>
           </div>
-          <div class="col-lg-12">
+          <div class="lg:col-12">
             <div>
               <label class="form-label">Additional information</label>
               <textarea class="form-control" rows="3"></textarea>
@@ -261,6 +270,70 @@ Add `modal-blur` next to `modal` to blur the page behind the dialog instead of o
   <!-- modal-dialog -->
 </dialog>
 ```
+
+## Animations
+
+A modal with `fade` fades in and slides a short way down. Three classes on the `.modal` element change that:
+
+- `modal-slide-down` slides it in from further up.
+- `modal-slide-up` slides it in from below.
+- `modal-instant` opens and closes it with no transition.
+
+The slide classes work together with `fade`. The modal leaves the same way it came in.
+
+<Example background="primary" centered>
+<div class="btn-list">
+  <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#modal-slide-down">Slide down</button>
+  <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#modal-slide-up">Slide up</button>
+  <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#modal-instant">Instant</button>
+</div>
+<dialog class="modal fade modal-slide-down" id="modal-slide-down" aria-labelledby="modal-slide-down-title">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-slide-down-title">Slide down</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">This modal comes down from the top of the window.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog class="modal fade modal-slide-up" id="modal-slide-up" aria-labelledby="modal-slide-up-title">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-slide-up-title">Slide up</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">This modal comes up from the bottom of the window.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog class="modal fade modal-instant" id="modal-instant" aria-labelledby="modal-instant-title">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-instant-title">Instant</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">This modal and its backdrop appear at once.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+</Example>
+
+- A modal without `fade` has no transition either. Use `modal-instant` when `fade` has to stay in the markup, or to turn the transition off from a script.
+- The `--tblr-modal-fade-transform` variable holds the position a modal with `fade` starts from. Set it for a distance of your own: `translate(0, 100vh)` starts below the window.
+- With the reduced motion setting on in the system, no modal slides or fades.
 
 ## Full width modal
 
@@ -322,6 +395,31 @@ Use it for a short step inside a longer task, such as a confirmation or a quick 
 - With JavaScript, pass the option instead of the attribute: `new Modal(element, { stacked: true })`.
 - The `--tblr-modal-stacked-transform` variable sets how the modal below steps back. Set it to `none` to keep it in place.
 
+## Non-modal
+
+Add `data-bs-modal="false"` to a modal to open it without a backdrop and without a focus trap. The page behind it stays in use: it scrolls, and its links, buttons and fields work. Use it for a panel the user keeps open while they work, such as a list of shortcuts or a help note.
+
+<Example background="primary" centered>
+<button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#modal-non-modal">Open non-modal</button>
+<dialog class="modal fade" id="modal-non-modal" aria-labelledby="modal-non-modal-title" data-bs-modal="false">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-non-modal-title">Shortcuts</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">The page behind this panel still scrolls, and its links work.</div>
+    </div>
+  </div>
+</dialog>
+</Example>
+
+- <kbd>Escape</kbd> closes it while the focus is inside. With `keyboard` off, nothing happens.
+- A click outside the panel goes to the page and doesn't close it, so keep a close button in it.
+- It doesn't lock page scroll, and it isn't part of the modal stack: opening a regular modal leaves it open, under the backdrop.
+- While it's open, the script adds `modal-nonmodal` to the element.
+- With JavaScript, pass the option instead of the attribute: `new Modal(element, { modal: false })`.
+
 ## JavaScript
 
 `show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.modal` or `hidden.bs.modal` fires. Use it to run code after the modal has finished opening or closing:
@@ -355,7 +453,29 @@ Set the options as `data-bs-*` attributes on the `.modal` element, or pass them 
 | --- | --- | --- |
 | `backdrop` | `true` | Closes the modal on a click outside the panel. `static` keeps it open and moves the panel a little instead, `false` ignores the click. The page behind is dimmed and inert in all three cases. |
 | `keyboard` | `true` | Closes the modal on <kbd>Escape</kbd>. With `false`, the panel moves a little and stays open. |
+| `modal` | `true` | Opens the modal over the page, with a backdrop and the focus kept inside. With `false`, the page behind it stays in use. See [Non-modal](#non-modal). |
 | `stacked` | `false` | Opens the modal on top of the open one. See [Stacked modals](#stacked-modals). |
+
+## Events
+
+The events fire on the `.modal` element.
+
+| Event | When it fires |
+| --- | --- |
+| `show.bs.modal` | Right after `show()` is called. Call `preventDefault()` to keep the modal closed. `event.relatedTarget` is the button that opened it. |
+| `shown.bs.modal` | After the modal has finished opening. |
+| `hide.bs.modal` | Right after `hide()` is called. Call `preventDefault()` to keep the modal open. |
+| `hidden.bs.modal` | After the modal has finished closing. |
+| `hidePrevented.bs.modal` | When the modal stays open after a click outside the panel with a `static` backdrop, or after <kbd>Escape</kbd> with `keyboard` off. |
+| `cancel.bs.modal` | When <kbd>Escape</kbd> is about to close the modal, before `hide.bs.modal`. It doesn't fire for a close button, a click outside the panel or `hide()`. |
+
+```js
+const el = document.getElementById('modal-report');
+
+el.addEventListener('cancel.bs.modal', () => {
+  // The user left with Escape
+});
+```
 
 ## Accessibility
 
@@ -364,4 +484,5 @@ Set the options as `data-bs-*` attributes on the `.modal` element, or pass them 
 - Give every modal a visible title. A dialog with no accessible name is announced as just "dialog".
 - Keep the close button labelled. `btn-close` has no text of its own, so it needs `aria-label="Close"`.
 - Open a modal from inside another modal only as a [stacked modal](#stacked-modals), so that focus stays in the top dialog and returns to the one below when it closes. Keep the stack short.
+- A [non-modal](#non-modal) dialog doesn't hold the focus, so a keyboard user can leave it without closing it. Don't use it for something the user has to answer.
 - A modal that must not be dismissed by accident takes `data-bs-backdrop="static"`, but never remove the close control entirely. <kbd>Escape</kbd> is the only way out for many keyboard users.

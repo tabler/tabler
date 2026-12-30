@@ -2,6 +2,9 @@
 import { ucFirst } from '@shared/lib/string-format'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Button from '@ui/Button.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import ButtonGroup from '@ui/ButtonGroup.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -9,6 +12,9 @@ import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import site from '@data/site.json'
 import DocsLink from '@ui/DocsLink.astro'
+import DropdownItem from '@ui/DropdownItem.astro'
+import DropdownMenu from '@ui/DropdownMenu.astro'
+import { personById } from '@shared/lib/people'
 
 type ColorEntry = [string, { title: string; icon?: string }]
 
@@ -17,13 +23,17 @@ const colors = Object.entries(site.colors) as ColorEntry[]
 
 const actions = ['edit', 'copy', 'settings', 'clipboard', 'x']
 const sizes = ['sm', 'md', 'lg', 'xl'] as const
+const avatarPeople = [1, 2, 3].map((id) => personById(id))
+const numbers = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
+const views = ['Day', 'Week', 'Month']
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 ---
 
 <DefaultLayout title="Buttons" description="Buttons are used to trigger actions in a user interface.">
   <DocsLink slot="page-header-actions" path="/ui/components/button" />
 
   <div class="row row-cards mb-3">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Basic</CardTitle>
@@ -38,7 +48,7 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Shapes</CardTitle>
@@ -54,7 +64,7 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Action buttons</CardTitle>
@@ -67,7 +77,7 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
         </CardBody>
       </Card>
     </div>
-    <div class="col-12 col-lg-8">
+    <div class="col-12 lg:col-8">
       <Card>
         <CardBody>
           <CardTitle>Sizes</CardTitle>
@@ -83,7 +93,7 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-12 col-lg-4">
+    <div class="md:col-12 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Animated icon</CardTitle>
@@ -99,6 +109,241 @@ const sizes = ['sm', 'md', 'lg', 'xl'] as const
             <Button text="Next" iconEnd="chevron-right" iconAnimation="move" />
             <Button text="Previous" icon="chevron-left" iconAnimation="move-start" />
           </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Button tag</CardTitle>
+          <CardSubtitle>The <code>btn</code> class works on a link and on a <code>button</code> of any type.</CardSubtitle>
+          <ButtonList>
+            <Button href="#" role="button" text="Link" />
+            <Button text="Button" />
+            <Button type="submit" text="Submit" />
+            <Button type="reset" text="Reset" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>A <code>button</code> takes the <code>disabled</code> attribute. A link takes the <code>disabled</code> class and <code>aria-disabled</code>.</CardSubtitle>
+          <ButtonList>
+            <Button text="Button" disabled />
+            <Button href="#" text="Link" disabled />
+            <Button text="Primary" color="primary" disabled />
+            <Button icon="star" iconOnly text="Favorite" disabled />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Loading</CardTitle>
+          <CardSubtitle><code>btn-loading</code> draws a spinner in place of the label. A <code>spinner-border</code> in the button keeps the label.</CardSubtitle>
+          <ButtonList>
+            <Button text="Save" color="primary" loading disabled aria-busy="true" />
+            <Button text="Save and continue" loading disabled aria-busy="true" />
+            <Button disabled aria-busy="true"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Saving</Button>
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Full width</CardTitle>
+          <CardSubtitle>Add <code>w-100</code> to make a button as wide as its container.</CardSubtitle>
+          <div class="space-y-2">
+            <Button text="Sign in" color="primary" block />
+            <Button text="Create an account" block />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Link buttons</CardTitle>
+          <CardSubtitle><code>btn-link</code> makes a button look like a link. Use it for a quiet action next to a solid button.</CardSubtitle>
+          <ButtonList>
+            <Button text="Save changes" color="primary" />
+            <Button text="Cancel" color="link" />
+            <Button href="#" text="Learn more" color="link" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Dropdown buttons</CardTitle>
+          <CardSubtitle>A <code>dropdown-toggle</code> button opens a menu. It can hold an icon, a label or both.</CardSubtitle>
+          <ButtonList>
+            <div class="dropdown">
+              <Button icon="calendar" aria-label="Show calendar" dropdown caret />
+              <DropdownMenu>
+                <DropdownItem href="#" text="Action" />
+                <DropdownItem href="#" text="Another action" />
+              </DropdownMenu>
+            </div>
+            <div class="dropdown">
+              <Button icon="calendar" text="Show calendar" dropdown caret />
+              <DropdownMenu>
+                <DropdownItem href="#" text="Action" />
+                <DropdownItem href="#" text="Another action" />
+              </DropdownMenu>
+            </div>
+            <div class="dropdown">
+              <Button text="Show calendar" dropdown caret />
+              <DropdownMenu>
+                <DropdownItem href="#" text="Action" />
+                <DropdownItem href="#" text="Another action" />
+              </DropdownMenu>
+            </div>
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With badges</CardTitle>
+          <CardSubtitle>A <code>badge</code> in a button shows a count. Add <code>ms-2</code> to keep it away from the label.</CardSubtitle>
+          <ButtonList>
+            <Button text="Notifications"><Badge slot="badge" text="14" class="ms-2" /></Button>
+            <Button text="Messages"><Badge slot="badge" text="3" class="ms-2" /></Button>
+            <Button text="Alerts"><Badge slot="badge" text="7" color="red" class="ms-2" /></Button>
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With avatars</CardTitle>
+          <CardSubtitle>A button can hold an <code>avatar</code> next to the label, for an action tied to a person.</CardSubtitle>
+          <ButtonList>
+            {avatarPeople.map((person) => <Button href="#"> <Avatar person={person} /> {person?.first_name} </Button>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>List of buttons</CardTitle>
+          <CardSubtitle>A <code>btn-list</code> lays buttons out in a row with an even gap. Give one a color to mark the main action.</CardSubtitle>
+          <ButtonList>
+            <Button text="Save changes" color="primary" />
+            <Button text="Save and continue" />
+            <Button text="Cancel" color="danger" variant="ghost" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Wrapping list</CardTitle>
+          <CardSubtitle>A long list wraps onto the next line and the buttons stay evenly spaced.</CardSubtitle>
+          <ButtonList>
+            {numbers.map((number) => (
+              <Button text={number} />
+            ))}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>List alignment</CardTitle>
+          <CardSubtitle><code>btn-list-center</code> centers the row. <code>justify-content-end</code> moves it to the end and <code>me-auto</code> pushes one button away.</CardSubtitle>
+          <div class="space-y">
+            <ButtonList center>
+              <Button text="Cancel" />
+              <Button text="Save" color="primary" />
+            </ButtonList>
+            <ButtonList class="justify-content-end">
+              <Button text="Cancel" />
+              <Button text="Save" />
+            </ButtonList>
+            <ButtonList>
+              <Button text="Delete" color="danger" variant="outline" class="me-auto" />
+              <Button text="Cancel" />
+              <Button text="Save" />
+            </ButtonList>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Button group</CardTitle>
+          <CardSubtitle>A <code>btn-group</code> joins related buttons into one bar with shared borders.</CardSubtitle>
+          <div class="space-y">
+            <div>
+              <ButtonGroup aria-label="Position">
+                <Button text="Left" />
+                <Button text="Middle" />
+                <Button text="Right" />
+              </ButtonGroup>
+            </div>
+            <div>
+              <ButtonGroup aria-label="Text style">
+                <Button icon="bold" iconOnly text="Bold" />
+                <Button icon="italic" iconOnly text="Italic" />
+                <Button icon="underline" iconOnly text="Underline" />
+              </ButtonGroup>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Radio group</CardTitle>
+          <CardSubtitle>Pair each label with a <code>btn-check</code> radio to let the user pick one option.</CardSubtitle>
+          <ButtonGroup aria-label="View">
+            {views.map((view, index) => <Fragment>
+              <input type="radio" class="btn-check" name="buttons-view" id={`buttons-view-${index}`} autocomplete="off" checked={index === 0} />
+              <Button element="label" for={`buttons-view-${index}`} text={view} />
+            </Fragment>)}
+          </ButtonGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Checkbox group</CardTitle>
+          <CardSubtitle>With <code>btn-check</code> checkboxes each button turns on and off on its own.</CardSubtitle>
+          <ButtonGroup aria-label="Days">
+            {days.map((day, index) => <Fragment>
+              <input type="checkbox" class="btn-check" id={`buttons-day-${index}`} autocomplete="off" checked={index < 2} />
+              <Button element="label" for={`buttons-day-${index}`} text={day} />
+            </Fragment>)}
+          </ButtonGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Vertical group</CardTitle>
+          <CardSubtitle><code>btn-group-vertical</code> stacks the buttons of a group.</CardSubtitle>
+          <ButtonGroup vertical={true} aria-label="Position">
+            <Button text="Top" />
+            <Button text="Middle" />
+            <Button text="Bottom" />
+          </ButtonGroup>
         </CardBody>
       </Card>
     </div>

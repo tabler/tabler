@@ -13,6 +13,7 @@ export { default as Modal } from './bootstrap/modal'
 export { default as NavOverflow } from './bootstrap/nav-overflow'
 export { default as Offcanvas } from './bootstrap/offcanvas'
 export { default as Popover } from './bootstrap/popover'
+export { default as Range } from './bootstrap/range'
 export { default as ScrollSpy } from './bootstrap/scrollspy'
 export { default as Tab } from './bootstrap/tab'
 export { default as Toast } from './bootstrap/toast'
@@ -26,6 +27,7 @@ export type { ModalConfig, ModalConfigInput } from './bootstrap/modal'
 export type { NavOverflowConfig, NavOverflowConfigInput } from './bootstrap/nav-overflow'
 export type { OffcanvasConfig, OffcanvasConfigInput } from './bootstrap/offcanvas'
 export type { PopoverConfig, PopoverConfigInput } from './bootstrap/popover'
+export type { RangeConfig, RangeConfigInput } from './bootstrap/range'
 export type { ScrollSpyConfig, ScrollSpyConfigInput } from './bootstrap/scrollspy'
 export type { ToastConfig, ToastConfigInput } from './bootstrap/toast'
 export type { TogglerConfig, TogglerConfigInput } from './bootstrap/toggler'
@@ -42,6 +44,7 @@ import Modal from './bootstrap/modal'
 import NavOverflow from './bootstrap/nav-overflow'
 import Offcanvas from './bootstrap/offcanvas'
 import Popover from './bootstrap/popover'
+import Range from './bootstrap/range'
 import ScrollSpy from './bootstrap/scrollspy'
 import Tab from './bootstrap/tab'
 import Toast from './bootstrap/toast'
@@ -58,6 +61,7 @@ export const bootstrap = {
   NavOverflow,
   Offcanvas,
   Popover,
+  Range,
   ScrollSpy,
   Tab,
   Toast,

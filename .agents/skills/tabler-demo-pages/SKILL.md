@@ -31,7 +31,7 @@ import DocsLink from '@ui/DocsLink.astro'
   <DocsLink slot="page-header-actions" path="/ui/components/badge" />
 
   <div class="row row-cards">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Basic</CardTitle>
@@ -113,7 +113,7 @@ Dropdown toggles are `<button type="button" data-bs-toggle="dropdown">`, or `<a 
 
 ## 9. Registering the page
 
-- Add the page to `shared/data/menu.json` so it is reachable. The menu highlights the entry by the page's url; the page needs no `pageMenu`.
+- Add the page to `shared/data/menu.json` so it is reachable. Under Interface (`base`) the entry also needs a `group`, or it lands outside the categories. The menu highlights the entry by the page's url; the page needs no `pageMenu`.
 - A new `shared/ui` component usually needs both a demo page and a docs page. After finishing here, check `docs/content/**` and consult the `tabler-write-docs` skill if it is missing.
 
 ## 10. Verify in the browser

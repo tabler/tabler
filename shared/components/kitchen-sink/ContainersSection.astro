@@ -28,7 +28,7 @@ import Section from './Section.astro'
 ---
 
 <Section id="containers" title="Containers and messages" description="Surfaces that hold other components, and the messages the product shows.">
-  <Cell title="Card, with all its parts" class="col-lg-6 bg-body">
+  <Cell title="Card, with all its parts" class="lg:col-6 bg-body">
     <Card>
       <CardHeader title="Payment method" as="h4">
         <CardActions fullscreen><CardDropdown /></CardActions>
@@ -39,7 +39,7 @@ import Section from './Section.astro'
       <CardFooter class="text-end"><Button text="Replace card" /></CardFooter>
     </Card>
   </Cell>
-  <Cell title="CardTitle, CardSubtitle, CardStamp" class="col-lg-6 bg-body">
+  <Cell title="CardTitle, CardSubtitle, CardStamp" class="lg:col-6 bg-body">
     <Card>
       <CardStamp icon="bell" color="warning" />
       <CardBody>
@@ -51,7 +51,7 @@ import Section from './Section.astro'
   </Cell>
   <Cell title="Card sizes" class="col-12 bg-body">
     <div class="row row-cards">
-      {(['sm', 'md', 'lg'] as const).map((size) => <div class="col-md-4">
+      {(['sm', 'md', 'lg'] as const).map((size) => <div class="md:col-4">
         <Card size={size}
           ><CardBody
             ><CardTitle as="h4">Sales this month</CardTitle>

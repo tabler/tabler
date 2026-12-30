@@ -50,7 +50,7 @@ Tabler generates colors, sizes, breakpoints and directions with loops. Listing e
 ```yaml
   - class: btn-{color}
     desc: Any base color, for example btn-primary or btn-teal
-  - class: table-mobile-{breakpoint}
+  - class: "{breakpoint}:table-mobile"
     desc: Stacks rows into blocks below the breakpoint
   - class: switch-icon-slide-{direction}
     desc: Slides the icons; up, down, left, right, start or end

@@ -53,7 +53,7 @@ const operationCurrencies = currencies.slice(0, 20)
   <div class="row row-cards">
     <div class="col-12">
       <div class="row row-cards">
-        <div class="col-12 col-md-6 col-xxl">
+        <div class="col-12 md:col-6 xxl:col">
           <Card>
             <CardBody>
               <div class="row">
@@ -76,7 +76,7 @@ const operationCurrencies = currencies.slice(0, 20)
           </Card>
         </div>
 
-        <div class="col-12 col-md-6 col-xxl">
+        <div class="col-12 md:col-6 xxl:col">
           <Card>
             <CardBody>
               <div class="row">
@@ -98,7 +98,7 @@ const operationCurrencies = currencies.slice(0, 20)
           </Card>
         </div>
 
-        <div class="col-12 col-md-6 col-xxl">
+        <div class="col-12 md:col-6 xxl:col">
           <Card>
             <CardBody>
               <div class="row">
@@ -120,7 +120,7 @@ const operationCurrencies = currencies.slice(0, 20)
           </Card>
         </div>
 
-        <div class="col-12 col-md-6 col-xxl">
+        <div class="col-12 md:col-6 xxl:col">
           <Card>
             <CardBody>
               <div class="row">
@@ -142,7 +142,7 @@ const operationCurrencies = currencies.slice(0, 20)
           </Card>
         </div>
 
-        <div class="col-12 col-md-6 col-xxl">
+        <div class="col-12 md:col-6 xxl:col">
           <Card>
             <CardBody>
               <div class="row">
@@ -167,7 +167,7 @@ const operationCurrencies = currencies.slice(0, 20)
     </div>
     <div class="col-12">
       <div class="row row-cards">
-        <div class="col-12 col-lg-5">
+        <div class="col-12 lg:col-5">
           <Card>
             <CardHeader>
               <CardTitle class="mb-0">Markets</CardTitle>
@@ -183,8 +183,8 @@ const operationCurrencies = currencies.slice(0, 20)
                   </th>
                   <th>Coin</th>
                   <th class="text-end">Price</th>
-                  <th class="d-none d-xl-table-cell text-end">Volume</th>
-                  <th class="d-none d-xl-table-cell text-end">Change</th>
+                  <th class="d-none xl:d-table-cell text-end">Volume</th>
+                  <th class="d-none xl:d-table-cell text-end">Change</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,8 +194,8 @@ const operationCurrencies = currencies.slice(0, 20)
                   </td>
                   <td>{market.coin}</td>
                   <td class="text-end text-tabular">{Number(market.price).toFixed(8)}</td>
-                  <td class="d-none d-xl-table-cell text-end text-tabular">{market.volume}</td>
-                  <td class="d-none d-xl-table-cell text-end">
+                  <td class="d-none xl:d-table-cell text-end text-tabular">{market.volume}</td>
+                  <td class="d-none xl:d-table-cell text-end">
                     <Trending value={market.change} />
                   </td>
                 </tr>)}
@@ -204,7 +204,7 @@ const operationCurrencies = currencies.slice(0, 20)
           </Card>
         </div>
 
-        <div class="col-12 col-lg-7">
+        <div class="col-12 lg:col-7">
           <Card>
             <CardHeader>
               <CardTitle class="mb-0">LTC/BTC</CardTitle>
@@ -221,7 +221,7 @@ const operationCurrencies = currencies.slice(0, 20)
     </div>
     <div class="col-12">
       <div class="row row-cards">
-        <div class="col-12 col-lg-12 col-xxl-3">
+        <div class="col-12 lg:col-12 xxl:col-3">
           <Card>
             <CardHeader>
               <CardTitle class="mb-0">Operations</CardTitle>
@@ -264,7 +264,7 @@ const operationCurrencies = currencies.slice(0, 20)
           </Card>
         </div>
 
-        <div class="col-12 col-lg-6 col-xxl">
+        <div class="col-12 lg:col-6 xxl:col">
           <Card>
             <CardHeader>
               <CardTitle class="mb-0">Sell orders</CardTitle>
@@ -276,14 +276,14 @@ const operationCurrencies = currencies.slice(0, 20)
               <thead>
                 <tr>
                   <th>Price</th>
-                  <th class="d-none d-xl-table-cell text-end">BTC</th>
+                  <th class="d-none xl:d-table-cell text-end">BTC</th>
                   <th class="text-end">Sum(BTC)</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.sell_orders.map((order) => <tr>
                   <td class="text-tabular">{Number(order.price).toFixed(8)}</td>
-                  <td class="d-none d-xl-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
+                  <td class="d-none xl:d-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
                   <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>
@@ -291,7 +291,7 @@ const operationCurrencies = currencies.slice(0, 20)
           </Card>
         </div>
 
-        <div class="col-12 col-lg-6 col-xxl">
+        <div class="col-12 lg:col-6 xxl:col">
           <Card>
             <CardHeader>
               <CardTitle class="mb-0">Buy orders</CardTitle>
@@ -303,14 +303,14 @@ const operationCurrencies = currencies.slice(0, 20)
               <thead>
                 <tr>
                   <th>Price</th>
-                  <th class="d-none d-xl-table-cell text-end">BTC</th>
+                  <th class="d-none xl:d-table-cell text-end">BTC</th>
                   <th class="text-end">Sum(BTC)</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.buy_orders.map((order) => <tr>
                   <td class="text-tabular">{Number(order.price).toFixed(8)}</td>
-                  <td class="d-none d-xl-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
+                  <td class="d-none xl:d-table-cell text-end text-tabular">{Number(order.btc).toFixed(8)}</td>
                   <td class="text-end text-tabular">{Number(order.sum).toFixed(8)}</td>
                 </tr>)}
               </tbody>

@@ -36,7 +36,7 @@ const isFolded = folded || foldedHover
 const Panel = drawer ? NavbarDrawer : Fragment
 const panelProps = drawer ? { id: 'sidebar-menu' } : {}
 
-const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expand-${breakpoint}`, transparent && 'navbar-transparent', folded && 'navbar-folded', foldedHover && 'navbar-folded-hover'].filter(Boolean).join(' ')
+const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `${breakpoint}:navbar-expand`, transparent && 'navbar-transparent', folded && 'navbar-folded', foldedHover && 'navbar-folded-hover'].filter(Boolean).join(' ')
 ---
 
 <!-- BEGIN SIDEBAR -->
@@ -48,7 +48,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
     <Logo header smallLogo>
       {foldToggle && <Fragment>
         <Fragment set:html={'<!-- BEGIN SIDEBAR TOGGLE -->'} />
-        <Button icon="pin" size="sm" action class="d-none d-lg-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />
+        <Button icon="pin" size="sm" action class="d-none lg:d-inline-flex" data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />
         <Fragment set:html={'<!-- END SIDEBAR TOGGLE -->'} />
       </Fragment>}
     </Logo>
@@ -59,7 +59,7 @@ const asideClass = ['navbar navbar-vertical', end && 'navbar-end', `navbar-expan
 
     {/* prettier-ignore */}<Panel {...panelProps}><nav class={drawer ? 'offcanvas-body' : 'collapse navbar-collapse'} id={drawer ? undefined : 'sidebar-menu'} aria-label="Sidebar">
       {/* A folded sidebar renders flyout submenus, so the active branch is not kept open inline. */}
-      <NavbarMenu autoOpen={!isFolded} class="pt-lg-3" keepOpen={!isFolded} sections pageMenu={pageMenu} />
+      <NavbarMenu autoOpen={!isFolded} class="lg:pt-3" keepOpen={!isFolded} sections pageMenu={pageMenu} />
 
       {/* .navbar-side: the menu's trailing group, pinned to the bottom of the sidebar. */}
       <!-- BEGIN SIDEBAR SIDE -->

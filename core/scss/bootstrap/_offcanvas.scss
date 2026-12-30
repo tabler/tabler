@@ -2,7 +2,29 @@
 
 @use 'sass:map';
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Offcanvas
+
+// scss-docs-start offcanvas-variables
+$offcanvas-padding-y: $modal-inner-padding !default;
+$offcanvas-padding-x: $modal-inner-padding !default;
+$offcanvas-horizontal-width: 400px !default;
+$offcanvas-vertical-height: 30vh !default;
+
+$offcanvas-border-color: var(--border-color) !default;
+$offcanvas-border-width: $modal-content-border-width !default;
+
+$offcanvas-bg-color: var(--bg-surface) !default;
+$offcanvas-color: var(--body-color) !default;
+$offcanvas-box-shadow: $modal-content-box-shadow-xs !default;
+$offcanvas-backdrop-bg: $backdrop-bg !default;
+$offcanvas-backdrop-opacity: $modal-backdrop-opacity !default;
+$offcanvas-backdrop-blur: 0px !default;
+
+$offcanvas-margin: var(--floating-gap) !default;
+$offcanvas-border-radius: $modal-content-border-radius !default;
+// scss-docs-end offcanvas-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start offcanvas-css-vars
@@ -39,18 +61,18 @@ $offcanvas-tokens: defaults(
 
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
-    $infix: breakpoint-infix($next, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
-    .offcanvas#{$infix} {
+    .#{$prefix}offcanvas {
       @extend %offcanvas-css-vars;
     }
   }
 
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
-    $infix: breakpoint-infix($next, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
-    .offcanvas#{$infix} {
+    .#{$prefix}offcanvas {
       @include media-breakpoint-down($next) {
         // The panel is a native `<dialog>`. These reset what the browser gives it:
         // the centered box, its padding and border, and the size limits of a modal one.
@@ -138,7 +160,7 @@ $offcanvas-tokens: defaults(
         }
       }
 
-      @if not($infix == '') {
+      @if not($prefix == '') {
         @include media-breakpoint-up($next) {
           --offcanvas-height: auto;
           --offcanvas-border-width: 0;

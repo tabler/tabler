@@ -59,8 +59,8 @@ Every page renders **both** navigations — the vertical sidebar and the horizon
 | `sidebarEnd`, `sidebarFoldToggle` | sidebar markup: end side, pin button |
 | `navbarTransparent`, `navbarCondensed`, `navbarOverlap` | navbar markup variants |
 | `navbarDrawer` | the menu of both navigations opens in a drawer (`.offcanvas` panel) below the breakpoint, instead of a collapse |
-| `wrapperFull` | `page-wrapper-full`, drops the `.container-xl` around the body |
-| `containerCentered`, `containerClass` | `my-auto` / extra classes on the `.container-xl` |
+| `wrapperFull` | `page-wrapper-full`, drops the `.xl:container` around the body |
+| `containerCentered`, `containerClass` | `my-auto` / extra classes on the `.xl:container` |
 | `bodyClass` | free-form body classes; use `layout` for the container width |
 | `rtl` | `dir="rtl"` plus the RTL stylesheets |
 

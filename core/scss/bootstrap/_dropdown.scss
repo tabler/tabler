@@ -1,7 +1,65 @@
 @use 'sass:map';
 
 // The dropdown wrapper (`<div>`)
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start dropdown-variables
+$dropdown-padding-x: 0.25rem !default;
+
+// The menu draws its edge with the 1px ring in $dropdown-box-shadow, outside its box, so 1px of
+// the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
+// gives with its default `offset: [0, 2]`.
+$dropdown-spacer: 2px !default;
+$dropdown-font-size: $font-size-base !default;
+$dropdown-color: var(--body-color) !default;
+
+$dropdown-border-width: var(--border-width) !default;
+$dropdown-inner-border-radius: calc(#{$dropdown-border-radius} - #{$dropdown-border-width}) !default; // stylelint-disable-line function-disallowed-list
+
+$dropdown-link-color: inherit !default;
+$dropdown-link-hover-color: inherit !default;
+$dropdown-link-hover-bg: var(--hover-bg) !default;
+$dropdown-link-active-color: var(--primary-text) !default;
+$dropdown-link-active-bg: var(--active-bg) !default;
+$dropdown-link-disabled-color: var(--tertiary-color) !default;
+
+$dropdown-item-padding-x: 0.75rem !default;
+// A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
+$dropdown-item-spacing: 2px !default;
+// The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
+$dropdown-item-border-radius: calc(var(--dropdown-border-radius) - var(--dropdown-padding-x)) !default; // stylelint-disable-line function-disallowed-list
+
+$dropdown-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
+$dropdown-header-padding-x: $dropdown-item-padding-x !default;
+
+$dropdown-max-width: 25rem !default;
+$dropdown-scrollable-height: 13rem !default;
+
+$dropdown-header-padding-bottom: 0.25rem !default;
+$dropdown-menu-columns-gap: 0.25rem !default;
+$dropdown-arrow-size: 0.75rem !default;
+$dropdown-arrow-offset: 0.25rem !default;
+$dropdown-arrow-inset: 0.75rem !default;
+$dropdown-dropend-offset: 0.25rem !default;
+$dropdown-menu-card-min-width: 20rem !default;
+$dropdown-enter-duration: 0.15s !default;
+$dropdown-enter-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+$dropdown-enter-scale: 0.97 !default;
+// scss-docs-end dropdown-variables
+
+// Dropdown dark
+$dropdown-dark-color: $gray-300 !default;
+$dropdown-dark-bg: $gray-800 !default;
+$dropdown-dark-border-color: $dropdown-border-color !default;
+$dropdown-dark-divider-bg: $dropdown-divider-bg !default;
+$dropdown-dark-box-shadow: $dropdown-box-shadow !default;
+$dropdown-dark-link-color: $dropdown-dark-color !default;
+$dropdown-dark-link-hover-color: $white !default;
+$dropdown-dark-link-hover-bg: color-transparent(var(--white), 0.15) !default;
+$dropdown-dark-link-active-color: $dropdown-link-active-color !default;
+$dropdown-dark-link-active-bg: $dropdown-link-active-bg !default;
+$dropdown-dark-link-disabled-color: $gray-500 !default;
+$dropdown-dark-header-color: $gray-500 !default;
 
 @layer components {
   .dropup,
@@ -120,9 +178,9 @@ $dropdown-tokens: defaults(
 
   @each $breakpoint in map.keys($grid-breakpoints) {
     @include media-breakpoint-up($breakpoint) {
-      $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+      $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
-      .dropdown-menu#{$infix}-start {
+      .#{$prefix}dropdown-menu-start {
         --bs-position: start;
 
         &[data-bs-popper],
@@ -132,7 +190,7 @@ $dropdown-tokens: defaults(
         }
       }
 
-      .dropdown-menu#{$infix}-end {
+      .#{$prefix}dropdown-menu-end {
         --bs-position: end;
 
         &[data-bs-popper],
@@ -196,6 +254,34 @@ $dropdown-tokens: defaults(
       }
     }
   }
+
+  // A menu inside a menu: the wrapper holds the item that opens it and the nested menu.
+  // The Dropdown plugin places the nested menu; the offsets below only apply before it has.
+  // scss-docs-start submenu
+  .submenu {
+    position: relative;
+
+    > .dropdown-item {
+      @include caret(end);
+
+      // The caret sits at the end of the item, away from the label
+      &::after {
+        margin-inline-start: auto;
+      }
+    }
+
+    > .dropdown-menu {
+      top: 0;
+      inset-inline-start: 100%;
+    }
+
+    // The item stays highlighted while its submenu is open
+    &.show > .dropdown-item:not(.active) {
+      color: var(--dropdown-link-hover-color);
+      @include gradient-bg(var(--dropdown-link-hover-bg));
+    }
+  }
+  // scss-docs-end submenu
 
   // Dividers (basically an `<hr>`) within the dropdown
   .dropdown-divider {

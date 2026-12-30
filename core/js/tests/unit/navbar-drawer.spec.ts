@@ -15,16 +15,16 @@ const STYLE = `<style>
   .dropdown-menu { display: none; }
   .dropdown-menu.show { display: block; }
   @media (min-width: 768px) {
-    .navbar-expand-md .navbar-toggler { display: none; }
-    .navbar-expand-md dialog.offcanvas { position: static; display: contents; transition: none; }
-    .navbar-expand-md .offcanvas-header { display: none; }
+    .md\\:navbar-expand .navbar-toggler { display: none; }
+    .md\\:navbar-expand dialog.offcanvas { position: static; display: contents; transition: none; }
+    .md\\:navbar-expand .offcanvas-header { display: none; }
   }
 </style>`
 
 const navbar = (prefix = 'bs'): string =>
   [
     STYLE,
-    '<nav class="navbar navbar-expand-md">',
+    '<nav class="navbar md:navbar-expand">',
     `  <button class="navbar-toggler" type="button" data-${prefix}-toggle="offcanvas" data-${prefix}-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">`,
     '    <span class="navbar-toggler-icon"></span>',
     '  </button>',

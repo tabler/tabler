@@ -5,7 +5,53 @@
 // Provide a static navbar from which we expand to create full-width, fixed, and
 // other navbar variations.
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start navbar-variables
+$navbar-padding-x: null !default;
+
+$navbar-nav-link-padding-x: $nav-link-padding-x !default;
+
+$navbar-hover-color: var(--body-color) !default;
+
+$navbar-border-width: var(--border-width) !default;
+$navbar-border-color: var(--border-color) !default;
+
+$navbar-light-color: var(--body-color) !default;
+$navbar-light-brand-color: var(--body-color) !default;
+$navbar-light-active-color: var(--body-color) !default;
+$navbar-light-disabled-color: var(--disabled-color) !default;
+$navbar-light-active-bg: var(--active-bg) !default;
+$navbar-light-icon-color: color-transparent(var(--body-color), 0.75) !default;
+// Monochrome: painted with `--navbar-toggler-icon-color` through `mask-icon()`.
+$navbar-toggler-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg>") !default;
+$navbar-light-toggler-border-color: color-transparent(var(--emphasis-color), 0.15) !default;
+$navbar-light-brand-hover-color: $navbar-light-active-color !default;
+
+$navbar-dark-color: color-transparent(var(--white), $text-secondary-opacity) !default;
+$navbar-dark-hover-color: color-transparent(var(--white), 0.75) !default;
+$navbar-dark-active-bg: var(--active-bg) !default;
+$navbar-dark-brand-color: $white !default;
+$navbar-dark-active-color: $white !default;
+$navbar-dark-disabled-color: var(--disabled-color) !default;
+$navbar-dark-icon-color: color-transparent(var(--white), $text-secondary-opacity) !default;
+$navbar-dark-toggler-border-color: color-transparent(var(--white), 0.1) !default;
+$navbar-dark-brand-hover-color: $navbar-dark-active-color !default;
+
+$navbar-brand-font-size: $h2-font-size !default;
+$navbar-brand-padding-y: $nav-link-padding-y !default;
+
+$navbar-brand-margin-end: 1rem !default;
+
+$navbar-toggler-padding-y: 0.25rem !default;
+$navbar-toggler-padding-x: 0.75rem !default;
+$navbar-toggler-font-size: 1rem !default;
+$navbar-toggler-border-radius: $btn-border-radius !default;
+$navbar-toggler-focus-width: 0 !default;
+$navbar-toggler-transition: box-shadow 0.15s ease-in-out !default;
+
+$navbar-active-border-color: var(--primary) !default;
+// scss-docs-end navbar-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start navbar-css-vars
@@ -72,7 +118,7 @@ $navbar-tokens: defaults(
     }
 
     @each $breakpoint, $container-max-width in $container-max-widths {
-      > .container#{breakpoint-infix($breakpoint, $container-max-widths)} {
+      > .#{breakpoint-prefix($breakpoint, $container-max-widths)}container {
         @extend %container-flex-properties;
       }
     }
@@ -212,70 +258,67 @@ $navbar-nav-tokens: defaults(
   }
 
   // scss-docs-start navbar-expand-loop
-  // Generate series of `.navbar-expand-*` responsive classes for configuring
+  // Generate series of `.{bp}\:navbar-expand` responsive classes for configuring
   // where your navbar collapses.
-  .navbar-expand {
-    @each $breakpoint in map.keys($grid-breakpoints) {
-      $next: breakpoint-next($breakpoint, $grid-breakpoints);
-      $infix: breakpoint-infix($next, $grid-breakpoints);
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+    $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
-      // stylelint-disable-next-line scss/selector-no-union-class-name
-      &#{$infix} {
-        @include media-breakpoint-up($next) {
-          flex-wrap: nowrap;
-          justify-content: flex-start;
+    .#{$prefix}navbar-expand {
+      @include media-breakpoint-up($next) {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
 
-          .navbar-nav {
-            flex-direction: row;
+        .navbar-nav {
+          flex-direction: row;
 
-            .dropdown-menu {
-              position: absolute;
-            }
-
-            .nav-link {
-              padding-inline-end: var(--navbar-nav-link-padding-x);
-              padding-inline-start: var(--navbar-nav-link-padding-x);
-            }
+          .dropdown-menu {
+            position: absolute;
           }
 
-          .navbar-nav-scroll {
-            overflow: visible;
+          .nav-link {
+            padding-inline-end: var(--navbar-nav-link-padding-x);
+            padding-inline-start: var(--navbar-nav-link-padding-x);
           }
+        }
 
-          .navbar-collapse {
-            // No `!important`: this rule comes after `.collapse:not(.show)` in the same
-            // layer, and a layered `!important` would beat every rule of a project.
-            display: flex;
-            flex-basis: auto;
-          }
+        .navbar-nav-scroll {
+          overflow: visible;
+        }
 
-          .navbar-toggler {
-            display: none;
-          }
+        .navbar-collapse {
+          // No `!important`: this rule comes after `.collapse:not(.show)` in the same
+          // layer, and a layered `!important` would beat every rule of a project.
+          display: flex;
+          flex-basis: auto;
+        }
 
-          // The drawer navbar. From the breakpoint up the panel is part of the
-          // navbar: it gives up its box, open or not, and `.offcanvas-body` takes
-          // the place of `.navbar-collapse`. `dialog` lifts the rule over
-          // `.offcanvas:not([open])`, which comes later in the same layer.
-          dialog.offcanvas {
-            // Not an overlay here: by this the plugin knows to close a panel
-            // that is open when the navbar expands, and it closes at once.
-            position: static;
-            display: contents;
-            @include transition(none);
-          }
+        .navbar-toggler {
+          display: none;
+        }
 
-          .offcanvas-header {
-            display: none;
-          }
+        // The drawer navbar. From the breakpoint up the panel is part of the
+        // navbar: it gives up its box, open or not, and `.offcanvas-body` takes
+        // the place of `.navbar-collapse`. `dialog` lifts the rule over
+        // `.offcanvas:not([open])`, which comes later in the same layer.
+        dialog.offcanvas {
+          // Not an overlay here: by this the plugin knows to close a panel
+          // that is open when the navbar expands, and it closes at once.
+          position: static;
+          display: contents;
+          @include transition(none);
+        }
 
-          .offcanvas-body {
-            display: flex;
-            flex-basis: auto;
-            align-items: center;
-            padding: 0;
-            overflow-y: visible;
-          }
+        .offcanvas-header {
+          display: none;
+        }
+
+        .offcanvas-body {
+          display: flex;
+          flex-basis: auto;
+          align-items: center;
+          padding: 0;
+          overflow-y: visible;
         }
       }
     }

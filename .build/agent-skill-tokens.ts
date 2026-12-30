@@ -50,7 +50,7 @@ const TABLES: Table[] = [
     title: 'Breakpoints and containers',
     rows: [
       ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `Breakpoint \`${name}\``, value: `map.get(s.$grid-breakpoints, ${name})` })),
-      ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `\`.container-${name}\` max width`, value: `map.get(v.$container-max-widths, ${name})` })),
+      ...['sm', 'md', 'lg', 'xl', 'xxl'].map((name) => ({ label: `\`.${name}:container\` max width`, value: `map.get(v.$container-max-widths, ${name})` })),
       ...['slim', 'tight', 'narrow'].map((name) => ({ label: `\`.container-${name}\``, value: `map.get(v.$container-variations, ${name})` })),
     ],
   },
@@ -172,10 +172,10 @@ const evaluate = (expressions: string[]): string[] => {
   const results = new Map<number, string>()
   const entry = `
 @use 'sass:map';
-@use 'variables' as v;
-@use 'settings' as s;
+@use 'tabler' as v;
+@use 'tabler' as s;
 @use 'mixins/mixins' as mx;
-.list { @include mx.elements-list; }
+.agent-skill-list { @include mx.elements-list; }
 ${expressions.map((expression, index) => (expression === LIST_GAP ? '' : `@debug 'TOKEN ${index}=#{${expression}}';`)).join('\n')}
 `
 
@@ -192,7 +192,7 @@ ${expressions.map((expression, index) => (expression === LIST_GAP ? '' : `@debug
     },
   })
 
-  const listGap = css.match(/--list-gap:\s*([^;]+);/)?.[1]?.trim()
+  const listGap = css.match(/\.agent-skill-list\s*\{[^}]*?--list-gap:\s*([^;]+);/)?.[1]?.trim()
 
   return expressions.map((expression, index) => {
     const result = expression === LIST_GAP ? listGap : results.get(index)
