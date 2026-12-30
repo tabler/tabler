@@ -31,7 +31,8 @@ interface Props {
   inline?: boolean
   /**
    * the Bootstrap 6 markup: a .form-field with .check or .radio on the <input>, or a .switch around it, and a
-   * <label for> next to it. Needs `id`, or `name` and `value` to build one from.
+   * <label for> next to it. Needs `id`, or `name` and `value` to build one from. `titleOn` + `titleOff`, `showRequired`
+   * and `inline` have no class in that markup, so a check with one of them keeps the .form-check markup.
    */
   field?: boolean
   size?: CheckSize | undefined
@@ -41,10 +42,12 @@ interface Props {
 }
 
 // `slot` places the check in a parent component, such as ListGroupItem; it is not an attribute to forward
-const { type = 'checkbox', checked = false, switch: isSwitch = false, title, description, titleOn, titleOff, ariaLabel, id, name, value, disabled = false, required = false, showRequired = false, inline = false, field = false, size, class: className, slot: _slot, ...rest } = Astro.props
+const { type = 'checkbox', checked = false, switch: isSwitch = false, title, description, titleOn, titleOff, ariaLabel, id, name, value, disabled = false, required = false, showRequired = false, inline = false, field: fieldProp = false, size, class: className, slot: _slot, ...rest } = Astro.props
 
 const hasStateLabel = Boolean(titleOn && titleOff)
 const hasLabel = Boolean(title || hasStateLabel || Astro.slots.has('default'))
+// The state labels, the asterisk and the inline variant exist only for .form-check
+const field = fieldProp && !hasStateLabel && !showRequired && !inline
 // Without a label the name comes from `ariaLabel` or from a <label> around the component, so the root is not a
 // <label>. A switch and a size are set on a wrapper; a plain check needs none.
 const hasWrapper = hasLabel || isSwitch || Boolean(size)
