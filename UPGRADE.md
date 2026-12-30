@@ -99,6 +99,15 @@ The accordion is now built on the native `<details>` and `<summary>` elements. I
 
 The panel height animates only in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
 
+### Carousel
+
+The carousel can now show several slides at once, put its controls in an overlay row and loop. All of it is opt-in. Two details changed for every carousel:
+
+- A slide that is fully out of view gets the `inert` attribute, so the keyboard and screen readers skip its links and buttons. The attribute is removed when the slide comes into view. Do not rely on focusing an element inside a hidden slide.
+- A move started by a control, an indicator, the keyboard or a method is a 300 ms animation run by the plugin. `slid.bs.carousel` fires when the slide rests. With `prefers-reduced-motion` the slide changes at once.
+
+`ends: "loop"` is now a valid value. Before, it threw a `TypeError`.
+
 ### Modal
 
 The modal is a native `<dialog>` element. Change the `.modal` element in your markup and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.

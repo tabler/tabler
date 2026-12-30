@@ -25,6 +25,7 @@ const maps = {
   'calendar': '.calendar',
   'callout': '.callout',
   'card': '.card',
+  'carousel': '.carousel',
   'carousel-indicators': '.carousel-indicators',
   'chat': '.chat',
   'code-block': '.code-block',
