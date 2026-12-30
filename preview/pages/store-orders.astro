@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -108,14 +108,14 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
           </td>
           <td class="text-end fw-medium text-tabular">{formatPrice(order.totals.total)}</td>
           <td>
-            <div class="dropdown">
-              <Button icon="dots-vertical" iconOnly text={`Actions for order ${order.id}`} dropdown action data-bs-popper-config='{"strategy":"fixed"}' />
-              <DropdownMenu align="end">
-                <DropdownItem text="View order" href="./store-order.html" />
-                <DropdownItem text="Print invoice" />
-                <div class="dropdown-divider"></div>
-                <DropdownItem text="Cancel order" color="danger" />
-              </DropdownMenu>
+            <div>
+              <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text={`Actions for order ${order.id}`} menu action data-bs-popper-config='{"strategy":"fixed"}' />
+              <Menu>
+                <MenuItem text="View order" href="./store-order.html" />
+                <MenuItem text="Print invoice" />
+                <div class="menu-divider"></div>
+                <MenuItem text="Cancel order" color="danger" />
+              </Menu>
             </div>
           </td>
         </tr>)}

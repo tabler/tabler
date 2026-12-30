@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { dispose, init } from '../../src/init'
-import Dropdown from '../../src/bootstrap/dropdown'
+import Menu from '../../src/bootstrap/menu'
 import Modal from '../../src/bootstrap/modal'
 import Offcanvas from '../../src/bootstrap/offcanvas'
 import Popover from '../../src/bootstrap/popover'
@@ -130,7 +130,7 @@ describe('plugin lifecycle', () => {
     })
 
     it('does not send the value of a button combobox twice', () => {
-      fixtureEl.innerHTML = '<form><button type="button" data-bs-toggle="combobox" data-bs-name="color"><span class="combobox-value"></span></button><div class="dropdown-menu"><button type="button" class="dropdown-item selected" data-bs-value="red">Red</button></div></form>'
+      fixtureEl.innerHTML = '<form><button type="button" data-bs-toggle="combobox" data-bs-name="color"><span class="combobox-value"></span></button><div class="menu"><button type="button" class="menu-item selected" data-bs-value="red">Red</button></div></form>'
       init(fixtureEl)
       restore()
 
@@ -328,12 +328,12 @@ describe('plugin lifecycle', () => {
     })
 
     it('closes an open dropdown', () => {
-      fixtureEl.innerHTML = '<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Menu</button><div class="dropdown-menu"></div></div>'
-      const dropdown = new Dropdown(find('#toggle'))
+      fixtureEl.innerHTML = '<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"></div></div>'
+      const dropdown = new Menu(find('#toggle'))
       void dropdown.show()
       dropdown.dispose()
 
-      expect(find('.dropdown-menu').classList.contains('show')).toBe(false)
+      expect(find('.menu').classList.contains('show')).toBe(false)
       expect(find('#toggle').classList.contains('show')).toBe(false)
       expect(find('#toggle').getAttribute('aria-expanded')).toBe('false')
     })

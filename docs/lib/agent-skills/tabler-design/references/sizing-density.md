@@ -49,7 +49,7 @@ Correct:
 | `icon icon-md` | 40px | a feature tile, a large status |
 | `icon icon-lg` | 56px | an empty state, a confirmation modal |
 
-- An icon inside `.btn`, `.dropdown-item`, `.nav-link` or `.avatar` takes its size and its gap from the parent. Write `class="icon"` and nothing else.
+- An icon inside `.btn`, `.menu-item`, `.nav-link` or `.avatar` takes its size and its gap from the parent. Write `class="icon"` and nothing else.
 - Do not change the stroke width, and do not set `width` or `height` on the `<svg>`.
 - An icon that carries meaning on its own needs a text alternative; a decorative one gets `aria-hidden="true"`.
 
@@ -148,9 +148,9 @@ Radius is part of each component. You should almost never write a radius class.
 | Radius | Used by |
 | --- | --- |
 | 4px | badges, checkboxes, `kbd` |
-| 6px | small controls, dropdown items |
+| 6px | small controls, menu items |
 | 8px | default and large controls, tooltips, toasts |
-| 12px | cards, modals, dropdowns, popovers |
+| 12px | cards, modals, menus, popovers |
 
 - Inside a rounded surface, a nested element has a smaller radius than the surface, never a larger one.
 - An image at the top or bottom of a card uses `card-img-top` or `card-img-bottom`, which round only the outer corners.

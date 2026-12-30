@@ -24,7 +24,7 @@ export const buttonMeta = {
       instead: '`action`',
     },
     {
-      when: '`class="dropdown-toggle"` for the arrow of a menu button',
+      when: '`class="menu-toggle"` for the arrow of a menu button',
       why: 'The component has a prop for it, so every menu button is written the same way.',
       instead: '`caret`',
     },
@@ -41,5 +41,5 @@ export const buttonMeta = {
   aliases: ['btn', 'CTA', 'action'],
   replaces: ['.btn'],
   example: '<Button text="Save changes" color="primary" dismiss />',
-  allowedClasses: ['btn-floating', 'dropdown-toggle-split', 'placeholder'],
+  allowedClasses: ['btn-floating', 'menu-toggle-split', 'placeholder'],
 } satisfies ComponentMeta

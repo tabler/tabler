@@ -11,7 +11,7 @@ import Icon from '@ui/Icon.astro'
 import type { FlagCountry } from '@shared/lib/tokens'
 import Flag from '@ui/Flag.astro'
 import CardTitle from '@ui/CardTitle.astro'
-import DropdownMenuExample from '@shared/components/demo/DropdownMenuExample.astro'
+import MenuExample from '@shared/components/demo/MenuExample.astro'
 import Pagination from '@ui/Pagination.astro'
 import Input from '@ui/form/Input.astro'
 import invoices from '@data/invoices.json'
@@ -88,9 +88,9 @@ const countryNames = Object.fromEntries((countries as { code: string; name: stri
         <td class="text-end text-tabular">{invoice.price}</td>
 
         <td class="text-end">
-          <div class="dropdown">
-            <Button text="Actions" dropdown caret data-bs-popper-config='{"strategy":"fixed"}' />
-            <DropdownMenuExample right={true} />
+          <div>
+            <Button text="Actions" menu caret data-bs-placement="bottom-end" data-bs-popper-config='{"strategy":"fixed"}' />
+            <MenuExample />
           </div>
         </td>
       </tr>)}

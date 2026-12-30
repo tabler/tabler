@@ -1,8 +1,8 @@
-import { Dropdown } from './bootstrap'
+import { Menu } from './bootstrap'
 import { onDOMContentLoaded } from './bootstrap/util/index'
 import Manipulator from './bootstrap/dom/manipulator'
 
-const SELECTOR_DROPDOWN_TOGGLE = Manipulator.dataSelector('toggle', 'dropdown')
+const SELECTOR_MENU_TOGGLE = Manipulator.dataSelector('toggle', 'menu')
 
 /*
 Folded sidebar toggle
@@ -16,10 +16,10 @@ const syncSidebarToggles = (folded: boolean): void => {
 
 const sidebarIsFolded = (): boolean => (document.documentElement.getAttribute('data-bs-sidebar') ?? '').startsWith('folded') || !!document.querySelector('.navbar-vertical.navbar-folded, .navbar-vertical.navbar-folded-hover')
 
-const hideSidebarDropdowns = (except?: Element | null): void => {
-  for (const toggle of document.querySelectorAll<HTMLElement>(`.navbar-vertical ${SELECTOR_DROPDOWN_TOGGLE}[aria-expanded="true"]`)) {
+const hideSidebarMenus = (except?: Element | null): void => {
+  for (const toggle of document.querySelectorAll<HTMLElement>(`.navbar-vertical ${SELECTOR_MENU_TOGGLE}[aria-expanded="true"]`)) {
     if (toggle !== except) {
-      void Dropdown.getInstance(toggle)?.hide()
+      void Menu.getInstance(toggle)?.hide()
     }
   }
 }
@@ -34,11 +34,11 @@ document.addEventListener('click', (event: MouseEvent) => {
 
   // A synthetic click dispatched on the document has no Element target.
   const target = event.target
-  if (!(target instanceof Element) || target.closest('.navbar-vertical .dropdown-menu')) {
+  if (!(target instanceof Element) || target.closest('.navbar-vertical .menu')) {
     return
   }
 
-  hideSidebarDropdowns(target.closest(`.navbar-vertical ${SELECTOR_DROPDOWN_TOGGLE}`))
+  hideSidebarMenus(target.closest(`.navbar-vertical ${SELECTOR_MENU_TOGGLE}`))
 })
 
 // When a hover-expanding sidebar collapses back to the rail, close its open
@@ -56,7 +56,7 @@ document.addEventListener(
 
     const hoverVariant = document.documentElement.getAttribute('data-bs-sidebar') === 'folded-hover' || target.classList.contains('navbar-folded-hover')
     if (hoverVariant) {
-      hideSidebarDropdowns()
+      hideSidebarMenus()
     }
   },
   true,
@@ -71,9 +71,9 @@ onDOMContentLoaded(() => {
   syncSidebarToggles(folded)
 
   if (folded) {
-    for (const menu of document.querySelectorAll('.navbar-vertical .dropdown-menu.show')) {
+    for (const menu of document.querySelectorAll('.navbar-vertical .menu.show')) {
       menu.classList.remove('show')
-      menu.parentElement?.querySelector(SELECTOR_DROPDOWN_TOGGLE)?.setAttribute('aria-expanded', 'false')
+      menu.parentElement?.querySelector(SELECTOR_MENU_TOGGLE)?.setAttribute('aria-expanded', 'false')
     }
   }
 })
@@ -103,9 +103,9 @@ document.addEventListener('click', (event: MouseEvent) => {
   }
   syncSidebarToggles(willFold)
 
-  // Close open sidebar dropdowns so an inline submenu doesn't turn into a
+  // Close open sidebar menus so an inline submenu doesn't turn into a
   // stuck flyout (and vice versa) when the layout mode changes.
-  hideSidebarDropdowns()
+  hideSidebarMenus()
 
   document.dispatchEvent(new CustomEvent('tabler:sidebar-folded', { detail: { folded: willFold } }))
 })

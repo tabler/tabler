@@ -178,8 +178,8 @@ $-input-group-sizes: (
   // stylelint-disable-next-line no-duplicate-selectors
   .input-group {
     &:not(.has-validation) {
-      > :not(:last-child):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating),
-      > .dropdown-toggle:nth-last-child(n + 3),
+      > :not(:last-child):not(.menu-toggle):not(.menu):not(.form-floating),
+      > .menu-toggle:nth-last-child(n + 3),
       > .form-floating:not(:last-child) > .form-control,
       > .form-floating:not(:last-child) > .form-select {
         @include border-end-radius(0);
@@ -187,8 +187,8 @@ $-input-group-sizes: (
     }
 
     &.has-validation {
-      > :nth-last-child(n + 3):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating),
-      > .dropdown-toggle:nth-last-child(n + 4),
+      > :nth-last-child(n + 3):not(.menu-toggle):not(.menu):not(.form-floating),
+      > .menu-toggle:nth-last-child(n + 4),
       > .form-floating:nth-last-child(n + 3) > .form-control,
       > .form-floating:nth-last-child(n + 3) > .form-select {
         @include border-end-radius(0);
@@ -200,7 +200,7 @@ $-input-group-sizes: (
       $validation-messages: $validation-messages + ':not(.' + string.unquote($state) + '-tooltip)' + ':not(.' + string.unquote($state) + '-feedback)';
     }
 
-    > :not(:first-child):not(.dropdown-menu)#{$validation-messages} {
+    > :not(:first-child):not(.menu)#{$validation-messages} {
       margin-inline-start: calc(-1 * #{$input-border-width}); // stylelint-disable-line function-disallowed-list
       @include border-start-radius(0);
     }

@@ -113,8 +113,8 @@ describe('the metadata of buttons', () => {
     const real = { ...system, components: new Map<string, ComponentMeta>([['Button', buttonMeta]]) }
     const check = (markup: string) => checkSource('preview/pages/a.astro', `---\nimport Button from '@ui/Button.astro'\n---\n\n${markup}\n`, real)
     expect(check('<Button class="btn-action" />')[0]?.message).toContain('Instead: `action`.')
-    expect(check('<Button class="dropdown-toggle" />')[0]?.message).toContain('Instead: `caret`.')
-    expect(check('<Button action caret class="dropdown-toggle-split" />')).toEqual([])
+    expect(check('<Button class="menu-toggle" />')[0]?.message).toContain('Instead: `caret`.')
+    expect(check('<Button action caret class="menu-toggle-split" />')).toEqual([])
   })
 })
 

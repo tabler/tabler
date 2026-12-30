@@ -1,7 +1,7 @@
 ---
 import ListGroupItemActions from '@ui/ListGroupItemActions.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Check from '@ui/form/Check.astro'
 import Badge from '@ui/Badge.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -84,35 +84,35 @@ const labelColors: Record<string, string> = { Updates: 'azure', Friends: 'orange
             </ButtonGroup>
 
             <ButtonGroup>
-              <Button icon="folder" dropdown caret aria-expanded="false" aria-label="Move to folder" />
-              <DropdownMenu>
-                <span class="dropdown-header">Move to</span>
-                <DropdownItem text="Social" />
-                <DropdownItem text="Promotions" />
-                <DropdownItem text="Updates" />
-                <DropdownItem text="Forums" />
-              </DropdownMenu>
+              <Button icon="folder" menu caret aria-expanded="false" aria-label="Move to folder" />
+              <Menu>
+                <span class="menu-header">Move to</span>
+                <MenuItem text="Social" />
+                <MenuItem text="Promotions" />
+                <MenuItem text="Updates" />
+                <MenuItem text="Forums" />
+              </Menu>
             </ButtonGroup>
 
             <ButtonGroup>
-              <Button icon="tag" dropdown caret aria-expanded="false" aria-label="Add label" />
-              <DropdownMenu>
-                <span class="dropdown-header">Label as</span>
-                <DropdownItem text="Updates" />
-                <DropdownItem text="Social" />
-                <DropdownItem text="Promotions" />
-                <DropdownItem text="Forums" />
-              </DropdownMenu>
+              <Button icon="tag" menu caret aria-expanded="false" aria-label="Add label" />
+              <Menu>
+                <span class="menu-header">Label as</span>
+                <MenuItem text="Updates" />
+                <MenuItem text="Social" />
+                <MenuItem text="Promotions" />
+                <MenuItem text="Forums" />
+              </Menu>
             </ButtonGroup>
 
             <ButtonGroup class="ms-auto">
-              <Button icon="dots" text="More" dropdown caret aria-expanded="false" />
-              <DropdownMenu align="end">
-                <DropdownItem text="Mark as unread" />
-                <DropdownItem text="Add to tasks" />
-                <DropdownItem text="Add star" />
-                <DropdownItem text="Mute" />
-              </DropdownMenu>
+              <Button data-bs-placement="bottom-end" icon="dots" text="More" menu caret aria-expanded="false" />
+              <Menu>
+                <MenuItem text="Mark as unread" />
+                <MenuItem text="Add to tasks" />
+                <MenuItem text="Add star" />
+                <MenuItem text="Mute" />
+              </Menu>
             </ButtonGroup>
           </div>
         </CardBody>

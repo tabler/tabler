@@ -32,7 +32,7 @@ describe('Tab', () => {
     })
 
     it('should not throw if no parent', () => {
-      fixtureEl.innerHTML = '<div class=""><div class="nav-link"></div></div>'
+      fixtureEl.innerHTML = '<div><div class="nav-link"></div></div>'
       const navEl = fixtureEl.querySelector('.nav-link')!
 
       expect(() => {
@@ -564,11 +564,11 @@ describe('Tab', () => {
         '<ul class="nav nav-tabs">',
         '  <li class="nav-item"><a class="nav-link" href="#home" data-bs-toggle="tab">Home</a></li>',
         '  <li class="nav-item"><a class="nav-link" href="#profile" data-bs-toggle="tab">Profile</a></li>',
-        '  <li class="nav-item dropdown">',
-        '    <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" href="#">Dropdown</a>',
-        '    <div class="dropdown-menu">',
-        '      <a class="dropdown-item active" href="#dropdown1" id="dropdown1-tab" data-bs-toggle="tab">@fat</a>',
-        '      <a class="dropdown-item" href="#dropdown2" id="dropdown2-tab" data-bs-toggle="tab">@mdo</a>',
+        '  <li class="nav-item">',
+        '    <a class="nav-link menu-toggle active" data-bs-toggle="menu" href="#">Menu</a>',
+        '    <div class="menu">',
+        '      <a class="menu-item active" href="#dropdown1" id="dropdown1-tab" data-bs-toggle="tab">@fat</a>',
+        '      <a class="menu-item" href="#dropdown2" id="dropdown2-tab" data-bs-toggle="tab">@mdo</a>',
         '    </div>',
         '  </li>',
         '</ul>',
@@ -579,55 +579,55 @@ describe('Tab', () => {
       firstLiLinkEl.click()
       expect(firstLiLinkEl.classList.contains('active')).toBe(true)
       expect(fixtureEl.querySelector('li:last-child a')!.classList.contains('active')).toBe(false)
-      expect(fixtureEl.querySelector('li:last-child .dropdown-menu a:first-child')!.classList.contains('active')).toBe(false)
+      expect(fixtureEl.querySelector('li:last-child .menu a:first-child')!.classList.contains('active')).toBe(false)
     })
 
     it('selecting dropdown tab does not activate another nav', () => {
       fixtureEl.innerHTML = [
         '<ul class="nav nav-tabs" id="nav1">',
         '  <li class="nav-item active"><a class="nav-link" href="#home" data-bs-toggle="tab">Home</a></li>',
-        '  <li class="nav-item dropdown">',
-        '    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">Dropdown</a>',
-        '    <div class="dropdown-menu">',
-        '      <a class="dropdown-item" href="#dropdown1" id="dropdown1-tab" data-bs-toggle="tab">@fat</a>',
+        '  <li class="nav-item">',
+        '    <a class="nav-link menu-toggle" data-bs-toggle="menu" href="#">Menu</a>',
+        '    <div class="menu">',
+        '      <a class="menu-item" href="#dropdown1" id="dropdown1-tab" data-bs-toggle="tab">@fat</a>',
         '    </div>',
         '  </li>',
         '</ul>',
         '<ul class="nav nav-tabs" id="nav2">',
         '  <li class="nav-item active"><a class="nav-link" href="#home2" data-bs-toggle="tab">Home</a></li>',
-        '  <li class="nav-item dropdown">',
-        '    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">Dropdown</a>',
-        '    <div class="dropdown-menu">',
-        '      <a class="dropdown-item" href="#dropdown2" id="dropdown2-tab" data-bs-toggle="tab">@fat</a>',
+        '  <li class="nav-item">',
+        '    <a class="nav-link menu-toggle" data-bs-toggle="menu" href="#">Menu</a>',
+        '    <div class="menu">',
+        '      <a class="menu-item" href="#dropdown2" id="dropdown2-tab" data-bs-toggle="tab">@fat</a>',
         '    </div>',
         '  </li>',
         '</ul>',
       ].join('')
 
-      const firstDropItem = fixtureEl.querySelector('#nav1 .dropdown-item') as HTMLElement
+      const firstDropItem = fixtureEl.querySelector('#nav1 .menu-item') as HTMLElement
 
       firstDropItem.click()
       expect(firstDropItem.classList.contains('active')).toBe(true)
-      expect(fixtureEl.querySelector('#nav1 .dropdown-toggle')!.classList.contains('active')).toBe(true)
-      expect(fixtureEl.querySelector('#nav2 .dropdown-toggle')!.classList.contains('active')).toBe(false)
-      expect(fixtureEl.querySelector('#nav2 .dropdown-item')!.classList.contains('active')).toBe(false)
+      expect(fixtureEl.querySelector('#nav1 .menu-toggle')!.classList.contains('active')).toBe(true)
+      expect(fixtureEl.querySelector('#nav2 .menu-toggle')!.classList.contains('active')).toBe(false)
+      expect(fixtureEl.querySelector('#nav2 .menu-item')!.classList.contains('active')).toBe(false)
     })
 
-    it('should support li > .dropdown-item', () => {
+    it('should support li > .menu-item', () => {
       fixtureEl.innerHTML = [
         '<ul class="nav nav-tabs">',
         '  <li class="nav-item"><a class="nav-link active" href="#home" data-bs-toggle="tab">Home</a></li>',
-        '  <li class="nav-item dropdown">',
-        '    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">Dropdown</a>',
-        '    <ul class="dropdown-menu">',
-        '      <li><a class="dropdown-item" href="#dropdown1" data-bs-toggle="tab">@fat</a></li>',
-        '      <li><a class="dropdown-item" href="#dropdown2" data-bs-toggle="tab">@mdo</a></li>',
+        '  <li class="nav-item">',
+        '    <a class="nav-link menu-toggle" data-bs-toggle="menu" href="#">Menu</a>',
+        '    <ul class="menu">',
+        '      <li><a class="menu-item" href="#dropdown1" data-bs-toggle="tab">@fat</a></li>',
+        '      <li><a class="menu-item" href="#dropdown2" data-bs-toggle="tab">@mdo</a></li>',
         '    </ul>',
         '  </li>',
         '</ul>',
       ].join('')
 
-      const dropItems = fixtureEl.querySelectorAll('.dropdown-item')
+      const dropItems = fixtureEl.querySelectorAll('.menu-item')
 
       ;(dropItems[1] as HTMLElement).click()
       expect(dropItems[0].classList.contains('active')).toBe(false)

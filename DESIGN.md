@@ -158,7 +158,7 @@ Grays and the twelve palette colors are primitives: they say nothing about the j
 - **body-bg**: The page background.
   - Use: Behind everything, set once on the body.
 - **bg-surface**: The raised surface that holds content.
-  - Use: Cards, dropdowns, modals.
+  - Use: Cards, menus, modals.
 - **bg-surface-secondary**: A sunken area.
   - Use: Disabled controls, areas set back from a card.
 - **bg-surface-inverted**: The opposite of the page: dark in light mode, light in dark mode.
@@ -237,7 +237,7 @@ A border separates a card from the page; the shadow only supports it. Larger sha
 - **shadow-card**: The shadow of a surface at rest.
   - Use: Cards.
 - **shadow-dropdown**: The shadow of a layer above the page.
-  - Use: Dropdowns and other floating layers.
+  - Use: Menus and other floating layers.
 - **shadow-input**: The shadow of a control at rest.
   - Use: Buttons, inputs, selects.
 - **shadow-card-hover**: The shadow of a card that is a link, under the pointer.
@@ -254,11 +254,11 @@ Components set their own radius. An element inside a rounded surface has a small
 - **border-radius-xs**: The smallest parts.
   - Use: Badges, `kbd`, checkboxes.
 - **border-radius-sm**: Small controls.
-  - Use: `btn-sm`, `form-control-sm`, dropdown items.
+  - Use: `btn-sm`, `form-control-sm`, menu items.
 - **border-radius**: The base radius.
   - Use: Tooltips, toasts, alerts. Buttons and inputs multiply it: 10px, 14px for `-lg`, 18px for `btn-xl`.
 - **border-radius-lg**: Surfaces that hold other elements.
-  - Use: Cards, modals, dropdowns, popovers.
+  - Use: Cards, modals, menus, popovers.
 - **border-radius-xl**: The parts of a control that slides or fills up.
   - Use: Switches, range tracks and thumbs, strength meters. Also the alert dialog.
 - **border-radius-pill**: Fully round ends.

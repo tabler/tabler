@@ -8,7 +8,7 @@
 // A tip, a calendar or a combobox menu often sits on <body>, far from the
 // element that opened it. For the layers around that element it is still inside
 // them: a dialog must not take the focus away from it, and a click in it is not
-// a click outside of a dropdown.
+// a click outside of a menu.
 const triggers = new WeakMap<EventTarget, Element>()
 
 const linkPopup = (popup: Element, trigger: Element): void => {
