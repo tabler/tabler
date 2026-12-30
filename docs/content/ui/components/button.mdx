@@ -25,8 +25,14 @@ classnames:
     - class: btn-check
       desc: Hidden input that turns a label into a toggle button
   style:
+    - class: btn-solid
+      desc: Filled with the color of a theme-{color} class
     - class: btn-outline
       desc: Transparent fill with a colored border
+    - class: btn-subtle
+      desc: Soft tint of the color of a theme-{color} class
+    - class: btn-text
+      desc: No fill and no border, with a soft tint on hover
     - class: btn-ghost
       desc: No fill and no border until hovered
     - class: btn-link
@@ -186,6 +192,61 @@ The `.btn-outline-*` classes keep the color on the border and the text and leave
   <a href="#" class="btn btn-outline-info">Info</a>
   <a href="#" class="btn btn-outline-dark">Dark</a>
   <a href="#" class="btn btn-outline-light">Light</a>
+</div>
+</Example>
+
+## Theme classes
+
+A button can also take its look and its color from two separate classes, as in Bootstrap 6. A variant class sets the look: `.btn-solid`, `.btn-outline`, `.btn-subtle` or `.btn-text`. A `.theme-{color}` class sets the color.
+
+`.btn-solid.theme-success` looks the same as `.btn-success`, and `.btn-outline.theme-danger` the same as `.btn-outline-danger`. Every color that has a button class has a theme class, except two: `.theme-dark` turns on dark mode, and `.theme-muted` is a modifier of a theme.
+
+<Example separated vertical>
+<div class="btn-list">
+  <a href="#" class="btn btn-solid theme-primary">Solid</a>
+  <a href="#" class="btn btn-outline theme-primary">Outline</a>
+  <a href="#" class="btn btn-subtle theme-primary">Subtle</a>
+  <a href="#" class="btn btn-text theme-primary">Text</a>
+</div>
+<div class="btn-list">
+  <a href="#" class="btn btn-solid theme-success">Solid</a>
+  <a href="#" class="btn btn-outline theme-success">Outline</a>
+  <a href="#" class="btn btn-subtle theme-success">Subtle</a>
+  <a href="#" class="btn btn-text theme-success">Text</a>
+</div>
+<div class="btn-list">
+  <a href="#" class="btn btn-solid theme-danger">Solid</a>
+  <a href="#" class="btn btn-outline theme-danger">Outline</a>
+  <a href="#" class="btn btn-subtle theme-danger">Subtle</a>
+  <a href="#" class="btn btn-text theme-danger">Text</a>
+</div>
+</Example>
+
+A variant class with no theme class uses the primary color.
+
+### Theme on a container
+
+The theme is inherited. Put the theme class on a card, a form or a toolbar, and every variant button inside takes its color. A plain `.btn` stays neutral. Add `.theme-reset` to a button, or to an element around it, to go back to the primary color.
+
+<Example centered>
+<div class="btn-list theme-success">
+  <a href="#" class="btn btn-solid">Save</a>
+  <a href="#" class="btn btn-outline">Preview</a>
+  <a href="#" class="btn btn-text">Details</a>
+  <a href="#" class="btn">Cancel</a>
+  <a href="#" class="btn btn-solid theme-reset">Reset</a>
+</div>
+</Example>
+
+### Ghost buttons with a theme
+
+`.btn-ghost` is the neutral quiet button, so it does not take the theme of a container. Put the theme class on the button itself to color it: `.btn-ghost.theme-warning` looks the same as `.btn-ghost-warning`.
+
+<Example centered>
+<div class="btn-list">
+  <a href="#" class="btn btn-ghost">Neutral</a>
+  <a href="#" class="btn btn-ghost theme-primary">Primary</a>
+  <a href="#" class="btn btn-ghost theme-warning">Warning</a>
 </div>
 </Example>
 
