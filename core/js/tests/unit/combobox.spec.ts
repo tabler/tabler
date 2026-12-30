@@ -2009,7 +2009,7 @@ describe('Combobox', () => {
   })
 
   describe('container', () => {
-    it.each(['dialog', 'offcanvas'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
+    it.each(['dialog', 'drawer'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
       fixtureEl.innerHTML = `<div class="${className}" style="display: block; visibility: visible">${markup()}</div><div id="outside"></div>`
       const combobox = new Combobox(fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, { container: '#outside' })
       const onFocusIn = vi.fn()

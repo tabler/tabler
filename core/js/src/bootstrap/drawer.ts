@@ -1,6 +1,6 @@
 /**
  * --------------------------------------------------------------------------
- * Bootstrap offcanvas.ts
+ * Bootstrap drawer.ts
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
  * --------------------------------------------------------------------------
  */
@@ -19,19 +19,20 @@ import Manipulator from './dom/manipulator'
  * Constants
  */
 
-const NAME = 'offcanvas'
-const DATA_KEY = 'bs.offcanvas'
+const NAME = 'drawer'
+const DATA_KEY = 'bs.drawer'
 const EVENT_KEY = `.${DATA_KEY}`
 const DATA_API_KEY = '.data-api'
 
-const CLASS_NAME_SHOW = 'show'
-const CLASS_NAME_SHOWING = 'showing'
 const CLASS_NAME_HIDING = 'hiding'
-const CLASS_NAME_NO_BACKDROP = 'offcanvas-no-backdrop'
+const CLASS_NAME_INSTANT = 'drawer-instant'
+const CLASS_NAME_NO_BACKDROP = 'drawer-no-backdrop'
 const CLASS_NAME_SIDEBAR = 'sidebar'
 const CLASS_NAME_SIDEBAR_END = 'sidebar-end'
-const SELECTOR_AUTO_SHOW = '.offcanvas.show'
-const SELECTOR_OPEN = 'dialog[open]:is([class*=offcanvas], .sidebar)'
+// `.drawer`, or a responsive one such as `.lg:drawer`
+const SELECTOR_DRAWER = ':is(.drawer, [class*=":drawer"])'
+const SELECTOR_OPEN_DRAWER = `dialog[open]${SELECTOR_DRAWER}`
+const SELECTOR_OPEN = `${SELECTOR_OPEN_DRAWER}, dialog[open].${CLASS_NAME_SIDEBAR}`
 // Set by the stylesheet on a `.sidebar` below its breakpoint
 const CSS_VAR_SIDEBAR_DRAWER = '--tblr-sidebar-drawer'
 
@@ -43,7 +44,7 @@ const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_MOUSEDOWN_DISMISS = `mousedown.dismiss${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'offcanvas')
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'drawer')
 
 type ComponentConfig = DialogBaseConfig & {
   scroll: boolean
@@ -66,8 +67,8 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   swipe: 'boolean',
 }
 
-// A responsive offcanvas is part of the page above its breakpoint, and so is a
-// `.sidebar`. The offcanvas is `static` there. The sidebar is `fixed` at every
+// A responsive drawer is part of the page above its breakpoint, and so is a
+// `.sidebar`. The drawer is `static` there. The sidebar is `fixed` at every
 // width, so the stylesheet says in a custom property when it is a drawer.
 const isPanel = (element: HTMLElement): boolean => {
   const style = getComputedStyle(element)
@@ -83,7 +84,7 @@ const isPanel = (element: HTMLElement): boolean => {
  * Class definition
  */
 
-class Offcanvas extends DialogBase {
+class Drawer extends DialogBase {
   declare _config: ComponentConfig
   _isScrollLocked: boolean
   _returnFocusFallback: HTMLElement | SVGElement | null
@@ -111,7 +112,15 @@ class Offcanvas extends DialogBase {
     return NAME
   }
 
+  toggle(relatedTarget?: HTMLElement): Promise<void> | void {
+    this._adoptOpen()
+
+    return super.toggle(relatedTarget)
+  }
+
   show(relatedTarget?: HTMLElement): Promise<void> | void {
+    this._adoptOpen()
+
     if (this._isShown) {
       return resolved()
     }
@@ -128,11 +137,11 @@ class Offcanvas extends DialogBase {
     this._element.classList.toggle(CLASS_NAME_NO_BACKDROP, !this._config.backdrop)
     this._openElement()
 
+    // Starts the transition from the values in `@starting-style`
     reflow(this._element)
 
     // Shown again while it was sliding out
     this._element.classList.remove(CLASS_NAME_HIDING)
-    this._element.classList.add(CLASS_NAME_SHOWING)
 
     const completeCallBack = () => {
       // Hidden, or closed by the browser, while it was sliding in
@@ -140,15 +149,15 @@ class Offcanvas extends DialogBase {
         return
       }
 
-      this._element.classList.add(CLASS_NAME_SHOW)
-      this._element.classList.remove(CLASS_NAME_SHOWING)
       EventHandler.trigger(this._element, EVENT_SHOWN, { relatedTarget })
     }
 
-    return this._queueCallback(completeCallBack, this._element, true)
+    return this._queueCallback(completeCallBack, this._element, this._isAnimated())
   }
 
   hide(): Promise<void> | void {
+    this._adoptOpen()
+
     if (!this._isShown) {
       return resolved()
     }
@@ -171,7 +180,7 @@ class Offcanvas extends DialogBase {
       this._closeElement()
     }
 
-    return this._queueCallback(completeCallback, this._element, true)
+    return this._queueCallback(completeCallback, this._element, this._isAnimated())
   }
 
   dispose(): void {
@@ -182,6 +191,22 @@ class Offcanvas extends DialogBase {
 
     this._swipeHelper?.dispose()
     super.dispose()
+  }
+
+  // The panel can be open with no call to show(): with `open` in the markup, or with
+  // `command="show-modal"` on a button. It then closes like any other. A panel that
+  // is part of the page, like an example with `.position-static`, stays as it is.
+  _adoptOpen(): void {
+    if (this._isShown || !this._element.open || this._element.classList.contains(CLASS_NAME_HIDING) || !isPanel(this._element)) {
+      return
+    }
+
+    this._isShown = true
+    this._openedAsModal = this._element.matches(':modal')
+  }
+
+  _isAnimated(): boolean {
+    return !this._element.classList.contains(CLASS_NAME_INSTANT)
   }
 
   // With a backdrop, or with the page scroll locked, the panel is a modal dialog:
@@ -205,7 +230,7 @@ class Offcanvas extends DialogBase {
     this._returnFocusTarget = null
     this._returnFocusFallback = null
 
-    element.classList.remove(CLASS_NAME_SHOW, CLASS_NAME_SHOWING, CLASS_NAME_HIDING, CLASS_NAME_NO_BACKDROP)
+    element.classList.remove(CLASS_NAME_HIDING, CLASS_NAME_NO_BACKDROP)
 
     // The focus is ours to return when it is in the panel, or nowhere
     const focusBefore = document.activeElement
@@ -229,7 +254,7 @@ class Offcanvas extends DialogBase {
     EventHandler.trigger(element, EVENT_HIDDEN)
 
     // Shown again, or the focus moved, by a `hidden` listener
-    if (Offcanvas.getInstance(element)?._isShown || document.activeElement !== focusAfter) {
+    if (Drawer.getInstance(element)?._isShown || document.activeElement !== focusAfter) {
       return
     }
 
@@ -282,10 +307,10 @@ class Offcanvas extends DialogBase {
     const isRtl = document.documentElement.dir === 'rtl'
     // A sidebar is on the start side unless it says otherwise
     const isSidebar = this._element.classList.contains(CLASS_NAME_SIDEBAR)
-    const isEnd = this._element.classList.contains('offcanvas-end') || this._element.classList.contains(CLASS_NAME_SIDEBAR_END)
-    const isStart = this._element.classList.contains('offcanvas-start') || (isSidebar && !isEnd)
-    const isTop = this._element.classList.contains('offcanvas-top')
-    const isBottom = this._element.classList.contains('offcanvas-bottom')
+    const isEnd = this._element.classList.contains('drawer-end') || this._element.classList.contains(CLASS_NAME_SIDEBAR_END)
+    const isStart = this._element.classList.contains('drawer-start') || (isSidebar && !isEnd)
+    const isTop = this._element.classList.contains('drawer-top')
+    const isBottom = this._element.classList.contains('drawer-bottom')
 
     const swipeConfig = {
       leftCallback: (isStart && !isRtl) || (isEnd && isRtl) ? dismiss : null,
@@ -299,7 +324,7 @@ class Offcanvas extends DialogBase {
 
   static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
     return this.each(function (this: HTMLElement) {
-      const data = Offcanvas.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
+      const data = Drawer.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
 
       if (typeof config !== 'string') {
         return
@@ -318,11 +343,11 @@ class Offcanvas extends DialogBase {
  * Data API implementation
  */
 
-registerPlugin(Offcanvas, {
-  selector: SELECTOR_AUTO_SHOW,
-  filter: (element) => getComputedStyle(element).position === 'fixed',
+registerPlugin(Drawer, {
+  selector: SELECTOR_OPEN_DRAWER,
+  filter: isPanel,
   when: 'load',
-  onCreate: (instance) => void (instance as Offcanvas).show(),
+  onCreate: (instance) => (instance as Drawer)._adoptOpen(),
   triggers: [
     {
       event: EVENT_CLICK_DATA_API,
@@ -334,39 +359,41 @@ registerPlugin(Offcanvas, {
           return
         }
 
-        const offcanvas = Offcanvas.getOrCreateInstance<Offcanvas>(target!)
+        const drawer = Drawer.getOrCreateInstance<Drawer>(target!, Manipulator.getDataAttributes(trigger))
 
         for (const element of SelectorEngine.find(SELECTOR_OPEN)) {
-          const instance = Offcanvas.getInstance<Offcanvas>(element)
-          if (element !== target && instance?._isShown) {
-            if (element.contains(trigger)) {
-              offcanvas._returnFocusFallback = instance._visibleReturnFocusTarget()
-            }
-
-            void instance.hide()
+          if (element === target || !isPanel(element)) {
+            continue
           }
+
+          const instance = Drawer.getOrCreateInstance<Drawer>(element)
+          if (element.contains(trigger)) {
+            drawer._returnFocusFallback = instance._visibleReturnFocusTarget()
+          }
+
+          void instance.hide()
         }
 
-        void offcanvas.toggle(trigger)
+        void drawer.toggle(trigger)
       },
     },
   ],
 })
 
-// A responsive offcanvas, like a sidebar, is part of the page above its
+// A responsive drawer, like a sidebar, is part of the page above its
 // breakpoint: close the one that was open when the window grew past it.
 EventHandler.on(window, EVENT_RESIZE, () => {
   for (const element of SelectorEngine.find(SELECTOR_OPEN)) {
-    const instance = Offcanvas.getInstance(element)
+    const instance = Drawer.getInstance(element)
     if (instance?._isShown && !isPanel(element)) {
       void instance.hide()
     }
   }
 })
 
-enableDismissTrigger(Offcanvas, 'hide', '.offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl, .sm\\:offcanvas, .md\\:offcanvas, .lg\\:offcanvas, .xl\\:offcanvas, .xxl\\:offcanvas, .sidebar')
+enableDismissTrigger(Drawer, 'hide', `${SELECTOR_DRAWER}, .${CLASS_NAME_SIDEBAR}`)
 
-defineJQueryPlugin(Offcanvas)
+defineJQueryPlugin(Drawer)
 
-export default Offcanvas
-export type { ComponentConfig as OffcanvasConfig, ComponentConfigInput as OffcanvasConfigInput }
+export default Drawer
+export type { ComponentConfig as DrawerConfig, ComponentConfigInput as DrawerConfigInput }

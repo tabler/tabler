@@ -64,7 +64,7 @@ const maps = {
   'navbar': '.navbar',
   'navbar-nav': '.navbar-nav',
   'number-input': '.number-input',
-  'offcanvas': '.offcanvas',
+  'drawer': '.drawer',
   'otp': '.otp',
   'pagination': '.pagination',
   'placeholder': '.placeholder',

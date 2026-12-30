@@ -11,7 +11,7 @@ $navbar-overlap-height: 9rem !default;
 
 // The menu of a navbar: `.navbar-collapse`, or the body of the panel in a drawer
 // navbar. Only for rules nested in a navbar.
-$-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
+$-navbar-menu: ':is(.navbar-collapse, .drawer-body)';
 
 // The parts of the stacked mobile menu that only a navbar has, next to the
 // list itself (see nav-stacked() in mixins/_mixins.scss).
@@ -106,13 +106,13 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
     }
   }
 
-  // Drawer navbar: the menu sits in an `.offcanvas` panel, which takes the colors
+  // Drawer navbar: the menu sits in a `.drawer` panel, which takes the colors
   // of the navbar. The fallback is for the two-row navbar, where the panel is
   // next to the `.navbar` of the menu row and not inside one.
-  [class*='navbar-expand'] .offcanvas,
-  .navbar .offcanvas {
-    --offcanvas-bg: var(--navbar-bg, var(--bg-surface));
-    --offcanvas-color: var(--navbar-color, var(--body-color));
+  [class*='navbar-expand'] .drawer,
+  .navbar .drawer {
+    --drawer-bg: var(--navbar-bg, var(--bg-surface));
+    --drawer-color: var(--navbar-color, var(--body-color));
   }
 
   @each $breakpoint in map.keys($grid-breakpoints) {
@@ -127,7 +127,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
           // Drawer navbar: the menu list brings its own inset, so the panel body
           // adds none on the sides. A navbar inside the body (the menu row of
           // the two-row navbar) is part of the panel there, not a bar.
-          .offcanvas-body {
+          .drawer-body {
             padding: $sidebar-inset 0;
 
             .navbar {
@@ -332,7 +332,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
   // The second selector is the menu row of the two-row navbar, which is not a
   // direct child of .page.
   html[data-bs-navbar-theme='primary'] .page > .navbar,
-  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] > .offcanvas,
+  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] > .drawer,
   html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
     --navbar-bg: var(--primary);
     --navbar-border-color: transparent;
@@ -360,7 +360,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
 }
 
 // Navbar floating
-// The navbar keeps a gap from the edges around it, like .offcanvas-floating,
+// The navbar keeps a gap from the edges around it, like .drawer-floating,
 // with an outline on every side instead of the single border line.
 //
 // Two routes to the same state: the .navbar-floating class on the navbar
