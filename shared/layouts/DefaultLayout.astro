@@ -53,10 +53,36 @@ interface Props {
   navbarFloating?: boolean
   /** sticky navbar */
   navbarSticky?: boolean
+  /** drawer navbar: below the breakpoint the menu opens in an offcanvas panel instead of a collapse */
+  navbarDrawer?: boolean
 }
 
-const { title, pageLibs, cssPlugins, pageHeader, pageHeaderFile, pretitle, description, pageMenu, navbarPosition, layout, containerCentered, wrapperFull, containerClass, bodyClass, rtl, sidebarEnd, sidebarMode, sidebarFoldToggle, navbarTransparent, navbarCondensed, navbarDark, navbarSticky, navbarFloating } =
-  Astro.props
+const {
+  title,
+  pageLibs,
+  cssPlugins,
+  pageHeader,
+  pageHeaderFile,
+  pretitle,
+  description,
+  pageMenu,
+  navbarPosition,
+  layout,
+  containerCentered,
+  wrapperFull,
+  containerClass,
+  bodyClass,
+  rtl,
+  sidebarEnd,
+  sidebarMode,
+  sidebarFoldToggle,
+  navbarTransparent,
+  navbarCondensed,
+  navbarDark,
+  navbarSticky,
+  navbarFloating,
+  navbarDrawer,
+} = Astro.props
 
 // Most pages repeat the page title verbatim, so `pageHeader` falls back to `title`.
 // Pages that deliberately have no header (blank, playgrounds) pass pageHeader={false}.
@@ -86,7 +112,7 @@ const pinnedThemeKeys: ThemeKey[] | undefined = sidebarMode ? ['navbar-position'
     <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} pageMenu={pageMenu} />
     <SidebarBar />
 
-    <Navbar hideSearch pageMenu={pageMenu} condensed={navbarCondensed} />
+    <Navbar hideSearch pageMenu={pageMenu} condensed={navbarCondensed} drawer={navbarDrawer} />
 
     <div class:list={['page-wrapper', wrapperFull && 'page-wrapper-full']}>
       <main id="content" class="d-flex flex-column flex-fill">

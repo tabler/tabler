@@ -3,15 +3,17 @@ interface Props {
   target?: string
   /** opens a sidebar drawer (Offcanvas plugin) instead of toggling a collapse */
   sidebar?: boolean
+  /** data-bs-toggle: the plugin that opens the menu — a collapse, or the panel of a drawer navbar */
+  toggle?: 'collapse' | 'offcanvas' | undefined
 }
 
-const { target, sidebar = false } = Astro.props
+const { target, sidebar = false, toggle = sidebar ? 'offcanvas' : 'collapse' } = Astro.props
 
 const ariaLabel = sidebar ? 'Open sidebar navigation' : 'Toggle primary navigation'
 ---
 
 <!-- BEGIN NAVBAR TOGGLER -->
-<button class="navbar-toggler" type="button" data-bs-toggle={sidebar ? 'offcanvas' : 'collapse'} data-bs-target={target ? `#${target}` : undefined} aria-controls={target ? target : undefined} aria-expanded={sidebar ? undefined : 'false'} aria-label={ariaLabel}>
+<button class="navbar-toggler" type="button" data-bs-toggle={toggle} data-bs-target={target ? `#${target}` : undefined} aria-controls={target ? target : undefined} aria-expanded={sidebar ? undefined : 'false'} aria-label={ariaLabel}>
   <span class="navbar-toggler-icon"></span>
 </button>
 <!-- END NAVBAR TOGGLER -->

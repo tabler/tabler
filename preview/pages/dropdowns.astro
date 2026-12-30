@@ -2,6 +2,7 @@
 import Dropdown from '@ui/Dropdown.astro'
 import DropdownMenu from '@ui/DropdownMenu.astro'
 import DropdownItem from '@ui/DropdownItem.astro'
+import DropdownSubmenu from '@ui/DropdownSubmenu.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import DropdownMenuExample from '@components/demo/DropdownMenuExample.astro'
 import DropdownMenuAll from '@components/demo/DropdownMenuAll.astro'
@@ -407,6 +408,50 @@ const menuLabels = [
       </Card>
     </div>
     <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Submenu</CardTitle>
+          <CardSubtitle>Wrap an item and a nested menu in <code>DropdownSubmenu</code>. It opens on click, on hover and with the arrow keys; <code>data-bs-submenu-trigger</code> limits it to one of them.</CardSubtitle>
+          <ButtonList>
+            <div class="dropdown">
+              <Button dropdown text="File" caret aria-expanded="false" />
+              <DropdownMenu>
+                <DropdownItem icon="file-plus" text="New file" />
+                <DropdownSubmenu icon="folder-open" text="Open recent">
+                  <DropdownItem text="Annual report" />
+                  <DropdownItem text="Invoice template" />
+                  <DropdownSubmenu text="More">
+                    <DropdownItem text="Meeting notes" />
+                    <DropdownItem text="Release plan" />
+                  </DropdownSubmenu>
+                </DropdownSubmenu>
+                <DropdownSubmenu icon="share" text="Share">
+                  <DropdownItem icon="mail" text="Email" />
+                  <DropdownItem icon="link" text="Copy link" />
+                </DropdownSubmenu>
+                <div class="dropdown-divider"></div>
+                <DropdownItem icon="download" text="Download" />
+              </DropdownMenu>
+            </div>
+            <div class="dropdown">
+              <Button dropdown text="Click only" caret aria-expanded="false" data-bs-submenu-trigger="click" />
+              <DropdownMenu>
+                <DropdownItem text="Rename" />
+                <DropdownSubmenu text="Move to">
+                  <DropdownItem text="Inbox" />
+                  <DropdownItem text="Archive" />
+                </DropdownSubmenu>
+                <DropdownSubmenu text="Label">
+                  <DropdownItem text="Bug" />
+                  <DropdownItem text="Feature" />
+                </DropdownSubmenu>
+              </DropdownMenu>
+            </div>
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-md-6 col-lg-4">
       <Card>
         <CardBody>
           <CardTitle as="h3">Directions</CardTitle>

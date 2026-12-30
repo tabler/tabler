@@ -385,8 +385,11 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 - Rebuild the accordion on `<details>`/`<summary>`; `.accordion-button` disappears, so the docs
   class reference and every accordion example need updating (~126 occurrences across 6 files).
 - Rebuild the carousel on CSS scroll snap.
-- Consider the responsive navbar moving from Collapse to a drawer — but Tabler's navbar and sidebar
-  are heavily customised, including the 1.5 folded sidebar, so evaluate this separately.
+- Done: the drawer navbar, as an option next to Collapse. The menu sits in a
+  `<dialog class="offcanvas">` inside the navbar and the toggler uses `data-bs-toggle="offcanvas"`;
+  from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.offcanvas-body`
+  stands in for `.navbar-collapse`. The sidebar needs no such panel: it is a drawer of its own
+  (decision 21). Upstream removed the Collapse path; Tabler keeps it as the default.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
 **Files:** `core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
@@ -601,12 +604,13 @@ Decided:
     component, `<dialog class="sidebar">`, and a drawer opened by the Offcanvas plugin below its
     breakpoint; the folded rail works only above it. This is a deliberate exception to "every 1.x
     class stays": the markup changes too, so it ships with an upgrade-guide entry instead of an
-    alias. The horizontal navbar still uses Collapse, so question 6 stays open for it.
+    alias. The horizontal navbar uses Collapse by default, so question 6 stays open for it.
 
 Open:
 
 4. `$spacers`: keep the v5 scale, or accept the silent reflow of every template?
-6. Does the v6 navbar-as-drawer pattern survive contact with the folded sidebar from 1.5?
+6. The drawer navbar ships as an option for the horizontal navbar. Still open: does it become the
+   default in the layouts, in place of the Collapse navbar?
 8. Classes that native components remove (`.accordion-button`, `.accordion-collapse`,
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
@@ -664,8 +668,11 @@ PR #2966 is parked.
 | — | 6 | Done: Offcanvas on the same `DialogBase` as the modal (shown state, `showModal()` / `show()`, Escape, native `cancel` and `close`); no change in behaviour | `core/js/src/bootstrap/offcanvas.ts`, `dialog-base.ts` | `offcanvas.spec.ts` unchanged | M |
 | — | 6 | Done: the sheet variant, `.offcanvas-sheet` with the v6 name `.drawer-sheet` as an alias — CSS only, as upstream: a bottom panel with rounded top corners, capped at `--offcanvas-sheet-width` from `lg` | `core/scss/ui/_offcanvas.scss`, `_variables.scss`, `shared/ui/Offcanvas.astro`, offcanvas demo and docs pages | SCSS test, preview check on phone and desktop widths, light and dark | S |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
+| — | 6 | Done: drawer navbar under the v5 names (`.offcanvas` panel in `.navbar`, `data-bs-toggle="offcanvas"`), next to the Collapse navbar, which stays the default; `aria-expanded` kept in step on offcanvas triggers; `navbarDrawer` layout option | `core/scss/bootstrap/_navbar.scss`, `core/scss/layout/_navbar.scss`, `core/js/src/offcanvas.ts`, `shared/components/navbar/**` | sass tests, vitest browser test, preview smoke | M |
+| — done | 5 | Dropdown submenus as in the v6 Menu: the `.submenu` wrapper around a `.dropdown-item` and a nested `.dropdown-menu`, the `submenuTrigger` and `submenuDelay` options, arrow keys and the safe triangle. `.submenu` is the v6 name, taken as it is because v5 has no class for it; the item and menu classes keep their v5 names. A nested `.dropend` dropdown keeps working | `core/js/src/bootstrap/dropdown.ts`, `core/scss/bootstrap/_dropdown.scss`, `shared/ui/DropdownSubmenu.astro`, `docs/content/ui/components/dropdown.mdx` | vitest, preview smoke, keyboard pass | M |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_config.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
+| — | 8 | Done: the flexbox grid on native `gap` (alpha 2): no negative row margins, no column gutter padding, column widths and offsets subtract the gaps; class names and gutter sizes unchanged | `core/scss/mixins/bootstrap/_grid.scss`, `core/scss/ui/_grid.scss`, `UPGRADE.md` | SCSS tests, layout comparison of preview, docs and screenshots pages at several widths and in RTL | M |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
 | — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
@@ -681,7 +688,7 @@ and should go in before the codemod, so the gate can police the sweep.
 | Open question | Task once answered |
 | --- | --- |
 | 4 `$spacers` | either nothing, or a remap PR plus a codemod for every template |
-| 6 navbar as drawer | prototype against the folded sidebar, then decide |
+| 6 drawer navbar as the default | either nothing, or `navbarDrawer` on by default in `shared/layouts/` and new markup in the docs examples |
 | 8 classes removed by native components | accordion on `<details>` (phase 6, M, no issue yet) is blocked on this: it decides what happens to `.accordion-button` / `.accordion-collapse` (195 occurrences in 12 files) |
 | 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page; also decides whether `css-escape-ident()` is needed for `2xl` |
 | 11 forms validation and `_form-check` split | phase 7 PRs |

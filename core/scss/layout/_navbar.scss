@@ -9,10 +9,14 @@ $navbar-toggler-animation-time: 0.2s !default;
 $navbar-overlap-height: 9rem !default;
 // scss-docs-end navbar-variables
 
+// The menu of a navbar: `.navbar-collapse`, or the body of the panel in a drawer
+// navbar. Only for rules nested in a navbar.
+$-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
+
 // The parts of the stacked mobile menu that only a navbar has, next to the
 // list itself (see nav-stacked() in mixins/_mixins.scss).
 @mixin navbar-stacked {
-  @include nav-stacked('.navbar-nav', '.navbar-collapse', var(--navbar-color), var(--navbar-active-bg), $declare-tokens: true);
+  @include nav-stacked('.navbar-nav', $-navbar-menu, var(--navbar-color), var(--navbar-active-bg), $declare-tokens: true);
 
   // .navbar-side wraps the menu's trailing group (a Customize link, a help
   // link) in its own .navbar-nav. The base rule lays it out as a row; in the
@@ -30,8 +34,8 @@ $navbar-overlap-height: 9rem !default;
     }
   }
 
-  .navbar-collapse [class^='container'],
-  .navbar-collapse [class*=':container'] {
+  #{$-navbar-menu} [class^='container'],
+  #{$-navbar-menu} [class*=':container'] {
     flex-direction: column;
     align-items: stretch;
     padding: 0;
@@ -51,7 +55,7 @@ $navbar-overlap-height: 9rem !default;
       display: none;
     }
 
-    .navbar-collapse & {
+    #{$-navbar-menu} & {
       flex-grow: 1;
     }
 
@@ -102,6 +106,15 @@ $navbar-overlap-height: 9rem !default;
     }
   }
 
+  // Drawer navbar: the menu sits in an `.offcanvas` panel, which takes the colors
+  // of the navbar. The fallback is for the two-row navbar, where the panel is
+  // next to the `.navbar` of the menu row and not inside one.
+  [class*='navbar-expand'] .offcanvas,
+  .navbar .offcanvas {
+    --offcanvas-bg: var(--navbar-bg, var(--bg-surface));
+    --offcanvas-color: var(--navbar-color, var(--body-color));
+  }
+
   @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
     $prefix: breakpoint-prefix($next, $grid-breakpoints);
@@ -110,11 +123,25 @@ $navbar-overlap-height: 9rem !default;
       @if $next {
         @include media-breakpoint-down($next) {
           @include navbar-stacked();
+
+          // Drawer navbar: the menu list brings its own inset, so the panel body
+          // adds none on the sides. A navbar inside the body (the menu row of
+          // the two-row navbar) is part of the panel there, not a bar.
+          .offcanvas-body {
+            padding: $sidebar-inset 0;
+
+            .navbar {
+              min-height: 0;
+              padding: 0;
+              background: transparent;
+              box-shadow: none;
+            }
+          }
         }
       }
 
       @include media-breakpoint-up($next) {
-        .navbar-collapse {
+        #{$-navbar-menu} {
           flex: 1 1 auto;
           width: auto;
         }
@@ -305,6 +332,7 @@ $navbar-overlap-height: 9rem !default;
   // The second selector is the menu row of the two-row navbar, which is not a
   // direct child of .page.
   html[data-bs-navbar-theme='primary'] .page > .navbar,
+  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] > .offcanvas,
   html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
     --navbar-bg: var(--primary);
     --navbar-border-color: transparent;
