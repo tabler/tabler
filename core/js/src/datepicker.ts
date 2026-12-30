@@ -11,7 +11,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { linkPopup, onDialogHide } from './bootstrap/util/popup'
-import { getElement, isDisabled } from './bootstrap/util/index'
+import { getElement, getUID, isDisabled, isVisible } from './bootstrap/util/index'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
@@ -31,6 +31,7 @@ const EVENT_SHOWN = `shown${EVENT_KEY}`
 const EVENT_HIDE = `hide${EVENT_KEY}`
 const EVENT_HIDDEN = `hidden${EVENT_KEY}`
 const EVENT_FOCUSIN = `focusin${EVENT_KEY}`
+const EVENT_CLICK = `click${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
@@ -41,6 +42,10 @@ const SELECTOR_DIALOG = '.dialog, dialog:is(.drawer, [class*=":drawer"])[open], 
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
+
+// The day that takes the focus when the calendar opens from `toggleElement`
+const SELECTORS_FOCUS_DATE = ['[data-vc-date-selected] [data-vc-date-btn]', '[data-vc-date-today] [data-vc-date-btn]', '[data-vc-date-btn]', 'button']
+const TOGGLE_ATTRIBUTES = ['aria-haspopup', 'aria-expanded', 'aria-controls'] as const
 
 const HIDE_DELAY = 100 // ms delay before hiding after selection
 
@@ -107,13 +112,21 @@ type ComponentConfig = {
   firstWeekday: WeekDayID
   /** render the calendar in place instead of a popup */
   inline: boolean
+  /** validation message for typed text that is not a date; an empty one turns the check off */
+  invalidDateMessage: string
   locale: string
   /** element the popup is aligned with; defaults to the `.input-icon` / `.input-group` wrapper or the element */
   positionElement: string | HTMLElement | null
   /** preselected dates as `YYYY-MM-DD` */
   selectedDates: string[]
   selectionMode: DateMode
+  /** open the calendar when the input gets the focus or a click; without it use `toggleElement` or `show()` */
+  showOnFocus: boolean
+  /** button that opens and closes the calendar of an input */
+  toggleElement: string | HTMLElement | null
   placement: PositionToInput
+  /** announced to screen readers after the first date of a range is picked */
+  rangeEndMessage: string
   /** show the ISO week number in front of each row */
   weekNumbers: boolean
   /** pass-through for any Vanilla Calendar Pro option */
@@ -134,11 +147,15 @@ const Default: ComponentConfig = {
   displayMonthsCount: 1,
   firstWeekday: 1,
   inline: false,
+  invalidDateMessage: 'Enter a valid date available in the calendar.',
   locale: 'default',
   positionElement: null,
   selectedDates: [],
   selectionMode: 'single',
+  showOnFocus: true,
+  toggleElement: null,
   placement: 'left',
+  rangeEndMessage: 'Choose an end date.',
   weekNumbers: false,
   vcpOptions: {},
 }
@@ -153,11 +170,15 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   displayMonthsCount: 'number',
   firstWeekday: 'number',
   inline: 'boolean',
+  invalidDateMessage: 'string',
   locale: 'string',
   positionElement: '(null|string|element)',
   selectedDates: 'array',
   selectionMode: 'string',
+  showOnFocus: 'boolean',
+  toggleElement: '(null|string|element)',
   placement: '(string|array)',
+  rangeEndMessage: 'string',
   weekNumbers: 'boolean',
   vcpOptions: 'object',
 }
@@ -258,6 +279,26 @@ class Datepicker extends BaseComponent {
     }
   }
   _onInputChange = (event: Event): void => this._handleInputChange(event)
+  _onInvalid = (): void => this._showInputError()
+  _inputError: HTMLElement | null = null
+  _inputErrorMessage = ''
+  _originalInvalid: string | null = null
+  _toggleElement: HTMLElement | null = null
+  _toggleAttributes: (string | null)[] = []
+  // The calendar was opened with `toggleElement`, so the focus goes back there
+  _openedByToggle = false
+  // The plugin closes the popup on a click outside, before the click gets to the toggle
+  _shownBeforeClick = false
+  _onClickCapture = (): void => {
+    this._shownBeforeClick = this._isShown
+  }
+  _onToggleClick = (): void => {
+    if (!this._shownBeforeClick && !isDisabled(this._toggleElement)) {
+      void this.show(this._toggleElement!)
+    }
+  }
+  _rangeStatus: HTMLElement | null = null
+  _pendingRange = false
   // The plugin builds a popup lazily, so its context has no selection until
   // the first show; this mirror answers `getSelectedDates()` before that.
   _selectedDates: string[] = []
@@ -295,17 +336,23 @@ class Datepicker extends BaseComponent {
   }
 
   // Public
-  toggle(): Promise<void> {
+  toggle(relatedTarget?: HTMLElement): Promise<void> {
     if (this._config.inline) {
       return Promise.resolve() // Inline calendars are always visible
     }
 
-    return this._isShown ? this.hide() : this.show()
+    return this._isShown ? this.hide() : this.show(relatedTarget)
   }
 
-  async show(): Promise<void> {
+  // `relatedTarget` is the element that opens the calendar, such as the `toggleElement`.
+  async show(relatedTarget?: HTMLElement): Promise<void> {
     if (this._config.inline) {
       return // Inline calendars are always visible
+    }
+
+    // The input itself asks only when it gets the focus
+    if (relatedTarget === this._element && this._ignoresFocus()) {
+      return
     }
 
     // The first `calendar.show()` clicks the element to build the popup, and
@@ -321,6 +368,7 @@ class Datepicker extends BaseComponent {
 
     this._isShowing = true
     this._skipPluginShow = false
+    this._openedByToggle = Boolean(relatedTarget) && relatedTarget === this._toggleElement
 
     // Reset even if the plugin throws, or every later `show()` returns early
     try {
@@ -336,6 +384,11 @@ class Datepicker extends BaseComponent {
     } finally {
       this._resolveShown = null
       this._isShowing = false
+    }
+
+    // The instance may have been disposed, or the popup closed, in the meantime
+    if (this._isShown && this._openedByToggle) {
+      this._focusCalendarDate()
     }
   }
 
@@ -377,6 +430,9 @@ class Datepicker extends BaseComponent {
     document.removeEventListener('keydown', this._onDialogKeydown, true)
     this._offDialogHide?.()
     this._element.removeEventListener('change', this._onInputChange)
+    this._element.removeEventListener('invalid', this._onInvalid)
+    this._setInputError('')
+    this._disposeToggle()
     this._offFormReset?.()
 
     if (this._onFocusIn) {
@@ -451,7 +507,11 @@ class Datepicker extends BaseComponent {
 
     if (this._isInput) {
       this._element.addEventListener('change', this._onInputChange)
+      this._element.addEventListener('invalid', this._onInvalid)
     }
+
+    this._setupToggle()
+    this._updateRangeStatus()
 
     this._offFormReset = onFormReset(
       (form) => form === this._form(),
@@ -476,6 +536,7 @@ class Datepicker extends BaseComponent {
       this._displayElement.textContent = this._initialText
     }
 
+    this._setInputError('')
     this._select(this._config.selectedDates)
     this._readInitialSelection()
   }
@@ -504,6 +565,7 @@ class Datepicker extends BaseComponent {
   }
 
   _writeSelection(selectedDates: string[]): void {
+    this._setInputError('')
     const formattedDate = this._formatDateForInput(selectedDates)
 
     if (this._isInput) {
@@ -518,6 +580,144 @@ class Datepicker extends BaseComponent {
     if (this._displayElement) {
       this._displayElement.textContent = formattedDate
     }
+  }
+
+  _ignoresFocus(): boolean {
+    return this._isInput && !this._config.showOnFocus
+  }
+
+  _setupToggle(): void {
+    if (!this._isInput || this._isInline) {
+      return
+    }
+
+    const toggle = getElement(this._config.toggleElement)
+
+    if (toggle === this._element) {
+      throw new TypeError(`${NAME.toUpperCase()}: Option "toggleElement" must be another element than the input.`)
+    }
+
+    if (!toggle) {
+      return
+    }
+
+    this._toggleElement = toggle
+    this._toggleAttributes = TOGGLE_ATTRIBUTES.map((name) => toggle.getAttribute(name))
+    toggle.setAttribute('aria-haspopup', 'dialog')
+    toggle.setAttribute('aria-expanded', 'false')
+    window.addEventListener('click', this._onClickCapture, true)
+    EventHandler.on(toggle, EVENT_CLICK, this._onToggleClick)
+  }
+
+  _disposeToggle(): void {
+    const toggle = this._toggleElement
+
+    if (!toggle) {
+      return
+    }
+
+    window.removeEventListener('click', this._onClickCapture, true)
+    EventHandler.off(toggle, EVENT_CLICK, this._onToggleClick)
+
+    for (const [index, name] of TOGGLE_ATTRIBUTES.entries()) {
+      const value = this._toggleAttributes[index]
+
+      if (value === null) {
+        toggle.removeAttribute(name)
+      } else {
+        toggle.setAttribute(name, value)
+      }
+    }
+  }
+
+  _focusCalendarDate(): void {
+    const popup = this._calendar?.context?.mainElement
+
+    for (const selector of popup ? SELECTORS_FOCUS_DATE : []) {
+      const target = SelectorEngine.find(selector, popup).find((element) => element.tabIndex >= 0 && !isDisabled(element) && element.getAttribute('aria-disabled') !== 'true' && isVisible(element))
+
+      if (target) {
+        target.focus()
+        return
+      }
+    }
+  }
+
+  // Kept in the calendar all the time: a screen reader only announces a text that changes in a region it knows.
+  _updateRangeStatus(): void {
+    const calendar = this._calendar?.context?.mainElement
+
+    // Before the first show, mainElement is the input
+    if (this._config.selectionMode !== 'multiple-ranged' || !calendar || (!this._isInline && calendar === this._element)) {
+      return
+    }
+
+    this._rangeStatus ??= Object.assign(document.createElement('span'), { className: 'visually-hidden', role: 'status' })
+
+    // The plugin drops it when it draws the calendar again
+    if (!calendar.contains(this._rangeStatus)) {
+      calendar.append(this._rangeStatus)
+    }
+
+    const message = this._pendingRange ? this._config.rangeEndMessage : ''
+
+    if (this._rangeStatus.textContent !== message) {
+      this._rangeStatus.textContent = message
+    }
+  }
+
+  _setInputError(message: string): void {
+    if (!this._isInput) {
+      return
+    }
+
+    const input = this._element as unknown as HTMLInputElement
+
+    // A message the page has set itself stays. A read-only field does not tell its message.
+    const isOwn = input.willValidate ? input.validationMessage === this._inputErrorMessage : this._inputErrorMessage !== ''
+
+    if (!input.validity.customError || isOwn) {
+      input.setCustomValidity(message)
+    }
+
+    this._inputErrorMessage = message
+
+    if (message || !this._inputError) {
+      return
+    }
+
+    const describedBy = (input.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((id) => id && id !== this._inputError!.id)
+
+    if (describedBy.length > 0) {
+      input.setAttribute('aria-describedby', describedBy.join(' '))
+    } else {
+      input.removeAttribute('aria-describedby')
+    }
+
+    if (this._originalInvalid === null) {
+      input.removeAttribute('aria-invalid')
+    } else {
+      input.setAttribute('aria-invalid', this._originalInvalid)
+    }
+
+    this._inputError.remove()
+    this._inputError = null
+  }
+
+  // The form was checked while the field holds a text that is not a date
+  _showInputError(): void {
+    if (!this._inputErrorMessage || this._inputError) {
+      return
+    }
+
+    const describedBy = this._element.getAttribute('aria-describedby')
+
+    this._inputError = Object.assign(document.createElement('div'), { id: getUID('datepicker-error-'), className: 'form-text text-danger', role: 'status' })
+    this._positionElement!.after(this._inputError)
+    this._inputError.textContent = this._inputErrorMessage
+    this._originalInvalid = this._element.getAttribute('aria-invalid')
+    this._element.setAttribute('aria-invalid', 'true')
+    this._element.setAttribute('aria-describedby', describedBy ? `${describedBy} ${this._inputError.id}` : this._inputError.id)
   }
 
   _resolveBoundInput(): HTMLInputElement | null {
@@ -683,7 +883,7 @@ class Datepicker extends BaseComponent {
       const { target } = event
       const mainElement = this._calendar?.context?.mainElement
 
-      if (target instanceof Node && (this._element.contains(target) || mainElement?.contains(target))) {
+      if (target instanceof Node && (this._element.contains(target) || mainElement?.contains(target) || this._toggleElement?.contains(target))) {
         return
       }
 
@@ -706,7 +906,7 @@ class Datepicker extends BaseComponent {
     if (!this._isSilent && !this._isShown) {
       // Opened by the plugin itself: right after `hide()` on a trigger click it
       // must stay closed, otherwise it gets the same cancelable `show` event.
-      const prevented = this._skipPluginShow || (!this._isShowing && EventHandler.trigger(this._element, EVENT_SHOW)?.defaultPrevented)
+      const prevented = this._skipPluginShow || (!this._isShowing && (this._ignoresFocus() || EventHandler.trigger(this._element, EVENT_SHOW)?.defaultPrevented))
 
       if (prevented) {
         this._silently(() => calendar.hide())
@@ -730,6 +930,14 @@ class Datepicker extends BaseComponent {
       EventHandler.on(document, EVENT_FOCUSIN, this._onFocusIn)
     }
     linkPopup(calendar.context.mainElement, this._element)
+    this._updateRangeStatus()
+
+    if (this._toggleElement) {
+      mainElement.id ||= getUID('datepicker-')
+      this._toggleElement.setAttribute('aria-controls', mainElement.id)
+      this._toggleElement.setAttribute('aria-expanded', 'true')
+    }
+
     this._offDialogHide?.()
     this._offDialogHide = onDialogHide(this._element, () => void this.hide())
 
@@ -760,6 +968,14 @@ class Datepicker extends BaseComponent {
       EventHandler.off(document, EVENT_FOCUSIN, this._onFocusIn)
     }
     this._offDialogHide?.()
+    this._toggleElement?.setAttribute('aria-expanded', 'false')
+
+    // The plugin gives the focus back to the input
+    if (this._openedByToggle && document.activeElement === this._element) {
+      this._toggleElement!.focus()
+    }
+
+    this._openedByToggle = false
     EventHandler.trigger(this._element, EVENT_HIDDEN)
   }
 
@@ -794,7 +1010,7 @@ class Datepicker extends BaseComponent {
       ...(extensions.length > 0 ? { extensions } : {}),
       // A button trigger opens on click. Opening it on focus as well makes the
       // click that gave it the focus close the popup again.
-      ...(this._isInput || vcpOptions.openOnFocus !== undefined ? {} : { openOnFocus: false }),
+      ...(!this._ignoresFocus() && (this._isInput || vcpOptions.openOnFocus !== undefined) ? {} : { openOnFocus: false }),
       inputMode: !this._isInline,
       positionToInput: this._config.placement,
       firstWeekday: this._config.firstWeekday,
@@ -838,6 +1054,8 @@ class Datepicker extends BaseComponent {
   _handleDateClick(self: Calendar, event: MouseEvent): void {
     const selectedDates = validDates(self.context.selectedDates)
     this._selectedDates = selectedDates
+    this._pendingRange = this._config.selectionMode === 'multiple-ranged' && selectedDates.length === 1
+    this._updateRangeStatus()
 
     // Written even when empty: clicking the picked day again deselects it, and
     // the field must not keep submitting the old date.
@@ -985,13 +1203,18 @@ class Datepicker extends BaseComponent {
   // `dateMin` and `dateMax`.
   _handleInputChange(event: Event): void {
     const value = this._element.value.trim()
-    const dates = value ? (this._readDates(value, this._formatPattern() ?? this._localePattern()) ?? this._readDates(value, ISO_FORMAT)) : []
+    const pattern = this._formatPattern() ?? this._localePattern()
+    const written = writtenSelections.get(this._element)
+    const dates = value ? (written?.text.trim() === value ? written.dates : (this._readDates(value, pattern) ?? this._readDates(value, ISO_FORMAT))) : []
 
     const refused = dates?.some((date) => !this._isInRange(date) || this._isDisabledDate(date))
 
     if (!dates || refused) {
       if (this._boundInput || refused) {
         this._writeSelection(this._selectedDates)
+      } else if (pattern) {
+        // Without a pattern the text may be a date written the way the field shows it
+        this._setInputError(this._config.invalidDateMessage)
       }
 
       return
@@ -1048,8 +1271,10 @@ class Datepicker extends BaseComponent {
 
   _select(dates: string[]): void {
     this._selectedDates = [...dates]
+    this._pendingRange = false
     // The calendar opens on the month of the selection, not on today.
     this._calendar?.set({ selectedDates: this._selectedDates, ...this._monthOf(this._selectedDates[0]) })
+    this._updateRangeStatus()
   }
 
   _toIsoDate(value: Date | number | string): string {
@@ -1090,7 +1315,7 @@ class Datepicker extends BaseComponent {
 registerPlugin(Datepicker, {
   selector: SELECTOR_DATA_TOGGLE,
   filter: (element) => {
-    return Manipulator.getAttribute(element, 'inline') === 'true' || Manipulator.hasAttribute(element, 'selected-dates') || Manipulator.hasAttribute(element, 'bound-input') || Boolean((element as HTMLInputElement).value)
+    return Manipulator.getAttribute(element, 'inline') === 'true' || Manipulator.hasAttribute(element, 'selected-dates') || Manipulator.hasAttribute(element, 'bound-input') || Manipulator.hasAttribute(element, 'toggle-element') || Boolean((element as HTMLInputElement).value)
   },
   triggers: [
     {
@@ -1105,7 +1330,7 @@ registerPlugin(Datepicker, {
       event: EVENT_FOCUSIN_DATA_API,
       selector: SELECTOR_DATA_TOGGLE,
       when: (trigger) => trigger.tagName === 'INPUT',
-      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).show(),
+      action: ({ trigger }) => void Datepicker.getOrCreateInstance(trigger).show(trigger),
     },
   ],
 })

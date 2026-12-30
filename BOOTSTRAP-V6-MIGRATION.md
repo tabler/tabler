@@ -366,8 +366,14 @@ Decorative rotations and gradients are not mirrored.
 - ESM only. Drop the UMD build from `core/package.json` (`js:build:standalone`, `js:min:*`); no
   compatibility bundle. `<script type="module">` becomes
   the documented way to load `tabler.js`, and the `window.tabler` global goes with the bundle.
-- Finish the Floating UI migration (#2966). The option is `positionConfig`, not v6's
-  `floatingConfig`; `popperConfig` stays as a deprecated alias for one major.
+- Finish the Floating UI migration (#2966). The option is `positionConfig`; v6's `floatingConfig`
+  works next to it and wins when both are set. `popperConfig` stays as a deprecated alias for one
+  major.
+- The JavaScript API of v6 works next to Tabler's own names. Done: `container`, `strategy`, `menu`
+  and `floatingConfig` of the menu, `data-bs-hash` for collapse and tab, and the v6 options and
+  methods of the combobox, the OTP input, the strength meter and the datepicker. Left out: the chip
+  selection of the v6 combobox (`selectChip()`, `clearSelection()`, `getSelectedValues()`,
+  `removeSelected()` and its `select` event), because Tabler's tags sit inside the toggle button.
 - Take the ScrollSpy rewrite (`IntersectionObserver` + activation line) into
   `core/js/src/bootstrap/scrollspy.ts`.
 - Prepare to delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` — but only after
@@ -574,7 +580,7 @@ Decided:
 5. `.avatar` / `.chip` / `.stepper` / `.progress` / `.status` are unified with Bootstrap v6's
    components; old names aliased for one major (phase 9).
 7. The option that replaces `popperConfig` is `positionConfig` (#2966); `popperConfig` is kept as a
-   deprecated alias. v6's `floatingConfig` is not adopted.
+   deprecated alias. v6's `floatingConfig` is accepted as well and wins over `positionConfig`.
 9. Cascade `@layer` lands as phase 3b, one PR after the token scales: flat Bootstrap v6 layer
    names (no `tabler.*` nesting), `:root` tokens unlayered as upstream really does, utilities without
    `!important` and `$enable-important-utilities` removed (decided 2026-09-08).

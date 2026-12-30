@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import * as VanillaCalendarPro from 'vanilla-calendar-pro'
+import { init } from '../../src/init'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Datepicker from '../../src/datepicker'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
@@ -1252,6 +1253,275 @@ describe('Datepicker', () => {
 
       expect(input().value).toBe('0026-01-02')
       expect(instance.getSelectedDates()).toEqual(['0026-01-02'])
+    })
+  })
+
+  describe('Bootstrap 6 options', () => {
+    const TOGGLE = '<input type="text" data-bs-toggle="datepicker"><button type="button" id="toggle" aria-expanded="mixed">Open</button><button type="button" id="other">Other</button>'
+    const toggle = (): HTMLButtonElement => fixtureEl.querySelector('#toggle')!
+    const popup = (instance: Datepicker): HTMLElement => instance.calendar!.context.mainElement as HTMLElement
+    const typeText = (value: string): void => {
+      input().value = value
+      input().dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    it('should have the defaults of Bootstrap', () => {
+      expect(Datepicker.Default).toMatchObject({
+        invalidDateMessage: 'Enter a valid date available in the calendar.',
+        rangeEndMessage: 'Choose an end date.',
+        showOnFocus: true,
+        toggleElement: null,
+      })
+    })
+
+    describe('showOnFocus', () => {
+      it.each(['data-bs-show-on-focus', 'data-tblr-show-on-focus'])('should not open on focus or click with %s="false"', async (attribute) => {
+        fixtureEl.innerHTML = `<input type="text" data-bs-toggle="datepicker" ${attribute}="false">`
+        const show = vi.fn()
+        input().addEventListener('show.bs.datepicker', show)
+        input().focus()
+        await tick()
+        input().click()
+        await tick()
+
+        expect(show).not.toHaveBeenCalled()
+        expect(Datepicker.getInstance(input())!._isShown).toBe(false)
+      })
+
+      it('should still open from code', async () => {
+        fixtureEl.innerHTML = '<input type="text" data-bs-toggle="datepicker" data-bs-show-on-focus="false">'
+        const instance = new Datepicker(input())
+        await instance.show()
+        expect(instance._isShown).toBe(true)
+
+        await instance.hide()
+        await instance.show(input())
+        expect(instance._isShown).toBe(false)
+      })
+    })
+
+    describe('toggleElement', () => {
+      it.each([true, false])('should open and close the calendar with showOnFocus %s', async (showOnFocus) => {
+        fixtureEl.innerHTML = TOGGLE
+        const instance = new Datepicker(input(), { showOnFocus, toggleElement: '#toggle' })
+        const events: string[] = []
+        for (const type of ['show', 'shown', 'hide', 'hidden']) {
+          input().addEventListener(`${type}.bs.datepicker`, () => events.push(type))
+        }
+        expect(toggle().getAttribute('aria-haspopup')).toBe('dialog')
+        expect(toggle().getAttribute('aria-expanded')).toBe('false')
+
+        for (let index = 0; index < 2; index++) {
+          toggle().focus()
+          toggle().click()
+          await tick()
+          expect(instance._isShown).toBe(true)
+          expect(toggle().getAttribute('aria-expanded')).toBe('true')
+          expect(toggle().getAttribute('aria-controls')).toBe(popup(instance).id)
+          expect(popup(instance).contains(document.activeElement)).toBe(true)
+
+          toggle().focus()
+          expect(instance._isShown).toBe(true)
+          toggle().click()
+          await tick()
+          expect(instance._isShown).toBe(false)
+          expect(toggle().getAttribute('aria-expanded')).toBe('false')
+        }
+
+        expect(events).toEqual(['show', 'shown', 'hide', 'hidden', 'show', 'shown', 'hide', 'hidden'])
+      })
+
+      it('should give the focus back to the toggle on Escape', async () => {
+        fixtureEl.innerHTML = TOGGLE
+        const instance = new Datepicker(input(), { toggleElement: toggle() })
+        toggle().click()
+        await tick()
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+
+        expect(instance._isShown).toBe(false)
+        expect(document.activeElement).toBe(toggle())
+      })
+
+      it('should close when the focus goes elsewhere', async () => {
+        fixtureEl.innerHTML = TOGGLE
+        const instance = new Datepicker(input(), { toggleElement: '#toggle' })
+        toggle().click()
+        await tick()
+        fixtureEl.querySelector<HTMLElement>('#other')!.focus()
+
+        expect(instance._isShown).toBe(false)
+      })
+
+      it('should do nothing when the toggle is disabled', async () => {
+        fixtureEl.innerHTML = TOGGLE
+        const instance = new Datepicker(input(), { toggleElement: '#toggle' })
+        toggle().classList.add('disabled')
+        toggle().click()
+        await tick()
+
+        expect(instance._isShown).toBe(false)
+      })
+
+      it('should restore the attributes and stop listening on dispose', async () => {
+        fixtureEl.innerHTML = TOGGLE
+        const instance = new Datepicker(input(), { toggleElement: '#toggle' })
+        await instance.show()
+        instance.dispose()
+        toggle().click()
+        await tick()
+
+        expect(toggle().getAttribute('aria-expanded')).toBe('mixed')
+        expect(toggle().hasAttribute('aria-haspopup')).toBe(false)
+        expect(toggle().hasAttribute('aria-controls')).toBe(false)
+        expect(document.querySelector('[data-vc="calendar"]:not([data-vc-calendar-hidden])')).toBeNull()
+      })
+
+      it('should refuse the input itself', () => {
+        fixtureEl.innerHTML = TOGGLE
+
+        expect(() => new Datepicker(input(), { toggleElement: input() })).toThrow(TypeError)
+      })
+
+      it('should start with the page', () => {
+        fixtureEl.innerHTML = TOGGLE.replace('data-bs-toggle="datepicker"', 'data-bs-toggle="datepicker" data-bs-toggle-element="#toggle"')
+        init(fixtureEl)
+
+        expect(Datepicker.getInstance(input())).not.toBeNull()
+      })
+    })
+
+    describe('rangeEndMessage', () => {
+      const pick = (instance: Datepicker, date: string): void => popup(instance).querySelector<HTMLElement>(`[data-vc-date="${date}"] [data-vc-date-btn]`)!.click()
+      const vcpOptions = { selectedMonth: 5, selectedYear: 2026 }
+
+      it.each([true, false])('should ask for the end of a range, inline %s', async (inline) => {
+        fixtureEl.innerHTML = inline ? '<div></div>' : '<input type="text">'
+        const instance = new Datepicker(fixtureEl.firstElementChild as HTMLElement, { inline, selectionMode: 'multiple-ranged', rangeEndMessage: 'Pick the end', vcpOptions })
+        await instance.show()
+        const status = (): HTMLElement => popup(instance).querySelector<HTMLElement>(':scope > [role="status"]')!
+        expect(status().textContent).toBe('')
+        const region = status()
+
+        pick(instance, '2026-06-10')
+        await tick()
+        expect(status().textContent).toBe('Pick the end')
+        expect(status()).toBe(region)
+
+        pick(instance, '2026-06-12')
+        await tick()
+        expect(status().textContent).toBe('')
+      })
+
+      it('should not add the message in other modes', async () => {
+        fixtureEl.innerHTML = '<input type="text">'
+        const instance = new Datepicker(input())
+        await instance.show()
+
+        expect(popup(instance).querySelector('[role="status"]')).toBeNull()
+      })
+    })
+
+    describe('invalidDateMessage', () => {
+      const error = (): HTMLElement | null => fixtureEl.querySelector('.form-text')
+
+      it('should mark text that is not a date and clear it', () => {
+        fixtureEl.innerHTML = '<form><input type="text" aria-describedby="hint"></form>'
+        new Datepicker(input(), { dateFormat: 'iso', invalidDateMessage: 'Not a date' })
+
+        typeText('next week')
+        expect(input().validationMessage).toBe('Not a date')
+        expect(error()).toBeNull()
+
+        expect(input().checkValidity()).toBe(false)
+        expect(error()!.textContent).toBe('Not a date')
+        expect(input().getAttribute('aria-invalid')).toBe('true')
+        expect(input().getAttribute('aria-describedby')).toBe(`hint ${error()!.id}`)
+
+        typeText('2026-06-10')
+        expect(input().checkValidity()).toBe(true)
+        expect(error()).toBeNull()
+        expect(input().hasAttribute('aria-invalid')).toBe(false)
+        expect(input().getAttribute('aria-describedby')).toBe('hint')
+      })
+
+      it.each([
+        ['an empty field', (): void => typeText('')],
+        ['a new selection', (instance: Datepicker): void => instance.setSelectedDates(['2026-06-10'])],
+        ['dispose', (instance: Datepicker): void => instance.dispose()],
+      ])('should clear the error on %s', (_name, action) => {
+        fixtureEl.innerHTML = '<input type="text">'
+        const instance = new Datepicker(input())
+        const field = input()
+        typeText('next week')
+        field.checkValidity()
+        action(instance)
+
+        expect(field.validity.customError).toBe(false)
+        expect(error()).toBeNull()
+        expect(field.hasAttribute('aria-describedby')).toBe(false)
+      })
+
+      it('should clear the error on a form reset', async () => {
+        fixtureEl.innerHTML = '<form><input type="text"></form>'
+        new Datepicker(input())
+        typeText('next week')
+        fixtureEl.querySelector('form')!.reset()
+        await tick()
+
+        expect(input().checkValidity()).toBe(true)
+      })
+
+      it('should keep a message the page has set', () => {
+        fixtureEl.innerHTML = '<input type="text">'
+        new Datepicker(input(), { dateFormat: 'iso' })
+        input().setCustomValidity('Taken')
+        typeText('next week')
+        typeText('2026-06-10')
+
+        expect(input().validationMessage).toBe('Taken')
+      })
+
+      it.each([
+        ['Intl options', { dateFormat: { month: 'short', day: 'numeric', year: 'numeric' }, locale: 'en-US' }],
+        ['a function', { dateFormat: (date: Date): string => `day ${date.getDate()}` }],
+        ['other digits', { locale: 'fa-IR' }],
+      ])('should not judge a text it cannot read with %s', (_name, config) => {
+        fixtureEl.innerHTML = '<input type="text">'
+        new Datepicker(input(), config as never)
+        typeText('Nov 22, 2026')
+
+        expect(input().checkValidity()).toBe(true)
+      })
+
+      it('should accept its own text again', () => {
+        fixtureEl.innerHTML = '<input type="text">'
+        const instance = new Datepicker(input(), { dateFormat: 'iso' })
+        instance.setSelectedDates(['2026-06-10', '2026-06-12'])
+        const { value } = input()
+        typeText('next week')
+        typeText(value)
+
+        expect(input().checkValidity()).toBe(true)
+      })
+
+      it('should clear the error of a field that became read-only', () => {
+        fixtureEl.innerHTML = '<input type="text">'
+        const instance = new Datepicker(input())
+        typeText('next week')
+        input().readOnly = true
+        instance.setSelectedDates(['2026-06-10'])
+        input().readOnly = false
+
+        expect(input().checkValidity()).toBe(true)
+      })
+
+      it('should do nothing with an empty message', () => {
+        fixtureEl.innerHTML = '<input type="text">'
+        new Datepicker(input(), { invalidDateMessage: '' })
+        typeText('next week')
+
+        expect(input().checkValidity()).toBe(true)
+      })
     })
   })
 })
