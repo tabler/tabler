@@ -35,9 +35,9 @@ const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_FOCUSIN_DATA_API = `focusin${EVENT_KEY}${DATA_API_KEY}`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
-// The elements that open in the top layer: a dialog, and an offcanvas while it is
-// open. A responsive offcanvas above its breakpoint is closed and part of the page.
-const SELECTOR_DIALOG = '.dialog, dialog[class*="offcanvas"][open], dialog.sidebar[open]'
+// The elements that open in the top layer: a dialog, and a drawer while it is
+// open. A responsive drawer above its breakpoint is closed and part of the page.
+const SELECTOR_DIALOG = '.dialog, dialog:is(.drawer, [class*=":drawer"])[open], dialog.sidebar[open]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
@@ -615,7 +615,7 @@ class Datepicker extends BaseComponent {
     return this._element.closest<HTMLElement>(SELECTOR_DIALOG)
   }
 
-  // The plugin appends the popup to <body>. A dialog or an open offcanvas is a
+  // The plugin appends the popup to <body>. A dialog or an open drawer is a
   // `<dialog>` in the top layer, where everything outside it is covered and inert,
   // so the popup has to live inside it.
   _reparentIntoDialog(element: HTMLElement | undefined): void {

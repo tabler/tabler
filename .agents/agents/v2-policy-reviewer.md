@@ -39,13 +39,12 @@ sits in an exempt file.
 | --- | --- | --- |
 | `dark:` prefix | `PREFIX` regex in the block below (the leading `["' .]` keeps SCSS pseudo-classes and property values out) | none — colour mode is attribute-driven (`[data-bs-theme='dark']`), so there are no dark utilities. **The other variant prefixes are correct** — `.md\:col-6`, `.print\:d-none`, `.hover\:link-opacity-50` and `.hover\:shadow-sm` are the 2.0 spelling, not a violation |
 | Modal names (removed with no alias, `v2.mdc`) | `\.modal(-[a-z-]+)?\b`, `--modal-`, `\$modal-`, `data-bs-(toggle|dismiss)="modal"`, `\.bs\.modal\b`, `\bModal\b` as a class or import | `.dialog*`, `--dialog-*`, `$dialog-*`, `"dialog"`, `.bs.dialog`, `Dialog`. The native `showModal()`, `:modal` and the `modal` option are not hits |
-| Drawer classes | `\.drawer(-[a-z-]+)?\b` | `.offcanvas`, `.offcanvas-start/end/top/bottom`, `.offcanvas-header/body/title` |
+| Offcanvas names (removed with no alias, `v2.mdc`) | `\.offcanvas(-[a-z-]+)?\b`, `:offcanvas\b`, `--offcanvas-`, `\$offcanvas-`, `data-bs-(toggle|dismiss)="offcanvas"`, `\.bs\.offcanvas\b`, `\bOffcanvas\b` as a class or import | `.drawer*`, `.lg:drawer`, `--drawer-*`, `$drawer-*`, `"drawer"`, `.bs.drawer`, `Drawer` |
 | Dropdown classes | `\.drop(down(-[a-z-]+)?|up|end|start)\b`, `data-bs-toggle="dropdown"`, `\.bs\.dropdown\b`, `\bDropdown\b` as a class or import in `core/js/` | the reverse rule: the Menu takes the v6 names in 2.0, so use `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `.menu-toggle`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `.bs.menu`, `Menu` |
 | Button composition | `\.btn-(solid|subtle|text|styled)\b` (`.btn-outline` alone is an existing Tabler class — not a hit) | `.btn-primary`, `.btn-outline-primary`, `.btn-ghost-*` (Tabler) |
 | Badge composition | `\.badge-subtle\b` | `.badge.bg-*`, Tabler badge variants |
-| Data attributes | `data-bs-toggle="(drawer|toggler)"`, `data-bs-dismiss="drawer"`, `data-bs-(autoplay|ends|validate|bubble)\b` | `offcanvas`; `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
-| Events | `\.bs\.(drawer|chips|otpInput|strength|range|datepicker)\b` | `.bs.offcanvas` |
-| JS exports | `\bDrawer\b` as a class or import in `core/js/` | `Offcanvas` |
+| Data attributes | `data-bs-toggle="toggler"`, `data-bs-(autoplay|ends|validate|bubble)\b` | `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
+| Events | `\.bs\.(chips|otpInput|strength|range|datepicker)\b` | Tabler's own event names |
 | Colour utilities | `\.fg-[a-z]`, `\.bg-[1-4]\b`, `\.bg-(subtle|muted)-`, `\.fg-reset\b` | `.text-*`, `.bg-body-*`, `.text-reset` |
 | Type utilities | `\.fs-(xs|sm|md|lg|[2-6]?xl)\b`, `\.lh-md\b`, `\.text-(xs|sm|md|lg)\b` | `.fs-1`…`.fs-6`, `.lh-base` |
 | Sizing utilities | `\.max-[wh]-`, `\.underline-` | `.mw-*`, `.mh-*`, `.link-underline-*` |
@@ -57,11 +56,11 @@ Copy-ready form of the patterns (extended regex, run over added lines only):
 ```bash
 git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e '(^|["'"'"' .])dark\\?:[a-z][a-z0-9-]*' \
-  -e '\.modal(-[a-z-]+)?\b' -e 'data-bs-(toggle|dismiss)="modal"' -e '\.bs\.modal\b' -e '\.drawer(-[a-z-]+)?\b' -e '\.menu(-item|-header|-divider)?\b' \
+  -e '\.modal(-[a-z-]+)?\b' -e 'data-bs-(toggle|dismiss)="modal"' -e '\.bs\.modal\b' -e '[.:]offcanvas(-[a-z-]+)?\b' -e 'data-bs-(toggle|dismiss)="offcanvas"' -e '\.menu(-item|-header|-divider)?\b' \
   -e '\.btn-(solid|subtle|text|styled)\b' -e '\.badge-subtle\b' \
-  -e 'data-bs-toggle="(drawer|menu|toggler)"' -e 'data-bs-dismiss="drawer"' \
+  -e 'data-bs-toggle="(menu|toggler)"' \
   -e 'data-bs-(autoplay|ends|validate|bubble)\b' \
-  -e '\.bs\.(drawer|menu|chips|otpInput|strength|range|datepicker)\b' \
+  -e '\.bs\.(menu|chips|otpInput|strength|range|datepicker)\b' \
   -e '\.fg-[a-z]' -e '\.bg-[1-4]\b' -e '\.bg-(subtle|muted)-' \
   -e '\.fs-(xs|sm|md|lg|[2-6]?xl)\b' -e '\.lh-md\b' -e '\.max-[wh]-' -e '\.underline-' \
   -e '\.form-range-input\b' -e '\.form-field\b' -e '\.accordion-icon\b'
@@ -104,8 +103,8 @@ For any touched component, confirm these still hold, by reading the code, not th
 
 - Class names emitted for every variant that existed on `dev` (`check-markup-classes` baseline is
   the reference; `pnpm run check-markup-classes` if it runs in this environment).
-- `data-bs-toggle` / `data-bs-dismiss` / `data-bs-target` values unchanged, except `modal`, which is `dialog`.
-- Event names `show/shown/hide/hidden.bs.<plugin>` unchanged, except that Modal is Dialog (`*.bs.dialog`).
+- `data-bs-toggle` / `data-bs-dismiss` / `data-bs-target` values unchanged, except `modal`, which is `dialog`, and `offcanvas`, which is `drawer`.
+- Event names `show/shown/hide/hidden.bs.<plugin>` unchanged, except that Modal is Dialog (`*.bs.dialog`) and Offcanvas is Drawer (`*.bs.drawer`).
 - JS: `getInstance`, `getOrCreateInstance`, `show`, `hide`, `toggle`, `dispose` present; the
   `window.bootstrap`-style access documented for 1.x still works unless the ESM-only decision
   (section 5) has been taken.

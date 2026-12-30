@@ -30,10 +30,10 @@ import TopDeals from '@shared/components/cards/TopDeals.astro'
   than left to a click the capture tool cannot make. -->
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
-      const panel = document.getElementById('offcanvas-settings')
-      if (!panel || !window.tabler?.Offcanvas) return
+      const panel = document.getElementById('drawer-settings')
+      if (!panel || !window.tabler?.Drawer) return
 
-      window.tabler.Offcanvas.getOrCreateInstance(panel, { backdrop: false, scroll: true }).show()
+      window.tabler.Drawer.getOrCreateInstance(panel, { backdrop: false, scroll: true }).show()
 
       // Its own backdrop, not the browser's: a modal <dialog> and its ::backdrop
       // go to the top layer, outside the transformed capture frame. Opened as a
@@ -42,8 +42,8 @@ import TopDeals from '@shared/components/cards/TopDeals.astro'
       const panelStyle = getComputedStyle(panel)
       const backdrop = document.createElement('div')
       backdrop.style.cssText = 'position: fixed; inset: 0; z-index: 1040;'
-      backdrop.style.backgroundColor = panelStyle.getPropertyValue('--tblr-offcanvas-backdrop-bg')
-      backdrop.style.opacity = panelStyle.getPropertyValue('--tblr-offcanvas-backdrop-opacity')
+      backdrop.style.backgroundColor = panelStyle.getPropertyValue('--tblr-drawer-backdrop-bg')
+      backdrop.style.opacity = panelStyle.getPropertyValue('--tblr-drawer-backdrop-opacity')
       panel.parentElement?.insertBefore(backdrop, panel)
 
       // The layout settings are the 1.5 addition and they sit below the fold of

@@ -11,7 +11,7 @@ export { default as Collapse } from './bootstrap/collapse'
 export { default as Dialog } from './bootstrap/dialog'
 export { default as Menu } from './bootstrap/menu'
 export { default as NavOverflow } from './bootstrap/nav-overflow'
-export { default as Offcanvas } from './bootstrap/offcanvas'
+export { default as Drawer } from './bootstrap/drawer'
 export { default as Popover } from './bootstrap/popover'
 export { default as Range } from './bootstrap/range'
 export { default as ScrollSpy } from './bootstrap/scrollspy'
@@ -25,7 +25,7 @@ export type { CollapseConfig, CollapseConfigInput } from './bootstrap/collapse'
 export type { DialogConfig, DialogConfigInput } from './bootstrap/dialog'
 export type { MenuConfig, MenuConfigInput } from './bootstrap/menu'
 export type { NavOverflowConfig, NavOverflowConfigInput } from './bootstrap/nav-overflow'
-export type { OffcanvasConfig, OffcanvasConfigInput } from './bootstrap/offcanvas'
+export type { DrawerConfig, DrawerConfigInput } from './bootstrap/drawer'
 export type { PopoverConfig, PopoverConfigInput } from './bootstrap/popover'
 export type { RangeConfig, RangeConfigInput } from './bootstrap/range'
 export type { ScrollSpyConfig, ScrollSpyConfigInput } from './bootstrap/scrollspy'
@@ -42,7 +42,7 @@ import Collapse from './bootstrap/collapse'
 import Dialog from './bootstrap/dialog'
 import Menu from './bootstrap/menu'
 import NavOverflow from './bootstrap/nav-overflow'
-import Offcanvas from './bootstrap/offcanvas'
+import Drawer from './bootstrap/drawer'
 import Popover from './bootstrap/popover'
 import Range from './bootstrap/range'
 import ScrollSpy from './bootstrap/scrollspy'
@@ -59,7 +59,7 @@ export const bootstrap = {
   Dialog,
   Menu,
   NavOverflow,
-  Offcanvas,
+  Drawer,
   Popover,
   Range,
   ScrollSpy,

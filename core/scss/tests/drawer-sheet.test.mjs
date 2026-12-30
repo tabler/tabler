@@ -1,5 +1,4 @@
-// The sheet variant of the offcanvas: `.offcanvas-sheet`, and `.drawer-sheet` as
-// its Bootstrap 6 name. Both names share one rule.
+// The sheet variant of the drawer, `.drawer-sheet`.
 import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +6,7 @@ import { compileString } from 'sass'
 import postcss from 'postcss'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const SELECTOR = 'dialog:is(.offcanvas-sheet, .drawer-sheet)[open]'
+const SELECTOR = 'dialog.drawer-sheet[open]'
 
 function compileWith(config = '') {
   const { css } = compileString(`@use 'tabler'${config};`, { loadPaths: [scssDir, 'node_modules'] })
@@ -35,17 +34,17 @@ function sheetRules(root) {
 
 const sheet = sheetRules(compileWith())
 
-describe('.offcanvas-sheet', () => {
-  it('has one selector for both names, in the components layer', () => {
+describe('.drawer-sheet', () => {
+  it('has one selector, in the components layer', () => {
     expect([...sheet.selectors]).toEqual([SELECTOR])
     expect([...sheet.layers]).toEqual(['components'])
   })
 
   it('stays on the bottom edge with rounded top corners only', () => {
-    expect(sheet.base['border-radius']).toBe('var(--offcanvas-border-radius) var(--offcanvas-border-radius) 0 0')
+    expect(sheet.base['border-radius']).toBe('var(--drawer-border-radius) var(--drawer-border-radius) 0 0')
     expect(sheet.base['border-bottom']).toBe('0')
     expect(sheet.base['margin']).toBe('0 auto')
-    expect(sheet.base['--offcanvas-inset']).toBe('0px')
+    expect(sheet.base['--drawer-inset']).toBe('0px')
   })
 
   it('keeps its content above the home indicator', () => {
@@ -54,12 +53,12 @@ describe('.offcanvas-sheet', () => {
 
   it('limits the width from the lg breakpoint only', () => {
     expect(sheet.base['max-width']).toBeUndefined()
-    expect(sheet.media).toEqual({ '(min-width: 992px)': { 'max-width': 'var(--offcanvas-sheet-width, 760px)' } })
+    expect(sheet.media).toEqual({ '(min-width: 992px)': { 'max-width': 'var(--drawer-sheet-width, 760px)' } })
   })
 
-  it('takes the default width from $offcanvas-sheet-width', () => {
-    const custom = sheetRules(compileWith(' with ($offcanvas-sheet-width: 40rem)'))
-    expect(custom.media['(min-width: 992px)']['max-width']).toBe('var(--offcanvas-sheet-width, 40rem)')
+  it('takes the default width from $drawer-sheet-width', () => {
+    const custom = sheetRules(compileWith(' with ($drawer-sheet-width: 40rem)'))
+    expect(custom.media['(min-width: 992px)']['max-width']).toBe('var(--drawer-sheet-width, 40rem)')
   })
 
   it('uses no physical side, so it needs no RTL rule', () => {

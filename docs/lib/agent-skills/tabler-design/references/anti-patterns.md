@@ -228,11 +228,11 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | "Your invoice has been successfully sent to the client." | too long to read in five seconds | "Invoice sent" |
 | `data-bs-autohide="false"` on a confirmation | the user has to close what needs no answer | the default 5 seconds |
 | five toasts stacked | they cover the page | at most three |
-| an offcanvas without `offcanvas-floating` | two panel styles in one app | `offcanvas offcanvas-end offcanvas-floating` |
-| `offcanvas-start` for filters or details, or `offcanvas-bottom` in an app | the start side belongs to navigation | `offcanvas-end` |
-| a panel without a header, with a `btn-close` floating over the content | nothing names what is open | `.offcanvas-header` with a title and the `btn-close` |
-| buttons at the end of the `.offcanvas-body`, or full-width buttons in a panel | they scroll away, or look like a phone sheet | `.offcanvas-footer` with a `.btn-list.justify-content-end` |
-| cards inside an offcanvas | a frame inside a frame | fields in the body, sections with `h3.subheader` |
+| a drawer without `drawer-floating` | two panel styles in one app | `drawer drawer-end drawer-floating` |
+| `drawer-start` for filters or details, or `drawer-bottom` in an app | the start side belongs to navigation | `drawer-end` |
+| a panel without a header, with a `btn-close` floating over the content | nothing names what is open | `.drawer-header` with a title and the `btn-close` |
+| buttons at the end of the `.drawer-body`, or full-width buttons in a panel | they scroll away, or look like a phone sheet | `.drawer-footer` with a `.btn-list.justify-content-end` |
+| cards inside a drawer | a frame inside a frame | fields in the body, sections with `h3.subheader` |
 | a form for editing in the preview panel of a row | the preview turns into a second page | facts in a `datagrid` and a link to the page |
 | a plain `title` as the name of an icon button | it appears late, only under the mouse, never on keyboard focus | `data-bs-toggle="tooltip"` with the `title` |
 | a tooltip on a button with a text | it repeats the label or hides what the button should say | a clearer button text |
@@ -251,7 +251,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a datagrid item left out when the value is missing | the grid changes from record to record | `<span class="text-secondary">—</span>` |
 | a pencil button beside each fact | every item grows and the card fills with icons | one "Edit" as `btn btn-sm` in `.card-actions` |
 | a panel that opens another panel | the user loses track of the layers | one panel; only a confirmation dialog above it |
-| a column of filters above the table on a phone | the table starts below the fold | `lg:offcanvas`, opened by a "Filters" button |
+| a column of filters above the table on a phone | the table starts below the fold | `lg:drawer`, opened by a "Filters" button |
 | a `btn-group` of three buttons as a view switch | buttons do things; a switch shows a state | `nav nav-segmented` |
 | `nav-pills` or `nav-underline` for the tabs of a card | a second tab style | `nav nav-tabs card-header-tabs` |
 | a card title above the tabs | two header rows for one card | the tabs alone |

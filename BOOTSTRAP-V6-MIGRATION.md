@@ -181,8 +181,7 @@ findings from our a11y audit) · Floating UI (already in progress on
 the `md:` prefix syntax (decided 2026-09-10, phase 8).
 
 **Skip or defer:**
-the `offcanvas`→`drawer` rename
-(take the implementation, keep the v5 names; the `dropdown`→`menu` and `modal`→`dialog` renames were adopted on 2026-12-30) · the `$spacers` and `.rounded-*` remapping ·
+the `$spacers` and `.rounded-*` remapping ·
 `.text-*` → `.fg-*`.
 
 **Cannot be taken halfway:**
@@ -392,20 +391,20 @@ The phase with the best effort-to-value ratio: less code, better accessibility.
 
 - Rebuild the modal on `<dialog>`, then rename it to Dialog (decision 22). Watch for Tabler's own
   variants and the `preview/` dialog architecture.
-- Rebuild offcanvas on the same `DialogBase`.
+- Rebuild offcanvas on the same `DialogBase`, then rename it to Drawer (decision 23).
 - Rebuild the accordion on `<details>`/`<summary>`; `.accordion-button` disappears, so the docs
   class reference and every accordion example need updating (~126 occurrences across 6 files).
 - Rebuild the carousel on CSS scroll snap.
 - Done: the drawer navbar, as an option next to Collapse. The menu sits in a
-  `<dialog class="offcanvas">` inside the navbar and the toggler uses `data-bs-toggle="offcanvas"`;
-  from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.offcanvas-body`
+  `<dialog class="drawer">` inside the navbar and the toggler uses `data-bs-toggle="drawer"`;
+  from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.drawer-body`
   stands in for `.navbar-collapse`. The sidebar needs no such panel: it is a drawer of its own
   (decision 21). Upstream removed the Collapse path; Tabler keeps it as the default.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
-**Files:** `core/scss/bootstrap/_dialog.scss`, `_offcanvas.scss`, `_carousel.scss`,
-`core/scss/ui/_dialogs.scss`, `_offcanvas.scss`, `_carousel.scss`, `_accordion.scss`, `_close.scss`,
-`core/js/src/bootstrap/{dialog,offcanvas,carousel,collapse}.ts`, plus `shared/ui/**` and
+**Files:** `core/scss/bootstrap/_dialog.scss`, `_drawer.scss`, `_carousel.scss`,
+`core/scss/ui/_dialogs.scss`, `_drawer.scss`, `_carousel.scss`, `_accordion.scss`, `_close.scss`,
+`core/js/src/bootstrap/{dialog,drawer,carousel,collapse}.ts`, plus `shared/ui/**` and
 `preview/pages/**` markup.
 **Gate:** `html-diff` will differ by design — review page by page; keyboard and screen-reader passes.
 **Risk:** high, but each component can ship independently.
@@ -619,7 +618,7 @@ Decided:
     deliberate exception to "every 1.x class stays": markup moves to `data-bs-theme="dark"`. No
     `.theme-dark` color class is added either, and `entry-points.test.mjs` guards it.
 21. `.navbar-vertical` is removed in 2.0, not aliased (#4093, phase 6). The sidebar is its own
-    component, `<dialog class="sidebar">`, and a drawer opened by the Offcanvas plugin below its
+    component, `<dialog class="sidebar">`, and a drawer opened by the Drawer plugin below its
     breakpoint; the folded rail works only above it. This is a deliberate exception to "every 1.x
     class stays": the markup changes too, so it ships with an upgrade-guide entry instead of an
     alias. The horizontal navbar uses Collapse by default, so question 6 stays open for it.
@@ -630,6 +629,14 @@ Decided:
     instead of `2xl` in the prefixes, the `stacked` option, a dialog taller than the window scrolls
     instead of running off-screen, and Tabler's own classes (`.dialog-status`, `.dialog-blur`,
     `.dialog-full-width`, `.dialog-top`).
+23. Offcanvas takes the Bootstrap 6 name: Drawer (decided 2026-12-30). Classes, custom properties,
+    `data-bs-toggle` / `data-bs-dismiss` values, events and the export follow upstream, and the v5
+    names are removed with no alias. The state is the `open` attribute in place of `.show`, so a
+    panel opened by the browser (`command="show-modal"`) works too. Tabler keeps its design: a panel
+    is attached to the edge unless it has `.drawer-floating`, while upstream floats every one. The
+    other differences from upstream are: `xxl` instead of `2xl` in the prefixes, the `swipe` option,
+    `.drawer-narrow`, `.drawer-floating` and `.drawer-inset`. Left out: `.drawer-fit-content`, the
+    bounce of a `static` panel, and `role="presentation"` on a responsive panel above its breakpoint.
 24. `.hstack` and `.vstack` take the Bootstrap 6 rules (phase 8, decided 2026-12-30): `.hstack`
     moves from `align-items: center` to `flex-start` and gets `flex: 1 1 auto`. This is a deliberate
     exception to "the values behind existing utilities do not change silently", with an
@@ -709,6 +716,7 @@ PR #2966 is parked.
 | — | 6 | Done: Modal on native `<dialog>` under the v5 names, events and data attributes, on the shared `DialogBase`; the v6 dialog variants under `.modal-*` names: `.modal-slide-up`, `.modal-slide-down`, `.modal-instant`, the `modal` option with `.modal-nonmodal`, and `cancel.bs.modal`. Kept from Tabler instead of the v6 form: `.fade` turns the transition on, sizes and `.modal-dialog-scrollable` stay on `.modal-dialog`, a second modal replaces the first or stacks on it (no `.dialog-swap-in`), `.modal-open` stays on `<body>` | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `dialog-base.ts`, `shared/ui/Modal.astro`, docs modal page | vitest (`modal.spec.ts`, `dialog-base.spec.ts`), `modal-variants.test.mjs`, a11y checklist in the browser | L |
 | — | 6 | Done: Modal renamed to Dialog with the v6 markup, classes, `--dialog-*` tokens, `data-bs-toggle="dialog"`, `*.bs.dialog` events and the `Dialog` export; `util/backdrop.ts` deleted. The row above describes the state before it | `core/scss/bootstrap/_dialog.scss`, `core/scss/ui/_dialogs.scss`, `core/js/src/bootstrap/dialog.ts`, `shared/ui/Dialog*.astro`, docs dialog page | `dialog.spec.ts`, `dialog.test.mjs`, a11y checklist in the browser | L |
 | — | 6 | Done: Offcanvas on the same `DialogBase` as the dialog (shown state, `showModal()` / `show()`, Escape, native `cancel` and `close`); no change in behaviour | `core/js/src/bootstrap/offcanvas.ts`, `dialog-base.ts` | `offcanvas.spec.ts` unchanged | M |
+| — | 6 | Done: Offcanvas renamed to Drawer with the v6 classes, `--drawer-*` tokens, `data-bs-toggle="drawer"`, `*.bs.drawer` events and the `Drawer` export (decision 23), plus `.drawer-fullscreen`, `.drawer-translucent` and `.drawer-instant`. The rows around it use the names from before it | `core/scss/bootstrap/_drawer.scss`, `core/scss/ui/_drawer.scss`, `core/js/src/bootstrap/drawer.ts`, `shared/ui/Drawer*.astro`, docs drawer page | `drawer.spec.ts`, `drawer.test.mjs`, browser check in light, dark and RTL | M |
 | — | 6 | Done: the sheet variant, `.offcanvas-sheet` with the v6 name `.drawer-sheet` as an alias — CSS only, as upstream: a bottom panel with rounded top corners, capped at `--offcanvas-sheet-width` from `lg` | `core/scss/ui/_offcanvas.scss`, `_variables.scss`, `shared/ui/Offcanvas.astro`, offcanvas demo and docs pages | SCSS test, preview check on phone and desktop widths, light and dark | S |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options (`wrap`, `stop`, `loop`); multi-item slides (`--carousel-items`, `-gap`, `-peek`, `.carousel-center`, `.carousel-auto`) and `.carousel-overlay`; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
 | — | 6 | Done: drawer navbar under the v5 names (`.offcanvas` panel in `.navbar`, `data-bs-toggle="offcanvas"`), next to the Collapse navbar, which stays the default; `aria-expanded` kept in step on offcanvas triggers; `navbarDrawer` layout option | `core/scss/bootstrap/_navbar.scss`, `core/scss/layout/_navbar.scss`, `core/js/src/offcanvas.ts`, `shared/components/navbar/**` | sass tests, vitest browser test, preview smoke | M |

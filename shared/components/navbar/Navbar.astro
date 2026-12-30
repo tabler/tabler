@@ -30,7 +30,7 @@ interface Props {
 	class?: string | undefined;
 	/** id of the collapsible menu; pass a unique one when a page renders several navbars */
 	menuId?: string;
-	/** drawer navbar: below the breakpoint the menu opens in an offcanvas panel instead of a collapse */
+	/** drawer navbar: below the breakpoint the menu opens in a drawer panel instead of a collapse */
 	drawer?: boolean | undefined;
 }
 
@@ -57,10 +57,10 @@ const {
 
 const breakpoint = 'md';
 
-// A drawer navbar wraps the menu in an offcanvas panel; the default one renders the collapse as it is.
+// A drawer navbar wraps the menu in a drawer panel; the default one renders the collapse as it is.
 const Panel = drawer ? NavbarDrawer : Fragment;
 const panelProps = drawer ? { id: menuId } : {};
-const menuClass = drawer ? 'offcanvas-body' : 'collapse navbar-collapse';
+const menuClass = drawer ? 'drawer-body' : 'collapse navbar-collapse';
 
 const headerClass = [
 	`navbar ${breakpoint}:navbar-expand`,
@@ -76,7 +76,7 @@ const headerClass = [
 	data-bs-theme={dark ? 'dark' : undefined}
 >
 	<div class="xl:container">
-		<NavbarToggler target={menuId} toggle={drawer ? 'offcanvas' : undefined} />
+		<NavbarToggler target={menuId} toggle={drawer ? 'drawer' : undefined} />
 
 		{
 			!hideBrand && (
@@ -152,9 +152,9 @@ const headerClass = [
 											<button
 												type="button"
 												class="nav-link"
-												data-bs-toggle="offcanvas"
-												data-bs-target="#offcanvas-settings"
-												aria-controls="offcanvas-settings"
+												data-bs-toggle="drawer"
+												data-bs-target="#drawer-settings"
+												aria-controls="drawer-settings"
 											>
 												<span class="nav-link-icon">
 													<Icon name="brush" />

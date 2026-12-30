@@ -1,0 +1,34 @@
+---
+// Drawer container (.drawer), a native <dialog>. Renders inline at the call site (unlike Dialog, which drains to the end of body).
+import type { Breakpoint } from '@shared/lib/tokens'
+
+interface Props {
+  /** core/scss/bootstrap/_drawer.scss `.drawer-{direction}` modifier classes */
+  direction?: 'start' | 'end' | 'top' | 'bottom' | 'fullscreen' | undefined
+  /** responsive variant {responsive}:drawer ($grid-breakpoints minus xs) — replaces the base .drawer class */
+  responsive?: Exclude<Breakpoint, 'xs'> | undefined
+  /** core/scss/ui/_drawer.scss `.drawer-floating` — keeps a gap between the panel and the viewport edges */
+  floating?: boolean
+  /** core/scss/ui/_drawer.scss `.drawer-narrow` — narrower panel, 20rem instead of the default width */
+  narrow?: boolean
+  /** core/scss/ui/_drawer.scss `.drawer-sheet` — a bottom panel with rounded top corners and a limited width; use with direction="bottom" */
+  sheet?: boolean
+  /** core/scss/ui/_drawer.scss `.drawer-translucent` — the page behind shows through the panel, blurred */
+  translucent?: boolean
+  /** core/scss/ui/_drawer.scss `.drawer-instant` — opens and closes with no transition */
+  instant?: boolean
+  /** the `open` attribute: open when the page loads, without a backdrop, and the page stays in use */
+  show?: boolean
+  class?: string
+  /** remaining attributes (id, aria-*, data-bs-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { direction, responsive, floating, narrow, sheet, translucent, instant, show, class: className, ...rest } = Astro.props
+---
+
+<!-- BEGIN DRAWER -->
+<dialog class:list={[responsive ? `${responsive}:drawer` : 'drawer', direction && `drawer-${direction}`, floating && 'drawer-floating', narrow && 'drawer-narrow', sheet && 'drawer-sheet', translucent && 'drawer-translucent', instant && 'drawer-instant', className]} open={show || undefined} {...rest}>
+  <slot />
+</dialog>
+<!-- END DRAWER -->

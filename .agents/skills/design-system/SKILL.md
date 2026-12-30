@@ -137,7 +137,7 @@ Heading margin-bottom is `--spacer` (8px). Headings and `strong` share the semib
 ### Where each weight is used
 
 - **400** body text, lead (lead is body-size in the secondary colour, not larger).
-- **500** buttons, form labels, badges, `kbd`, card titles, dialog and offcanvas titles, ribbons,
+- **500** buttons, form labels, badges, `kbd`, card titles, dialog and drawer titles, ribbons,
   the chat bubble author, and the active item of a vertical nav, list or step (the active colour
   already carries the state).
 - **600** headings, `strong`, navbar brand, alert links.
@@ -148,7 +148,7 @@ Heading margin-bottom is `--spacer` (8px). Headings and `strong` share the semib
 | --- | --- | --- | --- |
 | Card title | h3 (16px) | 500 | heading colour |
 | Card subtitle | h4 (14px) when inline | 400 | secondary |
-| Dialog / offcanvas title | h3 (16px) | 500 | heading colour |
+| Dialog / drawer title | h3 (16px) | 500 | heading colour |
 | Page title | h2 (20px / 28px) | headings weight | |
 | Form label | h4 (14px), margin-bottom 8px | 500 | body |
 | Fieldset legend as a label (`legend.form-label`) | inherits 14px (the reboot's bare `legend` is 24px) | 500 | body |

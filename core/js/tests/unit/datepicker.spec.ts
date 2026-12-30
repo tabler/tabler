@@ -671,8 +671,8 @@ describe('Datepicker', () => {
       expect(instance._buildCalendarOptions().openOnFocus).toBe(true)
     })
 
-    it('moves the popup into an open offcanvas and stays open when the focus moves into it', async () => {
-      fixtureEl.innerHTML = '<dialog class="offcanvas offcanvas-end"><button type="button" id="first">First</button><input type="text"></dialog>'
+    it('moves the popup into an open drawer and stays open when the focus moves into it', async () => {
+      fixtureEl.innerHTML = '<dialog class="drawer drawer-end"><button type="button" id="first">First</button><input type="text"></dialog>'
       const dialog = fixtureEl.querySelector('dialog')!
       const first = fixtureEl.querySelector<HTMLElement>('#first')!
       dialog.showModal()
@@ -692,8 +692,8 @@ describe('Datepicker', () => {
       }
     })
 
-    it('leaves the popup on the body for a responsive offcanvas that is part of the page', async () => {
-      fixtureEl.innerHTML = '<dialog class="offcanvas-lg offcanvas-end" style="display: block"><input type="text"></dialog>'
+    it('leaves the popup on the body for a responsive drawer that is part of the page', async () => {
+      fixtureEl.innerHTML = '<dialog class="lg:drawer drawer-end" style="display: block"><input type="text"></dialog>'
 
       const instance = new Datepicker(input())
       await instance.show()

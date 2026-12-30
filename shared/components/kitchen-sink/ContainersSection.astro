@@ -16,9 +16,9 @@ import CardStamp from '@ui/CardStamp.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Empty from '@ui/Empty.astro'
-import Offcanvas from '@ui/Offcanvas.astro'
-import OffcanvasBody from '@ui/OffcanvasBody.astro'
-import OffcanvasHeader from '@ui/OffcanvasHeader.astro'
+import Drawer from '@ui/Drawer.astro'
+import DrawerBody from '@ui/DrawerBody.astro'
+import DrawerHeader from '@ui/DrawerHeader.astro'
 import TextShimmer from '@ui/TextShimmer.astro'
 import Toast from '@ui/Toast.astro'
 import ToastContainer from '@ui/ToastContainer.astro'
@@ -100,17 +100,17 @@ import Section from './Section.astro'
   <Cell title="Empty, with an illustration">
     <Empty illustration="computer-fix" height={120} title="No projects yet" description="Create the first one and invite your team." buttonText="New project" buttonIcon="plus" />
   </Cell>
-  <Cell title="Offcanvas, OffcanvasHeader, OffcanvasBody">
-    <Button text="Show order details" data-bs-toggle="offcanvas" data-bs-target="#ks-offcanvas" aria-controls="ks-offcanvas" />
-    <Offcanvas direction="end" id="ks-offcanvas" aria-labelledby="ks-offcanvas-title">
-      <OffcanvasHeader title="Order #364355" titleId="ks-offcanvas-title">
-        <CloseButton label="Close" dismiss="offcanvas" />
-      </OffcanvasHeader>
-      <OffcanvasBody>
+  <Cell title="Drawer, DrawerHeader, DrawerBody">
+    <Button text="Show order details" data-bs-toggle="drawer" data-bs-target="#ks-drawer" aria-controls="ks-drawer" />
+    <Drawer direction="end" id="ks-drawer" aria-labelledby="ks-drawer-title">
+      <DrawerHeader title="Order #364355" titleId="ks-drawer-title">
+        <CloseButton label="Close" dismiss="drawer" />
+      </DrawerHeader>
+      <DrawerBody>
         <p>Placed on June 2 and paid with Visa ending in 4242.</p>
-        <Button text="Close" data-bs-dismiss="offcanvas" />
-      </OffcanvasBody>
-    </Offcanvas>
+        <Button text="Close" data-bs-dismiss="drawer" />
+      </DrawerBody>
+    </Drawer>
   </Cell>
   <Cell title="Toast, ToastContainer">
     <ButtonList>

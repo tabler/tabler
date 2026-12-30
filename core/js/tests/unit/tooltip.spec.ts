@@ -945,8 +945,8 @@ describe('Tooltip', () => {
       tooltip.dispose()
     })
 
-    it('should append the tip to the offcanvas', async () => {
-      fixtureEl.innerHTML = '<dialog class="offcanvas offcanvas-end"><a href="#" title="Tooltip">Trigger</a></dialog>'
+    it('should append the tip to the drawer', async () => {
+      fixtureEl.innerHTML = '<dialog class="drawer drawer-end"><a href="#" title="Tooltip">Trigger</a></dialog>'
       fixtureEl.querySelector('dialog')!.showModal()
       const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
 
