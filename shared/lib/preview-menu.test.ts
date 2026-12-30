@@ -95,6 +95,11 @@ describe('shared/data/menu.json', () => {
     })
     expect(missing).toEqual([])
   })
+
+  it('names a group for every entry of an item that has groups', () => {
+    const ungrouped = previewMenu().items.flatMap(([key, item]) => (item.groups ? menuGroups(key, item).ungrouped.map(([name]) => `${key}.${name}`) : []))
+    expect(ungrouped).toEqual([])
+  })
 })
 
 describe('menuGroups', () => {

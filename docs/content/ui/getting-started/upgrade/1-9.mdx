@@ -1,6 +1,6 @@
 ---
 title: Upgrade to 1.9
-summary: Move a project from Tabler 1.8 to 1.9. Shadows have a new scale with one color and one strength, the shadow color is solid now, small text is 12px, and the color name muted is deprecated.
+summary: Move a project from Tabler 1.8 to 1.9. Shadows have a new scale with one color and one strength, the shadow color is solid now, corners are rounder, small text is 12px, and the color name muted and eight bundled libraries are deprecated.
 description: Upgrade guide from Tabler 1.8 to 1.9 with the new shadow scale, the solid shadow color, the deprecated names, the visual changes to check, and what to change in your CSS and Sass.
 added-in: '1.9.0'
 order: 1
@@ -9,7 +9,7 @@ related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
 
 For most projects the upgrade to Tabler 1.9 is a version bump. Every class, custom property, data attribute and JavaScript export from 1.8 is still there, and a page that loads the compiled CSS and JS needs no change to its markup.
 
-One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. The color name `muted`, the `.steps` component and two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. Then have a look at [Visual changes](#visual-changes).
+One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. The color name `muted`, the `.steps` component and two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. So are eight [libraries](#libraries-replaced-by-plugins) that `tabler.js` has its own plugins for now. Then have a look at [Visual changes](#visual-changes).
 
 If you're coming from 1.7 or older, do the [1.8 upgrade](/ui/getting-started/upgrade/1-8) first.
 
@@ -21,9 +21,12 @@ Load the compiled CSS and JS, and write no CSS with `--tblr-shadow-color`|Nothin
 Use `--tblr-shadow-color` in your own CSS|Check it, see [Shadows](#shadows)
 Use a class or variable with the color `muted`, such as `.text-muted`|Switch to `secondary` before 2.0, see [Renamed color](#renamed-color)
 Use `.steps` and `.step-item`|Switch to the stepper before 2.0, see [Steps](#steps)
+Load Plyr, fslightbox, Coloris, noUiSlider, Driver.js, Signature Pad, star-rating.js or typed.js from `dist/libs`|Nothing now. Move to the built-in plugin before 2.0, see [Libraries replaced by plugins](#libraries-replaced-by-plugins)
 Set `$alert-shadow` in your Sass|Switch to `$toast-box-shadow` before 2.0, see [Sass changes](#sass-changes)
 Set `$navbar-light-hover-color` in your Sass|Switch to `$navbar-hover-color` before 2.0, see [Sass changes](#sass-changes)
 Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see [Visual changes](#visual-changes)
+Use `--tblr-border-radius` and its other sizes in your own CSS|Check it, the values are larger, see [Visual changes](#visual-changes)
+Embed pages in an `<iframe>`|Check them in dark mode, see [Visual changes](#visual-changes)
 
 ## Update the package
 
@@ -102,6 +105,31 @@ The [stepper](/ui/components/stepper) replaces the [steps](/ui/components/step) 
 
 In the stepper every done step has `.active`, not only the current one. See [Migrating from steps](/ui/components/stepper#migrating-from-steps) for every class. If you build with `$enable-deprecated: false`, the `.steps` component is not in your CSS any more.
 
+## Libraries replaced by plugins
+
+`tabler.js` has its own plugins for eight libraries that ship in `dist/libs`. The libraries are deprecated. The files and their styles in `tabler-vendors.css` stay until 2.0, so existing pages keep working.
+
+Library|Use instead|How to move
+---|---|---
+Plyr|[Player](/ui/plugins/inline-player)|[Migration from Plyr](/ui/plugins/inline-player#migration-from-plyr)
+fslightbox|[Lightbox](/ui/plugins/lightbox)|[Migrating from fslightbox](/ui/plugins/lightbox#migrating-from-fslightbox)
+Coloris|[Color picker](/ui/forms/color-picker)|[Migration from Coloris](/ui/forms/color-picker#migration-from-coloris)
+noUiSlider|[Range slider](/ui/plugins/range-slider)|[Migration notes](/ui/plugins/range-slider#migration-notes)
+Driver.js|[Tour](/ui/plugins/tour)|[Migrating from Driver.js](/ui/plugins/tour#migrating-from-driverjs)
+Signature Pad|[Signature](/ui/plugins/signature)|[Migrating from Signature Pad](/ui/plugins/signature#migrating-from-signature-pad)
+star-rating.js|[Rating](/ui/components/star-rating#interactive-rating)|[star-rating.js](/ui/components/star-rating#star-ratingjs)
+typed.js|[Typed](/ui/plugins/typed)|[Migration notes](/ui/plugins/typed#migration-notes)
+
+For most of them you drop the script and rename the attributes. This is a lightbox:
+
+```diff
+- <script src="/dist/libs/fslightbox/index.js"></script>
+- <a data-fslightbox="gallery" href="/photo.jpg">Photo</a>
++ <a data-bs-toggle="lightbox" data-bs-gallery="gallery" href="/photo.jpg">Photo</a>
+```
+
+List.js still ships in `dist/libs` too. For sorting, search and pagination of a table, use the [Datatable](/ui/plugins/datatable#migrating-from-listjs) plugin.
+
 ## Visual changes
 
 Nothing here breaks a page, but it looks different:
@@ -116,9 +144,20 @@ Nothing here breaks a page, but it looks different:
 - **Button lists.** Buttons of different sizes in a `.btn-list` keep their own height. Add `.align-items-stretch` to make them equal again.
 - **Card actions.** `.card-actions` is a flex container, so its items sit in one row. With `.btn-list` or `.btn-actions` on the same element nothing changes.
 - **Large cards.** The body of a `.card-lg` has 3rem of padding between 768px and 991px, not 2rem, which was less than `.card-md`.
+- **Corners.** The radius scale has larger values, so most corners are rounder. Cards, modals and popovers go from 8px to 12px, and dropdowns from 6px to 12px. Badges and checkboxes go from 6px to 4px. Your own CSS that uses these variables changes too:
+
+Variable|1.8|1.9
+---|---|---
+`--tblr-border-radius-xs`|`2px`|`4px`
+`--tblr-border-radius-sm`|`4px`|`6px`
+`--tblr-border-radius`|`6px`|`8px`
+`--tblr-border-radius-lg`|`8px`|`12px`
+
+- **Card headers and footers.** The vertical padding is 1rem instead of 1.25rem, so they are 8px lower. To go back, set `$card-cap-padding-y: 1.25rem` in your Sass.
+- **Embedded pages.** An `<iframe>` has `color-scheme: light dark`, so the page in it follows the setting of the operating system. Before, it took the color mode of your page. If the embedded page has no background of its own, its dark text can be hard to read on a dark page. Add `.bg-white` to the `<iframe>` in that case, or `.color-scheme-light` or `.color-scheme-dark` to choose the scheme yourself.
 - **Buttons and form controls.** The corner radius is 6px, 10px, 14px and 18px for `sm`, the default size, `lg` and `xl`, instead of 4px, 6px, 8px and 8px. It still follows `--tblr-border-radius`. To set your own, use `$input-btn-border-radius` and its `-sm`, `-lg` and `-xl` variants.
 - **Width of buttons and text in fields.** Buttons and form controls of one size have the same horizontal padding: 10px, 14px, 18px and 22px for `sm`, the default size, `lg` and `xl`. Before, it was 16px, 24px and 28px from the default size up, and in `sm` 12px for a button and 8px for a field. The heights are the same. To go back, set `$input-btn-padding-x` and its `-sm`, `-lg` and `-xl` variants, and `$btn-padding-x-sm`.
-- **Dropdown items.** The corner radius is 8px instead of 6px, to follow the corner of the menu.
+- **Dropdown items.** The items sit 4px inside the menu and have 8px corners, to follow the corner of the menu. Before, they had square corners and reached the edges of the menu. To go back, set `$dropdown-padding-x` and `$dropdown-item-border-radius` to `0` in your Sass.
 - **Disabled rating.** The value of a disabled `.rating` is visible.
 - **Components on another step of the scale:**
 
@@ -159,6 +198,15 @@ Variable|1.8|1.9
 `$btn-gradient`|White, 12% to 0%|Black, 0% to 10%
 `$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * math.div(6, 7)`
 `$small-font-size`|`0.875em`|`0.85714285em`
+`$border-radius-xs`|`2px`|`4px`
+`$border-radius-sm`|`4px`|`6px`
+`$border-radius`|`6px`|`8px`
+`$border-radius-lg`|`8px`|`12px`
+`$border-radius-xl`, `$border-radius-xxl`, `$border-radius-pill`|`1rem`, `2rem`, `100rem`|`16px`, `32px`, `9999px`
+`$dropdown-border-radius`|`var(--border-radius)`|`var(--border-radius-lg)`
+`$badge-border-radius`, `$form-check-input-border-radius`|`var(--border-radius)`|`var(--border-radius-xs)`
+`$kbd-border-radius`, `$img-label-border-radius`|`var(--border-radius-sm)`|`var(--border-radius-xs)`
+`$card-cap-padding-y`|`$card-spacer-y`, which is `1.25rem`|`1rem`
 `$btn-border-radius`, `$input-border-radius`, `$pagination-border-radius`|`var(--border-radius)`|`$input-btn-border-radius`, which is `calc(var(--border-radius) * 1.25)`
 `$input-btn-padding-x-sm`|`0.5rem`|`0.625rem`
 `$input-btn-padding-x`|`1rem`|`0.875rem`
@@ -166,7 +214,8 @@ Variable|1.8|1.9
 `$input-btn-padding-x-xl`|`1.75rem`|`1.375rem`
 `$btn-padding-x-sm`|`0.75rem`|`$input-btn-padding-x-sm`
 `$nav-segmented-radius`|`6px`|`$input-btn-border-radius` minus `$nav-segmented-padding`
-`$dropdown-item-border-radius`|`var(--border-radius-sm)`|`calc(var(--dropdown-border-radius) - var(--dropdown-padding-x))`
+`$dropdown-padding-x`|`0`|`0.25rem`
+`$dropdown-item-border-radius`|None, the corners were square|`calc(var(--dropdown-border-radius) - var(--dropdown-padding-x))`
 `$card-body-padding-lg`|`2rem`|`3rem`
 `$text-shimmer-fade-duration`|`320ms`|`0.3s`
 `$text-shimmer-fade-easing`|`cubic-bezier(0.22, 1, 0.36, 1)`|`cubic-bezier(0.23, 1, 0.32, 1)`
