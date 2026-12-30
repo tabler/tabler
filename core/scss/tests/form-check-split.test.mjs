@@ -109,6 +109,8 @@ describe('the mark', () => {
   it('draws the check and the dash as a mask, with no image in a background', () => {
     expect(declarationsOf('.check::before')['mask-image']).toBe('var(--tblr-check-icon-checked)')
     expect(css).toMatch(/\.check:indeterminate::before[^{]*\{[^}]*mask-image: var\(--tblr-check-icon-indeterminate\)/)
+    // the dash has its own color token, so an override of the check mark color does not have to cover it
+    expect(css).toMatch(/\.check:indeterminate[^{]*\{[^}]*--tblr-check-icon-color: var\(--tblr-check-indeterminate-icon-color\)/)
   })
 
   it('draws the dot of a radio as a shape', () => {
