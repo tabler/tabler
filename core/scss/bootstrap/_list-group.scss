@@ -219,6 +219,20 @@ $list-group-tokens: defaults(
 $list-group-variant-selectors: ();
 
 @layer components {
+  // A list item is neutral by default, so it takes a theme only from a class on
+  // itself: `.list-group-item.theme-success` looks like `.list-group-item-success`.
+  $list-group-theme-selectors: theme-class-selectors();
+
+  @if list.length($list-group-theme-selectors) > 0 {
+    $list-group-variant-selectors: list.append($list-group-variant-selectors, '.list-group-item:is(#{$list-group-theme-selectors})', $separator: comma) !global;
+
+    .list-group-item:is(#{$list-group-theme-selectors}) {
+      --list-group-variant: var(--theme-base);
+      --list-group-variant-lt: var(--theme-bg-subtle);
+      --list-group-variant-fg: var(--theme-contrast);
+    }
+  }
+
   @each $state in map.keys($theme-colors) {
     $list-group-variant-selectors: list.append($list-group-variant-selectors, '.list-group-item-#{$state}', $separator: comma) !global;
 
