@@ -93,6 +93,15 @@ Stack multiple toasts together by putting them within one `.toast-container`.
 </div>
 </Example>
 
+## Animation
+
+A toast fades in and moves up by `--tblr-toast-enter-offset`, and leaves the same way. A toast in `.toast-container.top-0` moves down instead. The animation is in CSS: the toast is shown and hidden by `.show` alone.
+
+- Set `--tblr-toast-transition-duration` and `--tblr-toast-transition-timing` to change the speed and the easing.
+- With reduced motion the toast only fades.
+- Set `data-bs-animation="false"` to show and hide the toast at once.
+- Firefox does not animate `display` yet, so there the toast fades in and disappears without the fade-out.
+
 ## JavaScript
 
 Tabler binds every element with `data-bs-toggle="toast"` to show the toast from its `data-bs-target` on click. This is the code that runs:

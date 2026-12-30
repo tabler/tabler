@@ -1,5 +1,6 @@
-@use 'rfs' as *;
-@use '../../settings' as *;
+@use '../../config' as *;
+@use '../../colors' as *;
+@use '../../theme' as *;
 @use '../../variables' as *;
 @use '../functions' as *;
 @use 'breakpoints' as *;
@@ -19,6 +20,8 @@
 @mixin button-size($padding-y, $padding-x, $font-size, $border-radius) {
   --btn-padding-y: #{$padding-y};
   --btn-padding-x: #{$padding-x};
-  @include rfs($font-size, --btn-font-size);
+  @if $font-size != null {
+    --btn-font-size: #{$font-size};
+  }
   --btn-border-radius: #{$border-radius};
 }

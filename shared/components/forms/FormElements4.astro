@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Button from '@ui/Button.astro'
 import ButtonGroup from '@ui/ButtonGroup.astro'
 import Icon from '@ui/Icon.astro'
@@ -74,11 +74,11 @@ import { paymentProviderName } from '@shared/lib/store'
 
 <FormGroup label="Project manager" associate={false}>
   <fieldset>
-    <legend class="visually-hidden">Project Manager</legend>
+    <legend class="visually-hidden">Project manager</legend>
     <SelectGroup variant="boxes">
       <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="1"
-        ><div class="d-flex align-items-center">
-          <Avatar src="static/avatars/000m.jpg" class="me-3" />
+        ><div class="d-flex align-items-center gap-3">
+          <Avatar src="static/avatars/000m.jpg" />
           <div>
             <div class="fw-medium">Paweł Kuna</div>
             <div class="text-secondary">UI Designer</div>
@@ -95,8 +95,8 @@ import { paymentProviderName } from '@shared/lib/store'
         </div></SelectGroupItem
       >
       <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="3"
-        ><div class="d-flex align-items-center">
-          <Avatar src="static/avatars/002m.jpg" class="me-3" />
+        ><div class="d-flex align-items-center gap-3">
+          <Avatar src="static/avatars/002m.jpg" />
           <div>
             <div class="fw-medium">Mallory Hulme</div>
             <div class="text-secondary">Geologist IV</div>
@@ -113,8 +113,8 @@ import { paymentProviderName } from '@shared/lib/store'
         </div></SelectGroupItem
       >
       <SelectGroupItem box type="checkbox" name="form-project-manager[]" value="5"
-        ><div class="d-flex align-items-center">
-          <Avatar src="static/avatars/000f.jpg" class="me-3" />
+        ><div class="d-flex align-items-center gap-3">
+          <Avatar src="static/avatars/000f.jpg" />
           <div>
             <div class="fw-medium">Emmy Levet</div>
             <div class="text-secondary">VP Product Management</div>
@@ -141,24 +141,24 @@ import { paymentProviderName } from '@shared/lib/store'
   </fieldset>
 </FormGroup>
 
-<FormGroup label="Buttons group with dropdown" associate={false}>
+<FormGroup label="Buttons group with a menu" associate={false}>
   <fieldset>
-    <legend class="visually-hidden">Buttons group with dropdown</legend>
+    <legend class="visually-hidden">Buttons group with a menu</legend>
     <ButtonGroup class="w-100">
-      <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-1" autocomplete="off" checked />
-      <Button element="label" for="btn-radio-dropdown-1" text="Option 1" />
-      <input type="radio" class="btn-check" name="btn-radio-dropdown" id="btn-radio-dropdown-2" autocomplete="off" />
-      <Button element="label" for="btn-radio-dropdown-2" text="Option 2" />
+      <input type="radio" class="btn-check" name="btn-radio-menu" id="btn-radio-menu-1" autocomplete="off" checked />
+      <Button element="label" for="btn-radio-menu-1" text="Option 1" />
+      <input type="radio" class="btn-check" name="btn-radio-menu" id="btn-radio-menu-2" autocomplete="off" />
+      <Button element="label" for="btn-radio-menu-2" text="Option 2" />
       <ButtonGroup>
-        <Button text="Other" dropdown caret aria-haspopup="true" aria-expanded="false" />
-        <DropdownMenu>
-          <DropdownItem text="Action" />
-          <DropdownItem text="Another action" />
-          <div class="dropdown-divider"></div>
-          <DropdownItem text="Option 4" />
-          <DropdownItem text="Option 5" />
-          <DropdownItem text="Option 6" />
-        </DropdownMenu>
+        <Button text="Other" menu caret aria-haspopup="true" aria-expanded="false" />
+        <Menu>
+          <MenuItem text="Action" />
+          <MenuItem text="Another action" />
+          <div class="menu-divider"></div>
+          <MenuItem text="Option 4" />
+          <MenuItem text="Option 5" />
+          <MenuItem text="Option 6" />
+        </Menu>
       </ButtonGroup>
     </ButtonGroup>
   </fieldset>
@@ -185,28 +185,28 @@ import { paymentProviderName } from '@shared/lib/store'
     </FormGroup>
   </div>
   <div class="col">
-    <FormGroup label="Vertical with dropdown" associate={false}>
+    <FormGroup label="Vertical with a menu" associate={false}>
       <fieldset>
-        <legend class="visually-hidden">Vertical with dropdown</legend>
+        <legend class="visually-hidden">Vertical with a menu</legend>
         <ButtonGroup vertical={true} class="w-100">
-          <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-1" autocomplete="off" checked />
-          <Button element="label" for="btn-radio-vertical-dropdown-1" text="Button 1" />
-          <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-2" autocomplete="off" />
-          <Button element="label" for="btn-radio-vertical-dropdown-2" text="Button 2" />
-          <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-3" autocomplete="off" />
-          <Button element="label" for="btn-radio-vertical-dropdown-3" text="Button 3" />
-          <input type="radio" class="btn-check" name="btn-radio-vertical-dropdown" id="btn-radio-vertical-dropdown-4" autocomplete="off" />
-          <Button element="label" for="btn-radio-vertical-dropdown-4" text="Button 4" />
+          <input type="radio" class="btn-check" name="btn-radio-vertical-menu" id="btn-radio-vertical-menu-1" autocomplete="off" checked />
+          <Button element="label" for="btn-radio-vertical-menu-1" text="Button 1" />
+          <input type="radio" class="btn-check" name="btn-radio-vertical-menu" id="btn-radio-vertical-menu-2" autocomplete="off" />
+          <Button element="label" for="btn-radio-vertical-menu-2" text="Button 2" />
+          <input type="radio" class="btn-check" name="btn-radio-vertical-menu" id="btn-radio-vertical-menu-3" autocomplete="off" />
+          <Button element="label" for="btn-radio-vertical-menu-3" text="Button 3" />
+          <input type="radio" class="btn-check" name="btn-radio-vertical-menu" id="btn-radio-vertical-menu-4" autocomplete="off" />
+          <Button element="label" for="btn-radio-vertical-menu-4" text="Button 4" />
           <ButtonGroup>
-            <Button text="Other" dropdown caret aria-haspopup="true" aria-expanded="false" />
-            <DropdownMenu>
-              <DropdownItem text="Action" />
-              <DropdownItem text="Another action" />
-              <div class="dropdown-divider"></div>
-              <DropdownItem text="Option 4" />
-              <DropdownItem text="Option 5" />
-              <DropdownItem text="Option 6" />
-            </DropdownMenu>
+            <Button text="Other" menu caret aria-haspopup="true" aria-expanded="false" />
+            <Menu>
+              <MenuItem text="Action" />
+              <MenuItem text="Another action" />
+              <div class="menu-divider"></div>
+              <MenuItem text="Option 4" />
+              <MenuItem text="Option 5" />
+              <MenuItem text="Option 6" />
+            </Menu>
           </ButtonGroup>
         </ButtonGroup>
       </fieldset>

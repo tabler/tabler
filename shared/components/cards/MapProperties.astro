@@ -11,12 +11,13 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Icon from '@ui/Icon.astro'
 import { tablerMapJsPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
 const homes = [
-  { title: 'Loft in Mitte', price: '$420k', beds: 2, baths: 1, area: 78, photo: 'contemporary-black-and-white-home-decor.jpg', lng: 13.3989, lat: 52.5246 },
-  { title: 'Flat by the park', price: '$365k', beds: 2, baths: 1, area: 64, photo: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', lng: 13.4336, lat: 52.5287 },
-  { title: 'Studio in Kreuzberg', price: '$240k', beds: 1, baths: 1, area: 38, photo: 'elegant-home-office-with-golden-accessories.jpg', lng: 13.4107, lat: 52.4993 },
-  { title: 'Family home', price: '$690k', beds: 4, baths: 2, area: 142, photo: 'home-office-desk-with-macbook-iphone-calendar-watch-and-organizer.jpg', lng: 13.3458, lat: 52.5083 },
+  { title: photoAt(4).title, price: '$420k', beds: 2, baths: 1, area: 78, photo: photoAt(4).file, lng: 13.3989, lat: 52.5246 },
+  { title: photoAt(6).title, price: '$365k', beds: 2, baths: 1, area: 64, photo: photoAt(6).file, lng: 13.4336, lat: 52.5287 },
+  { title: photoAt(14).title, price: '$240k', beds: 1, baths: 1, area: 38, photo: photoAt(14).file, lng: 13.4107, lat: 52.4993 },
+  { title: photoAt(7).title, price: '$690k', beds: 4, baths: 2, area: 142, photo: photoAt(7).file, lng: 13.3458, lat: 52.5083 },
 ]
 
 // `MapView` is exported by the tabler-map.js add-on, an ES module with no
@@ -59,7 +60,7 @@ const homesScript = `
     <CardTitle>Homes for sale</CardTitle>
   </CardHeader>
   <div class="row g-0">
-    <div class="col-lg-5 border-end">
+    <div class="lg:col-5 border-end">
       <ListGroup flush scrollable id="homes-list" style="height: 26rem">
         {homes.map((home, index) => <ListGroupItem as="button" type="button" action active={index === 0}>
           <div class="row g-3 align-items-center">
@@ -75,7 +76,7 @@ const homesScript = `
         </ListGroupItem>)}
       </ListGroup>
     </div>
-    <div class="col-lg-7">
+    <div class="lg:col-7">
       <Map mapId="homes" title="Homes for sale" center={[52.515, 13.39]} zoom={11.4} height="26rem" rounded={false} controls>
         {homes.map((home, index) => <span class:list={['map-marker px-2', index === 0 ? 'map-marker-dark' : 'map-marker-primary']} data-bs-lng={home.lng} data-bs-lat={home.lat}>
           {home.price}

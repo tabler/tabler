@@ -7,4 +7,4 @@ import { drainPageScripts } from '@shared/lib/page-scripts'
 const scripts = await Promise.all(drainPageScripts(Astro.request))
 ---
 
-{scripts.length > 0 && <Fragment set:html={scripts.join('\n')} />}
+{scripts.length > 0 && <Fragment set:html={['<!-- BEGIN PAGE SCRIPTS -->', ...scripts, '<!-- END PAGE SCRIPTS -->'].join('\n')} />}

@@ -15,7 +15,8 @@ and adopts the **Bootstrap v6 architecture** underneath: token files, cascade la
 scroll snap. The internal Sass API (variable names, maps, mixins, file layout) is *not* promised
 and may change freely as long as compiled output stays as intended. Full text:
 `BOOTSTRAP-V6-MIGRATION.md` sections 2 and 3, and the decisions in section 5. Confirmed decisions:
-no `md:` prefix syntax in 2.0; everything targets `v2-dev`.
+the variant prefixes (`md:`, `print:`, `hover:`) are adopted in 2.0 as the one exception to "v5 class
+names stay", `dark:` is not; everything targets `v2-dev`.
 
 ## Getting the diff
 
@@ -36,27 +37,27 @@ sits in an exempt file.
 
 | What | Pattern (extended regex) | v5 form that must be used instead |
 | --- | --- | --- |
-| Responsive/state prefix | `PREFIX` regex in the block below (the leading `["' .]` keeps SCSS pseudo-classes like `&:focus:not(…)` out) | infix: `.col-md-6`, `.d-md-none`, `.opacity-50-hover` |
+| `dark:` prefix | `PREFIX` regex in the block below (the leading `["' .]` keeps SCSS pseudo-classes and property values out) | none — colour mode is attribute-driven (`[data-bs-theme='dark']`), so there are no dark utilities. **The other variant prefixes are correct** — `.md\:col-6`, `.print\:d-none`, `.hover\:link-opacity-50` and `.hover\:shadow-sm` are the 2.0 spelling, not a violation |
 | Dialog classes | `\.dialog(-[a-z-]+)?\b` | `.modal`, `.modal-header`, `.modal-body`, `.modal-footer`, `.modal-title`, `.modal-sm/lg/xl/fullscreen` |
 | Drawer classes | `\.drawer(-[a-z-]+)?\b` | `.offcanvas`, `.offcanvas-start/end/top/bottom`, `.offcanvas-header/body/title` |
-| Menu classes | `\.menu(-item|-header|-divider)?\b`, `\.submenu\b` | `.dropdown-menu`, `.dropdown-item`, `.dropdown-header`, `.dropdown-divider` |
+| Dropdown classes | `\.drop(down(-[a-z-]+)?|up|end|start)\b`, `data-bs-toggle="dropdown"`, `\.bs\.dropdown\b`, `\bDropdown\b` as a class or import in `core/js/` | the reverse rule: the Menu takes the v6 names in 2.0, so use `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `.menu-toggle`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `.bs.menu`, `Menu` |
 | Button composition | `\.btn-(solid|subtle|text|styled)\b` (`.btn-outline` alone is an existing Tabler class — not a hit) | `.btn-primary`, `.btn-outline-primary`, `.btn-ghost-*` (Tabler) |
 | Badge composition | `\.badge-subtle\b` | `.badge.bg-*`, Tabler badge variants |
-| Data attributes | `data-bs-toggle="(dialog|drawer|menu|toggler)"`, `data-bs-dismiss="(dialog|drawer)"`, `data-bs-(autoplay|ends|validate|bubble)\b`, `data-bs-modal=` | `modal`, `offcanvas`, `dropdown`; `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
-| Events | `\.bs\.(dialog|drawer|menu|chips|otpInput|strength|range|datepicker)\b` | `.bs.modal`, `.bs.offcanvas`, `.bs.dropdown` |
-| JS exports | `\b(Dialog|Drawer|Menu|DialogBase)\b` as a class or import in `core/js/` | `Modal`, `Offcanvas`, `Dropdown` |
+| Data attributes | `data-bs-toggle="(dialog|drawer|toggler)"`, `data-bs-dismiss="(dialog|drawer)"`, `data-bs-(autoplay|ends|validate|bubble)\b`, `data-bs-modal=` | `modal`, `offcanvas`; `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
+| Events | `\.bs\.(dialog|drawer|chips|otpInput|strength|range|datepicker)\b` | `.bs.modal`, `.bs.offcanvas` |
+| JS exports | `\b(Dialog|Drawer|DialogBase)\b` as a class or import in `core/js/` | `Modal`, `Offcanvas` |
 | Colour utilities | `\.fg-[a-z]`, `\.bg-[1-4]\b`, `\.bg-(subtle|muted)-`, `\.fg-reset\b` | `.text-*`, `.bg-body-*`, `.text-reset` |
 | Type utilities | `\.fs-(xs|sm|md|lg|[2-6]?xl)\b`, `\.lh-md\b`, `\.text-(xs|sm|md|lg)\b` | `.fs-1`…`.fs-6`, `.lh-base` |
 | Sizing utilities | `\.max-[wh]-`, `\.underline-` | `.mw-*`, `.mh-*`, `.link-underline-*` |
 | Form classes | `\.form-range-input\b`, `\.form-field\b`, `\.check\b` on an input, `\.accordion-icon\b` | `.form-range`, Tabler form layout, `.form-check-input`, accordion as today |
-| Removed-in-v6 classes we keep | additions that *delete* `.form-select`, `.accordion-button`, `.dropdown-toggle`, `.modal-dialog`, `.modal-content`, `.alert-dismissible`, `.lead`, `.display-*` from `core/scss` | keep them, at least as aliases |
+| Removed-in-v6 classes we keep | additions that *delete* `.form-select`, `.accordion-button`, `.modal-dialog`, `.modal-content`, `.alert-dismissible`, `.lead`, `.display-*` from `core/scss` | keep them, at least as aliases |
 
 Copy-ready form of the patterns (extended regex, run over added lines only):
 
 ```bash
 git diff v2-dev...HEAD | grep '^+' | grep -En \
-  -e '(^|["'"'"' .])(sm|md|lg|xl|2xl|hover|focus|active|print)(-down)?\\?:[a-z][a-z0-9-]*' \
-  -e '\.(dialog|drawer)(-[a-z-]+)?\b' -e '\.menu(-item|-header|-divider)?\b' -e '\.submenu\b' \
+  -e '(^|["'"'"' .])dark\\?:[a-z][a-z0-9-]*' \
+  -e '\.(dialog|drawer)(-[a-z-]+)?\b' -e '\.menu(-item|-header|-divider)?\b' \
   -e '\.btn-(solid|subtle|text|styled)\b' -e '\.badge-subtle\b' \
   -e 'data-bs-toggle="(dialog|drawer|menu|toggler)"' -e 'data-bs-dismiss="(dialog|drawer)"' \
   -e 'data-bs-(autoplay|ends|validate|bubble|modal)\b' \
@@ -66,13 +67,21 @@ git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e '\.form-range-input\b' -e '\.form-field\b' -e '\.accordion-icon\b'
 ```
 
-Verified 2026-09-06: this set returns zero hits on the untouched `core/scss`, `shared/ui`,
-`preview/pages` and `docs/content` trees, so any hit in a diff is real.
+Verified 2026-09-06. Breakpoints were dropped from the first pattern 2026-09-10 when the responsive
+prefix was adopted, and `hover`, `focus`, `active` and `print` on 2026-12-28, since question 18 of
+the plan took the print and state prefixes too; only `dark:` is left in it. This set returns zero hits on `core/scss`, `shared/ui`, `preview/pages` and
+`docs/content`, so any hit in a diff is real.
 
 `.theme-*` tokens are **allowed** (they are v6 architecture) — but flag markup where a `.theme-*`
 class *replaces* a v5 colour class instead of being emitted by it. `floatingConfig` is allowed once
 phase 5 lands (decided in the plan). Tabler-specific classes that happen to contain these words
-(`.navbar-menu`, `.dropdown-menu-*`) are not hits; check the full token, not the substring.
+(`.navbar-menu`) are not hits; check the full token, not the substring.
+
+The reverse also counts, as a **warning**: a variant class added in its 1.x spelling (`.d-md-none`,
+`.d-print-none`, `.link-opacity-50-hover`, `.hover-shadow-sm`) in `core/scss`, markup or docs. It
+still works through the alias in `.build/legacy-class-map.txt`, but new code uses the prefix. A rule
+that adds a new variant class in `core/scss` without the prefix is a blocker. A class whose name
+only contains the word is neither: `.table-hover`, `.hover-elevate-up`, `.btn-sm`.
 
 ## Pass 2 — silent value remaps (blockers)
 

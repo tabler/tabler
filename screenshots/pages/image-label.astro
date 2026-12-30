@@ -6,6 +6,7 @@
 import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
 import Icon from '@ui/Icon.astro'
 import ImageLabel from '@ui/ImageLabel.astro'
+import { photoAt } from '@shared/lib/photos'
 
 const labelStyle = '--tblr-img-label-font-size: 1rem; --tblr-img-label-icon-size: 1rem; --tblr-img-label-offset: 0.75rem; --tblr-img-label-padding-y: 0.375rem; --tblr-img-label-padding-x: 0.625rem; --tblr-img-label-border-radius: var(--tblr-border-radius)'
 ---
@@ -14,25 +15,25 @@ const labelStyle = '--tblr-img-label-font-size: 1rem; --tblr-img-label-icon-size
   <div class="row g-4">
     <div class="col-6">
       <div class="img-labeled d-block">
-        <img src="/static/photos/cup-of-coffee-and-an-open-book.jpg" class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
+        <img src={photoAt(59).src} class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
         <ImageLabel style={labelStyle}>AI</ImageLabel>
       </div>
     </div>
     <div class="col-6">
       <div class="img-labeled d-block">
-        <img src="/static/photos/brainstorming-session-with-creative-designers.jpg" class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
+        <img src={photoAt(2).src} class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
         <ImageLabel style={labelStyle}><Icon name="player-play" /> 1:24</ImageLabel>
       </div>
     </div>
     <div class="col-6">
       <div class="img-labeled d-block">
-        <img src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
+        <img src={photoAt(6).src} class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
         <ImageLabel position="top-end" icon style={labelStyle}><Icon name="crown" /></ImageLabel>
       </div>
     </div>
     <div class="col-6">
       <div class="img-labeled d-block">
-        <img src="/static/photos/people-by-a-banquet-table-full-with-food.jpg" class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
+        <img src={photoAt(45).src} class="rounded-3 w-100 object-fit-cover" style="aspect-ratio: 4 / 3" alt="" />
         <ImageLabel position="top-start" color="red" style={labelStyle}>-20%</ImageLabel>
       </div>
     </div>

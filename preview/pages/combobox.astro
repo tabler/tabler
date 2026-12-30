@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import { assetRoot } from '@shared/lib/assets'
 import { people } from '@shared/lib/people'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -73,13 +73,13 @@ const team = people.slice(0, 8)
 const photo = (person: { photo?: string }) => `${assetRoot}/${person.photo}`
 const avatar = (person: { photo?: string }) => `<span class='avatar avatar-xs' style='background-image: url(${photo(person)})'></span>`
 
-const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
+const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
 ---
 
 <DefaultLayout title="Combobox" cssPlugins={['flags', 'payments']} description="A combobox is a select-like field with a searchable menu, rich options, tags and full keyboard support.">
   <DocsLink slot="page-header-actions" path="/ui/forms/combobox" />
 
-  <div class="row row-deck row-cards row-cols-1 row-cols-md-2 row-cols-lg-3">
+  <div class="row row-deck row-cards row-cols-1 md:row-cols-2 lg:row-cols-3">
     <div class="col">
       <Card>
         <CardBody>
@@ -130,14 +130,14 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
       <Card>
         <CardBody>
           <CardTitle>Markup</CardTitle>
-          <CardSubtitle>Write the items yourself with a button, a <code>.dropdown-menu</code> and <code>data-bs-value</code>.</CardSubtitle>
+          <CardSubtitle>Write the items yourself with a button, a <code>.menu</code> and <code>data-bs-value</code>.</CardSubtitle>
           <FormGroup label="Role" labelId="combobox-markup-label" class="mb-0">
             <ComboboxToggle name="role" placeholder="Choose a role…" aria-labelledby="combobox-markup-label" />
-            <DropdownMenu>
-              <DropdownItem text="Admin" description="Full access to all resources" data-bs-value="admin"><Fragment set:html={checkIcon} /></DropdownItem>
-              <DropdownItem text="Editor" description="Can edit and publish content" data-bs-value="editor"><Fragment set:html={checkIcon} /></DropdownItem>
-              <DropdownItem text="Viewer" description="Read-only access" data-bs-value="viewer"><Fragment set:html={checkIcon} /></DropdownItem>
-            </DropdownMenu>
+            <Menu>
+              <MenuItem text="Admin" description="Full access to all resources" data-bs-value="admin"><Fragment set:html={checkIcon} /></MenuItem>
+              <MenuItem text="Editor" description="Can edit and publish content" data-bs-value="editor"><Fragment set:html={checkIcon} /></MenuItem>
+              <MenuItem text="Viewer" description="Read-only access" data-bs-value="viewer"><Fragment set:html={checkIcon} /></MenuItem>
+            </Menu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -150,12 +150,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
           <CardSubtitle>In markup mode the labels are listed with commas and end with “and N more” when they do not fit.</CardSubtitle>
           <FormGroup label="Skills" labelId="combobox-list-label" class="mb-0">
             <ComboboxToggle multiple name="skills" placeholder="Select skills…" aria-labelledby="combobox-list-label" />
-            <DropdownMenu>
-              {['HTML', 'CSS', 'JavaScript', 'Python', 'Ruby', 'Go', 'PHP', 'Java'].map((skill, index) => <DropdownItem selected={index < 4} data-bs-value={skill.toLowerCase()}>
+            <Menu>
+              {['HTML', 'CSS', 'JavaScript', 'Python', 'Ruby', 'Go', 'PHP', 'Java'].map((skill, index) => <MenuItem selected={index < 4} data-bs-value={skill.toLowerCase()}>
                 {skill}
                 <Fragment set:html={checkIcon} />
-              </DropdownItem>)}
-            </DropdownMenu>
+              </MenuItem>)}
+            </Menu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -252,12 +252,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
       <Card>
         <CardBody>
           <CardTitle>Avatars with details</CardTitle>
-          <CardSubtitle>Add an email under the name with <code>.dropdown-item-description</code>.</CardSubtitle>
+          <CardSubtitle>Add an email under the name with <code>.menu-item-description</code>.</CardSubtitle>
           <FormGroup label="Person" labelId="combobox-details-label" class="mb-0">
             <ComboboxToggle name="person" placeholder="Select a person…" aria-labelledby="combobox-details-label" />
-            <DropdownMenu>
-              {team.slice(0, 5).map((person) => <DropdownItem text={person.full_name} description={person.email} data-bs-value={String(person.id)}><Avatar slot="indicator" person={person} size="xs" /><Fragment set:html={checkIcon} /></DropdownItem>)}
-            </DropdownMenu>
+            <Menu>
+              {team.slice(0, 5).map((person) => <MenuItem text={person.full_name} description={person.email} data-bs-value={String(person.id)}><Avatar slot="indicator" person={person} size="xs" /><Fragment set:html={checkIcon} /></MenuItem>)}
+            </Menu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -270,12 +270,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
           <CardSubtitle>A <code>&lt;kbd&gt;</code> in the item is shown in the menu and in the field.</CardSubtitle>
           <FormGroup label="Action" labelId="combobox-shortcuts-label" class="mb-0">
             <ComboboxToggle name="action" placeholder="Choose an action…" aria-labelledby="combobox-shortcuts-label" />
-            <DropdownMenu>
-              {shortcuts.map(([value, label, keys]) => <DropdownItem data-bs-value={value}>
-                <span class="dropdown-item-label">{label}</span>
+            <Menu>
+              {shortcuts.map(([value, label, keys]) => <MenuItem data-bs-value={value}>
+                <span class="menu-item-label">{label}</span>
                 <kbd class="ms-auto">{keys}</kbd>
-              </DropdownItem>)}
-            </DropdownMenu>
+              </MenuItem>)}
+            </Menu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -288,12 +288,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
           <CardSubtitle>An empty <code>.badge</code> works as a status dot.</CardSubtitle>
           <FormGroup label="Status" labelId="combobox-status-label" class="mb-0">
             <ComboboxToggle placeholder="Set status…" aria-labelledby="combobox-status-label" />
-            <DropdownMenu>
-              {statuses.map(([value, label, color]) => <DropdownItem data-bs-value={value}>
+            <Menu>
+              {statuses.map(([value, label, color]) => <MenuItem data-bs-value={value}>
                 <Badge slot="indicator" color={color} />
-                <span class="dropdown-item-label">{label}</span>
-              </DropdownItem>)}
-            </DropdownMenu>
+                <span class="menu-item-label">{label}</span>
+              </MenuItem>)}
+            </Menu>
           </FormGroup>
         </CardBody>
       </Card>
@@ -306,12 +306,12 @@ const checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-
           <CardSubtitle>A badge at the end of the item is shown in the field too.</CardSubtitle>
           <FormGroup label="Priority" labelId="combobox-badges-label" class="mb-0">
             <ComboboxToggle placeholder="Priority…" aria-labelledby="combobox-badges-label" />
-            <DropdownMenu>
-              {priorities.map(([value, label, color, count]) => <DropdownItem data-bs-value={value}>
-                <span class="dropdown-item-label">{label}</span>
+            <Menu>
+              {priorities.map(([value, label, color, count]) => <MenuItem data-bs-value={value}>
+                <span class="menu-item-label">{label}</span>
                 <Badge text={String(count)} color={color} light class="ms-auto" />
-              </DropdownItem>)}
-            </DropdownMenu>
+              </MenuItem>)}
+            </Menu>
           </FormGroup>
         </CardBody>
       </Card>

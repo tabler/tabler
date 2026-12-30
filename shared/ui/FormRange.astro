@@ -1,0 +1,46 @@
+---
+// A `.form-range` wrapper around one range input, enhanced by the Range plugin (tabler.js, core/js/src/bootstrap/range.ts):
+// a filled track, an optional value bubble and ticks from a `<datalist>`.
+// For two handles, a prefix, a suffix or a value output use `Range.astro` (the range slider).
+
+/** a tick at a value; `label` is printed under the tick */
+export type FormRangeTick = number | { value: number; label?: string }
+
+interface Props {
+  min?: number
+  max?: number
+  step?: number
+  value?: number
+  /** id of the input, for a `<label for>`; required with `ticks`, whose `<datalist>` gets `{id}-ticks` */
+  id?: string
+  ariaLabel?: string
+  /** data-bs-bubble: keep the value above the thumb */
+  bubble?: boolean
+  /** renders a `<datalist>` and the `list` attribute; the plugin draws one tick per value */
+  ticks?: FormRangeTick[]
+  disabled?: boolean
+  name?: string
+  class?: string
+  /** remaining attributes (data-*, …) are forwarded to the `.form-range` wrapper */
+  [key: string]: unknown
+}
+
+const { min = 0, max = 100, step, value = 50, id, ariaLabel, bubble = false, ticks, disabled = false, name, class: className, ...rest } = Astro.props
+
+const options = (ticks ?? []).map((tick) => (typeof tick === 'number' ? { value: tick, label: undefined } : tick))
+
+if (options.length > 0 && !id) {
+  throw new Error('FormRange: `ticks` needs an `id`, because the input points at its <datalist> by id.')
+}
+
+const listId = options.length > 0 ? `${id}-ticks` : undefined
+---
+
+<div class:list={['form-range', className]} data-bs-bubble={bubble ? '' : undefined} {...rest}>
+  <input type="range" class="form-range-input" id={id} name={name} aria-label={ariaLabel} min={min} max={max} step={step} value={value} list={listId} disabled={disabled} />
+</div>
+{listId && <datalist id={listId}>
+  {options.map((option) => (
+    <option value={option.value} label={option.label} />
+  ))}
+</datalist>}

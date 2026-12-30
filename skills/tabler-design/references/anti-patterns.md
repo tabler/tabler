@@ -43,7 +43,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | Look for | Why it is wrong | Write instead |
 | --- | --- | --- |
 | `.card` inside `.card-body` | nested borders and double padding | `.card-header`, several `.card-body`, `.list-group-flush`, or two cards in the grid |
-| `.container` or `.container-xl` inside `.page-body > .container-xl` | the second container adds padding and narrows the content | one container per region |
+| `.container` or `.xl:container` inside `.page-body > .xl:container` | the second container adds padding and narrows the content | one container per region |
 | `py-*` or `my-*` on `.page`, `.page-wrapper`, `.page-header`, `.page-body` | the page classes set these distances | remove it |
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
@@ -165,17 +165,17 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | an empty dashed tile that adds an item | a second add action, far from the page header | a button in the page header |
 | `card-stacked` or `card-rotate-*` | decoration that looks like a different object | the plain card |
 | `card-img-top` at the natural height of each photo | the cards of a row get ragged images | a fixed ratio such as `ratio ratio-4x3` |
-| `order-*` or `d-none d-lg-block` on a side column | the visual order leaves the focus order, or a function disappears on phones | source order |
+| `order-*` or `d-none lg:d-block` on a side column | the visual order leaves the focus order, or a function disappears on phones | source order |
 | `sticky-top` on a side column | it has no offset and sticks to the edge of the viewport | a column that scrolls with the page |
-| filters on the right, or a summary on the left | controls come before the content, a summary after it | filters in a `col-lg-3` first, a summary in a `col-lg-4` last |
-| a side column from `md` (`col-md-3`) | too narrow for a field on a tablet | `col-lg-3` or `col-lg-4` |
-| one form stretched over the whole `container-xl`, or moved to `container-narrow` | fields over 1200px wide, or a page title that jumps between pages | the card in a `col-lg-8` at the start |
+| filters on the right, or a summary on the left | controls come before the content, a summary after it | filters in a `lg:col-3` first, a summary in a `lg:col-4` last |
+| a side column from `md` (`md:col-3`) | too narrow for a field on a tablet | `lg:col-3` or `lg:col-4` |
+| one form stretched over the whole `xl:container`, or moved to `container-narrow` | fields over 1200px wide, or a page title that jumps between pages | the card in a `lg:col-8` at the start |
 | two cards side by side for a settings menu and its content | that is the layout of filters | one card with `.row.g-0` and `border-end` |
-| columns without a breakpoint (`col-4`, `col-3`) for cards | the cards stay narrow on phones | `col-sm-6 col-lg-3`, `col-md-6 col-lg-4`, `col-lg-6` |
+| columns without a breakpoint (`col-4`, `col-3`) for cards | the cards stay narrow on phones | `sm:col-6 lg:col-3`, `md:col-6 lg:col-4`, `lg:col-6` |
 | every card a different column width | the page loses its rhythm | one column pattern per row |
 | `btn-ghost-secondary` or another ghost colour for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; ghost only as `btn-ghost-danger` |
 | `btn-primary` in a `.card-header` | a second main action beside the one in the page header | `btn btn-sm` |
-| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.dropdown-divider` |
+| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.menu-divider` |
 | "Cancel" on a preview with nothing to cancel | promises an undo that does not exist | "Close" |
 | "Next" and "Finish" in a wizard | says nothing about what happens | "Continue", and the name of the action on the last step |
 | "Load more" under a table | the user cannot jump or link to a page | pagination; "Load more" only in a stream |
@@ -219,7 +219,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | two or three alerts stacked | nobody reads the second | one alert with a `ul.alert-list` |
 | "Error!" or "An error occurred!" | says nothing about what to do | what happened and what to do, with a full stop |
 | an alert that sums up field errors ("Fix 1 error") | repeats what the fields already show | `invalid-feedback` at the field |
-| a full-width alert above a form that sits in a `col-lg-8` | wider than the thing it is about | the alert in the same column |
+| a full-width alert above a form that sits in a `lg:col-8` | wider than the thing it is about | the alert in the same column |
 | a toast for an error | it is gone before the user can act on it | an alert, or `invalid-feedback` at the field |
 | a toast after every action ("Notifications turned on") | repeats what the screen already shows | no toast when the result is visible |
 | `toast-success`, or a coloured icon in a toast | a toast is always good news, so the colour says nothing | a neutral toast |
@@ -240,7 +240,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a tooltip on an info icon next to a label | the hint is hidden and cannot be reached from the keyboard | `.form-text` under the field |
 | the only hint of a field in a `form-help` popover | users have to click to fill the field in | `.form-text`; the popover only for extra detail |
 | `data-bs-trigger="hover"` or `"focus"` on a popover | hover locks out the keyboard, focus closes it before a link works | the default click |
-| a form or a menu of actions in a popover | a popover has no focus handling for either | a modal; a `dropdown` |
+| a form or a menu of actions in a popover | a popover has no focus handling for either | a modal; a `menu` |
 | a disabled button with its reason only in a tooltip | the reason is hidden, and a disabled button fires no events | the reason as text next to the action |
 | `tabindex="0"` on every tracking block or chart point | dozens of tab stops for one fact | a text summary next to the marks |
 | `datagrid-cols-3` on a group of facts | the fixed columns have no breakpoints and are squeezed on a phone | a plain `datagrid` |
@@ -250,7 +250,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a datagrid item left out when the value is missing | the grid changes from record to record | `<span class="text-secondary">—</span>` |
 | a pencil button beside each fact | every item grows and the card fills with icons | one "Edit" as `btn btn-sm` in `.card-actions` |
 | a panel that opens another panel | the user loses track of the layers | one panel; only a confirmation modal above it |
-| a column of filters above the table on a phone | the table starts below the fold | `offcanvas-lg`, opened by a "Filters" button |
+| a column of filters above the table on a phone | the table starts below the fold | `lg:offcanvas`, opened by a "Filters" button |
 | a `btn-group` of three buttons as a view switch | buttons do things; a switch shows a state | `nav nav-segmented` |
 | `nav-pills` or `nav-underline` for the tabs of a card | a second tab style | `nav nav-tabs card-header-tabs` |
 | a card title above the tabs | two header rows for one card | the tabs alone |
@@ -267,7 +267,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | rows that turn into a skeleton again on every sort or page change | the table flashes | `dimmer active` over the old rows |
 | `text-shimmer` "Loading invoices" in a card | shimmer is for content being written | a skeleton |
 | a page loader on every navigation | the layout disappears and comes back | the real page header and skeleton cards |
-| `stepper-horizontal` in a narrow column | the stage names break into several lines | the vertical `stepper`, or `stepper-horizontal-md` |
+| `stepper-horizontal` in a narrow column | the stage names break into several lines | the vertical `stepper`, or `md:stepper-horizontal` |
 | `stepper-green`, numbers on named stages | colour and numbers add nothing to named stages | `stepper stepper-dots` |
 | `stepper` without `aria-label` and `aria-current="step"` | a screen reader hears a plain list | `ol.stepper` with both |
 | `steps-counter` or `breadcrumb-arrows` for a checkout | a second wizard pattern | `progress-steps` with "Step 2 of 3" |

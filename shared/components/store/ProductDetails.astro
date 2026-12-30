@@ -102,7 +102,7 @@ const reviewsLinkScript = `
 ---
 
 <div class="row row-cards">
-  <div class="col-lg-6">
+  <div class="lg:col-6">
     <Card>
       <CardBody>
         <Carousel id="product-gallery" class="carousel-fade" interval={false} aria-roledescription="carousel" aria-label={`Photos of ${product.name}`}>
@@ -119,7 +119,7 @@ const reviewsLinkScript = `
     </Card>
   </div>
 
-  <div class="col-lg-6">
+  <div class="lg:col-6">
     <Card as="form">
       <CardBody>
         <div class="d-flex align-items-center gap-2">
@@ -221,7 +221,7 @@ const reviewsLinkScript = `
           </TabPane>
           <TabPane id="product-tab-reviews" tabindex="0">
             <div class="row g-4">
-              <div class="col-md-4">
+              <div class="md:col-4">
                 <div class="d-flex align-items-baseline gap-2">
                   <span class="h1 mb-0">{product.rating.toFixed(1)}</span>
                   <span class="text-secondary">out of 5, {product.reviews} reviews</span>
@@ -233,9 +233,9 @@ const reviewsLinkScript = `
                     <span class="text-secondary text-end text-tabular w-6">{row.share}%</span>
                   </div>)}
                 </div>
-                <Button text="Write a review" class="w-100 mt-4" />
+                <Button text="Write a review" block class="mt-4" />
               </div>
-              <div class="col-md-8">
+              <div class="md:col-8">
                 <div class="divide-y">
                   {reviews.map((review) => <div>
                     <div class="row g-3">
@@ -269,7 +269,7 @@ const reviewsLinkScript = `
 
 <h2 class="mt-5 mb-3">Related products</h2>
 <div class="row row-deck row-cards">
-  {related.map((item) => <div class="col-sm-6 col-lg-3">
+  {related.map((item) => <div class="sm:col-6 lg:col-3">
     <ProductCard product={item} href="./product.html" />
   </div>)}
 </div>

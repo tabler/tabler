@@ -18,6 +18,10 @@ const variants = [
   { id: 'offcanvas', title: 'Default', floating: false },
   { id: 'offcanvasFloating', title: 'Floating', floating: true },
 ]
+const sheets = [
+  { id: 'offcanvasSheet', button: 'Toggle sheet', title: 'Sheet', class: 'h-auto', paragraphs: 1 },
+  { id: 'offcanvasSheetLong', button: 'Toggle sheet with long content', title: 'Sheet with long content', class: 'h-auto', paragraphs: 12 },
+]
 ---
 
 <DefaultLayout title="Offcanvas" description="An offcanvas panel slides in from an edge of the screen for navigation or supplementary content.">
@@ -38,6 +42,20 @@ const variants = [
         </CardBody>
       </Card>
     </div>)}
+    <div class="col-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>Sheet</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <ButtonList>
+            {sheets.map((sheet) => (
+              <Button href={`#${sheet.id}`} text={sheet.button} data-bs-toggle="offcanvas" role="button" aria-controls={sheet.id} />
+            ))}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
   </div>
 
   {variants.map((variant) =>
@@ -53,4 +71,14 @@ const variants = [
       </OffcanvasBody>
     </Offcanvas>),
   )}
+
+  {sheets.map((sheet) => <Offcanvas direction="bottom" sheet class={sheet.class} id={sheet.id} aria-labelledby={`${sheet.id}Label`}>
+    <OffcanvasHeader title={sheet.title} titleId={`${sheet.id}Label`}>
+      <CloseButton label="Close" dismiss="offcanvas" />
+    </OffcanvasHeader>
+    <OffcanvasBody>
+      {Array.from({ length: sheet.paragraphs }, () => <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ab assumenda ea est, eum exercitationem fugiat illum itaque laboriosam magni necessitatibus, nemo nisi numquam quae reiciendis repellat sit soluta unde. Aut!</p>)}
+      <Button text="Close offcanvas" color="primary" data-bs-dismiss="offcanvas" />
+    </OffcanvasBody>
+  </Offcanvas>)}
 </DefaultLayout>

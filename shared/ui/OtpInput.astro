@@ -17,6 +17,8 @@ interface Props {
   /** merges the slots into one connected control, no gap between them. */
   connected?: boolean
   size?: OtpInputSize
+  /** is-{state} on the wrapper; 'invalid' also sets `aria-invalid` on the input */
+  state?: 'valid' | 'invalid'
   ariaLabel?: string
   id?: string
   name?: string
@@ -27,11 +29,11 @@ interface Props {
   [key: string]: unknown
 }
 
-const { length, type, mask, groups, separator, connected, size, ariaLabel, id, name, value, disabled, class: className, ...rest } = Astro.props
+const { length, type, mask, groups, separator, connected, size, state, ariaLabel, id, name, value, disabled, class: className, ...rest } = Astro.props
 
-const wrapperClass = ['otp', size && `otp-${size}`, connected && 'otp-connected', className]
+const wrapperClass = ['otp', size && `otp-${size}`, connected && 'otp-connected', state && `is-${state}`, className]
 ---
 
 <div class:list={wrapperClass} data-bs-toggle="otp" data-bs-length={length} data-bs-type={type} data-bs-mask={mask ? 'true' : undefined} data-bs-groups={groups ? JSON.stringify(groups) : undefined} data-bs-separator={separator} {...rest}>
-  <input type="text" id={id} name={name} value={value} maxlength={length} disabled={disabled} aria-label={ariaLabel} />
+  <input type="text" id={id} name={name} value={value} maxlength={length} disabled={disabled} aria-label={ariaLabel} aria-invalid={state === 'invalid' ? 'true' : undefined} />
 </div>

@@ -1,6 +1,6 @@
 ---
 // A field joined with a text, an icon or a button (.input-group). The props cover one field with a text on either side.
-// For anything else put the parts inside: InputGroupText, Input, NativeSelect, Button, DropdownMenu. The props of the
+// For anything else put the parts inside: InputGroupText, Input, NativeSelect, Button, Menu. The props of the
 // field (type, value, disabled, invalid, …) then go on the Input, and the group takes only id, class and attributes.
 import Icon from './Icon.astro'
 import InputGroupText from './InputGroupText.astro'
@@ -20,6 +20,8 @@ interface Props {
   passwordToggle?: boolean
   /** HTML autocomplete token; omit unless needed (e.g. email, tel, off) */
   autocomplete?: string
+  /** has-validation: the group holds a feedback message, so the field before it keeps its rounded end corners */
+  validation?: boolean
   /** mark control invalid for assistive tech */
   invalid?: boolean
   required?: boolean
@@ -28,11 +30,11 @@ interface Props {
   [key: string]: unknown
 }
 
-const { type, placeholder, value, flat, class: className, inputClass, id, prepend, append, passwordToggle = false, autocomplete, invalid, required, disabled, slot: _slot, ...rest } = Astro.props
+const { type, placeholder, value, flat, class: className, inputClass, id, prepend, append, passwordToggle = false, autocomplete, validation, invalid, required, disabled, slot: _slot, ...rest } = Astro.props
 const hasContent = Astro.slots.has('default')
 ---
 
-<div class:list={['input-group', flat && 'input-group-flat', className]} {...(hasContent ? { id, ...rest } : {})}>
+<div class:list={['input-group', flat && 'input-group-flat', validation && 'has-validation', className]} {...(hasContent ? { id, ...rest } : {})}>
   {hasContent ? (
     <slot />
   ) : (

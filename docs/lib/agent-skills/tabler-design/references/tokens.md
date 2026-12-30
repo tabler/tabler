@@ -41,11 +41,11 @@ Steps `0` to `6` exist as `m-*`, `p-*`, `g-*`, `gap-*` and `space-y-*` / `space-
 | Breakpoint `lg` | 992px |  |
 | Breakpoint `xl` | 1200px |  |
 | Breakpoint `xxl` | 1400px |  |
-| `.container-sm` max width | 540px |  |
-| `.container-md` max width | 720px |  |
-| `.container-lg` max width | 960px |  |
-| `.container-xl` max width | 1140px |  |
-| `.container-xxl` max width | 1320px |  |
+| `.sm:container` max width | 540px |  |
+| `.md:container` max width | 720px |  |
+| `.lg:container` max width | 960px |  |
+| `.xl:container` max width | 1140px |  |
+| `.xxl:container` max width | 1320px |  |
 | `.container-slim` | 256px (16rem) |  |
 | `.container-tight` | 512px (32rem) |  |
 | `.container-narrow` | 990px (61.875rem) |  |
@@ -102,9 +102,9 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | `.table-sm` cell padding | 4px (0.25rem) |  |
 | `.list-group-item` vertical padding | 16px (1rem) |  |
 | `.list-group-item` horizontal padding | 20px (1.25rem) |  |
-| `.dropdown-item` padding, vertical | 8px (0.5rem) |  |
-| `.dropdown-item` padding, horizontal | 12px (0.75rem) |  |
-| Dropdown minimum width | 176px (11rem) |  |
+| `.menu-item` padding, vertical | 8px (0.5rem) |  |
+| `.menu-item` padding, horizontal | 12px (0.75rem) |  |
+| Menu minimum width | 176px (11rem) |  |
 | Modal padding | 24px (1.5rem) |  |
 | Modal width, `.modal-sm` | 380px |  |
 | Modal width, default | 540px |  |
@@ -143,9 +143,9 @@ Buttons, inputs and selects share one height ladder. The height is the line heig
 | --- | --- | --- |
 | `.rounded-0` | 0 |  |
 | `--tblr-border-radius-xs` | 4px | badges, checkboxes, `kbd`; no utility class |
-| `.rounded-1` | 6px | `-sm` controls, dropdown items |
+| `.rounded-1` | 6px | `-sm` controls, menu items |
 | `.rounded` / `.rounded-2` | 8px | tooltips, toasts, alerts; controls set their own: 10px, `-lg` 14px, `btn-xl` 18px |
-| `.rounded-3` | 12px | cards, modals, dropdowns, popovers |
+| `.rounded-3` | 12px | cards, modals, menus, popovers |
 | `.rounded-4` | 16px |  |
 | `.rounded-5` | 32px |  |
 

@@ -53,8 +53,8 @@ describe('banner', () => {
 
 describe('custom property prefix', () => {
   it('is added to declarations and var() references, but not to vendor names', async () => {
-    const { expanded } = await buildStylesheet({ source: '.a { --gap: 1px; --bs-gutter-x: var(--gap); }' })
-    expect(flat(expanded.css)).toContain('.a { --tblr-gap: 1px; --bs-gutter-x: var(--tblr-gap); }')
+    const { expanded } = await buildStylesheet({ source: '.a { --gap: 1px; --fc-border-color: var(--gap); }' })
+    expect(flat(expanded.css)).toContain('.a { --tblr-gap: 1px; --fc-border-color: var(--tblr-gap); }')
   })
 
   it('is left out with `prefix: false`', async () => {

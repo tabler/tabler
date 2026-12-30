@@ -145,6 +145,12 @@
   position: relative !important;
 }
 
+// A sidebar is `fixed`. The containing block keeps it inside the demo page, and
+// the drawer, which opens in the top layer, still covers the whole window.
+.example .page:has(> .sidebar) {
+  contain: layout;
+}
+
 // Highlighted code. Shiki writes a light and a dark color for every token as
 // `--shiki-light` / `--shiki-dark` — `.shiki` comes from the docs components,
 // and `.astro-code` from markdown fences. The surface is Tabler's own `pre`.
@@ -621,7 +627,7 @@ body {
   justify-content: space-between;
   gap: 1rem 2rem;
   margin: 0 0.5rem 1.5rem;
-  padding: 0.5rem 1.25rem;
+  padding-block: 0.5rem;
 
   @media (min-width: 992px) {
     margin-inline: 1.5rem;

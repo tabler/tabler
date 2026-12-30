@@ -8,8 +8,8 @@
  * declaration or a wrong `exports` entry fails the second run.
  */
 
-import { Colorpicker, Combobox, Datepicker, Dropdown, Modal, PasswordToggle, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
-import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, ModalConfig, ModalConfigInput, PasswordToggleConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
+import { Colorpicker, Combobox, Datepicker, Menu, Modal, PasswordToggle, Range, Tab, Toast, Tooltip, bootstrap, dispose, init } from '@tabler/core'
+import type { BootstrapEvent, CarouselConfigInput, ColorpickerConfig, ColorpickerConfigInput, ComboboxConfigInput, DatepickerConfig, MenuConfig, MenuConfigInput, ModalConfig, ModalConfigInput, PasswordToggleConfigInput, RangeConfigInput, ToastConfigInput, TooltipConfig, TooltipConfigInput } from '@tabler/core'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 const expectType = <Expected>(value: Expected): Expected => value
@@ -27,7 +27,7 @@ const modal = expectExact<Modal>()(Modal.getOrCreateInstance(element))
 expectExact<Tab | null>()(Tab.getInstance(element))
 expectExact<Combobox>()(Combobox.getOrCreateInstance(element))
 expectExact<Colorpicker>()(Colorpicker.getOrCreateInstance(element))
-expectExact<Dropdown>()(bootstrap.Dropdown.getOrCreateInstance(element))
+expectExact<Menu>()(bootstrap.Menu.getOrCreateInstance(element))
 
 // @ts-expect-error a Modal is typed as a Modal, not as the base class
 expectExact<{ dispose(): void }>()(Modal.getOrCreateInstance(element))
@@ -48,9 +48,11 @@ new Modal(element, modalConfig)
 new Modal('#modal')
 new Toast(element, { delay: 1000 } satisfies ToastConfigInput)
 new Tooltip(element, { title: 'Hello', placement: 'top' } satisfies TooltipConfigInput)
+new Menu(element, { submenuTrigger: 'click', submenuDelay: 200 } satisfies MenuConfigInput)
 new Combobox(element, {} satisfies ComboboxConfigInput)
 new Colorpicker(element, {} satisfies ColorpickerConfigInput)
 new Datepicker(element)
+new Range(element, { bubble: true, formatter: (value) => `${value}%` } satisfies RangeConfigInput).update()
 new PasswordToggle(element, { target: '#password' } satisfies PasswordToggleConfigInput).show()
 
 // @ts-expect-error `keyboard` is a boolean
@@ -58,6 +60,10 @@ expectType<ModalConfigInput>({ keyboard: 'yes' })
 
 // The config types are exported, and the full config has every key
 assert<Equal<ModalConfig['keyboard'], boolean>>()
+assert<Equal<MenuConfig['submenuTrigger'], 'both' | 'click' | 'hover'>>()
+assert<Equal<ModalConfig['modal'], boolean>>()
+assert<Equal<ModalConfig['backdrop'], boolean | 'static'>>()
+new Modal(element, { modal: false })
 assert<Equal<Required<CarouselConfigInput>['wrap'], boolean>>()
 expectType<keyof TooltipConfig>('placement')
 expectType<keyof DatepickerConfig>('dateMin')

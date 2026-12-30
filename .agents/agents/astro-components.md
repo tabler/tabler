@@ -53,7 +53,7 @@ additively instead of creating parallel variants.
   engine driven by `@data/charts.json`. Never hand-write chart configs; add
   fields to `chart-script.ts` if a new chart needs them.
 - `@ui/*` — Avatar, Badge, Progress, Pagination, Flag,
-  Dropdown, Table, Steps, Nav, Spinner, and ~45 more.
+  Menu, Table, Steps, Nav, Spinner, and ~45 more.
 - `@shared/components/cards/*` — dashboard/demo cards.
 - Layouts in `@shared/layouts/`: `BaseLayout` (head, assets, theme settings),
   `DefaultLayout` (navbar/sidebar page chrome; props for navbar variants,

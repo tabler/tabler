@@ -1,4 +1,11 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start modal-variables
+$modal-header-padding-y-min: 1rem !default;
+
+$dialog-transition-duration: 0.2s !default;
+$dialog-fade-translate: 0 -1rem !default;
+// scss-docs-end modal-variables
 
 @layer components {
   .modal-content,
@@ -33,9 +40,11 @@
     inset-inline-start: 0;
     inset-inline-end: 0;
     top: 0;
-    height: var(--modal-status-size);
+    bottom: 0;
+    clip-path: inset(0 0 calc(100% - var(--modal-status-size)) 0);
+    pointer-events: none;
     background: var(--secondary);
-    @include border-radius($modal-content-border-radius $modal-content-border-radius 0 0);
+    @include border-radius($modal-content-inner-border-radius $modal-content-inner-border-radius 0 0);
   }
 
   .modal-header {
@@ -85,11 +94,12 @@
   //
   // Make the backdrop of a plain `<dialog>` match the backdrop used by modals
   // and offcanvases, and fade the dialog in and out like a modal. `.modal` is a
-  // `<dialog>` too, and so is an offcanvas, but their plugins run the transitions.
+  // `<dialog>` too, and so are an offcanvas and a sidebar, but their plugins run
+  // the transitions.
   //
   // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
   // blurs the page instead of blending a blurred copy over the sharp one.
-  dialog:where(:not(.modal, [class*='offcanvas'])) {
+  dialog:where(:not(.modal, .sidebar, [class*='offcanvas'])) {
     @include transition(opacity $dialog-transition-duration linear, translate $dialog-transition-duration ease-out, overlay $dialog-transition-duration allow-discrete, display $dialog-transition-duration allow-discrete);
 
     @starting-style {
