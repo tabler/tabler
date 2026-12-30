@@ -115,6 +115,8 @@ When the children have different heights, add `.align-items-center` to center th
 
 Add a breakpoint prefix to switch between a column and a row, like `.sm:hstack` or `.md:vstack`. The breakpoint is the width of the container around the stack, not the width of the window. Put `.stack-container` on a parent of the stack to make that container.
 
+Always start with `.vstack` or `.hstack` for the narrow layout, and add the responsive class next to it. A responsive class on its own is already a flex row with centered children below its breakpoint.
+
 <Example background="primary">
 <div class="stack-container">
   <div class="vstack gap-2 sm:hstack">
@@ -124,7 +126,7 @@ Add a breakpoint prefix to switch between a column and a row, like `.sm:hstack` 
 </div>
 </Example>
 
-Without a container around the stack, the responsive classes do nothing. [`.contains-inline`](/ui/utilities/container-queries) works as a container too. To follow the width of the window instead, use the [flex direction](/ui/utilities/flex#responsive) classes.
+Without a container around it, the stack keeps the layout of `.vstack` or `.hstack` at every width. [`.contains-inline`](/ui/utilities/container-queries) works as a container too. To follow the width of the window instead, use the [flex direction](/ui/utilities/flex#responsive) classes.
 
 ## Stack properties
 

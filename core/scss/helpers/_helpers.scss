@@ -70,7 +70,9 @@
   // The direction and the alignment go through custom properties, so the
   // responsive variants only change those. The variants are container queries,
   // as in Bootstrap 6: they need a query container around the stack, for
-  // example `.stack-container` or `.contains-inline`, and do nothing without one.
+  // example `.stack-container` or `.contains-inline`. Without one the stack
+  // keeps the direction of its base class. A variant with no base class falls
+  // back to a centered row, also as in Bootstrap 6.
   .stack-container {
     @include set-container();
   }
