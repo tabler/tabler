@@ -25,8 +25,8 @@ const themeClass = /^\.theme-[a-z0-9-]+$/
 // - layers: the layers those rules sit in
 // - rootTokens: the custom properties set on `:root`
 // - registered: the custom properties registered with `@property`
-// Only the rules that set a theme token count: `.theme-dark` is the dark mode
-// switch and sets other tokens.
+// Only the rules that set a theme token count, so a rule of another feature
+// whose selector has a `.theme-` class is not read as a theme class.
 function readThemeTokens(source) {
   const classes = new Map()
   const rules = []
@@ -81,7 +81,7 @@ describe('theme classes', () => {
     expect(colors).toEqual(themeColors)
   })
 
-  it('keep .theme-dark for the dark mode', () => {
+  it('have no .theme-dark, the name of the 1.x dark mode switch', () => {
     expect(colors).not.toContain('dark')
   })
 

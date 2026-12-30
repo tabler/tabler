@@ -1,6 +1,6 @@
 import { themeColors } from './tokens'
 
-// `dark` and `muted` have no theme class: `.theme-dark` turns on dark mode and
+// `dark` and `muted` have no theme class: `.theme-dark` was the dark mode switch of 1.x and
 // `.theme-muted` is a modifier, as in Bootstrap 6.
 const reserved: readonly string[] = ['dark', 'muted']
 
