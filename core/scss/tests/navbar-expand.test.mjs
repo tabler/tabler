@@ -54,6 +54,18 @@ describe('the rules', () => {
     expect(selectors.filter((selector) => /(\\:navbar-expand|\.navbar-expand(-\w+)?) /.test(selector))).toEqual([])
   })
 
+  // A style query reads the parent of an element, never the element. A rule on
+  // the navbar itself inside one would ask the navbar's parent, which has no
+  // `--navbar-expanded`, and never match.
+  it('never style the navbar itself from a style query, only what is inside it', () => {
+    const subjects = []
+    root.walkAtRules('container', (query) => {
+      if (!query.params.includes('navbar')) return
+      query.walkRules((rule) => subjects.push(...rule.selectors.filter((selector) => !selector.startsWith('[class*=navbar-expand] '))))
+    })
+    expect(subjects).toEqual([])
+  })
+
   it('read the prefixed property, the one the classes set', () => {
     const queries = new Set()
     root.walkAtRules('container', (rule) => {

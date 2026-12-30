@@ -19,6 +19,12 @@ The minimum versions of Chrome, Edge and Safari are now the ones of Bootstrap 6.
 | Opera | 109 | 122 |
 | Samsung Internet | 27 | 30 |
 
+### Navbar
+
+`.navbar-expand-*` now sets the `--tblr-navbar-expanded` custom property, and the rules of the expanded and of the collapsed navbar read it with a style query. The markup and the class names do not change.
+
+A navbar inside another navbar now follows its own `navbar-expand` class. Before, the rules of the outer navbar also applied inside. Give both the same class if they have to expand together.
+
 ### Removed classes
 
 | Removed | Use instead |
