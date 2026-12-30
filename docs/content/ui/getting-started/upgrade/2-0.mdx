@@ -36,6 +36,7 @@ Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
 Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
+Color a component with `.alert-{color}`, `.banner-{color}`, `.legend-{color}`, `.signal-{color}`, `.list-group-item-{color}` or `.map-marker-{color}`|Switch to a theme class before 3.0, see [Theme classes](#theme-classes)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
 Set `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` or `data-bs-sidebar` on `<html>`|Nothing
@@ -332,6 +333,35 @@ A menu in a `.dropend` wrapper inside a menu|A `.submenu` wrapper, see [Menu](/u
 ```
 
 The shadow token `--tblr-shadow-dropdown` keeps its name.
+
+## Theme classes
+
+Tabler 2.0 has the [theme classes](/ui/base/theme-classes) of Bootstrap 6. One class, `.theme-{color}`, sets the color of a component, and of the components inside a container.
+
+The color classes of these components still work in 2.0, and they will be removed in 3.0:
+
+Deprecated|Use instead
+---|---
+`.alert-{color}`|`.alert.theme-{color}`
+`.banner-{color}`|`.banner.theme-{color}`
+`.legend-{color}`|`.theme-{color}` on the `.legend` or the `.legend-dot`
+`.signal-{color}`|`.signal.theme-{color}`
+`.list-group-item-{color}`|`.list-group-item.theme-{color}`
+`.map-marker-{color}`|`.map-marker.theme-{color}`
+
+```diff
+-<div class="alert alert-success" role="alert">Your changes are saved.</div>
++<div class="alert theme-success" role="alert">Your changes are saved.</div>
+```
+
+Two things are different from the old classes:
+
+- **The theme is inherited.** A theme class on an alert also colors a button with a variant class inside it, such as `.btn-solid`. Add `.theme-reset` to an element that must keep its default color.
+- **`dark` has no theme class.** `.theme-dark` turns on dark mode. Keep `.alert-dark`, `.banner-dark` and the other `-dark` classes; they are not deprecated.
+
+If you compile Tabler from `scss/`, set `$enable-deprecated: false` to build without the deprecated classes and check that your markup no longer needs them.
+
+Other color classes are not deprecated, because a theme class does not replace them: buttons (`.btn-primary`), `.table-{color}` on a row or a cell, `.list-marker-{color}` on one entry and `.stepper-{color}-lt`.
 
 ## Sass changes
 

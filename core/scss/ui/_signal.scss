@@ -72,7 +72,8 @@ $signal-tokens: defaults(
     }
   }
 
-  @each $name, $color in $theme-colors {
+  // Deprecated for the colors that have a theme class: use `.signal.theme-{color}`.
+  @each $name, $color in component-color-classes() {
     .signal-#{$name} {
       --signal-color: var(--#{$name});
     }
