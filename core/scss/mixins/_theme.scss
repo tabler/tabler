@@ -1,0 +1,167 @@
+@use 'sass:list';
+@use 'sass:map';
+@use '../config' as *;
+@use '../variables' as *;
+@use '../theme' as *;
+@use 'functions' as *;
+
+// Theme classes
+//
+// `.theme-{color}` sets the `--theme-*` tokens for one color, and a component
+// reads them with its own token as the fallback: `var(--theme-bg, var(--alert-bg))`.
+// The class names and the token names are the ones of Bootstrap 6, so markup
+// written for one works in the other. The values come from Tabler's color
+// tokens.
+//
+// The tokens inherit: a theme class on a container colors the components in it.
+// `.theme-reset` stops that.
+
+// scss-docs-start theme-roles
+$theme-roles: ('base', 'fg', 'fg-emphasis', 'bg', 'bg-subtle', 'bg-muted', 'border', 'focus-ring', 'contrast');
+// scss-docs-end theme-roles
+
+// The names that get no color class. `.theme-dark` was the dark mode switch of
+// 1.x, so markup that still has it must not be recolored; Bootstrap 6 has no
+// such class either. `.theme-muted` is the modifier of Bootstrap 6 (see
+// `helpers/_theme-colors.scss`).
+$theme-class-reserved: ('dark', 'muted');
+
+// The colors a component writes a color class of its own for, such as
+// `.alert-{color}`. A theme class replaces these classes, so they are deprecated:
+// with `$enable-deprecated: false` only the colors with no theme class keep one.
+@function component-color-classes($colors: $theme-colors, $reserved: $theme-class-reserved) {
+  @if $enable-deprecated {
+    @return $colors;
+  }
+
+  $kept: ();
+
+  @each $name, $value in $colors {
+    @if list.index($reserved, $name) {
+      $kept: map.merge(
+        $kept,
+        (
+          $name: $value,
+        )
+      );
+    }
+  }
+
+  @return $kept;
+}
+
+// The names of the colors that get a `.theme-{color}` class.
+@function theme-class-colors($colors: $theme-colors, $reserved: $theme-class-reserved) {
+  $names: ();
+
+  @each $name in map.keys($colors) {
+    @if not list.index($reserved, $name) {
+      $names: list.append($names, $name, $separator: comma);
+    }
+  }
+
+  @return $names;
+}
+
+// The selector list of the color classes: `.theme-primary, .theme-secondary, …`.
+// For a component that is neutral by default and takes a theme only from a
+// class on itself: `.btn-ghost:is(#{theme-class-selectors()})`.
+@function theme-class-selectors($colors: $theme-colors) {
+  $selectors: ();
+
+  @each $name in theme-class-colors($colors) {
+    $selectors: list.append($selectors, '.theme-#{$name}', $separator: comma);
+  }
+
+  @return $selectors;
+}
+
+// The roles that point at a token of the color itself. `fg-emphasis` and
+// `border` are in the map only for a color that has the token on `:root`.
+// Ex: theme-color-refs('primary') => ('base': var(--primary), 'fg': var(--primary-text), …)
+@function theme-color-refs($color) {
+  $refs: (
+    'base': var(--#{$color}),
+    'fg': var(--#{$color}-text),
+    'bg': var(--#{$color}),
+    'bg-subtle': var(--#{$color}-lt),
+    'bg-muted': var(--#{$color}-200),
+    'contrast': var(--#{$color}-fg),
+  );
+
+  @if map.has-key($theme-colors-text, $color) {
+    $refs: map.merge(
+      $refs,
+      (
+        'fg-emphasis': var(--#{$color}-text-emphasis),
+      )
+    );
+  }
+
+  @if map.has-key($theme-colors-border-subtle, $color) {
+    $refs: map.merge(
+      $refs,
+      (
+        'border': var(--#{$color}-border-subtle),
+      )
+    );
+  }
+
+  @return $refs;
+}
+
+// The roles with no token on `:root`, mixed from `--theme-base` in the browser.
+// One rule for all colors holds them, and a color with its own token wins by order.
+@function theme-derived-roles() {
+  $base: var(--theme-base);
+  $fg-emphasis: mix-color-css(var(--black), $base, 60%);
+  $border: mix-color-css(var(--white), $base, 60%);
+
+  @if $enable-dark-mode {
+    $fg-emphasis: light-dark(#{$fg-emphasis}, #{mix-color-css(var(--white), $base, 40%)});
+    $border: light-dark(#{$border}, #{mix-color-css(var(--black), $base, 40%)});
+  }
+
+  @return ('fg-emphasis': $fg-emphasis, 'border': $border, 'focus-ring': focus-ring-color($base));
+}
+
+// Sets every `--theme-*` token to `initial`, so the element and what is in it
+// drop an inherited theme. `initial`, not `unset`: `unset` inherits again.
+// scss-docs-start generate-theme-reset
+@mixin generate-theme-reset() {
+  .theme-reset {
+    @each $role in $theme-roles {
+      --theme-#{$role}: initial;
+    }
+  }
+}
+// scss-docs-end generate-theme-reset
+
+// scss-docs-start generate-theme-classes
+@mixin generate-theme-classes($colors: $theme-colors) {
+  $names: theme-class-colors($colors);
+  $selectors: ();
+
+  @each $name in $names {
+    $selectors: list.append($selectors, '.theme-#{$name}', $separator: comma);
+  }
+
+  @if list.length($selectors) > 0 {
+    #{$selectors} {
+      @each $role, $value in theme-derived-roles() {
+        --theme-#{$role}: #{$value};
+      }
+    }
+  }
+
+  @each $name in $names {
+    .theme-#{$name} {
+      @each $role, $value in theme-color-refs($name) {
+        --theme-#{$role}: #{$value};
+      }
+    }
+  }
+
+  @include generate-theme-reset();
+}
+// scss-docs-end generate-theme-classes

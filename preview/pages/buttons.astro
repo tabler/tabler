@@ -21,6 +21,17 @@ type ColorEntry = [string, { title: string; icon?: string }]
 const themeColors = Object.entries(site.themeColors) as ColorEntry[]
 const colors = Object.entries(site.colors) as ColorEntry[]
 
+// `.theme-dark` turns on dark mode, so it is not a color theme. Light is left
+// out because only its solid button shows on a light card.
+const themeClassColors = themeColors.filter(([name]) => !['dark', 'light'].includes(name))
+const themeVariants = [
+  ['solid', 'Solid'],
+  ['outline', 'Outline'],
+  ['subtle', 'Subtle'],
+  ['text', 'Text'],
+  ['ghost', 'Ghost'],
+] as const
+
 const actions = ['edit', 'copy', 'settings', 'clipboard', 'x']
 const sizes = ['sm', 'md', 'lg', 'xl'] as const
 const avatarPeople = [1, 2, 3].map((id) => personById(id))
@@ -382,6 +393,37 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
             {themeColors.map(([name, color]) => (
               <Button text={color.title} icon={color.icon} color={name} variant="ghost" />
             ))}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Theme classes</CardTitle>
+          <CardSubtitle>Pick the look with a variant class and the color with a <code>theme-*</code> class, as in Bootstrap 6.</CardSubtitle>
+          <div class="space-y-3">
+            {themeVariants.map(([variant, title]) => <ButtonList>
+              {themeClassColors.map(([name, color]) => (
+                <Button text={`${title} ${color.title.toLowerCase()}`} variant={variant} theme={name} />
+              ))}
+            </ButtonList>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12 theme-success">
+      <Card>
+        <CardBody>
+          <CardTitle>Theme on a container</CardTitle>
+          <CardSubtitle>The theme is inherited, so one class on the column colors every variant button in it. <code>theme-reset</code> stops it.</CardSubtitle>
+          <ButtonList>
+            <Button text="Solid" variant="solid" />
+            <Button text="Outline" variant="outline" />
+            <Button text="Subtle" variant="subtle" />
+            <Button text="Text" variant="text" />
+            <Button text="Plain" />
+            <Button text="Reset" variant="solid" theme="reset" />
           </ButtonList>
         </CardBody>
       </Card>
