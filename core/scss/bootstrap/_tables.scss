@@ -4,7 +4,59 @@
 // Basic Bootstrap table
 //
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Tables
+
+// scss-docs-start table-variables
+$table-bg: transparent !default;
+$table-color: inherit !default;
+$table-accent-bg: transparent !default;
+
+$table-cell-padding-x: 0.75rem !default;
+
+$table-cell-padding-y-sm: 0.25rem !default;
+$table-cell-padding-x-sm: 0.25rem !default;
+$table-cell-vertical-align: top !default;
+
+$table-border-width: var(--border-width) !default;
+
+$table-th-padding-x: $table-cell-padding-x !default;
+$table-th-padding-y: 0.5rem !default;
+
+$table-th-bg: var(--fill-quaternary) !default;
+
+$table-striped-color: $table-color !default;
+
+$table-striped-order: even !default;
+$table-striped-bg: var(--fill-quaternary) !default;
+$table-striped-columns-order: even !default;
+// Rows and cells matching this selector keep their own background instead of the stripe.
+$table-striped-exclude-selector: '[class^="bg-"], [class*=" bg-"], [class^="table-"], [class*=" table-"], [class^="text-bg-"], [class*=" text-bg-"], [style*="background"]' !default;
+
+$table-group-separator-color: var(--border-color-translucent) !default;
+
+$table-active-color: $table-color !default;
+
+$table-active-bg: var(--active-bg) !default;
+
+$table-hover-color: $table-color !default;
+
+$table-hover-bg: var(--hover-bg) !default;
+
+$table-bg-scale: -80% !default;
+
+$table-variants: (
+  'primary': mix-color-css(var(--bg-surface), var(--primary), -$table-bg-scale),
+  'secondary': mix-color-css(var(--bg-surface), var(--secondary), -$table-bg-scale),
+  'success': mix-color-css(var(--bg-surface), var(--success), -$table-bg-scale),
+  'info': mix-color-css(var(--bg-surface), var(--info), -$table-bg-scale),
+  'warning': mix-color-css(var(--bg-surface), var(--warning), -$table-bg-scale),
+  'danger': mix-color-css(var(--bg-surface), var(--danger), -$table-bg-scale),
+  'light': $light,
+  'dark': $dark,
+) !default;
+// scss-docs-end table-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start table-css-vars
@@ -188,10 +240,10 @@ $table-tokens: defaults(
   // size of where your table will overflow.
 
   @each $breakpoint in map.keys($grid-breakpoints) {
-    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+    $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
     @include media-breakpoint-down($breakpoint) {
-      .table-responsive#{$infix} {
+      .#{$prefix}table-responsive {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
       }

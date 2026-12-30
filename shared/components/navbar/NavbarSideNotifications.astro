@@ -1,5 +1,5 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
+import Menu from '@ui/Menu.astro'
 import Badge from '@ui/Badge.astro'
 import Icon from '@ui/Icon.astro'
 import NotificationsCard from '../cards/NotificationsCard.astro'
@@ -9,15 +9,15 @@ const hasUnread = feed.some((group) => group.items.some((item) => 'unread' in it
 ---
 
 <!-- BEGIN NOTIFICATIONS -->
-<div class="nav-item dropdown d-none d-md-flex">
-  <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" aria-label="Show notifications" data-bs-auto-close="outside" aria-expanded="false">
+<div class="nav-item d-none md:d-flex">
+  <a href="#" class="nav-link px-0" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-label="Show notifications" data-bs-auto-close="outside" aria-expanded="false">
     <Icon name="bell" />
     {hasUnread && <Badge color="red" />}
   </a>
   <!-- BEGIN NAVBAR NOTIFICATIONS -->
-  <DropdownMenu align="end" arrow card width="24rem">
+  <Menu arrow card width="24rem">
     <NotificationsCard />
-  </DropdownMenu>
+  </Menu>
   <!-- END NAVBAR NOTIFICATIONS -->
 </div>
 <!-- END NOTIFICATIONS -->

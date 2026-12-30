@@ -1,4 +1,19 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start tree-variables
+$tree-node-padding-y: 0.25rem !default;
+$tree-node-padding-x: 0.5rem !default;
+$tree-node-gap: 0.5rem !default;
+$tree-node-color: inherit !default;
+$tree-node-hover-bg: $hover-bg !default;
+$tree-node-active-color: $active-color !default;
+$tree-node-active-bg: var(--active-bg) !default;
+$tree-node-border-radius: var(--border-radius) !default;
+$tree-toggle-size: 1rem !default;
+$tree-toggle-color: var(--secondary) !default;
+$tree-indent: 1.25rem !default;
+$tree-guide-color: var(--border-color) !default;
+// scss-docs-end tree-variables
 
 $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9.707 5.293l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 1 1 -1.414 -1.414l5.293 -5.293l-5.293 -5.293a1 1 0 0 1 1.414 -1.414'/></svg>");
 
@@ -61,7 +76,7 @@ $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
 
     &:is(summary)::before {
       background-color: var(--tree-toggle-color);
-      transition: transform $transition-time;
+      @include transition(transform $transition-time);
 
       transform: scaleX(var(--dir));
       @include mask-icon($tree-chevron, $size: 100%);
@@ -82,13 +97,15 @@ $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
     }
 
     &.active {
+      font-weight: var(--font-weight-medium);
       color: var(--tree-node-active-color);
       background: var(--tree-node-active-bg);
     }
 
     &.disabled {
+      --tree-toggle-color: var(--disabled-color);
+      color: var(--disabled-color);
       pointer-events: none;
-      opacity: 0.5;
     }
 
     .form-check-input {
@@ -109,19 +126,35 @@ $tree-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' v
   }
 
   .tree-toggle {
+    @include focus-ring-transition();
     flex-shrink: 0;
     width: var(--tree-toggle-size);
     height: var(--tree-toggle-size);
     padding: 0;
-    background-color: var(--tree-toggle-color);
+    background: transparent;
     border: 0;
-    transition: transform $transition-time;
+    @include border-radius(var(--border-radius-sm));
 
-    transform: scaleX(var(--dir));
-    @include mask-icon($tree-chevron, $size: 100%);
+    // The chevron is a mask on a pseudo-element: on the button itself the mask
+    // would also clip the focus ring.
+    &::before {
+      display: block;
+      width: 100%;
+      height: 100%;
+      content: '';
+      background-color: var(--tree-toggle-color);
+      @include transition(transform $transition-time);
 
-    &[aria-expanded='true'] {
+      transform: scaleX(var(--dir));
+      @include mask-icon($tree-chevron, $size: 100%);
+    }
+
+    &[aria-expanded='true']::before {
       transform: scaleX(var(--dir)) rotate(90deg);
+    }
+
+    &:focus-visible {
+      @include focus-ring();
     }
   }
 

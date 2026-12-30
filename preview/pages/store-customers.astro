@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Check from '@ui/form/Check.astro'
 import CardBody from '@ui/CardBody.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -93,21 +93,21 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
           <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
           <td class="text-end fw-medium text-tabular">{formatPrice(spent)}</td>
           <td>
-            <div class="dropdown">
-              <Button icon="dots-vertical" iconOnly text={`Actions for ${person.full_name}`} dropdown action data-bs-popper-config='{"strategy":"fixed"}' />
-              <DropdownMenu align="end">
-                <DropdownItem text="View orders" href="./store-orders.html" />
-                <DropdownItem text="Send email" href={`mailto:${person.email}`} />
-                <div class="dropdown-divider"></div>
-                <DropdownItem text="Delete" color="danger" />
-              </DropdownMenu>
+            <div>
+              <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text={`Actions for ${person.full_name}`} menu action data-bs-popper-config='{"strategy":"fixed"}' />
+              <Menu>
+                <MenuItem text="View orders" href="./store-orders.html" />
+                <MenuItem text="Send email" href={`mailto:${person.email}`} />
+                <div class="menu-divider"></div>
+                <MenuItem text="Delete" color="danger" />
+              </Menu>
             </div>
           </td>
         </tr>)}
       </tbody>
     </Table>
     <CardFooter>
-      <div class="row g-2 justify-content-center justify-content-sm-between">
+      <div class="row g-2 justify-content-center sm:justify-content-between">
         <div class="col-auto d-flex align-items-center">
           <p class="m-0 text-secondary">Showing <strong>1 to {customers.length}</strong> of <strong>{totalCustomers.toLocaleString('en-US')} customers</strong></p>
         </div>

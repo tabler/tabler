@@ -1,7 +1,18 @@
 @use 'sass:list';
 @use 'sass:map';
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start banner-variables
+$banner-padding-y: 0.5rem !default;
+$banner-padding-x: 1rem !default;
+$banner-font-size: $font-size-base !default;
+$banner-link-font-weight: $font-weight-medium !default;
+$banner-icon-gap: 0.5rem !default;
+$banner-lt-mix: 12% !default;
+$banner-btn-close-opacity: 0.75 !default;
+$banner-btn-close-hover-opacity: 1 !default;
+// scss-docs-end banner-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start banner-css-vars
@@ -87,15 +98,15 @@ $banner-tokens: defaults(
   @if $enable-navbar-vertical {
     @each $breakpoint in map.keys($grid-breakpoints) {
       $next: breakpoint-next($breakpoint, $grid-breakpoints);
-      $infix: breakpoint-infix($next, $grid-breakpoints);
+      $prefix: breakpoint-prefix($next, $grid-breakpoints);
 
       @if list.index($navbar-vertical-breakpoints, $next or list.nth(map.keys($grid-breakpoints), 1)) {
         @include media-breakpoint-up($next) {
-          .banner:has(~ .navbar-vertical.navbar-expand#{$infix}) {
+          .banner:has(~ .navbar-vertical.#{$prefix}navbar-expand) {
             margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
           }
 
-          .banner:has(~ .navbar-vertical.navbar-expand#{$infix}:is(.navbar-right, .navbar-end)) {
+          .banner:has(~ .navbar-vertical.#{$prefix}navbar-expand:is(.navbar-right, .navbar-end)) {
             margin-inline-start: 0;
             margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
           }

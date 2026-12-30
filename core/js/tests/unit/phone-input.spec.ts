@@ -32,7 +32,7 @@ describe('PhoneInput', () => {
       const { input } = setup('data-bs-country="pl"')
 
       expect(input.parentElement!.classList.contains('phone-input-group')).toBe(true)
-      expect(input.previousElementSibling!.classList.contains('dropdown-menu')).toBe(true)
+      expect(input.previousElementSibling!.classList.contains('menu')).toBe(true)
       expect(toggle().nextElementSibling!.classList.contains('phone-input-menu')).toBe(true)
       expect(toggle().textContent).toContain('+48')
       expect(toggle().querySelector('.flag-country-pl')).not.toBeNull()
@@ -48,12 +48,12 @@ describe('PhoneInput', () => {
       const { phone } = setup('', { onlyCountries: ['zz'], country: 'pl' })
 
       expect(phone.getCountry()).toBe('pl')
-      expect(fixtureEl.querySelectorAll('.dropdown-item').length).toBeGreaterThan(200)
+      expect(fixtureEl.querySelectorAll('.menu-item').length).toBeGreaterThan(200)
     })
 
     it('should list preferred countries first and only the allowed ones', () => {
       const { phone } = setup('', { preferredCountries: ['pl', 'de'], onlyCountries: ['pl', 'de', 'fr', 'us'], country: 'pl' })
-      const values = [...fixtureEl.querySelectorAll<HTMLElement>('.dropdown-item')].map((item) => item.dataset.bsValue)
+      const values = [...fixtureEl.querySelectorAll<HTMLElement>('.menu-item')].map((item) => item.dataset.bsValue)
 
       expect(values).toEqual(['pl', 'de', 'fr', 'us'])
       expect(phone.getCountry()).toBe('pl')
@@ -61,7 +61,7 @@ describe('PhoneInput', () => {
 
     it('should read the country lists from a comma separated string', () => {
       const { phone } = setup('data-bs-only-countries="pl, de,fr" data-bs-preferred-countries="fr" data-bs-country="fr"')
-      const values = [...fixtureEl.querySelectorAll<HTMLElement>('.dropdown-item')].map((item) => item.dataset.bsValue)
+      const values = [...fixtureEl.querySelectorAll<HTMLElement>('.menu-item')].map((item) => item.dataset.bsValue)
 
       expect(values).toEqual(['fr', 'de', 'pl'])
       expect(phone.getCountry()).toBe('fr')
@@ -313,7 +313,7 @@ describe('PhoneInput', () => {
       input.addEventListener('countrychange.bs.phoneInput', change)
 
       toggle().click()
-      fixtureEl.querySelector<HTMLElement>('.dropdown-item[data-bs-value="de"]')!.click()
+      fixtureEl.querySelector<HTMLElement>('.menu-item[data-bs-value="de"]')!.click()
 
       expect(phone.getCountry()).toBe('de')
       expect(phone.getDialCode()).toBe('49')

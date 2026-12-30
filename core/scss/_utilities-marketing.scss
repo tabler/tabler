@@ -1,10 +1,10 @@
 @use 'sass:map';
 
-@use 'config' as *;
+@use 'tokens' as *;
 
 $negative-spacers-extra: if(sass($enable-negative-margins): negativify-map(map.merge($spacers, $spacers-extra)); else: null);
 
-// Named differently from config's `$utilities`: with `@use 'config' as *`,
+// Named differently from config's `$utilities`: with `@use 'tokens' as *`,
 // assigning to `$utilities` would overwrite the config module's variable
 // instead of declaring a local one.
 $marketing-utilities: (

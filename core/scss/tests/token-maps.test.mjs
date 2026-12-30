@@ -13,6 +13,7 @@ const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const maps = {
   'accordion': '.accordion',
   'alert': '.alert',
+  'alert-dialog': '.alert-dialog',
   'avatar': '.avatar',
   'badge': '.badge',
   'banner': '.banner',
@@ -32,7 +33,6 @@ const maps = {
   'colorpicker-panel': '.colorpicker-panel',
   'control': '.form-control',
   'datagrid': '.datagrid',
-  'dropdown': '.dropdown-menu',
   'dropzone': '.dropzone',
   'empty': '.empty',
   'file-icon': '.file-icon',
@@ -55,6 +55,7 @@ const maps = {
   'list-marker': '.list-marker',
   'markdown': '.markdown',
   'masonry': '.masonry',
+  'menu': '.menu',
   'mockup-browser': '.mockup-browser',
   'modal': '.modal',
   'nav': '.nav',

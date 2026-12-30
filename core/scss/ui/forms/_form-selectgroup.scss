@@ -1,7 +1,10 @@
 /*
 Select group
  */
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+$form-selectgroup-gap: 0.5rem !default;
+$form-selectgroup-icon-margin-x: -0.25rem !default;
 
 @layer forms {
   .form-selectgroup {
@@ -80,18 +83,22 @@ Select group
 
     .form-selectgroup-input:checked + .form-selectgroup-label & {
       background-color: $form-check-input-checked-bg-color;
-      background-repeat: $form-check-input-checked-bg-repeat;
-      background-position: center;
-      background-size: $form-check-input-checked-bg-size;
       border-color: $form-check-input-checked-border-color;
+
+      // The tick or dot is painted through a CSS mask, so its colour is a plain
+      // `background-color` instead of a colour baked into the svg.
+      &::before {
+        display: block;
+        width: 100%;
+        height: 100%;
+        content: '';
+        background-color: $form-check-input-checked-color;
+        @include mask-icon(escape-svg($form-check-input-checked-bg-image), $form-check-input-checked-bg-size);
+      }
     }
 
-    .form-selectgroup-input[type='checkbox']:checked + .form-selectgroup-label & {
-      background-image: escape-svg(svg-icon-color($form-check-input-checked-bg-image, $form-check-input-checked-color));
-    }
-
-    .form-selectgroup-input[type='radio']:checked + .form-selectgroup-label & {
-      background-image: escape-svg(svg-icon-color($form-check-radio-checked-bg-image, $form-check-input-checked-color));
+    .form-selectgroup-input[type='radio']:checked + .form-selectgroup-label &::before {
+      mask-image: escape-svg($form-check-radio-checked-bg-image);
     }
   }
 

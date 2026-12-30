@@ -10,18 +10,19 @@ import CardTitle from '@ui/CardTitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Icon from '@ui/Icon.astro'
+import { photoAt } from '@shared/lib/photos'
 
 const photos = [
-  { file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', label: 'Living room' },
-  { file: 'home-office-desk-with-macbook-iphone-calendar-watch-and-organizer.jpg', label: 'Home office' },
-  { file: 'young-woman-working-in-a-cafe.jpg', label: 'Cafe' },
-  { file: 'everything-you-need-to-work-from-your-bed.jpg', label: 'Bedroom' },
+  { file: photoAt(6).file, label: 'Living room' },
+  { file: photoAt(7).file, label: 'Home office' },
+  { file: photoAt(8).file, label: 'Cafe' },
+  { file: photoAt(9).file, label: 'Bedroom' },
 ]
 const covers = [
-  { file: 'brainstorming-session-with-creative-designers.jpg', label: 'Brainstorming' },
-  { file: 'group-of-people-sightseeing-in-the-city.jpg', label: 'City' },
-  { file: 'color-palette-guide-sample-colors-catalog-.jpg', label: 'Color palette' },
-  { file: 'young-entrepreneur-working-from-a-modern-cafe.jpg', label: 'Modern cafe' },
+  { file: photoAt(2).file, label: 'Brainstorming' },
+  { file: photoAt(12).file, label: 'City' },
+  { file: photoAt(13).file, label: 'Color palette' },
+  { file: photoAt(10).file, label: 'Modern cafe' },
 ]
 const layouts = [
   { icon: 'layout-list', label: 'List' },
@@ -31,7 +32,7 @@ const layouts = [
 const weights = [
   { class: 'fw-normal', label: 'Regular' },
   { class: 'fw-medium', label: 'Medium' },
-  { class: 'fw-bold', label: 'Bold' },
+  { class: 'fw-semibold', label: 'Semibold' },
 ]
 const brands = [
   { file: 'github', label: 'GitHub' },
@@ -48,7 +49,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
   <DocsLink slot="page-header-actions" path="/ui/forms/image-check" />
 
   <div class="row row-cards">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Basic</CardTitle>
@@ -70,7 +71,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Radio buttons</CardTitle>
@@ -92,7 +93,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>With a caption</CardTitle>
@@ -115,7 +116,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>With a label</CardTitle>
@@ -136,7 +137,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Three in a row</CardTitle>
@@ -158,7 +159,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Disabled</CardTitle>
@@ -180,7 +181,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Avatars</CardTitle>
@@ -204,7 +205,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Avatars with a name</CardTitle>
@@ -229,7 +230,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Custom radius</CardTitle>
@@ -251,7 +252,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Square images</CardTitle>
@@ -275,7 +276,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Wide images</CardTitle>
@@ -299,7 +300,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Icons</CardTitle>
@@ -324,7 +325,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Text</CardTitle>
@@ -347,7 +348,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Logos</CardTitle>
@@ -372,7 +373,7 @@ const members = people.filter((person) => person.photo).slice(0, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Check mark offset</CardTitle>

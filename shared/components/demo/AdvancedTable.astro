@@ -1,7 +1,7 @@
 ---
 import TableSort from '@ui/TableSort.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Check from '@ui/form/Check.astro'
 import Badge from '@ui/Badge.astro'
 import BadgeList from '@ui/BadgeList.astro'
@@ -61,7 +61,7 @@ const perPageDefault = requireIndex(perPage, 1)
           <CardTitle class="mb-0">Employee</CardTitle>
           <p class="text-secondary m-0">Table description.</p>
         </div>
-        <div class="col-md-auto col-sm-12">
+        <div class="md:col-auto sm:col-12">
           <ButtonList class="ms-auto d-flex flex-wrap">
             <InputGroup flat class="w-auto">
               <InputGroupText>
@@ -76,13 +76,13 @@ const perPageDefault = requireIndex(perPage, 1)
             </InputGroup>
 
             <Button icon="dots" iconOnly text="More actions" />
-            <div class="dropdown">
-              <Button text="Download" dropdown caret aria-expanded="false" />
-              <DropdownMenu>
-                <DropdownItem text="Action" />
-                <DropdownItem text="Another action" />
-                <DropdownItem text="Third action" />
-              </DropdownMenu>
+            <div>
+              <Button text="Download" menu caret aria-expanded="false" />
+              <Menu>
+                <MenuItem text="Action" />
+                <MenuItem text="Another action" />
+                <MenuItem text="Third action" />
+              </Menu>
             </div>
             <Button text="Button" />
           </ButtonList>
@@ -144,14 +144,14 @@ const perPageDefault = requireIndex(perPage, 1)
         </tbody>
       </Table>
       <CardFooter class="d-flex align-items-center">
-        <div class="dropdown">
-          <Button dropdown caret aria-expanded="false">
+        <div>
+          <Button menu caret aria-expanded="false">
             <span class="me-1" data-bs-datatable-show="per-page">{perPageDefault}</span>
             <span>records</span>
           </Button>
-          <DropdownMenu>
-            {perPage.map((record) => <DropdownItem data-bs-datatable-per-page={record}>{record} records</DropdownItem>)}
-          </DropdownMenu>
+          <Menu>
+            {perPage.map((record) => <MenuItem data-bs-datatable-per-page={record}>{record} records</MenuItem>)}
+          </Menu>
         </div>
 
         <nav class="ms-auto" aria-label="Table pagination">

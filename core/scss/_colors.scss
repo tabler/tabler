@@ -1,0 +1,319 @@
+@use 'config' as *;
+@use 'mixins/functions' as *;
+
+// Colors
+//
+// The gray scale and the color palette, with their maps.
+
+$gray-50: oklch(98.51% 0 0deg) !default; // #fafafa
+$gray-100: oklch(97.02% 0 0deg) !default; // #f5f5f5
+$gray-200: oklch(92.19% 0 0deg) !default; // #e5e5e5
+$gray-300: oklch(86.99% 0 0deg) !default; // #d4d4d4
+$gray-400: oklch(71.55% 0 0deg) !default; // #a3a3a3
+$gray-500: oklch(55.55% 0 0deg) !default; // #737373
+$gray-600: oklch(43.86% 0 0deg) !default; // #525252
+$gray-700: oklch(37.15% 0 0deg) !default; // #404040
+$gray-800: oklch(26.86% 0 0deg) !default; // #262626
+$gray-900: oklch(20.46% 0 0deg) !default; // #171717
+$gray-950: oklch(14.48% 0 0deg) !default; // #0a0a0a
+
+$light: $gray-50 !default;
+$dark: $gray-900 !default;
+
+$grays: (
+  '100': $gray-100,
+  '200': $gray-200,
+  '300': $gray-300,
+  '400': $gray-400,
+  '500': $gray-500,
+  '600': $gray-600,
+  '700': $gray-700,
+  '800': $gray-800,
+  '900': $gray-900,
+) !default;
+
+$blue: oklch(54.6% 0.1724 254.2deg) !default; // #066fd1
+$azure: oklch(55.4% 0.1358 246.81deg) !default; // #1877bd
+$indigo: oklch(55.66% 0.2082 268.35deg) !default; // #4263eb
+$purple: oklch(57.83% 0.2186 319.15deg) !default; // #ae3ec9
+$pink: oklch(58% 0.201 5.25deg) !default; // #d3306a
+$red: oklch(57.5% 0.1941 25.59deg) !default; // #d33637
+$orange: oklch(56.88% 0.1639 44.57deg) !default; // #c14e00
+$yellow: oklch(77.02% 0.1658 71.02deg) !default; // #f59f00
+$lime: oklch(54.12% 0.1497 131.53deg) !default; // #4d7f00
+$green: oklch(53.46% 0.1665 145.43deg) !default; // #008424
+$teal: oklch(53.87% 0.1138 164.7deg) !default; // #00825d
+$cyan: oklch(54.29% 0.0945 212.17deg) !default; // #017d90
+
+$colors: (
+  'blue': $blue,
+  'azure': $azure,
+  'indigo': $indigo,
+  'purple': $purple,
+  'pink': $pink,
+  'red': $red,
+  'orange': $orange,
+  'yellow': $yellow,
+  'lime': $lime,
+  'green': $green,
+  'teal': $teal,
+  'cyan': $cyan,
+  'black': $black,
+  'white': $white,
+  'gray': $gray-600,
+  'gray-dark': $gray-800,
+) !default;
+
+// Color shade ladders and per-color maps (Bootstrap parity). Nothing in the
+// build consumes them yet, but they are kept as configurable API — hence
+// excluded from the unused-variable lint.
+// fusv-disable
+$blue-100: mix-color-css($white, var(--blue), 80%) !default;
+$blue-200: mix-color-css($white, var(--blue), 60%) !default;
+$blue-300: mix-color-css($white, var(--blue), 40%) !default;
+$blue-400: mix-color-css($white, var(--blue), 20%) !default;
+$blue-500: var(--blue) !default;
+$blue-600: mix-color-css($black, var(--blue), 20%) !default;
+$blue-700: mix-color-css($black, var(--blue), 40%) !default;
+$blue-800: mix-color-css($black, var(--blue), 60%) !default;
+$blue-900: mix-color-css($black, var(--blue), 80%) !default;
+
+$indigo-100: mix-color-css($white, var(--indigo), 80%) !default;
+$indigo-200: mix-color-css($white, var(--indigo), 60%) !default;
+$indigo-300: mix-color-css($white, var(--indigo), 40%) !default;
+$indigo-400: mix-color-css($white, var(--indigo), 20%) !default;
+$indigo-500: var(--indigo) !default;
+$indigo-600: mix-color-css($black, var(--indigo), 20%) !default;
+$indigo-700: mix-color-css($black, var(--indigo), 40%) !default;
+$indigo-800: mix-color-css($black, var(--indigo), 60%) !default;
+$indigo-900: mix-color-css($black, var(--indigo), 80%) !default;
+
+$purple-100: mix-color-css($white, var(--purple), 80%) !default;
+$purple-200: mix-color-css($white, var(--purple), 60%) !default;
+$purple-300: mix-color-css($white, var(--purple), 40%) !default;
+$purple-400: mix-color-css($white, var(--purple), 20%) !default;
+$purple-500: var(--purple) !default;
+$purple-600: mix-color-css($black, var(--purple), 20%) !default;
+$purple-700: mix-color-css($black, var(--purple), 40%) !default;
+$purple-800: mix-color-css($black, var(--purple), 60%) !default;
+$purple-900: mix-color-css($black, var(--purple), 80%) !default;
+
+$pink-100: mix-color-css($white, var(--pink), 80%) !default;
+$pink-200: mix-color-css($white, var(--pink), 60%) !default;
+$pink-300: mix-color-css($white, var(--pink), 40%) !default;
+$pink-400: mix-color-css($white, var(--pink), 20%) !default;
+$pink-500: var(--pink) !default;
+$pink-600: mix-color-css($black, var(--pink), 20%) !default;
+$pink-700: mix-color-css($black, var(--pink), 40%) !default;
+$pink-800: mix-color-css($black, var(--pink), 60%) !default;
+$pink-900: mix-color-css($black, var(--pink), 80%) !default;
+
+$red-100: mix-color-css($white, var(--red), 80%) !default;
+$red-200: mix-color-css($white, var(--red), 60%) !default;
+$red-300: mix-color-css($white, var(--red), 40%) !default;
+$red-400: mix-color-css($white, var(--red), 20%) !default;
+$red-500: var(--red) !default;
+$red-600: mix-color-css($black, var(--red), 20%) !default;
+$red-700: mix-color-css($black, var(--red), 40%) !default;
+$red-800: mix-color-css($black, var(--red), 60%) !default;
+$red-900: mix-color-css($black, var(--red), 80%) !default;
+
+$orange-100: mix-color-css($white, var(--orange), 80%) !default;
+$orange-200: mix-color-css($white, var(--orange), 60%) !default;
+$orange-300: mix-color-css($white, var(--orange), 40%) !default;
+$orange-400: mix-color-css($white, var(--orange), 20%) !default;
+$orange-500: var(--orange) !default;
+$orange-600: mix-color-css($black, var(--orange), 20%) !default;
+$orange-700: mix-color-css($black, var(--orange), 40%) !default;
+$orange-800: mix-color-css($black, var(--orange), 60%) !default;
+$orange-900: mix-color-css($black, var(--orange), 80%) !default;
+
+$yellow-100: mix-color-css($white, var(--yellow), 80%) !default;
+$yellow-200: mix-color-css($white, var(--yellow), 60%) !default;
+$yellow-300: mix-color-css($white, var(--yellow), 40%) !default;
+$yellow-400: mix-color-css($white, var(--yellow), 20%) !default;
+$yellow-500: var(--yellow) !default;
+$yellow-600: mix-color-css($black, var(--yellow), 20%) !default;
+$yellow-700: mix-color-css($black, var(--yellow), 40%) !default;
+$yellow-800: mix-color-css($black, var(--yellow), 60%) !default;
+$yellow-900: mix-color-css($black, var(--yellow), 80%) !default;
+
+$green-100: mix-color-css($white, var(--green), 80%) !default;
+$green-200: mix-color-css($white, var(--green), 60%) !default;
+$green-300: mix-color-css($white, var(--green), 40%) !default;
+$green-400: mix-color-css($white, var(--green), 20%) !default;
+$green-500: var(--green) !default;
+$green-600: mix-color-css($black, var(--green), 20%) !default;
+$green-700: mix-color-css($black, var(--green), 40%) !default;
+$green-800: mix-color-css($black, var(--green), 60%) !default;
+$green-900: mix-color-css($black, var(--green), 80%) !default;
+
+$teal-100: mix-color-css($white, var(--teal), 80%) !default;
+$teal-200: mix-color-css($white, var(--teal), 60%) !default;
+$teal-300: mix-color-css($white, var(--teal), 40%) !default;
+$teal-400: mix-color-css($white, var(--teal), 20%) !default;
+$teal-500: var(--teal) !default;
+$teal-600: mix-color-css($black, var(--teal), 20%) !default;
+$teal-700: mix-color-css($black, var(--teal), 40%) !default;
+$teal-800: mix-color-css($black, var(--teal), 60%) !default;
+$teal-900: mix-color-css($black, var(--teal), 80%) !default;
+
+$cyan-100: mix-color-css($white, var(--cyan), 80%) !default;
+$cyan-200: mix-color-css($white, var(--cyan), 60%) !default;
+$cyan-300: mix-color-css($white, var(--cyan), 40%) !default;
+$cyan-400: mix-color-css($white, var(--cyan), 20%) !default;
+$cyan-500: var(--cyan) !default;
+$cyan-600: mix-color-css($black, var(--cyan), 20%) !default;
+$cyan-700: mix-color-css($black, var(--cyan), 40%) !default;
+$cyan-800: mix-color-css($black, var(--cyan), 60%) !default;
+$cyan-900: mix-color-css($black, var(--cyan), 80%) !default;
+
+$blues: (
+  'blue-100': $blue-100,
+  'blue-200': $blue-200,
+  'blue-300': $blue-300,
+  'blue-400': $blue-400,
+  'blue-500': $blue-500,
+  'blue-600': $blue-600,
+  'blue-700': $blue-700,
+  'blue-800': $blue-800,
+  'blue-900': $blue-900,
+) !default;
+
+$indigos: (
+  'indigo-100': $indigo-100,
+  'indigo-200': $indigo-200,
+  'indigo-300': $indigo-300,
+  'indigo-400': $indigo-400,
+  'indigo-500': $indigo-500,
+  'indigo-600': $indigo-600,
+  'indigo-700': $indigo-700,
+  'indigo-800': $indigo-800,
+  'indigo-900': $indigo-900,
+) !default;
+
+$purples: (
+  'purple-100': $purple-100,
+  'purple-200': $purple-200,
+  'purple-300': $purple-300,
+  'purple-400': $purple-400,
+  'purple-500': $purple-500,
+  'purple-600': $purple-600,
+  'purple-700': $purple-700,
+  'purple-800': $purple-800,
+  'purple-900': $purple-900,
+) !default;
+
+$pinks: (
+  'pink-100': $pink-100,
+  'pink-200': $pink-200,
+  'pink-300': $pink-300,
+  'pink-400': $pink-400,
+  'pink-500': $pink-500,
+  'pink-600': $pink-600,
+  'pink-700': $pink-700,
+  'pink-800': $pink-800,
+  'pink-900': $pink-900,
+) !default;
+
+$reds: (
+  'red-100': $red-100,
+  'red-200': $red-200,
+  'red-300': $red-300,
+  'red-400': $red-400,
+  'red-500': $red-500,
+  'red-600': $red-600,
+  'red-700': $red-700,
+  'red-800': $red-800,
+  'red-900': $red-900,
+) !default;
+
+$oranges: (
+  'orange-100': $orange-100,
+  'orange-200': $orange-200,
+  'orange-300': $orange-300,
+  'orange-400': $orange-400,
+  'orange-500': $orange-500,
+  'orange-600': $orange-600,
+  'orange-700': $orange-700,
+  'orange-800': $orange-800,
+  'orange-900': $orange-900,
+) !default;
+
+$yellows: (
+  'yellow-100': $yellow-100,
+  'yellow-200': $yellow-200,
+  'yellow-300': $yellow-300,
+  'yellow-400': $yellow-400,
+  'yellow-500': $yellow-500,
+  'yellow-600': $yellow-600,
+  'yellow-700': $yellow-700,
+  'yellow-800': $yellow-800,
+  'yellow-900': $yellow-900,
+) !default;
+
+$greens: (
+  'green-100': $green-100,
+  'green-200': $green-200,
+  'green-300': $green-300,
+  'green-400': $green-400,
+  'green-500': $green-500,
+  'green-600': $green-600,
+  'green-700': $green-700,
+  'green-800': $green-800,
+  'green-900': $green-900,
+) !default;
+
+$teals: (
+  'teal-100': $teal-100,
+  'teal-200': $teal-200,
+  'teal-300': $teal-300,
+  'teal-400': $teal-400,
+  'teal-500': $teal-500,
+  'teal-600': $teal-600,
+  'teal-700': $teal-700,
+  'teal-800': $teal-800,
+  'teal-900': $teal-900,
+) !default;
+
+$cyans: (
+  'cyan-100': $cyan-100,
+  'cyan-200': $cyan-200,
+  'cyan-300': $cyan-300,
+  'cyan-400': $cyan-400,
+  'cyan-500': $cyan-500,
+  'cyan-600': $cyan-600,
+  'cyan-700': $cyan-700,
+  'cyan-800': $cyan-800,
+  'cyan-900': $cyan-900,
+) !default;
+// fusv-enable
+
+$extra-colors: (
+  'blue': $blue,
+  'azure': $azure,
+  'indigo': $indigo,
+  'purple': $purple,
+  'pink': $pink,
+  'red': $red,
+  'orange': $orange,
+  'yellow': $yellow,
+  'lime': $lime,
+  'green': $green,
+  'teal': $teal,
+  'cyan': $cyan,
+) !default;
+
+$gray-colors: (
+  gray-50: $gray-50,
+  gray-100: $gray-100,
+  gray-200: $gray-200,
+  gray-300: $gray-300,
+  gray-400: $gray-400,
+  gray-500: $gray-500,
+  gray-600: $gray-600,
+  gray-700: $gray-700,
+  gray-800: $gray-800,
+  gray-900: $gray-900,
+  gray-950: $gray-950,
+) !default;

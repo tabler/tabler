@@ -1,4 +1,11 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start modal-variables
+$modal-header-padding-y-min: 1rem !default;
+
+$dialog-transition-duration: 0.2s !default;
+$dialog-fade-translate: 0 -1rem !default;
+// scss-docs-end modal-variables
 
 @layer components {
   .modal-content,
@@ -33,9 +40,11 @@
     inset-inline-start: 0;
     inset-inline-end: 0;
     top: 0;
-    height: var(--modal-status-size);
+    bottom: 0;
+    clip-path: inset(0 0 calc(100% - var(--modal-status-size)) 0);
+    pointer-events: none;
     background: var(--secondary);
-    @include border-radius($modal-content-border-radius $modal-content-border-radius 0 0);
+    @include border-radius($modal-content-inner-border-radius $modal-content-inner-border-radius 0 0);
   }
 
   .modal-header {

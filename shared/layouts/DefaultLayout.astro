@@ -26,11 +26,11 @@ interface Props {
   navbarPosition?: 'horizontal' | 'vertical' | 'combined'
   /** container width: default, fluid or boxed */
   layout?: 'default' | 'fluid' | 'boxed'
-  /** adds my-auto to the .container-xl */
+  /** adds my-auto to the .xl:container */
   containerCentered?: boolean
-  /** page-wrapper-full and no .container-xl around the body */
+  /** page-wrapper-full and no .xl:container around the body */
   wrapperFull?: boolean
-  /** extra classes on the .container-xl */
+  /** extra classes on the .xl:container */
   containerClass?: string
   /** extra body classes */
   bodyClass?: string
@@ -52,10 +52,36 @@ interface Props {
   navbarFloating?: boolean
   /** sticky navbar */
   navbarSticky?: boolean
+  /** drawer navbar: below the breakpoint the menu opens in an offcanvas panel instead of a collapse */
+  navbarDrawer?: boolean
 }
 
-const { title, pageLibs, cssPlugins, pageHeader, pageHeaderFile, pretitle, description, pageMenu, navbarPosition, layout, containerCentered, wrapperFull, containerClass, bodyClass, rtl, sidebarEnd, sidebarMode, sidebarFoldToggle, navbarTransparent, navbarCondensed, navbarDark, navbarSticky, navbarFloating } =
-  Astro.props
+const {
+  title,
+  pageLibs,
+  cssPlugins,
+  pageHeader,
+  pageHeaderFile,
+  pretitle,
+  description,
+  pageMenu,
+  navbarPosition,
+  layout,
+  containerCentered,
+  wrapperFull,
+  containerClass,
+  bodyClass,
+  rtl,
+  sidebarEnd,
+  sidebarMode,
+  sidebarFoldToggle,
+  navbarTransparent,
+  navbarCondensed,
+  navbarDark,
+  navbarSticky,
+  navbarFloating,
+  navbarDrawer,
+} = Astro.props
 
 // Most pages repeat the page title verbatim, so `pageHeader` falls back to `title`.
 // Pages that deliberately have no header (blank, playgrounds) pass pageHeader={false}.
@@ -79,9 +105,9 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
   <div class="page">
     <slot name="banner" />
 
-    <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} breakpoint="lg" pageMenu={pageMenu} />
+    <Sidebar end={sidebarEnd} transparent={navbarTransparent} foldToggle={sidebarFoldToggle} breakpoint="lg" pageMenu={pageMenu} drawer={navbarDrawer} />
 
-    <Navbar hideSearch pageMenu={pageMenu} condensed={navbarCondensed} />
+    <Navbar hideSearch pageMenu={pageMenu} condensed={navbarCondensed} drawer={navbarDrawer} />
 
     <div class:list={['page-wrapper', wrapperFull && 'page-wrapper-full']}>
       <main id="content" class="d-flex flex-column flex-fill">
@@ -96,7 +122,7 @@ const themeSettings: Partial<Record<ThemeKey, string | undefined>> = {
           {wrapperFull ? (
             <slot />
           ) : (
-            <div class={`container-xl${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
+            <div class={`xl:container${containerCentered ? ' my-auto' : ''}${containerClass ? ` ${containerClass}` : ''}`}>
               <slot />
             </div>
           )}

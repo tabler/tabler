@@ -10,7 +10,7 @@
 // Rules containing only `@extend` emit no CSS of their own, so placing them
 // here does not change the compiled output — each extension is applied
 // in-place to the rules it extends.
-@use 'config' as *;
+@use 'tokens' as *;
 @use 'core';
 
 // Heading helpers (from `bootstrap/_type.scss`)
@@ -53,8 +53,10 @@
 }
 
 // Markdown tables pick up the styled table look (from `ui/_markdown.scss`)
-.prose > table,
-.markdown > table {
+// The suffix is the `.not-prose` opt-out, see `ui/_markdown.scss`.
+$-not-prose: ':not(:where(.not-prose, .not-prose *))';
+
+:is(.prose, .markdown) > table#{$-not-prose} {
   @extend .table;
 
   // An `@extend` cannot cross into a layer, so only the declarations are layered.
@@ -98,11 +100,14 @@
   // "follow the page", so there is no rule for it.
   //
   // The two-row navbar keeps its menu row in a collapse wrapper next to the
-  // header, so that row is matched on its own.
+  // header, so that row is matched on its own. In a drawer navbar the row is
+  // inside an `.offcanvas` panel, which takes the theme below the breakpoint.
   html[data-bs-navbar-theme='dark'] .page > .navbar,
   html[data-bs-navbar-theme='primary'] .page > .navbar,
   html[data-bs-navbar-theme='dark'] .page > [class*='navbar-expand'] .navbar,
-  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar {
+  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] .navbar,
+  html[data-bs-navbar-theme='dark'] .page > [class*='navbar-expand'] > .offcanvas,
+  html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] > .offcanvas {
     @extend [data-bs-theme='dark'];
   }
 }

@@ -619,13 +619,13 @@ describe('ScrollSpy', () => {
   })
 
   describe('_activateParents', () => {
-    it('should activate dropdown-toggle for dropdown-item target', () => {
+    it('should activate menu-toggle for menu-item target', () => {
       fixtureEl.innerHTML = [
         '<nav class="navbar">',
-        '  <div class="dropdown">',
-        '    <a class="dropdown-toggle" href="#">Dropdown</a>',
-        '    <div class="dropdown-menu">',
-        '      <a class="dropdown-item" id="drop1" href="#one">One</a>',
+        '  <div>',
+        '    <a class="menu-toggle" data-bs-toggle="menu" href="#">Menu</a>',
+        '    <div class="menu">',
+        '      <a class="menu-item" id="drop1" href="#one">One</a>',
         '    </div>',
         '  </div>',
         '</nav>',
@@ -637,7 +637,7 @@ describe('ScrollSpy', () => {
       const div = fixtureEl.querySelector('.content')!
       const scrollSpy = new ScrollSpy(div)
       const dropItem = fixtureEl.querySelector('#drop1') as HTMLElement
-      const dropToggle = fixtureEl.querySelector('.dropdown-toggle') as HTMLElement
+      const dropToggle = fixtureEl.querySelector('.menu-toggle') as HTMLElement
 
       scrollSpy._activateParents(dropItem)
 
@@ -1118,7 +1118,22 @@ describe('ScrollSpy', () => {
       vi.unstubAllGlobals()
     })
 
-    const nextFrames = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    // Observer callbacks run in a task after the frame, and a slow browser can run them later than the next frames.
+    // An observer created now gets its first callback after the ones that are already waiting for the same frame.
+    const nextObserverCallbacks = () =>
+      new Promise<void>((resolve) => {
+        const observer = new IntersectionObserver(() => {
+          observer.disconnect()
+          resolve()
+        })
+        observer.observe(fixtureEl)
+      })
+
+    // The second round covers the work that the first callbacks start
+    const settle = async () => {
+      await nextObserverCallbacks()
+      await nextObserverCallbacks()
+    }
 
     // A root 200px high with sections of 300, 300 and 50px: the last top is at 600px, the maximum scroll is 450px
     const setup = (attributes = '') => {
@@ -1142,13 +1157,12 @@ describe('ScrollSpy', () => {
 
     const scrollTo = async (element: HTMLElement, top: number) => {
       element.scrollTop = top
-      await nextFrames()
-      await nextFrames()
+      await settle()
     }
 
     it('should activate the first section before any scroll', async () => {
       new ScrollSpy(setup(), { topMargin: '25%' })
-      await nextFrames()
+      await settle()
 
       expect(activeLinks()).toEqual(['One'])
     })
@@ -1193,7 +1207,7 @@ describe('ScrollSpy', () => {
       const listener = vi.fn()
       div.addEventListener('activate.bs.scrollspy', listener)
       new ScrollSpy(div, { topMargin: '10%' })
-      await nextFrames()
+      await settle()
 
       for (let top = 0; top <= 140; top += 10) {
         await scrollTo(div, top)
@@ -1217,7 +1231,7 @@ describe('ScrollSpy', () => {
       const listener = vi.fn()
       div.addEventListener('activate.bs.scrollspy', listener)
       new ScrollSpy(div, { topMargin: '50px' })
-      await nextFrames()
+      await settle()
 
       await scrollTo(div, 260)
       await scrollTo(div, 270)
@@ -1238,7 +1252,7 @@ describe('ScrollSpy', () => {
     it('should stop after dispose', async () => {
       const div = setup()
       const scrollSpy = new ScrollSpy(div, { topMargin: '50px' })
-      await nextFrames()
+      await settle()
 
       scrollSpy.dispose()
       await scrollTo(div, 300)
@@ -1250,7 +1264,7 @@ describe('ScrollSpy', () => {
       const div = setup()
       div.innerHTML = ''
       new ScrollSpy(div, { topMargin: '50px' })
-      await nextFrames()
+      await settle()
 
       expect(activeLinks()).toEqual([])
     })

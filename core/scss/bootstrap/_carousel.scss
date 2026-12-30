@@ -7,7 +7,53 @@
 // 3. --carousel-items, --carousel-items-gap and --carousel-items-peek set how many
 //    slides are in view, the space between them and how much of the neighbours shows.
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start carousel-variables
+$carousel-control-width: 15% !default;
+$carousel-control-opacity: 0.5 !default;
+$carousel-control-hover-opacity: 0.9 !default;
+$carousel-control-transition: opacity 0.15s ease !default;
+$carousel-control-icon-filter: null !default;
+$carousel-control-icon-width: 1.5rem !default;
+$carousel-control-prev-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 18 9 12 15 6'></polyline></svg>") !default;
+$carousel-control-next-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='9 18 15 12 9 6'></polyline></svg>") !default;
+
+$carousel-indicator-opacity: 0.5 !default;
+$carousel-indicator-active-bg: $white !default;
+
+$carousel-indicator-transition: opacity 0.6s ease !default;
+
+$carousel-caption-width: 70% !default;
+$carousel-caption-color: $white !default;
+$carousel-caption-padding-y: 1.25rem !default;
+$carousel-caption-spacer: 1.25rem !default;
+
+$carousel-transition-duration: 0.6s !default;
+
+$carousel-dark-indicator-active-bg: $black !default; // Deprecated in v5.3.4
+$carousel-dark-caption-color: $black !default; // Deprecated in v5.3.4
+$carousel-dark-control-icon-filter: invert(1) grayscale(100) !default; // Deprecated in v5.3.4
+
+// The length tokens keep their unit: they are used in `calc()`.
+$carousel-items: 1 !default;
+$carousel-items-gap: 0px !default;
+$carousel-items-peek: 0px !default;
+$carousel-overlay-controls-spacer: 1rem !default;
+$carousel-control-disabled-opacity: 0.25 !default;
+// scss-docs-end carousel-variables
+
+//
+// Accordion dark
+//
+
+//
+// Carousel dark
+//
+
+$carousel-indicator-active-bg-dark: $carousel-dark-indicator-active-bg !default;
+$carousel-caption-color-dark: $carousel-dark-caption-color !default;
+$carousel-control-icon-filter-dark: $carousel-dark-control-icon-filter !default;
 
 // scss-docs-start carousel-items-css-vars
 $carousel-tokens: () !default;
@@ -274,7 +320,6 @@ $carousel-tokens: defaults(
   // The `i` flag keeps the `[data-bs-theme='dark']` extends in `_extends.scss` out of
   // this rule; they would pull in a light carousel inside a dark body.
   .carousel-dark,
-  .carousel.theme-dark,
   .carousel[data-bs-theme='dark' i],
   .carousel[data-theme='dark'] {
     @include carousel-dark();

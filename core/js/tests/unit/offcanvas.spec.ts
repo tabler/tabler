@@ -702,6 +702,27 @@ describe('Offcanvas', () => {
       })
     })
 
+    it('should close .lg:offcanvas, the 2.0 spelling, without data-bs-target', () => {
+      return new Promise<void>((resolve) => {
+        fixtureEl.innerHTML = ['<dialog class="lg:offcanvas offcanvas-start">', '  <div class="offcanvas-header">', '    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>', '  </div>', '  <div class="offcanvas-body">Content</div>', '</dialog>'].join('')
+
+        const el = fixtureEl.querySelector('.lg\\:offcanvas')!
+        const dismissBtn = fixtureEl.querySelector('[data-bs-dismiss="offcanvas"]') as HTMLElement
+        const instance = new Offcanvas(el)
+
+        el.addEventListener('shown.bs.offcanvas', () => {
+          dismissBtn.click()
+        })
+
+        el.addEventListener('hidden.bs.offcanvas', () => {
+          expect(instance._isShown).toBe(false)
+          resolve()
+        })
+
+        instance.show()
+      })
+    })
+
     it('should close .offcanvas-md via data-tblr-dismiss without data-bs-target', () => {
       return new Promise<void>((resolve) => {
         fixtureEl.innerHTML = ['<dialog class="offcanvas-md offcanvas-end">', '  <div class="offcanvas-header">', '    <button type="button" class="btn-close" data-tblr-dismiss="offcanvas"></button>', '  </div>', '  <div class="offcanvas-body">Content</div>', '</dialog>'].join('')

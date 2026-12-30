@@ -229,18 +229,18 @@ describe('CardFullscreen', () => {
     })
 
     it('should leave Escape to an open dropdown', async () => {
-      cardEl().querySelector('.card-body')!.innerHTML = '<div class="dropdown"><button type="button" data-bs-toggle="dropdown" aria-expanded="true"></button><div class="dropdown-menu show"><a class="dropdown-item" href="#">Item</a></div></div>'
+      cardEl().querySelector('.card-body')!.innerHTML = '<div><button type="button" data-bs-toggle="menu" aria-expanded="true"></button><div class="menu show"><a class="menu-item" href="#">Item</a></div></div>'
       await instance().show()
 
-      escape(cardEl().querySelector('[data-bs-toggle="dropdown"]')!)
+      escape(cardEl().querySelector('[data-bs-toggle="menu"]')!)
       expect(isExpanded()).toBe(true)
 
-      escape(cardEl().querySelector('.dropdown-item')!)
+      escape(cardEl().querySelector('.menu-item')!)
       expect(isExpanded()).toBe(true)
     })
 
     it('should close the card while another dropdown on the page stays open', async () => {
-      fixtureEl.insertAdjacentHTML('beforeend', '<div class="dropdown-menu show"></div>')
+      fixtureEl.insertAdjacentHTML('beforeend', '<div class="menu show"></div>')
       await instance().show()
 
       escape(button())
@@ -291,10 +291,10 @@ describe('CardFullscreen', () => {
 
   describe('review fixes', () => {
     it('should leave Escape to an open data-tblr-toggle dropdown', async () => {
-      cardEl().querySelector('.card-body')!.innerHTML = '<div class="dropdown"><button type="button" data-tblr-toggle="dropdown" aria-expanded="true"></button></div>'
+      cardEl().querySelector('.card-body')!.innerHTML = '<div><button type="button" data-tblr-toggle="menu" aria-expanded="true"></button></div>'
       await instance().show()
 
-      escape(cardEl().querySelector('[data-tblr-toggle="dropdown"]')!)
+      escape(cardEl().querySelector('[data-tblr-toggle="menu"]')!)
 
       expect(isExpanded()).toBe(true)
     })
@@ -339,10 +339,10 @@ describe('CardFullscreen', () => {
     })
 
     it('should let focus reach an overlay outside the card', async () => {
-      fixtureEl.insertAdjacentHTML('beforeend', '<div class="dropdown-menu show"><a class="dropdown-item" href="#">Item</a></div>')
+      fixtureEl.insertAdjacentHTML('beforeend', '<div class="menu show"><a class="menu-item" href="#">Item</a></div>')
       await instance().show()
 
-      const item = fixtureEl.querySelector<HTMLElement>('.dropdown-item')!
+      const item = fixtureEl.querySelector<HTMLElement>('.menu-item')!
       item.focus()
 
       expect(document.activeElement).toBe(item)
