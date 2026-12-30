@@ -118,7 +118,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 }
 
 // Keeps keyboard focus inside the expanded card. Overlays opened from it
-// (menus, popovers, dialogs, offcanvas) live outside the card and are allowed.
+// (menus, popovers, dialogs, drawers) live outside the card and are allowed.
 const onFocusin = (event: FocusEvent): void => {
   if (!expanded) {
     return

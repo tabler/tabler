@@ -1,7 +1,8 @@
 ---
+import { colorClass } from '@shared/lib/theme-class'
 // The marker of a Legend on its own (.legend-dot), when the label is somewhere else.
 interface Props {
-  /** legend-{color} */
+  /** theme-{color}; `legend-{color}` for a color with no theme class */
   color?: string | undefined
   /** any CSS color, for a shade no color name has, such as a step of a scale */
   fill?: string | undefined
@@ -13,4 +14,4 @@ interface Props {
 const { color, fill, ariaLabel, class: className } = Astro.props
 ---
 
-<span class:list={['legend-dot', color && `legend-${color}`, className]} style={fill ? `--tblr-legend-color: ${fill}` : undefined} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel}></span>
+<span class:list={['legend-dot', colorClass('legend', color), className]} style={fill ? `--tblr-legend-color: ${fill}` : undefined} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel}></span>

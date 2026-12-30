@@ -19,7 +19,7 @@
 // does not show.
 //
 // It also carries `transform: translateZ(0)` on purpose: `.sidebar`
-// and the offcanvas panels are `position: fixed`, and a transformed ancestor
+// and the drawer panels are `position: fixed`, and a transformed ancestor
 // becomes their containing block, so they anchor to the frame.
 import Navbar from '@shared/components/navbar/Navbar.astro'
 import Sidebar from '@shared/components/sidebar/Sidebar.astro'
@@ -43,7 +43,7 @@ interface Props {
   navbarPosition?: 'horizontal' | 'vertical' | 'combined'
   /** container width; fluid by default so the page fills the wide frame instead of centering a capped column */
   layout?: 'default' | 'fluid' | 'boxed'
-  /** renders the theme settings offcanvas (needed for a capture of the panel) */
+  /** renders the theme settings drawer (needed for a capture of the panel) */
   themeSettings?: boolean
   /**
    * Theme switcher values rendered as data-bs-* on <html> — `theme-primary`,
@@ -189,7 +189,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
     ))}
     <!-- ESM-only build: load as a module and re-expose the namespace as a local
-    shim so the capture pages' window.tabler.Menu/Offcanvas calls keep working.
+    shim so the capture pages' window.tabler.Menu/Drawer calls keep working.
     A static import (not import()) so window.tabler is set before DOMContentLoaded,
     the way the old classic script guaranteed. -->
     <script is:inline type="module" set:html={`import * as tabler from '/dist/js/tabler${min}.js';\nwindow.tabler = { ...tabler };`} />

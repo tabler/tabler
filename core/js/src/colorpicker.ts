@@ -40,7 +40,7 @@ type ComponentConfig = {
   closeButton: boolean
   /** 'light', 'dark' or 'auto' for the panel only; null inherits from the nearest `[data-bs-theme]` */
   colorpickerTheme: string | null
-  /** element the panel is appended to; null picks the dialog or offcanvas the element is in, or `<body>` */
+  /** element the panel is appended to; null picks the dialog or drawer the element is in, or `<body>` */
   container: string | HTMLElement | null
   /** colour the panel shows while the field is empty */
   defaultColor: string
@@ -830,7 +830,7 @@ class Colorpicker extends BaseComponent {
   }
 
   // Runs in the capture phase and stops the event, so Escape closes the panel
-  // and not the dialog or offcanvas around it
+  // and not the dialog or drawer around it
   _handleDocumentKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault()

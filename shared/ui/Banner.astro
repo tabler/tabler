@@ -1,10 +1,11 @@
 ---
+import { colorClass } from '@shared/lib/theme-class'
 // Banner (.banner): a one-line strip above the navbar for an announcement, a trial notice or a maintenance message.
 import Icon from './Icon.astro'
 import CloseButton from './CloseButton.astro'
 
 interface Props {
-  /** core/scss/ui/_banner.scss `.banner-{color}` */
+  /** theme-{color}; `banner-{color}` for a color with no theme class, such as `dark` */
   color?: string | undefined
   /** `light` renders the tinted `.banner-lt` */
   variant?: 'light'
@@ -25,7 +26,7 @@ interface Props {
 
 const { color, variant, icon, align, showClose, id, ariaLabel, class: className, ...rest } = Astro.props
 
-const classes = ['banner', color && `banner-${color}`, variant === 'light' && 'banner-lt', align && `banner-${align}`, className]
+const classes = ['banner', colorClass('banner', color), variant === 'light' && 'banner-lt', align && `banner-${align}`, className]
 ---
 
 <div class:list={classes} data-bs-banner-id={id} role={ariaLabel ? 'region' : undefined} aria-label={ariaLabel} {...rest}>

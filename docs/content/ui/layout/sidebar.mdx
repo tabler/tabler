@@ -3,7 +3,7 @@ title: Sidebar
 icon: layout-sidebar
 summary: A sidebar is the vertical navigation at the side of the page, with the logo, the menu and a footer. On small screens it opens as a drawer.
 description: Build a sidebar with its header, menu and footer, fold it into an icon rail, move it to the end side and open it as a drawer on small screens.
-related: [/ui/layout/page-layouts, /ui/layout/navbars, /ui/components/offcanvas]
+related: [/ui/layout/page-layouts, /ui/layout/navbars, /ui/components/drawer]
 source: core/scss/layout/_sidebar.scss
 css-vars: [sidebar, sidebar-dark]
 sass-vars: sidebar
@@ -111,7 +111,7 @@ The sidebar is a `<dialog class="sidebar">` with three zones: `sidebar-header`, 
   </dialog>
   <div class="navbar sm:d-none">
     <div class="xl:container justify-content-start">
-      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-sample" aria-controls="sidebar-sample" aria-label="Open sidebar navigation">
+      <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar-sample" aria-controls="sidebar-sample" aria-label="Open sidebar navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
     </div>
@@ -201,20 +201,20 @@ The body scrolls independently, so the footer stays visible with long menus. In 
 
 ## Small screens
 
-Below its breakpoint the sidebar is a drawer. It is hidden until a button with `data-bs-toggle="offcanvas"` opens it, and it closes with the Escape key or a click outside. Put the button in a plain navbar right after the sidebar, and hide that navbar from the breakpoint up:
+Below its breakpoint the sidebar is a drawer. It is hidden until a button with `data-bs-toggle="drawer"` opens it, and it closes with the Escape key or a click outside. Put the button in a plain navbar right after the sidebar, and hide that navbar from the breakpoint up:
 
 ```html
 <dialog class="sidebar" id="sidebar" aria-label="Sidebar">...</dialog>
 <div class="navbar lg:d-none">
   <div class="xl:container justify-content-start">
-    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
   </div>
 </div>
 ```
 
-The drawer is opened by the [offcanvas](/ui/components/offcanvas) plugin, so a sidebar needs no script of its own. When the window grows past the breakpoint while the drawer is open, the drawer closes and the sidebar is shown in place.
+The drawer is opened by the [drawer](/ui/components/drawer) plugin, so a sidebar needs no script of its own. When the window grows past the breakpoint while the drawer is open, the drawer closes and the sidebar is shown in place.
 
 ## Breakpoints
 
@@ -285,7 +285,7 @@ Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an
   </dialog>
   <div class="navbar sm:d-none">
     <div class="xl:container justify-content-start">
-      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-folded" aria-controls="sidebar-folded" aria-label="Open sidebar navigation">
+      <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar-folded" aria-controls="sidebar-folded" aria-label="Open sidebar navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
     </div>

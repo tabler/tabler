@@ -3,6 +3,7 @@
 // variant at once. Custom properties are expected unprefixed; the `--tblr-`
 // prefix is added later, by the css pipeline.
 
+@use 'sass:list';
 @use 'sass:map';
 @use 'sass:math';
 @use 'sass:meta';
@@ -228,6 +229,13 @@
     }
   }
 
+  // A ghost button with a theme class on itself shares the ghost rule.
+  $ghost-theme: ();
+  @each $color in theme-class-colors() {
+    $ghost-theme: list.append($ghost-theme, '.theme-#{$color}', $separator: comma);
+  }
+  $ghost-theme: '.btn-ghost:is(#{$ghost-theme})';
+
   @include it('writes the solid, outline and ghost rules once, for every colour together') {
     @include assert() {
       @include output() {
@@ -235,13 +243,15 @@
       }
       @include contains() {
         .btn-primary,
-        .btn-dark {
+        .btn-dark,
+        .btn-solid {
           --btn-bg: var(--btn-variant);
           --btn-hover-bg: var(--btn-variant-darken);
         }
 
         .btn-outline-primary,
         .btn-outline-dark,
+        .btn-outline,
         .btn-outline:is(.btn-primary, .btn-dark) {
           --btn-bg: transparent;
           --btn-border-color: var(--btn-variant);
@@ -249,6 +259,7 @@
 
         .btn-ghost-primary,
         .btn-ghost-dark,
+        #{$ghost-theme},
         .btn-ghost:is(.btn-primary, .btn-dark) {
           --btn-bg: transparent;
           --btn-border-color: transparent;

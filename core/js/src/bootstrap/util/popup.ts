@@ -34,14 +34,14 @@ const isInside = (container: Element, node: Node): boolean => {
 // and its target is no longer in the page by the time the event gets here
 const isPopupEventInside = (event: Event, container: Element): boolean => event.composedPath().some((node) => triggers.has(node) && isInside(container, node as Node))
 
-// An overlay is a `<dialog>` that is open over the page: a Dialog, an Offcanvas, a
+// An overlay is a `<dialog>` that is open over the page: a Dialog, a Drawer, a
 // lightbox, or a sidebar while it is a drawer. The attribute tells them from the ones
-// that are part of the page now, like a sidebar or a responsive offcanvas above its
+// that are part of the page now, like a sidebar or a responsive drawer above its
 // breakpoint, so ask when the popup opens and do not keep the answer.
 const SELECTOR_OVERLAY = 'dialog[open]'
 
 // Cancelable, and fired before the exit transition
-const OVERLAY_HIDE_EVENTS = ['hide.bs.dialog', 'hide.bs.offcanvas']
+const OVERLAY_HIDE_EVENTS = ['hide.bs.dialog', 'hide.bs.drawer']
 // For an overlay no plugin closes. It does not bubble.
 const EVENT_NATIVE_CLOSE = 'close'
 

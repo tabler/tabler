@@ -21,6 +21,17 @@ type ColorEntry = [string, { title: string; icon?: string }]
 const themeColors = Object.entries(site.themeColors) as ColorEntry[]
 const colors = Object.entries(site.colors) as ColorEntry[]
 
+// `.theme-dark` turns on dark mode, so it is not a color theme. Light is left
+// out because only its solid button shows on a light card.
+const themeClassColors = themeColors.filter(([name]) => !['dark', 'light'].includes(name))
+const themeVariants = [
+  ['solid', 'Solid'],
+  ['outline', 'Outline'],
+  ['subtle', 'Subtle'],
+  ['text', 'Text'],
+  ['ghost', 'Ghost'],
+] as const
+
 const actions = ['edit', 'copy', 'settings', 'clipboard', 'x']
 const sizes = ['sm', 'md', 'lg', 'xl'] as const
 const avatarPeople = [1, 2, 3].map((id) => personById(id))
@@ -389,6 +400,37 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
     <div class="col-12">
       <Card>
         <CardBody>
+          <CardTitle>Theme classes</CardTitle>
+          <CardSubtitle>Pick the look with a variant class and the color with a <code>theme-*</code> class, as in Bootstrap 6.</CardSubtitle>
+          <div class="space-y-3">
+            {themeVariants.map(([variant, title]) => <ButtonList>
+              {themeClassColors.map(([name, color]) => (
+                <Button text={`${title} ${color.title.toLowerCase()}`} variant={variant} theme={name} />
+              ))}
+            </ButtonList>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12 theme-success">
+      <Card>
+        <CardBody>
+          <CardTitle>Theme on a container</CardTitle>
+          <CardSubtitle>The theme is inherited, so one class on the column colors every variant button in it. <code>theme-reset</code> stops it.</CardSubtitle>
+          <ButtonList>
+            <Button text="Solid" variant="solid" />
+            <Button text="Outline" variant="outline" />
+            <Button text="Subtle" variant="subtle" />
+            <Button text="Text" variant="text" />
+            <Button text="Plain" />
+            <Button text="Reset" variant="solid" theme="reset" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
           <CardTitle>Pill</CardTitle>
           <CardSubtitle>Combine <code>shape="pill"</code> with a theme color.</CardSubtitle>
           <ButtonList>
@@ -422,6 +464,36 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
               <Button text={color.title} icon={color.icon} color={name} />
             ))}
           </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Toggle buttons</CardTitle>
+          <CardSubtitle>A checkbox or a radio inside a <code>btn-check</code> label looks like a button and keeps its checked state.</CardSubtitle>
+          <div class="space-y">
+            <ButtonList>
+              <Button check="checkbox" text="Checked" checked />
+              <Button check="checkbox" text="Toggle" />
+              <Button check="checkbox" text="Disabled" disabled />
+              <Button check="checkbox" color="primary" text="Primary" checked />
+              <Button check="checkbox" color="success" variant="outline" text="Outline" />
+              <Button check="checkbox" color="danger" variant="ghost" text="Ghost" />
+            </ButtonList>
+            <ButtonList>
+              <ButtonGroup aria-label="View">
+                <Button check="radio" name="btn-check-view" icon="list" text="List" checked />
+                <Button check="radio" name="btn-check-view" icon="layout-grid" text="Grid" />
+                <Button check="radio" name="btn-check-view" icon="map" text="Map" />
+              </ButtonGroup>
+              <ButtonGroup aria-label="Text style">
+                <Button check="checkbox" icon="bold" iconOnly text="Bold" checked />
+                <Button check="checkbox" icon="italic" iconOnly text="Italic" />
+                <Button check="checkbox" icon="underline" iconOnly text="Underline" />
+              </ButtonGroup>
+            </ButtonList>
+          </div>
         </CardBody>
       </Card>
     </div>

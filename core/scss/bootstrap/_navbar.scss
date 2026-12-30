@@ -281,10 +281,10 @@ $navbar-nav-tokens: defaults(
         }
 
         // The drawer navbar. From the breakpoint up the panel is part of the
-        // navbar: it gives up its box, open or not, and `.offcanvas-body` takes
+        // navbar: it gives up its box, open or not, and `.drawer-body` takes
         // the place of `.navbar-collapse`. `dialog` lifts the rule over
-        // `.offcanvas:not([open])`, which comes later in the same layer.
-        dialog.offcanvas {
+        // `.drawer:not([open])`, which comes later in the same layer.
+        dialog.drawer {
           // Not an overlay here: by this the plugin knows to close a panel
           // that is open when the navbar expands, and it closes at once.
           position: static;
@@ -292,11 +292,11 @@ $navbar-nav-tokens: defaults(
           @include transition(none);
         }
 
-        .offcanvas-header {
+        .drawer-header {
           display: none;
         }
 
-        .offcanvas-body {
+        .drawer-body {
           display: flex;
           flex-basis: auto;
           align-items: center;

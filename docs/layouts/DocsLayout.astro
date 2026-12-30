@@ -348,12 +348,12 @@ const relatedPages = await Promise.all(
 			<div class="container-fluid">
 				<div class="row g-0">
 					<!-- BEGIN DOCS MENU -->
-					<div class="col-docs lg:offcanvas offcanvas-start" tabindex="-1" id="docs-menu-offcanvas" aria-labelledby="docs-menu-offcanvas-title">
-						<div class="offcanvas-header lg:d-none">
-							<h2 class="offcanvas-title" id="docs-menu-offcanvas-title">Menu</h2>
-							<button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#docs-menu-offcanvas" aria-label="Close"></button>
+					<dialog class="col-docs lg:drawer drawer-start" id="docs-menu-drawer" aria-labelledby="docs-menu-drawer-title">
+						<div class="drawer-header lg:d-none">
+							<h2 class="drawer-title" id="docs-menu-drawer-title">Menu</h2>
+							<button type="button" class="btn-close" data-bs-dismiss="drawer" data-bs-target="#docs-menu-drawer" aria-label="Close"></button>
 						</div>
-						<div class="offcanvas-body">
+						<div class="drawer-body">
 							<div class="lg:py-4 flex-fill">
 								<div class="space-y space-y-5">
 									<DocsSearch />
@@ -369,7 +369,7 @@ const relatedPages = await Promise.all(
 								</div>
 							</div>
 						</div>
-					</div>
+					</dialog>
 					<!-- END DOCS MENU -->
 					<div class="col col-docs-content d-flex flex-column">
 						<div class="docs-article flex-fill">

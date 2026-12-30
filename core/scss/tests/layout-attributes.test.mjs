@@ -75,7 +75,7 @@ describe('sidebar', () => {
     expect(flat).not.toMatch(/\.navbar[\w-]*[^,{]*\.sidebar[^,{]*\{|navbar-vertical|navbar-folded/)
   })
 
-  it('tells the Offcanvas plugin when it is a drawer', () => {
+  it('tells the Drawer plugin when it is a drawer', () => {
     expect(flat).toMatch(/@media \(max-width: 991\.98px\) \{ \.sidebar:is\(\.lg\\:sidebar-expand, :not\(\[class\*=sidebar-expand\]\)\) \{ --tblr-sidebar-drawer: 1;/)
   })
 
@@ -97,7 +97,7 @@ describe('sidebar', () => {
   })
 
   it('stays out of the fade of a plain dialog', () => {
-    expect(flat).toContain('dialog:where(:not(.dialog, .sidebar, [class*=offcanvas]))')
+    expect(flat).toContain('dialog:where(:not(.dialog, .sidebar, [class*=drawer]))')
   })
 })
 

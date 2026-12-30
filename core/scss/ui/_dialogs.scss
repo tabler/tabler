@@ -40,12 +40,12 @@ $dialog-fade-translate: 0 -1rem !default;
   // Native dialog
   //
   // Make the backdrop of a plain `<dialog>` match the backdrop of `.dialog` and
-  // of an offcanvas, and fade the dialog in and out with no script. A `.dialog`,
-  // an offcanvas and a sidebar are left out: their plugins run the transitions.
+  // of a drawer, and fade the dialog in and out with no script. A `.dialog`,
+  // a drawer and a sidebar are left out: their plugins run the transitions.
   //
   // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
   // blurs the page instead of blending a blurred copy over the sharp one.
-  dialog:where(:not(.dialog, .sidebar, [class*='offcanvas'])) {
+  dialog:where(:not(.dialog, .sidebar, [class*='drawer'])) {
     @include transition(opacity $dialog-transition-duration linear, translate $dialog-transition-duration ease-out, overlay $dialog-transition-duration allow-discrete, display $dialog-transition-duration allow-discrete);
 
     @starting-style {

@@ -35,7 +35,7 @@ _Avoid_: destroy, teardown
 ## Layers
 
 **Overlay**:
-A `<dialog>` that is open over the page, such as a Dialog, an Offcanvas, a lightbox or a sidebar while it is a drawer. A sidebar that stands in the page as a column is not an Overlay.
+A `<dialog>` that is open over the page, such as a Dialog, a Drawer, a lightbox or a sidebar below its breakpoint. A sidebar that stands in the page as a column is not an Overlay.
 _Avoid_: panel, dialog (a Dialog is one kind of Overlay), modal
 
 **Popup**:

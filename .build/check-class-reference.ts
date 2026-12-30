@@ -6,7 +6,7 @@
 // added to the scss never reaches the page. Two audits fixed this after the
 // fact (#3720, #3798); this reports it when it happens.
 //
-// Variant classes are listed in their 2.0 spelling (`{breakpoint}:offcanvas`);
+// Variant classes are listed in their 2.0 spelling (`{breakpoint}:drawer`);
 // the 1.x aliases from legacy-class-map.txt are left out of the comparison.
 //
 // - missing: a listed class that no stylesheet defines
