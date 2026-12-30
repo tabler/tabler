@@ -1,5 +1,15 @@
 # @tabler/core
 
+## 1.8.8
+
+### Patch Changes
+
+- 49aabeb: Updated the icon size in `.avatar-sm` and `.shape-sm` from `1.5rem` to `1.25rem` to match the proportion of other sizes.
+- fe64313: Fixed `.btn-icon` with `.dropdown-toggle`: the caret now sits next to the icon instead of pushing it off center.
+- fa77268: Fixed the `.alert-icon` sitting above the title when `.alert-heading` is an `h1`-`h3` element.
+- bcdcd44: Fixed `NavOverflow` re-measuring on height-only resizes and `VectorMap` querying the zoom buttons on every animation frame.
+- fffca37: Updated `pre` line height to `1.625` with a new `$pre-line-height` variable.
+
 ## 1.8.7
 
 ### Patch Changes
