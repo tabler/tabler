@@ -139,6 +139,9 @@ Class names survive but their values change, so old markup compiles and silently
 - `link-*` utilities folded into `underline-*`.
 - New `.contains-inline` / `.contains-size` container-query utilities, `.grid-cols-*`,
   `.place-items`, `.justify-items`, `.border-keyline` (0.5px).
+- New `.space-x-*` / `.space-y-*` (margin on the children) and `.divide-x` / `.divide-y` (border
+  between the children), built on a `child-selector` option of the utilities API. Tabler 1.x had
+  classes with the same names and another meaning.
 
 ### 1.7 Forms
 
@@ -630,6 +633,15 @@ Decided:
     instead of `2xl` in the prefixes, the `stacked` option, a dialog taller than the window scrolls
     instead of running off-screen, and Tabler's own classes (`.dialog-status`, `.dialog-blur`,
     `.dialog-full-width`, `.dialog-top`).
+23. `.space-*` and `.divide-*` take the Bootstrap 6 meaning (#3513, phase 8, decided 2026-12-30).
+    `.space-*` sets a margin on every child except the last one, where 1.x made the container a flex
+    box with a `gap`. `.divide-*` sets only the border, where 1.x added padding too, and
+    `.divide-x-0` / `.divide-y-0` remove the border. This is a deliberate exception to "the values
+    behind existing utilities do not change silently": the names stay and the behaviour changes, so
+    no alias can cover it and it ships with an upgrade-guide entry. `.divide-x-1`…`.divide-x-6` and
+    `.divide-y-1`…`.divide-y-6` keep the 1.x border and padding as deprecated aliases for one major.
+    The rules are wrapped in `:where()`, as upstream, so a utility on the child wins. One difference
+    from upstream: `.space-x` and `.space-y` without a number stay and use `$spacer`.
 
 Open:
 
@@ -711,6 +723,7 @@ PR #2966 is parked.
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_config.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 8 | Done: the flexbox grid on native `gap` (alpha 2): no negative row margins, no column gutter padding, column widths and offsets subtract the gaps; class names and gutter sizes unchanged | `core/scss/mixins/bootstrap/_grid.scss`, `core/scss/ui/_grid.scss`, `UPGRADE.md` | SCSS tests, layout comparison of preview, docs and screenshots pages at several widths and in RTL | M |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
+| #3513 | 8 | `.space-*` and `.divide-*` with the v6 meaning (decision 23), responsive variants, and the `child-selector` option of the utilities API | `core/scss/_utilities.scss`, `mixins/bootstrap/_utilities.scss`, `ui/_grid.scss`, `_deprecated.scss`, docs space / divide pages, upgrade guide | SCSS tests, layout comparison of preview and docs pages on the old and new CSS | S |
 | — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 5 | Done: Collapse and Toast animate from CSS (`interpolate-size`, `@starting-style`, discrete `display`); the JavaScript no longer measures or sets a size; `.collapsing` and `.showing` kept on the element | `core/scss/bootstrap/_transitions.scss`, `_toasts.scss`, `ui/_toasts.scss`, `core/js/src/bootstrap/collapse.ts`, `toast.ts`, `UPGRADE.md`, docs toast page | vitest in Chromium, Firefox and WebKit, preview check with reduced motion | S |
 | — | 5 | The same pattern for tooltip, popover, dropdown, tab panes and alert: fade from `@starting-style`, no `reflow()` in the plugin | `core/scss/bootstrap/_tooltip.scss`, `_popover.scss`, `_dropdown.scss`, `_nav.scss`, `core/js/src/bootstrap/tooltip.ts`, `tab.ts`, `alert.ts` | vitest, preview smoke | M |
