@@ -3,7 +3,7 @@ import DialogBase from '../../src/bootstrap/dialog-base'
 import type { DialogBaseShowOptions } from '../../src/bootstrap/dialog-base'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
 import Dialog from '../../src/bootstrap/dialog'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Drawer from '../../src/bootstrap/drawer'
 import { clearFixture, getFixture } from '../helpers/fixture'
 
 // The smallest subclass: no transition, and the hooks only record their calls
@@ -107,11 +107,11 @@ describe('DialogBase', () => {
   })
 
   describe('subclasses', () => {
-    it('should be the base class of Dialog and Offcanvas', () => {
-      fixtureEl.innerHTML = '<dialog class="dialog"></dialog><dialog class="offcanvas offcanvas-start"></dialog>'
+    it('should be the base class of Dialog and Drawer', () => {
+      fixtureEl.innerHTML = '<dialog class="dialog"></dialog><dialog class="drawer drawer-start"></dialog>'
 
       expect(new Dialog(fixtureEl.querySelector<HTMLElement>('.dialog')!)).toBeInstanceOf(DialogBase)
-      expect(new Offcanvas(fixtureEl.querySelector<HTMLElement>('.offcanvas')!)).toBeInstanceOf(DialogBase)
+      expect(new Drawer(fixtureEl.querySelector<HTMLElement>('.drawer')!)).toBeInstanceOf(DialogBase)
     })
   })
 

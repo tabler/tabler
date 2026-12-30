@@ -4,7 +4,7 @@
 // Sidebar
 //
 // The vertical navigation of a page: a fixed column from its breakpoint up, a
-// drawer below it. The drawer is the Offcanvas plugin on a `<dialog>` element,
+// drawer below it. The Drawer plugin opens it on a `<dialog>` element,
 // so the sidebar is written as `<dialog class="sidebar">`.
 //
 // --sidebar-width and --sidebar-folded-width are not in the map: the elements
@@ -58,9 +58,9 @@ $sidebar-tokens: defaults(
     --sidebar-nav-indent: $sidebar-nav-indent,
     --sidebar-section-title-font-size: $sidebar-section-title-font-size,
     --sidebar-section-title-margin-top: $sidebar-section-title-margin-top,
-    --sidebar-box-shadow: $offcanvas-box-shadow,
-    --sidebar-backdrop-bg: $offcanvas-backdrop-bg,
-    --sidebar-backdrop-opacity: $offcanvas-backdrop-opacity,
+    --sidebar-box-shadow: $drawer-box-shadow,
+    --sidebar-backdrop-bg: $drawer-backdrop-bg,
+    --sidebar-backdrop-opacity: $drawer-backdrop-opacity,
   ),
   $sidebar-tokens
 );
@@ -69,41 +69,51 @@ $sidebar-tokens: defaults(
 
 // The sidebar below its breakpoint: a drawer that slides in over the page.
 @mixin sidebar-drawer {
-  // Read by the Offcanvas plugin, which closes an open drawer once the window
+  // Read by the Drawer plugin, which closes an open drawer once the window
   // grows past the breakpoint: the sidebar is `fixed` in both states, so the
   // position does not tell them apart.
   --sidebar-drawer: 1;
-  z-index: $zindex-offcanvas;
+  --sidebar-closed-transform: translateX(dir-flip(-100%));
+  z-index: $zindex-drawer;
   width: var(--sidebar-expanded-width);
   @include box-shadow(var(--sidebar-box-shadow));
-
-  transform: translateX(dir-flip(-100%));
-  @include transition(transform $offcanvas-transition-duration ease-in-out);
+  @include transition(transform $drawer-transition-duration ease-in-out);
 
   &.sidebar-end {
-    transform: translateX(dir-flip(100%));
+    --sidebar-closed-transform: translateX(dir-flip(100%));
   }
 
   &:not([open]) {
     display: none;
   }
 
-  &.showing,
-  &.show:not(.hiding) {
-    transform: none;
+  &.hiding {
+    transform: var(--sidebar-closed-transform);
   }
 
   // The alpha is part of the color instead of `opacity`, so that `backdrop-filter`
   // blurs the page instead of blending a blurred copy over the sharp one.
   &::backdrop {
-    background-color: transparent;
-    @include transition(background-color $offcanvas-transition-duration ease-in-out, backdrop-filter $offcanvas-transition-duration ease-in-out);
+    background-color: color-transparent(var(--sidebar-backdrop-bg), calc(var(--sidebar-backdrop-opacity) * 100%));
+    backdrop-filter: blur(var(--drawer-backdrop-blur, #{$drawer-backdrop-blur}));
+    @include transition(background-color $drawer-transition-duration ease-in-out, backdrop-filter $drawer-transition-duration ease-in-out);
   }
 
-  &.showing::backdrop,
-  &.show:not(.hiding)::backdrop {
-    background-color: color-transparent(var(--sidebar-backdrop-bg), calc(var(--sidebar-backdrop-opacity) * 100%));
-    backdrop-filter: blur(var(--offcanvas-backdrop-blur, #{$offcanvas-backdrop-blur}));
+  &.hiding::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+
+  // A closed dialog is not rendered, so the entry needs its starting values here
+  @starting-style {
+    &[open] {
+      transform: var(--sidebar-closed-transform);
+    }
+
+    &::backdrop {
+      background-color: transparent;
+      backdrop-filter: blur(0);
+    }
   }
 
   // Folding is for the fixed column: the drawer is always full width.

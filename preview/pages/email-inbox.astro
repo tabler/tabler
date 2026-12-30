@@ -13,7 +13,7 @@ import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import Card from '@ui/Card.astro'
-import Offcanvas from '@ui/Offcanvas.astro'
+import Drawer from '@ui/Drawer.astro'
 import Progress from '@ui/Progress.astro'
 import CaptureDialog from '@shared/components/CaptureDialog.astro'
 import NewEmailDialogContent from '@shared/components/dialogs/NewEmailDialogContent.astro'
@@ -33,7 +33,7 @@ const labelColors: Record<string, string> = { Updates: 'azure', Friends: 'orange
   <Card>
     <div class="row g-0">
       <div class="xxl:col-3 border-end">
-        <Offcanvas responsive="xxl" direction="start" class="h-100" id="emailSidebaroffcanvas">
+        <Drawer responsive="xxl" direction="start" class="h-100" id="emailSidebarDrawer">
           <CardBody>
             <div>
               <Button icon="pencil" text="Compose" color="primary" block class="d-none sm:d-block" dialogId="new-email" />
@@ -67,14 +67,14 @@ const labelColors: Record<string, string> = { Updates: 'azure', Friends: 'orange
               <p class="text-secondary mb-0">7.02 GB (46%) of 15 GB used</p>
             </div>
           </CardBody>
-        </Offcanvas>
+        </Drawer>
       </div>
 
       <div class="xxl:col-9">
         <CardBody>
           <div class="d-flex flex-wrap align-items-center gap-2">
             <div class="xxl:d-none d-inline-flex">
-              <Button icon="menu-2" iconOnly text="Show folders" data-bs-toggle="offcanvas" data-bs-target="#emailSidebaroffcanvas" aria-controls="emailSidebaroffcanvas" />
+              <Button icon="menu-2" iconOnly text="Show folders" data-bs-toggle="drawer" data-bs-target="#emailSidebarDrawer" aria-controls="emailSidebarDrawer" />
             </div>
 
             <ButtonGroup>

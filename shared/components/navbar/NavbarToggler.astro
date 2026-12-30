@@ -1,13 +1,13 @@
 ---
 interface Props {
   target?: string
-  /** opens a sidebar drawer (Offcanvas plugin) instead of toggling a collapse */
+  /** opens a sidebar drawer (Drawer plugin) instead of toggling a collapse */
   sidebar?: boolean
   /** data-bs-toggle: the plugin that opens the menu — a collapse, or the panel of a drawer navbar */
-  toggle?: 'collapse' | 'offcanvas' | undefined
+  toggle?: 'collapse' | 'drawer' | undefined
 }
 
-const { target, sidebar = false, toggle = sidebar ? 'offcanvas' : 'collapse' } = Astro.props
+const { target, sidebar = false, toggle = sidebar ? 'drawer' : 'collapse' } = Astro.props
 
 const ariaLabel = sidebar ? 'Open sidebar navigation' : 'Toggle primary navigation'
 ---

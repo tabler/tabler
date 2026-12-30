@@ -1,23 +1,23 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
 import { page } from 'vitest/browser'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Drawer from '../../src/bootstrap/drawer'
 import Menu from '../../src/bootstrap/menu'
 import { clearBodyAndDocument, clearFixture, getFixture } from '../helpers/fixture'
 
-import '../../src/offcanvas'
+import '../../src/drawer'
 
 // The rules of the stylesheet that the behaviour depends on: the panel is an
 // overlay below the breakpoint and part of the navbar from it up
 // (`scss/tests/navbar-drawer.test.mjs` checks the real ones).
 const STYLE = `<style>
-  .offcanvas { position: fixed; inset: 0 auto 0 0; width: 300px; margin: 0; }
-  .offcanvas:not([open]) { display: none; }
+  .drawer { position: fixed; inset: 0 auto 0 0; width: 300px; margin: 0; }
+  .drawer:not([open]) { display: none; }
   .menu { display: none; }
   .menu.show { display: block; }
   @media (min-width: 768px) {
     .md\\:navbar-expand .navbar-toggler { display: none; }
-    .md\\:navbar-expand dialog.offcanvas { position: static; display: contents; transition: none; }
-    .md\\:navbar-expand .offcanvas-header { display: none; }
+    .md\\:navbar-expand dialog.drawer { position: static; display: contents; transition: none; }
+    .md\\:navbar-expand .drawer-header { display: none; }
   }
 </style>`
 
@@ -25,15 +25,15 @@ const navbar = (prefix = 'bs'): string =>
   [
     STYLE,
     '<nav class="navbar md:navbar-expand">',
-    `  <button class="navbar-toggler" type="button" data-${prefix}-toggle="offcanvas" data-${prefix}-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">`,
+    `  <button class="navbar-toggler" type="button" data-${prefix}-toggle="drawer" data-${prefix}-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">`,
     '    <span class="navbar-toggler-icon"></span>',
     '  </button>',
-    '  <dialog class="offcanvas offcanvas-start" id="navbar-menu" aria-labelledby="navbar-menu-label">',
-    '    <div class="offcanvas-header">',
-    '      <h2 class="offcanvas-title" id="navbar-menu-label">Menu</h2>',
-    `      <button type="button" class="btn-close" data-${prefix}-dismiss="offcanvas" aria-label="Close"></button>`,
+    '  <dialog class="drawer drawer-start" id="navbar-menu" aria-labelledby="navbar-menu-label">',
+    '    <div class="drawer-header">',
+    '      <h2 class="drawer-title" id="navbar-menu-label">Menu</h2>',
+    `      <button type="button" class="btn-close" data-${prefix}-dismiss="drawer" aria-label="Close"></button>`,
     '    </div>',
-    '    <div class="offcanvas-body">',
+    '    <div class="drawer-body">',
     '      <ul class="navbar-nav">',
     '        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>',
     '        <li class="nav-item">',
@@ -55,7 +55,7 @@ describe('drawer navbar', () => {
   const panel = (): HTMLDialogElement => fixtureEl.querySelector('dialog')!
 
   const open = async (): Promise<void> => {
-    const shown = once(panel(), 'shown.bs.offcanvas')
+    const shown = once(panel(), 'shown.bs.drawer')
     toggler().click()
     await shown
   }
@@ -69,7 +69,7 @@ describe('drawer navbar', () => {
   })
 
   afterEach(async () => {
-    const instance = Offcanvas.getInstance(panel())
+    const instance = Drawer.getInstance(panel())
     instance?.dispose()
     clearFixture()
     clearBodyAndDocument()
@@ -101,7 +101,7 @@ describe('drawer navbar', () => {
       toggler().focus()
       await open()
 
-      const hidden = once(panel(), 'hidden.bs.offcanvas')
+      const hidden = once(panel(), 'hidden.bs.drawer')
       fixtureEl.querySelector<HTMLElement>('.btn-close')!.click()
       expect(toggler().getAttribute('aria-expanded')).toBe('false')
       await hidden
@@ -115,7 +115,7 @@ describe('drawer navbar', () => {
       fixtureEl.innerHTML = navbar()
       await open()
 
-      const hidden = once(panel(), 'hidden.bs.offcanvas')
+      const hidden = once(panel(), 'hidden.bs.drawer')
       panel().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
       await hidden
 
@@ -125,7 +125,7 @@ describe('drawer navbar', () => {
 
     it('should leave the toggler alone when the panel does not open', () => {
       fixtureEl.innerHTML = navbar()
-      panel().addEventListener('show.bs.offcanvas', (event) => event.preventDefault())
+      panel().addEventListener('show.bs.drawer', (event) => event.preventDefault())
 
       toggler().click()
 
@@ -137,7 +137,7 @@ describe('drawer navbar', () => {
       fixtureEl.innerHTML = navbar()
       await open()
 
-      const hidden = once(panel(), 'hidden.bs.offcanvas')
+      const hidden = once(panel(), 'hidden.bs.drawer')
       panel().close()
       await hidden
 
@@ -145,7 +145,7 @@ describe('drawer navbar', () => {
     })
 
     it('should not touch a trigger without `aria-expanded`, or one of another panel', async () => {
-      fixtureEl.innerHTML = `${navbar()}<button id="plain" data-bs-toggle="offcanvas" data-bs-target="#navbar-menu"></button><button id="other" data-bs-toggle="offcanvas" data-bs-target="#other-panel" aria-expanded="false"></button>`
+      fixtureEl.innerHTML = `${navbar()}<button id="plain" data-bs-toggle="drawer" data-bs-target="#navbar-menu"></button><button id="other" data-bs-toggle="drawer" data-bs-target="#other-panel" aria-expanded="false"></button>`
 
       await open()
 
@@ -196,13 +196,12 @@ describe('drawer navbar', () => {
       await open()
       expect(document.body.style.overflow).toBe('hidden')
 
-      const hidden = once(panel(), 'hidden.bs.offcanvas')
+      const hidden = once(panel(), 'hidden.bs.drawer')
       await page.viewport(1024, 768)
       await hidden
 
       expect(panel().open).toBe(false)
       expect(panel().matches(':modal')).toBe(false)
-      expect(panel().classList.contains('show')).toBe(false)
       expect(panel().classList.contains('hiding')).toBe(false)
       expect(document.body.style.overflow).toBe('')
       expect(toggler().getAttribute('aria-expanded')).toBe('false')
@@ -212,7 +211,7 @@ describe('drawer navbar', () => {
     it('should open again after the navbar collapses back', async () => {
       fixtureEl.innerHTML = navbar()
       await open()
-      const hidden = once(panel(), 'hidden.bs.offcanvas')
+      const hidden = once(panel(), 'hidden.bs.drawer')
       await page.viewport(1024, 768)
       await hidden
 

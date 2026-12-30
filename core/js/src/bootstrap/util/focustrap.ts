@@ -36,7 +36,7 @@ const DefaultType: ComponentConfigType = {
   trapElement: 'element',
 }
 
-// Dialogs can overlap, for example a dialog over an offcanvas. Only the trap on
+// Dialogs can overlap, for example a dialog over a drawer. Only the trap on
 // top moves the focus, otherwise two of them would fight over it; the one below
 // takes over again when it closes.
 const activeTraps: FocusTrap[] = []

@@ -194,8 +194,8 @@ export const themeSections: ThemeSection[] = [
         ],
       },
       {
-        key: 'offcanvas-style',
-        legend: 'Offcanvas style',
+        key: 'drawer-style',
+        legend: 'Drawer style',
         hint: 'Attach side panels to the edges, or let them float.',
         control: 'tile',
         options: [
