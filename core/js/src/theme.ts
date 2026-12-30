@@ -6,7 +6,7 @@
  */
 
 import { onDOMContentLoaded } from './bootstrap/util/index'
-import { themeDefaults } from './theme-config'
+import { getInitialTheme, themeDefaults } from './theme-config'
 import Manipulator from './bootstrap/dom/manipulator'
 
 const STORAGE_KEY = 'tabler-theme'
@@ -59,7 +59,7 @@ const applyTheme = (theme: string): void => {
  * Returns the chosen color mode: `light`, `dark` or `auto`. This is the
  * choice, not the mode on screen: for `auto` read `data-bs-theme` on `<html>`.
  */
-export const getTheme = (): string => current ?? readStorage() ?? themeDefaults.theme
+export const getTheme = (): string => current ?? readStorage() ?? getInitialTheme() ?? document.documentElement.getAttribute(ATTRIBUTE) ?? themeDefaults.theme
 
 /**
  * Switches the color mode without a page reload, saves the choice for the next
@@ -102,8 +102,13 @@ document.addEventListener('click', (event: MouseEvent) => {
   setTheme(value)
 })
 
+// Only a page that is in auto mode follows the system: `setTheme('auto')` was
+// called, or `tabler-theme.js` started the page that way. Any other page keeps
+// the mode its markup asks for, with or without a `data-bs-theme` attribute.
+const followsSystem = (): boolean => (current ?? (getInitialTheme() === null ? null : getTheme())) === 'auto'
+
 prefersDark.addEventListener('change', () => {
-  if (getTheme() === 'auto') {
+  if (followsSystem()) {
     applyTheme('auto')
   }
 })

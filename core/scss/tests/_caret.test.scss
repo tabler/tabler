@@ -4,6 +4,7 @@
 // for the rotation and (for `start`) the ::before/::after structure.
 
 @use '../mixins/bootstrap/caret' as *;
+@use '../mixins/functions' as *;
 
 @include describe('caret-* border helpers') {
   @include it('caret-down points the border triangle downward') {
@@ -154,5 +155,18 @@
         }
       }
     }
+  }
+}
+
+@include describe('caret-stroke-width') {
+  @include it('converts px, rem and em to units of the viewBox') {
+    @include assert-equal(caret-stroke-width(1.5px), 3);
+    @include assert-equal(caret-stroke-width(0.125rem), 4);
+    @include assert-equal(caret-stroke-width(0.1em), 3);
+  }
+
+  @include it('falls back to the default stroke for a value an svg cannot use') {
+    @include assert-equal(caret-stroke-width(var(--border-width)), 3);
+    @include assert-equal(caret-stroke-width(10%), 3);
   }
 }
