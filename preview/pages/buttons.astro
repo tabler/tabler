@@ -29,7 +29,6 @@ const themeVariants = [
   ['outline', 'Outline'],
   ['subtle', 'Subtle'],
   ['text', 'Text'],
-  ['ghost', 'Ghost'],
 ] as const
 
 const actions = ['edit', 'copy', 'settings', 'clipboard', 'x']
@@ -252,7 +251,7 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
           <ButtonList>
             <Button text="Save changes" color="primary" />
             <Button text="Save and continue" />
-            <Button text="Cancel" color="danger" variant="ghost" />
+            <Button text="Cancel" color="danger" variant="text" />
           </ButtonList>
         </CardBody>
       </Card>
@@ -379,19 +378,6 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
           <ButtonList>
             {themeColors.map(([name, color]) => (
               <Button text={color.title} icon={color.icon} color={name} variant="outline" />
-            ))}
-          </ButtonList>
-        </CardBody>
-      </Card>
-    </div>
-    <div class="col-12">
-      <Card>
-        <CardBody>
-          <CardTitle>Ghost</CardTitle>
-          <CardSubtitle>Drop the border too — color appears only on hover.</CardSubtitle>
-          <ButtonList>
-            {themeColors.map(([name, color]) => (
-              <Button text={color.title} icon={color.icon} color={name} variant="ghost" />
             ))}
           </ButtonList>
         </CardBody>

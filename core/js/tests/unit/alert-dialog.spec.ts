@@ -84,7 +84,7 @@ describe('AlertDialog', () => {
     const promise = AlertDialog.confirm({ title: 'Delete?', variant: 'danger', focus: 'cancel' })
     const el = await shown()
     expect(el.querySelector('.alert-dialog-icon')).toBeNull()
-    expect(Array.from(el.querySelectorAll('button'), (button) => button.className)).toEqual(['btn btn-danger', 'btn btn-ghost'])
+    expect(Array.from(el.querySelectorAll('button'), (button) => button.className)).toEqual(['btn btn-danger', 'btn'])
     expect(document.activeElement).toBe(el.querySelector('[data-cancel]'))
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise

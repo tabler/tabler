@@ -71,7 +71,7 @@ Names are shared across the library so the API stays predictable (and stays port
 | `id` | element id; **required** for components that a script initialises |
 | `color` | palette colour (`primary`, `azure`, …), emitted as `-{color}` |
 | `size` | `sm` / `md` / `lg` (…), where `md` emits no class |
-| `variant` | style variant of the same component (`outline`, `ghost`, `important`) |
+| `variant` | style variant of the same component (`outline`, `text`, `important`) |
 | `text`, `title`, `description`, `label` | content passed as a prop instead of a slot |
 | `icon`, `iconEnd` | icon names, rendered through `Icon.astro` |
 | `href`, `external` | link target; `external` adds `target="_blank" rel="noreferrer"` |

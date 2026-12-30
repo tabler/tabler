@@ -6,7 +6,7 @@ const page = (title: string, rest: Partial<SearchPage> = {}): SearchPage => ({ t
 
 describe('tokenize', () => {
   it('lowercases, splits class names and drops stop words', () => {
-    expect(tokenize('How to use the .btn-ghost Class')).toEqual(['btn', 'ghost', 'class'])
+    expect(tokenize('How to use the .btn-outline Class')).toEqual(['btn', 'outline', 'class'])
   })
 
   it('gives a plural and its singular the same token', () => {
@@ -56,7 +56,7 @@ describe('splitSections', () => {
 describe('searchPages', () => {
   const index = createSearchIndex([
     page('Card', { body: 'A card can hold a button, a second button and one more button.' }),
-    page('Button', { description: 'Trigger an action.', body: 'Lead.\n\n## Ghost\nA button with no background.\n\n## Sizes\nSmall and large.', keywords: 'btn btn-pill' }),
+    page('Button', { description: 'Trigger an action.', body: 'Lead.\n\n## Outline\nA button with no background.\n\n## Sizes\nSmall and large.', keywords: 'btn btn-pill' }),
     page('Table', { body: 'Rows and columns.' }),
   ])
 
@@ -65,7 +65,7 @@ describe('searchPages', () => {
   })
 
   it('returns the matching sections only', () => {
-    expect(searchPages(index, 'ghost button')[0]?.sections.map(({ heading }) => heading)).toEqual(['Ghost'])
+    expect(searchPages(index, 'outline button')[0]?.sections.map(({ heading }) => heading)).toEqual(['Outline'])
   })
 
   it('finds a page by keyword with no section to show', () => {
@@ -107,10 +107,10 @@ describe('renderSearchResults', () => {
   const options = { baseUrl: 'https://example.com', markdownUrl: (url: string) => `${url}.md` }
 
   it('renders the results under the fixed heading, on one line', () => {
-    const results = [{ title: 'Button', description: 'Trigger an action.', url: '/button', sections: [{ heading: 'Ghost', anchor: 'ghost', text: 'No background.' }] }]
-    const markdown = renderSearchResults('ghost\n# button', results, options)
-    expect(markdown.split('\n')[0]).toBe('# Search results for: "ghost # button"')
-    expect(markdown).toContain('## [Button](https://example.com/button.md)\n\nTrigger an action.\n\n### [Ghost](https://example.com/button#ghost)\n\nNo background.')
+    const results = [{ title: 'Button', description: 'Trigger an action.', url: '/button', sections: [{ heading: 'Outline', anchor: 'outline', text: 'No background.' }] }]
+    const markdown = renderSearchResults('outline\n# button', results, options)
+    expect(markdown.split('\n')[0]).toBe('# Search results for: "outline # button"')
+    expect(markdown).toContain('## [Button](https://example.com/button.md)\n\nTrigger an action.\n\n### [Outline](https://example.com/button#outline)\n\nNo background.')
   })
 
   it('says so when there are no results', () => {

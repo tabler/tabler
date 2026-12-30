@@ -41,7 +41,7 @@ sits in an exempt file.
 | Dialog classes | `\.dialog(-[a-z-]+)?\b` | `.modal`, `.modal-header`, `.modal-body`, `.modal-footer`, `.modal-title`, `.modal-sm/lg/xl/fullscreen` |
 | Drawer classes | `\.drawer(-[a-z-]+)?\b` | `.offcanvas`, `.offcanvas-start/end/top/bottom`, `.offcanvas-header/body/title` |
 | Dropdown classes | `\.drop(down(-[a-z-]+)?|up|end|start)\b`, `data-bs-toggle="dropdown"`, `\.bs\.dropdown\b`, `\bDropdown\b` as a class or import in `core/js/` | the reverse rule: the Menu takes the v6 names in 2.0, so use `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `.menu-toggle`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `.bs.menu`, `Menu` |
-| Button composition | `\.btn-(solid|subtle|text|styled)\b` (`.btn-outline` alone is an existing Tabler class — not a hit) | `.btn-primary`, `.btn-outline-primary`, `.btn-ghost-*` (Tabler) |
+| Button composition | `\.btn-(styled|ghost)\b` (`.btn-solid`, `.btn-outline`, `.btn-subtle` and `.btn-text` with a `.theme-*` class are adopted — not a hit; `.btn-ghost` is removed in 2.0) | `.btn-primary`, `.btn-outline-primary`, `.btn-text.theme-*` |
 | Badge composition | `\.badge-subtle\b` | `.badge.bg-*`, Tabler badge variants |
 | Data attributes | `data-bs-toggle="(dialog|drawer|toggler)"`, `data-bs-dismiss="(dialog|drawer)"`, `data-bs-(autoplay|ends|validate|bubble)\b`, `data-bs-modal=` | `modal`, `offcanvas`; `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
 | Events | `\.bs\.(dialog|drawer|chips|otpInput|strength|range|datepicker)\b` | `.bs.modal`, `.bs.offcanvas` |

@@ -130,9 +130,9 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a third level of menu | a menu inside a menu inside a menu | navigation inside the page: a card split by `.row.g-0`, or `card-header-tabs` |
 | top-level menu items without icons, or with icons on some | the folded sidebar shows nothing for them | `nav-link-icon` and `nav-link-title` on every top-level item |
 | a dark or primary navbar on one page only | the colour of the navigation is a brand decision | `data-bs-navbar-theme` once on `<html>`, or nothing |
-| `btn-outline-*` or `btn-ghost-*` as the second button next to a primary one | a second coloured button competes with the first | plain `btn` |
+| `btn-outline-*` or a coloured `btn-text` as the second button next to a primary one | a second coloured button competes with the first | plain `btn` |
 | `btn-success`, `btn-green`, `btn-info` or another solid colour for a main action | colour is not the hierarchy | `btn-primary`; `btn-danger` only for the button that deletes |
-| a solid `btn-danger` on a page, for an action that still asks for confirmation | it is louder than the main action | `btn btn-ghost-danger`; `btn-danger` in the confirmation |
+| a solid `btn-danger` on a page, for an action that still asks for confirmation | it is louder than the main action | `btn btn-text theme-danger`; `btn-danger` in the confirmation |
 | an icon at the end of a button | icons lead the label | the icon first; `icon-end` only for a direction arrow |
 | an icon-only button for the action of a page or a form | the action has no name | a button with a text |
 | a `btn-icon` without an `aria-label` | a screen reader announces "button" | `aria-label` and a tooltip with the same text |
@@ -173,7 +173,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | two cards side by side for a settings menu and its content | that is the layout of filters | one card with `.row.g-0` and `border-end` |
 | columns without a breakpoint (`col-4`, `col-3`) for cards | the cards stay narrow on phones | `sm:col-6 lg:col-3`, `md:col-6 lg:col-4`, `lg:col-6` |
 | every card a different column width | the page loses its rhythm | one column pattern per row |
-| `btn-ghost-secondary` or another ghost colour for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; ghost only as `btn-ghost-danger` |
+| `btn-text` without `theme-danger` for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; `btn-text` only with `theme-danger` |
 | `btn-primary` in a `.card-header` | a second main action beside the one in the page header | `btn btn-sm` |
 | a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.menu-divider` |
 | "Cancel" on a preview with nothing to cancel | promises an undo that does not exist | "Close" |

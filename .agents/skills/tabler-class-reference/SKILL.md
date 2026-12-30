@@ -34,7 +34,7 @@ Rendered in this order regardless of the order in the file, so group by meaning 
 | --- | --- | --- |
 | `component` | the class that makes the thing | `alert`, `btn`, `card` |
 | `part` | sub-elements it is built from | `card-header`, `alert-icon` |
-| `style` | surface treatment | `btn-outline`, `btn-ghost`, `alert-minor` |
+| `style` | surface treatment | `btn-outline`, `btn-text`, `alert-minor` |
 | `modifier` | shape or box changes | `btn-pill`, `btn-square`, `accordion-flush` |
 | `behavior` | state and motion | `btn-loading`, `icon-pulse`, `table-hover` |
 | `direction` | placement and orientation | `offcanvas-start`, `steps-vertical` |

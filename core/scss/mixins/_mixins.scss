@@ -232,11 +232,11 @@
   }
 }
 
-// `.btn-{c}`, `.btn-outline-{c}` and `.btn-ghost-{c}` for each color name in
-// `$colors`. Each color class only points the --btn-variant* tokens at its
-// palette colors; the shared rules below turn them into the button tokens. The
-// rules are grouped by variant (solid, outline, ghost) rather than by color, so
-// each token list is written once instead of once per color.
+// `.btn-{c}` and `.btn-outline-{c}` for each color name in `$colors`. Each color
+// class only points the --btn-variant* tokens at its palette colors; the shared
+// rules below turn them into the button tokens. The rules are grouped by variant
+// (solid, outline) rather than by color, so each token list is written once
+// instead of once per color.
 @function btn-color-selectors($colors, $patterns...) {
   $selectors: ();
   @each $pattern in $patterns {
@@ -255,15 +255,12 @@
   // shared rules below serve them and the color classes alike. A variant with
   // no theme is primary. This rule comes before the color classes, so
   // `.btn-outline.btn-danger` keeps the color of its own class.
-  // `.btn-ghost` alone stays neutral, so it needs the theme class on the button itself.
-  $theme-selectors: ();
-  @each $color in theme-class-colors() {
-    $theme-selectors: list.append($theme-selectors, '.theme-#{$color}', $separator: comma);
-  }
-  $btn-ghost-theme: if(sass(list.length($theme-selectors) > 0): '.btn-ghost:is(#{$theme-selectors})'; else: null);
 
   // scss-docs-start btn-theme-variants
-  #{list.join(('.btn-solid', '.btn-outline', '.btn-subtle', '.btn-text'), if(sass($btn-ghost-theme): ($btn-ghost-theme,); else: ()), $separator: comma)} {
+  .btn-solid,
+  .btn-outline,
+  .btn-subtle,
+  .btn-text {
     --btn-variant: var(--theme-bg, var(--primary));
     --btn-variant-fg: var(--theme-contrast, var(--primary-fg));
     --btn-variant-text: var(--theme-fg, var(--primary-text));
@@ -277,8 +274,7 @@
 
   @each $color in $colors {
     .btn-#{$color},
-    .btn-outline-#{$color},
-    .btn-ghost-#{$color} {
+    .btn-outline-#{$color} {
       --btn-variant: var(--#{$color});
       --btn-variant-fg: var(--#{$color}-fg);
       @if map.has-key($theme-colors, $color) and not has-runtime-text-shade($color) {
@@ -288,7 +284,7 @@
     }
 
     @if has-runtime-text-shade($color) {
-      $shaded-selectors: list.join($shaded-selectors, ('.btn-#{$color}', '.btn-outline-#{$color}', '.btn-ghost-#{$color}'), $separator: comma);
+      $shaded-selectors: list.join($shaded-selectors, ('.btn-#{$color}', '.btn-outline-#{$color}'), $separator: comma);
     }
   }
 
@@ -342,27 +338,6 @@
     --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
     --btn-disabled-bg: transparent;
     --btn-disabled-border-color: var(--btn-variant);
-    --btn-gradient: none;
-    --btn-box-shadow: none;
-  }
-
-  #{btn-color-selectors($colors, '.btn-ghost-{c}')},
-  #{$btn-ghost-theme},
-  .btn-ghost:is(#{btn-color-selectors($colors, '.btn-{c}')}) {
-    --btn-color: var(--btn-variant-text, var(--btn-variant));
-    --btn-bg: transparent;
-    --btn-border-color: transparent;
-    --btn-hover-color: var(--btn-variant-fg);
-    --btn-hover-bg: var(--btn-variant);
-    --btn-hover-border-color: var(--btn-variant);
-    --btn-active-color: var(--btn-variant-fg);
-    --btn-active-bg: var(--btn-variant);
-    --btn-active-border-color: transparent;
-    --btn-active-shadow: #{$btn-active-box-shadow};
-    --btn-disabled-color: var(--btn-variant-text, var(--btn-variant));
-    --btn-disabled-bg: transparent;
-    --btn-disabled-border-color: transparent;
-    --gradient: none;
     --btn-gradient: none;
     --btn-box-shadow: none;
   }

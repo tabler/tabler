@@ -9,7 +9,7 @@ Small pieces that return on every page: a card header, a table, a modal, a card 
 | The main action of a page, a form or a modal | `btn btn-primary`, one per group |
 | Any other action next to it | plain `btn` |
 | "Skip" or "Back" in a wizard | `btn btn-link`, at the start of the footer |
-| An action that deletes, before the confirmation | `btn btn-ghost-danger` |
+| An action that deletes, before the confirmation | `btn btn-text theme-danger` |
 | The button that really deletes, in the confirmation | `btn btn-danger` |
 
 - Solid colour is only `btn-primary` and `btn-danger`. "Approve" and "Upgrade" are main actions: `btn-primary`, not `btn-success` or `btn-green`.
@@ -20,7 +20,7 @@ Small pieces that return on every page: a card header, a table, a modal, a card 
 - A button that is working gets `btn-loading` and `disabled`. It keeps its width; do not swap the text for "Saving…" with a spinner.
 - `w-100` is only for a narrow container: sign in, a `modal-sm`, a pricing card. In a card of the page grid a button is as wide as its text.
 - A button always has the default shape: no `btn-pill`, no `btn-square`.
-- `btn-ghost-*` exists only as `btn-ghost-danger`. A quiet action with a text is a plain `btn`; a quiet action with an icon is `btn btn-action`.
+- `btn-text` is used only with `theme-danger`. A quiet action with a text is a plain `btn`; a quiet action with an icon is `btn btn-action`.
 - A button in a `.card-header` is never `btn-primary`: the main action of the view is in the page header. "New invoice" above a table in a card is a plain `btn btn-sm` with the plus icon.
 
 Labels:
@@ -48,11 +48,11 @@ Menus, counts and small actions:
 - A count on a button ("Filters" with three active) is a `badge bg-primary-lt ms-2` inside the button. `badge-notification` is for notifications.
 - A small icon-only action is `btn btn-action`: no border and no background. In a card header it keeps the default 40px, which is the one exception to small controls there. In a table or list row it is `btn btn-action btn-sm`.
 - An action inside a sentence is a plain link, not a `btn btn-link`.
-- When rows of a table are selected, the card header changes: the title becomes the count ("2 selected") and the filters become the actions, as `btn btn-sm`, with `btn-ghost-danger` for delete. Not a permanent "Actions" menu.
+- When rows of a table are selected, the card header changes: the title becomes the count ("2 selected") and the filters become the actions, as `btn btn-sm`, with `btn-text theme-danger` for delete. Not a permanent "Actions" menu.
 - A button attached to a field (`.input-group`) acts on the value of that field: copy, show the password. A button that sends the form ("Send invite", "Search") stands beside the field in a `.row.g-2` and can be `btn-primary`.
 - A file is uploaded with the native `<input type="file" class="form-control">`. A dropzone is for a view whose main task is uploading: a gallery, an import. Do not build a button with a hidden input.
 - Active filters get a `btn btn-sm` "Clear" next to them, shown only while a filter is set. Not a link and not an icon alone.
-- A destructive action of a settings page ("Delete workspace") has its own card at the end of the page: a title, one sentence about what is lost, and a `btn btn-ghost-danger`. Not in the footer of the form next to "Save".
+- A destructive action of a settings page ("Delete workspace") has its own card at the end of the page: a title, one sentence about what is lost, and a `btn btn-text theme-danger`. Not in the footer of the form next to "Save".
 - On a phone the buttons of the page header stay beside the title and wrap under it when they do not fit. No separate full-width layout.
 
 ## Card title: header or body

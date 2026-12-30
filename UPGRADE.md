@@ -24,6 +24,8 @@ The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Boo
 | Removed | Use instead |
 | --- | --- |
 | `.badge-outline` | A soft `.badge` with a `.bg-{color}-lt` fill, for example `<span class="badge bg-secondary-lt">`. It duplicated the soft variant without a role of its own. |
+| `.btn-ghost` | A plain `.btn`, or `.btn.btn-action` for a button with only an icon. |
+| `.btn-ghost-{color}` | `.btn-text` with a `.theme-{color}` class, for example `<button class="btn btn-text theme-danger">`. |
 
 ```diff
 - <span class="badge badge-outline text-secondary">Label</span>

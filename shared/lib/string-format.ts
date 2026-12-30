@@ -1,7 +1,7 @@
 // String/number formatting helpers used by the demo data across components.
 import { site } from './site'
 
-/** Builds a docs.tabler.io URL from a path, e.g. "/ui/components/button#ghost-buttons". */
+/** Builds a docs.tabler.io URL from a path, e.g. "/ui/components/button#pill-buttons". */
 export function getDocsUrl(path: string): string {
   return `${site.docsUrl}${path}`
 }

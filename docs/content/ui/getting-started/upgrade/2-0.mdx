@@ -15,10 +15,11 @@ Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`
 
 The old variant names don't break when you update. Every one of them is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
 
-Two changes are different, and you need to change their markup when you update:
+Three changes are different, and you need to change their markup when you update:
 
 - The vertical navbar is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed.
 - The dropdown is now the [Menu](#dropdown-is-now-menu), and the old `dropdown-*` classes are removed.
+- The [ghost buttons](#ghost-buttons-are-removed), `btn-ghost` and `btn-ghost-*`, are removed.
 
 If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
 
@@ -34,6 +35,7 @@ Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
 Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
+Use `.btn-ghost` or `.btn-ghost-danger`|Switch to `.btn` or `.btn-text`, see [Ghost buttons are removed](#ghost-buttons-are-removed)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
 Set `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` or `data-bs-sidebar` on `<html>`|Nothing
@@ -303,6 +305,23 @@ A menu in a `.dropend` wrapper inside a menu|A `.submenu` wrapper, see [Menu](/u
 
 The shadow token `--tblr-shadow-dropdown` keeps its name.
 
+## Ghost buttons are removed
+
+The `btn-ghost` classes are removed and have no alias. A button that still has one looks like a plain `.btn`. The colored ones are replaced by the text button of Bootstrap 6: `.btn-text` sets the look and a `theme-{color}` class sets the color.
+
+Removed|Use instead
+---|---
+`.btn-ghost`|`.btn`, or `.btn.btn-action` for a button with only an icon
+`.btn-ghost-{color}`|`.btn-text.theme-{color}`
+`.btn-ghost-dark`|`.btn`
+
+```diff
+- <button type="button" class="btn btn-ghost-danger">Delete</button>
++ <button type="button" class="btn btn-text theme-danger">Delete</button>
+```
+
+On hover a text button gets a soft tint of its color. A ghost button was filled with the full color. See [Theme classes](/ui/components/button#theme-classes) for the other variants.
+
 ## Sass changes
 
 This part is for projects that compile Tabler from `scss/`.
@@ -351,4 +370,4 @@ The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color
 
 ## Visual changes
 
-The rename changes no styles. A page looks the same with the old names and with the new ones.
+The rename of the variant classes changes no styles. A page looks the same with the old names and with the new ones.

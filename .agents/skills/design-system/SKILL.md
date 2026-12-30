@@ -288,9 +288,9 @@ Every interactive component expresses the same five states with the same tokens:
 | Disabled | button opacity 0.4; form-check opacity 0.5; text `--disabled-color` (body @ 40%); bg `--bg-surface-secondary` |
 
 - The `.btn` default is a white surface with a gray border and `xs` shadow; `btn-primary` is
-  the only filled button on a normal screen. `btn-ghost` is transparent with a gray hover.
+  the only filled button on a normal screen. A quiet icon button is `btn btn-action`.
 - Coloured buttons: filled `btn-X`, `btn-outline-X` (transparent, coloured border, fills on
-  hover), `btn-ghost-X` (no border, tints on hover).
+  hover), `btn-text theme-X` (no border, tints on hover).
 - Nav variants: `pills` (active = `--active-bg` + primary text), `bordered` (2px primary
   underline), `tabs` (surface bg + border), `underline` (2px, emphasis colour), `segmented`
   (tertiary track with an inset 1px translucent ring; active = surface bg + `--border-color`;
