@@ -807,6 +807,14 @@ Add a `card-toggle` button to let users show and hide a part of the card. It sit
 
 Put the button directly inside `card`, after the content. To start with the card expanded, add `show` to the collapsed element and set `aria-expanded="true"` on the button.
 
+Add `data-bs-hash` to the collapsed element to open it from a link to its `id`, on page load and each time the hash changes. The page then scrolls to it. This works for every element with the `collapse` class, not only in a card:
+
+```html
+<a href="#shipping">Shipping details</a>
+…
+<div class="collapse" id="shipping" data-bs-hash>…</div>
+```
+
 ## Fullscreen
 
 Add a button with `data-bs-toggle="card-fullscreen"` to the card header to let users expand the card to the whole screen. A second click, or `Escape`, puts it back. The button holds two icons, and CSS shows the right one from `aria-pressed`.

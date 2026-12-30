@@ -398,6 +398,19 @@ describe('nested overlays', () => {
       expect(tooltip._isShown()).toBe(false)
     })
 
+    it('closes a menu that `container` moved out of the overlay', async () => {
+      fixtureEl.innerHTML = `<div id="box"></div>${overlays.dialog.open}${popups.menu.html}</dialog>`
+      const overlay = overlays.dialog.create(find('#overlay'))
+      await overlay.show()
+      const menu = track(new Menu(find('#trigger'), { container: find('#box') }))
+      await menu.show()
+      expect(find('#box').contains(popups.menu.element())).toBe(true)
+
+      await overlay.hide()
+      expect(menu._isShown()).toBe(false)
+      expect(find('#overlay').contains(menu._menu)).toBe(true)
+    })
+
     it('ignores a `close` event that is not from a dialog', async () => {
       fixtureEl.innerHTML = `<div id="box">${layers.tooltip.html}</div>`
       const tooltip = track(new Tooltip(find('#trigger'), { animation: false, trigger: 'manual' }))

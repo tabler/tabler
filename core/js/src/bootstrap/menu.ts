@@ -5,15 +5,15 @@
  * --------------------------------------------------------------------------
  */
 
-import { flip, offset, shift, type Boundary, type MiddlewareState, type Placement, type VirtualElement } from '@floating-ui/dom'
+import { flip, offset, shift, type Boundary, type MiddlewareState, type Placement, type Strategy, type VirtualElement } from '@floating-ui/dom'
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
 import FloatingUi, { type FloatingConfig } from './util/floating-ui'
-import { defineJQueryPlugin, execute, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop, resolved } from './util/index'
-import { isPopupEventInside, onOverlayHide } from './util/popup'
+import { defineJQueryPlugin, execute, getElement, getNextActiveElement, isDisabled, isElement, isRTL, isVisible, noop, resolved } from './util/index'
+import { isPopupEventInside, linkPopup, onOverlayHide } from './util/popup'
 import type { DelegatedEvent } from './dom/event-handler'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
 
@@ -23,7 +23,13 @@ type ComponentConfig = {
   autoClose: boolean | 'inside' | 'outside'
   // A string is Popper's `clippingParents`, kept for v5 markup and mapped to `clippingAncestors`.
   boundary: Exclude<Boundary, string> | string
+  // Where the menu is moved while it is open: `true` is `<body>`. It goes back when it closes.
+  container: boolean | string | HTMLElement
   display: 'dynamic' | 'static'
+  // The Bootstrap 6 name of `positionConfig`; it wins when both are set.
+  floatingConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
+  // The menu to open, when it is not next to the toggle
+  menu: HTMLElement | null
   // Where the menu opens: a side (`top`, `bottom`, `start`, `end`) with an optional `-start` or `-end` alignment.
   // A breakpoint prefix changes it from that width up: `bottom-start md:bottom-end`.
   placement: string
@@ -31,6 +37,7 @@ type ComponentConfig = {
   popperConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
   positionConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
   reference: 'toggle' | 'parent' | HTMLElement | VirtualElement
+  strategy: Strategy
   // How a `.submenu` opens: on click, on hover or both.
   submenuTrigger: 'both' | 'click' | 'hover'
   // Time in ms a submenu stays open after the pointer has left it.
@@ -85,6 +92,8 @@ const SELECTOR_SUBMENU = '.submenu'
 const SELECTOR_SUBMENU_TOGGLE = `${SELECTOR_SUBMENU} > .menu-item`
 const SELECTOR_SUBMENU_MENU = `${SELECTOR_SUBMENU} > ${SELECTOR_MENU}`
 
+const SELECTOR_TAB_STOPS = ':is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]):not(:disabled, .disabled)'
+
 const SUBMENU_TRIGGER_CLICK = 'click'
 const SUBMENU_TRIGGER_HOVER = 'hover'
 const SUBMENU_CLOSE_DELAY = 100
@@ -136,12 +145,16 @@ const resolvePlacement = (value: string): Placement => {
 const Default: ComponentConfig = {
   autoClose: true,
   boundary: 'clippingParents',
+  container: false,
   display: 'dynamic',
+  floatingConfig: null,
+  menu: null,
   offset: [0, 2],
   placement: DEFAULT_PLACEMENT,
   popperConfig: null,
   positionConfig: null,
   reference: 'toggle',
+  strategy: 'absolute',
   submenuTrigger: 'both',
   submenuDelay: SUBMENU_CLOSE_DELAY,
 }
@@ -149,12 +162,16 @@ const Default: ComponentConfig = {
 const DefaultType: Record<keyof ComponentConfig, string> = {
   autoClose: '(boolean|string)',
   boundary: '(string|element)',
+  container: '(string|element|boolean)',
   display: 'string',
+  floatingConfig: '(null|object|function)',
+  menu: '(null|element)',
   offset: '(array|string|function)',
   placement: 'string',
   popperConfig: '(null|object|function)',
   positionConfig: '(null|object|function)',
   reference: '(string|element|object)',
+  strategy: 'string',
   submenuTrigger: 'string',
   submenuDelay: 'number',
 }
@@ -169,6 +186,12 @@ const getRootMenu = (element: HTMLElement): HTMLElement => {
 
   return parentMenu ? getRootMenu(parentMenu) : element
 }
+
+// The toggle of each open menu. In `container`, or with the `menu` option, the two are not siblings.
+const openToggles = new WeakMap<Element, HTMLElement>()
+
+// The menus that are in `container` now
+const movedMenus = new Set<Menu>()
 
 const triangleSign = (p1: Point, p2: Point, p3: Point): number => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y)
 
@@ -192,6 +215,8 @@ class Menu extends BaseComponent {
   _menu: HTMLElement
   _inNavbar: boolean
   _offOverlayHide: (() => void) | null
+  // Holds the place of the menu while it is in `container`
+  _placeholder: Comment | null
   // The open submenus with their positioner, which is `null` for a submenu the stylesheet places.
   _submenus: Map<HTMLElement, FloatingUi | null>
   _submenuTimeouts: Map<HTMLElement, number>
@@ -206,9 +231,10 @@ class Menu extends BaseComponent {
 
     this._floatingUi = new FloatingUi()
     this._parent = this._element.parentNode as HTMLElement
-    this._menu = SelectorEngine.next(this._element, SELECTOR_MENU)[0] || SelectorEngine.prev(this._element, SELECTOR_MENU)[0] || SelectorEngine.findOne(SELECTOR_MENU, this._parent)!
+    this._menu = this._config.menu || SelectorEngine.next(this._element, SELECTOR_MENU)[0] || SelectorEngine.prev(this._element, SELECTOR_MENU)[0] || SelectorEngine.findOne(SELECTOR_MENU, this._parent)!
     this._inNavbar = this._detectNavbar()
     this._offOverlayHide = null
+    this._placeholder = null
     this._submenus = new Map()
     this._submenuTimeouts = new Map()
     this._submenuHovered = new Set()
@@ -257,6 +283,7 @@ class Menu extends BaseComponent {
       return resolved()
     }
 
+    this._moveToContainer()
     this._createFloatingUi()
 
     if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAV_LIST)) {
@@ -271,6 +298,12 @@ class Menu extends BaseComponent {
     this._menu.classList.add(CLASS_NAME_SHOW)
     this._element.classList.add(CLASS_NAME_SHOW)
     this._hideWithOverlay()
+    openToggles.set(this._menu, this._element)
+
+    if (this._placeholder || this._config.menu) {
+      linkPopup(this._menu, this._element)
+    }
+
     EventHandler.trigger(this._element, EVENT_SHOWN, relatedTarget)
     return resolved()
   }
@@ -304,6 +337,7 @@ class Menu extends BaseComponent {
 
     this._closeSubmenus()
     this._offOverlayHide?.()
+    this._restoreFromContainer()
     EventHandler.off(this._menu, EVENT_KEY)
 
     super.dispose()
@@ -362,6 +396,39 @@ class Menu extends BaseComponent {
     this._element.classList.remove(CLASS_NAME_SHOW)
     this._element.setAttribute('aria-expanded', 'false')
     Manipulator.removeDataAttribute(this._menu, 'popper')
+    openToggles.delete(this._menu)
+    this._restoreFromContainer()
+  }
+
+  _moveToContainer(): void {
+    const { container } = this._config
+    const target = container === true ? document.body : getElement(container)
+
+    // A static menu is part of the flow around its toggle, as in a collapsed navbar
+    if (!target || this._isStatic() || this._menu.parentNode === target) {
+      return
+    }
+
+    this._placeholder = document.createComment('')
+    this._menu.replaceWith(this._placeholder)
+    target.append(this._menu)
+    movedMenus.add(this)
+  }
+
+  _restoreFromContainer(): void {
+    if (!this._placeholder) {
+      return
+    }
+
+    // The page may have drawn the part around the toggle again
+    if (this._placeholder.parentNode) {
+      this._placeholder.replaceWith(this._menu)
+    } else {
+      this._menu.remove()
+    }
+
+    this._placeholder = null
+    movedMenus.delete(this)
   }
 
   _getConfig(config?: ComponentConfigInput): ComponentConfig {
@@ -403,10 +470,11 @@ class Menu extends BaseComponent {
 
     const defaultBsConfig: FloatingConfig = {
       placement: this._getPlacement(),
+      strategy: this._config.strategy,
       middleware: [offset(FloatingUi.parseOffset(this._config.offset, this._element)), flip({ boundary }), shift({ boundary })],
     }
 
-    const positionConfig = execute(this._config.positionConfig ?? this._config.popperConfig, [undefined, defaultBsConfig])
+    const positionConfig = execute(this._config.floatingConfig ?? this._config.positionConfig ?? this._config.popperConfig, [undefined, defaultBsConfig])
     return {
       ...defaultBsConfig,
       ...(typeof positionConfig === 'object' && positionConfig !== null ? positionConfig : {}),
@@ -664,6 +732,27 @@ class Menu extends BaseComponent {
     }
   }
 
+  // A menu in `container` is not after its toggle in the page, so Tab is led from one to the other.
+  _handleContainerTab(event: KeyboardEvent): void {
+    if (!this._placeholder || event.defaultPrevented) {
+      return
+    }
+
+    const { target, shiftKey } = event
+    const stops = SelectorEngine.find(SELECTOR_TAB_STOPS, this._menu).filter((element) => element.tabIndex >= 0 && isVisible(element))
+
+    if (target === this._element && !shiftKey && stops.length) {
+      event.preventDefault()
+      stops[0].focus()
+    } else if (shiftKey && target === stops[0]) {
+      event.preventDefault()
+      this._element.focus()
+    } else if (!shiftKey && target === stops[stops.length - 1]) {
+      // The browser goes on from the toggle
+      this._element.focus()
+    }
+  }
+
   // Returns true when the key was used for a submenu.
   _handleSubmenuKeydown({ key, target }: KeyboardEvent): boolean {
     const element = target as HTMLElement
@@ -697,9 +786,15 @@ class Menu extends BaseComponent {
       return
     }
 
-    const openToggles = SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN)
+    // The toggle was removed from the page, but its menu is still in `container`
+    for (const context of movedMenus) {
+      if (!context._element.isConnected) {
+        context._floatingUi.stop()
+        context._setHidden()
+      }
+    }
 
-    for (const toggle of openToggles) {
+    for (const toggle of SelectorEngine.find(SELECTOR_DATA_TOGGLE_SHOWN)) {
       const context = Menu.getInstance(toggle)
       if (!context || context._config.autoClose === false) {
         continue
@@ -737,6 +832,15 @@ class Menu extends BaseComponent {
   }
 
   static dataApiKeydownHandler(this: HTMLElement, event: KeyboardEvent): void {
+    if (event.key === TAB_KEY) {
+      const toggle = this.matches(SELECTOR_DATA_TOGGLE) ? this : openToggles.get(getRootMenu(this))
+      if (toggle) {
+        Menu.getInstance(toggle)?._handleContainerTab(event)
+      }
+
+      return
+    }
+
     const isInput = /input|textarea/i.test((event.target as HTMLElement).tagName)
     const isEscapeEvent = event.key === ESCAPE_KEY
     const isUpOrDownEvent = [ARROW_UP_KEY, ARROW_DOWN_KEY].includes(event.key)
@@ -753,7 +857,7 @@ class Menu extends BaseComponent {
     // A key pressed in a submenu belongs to the menu the submenu is part of
     const menu = getRootMenu(this)
 
-    const getToggleButton = menu.matches(SELECTOR_DATA_TOGGLE) ? menu : SelectorEngine.prev(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, menu.parentNode as Element)
+    const getToggleButton = menu.matches(SELECTOR_DATA_TOGGLE) ? menu : openToggles.get(menu) || SelectorEngine.prev(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, menu.parentNode as Element)
 
     if (!getToggleButton) {
       return

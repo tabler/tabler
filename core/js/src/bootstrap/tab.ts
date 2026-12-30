@@ -9,6 +9,7 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
+import { enableHashTarget } from './util/hash-target'
 import { defineJQueryPlugin, getNextActiveElement, isDisabled, isVisible, noop, resolved, settle } from './util/index'
 import type { JQueryCollectionLike } from './types'
 import Manipulator from './dom/manipulator'
@@ -276,6 +277,20 @@ registerPlugin(Tab, {
       action: ({ trigger }) => void Tab.getOrCreateInstance(trigger).show(),
     },
   ],
+})
+
+const getTabOfPane = (pane: HTMLElement): HTMLElement | null =>
+  // The copies in the menu of a nav-overflow are not tabs
+  SelectorEngine.find(SELECTOR_DATA_TOGGLE).find((tab) => !tab.closest(SELECTOR_NAV_OVERFLOW_MENU) && SelectorEngine.getElementFromSelector(tab) === pane) ?? null
+
+// Put `data-bs-hash` on the tab pane
+enableHashTarget({
+  matches: (element) => getTabOfPane(element) !== null,
+  getTrigger: getTabOfPane,
+  async open(_element, tab) {
+    await Tab.getOrCreateInstance(tab!).show()
+    return tab!.classList.contains(CLASS_NAME_ACTIVE)
+  },
 })
 
 defineJQueryPlugin(Tab)

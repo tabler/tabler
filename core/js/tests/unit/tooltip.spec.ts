@@ -966,4 +966,28 @@ describe('Tooltip', () => {
       expect((tooltip._config as unknown as Record<string, unknown>).content).toBe('42')
     })
   })
+
+  describe('floatingConfig', () => {
+    const create = (config: object): Tooltip => {
+      fixtureEl.innerHTML = '<a href="#" title="Tooltip">Trigger</a>'
+      return new Tooltip(fixtureEl.querySelector('a')!, config)
+    }
+
+    it('should be null by default', () => {
+      expect(Tooltip.Default.floatingConfig).toBeNull()
+    })
+
+    it('should win over positionConfig and popperConfig', () => {
+      const tooltip = create({ floatingConfig: { strategy: 'fixed' }, positionConfig: { strategy: 'absolute' }, popperConfig: { strategy: 'absolute' } })
+
+      expect(tooltip._getFloatingConfig('top').strategy).toBe('fixed')
+    })
+
+    it('should accept a function that gets the default config', () => {
+      const floatingConfig = vi.fn(() => ({ strategy: 'fixed' }))
+
+      expect(create({ floatingConfig })._getFloatingConfig('top')).toMatchObject({ placement: 'top', strategy: 'fixed' })
+      expect(floatingConfig).toHaveBeenCalledWith(expect.objectContaining({ placement: 'top' }))
+    })
+  })
 })

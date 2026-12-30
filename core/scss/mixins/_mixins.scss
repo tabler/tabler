@@ -24,6 +24,21 @@
 }
 // scss-docs-end tokens-mixin
 
+// The scroll area of a side panel that a horizontal swipe closes. The body is a
+// scroll container, so it does not take `touch-action` from the panel: without its
+// own value the browser takes the touch over and the swipe never ends.
+//
+// A body with content wider than itself has to scroll sideways, so it goes back to
+// `auto`. Its inline scroll timeline is only active then. The keyframes are in
+// `ui/_drawer.scss`.
+@mixin swipe-panel-body {
+  @supports (animation-timeline: scroll()) {
+    touch-action: pan-y;
+    animation: swipe-panel-body-scroll linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
 // Keeps the custom properties of a 1.x class name working on a component that
 // has new token names. `$aliases` maps a new name to the old one; the token is
 // then written as `--new: var(--old, <default>)`, so a value set under the old
