@@ -41,6 +41,8 @@ interface Props extends PolymorphicProps {
   associate?: boolean
   /** label in a .col-3 column next to the control (.row); pass pt-0 in labelClass for a group of checks */
   horizontal?: boolean
+  /** .form-field: the grid of Bootstrap 6 for the label, the control, the hint and the error. The label is never wrapped around the control, so pass `for`. */
+  field?: boolean
   /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
@@ -48,7 +50,7 @@ interface Props extends PolymorphicProps {
 // Slots: `label` holds a label with markup (it replaces the `label` prop); `labelEnd` holds a link
 // shown next to the label but outside it, so it stays out of the control's name.
 
-const { as: Element = 'div', label, required, description, charCount, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, box = false, horizontal = false, slot: _slot, ...rest }: Props = Astro.props
+const { as: Element = 'div', label, required, description, charCount, hint, for: htmlFor, labelId, labelClass, class: className = 'mb-3', invalid, error, associate = true, box = false, horizontal = false, field = false, slot: _slot, ...rest }: Props = Astro.props
 
 // Hint/error ids exist only when the caller provides `for` — an auto-derived
 // id is unreferenceable by the slotted control anyway, and label-based slugs
@@ -60,7 +62,8 @@ const hasLabel = Boolean(label || Astro.slots.has('label'))
 const hasLabelEnd = Astro.slots.has('labelEnd')
 // The control is not nested in the label when the label has its own column (`horizontal`) or a link
 // beside it (`labelEnd`): give the control an id and pass `for` to keep the two associated.
-const wrapLabel = Boolean(hasLabel && !htmlFor && !labelId && associate && Element !== 'fieldset' && !horizontal && !hasLabelEnd)
+// In a `.form-field` the label is a grid item of its own, next to the control.
+const wrapLabel = Boolean(hasLabel && !htmlFor && !labelId && associate && Element !== 'fieldset' && !horizontal && !hasLabelEnd && !field)
 const Label = Element === 'fieldset' ? 'legend' : 'div'
 // With `labelEnd` the label and the link share a row; in a horizontal group that row is the .col-3.
 // A <legend> must stay the first child of its fieldset, so there the link follows it instead.
@@ -71,7 +74,7 @@ const Control = horizontal ? 'div' : Fragment
 const controlAttrs = horizontal ? { class: 'col' } : {}
 ---
 
-<Element class:list={[box && 'form-fieldset', className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
+<Element class:list={[box && 'form-fieldset', field && !horizontal && 'form-field', className, horizontal && 'row', invalid && 'has-validation']} {...rest}>
   {hasLabel && htmlFor && <LabelRow {...labelRowAttrs}
     ><label class:list={[labelBase, required && 'required', labelClass]} for={htmlFor} id={labelId}>
       <slot name="label">{label}</slot>{required && <span class="visually-hidden"> (required)</span>}{counter ? <CharCount {...counter} class="form-label-description" /> : description && <span class="form-label-description">{description}</span>}</label

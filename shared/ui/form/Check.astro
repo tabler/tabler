@@ -1,5 +1,9 @@
 ---
-/** core/scss/ui/forms/_form-check.scss: 'sm' is `.form-check-sm` for every type, 'lg' is `.form-switch-lg` and needs `switch` */
+/**
+ * core/scss/ui/forms/_form-check.scss: 'sm' is `.form-check-sm` for every type, 'lg' is `.form-switch-lg` and needs `switch`.
+ * With `field` the sizes are `.check-sm` / `.check-lg`, `.radio-sm` / `.radio-lg` and `.switch-sm` / `.switch-lg`
+ * (core/scss/bootstrap/forms/_check.scss, _radio.scss, _switch.scss).
+ */
 type CheckSize = 'sm' | 'lg'
 
 interface Props {
@@ -25,6 +29,13 @@ interface Props {
   showRequired?: boolean
   /** .form-check-inline: checks next to each other on one line */
   inline?: boolean
+  /**
+   * the Bootstrap 6 markup: a .form-field with .check or .radio on the <input>, or a .switch around it, and a
+   * <label for> next to it. Needs `id`, or `name` and `value` to build one from. `titleOn` + `titleOff`, `showRequired`
+   * and `inline` have no class in that markup, so a check with one of them, or a labelled one with no id, keeps the
+   * .form-check markup.
+   */
+  field?: boolean
   size?: CheckSize | undefined
   class?: string | undefined
   /** remaining attributes (data-*, aria-*, …) are forwarded to the <input> */
@@ -32,10 +43,15 @@ interface Props {
 }
 
 // `slot` places the check in a parent component, such as ListGroupItem; it is not an attribute to forward
-const { type = 'checkbox', checked = false, switch: isSwitch = false, title, description, titleOn, titleOff, ariaLabel, id, name, value, disabled = false, required = false, showRequired = false, inline = false, size, class: className, slot: _slot, ...rest } = Astro.props
+const { type = 'checkbox', checked = false, switch: isSwitch = false, title, description, titleOn, titleOff, ariaLabel, id, name, value, disabled = false, required = false, showRequired = false, inline = false, field: fieldProp = false, size, class: className, slot: _slot, ...rest } = Astro.props
 
 const hasStateLabel = Boolean(titleOn && titleOff)
 const hasLabel = Boolean(title || hasStateLabel || Astro.slots.has('default'))
+// The id that ties a <label for> to the control in the `field` markup
+const fieldId = id ?? (name ? [name, value].filter((part) => part !== undefined).join('-') : undefined)
+// The state labels, the asterisk and the inline variant exist only for .form-check. A label with no id to point
+// at keeps the .form-check markup too, where the <label> wraps the input.
+const field = fieldProp && !hasStateLabel && !showRequired && !inline && !(hasLabel && !fieldId)
 // Without a label the name comes from `ariaLabel` or from a <label> around the component, so the root is not a
 // <label>. A switch and a size are set on a wrapper; a plain check needs none.
 const hasWrapper = hasLabel || isSwitch || Boolean(size)
@@ -45,19 +61,48 @@ const rootClasses = ['form-check', !hasLabel && 'form-check-single d-inline-bloc
 const rootAttrs = hasWrapper ? { 'class:list': rootClasses } : {}
 const labelClasses = ['form-check-label', showRequired && 'required']
 const inputClasses = ['form-check-input', !hasWrapper && 'm-0', !hasWrapper && className]
+
+// `field`: the label is a sibling of the control, so the two are tied with `for` and an id
+const control = isSwitch ? 'switch' : type === 'radio' ? 'radio' : 'check'
+const controlClasses = [control, size && `${control}-${size}`]
+const inputAttrs = { type, 'role': isSwitch ? ('switch' as const) : undefined, 'id': field ? fieldId : id, 'name': name || undefined, value, checked, disabled, required, 'aria-label': ariaLabel, ...rest }
 ---
 
-<Root {...rootAttrs}>
-  <input class:list={inputClasses} type={type} role={isSwitch ? 'switch' : undefined} id={id} name={name || undefined} value={value} checked={checked} disabled={disabled} required={required} aria-label={ariaLabel} {...rest} />
-  {hasStateLabel ? (
-    <Fragment>
-      <span class="form-check-label form-check-label-on">{titleOn}</span>
-      <span class="form-check-label form-check-label-off">{titleOff}</span>
-    </Fragment>
-  ) : (
-    hasLabel && <span class:list={labelClasses}>
-      <slot>{title}</slot>
-    </span>
-  )}
-  {description && <span class="form-check-description">{description}</span>}
-</Root>
+{field ? (
+  <div class:list={['form-field', className]}>
+    {isSwitch ? (
+      <div class:list={controlClasses}>
+        <input {...inputAttrs} />
+      </div>
+    ) : (
+      <input class:list={controlClasses} {...inputAttrs} />
+    )}
+    {hasLabel && description ? (
+      <div class="form-field-content">
+        <label for={fieldId}>
+          <slot>{title}</slot>
+        </label>
+        <small class="form-text">{description}</small>
+      </div>
+    ) : (
+      hasLabel && <label for={fieldId}>
+        <slot>{title}</slot>
+      </label>
+    )}
+  </div>
+) : (
+  <Root {...rootAttrs}>
+    <input class:list={inputClasses} {...inputAttrs} />
+    {hasStateLabel ? (
+      <Fragment>
+        <span class="form-check-label form-check-label-on">{titleOn}</span>
+        <span class="form-check-label form-check-label-off">{titleOff}</span>
+      </Fragment>
+    ) : (
+      hasLabel && <span class:list={labelClasses}>
+        <slot>{title}</slot>
+      </span>
+    )}
+    {description && <span class="form-check-description">{description}</span>}
+  </Root>
+)}
