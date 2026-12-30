@@ -55,10 +55,10 @@ function readThemeTokens(source) {
   return { classes, rules, layers, rootTokens, registered, colors }
 }
 
-// The keys of a map of `_config.scss`, read from Sass itself, so the test
+// The keys of a map of `_theme.scss`, read from Sass itself, so the test
 // follows a color that is added to or removed from the map.
 function sassMapKeys(name) {
-  const result = compileString(`@use 'sass:map';\n@use 'config' as *;\na { b: map.keys($${name}); }`, { loadPaths: [scssDir, 'node_modules'] })
+  const result = compileString(`@use 'sass:map';\n@use 'theme' as *;\na { b: map.keys($${name}); }`, { loadPaths: [scssDir, 'node_modules'] })
   return result.css
     .match(/b: (.*);/)[1]
     .split(',')
