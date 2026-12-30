@@ -90,7 +90,7 @@ describe('drawer navbar', () => {
   })
 
   it('keeps the dropdowns of the panel in the flow of the menu below the breakpoint', () => {
-    const menu = declarations(`.md\\:navbar-expand ${MENU} .dropdown-menu`)
+    const menu = declarations(`.md\\:navbar-expand ${MENU} .menu`)
     expect(menu.get('(max-width: 767.98px)')).toMatchObject({ position: 'static' })
   })
 

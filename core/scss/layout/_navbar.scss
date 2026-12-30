@@ -90,7 +90,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
     // are collapsed and the submenu is a flyout, so the pill is the only thing
     // left that can point at the group.
     // stylelint-disable-next-line selector-max-class
-    .nav-item.active > .nav-link.dropdown-toggle {
+    .nav-item.active > .nav-link.menu-toggle {
       background: transparent;
     }
 
@@ -139,11 +139,11 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
       padding: 0;
     }
 
-    .dropdown-menu-columns {
+    .menu-columns {
       flex-direction: column;
     }
 
-    .dropdown-menu {
+    .menu {
       position: static;
       z-index: auto;
       min-width: 0;
@@ -154,7 +154,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
       border: none;
       box-shadow: none;
 
-      .dropdown-item {
+      .menu-item {
         display: flex;
         width: auto;
         min-width: 0;
@@ -177,19 +177,19 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
         }
       }
 
-      .dropdown-menu .dropdown-item {
+      .menu .menu-item {
         padding-inline-start: calc(var(--sidebar-nav-padding-x) + var(--nav-link-icon-width) + var(--nav-link-icon-margin-end) + var(--sidebar-nav-indent));
       }
 
       // Third-level submenu in the mobile vertical navbar — genuinely nested two
-      // dropdown-menu levels deep.
+      // menu levels deep.
       // stylelint-disable-next-line selector-max-class, selector-max-compound-selectors
-      .dropdown-menu .dropdown-menu .dropdown-item {
+      .menu .menu .menu-item {
         padding-inline-start: calc(var(--sidebar-nav-padding-x) + var(--nav-link-icon-width) + var(--nav-link-icon-margin-end) + 2 * var(--sidebar-nav-indent));
       }
     }
 
-    .dropdown-toggle::after {
+    .menu-toggle::after {
       margin-inline-start: auto;
     }
 
@@ -201,7 +201,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
 }
 
 // Icon-only rail: hides link titles, centers icons and turns the inline submenus
-// flattened by navbar-vertical-nav() back into floating flyout dropdowns.
+// flattened by navbar-vertical-nav() back into floating flyout menus.
 @mixin navbar-vertical-folded {
   // Flyouts must escape the rail, so the folded sidebar itself cannot scroll.
   overflow: visible;
@@ -239,7 +239,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
   // title alone cannot be seen here. Scoped through .navbar-nav to match the
   // specificity of the rule it overrides, which wins on source order.
   // stylelint-disable-next-line selector-max-class
-  .navbar-nav .nav-item.active > .nav-link.dropdown-toggle {
+  .navbar-nav .nav-item.active > .nav-link.menu-toggle {
     background: var(--navbar-active-bg);
   }
 
@@ -288,66 +288,66 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
       }
     }
 
-    .nav-link.dropdown-toggle::after {
+    .nav-link.menu-toggle::after {
       display: none;
     }
 
     // Restore the multi-column layout that navbar-vertical-nav() stacks —
     // it keeps long flyout menus from overflowing the viewport.
-    .dropdown-menu-columns {
+    .menu-columns {
       flex-direction: row;
     }
 
-    .dropdown-menu {
+    .menu {
       position: absolute;
       inset-inline-start: 100%;
       top: 0;
       z-index: $zindex-fixed;
-      min-width: var(--dropdown-min-width);
-      padding: var(--dropdown-padding-y) var(--dropdown-padding-x);
+      min-width: var(--menu-min-width);
+      padding: var(--menu-padding-y) var(--menu-padding-x);
       margin: 0;
-      color: var(--dropdown-color);
-      background-color: var(--dropdown-bg);
+      color: var(--menu-color);
+      background-color: var(--menu-bg);
       background-clip: padding-box;
-      // No border — like the base .dropdown-menu, whose edge is the 1px ring
+      // No border — like the base .menu, whose edge is the 1px ring
       // built into --shadow-dropdown.
-      box-shadow: var(--dropdown-box-shadow);
-      @include border-radius(var(--dropdown-border-radius));
+      box-shadow: var(--menu-box-shadow);
+      @include border-radius(var(--menu-border-radius));
 
-      .dropdown-item {
-        padding: var(--dropdown-item-padding-y) var(--dropdown-item-padding-x);
-        color: var(--dropdown-link-color);
-        @include border-radius(var(--dropdown-item-border-radius));
+      .menu-item {
+        padding: var(--menu-item-padding-y) var(--menu-item-padding-x);
+        color: var(--menu-item-color);
+        @include border-radius(var(--menu-item-border-radius));
       }
 
       // Undo the tree indents navbar-vertical-nav() puts on nested levels.
-      .dropdown-menu .dropdown-item {
-        padding-inline-start: var(--dropdown-item-padding-x);
+      .menu .menu-item {
+        padding-inline-start: var(--menu-item-padding-x);
       }
 
       // stylelint-disable-next-line selector-max-class, selector-max-compound-selectors
-      .dropdown-menu .dropdown-menu .dropdown-item {
-        padding-inline-start: var(--dropdown-item-padding-x);
+      .menu .menu .menu-item {
+        padding-inline-start: var(--menu-item-padding-x);
       }
     }
 
-    // The nav list is inset, so 100% of the .dropdown lands short of the rail
+    // The nav list is inset, so 100% of the item lands short of the rail
     // edge — compensate for the inset and add a small gap, so the flyout's
     // border does not sit flush against the rail's edge border. Nested
-    // (dropend) flyouts are not inset and keep the plain 100%.
-    .nav-item > .dropdown-menu {
+    // (submenu) flyouts are not inset and keep the plain 100%.
+    .nav-item > .menu {
       inset-inline-start: calc(100% + var(--sidebar-inset) + 0.25rem);
     }
   }
 
   // A sidebar on the end side opens its flyouts towards the page too.
   &:is(.navbar-end, .navbar-right) #{$-navbar-menu} {
-    .dropdown-menu {
+    .menu {
       inset-inline-start: auto;
       inset-inline-end: 100%;
     }
 
-    .nav-item > .dropdown-menu {
+    .nav-item > .menu {
       inset-inline-start: auto;
       inset-inline-end: calc(100% + var(--sidebar-inset) + 0.25rem);
     }
@@ -375,7 +375,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
       min-height: 0;
     }
 
-    .dropdown-menu {
+    .menu {
       position: absolute;
       z-index: $zindex-fixed;
     }
@@ -484,7 +484,7 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
               display: none;
             }
 
-            .dropup .dropdown-menu {
+            :is([data-bs-placement^='top'], [data-tblr-placement^='top']) ~ .menu {
               inset-inline-start: auto;
               inset-inline-end: 0;
               top: 100%;
@@ -749,9 +749,9 @@ $-navbar-menu: ':is(.navbar-collapse, .offcanvas-body)';
       // The sidebar is rendered for the expanded state, so the active submenu can
       // arrive open (.show). Folded, it would paint as a flyout until sidebar.ts
       // closes it on DOMContentLoaded — a flicker on every reload. Menus opened by
-      // the Dropdown plugin carry a data-bs-popper attribute, so only the
+      // the Menu plugin carry a data-bs-popper attribute, so only the
       // server-rendered ones hide.
-      .navbar-vertical .dropdown-menu.show:not([data-bs-popper]):not([data-tblr-popper]) {
+      .navbar-vertical .menu.show:not([data-bs-popper]):not([data-tblr-popper]) {
         display: none;
       }
     }

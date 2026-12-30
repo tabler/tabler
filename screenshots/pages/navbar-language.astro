@@ -28,18 +28,18 @@ import TopDeals from '@shared/components/cards/TopDeals.astro'
   <!-- The full language list is taller than the frame; cap it so the open menu
   ends inside the picture. -->
   <style is:inline>
-    .dropdown-menu:has([data-lang]) {
+    .menu:has([data-lang]) {
       max-height: 28rem;
       overflow-y: auto;
     }
   </style>
 
-  <!-- The open dropdown is the subject of this capture, so it is opened here
+  <!-- The open menu is the subject of this capture, so it is opened here
   rather than left to a click the capture tool cannot make. -->
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
       const toggle = document.querySelector('[aria-label="Select language"]')
-      if (toggle && window.tabler?.Dropdown) window.tabler.Dropdown.getOrCreateInstance(toggle).show()
+      if (toggle && window.tabler?.Menu) window.tabler.Menu.getOrCreateInstance(toggle).show()
     })
   </script>
 </ScreenshotAppLayout>

@@ -44,7 +44,7 @@ Markup and states:
 
 Menus, counts and small actions:
 
-- Several related actions are one `btn dropdown-toggle`. A split button is only for the case where one of them is the clear default: "Export CSV" with other formats in the menu.
+- Several related actions are one `btn menu-toggle`. A split button is only for the case where one of them is the clear default: "Export CSV" with other formats in the menu.
 - A count on a button ("Filters" with three active) is a `badge bg-primary-lt ms-2` inside the button. `badge-notification` is for notifications.
 - A small icon-only action is `btn btn-action`: no border and no background. In a card header it keeps the default 40px, which is the one exception to small controls there. In a table or list row it is `btn btn-action btn-sm`.
 - An action inside a sentence is a plain link, not a `btn btn-link`.
@@ -341,7 +341,7 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
 - A chart of parts of a whole is a donut in a `row align-items-center`: the donut in a `col-auto`, a `legend-list legend-list-vertical` with a `legend-value` per part in a `col`.
 - A donut shows two to five parts. Six or more are a list of horizontal bars, sorted from the largest.
 - One series is `primary`. The same series for the previous period is `gray-400`. Categories take the palette colours in a fixed order. Green and red only when they mean good and bad.
-- The period of a small KPI card is a text `dropdown-toggle text-secondary` at the end of the `subheader` row, with an `aria-label`. A chart card with a header uses a `nav-segmented nav-sm` in `.card-actions`.
+- The period of a small KPI card is a text `menu-toggle text-secondary` at the end of the `subheader` row, with an `aria-label`. A chart card with a header uses a `nav-segmented nav-sm` in `.card-actions`.
 - Every chart has `role="img"` and an `aria-label` with its name and its conclusion ("Revenue, up 8% in the last 7 days"). The key number also stands as text in the card.
 - A period without data shows "No data for this period" in `text-secondary`, centred in the area of the chart and at its height, with no legend. No empty axes and no full empty state.
 
@@ -726,7 +726,7 @@ A tooltip names a thing that shows no name. A popover explains, on click, someth
 - A disabled action shows its reason as visible text next to it, for example a `text-secondary` line at the start of the card footer. Only an icon-only button in a toolbar gets a tooltip, on a `span.d-inline-block` with `tabindex="0"` around the disabled button.
 - The hint of a field is a `.form-text` under it. A `.form-help` with a popover is only for extra detail that the user does not need to fill the field in: two sentences or more, or a link.
 - A popover opens on click: no `data-bs-trigger`. Its content is a `popover-body` only, with one or two short paragraphs and at most one link at the end; no title.
-- A popover only explains. A menu of actions is a `dropdown`, a form is a modal.
+- A popover only explains. A menu of actions is a `menu`, a form is a modal.
 
 ## Facts in a datagrid
 
@@ -830,8 +830,8 @@ A card with nothing to show keeps its header and gets an `.empty` directly in th
 </div>
 ```
 
-## Dropdown menus
+## Menus
 
 Menu items have no icons by default. If one item of a menu has an icon, every item of that menu has one.
 
-A destructive item is `dropdown-item text-danger`, the last one, after a `.dropdown-divider`. A menu with only two items has no divider.
+A destructive item is `menu-item text-danger`, the last one, after a `.menu-divider`. A menu with only two items has no divider.

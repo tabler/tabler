@@ -175,7 +175,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | every card a different column width | the page loses its rhythm | one column pattern per row |
 | `btn-ghost-secondary` or another ghost colour for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; ghost only as `btn-ghost-danger` |
 | `btn-primary` in a `.card-header` | a second main action beside the one in the page header | `btn btn-sm` |
-| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.dropdown-divider` |
+| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.menu-divider` |
 | "Cancel" on a preview with nothing to cancel | promises an undo that does not exist | "Close" |
 | "Next" and "Finish" in a wizard | says nothing about what happens | "Continue", and the name of the action on the last step |
 | "Load more" under a table | the user cannot jump or link to a page | pagination; "Load more" only in a stream |
@@ -240,7 +240,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a tooltip on an info icon next to a label | the hint is hidden and cannot be reached from the keyboard | `.form-text` under the field |
 | the only hint of a field in a `form-help` popover | users have to click to fill the field in | `.form-text`; the popover only for extra detail |
 | `data-bs-trigger="hover"` or `"focus"` on a popover | hover locks out the keyboard, focus closes it before a link works | the default click |
-| a form or a menu of actions in a popover | a popover has no focus handling for either | a modal; a `dropdown` |
+| a form or a menu of actions in a popover | a popover has no focus handling for either | a modal; a `menu` |
 | a disabled button with its reason only in a tooltip | the reason is hidden, and a disabled button fires no events | the reason as text next to the action |
 | `tabindex="0"` on every tracking block or chart point | dozens of tab stops for one fact | a text summary next to the marks |
 | `datagrid-cols-3` on a group of facts | the fixed columns have no breakpoints and are squeezed on a phone | a plain `datagrid` |

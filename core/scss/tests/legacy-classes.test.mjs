@@ -18,7 +18,7 @@ const run = (css, classes) => postcss([legacyClasses(classes ? { classes } : {})
 
 describe('the frozen 1.x class map', () => {
   it('covers the full renamed surface', () => {
-    expect(map.size).toBe(2620)
+    expect(map.size).toBe(2610)
   })
 
   it('pairs every 2.0 name with a distinct 1.x name', () => {

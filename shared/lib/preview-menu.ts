@@ -16,7 +16,7 @@ export interface PreviewMenuLink {
   badge?: string | number
 }
 
-/** An entry of a dropdown: a link, or a group with one more level of links. */
+/** An entry of a menu: a link, or a group with one more level of links. */
 export interface PreviewMenuEntry extends PreviewMenuLink {
   icon?: string
   color?: string
@@ -25,7 +25,7 @@ export interface PreviewMenuEntry extends PreviewMenuLink {
   children?: Record<string, PreviewMenuLink>
 }
 
-/** A category of a dropdown: the entry that opens its submenu, and the entries the submenu lists. */
+/** A category of a menu: the entry that opens its submenu, and the entries the submenu lists. */
 export interface PreviewMenuGroup {
   title: string
   /** splits the submenu into this many columns */
@@ -126,7 +126,7 @@ export interface PreviewMenuGroupEntries extends PreviewMenuGroup {
 }
 
 /**
- * The submenus of a dropdown whose item has `groups`, in the order the groups
+ * The submenus of a menu whose item has `groups`, in the order the groups
  * are declared, each with its entries by title. An entry without a group is
  * returned in `ungrouped`, so that a page added without one still shows in the
  * menu. A group the item does not declare is a typo, and an error.

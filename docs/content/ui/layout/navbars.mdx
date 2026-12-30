@@ -3,7 +3,7 @@ title: Navbars
 icon: layout-navbar
 summary: A navbar is the horizontal bar at the top of the page with the logo, the main links and controls such as search or a user menu.
 description: Responsive navigation bars, with the markup, the variants and a language selector.
-related: [/ui/layout/page-layouts, /ui/components/dropdown, /ui/components/offcanvas]
+related: [/ui/layout/page-layouts, /ui/components/menu, /ui/components/offcanvas]
 sass-vars: navbar
 source: core/scss/layout/_navbar.scss
 classnames:
@@ -67,7 +67,7 @@ import Example from '@components/Example.astro'
 import Logo from '@shared/components/navbar/Logo.astro'
 import Icon from '@ui/Icon.astro'
 
-A navbar is the horizontal bar at the top of the page. It holds the logo, the main links and often a search field, [buttons](/ui/components/button) or [dropdown menus](/ui/components/dropdown) such as a user menu.
+A navbar is the horizontal bar at the top of the page. It holds the logo, the main links and often a search field, [buttons](/ui/components/button) or [menus](/ui/components/menu) such as a user menu.
 
 On small screens the links collapse behind a toggle button, and the same markup works in the light and the dark color mode. The menu opens in place, or in a panel that slides over the page: the [drawer navbar](#drawer-navbar).
 
@@ -117,21 +117,21 @@ Inside it, an `xl:container` keeps the content aligned with the page. The full m
       </ul>
     </div>
     <div class="navbar-nav flex-row md:order-last ms-auto">
-      <div class="nav-item dropdown">
-        <a href="#" class="nav-link d-flex lh-1 text-reset" data-bs-toggle="dropdown" aria-label="Open user menu">
+      <div class="nav-item">
+        <a href="#" class="nav-link d-flex lh-1 text-reset" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-label="Open user menu">
           <span class="avatar avatar-sm" style="background-image: url(/static/avatars/044m.jpg)"></span>
           <div class="d-none xl:d-block ps-2">
             <div>Paweł Kuna</div>
             <div class="mt-1 small text-secondary">UI Designer</div>
           </div>
         </a>
-        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-          <a href="#" class="dropdown-item">Status</a>
-          <a href="#" class="dropdown-item">Profile</a>
-          <a href="#" class="dropdown-item">Feedback</a>
-          <div class="dropdown-divider"></div>
-          <a href="#" class="dropdown-item">Settings</a>
-          <a href="#" class="dropdown-item">Logout</a>
+        <div class="menu menu-arrow">
+          <a href="#" class="menu-item">Status</a>
+          <a href="#" class="menu-item">Profile</a>
+          <a href="#" class="menu-item">Feedback</a>
+          <div class="menu-divider"></div>
+          <a href="#" class="menu-item">Settings</a>
+          <a href="#" class="menu-item">Logout</a>
         </div>
       </div>
     </div>
@@ -173,17 +173,17 @@ Resize the window below the `md` breakpoint to see the toggler in this example:
               <span class="nav-link-title">Home</span>
             </a>
           </li>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false">
+          <li class="nav-item">
+            <a class="nav-link menu-toggle" href="#" data-bs-toggle="menu" data-bs-auto-close="outside" role="button" aria-expanded="false">
               <span class="nav-link-icon">
                 <Icon name="package" />
               </span>
               <span class="nav-link-title">Interface</span>
             </a>
-            <div class="dropdown-menu">
-              <a class="dropdown-item" href="#">Alerts</a>
-              <a class="dropdown-item" href="#">Buttons</a>
-              <a class="dropdown-item" href="#">Cards</a>
+            <div class="menu">
+              <a class="menu-item" href="#">Alerts</a>
+              <a class="menu-item" href="#">Buttons</a>
+              <a class="menu-item" href="#">Cards</a>
             </div>
           </li>
           <li class="nav-item">
@@ -238,7 +238,7 @@ The panel is a regular offcanvas, so its classes and options apply:
 - The panel takes the background and the text color of the navbar, also in a dark navbar (`data-bs-theme="dark"` on the `.navbar`).
 - `offcanvas-narrow` makes the panel as wide as a sidebar. To set another width, change `--tblr-offcanvas-width` on the panel.
 - `data-bs-backdrop`, `data-bs-scroll` and `data-bs-keyboard` on the panel work as on any [offcanvas](/ui/components/offcanvas#backdrop-and-page-scroll).
-- Below the breakpoint a dropdown in the panel opens in the flow of the menu, as in a collapsed navbar.
+- Below the breakpoint a menu in the panel opens in the flow of the menu, as in a collapsed navbar.
 - When the window grows past the breakpoint while the panel is open, the panel closes and the menu shows in the navbar.
 
 The vertical sidebar takes the same markup. Below its breakpoint the sidebar is a top bar, and the menu opens in the drawer:
@@ -301,16 +301,16 @@ To float the navigation of the whole page without touching the markup, set [`dat
 
 ## Language selector
 
-Add a language selector to the navbar as a dropdown. The toggle shows the current language code and the menu lists the languages with a `data-lang` attribute, so a script can switch the locale. Give the toggle an `aria-label`, because the code alone doesn't say what the control does.
+Add a language selector to the navbar as a menu. The toggle shows the current language code and the menu lists the languages with a `data-lang` attribute, so a script can switch the locale. Give the toggle an `aria-label`, because the code alone doesn't say what the control does.
 
 <Example height="260px">
-<div class="nav-item dropdown">
-  <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" aria-label="Select language" data-bs-auto-close="outside" aria-expanded="false">EN</a>
-  <div class="dropdown-menu dropdown-menu-arrow">
-    <a class="dropdown-item" href="#" data-lang="cs">Čeština</a>
-    <a class="dropdown-item" href="#" data-lang="de">Deutsch</a>
-    <a class="dropdown-item" href="#" data-lang="en">English</a>
-    <a class="dropdown-item" href="#" data-lang="pl">Polski</a>
+<div class="nav-item">
+  <a href="#" class="nav-link px-0" data-bs-toggle="menu" aria-label="Select language" data-bs-auto-close="outside" aria-expanded="false">EN</a>
+  <div class="menu menu-arrow">
+    <a class="menu-item" href="#" data-lang="cs">Čeština</a>
+    <a class="menu-item" href="#" data-lang="de">Deutsch</a>
+    <a class="menu-item" href="#" data-lang="en">English</a>
+    <a class="menu-item" href="#" data-lang="pl">Polski</a>
   </div>
 </div>
 </Example>
@@ -324,4 +324,4 @@ The preview navbar renders it from `shared/data/languages.json` with the `showLa
 - In a drawer navbar the toggler also starts with `aria-expanded="false"`, and Tabler keeps it in sync with the panel. Give the panel a name with `aria-labelledby` pointing at its `.offcanvas-title`. The open panel is a modal dialog: the browser keeps the focus inside it, Escape closes it and the focus returns to the toggler. A closed panel is not rendered below the breakpoint, so its links cannot be reached with the keyboard.
 - Mark the current page with `aria-current="page"`.
 - The brand link should say where it goes. A logo alone needs an `aria-label` or `visually-hidden` text.
-- A dropdown in the navbar follows the [dropdown](/ui/components/dropdown) rules. The trigger is a `button` or a link with an `href`.
+- A menu in the navbar follows the [menu](/ui/components/menu) rules. The trigger is a `button` or a link with an `href`.

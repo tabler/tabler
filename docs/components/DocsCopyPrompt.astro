@@ -2,8 +2,8 @@
 // "Copy prompt" above the title of a docs page. The button copies a short prompt that points an AI
 // assistant at the page's Markdown mirror (its url with ".md" appended). The menu copies the whole
 // page, opens the prompt in a chat, or installs the Tabler MCP server in an editor.
-import DropdownItem from '@ui/DropdownItem.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import Menu from '@ui/Menu.astro'
 import Icon from '@ui/Icon.astro'
 import { mcpInstallUrls } from '@lib/mcp-server'
 
@@ -37,21 +37,21 @@ const claudeUrl = `https://claude.ai/new?q=${query}`
     <Icon name="check" class="d-none" />
     <span data-docs-copy-label>Copy prompt</span>
   </button>
-  <button type="button" class="btn btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+  <button type="button" class="btn btn-sm menu-toggle menu-toggle-split" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">
     <span class="visually-hidden">More ways to use this page with AI</span>
   </button>
-  <DropdownMenu align="end">
-    <DropdownItem icon="copy" text="Copy page" description="Copy page as Markdown for LLMs" data-docs-copy-url={url} />
-    <DropdownItem icon="markdown" text="View as Markdown" description="View page in Markdown format" href={url} target="_blank" />
-    <DropdownItem icon="cube" text="Add to Cursor" description="Install the MCP server in Cursor" href={mcpInstallUrls.cursor} />
-    <DropdownItem icon="brand-vscode" text="Add to VS Code" description="Install the MCP server in VS Code" href={mcpInstallUrls.vscode} />
-    <DropdownItem icon="brand-openai" text="Open in ChatGPT" description="Ask questions about this page" href={chatGptUrl} target="_blank" rel="noopener noreferrer">
-      <Icon name="external-link" class="dropdown-item-icon ms-auto" />
-    </DropdownItem>
-    <DropdownItem icon="brand-claude" text="Open in Claude" description="Ask questions about this page" href={claudeUrl} target="_blank" rel="noopener noreferrer">
-      <Icon name="external-link" class="dropdown-item-icon ms-auto" />
-    </DropdownItem>
-  </DropdownMenu>
+  <Menu>
+    <MenuItem icon="copy" text="Copy page" description="Copy page as Markdown for LLMs" data-docs-copy-url={url} />
+    <MenuItem icon="markdown" text="View as Markdown" description="View page in Markdown format" href={url} target="_blank" />
+    <MenuItem icon="cube" text="Add to Cursor" description="Install the MCP server in Cursor" href={mcpInstallUrls.cursor} />
+    <MenuItem icon="brand-vscode" text="Add to VS Code" description="Install the MCP server in VS Code" href={mcpInstallUrls.vscode} />
+    <MenuItem icon="brand-openai" text="Open in ChatGPT" description="Ask questions about this page" href={chatGptUrl} target="_blank" rel="noopener noreferrer">
+      <Icon name="external-link" class="menu-item-icon ms-auto" />
+    </MenuItem>
+    <MenuItem icon="brand-claude" text="Open in Claude" description="Ask questions about this page" href={claudeUrl} target="_blank" rel="noopener noreferrer">
+      <Icon name="external-link" class="menu-item-icon ms-auto" />
+    </MenuItem>
+  </Menu>
 </div>
 
 <script>

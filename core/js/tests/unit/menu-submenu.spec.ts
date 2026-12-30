@@ -1,47 +1,47 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
-import Dropdown from '../../src/bootstrap/dropdown'
+import Menu from '../../src/bootstrap/menu'
 import { clearFixture, getFixture } from '../helpers/fixture'
 
 // The specs run without the stylesheet, so the fixture brings the two rules the plugin reads.
-const STYLE = '<style>.dropdown-menu { position: absolute; display: none; padding: 4px; } .dropdown-menu.show { display: block; }</style>'
+const STYLE = '<style>.menu { position: absolute; display: none; padding: 4px; } .menu.show { display: block; }</style>'
 
 const MARKUP = [
   STYLE,
-  '<div class="dropdown">',
-  '  <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>',
-  '  <div class="dropdown-menu" id="root">',
-  '    <a class="dropdown-item" id="first" href="#">First</a>',
+  '<div>',
+  '  <button class="btn menu-toggle" data-bs-toggle="menu">Menu</button>',
+  '  <div class="menu" id="root">',
+  '    <a class="menu-item" id="first" href="#">First</a>',
   '    <div class="submenu" id="file">',
-  '      <button class="dropdown-item" type="button">File</button>',
-  '      <div class="dropdown-menu">',
-  '        <a class="dropdown-item" id="new" href="#">New</a>',
+  '      <button class="menu-item" type="button">File</button>',
+  '      <div class="menu">',
+  '        <a class="menu-item" id="new" href="#">New</a>',
   '        <div class="submenu" id="recent">',
-  '          <button class="dropdown-item" type="button">Recent</button>',
-  '          <div class="dropdown-menu">',
-  '            <a class="dropdown-item" id="report" href="#">Report</a>',
+  '          <button class="menu-item" type="button">Recent</button>',
+  '          <div class="menu">',
+  '            <a class="menu-item" id="report" href="#">Report</a>',
   '          </div>',
   '        </div>',
-  '        <a class="dropdown-item" id="save" href="#">Save</a>',
+  '        <a class="menu-item" id="save" href="#">Save</a>',
   '      </div>',
   '    </div>',
   '    <div class="submenu" id="edit">',
-  '      <button class="dropdown-item" type="button">Edit</button>',
-  '      <div class="dropdown-menu">',
-  '        <a class="dropdown-item" id="cut" href="#">Cut</a>',
+  '      <button class="menu-item" type="button">Edit</button>',
+  '      <div class="menu">',
+  '        <a class="menu-item" id="cut" href="#">Cut</a>',
   '      </div>',
   '    </div>',
-  '    <a class="dropdown-item" id="last" href="#">Last</a>',
+  '    <a class="menu-item" id="last" href="#">Last</a>',
   '  </div>',
   '</div>',
 ].join('')
 
-describe('Dropdown submenu', () => {
+describe('Menu submenu', () => {
   let fixtureEl: HTMLElement
 
   const get = (selector: string): HTMLElement => fixtureEl.querySelector<HTMLElement>(selector)!
-  const toggle = (): HTMLElement => get('[data-bs-toggle="dropdown"], [data-tblr-toggle="dropdown"]')
-  const trigger = (id: string): HTMLElement => get(`#${id} > .dropdown-item`)
-  const panel = (id: string): HTMLElement => get(`#${id} > .dropdown-menu`)
+  const toggle = (): HTMLElement => get('[data-bs-toggle="menu"], [data-tblr-toggle="menu"]')
+  const trigger = (id: string): HTMLElement => get(`#${id} > .menu-item`)
+  const panel = (id: string): HTMLElement => get(`#${id} > .menu`)
   const isOpen = (id: string): boolean => panel(id).classList.contains('show') && get(`#${id}`).classList.contains('show')
 
   // The positioner writes the result a few microtasks after the submenu has opened
@@ -57,9 +57,9 @@ describe('Dropdown submenu', () => {
     element.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...init }))
   }
 
-  const open = (markup: string = MARKUP, config?: Record<string, unknown>): Dropdown => {
+  const open = (markup: string = MARKUP, config?: Record<string, unknown>): Menu => {
     fixtureEl.innerHTML = markup
-    const dropdown = new Dropdown(toggle(), config)
+    const dropdown = new Menu(toggle(), config)
     void dropdown.show()
     return dropdown
   }
@@ -77,14 +77,14 @@ describe('Dropdown submenu', () => {
 
   describe('config', () => {
     it('should open on click and on hover by default, and wait 100 ms', () => {
-      expect(Dropdown.Default.submenuTrigger).toBe('both')
-      expect(Dropdown.Default.submenuDelay).toBe(100)
+      expect(Menu.Default.submenuTrigger).toBe('both')
+      expect(Menu.Default.submenuDelay).toBe(100)
     })
 
     it('should read the options from data attributes', () => {
-      fixtureEl.innerHTML = MARKUP.replace('data-bs-toggle="dropdown"', 'data-bs-toggle="dropdown" data-bs-submenu-trigger="click" data-bs-submenu-delay="250"')
+      fixtureEl.innerHTML = MARKUP.replace('data-bs-toggle="menu"', 'data-bs-toggle="menu" data-bs-submenu-trigger="click" data-bs-submenu-delay="250"')
 
-      const dropdown = new Dropdown(toggle())
+      const dropdown = new Menu(toggle())
 
       expect(dropdown._config.submenuTrigger).toBe('click')
       expect(dropdown._config.submenuDelay).toBe(250)
@@ -104,7 +104,7 @@ describe('Dropdown submenu', () => {
     })
 
     it('should not mark a submenu wrapper that holds no menu', () => {
-      open([STYLE, '<div class="dropdown">', '  <button data-bs-toggle="dropdown">Dropdown</button>', '  <div class="dropdown-menu">', '    <div class="submenu" id="file"><button class="dropdown-item" type="button">File</button></div>', '  </div>', '</div>'].join(''))
+      open([STYLE, '<div>', '  <button data-bs-toggle="menu">Menu</button>', '  <div class="menu">', '    <div class="submenu" id="file"><button class="menu-item" type="button">File</button></div>', '  </div>', '</div>'].join(''))
 
       expect(trigger('file').hasAttribute('aria-haspopup')).toBe(false)
       expect(trigger('file').hasAttribute('aria-expanded')).toBe(false)
@@ -491,7 +491,7 @@ describe('Dropdown submenu', () => {
 
   describe('position', () => {
     // The fixture sits far outside of the viewport, where the positioner would flip and shift the submenu
-    const IN_VIEWPORT = MARKUP.replace('<div class="dropdown">', '<div class="dropdown" style="position: fixed; top: 100px; left: 150px">')
+    const IN_VIEWPORT = MARKUP.replace('<div>', '<div style="position: fixed; top: 100px; left: 150px">')
 
     it('should place the submenu next to its trigger', async () => {
       open(IN_VIEWPORT)
@@ -616,7 +616,7 @@ describe('Dropdown submenu', () => {
     })
 
     it('should work with data-tblr-* attributes', () => {
-      fixtureEl.innerHTML = MARKUP.replace('data-bs-toggle="dropdown"', 'data-tblr-toggle="dropdown" data-tblr-submenu-trigger="click"')
+      fixtureEl.innerHTML = MARKUP.replace('data-bs-toggle="menu"', 'data-tblr-toggle="menu" data-tblr-submenu-trigger="click"')
 
       toggle().click()
       mouse(trigger('file'), 'mouseover')
@@ -624,22 +624,22 @@ describe('Dropdown submenu', () => {
 
       trigger('file').click()
       expect(isOpen('file')).toBe(true)
-      expect(Dropdown.getInstance(toggle())!._config.submenuTrigger).toBe('click')
+      expect(Menu.getInstance(toggle())!._config.submenuTrigger).toBe('click')
     })
 
     it('should leave a nested dropdown with its own toggle alone', () => {
       fixtureEl.innerHTML = [
         STYLE,
-        '<div class="dropdown">',
-        '  <button class="btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside">Dropdown</button>',
-        '  <div class="dropdown-menu">',
-        '    <div class="dropend">',
-        '      <a class="dropdown-item dropdown-toggle" id="nested" href="#" data-bs-toggle="dropdown">Nested</a>',
-        '      <div class="dropdown-menu">',
-        '        <a class="dropdown-item" id="inner" href="#">Inner</a>',
+        '<div>',
+        '  <button class="btn menu-toggle" data-bs-toggle="menu" data-bs-auto-close="outside">Menu</button>',
+        '  <div class="menu">',
+        '    <div>',
+        '      <a class="menu-item menu-toggle" id="nested" href="#" data-bs-toggle="menu" data-bs-placement="end-start">Nested</a>',
+        '      <div class="menu">',
+        '        <a class="menu-item" id="inner" href="#">Inner</a>',
         '      </div>',
         '    </div>',
-        '    <a class="dropdown-item" id="after" href="#">After</a>',
+        '    <a class="menu-item" id="after" href="#">After</a>',
         '  </div>',
         '</div>',
       ].join('')

@@ -36,7 +36,6 @@ export const cssVarPrefix = 'tblr-'
 export const cssVarIgnore: readonly (string | RegExp)[] = [
   /^--tblr-/, // already prefixed, e.g. names that cannot round-trip postcss (see $navbar-light-icon-color)
   /^--apx-/, // apexcharts
-  /^--bs-/, // bootstrap
   /^--fc-/, // fullcalendar
   '--section-bg', // marketing sections, unprefixed since it was introduced
 ]

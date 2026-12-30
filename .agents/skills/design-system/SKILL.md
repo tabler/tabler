@@ -117,7 +117,7 @@ migration plan removes it together with every `rgba(var(--X-rgb))` site, so buil
 | Body size / line | `0.875rem` (14px) / `1.25rem` (20px) |
 | Small / large body | `0.765625rem` (12.25px; `0.75rem` in 2.0, decision #4) / `1.09375rem` (17.5px) |
 | Weights | 400 body · 500 medium · 600 semibold · 300 display |
-| Letter spacing | 0, except `0.04em`: the `subheader()` mixin (`.subheader`, table heads, `.table-mobile` cell labels, `.dropdown-header`, `.datagrid-title`, `.page-pretitle`, `.hr-text`) and the sidebar section title, which writes the same value by hand |
+| Letter spacing | 0, except `0.04em`: the `subheader()` mixin (`.subheader`, table heads, `.table-mobile` cell labels, `.menu-header`, `.datagrid-title`, `.page-pretitle`, `.hr-text`) and the sidebar section title, which writes the same value by hand |
 | Root font size | not set; `rem` follows the user's browser setting (WCAG 1.4.4) |
 
 ### Heading scale (size / line, both on the 4px grid)
@@ -211,7 +211,7 @@ Height is line-height + 2 × padding-y + 2px border.
 | Modal | 24px; footer 12px vertical; header height 56px |
 | Alert | 12px / 16px, gap 16px |
 | Accordion | 16px / 20px |
-| Dropdown item | 8px / 12px; menu min-width 176px; menu padding-y 4px |
+| Menu item | 8px / 12px; menu min-width 176px; menu padding-y 4px |
 | Nav link | 8px / 12px |
 | Table cell | 12px / 12px; header row 8px vertical; `table-sm` 4px |
 | Toast | 8px / 12px, max 350px |
@@ -347,7 +347,7 @@ Places where the code contradicts its own rules, found on 2026-09-08 and decided
 | 4 | `$font-size-sm` is 12.25px, off the pixel grid; `h5` is 12px. | `_config.scss` | **Fix in 2.0.** `$font-size-sm: 0.75rem`. Tooltips and popovers drop a quarter pixel. Short section 5 entry. | planned 2.0 |
 | 5 | Two focus indicators: the ring everywhere, but `outline: 2px solid var(--primary)` on `.btn-action:focus-visible` (`_buttons.scss`), `.date-item:focus-visible` (`_calendars.scss`) and `.switch-icon:focus-visible` (`_switch-icon.scss`). | buttons, calendars, switch-icon | **Fix.** All three go through `@include focus-ring()`; added to the scope of issue #2972. | tracked, #2972 |
 | 6 | Hex literals outside the variable files: `--card-gradient-*`, `.card-cover` `#666`, `.card-note` `#fff7dd/#fff1c9`, calendar `#66758c` and `#fefeff`. | `ui/_cards.scss`, `ui/_calendars.scss` | **Fix, with one exception.** `.card-note`, `.card-cover` and the calendar get `light-dark()` tokens. The gradients stay literal: they are artwork, nobody rethemes them. | planned, no remap |
-| 7 | `$dropdown-header-color: $gray-600` and the `$dropdown-dark-*` family are not `light-dark()` pairs. | `bootstrap/_dropdown.scss` | **Fix in 2.0.** Header colour → `--secondary`. The `$dropdown-dark-*` Sass variables go; `.dropdown-menu-dark` keeps emitting through the dropdown tokens (v5 class, section 5 question 8). | planned 2.0 |
+| 7 | `$menu-header-color: $gray-600` and the `$menu-dark-*` family are not `light-dark()` pairs. | `bootstrap/_menu.scss` | **Fix in 2.0.** Header colour → `--secondary`. The `$menu-dark-*` Sass variables go; `.menu-dark` keeps emitting through the menu tokens (v5 class, section 5 question 8). | planned 2.0 |
 | 8 | Tooltip 200px, popover 276px, modals 380/540/720/1140px and toast 350px are the only pixel widths. | `bootstrap/_tooltip.scss`, `_popover.scss`, `_modal.scss`, `_toasts.scss` | **Fix in 2.0.** Move to `rem` (12.5 · 17.25 · 23.75/33.75/45/71.25 · 21.875rem) so overlays scale with the user's font size. Section 5 entry. | planned 2.0 |
 | 9 | `icon-md` 40px and `icon-lg` 56px drop the stroke to 1; `icon-sm` keeps 1.5. | `ui/_icons.scss` | **Intended.** Rule: stroke 1.5 up to 24px, stroke 1 from 40px. Recorded in section 8. | closed, exception |
 | 10 | Table hover uses `--emphasis-color` at 7.5% while every other hover uses `$hover-bg` (`--secondary` at 8%). | `bootstrap/_tables.scss` | **Fix in 2.0.** `$table-hover-bg: $hover-bg`. Short section 5 entry. | planned 2.0 |
