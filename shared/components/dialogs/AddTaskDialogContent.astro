@@ -1,0 +1,45 @@
+---
+import Button from '@ui/Button.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
+import { people } from '@shared/lib/people'
+import { requireIndex } from '@shared/lib/array'
+
+const selectedPeople = ['5', '6', '2', '3'].map((idStr) => requireIndex(people, Number(idStr) - 1))
+---
+
+<DialogHeader title="Add task" titleId="dialog-add-task-title" />
+
+<DialogBody>
+  <form>
+    <FormGroup label="Name" for="add-task-name">
+      <Input id="add-task-name" placeholder="Task name" />
+    </FormGroup>
+    <FormGroup label="Assigned to" for="add-task-assigned">
+      <NativeSelect id="add-task-assigned">
+        <option value="">Select person</option>
+        {selectedPeople.map((person) => <option value={person.id}>{person.full_name}</option>)}
+      </NativeSelect>
+    </FormGroup>
+    <FormGroup label="Priority" for="add-task-priority">
+      <NativeSelect id="add-task-priority">
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </NativeSelect>
+    </FormGroup>
+    <FormGroup label="Description" for="add-task-description">
+      <Textarea id="add-task-description" rows="3" placeholder="Task description" />
+    </FormGroup>
+  </form>
+</DialogBody>
+
+<DialogFooter>
+  <Button text="Cancel" dismiss class="me-auto" />
+  <Button text="Save" color="primary" dismiss />
+</DialogFooter>

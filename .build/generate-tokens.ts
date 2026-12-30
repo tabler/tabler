@@ -21,24 +21,29 @@ const mode = process.argv[2] === 'check' ? 'check' : 'generate'
 // from — `kind: 'map'` reads map.keys(), `kind: 'list'` reads the list itself,
 // `kind: 'expression'` evaluates `expression` and documents itself with `label`.
 const TOKENS = [
-  { name: 'themeColors', type: 'ThemeColor', module: 'v', variable: '$theme-colors', kind: 'map', source: 'core/scss/_variables.scss' },
+  { name: 'themeColors', type: 'ThemeColor', module: 't', variable: '$theme-colors', kind: 'map', source: 'core/scss/_theme.scss' },
   // `$theme-colors` is the semantic map with `$extra-colors` merged in; these two split it back
-  { name: 'semanticColors', type: 'SemanticColor', module: 'v', variable: '$theme-colors', kind: 'expression', expression: 'map.keys(map.remove(v.$theme-colors, map.keys(v.$extra-colors)...))', label: 'Keys of `$theme-colors` without the `$extra-colors` keys', source: 'core/scss/_variables.scss' },
-  { name: 'extraColors', type: 'ExtraColor', module: 'v', variable: '$extra-colors', kind: 'map', source: 'core/scss/_variables.scss' },
+  { name: 'semanticColors', type: 'SemanticColor', module: 't', variable: '$theme-colors', kind: 'expression', expression: 'map.keys(map.remove(t.$theme-colors, map.keys(c.$extra-colors)...))', label: 'Keys of `$theme-colors` without the `$extra-colors` keys', source: 'core/scss/_theme.scss' },
+  { name: 'extraColors', type: 'ExtraColor', module: 'c', variable: '$extra-colors', kind: 'map', source: 'core/scss/_colors.scss' },
   { name: 'avatarSizes', type: 'AvatarSize', module: 'v', variable: '$avatar-sizes', kind: 'map', source: 'core/scss/_variables.scss' },
-  { name: 'aspectRatios', type: 'AspectRatio', module: 'v', variable: '$aspect-ratios', kind: 'map', source: 'core/scss/_variables.scss' },
-  { name: 'breakpoints', type: 'Breakpoint', module: 's', variable: '$grid-breakpoints', kind: 'map', source: 'core/scss/_settings.scss' },
-  { name: 'breadcrumbVariants', type: 'BreadcrumbVariant', module: 'v', variable: '$breadcrumb-variants', kind: 'map', source: 'core/scss/_variables.scss' },
+  { name: 'aspectRatios', type: 'AspectRatio', module: 's', variable: '$aspect-ratios', kind: 'map', source: 'core/scss/_config.scss' },
+  { name: 'breakpoints', type: 'Breakpoint', module: 's', variable: '$grid-breakpoints', kind: 'map', source: 'core/scss/_config.scss' },
+  { name: 'breadcrumbVariants', type: 'BreadcrumbVariant', module: 'b', variable: '$breadcrumb-variants', kind: 'map', source: 'core/scss/ui/_breadcrumbs.scss' },
   { name: 'formValidationStates', type: 'FormValidationState', module: 'v', variable: '$form-validation-states', kind: 'map', source: 'core/scss/_variables.scss' },
-  { name: 'paymentProviders', type: 'PaymentProvider', module: 'v', variable: '$payment-providers', kind: 'list', source: 'core/scss/_variables.scss' },
-  { name: 'flagCountries', type: 'FlagCountry', module: 'v', variable: '$flag-countries', kind: 'list', source: 'core/scss/_variables.scss' },
+  { name: 'paymentProviders', type: 'PaymentProvider', module: 'pay', variable: '$payment-providers', kind: 'list', source: 'core/scss/ui/_payments.scss' },
+  { name: 'flagCountries', type: 'FlagCountry', module: 'fl', variable: '$flag-countries', kind: 'list', source: 'core/scss/ui/_flags.scss' },
   { name: 'patternSizes', type: 'PatternSize', module: 'p', variable: '$sizes', kind: 'map', source: 'core/scss/ui/_patterns.scss' },
 ] as const
 
 const entry = `
 @use 'sass:map';
+@use 'config' as s;
+@use 'colors' as c;
+@use 'theme' as t;
 @use 'variables' as v;
-@use 'settings' as s;
+@use 'ui/breadcrumbs' as b;
+@use 'ui/payments' as pay;
+@use 'ui/flags' as fl;
 @use 'ui/patterns' as p;
 ${TOKENS.map((t) => `@debug 'TOKEN ${t.name}=#{${'expression' in t ? t.expression : t.kind === 'map' ? `map.keys(${t.module}.${t.variable})` : `${t.module}.${t.variable}`}}';`).join('\n')}
 `

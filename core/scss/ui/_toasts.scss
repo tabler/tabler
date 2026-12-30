@@ -1,21 +1,38 @@
 @use 'sass:map';
-@use '../config' as *;
+@use '../tokens' as *;
 
 @layer components {
   .toast {
+    // The toast is shown and hidden by `.show` alone. `display` transitions
+    // discretely, so the toast stays laid out until the fade-out ends.
     &.fade {
-      @include transition(opacity var(--toast-transition-duration) var(--toast-transition-timing), translate var(--toast-transition-duration) var(--toast-transition-timing));
-
+      // Not behind the reduced motion query: the fade stays, and the slide is
+      // switched off below.
       @if $enable-transitions {
-        @media (prefers-reduced-motion: reduce) {
-          transition: opacity var(--toast-transition-duration) var(--toast-transition-timing);
+        transition:
+          opacity var(--toast-transition-duration) var(--toast-transition-timing),
+          translate var(--toast-transition-duration) var(--toast-transition-timing),
+          display var(--toast-transition-duration) allow-discrete;
+      }
+
+      // A hidden toast is not rendered, so the way in needs a start value of
+      // its own.
+      &.show {
+        @starting-style {
+          opacity: 0;
         }
       }
-    }
 
-    &.fade.showing {
       @media (prefers-reduced-motion: no-preference) {
-        translate: 0 calc(var(--toast-enter-offset) * var(--toast-enter-direction, 1));
+        &:not(.show) {
+          translate: 0 calc(var(--toast-enter-offset) * var(--toast-enter-direction, 1));
+        }
+
+        &.show {
+          @starting-style {
+            translate: 0 calc(var(--toast-enter-offset) * var(--toast-enter-direction, 1));
+          }
+        }
       }
     }
 

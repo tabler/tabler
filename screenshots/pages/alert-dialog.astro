@@ -1,0 +1,37 @@
+---
+// Alert dialogs drawn in place, not opened: the capture never clicks, and a real
+// dialog sits on a backdrop over the page. The markup is the one `AlertDialog`
+// builds: a plain confirm, a danger confirm with an icon and a success alert.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Icon from '@ui/Icon.astro'
+
+const dialogs = [
+  { title: 'Publish this page?', message: 'It will be visible to everyone.', confirm: 'Publish', cancel: 'Cancel', variant: 'primary' },
+  { title: 'Delete 84 items?', message: 'You cannot undo this action.', confirm: 'Delete', cancel: 'Cancel', variant: 'danger', icon: 'trash' },
+  { title: 'Payment received', message: 'Thank you for your order.', confirm: 'OK', variant: 'success', icon: 'circle-check' },
+]
+---
+
+<ScreenshotLayout title="Alert dialog" columns={3}>
+  <div class="row g-3 align-items-center">
+    {dialogs.map((dialog) => <div class="col-4">
+      <div class="dialog alert-dialog d-flex" role="alertdialog" style="--tblr-dialog-border-color: var(--tblr-border-color); --tblr-dialog-margin: 0px; max-height: none">
+        <div class="dialog-body">
+          {dialog.icon && <span class={`alert-dialog-icon text-${dialog.variant}`}>
+            <Icon name={dialog.icon} />
+          </span>}
+          <h3 class="alert-dialog-title">{dialog.title}</h3>
+          <div class="text-secondary">{dialog.message}</div>
+          <div class="alert-dialog-actions">
+            <button type="button" class={`btn btn-${dialog.variant}`}>
+              {dialog.confirm}
+            </button>
+            {dialog.cancel && <button type="button" class="btn btn-ghost">
+              {dialog.cancel}
+            </button>}
+          </div>
+        </div>
+      </div>
+    </div>)}
+  </div>
+</ScreenshotLayout>

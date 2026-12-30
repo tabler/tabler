@@ -2,7 +2,23 @@
 // (from `ui/_stepper.scss`). The rules stay in this file and in this place of the
 // bundle: loaded last, with `_deprecated.scss`, they would beat the utility classes.
 // The numbered walkthrough in `ui/_type.scss` shares the name and is not deprecated.
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Steps
+
+// scss-docs-start steps-variables
+$steps-border-width: 2px !default;
+$steps-color: var(--primary) !default;
+$steps-inactive-color: var(--border-color) !default;
+$steps-dot-size: 0.5rem !default;
+$step-item-min-height: 1rem !default;
+$steps-counter-dot-size: 1.5rem !default;
+$steps-vertical-padding-start: 1rem !default;
+$steps-vertical-item-gap: 1rem !default;
+$steps-vertical-connector-gap: 1rem !default;
+// Centers the dot on the first line of the step label, whatever the dot size.
+$steps-dot-offset: calc((var(--body-line-height) * 1em - var(--steps-dot-size)) / 2) !default;
+// scss-docs-end steps-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 

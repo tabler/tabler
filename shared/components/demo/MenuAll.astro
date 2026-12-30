@@ -1,0 +1,50 @@
+---
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import { people } from '@shared/lib/people'
+import Check from '@ui/form/Check.astro'
+import Avatar from '@ui/Avatar.astro'
+
+interface Props {
+  show?: boolean
+}
+
+const { show } = Astro.props
+
+const peopleItems = people.slice(0, 3)
+---
+
+<Menu class={show ? 'menu-demo' : undefined}>
+  <span class="menu-header">Menu header</span>
+  <MenuItem icon="activity" text="Item 1" />
+  <MenuItem icon="edit" text="Item 2" />
+
+  <MenuItem element="div">
+    <button type="button" class="text-reset border-0 bg-transparent p-0">My profile</button>
+    <Check title="Public" class="m-0 ms-auto" />
+  </MenuItem>
+  <MenuItem element="label"><Check type="radio" name="menu-all-radio" /> Radio input</MenuItem>
+  <MenuItem element="label"><Check /> Checkbox input</MenuItem>
+  <MenuItem element="label" class="form-switch"><Check legacy role="switch" /> Checkbox input</MenuItem>
+
+  <div class="menu-divider"></div>
+
+  <MenuItem text="Menu item 1" />
+  <MenuItem text="Menu item 2" />
+  <MenuItem text="Menu disabled" disabled />
+  <MenuItem text="Menu active" active />
+
+  <div class="menu-divider"></div>
+
+  {
+    peopleItems.map((person) => (
+      <MenuItem>
+        <Avatar person={person} shape="square" size="xs" /> {person.full_name}
+      </MenuItem>
+    ))
+  }
+
+  <div class="menu-divider"></div>
+
+  <MenuItem icon="logout" text="Logout" />
+</Menu>

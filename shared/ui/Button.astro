@@ -34,30 +34,30 @@ interface Props {
   action?: boolean | undefined
   /** btn-animate-icon: how the icon moves on hover and focus; 'move' goes towards the end of the line */
   iconAnimation?: 'move' | 'move-start' | 'rotate' | 'shake' | 'pulse' | 'tada' | undefined
-  /** data-bs-toggle="modal" data-bs-target="#modal-{modalId}" */
-  modalId?: string
+  /** data-bs-toggle="dialog" data-bs-target="#dialog-{dialogId}" */
+  dialogId?: string
   /** data-bs-toggle="toast" data-bs-target="#toast-{toastId}" */
   toastId?: string
-  /** data-bs-dismiss="modal" */
+  /** data-bs-dismiss="dialog" */
   dismiss?: boolean
-  /** data-bs-toggle="dropdown" */
-  dropdown?: boolean
-  /** dropdown-toggle: an arrow at the end that says the button opens a menu */
+  /** data-bs-toggle="menu" */
+  menu?: boolean
+  /** menu-toggle: an arrow at the end that says the button opens a menu */
   caret?: boolean | undefined
   /** remaining attributes (data-*, aria-*, …) are forwarded to the root element */
   [key: string]: unknown
 }
 
 // `slot` places the button in a parent component, such as ListGroupItem; it is not an attribute to forward
-const { text, href, external, element, type, id, color, variant, size, shape, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, action, iconAnimation, modalId, toastId, dismiss, dropdown, caret, slot: _slot, ...rest } = Astro.props
+const { text, href, external, element, type, id, color, variant, size, shape, block, disabled, loading, class: className, icon, iconColor, iconEnd, iconOnly, action, iconAnimation, dialogId, toastId, dismiss, menu, caret, slot: _slot, ...rest } = Astro.props
 
 // The default slot is for content a string cannot hold: an element a plugin looks for, such as `.clipboard-label`
 // or `[data-bs-datepicker-display]`, a brand logo, or `<code>`. Pass a plain label in `text`. The slot comes after
 // `icon` and `text`; with `iconOnly` it holds the icon and `text` is still the aria-label.
 // The `badge` slot takes a counter or a dot: <Badge slot="badge" … />. Both slots stay on the line of
 // another expression, so a button without them renders no extra whitespace.
-// Actions (dropdown/modal/toast/dismiss) and bare buttons use <button>. Real URLs use <a>.
-const isAction = Boolean(dropdown || modalId || toastId || dismiss)
+// Actions (menu/dialog/toast/dismiss) and bare buttons use <button>. Real URLs use <a>.
+const isAction = Boolean(menu || dialogId || toastId || dismiss)
 const Element = element ?? (href && !isAction ? 'a' : 'button')
 const resolvedHref = Element === 'a' ? href : undefined
 const resolvedType = Element === 'button' ? (type ?? 'button') : undefined
@@ -68,7 +68,7 @@ const classes = [
   size && size !== 'md' && `btn-${size}`,
   shape && `btn-${shape}`,
   action && 'btn-action',
-  caret && 'dropdown-toggle',
+  caret && 'menu-toggle',
   className,
   block && 'w-100',
   iconOnly && 'btn-icon',
@@ -87,10 +87,10 @@ const classes = [
   class:list={classes}
   target={external ? '_blank' : undefined}
   rel={external ? 'noreferrer' : undefined}
-  data-bs-toggle={dropdown ? 'dropdown' : modalId ? 'modal' : toastId ? 'toast' : undefined}
-  data-bs-target={!dropdown && modalId ? `#modal-${modalId}` : !dropdown && toastId ? `#toast-${toastId}` : undefined}
+  data-bs-toggle={menu ? 'menu' : dialogId ? 'dialog' : toastId ? 'toast' : undefined}
+  data-bs-target={!menu && dialogId ? `#dialog-${dialogId}` : !menu && toastId ? `#toast-${toastId}` : undefined}
   aria-label={iconOnly ? text : undefined}
-  data-bs-dismiss={dismiss ? 'modal' : undefined}
+  data-bs-dismiss={dismiss ? 'dialog' : undefined}
   disabled={Element === 'button' && disabled ? true : undefined}
   aria-disabled={Element === 'a' && disabled ? 'true' : undefined}
   tabindex={Element === 'a' && disabled ? -1 : undefined}

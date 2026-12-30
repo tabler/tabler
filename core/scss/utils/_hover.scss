@@ -1,8 +1,13 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+$hover-lift-transform: translateY(-0.25rem) !default;
+$hover-lift-box-shadow: var(--box-shadow-lg) !default;
+$hover-lift-transition-duration: 0.2s !default;
+$hover-lift-transition-timing: ease-out !default;
 
 @layer utilities {
   %hover-animation {
-    transition: transform $transition-time ease;
+    @include transition(transform $transition-time ease);
   }
 
   .hover-elevate-up {

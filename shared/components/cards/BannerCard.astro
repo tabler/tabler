@@ -1,0 +1,59 @@
+---
+import Avatar from '@ui/Avatar.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Icon from '@ui/Icon.astro'
+
+// A card in one line: an icon, a title with a description and an action at the end.
+// A decoration goes in the `backdrop` slot, more than one button in the `actions` slot.
+
+interface Props {
+  icon: string
+  /** color of the icon tile */
+  color?: string
+  title: string
+  /** text-{titleColor} on the title, for a status */
+  titleColor?: string | undefined
+  description?: string
+  /** label of the button at the end */
+  action?: string | undefined
+  /** color of the button; a plain button when not set */
+  actionColor?: string | undefined
+  /** makes the whole card a link and shows the action as a part of it */
+  href?: string | undefined
+  size?: 'sm' | 'md' | undefined
+  /** a solid background on the card, or a tinted one with `light` */
+  cardColor?: string | undefined
+  light?: boolean
+  gradient?: boolean | string | undefined
+  gradientPosition?: 'start' | 'end' | 'bottom' | undefined
+  class?: string
+}
+
+const { icon, color = 'primary', title, titleColor, description, action, actionColor, href, size, cardColor, light = false, gradient, gradientPosition, class: className } = Astro.props
+
+const solid = Boolean(cardColor) && !light
+const titleClass = [description && 'mb-1', titleColor && `text-${titleColor}`].filter(Boolean).join(' ')
+---
+
+<Card as={href ? 'a' : 'div'} {...(href ? { href } : {})} link={Boolean(href)} size={size} color={cardColor} light={light} gradient={gradient} gradientPosition={gradientPosition} class={className}>
+  <slot name="backdrop" />
+  <CardBody>
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <Avatar icon={icon} color={solid ? 'white' : color} shape="square" size={size === 'md' ? 'lg' : undefined} />
+      </div>
+      <div class="col">
+        <CardTitle {...(titleClass ? { class: titleClass } : {})}>{title}</CardTitle>
+        {description && <div class={solid ? 'opacity-75' : 'text-secondary'}>{description}</div>}
+      </div>
+      <div class="col-auto">
+        <slot name="actions">
+          {action ? <Button {...(href ? { element: 'span' as const } : { href: '#' })} text={action} color={actionColor} /> : href && <Icon name="chevron-right" color="secondary" />}
+        </slot>
+      </div>
+    </div>
+  </CardBody>
+</Card>

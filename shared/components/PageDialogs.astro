@@ -1,0 +1,14 @@
+---
+// Separate component so drainPageDialogs(Astro.request) executes only at this point of the
+// render stream (after the page content render has STARTED — registrations are
+// synchronous, dialog content may be a promise).
+import { drainPageDialogs } from '@shared/lib/page-dialogs'
+
+const dialogs = await Promise.all(drainPageDialogs(Astro.request))
+---
+
+{dialogs.length > 0 && <Fragment>
+  <Fragment set:html={'<!-- BEGIN PAGE DIALOGS -->'} />
+  <Fragment set:html={dialogs.join('\n')} />
+  <Fragment set:html={'<!-- END PAGE DIALOGS -->'} />
+</Fragment>}

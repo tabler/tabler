@@ -67,7 +67,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 - Buttons: `btn` for all buttons; `btn-primary` for primary actions; plain `btn` for secondary actions and `btn-ghost` for quiet ones. Never use the secondary colour on a button, anywhere: no `btn-secondary`, `btn-outline-secondary` or `btn-ghost-secondary` (in `Button.astro` that means no `color="secondary"`). `btn-sm` for small buttons; `w-100` for full width.
 - `btn-action` is always combined with `btn` (typically `btn btn-action btn-sm` for icon actions in headers and toolbars) — never use `btn-action` on its own.
 - Forms: `form-control` for inputs, `form-label` for labels, `form-check` for checkboxes/radios, `form-select` for dropdowns.
-- Layout: Bootstrap grid (`row`, `col-*`), `container-xl` for main containers, `page-wrapper` / `page-body` for page structure.
+- Layout: Bootstrap grid (`row`, `col-*`), `xl:container` for main containers, `page-wrapper` / `page-body` for page structure.
 - Badges: plain `badge` class; do not use `badge-outline` or `badge-primary`; do not change badge text color.
 - Markdown content: wrap in a `markdown` class container.
 

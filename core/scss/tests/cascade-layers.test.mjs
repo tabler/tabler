@@ -60,7 +60,7 @@ describe('unlayered rules', () => {
   // Tokens (the folded sidebar switches one on <html>), the dark mode switches
   // of `layout/_dark.scss` and the old name of a
   // token. Everything else belongs in a layer.
-  const allowed = [/^:root/, /^:host/, /^\[dir=/, /^\.theme-dark/, /^\[data-bs-theme/, /^\[data-theme/, /^body\[data-/, /^html\[data-bs-navbar-theme/, /^html\[data-bs-sidebar/, /^\.form-select$/]
+  const allowed = [/^:root/, /^:host/, /^\[dir=/, /^\[data-bs-theme/, /^\[data-theme/, /^body\[data-/, /^html\[data-bs-navbar-theme/, /^html\[data-bs-sidebar/, /^\.form-select$/]
 
   it('are only tokens and color mode switches', () => {
     const unlayered = []

@@ -12,7 +12,7 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Laravel's Blade templates render plain server-side HTML, so every Tabler component works without wrappers or adapters. Styling comes from Tabler CSS, and a small JavaScript bundle handles interactive components such as dropdowns and modals.
+Laravel's Blade templates render plain server-side HTML, so every Tabler component works without wrappers or adapters. Styling comes from Tabler CSS, and a small JavaScript bundle handles interactive components such as menus and dialogs.
 
 This guide uses Laravel's default Vite setup. You'll install `@tabler/core`, add the CSS and JS to your Vite entry files, and render a first Blade view with a Tabler card.
 
@@ -48,7 +48,7 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Import it in `resources/js/app.js`:
+Tabler JavaScript is required for interactive components such as menus, dialogs, and tooltips. Import it in `resources/js/app.js`:
 
 ```js
 import '@tabler/core'
@@ -94,7 +94,7 @@ Then add a small Tabler layout with one card in `resources/views/welcome.blade.p
 @section("content")
 <div class="page">
   <div class="page-wrapper">
-    <div class="container-xl py-4">
+    <div class="xl:container py-4">
       <div class="card">
         <div class="card-body">
           <h3 class="card-title">Laravel + Tabler</h3>

@@ -15,7 +15,7 @@ describe('validated select feedback icon', () => {
 
   // A custom size sets both the room and the icon drawn in it
   const compileWith = (file) =>
-    compileString(`@use 'config' with ($form-select-feedback-icon-size: 2rem 2rem);\n@use '${file}';`, {
+    compileString(`@use 'tokens' with ($form-select-feedback-icon-size: 2rem 2rem);\n@use '${file}';`, {
       loadPaths: [scssDir, 'node_modules'],
       style: 'expanded',
     }).css.replace(/\s+/g, ' ')

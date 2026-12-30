@@ -33,7 +33,7 @@ const noLoop = filteredPhotos.slice(24, 27)
         <CardBody>
           <CardTitle>Gallery</CardTitle>
           <CardSubtitle>Links with the same <code>data-bs-gallery</code> value open as one gallery, with arrows, a counter and a caption.</CardSubtitle>
-          <div class="row row-cols-3 row-cols-md-4 row-cols-lg-6 g-3">
+          <div class="row row-cols-3 md:row-cols-4 lg:row-cols-6 g-3">
             {gallery.map((photo) => <div class="col">
               <Lightbox href={photoUrl(photo)} gallery="gallery" caption={photo.title} aria-label={photo.title}>
                 <Photo photo={photo} class="rounded border" ratio="1x1" />
@@ -44,7 +44,7 @@ const noLoop = filteredPhotos.slice(24, 27)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Single picture</CardTitle>
@@ -56,19 +56,19 @@ const noLoop = filteredPhotos.slice(24, 27)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Caption</CardTitle>
           <CardSubtitle>Set <code>data-bs-caption</code> to show a text under the picture.</CardSubtitle>
-          <Lightbox href={photoUrl(captioned)} caption={`${captioned.title}. Photo by ${captioned.author}.`} aria-label={captioned.title}>
+          <Lightbox href={photoUrl(captioned)} caption={`${captioned.title}. Generated with AI.`} aria-label={captioned.title}>
             <Photo photo={captioned} class="rounded border" ratio="16x9" />
           </Lightbox>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Separate source</CardTitle>
@@ -80,7 +80,7 @@ const noLoop = filteredPhotos.slice(24, 27)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Text and button links</CardTitle>
@@ -93,7 +93,7 @@ const noLoop = filteredPhotos.slice(24, 27)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Video</CardTitle>
@@ -106,7 +106,7 @@ const noLoop = filteredPhotos.slice(24, 27)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>No loop</CardTitle>

@@ -4,7 +4,11 @@
 // `.check` goes on the `<input type="checkbox">` itself, as in Bootstrap 6.
 // `.form-check-input` on a checkbox is the same component under its 1.x name.
 
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+$form-check-input-indeterminate-color: $component-active-color !default;
+$form-check-input-indeterminate-border-color: $form-check-input-indeterminate-bg-color !default;
+$form-check-input-indeterminate-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/></svg>") !default;
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start check-css-vars
@@ -25,6 +29,7 @@ $check-tokens: defaults(
     --check-checked-bg: #{var-if-default($form-check-input-checked-bg-color, var(--primary), '--control-checked-bg')},
     --check-checked-border-color: #{var-if-default($form-check-input-checked-border-color, var(--border-color-translucent), '--control-checked-border-color')},
     --check-indeterminate-bg: #{var-if-default($form-check-input-indeterminate-bg-color, var(--primary), '--control-checked-bg')},
+    --check-indeterminate-icon-color: $form-check-input-indeterminate-color,
     --check-indeterminate-border-color: #{var-if-default($form-check-input-indeterminate-border-color, var(--primary), '--check-indeterminate-bg')},
     --check-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
     --check-transition: $form-check-transition,
@@ -115,7 +120,7 @@ $check-selector: ".check, .form-check-input:where(:not([type='radio'], .form-swi
     }
 
     &:indeterminate {
-      --check-icon-color: #{$form-check-input-indeterminate-color};
+      --check-icon-color: var(--check-indeterminate-icon-color);
 
       background-color: var(--check-indeterminate-bg);
       border-color: var(--check-indeterminate-border-color);

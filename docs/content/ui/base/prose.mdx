@@ -11,9 +11,12 @@ classnames:
   modifier:
     - class: prose-bleed
       desc: Lets images and other media step out of the text column from the `md` breakpoint up
+    - class: not-prose
+      desc: Keeps the prose styles away from the element and everything inside it
 ---
 import Example from '@components/Example.astro';
 import Prose from '@ui/Prose.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## How it works
 
@@ -99,9 +102,9 @@ Use ordered lists for steps and unordered lists for related points.
 
 <Example>
 <Prose>
-  <img src="/static/photos/cup-of-coffee-and-an-open-book.jpg" alt="Open book and coffee" />
-  <img src="/static/photos/book-on-the-grass.jpg" alt="Book on the grass" />
-  <img src="/static/photos/stylish-workspace-with-macbook-pro.jpg" alt="Workspace with laptop" />
+  <img src={photoAt(59).src} alt={photoAt(59).title} />
+  <img src={photoAt(28).src} alt={photoAt(28).title} />
+  <img src={photoAt(44).src} alt={photoAt(44).title} />
 </Prose>
 </Example>
 
@@ -163,6 +166,45 @@ Use it only when the column has at least `2rem` of free space on each side, for 
   --tblr-prose-bleed: 1rem;
 }
 ```
+
+## Opt out with `.not-prose`
+
+Add the `.not-prose` class to a block inside `.prose` to keep the prose styles away from it. Use it for a component, a card or a code example that has its own look. The block and everything inside it look the same as they do outside `.prose`.
+
+<Example>
+<Prose>
+  <p>This paragraph is styled as prose. The card below is not.</p>
+  <div class="not-prose">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Review queue</h3>
+      </div>
+      <div class="list-group list-group-flush">
+        <div class="list-group-item">Getting started guide</div>
+        <div class="list-group-item">API reference</div>
+      </div>
+      <div class="card-footer">
+        <button type="button" class="btn btn-primary">Approve all</button>
+      </div>
+    </div>
+  </div>
+</Prose>
+</Example>
+
+You can also put the class on a single element. A table with `.not-prose` does not get the prose table look, and an image does not get the border:
+
+```html
+<div class="prose">
+  <table class="not-prose">…</table>
+  <img class="not-prose" src="photo.jpg" alt="…" />
+</div>
+```
+
+How it works:
+
+- No prose rule matches `.not-prose` or an element inside it. This costs no specificity, so your own rules for `.prose` content keep working as before.
+- `.prose` sets a larger `font-size` and `line-height`, and both are inherited. `.not-prose` sets them back to the body values. An element with its own size, such as a heading, keeps it.
+- A `.prose` inside `.not-prose` is not styled as prose again.
 
 ## Accessibility
 

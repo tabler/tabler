@@ -3,10 +3,10 @@ title: Combobox
 icon: selector
 seoTitle: Combobox select
 order: 14
-summary: A select-like field built from a toggle button and a dropdown menu, with custom item content, live search and multiple selection.
+summary: A select-like field built from a toggle button and a menu, with custom item content, live search and multiple selection.
 description: Add a customizable combobox (select replacement) with search, multiple selection, rich items, form submission and full keyboard support.
 added-in: '1.8.0'
-related: [/ui/forms/elements, /ui/components/dropdown, /ui/forms/validation]
+related: [/ui/forms/elements, /ui/components/menu, /ui/forms/validation]
 source: core/scss/ui/forms/_combobox.scss
 css-vars: combobox
 css-plugins: [flags, payments]
@@ -45,11 +45,11 @@ classnames:
       desc: Message shown when the search finds nothing
     - class: combobox-status
       desc: Message the script adds for the loading and error states of `load`
-    - class: dropdown-item-content
+    - class: menu-item-content
       desc: Column layout for an item with a description
-    - class: dropdown-item-description
+    - class: menu-item-description
       desc: Secondary text under the item label
-    - class: dropdown-item-check
+    - class: menu-item-check
       desc: Check mark shown on the selected item
 ---
 
@@ -58,19 +58,19 @@ import CodeDocs from '@components/CodeDocs.astro';
 
 ## Overview
 
-A combobox looks like a select, but its options are ordinary HTML, so an item can hold an icon, a description, a badge or an image. It's a toggle button paired with a `.dropdown-menu`. JavaScript handles the menu, the selection, a hidden input for form submission and the keyboard.
+A combobox looks like a select, but its options are ordinary HTML, so an item can hold an icon, a description, a badge or an image. It's a toggle button paired with a `.menu`. JavaScript handles the menu, the selection, a hidden input for form submission and the keyboard.
 
-Add `data-bs-toggle="combobox"` to a `<button class="form-select combobox-toggle">`, followed by a `.dropdown-menu` with `.dropdown-item` buttons. Every selectable item needs a `data-bs-value`.
+Add `data-bs-toggle="combobox"` to a `<button class="form-select combobox-toggle">`, followed by a `.menu` with `.menu-item` buttons. Every selectable item needs a `data-bs-value`.
 
 <Example column overflow="visible">
 <div class="w-100">
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Select an item…" data-bs-name="option">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="1">Option one</button>
-    <button class="dropdown-item" type="button" data-bs-value="2">Option two</button>
-    <button class="dropdown-item" type="button" data-bs-value="3">Option three</button>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="1">Option one</button>
+    <button class="menu-item" type="button" data-bs-value="2">Option two</button>
+    <button class="menu-item" type="button" data-bs-value="3">Option three</button>
   </div>
 </div>
 </Example>
@@ -88,10 +88,10 @@ Add `.selected` to an item to select it on load. The toggle text and the hidden 
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Choose a role…" data-bs-name="role">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="admin">Admin</button>
-    <button class="dropdown-item selected" type="button" data-bs-value="editor">Editor</button>
-    <button class="dropdown-item" type="button" data-bs-value="viewer">Viewer</button>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="admin">Admin</button>
+    <button class="menu-item selected" type="button" data-bs-value="editor">Editor</button>
+    <button class="menu-item" type="button" data-bs-value="viewer">Viewer</button>
   </div>
 </div>
 </Example>
@@ -106,44 +106,44 @@ Wrap the combobox in a `.mb-3` with a label, like any other field.
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Pick a country…" data-bs-name="country">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="us">United States</button>
-    <button class="dropdown-item" type="button" data-bs-value="uk">United Kingdom</button>
-    <button class="dropdown-item" type="button" data-bs-value="ca">Canada</button>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="us">United States</button>
+    <button class="menu-item" type="button" data-bs-value="uk">United Kingdom</button>
+    <button class="menu-item" type="button" data-bs-value="ca">Canada</button>
   </div>
 </div>
 </Example>
 
 ### Descriptions and check mark
 
-Use `.dropdown-item-content` with `.dropdown-item-description` for secondary text, and a `.dropdown-item-check` icon to mark the selected item.
+Use `.menu-item-content` with `.menu-item-description` for secondary text, and a `.menu-item-check` icon to mark the selected item.
 
 <Example column overflow="visible">
 <div class="w-100">
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Select a role…" data-bs-name="access">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="admin">
-      <span class="dropdown-item-content">
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="admin">
+      <span class="menu-item-content">
         <span>Admin</span>
-        <small class="dropdown-item-description">Full access to all resources</small>
+        <small class="menu-item-description">Full access to all resources</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="editor">
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="editor">
+      <span class="menu-item-content">
         <span>Editor</span>
-        <small class="dropdown-item-description">Can edit and publish content</small>
+        <small class="menu-item-description">Can edit and publish content</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="viewer">
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="viewer">
+      <span class="menu-item-content">
         <span>Viewer</span>
-        <small class="dropdown-item-description">Read-only access</small>
+        <small class="menu-item-description">Read-only access</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
   </div>
 </div>
@@ -158,18 +158,18 @@ Place a `.combobox-search` wrapper with a `.combobox-search-input` inside the me
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Select a country…" data-bs-search-normalize="true">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
+  <div class="menu">
     <div class="combobox-search">
       <input type="text" class="form-control form-control-sm combobox-search-input" placeholder="Search…" autocomplete="off" aria-label="Search" />
     </div>
-    <button class="dropdown-item" type="button" data-bs-value="us">United States</button>
-    <button class="dropdown-item" type="button" data-bs-value="uk">United Kingdom</button>
-    <button class="dropdown-item" type="button" data-bs-value="ca">Canada</button>
-    <button class="dropdown-item" type="button" data-bs-value="au">Australia</button>
-    <button class="dropdown-item" type="button" data-bs-value="de">Germany</button>
-    <button class="dropdown-item" type="button" data-bs-value="fr">France</button>
-    <button class="dropdown-item" type="button" data-bs-value="pl">Poland</button>
-    <button class="dropdown-item" type="button" data-bs-value="jp">Japan</button>
+    <button class="menu-item" type="button" data-bs-value="us">United States</button>
+    <button class="menu-item" type="button" data-bs-value="uk">United Kingdom</button>
+    <button class="menu-item" type="button" data-bs-value="ca">Canada</button>
+    <button class="menu-item" type="button" data-bs-value="au">Australia</button>
+    <button class="menu-item" type="button" data-bs-value="de">Germany</button>
+    <button class="menu-item" type="button" data-bs-value="fr">France</button>
+    <button class="menu-item" type="button" data-bs-value="pl">Poland</button>
+    <button class="menu-item" type="button" data-bs-value="jp">Japan</button>
     <div class="combobox-no-results d-none">No results found</div>
   </div>
 </div>
@@ -177,21 +177,21 @@ Place a `.combobox-search` wrapper with a `.combobox-search-input` inside the me
 
 ### Groups
 
-Use `.dropdown-header` to label groups of items and `.dropdown-divider` to separate them.
+Use `.menu-header` to label groups of items and `.menu-divider` to separate them.
 
 <Example column overflow="visible">
 <div class="w-100">
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Select a language…">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <div class="dropdown-header">Frontend</div>
-    <button class="dropdown-item" type="button" data-bs-value="html">HTML</button>
-    <button class="dropdown-item" type="button" data-bs-value="css">CSS</button>
-    <div class="dropdown-divider"></div>
-    <div class="dropdown-header">Backend</div>
-    <button class="dropdown-item" type="button" data-bs-value="python">Python</button>
-    <button class="dropdown-item" type="button" data-bs-value="go">Go</button>
+  <div class="menu">
+    <div class="menu-header">Frontend</div>
+    <button class="menu-item" type="button" data-bs-value="html">HTML</button>
+    <button class="menu-item" type="button" data-bs-value="css">CSS</button>
+    <div class="menu-divider"></div>
+    <div class="menu-header">Backend</div>
+    <button class="menu-item" type="button" data-bs-value="python">Python</button>
+    <button class="menu-item" type="button" data-bs-value="go">Go</button>
   </div>
 </div>
 </Example>
@@ -205,17 +205,17 @@ Add `data-bs-multiple="true"`. Items toggle on click and the menu stays open. Th
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Select skills…" data-bs-name="skills" data-bs-multiple="true">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item selected" type="button" data-bs-value="html" aria-selected="true">HTML<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item selected" type="button" data-bs-value="css" aria-selected="true">CSS<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item selected" type="button" data-bs-value="js" aria-selected="true">JavaScript<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item selected" type="button" data-bs-value="py" aria-selected="true">Python<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item" type="button" data-bs-value="rb">Ruby<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item" type="button" data-bs-value="go">Go<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item" type="button" data-bs-value="php">PHP<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item" type="button" data-bs-value="java">Java<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item" type="button" data-bs-value="rust">Rust<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
-    <button class="dropdown-item" type="button" data-bs-value="swift">Swift<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+  <div class="menu">
+    <button class="menu-item selected" type="button" data-bs-value="html" aria-selected="true">HTML<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item selected" type="button" data-bs-value="css" aria-selected="true">CSS<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item selected" type="button" data-bs-value="js" aria-selected="true">JavaScript<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item selected" type="button" data-bs-value="py" aria-selected="true">Python<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item" type="button" data-bs-value="rb">Ruby<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item" type="button" data-bs-value="go">Go<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item" type="button" data-bs-value="php">PHP<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item" type="button" data-bs-value="java">Java<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item" type="button" data-bs-value="rust">Rust<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
+    <button class="menu-item" type="button" data-bs-value="swift">Swift<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg></button>
   </div>
 </div>
 </Example>
@@ -229,18 +229,18 @@ Use `.form-select-sm` or `.form-select-lg` on the toggle.
   <button class="form-select combobox-toggle form-select-sm" type="button" data-bs-toggle="combobox" data-bs-placeholder="Small select…">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="1">Option one</button>
-    <button class="dropdown-item" type="button" data-bs-value="2">Option two</button>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="1">Option one</button>
+    <button class="menu-item" type="button" data-bs-value="2">Option two</button>
   </div>
 </div>
 <div class="w-100">
   <button class="form-select combobox-toggle form-select-lg" type="button" data-bs-toggle="combobox" data-bs-placeholder="Large select…">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="1">Option one</button>
-    <button class="dropdown-item" type="button" data-bs-value="2">Option two</button>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="1">Option one</button>
+    <button class="menu-item" type="button" data-bs-value="2">Option two</button>
   </div>
 </div>
 </Example>
@@ -307,19 +307,19 @@ Add `disabled` to the toggle, or to single items.
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Cannot interact…" disabled>
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="1">Option one</button>
-    <button class="dropdown-item" type="button" data-bs-value="2">Option two</button>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="1">Option one</button>
+    <button class="menu-item" type="button" data-bs-value="2">Option two</button>
   </div>
 </div>
 <div class="w-100">
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Some items disabled…">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="1">Available</button>
-    <button class="dropdown-item" type="button" data-bs-value="2" disabled>Unavailable</button>
-    <button class="dropdown-item" type="button" data-bs-value="3">Available</button>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="1">Available</button>
+    <button class="menu-item" type="button" data-bs-value="2" disabled>Unavailable</button>
+    <button class="menu-item" type="button" data-bs-value="3">Available</button>
   </div>
 </div>
 </Example>
@@ -344,7 +344,7 @@ Add `data-bs-toggle="combobox"` to a `<select class="form-select">` and the comb
 </div>
 </Example>
 
-- `<optgroup>` becomes a `.dropdown-header`, and `disabled` options stay disabled.
+- `<optgroup>` becomes a `.menu-header`, and `disabled` options stay disabled.
 - The placeholder comes from `data-placeholder`, or from the text of an empty `<option value="">`.
 - A search field is added automatically. Turn it off with `data-bs-search="false"`.
 - Classes such as `.is-invalid` and `.form-select-sm` are copied to the toggle.
@@ -488,9 +488,9 @@ new Combobox(select, {
   render: {
     option: (data) => `
       <span class="avatar avatar-xs" style="background-image: url(${data.dataset.avatar})"></span>
-      <span class="dropdown-item-content">
+      <span class="menu-item-content">
         <span>${data.label}</span>
-        <span class="dropdown-item-description">${data.dataset.email}</span>
+        <span class="menu-item-description">${data.dataset.email}</span>
       </span>`,
     value: (data) => `<span class="text-truncate">${data.label}</span>`,
     tag: (data) => data.label,
@@ -551,11 +551,11 @@ Chosen options stay in the `<select>` and in the tags when a later search no lon
 
 ### Menu container
 
-By default the menu sits right after the toggle. Set `data-bs-container="body"` to append it to the page body, so a card with `overflow: hidden` can't clip it. Leave it out inside a modal: an open modal covers everything on the page body.
+By default the menu sits right after the toggle. Set `data-bs-container="body"` to append it to the page body, so a card with `overflow: hidden` can't clip it. Leave it out inside a dialog: an open dialog covers everything on the page body.
 
 ### Changing options from code
 
-After you change the `<option>`s, `select.disabled` or a class such as `.is-invalid` in a script, call `refresh()` so the combobox reads them again. It also works after you add or remove `.dropdown-item`s of a combobox written in the markup.
+After you change the `<option>`s, `select.disabled` or a class such as `.is-invalid` in a script, call `refresh()` so the combobox reads them again. It also works after you add or remove `.menu-item`s of a combobox written in the markup.
 
 ```javascript
 import { Combobox } from '@tabler/core'
@@ -609,7 +609,7 @@ Values that match no option are skipped, and a multiple combobox takes no more t
 
 ## Examples
 
-Since the items are ordinary HTML, a combobox can show much more than text. On a `<select>`, put the extra markup in `data-custom-properties`. In markup mode, wrap it in `.dropdown-item-indicator`. Either way it's also shown in the toggle once the item is chosen.
+Since the items are ordinary HTML, a combobox can show much more than text. On a `<select>`, put the extra markup in `data-custom-properties`. In markup mode, wrap it in `.menu-item-indicator`. Either way it's also shown in the toggle once the item is chosen.
 
 ### Flags
 
@@ -653,36 +653,36 @@ Use the [payments](/payments/css) icons to pick a card or a wallet.
 
 ### Keyboard shortcuts
 
-Wrap the label in `.dropdown-item-label` and add a `<kbd class="ms-auto">` after it. The shortcut is shown in the toggle too, once the item is chosen.
+Wrap the label in `.menu-item-label` and add a `<kbd class="ms-auto">` after it. The shortcut is shown in the toggle too, once the item is chosen.
 
 <Example column overflow="visible">
 <div class="w-100">
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Choose an action…" data-bs-name="action">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="cut">
-      <span class="dropdown-item-label">Cut</span>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="cut">
+      <span class="menu-item-label">Cut</span>
       <kbd class="ms-auto">ctrl + X</kbd>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="copy">
-      <span class="dropdown-item-label">Copy</span>
+    <button class="menu-item" type="button" data-bs-value="copy">
+      <span class="menu-item-label">Copy</span>
       <kbd class="ms-auto">ctrl + C</kbd>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="paste">
-      <span class="dropdown-item-label">Paste</span>
+    <button class="menu-item" type="button" data-bs-value="paste">
+      <span class="menu-item-label">Paste</span>
       <kbd class="ms-auto">ctrl + V</kbd>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="all">
-      <span class="dropdown-item-label">Select all</span>
+    <button class="menu-item" type="button" data-bs-value="all">
+      <span class="menu-item-label">Select all</span>
       <kbd class="ms-auto">ctrl + A</kbd>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="find">
-      <span class="dropdown-item-label">Find</span>
+    <button class="menu-item" type="button" data-bs-value="find">
+      <span class="menu-item-label">Find</span>
       <kbd class="ms-auto">ctrl + F</kbd>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="save">
-      <span class="dropdown-item-label">Save</span>
+    <button class="menu-item" type="button" data-bs-value="save">
+      <span class="menu-item-label">Save</span>
       <kbd class="ms-auto">ctrl + S</kbd>
     </button>
   </div>
@@ -706,45 +706,45 @@ Show the person next to the name.
 </div>
 </Example>
 
-Add a name and a role with `.dropdown-item-content` and `.dropdown-item-description`.
+Add a name and a role with `.menu-item-content` and `.menu-item-description`.
 
 <Example column overflow="visible">
 <div class="w-100">
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Select a person…" data-bs-name="person">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="1">
-      <span class="dropdown-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/000m.jpg)"></span></span>
-      <span class="dropdown-item-content">
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="1">
+      <span class="menu-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/000m.jpg)"></span></span>
+      <span class="menu-item-content">
         <span>Paweł Kuna</span>
-        <small class="dropdown-item-description">Product designer</small>
+        <small class="menu-item-description">Product designer</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="2">
-      <span class="dropdown-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/001f.jpg)"></span></span>
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="2">
+      <span class="menu-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/001f.jpg)"></span></span>
+      <span class="menu-item-content">
         <span>Jeffie Lewzey</span>
-        <small class="dropdown-item-description">Front-end developer</small>
+        <small class="menu-item-description">Front-end developer</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="3">
-      <span class="dropdown-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/002m.jpg)"></span></span>
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="3">
+      <span class="menu-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/002m.jpg)"></span></span>
+      <span class="menu-item-content">
         <span>Mallory Hulme</span>
-        <small class="dropdown-item-description">Project manager</small>
+        <small class="menu-item-description">Project manager</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="4">
-      <span class="dropdown-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/003f.jpg)"></span></span>
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="4">
+      <span class="menu-item-indicator"><span class="avatar avatar-xs" style="background-image: url(/static/avatars/003f.jpg)"></span></span>
+      <span class="menu-item-content">
         <span>Dunn Slane</span>
-        <small class="dropdown-item-description">QA engineer</small>
+        <small class="menu-item-description">QA engineer</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
   </div>
 </div>
@@ -774,22 +774,22 @@ An empty [badge](/ui/components/badge) works as a status dot.
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Set status…">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="online">
-      <span class="dropdown-item-indicator"><span class="badge bg-green"></span></span>
-      <span class="dropdown-item-label">Online</span>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="online">
+      <span class="menu-item-indicator"><span class="badge bg-green"></span></span>
+      <span class="menu-item-label">Online</span>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="away">
-      <span class="dropdown-item-indicator"><span class="badge bg-yellow"></span></span>
-      <span class="dropdown-item-label">Away</span>
+    <button class="menu-item" type="button" data-bs-value="away">
+      <span class="menu-item-indicator"><span class="badge bg-yellow"></span></span>
+      <span class="menu-item-label">Away</span>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="busy">
-      <span class="dropdown-item-indicator"><span class="badge bg-red"></span></span>
-      <span class="dropdown-item-label">Busy</span>
+    <button class="menu-item" type="button" data-bs-value="busy">
+      <span class="menu-item-indicator"><span class="badge bg-red"></span></span>
+      <span class="menu-item-label">Busy</span>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="offline">
-      <span class="dropdown-item-indicator"><span class="badge bg-secondary"></span></span>
-      <span class="dropdown-item-label">Offline</span>
+    <button class="menu-item" type="button" data-bs-value="offline">
+      <span class="menu-item-indicator"><span class="badge bg-secondary"></span></span>
+      <span class="menu-item-label">Offline</span>
     </button>
   </div>
 </div>
@@ -814,53 +814,53 @@ Any image works, for example the browser logos.
 
 ### Icons with descriptions
 
-Put an image in `.dropdown-item-indicator` and a second line in `.dropdown-item-description`.
+Put an image in `.menu-item-indicator` and a second line in `.menu-item-description`.
 
 <Example column overflow="visible">
 <div class="w-100">
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Select a currency…" data-bs-name="currency">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="bitcoin">
-      <span class="dropdown-item-indicator"><img src="/static/crypto-currencies/bitcoin.svg" width="20" height="20" alt="" /></span>
-      <span class="dropdown-item-content">
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="bitcoin">
+      <span class="menu-item-indicator"><img src="/static/crypto-currencies/bitcoin.svg" width="20" height="20" alt="" /></span>
+      <span class="menu-item-content">
         <span>Bitcoin</span>
-        <small class="dropdown-item-description">BTC</small>
+        <small class="menu-item-description">BTC</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="ethereum">
-      <span class="dropdown-item-indicator"><img src="/static/crypto-currencies/ethereum.svg" width="20" height="20" alt="" /></span>
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="ethereum">
+      <span class="menu-item-indicator"><img src="/static/crypto-currencies/ethereum.svg" width="20" height="20" alt="" /></span>
+      <span class="menu-item-content">
         <span>Ethereum</span>
-        <small class="dropdown-item-description">ETH</small>
+        <small class="menu-item-description">ETH</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="litecoin">
-      <span class="dropdown-item-indicator"><img src="/static/crypto-currencies/litecoin.svg" width="20" height="20" alt="" /></span>
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="litecoin">
+      <span class="menu-item-indicator"><img src="/static/crypto-currencies/litecoin.svg" width="20" height="20" alt="" /></span>
+      <span class="menu-item-content">
         <span>Litecoin</span>
-        <small class="dropdown-item-description">LTC</small>
+        <small class="menu-item-description">LTC</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="ripple">
-      <span class="dropdown-item-indicator"><img src="/static/crypto-currencies/ripple.svg" width="20" height="20" alt="" /></span>
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="ripple">
+      <span class="menu-item-indicator"><img src="/static/crypto-currencies/ripple.svg" width="20" height="20" alt="" /></span>
+      <span class="menu-item-content">
         <span>Ripple</span>
-        <small class="dropdown-item-description">XRP</small>
+        <small class="menu-item-description">XRP</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="cardano">
-      <span class="dropdown-item-indicator"><img src="/static/crypto-currencies/cardano.svg" width="20" height="20" alt="" /></span>
-      <span class="dropdown-item-content">
+    <button class="menu-item" type="button" data-bs-value="cardano">
+      <span class="menu-item-indicator"><img src="/static/crypto-currencies/cardano.svg" width="20" height="20" alt="" /></span>
+      <span class="menu-item-content">
         <span>Cardano</span>
-        <small class="dropdown-item-description">ADA</small>
+        <small class="menu-item-description">ADA</small>
       </span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>
     </button>
   </div>
 </div>
@@ -875,17 +875,17 @@ Push a badge to the end of the item with `.ms-auto`, for example to show a count
   <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Priority…">
     <span class="combobox-value"></span>
   </button>
-  <div class="dropdown-menu">
-    <button class="dropdown-item" type="button" data-bs-value="low">
-      <span class="dropdown-item-label">Low</span>
+  <div class="menu">
+    <button class="menu-item" type="button" data-bs-value="low">
+      <span class="menu-item-label">Low</span>
       <span class="badge bg-blue-lt ms-auto">12</span>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="medium">
-      <span class="dropdown-item-label">Medium</span>
+    <button class="menu-item" type="button" data-bs-value="medium">
+      <span class="menu-item-label">Medium</span>
       <span class="badge bg-yellow-lt ms-auto">5</span>
     </button>
-    <button class="dropdown-item" type="button" data-bs-value="high">
-      <span class="dropdown-item-label">High</span>
+    <button class="menu-item" type="button" data-bs-value="high">
+      <span class="menu-item-label">High</span>
       <span class="badge bg-red-lt ms-auto">2</span>
     </button>
   </div>
@@ -919,7 +919,7 @@ The combobox initializes itself on every `[data-bs-toggle="combobox"]` on page l
 | Attribute | Description |
 | --- | --- |
 | `data-bs-toggle="combobox"` | Initializes the combobox on the toggle button. |
-| `data-bs-value` | On a `.dropdown-item`, the value used when that item is selected. |
+| `data-bs-value` | On a `.menu-item`, the value used when that item is selected. |
 
 ### Options
 

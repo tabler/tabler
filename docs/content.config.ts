@@ -64,7 +64,7 @@ const docs = defineCollection({
        */
       'css-vars': z.union([z.string(), z.array(z.string())]).optional(),
       /**
-       * Sass defaults block: the `<name>-variables` marker in `_variables.scss`.
+       * Sass defaults block: the `<name>-variables` marker in `core/scss`.
        * Defaults to the `css-vars` name; set it when the marker is named
        * differently (`nav` for nav-tabs) or when the component has Sass
        * variables but no custom properties of its own.

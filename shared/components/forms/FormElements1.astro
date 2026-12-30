@@ -1,8 +1,8 @@
 ---
 // Static inputs, plain selects, a Combobox "states" multi-select, input groups
-// with dropdowns, icon/loader/separated inputs, and a help-icon input.
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+// with menus, icon/loader/separated inputs, and a help-icon input.
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Button from '@ui/Button.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import Input from '@ui/form/Input.astro'
@@ -72,23 +72,23 @@ const textareaValue = "Oh! Come and see the violence inherent in the system! Hel
     <Button text="Go!" />
   </InputGroup>
   <InputGroup>
-    <Button text="Action" dropdown caret aria-haspopup="true" aria-expanded="false" />
-    <DropdownMenu>
-      <DropdownItem text="Action" />
-      <DropdownItem text="Another action" />
-    </DropdownMenu>
-    <Input aria-label="Text input with dropdown button" />
+    <Button text="Action" menu caret aria-haspopup="true" aria-expanded="false" />
+    <Menu>
+      <MenuItem text="Action" />
+      <MenuItem text="Another action" />
+    </Menu>
+    <Input aria-label="Text input with menu button" />
   </InputGroup>
 </FormGroup>
 <FormGroup label="Input group buttons" for="fe1-input-group-buttons">
   <InputGroup>
     <Input id="fe1-input-group-buttons" />
     <Button text="Action" />
-    <Button dropdown caret class="dropdown-toggle-split" aria-label="Toggle dropdown" />
-    <DropdownMenu align="end">
-      <DropdownItem text="Action" />
-      <DropdownItem text="Another action" />
-    </DropdownMenu>
+    <Button data-bs-placement="bottom-end" menu caret class="menu-toggle-split" aria-label="Toggle menu" />
+    <Menu>
+      <MenuItem text="Action" />
+      <MenuItem text="Another action" />
+    </Menu>
   </InputGroup>
 </FormGroup>
 

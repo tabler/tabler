@@ -1,18 +1,18 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Combobox from '../../src/combobox'
-import '../../src/bootstrap/dropdown'
+import '../../src/bootstrap/menu'
 
 const markup = (attributes = '', extra = ''): string => `
   <form>
     <button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-placeholder="Pick one" ${attributes}>
       <span class="combobox-value"></span>
     </button>
-    <div class="dropdown-menu">
+    <div class="menu">
       ${extra}
-      <button class="dropdown-item" type="button" data-bs-value="a">Alpha</button>
-      <button class="dropdown-item" type="button" data-bs-value="b">Bravo</button>
-      <button class="dropdown-item" type="button" data-bs-value="c" disabled>Charlie</button>
+      <button class="menu-item" type="button" data-bs-value="a">Alpha</button>
+      <button class="menu-item" type="button" data-bs-value="b">Bravo</button>
+      <button class="menu-item" type="button" data-bs-value="c" disabled>Charlie</button>
     </div>
   </form>`
 
@@ -30,7 +30,7 @@ describe('Combobox', () => {
   const setup = (attributes = '', extra = ''): { toggle: HTMLElement; menu: HTMLElement; combobox: Combobox } => {
     fixtureEl.innerHTML = markup(attributes, extra)
     const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
-    return { toggle, menu: fixtureEl.querySelector<HTMLElement>('.dropdown-menu')!, combobox: new Combobox(toggle) }
+    return { toggle, menu: fixtureEl.querySelector<HTMLElement>('.menu')!, combobox: new Combobox(toggle) }
   }
 
   const item = (value: string): HTMLElement => fixtureEl.querySelector(`[data-bs-value="${value}"]`)!
@@ -64,7 +64,7 @@ describe('Combobox', () => {
     })
 
     it('should read a pre-selected item', () => {
-      fixtureEl.innerHTML = markup('data-bs-name="letter"').replace('class="dropdown-item" type="button" data-bs-value="b"', 'class="dropdown-item selected" type="button" data-bs-value="b"')
+      fixtureEl.innerHTML = markup('data-bs-name="letter"').replace('class="menu-item" type="button" data-bs-value="b"', 'class="menu-item selected" type="button" data-bs-value="b"')
       const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
       new Combobox(toggle)
 
@@ -307,7 +307,7 @@ describe('Combobox', () => {
       expect(document.activeElement).toBe(item('a'))
     })
 
-    it('should not hand arrow keys in the menu to the Dropdown data API', () => {
+    it('should not hand arrow keys in the menu to the Menu data API', () => {
       const { combobox } = setup()
       const onError = vi.fn((event: Event) => event.preventDefault())
       window.addEventListener('error', onError)
@@ -576,7 +576,7 @@ describe('Combobox', () => {
 
     it('should re-read items changed in the markup on refresh', () => {
       const { menu, combobox } = setup()
-      menu.insertAdjacentHTML('beforeend', '<button class="dropdown-item selected" type="button" data-bs-value="d">Delta</button>')
+      menu.insertAdjacentHTML('beforeend', '<button class="menu-item selected" type="button" data-bs-value="d">Delta</button>')
 
       combobox.refresh()
 
@@ -713,14 +713,14 @@ describe('Combobox', () => {
       fixtureEl.innerHTML = selectMarkup(attributes, extra)
       const select = fixtureEl.querySelector('select')!
       const combobox = new Combobox(select, config)
-      return { select, toggle: fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, menu: fixtureEl.querySelector<HTMLElement>('.dropdown-menu')!, combobox }
+      return { select, toggle: fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, menu: fixtureEl.querySelector<HTMLElement>('.menu')!, combobox }
     }
 
     it('should open a long menu at the chosen item', () => {
       const { menu, combobox } = setupSelect('', '', { search: false })
       const list = menu.querySelector<HTMLElement>('.combobox-list')!
       Object.assign(list.style, { maxHeight: '60px', overflowY: 'auto', position: 'relative' })
-      for (const item of menu.querySelectorAll<HTMLElement>('.dropdown-item')) {
+      for (const item of menu.querySelectorAll<HTMLElement>('.menu-item')) {
         Object.assign(item.style, { display: 'block', height: '30px' })
       }
 
@@ -749,10 +749,10 @@ describe('Combobox', () => {
       expect(toggle.classList.contains('is-invalid')).toBe(true)
       expect(toggle.getAttribute('aria-labelledby')).toBe('fruit-label')
       expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Pick a fruit')
-      expect(menu.querySelectorAll('.dropdown-item')).toHaveLength(4)
-      expect(menu.querySelector('.dropdown-header')!.textContent).toBe('Citrus')
+      expect(menu.querySelectorAll('.menu-item')).toHaveLength(4)
+      expect(menu.querySelector('.menu-header')!.textContent).toBe('Citrus')
       expect(menu.querySelector<HTMLButtonElement>('[data-bs-value="d"]')!.disabled).toBe(true)
-      expect(menu.querySelector('.dropdown-item-indicator .avatar')).not.toBeNull()
+      expect(menu.querySelector('.menu-item-indicator .avatar')).not.toBeNull()
       expect(menu.querySelector('.combobox-search-input')).not.toBeNull()
     })
 
@@ -761,7 +761,7 @@ describe('Combobox', () => {
       const select = fixtureEl.querySelector('select')!
       new Combobox(select)
 
-      expect(fixtureEl.querySelectorAll('.dropdown-item')).toHaveLength(1)
+      expect(fixtureEl.querySelectorAll('.menu-item')).toHaveLength(1)
       expect(fixtureEl.querySelector('.combobox-value')!.textContent).toBe('Choose…')
     })
 
@@ -780,7 +780,7 @@ describe('Combobox', () => {
     })
 
     it('should show a shortcut and a badge of the item in the toggle', () => {
-      fixtureEl.innerHTML = markup().replace('>Alpha</button>', '><span class="dropdown-item-label">Alpha</span><kbd class="ms-auto">ctrl + A</kbd><span class="badge">3</span></button>')
+      fixtureEl.innerHTML = markup().replace('>Alpha</button>', '><span class="menu-item-label">Alpha</span><kbd class="ms-auto">ctrl + A</kbd><span class="badge">3</span></button>')
       const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
       new Combobox(toggle)
       item('a').click()
@@ -890,12 +890,12 @@ describe('Combobox', () => {
       input.value = 'apple'
       input.dispatchEvent(new Event('input', { bubbles: true }))
 
-      expect(menu.querySelector<HTMLElement>('.dropdown-header')!.style.display).toBe('none')
+      expect(menu.querySelector<HTMLElement>('.menu-header')!.style.display).toBe('none')
     })
 
     it('should move the menu into the container', () => {
       setupSelect('', '', { container: 'body' })
-      const menu = document.querySelector<HTMLElement>('body > .dropdown-menu')
+      const menu = document.querySelector<HTMLElement>('body > .menu')
 
       expect(menu).not.toBeNull()
       menu!.remove()
@@ -995,7 +995,7 @@ describe('Combobox', () => {
       tabTo(toggle)
       expect(combobox._isShown()).toBe(true)
 
-      tabTo(combobox._menu.querySelector<HTMLElement>('.dropdown-item')!)
+      tabTo(combobox._menu.querySelector<HTMLElement>('.menu-item')!)
       expect(combobox._isShown()).toBe(true)
 
       tabTo(outside)
@@ -1006,7 +1006,7 @@ describe('Combobox', () => {
       const { toggle, combobox } = setupSelect('', '', { container: 'body' })
       const menu = combobox._menu
       combobox.show()
-      const first = menu.querySelector<HTMLElement>('.dropdown-item')!
+      const first = menu.querySelector<HTMLElement>('.menu-item')!
       first.focus()
       key(first, 'Tab')
 
@@ -1017,7 +1017,7 @@ describe('Combobox', () => {
 
     it('should sanitize data-custom-properties', () => {
       const { menu } = setupSelect('', `<option value="x" data-custom-properties='<img src="x" onerror="alert(1)"><script>alert(1)</script><span class="avatar" style="color: red">X</span>'>X</option>`)
-      const indicator = menu.querySelector('[data-bs-value="x"] .dropdown-item-indicator')!
+      const indicator = menu.querySelector('[data-bs-value="x"] .menu-item-indicator')!
 
       expect(indicator.querySelector('img')!.hasAttribute('onerror')).toBe(false)
       expect(indicator.querySelector('script')).toBeNull()
@@ -1059,7 +1059,7 @@ describe('Combobox', () => {
 
     it('should tie the options of a group to its header', () => {
       const { menu } = setupSelect()
-      const header = menu.querySelector<HTMLElement>('.dropdown-header')!
+      const header = menu.querySelector<HTMLElement>('.menu-header')!
 
       expect(header.getAttribute('role')).toBe('presentation')
       expect(menu.querySelector('[data-bs-value="c"]')!.getAttribute('aria-describedby')).toBe(header.id)
@@ -1402,9 +1402,9 @@ describe('Combobox', () => {
         const banana = menu.querySelector<HTMLElement>('[data-bs-value="b"]')!
 
         expect(banana.querySelector('.custom')!.textContent).toBe('Banana')
-        expect(banana.querySelector('.dropdown-item-label')).toBeNull()
+        expect(banana.querySelector('.menu-item-label')).toBeNull()
         expect(banana.querySelector('.avatar')).toBeNull()
-        expect(banana.querySelector('.dropdown-item-check')).not.toBeNull()
+        expect(banana.querySelector('.menu-item-check')).not.toBeNull()
         expect(option).toHaveBeenCalledTimes(4)
       })
 
@@ -1534,7 +1534,7 @@ describe('Combobox', () => {
         expect(combobox.getValue()).toEqual(['c', 'a'])
         expect(Array.from(select.options).map((option) => option.value)).toEqual(['c', 'b', 'a', 'd'])
         expect(new FormData(select.form!).getAll('fruit')).toEqual(['c', 'a'])
-        expect(Array.from(menu.querySelectorAll<HTMLElement>('.dropdown-item')).map((item) => item.dataset.bsValue)).toEqual(['a', 'b', 'c', 'd'])
+        expect(Array.from(menu.querySelectorAll<HTMLElement>('.menu-item')).map((item) => item.dataset.bsValue)).toEqual(['a', 'b', 'c', 'd'])
       })
 
       it('should render focusable tags outside the toggle without a clear button', () => {
@@ -1666,7 +1666,7 @@ describe('Combobox', () => {
         { value: 'lime', label: 'Lime', disabled: true },
       ]
 
-      const values = (menu: HTMLElement): string[] => Array.from(menu.querySelectorAll<HTMLElement>('.dropdown-item[data-bs-value]:not(.d-none)')).map((item) => item.dataset.bsValue!)
+      const values = (menu: HTMLElement): string[] => Array.from(menu.querySelectorAll<HTMLElement>('.menu-item[data-bs-value]:not(.d-none)')).map((item) => item.dataset.bsValue!)
 
       const typeText = (menu: HTMLElement, text: string): void => {
         const input = menu.querySelector<HTMLInputElement>('.combobox-search-input')!
@@ -1685,7 +1685,7 @@ describe('Combobox', () => {
         expect(load.mock.calls[0][0]).toBe('')
         expect(load.mock.calls[0][1].page).toBe(1)
         expect(Array.from(select.options).map((option) => option.value)).toEqual(['fig', 'kiwi', 'lime'])
-        expect(menu.querySelector('[data-bs-value="fig"] .dropdown-item-hint')!.textContent).toBe('Sweet')
+        expect(menu.querySelector('[data-bs-value="fig"] .menu-item-hint')!.textContent).toBe('Sweet')
         expect(menu.querySelector<HTMLButtonElement>('[data-bs-value="lime"]')!.disabled).toBe(true)
         expect(select.value).toBe('')
         expect(loaded).toHaveBeenCalledTimes(1)
@@ -1768,7 +1768,7 @@ describe('Combobox', () => {
         const list = menu.querySelector<HTMLElement>('.combobox-list')!
         Object.assign(list.style, { maxHeight: '100px', overflowY: 'auto' })
         const rule = document.createElement('style')
-        rule.textContent = '.combobox-list .dropdown-item { display: block; height: 30px; }'
+        rule.textContent = '.combobox-list .menu-item { display: block; height: 30px; }'
         fixtureEl.append(rule)
         combobox.show()
 
@@ -1875,7 +1875,7 @@ describe('Combobox', () => {
 
       expect(select.classList.contains('combobox-native')).toBe(false)
       expect(fixtureEl.querySelector('.combobox-toggle')).toBeNull()
-      expect(fixtureEl.querySelector('.dropdown-menu')).toBeNull()
+      expect(fixtureEl.querySelector('.menu')).toBeNull()
     })
   })
 
@@ -1906,7 +1906,7 @@ describe('Combobox', () => {
       expect(toggle.getAttribute('aria-expanded')).toBe('false')
       expect(outer).not.toHaveBeenCalled()
 
-      // A closed menu leaves the key to the page, for example to a modal
+      // A closed menu leaves the key to the page, for example to a dialog
       key(toggle, 'Escape')
       expect(outer).toHaveBeenCalledTimes(1)
       fixtureEl.removeEventListener('keydown', outer)
@@ -1983,7 +1983,7 @@ describe('Combobox', () => {
     }
 
     it('should go back to the initial item on a form reset', async () => {
-      fixtureEl.innerHTML = markup('data-bs-name="letter"').replace('class="dropdown-item" type="button" data-bs-value="a"', 'class="dropdown-item selected" type="button" data-bs-value="a"')
+      fixtureEl.innerHTML = markup('data-bs-name="letter"').replace('class="menu-item" type="button" data-bs-value="a"', 'class="menu-item selected" type="button" data-bs-value="a"')
       const toggle = fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!
       new Combobox(toggle)
       item('b').click()
@@ -2009,7 +2009,7 @@ describe('Combobox', () => {
   })
 
   describe('container', () => {
-    it.each(['modal', 'offcanvas'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
+    it.each(['dialog', 'offcanvas'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
       fixtureEl.innerHTML = `<div class="${className}" style="display: block; visibility: visible">${markup()}</div><div id="outside"></div>`
       const combobox = new Combobox(fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, { container: '#outside' })
       const onFocusIn = vi.fn()
@@ -2022,7 +2022,7 @@ describe('Combobox', () => {
       expect(onFocusIn).not.toHaveBeenCalled()
     })
 
-    it('should let focus events through outside a modal', () => {
+    it('should let focus events through outside a dialog', () => {
       setup()
       const onFocusIn = vi.fn()
       document.addEventListener('focusin', onFocusIn)
@@ -2043,7 +2043,7 @@ describe('Combobox', () => {
 
     it('should keep the selection when the form reset is prevented', async () => {
       const { select } = setupSelect({ placeholder: 'Pick one' })
-      fixtureEl.querySelector<HTMLElement>('.dropdown-item')!.click()
+      fixtureEl.querySelector<HTMLElement>('.menu-item')!.click()
       expect(select.value).toBe('a')
 
       select.form!.addEventListener('reset', (event) => event.preventDefault())
@@ -2060,7 +2060,7 @@ describe('Combobox', () => {
     ])('should leave %s to the input method while text is composed (%o)', (name, init) => {
       const { select, combobox } = setupSelect({ search: true })
       combobox.show()
-      combobox._highlight(fixtureEl.querySelectorAll<HTMLElement>('.dropdown-item')[1])
+      combobox._highlight(fixtureEl.querySelectorAll<HTMLElement>('.menu-item')[1])
       const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init })
       combobox._searchInput!.dispatchEvent(event)
 
@@ -2074,7 +2074,7 @@ describe('Combobox', () => {
       combobox.show()
       select.addEventListener(name, () => combobox.dispose())
 
-      expect(() => combobox._selectItem(fixtureEl.querySelectorAll<HTMLElement>('.dropdown-item')[1])).not.toThrow()
+      expect(() => combobox._selectItem(fixtureEl.querySelectorAll<HTMLElement>('.menu-item')[1])).not.toThrow()
       expect(Combobox.getInstance(select)).toBeNull()
       expect(select.value).toBe('b')
     })

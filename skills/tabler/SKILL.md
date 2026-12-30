@@ -47,40 +47,40 @@ Every app page follows the same structure. `https://docs.tabler.io/ui/layout/pag
 
 ```html
 <div class="page">
-  <header class="navbar navbar-expand-md d-print-none">
+  <header class="navbar md:navbar-expand print:d-none">
     <!-- brand, navigation, user menu -->
   </header>
   <div class="page-wrapper">
-    <div class="page-header d-print-none">
-      <div class="container-xl">
+    <div class="page-header print:d-none">
+      <div class="xl:container">
         <div class="row g-2 align-items-center">
           <div class="col">
             <div class="page-pretitle">Overview</div>
             <h1 class="page-title">Dashboard</h1>
           </div>
-          <div class="col-auto ms-auto d-print-none">
+          <div class="col-auto ms-auto print:d-none">
             <!-- page actions -->
           </div>
         </div>
       </div>
     </div>
     <div class="page-body">
-      <div class="container-xl">
+      <div class="xl:container">
         <div class="row row-deck row-cards">
           <!-- cards -->
         </div>
       </div>
     </div>
-    <footer class="footer footer-transparent d-print-none">
-      <div class="container-xl"><!-- footer links --></div>
+    <footer class="footer footer-transparent print:d-none">
+      <div class="xl:container"><!-- footer links --></div>
     </footer>
   </div>
 </div>
 ```
 
-- A sidebar is `<aside class="navbar navbar-vertical navbar-expand-lg">` placed before `.page-wrapper`.
+- A sidebar is `<dialog class="sidebar">` placed before `.page-wrapper`.
 - Content goes in cards: `.card` with `.card-header`, `.card-body`, `.card-footer`. Put cards in `.row.row-deck.row-cards` so they align in height.
-- Use `.container-xl` for boxed pages and `.container-fluid` for full-width ones.
+- Use `.xl:container` for boxed pages and `.container-fluid` for full-width ones.
 
 ## Icons
 
@@ -94,7 +94,7 @@ Colours are Bootstrap-style names: `primary`, `secondary`, `success`, `warning`,
 
 ## Interactive components
 
-Dropdowns, modals, offcanvas, tooltips, popovers, toasts, tabs and collapse use the Bootstrap 5 data API: `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`. Tooltips and popovers are initialised automatically by `tabler.min.js` when the element has `data-bs-toggle="tooltip"` or `data-bs-toggle="popover"`. No extra JavaScript is needed for the rest.
+Menus, dialogs, offcanvas, tooltips, popovers, toasts, tabs and collapse use the Bootstrap data API: `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`. Tooltips and popovers are initialised automatically by `tabler.min.js` when the element has `data-bs-toggle="tooltip"` or `data-bs-toggle="popover"`. No extra JavaScript is needed for the rest. A dialog is a native `<dialog class="dialog">` element, opened with `data-bs-toggle="dialog"`.
 
 ## Rules of thumb
 

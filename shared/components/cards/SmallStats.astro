@@ -31,7 +31,8 @@ interface Props {
 const { icon, color, lt, title, description, class: className, id, personId, chartType = 'line', chartPosition = 'right', chartData, smallIcon, descriptionValue, descriptionValueColor, gradient, gradientPosition } = Astro.props
 
 const chartColor = color ?? 'primary'
-const avatarClass = [color ? (lt ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`) : '', 'avatar', 'avatar-square']
+// Avatar has a prop for the tint only, so the solid background is a class
+const solidClass = color && !lt ? `bg-${color} text-${color}-fg` : undefined
 ---
 
 <Card size="sm" gradient={gradient} gradientPosition={gradientPosition} class={className}>
@@ -39,9 +40,7 @@ const avatarClass = [color ? (lt ? `bg-${color}-lt` : `bg-${color} text-${color}
     <div class="row align-items-center">
       {icon ? (
         <div class="col-auto">
-          <span class:list={avatarClass}>
-            <Icon name={icon} />
-          </span>
+          <Avatar icon={icon} shape="square" color={lt ? color : undefined} class={solidClass} />
         </div>
       ) : personId ? (
         <div class="col-auto">

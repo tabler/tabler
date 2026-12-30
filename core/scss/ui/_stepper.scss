@@ -1,5 +1,22 @@
 @use 'sass:map';
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Stepper
+
+// scss-docs-start stepper-variables
+$stepper-size: 2rem !default;
+$stepper-dots-size: 0.5rem !default;
+$stepper-gap: 1rem !default;
+$stepper-font-size: $font-size-sm !default;
+$stepper-font-weight: $font-weight-medium !default;
+$stepper-text-gap: 0.5rem !default;
+$stepper-track-size: 2px !default;
+$stepper-bg: var(--border-color) !default;
+$stepper-color: var(--secondary-color) !default;
+$stepper-active-color: var(--primary-fg) !default;
+$stepper-active-bg: var(--primary) !default;
+$stepper-active-track-bg: var(--stepper-active-bg) !default;
+// scss-docs-end stepper-variables
 
 @mixin stepper-horizontal() {
   display: inline-grid;
@@ -39,6 +56,7 @@ $stepper-tokens: defaults(
     --stepper-color: $stepper-color,
     --stepper-active-color: $stepper-active-color,
     --stepper-active-bg: $stepper-active-bg,
+    --stepper-active-track-bg: $stepper-active-track-bg,
   ),
   $stepper-tokens
 );
@@ -103,10 +121,13 @@ $stepper-tokens: defaults(
     }
 
     &.active {
-      &::before,
-      &::after {
+      &::before {
         color: var(--stepper-active-color);
         background-color: var(--stepper-active-bg);
+      }
+
+      &::after {
+        background-color: var(--stepper-active-track-bg);
       }
     }
 
@@ -124,11 +145,11 @@ $stepper-tokens: defaults(
   }
 
   @each $breakpoint in map.keys($grid-breakpoints) {
-    $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+    $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
-    @if $infix != '' {
+    @if $prefix != '' {
       @include media-breakpoint-up($breakpoint) {
-        .stepper-horizontal#{$infix} {
+        .#{$prefix}stepper-horizontal {
           @include stepper-horizontal();
         }
       }
@@ -165,6 +186,8 @@ $stepper-tokens: defaults(
       &-lt {
         --stepper-active-bg: color-mix(in oklab, var(--#{$name}) 10%, var(--bg-surface));
         --stepper-active-color: var(--#{$name}-text);
+        // The tint is too faint for a thin line, so the line keeps the full color.
+        --stepper-active-track-bg: var(--#{$name});
       }
     }
   }

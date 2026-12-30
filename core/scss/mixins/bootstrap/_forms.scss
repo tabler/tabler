@@ -3,7 +3,9 @@
 @use 'sass:meta';
 @use 'border-radius' as *;
 @use 'box-shadow' as *;
-@use '../../settings' as *;
+@use '../../config' as *;
+@use '../../colors' as *;
+@use '../../theme' as *;
 @use '../../variables' as *;
 @use '../functions' as *;
 @use '../mixins' as *;
@@ -155,6 +157,7 @@
   }
 
   // One compound selector for the three names keeps the selector lists short
+  // The `.switch` wrapper has its state on the input inside it: see ui/forms/_validation.scss
   :is(.form-check-input, .check, .radio) {
     @include form-validation-state-selector($state) {
       border-color: $border-color;

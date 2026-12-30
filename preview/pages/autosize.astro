@@ -1,6 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import CaptureModal from '@shared/components/CaptureModal.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
@@ -10,11 +10,11 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import FormGroup from '@ui/FormGroup.astro'
-import Modal from '@ui/Modal.astro'
-import ModalBody from '@ui/ModalBody.astro'
-import ModalClose from '@ui/ModalClose.astro'
-import ModalFooter from '@ui/ModalFooter.astro'
-import ModalTitle from '@ui/ModalTitle.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogClose from '@ui/DialogClose.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogTitle from '@ui/DialogTitle.astro'
 import Textarea from '@ui/form/Textarea.astro'
 import { tablerJsPath } from '@shared/lib/assets'
 
@@ -66,19 +66,19 @@ const autosizeDisposeScript = `
       document.readyState !== 'loading' ? initAutosizeDispose() : document.addEventListener('DOMContentLoaded', initAutosizeDispose, { once: true })
     `
 
-const autosizeModalScript = `
+const autosizeDialogScript = `
       import { Autosize } from '${tablerJsPath()}'
-      function initAutosizeModal() {
-        const modal = document.getElementById('modal-autosize')
-        const field = document.getElementById('autosize-modal-field')
-        if (!modal || !field) return
+      function initAutosizeDialog() {
+        const dialog = document.getElementById('dialog-autosize')
+        const field = document.getElementById('autosize-dialog-field')
+        if (!dialog || !field) return
 
-        modal.addEventListener('shown.bs.modal', () => {
+        dialog.addEventListener('shown.bs.dialog', () => {
           Autosize.getOrCreateInstance(field).update()
         })
       }
 
-      document.readyState !== 'loading' ? initAutosizeModal() : document.addEventListener('DOMContentLoaded', initAutosizeModal, { once: true })
+      document.readyState !== 'loading' ? initAutosizeDialog() : document.addEventListener('DOMContentLoaded', initAutosizeDialog, { once: true })
     `
 ---
 
@@ -86,7 +86,7 @@ const autosizeModalScript = `
   <DocsLink slot="page-header-actions" path="/ui/plugins/autosize" />
 
   <div class="row row-cards">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Basic</CardTitle>
@@ -98,7 +98,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>One line</CardTitle>
@@ -110,7 +110,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Starting height</CardTitle>
@@ -122,7 +122,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>With a value</CardTitle>
@@ -134,7 +134,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Maximum height</CardTitle>
@@ -146,7 +146,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Sizes</CardTitle>
@@ -161,7 +161,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Message composer</CardTitle>
@@ -176,7 +176,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Form reset</CardTitle>
@@ -191,7 +191,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Value set from code</CardTitle>
@@ -207,7 +207,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Resize event</CardTitle>
@@ -220,7 +220,7 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Turn off</CardTitle>
@@ -233,32 +233,32 @@ const autosizeModalScript = `
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
-          <CardTitle>In a modal</CardTitle>
-          <CardSubtitle>A hidden field is not measured. Call <code>update()</code> when the modal is shown.</CardSubtitle>
-          <Button text="Open modal" modalId="autosize" />
+          <CardTitle>In a dialog</CardTitle>
+          <CardSubtitle>A hidden field is not measured. Call <code>update()</code> when the dialog is shown.</CardSubtitle>
+          <Button text="Open dialog" dialogId="autosize" />
         </CardBody>
       </Card>
     </div>
   </div>
 
-  <CaptureModal>
-    <Modal modalId="autosize">
-      <ModalClose />
-      <ModalBody>
-        <ModalTitle id="modal-autosize-title">Edit the release notes</ModalTitle>
-        <FormGroup label="Release notes" for="autosize-modal-field" class="mb-0">
-          <Textarea id="autosize-modal-field" autosize rows="1" value={notes} />
+  <CaptureDialog>
+    <Dialog dialogId="autosize">
+      <DialogClose />
+      <DialogBody>
+        <DialogTitle id="dialog-autosize-title">Edit the release notes</DialogTitle>
+        <FormGroup label="Release notes" for="autosize-dialog-field" class="mb-0">
+          <Textarea id="autosize-dialog-field" autosize rows="1" value={notes} />
         </FormGroup>
-      </ModalBody>
-      <ModalFooter>
+      </DialogBody>
+      <DialogFooter>
         <Button text="Cancel" dismiss />
         <Button text="Save" color="primary" dismiss />
-      </ModalFooter>
-    </Modal>
-  </CaptureModal>
+      </DialogFooter>
+    </Dialog>
+  </CaptureDialog>
 
   <CaptureScript>
     <!-- BEGIN AUTOSIZE UPDATE -->
@@ -287,8 +287,8 @@ const autosizeModalScript = `
     <script is:inline type="module" set:html={autosizeDisposeScript} />
     <!-- END AUTOSIZE DISPOSE -->
 
-    <!-- BEGIN AUTOSIZE MODAL -->
-    <script is:inline type="module" set:html={autosizeModalScript} />
-    <!-- END AUTOSIZE MODAL -->
+    <!-- BEGIN AUTOSIZE DIALOG -->
+    <script is:inline type="module" set:html={autosizeDialogScript} />
+    <!-- END AUTOSIZE DIALOG -->
   </CaptureScript>
 </DefaultLayout>

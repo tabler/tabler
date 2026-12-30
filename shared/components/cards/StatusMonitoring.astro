@@ -1,7 +1,7 @@
 ---
 import Tracking, { type TrackingItem } from '@ui/Tracking.astro'
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
 import Subheader from '@ui/Subheader.astro'
@@ -47,13 +47,13 @@ const uptime: TrackingItem[] = [
     <div class="d-flex align-items-center">
       <Subheader>Status monitoring</Subheader>
       <div class="ms-auto lh-1">
-        <div class="dropdown">
-          <a class="dropdown-toggle text-secondary" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Current month </a>
-          <DropdownMenu align="end">
-            <DropdownItem text="Current month" active />
-            <DropdownItem text="Last month" />
-            <DropdownItem text="Last 3 months" />
-          </DropdownMenu>
+        <div>
+          <a class="menu-toggle text-secondary" href="#" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-haspopup="true" aria-expanded="false"> Current month </a>
+          <Menu>
+            <MenuItem text="Current month" active />
+            <MenuItem text="Last month" />
+            <MenuItem text="Last 3 months" />
+          </Menu>
         </div>
       </div>
     </div>

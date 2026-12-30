@@ -3,9 +3,21 @@
 ## Upgrading to Tabler 2.0
 
 Tabler 2.0 adopts Bootstrap v6's architecture while keeping the Bootstrap v5 class
-names and public API. The full guide is written phase by phase on `v2-dev` and will
+names and public API, with the exceptions listed below. The full guide is written phase by phase on `v2-dev` and will
 move into the documentation before the release. The plan and the per-phase breaking
 changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
+
+### Browser support
+
+The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Bootstrap 6. Opera and Samsung Internet move to the first releases built on Chromium 138 or later.
+
+| Browser | 1.x | 2.0 |
+| --- | --- | --- |
+| Chrome, Edge | 123 | 138 |
+| Firefox | 128 | 147 |
+| Safari, iOS Safari | 17.5 | 26 |
+| Opera | 109 | 122 |
+| Samsung Internet | 27 | 30 |
 
 ### Removed classes
 
@@ -17,6 +29,39 @@ changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 - <span class="badge badge-outline text-secondary">Label</span>
 + <span class="badge bg-secondary-lt">Label</span>
 ```
+
+### Dark mode class
+
+`.theme-dark` no longer turns on dark mode. Bootstrap 6 uses the `.theme-*` names for color roles, so the class would clash with them. Use the `data-bs-theme="dark"` attribute, on `<html>` for the whole page or on one element for a section.
+
+| Removed | Use instead |
+| --- | --- |
+| `.theme-dark` | `data-bs-theme="dark"` |
+| `.carousel.theme-dark` | `.carousel-dark`, or `data-bs-theme="dark"` on the carousel |
+
+```diff
+- <html class="theme-dark">
++ <html data-bs-theme="dark">
+```
+
+```diff
+- <div class="card theme-dark">
++ <div class="card" data-bs-theme="dark">
+```
+
+If your own CSS or JavaScript uses the class, change it too:
+
+```diff
+- .theme-dark .my-widget {
++ [data-bs-theme='dark'] .my-widget {
+```
+
+```diff
+- document.documentElement.classList.toggle('theme-dark', isDark)
++ document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light')
+```
+
+`.hide-theme-dark` and `.hide-theme-light` keep their names and follow the attribute.
 
 ### Accordion
 
@@ -54,26 +99,80 @@ The accordion is now built on the native `<details>` and `<summary>` elements. I
 
 The panel height animates only in browsers that support `interpolate-size`. Other browsers open and close the panel at once.
 
-### Modal
+### Carousel
 
-The modal is a native `<dialog>` element. Change the `.modal` element in your markup and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+The carousel can now show several slides at once, put its controls in an overlay row and loop. All of it is opt-in. Two details changed for every carousel:
+
+- A slide that is fully out of view gets the `inert` attribute, so the keyboard and screen readers skip its links and buttons. The attribute is removed when the slide comes into view. Do not rely on focusing an element inside a hidden slide.
+- A move started by a control, an indicator, the keyboard or a method is a 300 ms animation run by the plugin. `slid.bs.carousel` fires when the slide rests. With `prefers-reduced-motion` the slide changes at once.
+
+`ends: "loop"` is now a valid value. Before, it threw a `TypeError`.
+
+### Modal is now Dialog
+
+The modal takes the name, the markup and the JavaScript API of the Bootstrap 6 dialog. The old names are removed, with no alias. The dialog is a native `<dialog>` element, and it is the panel itself: the header, the body and the footer go directly inside it.
 
 ```diff
-- <div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
-+ <dialog class="modal fade" id="example" aria-labelledby="example-title">
-    <div class="modal-dialog">...</div>
+- <button data-bs-toggle="modal" data-bs-target="#example">Open</button>
+- <div class="modal modal-blur fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
+-   <div class="modal-dialog modal-lg modal-dialog-centered">
+-     <div class="modal-content">
+-       <div class="modal-header">
+-         <h5 class="modal-title" id="example-title">Title</h5>
+-         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+-       </div>
+-       <div class="modal-body">...</div>
+-       <div class="modal-footer">...</div>
+-     </div>
+-   </div>
 - </div>
++ <button data-bs-toggle="dialog" data-bs-target="#example">Open</button>
++ <dialog class="dialog dialog-blur dialog-lg" id="example" aria-labelledby="example-title">
++   <div class="dialog-header">
++     <h5 class="dialog-title" id="example-title">Title</h5>
++     <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
++   </div>
++   <div class="dialog-body">...</div>
++   <div class="dialog-footer">...</div>
 + </dialog>
 ```
 
-| Removed or changed | What to do |
+| Removed or changed | Use instead |
 | --- | --- |
-| `.modal` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
-| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.modal::backdrop`, or set `--tblr-modal-backdrop-bg`, `--tblr-modal-backdrop-opacity` and `--tblr-modal-backdrop-blur` on `.modal`. |
-| The `focus` option | Remove it. The browser always moves focus into an open modal, to the first control or the one with `autofocus`. |
-| `backdrop: false` | It still turns off closing on an outside click, but the page behind the modal is dimmed and can't be used. |
-| Popups appended to `<body>` | Append them to the modal. An open modal covers everything outside it. |
-| Markup with `.modal.show` and `display: block` to show a modal in the page | Use `<dialog class="modal show" open>`. |
+| `.modal` on a `<div>` | `.dialog` on a `<dialog>`. `show()` throws an error on any other element. |
+| `.modal-dialog`, `.modal-content` | Remove both elements. Move the size class to the `<dialog>`. |
+| `.modal-header`, `.modal-title`, `.modal-body`, `.modal-footer`, `.modal-status`, `.modal-blur` | The same names with `dialog`. |
+| `.modal-sm`, `.modal-lg`, `.modal-xl`, `.modal-full-width`, `.modal-fullscreen` | `.dialog-sm`, `.dialog-lg`, `.dialog-xl`, `.dialog-full-width`, `.dialog-fullscreen`, on the `<dialog>`. `.dialog-2xl` is new. |
+| `.modal-fullscreen-{sm\|md\|lg\|xl\|xxl}-down` | `.{sm\|md\|lg\|xl\|xxl}-down:dialog-fullscreen` |
+| `.modal-dialog-centered` | Remove it. A dialog is in the middle of the window. Add `.dialog-top` to keep it at the top. |
+| `.modal-dialog-scrollable` | `.dialog-scrollable`, on the `<dialog>`. |
+| `.fade` | Remove it. A dialog always has a transition, and `.dialog-instant` turns it off. With `.fade` left on it, the dialog stays invisible. |
+| `.show` on an open modal, `display: block` | The `open` attribute: `.dialog[open]` in CSS, `dialog.open` in JavaScript. While it closes, the dialog has the class `.hiding`. |
+| `.modal-backdrop`, `$zindex-modal-backdrop` | Style `.dialog::backdrop`, or set `--tblr-dialog-backdrop-bg` and `--tblr-dialog-backdrop-blur` on `.dialog`. |
+| `.modal-open` on `<body>` | `.dialog-open` on `<html>`. |
+| `.modal-static` | `.dialog-static` |
+| `data-bs-toggle="modal"`, `data-bs-dismiss="modal"` | `data-bs-toggle="dialog"`, `data-bs-dismiss="dialog"` |
+| The `Modal` export | `Dialog`, with the same methods. |
+| `show.bs.modal`, `shown.bs.modal`, `hide.bs.modal`, `hidden.bs.modal`, `hidePrevented.bs.modal` | The same names with `.bs.dialog`. |
+| The `focus` option | Remove it. The browser always moves focus into an open dialog, to the first control or the one with `autofocus`. |
+| `backdrop: false` | The page is not dimmed, but it can't be used while the dialog is open. Set `modal: false` to keep the page in use. |
+| Popups and toasts appended to `<body>` | Append them to the dialog. An open dialog covers everything outside it. |
+
+A button that opens a dialog from inside another dialog replaces the first one, as before. The new dialog now opens before the old one closes, so `show.bs.dialog` of the new one fires before `hide.bs.dialog` of the old one, and either can stop the change.
+
+`AlertDialog` looks and works the same, but it builds the `.dialog` markup now. Change your own CSS for `.alert-dialog .modal-body`, and listen to `hidden.bs.dialog` in place of `hidden.bs.modal`.
+
+The variables changed too:
+
+| Removed | Use instead |
+| --- | --- |
+| `--tblr-modal-*` | `--tblr-dialog-*` |
+| `--tblr-modal-backdrop-opacity` | Put the opacity in the color of `--tblr-dialog-backdrop-bg`. For the backdrop of every component, set `--tblr-backdrop-opacity`. |
+| `--tblr-modal-header-padding-x`, `--tblr-modal-header-padding-y` | `--tblr-dialog-header-padding` |
+| `--tblr-modal-footer-padding-y` | `--tblr-dialog-footer-padding`. `--tblr-dialog-footer-gap` is the space between the buttons, which have no margin of their own now. |
+| `$modal-*` | `$dialog-*`. The widths are `$dialog-width` and the `$dialog-sizes` map. |
+| `$zindex-modal` | `$zindex-dialog` |
+| The `overlay-backdrop()` mixin | Removed. The browser draws the backdrop. |
 
 ### Offcanvas
 
@@ -95,6 +194,60 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 | `tabindex="-1"` on the panel | Remove it. The browser moves focus into an open panel, to the first control or the one with `autofocus`. |
 | Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
 | Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
+| A `.offcanvas` inside a `.{breakpoint}:navbar-expand` navbar | From the breakpoint up the panel has no box of its own (`display: contents`). Move styles from `.offcanvas` to `.offcanvas-body`, which is the flex item now. |
+
+### Dropdown is now Menu
+
+The dropdown is the Menu now, with the names of Bootstrap 6. The old classes, attributes, events and exports are removed, so change them when you update.
+
+| 1.x | 2.0 |
+| --- | --- |
+| `.dropdown-menu` | `.menu` |
+| `.dropdown-item` | `.menu-item` |
+| `.dropdown-item-text` | `.menu-text` |
+| `.dropdown-header`, `.dropdown-divider` | `.menu-header`, `.menu-divider` |
+| `.dropdown-toggle`, `.dropdown-toggle-split` | `.menu-toggle`, `.menu-toggle-split` |
+| `.dropdown-menu-arrow`, `.dropdown-menu-card`, `.dropdown-menu-columns`, `.dropdown-menu-column`, `.dropdown-menu-dark`, `.dropdown-menu-scrollable` | `.menu-arrow`, `.menu-card`, `.menu-columns`, `.menu-column`, `.menu-dark`, `.menu-scrollable` |
+| `.dropdown-item-icon`, `.dropdown-item-indicator` | `.menu-item-icon`, `.menu-item-indicator` |
+| `.dropdown` wrapper | Remove the class. The wrapper needs no class. |
+| `data-bs-toggle="dropdown"` | `data-bs-toggle="menu"` |
+| `.dropup`, `.dropend`, `.dropstart` on the wrapper | `data-bs-placement="top-start"`, `"end-start"`, `"start-start"` on the toggle |
+| `.dropdown-center`, `.dropup-center` on the wrapper | `data-bs-placement="bottom"`, `"top"` on the toggle |
+| `.dropdown-menu-end` on the menu | `data-bs-placement="bottom-end"` on the toggle |
+| `.dropdown-menu-md-end` on the menu | `data-bs-placement="bottom-start md:bottom-end"` on the toggle |
+| `show.bs.dropdown`, `shown.bs.dropdown`, `hide.bs.dropdown`, `hidden.bs.dropdown` | `show.bs.menu`, `shown.bs.menu`, `hide.bs.menu`, `hidden.bs.menu` |
+| `Dropdown` export, `DropdownConfig` type | `Menu`, `MenuConfig` |
+| `--tblr-dropdown-*`, `--tblr-dropdown-link-*` | `--tblr-menu-*`, `--tblr-menu-item-*` |
+| `$dropdown-*`, `$zindex-dropdown` | `$menu-*`, `$zindex-menu` |
+| A menu in a `.dropend` wrapper inside a menu | A `.submenu` wrapper, see [Menu](docs/content/ui/components/menu.mdx) |
+
+```diff
+- <div class="dropdown">
+-   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown">Actions</button>
+-   <div class="dropdown-menu dropdown-menu-end">
+-     <a class="dropdown-item" href="#">Edit</a>
+-     <div class="dropdown-divider"></div>
+-     <a class="dropdown-item" href="#">Delete</a>
++ <div>
++   <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end">Actions</button>
++   <div class="menu">
++     <a class="menu-item" href="#">Edit</a>
++     <div class="menu-divider"></div>
++     <a class="menu-item" href="#">Delete</a>
+    </div>
+  </div>
+```
+
+```diff
+- import { Dropdown } from '@tabler/core'
+- Dropdown.getOrCreateInstance(toggle).show()
+- toggle.addEventListener('shown.bs.dropdown', onShown)
++ import { Menu } from '@tabler/core'
++ Menu.getOrCreateInstance(toggle).show()
++ toggle.addEventListener('shown.bs.menu', onShown)
+```
+
+The shadow token `--tblr-shadow-dropdown` keeps its name.
 
 ### ScrollSpy
 
@@ -110,6 +263,44 @@ The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` elemen
 - <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-offset="96">
 + <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-top-margin="96px">
 ```
+
+### Sass files
+
+The compiled CSS is the same, and `@use '@tabler/core/scss/tabler' with (…)` takes the same variables as before. Only projects that load single Sass files from `scss/` need a change.
+
+| Changed | What to do |
+| --- | --- |
+| `scss/_settings.scss`, `_variables-dark.scss` and `_maps.scss` | Removed. Their variables are in `_config.scss` (flags, spacing, type, grid, breakpoints), `_colors.scss` (the palette) and `_theme.scss` (theme colors, dark values, utility maps). |
+| `scss/_variables.scss` | Now holds only the values that more than one component reads. A variable that one component reads is at the top of that component's file, for example `$alert-padding-y` in `ui/_alerts.scss`. |
+| `$flag-countries`, `$payment-providers` and `$social-apps` | Moved out of `_variables.scss`. Load `scss/ui/flags`, `scss/ui/payments` or `scss/ui/social` to read them. |
+| `scss/_config.scss` | Used to forward every variable and mixin. It now holds the configuration only. The file that forwards everything is `scss/_tokens.scss`. |
+
+```diff
+- @use '@tabler/core/scss/config' as *;
++ @use '@tabler/core/scss/tokens' as *;
+```
+
+### Check marks drawn as masks
+
+The tick and the dot of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check` are now CSS masks, like the mark of `.form-check-input`. The SVG no longer has a colour inside. The colour is the `background-color` of a pseudo-element.
+
+| Changed | What to do |
+| --- | --- |
+| `.form-selectgroup-check` draws its mark in `::before` | To change the icon, set `mask-image` on `.form-selectgroup-check::before`. A `background-image` on the element no longer replaces the mark. |
+| `.form-imagecheck-figure` draws its mark in `::after`; `::before` is only the box | To change the icon, set `mask-image` on `.form-imagecheck-figure::after`. Move your own `::after` content to another element. |
+| `.form-colorinput-color::before` is a mask | To change the icon, set `mask-image`. To change its colour, set `background-color`. |
+| `$form-check-input-checked-bg-repeat` | Deprecated. It still compiles, but nothing reads it. A mask is never repeated. |
+
+```diff
+- .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check {
+-   background-image: url('star-white.svg');
+- }
++ .form-selectgroup-input:checked + .form-selectgroup-label .form-selectgroup-check::before {
++   mask-image: url('star.svg');
++ }
+```
+
+The arrow of `.form-select` and the validation icons stay background images, because a `<select>` and an `<input>` have no pseudo-element to mask.
 
 ### Cascade layers
 
@@ -217,7 +408,7 @@ Custom properties have new names, one set for each control. The 1.x names still 
 | Changed | What to do |
 | --- | --- |
 | `--tblr-form-check-*` and `--tblr-form-switch-*` are no longer declared on `.form-check-input` and `.form-switch` (except `--tblr-form-switch-width` and `--tblr-form-switch-padding-start`). They are read only as overrides. | If your CSS reads one with `var()`, read the new name, or give `var()` a fallback. Setting one still works. |
-| `--tblr-form-switch-focus-color` and `$form-switch-focus-color` are gone. The knob keeps its color on focus. | Remove them. Use `--tblr-switch-indicator-bg` for the knob. |
+| `--tblr-form-switch-focus-color` is gone and `$form-switch-focus-color` is deprecated: it still compiles, but has no effect. The knob keeps its color on focus. | Remove them. Use `--tblr-switch-indicator-bg` for the knob. |
 | `--tblr-form-switch-knob-offset`, `-knob-size`, `-knob-inset` and `-knob-travel` are gone. | Use `--tblr-switch-padding` and `--tblr-switch-indicator-width`. |
 | The dot of a radio is a plain shape and no longer a mask. `--tblr-form-check-icon` does not change it. | Color it with `--tblr-radio-icon-color`. `$form-check-radio-checked-bg-image` is still used by the select group and the image check. |
 | The token map `$form-check-input-tokens` is now `$check-tokens` and `$radio-tokens`, with the new names as keys. `$form-switch-tokens` keeps only the width and the padding of the wrapper; the look moved to `$switch-tokens`. | Rename the keys in your `@use ... with ()`. The Sass variables (`$form-check-input-*`, `$form-switch-*`) did not change. |
@@ -241,6 +432,61 @@ Custom properties have new names, one set for each control. The 1.x names still 
 Unlike in Bootstrap 6, the field does not change the spacing of its parts: `.form-label` keeps its bottom margin, `.form-text` and the feedback keep their top margin.
 
 `.form-group` had no styles in 1.x. If your markup still has the class from Bootstrap 4, it is now a grid. A label and a control inside it keep their order and spacing. The label is now only as wide as its text, and an inline child, such as a `<span>`, takes a full row. Remove the class to get the old layout back.
+
+### Grid gutters
+
+`.row` now spaces its columns with the native CSS `gap`, as in Bootstrap 6. A row has no negative margins and a column has no gutter padding. Class names, breakpoints and gutter sizes did not change, and most layouts look the same.
+
+| Changed | What to do |
+| --- | --- |
+| A column has no gutter padding | A column with a border or a background is now as wide as its content, and the gutter is outside it. Put the padding you need on an element inside the column. |
+| `.p-0` or `.px-0` on a column no longer removes its gutter | Use `.g-0` or `.gx-0` on the row. Other `.px-*` classes on a column are now added to the gutter. |
+| Columns sized with `.w-50`, `.w-25` or your own percentage width | They leave no room for the gap, so the last one wraps. Use `.col-6` and `.col-3`, or subtract the gap from your width. |
+| A row has no negative margins | Remove wrappers and `overflow` rules that only hid the part of a row that stuck out. A row with `.w-100` or `.mw-100` now fills its parent exactly. |
+| `.mt-*` on a row with a vertical gutter (`.g-*`, `.gy-*`, `.row-cards`) | It used to replace the negative margin, so the gutter was added to it. Now it is the whole space above the row. Use a larger class if you want the old distance. |
+| A row with a vertical gutter right after a `<legend>` | The gutter is no longer added above the row, so the space is the same as under a `<label>`. |
+| `.mt-*` or `.mt-0` on a column | It used to replace the vertical gutter. Now it is added to the gutter. |
+| `.gap-*` on a `.row` | Do not use it. The column widths follow `.g-*`, `.gx-*` and `.gy-*`, so use these. |
+| A numbered column that is also a `.row`, or has its own `.g-*` | Its width would follow its own gutter and not the one of the row around it. Put the inner row in the column. |
+| A gutter set to a bare `0` in your CSS (`--tblr-gutter-x: 0`) | Write `0px`. The column widths use it in `calc()`, which needs a unit. |
+| Your CSS that repeats `calc(var(--tblr-gutter-x) * .5)` as padding or margin | Remove it inside a row. Containers still use this padding. |
+| `make-col()` and `make-col-offset()` in Sass, outside a row | Pass `$gap: 0px` to get a plain percentage. |
+
+```diff
+  <div class="row g-3">
+-   <div class="col-6 bg-surface border">
+-     Content
++   <div class="col-6">
++     <div class="bg-surface border p-2">Content</div>
+    </div>
+  </div>
+```
+
+```diff
+- <div class="row g-3 mt-1">
++ <div class="row g-3 mt-3">
+```
+
+A column class outside a row, for example `.placeholder.col-6`, keeps its plain percentage width. The same is true in a class of your own built with `make-row()`: use `make-col()` for its columns there.
+
+### Collapse and toast transitions
+
+Collapse and Toast now animate from CSS, as in Bootstrap 6. The JavaScript only changes classes: it no longer measures the element or writes a `height` or `width` to its `style`. Markup, `data-bs-*` attributes, options, methods and the `show`, `shown`, `hide` and `hidden` events did not change.
+
+| Changed | What to do |
+| --- | --- |
+| The collapse animation needs `interpolate-size`. A browser without it opens and closes the element at once. | Nothing. The content is never left hidden or cut. |
+| During a transition the element has `.collapse`, `.collapsing` and, on the way in, `.show`. In 1.x it had `.collapsing` only. | CSS or JavaScript that looks for `.collapsing` still works. A selector such as `.collapsing:not(.collapse)` does not match any more. |
+| In a group with `data-bs-parent`, a click on another item is ignored while one item is still opening or closing. In 1.x it opened the second item and left both open. | Nothing. |
+| No inline `height` or `width` on a collapsing element. | Remove code that reads `element.style.height` during the transition. Read `getBoundingClientRect()` instead. |
+| An open `.collapse-horizontal` is as wide as its content (`width: fit-content`). In 1.x it was as wide as its container. | Set a `width` on the element if it has to fill the container. |
+| A closed `.collapse` has `transition-property: none` in browsers that support `interpolate-size`. This also covers one that you keep visible without `.show`, such as `.navbar-collapse` above its breakpoint or `.collapse.d-lg-block`. | If your CSS sets a `transition` on such an element, use a selector that is more specific than `.collapse:not(.show, .collapsing)`, or put the transition on a child. |
+| `$transition-collapse` and `$transition-collapse-width` are used in one `transition`, together with `display`. | Keep each of them as a single `property duration easing` value. `$transition-collapse: null` turns the animation off. |
+| A toast loses `.show` when `hide()` starts, not when it ends. `isShown()` is `false` from that moment. | Use `hidden.bs.toast` to know that the toast has left the screen. |
+| `.toast.showing` no longer sets `opacity: 0`. The class is still on the toast while it hides, and `.hide` after it. | Remove CSS that restyles `.toast.showing` to change the fade. Set `--tblr-toast-transition-duration`, `--tblr-toast-transition-timing` or `--tblr-toast-enter-offset` instead. |
+| `show()` on a toast that is hiding, or `hide()` on one that is still fading in, reverses the animation. Only the last call fires its `shown` or `hidden` event. | Nothing. In 1.x the toast could end hidden after `show()`. |
+
+Firefox does not animate `display` yet, so a toast fades in there and disappears without the fade-out.
 
 ## Upgrading to Tabler 1.5
 

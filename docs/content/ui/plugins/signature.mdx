@@ -41,7 +41,7 @@ Signature is part of `tabler.js` and has no dependency. Until version 1.8 this p
 
 ## Usage
 
-The sections below cover the markup, the buttons, the pen, the form field, saving and restoring the drawing, and the pad in a modal.
+The sections below cover the markup, the buttons, the pen, the form field, saving and restoring the drawing, and the pad in a dialog.
 
 ### Markup
 
@@ -222,44 +222,40 @@ await pad.fromDataURL(savedPicture)
 
 The picture is made smaller to fit the pad, never larger, and sits in the middle. The user can draw over it. Undo doesn't remove the picture, clear does. `toData()` returns only the strokes drawn over it.
 
-### In a modal
+### In a dialog
 
-A pad in a modal, a tab or any other hidden element needs no extra code. It has no size while it is hidden, and takes its size when it shows.
+A pad in a dialog, a tab or any other hidden element needs no extra code. It has no size while it is hidden, and takes its size when it shows.
 
 <Example background="primary" centered>
-  <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#signature-modal">
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#signature-dialog">
     Sign the document
   </button>
-  <div class="modal" id="signature-modal" tabindex="-1" aria-labelledby="signature-modal-title">
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="signature-modal-title">
-            Save your signature
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="signature position-relative" data-bs-toggle="signature">
-            <div class="position-absolute top-0 end-0 p-2">
-              <button type="button" class="btn btn-icon" title="Clear signature" aria-label="Clear signature" data-bs-signature-action="clear">
-                <Icon name="trash" />
-              </button>
-            </div>
-            <canvas class="signature-canvas"></canvas>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn me-auto" data-bs-dismiss="modal">
-            Cancel
-          </button>
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
-            Save my signature
+  <dialog class="dialog" id="signature-dialog" aria-labelledby="signature-dialog-title">
+    <div class="dialog-header">
+      <h5 class="dialog-title" id="signature-dialog-title">
+        Save your signature
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+    </div>
+    <div class="dialog-body">
+      <div class="signature position-relative" data-bs-toggle="signature">
+        <div class="position-absolute top-0 end-0 p-2">
+          <button type="button" class="btn btn-icon" title="Clear signature" aria-label="Clear signature" data-bs-signature-action="clear">
+            <Icon name="trash" />
           </button>
         </div>
+        <canvas class="signature-canvas"></canvas>
       </div>
     </div>
-  </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn me-auto" data-bs-dismiss="dialog">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">
+        Save my signature
+      </button>
+    </div>
+  </dialog>
 </Example>
 
 ## JavaScript
@@ -346,7 +342,7 @@ document.getElementById('signature').addEventListener('change.bs.signature', (ev
 Until version 1.8 the signature pad was the [Signature Pad](https://github.com/szimek/signature_pad) library. Tabler 2.0 removed it from `dist/libs`. To move a pad to the plugin:
 
 - Drop the Signature Pad script and the `new SignaturePad(canvas)` call. Add `data-bs-toggle="signature"` to the `.signature` wrapper. The plugin is created on the wrapper, not on the canvas.
-- Drop the code that scales the canvas to the pixel ratio and listens for `resize` or `shown.bs.modal`. The plugin does this.
+- Drop the code that scales the canvas to the pixel ratio and listens for `resize` or `shown.bs.dialog`. The plugin does this.
 - Replace your clear button listener with `data-bs-signature-action="clear"`.
 
 | Signature Pad                                                                                              | Signature                                                                                                                                                                                     |

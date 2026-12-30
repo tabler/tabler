@@ -26,7 +26,7 @@ Then check each deliverable and build a gap table before writing anything:
 | --- | --- |
 | Shared component | `shared/ui/<Name>.astro` |
 | Demo page | `preview/pages/<name>.astro`, or a section on an existing page |
-| Preview menu entry | `shared/data/menu.json`, and the page's `pageMenu` prop |
+| Preview menu entry | `shared/data/menu.json`, with a `group` when the parent item has `groups` |
 | Docs page | `docs/content/ui/**/<name>.mdx` |
 | Class reference | `classnames` and `source` in the docs page front matter |
 | Docs menu entry | `shared/data/docs.json` |
@@ -42,7 +42,7 @@ Later steps use the output of earlier ones, so keep the order.
 
 1. **Shared component** (`tabler-ui-component` skill; `tabler-astro-scripts` when it needs client-side JavaScript). Only when the markup is more than one element with classes, or when the demo page would repeat it. Extend an existing component before adding a new file.
 2. **Demo page** (`tabler-demo-pages`, `tabler-page-layouts`). Show every variant, size, colour and state the inventory found. Compose from `@ui` components; fixed data only.
-3. **Preview menu** (`tabler-navigation`). Add the entry with `"badge": "New"` for a new component; the url ends in `.html`; `pageMenu` equals the dot-path of the keys.
+3. **Preview menu** (`tabler-navigation`). Add the entry with `"badge": "New"` for a new component; the url ends in `.html`. Under an item with `groups` (Interface) set `group` to one of its categories. The page needs no `pageMenu`.
 4. **Docs page** (`tabler-write-docs`). Simple English, the default section order, examples through `Example`. Set `added-in` to the next version when nearby pages use it. Quote any front matter value that contains `: `.
 5. **Class reference** (`tabler-class-reference`). Every class from the inventory, generated families collapsed, `source` set. Check that every listed class exists in the SCSS.
 6. **Docs menu and links** (`tabler-navigation`). Entry in `docs.json` with an absolute url without extension; `<DocsLink>` on the demo page; `related:` on sibling docs pages when it helps.

@@ -1,8 +1,8 @@
 ---
 title: Navs and tabs
 icon: layout-navbar-expand
-summary: "How to build navs and tabs: horizontal and vertical navs, tabs, pills, the underline style and tabs with a dropdown."
-description: "Nav styles: tabs, pills, underline, dropdowns and vertical navs."
+summary: "How to build navs and tabs: horizontal and vertical navs, tabs, pills, the underline style and tabs with a menu."
+description: "Nav styles: tabs, pills, underline, menus and vertical navs."
 related: [/ui/components/tab]
 css-vars: nav
 sass-vars: nav
@@ -83,23 +83,23 @@ Add `.flex-column` to the `.nav` element to stack the items in a column instead 
 </ul>
 </Example>
 
-## Tabs with dropdown
+## Tabs with menu
 
-A tab can open a [dropdown menu](/ui/components/dropdown). Put the `.dropdown` markup inside a `.nav-item` of the `.nav-tabs` list. That's useful when one tab has several related options and you don't want a separate tab for each.
+A tab can open a [menu](/ui/components/menu). Put the `.menu` markup inside a `.nav-item` of the `.nav-tabs` list. That's useful when one tab has several related options and you don't want a separate tab for each.
 
 ```html
 <ul class="nav nav-tabs">
   ...
-  <li class="nav-item dropdown">
+  <li class="nav-item">
     <a
-      class="nav-link dropdown-toggle"
-      data-bs-toggle="dropdown"
+      class="nav-link menu-toggle"
+      data-bs-toggle="menu"
       href="#"
       role="button"
       aria-expanded="false"
-      >Dropdown</a
+      >Menu</a
     >
-    <ul class="dropdown-menu">
+    <ul class="menu">
       ...
     </ul>
   </li>
@@ -110,14 +110,14 @@ A tab can open a [dropdown menu](/ui/components/dropdown). Put the `.dropdown` m
 <Example overflow="visible">
 <ul class="nav nav-tabs">
   <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Active</a></li>
-  <li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false"> Dropdown </a>
-    <ul class="dropdown-menu">
-      <li><a class="dropdown-item" href="#">Action</a></li>
-      <li><a class="dropdown-item" href="#">Another action</a></li>
-      <li><a class="dropdown-item" href="#">Something else here</a></li>
-      <li><hr class="dropdown-divider" /></li>
-      <li><a class="dropdown-item" href="#">Separated link</a></li>
+  <li class="nav-item">
+    <a class="nav-link menu-toggle" data-bs-toggle="menu" href="#" role="button" aria-expanded="false"> Menu </a>
+    <ul class="menu">
+      <li><a class="menu-item" href="#">Action</a></li>
+      <li><a class="menu-item" href="#">Another action</a></li>
+      <li><a class="menu-item" href="#">Something else here</a></li>
+      <li><hr class="menu-divider" /></li>
+      <li><a class="menu-item" href="#">Separated link</a></li>
     </ul>
   </li>
   <li class="nav-item"><a class="nav-link" href="#">Link</a></li>

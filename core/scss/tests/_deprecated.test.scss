@@ -3,9 +3,14 @@
 
 @use 'sass:color';
 @use 'sass:map';
-@use '../config' as *;
+@use '../tokens' as *;
 
 @include describe('deprecated functions') {
+  @include it('breakpoint-infix keeps the 1.x infix') {
+    @include assert-equal(breakpoint-infix(xs), '');
+    @include assert-equal(breakpoint-infix(md), '-md');
+  }
+
   @include it('theme-color-lighter mixes 10% of the colour into the background') {
     @include assert-equal(theme-color-lighter(#000), color.mix(#000, #fff, 10%));
     @include assert-equal(theme-color-lighter(#fff, #000), color.mix(#fff, #000, 10%));

@@ -1,5 +1,5 @@
 ---
-// Offcanvas container (.offcanvas), a native <dialog>. Renders inline at the call site (unlike Modal, which drains to the end of body).
+// Offcanvas container (.offcanvas), a native <dialog>. Renders inline at the call site (unlike Dialog, which drains to the end of body).
 import type { Breakpoint } from '@shared/lib/tokens'
 
 interface Props {
@@ -9,6 +9,10 @@ interface Props {
   responsive?: Exclude<Breakpoint, 'xs'> | undefined
   /** core/scss/ui/_offcanvas.scss `.offcanvas-floating` — keeps a gap between the panel and the viewport edges */
   floating?: boolean
+  /** core/scss/ui/_offcanvas.scss `.offcanvas-narrow` — narrower panel, 20rem instead of the default width */
+  narrow?: boolean
+  /** core/scss/ui/_offcanvas.scss `.offcanvas-sheet` — a bottom panel with rounded top corners and a limited width; use with direction="bottom" */
+  sheet?: boolean
   /** adds .show, so the plugin opens the panel when the page loads */
   show?: boolean
   class?: string
@@ -16,11 +20,11 @@ interface Props {
   [key: string]: unknown
 }
 
-const { direction, responsive, floating, show, class: className, ...rest } = Astro.props
+const { direction, responsive, floating, narrow, sheet, show, class: className, ...rest } = Astro.props
 ---
 
 <!-- BEGIN OFFCANVAS -->
-<dialog class:list={[responsive ? `offcanvas-${responsive}` : 'offcanvas', direction && `offcanvas-${direction}`, floating && 'offcanvas-floating', show && 'show', className]} {...rest}>
+<dialog class:list={[responsive ? `${responsive}:offcanvas` : 'offcanvas', direction && `offcanvas-${direction}`, floating && 'offcanvas-floating', narrow && 'offcanvas-narrow', sheet && 'offcanvas-sheet', show && 'show', className]} {...rest}>
   <slot />
 </dialog>
 <!-- END OFFCANVAS -->

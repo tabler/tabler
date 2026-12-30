@@ -1,0 +1,75 @@
+---
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import { people } from '@shared/lib/people'
+import type { FlagCountry } from '@shared/lib/tokens'
+import Check from '@ui/form/Check.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Flag from '@ui/Flag.astro'
+import countries from '@data/countries.json'
+
+interface Props {
+  show?: boolean
+  arrow?: boolean
+  dark?: boolean
+  class?: string
+  check?: boolean
+  radio?: boolean
+  people?: boolean
+  flag?: boolean
+  header?: boolean
+  icons?: boolean
+  badge?: boolean
+  active?: boolean
+  disabled?: boolean
+  separated?: boolean
+}
+
+const { show, arrow, dark, class: className, check, radio, people: showPeople, flag: showFlags, header, icons, badge, active, disabled, separated } = Astro.props
+
+const peopleItems = people.slice(0, 5)
+const countryItems = (countries as { name: string; flag: string }[]).slice(0, 5)
+---
+
+<Menu {arrow} class={[show && 'menu-demo', className].filter(Boolean).join(' ') || undefined} data-bs-theme={dark ? 'dark' : undefined}>
+  {
+    check || radio ? (
+      [1, 2, 3].map((i) => (
+        <MenuItem element="label">
+          <Check type={radio ? 'radio' : 'checkbox'} name={radio ? 'menu-radio' : undefined} /> Option {i}
+        </MenuItem>
+      ))
+    ) : showPeople ? (
+      peopleItems.map((person) => (
+        <MenuItem>
+          <Avatar person={person} size="xs" /> {person.full_name}
+        </MenuItem>
+      ))
+    ) : showFlags ? (
+      countryItems.map((country) => (
+        <MenuItem>
+          <Flag flag={country.flag as FlagCountry} size="xs" /> {country.name}
+        </MenuItem>
+      ))
+    ) : (
+      <>
+        {header && <span class="menu-header">Menu header</span>}
+        <MenuItem icon={icons ? 'settings' : undefined} text="Action">
+          {badge && <Badge text="12" color="primary" class="ms-auto" />}
+        </MenuItem>
+        <MenuItem icon={icons ? 'edit' : undefined} text="Another action">
+          {badge && <Badge color="green" class="ms-auto" />}
+        </MenuItem>
+        {active && <MenuItem icon={icons ? 'activity' : undefined} text="Active action" active />}
+        {disabled && <MenuItem icon={icons ? 'user-x' : undefined} text="Disabled action" disabled />}
+        {separated && (
+          <>
+            <div class="menu-divider" />
+            <MenuItem icon={icons ? 'plus' : undefined} text="Separated link" />
+          </>
+        )}
+      </>
+    )
+  }
+</Menu>

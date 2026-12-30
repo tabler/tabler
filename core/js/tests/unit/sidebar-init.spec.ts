@@ -11,8 +11,8 @@ async function runSidebarScript(): Promise<void> {
 }
 
 const sidebarHTML = [
-  '<aside class="navbar navbar-vertical">',
-  '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>',
+  '<aside class="sidebar">',
+  '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>',
   '</aside>',
   '<button type="button" data-bs-toggle="sidebar-folded" aria-pressed="false">Toggle</button>',
   '<button type="button" data-tblr-toggle="sidebar-folded">Toggle</button>',
@@ -39,8 +39,8 @@ describe('sidebar init', () => {
 
       await runSidebarScript()
 
-      expect(fixtureEl.querySelector('.dropdown-menu')!.classList.contains('show')).toBe(false)
-      expect(fixtureEl.querySelector('.dropdown-toggle')!.getAttribute('aria-expanded')).toBe('false')
+      expect(fixtureEl.querySelector('.menu')!.classList.contains('show')).toBe(false)
+      expect(fixtureEl.querySelector('.menu-toggle')!.getAttribute('aria-expanded')).toBe('false')
       expect(pressed()).toEqual(['true', 'true'])
     })
   }
@@ -50,17 +50,17 @@ describe('sidebar init', () => {
 
     await runSidebarScript()
 
-    expect(fixtureEl.querySelector('.dropdown-menu')!.classList.contains('show')).toBe(true)
-    expect(fixtureEl.querySelector('.dropdown-toggle')!.getAttribute('aria-expanded')).toBe('true')
+    expect(fixtureEl.querySelector('.menu')!.classList.contains('show')).toBe(true)
+    expect(fixtureEl.querySelector('.menu-toggle')!.getAttribute('aria-expanded')).toBe('true')
     expect(pressed()).toEqual(['false', 'false'])
   })
 
-  it('leaves an open dropdown outside the sidebar alone', async () => {
+  it('leaves an open menu outside the sidebar alone', async () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded')
-    fixtureEl.innerHTML = '<div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>'
+    fixtureEl.innerHTML = '<div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>'
 
     await runSidebarScript()
 
-    expect(fixtureEl.querySelector('.dropdown-menu')!.classList.contains('show')).toBe(true)
+    expect(fixtureEl.querySelector('.menu')!.classList.contains('show')).toBe(true)
   })
 })
