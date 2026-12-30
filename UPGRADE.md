@@ -378,6 +378,61 @@ For a fluid size, give the variable a `clamp()` value. With RFS on, a size above
 
 `.list-group-horizontal` with no breakpoint is always a row and did not change.
 
+### Checkbox, radio and switch
+
+The one `.form-check` component is now three, with the class names of Bootstrap 6: `.check`, `.radio` and `.switch`. Your markup does not need a change. Every 1.x class still works and looks the same: `.form-check`, `.form-check-input`, `.form-check-label`, `.form-switch`, `.form-check-inline`, `.form-check-reverse`, `.form-check-sm`, `.form-switch-lg`, `.form-check-single` and `.btn-check`.
+
+| 1.x | 2.0, next to the old name |
+| --- | --- |
+| `<input class="form-check-input" type="checkbox">` | `<input class="check" type="checkbox">` |
+| `<input class="form-check-input" type="radio">` | `<input class="radio" type="radio">` |
+| `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch"></div>` | `<div class="switch"><input type="checkbox" role="switch"></div>` |
+| `.form-check` around the input and the label | `.form-field`, see below |
+| `.form-check-sm` on the wrapper | `.check-sm`, `.radio-sm` or `.switch-sm` on the control, also `-lg` |
+| `.form-check-description` | a `.form-text` in a `.form-field-content` |
+
+The new `.switch` is a wrapper: it draws the track and the knob, and the checkbox inside covers it as an invisible layer. A `.check` and a `.radio` sit on the `<input>` itself.
+
+Custom properties have new names, one set for each control. The 1.x names still work as an override, on the input or on an element around it:
+
+| 1.x | 2.0 |
+| --- | --- |
+| `--tblr-form-check-input-width` | `--tblr-check-size`, `--tblr-radio-size` |
+| `--tblr-form-check-{bg,box-shadow,icon-color,focus-border-color,active-filter,checked-bg,checked-border-color,disabled-opacity,transition}` | `--tblr-check-*` and `--tblr-radio-*` with the same ending |
+| `--tblr-form-check-border-radius`, `--tblr-form-check-indeterminate-{bg,border-color}` | `--tblr-check-*` with the same ending |
+| `--tblr-form-check-icon` | `--tblr-check-icon-checked`; the dash is `--tblr-check-icon-indeterminate` |
+| `--tblr-form-check-border` | still read; the color alone is `--tblr-check-border-color` and `--tblr-radio-border-color` |
+| `--tblr-form-switch-{width,height,bg,border-radius,disabled-bg}` | `--tblr-switch-*` with the same ending |
+| `--tblr-form-switch-color`, `-checked-color`, `-disabled-color` | `--tblr-switch-indicator-bg`, `--tblr-switch-checked-indicator-bg`, `--tblr-switch-disabled-indicator-bg` |
+
+| Changed | What to do |
+| --- | --- |
+| `--tblr-form-check-*` and `--tblr-form-switch-*` are no longer declared on `.form-check-input` and `.form-switch` (except `--tblr-form-switch-width` and `--tblr-form-switch-padding-start`). They are read only as overrides. | If your CSS reads one with `var()`, read the new name, or give `var()` a fallback. Setting one still works. |
+| `--tblr-form-switch-focus-color` is gone and `$form-switch-focus-color` is deprecated: it still compiles, but has no effect. The knob keeps its color on focus. | Remove them. Use `--tblr-switch-indicator-bg` for the knob. |
+| `--tblr-form-switch-knob-offset`, `-knob-size`, `-knob-inset` and `-knob-travel` are gone. | Use `--tblr-switch-padding` and `--tblr-switch-indicator-width`. |
+| The dot of a radio is a plain shape and no longer a mask. `--tblr-form-check-icon` does not change it. | Color it with `--tblr-radio-icon-color`. `$form-check-radio-checked-bg-image` is still used by the select group and the image check. |
+| The token map `$form-check-input-tokens` is now `$check-tokens` and `$radio-tokens`, with the new names as keys. `$form-switch-tokens` keeps only the width and the padding of the wrapper; the look moved to `$switch-tokens`. | Rename the keys in your `@use ... with ()`. The Sass variables (`$form-check-input-*`, `$form-switch-*`) did not change. |
+| A checkbox, a radio and a switch now have the same margin above and below. It is `0` at the default size, so nothing moves there. | Nothing, unless you changed the size of a control without changing `--tblr-form-check-min-height`. |
+
+### Form field
+
+`.form-field` is new: a grid for one control with its label, help text and feedback, with the name and the markup of Bootstrap 6. It comes with `.form-field-content`, `.form-field-card` and `.form-group`. It is opt-in. A `<div class="mb-3">` with a `.form-label` works as before.
+
+```diff
+- <label class="form-check">
+-   <input class="form-check-input" type="checkbox">
+-   <span class="form-check-label">Remember me</span>
+- </label>
++ <div class="form-field">
++   <input class="check" type="checkbox" id="remember">
++   <label for="remember">Remember me</label>
++ </div>
+```
+
+Unlike in Bootstrap 6, the field does not change the spacing of its parts: `.form-label` keeps its bottom margin, `.form-text` and the feedback keep their top margin.
+
+`.form-group` had no styles in 1.x. If your markup still has the class from Bootstrap 4, it is now a grid. A label and a control inside it keep their order and spacing. The label is now only as wide as its text, and an inline child, such as a `<span>`, takes a full row. Remove the class to get the old layout back.
+
 ### Grid gutters
 
 `.row` now spaces its columns with the native CSS `gap`, as in Bootstrap 6. A row has no negative margins and a column has no gutter padding. Class names, breakpoints and gutter sizes did not change, and most layouts look the same.

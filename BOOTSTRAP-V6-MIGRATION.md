@@ -414,13 +414,20 @@ The phase with the best effort-to-value ratio: less code, better accessibility.
 
 - `.form-select` stays as it is in 2.0; nothing in markup, docs or SCSS changes for it. Revisit
   after 2.0.
-- Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.
+- ~~Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.~~
+  Done: `_check.scss`, `_radio.scss`, `_switch.scss` with their own token maps; `.check`, `.radio`
+  and `.switch` (with `-sm` / `-lg`) share one set of rules with `.form-check-input` and
+  `.form-switch`, which stay. `_form-check.scss` keeps the 1.x layout wrapper. `.btn-check` on the
+  `<label>` is not adopted yet.
 - Move validation to `data-bs-validate` + `:user-invalid`; drop the built-in validation icons.
 - `.form-range` as a wrapper with a JavaScript-driven filled track: done, added beside the v5
   markup. A `.form-range` that is not an input is the v6 wrapper around `.form-range-input`, and the
   `Range` plugin draws the fill, the value bubble and the ticks. An `<input class="form-range">`
   renders as in 1.x and gets no plugin. Tabler's own `range-slider` stays for two handles.
-- Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
+- ~~Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.~~ Done:
+  `.form-field`, `.form-field-content`, `.form-field-card` and `.form-group` ship as opt-in classes.
+  The field keeps the margins of `.form-label` and `.form-text` instead of a grid gap, so it looks
+  like the `.mb-3` + `.form-label` markup, which is not converted.
 
 **Files:** `core/scss/bootstrap/forms/**`, `core/scss/ui/forms/**`, `shared/ui/` form components,
 `docs/content/**` form pages.
@@ -633,8 +640,9 @@ Open:
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
 10. Breakpoint values (`lg` 1024, `xl` 1280, `2xl` 1536): separate from the naming, undecided.
-11. Forms validation (`data-bs-validate`, `:user-invalid`, no `.was-validated`) and the
-    `_form-check` split — visible to every template user, not yet decided.
+11. Forms validation (`data-bs-validate`, `:user-invalid`, no `.was-validated`) — visible to every
+    template user, not yet decided. The `_form-check` split is done: the new names ship beside the
+    1.x ones.
 12. Datepicker library: upstream picked Vanilla Calendar Pro; do we follow?
 13. `data-bs-*` → `data-tblr-*`: does 2.0 switch docs and markup and drop `data-bs-*`, or only keep
     the alias?
@@ -722,7 +730,7 @@ and should go in before the codemod, so the gate can police the sweep.
 | 6 drawer navbar as the default | either nothing, or `navbarDrawer` on by default in `shared/layouts/` and new markup in the docs examples |
 | 8 classes removed by native components | accordion on `<details>` (phase 6, M, no issue yet) is blocked on this: it decides what happens to `.accordion-button` / `.accordion-collapse` (195 occurrences in 12 files) |
 | 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page; also decides whether `css-escape-ident()` is needed for `2xl` |
-| 11 forms validation and `_form-check` split | phase 7 PRs |
+| 11 forms validation (the `_form-check` split is done) | phase 7 PRs |
 | 12 datepicker library | new component or nothing |
 | 13 `data-tblr-*` switch | docs and markup sweep, or nothing |
 

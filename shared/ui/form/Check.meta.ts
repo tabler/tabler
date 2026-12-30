@@ -15,7 +15,7 @@ export const checkMeta = {
     },
   ],
   aliases: ['checkbox', 'radio', 'switch', 'toggle'],
-  replaces: ['.form-check-input'],
+  replaces: ['.form-check-input', '.check', '.radio', '.switch'],
   example: '<Check title="Free" type="radio" name="membership" checked />',
   allowedClasses: ['table-selectable-check', 'list-group-selectable-check'],
 } satisfies ComponentMeta

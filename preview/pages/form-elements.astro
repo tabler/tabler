@@ -24,6 +24,7 @@ import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
 import DocsLink from '@ui/DocsLink.astro'
 import Input from '@ui/form/Input.astro'
+import Check from '@ui/form/Check.astro'
 import NativeSelect from '@ui/form/NativeSelect.astro'
 import Textarea from '@ui/form/Textarea.astro'
 import Table from '@ui/Table.astro'
@@ -174,6 +175,61 @@ const rows = [
               <FormGroup label="Without bounds" for="number-input-unbounded"><NumberInput id="number-input-unbounded" value={0} /></FormGroup>
               <FormGroup label="Native number input" for="number-input-number"><NumberInput id="number-input-number" type="number" value={5} min={0} max={10} /></FormGroup>
               <FormGroup label="Disabled" for="number-input-disabled"><NumberInput id="number-input-disabled" value={3} disabled /></FormGroup>
+            </CardBody>
+          </Card>
+        </div>
+        <div class="col-12 lg:col-6">
+          <Card>
+            <CardHeader title="Form field" />
+            <CardBody>
+              <FormGroup field label="Email address" for="field-email" hint="We will never share your email with anyone else."><Input type="email" id="field-email" placeholder="name@example.com" aria-describedby="field-email-hint" /></FormGroup>
+              <FormGroup field label="Username" for="field-username" required invalid error="This username is already taken."><Input id="field-username" value="michael23" state="invalid" required aria-describedby="field-username-error" /></FormGroup>
+              <FormGroup field label="Country" for="field-country"
+                ><NativeSelect id="field-country">
+                  <option>Germany</option>
+                  <option>Poland</option>
+                  <option>Spain</option>
+                </NativeSelect></FormGroup
+              >
+              <FormGroup field label="Message" for="field-message" hint="Include the order number." class="mb-0"><Textarea id="field-message" rows={3} /></FormGroup>
+            </CardBody>
+          </Card>
+        </div>
+        <div class="col-12 lg:col-6">
+          <Card>
+            <CardHeader title="Check, radio and switch in a form field" />
+            <CardBody>
+              <div class="row">
+                <div class="sm:col-6">
+                  <FormGroup as="fieldset" label="Notifications">
+                    <Check field id="field-check-email" name="notify" value="email" title="Email" checked class="mb-2" />
+                    <Check field id="field-check-sms" name="notify" value="sms" title="Text message" description="Carrier rates may apply." class="mb-2" />
+                    <Check field id="field-check-push" name="notify" value="push" title="Push notification" disabled class="mb-2" />
+                    <Check field id="field-check-digest" name="notify" value="digest" title="Weekly digest" checked disabled />
+                  </FormGroup>
+                  <FormGroup as="fieldset" label="Shipping method">
+                    <Check field type="radio" id="field-radio-standard" name="shipping" value="standard" title="Standard" description="Arrives in 5 to 7 business days." checked class="mb-2" />
+                    <Check field type="radio" id="field-radio-express" name="shipping" value="express" title="Express" description="Arrives in 1 to 2 business days." class="mb-2" />
+                    <Check field type="radio" id="field-radio-pickup" name="shipping" value="pickup" title="Pick up in store" disabled />
+                  </FormGroup>
+                </div>
+                <div class="sm:col-6">
+                  <FormGroup as="fieldset" label="Privacy">
+                    <Check field switch id="field-switch-profile" title="Public profile" checked class="mb-2" />
+                    <Check field switch id="field-switch-search" title="Show in search results" class="mb-2" />
+                    <Check field switch id="field-switch-activity" title="Share activity" disabled class="mb-2" />
+                    <Check field switch id="field-switch-status" title="Show online status" checked disabled />
+                  </FormGroup>
+                  <FormGroup as="fieldset" label="Sizes" class="mb-0">
+                    <Check field size="sm" id="field-size-check-sm" title="Small checkbox" checked class="mb-2" />
+                    <Check field type="radio" size="sm" id="field-size-radio-sm" title="Small radio" checked class="mb-2" />
+                    <Check field switch size="sm" id="field-size-switch-sm" title="Small switch" checked class="mb-2" />
+                    <Check field size="lg" id="field-size-check-lg" title="Large checkbox" checked class="mb-2" />
+                    <Check field type="radio" size="lg" id="field-size-radio-lg" title="Large radio" checked class="mb-2" />
+                    <Check field switch size="lg" id="field-size-switch-lg" title="Large switch" checked />
+                  </FormGroup>
+                </div>
+              </div>
             </CardBody>
           </Card>
         </div>
