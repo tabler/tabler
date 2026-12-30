@@ -269,7 +269,11 @@ class Carousel extends BaseComponent {
 
     if (this._scrollFrame !== null) {
       cancelAnimationFrame(this._scrollFrame)
+      this._scrollFrame = null
     }
+
+    this._pendingElement = null
+    this._isSliding = false
 
     if (this._viewport) {
       // A slide may be on its way: drop the clone of a loop and snap again.
