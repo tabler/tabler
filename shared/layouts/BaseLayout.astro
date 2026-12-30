@@ -154,7 +154,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     <!-- BEGIN THEME SETTINGS SCRIPT -->
     <script is:inline define:vars={{ themeDefaults, pinnedSettings, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys }}>
       /*
-			This script handles the theme settings offcanvas functionality
+			This script handles the theme settings drawer functionality
 			It saves the selected settings to localStorage and applies them to the document
 			It also updates the URL with the selected settings as query parameters
 			It also has a reset button to clear all settings and revert to default
@@ -164,7 +164,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       document.addEventListener('DOMContentLoaded', function () {
         var url = new URL(window.location)
         // The panel, a <dialog> around the form: `change` events bubble up to it.
-        var form = document.getElementById('offcanvas-settings')
+        var form = document.getElementById('drawer-settings')
         var resetButton = document.getElementById('reset-changes')
 
         // Same rule as the theme script: the default state is the absence of the

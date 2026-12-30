@@ -36,6 +36,19 @@ A navbar inside another navbar now follows its own `navbar-expand` class. Before
 + <span class="badge bg-secondary-lt">Label</span>
 ```
 
+### Toggle buttons
+
+`.btn-check` can now go on the label, with the input inside it, as in Bootstrap 6. The old form, `.btn-check` on the input followed by a `.btn` label, still works and looks the same. Nothing has to change.
+
+```diff
+- <input type="checkbox" class="btn-check" id="option-1" autocomplete="off">
+- <label class="btn" for="option-1">Option</label>
++ <label class="btn btn-check">
++   <input type="checkbox" autocomplete="off">
++   Option
++ </label>
+```
+
 ### Dark mode class
 
 `.theme-dark` no longer turns on dark mode. Bootstrap 6 uses the `.theme-*` names for color roles, so the class would clash with them. Use the `data-bs-theme="dark"` attribute, on `<html>` for the whole page or on one element for a section.
@@ -180,27 +193,48 @@ The variables changed too:
 | `$zindex-modal` | `$zindex-dialog` |
 | The `overlay-backdrop()` mixin | Removed. The browser draws the backdrop. |
 
-### Offcanvas
+### Offcanvas is now Drawer
 
-The offcanvas is a native `<dialog>` element too. Change the `.offcanvas` element, and the responsive `.offcanvas-{sm|md|lg|xl|xxl}` ones, and remove the attributes the browser now sets on its own. Everything inside it, the `data-bs-*` attributes, the events and the methods stay the same.
+The offcanvas takes the name and the JavaScript API of the Bootstrap 6 drawer. The old names are removed, with no alias. The drawer is a native `<dialog>` element, so change the element too, and remove the attributes the browser now sets on its own.
 
 ```diff
+- <button data-bs-toggle="offcanvas" data-bs-target="#example">Open</button>
 - <div class="offcanvas offcanvas-start" id="example" tabindex="-1" aria-labelledby="example-title">
-+ <dialog class="offcanvas offcanvas-start" id="example" aria-labelledby="example-title">
-    <div class="offcanvas-header">...</div>
+-   <div class="offcanvas-header">
+-     <h5 class="offcanvas-title" id="example-title">Title</h5>
+-     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+-   </div>
+-   <div class="offcanvas-body">...</div>
 - </div>
++ <button data-bs-toggle="drawer" data-bs-target="#example">Open</button>
++ <dialog class="drawer drawer-start" id="example" aria-labelledby="example-title">
++   <div class="drawer-header">
++     <h5 class="drawer-title" id="example-title">Title</h5>
++     <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
++   </div>
++   <div class="drawer-body">...</div>
 + </dialog>
 ```
 
-| Removed or changed | What to do |
+| Removed or changed | Use instead |
 | --- | --- |
-| `.offcanvas` on a `<div>` | Use `<dialog>`. `show()` throws an error on any other element. |
-| `.offcanvas-backdrop`, `$zindex-offcanvas-backdrop` | Style `.offcanvas::backdrop`, or set `--tblr-offcanvas-backdrop-bg`, `--tblr-offcanvas-backdrop-opacity` and `--tblr-offcanvas-backdrop-blur` on `.offcanvas`. |
+| `.offcanvas` on a `<div>` | `.drawer` on a `<dialog>`. `show()` throws an error on any other element. |
+| `.offcanvas-header`, `.offcanvas-title`, `.offcanvas-body`, `.offcanvas-footer` | The same names with `drawer`. |
+| `.offcanvas-start`, `.offcanvas-end`, `.offcanvas-top`, `.offcanvas-bottom` | The same names with `drawer`. `.drawer-fullscreen` is new. |
+| `.offcanvas-narrow`, `.offcanvas-floating`, `.offcanvas-inset` | The same names with `drawer`. |
+| `.offcanvas-{sm\|md\|lg\|xl\|xxl}` | `.{sm\|md\|lg\|xl\|xxl}:drawer` |
+| `.show` and `.showing` on an open panel | The `open` attribute: `.drawer[open]` in CSS, `panel.open` in JavaScript. While it closes, the panel has the class `.hiding`. |
+| `.offcanvas.show` in the markup, to open a panel when the page loads | The `open` attribute: `<dialog class="drawer drawer-start" open>`. The panel has no backdrop then, and the page stays in use. For a modal panel call `Drawer.getOrCreateInstance(panel).show()`. |
+| `.offcanvas-backdrop`, `$zindex-offcanvas-backdrop` | Style `.drawer::backdrop`, or set `--tblr-drawer-backdrop-bg`, `--tblr-drawer-backdrop-opacity` and `--tblr-drawer-backdrop-blur` on `.drawer`. |
+| `data-bs-toggle="offcanvas"`, `data-bs-dismiss="offcanvas"` | `data-bs-toggle="drawer"`, `data-bs-dismiss="drawer"` |
+| The `Offcanvas` export | `Drawer`, with the same methods and options. |
+| `show.bs.offcanvas`, `shown.bs.offcanvas`, `hide.bs.offcanvas`, `hidden.bs.offcanvas`, `hidePrevented.bs.offcanvas` | The same names with `.bs.drawer`. |
+| `data-bs-offcanvas-style="floating"` on `<html>`, `offcanvas-style` in the theme settings | `data-bs-drawer-style="floating"`, `drawer-style`. A choice saved in the browser under the old name (`tabler-offcanvas-style`) is not read. |
+| `--tblr-offcanvas-*`, `$offcanvas-*`, `$zindex-offcanvas` | `--tblr-drawer-*`, `$drawer-*`, `$zindex-drawer` |
 | `backdrop: false` | The page is not dimmed, but it can't be used while the panel is open. Add `scroll: true` to keep the page usable next to the panel. |
 | `tabindex="-1"` on the panel | Remove it. The browser moves focus into an open panel, to the first control or the one with `autofocus`. |
 | Popups appended to `<body>` | Append them to the panel. An open panel covers everything outside it. |
-| Markup with `.offcanvas.show` to show a panel in the page | Add the `open` attribute: `<dialog class="offcanvas show" open>`. |
-| A `.offcanvas` inside a `.{breakpoint}:navbar-expand` navbar | From the breakpoint up the panel has no box of its own (`display: contents`). Move styles from `.offcanvas` to `.offcanvas-body`, which is the flex item now. |
+| A panel inside a `.{breakpoint}:navbar-expand` navbar | From the breakpoint up the panel has no box of its own (`display: contents`). Move styles from `.offcanvas` to `.drawer-body`, which is the flex item now. |
 
 ### Dropdown is now Menu
 

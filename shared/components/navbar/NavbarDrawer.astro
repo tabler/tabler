@@ -1,7 +1,7 @@
 ---
-// The panel of a drawer navbar: an `.offcanvas` with a header. The slot takes the `.offcanvas-body` that holds the menu.
-import Offcanvas from '@ui/Offcanvas.astro'
-import OffcanvasHeader from '@ui/OffcanvasHeader.astro'
+// The panel of a drawer navbar: a `.drawer` with a header. The slot takes the `.drawer-body` that holds the menu.
+import Drawer from '@ui/Drawer.astro'
+import DrawerHeader from '@ui/DrawerHeader.astro'
 import CloseButton from '@ui/CloseButton.astro'
 
 interface Props {
@@ -14,9 +14,9 @@ interface Props {
 const { id, title = 'Menu' } = Astro.props
 ---
 
-<Offcanvas direction="start" narrow id={id} aria-labelledby={`${id}-label`}>
-  <OffcanvasHeader title={title} titleId={`${id}-label`}>
-    <CloseButton label="Close" dismiss="offcanvas" />
-  </OffcanvasHeader>
+<Drawer direction="start" narrow id={id} aria-labelledby={`${id}-label`}>
+  <DrawerHeader title={title} titleId={`${id}-label`}>
+    <CloseButton label="Close" dismiss="drawer" />
+  </DrawerHeader>
   <slot />
-</Offcanvas>
+</Drawer>

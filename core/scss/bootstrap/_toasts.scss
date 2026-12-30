@@ -60,7 +60,9 @@ $toast-tokens: defaults(
     width: var(--toast-max-width);
     max-width: 100%;
     font-size: var(--toast-font-size);
-    color: var(--toast-color);
+    // With no `--toast-color` the text takes the color of a theme class, and with
+    // no theme it is inherited, as before.
+    color: var(--toast-color, var(--theme-fg));
     pointer-events: auto;
     background-color: var(--toast-bg);
     background-clip: padding-box;

@@ -1,0 +1,18 @@
+@use '../tokens' as *;
+
+// Theme classes: `.theme-primary`, `.theme-success`, … and `.theme-reset`.
+// The mixin and the list of tokens are in `mixins/_theme.scss`.
+@layer helpers {
+  @include generate-theme-classes();
+
+  // Modifiers of a theme class, as in Bootstrap 6. They come after the color
+  // classes, so `class="theme-primary theme-contrast"` works in any order.
+  .theme-contrast {
+    --theme-fg: var(--theme-contrast);
+    --theme-fg-emphasis: var(--theme-contrast);
+  }
+
+  .theme-muted {
+    --theme-fg: var(--theme-fg-emphasis);
+  }
+}

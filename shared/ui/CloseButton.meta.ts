@@ -5,5 +5,5 @@ export const closeButtonMeta = {
   whenNotToUse: [],
   aliases: ['close', 'dismiss', 'remove'],
   replaces: ['.btn-close'],
-  example: '<CloseButton label="Close" dismiss="offcanvas" />',
+  example: '<CloseButton label="Close" dismiss="drawer" />',
 } satisfies ComponentMeta

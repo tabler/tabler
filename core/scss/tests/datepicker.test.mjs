@@ -8,7 +8,7 @@ const { css } = compileSass(path.join(scssDir, 'tabler.scss'), { loadPaths: ['no
 const zIndex = (property) => Number(css.match(new RegExp(`--(?:tblr-)?${property}: (\\d+);`))?.[1])
 
 describe('datepicker popup', () => {
-  it.each(['dialog-zindex', 'offcanvas-zindex'])('sits above --%s', (property) => {
+  it.each(['dialog-zindex', 'drawer-zindex'])('sits above --%s', (property) => {
     expect(zIndex(property)).toBeGreaterThan(0)
     expect(zIndex('datepicker-zindex')).toBeGreaterThan(zIndex(property))
   })

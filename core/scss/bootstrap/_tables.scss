@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 //
@@ -232,6 +233,14 @@ $table-tokens: defaults(
 
   @each $color, $value in $table-variants {
     @include table-variant($color, $value);
+  }
+
+  // A table is neutral by default, so it takes a theme only from a class on
+  // itself: `.table.theme-success` is tinted like `.table-success`.
+  @if list.length(theme-class-selectors()) > 0 {
+    .table:is(#{theme-class-selectors()}) {
+      @include table-variant-tokens(mix-color-css(var(--bg-surface), var(--theme-base), -$table-bg-scale));
+    }
   }
 
   // Responsive tables

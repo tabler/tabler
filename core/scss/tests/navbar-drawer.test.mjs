@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { compileString } from 'sass'
 import postcss from 'postcss'
 
-// The drawer navbar: an `.offcanvas` panel in a navbar holds the menu. Below the
-// breakpoint of `.{breakpoint}:navbar-expand` it is the offcanvas, from it up it is part of
-// the navbar and `.offcanvas-body` stands in for `.navbar-collapse`.
+// The drawer navbar: a `.drawer` panel in a navbar holds the menu. Below the
+// breakpoint of `.{breakpoint}:navbar-expand` it is the drawer, from it up it is part of
+// the navbar and `.drawer-body` stands in for `.navbar-collapse`.
 //
 // The class only switches `--navbar-expanded` at its breakpoint (see
 // navbar-expand.test.mjs); the rules here hang on a style query on that
@@ -16,7 +16,7 @@ const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { css } = compileString(`@use 'tabler';`, { loadPaths: [scssDir, 'node_modules'] })
 const root = postcss.parse(css)
 
-const MENU = ':is(.navbar-collapse, .offcanvas-body)'
+const MENU = ':is(.navbar-collapse, .drawer-body)'
 const NAVBAR = '[class*=navbar-expand]'
 const EXPANDED = 'container style(--navbar-expanded: 1)'
 const STACKED = 'container style(--navbar-expanded: 0)'
@@ -47,25 +47,25 @@ function declarations(selector) {
 
 describe('drawer navbar', () => {
   it('makes the panel part of the navbar while the navbar is expanded', () => {
-    const panel = declarations(`${NAVBAR} dialog.offcanvas`)
+    const panel = declarations(`${NAVBAR} dialog.drawer`)
     expect([...panel.keys()]).toEqual([EXPANDED])
     expect(panel.get(EXPANDED)).toEqual({ position: 'static', display: 'contents', transition: 'none' })
   })
 
   it('beats the rule that hides a closed panel', () => {
-    // `.offcanvas:not([open])` has two classes' worth of specificity and comes
+    // `.drawer:not([open])` has two classes' worth of specificity and comes
     // later in the same layer; the element name is what lifts the navbar rule.
-    const closed = declarations('.offcanvas:not([open])')
+    const closed = declarations('.drawer:not([open])')
     expect(closed.get(null)).toEqual({ display: 'none' })
   })
 
   it('hides the panel header and resets the body while the navbar is expanded', () => {
-    expect(declarations(`${NAVBAR} .offcanvas-header`).get(EXPANDED)).toEqual({ display: 'none' })
-    expect(declarations(`${NAVBAR} .offcanvas-body`).get(EXPANDED)).toMatchObject({ 'align-items': 'center', padding: '0', 'overflow-y': 'visible' })
+    expect(declarations(`${NAVBAR} .drawer-header`).get(EXPANDED)).toEqual({ display: 'none' })
+    expect(declarations(`${NAVBAR} .drawer-body`).get(EXPANDED)).toMatchObject({ 'align-items': 'center', padding: '0', 'overflow-y': 'visible' })
   })
 
   it('needs no `!important` to do so', () => {
-    root.walkRules(/^\[class\*=navbar-expand\] (dialog)?\.offcanvas/, (rule) => {
+    root.walkRules(/^\[class\*=navbar-expand\] (dialog)?\.drawer/, (rule) => {
       rule.walkDecls((decl) => expect(decl.important, `${rule.selector} { ${decl.prop} }`).toBeFalsy())
     })
   })
@@ -73,7 +73,7 @@ describe('drawer navbar', () => {
   it('lays the body out like `.navbar-collapse` while the navbar is expanded', () => {
     const collapse = declarations(`${NAVBAR} .navbar-collapse`).get(EXPANDED)
     expect(collapse).toEqual({ display: 'flex', 'flex-basis': 'auto' })
-    expect(declarations(`${NAVBAR} .offcanvas-body`).get(EXPANDED)).toMatchObject(collapse)
+    expect(declarations(`${NAVBAR} .drawer-body`).get(EXPANDED)).toMatchObject(collapse)
     expect(declarations(`${NAVBAR} ${MENU}`).get(EXPANDED)).toEqual({ flex: '1 1 auto', width: 'auto' })
   })
 
@@ -84,7 +84,7 @@ describe('drawer navbar', () => {
     root.walkRules((rule) => {
       for (const selector of rule.selectors) selectors.add(`${mediaOf(rule)} ${selector}`)
     })
-    const alone = [...selectors].filter((selector) => selector.includes('.navbar-collapse') && !selector.includes(MENU) && !selectors.has(selector.replace('.navbar-collapse', '.offcanvas-body')))
+    const alone = [...selectors].filter((selector) => selector.includes('.navbar-collapse') && !selector.includes(MENU) && !selectors.has(selector.replace('.navbar-collapse', '.drawer-body')))
     expect(alone).toEqual([])
   })
 
@@ -94,20 +94,20 @@ describe('drawer navbar', () => {
   })
 
   it('removes the side padding of the body while the navbar is stacked, where the menu brings its own', () => {
-    expect(declarations(`${NAVBAR} .offcanvas-body`).get(STACKED)).toEqual({ padding: '0.5rem 0' })
+    expect(declarations(`${NAVBAR} .drawer-body`).get(STACKED)).toEqual({ padding: '0.5rem 0' })
   })
 
   it('gives the panel the colors of its navbar', () => {
-    const panel = declarations('.navbar .offcanvas').get(null)
-    expect(panel).toEqual({ '--offcanvas-bg': 'var(--navbar-bg, var(--bg-surface))', '--offcanvas-color': 'var(--navbar-color, var(--body-color))' })
-    expect(declarations('[class*=navbar-expand] .offcanvas').get(null)).toEqual(panel)
+    const panel = declarations('.navbar .drawer').get(null)
+    expect(panel).toEqual({ '--drawer-bg': 'var(--navbar-bg, var(--bg-surface))', '--drawer-color': 'var(--navbar-color, var(--body-color))' })
+    expect(declarations('[class*=navbar-expand] .drawer').get(null)).toEqual(panel)
   })
 
   it('applies the runtime navbar theme to the panel of the two-row navbar', () => {
     const themed = []
     root.walkRules((rule) => {
       for (const selector of rule.selectors) {
-        if (/^html\[data-bs-navbar-theme=["']?(dark|primary)["']?\] \.page > \[class\*=["']?navbar-expand["']?\] > \.offcanvas$/.test(selector)) themed.push(selector)
+        if (/^html\[data-bs-navbar-theme=["']?(dark|primary)["']?\] \.page > \[class\*=["']?navbar-expand["']?\] > \.drawer$/.test(selector)) themed.push(selector)
       }
     })
     expect(new Set(themed).size).toBe(2)

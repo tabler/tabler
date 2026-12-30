@@ -39,7 +39,7 @@ const EVENT_NATIVE_CLOSE = 'close'
  * Class definition
  *
  * Shared base class of the components built on the native `<dialog>` element:
- * Dialog and Offcanvas. It holds what they have in common:
+ * Dialog and Drawer. It holds what they have in common:
  * - the shown state and the element that gets the focus back
  * - opening with `showModal()` or `show()`
  * - Escape and the native `cancel` event, with the `keyboard` option

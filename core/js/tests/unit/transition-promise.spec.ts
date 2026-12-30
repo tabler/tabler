@@ -4,7 +4,7 @@ import Collapse from '../../src/bootstrap/collapse'
 import Menu from '../../src/bootstrap/menu'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
 import Dialog from '../../src/bootstrap/dialog'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Drawer from '../../src/bootstrap/drawer'
 import Tab from '../../src/bootstrap/tab'
 import Toast from '../../src/bootstrap/toast'
 import Tooltip from '../../src/bootstrap/tooltip'
@@ -122,15 +122,16 @@ describe('transition promises', () => {
     expect(document.documentElement.classList.contains('dialog-open')).toBe(false)
   })
 
-  it('Offcanvas show and hide resolve after shown and hidden', async () => {
-    fixtureEl.innerHTML = '<dialog class="offcanvas"></dialog>'
-    const el = fixtureEl.querySelector<HTMLElement>('.offcanvas')!
-    const offcanvas = new Offcanvas(el)
+  it('Drawer show and hide resolve after shown and hidden', async () => {
+    fixtureEl.innerHTML = '<dialog class="drawer"></dialog>'
+    const el = fixtureEl.querySelector<HTMLDialogElement>('.drawer')!
+    const drawer = new Drawer(el)
 
-    await offcanvas.show()
-    expect(el.classList.contains('show')).toBe(true)
+    await drawer.show()
+    expect(el.open).toBe(true)
 
-    await offcanvas.hide()
+    await drawer.hide()
+    expect(el.open).toBe(false)
     expect(el.classList.contains('hiding')).toBe(false)
   })
 

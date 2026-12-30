@@ -6,7 +6,7 @@ import { getRegistry } from '../../src/bootstrap/util/component-functions'
 import Banner from '../../src/banner'
 import Confetti from '../../src/confetti'
 import Carousel from '../../src/bootstrap/carousel'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Drawer from '../../src/bootstrap/drawer'
 import ScrollSpy from '../../src/bootstrap/scrollspy'
 import Tab from '../../src/bootstrap/tab'
 import Dialog from '../../src/bootstrap/dialog'
@@ -133,17 +133,15 @@ describe('init and dispose', () => {
     expect(Plugin.getInstance(fixtureEl.querySelector<HTMLElement>(selector)!)).not.toBeNull()
   })
 
-  it('shows an offcanvas that is open in the markup', () => {
-    fixtureEl.innerHTML = '<div class="offcanvas offcanvas-end show" style="position: fixed"></div><div class="offcanvas show" id="static"></div>'
-    const show = vi.spyOn(Offcanvas.prototype, 'show')
+  it('takes over a drawer that is open in the markup', () => {
+    fixtureEl.innerHTML = '<dialog class="drawer drawer-end" id="open" open style="position: fixed"></dialog><dialog class="drawer" id="static" open style="position: static"></dialog>'
 
     init(fixtureEl)
     init(fixtureEl)
 
-    expect(show).toHaveBeenCalledTimes(1)
-    expect(Offcanvas.getInstance(fixtureEl.querySelector<HTMLElement>('#static')!)).toBeNull()
+    expect((Drawer.getInstance(fixtureEl.querySelector<HTMLElement>('#open')!) as Drawer)._isShown).toBe(true)
+    expect(Drawer.getInstance(fixtureEl.querySelector<HTMLElement>('#static')!)).toBeNull()
     dispose(fixtureEl)
-    show.mockRestore()
   })
 
   it('removes a remembered closed banner under the root', () => {
