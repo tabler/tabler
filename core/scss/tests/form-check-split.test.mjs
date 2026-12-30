@@ -146,7 +146,7 @@ describe('states', () => {
 })
 
 describe('1.x layout classes', () => {
-  it.each(['.form-check', '.form-check-label', '.form-check-inline', '.form-check-reverse', '.form-switch', '.btn-check', '.form-check-sm', '.form-check-single', '.form-switch-lg'])('%s is still there', (selector) => {
+  it.each(['.form-check', '.form-check-label', '.form-check-inline', '.form-check-reverse', '.form-switch', '.btn-check:where(input)', '.form-check-sm', '.form-check-single', '.form-switch-lg'])('%s is still there', (selector) => {
     expect(rulesFor(selector).length).toBeGreaterThan(0)
   })
 })

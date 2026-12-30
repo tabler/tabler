@@ -50,7 +50,7 @@ const plans = [
         <CardBody>
           <CardTitle>Radios</CardTitle>
           <CardSubtitle>Radios that answer one question always go in a <code>fieldset</code>. The <code>legend</code> is the question.</CardSubtitle>
-          <FormGroup as="fieldset" box label="How should we contact you?" class="mb-0">
+          <FormGroup as="fieldset" box label="How should we contact you?" group class="mb-0">
             {contactOptions.map((option, index) => (
               <Check type="radio" name="fieldset-radios" value={option} checked={index === 0} title={option} />
             ))}
@@ -64,7 +64,7 @@ const plans = [
         <CardBody>
           <CardTitle>Checkboxes</CardTitle>
           <CardSubtitle>A set of checkboxes needs a <code>fieldset</code> too, so each option is read with the name of the group.</CardSubtitle>
-          <FormGroup as="fieldset" box label="Email notifications" class="mb-0">
+          <FormGroup as="fieldset" box label="Email notifications" group class="mb-0">
             {notifications.map((item, index) => (
               <Check name="fieldset-checkboxes" value={item.title} checked={index !== 2} title={item.title} description={item.description} />
             ))}
@@ -78,7 +78,7 @@ const plans = [
         <CardBody>
           <CardTitle>Switches</CardTitle>
           <CardSubtitle>Group the switches of one setting the same way.</CardSubtitle>
-          <FormGroup as="fieldset" box label="Privacy" class="mb-0">
+          <FormGroup as="fieldset" box label="Privacy" group class="mb-0">
             {privacy.map((option, index) => (
               <Check switch name="fieldset-switches" value={option} checked={index === 0} title={option} />
             ))}
@@ -154,7 +154,7 @@ const plans = [
         <CardBody>
           <CardTitle>Without the box</CardTitle>
           <CardSubtitle>A plain <code>fieldset</code> groups the fields the same way, without the background and the border.</CardSubtitle>
-          <FormGroup as="fieldset" label="Preferred language" class="mb-0">
+          <FormGroup as="fieldset" label="Preferred language" group class="mb-0">
             {languages.map((language, index) => (
               <Check type="radio" name="fieldset-plain" value={language} checked={index === 0} title={language} />
             ))}
@@ -195,7 +195,7 @@ const plans = [
                 </FormGroup>
               </div>
               <div class="md:col-6">
-                <FormGroup as="fieldset" box label="Plan">
+                <FormGroup as="fieldset" box label="Plan" group>
                   {plans.map((plan, index) => (
                     <Check type="radio" name="fieldset-form-plan" value={plan.title} checked={index === 1} title={plan.title} description={plan.description} />
                   ))}

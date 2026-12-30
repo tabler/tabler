@@ -23,7 +23,7 @@ classnames:
     - class: btn-toolbar
       desc: Groups several button groups
     - class: btn-check
-      desc: Hidden input that turns a label into a toggle button
+      desc: Turns a checkbox or radio and its label into a toggle button. Goes on a btn label with the input inside, or on an input followed by a btn label
   style:
     - class: btn-solid
       desc: Filled with the color of a theme-{color} class
@@ -537,6 +537,55 @@ A button group joins related buttons into one bar with shared borders. Use it fo
 <Example centered>
 <ButtonGroup vertical={true}> <button type="button" class="btn">Top</button> <button type="button" class="btn">Middle</button> <button type="button" class="btn">Bottom</button> </ButtonGroup>
 </Example>
+
+## Toggle buttons
+
+A toggle button is a checkbox or a radio that looks like a button. Add `btn-check` to a `label` with the `btn` class and put the input inside it. The input is hidden and the label shows its state: checked, focused or disabled.
+
+<Example centered>
+<div class="btn-list">
+  <label class="btn btn-check">
+    <input type="checkbox" autocomplete="off" checked />
+    Checked
+  </label>
+  <label class="btn btn-check">
+    <input type="checkbox" autocomplete="off" />
+    Toggle
+  </label>
+  <label class="btn btn-check">
+    <input type="checkbox" autocomplete="off" disabled />
+    Disabled
+  </label>
+</div>
+</Example>
+
+Radios with the same `name` work as one choice. Put them in a button group to join them.
+
+<Example centered>
+<div class="btn-group" role="group" aria-label="View">
+  <label class="btn btn-check">
+    <input type="radio" name="btn-check-view" autocomplete="off" checked />
+    List
+  </label>
+  <label class="btn btn-check">
+    <input type="radio" name="btn-check-view" autocomplete="off" />
+    Grid
+  </label>
+  <label class="btn btn-check">
+    <input type="radio" name="btn-check-view" autocomplete="off" />
+    Map
+  </label>
+</div>
+</Example>
+
+The form from Tabler 1.x still works and looks the same: `btn-check` on the input, followed by a `label` with the `btn` class and a `for` attribute. The new form needs no `id` and no `for`.
+
+```html
+<input type="checkbox" class="btn-check" id="btn-check-1" autocomplete="off" />
+<label class="btn" for="btn-check-1">Toggle</label>
+```
+
+A screen reader reads a toggle button as a checkbox or a radio, not as a button. For a button that is read as pressed or not pressed, use `data-bs-toggle="button"` instead.
 
 ## Centered button list
 
