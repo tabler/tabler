@@ -3,7 +3,7 @@ import { people } from '@shared/lib/people'
 import Avatar from '@ui/Avatar.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
-import DropdownMenuExample from './DropdownMenuExample.astro'
+import MenuExample from './MenuExample.astro'
 import { randomNumber } from '@shared/lib/pseudo-random'
 import Table from '@ui/Table.astro'
 
@@ -95,9 +95,9 @@ const rows = people.slice(start, start + limit)
               {buttons ? (
                 <ButtonList class="flex-nowrap">
                   <Button text="Edit" />
-                  <div class="dropdown">
-                    <Button text="Actions" dropdown caret data-bs-popper-config='{"strategy":"fixed"}' />
-                    <DropdownMenuExample right={true} />
+                  <div>
+                    <Button text="Actions" menu caret data-bs-placement="bottom-end" data-bs-popper-config='{"strategy":"fixed"}' />
+                    <MenuExample />
                   </div>
                 </ButtonList>
               ) : (

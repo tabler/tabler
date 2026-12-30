@@ -8,6 +8,7 @@ import InlinePlayer from '@ui/InlinePlayer.astro'
 import players from '@data/inline-players.json'
 import DocsLink from '@ui/DocsLink.astro'
 import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
 type Provider = { 'title': string; 'type': string; 'id': string; 'embed-id': string | number; 'name': string }
 
@@ -15,14 +16,14 @@ const [youtube, vimeo] = players as [Provider, Provider]
 const video = staticPath('videos/hover-gallery.mp4')
 const poster = staticPath('videos/hover-gallery.jpg')
 const audio = staticPath('audio/chime.mp3')
-const photo = staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg')
+const photo = photoAt(31).src
 ---
 
 <DefaultLayout title="Inline player" description="Inline players play a video or audio file with Tabler's own controls, or load a YouTube or Vimeo video after a click on its poster.">
   <DocsLink slot="page-header-actions" path="/ui/plugins/inline-player" />
 
   <div class="row row-cards">
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Video file</CardTitle>
@@ -32,7 +33,7 @@ const photo = staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Audio file</CardTitle>
@@ -42,7 +43,7 @@ const photo = staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>{youtube.title}</CardTitle>
@@ -52,7 +53,7 @@ const photo = staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>{vimeo.title} with a poster</CardTitle>
@@ -62,7 +63,7 @@ const photo = staticPath('photos/city-lights-reflected-in-the-water-at-night.jpg
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>{vimeo.title} without a poster</CardTitle>

@@ -1,4 +1,5 @@
 ---
+import Lead from '@ui/Lead.astro'
 import PageTitle from '@ui/PageTitle.astro'
 import Subheader from '@ui/Subheader.astro'
 import { formatPrice, orders } from '@shared/lib/store'
@@ -13,7 +14,7 @@ const styles = [
   { name: 'h4', class: 'h4', text: 'Visa ending in 4242' },
   { name: 'h5', class: 'h5', text: 'Last used on June 2' },
   { name: 'h6', class: 'h6', text: 'Workspace settings' },
-  { name: 'lead', class: 'lead', text: 'An order page gathers everything about one order.' },
+  { name: 'lead', lead: true, text: 'An order page gathers everything about one order.' },
   { name: 'body', class: 'text-body', text: 'The warehouse is preparing the parcel. We send the tracking number as soon as the courier picks it up, which is usually the next business day. You can still change the shipping address until then.' },
   { name: 'small', class: 'small', text: 'Invoices are issued on the 18th of each month.' },
 ]
@@ -23,37 +24,37 @@ const rows = orders.slice(0, 5)
 <Section id="type" title="Type" description="One row per style. The numbers next to it are read from the rendered text.">
   <div class="col-12 border-end">
     {styles.map((style) => <div class="row g-0 border-bottom p-3">
-      <div class="col-md-8">
-        <div class:list={['m-0', style.class]} data-ks-type>{style.text}</div>
+      <div class="md:col-8">
+        {style.lead ? <Lead class="m-0" data-ks-type>{style.text}</Lead> : <div class:list={['m-0', style.class]} data-ks-type>{style.text}</div>}
       </div>
-      <div class="col-md-4 ps-md-3 small text-secondary">
+      <div class="md:col-4 md:ps-3 small text-secondary">
         <div>{style.name}</div>
         <div data-ks-type-readout></div>
       </div>
     </div>)}
     <div class="row g-0 border-bottom p-3">
-      <div class="col-md-8">
+      <div class="md:col-8">
         <PageTitle as="div"><span data-ks-type>Order #364355</span></PageTitle>
       </div>
-      <div class="col-md-4 ps-md-3 small text-secondary">
+      <div class="md:col-4 md:ps-3 small text-secondary">
         <div>PageTitle</div>
         <div data-ks-type-readout></div>
       </div>
     </div>
     <div class="row g-0 border-bottom p-3">
-      <div class="col-md-8">
+      <div class="md:col-8">
         <Subheader><span data-ks-type>Sales this month</span></Subheader>
       </div>
-      <div class="col-md-4 ps-md-3 small text-secondary">
+      <div class="md:col-4 md:ps-3 small text-secondary">
         <div>Subheader</div>
         <div data-ks-type-readout></div>
       </div>
     </div>
     <div class="row g-0 border-bottom p-3">
-      <div class="col-md-8">
+      <div class="md:col-8">
         <code data-ks-type>npm install @tabler/core</code>
       </div>
-      <div class="col-md-4 ps-md-3 small text-secondary">
+      <div class="md:col-4 md:ps-3 small text-secondary">
         <div>code</div>
         <div data-ks-type-readout></div>
       </div>

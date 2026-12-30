@@ -56,7 +56,7 @@ classnames:
       desc: Gives an entry with a checked input the active look
   direction:
     - class: list-group-horizontal
-      desc: Lays the entries out in a row, or with -{breakpoint} only above that width
+      desc: Lays the entries out in a row, or with a breakpoint prefix (md:list-group-horizontal) only from that width of the query container or the viewport
   color:
     - class: list-group-item-{color}
       desc: Tints one entry, for example list-group-item-success
@@ -347,13 +347,34 @@ Use an `ol` element with `list-group-numbered` to number the items. The numbers 
 
 ### Horizontal
 
-Add `list-group-horizontal` to place the items in a row. Use a breakpoint, for example `list-group-horizontal-md`, to switch from a column to a row on wider screens.
+Add `list-group-horizontal` to place the items in a row.
 
 <Example bg="surface-secondary" column>
 <div class="list-group list-group-horizontal">
   <div class="list-group-item">First</div>
   <div class="list-group-item">Second</div>
   <div class="list-group-item">Third</div>
+</div>
+</Example>
+
+Use a breakpoint, for example `md:list-group-horizontal`, to switch from a column to a row from that width up. The breakpoints are `sm` (576px), `md` (768px), `lg` (992px), `xl` (1200px) and `xxl` (1400px).
+
+By default the width is the width of the viewport. Inside a [query container](/ui/utilities/container-queries), for example an element with `.contains-inline`, it is the width of that element. The two lists below use the same class. The first container is `20rem` wide, which is less than `576px`, so the list stays a column.
+
+<Example bg="surface-secondary">
+<div class="contains-inline" style="width: 20rem">
+  <div class="list-group sm:list-group-horizontal">
+    <div class="list-group-item">First</div>
+    <div class="list-group-item">Second</div>
+    <div class="list-group-item">Third</div>
+  </div>
+</div>
+<div class="contains-inline mt-3">
+  <div class="list-group sm:list-group-horizontal">
+    <div class="list-group-item">First</div>
+    <div class="list-group-item">Second</div>
+    <div class="list-group-item">Third</div>
+  </div>
 </div>
 </Example>
 

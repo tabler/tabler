@@ -169,7 +169,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
     ))}
     <!-- ESM-only build: load as a module and re-expose the namespace as a local
-    shim so the capture pages' window.tabler.Dropdown/Offcanvas calls keep working.
+    shim so the capture pages' window.tabler.Menu/Offcanvas calls keep working.
     A static import (not import()) so window.tabler is set before DOMContentLoaded,
     the way the old classic script guaranteed. -->
     <script is:inline type="module" set:html={`import * as tabler from '/dist/js/tabler${min}.js';\nwindow.tabler = { ...tabler };`} />
@@ -188,7 +188,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
     <script>
       // Signals to the screenshot tool that fonts and JS-driven component init
-      // (dropdowns, tooltips, charts via PageScripts, ...) are settled.
+      // (menus, tooltips, charts via PageScripts, ...) are settled.
       // DOMContentLoaded — not window "load" — on purpose: deferred scripts
       // (tabler(.min).js above, and everything PageScripts drained) already run
       // before DOMContentLoaded per spec, and unlike "load" it doesn't block on

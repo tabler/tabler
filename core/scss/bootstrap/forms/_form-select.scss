@@ -5,7 +5,46 @@
 
 @use 'sass:list';
 @use 'sass:meta';
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+$form-select-padding-y: $input-padding-y !default;
+
+$form-select-font-family: $input-font-family !default;
+$form-select-font-size: $input-font-size !default;
+
+$form-select-font-weight: $input-font-weight !default;
+$form-select-line-height: $input-line-height !default;
+$form-select-color: $input-color !default;
+$form-select-bg: $input-bg !default;
+$form-select-disabled-color: null !default;
+$form-select-disabled-bg: $input-disabled-bg !default;
+$form-select-disabled-border-color: $input-disabled-border-color !default;
+$form-select-bg-position: right $form-select-padding-x center !default;
+
+$form-select-indicator-color: $text-secondary-light !default;
+$form-select-indicator: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>") !default;
+
+$form-select-border-width: $input-border-width !default;
+$form-select-border-color: $input-border-color !default;
+$form-select-border-radius: $input-border-radius !default;
+$form-select-box-shadow: var(--shadow-input) !default;
+$form-select-focus-border-color: $input-focus-border-color !default;
+$form-select-padding-y-sm: $input-padding-y-sm !default;
+$form-select-padding-x-sm: $input-padding-x-sm !default;
+$form-select-font-size-sm: $input-font-size-sm !default;
+$form-select-border-radius-sm: $input-border-radius-sm !default;
+$form-select-padding-y-lg: $input-padding-y-lg !default;
+$form-select-padding-x-lg: $input-padding-x-lg !default;
+$form-select-font-size-lg: $input-font-size-lg !default;
+$form-select-border-radius-lg: $input-border-radius-lg !default;
+$form-select-transition: $input-transition !default;
+
+//
+// Forms dark
+//
+
+$form-select-indicator-color-dark: $body-color-dark !default;
+$form-select-indicator-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color-dark}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>") !default;
 
 // The `--control-*` tokens come from the shared block in `_form-control.scss`.
 // A `$form-select-*` variable defaults to its `$input-*` twin; only a value a
@@ -58,7 +97,7 @@ $form-select-tokens: defaults(
     padding: var(--control-padding-y) var(--control-padding-x);
     padding-inline-end: var(--control-select-indicator-padding);
     font-family: $form-select-font-family;
-    @include font-size(var(--control-font-size));
+    font-size: var(--control-font-size);
     font-weight: $form-select-font-weight;
     line-height: var(--control-line-height);
     color: var(--control-fg);
@@ -106,7 +145,7 @@ $form-select-tokens: defaults(
   .form-select-sm {
     --control-padding-y: #{var-if-default($form-select-padding-y-sm, $input-btn-padding-y-sm, '--btn-input-sm-padding-y')};
     --control-padding-x: #{var-if-default($form-select-padding-x-sm, $input-btn-padding-x-sm, '--btn-input-sm-padding-x')};
-    @include rfs(var-if-default($form-select-font-size-sm, $input-btn-font-size-sm, '--btn-input-sm-font-size'), --control-font-size);
+    --control-font-size: #{var-if-default($form-select-font-size-sm, $input-btn-font-size-sm, '--btn-input-sm-font-size')};
     --control-line-height: #{var-if-default($input-line-height-sm, $input-btn-line-height-sm, '--btn-input-sm-line-height')};
     --control-border-radius: #{var-if-default($form-select-border-radius-sm, $input-btn-border-radius-sm, '--btn-input-sm-border-radius')};
   }
@@ -114,7 +153,7 @@ $form-select-tokens: defaults(
   .form-select-lg {
     --control-padding-y: #{var-if-default($form-select-padding-y-lg, $input-btn-padding-y-lg, '--btn-input-lg-padding-y')};
     --control-padding-x: #{var-if-default($form-select-padding-x-lg, $input-btn-padding-x-lg, '--btn-input-lg-padding-x')};
-    @include rfs(var-if-default($form-select-font-size-lg, $input-btn-font-size-lg, '--btn-input-lg-font-size'), --control-font-size);
+    --control-font-size: #{var-if-default($form-select-font-size-lg, $input-btn-font-size-lg, '--btn-input-lg-font-size')};
     --control-line-height: #{var-if-default($input-line-height-lg, $input-btn-line-height-lg, '--btn-input-lg-line-height')};
     --control-border-radius: #{var-if-default($form-select-border-radius-lg, $input-btn-border-radius-lg, '--btn-input-lg-border-radius')};
   }

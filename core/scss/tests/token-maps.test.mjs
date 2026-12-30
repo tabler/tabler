@@ -13,6 +13,7 @@ const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const maps = {
   'accordion': '.accordion',
   'alert': '.alert',
+  'alert-dialog': '.alert-dialog',
   'avatar': '.avatar',
   'badge': '.badge',
   'banner': '.banner',
@@ -24,6 +25,7 @@ const maps = {
   'calendar': '.calendar',
   'callout': '.callout',
   'card': '.card',
+  'carousel': '.carousel',
   'carousel-indicators': '.carousel-indicators',
   'chat': '.chat',
   'code-block': '.code-block',
@@ -31,7 +33,6 @@ const maps = {
   'colorpicker-panel': '.colorpicker-panel',
   'control': '.form-control',
   'datagrid': '.datagrid',
-  'dropdown': '.dropdown-menu',
   'dropzone': '.dropzone',
   'empty': '.empty',
   'file-icon': '.file-icon',
@@ -54,6 +55,7 @@ const maps = {
   'list-marker': '.list-marker',
   'markdown': '.markdown',
   'masonry': '.masonry',
+  'menu': '.menu',
   'mockup-browser': '.mockup-browser',
   'modal': '.modal',
   'nav': '.nav',
@@ -71,9 +73,11 @@ const maps = {
   'progress-header': '.progress-header',
   'range': '.form-range',
   'range-slider': '.range-slider',
+  'rail': '.rail',
   'rating': '.rating',
   'ribbon': '.ribbon',
   'shape': '.shape',
+  'sidebar': '.sidebar',
   'signal': '.signal',
   'signature': '.signature',
   'sparkline': '.sparkline',
@@ -146,7 +150,10 @@ describe('token maps of the components', () => {
       for (const selector of decl.parent.selectors) order.push(`${selector} ${decl.prop}`)
     })
     expect(tokensOf(result, '.btn')).toMatchObject({ '--btn-padding-x': '9rem', '--btn-color': 'red' })
-    for (const [modifier, prop] of [['.btn-sm', '--btn-padding-x'], ['.btn-link', '--btn-color']]) {
+    for (const [modifier, prop] of [
+      ['.btn-sm', '--btn-padding-x'],
+      ['.btn-link', '--btn-color'],
+    ]) {
       expect(order).toContain(`${modifier} ${prop}`)
       expect(order.lastIndexOf(`.btn ${prop}`)).toBeLessThan(order.indexOf(`${modifier} ${prop}`))
     }

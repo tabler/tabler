@@ -7,7 +7,7 @@ import { navMeta } from '../../shared/ui/Nav.meta.ts'
 import { navLinkMeta } from '../../shared/ui/NavLink.meta.ts'
 import { tableMeta } from '../../shared/ui/Table.meta.ts'
 import type { ComponentMeta } from '../../shared/lib/component-meta.ts'
-import { checkedPath, checkSource, componentTag, type DesignSystem, type Finding, listFiles, newFindings, parseDesign, rolesFor, shrinkBaseline, toBaseline } from '../design-rules.mts'
+import { checkedPath, checkSource, componentProps, componentTag, type DesignSystem, type Finding, listFiles, loadDesignSystem, newFindings, parseDesign, rolesFor, shrinkBaseline, toBaseline } from '../design-rules.mts'
 
 const system: DesignSystem = {
   componentFolder: 'shared/ui',
@@ -113,8 +113,8 @@ describe('the metadata of buttons', () => {
     const real = { ...system, components: new Map<string, ComponentMeta>([['Button', buttonMeta]]) }
     const check = (markup: string) => checkSource('preview/pages/a.astro', `---\nimport Button from '@ui/Button.astro'\n---\n\n${markup}\n`, real)
     expect(check('<Button class="btn-action" />')[0]?.message).toContain('Instead: `action`.')
-    expect(check('<Button class="dropdown-toggle" />')[0]?.message).toContain('Instead: `caret`.')
-    expect(check('<Button action caret class="dropdown-toggle-split" />')).toEqual([])
+    expect(check('<Button class="menu-toggle" />')[0]?.message).toContain('Instead: `caret`.')
+    expect(check('<Button action caret class="menu-toggle-split" />')).toEqual([])
   })
 })
 
@@ -162,6 +162,71 @@ describe('what a caller adds to a component', () => {
     expect(keys(page('<Button style="color: red" />'))).toEqual(['component-style Button.color'])
     expect(page('<Check style="height: 1rem" />')).toEqual([])
     expect(page('<Button style="short" />')).toEqual([])
+  })
+})
+
+describe('a class that is not written in the attribute', () => {
+  const file = (frontmatter: string, markup: string) => keys(checkSource('preview/pages/a.astro', `---\nimport Button from '@ui/Button.astro'\n${frontmatter}\n---\n\n${markup}\n`, system))
+
+  it('follows a constant, an array of classes and the property of an object', () => {
+    expect(file("const extra = on ? 'p-5' : undefined", '<Button class={extra} />')).toEqual(['component-class Button.p-5'])
+    expect(file("const classes = ['mb-3', on && 'p-5'].filter(Boolean).join(' ')", '<Button class={classes} />')).toEqual(['component-class Button.p-5'])
+    expect(file("const items = [{ class: 'p-5' }, { class: 'mb-2' }]", '{items.map((item) => <Button class={item.class} />)}')).toEqual(['component-class Button.p-5'])
+    expect(file("const classes = ['btn']", '<a class:list={classes}>A</a>')).toEqual(['raw-element a.btn'])
+  })
+
+  it('reads a spread', () => {
+    expect(file('', "<Button {...{ class: 'p-5' }} />")).toEqual(['component-class Button.p-5'])
+    expect(file("const extra = { class: 'p-5' }", '<Button {...(on ? extra : {})} />')).toEqual(['component-class Button.p-5'])
+    expect(file('', "<Button {...{ class: 'mb-3' }} />")).toEqual([])
+  })
+
+  it('leaves a class from the props, a prop of another name and a loop of names alone', () => {
+    expect(file('const { class: className, ...rest } = Astro.props', '<Button class={className} {...rest} />')).toEqual([])
+    expect(file('', "<Button {...{ size: 'p-5' }} />")).toEqual([])
+    expect(file('const a = b\nconst b = a', '<Button class={a} />')).toEqual([])
+  })
+})
+
+describe('a class the metadata refuses', () => {
+  const refuses = (when: string): DesignSystem => ({ ...system, components: new Map<string, ComponentMeta>([['Button', { component: 'Button', whenNotToUse: [{ when, why: 'There is a prop.', instead: '`block`' }], example: '<Button />' }]]) })
+  const check = (when: string, markup: string) => checkSource('preview/pages/a.astro', `---\nimport Button from '@ui/Button.astro'\nimport Bar from '@ui/Bar.astro'\n---\n\n${markup}\n`, refuses(when))
+
+  it('wins over the list in DESIGN.md', () => {
+    expect(check('`class="w-100"` to fill the width', '<Button class="w-100 mb-3" />').map(({ message }) => message)).toEqual(['`w-100` is not allowed on <Button>. There is a prop. Instead: `block`.'])
+    expect(check('`class="w-100"` to fill the width', '<Button class="md:w-100 w-50" />')).toEqual([])
+  })
+
+  it('counts only inside the parent it names', () => {
+    expect(keys(check('`class="mb-0"` inside `Bar`', '<Bar><div><Button class="mb-0" /></div></Bar>'))).toEqual(['component-class Button.mb-0'])
+    expect(check('`class="mb-0"` inside `Bar`', '<Button class="mb-0" />')).toEqual([])
+  })
+})
+
+describe('the props in a message', () => {
+  it('reads them from the source, without the ones every component has', () => {
+    expect(componentProps("---\ninterface Props {\n  /** how big: 'sm' */\n  size?: 'sm' | undefined\n  block?: boolean\n  class?: string\n  [key: string]: unknown\n}\nconst { size } = Astro.props\n---\n<div />\n")).toEqual(['size', 'block'])
+  })
+
+  it('names them when the metadata has no fix', () => {
+    const [finding] = checkSource('preview/pages/a.astro', '---\nimport Button from \'@ui/Button.astro\'\n---\n\n<Button class="p-5" />\n', { ...system, props: new Map([['Button', ['size', 'block']]]) })
+    expect(finding?.message).toContain('Use a prop of Button (size, block)')
+  })
+
+  it('does not send anyone to a prop when the component has none', () => {
+    const [finding] = checkSource('preview/pages/a.astro', '---\nimport Button from \'@ui/Button.astro\'\n---\n\n<Button class="p-5" />\n', { ...system, props: new Map([['Button', []]]) })
+    expect(finding?.message).toContain('Button has no prop for its look: put the class on an element around or inside it.')
+  })
+})
+
+describe('the examples in the metadata', async () => {
+  const real = await loadDesignSystem(join(import.meta.dirname, '../..'))
+  const paths = new Map([...real.components.keys()].map((path) => [path.split('/').pop() ?? '', path]))
+
+  it.each([...real.components.values()].map(({ component, example }) => [component, example]))('%s follows the rules', (_component, example) => {
+    const names = new Set([...example.matchAll(/<([A-Z]\w*)/g)].map((match) => match[1] ?? ''))
+    const imports = [...names].filter((name) => paths.has(name)).map((name) => `import ${name} from '@ui/${paths.get(name)}.astro'`)
+    expect(checkSource('preview/pages/example.astro', `---\n${imports.join('\n')}\n---\n\n${example}\n`, real).map(({ message }) => message)).toEqual([])
   })
 })
 

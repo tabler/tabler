@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { normalizePreviewUrl, previewMenu, type PreviewMenuData } from './preview-menu'
+import { menuGroups, normalizePreviewUrl, previewMenu, type PreviewMenuData } from './preview-menu'
 
 const data: PreviewMenuData = {
   home: { title: 'Home', url: 'index.html' },
@@ -94,5 +94,49 @@ describe('shared/data/menu.json', () => {
       return !existsSync(join(pages, `${page}.astro`)) && !existsSync(join(pages, page, 'index.astro'))
     })
     expect(missing).toEqual([])
+  })
+
+  it('names a group for every entry of an item that has groups', () => {
+    const ungrouped = previewMenu().items.flatMap(([key, item]) => (item.groups ? menuGroups(key, item).ungrouped.map(([name]) => `${key}.${name}`) : []))
+    expect(ungrouped).toEqual([])
+  })
+})
+
+describe('menuGroups', () => {
+  const item = {
+    title: 'Interface',
+    groups: { feedback: { title: 'Feedback' }, base: { title: 'Base' } },
+    children: {
+      toasts: { title: 'Toasts', url: 'toasts.html', group: 'feedback' },
+      colors: { title: 'Colors', url: 'colors.html', group: 'base' },
+      alerts: { title: 'Alerts', url: 'alerts.html', group: 'feedback' },
+    },
+  }
+
+  it('gives a submenu per group, in the declared order, with its entries by title', () => {
+    const { groups, ungrouped } = menuGroups('base', item)
+    expect(groups.map((group) => [group.key, group.title])).toEqual([
+      ['feedback', 'Feedback'],
+      ['base', 'Base'],
+    ])
+    expect(groups[0]!.entries.map(([key]) => key)).toEqual(['alerts', 'toasts'])
+    expect(ungrouped).toEqual([])
+  })
+
+  it('keeps an entry without a group, by title, outside the groups', () => {
+    const children = { ...item.children, tabs: { title: 'Tabs', url: 'tabs.html' }, steps: { title: 'Steps', url: 'steps.html' } }
+    const { groups, ungrouped } = menuGroups('base', { ...item, children })
+    expect(ungrouped.map(([key]) => key)).toEqual(['steps', 'tabs'])
+    expect(groups.flatMap((group) => group.entries)).toHaveLength(3)
+  })
+
+  it('refuses an entry that names an undeclared group', () => {
+    expect(() => menuGroups('base', { ...item, children: { tabs: { title: 'Tabs', url: 'tabs.html', group: 'nav' } } })).toThrow('base.tabs names "nav"')
+  })
+
+  it('declares only groups the real menu can render', () => {
+    for (const [key, entry] of previewMenu().items) {
+      if (entry.groups) expect(() => menuGroups(key, entry)).not.toThrow()
+    }
   })
 })

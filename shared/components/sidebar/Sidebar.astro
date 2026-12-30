@@ -1,0 +1,70 @@
+---
+import Logo from '@shared/components/navbar/Logo.astro'
+import NavbarMenu from '@shared/components/navbar/NavbarMenu.astro'
+import SidebarUser from './SidebarUser.astro'
+import Button from '@ui/Button.astro'
+import Icon from '@ui/Icon.astro'
+import type { Breakpoint } from '@shared/components/navbar/NavbarSide.astro'
+
+interface Props {
+  /** id of the sidebar, the target of the button that opens it as a drawer */
+  id?: string
+  dark?: boolean | undefined
+  /** {breakpoint}:sidebar-expand; a plain .sidebar expands at lg */
+  breakpoint?: Breakpoint | undefined
+  /** sidebar-end: sidebar on the end side */
+  end?: boolean | undefined
+  /** sidebar-transparent */
+  transparent?: boolean | undefined
+  /** sidebar-floating: a gap from the edges around it */
+  floating?: boolean | undefined
+  /** sidebar-folded: icon-only rail with flyout submenus */
+  folded?: boolean | undefined
+  /** sidebar-folded-hover: folded rail that unfolds on hover/focus */
+  foldedHover?: boolean | undefined
+  /** renders the pin button that toggles the folded state at runtime */
+  foldToggle?: boolean | undefined
+  /** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
+  pageMenu?: string | undefined
+}
+
+const { id = 'sidebar', dark = false, breakpoint, end = false, transparent = false, floating = false, folded = false, foldedHover = false, foldToggle = false, pageMenu } = Astro.props
+
+const isFolded = folded || foldedHover
+
+const sidebarClass = ['sidebar', breakpoint && `${breakpoint}:sidebar-expand`, end && 'sidebar-end', transparent && 'sidebar-transparent', floating && 'sidebar-floating', folded && 'sidebar-folded', foldedHover && 'sidebar-folded-hover']
+---
+
+<!-- BEGIN SIDEBAR -->
+{/* A <dialog>: below its breakpoint the sidebar is a drawer opened by the Offcanvas plugin. */}
+<dialog class:list={sidebarClass} id={id} aria-label="Sidebar" data-bs-theme={dark ? 'dark' : undefined}>
+  <div class="sidebar-header">
+    {/* Small logo mark: the full wordmark would crop in the folded rail and jump during the hover-expand transition. */}
+    <Logo sidebar smallLogo />
+    {foldToggle && <Fragment>
+      <Fragment set:html={'<!-- BEGIN SIDEBAR TOGGLE -->'} />
+      <Button icon="pin" size="sm" action data-bs-toggle="sidebar-folded" aria-pressed={folded ? 'true' : 'false'} aria-label="Pin sidebar" />
+      <Fragment set:html={'<!-- END SIDEBAR TOGGLE -->'} />
+    </Fragment>}
+  </div>
+
+  <nav class="sidebar-body" aria-label="Main">
+    {/* A folded sidebar renders flyout submenus, so the active branch is not kept open inline. */}
+    <NavbarMenu listClass="sidebar-nav" autoOpen={!isFolded} keepOpen={!isFolded} sections pageMenu={pageMenu} />
+  </nav>
+
+  <!-- BEGIN SIDEBAR FOOTER -->
+  <div class="sidebar-footer">
+    <ul class="sidebar-nav">
+      <li class="nav-item">
+        <button type="button" class="nav-link" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-settings" aria-controls="offcanvas-settings">
+          <span class="nav-link-icon"><Icon name="brush" /></span>
+          <span class="nav-link-title">Customize</span>
+        </button>
+      </li>
+      <SidebarUser />
+    </ul>
+  </div>
+  <!-- END SIDEBAR FOOTER -->
+</dialog>
+<!-- END SIDEBAR -->

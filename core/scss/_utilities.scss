@@ -1,9 +1,9 @@
 @use 'sass:list';
 @use 'sass:map';
-@use 'settings' as *;
+@use 'config' as *;
+@use 'colors' as *;
+@use 'theme' as *;
 @use 'variables' as *;
-@use 'variables-dark' as *;
-@use 'maps' as *;
 @use 'mixins/functions' as *;
 
 // Border utility values. Uses the `--border-color-translucent` custom property
@@ -407,14 +407,6 @@ $utilities: map.merge(
       class: columns,
       responsive: true,
       values: 2 3 4,
-    ),
-    'container-type': (
-      property: container-type,
-      class: contains,
-      values: (
-        inline: inline-size,
-        size: size,
-      ),
     ),
     // Flex utilities
     'flex': (

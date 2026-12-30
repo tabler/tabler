@@ -47,6 +47,7 @@ classnames:
 
 import Example from '@components/Example.astro'
 import CodeDocs from '@components/CodeDocs.astro'
+import { photoAt } from '@shared/lib/photos'
 
 ## Overview
 
@@ -109,7 +110,7 @@ Once the frame is loaded, the video is controlled by YouTube's own controls insi
 For Vimeo, set `data-bs-provider="vimeo"`. Vimeo has no thumbnail address that can be built from the id, so give the player a picture with `data-bs-poster`. The frame then loads after a click, the same way as for YouTube.
 
 <Example background="primary" centered>
-  <div class="player" data-bs-toggle="player" data-bs-provider="vimeo" data-bs-embed-id="707012696" data-bs-poster="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" data-bs-title="Charlotte" style="width: 32rem"></div>
+  <div class="player" data-bs-toggle="player" data-bs-provider="vimeo" data-bs-embed-id="707012696" data-bs-poster={photoAt(31).src} data-bs-title="Charlotte" style="width: 32rem"></div>
 </Example>
 
 Without `data-bs-poster` there is nothing to show first, so the Vimeo frame is on the page from the start and the video does not start on its own:

@@ -68,18 +68,18 @@ const articles: [string, string[]][] = [
 ---
 
 <DefaultLayout title="Scroll spy">
-  <div class="row g-5">
-    <div class="col-sm-2">
+  <div class="row g-3 lg:g-5">
+    <div class="sm:col-2">
       <div class="sticky-top">
         <h2>Menu</h2>
-        <Nav variant="pills" vertical id="pills" aria-label="Menu">
+        <Nav variant="pills" vertical id="pills" aria-label="Menu" style="--tblr-nav-link-padding-x: 0.5rem">
           {articles.map(([header]) => (
             <NavLink href={`#pills-${slug(header)}`} text={header} />
           ))}
         </Nav>
       </div>
     </div>
-    <div class="col-sm" data-bs-spy="scroll" data-bs-target="#pills" data-bs-top-margin="25%">
+    <div class="sm:col" data-bs-spy="scroll" data-bs-target="#pills" data-bs-top-margin="25%">
       <Card size="lg">
         <CardBody>
           {articles.map(([header, paragraphs]) => <Fragment>

@@ -1,6 +1,6 @@
 ---
-import DropdownMenu from '@ui/DropdownMenu.astro'
-import DropdownItem from '@ui/DropdownItem.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -16,7 +16,7 @@ const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'inp
 
 <Section id="shape" title="Shape" description="Radii and shadows next to each other, then the way they nest in the product.">
   <Cell title="Radii" class="col-12">
-    <div class="row row-cols-2 row-cols-sm-4 row-cols-lg-auto g-3">
+    <div class="row row-cols-2 sm:row-cols-4 lg:row-cols-auto g-3">
       {radii.map((radius) => <div class="col">
         <div class="bg-surface-secondary border p-6" style={`border-radius: var(--tblr-border-radius-${radius})`} data-ks-radius></div>
         <div class="small mt-1">{radius}</div>
@@ -25,7 +25,7 @@ const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'inp
     </div>
   </Cell>
 
-  <Cell title="Input in a card" class="col-md-4">
+  <Cell title="Input in a card" class="md:col-4">
     <div data-ks-nested=".card, .card-body, .form-control">
       <Card>
         <CardBody>
@@ -35,17 +35,17 @@ const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'inp
       <div class="small text-secondary mt-2" data-ks-nested-readout></div>
     </div>
   </Cell>
-  <Cell title="Item in a dropdown" class="col-md-4">
-    <div data-ks-nested=".dropdown-menu, .dropdown-menu, .dropdown-item">
-      <DropdownMenu class="dropdown-menu-demo">
-        <DropdownItem icon="edit" text="Edit" active />
-        <DropdownItem icon="copy" text="Duplicate" />
-        <DropdownItem icon="archive" text="Archive" />
-      </DropdownMenu>
+  <Cell title="Item in a menu" class="md:col-4">
+    <div data-ks-nested=".menu, .menu, .menu-item">
+      <Menu class="menu-demo">
+        <MenuItem icon="edit" text="Edit" active />
+        <MenuItem icon="copy" text="Duplicate" />
+        <MenuItem icon="archive" text="Archive" />
+      </Menu>
       <div class="small text-secondary mt-2" data-ks-nested-readout></div>
     </div>
   </Cell>
-  <Cell title="Item in a segmented control" class="col-md-4">
+  <Cell title="Item in a segmented control" class="md:col-4">
     <div data-ks-nested=".nav-segmented, .nav-segmented, .nav-link">
       <NavSegmented items={['Daily', 'Weekly', 'Monthly']} />
       <div class="small text-secondary mt-2" data-ks-nested-readout></div>
@@ -53,7 +53,7 @@ const shadows = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'card', 'card-hover', 'inp
   </Cell>
 
   <Cell title="Shadows on the page" class="col-12 bg-body">
-    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4 p-2">
+    <div class="row row-cols-2 md:row-cols-3 lg:row-cols-5 g-4 p-2">
       {shadows.map((shadow) => <div class="col">
         <div class="bg-surface rounded-3 p-4 text-center" style={`box-shadow: var(--tblr-shadow-${shadow})`}>{shadow}</div>
       </div>)}

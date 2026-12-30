@@ -1,4 +1,51 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Pagination
+
+// scss-docs-start pagination-variables
+$pagination-padding-y: calc(0.25rem + 1px) !default;
+$pagination-padding-x: 0.25rem !default;
+$pagination-padding-y-sm: 0.25rem !default;
+$pagination-padding-x-sm: 0.25rem !default;
+$pagination-padding-y-lg: 0.75rem !default;
+$pagination-padding-x-lg: 0.5rem !default;
+
+$pagination-font-size: $font-size-base !default;
+
+$pagination-color: var(--body-color) !default;
+$pagination-bg: transparent !default;
+$pagination-border-radius: $input-btn-border-radius !default;
+$pagination-border-width: 1px !default;
+$pagination-margin-start: calc(-1 * #{$pagination-border-width}) !default; // stylelint-disable-line function-disallowed-list
+$pagination-border-color: transparent !default;
+
+$pagination-focus-color: var(--link-hover-color) !default;
+$pagination-focus-bg: var(--fill-tertiary) !default;
+
+$pagination-hover-color: var(--link-hover-color) !default;
+$pagination-hover-bg: var(--hover-bg) !default;
+$pagination-hover-border-color: var(--pagination-border-color) !default; // Todo in v6: remove this?
+
+$pagination-active-color: $component-active-color !default;
+$pagination-active-bg: var(--primary) !default;
+$pagination-active-border-color: var(--primary) !default;
+
+$pagination-disabled-bg: transparent !default;
+$pagination-disabled-border-color: var(--pagination-border-color) !default;
+
+$pagination-transition:
+  color 0.15s ease-in-out,
+  background-color 0.15s ease-in-out,
+  border-color 0.15s ease-in-out,
+  $focus-ring-transition,
+  box-shadow 0.15s ease-in-out !default;
+
+$pagination-border-radius-sm: $input-btn-border-radius-sm !default;
+$pagination-border-radius-lg: $input-btn-border-radius-lg !default;
+$pagination-gap: 0.25rem !default;
+$pagination-link-min-width: 2rem !default;
+$page-text-padding-x: 0.5rem !default;
+// scss-docs-end pagination-variables
 
 // scss-docs-start pagination-css-vars
 $pagination-tokens: () !default;
@@ -6,7 +53,7 @@ $pagination-tokens: defaults(
   (
     --pagination-padding-x: $pagination-padding-x,
     --pagination-padding-y: $pagination-padding-y,
-    --pagination-font-size: #{rfs-token($pagination-font-size)},
+    --pagination-font-size: $pagination-font-size,
     --pagination-color: $pagination-color,
     --pagination-bg: $pagination-bg,
     --pagination-border-width: $pagination-border-width,
@@ -43,7 +90,7 @@ $pagination-tokens: defaults(
     position: relative;
     display: block;
     padding: var(--pagination-padding-y) var(--pagination-padding-x);
-    @include font-size(var(--pagination-font-size));
+    font-size: var(--pagination-font-size);
     color: var(--pagination-color);
     text-decoration: if(sass($link-decoration == none): null; else: none);
     background-color: var(--pagination-bg);

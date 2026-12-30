@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Carousel from '../../src/bootstrap/carousel'
 import Collapse from '../../src/bootstrap/collapse'
-import Dropdown from '../../src/bootstrap/dropdown'
+import Menu from '../../src/bootstrap/menu'
 import Modal from '../../src/bootstrap/modal'
 import Offcanvas from '../../src/bootstrap/offcanvas'
 import ScrollSpy from '../../src/bootstrap/scrollspy'
@@ -103,7 +103,7 @@ describe('jQuery', () => {
   describe.each([
     { Plugin: Carousel, markup: '<div class="carousel"><div class="carousel-inner"></div></div>', method: 'pause', guarded: true },
     { Plugin: Collapse, markup: '<div class="collapse"></div>', method: 'show', guarded: false },
-    { Plugin: Dropdown, markup: '<div><button data-bs-toggle="dropdown"></button><div class="dropdown-menu"></div></div>', method: 'show', guarded: false },
+    { Plugin: Menu, markup: '<div><button data-bs-toggle="menu"></button><div class="menu"></div></div>', method: 'show', guarded: false },
     { Plugin: Modal, markup: modalMarkup, method: 'show', guarded: false },
     { Plugin: Offcanvas, markup: '<div class="offcanvas"></div>', method: 'show', guarded: true },
     { Plugin: ScrollSpy, markup: '<div style="overflow: auto"></div>', method: 'refresh', guarded: true },

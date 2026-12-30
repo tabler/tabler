@@ -34,9 +34,9 @@ export const COLOR_ROLES = [
   'active-bg',
 ] as const
 
-export const SHADOW_ROLES = ['shadow-card', 'shadow-dropdown'] as const
+export const SHADOW_ROLES = ['shadow-card', 'shadow-dropdown', 'shadow-input', 'shadow-card-hover', 'shadow-border'] as const
 
-export const RADIUS_ROLES = ['border-radius-xs', 'border-radius-sm', 'border-radius', 'border-radius-lg'] as const
+export const RADIUS_ROLES = ['border-radius-xs', 'border-radius-sm', 'border-radius', 'border-radius-lg', 'border-radius-xl', 'border-radius-pill'] as const
 
 /** Old name → the role to use instead. The old names still work. */
 export const DEPRECATED: Record<string, string> = { muted: 'secondary' }

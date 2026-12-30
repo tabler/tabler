@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
-import { Dropdown, Popover, Tooltip } from '../../src/bootstrap'
-import '../../src/dropdown'
+import { Menu, Popover, Tooltip } from '../../src/bootstrap'
+import '../../src/menu'
 import '../../src/tooltip'
 import '../../src/popover'
 
@@ -57,14 +57,14 @@ describe('lazy data API initialisers', () => {
   })
 
   it('creates a dropdown with the viewport boundary on first click', () => {
-    fixtureEl.innerHTML = '<div class="dropdown"><button data-bs-toggle="dropdown" data-bs-boundary="viewport">x</button><div class="dropdown-menu"></div></div>'
+    fixtureEl.innerHTML = '<div><button data-bs-toggle="menu" data-bs-boundary="viewport">x</button><div class="menu"></div></div>'
     const el = fixtureEl.querySelector('button')!
 
-    expect(Dropdown.getInstance(el)).toBeNull()
+    expect(Menu.getInstance(el)).toBeNull()
 
     bubble(el, 'click')
 
-    const dropdown = Dropdown.getInstance(el) as Dropdown & { _config: { boundary: unknown } }
+    const dropdown = Menu.getInstance(el) as Menu & { _config: { boundary: unknown } }
     expect(dropdown).not.toBeNull()
     expect(dropdown._config.boundary).toBe(document.documentElement)
   })

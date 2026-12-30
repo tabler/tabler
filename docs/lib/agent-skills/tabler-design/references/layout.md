@@ -4,11 +4,11 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 
 ## Rules for every page
 
-- `.page-header` holds one `.container-xl` with one `.row.g-2.align-items-center`: the title in `.col`, the actions in `.col-auto.ms-auto` inside a `.btn-list`.
+- `.page-header` holds one `.xl:container` with one `.row.g-2.align-items-center`: the title in `.col`, the actions in `.col-auto.ms-auto` inside a `.btn-list`.
 - The title is an `h1.page-title`. An optional description goes below it as `div.text-secondary.mt-1`.
 - No `.page-pretitle` by default. Use one only when the page is one of several views of the same thing and the pretitle names that thing: the project name above "Settings".
 - One primary button per page header. Other actions are plain `btn`.
-- The primary button is one element with an icon and a text at every width. Do not add a second, icon-only copy for phones (`d-sm-none btn-icon` next to `d-none d-sm-inline-block`).
+- The primary button is one element with an icon and a text at every width. Do not add a second, icon-only copy for phones (`sm:d-none btn-icon` next to `d-none sm:d-inline-block`).
 - Only the primary button has an icon. A plain `btn` next to it is text only.
 - At most two buttons with a text. Further actions go in a menu under a `btn btn-icon` with an `aria-label`, placed first in the `.btn-list`.
 - Several facts under the title (client, date, amount) are a `ul.list-inline.list-inline-dots.text-secondary.mt-1.mb-0`. One sentence of description stays a `div.text-secondary.mt-1`.
@@ -29,19 +29,19 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 
 - A search over the whole page, when the page is a grid of cards and not one card, goes in the `.btn-list` of the page header, before the primary button: a default-size `.input-icon`. When the page is one card with a table, the search is in the card header.
 - The page header has no tabs. Views of the same thing are a card with `card-header-tabs` in the page body.
-- `.page-body` holds one `.container-xl`, and in it one `.row.row-cards`, or a single card.
+- `.page-body` holds one `.xl:container`, and in it one `.row.row-cards`, or a single card.
 - Do not add margins or padding to `.page-header`, `.page-body` or the containers. The distances between navbar, header and body are built in.
 
 ## Column patterns
 
 | Content | Columns |
 | --- | --- |
-| Four KPI cards | `col-sm-6 col-lg-3` each |
-| Three equal cards | `col-md-6 col-lg-4` each |
-| Two equal cards | `col-lg-6` each |
-| Main content and a summary or context column | `col-lg-8`, then `col-lg-4` |
-| Filters or navigation and the results | `col-lg-3`, then `col-lg-9` |
-| A page with one form of four to eight fields | one `col-lg-8`, at the start |
+| Four KPI cards | `sm:col-6 lg:col-3` each |
+| Three equal cards | `md:col-6 lg:col-4` each |
+| Two equal cards | `lg:col-6` each |
+| Main content and a summary or context column | `lg:col-8`, then `lg:col-4` |
+| Filters or navigation and the results | `lg:col-3`, then `lg:col-9` |
+| A page with one form of four to eight fields | one `lg:col-8`, at the start |
 | A full-width table or chart | `col-12` |
 
 Keep one pattern per row. A row of four KPI cards followed by a row of two charts reads as a dashboard; cards of five different widths do not.
@@ -49,24 +49,24 @@ Keep one pattern per row. A row of four KPI cards followed by a row of two chart
 ## The side column
 
 - What controls the content comes before it: filters and navigation are on the left. What sums it up comes after it: a summary, totals, details of the owner are on the right.
-- The split starts at `lg`. Below it a summary column stacks under the content, in source order. A column of filters becomes an offcanvas below `lg` (`offcanvas-lg`, see [patterns.md](patterns.md)), so the results stay at the top. Do not reorder columns with `order-*` and do not hide a side column with `d-none`.
+- The split starts at `lg`. Below it a summary column stacks under the content, in source order. A column of filters becomes an offcanvas below `lg` (`lg:offcanvas`, see [patterns.md](patterns.md)), so the results stay at the top. Do not reorder columns with `order-*` and do not hide a side column with `d-none`.
 - The side column scrolls with the page. Do not add `sticky-top`: it has no offset, so the card sticks to the very edge of the viewport.
 - Cards that stand side by side as equals (KPIs, charts, lists) are in a `row row-deck row-cards`, so they share one height. A main column next to a side column is two stacks: no `row-deck` there.
 - Navigation between the sections of one area (settings, an inbox, a chat) is not a side column. It is one card split by `.row.g-0`, with the menu in a column with `border-end`.
-- A page with one form does not stretch it over the whole container. Put the card in a `col-lg-8` at the start of the row, so the page title stays where it is on every other page. `container-narrow` is for pages to read, `container-tight` for sign in.
+- A page with one form does not stretch it over the whole container. Put the card in a `lg:col-8` at the start of the row, so the page title stays where it is on every other page. `container-narrow` is for pages to read, `container-tight` for sign in.
 
 ## Navigation
 
 The markup of the navbar and the sidebar is in `${site.docsUrl}/ui/layout/navbars.md` and `${site.docsUrl}/ui/layout/page-layouts.md`. Copy it from there; the rules below say which one to use and what goes in it.
 
-- Up to seven top-level items: the horizontal navbar. Eight or more, or items that fall into groups: the sidebar (`navbar-vertical`). Use both at once only when the top bar carries global tools (a search, an organisation switcher), not a second menu.
+- Up to seven top-level items: the horizontal navbar. Eight or more, or items that fall into groups: the sidebar (`sidebar`). Use both at once only when the top bar carries global tools (a search, an organisation switcher), not a second menu.
 - Every top-level item has a `nav-link-icon` and a `nav-link-title`, in the navbar too. The sidebar needs the icon when it folds, and the same markup then works in both layouts. Items of a submenu have no icons.
 - A sidebar with eight or more items is grouped with `li.nav-section-title`, two to six items per group. No label over a single item, and none in a short menu.
 - A menu has two levels at most: an item and its submenu. A third level is navigation inside the page: one card split by `.row.g-0`, or `card-header-tabs`.
 - The navigation has the colour of the page. `data-bs-navbar-theme="dark"` or `"primary"` is a brand decision for the whole application, set once on `<html>`, never on one page.
 - No primary button in the navbar: actions belong to the page header. The end of the navbar holds global tools only, in this order: search, notifications, the user menu last.
 - Unread notifications are an empty `<span class="badge bg-red"></span>` inside the `nav-link` of the icon. The only other place for an empty badge is presence on an avatar. A badge with a number goes only on a menu item with a text.
-- The user block in the sidebar is the `navbar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
+- The user block in the sidebar is the `sidebar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
 
 The pieces these pages are built from (card headers, tables, modals, card footers, lists) are in [patterns.md](patterns.md).
 
@@ -75,13 +75,13 @@ The pieces these pages are built from (card headers, tables, modals, card footer
 Demo: `${site.previewUrl}/index.html`
 
 ```html
-<div class="page-header d-print-none">
-  <div class="container-xl">
+<div class="page-header print:d-none">
+  <div class="xl:container">
     <div class="row g-2 align-items-center">
       <div class="col">
         <h1 class="page-title">Dashboard</h1>
       </div>
-      <div class="col-auto ms-auto d-print-none">
+      <div class="col-auto ms-auto print:d-none">
         <div class="btn-list">
           <a href="#" class="btn">New view</a>
           <a href="#" class="btn btn-primary">New report</a>
@@ -91,9 +91,9 @@ Demo: `${site.previewUrl}/index.html`
   </div>
 </div>
 <div class="page-body">
-  <div class="container-xl">
+  <div class="xl:container">
     <div class="row row-deck row-cards">
-      <div class="col-sm-6 col-lg-3">
+      <div class="sm:col-6 lg:col-3">
         <div class="card">
           <div class="card-body">
             <div class="subheader">Total users</div>
@@ -108,7 +108,7 @@ Demo: `${site.previewUrl}/index.html`
         </div>
       </div>
       <!-- three more KPI cards with the same columns -->
-      <div class="col-lg-8">
+      <div class="lg:col-8">
         <div class="card">
           <div class="card-body">
             <h2 class="card-title">Traffic summary</h2>
@@ -116,7 +116,7 @@ Demo: `${site.previewUrl}/index.html`
           </div>
         </div>
       </div>
-      <div class="col-lg-4">
+      <div class="lg:col-4">
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Top pages</h2>
@@ -141,14 +141,14 @@ Demo: `${site.previewUrl}/index.html`
 Demo: `${site.previewUrl}/tables.html`
 
 ```html
-<div class="page-header d-print-none">
-  <div class="container-xl">
+<div class="page-header print:d-none">
+  <div class="xl:container">
     <div class="row g-2 align-items-center">
       <div class="col">
         <h1 class="page-title">Invoices</h1>
         <div class="text-secondary mt-1">1-20 of 328 invoices</div>
       </div>
-      <div class="col-auto ms-auto d-print-none">
+      <div class="col-auto ms-auto print:d-none">
         <div class="btn-list">
           <button type="button" class="btn">Export</button>
           <a href="#" class="btn btn-primary">New invoice</a>
@@ -158,7 +158,7 @@ Demo: `${site.previewUrl}/tables.html`
   </div>
 </div>
 <div class="page-body">
-  <div class="container-xl">
+  <div class="xl:container">
     <div class="card">
       <div class="card-header">
         <div>
@@ -220,8 +220,8 @@ Demo: `${site.previewUrl}/tables.html`
 Demo: `${site.previewUrl}/settings.html`
 
 ```html
-<div class="page-header d-print-none">
-  <div class="container-xl">
+<div class="page-header print:d-none">
+  <div class="xl:container">
     <div class="row g-2 align-items-center">
       <div class="col">
         <h1 class="page-title">Account settings</h1>
@@ -230,10 +230,10 @@ Demo: `${site.previewUrl}/settings.html`
   </div>
 </div>
 <div class="page-body">
-  <div class="container-xl">
+  <div class="xl:container">
     <div class="card">
       <div class="row g-0">
-        <div class="col-12 col-md-3 border-end">
+        <div class="col-12 md:col-3 border-end">
           <div class="card-body">
             <h2 class="subheader">Business settings</h2>
             <nav class="list-group list-group-transparent">
@@ -242,16 +242,16 @@ Demo: `${site.previewUrl}/settings.html`
             </nav>
           </div>
         </div>
-        <div class="col-12 col-md-9 d-flex flex-column">
+        <div class="col-12 md:col-9 d-flex flex-column">
           <div class="card-body">
             <h2 class="mb-4">My account</h2>
             <h2 class="card-title">Business profile</h2>
             <div class="row g-3">
-              <div class="col-md">
+              <div class="md:col">
                 <label class="form-label" for="business-name">Business name</label>
                 <input type="text" class="form-control" id="business-name" />
               </div>
-              <div class="col-md">
+              <div class="md:col">
                 <label class="form-label" for="business-id">Business ID</label>
                 <input type="text" class="form-control" id="business-id" />
               </div>
@@ -289,7 +289,7 @@ Demo: `${site.previewUrl}/profile.html`
 
 ```html
 <div class="page-header">
-  <div class="container-xl">
+  <div class="xl:container">
     <div class="row g-2 align-items-center">
       <div class="col-auto">
         <span class="avatar avatar-lg">DS</span>
@@ -311,9 +311,9 @@ Demo: `${site.previewUrl}/profile.html`
   </div>
 </div>
 <div class="page-body">
-  <div class="container-xl">
+  <div class="xl:container">
     <div class="row row-cards">
-      <div class="col-lg-8">
+      <div class="lg:col-8">
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Activity</h2>
@@ -329,7 +329,7 @@ Demo: `${site.previewUrl}/profile.html`
           </div>
         </div>
       </div>
-      <div class="col-lg-4">
+      <div class="lg:col-4">
         <div class="row row-cards">
           <div class="col-12">
             <div class="card">
