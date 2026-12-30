@@ -277,4 +277,14 @@ describe('Popover', () => {
       expect(Popover.getOrCreateInstance(el)).toBeInstanceOf(Popover)
     })
   })
+
+  describe('floatingConfig', () => {
+    it('should be inherited from the tooltip', () => {
+      fixtureEl.innerHTML = '<a href="#" title="Popover" data-bs-content="Content">Trigger</a>'
+      const popover = new Popover(fixtureEl.querySelector('a')!, { floatingConfig: { strategy: 'fixed' } })
+
+      expect(Popover.Default.floatingConfig).toBeNull()
+      expect(popover._getFloatingConfig('right').strategy).toBe('fixed')
+    })
+  })
 })

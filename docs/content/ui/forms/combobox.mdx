@@ -477,6 +477,16 @@ new Combobox(select, {
 
 When the returned value is already on the list, that option is selected and nothing is added. Change the wording of the item with `data-bs-create-text`; `%s` stands for the typed text.
 
+`data-bs-allow-custom="true"` shows the same item and also lets `add()` create values from code.
+
+People often type or paste several values at once. Set `data-bs-separator` to split the text: each part before the separator is added, and the rest stays in the search field. A pasted text is added whole. Set `data-bs-create-on-blur="true"` to also add the text that is left when the focus leaves the search field. <kbd>Esc</kbd> still drops it.
+
+```html
+<select class="form-select" data-bs-toggle="combobox" data-bs-allow-custom="true" data-bs-separator="," data-bs-create-on-blur="true" multiple>…</select>
+```
+
+A part that matches the label of an option selects that option.
+
 ### Render functions
 
 For full control over the markup, pass `render` functions from JavaScript. Use them when an attribute on the `<option>` is not enough, or when the options do not come from your HTML.
@@ -904,6 +914,17 @@ When `data-bs-name` is set, a hidden `<input>` with that name is inserted before
 <input type="hidden" name="country" value="us" />
 ```
 
+With `multiple`, this input holds all values, separated by commas.
+
+To use a hidden input of your own, point `data-bs-input` at it. With `multiple`, the form then sends one field for each value, like a native `<select multiple>`, and nothing when the selection is empty. The input also fires the native `input` and `change` events. The first value comes from the items with the `selected` class, not from the input. When both are set, `input` is used and `name` is ignored.
+
+```html
+<input type="hidden" id="countries" name="countries[]" />
+<button class="form-select combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-multiple="true" data-bs-input="#countries">…</button>
+```
+
+A combobox built from a `<select>` ignores `name` and `input`, because the `<select>` is the form field.
+
 ## JavaScript
 
 The combobox is part of `tabler.js`. This section covers initialization, data attributes, options, methods and events.
@@ -929,6 +950,7 @@ Pass options as `data-bs-*` attributes on the toggle (the `data-tblr-*` alias al
 | --- | --- | --- | --- |
 | `multiple` | boolean | `false` | Allow several items. The menu stays open. |
 | `name` | string \| null | `null` | Name of the hidden input used for form submission. |
+| `input` | string \| element | `null` | Hidden input of the page that gets the value. With `multiple`, one input for each value. |
 | `placeholder` | string | `''` | Text shown while nothing is selected. |
 | `search` | boolean \| null | `null` | `false` removes the search field on a `<select>`. Markup mode uses a search input when the menu has one. |
 | `searchPlaceholder` | string | `'Search…'` | Placeholder of the generated search field. |
@@ -942,6 +964,9 @@ Pass options as `data-bs-*` attributes on the toggle (the `data-tblr-*` alias al
 | `removeLabel` | string | `'Remove'` | Label of the remove button of a tag. The option label is added after it. |
 | `create` | boolean \| function | `false` | Let people add an option from the text in the search field. A function gets the text and returns `{ value, label }`, a promise of it, or `null`. |
 | `createText` | string | `'Add "%s"'` | Text of the item that adds an option; `%s` is the typed text. |
+| `allowCustom` | boolean | `false` | Same as `create: true`, and `add()` can create values too. |
+| `separator` | string \| null | `null` | Splits a typed or pasted text into several values. Needs `allowCustom` or `create`. |
+| `createOnBlur` | boolean | `false` | Add the text in the search field when the focus leaves it. Needs `allowCustom` or `create`. |
 | `load` | function \| null | `null` | Loads the options from a server. Gets the typed text and `{ page, signal }`; returns an array of options, `{ items, hasMore }`, or a promise of one. JavaScript only. |
 | `loadDelay` | number | `300` | Time in milliseconds to wait after the last key press before `load` runs. |
 | `minLength` | number | `0` | Shortest text that `load` is called with. |
@@ -966,6 +991,10 @@ Pass options as `data-bs-*` attributes on the toggle (the `data-tblr-*` alias al
 | `update()` | Repositions an open menu. |
 | `refresh()` | Rebuilds the menu from the `<select>` and re-reads its value. In markup mode, re-reads the items after you changed them. |
 | `getValue()` | Returns the selected value, or `null`. With `multiple`, an array of values. |
+| `getValues()` | Returns the selected values as an array, also without `multiple`. |
+| `add(value)` | Selects one more value and returns its item. Returns `null` when nothing was selected: the value is unknown, disabled, already selected or over `maxItems`. |
+| `remove(value)` | Removes one value. Takes the value, its item or its tag. Returns `true` when it was removed. |
+| `focus()` | Moves the focus to the toggle. |
 | `clear()` | Removes the selection. Same as `setValue(null)`. |
 | `setValue(value, options)` | Selects the given value, or array of values. `null` clears the selection. `{ silent: true }` skips the `change` events. |
 | `dispose()` | Removes the instance and the hidden input. |

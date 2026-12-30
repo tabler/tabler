@@ -51,7 +51,7 @@ Correct:
 | Columns of fields | `.row.g-3` | 16px |
 | A field and its button | `.row.g-2` | 8px |
 | Blocks stacked in a column | `.space-y` (16px), `.space-y-2`, `.space-y-4` | by step |
-| Rows separated by a line | `.divide-y` | by the component |
+| Rows separated by a line | `.divide-y`, plus `.py-3` on each row | 16px above and below the line |
 
 Use `.btn-list.justify-content-end` to push a group of actions to the right, not `ms-auto` on the first button.
 

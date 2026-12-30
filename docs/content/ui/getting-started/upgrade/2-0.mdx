@@ -15,12 +15,13 @@ Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`
 
 The old variant names don't break when you update. Every one of them is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
 
-Four changes are different, and you need to change their markup when you update:
+Five changes are different, and you need to change their markup when you update:
 
 - The vertical navbar is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed.
 - The dropdown is now the [Menu](#dropdown-is-now-menu), and the old `dropdown-*` classes are removed.
 - The modal is now the [Dialog](#modal-is-now-dialog), and the old `modal-*` classes are removed.
 - The offcanvas is now the [Drawer](#offcanvas-is-now-drawer), and the old `offcanvas-*` classes are removed.
+- `.space-*` and `.divide-*` keep their names but [work differently](#space-and-divide).
 
 If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
 
@@ -39,6 +40,7 @@ Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
 Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
 Use `.hstack`|Check the vertical alignment, see [Horizontal stack](#horizontal-stack)
+Use `.space-*` or `.divide-*`|Check the containers and add padding to the divided children, see [Space and divide](#space-and-divide)
 Color a component with `.alert-{color}`, `.banner-{color}`, `.legend-{color}`, `.signal-{color}`, `.list-group-item-{color}` or `.map-marker-{color}`|Switch to a theme class before 3.0, see [Theme classes](#theme-classes)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
@@ -371,6 +373,45 @@ The shadow token `--tblr-shadow-dropdown` keeps its name.
 
 `.vstack` looks the same as before. Both classes have responsive variants now, see [Responsive stacks](/ui/utilities/gap#responsive-stacks).
 
+## Space and divide
+
+`.space-*` and `.divide-*` have the same meaning as in Bootstrap 6 now. They only style the direct children of the container.
+
+Class|1.x|2.0
+---|---|---
+`.space-x-*`, `.space-y-*`|Makes the container a flex box with a `gap`|Adds a margin after every child except the last one. The container keeps its `display`.
+`.divide-x`, `.divide-y`|Adds a border and padding between the children|Adds only the border
+`.divide-x-0`, `.divide-y-0`|Adds a border without padding|Removes the border
+
+Add `d-flex` where you used `.space-x-*` to put items in a row:
+
+```diff
+-<div class="space-x-2">
++<div class="d-flex space-x-2">
+```
+
+`.space-y-*` needs block children. If the children are inline, such as buttons or badges, use `vstack gap-*`:
+
+```diff
+-<div class="space-y-2">
++<div class="vstack gap-2">
+```
+
+Put the padding on the children of `.divide-*`:
+
+```diff
+ <div class="divide-y">
+-  <div>First</div>
+-  <div>Second</div>
++  <div class="py-3">First</div>
++  <div class="py-3">Second</div>
+ </div>
+```
+
+If you used `.divide-x-0` or `.divide-y-0`, change it to `.divide-x` or `.divide-y`. The classes `.divide-x-1` to `.divide-x-6` and `.divide-y-1` to `.divide-y-6` still add a border and padding. They are deprecated and go away in 3.0.
+
+Both utilities have responsive variants, such as `.md:space-y-4` and `.md:divide-x`. See [Space](/ui/utilities/space) and [Divide](/ui/utilities/divide).
+
 ## Theme classes
 
 Tabler 2.0 has the [theme classes](/ui/base/theme-classes) of Bootstrap 6. One class, `.theme-{color}`, sets the color of a component, and of the components inside a container.
@@ -448,4 +489,4 @@ The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color
 
 ## Visual changes
 
-The renamed classes change no styles. A page looks the same with the old names and with the new ones. [`.hstack`](#horizontal-stack) keeps its name, but aligns its children differently.
+The renamed classes change no styles. A page looks the same with the old names and with the new ones. There are two exceptions, which keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).

@@ -29,8 +29,9 @@ const isInside = (container: Element, node: Node): boolean => {
 }
 
 // Reads the path of the event: a click can redraw the popup, as a calendar does,
-// and its target is no longer in the page by the time the event gets here
-const isPopupEventInside = (event: Event, container: Element): boolean => event.composedPath().some((node) => triggers.has(node) && isInside(container, node as Node))
+// and its target is no longer in the page by the time the event gets here. The
+// container can be a popup too, as a menu is: a click in it is not in a popup of it.
+const isPopupEventInside = (event: Event, container: Element): boolean => event.composedPath().some((node) => node !== container && triggers.has(node) && isInside(container, node as Node))
 
 const DIALOG_HIDE_EVENTS = ['hide.bs.dialog', 'hide.bs.drawer']
 
