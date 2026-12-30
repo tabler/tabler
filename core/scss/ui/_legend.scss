@@ -21,7 +21,7 @@ $legend-lg-value-font-size: $h2-font-size !default;
   //
   .legend-dot {
     --legend-size: #{$legend-size};
-    --legend-color: #{$legend-bg};
+    --legend-color: var(--theme-base, #{$legend-bg});
     display: inline-block;
     flex-shrink: 0;
     width: var(--legend-size);
@@ -36,7 +36,7 @@ $legend-lg-value-font-size: $h2-font-size !default;
 $legend-tokens: () !default;
 $legend-tokens: defaults(
   (
-    --legend-color: $legend-bg,
+    --legend-color: var(--theme-base, #{$legend-bg}),
     --legend-gap: $legend-gap,
     --legend-padding-y: $legend-padding-y,
     --legend-padding-x: $legend-padding-x,
@@ -132,7 +132,8 @@ $legend-tokens: defaults(
     }
   }
 
-  @each $name, $color in $theme-colors {
+  // Deprecated for the colors that have a theme class: use `.theme-{color}`.
+  @each $name, $color in component-color-classes() {
     .legend-#{$name} {
       --legend-color: var(--#{$name});
     }

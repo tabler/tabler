@@ -1,4 +1,5 @@
 ---
+import { colorClass } from '@shared/lib/theme-class'
 // Signal (.signal): a row of stepped bars showing a level — priority, strength, coverage.
 
 interface Props {
@@ -6,7 +7,7 @@ interface Props {
   value?: number
   /** total number of bars; core/scss/ui/_signal.scss styles up to $signal-max-bars (5) */
   max?: number
-  /** core/scss/ui/_signal.scss `.signal-{color}` */
+  /** theme-{color}; `signal-{color}` for a color with no theme class */
   color?: string | undefined
   /** accessible name; without it the signal is hidden from assistive technology */
   ariaLabel?: string
@@ -20,7 +21,7 @@ const { value = 0, max = 3, color, ariaLabel, class: className, ...rest } = Astr
 const bars = Array.from({ length: max }, (_, index) => index < value)
 ---
 
-<span class:list={['signal', color && `signal-${color}`, className]} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} aria-hidden={ariaLabel ? undefined : 'true'} {...rest}
+<span class:list={['signal', colorClass('signal', color), className]} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} aria-hidden={ariaLabel ? undefined : 'true'} {...rest}
   >{bars.map((active) => (
     <span class:list={['signal-bar', active && 'active']} />
   ))}</span
