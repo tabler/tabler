@@ -269,7 +269,8 @@ $map-marker-tokens: defaults(
     }
   }
 
-  @each $name, $color in $theme-colors {
+  // Deprecated for the colors that have a theme class: use `.map-marker.theme-{color}`.
+  @each $name, $color in component-color-classes() {
     .map-marker-#{$name} {
       --map-marker-bg: var(--#{$name});
       --map-marker-color: var(--#{$name}-fg);
