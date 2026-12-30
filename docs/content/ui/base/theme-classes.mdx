@@ -48,6 +48,12 @@ These components read the theme:
 - [Ribbons](/ui/components/ribbon)
 - [Signals](/ui/components/signal)
 - [Legends](/ui/components/legend)
+- [Steppers](/ui/components/stepper)
+- [Shapes](/ui/components/shape)
+- [List markers](/ui/components/icon-list)
+- [Card gradients](/ui/components/card-gradient)
+- [Background patterns](/ui/utilities/background-patterns)
+- [Map markers](/ui/components/map)
 
 <Example>
 <div class="space-y-3">
@@ -63,6 +69,22 @@ These components read the theme:
   </span>
   <span class="legend-dot theme-purple"></span>
   <span class="legend-dot theme-teal"></span>
+</div>
+</div>
+</Example>
+
+The same class works on a stepper and on a shape:
+
+<Example>
+<div class="space-y-4">
+<ol class="stepper theme-success" aria-label="Progress">
+  <li class="stepper-item active">Create account</li>
+  <li class="stepper-item active" aria-current="step">Confirm email</li>
+  <li class="stepper-item">Finish</li>
+</ol>
+<div class="d-flex gap-3">
+  <span class="shape theme-orange"><Icon name="devices" /></span>
+  <span class="shape theme-purple"><Icon name="star" /></span>
 </div>
 </div>
 </Example>
@@ -86,7 +108,7 @@ This also changes components you did not mean to color. A progress bar, a ribbon
 
 ### Components that need the class on themselves
 
-A plain button, a ghost button and a list group item are neutral by default, so the theme of a container does not change them. To color one, put the theme class on the element itself.
+A plain button, a ghost button, a list group item and a table are neutral by default, so the theme of a container does not change them. To color one, put the theme class on the element itself. A table with a theme class is tinted like `.table-{color}`.
 
 <Example>
 <div class="list-group theme-danger">
@@ -94,6 +116,18 @@ A plain button, a ghost button and a list group item are neutral by default, so 
   <a href="#" class="list-group-item list-group-item-action theme-success">This item has its own theme</a>
   <a href="#" class="list-group-item list-group-item-action theme-warning">And so does this one</a>
 </div>
+</Example>
+
+<Example>
+<table class="table theme-warning">
+  <thead>
+    <tr><th>Plan</th><th>Seats</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Team</td><td>12</td></tr>
+    <tr><td>Business</td><td>48</td></tr>
+  </tbody>
+</table>
 </Example>
 
 ### Reset the theme
