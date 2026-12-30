@@ -175,7 +175,8 @@ $alert-tokens: defaults(
 $alert-shaded-selectors: ();
 
 @layer components {
-  @each $name, $color in $theme-colors {
+  // Deprecated for the colors that have a theme class: use `.alert.theme-{color}`.
+  @each $name, $color in component-color-classes() {
     .alert-#{$name} {
       --alert-variant-color: var(--#{$name});
       --alert-variant-fg: var(--#{$name}-fg);
@@ -189,7 +190,9 @@ $alert-shaded-selectors: ();
     }
   }
 
-  #{$alert-shaded-selectors} {
-    --alert-variant-text: #{text-shade-css(var(--alert-variant-color))};
+  @if list.length($alert-shaded-selectors) > 0 {
+    #{$alert-shaded-selectors} {
+      --alert-variant-text: #{text-shade-css(var(--alert-variant-color))};
+    }
   }
 }

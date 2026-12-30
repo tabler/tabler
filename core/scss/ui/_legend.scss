@@ -132,7 +132,8 @@ $legend-tokens: defaults(
     }
   }
 
-  @each $name, $color in $theme-colors {
+  // Deprecated for the colors that have a theme class: use `.theme-{color}`.
+  @each $name, $color in component-color-classes() {
     .legend-#{$name} {
       --legend-color: var(--#{$name});
     }

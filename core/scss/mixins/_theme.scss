@@ -24,6 +24,30 @@ $theme-roles: ('base', 'fg', 'fg-emphasis', 'bg', 'bg-subtle', 'bg-muted', 'bord
 // `.theme-muted` is the modifier of Bootstrap 6 (see `helpers/_theme-colors.scss`).
 $theme-class-reserved: ('dark', 'muted');
 
+// The colors a component writes a color class of its own for, such as
+// `.alert-{color}`. A theme class replaces these classes, so they are deprecated:
+// with `$enable-deprecated: false` only the colors with no theme class keep one.
+@function component-color-classes($colors: $theme-colors, $reserved: $theme-class-reserved) {
+  @if $enable-deprecated {
+    @return $colors;
+  }
+
+  $kept: ();
+
+  @each $name, $value in $colors {
+    @if list.index($reserved, $name) {
+      $kept: map.merge(
+        $kept,
+        (
+          $name: $value,
+        )
+      );
+    }
+  }
+
+  @return $kept;
+}
+
 // The names of the colors that get a `.theme-{color}` class.
 @function theme-class-colors($colors: $theme-colors, $reserved: $theme-class-reserved) {
   $names: ();

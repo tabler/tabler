@@ -270,7 +270,8 @@ $list-group-variant-selectors: ();
     }
   }
 
-  @each $state in map.keys($theme-colors) {
+  // Deprecated for the colors that have a theme class: use `.list-group-item.theme-{color}`.
+  @each $state in map.keys(component-color-classes()) {
     $list-group-variant-selectors: list.append($list-group-variant-selectors, '.list-group-item-#{$state}', $separator: comma) !global;
 
     .list-group-item-#{$state} {
