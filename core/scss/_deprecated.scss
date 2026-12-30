@@ -137,7 +137,8 @@
     // untouched project looks the same. `.btn-link` sets `box-shadow: none`
     // directly and needs its own fallback.
     .btn:focus-visible:not(:active, .active, .show),
-    .btn-check:focus-visible:not(:checked) + .btn {
+    .btn-check:focus-visible:not(:checked) + .btn,
+    .btn.btn-check:has(> input:focus-visible:not(:checked)) {
       @if $btn-focus-box-shadow != $focus-ring-box-shadow {
         --btn-focus-box-shadow: #{$btn-focus-box-shadow};
       }

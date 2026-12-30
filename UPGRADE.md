@@ -30,6 +30,19 @@ The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Boo
 + <span class="badge bg-secondary-lt">Label</span>
 ```
 
+### Toggle buttons
+
+`.btn-check` can now go on the label, with the input inside it, as in Bootstrap 6. The old form, `.btn-check` on the input followed by a `.btn` label, still works and looks the same. Nothing has to change.
+
+```diff
+- <input type="checkbox" class="btn-check" id="option-1" autocomplete="off">
+- <label class="btn" for="option-1">Option</label>
++ <label class="btn btn-check">
++   <input type="checkbox" autocomplete="off">
++   Option
++ </label>
+```
+
 ### Dark mode class
 
 `.theme-dark` no longer turns on dark mode. Bootstrap 6 uses the `.theme-*` names for color roles, so the class would clash with them. Use the `data-bs-theme="dark"` attribute, on `<html>` for the whole page or on one element for a section.
