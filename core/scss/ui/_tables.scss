@@ -1,7 +1,20 @@
 @use 'sass:list';
 @use 'sass:map';
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start table-variables
+$selection-toolbar-gap: 0.5rem !default;
+
+$table-sort-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1'><path d='M5 7l3 -3l3 3'/><path d='M5 10l3 3l3 -3'/></svg>") !default;
+$table-sort-asc-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' d='M5 10l3 -3l3 3'/></svg>") !default;
+$table-sort-desc-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' d='M5 7l3 3l3 -3'/></svg>") !default;
+$table-sort-icon-size: 1rem !default;
+$table-sort-icon-margin-start: 0.25rem !default;
+
+// Above the content of the rows, below dropdowns and a sticky navbar
+$table-sticky-zindex: 10 !default;
+// scss-docs-end table-variables
 
 @layer content {
   .table {
@@ -55,7 +68,7 @@ $table-sticky-header-selector: ();
 
 @layer content {
   @each $breakpoint in map.keys($grid-breakpoints) {
-    $table-sticky-header-selector: list.append($table-sticky-header-selector, '> thead.sticky#{breakpoint-infix($breakpoint)}-top', $separator: comma) !global;
+    $table-sticky-header-selector: list.append($table-sticky-header-selector, '> thead.#{breakpoint-prefix($breakpoint)}sticky-top', $separator: comma) !global;
   }
 
   .table:has(#{$table-sticky-header-selector}) > tbody > tr {
@@ -131,7 +144,7 @@ $table-sticky-header-selector: ();
   // block. Without this, content like a `.visually-hidden` header label escapes the scroll area and
   // makes the whole page scroll horizontally on small screens.
   @each $breakpoint in map.keys($grid-breakpoints) {
-    .table-responsive#{breakpoint-infix($breakpoint)} {
+    .#{breakpoint-prefix($breakpoint)}table-responsive {
       position: relative;
     }
   }
@@ -181,49 +194,47 @@ $table-sticky-header-selector: ();
 
 // Restyles `.btn` inside the table, so it has to sit in `components`.
 @layer components {
-  // Generate a series of `.table-mobile-*` classes for configuring the screen
-  // size below which the table stacks into rows. Mirrors `.table-responsive-*`:
-  // the infix names the breakpoint the layout applies *below*.
-  .table-mobile {
-    @each $breakpoint in map.keys($grid-breakpoints) {
-      $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+  // Generate a series of `.{bp}\:table-mobile` classes for configuring the screen
+  // size below which the table stacks into rows. Mirrors `.{bp}\:table-responsive`:
+  // the prefix names the breakpoint the layout applies *below*.
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
-      &#{$infix} {
-        @include media-breakpoint-down($breakpoint) {
+    .#{$prefix}table-mobile {
+      @include media-breakpoint-down($breakpoint) {
+        display: block;
+
+        thead {
+          display: none;
+        }
+
+        tbody,
+        tr {
+          display: flex;
+          flex-direction: column;
+        }
+
+        td {
           display: block;
+          padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+          color: var(--body-color);
+          border: none;
 
-          thead {
-            display: none;
-          }
-
-          tbody,
-          tr {
-            display: flex;
-            flex-direction: column;
-          }
-
-          td {
-            display: block;
-            padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
-            color: var(--body-color);
-            border: none;
-
-            &[data-label] {
-              &::before {
-                @include subheader();
-                display: block;
-                content: attr(data-label);
-              }
+          &[data-label] {
+            &::before {
+              @include subheader();
+              display: block;
+              content: attr(data-label);
             }
           }
+        }
 
-          tr {
-            border-bottom: var(--border-width) var(--border-style) var(--table-border-color);
-          }
+        tr {
+          border-bottom: var(--border-width) var(--border-style) var(--table-border-color);
+        }
 
-          .btn {
-            display: block;
-          }
+        .btn {
+          display: block;
         }
       }
     }

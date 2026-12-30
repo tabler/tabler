@@ -66,7 +66,7 @@ const stackedModalsScript = `
   <Card>
     <CardBody>
       <div class="row g-5">
-        <div class="d-none d-md-block col-3">
+        <div class="d-none md:d-block col-3">
           <div class="sticky-top pt-4">
             <Nav vertical>
               <NavLink href="#modal-simple" text="Simple modal" />
@@ -88,6 +88,8 @@ const stackedModalsScript = `
               <NavLink href="#modal-change-password" text="Change password modal" />
               <NavLink href="#modal-add-task" text="Add task modal" />
               <NavLink href="#modal-stacked" text="Stacked modals" />
+              <NavLink href="#modal-animations" text="Animations" />
+              <NavLink href="#modal-non-modal" text="Non-modal" />
               <NavLink href="#modal-popups" text="Popups in a modal" />
               <NavLink href="#modal-native" text="Native dialog" />
             </Nav>
@@ -247,6 +249,53 @@ const stackedModalsScript = `
                       <div class="col"><Button text="Discard" color="danger" id="stacked-discard-confirm" block /></div>
                     </div>
                   </div>
+                </ModalFooter>
+              </Modal>
+            </div>
+            <div id="modal-animations">
+              <h2>Animations</h2>
+              <p class="text-secondary">A modal with <code>.fade</code> slides a short way down as it fades in. <code>.modal-slide-down</code> and <code>.modal-slide-up</code> make it travel further, from the top or from the bottom, and <code>.modal-instant</code> opens and closes it with no transition.</p>
+              <ButtonList>
+                {/* design-rules-allow too-many: each section of this demo page opens its own example */}
+                <Button modalId="slide-down" color="primary" text="Slide down" />
+                <Button modalId="slide-up" text="Slide up" />
+                <Button modalId="instant" text="Instant" />
+              </ButtonList>
+              <Modal modalId="slide-down" animation="slide-down">
+                <ModalHeader title="Slide down" titleId="modal-slide-down-title" />
+                <ModalBody>This modal comes down from the top of the window and goes back the same way.</ModalBody>
+                <ModalFooter>
+                  <Button text="Close" dismiss class="me-auto" />
+                  <Button text="Save changes" color="primary" dismiss />
+                </ModalFooter>
+              </Modal>
+              <Modal modalId="slide-up" animation="slide-up">
+                <ModalHeader title="Slide up" titleId="modal-slide-up-title" />
+                <ModalBody>This modal comes up from the bottom of the window and goes back the same way.</ModalBody>
+                <ModalFooter>
+                  <Button text="Close" dismiss class="me-auto" />
+                  <Button text="Save changes" color="primary" dismiss />
+                </ModalFooter>
+              </Modal>
+              <Modal modalId="instant" animation="instant">
+                <ModalHeader title="Instant" titleId="modal-instant-title" />
+                <ModalBody>This modal and its backdrop appear and disappear at once.</ModalBody>
+                <ModalFooter>
+                  <Button text="Close" dismiss class="me-auto" />
+                  <Button text="Save changes" color="primary" dismiss />
+                </ModalFooter>
+              </Modal>
+            </div>
+            <div id="modal-non-modal">
+              <h2>Non-modal</h2>
+              <p class="text-secondary">A modal with <code>data-bs-modal="false"</code> opens with no backdrop and no focus trap. The page behind it stays in use: it scrolls, and its links and buttons work. <kbd>Esc</kbd> closes it while the focus is inside.</p>
+              {/* design-rules-allow too-many: each section of this demo page opens its own example */}
+              <Button modalId="shortcuts" color="primary" text="Open non-modal" />
+              <Modal modalId="shortcuts" size="sm" nonModal>
+                <ModalHeader title="Shortcuts" titleId="modal-shortcuts-title" />
+                <ModalBody>Keep this panel open while you work on the page. Scroll the page or open another example to check that nothing is blocked.</ModalBody>
+                <ModalFooter>
+                  <Button text="Close" dismiss />
                 </ModalFooter>
               </Modal>
             </div>

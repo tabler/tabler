@@ -4,5 +4,5 @@ export const typedMeta = {
   component: 'Typed',
   whenNotToUse: [],
   aliases: ['typewriter', 'typing animation', 'typed.js'],
-  example: '<Typed class="text-primary" strings={strings} startDelay={1000} loop />',
+  example: '<span class="text-primary"><Typed strings={strings} startDelay={1000} loop /></span>',
 } satisfies ComponentMeta

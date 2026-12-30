@@ -44,7 +44,7 @@ Markup and states:
 
 Menus, counts and small actions:
 
-- Several related actions are one `btn dropdown-toggle`. A split button is only for the case where one of them is the clear default: "Export CSV" with other formats in the menu.
+- Several related actions are one `btn menu-toggle`. A split button is only for the case where one of them is the clear default: "Export CSV" with other formats in the menu.
 - A count on a button ("Filters" with three active) is a `badge bg-primary-lt ms-2` inside the button. `badge-notification` is for notifications.
 - A small icon-only action is `btn btn-action`: no border and no background. In a card header it keeps the default 40px, which is the one exception to small controls there. In a table or list row it is `btn btn-action btn-sm`.
 - An action inside a sentence is a plain link, not a `btn btn-link`.
@@ -102,14 +102,14 @@ When a page has two or more groups of cards, each group starts with a full-width
     <h2 class="subheader mb-0">Revenue</h2>
     <p class="page-section-description">Money coming in this month.</p>
   </div>
-  <div class="col-sm-6 col-lg-3">…</div>
+  <div class="sm:col-6 lg:col-3">…</div>
   <div class="col-12">
     <div class="d-flex align-items-baseline mt-3">
       <h2 class="subheader mb-0">Users</h2>
       <div class="ms-auto lh-1"><a href="#">View all</a></div>
     </div>
   </div>
-  <div class="col-sm-6 col-lg-3">…</div>
+  <div class="sm:col-6 lg:col-3">…</div>
 </div>
 ```
 
@@ -310,7 +310,7 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
 - The stat card is the default. Tiles with an icon are only a compact row of counters above the rest of the page, each about a different object. One row holds one kind.
 - The icon of a tile is a `bg-*-lt avatar avatar-square`. Not a solid `bg-*` with `text-white`.
 - A tile separates the label and the value: `subheader`, then `h3 m-0`, the change in a `col-auto` at the end. Not the number written into the label ("132 Sales").
-- At most four KPIs in a row, each with an `h1`. Six are two rows of three (`col-lg-4`), or the less important ones move to a table. Do not shrink the value to `h2` to fit more cards.
+- At most four KPIs in a row, each with an `h1`. Six are two rows of three (`lg:col-4`), or the less important ones move to a table. Do not shrink the value to `h2` to fit more cards.
 - A number is written in full with thousands separators up to 999,999. From a million it is abbreviated with one decimal, a capital letter and no space: "$2.4M", "1.9M".
 - A short unit is part of the value, at the same size: "$4,300", "68%", "182 ms". A unit that is a word goes into the label: "Storage, GB".
 - The comparison period is said once, short, in the `text-secondary` line under the value: "vs last month".
@@ -341,7 +341,7 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
 - A chart of parts of a whole is a donut in a `row align-items-center`: the donut in a `col-auto`, a `legend-list legend-list-vertical` with a `legend-value` per part in a `col`.
 - A donut shows two to five parts. Six or more are a list of horizontal bars, sorted from the largest.
 - One series is `primary`. The same series for the previous period is `gray-400`. Categories take the palette colours in a fixed order. Green and red only when they mean good and bad.
-- The period of a small KPI card is a text `dropdown-toggle text-secondary` at the end of the `subheader` row, with an `aria-label`. A chart card with a header uses a `nav-segmented nav-sm` in `.card-actions`.
+- The period of a small KPI card is a text `menu-toggle text-secondary` at the end of the `subheader` row, with an `aria-label`. A chart card with a header uses a `nav-segmented nav-sm` in `.card-actions`.
 - Every chart has `role="img"` and an `aria-label` with its name and its conclusion ("Revenue, up 8% in the last 7 days"). The key number also stands as text in the card.
 - A period without data shows "No data for this period" in `text-secondary`, centred in the area of the chart and at its height, with no legend. No empty axes and no full empty state.
 
@@ -351,7 +351,7 @@ A card is the plain `card` with its border and the surface background. The modif
 
 ```html
 <div class="row row-deck row-cards">
-  <div class="col-md-6 col-lg-3">
+  <div class="md:col-6 lg:col-3">
     <a class="card card-link" href="#">
       <div class="card-body">
         <div class="fw-medium">Website redesign</div>
@@ -585,7 +585,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - Filters in a panel apply on "Apply": "Clear" and "Apply" are in the footer and the panel closes after applying. Filters in a card header still apply at once.
 - The preview of a row shows facts only: a `datagrid` in one column, and one action in the footer that leads to the full page ("Open invoice"). Editing happens on the page or in a modal.
 - Above a panel only a confirmation modal may open. No second panel, and no form in a modal over a panel.
-- Below `lg` a column of filters becomes a panel: `offcanvas-lg offcanvas-end offcanvas-floating`, opened by a "Filters" button in the page header.
+- Below `lg` a column of filters becomes a panel: `lg:offcanvas offcanvas-end offcanvas-floating`, opened by a "Filters" button in the page header.
 
 ```html
 <div class="offcanvas offcanvas-end offcanvas-floating offcanvas-narrow" tabindex="-1" role="dialog" id="filters" aria-labelledby="filters-title">
@@ -619,7 +619,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - Use the default look. `alert-important` is only for the state of the whole service (an outage, read-only mode), at most one on a page. No `alert-minor`.
 - An alert about the whole page is the first thing in the page body, before the `.row-cards`. Its built-in margin gives the 16px to the cards. Not a banner above the page header and not inside a card.
 - An alert about one card is the first child of its `.card-body`.
-- An alert is as wide as the content it is about. Above a form in a `col-lg-8` it stands in the same column.
+- An alert is as wide as the content it is about. Above a form in a `lg:col-8` it stands in the same column.
 - One alert per page or card. Several reasons are a `ul.alert-list` inside one alert.
 - In a form, an error of a field stands only at the field (`invalid-feedback`). An alert is for an error with no field: the server, a missing permission. No "Fix 1 error" summary.
 - `role="alert"` for danger and warning, `role="status"` for info.
@@ -726,7 +726,7 @@ A tooltip names a thing that shows no name. A popover explains, on click, someth
 - A disabled action shows its reason as visible text next to it, for example a `text-secondary` line at the start of the card footer. Only an icon-only button in a toolbar gets a tooltip, on a `span.d-inline-block` with `tabindex="0"` around the disabled button.
 - The hint of a field is a `.form-text` under it. A `.form-help` with a popover is only for extra detail that the user does not need to fill the field in: two sentences or more, or a link.
 - A popover opens on click: no `data-bs-trigger`. Its content is a `popover-body` only, with one or two short paragraphs and at most one link at the end; no title.
-- A popover only explains. A menu of actions is a `dropdown`, a form is a modal.
+- A popover only explains. A menu of actions is a `menu`, a form is a modal.
 
 ## Facts in a datagrid
 
@@ -830,8 +830,8 @@ A card with nothing to show keeps its header and gets an `.empty` directly in th
 </div>
 ```
 
-## Dropdown menus
+## Menus
 
 Menu items have no icons by default. If one item of a menu has an icon, every item of that menu has one.
 
-A destructive item is `dropdown-item text-danger`, the last one, after a `.dropdown-divider`. A menu with only two items has no divider.
+A destructive item is `menu-item text-danger`, the last one, after a `.menu-divider`. A menu with only two items has no divider.

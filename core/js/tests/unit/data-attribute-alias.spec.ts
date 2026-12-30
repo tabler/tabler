@@ -3,6 +3,7 @@ import { getRegistry } from '../../src/bootstrap/util/component-functions'
 import '../../tabler'
 import '../../src/map'
 import '../../src/vector-map'
+import '../../src/rail'
 
 // Every data attribute works as `data-bs-*` and as `data-tblr-*`. Manipulator
 // is the only module that knows the two prefixes; these checks keep it so.

@@ -45,7 +45,7 @@ const plans = [
   <DocsLink slot="page-header-actions" path="/ui/components/trending" />
 
   <div class="row row-cards">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Direction</CardTitle>
@@ -60,7 +60,7 @@ const plans = [
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Units</CardTitle>
@@ -74,21 +74,19 @@ const plans = [
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Sizes</CardTitle>
           <CardSubtitle>The text takes the font size of its parent. Set <code>--tblr-trending-icon-size</code> to resize the icon.</CardSubtitle>
           <div class="d-flex flex-wrap align-items-center gap-4">
-            {sizes.map((item) => (
-              <Trending value={15} class={item.class} style={item.iconSize ? `--tblr-trending-icon-size: ${item.iconSize}` : undefined} />
-            ))}
+            {sizes.map((item) => <span class:list={['d-inline-flex', item.class]}><Trending value={15} style={item.iconSize ? `--tblr-trending-icon-size: ${item.iconSize}` : undefined} /></span>)}
           </div>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Falling is good</CardTitle>
@@ -103,7 +101,7 @@ const plans = [
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-8">
+    <div class="md:col-6 lg:col-8">
       <Card>
         <CardBody>
           <div class="text-secondary">Today's sales</div>

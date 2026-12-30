@@ -112,6 +112,10 @@ This is the substantive part of the release, not the renames.
 - **Vanilla Calendar Pro** added as a peer dependency for the new Datepicker.
 - ScrollSpy rewritten on `IntersectionObserver` with an activation line (`topMargin`, default `12%`);
   the deprecated `offset` and `method` options are gone.
+- **Show and hide transitions moved to CSS.** Collapse no longer measures the element or sets an
+  inline size: `.show` is the only state, the size animates through `interpolate-size`, and
+  `@starting-style` plus a discrete `display` transition cover the way in and out. Toast, tooltip,
+  popover, menu and tab panes fade the same way. `.collapsing` and `.showing` are gone upstream.
 - New plugins: `Menu`, `Dialog`, `Drawer`, `Combobox`, `Chips`, `OtpInput`, `Strength`, `Range`,
   `Toggler`, `Datepicker`, `NavOverflow`.
 
@@ -153,8 +157,9 @@ Class names survive but their values change, so old markup compiles and silently
 ### 1.8 Bootstrap moved onto Tabler's turf
 
 v6 adds components Tabler already ships under the same names: **avatar** (`core/scss/ui/_avatars.scss`),
-**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), plus progress and status work.
-It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**, **prose**,
+**chip** (`_chips.scss`), **stepper** (Tabler's `_steps.scss`), **prose** (`_markdown.scss`, with
+the `.not-prose` opt-out), plus progress and status work.
+It also adds ones Tabler does not have: **otp-input**, **datepicker**, **combobox**,
 **form-adorn**, **password strength**, **nav-overflow**, **form-field**.
 
 The class names collide while the APIs and tokens do not. Before 2.0 we have to decide, per
@@ -172,11 +177,12 @@ wholesale port of v6. Against that, the upstream diff splits fairly cleanly.
 cascade layers · PostCSS prefixing (already shipped in 1.5) · one `focus-ring()` mixin ·
 logical properties · native `<dialog>` and `<details>` (removes JavaScript and fixes several
 findings from our a11y audit) · Floating UI (already in progress on
-`migrate-popper-to-floating-ui`) · the `$radii` scale · scroll-snap carousel.
+`migrate-popper-to-floating-ui`) · the `$radii` scale · scroll-snap carousel ·
+the `md:` prefix syntax (decided 2026-09-10, phase 8).
 
 **Skip or defer:**
-the `md:` prefix syntax · the `modal`→`dialog`, `offcanvas`→`drawer`, `dropdown`→`menu` renames
-(take the implementations, keep the v5 names) · the `$spacers` and `.rounded-*` remapping ·
+the `modal`→`dialog`, `offcanvas`→`drawer` renames
+(take the implementations, keep the v5 names; the `dropdown`→`menu` rename was adopted on 2026-12-30) · the `$spacers` and `.rounded-*` remapping ·
 `.text-*` → `.fg-*`.
 
 **Cannot be taken halfway:**
@@ -198,7 +204,8 @@ class emission must go through `check-markup-classes`.
 
 No code. Settle the things that later phases cannot proceed without.
 
-- Browser baseline: `oklch()` and `color-mix()` are in. Phases 2 and 3 can start.
+- Browser baseline: `oklch()` and `color-mix()` are in, and the floors are the ones of Bootstrap 6
+  (section 5, decision 1). Phases 2 and 3 can start.
 - Distribution: ESM only, the UMD `tabler.js` bundle is dropped. Phase 5 can start.
 - Class-name policy: confirm v5 names stay, and write down the exceptions we are willing to make.
 - Component namespace policy for `.avatar` / `.chip` / `.stepper`: unify with upstream (see phase 9).
@@ -222,14 +229,22 @@ Restructure without changing a single byte of compiled CSS.
 
 **Files:** `core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_config.scss`,
 `_props.scss`, `_settings.scss`, `_core.scss`, `tabler.scss`.
+**Done in #4094:** `_settings.scss`, `_variables-dark.scss` and `_maps.scss` are removed. `_config.scss`
+holds the configuration (flags, spacing, type, grid, breakpoints), `_colors.scss` the palette and
+`_theme.scss` the theme colors, dark values and utility maps. The hub that every partial loads is
+`_tokens.scss` (`@use '../tokens' as *`), because `_config.scss` now holds values, as in v6. A
+variable that one component reads sits at the top of that component's partial; `_variables.scss`
+keeps the values that several components read, and the `!default` variables of partials that
+`tabler.scss` does not forward (flags, payments, social, vendor, marketing).
 **Gate:** `html-diff` must show zero diff; byte-diff of `core/dist/css/tabler.css`.
 **Risk:** low mechanically, high in volume. This is the phase where `@use … as *` writing back to
 config bites, per the existing SCSS module notes.
 
 ### Phase 2 — Colour system on oklch and theme tokens
 
-The point of no return for browser support, and we take it. The 2.0 browser baseline is whatever
-supports `oklch()` and `color-mix()`; write that baseline into the upgrade guide.
+The point of no return for browser support, and we take it. The 2.0 browser baseline is the one of
+Bootstrap 6 (decided 2026-12-29): Chrome and Edge 138, Firefox 147, Safari and iOS 26. It is in
+`.browserslistrc` and in the upgrade guide.
 
 - Convert colour variables to `oklch()`; generate tint/shade with `color-mix(in lab, …)`.
 - Introduce `--theme-bg` / `--theme-fg` / `--theme-border` / `--theme-contrast` and a `.theme-*`
@@ -358,6 +373,14 @@ Decorative rotations and gradients are not mirrored.
   `core/js/src/bootstrap/scrollspy.ts`.
 - Prepare to delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` — but only after
   phase 6 lands, since they are what the native `<dialog>` replaces.
+- Show and hide transitions from CSS. Done for Collapse and Toast: the JavaScript only toggles
+  classes and waits for the transition. Different from upstream on purpose: `.collapsing` stays on
+  the element for the time of the transition and carries the animation and `overflow: clip`, because
+  a permanent clip on `.collapse` would cut the dropdowns of `.navbar-collapse`; the animation sits
+  in `@supports (interpolate-size: allow-keywords)`, so other browsers open and close at once;
+  `.showing` and `.hide` are still set on a toast. Left for later: tooltip, popover, dropdown, tab
+  panes and alert still fade through `.fade` + `.show` with a reflow in JavaScript; modal and
+  offcanvas belong to the `DialogBase` task.
 
 **Files:** `core/js/src/bootstrap/**` (~4 900 lines), `core/js/src/tabler.ts`, `core/package.json`,
 `core/.build/vite.config.mts`.
@@ -374,8 +397,11 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 - Rebuild the accordion on `<details>`/`<summary>`; `.accordion-button` disappears, so the docs
   class reference and every accordion example need updating (~126 occurrences across 6 files).
 - Rebuild the carousel on CSS scroll snap.
-- Consider the responsive navbar moving from Collapse to a drawer — but Tabler's navbar and sidebar
-  are heavily customised, including the 1.5 folded sidebar, so evaluate this separately.
+- Done: the drawer navbar, as an option next to Collapse. The menu sits in a
+  `<dialog class="offcanvas">` inside the navbar and the toggler uses `data-bs-toggle="offcanvas"`;
+  from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.offcanvas-body`
+  stands in for `.navbar-collapse`. The sidebar needs no such panel: it is a drawer of its own
+  (decision 21). Upstream removed the Collapse path; Tabler keeps it as the default.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
 **Files:** `core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
@@ -391,27 +417,91 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
   after 2.0.
 - Split `_form-check.scss` into checkbox / radio / switch, with `.check` directly on the input.
 - Move validation to `data-bs-validate` + `:user-invalid`; drop the built-in validation icons.
-- Make `.form-range` a wrapper with a JavaScript-driven filled track.
+- `.form-range` as a wrapper with a JavaScript-driven filled track: done, added beside the v5
+  markup. A `.form-range` that is not an input is the v6 wrapper around `.form-range-input`, and the
+  `Range` plugin draws the fill, the value bubble and the ticks. An `<input class="form-range">`
+  renders as in 1.x and gets no plugin. Tabler's own `range-slider` stays for two handles.
 - Evaluate `.form-field` as a layout primitive against Tabler's existing form markup.
 
 **Files:** `core/scss/bootstrap/forms/**`, `core/scss/ui/forms/**`, `shared/ui/` form components,
 `docs/content/**` form pages.
 **Risk:** medium-high, and the most visible to template users.
 
-### Phase 8 — Utilities and the responsive naming question
+### Phase 8 — Utilities and the responsive prefix
 
-Kept last because it is the most disruptive and the most optional.
+Kept late because it is the most disruptive phase and the only one that breaks templates on purpose.
 
 - Container-query utilities (`.contains-inline`, `.contains-size`) and grid utilities
-  (`.grid-cols-*`, `.place-items`, `.justify-items`) are pure additions — take them.
-- The `md:` prefix syntax is **not adopted in 2.0**. Adopting it would mean
-  rewriting roughly 1 800 class occurrences across ~200 files in `preview/`, `docs/` and `shared/`,
-  and breaking every third-party Tabler template. v5 infix names (`.col-md-6`, `.d-md-none`) stay.
-- Revisit for 3.0 at the earliest; if ever adopted, ship both spellings for one major and add a codemod.
-- Breakpoint value changes (`lg` 1024, `xl` 1280, `2xl` 1536) can be considered independently of the
-  naming, but they reflow every layout, so treat them as their own decision.
+  (`.grid-cols-*`, `.place-items`, `.justify-items`) are pure additions — take them (#2975).
+- `.card-group` and `.{breakpoint}:list-group-horizontal` on container queries: done. Inside a query container
+  (`.contains-inline`, `.contains-size`) they follow the container, as upstream. Outside of one they
+  keep the 1.x viewport behaviour through a media-query fallback behind
+  `$enable-container-query-fallback` — see open question 16.
+- **The `md:` prefix syntax is adopted in 2.0** (decided 2026-09-10). This reverses the earlier note
+  in this plan, which deferred it to 3.0 at the earliest. `breakpoint-infix()` becomes
+  `breakpoint-prefix()` and returns `"md\:"`; responsive classes move from `.col-md-6` / `.d-md-none`
+  to `.md\:col-6` / `.md\:d-none`.
+- Measured scope: **2 480 responsive classes across all bundles** (1 670 in `tabler.css`, 810 more in
+  `tabler-marketing.css`, which carries its own utilities map), **959 occurrences across 163 tracked
+  files**: `preview/` 545 in 69, `shared/` 186 in 41 (including class names inside `shared/data/*.json`),
+  `docs/` 154 in 32, and the rest across `core/js/tests/`, `screenshots/` and `.agents/`. An earlier
+  pass in this plan said 4 866 in 353 files; that counted generated `.cache` and `.astro` output as
+  well, and the tracked total is about five times smaller.
+- **Brought back on 2026-12-28.** The rename was lost from `v2-dev` in a history rewrite and
+  re-applied on the current branch. The counts in this section are from the first pass in
+  September; the map now holds 2 620 pairs (13 print, 27 hover, the rest responsive), 111 of them
+  for classes added since, and `.hover-shadow-*` moved to `.hover:shadow-*` as well.
+- **Sass side done** (`breakpoint-prefix()`, all call sites, the compatibility plugin). `breakpoint-infix()`
+  survives as a deprecated alias so custom Sass written against 1.x still compiles.
+- **Print and state variants moved to prefixes too** (question 18, settled 2026-09-10):
+  `.d-print-none` → `.print:d-none` (11 classes), `.link-opacity-50-hover` →
+  `.hover:link-opacity-50` (14). `generate-utility()` takes one `$prefix` again; the middle position
+  is gone entirely.
+- **`dark:` is not adopted**, and not for scheduling reasons. v6 emits its `dark:` utilities inside
+  `@media (prefers-color-scheme: dark)`, while our colour mode is attribute-driven
+  (`$color-mode-type: data` → `[data-bs-theme='dark']`). A media-query variant would ignore the theme
+  toggle: someone who picks light on a dark OS would still get every `dark:` utility. Emitting them
+  under the attribute instead would work, but we ship no dark utilities today, so that is a new
+  feature rather than a rename — its own task, if it is wanted at all.
+- The prefix sits at the **front of the whole class**, not in the middle, so the 19
+  `breakpoint-infix()` call sites in 13 files cannot be sed'ed: `.col#{$infix}-6` becomes
+  `.#{$prefix}col-6`. The four nested `&#{$infix}` blocks (`ui/_tables.scss`, `layout/_navbar.scss`
+  ×2, `bootstrap/_navbar.scss`) have to be unrolled into full selectors, because `&` cannot prepend.
+  This is the bulk of the SCSS work.
+- **Markup swept** by `.build/codemod-class-prefix.ts`: 923 names in 157 files. The codemod is
+  committed rather than thrown away, because anyone upgrading their own templates needs it — point it
+  at a directory and it edits in place. It matches whole words against the frozen list rather than a
+  regex, since parsing alone reads `btn-sm` as `sm:btn`, and it skips the handful of files where a
+  1.x name is the subject rather than markup (this plan, the compatibility layer and its test, the
+  changesets, the two agent files stating naming policy — those were updated by hand).
+- `.container-xl` becomes `.xl:container`, with no exception carved out for it (asked and settled
+  2026-09-10). Upstream does the same — v6 ships `.sm:container` … `.\32 xl:container` and lists
+  `.container-sm` → `.sm:container` in its own migration guide — and the semantics match the utility
+  rule: fluid below the breakpoint, constrained from it up, exactly as `md:d-none` applies from `md`
+  up. `.container` and `.sm:container` stay identical, as `.container` and `.container-sm` were.
+  `.container-fluid` is unchanged, having no breakpoint.
+- `css-escape-ident()` from upstream is only needed if the breakpoints are renamed (question 10). It
+  exists to escape the leading digit of `2xl` (`.\32 xl\:`); with `xxl` kept, `xxl\:` needs no escape.
+- Hand-written `classnames` front matter (at least `page-layouts`, `navbars`, `modal`, `table`,
+  `offcanvas`, `list-group`, `dropdown`, `datagrid`, `carousel`) and the grid and utility prose do not
+  follow a codemod — that is separate work, and it is why phase 10 grows with this phase.
+- Upstream `.stylelintrc.json` gained a `selector-class-pattern` that allows the prefix; ours sets
+  that rule to `null`, so nothing breaks, but turning it on in the v6 form buys a syntax gate.
+- v6 also renamed breakpoint values (question 10) and moved `.navbar-expand` and `.table-responsive`
+  to container queries. Both are independent of the naming and stay their own decisions.
 
-**Gate:** `check-markup-classes` is the gate that makes any of this reviewable.
+**Gate:** `check-markup-classes` is the gate that makes any of this reviewable — and it could not
+read escaped selectors at all: its css reader stopped at the backslash, so every prefixed class
+would have been reported as undefined. Fixed ahead of the phase (#3028). It is not urgent while the
+compatibility layer is on — the gate reads the 1.x alias and our markup still uses it — but it blocks
+the codemod, since prefixed markup needs a parser that can read the prefixed selector.
+
+`html-diff` cannot prove this phase neutral, because the output changes by design. The proof used
+instead compares, for every class in every bundle, its `@media` context, selector shape and
+declarations before and after: 11 617 1.x classes preserved, none lost, none changed, and exactly
+the 2 480 expected prefixed classes added. That comparison is what caught the three real defects in
+the first pass — print utilities emitting `.-printd-inline`, five size modifiers wrongly on the
+frozen list, and 810 marketing-bundle classes missing from it.
 
 ### Phase 9 — Component namespace collisions
 
@@ -423,7 +513,7 @@ extras stay as additive modifiers on top. Where Tabler's current name differs (`
 upgrade guide. This is the one deliberate exception to "v5 names stay", because these components
 have no v5 name to keep. Still to decide, per component, is whether to
 implement v6's genuinely new components ourselves: **otp-input**, **combobox**, **datepicker**,
-**password strength**, **prose**, **form-adorn**, **nav-overflow**, **form-field**.
+**password strength**, **form-adorn**, **nav-overflow**, **form-field**.
 
 Note that our datepicker plans and upstream's choice of Vanilla Calendar Pro may or may not agree —
 worth checking before committing to a library.
@@ -459,7 +549,7 @@ Phase 6  native components (per component, independently shippable)
    ↓
 Phase 7  forms
    ↓
-Phase 8  utilities / naming decision
+Phase 8  utilities + responsive prefix
    ↓
 Phase 9  component ownership
    ↓
@@ -470,7 +560,10 @@ Phase 10 docs and gates
 
 Decided:
 
-1. Browser baseline: 2.0 requires `oklch()` and `color-mix()`.
+1. Browser baseline: 2.0 requires `oklch()` and `color-mix()`. The floors are the ones of
+   Bootstrap 6's `.browserslistrc` (decided 2026-12-29; branch `main`, 6.0.0-alpha.2): Chrome and
+   Edge 138, Firefox 147, Safari and iOS 26. Opera 122 and Samsung Internet 30 are Tabler's own
+   lines, the first releases on Chromium 138 or later.
 2. ESM only. The UMD bundle is dropped in 2.0.
 3. `.form-select` is untouched in 2.0.
 5. `.avatar` / `.chip` / `.stepper` / `.progress` / `.status` are unified with Bootstrap v6's
@@ -484,7 +577,27 @@ Decided:
     soft `.badge.bg-{color}-lt` variant without a role of its own, and `AGENTS.md`
     already forbade it. This is a deliberate exception to "every 1.x class stays": upgrade-guide
     line, no replacement class — markup moves to `.badge.bg-{color}-lt`.
-15. Modal on native `<dialog>` (phase 6, decided 2026-09-11): the `.modal-backdrop` DOM element is
+15. The `md:` responsive prefix is adopted in 2.0 (decided 2026-09-10, phase 8). This overrides the
+    earlier entry in this plan that deferred it to 3.0. It is a deliberate exception to "v5 class
+    names stay": every responsive class in every template changes, so it ships with a codemod and an
+    upgrade-guide entry. Question 18 settled the print and state prefixes.
+16. The 1.x spelling survives, added back over the built css by a PostCSS plugin
+    (`.build/postcss-legacy-classes.ts`, decided 2026-09-10): `.md\:d-block { … }` ships as
+    `.md\:d-block, .d-md-block { … }`. One authored spelling in Sass, one extra selector per rule
+    rather than a duplicated rule, both names at identical specificity and cascade position, and the
+    whole layer goes away by deleting the plugin and its frozen class list one major after 2.0. Cost
+    measured on `tabler.css`: +98 KB raw, +9 KB gzip (+11%). The alias list cannot be derived by
+    parsing — `btn-sm` reads as `sm:btn` — so it is a frozen list of the 2 480 classes 1.x released.
+17. The prefix is a **pure rename, with no change in behaviour** (decided 2026-09-10):
+    `md:navbar-expand` expands from `md` up, exactly as `.navbar-expand-md` does today, even though
+    it now reads like the opposite of `md:table-mobile`. Making the two read alike would change what
+    existing markup does, so it is a documentation problem, not a behavioural one. Revisit only with
+    the container-query rework of `.navbar-expand` and `.table-responsive`.
+18. `print:` and the state prefixes are taken as well (decided 2026-09-10); `dark:` is not. v6's
+    `dark:` lives in `@media (prefers-color-scheme: dark)` and our colour mode is attribute-driven,
+    so it would ignore the theme toggle. An attribute-scoped equivalent is possible but would be a
+    new feature — we ship no dark utilities today — so it is out of phase 8.
+19. Modal on native `<dialog>` (phase 6, decided 2026-09-11): the `.modal-backdrop` DOM element is
     dropped, not aliased. Its styling (the `--backdrop-*` custom properties, now
     `--modal-backdrop-*`) moves to the native `::backdrop` of `.modal`, matching upstream's own
     removal of `util/backdrop.js`. The `focus` option is dropped: `showModal()` always moves focus
@@ -495,11 +608,21 @@ Decided:
     Overlays appended to `<body>` are under the top layer while a modal is open, so inside a modal
     they must stay in its subtree. Tooltips, popovers, the color picker, the datepicker and the
     shared `Select` do that on their own.
+20. `.theme-dark` no longer turns on dark mode and has no alias (phase 2, decided 2026-12-29). The
+    `.theme-*` names are the color roles of v6, so an alias would keep the clash. This is a
+    deliberate exception to "every 1.x class stays": markup moves to `data-bs-theme="dark"`. No
+    `.theme-dark` color class is added either, and `entry-points.test.mjs` guards it.
+21. `.navbar-vertical` is removed in 2.0, not aliased (#4093, phase 6). The sidebar is its own
+    component, `<dialog class="sidebar">`, and a drawer opened by the Offcanvas plugin below its
+    breakpoint; the folded rail works only above it. This is a deliberate exception to "every 1.x
+    class stays": the markup changes too, so it ships with an upgrade-guide entry instead of an
+    alias. The horizontal navbar uses Collapse by default, so question 6 stays open for it.
 
 Open:
 
 4. `$spacers`: keep the v5 scale, or accept the silent reflow of every template?
-6. Does the v6 navbar-as-drawer pattern survive contact with the folded sidebar from 1.5?
+6. The drawer navbar ships as an option for the horizontal navbar. Still open: does it become the
+   default in the layouts, in place of the Collapse navbar?
 8. Classes that native components remove (`.accordion-button`, `.accordion-collapse`,
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
@@ -509,6 +632,24 @@ Open:
 12. Datepicker library: upstream picked Vanilla Calendar Pro; do we follow?
 13. `data-bs-*` → `data-tblr-*`: does 2.0 switch docs and markup and drop `data-bs-*`, or only keep
     the alias?
+16. Container-query components (`.card-group`, `.list-group-horizontal-*`): 2.0 ships the upstream
+    `@container` rules plus a viewport fallback for groups with no `.contains-*` ancestor, so 1.x
+    markup needs no change. Keep that fallback (default `true`) for all of 2.x, or flip
+    `$enable-container-query-fallback` to `false` in a later major to match upstream ("stacked
+    without a query container")? Making the component, or a common wrapper, a query container by
+    default was rejected for now: in Chrome 123–128 and other browsers of the range supported at
+    the time (the floor is Chrome 138 since 2026-12-29, so this reason needs a new check)
+    `container-type` also makes a stacking context and a containing block, and the element can no
+    longer be sized by its content.
+17. Animation above the browser baseline: Collapse animates only with `interpolate-size`, and a
+    toast has no fade-out where `display` is not animated (Firefox). Other browsers of the supported
+    range open and close at once, where 1.x animated everywhere. Accept this as progressive
+    enhancement, or keep a JavaScript path for Collapse in browsers without `interpolate-size`?
+18. Helper classes of the CSS transitions: `.collapsing` stays because the navbar needs it;
+    `.showing` and `.hide` on a toast are kept only for project CSS. Keep them for 2.x or remove
+    them as upstream did? And an open `.collapse-horizontal` is now `width: fit-content`, as
+    upstream: accept the layout change, or keep the 1.x width and let the animation run to the
+    container?
 
 ## 6. Task board
 
@@ -528,7 +669,8 @@ PR #2966 is parked.
 | #2966 (PR) | 5 | Finish Floating UI: apply the parked `boundary: viewport/document` fix (stash on the branch, tests green), reworded changeset, merge | `core/js/src/bootstrap/util/floating-ui.ts`, `dropdown.ts`, `tooltip.ts` | vitest, tsc | S |
 | #2969 | 1 | `_index.scss` per directory (`ui/`, `forms/`, `mixins/`, `layout/`, `utils/`) and route `tabler.scss` through them | `core/scss/**/_index.scss`, `tabler.scss` | byte-identical `tabler.css` | S |
 | #2977 | 1 | `defaults()` and `tokens()` mixins; card, badge and avatar converted to per-component token maps (`$card-tokens` rendered on `.card`) as the reference pattern; further components as small follow-up PRs | `core/scss/mixins/**`, `core/scss/ui/_cards.scss`, `_badges.scss`, `_avatars.scss`, `_variables.scss` | byte-identical `tabler.css`, SCSS unit tests | S |
-| — | 1 | Split `_variables` / `_variables-dark` / `_maps` into `_config` / `_colors` / `_theme` / `_root`, introduce `defaults()` + `tokens()` | `core/scss/_variables.scss`, `_variables-dark.scss`, `_maps.scss`, `_props.scss`, `_settings.scss`, `_core.scss` | byte-identical `tabler.css`, zero `html-diff` | L |
+| #4094 (PR) | 1 | Split `_settings` / `_variables` / `_variables-dark` / `_maps` into `_config` / `_colors` / `_theme`; the forward hub is renamed to `_tokens.scss`; variables read by one component move into its partial | `core/scss/_config.scss`, `_colors.scss`, `_theme.scss`, `_tokens.scss`, `_variables.scss`, every partial | byte-identical `tabler.css`, zero `html-diff` | L |
+| #4123 (PR) | 1 | Remove RFS: the engine in `mixins/bootstrap/_rfs.scss` is deleted and font sizes are plain declarations, since `$enable-rfs` was `false` and nothing fluid was emitted; `font-size()` and `rfs()` stay as deprecated aliases; a fluid size is a `clamp()` value on the variable | `core/scss/mixins/**`, `core/scss/bootstrap/**`, `_variables-deprecated.scss`, `UPGRADE.md` | byte-identical `core/dist/css/*.css` | S |
 | #2972 | 3 | One `focus-ring()` mixin over `--focus-ring*` tokens, replacing 46 `*-focus-box-shadow` sites; same values for now | `core/scss/mixins/**`, `core/scss/ui/**`, `_config.scss` | byte-identical `tabler.css` | M |
 | #2970 | 3 | Numeric `$radii` map and `--radius-0…9`, with `$border-radius-*` and `.rounded-*` mapped to today's values | `_config.scss`, `_props.scss`, `_utilities.scss` | byte-identical `tabler.css` | S |
 | #3016 | 3b | Cascade `@layer` with the flat v6 layer order, per-partial wrapping, `input-group`/`validation` hoisted to `components`, vendors and `@property` unlayered, utilities without `!important`; docs and upgrade-guide entry | `core/scss/_layers.scss`, `bootstrap/**`, `ui/**`, `layout/**`, `helpers/**`, `utils/**`, `_utilities.scss`, `_extends.scss`, `_config.scss`, docs customisation page | zero `html-diff`, screenshots, `getComputedStyle` comparison, utility-beats-component control test | M |
@@ -536,29 +678,43 @@ PR #2966 is parked.
 | #2973 | 5 | ScrollSpy on `IntersectionObserver` with an activation line; drop the deprecated `offset` and `method` options | `core/js/src/bootstrap/scrollspy.ts`, its spec | vitest, preview smoke | M |
 | #2976 | 5 | ESM only: remove the UMD scripts from `core/package.json`, fix `exports`, document `<script type="module">` and the loss of `window.tabler` in the upgrade guide | `core/package.json`, `core/.build/vite.config.mts`, `docs/content/**` getting started | build, preview pages still initialise plugins | M |
 | #2975 | 8 | Additive utilities: `.contains-inline` / `.contains-size`, `.grid-cols-*`, `.place-items`, `.justify-items`, `.shadow-xs…xl`, `.border-keyline` | `core/scss/_utilities.scss`, docs utility pages, `classnames` front matter | `check-markup-classes` baseline extended | M |
-| #2971 | 6 | Framework icons drawn with `mask-image` + `currentcolor`; close button, toggler and breadcrumb are already done, so the scope is the form-control, select, carousel and validation SVGs and dropping their `-dark` variants; `.btn-close-white` kept as an empty alias | `core/scss/bootstrap/forms/**`, `bootstrap/_navbar.scss`, `_carousel.scss`, `ui/forms/**`, `ui/_close.scss` | visual review light/dark, `check:css-vars` | S–M |
-| — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (oklch, color-mix) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
+| ~~—~~ done | 8 | ~~`breakpoint-prefix()` and every call site moved to a leading prefix, the four nested `&#{$infix}` blocks unrolled, `breakpoint-infix()` kept only as a deprecated alias in `mixins/_deprecated.scss`, print and state variants moved to prefixes as well (including the hand-written `.hover\:shadow-*`), plus the compatibility plugin and its frozen class list~~ | `core/scss/mixins/**`, `bootstrap/**`, `ui/_tables.scss`, `layout/_navbar.scss`, `helpers/_helpers.scss`, `utils/_shadow.scss`, `.build/postcss-legacy-classes.ts`, `.build/legacy-class-map.txt` | per-class behaviour comparison over every bundle, SCSS unit tests | L |
+| ~~—~~ done | 8 | ~~Codemod over our own markup (923 names in 157 files) plus the agent rules and the policy reviewer, which stated the opposite naming rule~~ | `.build/codemod-class-prefix.ts`, `preview/**`, `docs/**`, `shared/**`, `core/js/tests/**`, `screenshots/**`, `.agents/**` | inverse-rename equality against the pre-codemod tree, `check-markup-classes` | M |
+| ~~—~~ done | 8 | ~~`classnames` front matter and prose on the dropdown, list-group, modal, offcanvas, table and llms pages, which no codemod reaches~~ | `docs/content/**` | docs build, `check-markup-classes` | M |
+| #2971 | 6 | Framework icons drawn with `mask-image` and a colour from CSS. Done: check, radio, switch, close button, navbar toggler, carets, carousel controls, table sort, number input, date picker, tree, list markers, file icon, and the marks of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check`. Kept as `background-image`, with their `-dark` twins: the `.form-select` arrow and the validation icons, because `<select>`, `<input>` and `<textarea>` have no pseudo-element to mask (Bootstrap v6 keeps `--control-select-bg-dark` for the same reason); `.btn-close-white` kept as an empty alias | `core/scss/bootstrap/forms/**`, `bootstrap/_navbar.scss`, `_carousel.scss`, `ui/forms/**`, `ui/_close.scss` | visual review light/dark, `check:css-vars` | S–M |
+| — | 0 | Lift the reusable parts of upstream `skills/bootstrap-v5-v6-migration/SKILL.md` into our notes; start the 2.0 section of `UPGRADE.md` with the browser baseline (the Bootstrap 6 floors) and the ESM-only note | `UPGRADE.md`, `.agents/` | none | S |
 | — | 2 | Colours on `oklch()` + `color-mix(in lab)`, `--theme-bg/fg/border/contrast` and `.theme-*`, remove the 52 `--tblr-*-rgb` sites; `.btn-primary` etc. keep emitting via the theme tokens | `_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | contrast gate, dark mode screenshots, hand-reviewed `html-diff` | L |
 | — | 9 | Component parity table for `.avatar`, `.chip`, `.steps`→`.stepper`, `.progress`, `.status` against v6 (via the `bootstrap-v6-reference` agent); then one rework PR per component with the old names aliased | planning notes, then `core/scss/ui/_avatars.scss`, `_chips.scss`, `_steps.scss`, `_progress.scss`, `_status.scss` | `check-markup-classes`, `classnames`, changeset | S + 5×M |
-| — | 6 | Modal on native `<dialog>` under the v5 names, events and data attributes; keep Tabler's modal variants and the preview modal architecture working | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `shared/ui/**` | a11y checklist (focus trap, Escape, backdrop, focus return), by-design `html-diff` | L |
-| — | 6 | Offcanvas on the same `DialogBase` | `core/scss/bootstrap/_offcanvas.scss`, `core/js/src/bootstrap/offcanvas.ts` | same as the modal | M |
+| — | 6 | Done: Modal on native `<dialog>` under the v5 names, events and data attributes, on the shared `DialogBase`; the v6 dialog variants under `.modal-*` names: `.modal-slide-up`, `.modal-slide-down`, `.modal-instant`, the `modal` option with `.modal-nonmodal`, and `cancel.bs.modal`. Kept from Tabler instead of the v6 form: `.fade` turns the transition on, sizes and `.modal-dialog-scrollable` stay on `.modal-dialog`, a second modal replaces the first or stacks on it (no `.dialog-swap-in`), `.modal-open` stays on `<body>` | `core/scss/bootstrap/_modal.scss`, `core/scss/ui/_modals.scss`, `core/js/src/bootstrap/modal.ts`, `dialog-base.ts`, `shared/ui/Modal.astro`, docs modal page | vitest (`modal.spec.ts`, `dialog-base.spec.ts`), `modal-variants.test.mjs`, a11y checklist in the browser | L |
+| — | 6 | Done: Offcanvas on the same `DialogBase` as the modal (shown state, `showModal()` / `show()`, Escape, native `cancel` and `close`); no change in behaviour | `core/js/src/bootstrap/offcanvas.ts`, `dialog-base.ts` | `offcanvas.spec.ts` unchanged | M |
+| — | 6 | Done: the sheet variant, `.offcanvas-sheet` with the v6 name `.drawer-sheet` as an alias — CSS only, as upstream: a bottom panel with rounded top corners, capped at `--offcanvas-sheet-width` from `lg` | `core/scss/ui/_offcanvas.scss`, `_variables.scss`, `shared/ui/Offcanvas.astro`, offcanvas demo and docs pages | SCSS test, preview check on phone and desktop widths, light and dark | S |
 | — | 6 | Carousel on CSS scroll snap; `autoplay` and `ends` options; removed classes handled per question 8 | `core/scss/bootstrap/_carousel.scss`, `core/js/src/bootstrap/carousel.ts` | preview smoke, keyboard pass | M |
+| — | 6 | Done: drawer navbar under the v5 names (`.offcanvas` panel in `.navbar`, `data-bs-toggle="offcanvas"`), next to the Collapse navbar, which stays the default; `aria-expanded` kept in step on offcanvas triggers; `navbarDrawer` layout option | `core/scss/bootstrap/_navbar.scss`, `core/scss/layout/_navbar.scss`, `core/js/src/offcanvas.ts`, `shared/components/navbar/**` | sass tests, vitest browser test, preview smoke | M |
+| — done | 5 | Dropdown submenus as in the v6 Menu: the `.submenu` wrapper around a `.dropdown-item` and a nested `.dropdown-menu`, the `submenuTrigger` and `submenuDelay` options, arrow keys and the safe triangle. `.submenu` is the v6 name, taken as it is because v5 has no class for it; the item and menu classes kept their v5 names until the Menu rename below | `core/js/src/bootstrap/menu.ts`, `core/scss/bootstrap/_menu.scss`, `shared/ui/Submenu.astro`, `docs/content/ui/components/menu.mdx` | vitest, preview smoke, keyboard pass | M |
+| — done | 5 | Dropdown → Menu, as in v6: `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `*.bs.menu`, the `Menu` export and `data-bs-placement` on the toggle in place of `.dropup`/`.dropend`/`.dropstart`/`.dropdown-menu-end`. No aliases. `.menu-toggle` stays as Tabler's caret class | `core/js/src/bootstrap/menu.ts`, `core/scss/bootstrap/_menu.scss`, `shared/ui/Menu.astro`, `docs/content/ui/components/menu.mdx` | vitest, sass-true, preview smoke | L |
 | — | 5 | Delete `util/backdrop.ts`, `util/focustrap.ts`, `util/scrollbar.ts` once the modal and offcanvas rebuilds are merged | `core/js/src/bootstrap/util/**` | vitest | S |
+| — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_config.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
+| — | 8 | Done: the flexbox grid on native `gap` (alpha 2): no negative row margins, no column gutter padding, column widths and offsets subtract the gaps; class names and gutter sizes unchanged | `core/scss/mixins/bootstrap/_grid.scss`, `core/scss/ui/_grid.scss`, `UPGRADE.md` | SCSS tests, layout comparison of preview, docs and screenshots pages at several widths and in RTL | M |
+| — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
+| — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
+| — | 5 | Done: Collapse and Toast animate from CSS (`interpolate-size`, `@starting-style`, discrete `display`); the JavaScript no longer measures or sets a size; `.collapsing` and `.showing` kept on the element | `core/scss/bootstrap/_transitions.scss`, `_toasts.scss`, `ui/_toasts.scss`, `core/js/src/bootstrap/collapse.ts`, `toast.ts`, `UPGRADE.md`, docs toast page | vitest in Chromium, Firefox and WebKit, preview check with reduced motion | S |
+| — | 5 | The same pattern for tooltip, popover, dropdown, tab panes and alert: fade from `@starting-style`, no `reflow()` in the plugin | `core/scss/bootstrap/_tooltip.scss`, `_popover.scss`, `_dropdown.scss`, `_nav.scss`, `core/js/src/bootstrap/tooltip.ts`, `tab.ts`, `alert.ts` | vitest, preview smoke | M |
 | — | 10 | 2.0 upgrade guide with before/after per breaking change, `classnames` updates, extended `check-markup-classes` baselines, changesets per phase | `UPGRADE.md`, `docs/content/**` | docs build, link gate | M, grows with each task |
 
 Dependencies: #2977 after #2969; the Sass split after #2977. #2972 and #2970 can land before the
 Sass split (in `_variables.scss`, moved later). oklch after the Sass split; #3016 (`@layer`, 3b) after oklch and before #2974; the component parity
 reworks after oklch (they use theme tokens). Modal → offcanvas → deleting the `util/*` helpers. The
-upgrade guide runs alongside everything.
+upgrade guide runs alongside everything. The phase 8 `breakpoint-prefix()` task needs #3028 (landed)
+and should go in before the codemod, so the gate can police the sweep.
 
 ### 6.2 Waiting on a decision (section 5)
 
 | Open question | Task once answered |
 | --- | --- |
 | 4 `$spacers` | either nothing, or a remap PR plus a codemod for every template |
-| 6 navbar as drawer | prototype against the folded sidebar, then decide |
+| 6 drawer navbar as the default | either nothing, or `navbarDrawer` on by default in `shared/layouts/` and new markup in the docs examples |
 | 8 classes removed by native components | accordion on `<details>` (phase 6, M, no issue yet) is blocked on this: it decides what happens to `.accordion-button` / `.accordion-collapse` (195 occurrences in 12 files) |
-| 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page |
+| 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page; also decides whether `css-escape-ident()` is needed for `2xl` |
 | 11 forms validation and `_form-check` split | phase 7 PRs |
 | 12 datepicker library | new component or nothing |
 | 13 `data-tblr-*` switch | docs and markup sweep, or nothing |

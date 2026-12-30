@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import Alert from '../../src/bootstrap/alert'
 import Collapse from '../../src/bootstrap/collapse'
-import Dropdown from '../../src/bootstrap/dropdown'
+import Menu from '../../src/bootstrap/menu'
 import EventHandler from '../../src/bootstrap/dom/event-handler'
 import Modal from '../../src/bootstrap/modal'
 import Offcanvas from '../../src/bootstrap/offcanvas'
@@ -70,15 +70,15 @@ describe('transition promises', () => {
     await expect(collapse.show()).resolves.toBeUndefined()
   })
 
-  it('Dropdown show and hide resolve', async () => {
-    fixtureEl.innerHTML = '<div class="dropdown"><button data-bs-toggle="dropdown">Open</button><div class="dropdown-menu"></div></div>'
-    const dropdown = new Dropdown(fixtureEl.querySelector<HTMLElement>('button')!)
+  it('Menu show and hide resolve', async () => {
+    fixtureEl.innerHTML = '<div><button data-bs-toggle="menu">Open</button><div class="menu"></div></div>'
+    const dropdown = new Menu(fixtureEl.querySelector<HTMLElement>('button')!)
 
     await dropdown.show()
-    expect(fixtureEl.querySelector('.dropdown-menu')!.classList.contains('show')).toBe(true)
+    expect(fixtureEl.querySelector('.menu')!.classList.contains('show')).toBe(true)
 
     await dropdown.hide()
-    expect(fixtureEl.querySelector('.dropdown-menu')!.classList.contains('show')).toBe(false)
+    expect(fixtureEl.querySelector('.menu')!.classList.contains('show')).toBe(false)
   })
 
   it('Modal show and hide resolve after shown and hidden', async () => {

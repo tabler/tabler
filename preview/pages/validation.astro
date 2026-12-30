@@ -1,0 +1,191 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import Check from '@ui/form/Check.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
+
+const plans = ['Free', 'Team', 'Business']
+---
+
+<DefaultLayout title="Validation" description="Validation states mark a field as valid or invalid and show a message under it, so the user sees what to fix.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/validation" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>States</CardTitle>
+          <CardSubtitle>Add <code>is-valid</code> or <code>is-invalid</code> to the field. Set <code>aria-invalid</code> on an invalid one.</CardSubtitle>
+          <FormGroup label="Valid state" for="validation-valid">
+            <Input id="validation-valid" value="jane.smith" state="valid" />
+          </FormGroup>
+          <FormGroup label="Invalid state" for="validation-invalid" class="mb-0">
+            <Input id="validation-invalid" value="jane smith" state="invalid" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Feedback</CardTitle>
+          <CardSubtitle>Put a <code>valid-feedback</code> or an <code>invalid-feedback</code> after the field and link it with <code>aria-describedby</code>.</CardSubtitle>
+          <FormGroup label="City" for="validation-city-valid" required>
+            <Input id="validation-city-valid" value="Warsaw" required state="valid" aria-describedby="validation-city-valid-feedback" />
+            <div class="valid-feedback" id="validation-city-valid-feedback">Looks good!</div>
+          </FormGroup>
+          <FormGroup label="City" for="validation-city-invalid" required class="mb-0">
+            <Input id="validation-city-invalid" required state="invalid" aria-describedby="validation-city-invalid-feedback" />
+            <div class="invalid-feedback" id="validation-city-invalid-feedback">Please provide a valid city.</div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Subtle states</CardTitle>
+          <CardSubtitle>Add <code>is-valid-lite</code> or <code>is-invalid-lite</code> to keep the icon and drop the colored border.</CardSubtitle>
+          <FormGroup label="Valid state" for="validation-valid-lite">
+            <Input id="validation-valid-lite" value="jane.smith" state="valid" lite />
+          </FormGroup>
+          <FormGroup label="Invalid state" for="validation-invalid-lite" class="mb-0">
+            <Input id="validation-invalid-lite" value="jane smith" state="invalid" lite aria-describedby="validation-invalid-lite-feedback" />
+            <div class="invalid-feedback" id="validation-invalid-lite-feedback">A username cannot contain spaces.</div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Select</CardTitle>
+          <CardSubtitle>The same classes work on a <code>form-select</code>. The state icon sits next to the arrow.</CardSubtitle>
+          <FormGroup label="Plan" for="validation-select-valid">
+            <NativeSelect id="validation-select-valid" state="valid">
+              {plans.map((plan) => <option selected={plan === 'Team'}>{plan}</option>)}
+            </NativeSelect>
+          </FormGroup>
+          <FormGroup label="Plan" for="validation-select-invalid" class="mb-0">
+            <NativeSelect id="validation-select-invalid" state="invalid" aria-describedby="validation-select-invalid-feedback">
+              <option value="">Choose a plan</option>
+              {plans.map((plan) => <option>{plan}</option>)}
+            </NativeSelect>
+            <div class="invalid-feedback" id="validation-select-invalid-feedback">Please choose a plan.</div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Textarea</CardTitle>
+          <CardSubtitle>A <code>textarea</code> takes the state classes too, with the icon in the top corner.</CardSubtitle>
+          <FormGroup label="Message" for="validation-textarea" class="mb-0">
+            <Textarea id="validation-textarea" rows="5" value="Hi" state="invalid" aria-describedby="validation-textarea-feedback" />
+            <div class="invalid-feedback" id="validation-textarea-feedback">Write at least 20 characters.</div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Input group</CardTitle>
+          <CardSubtitle>Add <code>has-validation</code> to an <code>input-group</code> that holds the message, so the field keeps its rounded corners.</CardSubtitle>
+          <FormGroup label="Username" for="validation-group" required class="mb-0">
+            <InputGroup validation>
+              <InputGroupText text="@" />
+              <Input id="validation-group" required state="invalid" aria-describedby="validation-group-feedback" />
+              <div class="invalid-feedback" id="validation-group-feedback">Please choose a username.</div>
+            </InputGroup>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Validate after interaction</CardTitle>
+          <CardSubtitle>Add <code>data-bs-validate</code> to a form. A field shows its state only after the user has edited it and left it. The value <code>valid</code> also shows the success state.</CardSubtitle>
+          <form data-bs-validate="valid" novalidate>
+            <FormGroup label="Email" for="validation-user-email" required>
+              <Input type="email" id="validation-user-email" required placeholder="name@example.com" autocomplete="off" />
+              <div class="invalid-feedback">Please provide a valid email.</div>
+              <div class="valid-feedback">Looks good!</div>
+            </FormGroup>
+            <FormGroup label="City" for="validation-user-city" required>
+              <Input id="validation-user-city" required autocomplete="off" />
+              <div class="invalid-feedback">Please provide a city.</div>
+            </FormGroup>
+            <FormGroup label="Postal code" for="validation-user-zip" hint="Five digits, such as 00950." class="mb-0">
+              <Input id="validation-user-zip" pattern="[0-9]{5}" inputmode="numeric" autocomplete="off" />
+              <div class="invalid-feedback">Enter five digits.</div>
+            </FormGroup>
+          </form>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Validate on submit</CardTitle>
+          <CardSubtitle>Add <code>was-validated</code> to the form when it is sent. Every field then shows the result of the browser's own check.</CardSubtitle>
+          <form id="validation-submit" novalidate>
+            <FormGroup label="Full name" for="validation-submit-name" required>
+              <Input id="validation-submit-name" required autocomplete="off" />
+              <div class="invalid-feedback">Please enter your name.</div>
+            </FormGroup>
+            <FormGroup label="Plan" for="validation-submit-plan" required>
+              <NativeSelect id="validation-submit-plan" required>
+                <option value="">Choose a plan</option>
+                {plans.map((plan) => <option>{plan}</option>)}
+              </NativeSelect>
+              <div class="invalid-feedback">Please choose a plan.</div>
+            </FormGroup>
+            <div class="mb-3">
+              <Check id="validation-submit-terms" title="I agree to the terms of service" required />
+            </div>
+            <Button type="submit" color="primary" text="Create account" />
+          </form>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <CaptureScript>
+    <!-- BEGIN VALIDATION ON SUBMIT -->
+    <script is:inline>
+      function initValidationOnSubmit() {
+        const form = document.getElementById('validation-submit')
+
+        form?.addEventListener('submit', (event) => {
+          event.preventDefault()
+          form.classList.add('was-validated')
+          form.querySelector(':invalid')?.focus()
+        })
+      }
+
+      document.readyState !== 'loading' ? initValidationOnSubmit() : document.addEventListener('DOMContentLoaded', initValidationOnSubmit, { once: true })
+    </script>
+    <!-- END VALIDATION ON SUBMIT -->
+  </CaptureScript>
+</DefaultLayout>

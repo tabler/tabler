@@ -28,7 +28,7 @@ const pages = [{ slug: 'settings', title: 'My account' }, { slug: 'settings-noti
   <Card>
     <div class="row g-0">
       <!-- BEGIN SETTINGS NAV -->
-      <div class="col-12 col-md-3">
+      <div class="col-12 md:col-3">
         <CardBody>
           <Subheader as="h2">Business settings</Subheader>
 
@@ -44,11 +44,13 @@ const pages = [{ slug: 'settings', title: 'My account' }, { slug: 'settings-noti
         </CardBody>
       </div>
       <!-- END SETTINGS NAV -->
-      <hr class="m-0 d-md-none" />
-      <div class="vr p-0 d-none d-md-block"></div>
-      <div class="col-12 col-md d-flex flex-column">
+      <hr class="m-0 md:d-none" />
+      <div class="vr p-0 d-none md:d-block"></div>
+      <!-- BEGIN SETTINGS CONTENT -->
+      <div class="col-12 md:col d-flex flex-column">
         <slot />
       </div>
+      <!-- END SETTINGS CONTENT -->
     </div>
   </Card>
 </DefaultLayout>

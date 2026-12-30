@@ -5,4 +5,5 @@ export const textareaMeta = {
   whenNotToUse: [],
   aliases: ['multi-line field'],
   example: '<FormGroup label="Notes" for="notes"><Textarea id="notes" rows="3" /></FormGroup>',
+  allowedStyles: ['max-height'],
 } satisfies ComponentMeta

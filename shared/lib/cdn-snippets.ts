@@ -58,13 +58,19 @@ export function createCdnSnippets({ cdnUrl, version, sri, files, kindOf }: CdnSn
    * - `standalone`: a classic script. tabler-theme.js has no imports or exports and has to run
    *   before the first paint, which a module, always deferred, would not.
    * - `map`: a map file only exports its data, so an inline module imports it and adds it to the
-   *   `tablerVectorMaps` global the vector map reads. An `import` cannot carry `integrity`.
+   *   `tablerVectorMaps` global the vector map reads. An `import` cannot carry `integrity`, so a
+   *   `modulepreload` link in front of it does: the browser fetches and verifies the file there,
+   *   and the `import` of the same url gets that module, or fails when the hash did not match.
    */
   const cdnScriptTag = (name: string): string => {
     const file = checked(`dist/js/${name}.min.js`)
     const url = `${cdnUrl}/${file}`
     const kind = kindOf(name)
-    if (kind === 'map') return `<script type="module">import * as maps from '${url}'; Object.assign((window.tablerVectorMaps ??= {}), maps);</script>`
+    if (kind === 'map') {
+      const integrity = sriAttrs(file)
+      const preload = integrity ? `<link rel="modulepreload" href="${url}"${integrity} />\n` : ''
+      return `${preload}<script type="module">import * as maps from '${url}'; Object.assign((window.tablerVectorMaps ??= {}), maps);</script>`
+    }
     return `<script${kind === 'standalone' ? '' : ' type="module"'} src="${url}"${sriAttrs(file)}></script>`
   }
 

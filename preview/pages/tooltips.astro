@@ -1,0 +1,118 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+
+const placements = ['Top', 'Right', 'Bottom', 'Left']
+---
+
+<DefaultLayout title="Tooltips" description="Tooltips are short text labels that appear when the user hovers over or focuses an element.">
+  <DocsLink slot="page-header-actions" path="/ui/components/tooltip" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Add <code>data-bs-toggle="tooltip"</code> and a <code>title</code> to the element.</CardSubtitle>
+          <Button text="Hover me" data-bs-toggle="tooltip" title="Saved 2 minutes ago" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Placement</CardTitle>
+          <CardSubtitle>Set <code>data-bs-placement</code> to <code>top</code>, <code>right</code>, <code>bottom</code> or <code>left</code>.</CardSubtitle>
+          <ButtonList>
+            {placements.map((placement) => (
+              <Button text={placement} data-bs-toggle="tooltip" data-bs-placement={placement.toLowerCase()} title={`Tooltip on ${placement.toLowerCase()}`} />
+            ))}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With HTML</CardTitle>
+          <CardSubtitle>Set <code>data-bs-html="true"</code> to allow HTML in the title.</CardSubtitle>
+          <Button text="Tooltip with HTML" data-bs-toggle="tooltip" data-bs-html="true" title="<em>Tooltip</em> <u>with</u> <b>HTML</b>" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a delay</CardTitle>
+          <CardSubtitle>Set <code>data-bs-delay</code> in milliseconds to wait before the tooltip opens and closes.</CardSubtitle>
+          <Button text="Wait half a second" data-bs-toggle="tooltip" data-bs-delay="500" title="Shown after 500 ms" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Options in one attribute</CardTitle>
+          <CardSubtitle>Set several options together as JSON in <code>data-bs-config</code>.</CardSubtitle>
+          <Button text="Tooltip with config" data-bs-toggle="tooltip" data-bs-config='{"placement": "bottom", "delay": 300}' title="Tooltip set with data-bs-config" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>On an icon button</CardTitle>
+          <CardSubtitle>A tooltip shows what an icon does. The button still needs its own <code>aria-label</code>.</CardSubtitle>
+          <ButtonList>
+            <Button text="Edit" icon="edit" iconOnly action data-bs-toggle="tooltip" title="Edit" />
+            <Button text="Copy" icon="copy" iconOnly action data-bs-toggle="tooltip" title="Copy" />
+            <Button text="Delete" icon="trash" iconOnly action data-bs-toggle="tooltip" title="Delete" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>On a link</CardTitle>
+          <CardSubtitle>A link in a sentence takes the same attributes as a button.</CardSubtitle>
+          <p class="mb-0">Read the <a href="#" data-bs-toggle="tooltip" title="Opens the release notes">release notes</a> before you update to <abbr data-bs-toggle="tooltip" title="Long-term support" tabindex="0">LTS</abbr>.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>On a disabled button</CardTitle>
+          <CardSubtitle>A disabled element fires no events. Put the tooltip on a focusable <code>span</code> around it.</CardSubtitle>
+          <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" title="Fill in the form first">
+            <Button text="Save changes" color="primary" disabled />
+          </span>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Long text</CardTitle>
+          <CardSubtitle>A long title wraps inside the tooltip. Keep it to one short sentence.</CardSubtitle>
+          <Button text="Why is this locked?" data-bs-toggle="tooltip" title="Only the owner of the workspace can change the billing plan" />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

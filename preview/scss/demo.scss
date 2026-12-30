@@ -1,6 +1,6 @@
 @use 'fonts';
 
-.dropdown-menu-demo {
+.menu-demo {
   display: inline-block;
   width: 100%;
   position: relative;
@@ -54,7 +54,7 @@ $demo-icon-size: 4rem;
   height: 15rem;
 }
 
-.demo-dropdown-menu-wide {
+.demo-menu-wide {
   min-width: 22rem;
 }
 
@@ -75,23 +75,25 @@ $demo-icon-size: 4rem;
   --tblr-btn-border-color: var(--tblr-border-dark-color-translucent);
 }
 
-html[data-bs-navbar-position='combined'] .page:has(> .navbar-vertical) {
-  > [class*='navbar-expand']:not(.navbar-vertical) :is(.navbar-brand, .navbar-toggler, .navbar-collapse) {
+html[data-bs-navbar-position='combined'] .page:has(> .sidebar) {
+  > [class*='navbar-expand'] :is(.navbar-brand, .navbar-toggler, .navbar-collapse) {
     display: none !important;
   }
 
-  > .navbar:not(.navbar-vertical) .navbar-nav {
+  > .navbar .navbar-nav {
     margin-inline-start: auto;
   }
 
+  // The navbar carries the user menu, so the sidebar's copy goes.
   @media (width >= 992px) {
-    > .navbar-vertical .navbar-footer {
+    > .sidebar .sidebar-footer .nav-item:has([data-bs-toggle='menu']) {
       display: none;
     }
   }
 
+  // Below the sidebar's breakpoint only the bar that opens the drawer is left.
   @media (width < 992px) {
-    > [class*='navbar-expand']:not(.navbar-vertical) {
+    > [class*='navbar-expand'] {
       display: none;
     }
   }

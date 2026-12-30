@@ -48,6 +48,7 @@ classnames:
       desc: Crossfades between slides instead of sliding
 ---
 import Example from '@components/Example.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Default markup
 
@@ -64,19 +65,19 @@ The default carousel slides on its own and has an arrow on each side for going t
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(31).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/color-palette-guide-sample-colors-catalog-.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(13).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(3).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/tropical-palm-leaves-floral-pattern-background.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(26).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/young-woman-working-in-a-cafe.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(8).src} />
     </div>
   </div>
   <button class="carousel-control-prev" type="button" data-bs-target="#carousel-sample" data-bs-slide="prev">
@@ -105,19 +106,19 @@ You can replace the standard indicators with dots. Add the `carousel-indicators-
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/stylish-workspace-with-macbook-pro.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(44).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/coffee-on-a-table-with-other-items.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(19).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/book-on-the-grass.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(28).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/a-woman-works-at-a-desk-with-a-laptop-and-a-cup-of-coffee.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(66).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/people-by-a-banquet-table-full-with-food.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(45).src} />
     </div>
   </div>
 </div>
@@ -130,27 +131,27 @@ Thumbnails work the same way. Add the `carousel-indicators-thumb` class and set 
 <Example>
 <div id="carousel-indicators-thumb" class="carousel slide carousel-fade" data-bs-ride="carousel">
   <div class="carousel-indicators carousel-indicators-thumb">
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style="background-image: url(/static/photos/group-of-people-sightseeing-in-the-city.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style="background-image: url(/static/photos/young-woman-working-in-a-cafe.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style=" background-image: url(/static/photos/soft-photo-of-woman-on-the-bed-with-the-book-and-cup-of-coffee-in-hands.jpg); "></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style="background-image: url(/static/photos/stylish-workplace-with-computer-at-home.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style="background-image: url(/static/photos/stylish-workspace-with-macbook-pro.jpg)"></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style={`background-image: url(${photoAt(12).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style={`background-image: url(${photoAt(8).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style={` background-image: url(${photoAt(21).src}); `}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style={`background-image: url(${photoAt(15).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style={`background-image: url(${photoAt(44).src})`}></button>
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/group-of-people-sightseeing-in-the-city.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(12).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/young-woman-working-in-a-cafe.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(8).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/soft-photo-of-woman-on-the-bed-with-the-book-and-cup-of-coffee-in-hands.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(21).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/stylish-workplace-with-computer-at-home.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(15).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/stylish-workspace-with-macbook-pro.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(44).src} />
     </div>
   </div>
 </div>
@@ -171,19 +172,19 @@ Add the `carousel-indicators-vertical` class to stack the indicators on the righ
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/man-looking-out-to-sea.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(54).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/making-magic-with-fairy-lights.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(62).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/finances-us-dollars-and-bitcoins-currency-money-5.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(51).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/cup-of-coffee-on-table-in-cafe-2.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(56).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/young-woman-sitting-on-the-sofa-and-working-on-her-laptop-2.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(41).src} />
     </div>
   </div>
 </div>
@@ -194,27 +195,27 @@ Thumbnails on the right side:
 <Example>
 <div id="carousel-indicators-thumb-vertical" class="carousel slide carousel-fade" data-bs-ride="carousel">
   <div class="carousel-indicators carousel-indicators-vertical carousel-indicators-thumb">
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style=" background-image: url(/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg); "></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style="background-image: url(/static/photos/businesswoman-working-at-her-laptop.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style="background-image: url(/static/photos/color-palette-guide-sample-colors-catalog-.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style=" background-image: url(/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg); "></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style=" background-image: url(/static/photos/beautiful-blonde-woman-on-a-wooden-pier-by-the-lake.jpg); "></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style={` background-image: url(${photoAt(3).src}); `}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style={`background-image: url(${photoAt(49).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style={`background-image: url(${photoAt(13).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style={` background-image: url(${photoAt(6).src}); `}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style={` background-image: url(${photoAt(35).src}); `}></button>
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(3).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/businesswoman-working-at-her-laptop.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(49).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/color-palette-guide-sample-colors-catalog-.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(13).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(6).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/beautiful-blonde-woman-on-a-wooden-pier-by-the-lake.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(35).src} />
     </div>
   </div>
 </div>
@@ -230,41 +231,41 @@ The captions in this example have the `d-none` class, so they are hidden below t
 <div id="carousel-captions" class="carousel slide" data-bs-ride="carousel">
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/workplace-with-laptop-on-table-at-home-4.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(69).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/people-watching-a-presentation-in-a-room.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(76).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/people-by-a-banquet-table-full-with-food.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(45).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/books-and-purple-flowers-on-a-wooden-stool-by-the-bed.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(75).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/cup-of-coffee-and-an-open-book.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(59).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
@@ -291,13 +292,13 @@ Add a `.carousel-control-play-pause` button to let users pause and resume the sl
 <div id="carousel-play-pause" class="carousel slide" data-bs-autoplay="true">
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/man-looking-out-to-sea.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(54).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/book-on-the-grass.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(28).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/cup-of-coffee-and-an-open-book.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(59).src} />
     </div>
   </div>
   <button class="carousel-control-play-pause" type="button" data-bs-target="#carousel-play-pause" aria-label="Pause">

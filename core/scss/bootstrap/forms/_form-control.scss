@@ -4,7 +4,19 @@
 // General form controls (plus a few specific high-level interventions)
 //
 
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+// scss-docs-start input-variables
+$input-plaintext-color: var(--body-color) !default;
+
+$input-focus-bg: $input-bg !default;
+
+$input-focus-color: var(--body-color) !default;
+// scss-docs-end input-variables
+
+$form-file-button-color: $input-color !default;
+$form-file-button-bg: var(--tertiary-bg) !default;
+$form-file-button-hover-bg: var(--secondary-bg) !default;
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start control-css-vars
@@ -14,7 +26,7 @@ $control-tokens: defaults(
     --control-min-height: calc(var(--control-line-height) + var(--control-padding-y) * 2 + var(--control-border-width) * 2),
     --control-padding-y: #{var-if-default($input-padding-y, $input-btn-padding-y, '--btn-input-padding-y')},
     --control-padding-x: #{var-if-default($input-padding-x, $input-btn-padding-x, '--btn-input-padding-x')},
-    --control-font-size: #{rfs-token(var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size'))},
+    --control-font-size: #{var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size')},
     --control-line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')},
     --control-fg: #{var-if-default($input-color, var(--body-color), '--btn-input-fg')},
     --control-bg: #{var-if-default($input-bg, var(--bg-forms), '--btn-input-bg')},
@@ -54,7 +66,7 @@ $control-tokens: defaults(
     width: 100%;
     padding: var(--control-padding-y) var(--control-padding-x);
     font-family: $input-font-family;
-    @include font-size(var(--control-font-size));
+    font-size: var(--control-font-size);
     font-weight: $input-font-weight;
     line-height: var(--control-line-height);
     color: var(--control-fg);
@@ -194,20 +206,20 @@ $control-tokens: defaults(
 
   .form-control-sm {
     min-height: var(--control-min-height);
-    @include font-size(var(--control-font-size));
+    font-size: var(--control-font-size);
     --control-padding-y: #{var-if-default($input-padding-y-sm, $input-btn-padding-y-sm, '--btn-input-sm-padding-y')};
     --control-padding-x: #{var-if-default($input-padding-x-sm, $input-btn-padding-x-sm, '--btn-input-sm-padding-x')};
-    @include rfs(var-if-default($input-font-size-sm, $input-btn-font-size-sm, '--btn-input-sm-font-size'), --control-font-size);
+    --control-font-size: #{var-if-default($input-font-size-sm, $input-btn-font-size-sm, '--btn-input-sm-font-size')};
     --control-line-height: #{var-if-default($input-line-height-sm, $input-btn-line-height-sm, '--btn-input-sm-line-height')};
     --control-border-radius: #{var-if-default($input-border-radius-sm, $input-btn-border-radius-sm, '--btn-input-sm-border-radius')};
   }
 
   .form-control-lg {
     min-height: var(--control-min-height);
-    @include font-size(var(--control-font-size));
+    font-size: var(--control-font-size);
     --control-padding-y: #{var-if-default($input-padding-y-lg, $input-btn-padding-y-lg, '--btn-input-lg-padding-y')};
     --control-padding-x: #{var-if-default($input-padding-x-lg, $input-btn-padding-x-lg, '--btn-input-lg-padding-x')};
-    @include rfs(var-if-default($input-font-size-lg, $input-btn-font-size-lg, '--btn-input-lg-font-size'), --control-font-size);
+    --control-font-size: #{var-if-default($input-font-size-lg, $input-btn-font-size-lg, '--btn-input-lg-font-size')};
     --control-line-height: #{var-if-default($input-line-height-lg, $input-btn-line-height-lg, '--btn-input-lg-line-height')};
     --control-border-radius: #{var-if-default($input-border-radius-lg, $input-btn-border-radius-lg, '--btn-input-lg-border-radius')};
   }
