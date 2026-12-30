@@ -9,7 +9,7 @@ source: core/scss/layout/_navbar.scss
 classnames:
   component:
     - class: navbar
-      desc: The bar itself, on a `header`, `nav` or `aside` element
+      desc: The bar itself, on a `header` or `nav` element
   part:
     - class: navbar-brand
       desc: Logo or product name
@@ -26,9 +26,7 @@ classnames:
     - class: navbar-text
       desc: Plain text set in line with the links
     - class: navbar-side
-      desc: Trailing group of links, pinned to the bottom of a sidebar
-    - class: navbar-footer
-      desc: Group at the bottom of a sidebar, for example a user menu
+      desc: Group at the end of the navbar, stacked under the links in the collapsed menu
   style:
     - class: navbar-dark
       desc: Light text for a navbar with a dark background
@@ -50,17 +48,6 @@ classnames:
       desc: Shows the menu as a row from the breakpoint up; sm, md, lg, xl or xxl
     - class: navbar-expand
       desc: Shows the menu as a row at every width
-    - class: navbar-folded
-      desc: Narrows a sidebar to its icons
-    - class: navbar-folded-hover
-      desc: Narrows a sidebar to its icons and opens it on hover or focus
-  direction:
-    - class: navbar-vertical
-      desc: Turns the navbar into a sidebar from the breakpoint up
-    - class: navbar-end
-      desc: Puts the sidebar on the end side of the page
-    - class: navbar-right
-      desc: Same as `navbar-end`
 ---
 
 import Example from '@components/Example.astro'
@@ -241,27 +228,7 @@ The panel is a regular offcanvas, so its classes and options apply:
 - Below the breakpoint a menu in the panel opens in the flow of the menu, as in a collapsed navbar.
 - When the window grows past the breakpoint while the panel is open, the panel closes and the menu shows in the navbar.
 
-The vertical sidebar takes the same markup. Below its breakpoint the sidebar is a top bar, and the menu opens in the drawer:
-
-```html
-<aside class="navbar navbar-vertical lg:navbar-expand">
-  <div class="container-fluid">
-    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <a class="navbar-brand" href=".">...</a>
-    <dialog class="offcanvas offcanvas-start offcanvas-narrow" id="sidebar-menu" aria-labelledby="sidebar-menu-label">
-      <div class="offcanvas-header">
-        <h2 class="offcanvas-title" id="sidebar-menu-label">Menu</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-      </div>
-      <nav class="offcanvas-body" aria-label="Sidebar">
-        <ul class="navbar-nav">...</ul>
-      </nav>
-    </dialog>
-  </div>
-</aside>
-```
+The [sidebar](/ui/layout/sidebar) needs no such panel: below its breakpoint it is a drawer itself.
 
 The navbar with `.navbar-collapse` and `data-bs-toggle="collapse"` stays the default and works as before.
 
@@ -289,10 +256,10 @@ Add `navbar-floating` to keep a gap between the navbar and the edges around it. 
 </header>
 </Example>
 
-The class works on the vertical sidebar too. The sidebar keeps its width, also when it is folded, and the page content next to it moves over by the same gap.
+The sidebar has its own class, `sidebar-floating`. The sidebar keeps its width, also when it is folded, and the page content next to it moves over by the same gap.
 
 ```html
-<aside class="navbar navbar-vertical lg:navbar-expand navbar-floating">...</aside>
+<dialog class="sidebar sidebar-floating" id="sidebar" aria-label="Sidebar">...</dialog>
 ```
 
 The gap is `0.5rem` by default. It follows `--tblr-floating-gap`, the gap shared by every floating element, so one variable moves the navbar, the page next to it and floating offcanvas panels together. To change the navbar alone, set `$navbar-floating-margin` in SCSS.

@@ -388,8 +388,8 @@ The phase with the best effort-to-value ratio: less code, better accessibility, 
 - Done: the drawer navbar, as an option next to Collapse. The menu sits in a
   `<dialog class="offcanvas">` inside the navbar and the toggler uses `data-bs-toggle="offcanvas"`;
   from the `navbar-expand-*` breakpoint up the panel is `display: contents` and `.offcanvas-body`
-  stands in for `.navbar-collapse`. It works in the horizontal navbar and in the sidebar, the folded
-  one included. Upstream removed the Collapse path; Tabler keeps it as the default.
+  stands in for `.navbar-collapse`. The sidebar needs no such panel: it is a drawer of its own
+  (decision 21). Upstream removed the Collapse path; Tabler keeps it as the default.
 - Convert close button, navbar toggler and breadcrumb divider icons to `mask-image` + `currentcolor`.
 
 **Files:** `core/scss/bootstrap/_modal.scss`, `_offcanvas.scss`, `_carousel.scss`,
@@ -600,12 +600,17 @@ Decided:
     `.theme-*` names are the color roles of v6, so an alias would keep the clash. This is a
     deliberate exception to "every 1.x class stays": markup moves to `data-bs-theme="dark"`. No
     `.theme-dark` color class is added either, and `entry-points.test.mjs` guards it.
+21. `.navbar-vertical` is removed in 2.0, not aliased (#4093, phase 6). The sidebar is its own
+    component, `<dialog class="sidebar">`, and a drawer opened by the Offcanvas plugin below its
+    breakpoint; the folded rail works only above it. This is a deliberate exception to "every 1.x
+    class stays": the markup changes too, so it ships with an upgrade-guide entry instead of an
+    alias. The horizontal navbar uses Collapse by default, so question 6 stays open for it.
 
 Open:
 
 4. `$spacers`: keep the v5 scale, or accept the silent reflow of every template?
-6. The drawer navbar works with the folded sidebar and ships as an option. Still open: does it
-   become the default in the layouts, in place of the Collapse navbar?
+6. The drawer navbar ships as an option for the horizontal navbar. Still open: does it become the
+   default in the layouts, in place of the Collapse navbar?
 8. Classes that native components remove (`.accordion-button`, `.accordion-collapse`,
    `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
    an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.

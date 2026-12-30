@@ -92,8 +92,8 @@ $-not-prose: ':not(:where(.not-prose, .not-prose *))';
   }
 
   // Navbar theme chosen at runtime (data-bs-navbar-theme on <html>). It covers
-  // whichever navigation the page shows — the vertical sidebar is a .navbar
-  // too. Extending the dark color mode keeps this route identical to the
+  // whichever navigation the page shows, the navbar or the sidebar.
+  // Extending the dark color mode keeps this route identical to the
   // static one, which sets data-bs-theme="dark" on the element itself; the
   // primary variant is the dark palette on a primary background (see
   // layout/_navbar.scss). The default value writes no attribute and means
@@ -109,5 +109,12 @@ $-not-prose: ':not(:where(.not-prose, .not-prose *))';
   html[data-bs-navbar-theme='dark'] .page > [class*='navbar-expand'] > .offcanvas,
   html[data-bs-navbar-theme='primary'] .page > [class*='navbar-expand'] > .offcanvas {
     @extend [data-bs-theme='dark'];
+  }
+
+  @if $enable-sidebar {
+    html[data-bs-navbar-theme='dark'] .page > .sidebar,
+    html[data-bs-navbar-theme='primary'] .page > .sidebar {
+      @extend [data-bs-theme='dark'];
+    }
   }
 }

@@ -14,10 +14,10 @@ const syncSidebarToggles = (folded: boolean): void => {
   }
 }
 
-const sidebarIsFolded = (): boolean => (document.documentElement.getAttribute('data-bs-sidebar') ?? '').startsWith('folded') || !!document.querySelector('.navbar-vertical.navbar-folded, .navbar-vertical.navbar-folded-hover')
+const sidebarIsFolded = (): boolean => (document.documentElement.getAttribute('data-bs-sidebar') ?? '').startsWith('folded') || !!document.querySelector('.sidebar.sidebar-folded, .sidebar.sidebar-folded-hover')
 
 const hideSidebarMenus = (except?: Element | null): void => {
-  for (const toggle of document.querySelectorAll<HTMLElement>(`.navbar-vertical ${SELECTOR_MENU_TOGGLE}[aria-expanded="true"]`)) {
+  for (const toggle of document.querySelectorAll<HTMLElement>(`.sidebar ${SELECTOR_MENU_TOGGLE}[aria-expanded="true"]`)) {
     if (toggle !== except) {
       void Menu.getInstance(toggle)?.hide()
     }
@@ -34,11 +34,11 @@ document.addEventListener('click', (event: MouseEvent) => {
 
   // A synthetic click dispatched on the document has no Element target.
   const target = event.target
-  if (!(target instanceof Element) || target.closest('.navbar-vertical .menu')) {
+  if (!(target instanceof Element) || target.closest('.sidebar .menu')) {
     return
   }
 
-  hideSidebarMenus(target.closest(`.navbar-vertical ${SELECTOR_MENU_TOGGLE}`))
+  hideSidebarMenus(target.closest(`.sidebar ${SELECTOR_MENU_TOGGLE}`))
 })
 
 // When a hover-expanding sidebar collapses back to the rail, close its open
@@ -50,11 +50,11 @@ document.addEventListener(
   'mouseleave',
   (event: MouseEvent) => {
     const target = event.target as Element
-    if (!(target instanceof Element) || !target.matches('.navbar-vertical')) {
+    if (!(target instanceof Element) || !target.matches('.sidebar')) {
       return
     }
 
-    const hoverVariant = document.documentElement.getAttribute('data-bs-sidebar') === 'folded-hover' || target.classList.contains('navbar-folded-hover')
+    const hoverVariant = document.documentElement.getAttribute('data-bs-sidebar') === 'folded-hover' || target.classList.contains('sidebar-folded-hover')
     if (hoverVariant) {
       hideSidebarMenus()
     }
@@ -71,7 +71,7 @@ onDOMContentLoaded(() => {
   syncSidebarToggles(folded)
 
   if (folded) {
-    for (const menu of document.querySelectorAll('.navbar-vertical .menu.show')) {
+    for (const menu of document.querySelectorAll('.sidebar .menu.show')) {
       menu.classList.remove('show')
       menu.parentElement?.querySelector(SELECTOR_MENU_TOGGLE)?.setAttribute('aria-expanded', 'false')
     }

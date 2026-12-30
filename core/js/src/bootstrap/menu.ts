@@ -77,9 +77,9 @@ const SELECTOR_DATA_TOGGLE_SHOWN = SELECTOR_DATA_TOGGLE.split(', ')
   .map((selector) => `${selector}.${CLASS_NAME_SHOW}`)
   .join(', ')
 const SELECTOR_MENU = '.menu'
-const SELECTOR_NAVBAR = '.navbar'
-const SELECTOR_NAVBAR_VERTICAL = '.navbar-vertical'
-const SELECTOR_NAVBAR_NAV = '.navbar-nav'
+const SELECTOR_NAV_CONTAINER = '.navbar, .sidebar'
+const SELECTOR_SIDEBAR = '.sidebar'
+const SELECTOR_NAV_LIST = '.navbar-nav, .sidebar-nav'
 const SELECTOR_VISIBLE_ITEMS = '.menu .menu-item:not(.disabled):not(:disabled)'
 const SELECTOR_SUBMENU = '.submenu'
 const SELECTOR_SUBMENU_TOGGLE = `${SELECTOR_SUBMENU} > .menu-item`
@@ -252,7 +252,7 @@ class Menu extends BaseComponent {
 
     this._createFloatingUi()
 
-    if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAVBAR_NAV)) {
+    if ('ontouchstart' in document.documentElement && !this._parent.closest(SELECTOR_NAV_LIST)) {
       for (const element of Array.from(document.body.children)) {
         EventHandler.on(element, 'mouseover', noop)
       }
@@ -314,7 +314,7 @@ class Menu extends BaseComponent {
       return false
     }
 
-    return this._element.closest(SELECTOR_NAVBAR_VERTICAL) !== null || getComputedStyle(this._menu).position === 'static'
+    return this._element.closest(SELECTOR_SIDEBAR) !== null || getComputedStyle(this._menu).position === 'static'
   }
 
   _completeHide(relatedTarget: RelatedTarget): void {
@@ -374,7 +374,7 @@ class Menu extends BaseComponent {
   }
 
   _detectNavbar(): boolean {
-    return this._element.closest(SELECTOR_NAVBAR) !== null
+    return this._element.closest(SELECTOR_NAV_CONTAINER) !== null
   }
 
   _getFloatingConfig(): FloatingConfig {

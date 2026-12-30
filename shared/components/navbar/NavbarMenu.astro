@@ -21,10 +21,12 @@ interface Props {
   autoOpen?: boolean
   /** renders `section` fields from the menu data as group labels */
   sections?: boolean
+  /** class of the list: navbar-nav in a navbar, sidebar-nav in a sidebar */
+  listClass?: 'navbar-nav' | 'sidebar-nav'
   class?: string
 }
 
-const { pageMenu, sample = false, hideIcons = false, longTitles = false, keepOpen = false, autoOpen = false, sections = false, class: className } = Astro.props
+const { pageMenu, sample = false, hideIcons = false, longTitles = false, keepOpen = false, autoOpen = false, sections = false, listClass = 'navbar-nav', class: className } = Astro.props
 
 // The sample menu links nowhere, so no page of the site is active in it.
 const { items, activePath } = sample ? previewMenu(menuSample as PreviewMenuData) : previewMenu()
@@ -39,7 +41,7 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 ---
 
 <!-- BEGIN NAVBAR MENU -->
-<ul class:list={['navbar-nav', className]}>
+<ul class:list={[listClass, className]}>
   {items.map(([key, item]) => {
     const active = key === currentPage[0] || item.active
     const hasChildren = !!item.children
