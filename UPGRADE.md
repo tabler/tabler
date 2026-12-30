@@ -354,7 +354,7 @@ Custom properties have new names, one set for each control. The 1.x names still 
 | Changed | What to do |
 | --- | --- |
 | `--tblr-form-check-*` and `--tblr-form-switch-*` are no longer declared on `.form-check-input` and `.form-switch` (except `--tblr-form-switch-width` and `--tblr-form-switch-padding-start`). They are read only as overrides. | If your CSS reads one with `var()`, read the new name, or give `var()` a fallback. Setting one still works. |
-| `--tblr-form-switch-focus-color` and `$form-switch-focus-color` are gone. The knob keeps its color on focus. | Remove them. Use `--tblr-switch-indicator-bg` for the knob. |
+| `--tblr-form-switch-focus-color` is gone and `$form-switch-focus-color` is deprecated: it still compiles, but has no effect. The knob keeps its color on focus. | Remove them. Use `--tblr-switch-indicator-bg` for the knob. |
 | `--tblr-form-switch-knob-offset`, `-knob-size`, `-knob-inset` and `-knob-travel` are gone. | Use `--tblr-switch-padding` and `--tblr-switch-indicator-width`. |
 | The dot of a radio is a plain shape and no longer a mask. `--tblr-form-check-icon` does not change it. | Color it with `--tblr-radio-icon-color`. `$form-check-radio-checked-bg-image` is still used by the select group and the image check. |
 | The token map `$form-check-input-tokens` is now `$check-tokens` and `$radio-tokens`, with the new names as keys. `$form-switch-tokens` keeps only the width and the padding of the wrapper; the look moved to `$switch-tokens`. | Rename the keys in your `@use ... with ()`. The Sass variables (`$form-check-input-*`, `$form-switch-*`) did not change. |
