@@ -86,3 +86,48 @@ describe('.list-group-horizontal', () => {
     })
   }
 })
+
+// `.hstack` and `.vstack` follow Bootstrap 6: a responsive variant needs a query
+// container and has no media query fallback.
+describe('.hstack and .vstack', () => {
+  const declarations = (selector, query) => {
+    const found = {}
+    root.walkRules((rule) => {
+      const parent = rule.parent.type === 'atrule' && rule.parent.name === 'container' ? rule.parent.params : null
+      if (parent !== query || !rule.selectors.includes(selector)) return
+      rule.walkDecls((decl) => {
+        found[decl.prop] = decl.value
+      })
+    })
+    return found
+  }
+
+  it('share the flex rules through the stack properties', () => {
+    for (const selector of ['.hstack', '.vstack', '.md\\:hstack', '.md\\:vstack']) {
+      expect(declarations(selector, null), selector).toMatchObject({
+        display: 'flex',
+        flex: 'var(--stack-flex, 1 1 auto)',
+        'flex-direction': 'var(--stack-direction, row)',
+        'align-items': 'var(--stack-align-items, center)',
+        'align-self': 'var(--stack-align-self, stretch)',
+      })
+    }
+  })
+
+  it('set the direction with no query for the class without a breakpoint', () => {
+    expect(declarations('.hstack', null)).toMatchObject({ '--stack-direction': 'row', '--stack-align-items': 'flex-start' })
+    expect(declarations('.vstack', null)).toMatchObject({ '--stack-direction': 'column', '--stack-align-items': 'stretch' })
+  })
+
+  it.each(Object.entries(breakpoints))('change direction at %s in a container query only', (name, width) => {
+    const query = `(width >= ${width})`
+    expect(declarations(`.${name}\\:hstack`, query)).toEqual({ '--stack-direction': 'row', '--stack-align-items': 'flex-start' })
+    expect(declarations(`.${name}\\:vstack`, query)).toEqual({ '--stack-direction': 'column', '--stack-align-items': 'stretch' })
+    expect([...queriesFor(root, `.${name}\\:hstack`).keys()]).toEqual([`@container ${query}`])
+    expect([...queriesFor(root, `.${name}\\:vstack`).keys()]).toEqual([`@container ${query}`])
+  })
+
+  it('come with a query container class', () => {
+    expect(declarations('.stack-container', null)).toEqual({ 'container-type': 'inline-size' })
+  })
+})

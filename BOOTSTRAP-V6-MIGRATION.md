@@ -630,6 +630,13 @@ Decided:
     instead of `2xl` in the prefixes, the `stacked` option, a dialog taller than the window scrolls
     instead of running off-screen, and Tabler's own classes (`.dialog-status`, `.dialog-blur`,
     `.dialog-full-width`, `.dialog-top`).
+24. `.hstack` and `.vstack` take the Bootstrap 6 rules (phase 8, decided 2026-12-30): `.hstack`
+    moves from `align-items: center` to `flex-start` and gets `flex: 1 1 auto`. This is a deliberate
+    exception to "the values behind existing utilities do not change silently", with an
+    upgrade-guide entry. The responsive variants (`md:hstack`, `md:vstack`) are container queries
+    with no viewport fallback, unlike `.card-group`: they are new, so there is no 1.x layout to keep.
+    One difference from upstream: the shared rule lists the classes by name instead of
+    `[class*="hstack"]`, which also matches project classes.
 
 Open:
 
@@ -711,6 +718,7 @@ PR #2966 is parked.
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_config.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 8 | Done: the flexbox grid on native `gap` (alpha 2): no negative row margins, no column gutter padding, column widths and offsets subtract the gaps; class names and gutter sizes unchanged | `core/scss/mixins/bootstrap/_grid.scss`, `core/scss/ui/_grid.scss`, `UPGRADE.md` | SCSS tests, layout comparison of preview, docs and screenshots pages at several widths and in RTL | M |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
+| — | 8 | `.hstack` and `.vstack` with the v6 rules (decision 24), responsive variants on container queries and `.stack-container` | `core/scss/helpers/_helpers.scss`, docs gap / container queries pages, upgrade guide | SCSS tests, layout comparison of the pages with stacks on the old and new CSS | S |
 | — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 5 | Done: Collapse and Toast animate from CSS (`interpolate-size`, `@starting-style`, discrete `display`); the JavaScript no longer measures or sets a size; `.collapsing` and `.showing` kept on the element | `core/scss/bootstrap/_transitions.scss`, `_toasts.scss`, `ui/_toasts.scss`, `core/js/src/bootstrap/collapse.ts`, `toast.ts`, `UPGRADE.md`, docs toast page | vitest in Chromium, Firefox and WebKit, preview check with reduced motion | S |
 | — | 5 | The same pattern for tooltip, popover, dropdown, tab panes and alert: fade from `@starting-style`, no `reflow()` in the plugin | `core/scss/bootstrap/_tooltip.scss`, `_popover.scss`, `_dropdown.scss`, `_nav.scss`, `core/js/src/bootstrap/tooltip.ts`, `tab.ts`, `alert.ts` | vitest, preview smoke | M |

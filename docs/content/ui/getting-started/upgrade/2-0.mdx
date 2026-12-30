@@ -36,6 +36,7 @@ Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
 Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
+Use `.hstack`|Check the vertical alignment, see [Horizontal stack](#horizontal-stack)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
 Set `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` or `data-bs-sidebar` on `<html>`|Nothing
@@ -333,6 +334,17 @@ A menu in a `.dropend` wrapper inside a menu|A `.submenu` wrapper, see [Menu](/u
 
 The shadow token `--tblr-shadow-dropdown` keeps its name.
 
+## Horizontal stack
+
+`.hstack` has the values of Bootstrap 6 now. Its children are aligned to the top, not centered, and the stack grows to fill a flex parent. To get the 1.x look back, add `align-items-center`, and `flex-grow-0` if the stack is inside a flex container:
+
+```diff
+-<div class="hstack gap-2">
++<div class="hstack gap-2 align-items-center flex-grow-0">
+```
+
+`.vstack` looks the same as before. Both classes have responsive variants now, see [Responsive stacks](/ui/utilities/gap#responsive-stacks).
+
 ## Sass changes
 
 This part is for projects that compile Tabler from `scss/`.
@@ -381,4 +393,4 @@ The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color
 
 ## Visual changes
 
-The rename changes no styles. A page looks the same with the old names and with the new ones.
+The renamed classes change no styles. A page looks the same with the old names and with the new ones. [`.hstack`](#horizontal-stack) keeps its name, but aligns its children differently.

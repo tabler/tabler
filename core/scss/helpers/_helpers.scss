@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 
 //
@@ -66,18 +67,47 @@
   //
   // Stacks
   //
-  .hstack {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    align-self: stretch;
+  // The direction and the alignment go through custom properties, so the
+  // responsive variants only change those. The variants are container queries,
+  // as in Bootstrap 6: they need a query container around the stack, for
+  // example `.stack-container` or `.contains-inline`, and do nothing without one.
+  .stack-container {
+    @include set-container();
   }
 
-  .vstack {
+  // Every class by name: upstream matches `[class*='hstack']`, which also hits
+  // a project class such as `my-hstack-item`.
+  $stack-selectors: ();
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
+    $stack-selectors: list.append($stack-selectors, '.#{$prefix}hstack', comma);
+    $stack-selectors: list.append($stack-selectors, '.#{$prefix}vstack', comma);
+  }
+
+  #{$stack-selectors} {
     display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    align-self: stretch;
+    flex: var(--stack-flex, 1 1 auto);
+    flex-direction: var(--stack-direction, row);
+    align-items: var(--stack-align-items, center);
+    align-self: var(--stack-align-self, stretch);
+  }
+
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
+
+    .#{$prefix}vstack {
+      @include container-breakpoint-up($breakpoint) {
+        --stack-direction: column;
+        --stack-align-items: stretch;
+      }
+    }
+
+    .#{$prefix}hstack {
+      @include container-breakpoint-up($breakpoint) {
+        --stack-direction: row;
+        --stack-align-items: flex-start;
+      }
+    }
   }
 
   //

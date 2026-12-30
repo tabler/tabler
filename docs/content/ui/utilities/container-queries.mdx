@@ -37,7 +37,7 @@ Add `.contains-inline` or `.contains-size` to an element to make it a query cont
 
 ## Components that use container queries
 
-Two components change their layout with a container query, as in Bootstrap 6:
+Two components change their layout with a container query, as in Bootstrap 6, and use the viewport when there is no container:
 
 | Class | Inside a query container |
 | --- | --- |
@@ -45,6 +45,8 @@ Two components change their layout with a container query, as in Bootstrap 6:
 | [`.md:list-group-horizontal`](/ui/components/list-group#horizontal) and the other breakpoints | The items form a row when the container is at least as wide as the breakpoint. |
 
 Outside a query container these classes use the width of the viewport, as they did in Tabler 1.x, so old markup keeps its layout. Tabler checks for an ancestor with `.contains-inline` or `.contains-size`. If you make a container in your own CSS with `container-type`, the viewport still decides, so use one of the two classes.
+
+The [responsive stacks](/ui/utilities/gap#responsive-stacks), such as `.md:hstack`, use a container query too, but they have no such fallback. Without a query container they do nothing.
 
 ```html
 <div class="row">
