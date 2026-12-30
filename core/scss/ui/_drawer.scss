@@ -16,9 +16,23 @@ $drawer-sheet-width: 760px !default;
     overscroll-behavior: contain;
   }
 
-  .drawer-start,
-  .drawer-end {
+  // Used by the `swipe-panel-body` mixin
+  @keyframes swipe-panel-body-scroll {
+    from,
+    to {
+      touch-action: auto;
+    }
+  }
+
+  // `[open]` keeps the rules off a responsive panel that is part of the page above
+  // its breakpoint.
+  .drawer-start[open],
+  .drawer-end[open] {
     touch-action: pan-y;
+
+    .drawer-body {
+      @include swipe-panel-body();
+    }
   }
 
   .drawer-top .drawer-header,
