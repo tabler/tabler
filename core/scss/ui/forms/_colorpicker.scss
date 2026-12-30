@@ -1,7 +1,27 @@
 /*
 Color picker
  */
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+// Color picker
+
+// scss-docs-start colorpicker-variables
+$colorpicker-width: 240px !default;
+$colorpicker-padding: 0.75rem !default;
+$colorpicker-gap: 0.75rem !default;
+$colorpicker-bg: $menu-bg !default;
+$colorpicker-border-radius: $menu-border-radius !default;
+$colorpicker-box-shadow: $menu-box-shadow !default;
+$colorpicker-area-height: 140px !default;
+$colorpicker-marker-size: 1rem !default;
+$colorpicker-swatch-size: 1.5rem !default;
+$colorpicker-swatch-size-sm: 1rem !default;
+$colorpicker-swatch-size-lg: 1.75rem !default;
+$colorpicker-disabled-opacity: 0.5 !default;
+$colorpicker-swatch-border-radius: var(--border-radius) !default;
+$colorpicker-checkerboard: repeating-conic-gradient(var(--border-color) 0 25%, var(--bg-surface) 0 50%) !default;
+$colorpicker-checkerboard-size: 0.5rem !default;
+// scss-docs-end colorpicker-variables
 
 // The plugin writes the chosen colour to `--colorpicker-value` (and its opaque
 // twin `--colorpicker-color`) on the `.colorpicker` wrapper, the button and the
@@ -115,7 +135,7 @@ $colorpicker-panel-tokens: defaults(
     --colorpicker-bg: $colorpicker-bg,
     --colorpicker-border-radius: $colorpicker-border-radius,
     --colorpicker-box-shadow: $colorpicker-box-shadow,
-    --colorpicker-zindex: $zindex-dropdown,
+    --colorpicker-zindex: $zindex-menu,
     --colorpicker-area-height: $colorpicker-area-height,
     --colorpicker-marker-size: $colorpicker-marker-size,
     --colorpicker-swatch-size: $colorpicker-swatch-size,

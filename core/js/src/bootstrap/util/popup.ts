@@ -8,7 +8,7 @@
 // A tip, a calendar or a combobox menu often sits on <body>, far from the
 // element that opened it. For the layers around that element it is still inside
 // them: a dialog must not take the focus away from it, and a click in it is not
-// a click outside of a dropdown.
+// a click outside of a menu.
 const triggers = new WeakMap<EventTarget, Element>()
 
 const linkPopup = (popup: Element, trigger: Element): void => {
@@ -32,10 +32,10 @@ const isInside = (container: Element, node: Node): boolean => {
 // and its target is no longer in the page by the time the event gets here
 const isPopupEventInside = (event: Event, container: Element): boolean => event.composedPath().some((node) => triggers.has(node) && isInside(container, node as Node))
 
-const DIALOG_HIDE_EVENTS = ['hide.bs.modal', 'hide.bs.offcanvas']
+const DIALOG_HIDE_EVENTS = ['hide.bs.dialog', 'hide.bs.offcanvas']
 
 /**
- * Calls back when a modal or an offcanvas around `trigger` starts to close.
+ * Calls back when a dialog or an offcanvas around `trigger` starts to close.
  * Returns a function that removes the listeners.
  */
 const onDialogHide = (trigger: Element, callback: () => void): (() => void) => {

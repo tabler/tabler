@@ -112,6 +112,7 @@ git diff --name-only --diff-filter=A HEAD...MERGE_HEAD
 
 - On `v2-dev` there is no `window.tabler` global. A new page or component that calls `tabler.Carousel` has to import the class in a module script: see `preview/pages/confetti.astro` there.
 - Classes, Sass variables and files the target removed or renamed, such as `.badge-outline` on `v2-dev`.
+- On `v2-dev` the sidebar is its own component: `.sidebar` in `core/scss/layout/_sidebar.scss`, not `.navbar.navbar-vertical`. A change to a `.navbar-vertical`, `.navbar-folded` or `.navbar-footer` rule on `dev` or `next` merges without a conflict and has no effect. Apply it by hand to the matching `.sidebar` rule, and port new markup to `<dialog class="sidebar">` with `sidebar-header`, `sidebar-body` and `sidebar-footer`.
 - Two names for one thing, when both branches solved the same problem. Keep the target's name and report it.
 
 ## 5. Gates

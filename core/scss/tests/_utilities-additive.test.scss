@@ -7,7 +7,7 @@
 // properties are expected bare.
 
 @use 'sass:map';
-@use '../config' as *;
+@use '../tokens' as *;
 
 @include describe('additive v6 utilities') {
   @include it('container-query containment emits .contains-inline / .contains-size') {
@@ -24,6 +24,11 @@
         }
       }
     }
+  }
+
+  // `.contains-*` came from two keys once, so every rule was in the bundle twice.
+  @include it('declares the container-type utility under one key') {
+    @include assert-equal(map.has-key($utilities, 'container-type'), false);
   }
 
   @include it('grid column counts emit .grid-cols-1…6 and .grid-cols-subgrid') {

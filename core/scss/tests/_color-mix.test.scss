@@ -1,0 +1,131 @@
+// Tests for the colour functions of scss/mixins/_functions.scss that mix,
+// recolour or pick a contrast colour. Each has a build-time form, which returns
+// a Sass colour, and a runtime form, which returns CSS for the browser to
+// resolve; the runtime forms are compared as strings because nothing in Sass
+// can evaluate them.
+
+@use 'sass:color';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+@use '../mixins/functions' as *;
+@use '../tokens' as *;
+
+@include describe('mix-color') {
+  @include it('weights the first colour, like color.mix()') {
+    @include assert-equal(mix-color(#ff0000, #0000ff, 100%), #ff0000);
+    @include assert-equal(mix-color(#ff0000, #0000ff, 0%), #0000ff);
+  }
+
+  @include it('mixes half and half by default') {
+    @include assert-equal(mix-color(#000000, #ffffff), mix-color(#000000, #ffffff, 50%));
+  }
+
+  @include it('mixes in oklab, not in srgb') {
+    // The srgb midpoint of black and white is #808080 (128); oklab puts the
+    // perceptual midpoint lower.
+    @include assert-equal(math.round(color.channel(mix-color(#000000, #ffffff), 'red')), 99);
+  }
+
+  @include it('returns a legacy rgb colour inside the sRGB gamut') {
+    @include assert-true(color.is-legacy(mix-color(#00ff00, #ff00ff, 30%)));
+    @include assert-true(color.is-in-gamut(mix-color(#00ff00, #ff00ff, 30%), $space: rgb));
+  }
+
+  @include it('is what tint-color() and shade-color() are built on') {
+    @include assert-equal(tint-color(#066fd1, 20%), mix-color(#ffffff, #066fd1, 20%));
+    @include assert-equal(shade-color(#066fd1, 20%), mix-color(#000000, #066fd1, 20%));
+  }
+
+  @include it('hands over to mix-color-css() when either side is not a Sass colour') {
+    @include assert-equal(meta.inspect(mix-color(var(--primary), #ffffff, 20%)), 'color-mix(in oklab, var(--primary) 20%, #ffffff)');
+    @include assert-equal(meta.inspect(mix-color(#ffffff, var(--primary), 20%)), 'color-mix(in oklab, #ffffff 20%, var(--primary))');
+  }
+}
+
+@include describe('mix-color-css') {
+  @include it('puts the weight on the first colour') {
+    @include assert-equal(meta.inspect(mix-color-css(var(--a), var(--b), 30%)), 'color-mix(in oklab, var(--a) 30%, var(--b))');
+  }
+
+  @include it('mixes half and half by default') {
+    @include assert-equal(meta.inspect(mix-color-css(var(--a), var(--b))), 'color-mix(in oklab, var(--a) 50%, var(--b))');
+  }
+
+  @include it('turns a unitless weight into a percentage') {
+    @include assert-equal(meta.inspect(mix-color-css(var(--a), var(--b), 0.2)), 'color-mix(in oklab, var(--a) 20%, var(--b))');
+  }
+
+  @include it('passes a calc() weight through') {
+    @include assert-equal(meta.inspect(mix-color-css(var(--a), var(--b), calc(var(--o) * 100%))), 'color-mix(in oklab, var(--a) calc(var(--o) * 100%), var(--b))');
+  }
+}
+
+@include describe('svg-icon-color') {
+  @include it('repaints every quoted black') {
+    @include assert-equal(svg-icon-color("<svg fill='black' stroke='black'/>", #ff0000), "<svg fill='#ff0000' stroke='#ff0000'/>");
+  }
+
+  @include it('leaves other colours and an unquoted black alone') {
+    @include assert-equal(svg-icon-color("<svg fill='none' stroke='blackish' class=black/>", #ff0000), "<svg fill='none' stroke='blackish' class=black/>");
+  }
+}
+
+@include describe('shadow-color') {
+  @include it('scales the alpha by the shadow strength of each colour scheme') {
+    @include assert-equal(meta.inspect(shadow-color(0.1)), 'light-dark(color-mix(in oklab, var(--sc, var(--shadow-color)) calc(10% * var(--shadow-strength) * var(--so, 1)), transparent), color-mix(in oklab, var(--sc, var(--shadow-color)) calc(10% * var(--shadow-strength-dark) * var(--so, 1)), transparent))');
+  }
+}
+
+@include describe('contrast-color-css') {
+  // threshold = cbrt(1.05 / ratio - 0.05), rounded to three places: the oklch
+  // lightness above which the dark text wins.
+  @include it('clamps between the lightness of the two text colours around the threshold') {
+    @include assert-equal(meta.inspect(contrast-color-css(var(--x), #fff, #000, 4.5)), 'oklch(from var(--x) clamp(0, (0.568 - l) * 1000, 1) 0 0)');
+  }
+
+  @include it('raises the threshold when less contrast is asked for') {
+    @include assert-equal(meta.inspect(contrast-color-css(var(--x), #fff, #000, 2)), 'oklch(from var(--x) clamp(0, (0.78 - l) * 1000, 1) 0 0)');
+  }
+
+  @include it('is what color-contrast() returns for a background that is not a Sass colour') {
+    @include assert-equal(color-contrast(var(--x)), contrast-color-css(var(--x)));
+  }
+}
+
+@include describe('text-shade-css') {
+  @include it('caps the lightness in light mode and raises it in dark mode') {
+    @include assert-equal(meta.inspect(text-shade-css(var(--c))), 'light-dark(oklch(from var(--c) min(l, 0.47) calc(c * 0.84) h), oklch(from var(--c) max(l, 0.7) calc(c * 0.84) h))');
+  }
+
+  @include it('takes a separate colour for dark mode') {
+    @include assert-true(string.index(meta.inspect(text-shade-css(var(--c), var(--d))), 'oklch(from var(--d) max(l, 0.7)') != null);
+    @include assert-true(string.index(meta.inspect(text-shade-css(var(--c), var(--d))), 'oklch(from var(--c) min(l, 0.47)') != null);
+  }
+}
+
+@include describe('focus-ring-css-var') {
+  @include it('is focus-ring-color() of the custom property with that name') {
+    @include assert-equal(focus-ring-css-var('primary'), focus-ring-color(var(--primary)));
+  }
+}
+
+@include describe('has-runtime-text-shade') {
+  @include it('is true for a theme colour with a hue') {
+    @include assert-true(has-runtime-text-shade('primary'));
+    @include assert-true(has-runtime-text-shade('danger'));
+  }
+
+  @include it('is false for the neutral theme colours, which keep a fixed text colour') {
+    @include assert-false(has-runtime-text-shade('light'));
+    @include assert-false(has-runtime-text-shade('dark'));
+  }
+
+  @include it('is false for a name outside $theme-colors') {
+    @include assert-false(has-runtime-text-shade('not-a-color'));
+  }
+
+  @include it('takes an unquoted name') {
+    @include assert-true(has-runtime-text-shade(primary));
+  }
+}

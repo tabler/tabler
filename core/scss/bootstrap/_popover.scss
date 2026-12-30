@@ -1,4 +1,30 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Popover
+
+// scss-docs-start popover-variables
+$popover-font-size: $font-size-sm !default;
+$popover-bg: var(--bg-surface) !default;
+$popover-max-width: 276px !default;
+$popover-border-width: var(--border-width) !default;
+$popover-border-color: var(--border-color) !default;
+$popover-border-radius: var(--border-radius-lg) !default;
+$popover-inner-border-radius: calc(#{$popover-border-radius} - #{$popover-border-width}) !default; // stylelint-disable-line function-disallowed-list
+$popover-box-shadow: var(--box-shadow) !default;
+
+$popover-header-font-size: $font-size-base !default;
+$popover-header-bg: transparent !default;
+$popover-header-color: $headings-color !default;
+$popover-header-padding-y: 0.5rem !default;
+$popover-header-padding-x: $spacer !default;
+
+$popover-body-color: inherit !default;
+$popover-body-padding-y: 0.5rem !default;
+$popover-body-padding-x: 0.5rem !default;
+
+$popover-arrow-width: 1rem !default;
+$popover-arrow-height: 0.5rem !default;
+// scss-docs-end popover-variables
 
 // scss-docs-start popover-css-vars
 $popover-tokens: () !default;
@@ -6,7 +32,7 @@ $popover-tokens: defaults(
   (
     --popover-zindex: $zindex-popover,
     --popover-max-width: $popover-max-width,
-    --popover-font-size: #{rfs-token($popover-font-size)},
+    --popover-font-size: $popover-font-size,
     --popover-bg: $popover-bg,
     --popover-border-width: $popover-border-width,
     --popover-border-color: $popover-border-color,
@@ -15,7 +41,7 @@ $popover-tokens: defaults(
     --popover-box-shadow: $popover-box-shadow,
     --popover-header-padding-x: $popover-header-padding-x,
     --popover-header-padding-y: $popover-header-padding-y,
-    --popover-header-font-size: #{rfs-token($popover-header-font-size)},
+    --popover-header-font-size: $popover-header-font-size,
     --popover-header-color: $popover-header-color,
     --popover-header-bg: $popover-header-bg,
     --popover-body-padding-x: $popover-body-padding-x,
@@ -39,7 +65,7 @@ $popover-tokens: defaults(
     // Our parent element can be arbitrary since tooltips are by default inserted as a sibling of their target element.
     // So reset our font and text properties to avoid inheriting weird values.
     @include reset-text();
-    @include font-size(var(--popover-font-size));
+    font-size: var(--popover-font-size);
     // Allow breaking very long words so they don't overflow the popover's bounds
     word-wrap: break-word;
     background-color: var(--popover-bg);
@@ -191,7 +217,7 @@ $popover-tokens: defaults(
   .popover-header {
     padding: var(--popover-header-padding-y) var(--popover-header-padding-x);
     margin-bottom: 0; // Reset the default from Reboot
-    @include font-size(var(--popover-header-font-size));
+    font-size: var(--popover-header-font-size);
     color: var(--popover-header-color);
     background-color: var(--popover-header-bg);
     border-bottom: var(--popover-border-width) solid var(--popover-border-color);

@@ -4,7 +4,7 @@ import { createCdnSnippets } from './cdn-snippets'
 
 const cdnUrl = 'https://cdn.example/npm/@tabler/core@1.2.3'
 const files = ['dist/css/tabler.min.css', 'dist/css/tabler-flags.min.css', 'dist/css/tabler-payments.min.css', 'dist/js/tabler.min.js', 'dist/js/tabler-theme.min.js', 'dist/js/tabler-map.min.js', 'dist/js/maps/world.min.js']
-const sri = { version: '1.2.3', files: { 'dist/css/tabler.min.css': 'sha384-css', 'dist/js/tabler.min.js': 'sha384-js', 'dist/js/tabler-map.min.js': 'sha384-map' } }
+const sri = { version: '1.2.3', files: { 'dist/css/tabler.min.css': 'sha384-css', 'dist/js/tabler.min.js': 'sha384-js', 'dist/js/tabler-map.min.js': 'sha384-map', 'dist/js/maps/world.min.js': 'sha384-world' } }
 const kinds: Record<string, JsBundleKind> = { 'tabler': 'main', 'tabler-theme': 'standalone', 'tabler-map': 'addon', 'tabler-vector-map': 'addon', 'maps/world': 'map' }
 const kindOf = (name: string): JsBundleKind => kinds[name] ?? 'main'
 const snippets = createCdnSnippets({ cdnUrl, version: '1.2.3', sri, files, kindOf })
@@ -34,8 +34,17 @@ describe('tags', () => {
     expect(snippets.cdnThemeJsTag()).not.toContain('type="module"')
   })
 
-  it('register a map in `tablerVectorMaps` from an inline module', () => {
-    expect(snippets.cdnScriptTag('maps/world')).toBe(`<script type="module">import * as maps from '${cdnUrl}/dist/js/maps/world.min.js'; Object.assign((window.tablerVectorMaps ??= {}), maps);</script>`)
+  const mapUrl = `${cdnUrl}/dist/js/maps/world.min.js`
+  const mapImport = `<script type="module">import * as maps from '${mapUrl}'; Object.assign((window.tablerVectorMaps ??= {}), maps);</script>`
+
+  // An `import` cannot carry `integrity`; the preload of the same url does, and the import gets that module.
+  it('register a map in `tablerVectorMaps` from an inline module, verified by a `modulepreload` link', () => {
+    expect(snippets.cdnScriptTag('maps/world')).toBe(`<link rel="modulepreload" href="${mapUrl}" integrity="sha384-world" crossorigin="anonymous" />\n${mapImport}`)
+  })
+
+  it('leave the `modulepreload` link out when the map has no hash for this version', () => {
+    const stale = createCdnSnippets({ cdnUrl, version: '1.2.4', sri, files, kindOf })
+    expect(stale.cdnScriptTag('maps/world')).toBe(mapImport)
   })
 })
 

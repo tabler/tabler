@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
 import * as VanillaCalendarPro from 'vanilla-calendar-pro'
-import Dropdown from '../../src/bootstrap/dropdown'
-import Modal from '../../src/bootstrap/modal'
+import Menu from '../../src/bootstrap/menu'
+import Dialog from '../../src/bootstrap/dialog'
 import Offcanvas from '../../src/bootstrap/offcanvas'
 import Popover from '../../src/bootstrap/popover'
 import Tooltip from '../../src/bootstrap/tooltip'
@@ -41,9 +41,9 @@ describe('nested overlays', () => {
   const pressEscape = (target: HTMLElement): boolean => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
 
   const containers = {
-    modal: {
-      html: (body: string, id = 'dialog') => `<dialog class="modal" id="${id}"><div class="modal-dialog"><div class="modal-content"><div class="modal-body">${body}</div></div></div></dialog>`,
-      create: (element: HTMLElement) => track(new Modal(element)),
+    dialog: {
+      html: (body: string, id = 'dialog') => `<dialog class="dialog" id="${id}"><div class="dialog-body">${body}</div></dialog>`,
+      create: (element: HTMLElement) => track(new Dialog(element)),
     },
     offcanvas: {
       html: (body: string, id = 'dialog') => `<dialog class="offcanvas offcanvas-end" id="${id}"><div class="offcanvas-body">${body}</div></dialog>`,
@@ -144,9 +144,9 @@ describe('nested overlays', () => {
   it('removes the offcanvas listener of a disposed popover', () => {
     fixtureEl.innerHTML = containers.offcanvas.html(layers.popover.html)
     const popover = new Popover(find('#trigger'))
-    const handler = popover._hideModalHandler
+    const handler = popover._hideDialogHandler
     let calls = 0
-    popover._hideModalHandler = handler
+    popover._hideDialogHandler = handler
     popover.hide = () => {
       calls++
     }
@@ -157,17 +157,17 @@ describe('nested overlays', () => {
     expect(calls).toBe(1)
   })
 
-  it('keeps the focus in an offcanvas after a modal above it closes', async () => {
-    fixtureEl.innerHTML = `<button type="button" id="behind">Behind</button>${containers.offcanvas.html('<input id="in-panel">', 'panel')}${containers.modal.html('<input id="in-modal">')}`
+  it('keeps the focus in an offcanvas after a dialog above it closes', async () => {
+    fixtureEl.innerHTML = `<button type="button" id="behind">Behind</button>${containers.offcanvas.html('<input id="in-panel">', 'panel')}${containers.dialog.html('<input id="in-dialog">')}`
     const panel = containers.offcanvas.create(find('#panel'))
-    const modal = containers.modal.create(find('#dialog'))
+    const dialog = containers.dialog.create(find('#dialog'))
     await panel.show()
-    await modal.show()
+    await dialog.show()
 
     find('#behind').focus()
-    expect(document.activeElement).toBe(find('#in-modal'))
+    expect(document.activeElement).toBe(find('#in-dialog'))
 
-    await modal.hide()
+    await dialog.hide()
     find('#behind').focus()
     expect(document.activeElement).toBe(find('#in-panel'))
 
@@ -177,16 +177,11 @@ describe('nested overlays', () => {
   })
 
   it('keeps the arrow keys of a combobox away from a dropdown beside it', () => {
-    fixtureEl.innerHTML = [
-      '<form>',
-      '  <select id="select"><option value="a">A</option><option value="b">B</option></select>',
-      '  <div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Actions</button><div class="dropdown-menu" id="menu"><a class="dropdown-item" href="#">Edit</a></div></div>',
-      '</form>',
-    ].join('')
+    fixtureEl.innerHTML = ['<form>', '  <select id="select"><option value="a">A</option><option value="b">B</option></select>', '  <div><button type="button" id="toggle" data-bs-toggle="menu">Actions</button><div class="menu" id="menu"><a class="menu-item" href="#">Edit</a></div></div>', '</form>'].join('')
     const combobox = track(new Combobox(find('#select'), { search: false }))
-    const dropdown = track(new Dropdown(find('#toggle')))
+    const dropdown = track(new Menu(find('#toggle')))
     combobox.show()
-    const items = [...fixtureEl.querySelectorAll<HTMLElement>('.combobox-menu .dropdown-item')]
+    const items = [...fixtureEl.querySelectorAll<HTMLElement>('.combobox-menu .menu-item')]
     items[0].focus()
     items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
 
@@ -194,18 +189,18 @@ describe('nested overlays', () => {
     expect(dropdown._isShown()).toBe(false)
   })
 
-  it('puts an offcanvas opened over a modal on top of it', async () => {
-    fixtureEl.innerHTML = containers.modal.html('<input id="in-modal">') + containers.offcanvas.html('<input id="in-panel">', 'panel')
-    await containers.modal.create(find('#dialog')).show()
+  it('puts an offcanvas opened over a dialog on top of it', async () => {
+    fixtureEl.innerHTML = containers.dialog.html('<input id="in-dialog">') + containers.offcanvas.html('<input id="in-panel">', 'panel')
+    await containers.dialog.create(find('#dialog')).show()
     const panel = containers.offcanvas.create(find('#panel'))
     await panel.show()
 
-    find('#in-modal').focus()
+    find('#in-dialog').focus()
     expect(document.activeElement).toBe(find('#in-panel'))
 
     await panel.hide()
-    find('#in-modal').focus()
-    expect(document.activeElement).toBe(find('#in-modal'))
+    find('#in-dialog').focus()
+    expect(document.activeElement).toBe(find('#in-dialog'))
   })
 
   describe.each(Object.keys(containers) as (keyof typeof containers)[])('popups of a %s', (name) => {
@@ -224,12 +219,10 @@ describe('nested overlays', () => {
     })
 
     it('closes a dropdown and a combobox when it is hidden from code', async () => {
-      fixtureEl.innerHTML = html(
-        '<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Menu</button><div class="dropdown-menu"><a class="dropdown-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>',
-      )
+      fixtureEl.innerHTML = html('<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>')
       const container = create(find('#dialog'))
       await container.show()
-      const dropdown = track(new Dropdown(find('#toggle')))
+      const dropdown = track(new Menu(find('#toggle')))
       const inline = track(new Combobox(find('#inline')))
       const onBody = track(new Combobox(find('#body'), { container: 'body' }))
       void dropdown.show()
@@ -280,9 +273,9 @@ describe('nested overlays', () => {
   })
 
   describe.each(['true', 'outside'])('a field in a dropdown with auto-close "%s"', (autoClose) => {
-    const openDropdown = (field: string): Dropdown => {
-      fixtureEl.innerHTML = `<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown" data-bs-auto-close="${autoClose}">Filters</button><div class="dropdown-menu">${field}</div></div>`
-      const dropdown = track(new Dropdown(find('#toggle')))
+    const openDropdown = (field: string): Menu => {
+      fixtureEl.innerHTML = `<div><button type="button" id="toggle" data-bs-toggle="menu" data-bs-auto-close="${autoClose}">Filters</button><div class="menu">${field}</div></div>`
+      const dropdown = track(new Menu(find('#toggle')))
       void dropdown.show()
       return dropdown
     }
@@ -312,7 +305,7 @@ describe('nested overlays', () => {
   })
 
   describe('a dialog in the markup of another dialog', () => {
-    const pairs = (['modal', 'offcanvas'] as const).flatMap((outer) => (['modal', 'offcanvas'] as const).map((inner) => [inner, outer] as const))
+    const pairs = (['dialog', 'offcanvas'] as const).flatMap((outer) => (['dialog', 'offcanvas'] as const).map((inner) => [inner, outer] as const))
 
     it.each(pairs)('closes only the inner %s of a %s on the first Escape', async (inner, outer) => {
       fixtureEl.innerHTML = containers[outer].html(containers[inner].html('<input id="field">', 'inner'), 'outer')
@@ -329,9 +322,9 @@ describe('nested overlays', () => {
     })
 
     it('keeps both open when the inner one ignores the keyboard', async () => {
-      fixtureEl.innerHTML = containers.offcanvas.html(containers.modal.html('<input id="field">', 'inner'), 'outer')
+      fixtureEl.innerHTML = containers.offcanvas.html(containers.dialog.html('<input id="field">', 'inner'), 'outer')
       const outer = containers.offcanvas.create(find('#outer'))
-      const inner = track(new Modal(find('#inner'), { keyboard: false }))
+      const inner = track(new Dialog(find('#inner'), { keyboard: false }))
       await outer.show()
       await inner.show()
 

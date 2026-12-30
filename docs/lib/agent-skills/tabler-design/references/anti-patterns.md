@@ -9,7 +9,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `me-*` or `ms-*` on a `.btn`, `.badge`, `.tag` or `.avatar` that has siblings | the margin stays when the item wraps or is last | wrap the group in `.btn-list`, `.badge-list`, `.tag-list` or `.avatar-list` |
 | `mb-*` on a `.card` | cards get their distance from the grid | `.row.row-cards` with one card per column |
 | `g-*` or `gy-*` together with `row-cards` | two classes fight over the same gutter | `row-cards` alone |
-| `p-*` on `.card-body`, `.card-header`, `.modal-body`, `.list-group-item` | the component already has its padding | remove it; pick `card-sm`, `card-md` or `card-lg` for a different card padding |
+| `p-*` on `.card-body`, `.card-header`, `.dialog-body`, `.list-group-item` | the component already has its padding | remove it; pick `card-sm`, `card-md` or `card-lg` for a different card padding |
 | `mb-5`, `mt-5`, `my-5`, `py-5` inside `.page-body` | steps above `4` separate regions, not blocks | `mb-3` between blocks, `mt-4` on a `.card-title` for a new section |
 | `mb-*` on a `.card-title`, or `mt-*` on the element after it | the title has 16px below it | remove it |
 | `mb-0` or `mb-1` on a `.form-label` above a control, or a group label written as a bare `<legend>`, `<div>` or `<p>` | the label sticks to its control, or sits at a different distance than the other labels of the form | a plain `.form-label`; for a group, `<fieldset class="mb-3">` with `<legend class="form-label">` |
@@ -34,7 +34,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `style="width: …"` on a column, card or input | widths come from the grid | `col-*`, `w-auto`, `w-100`, a container variant |
 | `card-md` or `card-lg` on dashboard cards | they are for one focused card or a document | the default `card` |
 | `fs-*`, `small` or `<small>` to fit more content | text size is not a density tool | `table-sm`, fewer columns, `text-truncate` |
-| `rounded-*` on a `.card`, `.btn`, `.form-control`, `.modal-content` | the component sets its radius | remove it |
+| `rounded-*` on a `.card`, `.btn`, `.form-control`, `.dialog` | the component sets its radius | remove it |
 | `rounded-pill`, `btn-pill` or `btn-square` on a button | pills are for badges; a button has one shape | a default `btn` |
 | `shadow`, `shadow-lg` on a card in the grid | cards are separated by a border | remove it; shadows are for elements that float above the page |
 
@@ -43,7 +43,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | Look for | Why it is wrong | Write instead |
 | --- | --- | --- |
 | `.card` inside `.card-body` | nested borders and double padding | `.card-header`, several `.card-body`, `.list-group-flush`, or two cards in the grid |
-| `.container` or `.container-xl` inside `.page-body > .container-xl` | the second container adds padding and narrows the content | one container per region |
+| `.container` or `.xl:container` inside `.page-body > .xl:container` | the second container adds padding and narrows the content | one container per region |
 | `py-*` or `my-*` on `.page`, `.page-wrapper`, `.page-header`, `.page-body` | the page classes set these distances | remove it |
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
@@ -62,7 +62,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a section heading above the only group of a page, or above a single card | repeats the page title or the card title | no heading |
 | an `hr` or `hr-text` between groups of cards | a line on top of the distance that already separates them | the heading and 32px |
 | a button beside a section heading | a third place for actions | one plain link, or the action in a card |
-| `btn-link` for Cancel in a modal footer, or Cancel at the start with `me-auto` | three footers in one project | plain `btn` Cancel, then the primary button, both at the end |
+| `btn-link` for Cancel in a dialog footer, or Cancel at the start with `me-auto` | three footers in one project | plain `btn` Cancel, then the primary button, both at the end |
 | a menu where only some items have an icon | the labels no longer line up | icons on every item of the menu, or on none |
 | `nav-tabs` in a card header to switch a period | tabs announce different content | `nav-segmented nav-sm` in `.card-actions` |
 | `me-1` on an icon in front of text | half the distance a button uses | `me-2` |
@@ -79,11 +79,12 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a checkbox label with a negation or a period | users have to work out what checking means | a positive statement in sentence case |
 | `input type="date"` | its look and format differ per browser | the Tabler datepicker in an `input-icon` |
 | a radio group with nothing checked by default | an extra click, and an empty value to validate | the most common or safest option checked |
-| a submit button with `w-100` at the end of a `.modal-body`, and no footer | the modal has no Cancel and no fixed place for actions | `.modal-footer` with Cancel and the primary button |
-| `mb-4` between the fields of a modal | a modal has the same field rhythm as a card | `mb-3` |
-| a `modal-dialog` without `modal-dialog-centered` | modals open at two heights in one project | add `modal-dialog-centered` |
-| a headerless modal without a `.btn-close` | no visible way out besides the buttons | `.btn-close` as the first element of `.modal-content` |
-| a form in a modal split over several `.modal-body` | the line cuts one form in two | one `.modal-body` |
+| a submit button with `w-100` at the end of a `.dialog-body`, and no footer | the dialog has no Cancel and no fixed place for actions | `.dialog-footer` with Cancel and the primary button |
+| `mb-4` between the fields of a dialog | a dialog has the same field rhythm as a card | `mb-3` |
+| `dialog-top` on one dialog of many | dialogs open at two heights in one project | remove it |
+| a `<div class="dialog">`, or a wrapper around the header, body and footer | the browser opens only a `<dialog>`, and the element is the panel itself | `<dialog class="dialog">` with the parts directly inside |
+| a headerless dialog without a `.btn-close` | no visible way out besides the buttons | `.btn-close` as the first element of the `.dialog` |
+| a form in a dialog split over several `.dialog-body` | the line cuts one form in two | one `.dialog-body` |
 | `.row` with `mb-3` on every field in it | 16px too much under the last row | `.row.g-3`, fields without a margin |
 | a `.table` in a card without `card-table` | the first column starts 8px before the card title | `table card-table table-vcenter` |
 | a visible "Actions" header over the buttons of a row | a label for something that needs none | `th.w-1` with the label in a `visually-hidden` span |
@@ -165,17 +166,17 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | an empty dashed tile that adds an item | a second add action, far from the page header | a button in the page header |
 | `card-stacked` or `card-rotate-*` | decoration that looks like a different object | the plain card |
 | `card-img-top` at the natural height of each photo | the cards of a row get ragged images | a fixed ratio such as `ratio ratio-4x3` |
-| `order-*` or `d-none d-lg-block` on a side column | the visual order leaves the focus order, or a function disappears on phones | source order |
+| `order-*` or `d-none lg:d-block` on a side column | the visual order leaves the focus order, or a function disappears on phones | source order |
 | `sticky-top` on a side column | it has no offset and sticks to the edge of the viewport | a column that scrolls with the page |
-| filters on the right, or a summary on the left | controls come before the content, a summary after it | filters in a `col-lg-3` first, a summary in a `col-lg-4` last |
-| a side column from `md` (`col-md-3`) | too narrow for a field on a tablet | `col-lg-3` or `col-lg-4` |
-| one form stretched over the whole `container-xl`, or moved to `container-narrow` | fields over 1200px wide, or a page title that jumps between pages | the card in a `col-lg-8` at the start |
+| filters on the right, or a summary on the left | controls come before the content, a summary after it | filters in a `lg:col-3` first, a summary in a `lg:col-4` last |
+| a side column from `md` (`md:col-3`) | too narrow for a field on a tablet | `lg:col-3` or `lg:col-4` |
+| one form stretched over the whole `xl:container`, or moved to `container-narrow` | fields over 1200px wide, or a page title that jumps between pages | the card in a `lg:col-8` at the start |
 | two cards side by side for a settings menu and its content | that is the layout of filters | one card with `.row.g-0` and `border-end` |
-| columns without a breakpoint (`col-4`, `col-3`) for cards | the cards stay narrow on phones | `col-sm-6 col-lg-3`, `col-md-6 col-lg-4`, `col-lg-6` |
+| columns without a breakpoint (`col-4`, `col-3`) for cards | the cards stay narrow on phones | `sm:col-6 lg:col-3`, `md:col-6 lg:col-4`, `lg:col-6` |
 | every card a different column width | the page loses its rhythm | one column pattern per row |
 | `btn-ghost-secondary` or another ghost colour for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; ghost only as `btn-ghost-danger` |
 | `btn-primary` in a `.card-header` | a second main action beside the one in the page header | `btn btn-sm` |
-| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.dropdown-divider` |
+| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.menu-divider` |
 | "Cancel" on a preview with nothing to cancel | promises an undo that does not exist | "Close" |
 | "Next" and "Finish" in a wizard | says nothing about what happens | "Continue", and the name of the action on the last step |
 | "Load more" under a table | the user cannot jump or link to a page | pagination; "Load more" only in a stream |
@@ -219,7 +220,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | two or three alerts stacked | nobody reads the second | one alert with a `ul.alert-list` |
 | "Error!" or "An error occurred!" | says nothing about what to do | what happened and what to do, with a full stop |
 | an alert that sums up field errors ("Fix 1 error") | repeats what the fields already show | `invalid-feedback` at the field |
-| a full-width alert above a form that sits in a `col-lg-8` | wider than the thing it is about | the alert in the same column |
+| a full-width alert above a form that sits in a `lg:col-8` | wider than the thing it is about | the alert in the same column |
 | a toast for an error | it is gone before the user can act on it | an alert, or `invalid-feedback` at the field |
 | a toast after every action ("Notifications turned on") | repeats what the screen already shows | no toast when the result is visible |
 | `toast-success`, or a coloured icon in a toast | a toast is always good news, so the colour says nothing | a neutral toast |
@@ -240,7 +241,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a tooltip on an info icon next to a label | the hint is hidden and cannot be reached from the keyboard | `.form-text` under the field |
 | the only hint of a field in a `form-help` popover | users have to click to fill the field in | `.form-text`; the popover only for extra detail |
 | `data-bs-trigger="hover"` or `"focus"` on a popover | hover locks out the keyboard, focus closes it before a link works | the default click |
-| a form or a menu of actions in a popover | a popover has no focus handling for either | a modal; a `dropdown` |
+| a form or a menu of actions in a popover | a popover has no focus handling for either | a dialog; a `menu` |
 | a disabled button with its reason only in a tooltip | the reason is hidden, and a disabled button fires no events | the reason as text next to the action |
 | `tabindex="0"` on every tracking block or chart point | dozens of tab stops for one fact | a text summary next to the marks |
 | `datagrid-cols-3` on a group of facts | the fixed columns have no breakpoints and are squeezed on a phone | a plain `datagrid` |
@@ -249,8 +250,8 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `text-truncate` on a datagrid value | the fact cannot be read anywhere else | let it wrap; `text-break` for a hash or a token |
 | a datagrid item left out when the value is missing | the grid changes from record to record | `<span class="text-secondary">—</span>` |
 | a pencil button beside each fact | every item grows and the card fills with icons | one "Edit" as `btn btn-sm` in `.card-actions` |
-| a panel that opens another panel | the user loses track of the layers | one panel; only a confirmation modal above it |
-| a column of filters above the table on a phone | the table starts below the fold | `offcanvas-lg`, opened by a "Filters" button |
+| a panel that opens another panel | the user loses track of the layers | one panel; only a confirmation dialog above it |
+| a column of filters above the table on a phone | the table starts below the fold | `lg:offcanvas`, opened by a "Filters" button |
 | a `btn-group` of three buttons as a view switch | buttons do things; a switch shows a state | `nav nav-segmented` |
 | `nav-pills` or `nav-underline` for the tabs of a card | a second tab style | `nav nav-tabs card-header-tabs` |
 | a card title above the tabs | two header rows for one card | the tabs alone |
@@ -267,7 +268,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | rows that turn into a skeleton again on every sort or page change | the table flashes | `dimmer active` over the old rows |
 | `text-shimmer` "Loading invoices" in a card | shimmer is for content being written | a skeleton |
 | a page loader on every navigation | the layout disappears and comes back | the real page header and skeleton cards |
-| `stepper-horizontal` in a narrow column | the stage names break into several lines | the vertical `stepper`, or `stepper-horizontal-md` |
+| `stepper-horizontal` in a narrow column | the stage names break into several lines | the vertical `stepper`, or `md:stepper-horizontal` |
 | `stepper-green`, numbers on named stages | colour and numbers add nothing to named stages | `stepper stepper-dots` |
 | `stepper` without `aria-label` and `aria-current="step"` | a screen reader hears a plain list | `ol.stepper` with both |
 | `steps-counter` or `breadcrumb-arrows` for a checkout | a second wizard pattern | `progress-steps` with "Step 2 of 3" |

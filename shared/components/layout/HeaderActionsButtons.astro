@@ -1,24 +1,24 @@
 ---
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
-import Modal from '@ui/Modal.astro'
-import CaptureModal from '../CaptureModal.astro'
-import ReportModalContent from '../modals/ReportModalContent.astro'
+import Dialog from '@ui/Dialog.astro'
+import CaptureDialog from '../CaptureDialog.astro'
+import ReportDialogContent from '../dialogs/ReportDialogContent.astro'
 ---
 
 <!-- BEGIN HEADER ACTIONS -->
 <ButtonList>
-  <span class="d-none d-sm-inline">
+  <span class="d-none sm:d-inline">
     <Button text="New view" />
   </span>
-  <Button icon="plus" text="Create new report" color="primary" modalId="report" class="d-none d-sm-inline-flex" />
+  <Button icon="plus" text="Create new report" color="primary" dialogId="report" class="d-none sm:d-inline-flex" />
   {/* design-rules-allow too-many: the same button on a phone, only one of the two is visible */}
-  <Button icon="plus" iconOnly text="Create new report" color="primary" modalId="report" class="d-sm-none" />
+  <Button icon="plus" iconOnly text="Create new report" color="primary" dialogId="report" class="sm:d-none" />
 </ButtonList>
 <!-- END HEADER ACTIONS -->
 
-<CaptureModal>
-  <Modal modalId="report" size="lg" top>
-    <ReportModalContent />
-  </Modal>
-</CaptureModal>
+<CaptureDialog>
+  <Dialog dialogId="report" size="lg" top>
+    <ReportDialogContent />
+  </Dialog>
+</CaptureDialog>

@@ -5,7 +5,14 @@
 // Base styles
 //
 
-@use '../../config' as *;
+@use '../../tokens' as *;
+
+$input-group-addon-padding-y: $input-padding-y !default;
+$input-group-addon-padding-x: $input-padding-x !default;
+$input-group-addon-font-weight: $input-font-weight !default;
+$input-group-addon-color: var(--secondary-color) !default;
+$input-group-addon-bg: var(--fill-quaternary) !default;
+$input-group-addon-border-color: $input-border-color !default;
 
 // stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
 // scss-docs-start input-group-css-vars
@@ -14,7 +21,7 @@ $input-group-tokens: defaults(
   (
     --input-group-addon-padding-y: #{var-if-default($input-group-addon-padding-y, $input-btn-padding-y, '--btn-input-padding-y')},
     --input-group-addon-padding-x: #{var-if-default($input-group-addon-padding-x, $input-btn-padding-x, '--btn-input-padding-x')},
-    --input-group-addon-font-size: #{rfs-token(var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size'))},
+    --input-group-addon-font-size: #{var-if-default($input-font-size, $input-btn-font-size, '--btn-input-font-size')},
     --input-group-addon-line-height: #{var-if-default($input-line-height, $input-btn-line-height, '--btn-input-line-height')},
     --input-group-addon-color: $input-group-addon-color,
     --input-group-addon-bg: $input-group-addon-bg,
@@ -77,7 +84,7 @@ $input-group-tokens: defaults(
     display: flex;
     align-items: center;
     padding: var(--input-group-addon-padding-y) var(--input-group-addon-padding-x);
-    @include font-size(var(--input-group-addon-font-size)); // Match inputs
+    font-size: var(--input-group-addon-font-size); // Match inputs
     font-weight: $input-group-addon-font-weight;
     line-height: var(--input-group-addon-line-height);
     color: var(--input-group-addon-color);
@@ -97,7 +104,7 @@ $input-group-tokens: defaults(
 @mixin -input-group-size($size) {
   --input-group-addon-padding-y: #{var-if-default(map.get($-input-group-sizes, $size, 'padding-y'), map.get($-input-group-sizes, $size, 'scale-padding-y'), '--btn-input-#{$size}-padding-y')};
   --input-group-addon-padding-x: #{var-if-default(map.get($-input-group-sizes, $size, 'padding-x'), map.get($-input-group-sizes, $size, 'scale-padding-x'), '--btn-input-#{$size}-padding-x')};
-  @include rfs(var-if-default(map.get($-input-group-sizes, $size, 'font-size'), map.get($-input-group-sizes, $size, 'scale-font-size'), '--btn-input-#{$size}-font-size'), --input-group-addon-font-size);
+  --input-group-addon-font-size: #{var-if-default(map.get($-input-group-sizes, $size, 'font-size'), map.get($-input-group-sizes, $size, 'scale-font-size'), '--btn-input-#{$size}-font-size')};
   --input-group-addon-line-height: #{var-if-default(map.get($-input-group-sizes, $size, 'line-height'), map.get($-input-group-sizes, $size, 'scale-line-height'), '--btn-input-#{$size}-line-height')};
   --input-group-addon-border-radius: #{var-if-default(map.get($-input-group-sizes, $size, 'border-radius'), map.get($-input-group-sizes, $size, 'scale-border-radius'), '--btn-input-#{$size}-border-radius')};
 
@@ -119,7 +126,7 @@ $input-group-tokens: defaults(
     line-height: map.get($-input-group-sizes, $size, 'line-height');
     min-height: map.get($-input-group-sizes, $size, 'height');
     padding: map.get($-input-group-sizes, $size, 'padding-y') map.get($-input-group-sizes, $size, 'padding-x');
-    @include font-size(map.get($-input-group-sizes, $size, 'font-size'));
+    font-size: map.get($-input-group-sizes, $size, 'font-size');
     @include border-radius(map.get($-input-group-sizes, $size, 'border-radius'));
   }
 }
@@ -171,8 +178,8 @@ $-input-group-sizes: (
   // stylelint-disable-next-line no-duplicate-selectors
   .input-group {
     &:not(.has-validation) {
-      > :not(:last-child):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating),
-      > .dropdown-toggle:nth-last-child(n + 3),
+      > :not(:last-child):not(.menu-toggle):not(.menu):not(.form-floating),
+      > .menu-toggle:nth-last-child(n + 3),
       > .form-floating:not(:last-child) > .form-control,
       > .form-floating:not(:last-child) > .form-select {
         @include border-end-radius(0);
@@ -180,8 +187,8 @@ $-input-group-sizes: (
     }
 
     &.has-validation {
-      > :nth-last-child(n + 3):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating),
-      > .dropdown-toggle:nth-last-child(n + 4),
+      > :nth-last-child(n + 3):not(.menu-toggle):not(.menu):not(.form-floating),
+      > .menu-toggle:nth-last-child(n + 4),
       > .form-floating:nth-last-child(n + 3) > .form-control,
       > .form-floating:nth-last-child(n + 3) > .form-select {
         @include border-end-radius(0);
@@ -193,7 +200,7 @@ $-input-group-sizes: (
       $validation-messages: $validation-messages + ':not(.' + string.unquote($state) + '-tooltip)' + ':not(.' + string.unquote($state) + '-feedback)';
     }
 
-    > :not(:first-child):not(.dropdown-menu)#{$validation-messages} {
+    > :not(:first-child):not(.menu)#{$validation-messages} {
       margin-inline-start: calc(-1 * #{$input-border-width}); // stylelint-disable-line function-disallowed-list
       @include border-start-radius(0);
     }

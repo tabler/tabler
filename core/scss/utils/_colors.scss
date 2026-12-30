@@ -2,7 +2,7 @@
 @use 'sass:meta';
 
 // All colors
-@use '../config' as *;
+@use '../tokens' as *;
 
 @function has-text-shade($color) {
   @return map.has-key($theme-colors, '' + $color);
@@ -130,7 +130,7 @@
   }
 
   .bg-surface-backdrop {
-    background-color: color-transparent($modal-backdrop-bg, $modal-backdrop-opacity);
+    background-color: $dialog-backdrop-bg;
   }
 
   // Gradient stops that are not theme colors: fade to nothing, or to the inverted surface.

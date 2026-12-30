@@ -3,7 +3,7 @@ title: Toast
 icon: notification
 summary: A toast is a small message shown for a few seconds after an action, for feedback that doesn't need a response.
 description: Display a lightweight alert notification with a toast.
-related: [/ui/components/alert, /ui/components/modal]
+related: [/ui/components/alert, /ui/components/dialog]
 source: core/scss/ui/_toasts.scss
 css-vars: toast
 classnames:
@@ -92,6 +92,15 @@ Stack multiple toasts together by putting them within one `.toast-container`.
   </div>
 </div>
 </Example>
+
+## Animation
+
+A toast fades in and moves up by `--tblr-toast-enter-offset`, and leaves the same way. A toast in `.toast-container.top-0` moves down instead. The animation is in CSS: the toast is shown and hidden by `.show` alone.
+
+- Set `--tblr-toast-transition-duration` and `--tblr-toast-transition-timing` to change the speed and the easing.
+- With reduced motion the toast only fades.
+- Set `data-bs-animation="false"` to show and hide the toast at once.
+- Firefox does not animate `display` yet, so there the toast fades in and disappears without the fade-out.
 
 ## JavaScript
 

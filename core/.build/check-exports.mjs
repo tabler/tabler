@@ -38,13 +38,14 @@ const legacy = {
   '/js/tabler.ts': 'js/tabler.ts',
   '/js/tabler': 'js/tabler.ts',
   '/js/src/theme-config': 'js/src/theme-config.ts',
-  '/js/src/bootstrap/modal': 'js/src/bootstrap/modal.ts',
+  '/js/src/bootstrap/dialog': 'js/src/bootstrap/dialog.ts',
 }
 
 const entries = {
   '/theme': 'dist/js/tabler-theme.js',
   '/map': 'dist/js/tabler-map.js',
   '/vector-map': 'dist/js/tabler-vector-map.js',
+  '/rail': 'dist/js/tabler-rail.js',
   '/maps/world': 'dist/js/maps/world.js',
 }
 

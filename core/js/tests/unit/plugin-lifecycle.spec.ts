@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { dispose, init } from '../../src/init'
-import Dropdown from '../../src/bootstrap/dropdown'
-import Modal from '../../src/bootstrap/modal'
+import Menu from '../../src/bootstrap/menu'
+import Dialog from '../../src/bootstrap/dialog'
 import Offcanvas from '../../src/bootstrap/offcanvas'
 import Popover from '../../src/bootstrap/popover'
 import Tooltip from '../../src/bootstrap/tooltip'
@@ -130,7 +130,7 @@ describe('plugin lifecycle', () => {
     })
 
     it('does not send the value of a button combobox twice', () => {
-      fixtureEl.innerHTML = '<form><button type="button" data-bs-toggle="combobox" data-bs-name="color"><span class="combobox-value"></span></button><div class="dropdown-menu"><button type="button" class="dropdown-item selected" data-bs-value="red">Red</button></div></form>'
+      fixtureEl.innerHTML = '<form><button type="button" data-bs-toggle="combobox" data-bs-name="color"><span class="combobox-value"></span></button><div class="menu"><button type="button" class="menu-item selected" data-bs-value="red">Red</button></div></form>'
       init(fixtureEl)
       restore()
 
@@ -279,33 +279,32 @@ describe('plugin lifecycle', () => {
   })
 
   describe('dispose() of an open overlay', () => {
-    const transition = '<style>.fade,.offcanvas{transition:opacity .2s linear}</style>'
+    const transition = '<style>.dialog,.offcanvas{transition:opacity .2s linear}</style>'
 
-    it.each(['open', 'closing'])('takes a modal that is %s off the page', async (state) => {
-      fixtureEl.innerHTML = `${transition}<dialog class="modal fade" id="dialog"><div class="modal-dialog"></div></dialog>`
+    it.each(['open', 'closing'])('takes a dialog that is %s off the page', async (state) => {
+      fixtureEl.innerHTML = `${transition}<dialog class="dialog" id="dialog"></dialog>`
       const element = find<HTMLDialogElement>('#dialog')
-      const modal = new Modal(element)
-      await modal.show()
+      const dialog = new Dialog(element)
+      await dialog.show()
       if (state === 'closing') {
-        void modal.hide()
+        void dialog.hide()
       }
-      modal.dispose()
+      dialog.dispose()
 
       expect(element.open).toBe(false)
-      expect(element.classList.contains('show')).toBe(false)
+      expect(element.classList.contains('hiding')).toBe(false)
 
-      const next = new Modal(element)
+      const next = new Dialog(element)
       await next.show()
       expect(element.open).toBe(true)
       next.dispose()
     })
 
-    it('leaves a modal alone that the plugin did not open', () => {
-      fixtureEl.innerHTML = '<dialog class="modal show" id="dialog" open><div class="modal-dialog"></div></dialog>'
-      new Modal(find('#dialog')).dispose()
+    it('leaves a dialog alone that the plugin did not open', () => {
+      fixtureEl.innerHTML = '<dialog class="dialog" id="dialog" open></dialog>'
+      new Dialog(find('#dialog')).dispose()
 
       expect(find<HTMLDialogElement>('#dialog').open).toBe(true)
-      expect(find('#dialog').classList.contains('show')).toBe(true)
     })
 
     it.each(['opening', 'open', 'closing'])('takes an offcanvas that is %s off the page', async (state) => {
@@ -328,12 +327,12 @@ describe('plugin lifecycle', () => {
     })
 
     it('closes an open dropdown', () => {
-      fixtureEl.innerHTML = '<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Menu</button><div class="dropdown-menu"></div></div>'
-      const dropdown = new Dropdown(find('#toggle'))
+      fixtureEl.innerHTML = '<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"></div></div>'
+      const dropdown = new Menu(find('#toggle'))
       void dropdown.show()
       dropdown.dispose()
 
-      expect(find('.dropdown-menu').classList.contains('show')).toBe(false)
+      expect(find('.menu').classList.contains('show')).toBe(false)
       expect(find('#toggle').classList.contains('show')).toBe(false)
       expect(find('#toggle').getAttribute('aria-expanded')).toBe('false')
     })

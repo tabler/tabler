@@ -1,0 +1,36 @@
+---
+// Rail with icons in the nodes: a deploy pipeline that is half way through.
+// Two steps are done, one is running and two are still to come, so the picture
+// shows a node with content in every state.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Icon from '@ui/Icon.astro'
+import Rail from '@ui/Rail.astro'
+import RailItem from '@ui/RailItem.astro'
+
+const steps: { title: string; text: string; icon: string; state?: 'current' | 'upcoming' }[] = [
+  { title: 'Checkout', text: 'Fetched main at 9f2c1ab', icon: 'git-branch' },
+  { title: 'Build', text: 'Compiled 214 modules in 38 seconds', icon: 'package' },
+  { title: 'Tests', text: '1,120 of 1,482 tests passed', icon: 'player-play', state: 'current' },
+  { title: 'Deploy', text: 'Waits for the tests', icon: 'rocket', state: 'upcoming' },
+  { title: 'Notify', text: 'Posts the result to the team', icon: 'bell', state: 'upcoming' },
+]
+---
+
+<ScreenshotLayout title="Rail with icons" columns={1} pageLibs={['rail']}>
+  <Card>
+    <CardBody>
+      <CardTitle>Release 1.9.0</CardTitle>
+      <Rail class="mb-0" style="--tblr-rail-color: var(--tblr-green)">
+        {steps.map((step) => <RailItem state={step.state} aria-current={step.state === 'current' ? 'step' : undefined}>
+          <Icon slot="node" name={step.icon} />
+          <div class="fw-medium">{step.title} {step.state === 'current' && <Badge text="Running" color="green" light class="ms-1" />}</div>
+          <div class="text-secondary">{step.text}</div>
+        </RailItem>)}
+      </Rail>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

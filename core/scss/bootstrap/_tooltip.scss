@@ -1,5 +1,13 @@
 // Base class
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start tooltip-variables
+$tooltip-max-width: 200px !default;
+
+$tooltip-margin: null !default; // TODO: remove this in v6
+
+$tooltip-arrow-width: 0.8rem !default;
+// scss-docs-end tooltip-variables
 
 // scss-docs-start tooltip-css-vars
 $tooltip-tokens: () !default;
@@ -10,7 +18,7 @@ $tooltip-tokens: defaults(
     --tooltip-padding-x: $tooltip-padding-x,
     --tooltip-padding-y: $tooltip-padding-y,
     --tooltip-margin: $tooltip-margin,
-    --tooltip-font-size: #{rfs-token($tooltip-font-size)},
+    --tooltip-font-size: $tooltip-font-size,
     --tooltip-color: $tooltip-color,
     --tooltip-bg: $tooltip-bg,
     --tooltip-border-radius: $tooltip-border-radius,
@@ -33,7 +41,7 @@ $tooltip-tokens: defaults(
     // Our parent element can be arbitrary since tooltips are by default inserted as a sibling of their target element.
     // So reset our font and text properties to avoid inheriting weird values.
     @include reset-text();
-    @include font-size(var(--tooltip-font-size));
+    font-size: var(--tooltip-font-size);
     // Allow breaking very long words so they don't overflow the tooltip's bounds
     word-wrap: break-word;
     opacity: 0;

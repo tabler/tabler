@@ -4,6 +4,7 @@
 
 /** A case where the component is the wrong choice, or is used the wrong way. */
 export interface MisuseCase {
+  /** a class written as `class="…"` is refused even when DESIGN.md allows it; "inside `Parent`" limits that to one parent */
   when: string
   why: string
   /** what to write instead, ready to copy where possible */

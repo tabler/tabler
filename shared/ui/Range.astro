@@ -1,5 +1,5 @@
 ---
-// A single value without `connect`, `tooltip` or `ticks` renders a plain `<input type="range">`.
+// A single value without `connect`, `tooltip`, `ticks`, `prefix`, `suffix` or `output` renders a plain `<input type="range">`.
 // Anything else renders `.range-slider` with `data-bs-toggle="range-slider"` (tabler.js, core/js/src/range-slider.ts).
 interface Props {
   min?: number
@@ -15,15 +15,20 @@ interface Props {
   tooltip?: boolean | 'always'
   /** data-bs-ticks: a tick every N values */
   ticks?: number
+  /** data-bs-prefix / data-bs-suffix: text around every value in the tooltips, ticks and output */
+  prefix?: string
+  suffix?: string
+  /** data-bs-output: selector of an element that shows the current value as text */
+  output?: string
   /** `--tblr-range-slider-thumb-bg`: a theme colour for the handles and the fill */
   color?: string
   class?: string
 }
 
-const { min = 0, max = 100, step = 10, value = 50, id, ariaLabel, connect = false, tooltip, ticks, color, class: className } = Astro.props
+const { min = 0, max = 100, step = 10, value = 50, id, ariaLabel, connect = false, tooltip, ticks, prefix, suffix, output, color, class: className } = Astro.props
 
 const values = Array.isArray(value) ? value : [value]
-const enhanced = values.length > 1 || connect || Boolean(tooltip) || ticks !== undefined
+const enhanced = values.length > 1 || connect || Boolean(tooltip) || ticks !== undefined || Boolean(prefix || suffix || output)
 
 const handleLabels = values.map((_, index) => {
   if (!ariaLabel || values.length === 1) return ariaLabel
@@ -33,7 +38,17 @@ const handleLabels = values.map((_, index) => {
 ---
 
 {enhanced ? (
-  <div class:list={['range-slider mb-2', className]} id={id && `range-${id}`} data-bs-toggle="range-slider" data-bs-tooltip={tooltip === undefined ? undefined : String(tooltip)} data-bs-ticks={ticks} style={color && `--tblr-range-slider-thumb-bg: var(--tblr-${color})`}>
+  <div
+    class:list={['range-slider mb-2', className]}
+    id={id && `range-${id}`}
+    data-bs-toggle="range-slider"
+    data-bs-tooltip={tooltip === undefined ? undefined : String(tooltip)}
+    data-bs-ticks={ticks}
+    data-bs-prefix={prefix}
+    data-bs-suffix={suffix}
+    data-bs-output={output}
+    style={color && `--tblr-range-slider-thumb-bg: var(--tblr-${color})`}
+  >
     {values.map((handleValue, index) => (
       <input type="range" class="form-range" aria-label={handleLabels[index]} value={handleValue} min={min} max={max} step={step} />
     ))}

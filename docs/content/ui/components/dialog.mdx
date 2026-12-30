@@ -1,0 +1,660 @@
+---
+title: Dialog
+icon: app-window
+summary: A dialog is a window shown over the page, for a confirmation, a form or other content the user has to deal with before going back to the page.
+description: Create dialogs for notifications, confirmations and custom content with the native dialog element. Adjust sizes, add forms, and control them with JavaScript.
+related: [/ui/components/offcanvas, /ui/components/toast]
+source: core/scss/bootstrap/_dialog.scss
+css-vars: dialog
+classnames:
+  component:
+    - class: dialog
+      desc: The panel itself, on a native dialog element. Hidden until it opens
+  part:
+    - class: dialog-header
+      desc: Title bar, usually with the close button
+    - class: dialog-title
+      desc: Heading inside the header
+    - class: dialog-body
+      desc: Content area
+    - class: dialog-footer
+      desc: Row of actions at the bottom
+    - class: dialog-status
+      desc: Colored bar across the top edge, tinted with a bg-{color} utility
+  style:
+    - class: dialog-blur
+      desc: Blurs the page behind the dialog instead of only dimming it
+  state:
+    - class: dialog-stacked
+      desc: Set by the script on a dialog while another dialog is stacked on top of it
+    - class: dialog-nonmodal
+      desc: Set by the script on a dialog opened with the modal option off, so clicks outside the panel reach the page
+  behavior:
+    - class: dialog-slide-down
+      desc: Slides the dialog in from further up
+    - class: dialog-slide-up
+      desc: Slides the dialog in from below
+    - class: dialog-instant
+      desc: Opens and closes with no transition
+  direction:
+    - class: dialog-top
+      desc: Places the dialog at the top of the window instead of in the middle
+  modifier:
+    - class: dialog-scrollable
+      desc: Scrolls the body and keeps the header and the footer in place
+  size:
+    - class: dialog-sm
+      desc: 380px wide
+    - class: dialog-lg
+      desc: 720px wide
+    - class: dialog-xl
+      desc: 1140px wide
+    - class: dialog-2xl
+      desc: 1440px wide
+    - class: dialog-full-width
+      desc: Uses the full width of the window, minus the margin
+    - class: dialog-fullscreen
+      desc: Covers the whole window
+    - class: "{breakpoint}-down:dialog-fullscreen"
+      desc: Covers the whole window below the breakpoint, from sm to xxl
+---
+import Example from '@components/Example.astro';
+import Icon from '@ui/Icon.astro';
+
+Dialogs are built on the native `<dialog>` element. The browser positions them over everything else in the document, and opening one locks page scroll so dialog content scrolls instead.
+
+## Default markup
+
+To create a dialog, add a `.dialog` class to a native `<dialog>` element. Put the header, the body and the footer directly inside it. The element is the panel, so it needs no wrappers. The script opens the dialog with `showModal()`, so the backdrop and the focus trap come from the browser.
+
+```html
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#my-dialog">
+  Open dialog
+</button>
+<dialog class="dialog" id="my-dialog" aria-labelledby="my-dialog-title">
+  <div class="dialog-header">...</div>
+  <div class="dialog-body">...</div>
+  <div class="dialog-footer">...</div>
+</dialog>
+```
+
+<Example centered>
+<button type="button" class="btn btn-primary" data-bs-toggle="dialog" data-bs-target="#exampleDialog">Launch demo dialog</button>
+<dialog class="dialog" id="exampleDialog" aria-labelledby="exampleDialogTitle">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="exampleDialogTitle">Dialog title</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </div>
+  <div class="dialog-footer">
+    <button type="button" class="btn me-auto" data-bs-dismiss="dialog">Close</button>
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Save changes</button>
+  </div>
+</dialog>
+</Example>
+
+- `data-bs-toggle="dialog"` on a button opens the dialog that `data-bs-target` points at.
+- `data-bs-dismiss="dialog"` on a button inside the dialog closes it.
+
+## Prompt and alert
+
+A dialog also works as a prompt or an alert: a short message with one or two buttons.
+
+<Example centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#exampleDialog2">Launch delete prompt</button>
+<dialog class="dialog dialog-sm" id="exampleDialog2" aria-labelledby="exampleDialog2Title">
+  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  <div class="dialog-status bg-danger"></div>
+  <div class="dialog-body text-center py-4">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 9v2m0 4v.01" />
+      <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" />
+    </svg>
+    <h3 id="exampleDialog2Title">Are you sure?</h3>
+    <div class="text-secondary">Do you really want to remove 84 files? What you've done cannot be undone.</div>
+  </div>
+  <div class="dialog-footer">
+    <div class="w-100">
+      <div class="row">
+        <div class="col">
+          <a href="#" class="btn w-100" data-bs-dismiss="dialog">Cancel</a>
+        </div>
+        <div class="col">
+          <a href="#" class="btn btn-danger w-100" data-bs-dismiss="dialog">Delete 84 items</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+</Example>
+
+<Example centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#exampleDialog3">Launch success prompt</button>
+<dialog class="dialog dialog-sm" id="exampleDialog3" aria-labelledby="exampleDialog3Title">
+  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  <div class="dialog-status bg-success"></div>
+  <div class="dialog-body text-center py-4">
+    <Icon name="circle-check" class="mb-2 text-green icon-lg" />
+    <h3 id="exampleDialog3Title">Payment succeeded</h3>
+    <div class="text-secondary">Your payment of $290 has been successfully submitted. Your invoice has been sent to support@tabler.io.</div>
+  </div>
+  <div class="dialog-footer">
+    <div class="w-100">
+      <div class="row">
+        <div class="col">
+          <a href="#" class="btn w-100" data-bs-dismiss="dialog">Go to dashboard</a>
+        </div>
+        <div class="col">
+          <a href="#" class="btn btn-success w-100" data-bs-dismiss="dialog">View invoice</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+</Example>
+
+## Dialog with form
+
+A form inside a dialog keeps the user on the page. Put the fields in the body and the submit button in the footer.
+
+<Example centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#exampleDialog4">Launch report dialog</button>
+<dialog class="dialog dialog-lg" id="exampleDialog4" aria-labelledby="exampleDialog4Title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="exampleDialog4Title">New report</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">
+    <div class="mb-3">
+      <label class="form-label">Name</label>
+      <input type="text" class="form-control" name="example-text-input" placeholder="Your report name" />
+    </div>
+    <label class="form-label">Report type</label>
+    <div class="form-selectgroup-boxes row mb-3">
+      <div class="md:col-6">
+        <label class="form-selectgroup-item">
+          <input type="radio" name="report-type" value="1" class="form-selectgroup-input" checked />
+          <span class="form-selectgroup-label d-flex align-items-center p-3">
+            <span class="me-3"><span class="form-selectgroup-check"></span></span>
+            <span class="form-selectgroup-label-content">
+              <span class="form-selectgroup-title strong mb-1">Simple</span>
+              <span class="d-block text-secondary"> Provide only basic data needed for the report </span>
+            </span>
+          </span>
+        </label>
+      </div>
+      <div class="md:col-6">
+        <label class="form-selectgroup-item">
+          <input type="radio" name="report-type" value="1" class="form-selectgroup-input" />
+          <span class="form-selectgroup-label d-flex align-items-center p-3">
+            <span class="me-3"><span class="form-selectgroup-check"></span></span>
+            <span class="form-selectgroup-label-content">
+              <span class="form-selectgroup-title strong mb-1">Advanced</span>
+              <span class="d-block text-secondary"> Insert charts and additional advanced analyses to be inserted in the report </span>
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="lg:col-8">
+        <div class="mb-3">
+          <label class="form-label">Report url</label>
+          <div class="input-group input-group-flat">
+            <span class="input-group-text">https://tabler.io/reports/</span>
+            <input type="text" class="form-control ps-0" value="report-01" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-4">
+        <div class="mb-3">
+          <label class="form-label">Visibility</label>
+          <select class="form-select">
+            <option value="1" selected>Private</option>
+            <option value="2">Public</option>
+            <option value="3">Hidden</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dialog-body">
+    <div class="row">
+      <div class="lg:col-6">
+        <div class="mb-3">
+          <label class="form-label">Client name</label>
+          <input type="text" class="form-control" />
+        </div>
+      </div>
+      <div class="lg:col-6">
+        <div class="mb-3">
+          <label class="form-label">Reporting period</label>
+          <input type="date" class="form-control" />
+        </div>
+      </div>
+      <div class="lg:col-12">
+        <div>
+          <label class="form-label">Additional information</label>
+          <textarea class="form-control" rows="3"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dialog-footer">
+    <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="dialog">Cancel</a>
+    <a href="#" class="btn btn-primary ms-auto" data-bs-dismiss="dialog"> <Icon name="plus" /> Create new report </a>
+  </div>
+</dialog>
+</Example>
+
+## Blurred backdrop
+
+Add `dialog-blur` to blur the page behind the dialog instead of only dimming it.
+
+```html
+<dialog class="dialog dialog-blur" id="dialog-blurred">...</dialog>
+```
+
+## Animations
+
+A dialog fades in and slides a short way down. Three classes change that:
+
+- `dialog-slide-down` slides it in from further up.
+- `dialog-slide-up` slides it in from below.
+- `dialog-instant` opens and closes it with no transition.
+
+The dialog leaves the same way it came in.
+
+<Example background="primary" centered>
+<div class="btn-list">
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-slide-down">Slide down</button>
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-slide-up">Slide up</button>
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-instant">Instant</button>
+</div>
+<dialog class="dialog dialog-slide-down" id="dialog-slide-down" aria-labelledby="dialog-slide-down-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-slide-down-title">Slide down</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">This dialog comes down from the top of the window.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+<dialog class="dialog dialog-slide-up" id="dialog-slide-up" aria-labelledby="dialog-slide-up-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-slide-up-title">Slide up</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">This dialog comes up from the bottom of the window.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+<dialog class="dialog dialog-instant" id="dialog-instant" aria-labelledby="dialog-instant-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-instant-title">Instant</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">This dialog and its backdrop appear at once.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+</Example>
+
+- The `--tblr-dialog-transition-duration` variable sets how long the dialog and its backdrop take to appear and to leave.
+- The `--tblr-dialog-fade-transform` variable holds the position the dialog starts from. Set it for a distance of your own: `translate(0, 100vh)` starts below the window.
+- With the reduced motion setting on in the system, no dialog slides or fades.
+
+## Sizes
+
+A dialog is 540px wide. Four classes change the width. On a narrow window every size shrinks to the width of the window, minus the margin.
+
+| Class | Width |
+| --- | --- |
+| `dialog-sm` | 380px |
+| no class | 540px |
+| `dialog-lg` | 720px |
+| `dialog-xl` | 1140px |
+| `dialog-2xl` | 1440px |
+
+<Example background="primary" centered>
+<div class="btn-list">
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-size-sm">Small</button>
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-size-lg">Large</button>
+</div>
+<dialog class="dialog dialog-sm" id="dialog-size-sm" aria-labelledby="dialog-size-sm-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-size-sm-title">Small dialog</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">A short message fits in 380px.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+<dialog class="dialog dialog-lg" id="dialog-size-lg" aria-labelledby="dialog-size-lg-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-size-lg-title">Large dialog</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">A form with two columns fits in 720px.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+</Example>
+
+For any other width, set the `--tblr-dialog-width` variable on the dialog.
+
+### Full width
+
+Add `dialog-full-width` to let the dialog use the whole width of the window, minus the margin. Use it for content that needs the room, such as a wide table or a side-by-side comparison.
+
+```html
+<dialog class="dialog dialog-full-width">...</dialog>
+```
+
+### Fullscreen
+
+Add `dialog-fullscreen` to cover the whole window. Add a breakpoint prefix, such as `md-down:dialog-fullscreen`, to do it only below that width.
+
+<Example background="primary" centered>
+<div class="btn-list">
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-fullscreen">Fullscreen</button>
+  <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-fullscreen-md">Fullscreen below md</button>
+</div>
+<dialog class="dialog dialog-fullscreen" id="dialog-fullscreen" aria-labelledby="dialog-fullscreen-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-fullscreen-title">Fullscreen dialog</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">This dialog covers the whole window.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+<dialog class="dialog md-down:dialog-fullscreen" id="dialog-fullscreen-md" aria-labelledby="dialog-fullscreen-md-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-fullscreen-md-title">Fullscreen below md</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">This dialog covers the whole window on a phone.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+</Example>
+
+## Position
+
+A dialog opens in the middle of the window. Add `dialog-top` to place it at the top.
+
+```html
+<dialog class="dialog dialog-top">...</dialog>
+```
+
+## Scrolling long content
+
+A dialog is never taller than the window. When the content is longer, the whole dialog scrolls. Add `dialog-scrollable` to scroll only the body, so the header and the footer stay in place.
+
+<Example background="primary" centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-scrollable">Open scrollable dialog</button>
+<dialog class="dialog dialog-scrollable" id="dialog-scrollable" aria-labelledby="dialog-scrollable-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-scrollable-title">Scrollable dialog</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+    <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci animi beatae delectus deleniti dolorem eveniet facere fuga iste nemo nesciunt nihil odio perspiciatis, quia quis reprehenderit sit tempora totam unde. </p>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+</Example>
+
+## Static backdrop
+
+Set `data-bs-backdrop="static"` to keep the dialog open when the user clicks outside it. The dialog moves a little to show that the click was noticed. The option works on the button or on the dialog.
+
+<Example background="primary" centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-static" data-bs-backdrop="static">Open static dialog</button>
+<dialog class="dialog" id="dialog-static" aria-labelledby="dialog-static-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-static-title">Static backdrop</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">A click outside does not close this dialog. Use a button or press Escape.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+</Example>
+
+## Dark dialog
+
+Add `data-bs-theme="dark"` to make one dialog dark on a light page.
+
+<Example background="primary" centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-dark">Open dark dialog</button>
+<dialog class="dialog" id="dialog-dark" aria-labelledby="dialog-dark-title" data-bs-theme="dark">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-dark-title">Dark dialog</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">This dialog is dark in both color modes.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Close</button>
+  </div>
+</dialog>
+</Example>
+
+## Swapping dialogs
+
+A button that opens a dialog from inside another dialog replaces the first one. The new dialog opens before the old one closes, so the backdrop stays in place with no flash.
+
+<Example background="primary" centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-swap-1">Open first dialog</button>
+<dialog class="dialog" id="dialog-swap-1" aria-labelledby="dialog-swap-1-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-swap-1-title">Choose a plan</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">Step one of two.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn me-auto" data-bs-dismiss="dialog">Cancel</button>
+    <button type="button" class="btn btn-primary" data-bs-toggle="dialog" data-bs-target="#dialog-swap-2">Next</button>
+  </div>
+</dialog>
+<dialog class="dialog" id="dialog-swap-2" aria-labelledby="dialog-swap-2-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-swap-2-title">Confirm the plan</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">Step two of two.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn me-auto" data-bs-toggle="dialog" data-bs-target="#dialog-swap-1">Back</button>
+    <button type="button" class="btn btn-primary" data-bs-dismiss="dialog">Confirm</button>
+  </div>
+</dialog>
+</Example>
+
+- When the last dialog closes, the focus goes back to the button that opened the first one.
+- A button that targets the dialog it is in does nothing. Use `data-bs-dismiss="dialog"` to close it.
+- Call `preventDefault()` on `show.bs.dialog` of the new dialog or on `hide.bs.dialog` of the old one to stop the swap.
+
+## Stacked dialogs
+
+By default, a button inside a dialog [swaps](#swapping-dialogs) it for another one. Add `data-bs-stacked="true"` to a dialog to open it on top instead. The dialog below stays open, steps back a little and comes back into use when the top one is closed.
+
+Use it for a short step inside a longer task, such as a confirmation or a quick form, where the user has to return to what they were doing.
+
+```html
+<dialog class="dialog" id="dialog-settings" aria-labelledby="dialog-settings-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-settings-title">Team settings</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">
+    <button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-invite">
+      Invite member
+    </button>
+  </div>
+</dialog>
+<dialog
+  class="dialog dialog-sm"
+  id="dialog-invite"
+  aria-labelledby="dialog-invite-title"
+  data-bs-stacked="true"
+>
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-invite-title">Invite member</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">Content</div>
+</dialog>
+```
+
+- Keep the dialogs next to each other in the markup. Don't put one dialog inside another.
+- A stacked dialog opened when no other dialog is open works like a regular dialog.
+- Hiding a dialog also hides the dialogs stacked on top of it.
+- With JavaScript, pass the option instead of the attribute: `new Dialog(element, { stacked: true })`.
+- The `--tblr-dialog-stacked-transform` variable sets how the dialog below steps back. Set it to `none` to keep it in place.
+
+## Non-modal
+
+Add `data-bs-modal="false"` to a dialog to open it without a backdrop and without a focus trap. The page behind it stays in use: it scrolls, and its links, buttons and fields work. Use it for a panel the user keeps open while they work, such as a list of shortcuts or a help note.
+
+<Example background="primary" centered>
+<button type="button" class="btn" data-bs-toggle="dialog" data-bs-target="#dialog-non-modal">Open non-modal</button>
+<dialog class="dialog dialog-sm" id="dialog-non-modal" aria-labelledby="dialog-non-modal-title" data-bs-modal="false">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-non-modal-title">Shortcuts</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">The page behind this panel still scrolls, and its links work.</div>
+</dialog>
+</Example>
+
+- <kbd>Escape</kbd> closes it while the focus is inside. With `keyboard` off, nothing happens.
+- A click outside the panel goes to the page and doesn't close it, so keep a close button in it.
+- It doesn't lock page scroll, and it isn't part of the dialog stack: opening a regular dialog leaves it open, under the backdrop.
+- While it's open, the script adds `dialog-nonmodal` to the element.
+- With JavaScript, pass the option instead of the attribute: `new Dialog(element, { modal: false })`.
+
+## Without JavaScript
+
+The browser can open and close a dialog on its own with the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API). Set `commandfor` to the `id` of the dialog, `command="show-modal"` to open it and `command="close"` to close it.
+
+<Example background="primary" centered>
+<button type="button" class="btn" commandfor="dialog-invoker" command="show-modal">Open dialog</button>
+<dialog class="dialog" id="dialog-invoker" aria-labelledby="dialog-invoker-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-invoker-title">No script</h5>
+    <button type="button" class="btn-close" commandfor="dialog-invoker" command="close" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">The browser opens and closes this dialog.</div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-primary" commandfor="dialog-invoker" command="close">Close</button>
+  </div>
+</dialog>
+</Example>
+
+- The dialog closes at once, with no transition, and the page behind it still scrolls.
+- The options and the `*.bs.dialog` events need the script. Use `data-bs-toggle="dialog"` when you need them.
+
+## JavaScript
+
+Create a dialog with its element or a selector, and pass the [options](#options) as the second argument:
+
+```js
+import { Dialog } from '@tabler/core';
+
+const dialog = new Dialog('#my-dialog', { keyboard: false });
+dialog.show();
+```
+
+| Method | What it does |
+| --- | --- |
+| `show()` | Opens the dialog. |
+| `hide()` | Closes the dialog. It works while the dialog is still opening too. |
+| `toggle()` | Opens the dialog when it is closed, and closes it when it is open. |
+| `handleUpdate()` | Checks again if the content fits in the window. The script does this on its own when the size changes. |
+| `dispose()` | Removes the instance from the element. |
+| `Dialog.getInstance(element)` | Returns the instance of the element, or `null`. |
+| `Dialog.getOrCreateInstance(element, options)` | Returns the instance of the element, or creates one. |
+
+`show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.dialog` or `hidden.bs.dialog` fires. Use it to run code after the dialog has finished opening or closing:
+
+```js
+import { Dialog } from '@tabler/core';
+
+const dialog = Dialog.getOrCreateInstance(el);
+await dialog.show();
+el.querySelector('input')?.focus();
+```
+
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect: the dialog is already open or closed, or a listener called `preventDefault()` on `show.bs.dialog` or `hide.bs.dialog`. To act only when the dialog has changed state, listen for `shown.bs.dialog` or `hidden.bs.dialog` instead.
+
+## Popups inside a dialog
+
+An open dialog is in the top layer of the browser. It covers the rest of the page, and nothing outside it can be clicked or focused. A popup that belongs to a field in the dialog has to be inside the `.dialog` element.
+
+Menus, tooltips, popovers, the color picker and the datepicker do this on their own. Two things need attention:
+
+- Don't set `data-bs-container="body"` on a tooltip, popover or combobox inside a dialog.
+- Set `ui_mode: 'split'` on a HugeRTE editor inside a dialog, so its menus open next to the editor.
+
+Toasts and other messages on the page stay under the dialog while it's open. To show a toast over the dialog, put the `.toast-container` inside the `.dialog` element. Its toasts hide when the dialog closes.
+
+## Options
+
+Set the options as `data-bs-*` attributes on the `.dialog` element or on the button that opens it, or pass them to the constructor.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `backdrop` | `true` | Closes the dialog on a click outside the panel. `static` keeps it open and moves the panel a little instead, `false` ignores the click and leaves the page behind undimmed. The page can't be used in all three cases. |
+| `keyboard` | `true` | Closes the dialog on <kbd>Escape</kbd>. With `false`, the panel moves a little and stays open. |
+| `modal` | `true` | Opens the dialog over the page, with a backdrop and the focus kept inside. With `false`, the page behind it stays in use. See [Non-modal](#non-modal). |
+| `stacked` | `false` | Opens the dialog on top of the open one. See [Stacked dialogs](#stacked-dialogs). |
+
+## Events
+
+The events fire on the `.dialog` element.
+
+| Event | When it fires |
+| --- | --- |
+| `show.bs.dialog` | Right after `show()` is called. Call `preventDefault()` to keep the dialog closed. `event.relatedTarget` is the button that opened it. |
+| `shown.bs.dialog` | After the dialog has finished opening. |
+| `hide.bs.dialog` | Right after `hide()` is called. Call `preventDefault()` to keep the dialog open. |
+| `hidden.bs.dialog` | After the dialog has finished closing. |
+| `hidePrevented.bs.dialog` | When the dialog stays open after a click outside the panel with a `static` backdrop, or after <kbd>Escape</kbd> with `keyboard` off. |
+| `cancel.bs.dialog` | When <kbd>Escape</kbd> is about to close the dialog, before `hide.bs.dialog`. It doesn't fire for a close button, a click outside the panel or `hide()`. |
+
+```js
+const el = document.getElementById('dialog-report');
+
+el.addEventListener('cancel.bs.dialog', () => {
+  // The user left with Escape
+});
+```
+
+## Accessibility
+
+- Point `aria-labelledby` at the title. `<dialog>` already has the dialog role, so `role`, `aria-modal`, `aria-hidden` and `tabindex="-1"` aren't needed.
+- When a dialog opens, the browser moves focus to the first control in it. Add `autofocus` to another control to start there. On close, focus goes back to the trigger.
+- Give every dialog a visible title. A dialog with no accessible name is announced as just "dialog".
+- Keep the close button labelled. `btn-close` has no text of its own, so it needs `aria-label="Close"`.
+- In a [stacked dialog](#stacked-dialogs) the focus stays in the top dialog and returns to the one below when it closes. Keep the stack short.
+- A [non-modal](#non-modal) dialog doesn't hold the focus, so a keyboard user can leave it without closing it. Don't use it for something the user has to answer.
+- A dialog that must not be dismissed by accident takes `data-bs-backdrop="static"`, but never remove the close control entirely. <kbd>Escape</kbd> is the only way out for many keyboard users.

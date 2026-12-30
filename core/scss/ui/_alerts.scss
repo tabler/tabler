@@ -1,6 +1,22 @@
 @use 'sass:list';
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Alerts
+
+// scss-docs-start alert-variables
+$alert-padding-y: 0.75rem !default;
+$alert-padding-x: 1rem !default;
+$alert-margin-bottom: 1rem !default;
+$alert-link-font-weight: var(--font-weight-semibold) !default;
+
+$alert-heading-margin-bottom: 0.25rem !default;
+$alert-icon-size: 1.25rem !default;
+$alert-padding-inline-end: 3rem !default;
+$alert-gap: 1rem !default;
+$alert-transition-duration: 0.15s !default;
+$alert-transition-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+// scss-docs-end alert-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 
@@ -57,7 +73,11 @@ $alert-tokens: defaults(
 
   .alert-heading {
     margin-bottom: var(--alert-heading-margin-bottom);
+    // The heading level is picked for the document outline, so it must not change
+    // the size: the icon is aligned with a line of the alert's own text.
+    font-size: inherit;
     font-weight: var(--alert-heading-font-weight);
+    line-height: inherit;
     color: inherit;
   }
 
