@@ -5,7 +5,9 @@
 // several packages lands in each of them. So the entries are grouped by the
 // package they belong to and shown once: core first, then whatever preview adds
 // on top, then whatever is left in docs. The optional intro from
-// .github/release-notes/<version>.md goes above everything.
+// .github/release-notes/<version>.md goes above everything. A prerelease such as
+// 1.9.0-next.0 uses the intro of its final version, 1.9.0.md, unless it has one
+// of its own.
 //
 // With `--changed-since <ref>` it builds the body of the version pull request
 // instead: only the packages whose version differs from the one at <ref> are
@@ -78,8 +80,9 @@ const bullets = (block: string): string[] => {
 const seen = new Set<string>()
 const parts: string[] = []
 
-const intro = join(repoRoot, '.github', 'release-notes', `${coreVersion}.md`)
-if (isChanged('core') && existsSync(intro)) parts.push(readFileSync(intro, 'utf8').trim())
+const finalVersion = coreVersion.replace(/-next\.\d+$/, '')
+const intro = [coreVersion, finalVersion].map((version) => join(repoRoot, '.github', 'release-notes', `${version}.md`)).find((file) => existsSync(file))
+if (isChanged('core') && intro) parts.push(readFileSync(intro, 'utf8').trim())
 
 for (const { dir, title } of sections) {
   const changelog = join(repoRoot, dir, 'CHANGELOG.md')
