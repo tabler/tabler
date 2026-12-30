@@ -149,7 +149,7 @@ Zone|Holds
 `sidebar-body`|The menu. It takes the free space and is its own scroll area. Use a `nav` element with an `aria-label`
 `sidebar-footer`|Trailing links and the user block. It stays visible when the menu is long
 
-The header and the footer are optional. The menu is a `sidebar-nav` list with the same `nav-item`, `nav-link`, `nav-link-icon` and `nav-link-title` parts as a navbar menu, and submenus are [dropdowns](/ui/components/dropdown).
+The header and the footer are optional. The menu is a `sidebar-nav` list with the same `nav-item`, `nav-link`, `nav-link-icon` and `nav-link-title` parts as a navbar menu, and submenus use the [menu](/ui/components/menu) component.
 
 ### Section labels
 
@@ -179,17 +179,17 @@ Put links that belong at the end, such as Customize or Help, in a `sidebar-nav` 
   </nav>
   <div class="sidebar-footer">
     <ul class="sidebar-nav">
-      <li class="nav-item dropup">
-        <a href="#" class="nav-link" data-bs-toggle="dropdown" aria-label="Open user menu">
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-bs-toggle="menu" data-bs-placement="top-start" aria-label="Open user menu">
           <span class="avatar avatar-sm" style="background-image: url(...)"></span>
           <span class="nav-link-title">
             Paweł Kuna
             <div class="small text-secondary">UI Designer</div>
           </span>
         </a>
-        <div class="dropdown-menu">
-          <a class="dropdown-item" href="#">Profile</a>
-          <a class="dropdown-item" href="#">Sign out</a>
+        <div class="menu">
+          <a class="menu-item" href="#">Profile</a>
+          <a class="menu-item" href="#">Sign out</a>
         </div>
       </li>
     </ul>
@@ -263,15 +263,15 @@ Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an
             <span class="nav-link-title">Home</span>
           </a>
         </li>
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-haspopup="true" aria-expanded="false">
+        <li class="nav-item">
+          <a class="nav-link menu-toggle" href="#" data-bs-toggle="menu" data-bs-auto-close="outside" role="button" aria-haspopup="true" aria-expanded="false">
             <span class="nav-link-icon"><Icon name="chart-bar" /></span>
             <span class="nav-link-title">Reports</span>
           </a>
-          <div class="dropdown-menu">
-            <a class="dropdown-item" href="#">Overview</a>
-            <a class="dropdown-item" href="#">Sales</a>
-            <a class="dropdown-item" href="#">Traffic</a>
+          <div class="menu">
+            <a class="menu-item" href="#">Overview</a>
+            <a class="menu-item" href="#">Sales</a>
+            <a class="menu-item" href="#">Traffic</a>
           </div>
         </li>
         <li class="nav-item">

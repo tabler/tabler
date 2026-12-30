@@ -101,10 +101,10 @@ Demo markup is copied as-is, so a shortcut here becomes a shortcut in every user
 
 - An action with no destination is `<button type="button" class="btn">`, never `<a class="btn">` without `href`. An anchor without `href` is not focusable, so keyboard users cannot reach it. An anchor that really links keeps `href`, and `href="#"` is fine for a demo link.
 - Every control has a name. A search box, a table-row `<select>`, a switch in a card footer: give it a `<label for>` or an `aria-label`. `placeholder` is not a name.
-- A `<label>` wraps exactly one control or points at one with `for`. A label wrapping a radio *and* an unrelated dropdown toggle selects the radio when the toggle is clicked.
+- A `<label>` wraps exactly one control or points at one with `for`. A label wrapping a radio *and* an unrelated menu toggle selects the radio when the toggle is clicked.
 - A link or button whose only content is an icon or a logo gets `aria-label`. `<Icon>` renders `aria-hidden`, so without the label the control has no name at all.
 
-Dropdown toggles are `<button type="button" data-bs-toggle="dropdown">`, or `<a href="#" role="button" …>` inside a nav; never a `<label>`. One `.dropdown-menu` per toggle — Bootstrap shows only the first sibling.
+Menu toggles are `<button type="button" data-bs-toggle="menu">`, or `<a href="#" role="button" …>` inside a nav; never a `<label>`. One `.menu` per toggle — Bootstrap shows only the first sibling.
 
 ## 8. Data and repetition
 

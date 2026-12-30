@@ -343,7 +343,7 @@
 // and of a `.navbar` below its `navbar-expand-*` breakpoint.
 //
 // `$nav` is the list (`.sidebar-nav`, `.navbar-nav`) and `$body` the element
-// that holds the menu, whose dropdowns turn into an inline tree. `$color` and
+// that holds the menu, whose menus turn into an inline tree. `$color` and
 // `$active-bg` are the text color and the active pill of the component.
 // The sidebar declares the `--sidebar-*` sizes in its own token map, so only
 // the navbar passes `$declare-tokens: true`.
@@ -403,7 +403,7 @@
     // titles are collapsed and the submenu is a flyout, so the pill is the
     // only thing left that can point at the group.
     // stylelint-disable-next-line selector-max-class
-    .nav-item.active > .nav-link.dropdown-toggle {
+    .nav-item.active > .nav-link.menu-toggle {
       background: transparent;
     }
 
@@ -427,11 +427,11 @@
   #{$body} {
     flex-direction: column;
 
-    .dropdown-menu-columns {
+    .menu-columns {
       flex-direction: column;
     }
 
-    .dropdown-menu {
+    .menu {
       position: static;
       z-index: auto;
       min-width: 0;
@@ -442,9 +442,9 @@
       border: none;
       box-shadow: none;
 
-      .dropdown-item {
+      .menu-item {
         display: flex;
-        width: auto;
+        width: 100%; // the trigger of a submenu is a button, `auto` would shrink it to its label
         min-width: 0;
         // Link padding + the icon column — items align with the parent
         // link's title, whatever the icon size and paddings are set to.
@@ -465,18 +465,18 @@
         }
       }
 
-      .dropdown-menu .dropdown-item {
+      .menu .menu-item {
         padding-inline-start: calc(var(--sidebar-nav-padding-x) + var(--nav-link-icon-width) + var(--nav-link-icon-margin-end) + var(--sidebar-nav-indent));
       }
 
-      // Third-level submenu — genuinely nested two dropdown-menu levels deep.
+      // Third-level submenu — genuinely nested two menu levels deep.
       // stylelint-disable-next-line selector-max-class, selector-max-compound-selectors
-      .dropdown-menu .dropdown-menu .dropdown-item {
+      .menu .menu .menu-item {
         padding-inline-start: calc(var(--sidebar-nav-padding-x) + var(--nav-link-icon-width) + var(--nav-link-icon-margin-end) + 2 * var(--sidebar-nav-indent));
       }
     }
 
-    .dropdown-toggle::after {
+    .menu-toggle::after {
       margin-inline-start: auto;
     }
 

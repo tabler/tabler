@@ -33,12 +33,12 @@ import MrrOverview from '@shared/components/cards/charts/MrrOverview.astro'
       // A group low in the rail, so the flyout lands over the empty part of the
       // page instead of covering the cards.
       const items = [...document.querySelectorAll('.sidebar .sidebar-body .sidebar-nav > .nav-item')]
-      const toggle = items.find((item) => item.textContent?.trim().startsWith('Addons'))?.querySelector('[data-bs-toggle="dropdown"]')
-      if (!toggle || !window.tabler?.Dropdown) return
+      const toggle = items.find((item) => item.textContent?.trim().startsWith('Addons'))?.querySelector('[data-bs-toggle="menu"]')
+      if (!toggle || !window.tabler?.Menu) return
 
       // Deferred by a timeout: opened straight from this handler the menu is
       // closed again by the framework's own DOMContentLoaded wiring.
-      setTimeout(() => window.tabler.Dropdown.getOrCreateInstance(toggle).show(), 0)
+      setTimeout(() => window.tabler.Menu.getOrCreateInstance(toggle).show(), 0)
     })
   </script>
 </ScreenshotAppLayout>

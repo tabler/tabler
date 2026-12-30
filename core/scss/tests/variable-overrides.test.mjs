@@ -69,8 +69,8 @@ const flags = [
   ['$enable-validation-icons: false', ['.form-select.is-valid:not([multiple]):not([size])'], ['.form-select.is-valid']],
   ['$enable-transitions: false', ['.fade'], ['.collapse:not(.show)']],
   ['$enable-button-pointers: false', ['button:not(:disabled)'], ['.btn']],
-  ['$enable-shadows: false', ['.btn-group.show .dropdown-toggle'], ['.btn-group']],
-  ['$enable-rounded: false', ['.input-group:not(.has-validation) > .dropdown-toggle:nth-last-child(n+3)'], ['.input-group']],
+  ['$enable-shadows: false', ['.btn-group.show .menu-toggle'], ['.btn-group']],
+  ['$enable-rounded: false', ['.input-group:not(.has-validation) > .menu-toggle:nth-last-child(n+3)'], ['.input-group']],
 ]
 
 describe('feature flags', () => {

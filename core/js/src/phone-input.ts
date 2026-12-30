@@ -295,7 +295,7 @@ class PhoneInput extends BaseComponent {
     }
 
     const toggle = wrapper.querySelector('.combobox-toggle')
-    const item = wrapper.querySelector<HTMLElement>('.phone-input-menu .dropdown-item.selected')
+    const item = wrapper.querySelector<HTMLElement>('.phone-input-menu .menu-item.selected')
 
     this._country = this._countries.find((country) => country.iso === item?.dataset.bsValue) ?? this._country
 

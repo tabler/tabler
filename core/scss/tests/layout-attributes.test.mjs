@@ -87,6 +87,15 @@ describe('sidebar', () => {
     expect(flat).toMatch(/\.sidebar-brand \{ flex-shrink: 1; min-width: 0; overflow: hidden; \}/)
   })
 
+  it('hides a server-rendered open menu of the folded rail, but not a submenu opened by the Menu plugin', () => {
+    expect(flat).toContain('html[data-bs-sidebar^=folded] .sidebar .nav-item > .menu.show:not([data-bs-popper]):not([data-tblr-popper]) { display: none; }')
+    expect(flat).not.toContain('.sidebar .menu.show:not(')
+  })
+
+  it('keeps the trigger of a submenu, a button, as wide as the menu', () => {
+    expect(flat).toMatch(/\.sidebar-body \.menu \.menu-item \{ display: flex; width: 100%;/)
+  })
+
   it('stays out of the fade of a plain dialog', () => {
     expect(flat).toContain('dialog:where(:not(.modal, .sidebar, [class*=offcanvas]))')
   })

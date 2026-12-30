@@ -619,13 +619,13 @@ describe('ScrollSpy', () => {
   })
 
   describe('_activateParents', () => {
-    it('should activate dropdown-toggle for dropdown-item target', () => {
+    it('should activate menu-toggle for menu-item target', () => {
       fixtureEl.innerHTML = [
         '<nav class="navbar">',
-        '  <div class="dropdown">',
-        '    <a class="dropdown-toggle" href="#">Dropdown</a>',
-        '    <div class="dropdown-menu">',
-        '      <a class="dropdown-item" id="drop1" href="#one">One</a>',
+        '  <div>',
+        '    <a class="menu-toggle" data-bs-toggle="menu" href="#">Menu</a>',
+        '    <div class="menu">',
+        '      <a class="menu-item" id="drop1" href="#one">One</a>',
         '    </div>',
         '  </div>',
         '</nav>',
@@ -637,7 +637,7 @@ describe('ScrollSpy', () => {
       const div = fixtureEl.querySelector('.content')!
       const scrollSpy = new ScrollSpy(div)
       const dropItem = fixtureEl.querySelector('#drop1') as HTMLElement
-      const dropToggle = fixtureEl.querySelector('.dropdown-toggle') as HTMLElement
+      const dropToggle = fixtureEl.querySelector('.menu-toggle') as HTMLElement
 
       scrollSpy._activateParents(dropItem)
 

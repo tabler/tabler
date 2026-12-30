@@ -18,7 +18,7 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 
 ## Kept from Bootstrap v5 — the public contract
 
-- Class names: `.modal`, `.offcanvas`, `.dropdown-menu`, `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the component parity with v6 — see below.
+- Class names: `.modal`, `.offcanvas`, `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the component parity with v6 — see below.
 - `data-bs-*` attributes and their values (`data-bs-toggle="modal"`), with the `data-tblr-*` alias still working.
 - Event names (`shown.bs.modal`), JavaScript plugin names and methods (`Modal.getInstance`, `show`, `hide`, `dispose`).
 - The **values** behind existing utilities: `$spacers`, `.rounded-N`, `.fs-N`, breakpoints and container widths do not change silently.
@@ -52,7 +52,8 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 ## Not adopted from v6
 
 - The `dark:` prefix. v6 emits it inside `@media (prefers-color-scheme: dark)`, while our colour mode is attribute-driven (`[data-bs-theme='dark']`), so it would ignore the theme toggle.
-- Renames: `.dialog`, `.drawer`, `.menu`, `.fg-*`, `.bg-1`…`.bg-4`, `.fs-xs`…`.fs-6xl`, `.max-w-*`, `.underline-*`, `data-bs-toggle="dialog|drawer|menu"`, `*.bs.dialog|drawer|menu` events, `Dialog`/`Drawer`/`Menu` exports.
+- Renames: `.dialog`, `.drawer`, `.fg-*`, `.bg-1`…`.bg-4`, `.fs-xs`…`.fs-6xl`, `.max-w-*`, `.underline-*`, `data-bs-toggle="dialog|drawer"`, `*.bs.dialog|drawer` events, `Dialog`/`Drawer` exports.
+- The Menu is the exception (decided 2026-12-30): the dropdown takes the v6 names. `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `*.bs.menu` events and the `Menu` export replace `.dropdown-menu`, `.dropdown-item`, `.dropup`/`.dropend`/`.dropstart`, `.dropdown-menu-end` and `Dropdown`, with no aliases. `.menu-toggle` is Tabler's name for the caret class, because v6 has none.
 - The v6 remaps of `$spacers` (0–9) and `.rounded-*`.
 - Removing `.form-select` — it stays untouched in 2.0.
 

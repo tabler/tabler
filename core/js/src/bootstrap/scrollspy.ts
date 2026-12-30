@@ -33,7 +33,7 @@ const EVENT_SCROLL = `scroll${EVENT_KEY}`
 const EVENT_SCROLLEND = `scrollend${EVENT_KEY}`
 const EVENT_RESIZE = `resize${EVENT_KEY}`
 
-const CLASS_NAME_DROPDOWN_ITEM = 'dropdown-item'
+const CLASS_NAME_MENU_ITEM = 'menu-item'
 const CLASS_NAME_ACTIVE = 'active'
 
 const SELECTOR_DATA_SPY = Manipulator.dataSelector('spy', 'scroll')
@@ -43,8 +43,7 @@ const SELECTOR_NAV_LINKS = '.nav-link'
 const SELECTOR_NAV_ITEMS = '.nav-item'
 const SELECTOR_LIST_ITEMS = '.list-group-item'
 const SELECTOR_LINK_ITEMS = `${SELECTOR_NAV_LINKS}, ${SELECTOR_NAV_ITEMS} > ${SELECTOR_NAV_LINKS}, ${SELECTOR_LIST_ITEMS}`
-const SELECTOR_DROPDOWN = '.dropdown'
-const SELECTOR_DROPDOWN_TOGGLE = '.dropdown-toggle'
+const SELECTOR_MENU_TOGGLE = Manipulator.dataSelector('toggle', 'menu')
 
 // How long (ms) to wait after the last scroll event before settling a pending
 // smooth-scroll navigation, when the native `scrollend` event is unavailable.
@@ -691,8 +690,8 @@ class ScrollSpy extends BaseComponent {
   }
 
   _activateParents(target: HTMLElement): void {
-    if (target.classList.contains(CLASS_NAME_DROPDOWN_ITEM)) {
-      SelectorEngine.findOne(SELECTOR_DROPDOWN_TOGGLE, target.closest(SELECTOR_DROPDOWN)!)!.classList.add(CLASS_NAME_ACTIVE)
+    if (target.classList.contains(CLASS_NAME_MENU_ITEM)) {
+      SelectorEngine.findOne(SELECTOR_MENU_TOGGLE, target.closest('.menu')?.parentElement ?? undefined)?.classList.add(CLASS_NAME_ACTIVE)
       return
     }
 

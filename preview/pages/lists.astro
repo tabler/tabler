@@ -7,7 +7,7 @@ import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
-import CardDropdown from '@ui/CardDropdown.astro'
+import CardMenu from '@ui/CardMenu.astro'
 import UsersList from '@shared/components/cards/UsersList.astro'
 import UsersList2 from '@shared/components/cards/UsersList2.astro'
 import UsersListHeaders from '@shared/components/cards/UsersListHeaders.astro'
@@ -176,7 +176,7 @@ const notifications = (notificationsData as { title: string; description: string
           {team.map((person, index) => <ListGroupItem title={person.full_name} description={person.job_title}>
             <Avatar slot="media" person={person} />
             <Fragment slot="meta">{index === 0 ? <Badge color="green" light text="Owner" /> : `${index * 3} d`}</Fragment>
-            <CardDropdown slot="actions" />
+            <CardMenu slot="actions" />
           </ListGroupItem>)}
         </ListGroup>
       </Card>

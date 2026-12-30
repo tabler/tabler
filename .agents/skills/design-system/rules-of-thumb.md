@@ -61,7 +61,7 @@ weight scale. Today: 0 × `fw-bold`, 23 × `fw-medium`, 7 × `fw-semibold`.
 
 `letter-spacing` is 0 everywhere. The only tracked text comes from the `subheader()` mixin,
 which the framework applies itself: `.subheader`, table heads, `.table-mobile` cell labels,
-`.dropdown-header`, `.datagrid-title`, `.page-pretitle` and `.hr-text`, plus the sidebar
+`.menu-header`, `.datagrid-title`, `.page-pretitle` and `.hr-text`, plus the sidebar
 section title, which writes the same `0.04em` by hand. Markup never adds tracking.
 
 ```html
@@ -129,7 +129,7 @@ Inline icons are 16px (`icon-inline`) so they match the x-height.
 ### 8. Use concentric border radii
 
 When one rounded box sits inside another with 8px or less between them, the inner radius is
-the outer radius minus the gap. The framework does this for card headers and dropdown items;
+the outer radius minus the gap. The framework does this for card headers and menu items;
 hand-written nesting must too.
 
 ```html
@@ -182,7 +182,7 @@ stronger belongs to floating surfaces.
 ```html
 <!-- Recommended -->
 <div class="card">…</div>
-<div class="dropdown-menu">…</div> <!-- overlay shadow, it floats -->
+<div class="menu">…</div> <!-- overlay shadow, it floats -->
 
 <!-- Avoid -->
 <div class="card shadow-lg">…</div>
@@ -382,7 +382,7 @@ a toggle carries a state colour on purpose (rule 20) — that is what `.switch-i
 ### 22. Uppercase only in `.subheader` and list-group headers
 
 The framework uppercases `.subheader`, `.list-group-header`, avatar initials, ribbons, the
-pagination "page" label and, through the `subheader()` mixin, table heads, `.dropdown-header`,
+pagination "page" label and, through the `subheader()` mixin, table heads, `.menu-header`,
 `.datagrid-title`, `.page-pretitle` and `.hr-text`. Nothing else, so `<th class="text-uppercase">`
 is redundant. Today: 0 × `text-uppercase` in `preview/pages` and `shared/`.
 

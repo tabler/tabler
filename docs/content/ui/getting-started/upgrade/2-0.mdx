@@ -4,7 +4,7 @@ summary: Move a project from Tabler 1.9 to 2.0. Responsive, print and hover clas
 description: Upgrade guide from Tabler 1.9 to 2.0 with the new prefix for responsive, print and hover classes, the script that rewrites your markup, the Sass function that replaces breakpoint-infix(), and the new sidebar markup.
 added-in: '2.0.0'
 order: 1
-related: [/ui/getting-started/upgrade/1-9, /ui/layout/sidebar, /ui/layout/page-layouts, /ui/utilities/display]
+related: [/ui/getting-started/upgrade/1-9, /ui/layout/sidebar, /ui/components/menu, /ui/layout/page-layouts, /ui/utilities/display]
 ---
 
 <Info>
@@ -13,9 +13,12 @@ related: [/ui/getting-started/upgrade/1-9, /ui/layout/sidebar, /ui/layout/page-l
 
 Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`, `.d-print-none` is `.print:d-none`, and `.link-opacity-50-hover` is `.hover:link-opacity-50`. This is the same naming as Bootstrap 6.
 
-The rename breaks nothing when you update. Every old name is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
+The old variant names don't break when you update. Every one of them is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
 
-The vertical navbar is different. It is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed. You need to change that markup when you update.
+Two changes are different, and you need to change their markup when you update:
+
+- The vertical navbar is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed.
+- The dropdown is now the [Menu](#dropdown-is-now-menu), and the old `dropdown-*` classes are removed.
 
 If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
 
@@ -30,6 +33,7 @@ Select one of these classes in your own CSS or JavaScript|Escape the colon, see 
 Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
+Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
 Set `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` or `data-bs-sidebar` on `<html>`|Nothing
@@ -68,7 +72,6 @@ A variant is a class that applies only from a breakpoint, only in print, or only
 `.table-mobile-md`|`.md:table-mobile`
 `.list-group-horizontal-md`|`.md:list-group-horizontal`
 `.modal-fullscreen-md-down`|`.md:modal-fullscreen-down`
-`.dropdown-menu-md-end`|`.md:dropdown-menu-end`
 `.sticky-md-top`|`.md:sticky-top`
 `.stepper-horizontal-md`|`.md:stepper-horizontal`
 `.d-print-none`|`.print:d-none`
@@ -208,7 +211,7 @@ What to do:
 
 - Change the element to `dialog`, give it an `id` and an `aria-label`, and remove the `container-fluid` wrapper.
 - Move the brand to `sidebar-header`, the menu to `sidebar-body` and the trailing links and the user block to `sidebar-footer`.
-- Rename `navbar-nav` to `sidebar-nav` inside the sidebar. `nav-item`, `nav-link`, `nav-link-icon`, `nav-link-title`, `nav-section-title` and the dropdowns stay the same.
+- Rename `navbar-nav` to `sidebar-nav` inside the sidebar. `nav-item`, `nav-link`, `nav-link-icon`, `nav-link-title` and `nav-section-title` stay the same. Submenus use the [new menu names](#dropdown-is-now-menu).
 - Move the toggler out of the sidebar, into a plain `navbar` right after it. The button uses `data-bs-toggle="offcanvas"` now, because the sidebar opens as a drawer below its breakpoint. Hide that navbar from the breakpoint up, with `lg:d-none` for the default.
 - Drop `navbar-expand-lg`. A plain `sidebar` expands at `lg`.
 
@@ -246,6 +249,59 @@ The same classes on a horizontal navbar are not changed.
 The attributes on `<html>` keep their names and values: `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` and `data-bs-sidebar`. The `tabler:sidebar-folded` event and the `data-bs-toggle="sidebar-folded"` button work as before.
 
 The sidebar reads its own custom properties now, `--tblr-sidebar-*`. If your CSS sets a `--tblr-navbar-*` property to style the sidebar, set the matching `--tblr-sidebar-*` one. The [sidebar](/ui/layout/sidebar) page lists them.
+
+## Dropdown is now Menu
+
+The dropdown is the Menu now, with the names of Bootstrap 6. The old classes, attributes, events and exports are removed, so change them when you update.
+
+1.x|2.0
+---|---
+`.dropdown-menu`|`.menu`
+`.dropdown-item`|`.menu-item`
+`.dropdown-item-text`|`.menu-text`
+`.dropdown-header`, `.dropdown-divider`|`.menu-header`, `.menu-divider`
+`.dropdown-toggle`, `.dropdown-toggle-split`|`.menu-toggle`, `.menu-toggle-split`
+`.dropdown-menu-arrow`, `.dropdown-menu-card`, `.dropdown-menu-columns`, `.dropdown-menu-column`, `.dropdown-menu-dark`, `.dropdown-menu-scrollable`|`.menu-arrow`, `.menu-card`, `.menu-columns`, `.menu-column`, `.menu-dark`, `.menu-scrollable`
+`.dropdown-item-icon`, `.dropdown-item-indicator`|`.menu-item-icon`, `.menu-item-indicator`
+`.dropdown` wrapper|Remove the class. The wrapper needs no class.
+`data-bs-toggle="dropdown"`|`data-bs-toggle="menu"`
+`.dropup`, `.dropend`, `.dropstart` on the wrapper|`data-bs-placement="top-start"`, `"end-start"`, `"start-start"` on the toggle
+`.dropdown-center`, `.dropup-center` on the wrapper|`data-bs-placement="bottom"`, `"top"` on the toggle
+`.dropdown-menu-end` on the menu|`data-bs-placement="bottom-end"` on the toggle
+`.dropdown-menu-md-end` on the menu|`data-bs-placement="bottom-start md:bottom-end"` on the toggle
+`show.bs.dropdown`, `shown.bs.dropdown`, `hide.bs.dropdown`, `hidden.bs.dropdown`|`show.bs.menu`, `shown.bs.menu`, `hide.bs.menu`, `hidden.bs.menu`
+`Dropdown` export, `DropdownConfig` type|`Menu`, `MenuConfig`
+`--tblr-dropdown-*`, `--tblr-dropdown-link-*`|`--tblr-menu-*`, `--tblr-menu-item-*`
+`$dropdown-*`, `$zindex-dropdown`|`$menu-*`, `$zindex-menu`
+A menu in a `.dropend` wrapper inside a menu|A `.submenu` wrapper, see [Menu](/ui/components/menu#submenu)
+
+```diff
+- <div class="dropdown">
+-   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown">Actions</button>
+-   <div class="dropdown-menu dropdown-menu-end">
+-     <a class="dropdown-item" href="#">Edit</a>
+-     <div class="dropdown-divider"></div>
+-     <a class="dropdown-item" href="#">Delete</a>
++ <div>
++   <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end">Actions</button>
++   <div class="menu">
++     <a class="menu-item" href="#">Edit</a>
++     <div class="menu-divider"></div>
++     <a class="menu-item" href="#">Delete</a>
+    </div>
+  </div>
+```
+
+```diff
+- import { Dropdown } from '@tabler/core'
+- Dropdown.getOrCreateInstance(toggle).show()
+- toggle.addEventListener('shown.bs.dropdown', onShown)
++ import { Menu } from '@tabler/core'
++ Menu.getOrCreateInstance(toggle).show()
++ toggle.addEventListener('shown.bs.menu', onShown)
+```
+
+The shadow token `--tblr-shadow-dropdown` keeps its name.
 
 ## Sass changes
 

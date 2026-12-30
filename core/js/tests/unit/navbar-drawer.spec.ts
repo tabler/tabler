@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
 import { page } from 'vitest/browser'
 import Offcanvas from '../../src/bootstrap/offcanvas'
-import Dropdown from '../../src/bootstrap/dropdown'
+import Menu from '../../src/bootstrap/menu'
 import { clearBodyAndDocument, clearFixture, getFixture } from '../helpers/fixture'
 
 import '../../src/offcanvas'
@@ -12,8 +12,8 @@ import '../../src/offcanvas'
 const STYLE = `<style>
   .offcanvas { position: fixed; inset: 0 auto 0 0; width: 300px; margin: 0; }
   .offcanvas:not([open]) { display: none; }
-  .dropdown-menu { display: none; }
-  .dropdown-menu.show { display: block; }
+  .menu { display: none; }
+  .menu.show { display: block; }
   @media (min-width: 768px) {
     .md\\:navbar-expand .navbar-toggler { display: none; }
     .md\\:navbar-expand dialog.offcanvas { position: static; display: contents; transition: none; }
@@ -36,9 +36,9 @@ const navbar = (prefix = 'bs'): string =>
     '    <div class="offcanvas-body">',
     '      <ul class="navbar-nav">',
     '        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>',
-    '        <li class="nav-item dropdown">',
-    `          <a class="nav-link dropdown-toggle" href="#" data-${prefix}-toggle="dropdown" role="button" aria-expanded="false">More</a>`,
-    '          <div class="dropdown-menu"><a class="dropdown-item" href="#">Action</a></div>',
+    '        <li class="nav-item">',
+    `          <a class="nav-link menu-toggle" href="#" data-${prefix}-toggle="menu" role="button" aria-expanded="false">More</a>`,
+    '          <div class="menu"><a class="menu-item" href="#">Action</a></div>',
     '        </li>',
     '      </ul>',
     '    </div>',
@@ -165,11 +165,11 @@ describe('drawer navbar', () => {
     it('should open a dropdown inside the panel in the flow of the menu', async () => {
       fixtureEl.innerHTML = navbar()
       await open()
-      const dropdownToggle = fixtureEl.querySelector<HTMLElement>('.dropdown-toggle')!
-      const menu = fixtureEl.querySelector<HTMLElement>('.dropdown-menu')!
+      const dropdownToggle = fixtureEl.querySelector<HTMLElement>('.menu-toggle')!
+      const menu = fixtureEl.querySelector<HTMLElement>('.menu')!
 
-      const shown = once(dropdownToggle, 'shown.bs.dropdown')
-      void new Dropdown(dropdownToggle).show()
+      const shown = once(dropdownToggle, 'shown.bs.menu')
+      void new Menu(dropdownToggle).show()
       await shown
 
       expect(menu.classList.contains('show')).toBe(true)

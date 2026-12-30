@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import NavOverflow from '../../src/bootstrap/nav-overflow'
-import Dropdown from '../../src/bootstrap/dropdown'
+import Menu from '../../src/bootstrap/menu'
 import Tab from '../../src/bootstrap/tab'
 import { clearFixture, getFixture } from '../helpers/fixture'
 
@@ -17,8 +17,8 @@ const STYLE = `<style>
   .nav-item { flex-shrink: 0; width: 100px; }
   .nav-overflow-item { width: 50px; }
   .d-none { display: none !important; }
-  .dropdown-menu { display: none; }
-  .dropdown-menu.show { display: block; }
+  .menu { display: none; }
+  .menu.show { display: block; }
 </style>`
 
 const links = (count: number, extra: Record<number, string> = {}): string => Array.from({ length: count }, (_, index) => extra[index] ?? `<li class="nav-item"><a class="nav-link" href="#">Link ${index + 1}</a></li>`).join('')
@@ -38,7 +38,7 @@ describe('NavOverflow', () => {
 
   const wrapper = (): HTMLElement => fixtureEl.querySelector('.nav-overflow')!
   const hidden = (): HTMLElement[] => [...fixtureEl.querySelectorAll<HTMLElement>('.nav-overflow > ul > .nav-item[data-bs-nav-overflow="true"]')]
-  const menuItems = (): HTMLElement[] => [...fixtureEl.querySelectorAll<HTMLElement>('.nav-overflow-menu > .dropdown-item')]
+  const menuItems = (): HTMLElement[] => [...fixtureEl.querySelectorAll<HTMLElement>('.nav-overflow-menu > .menu-item')]
   const toggleItem = (): HTMLElement => fixtureEl.querySelector('.nav-overflow-item')!
 
   describe('Default', () => {
@@ -96,16 +96,16 @@ describe('NavOverflow', () => {
       expect(element).toHaveClass('nav-overflow-initialized')
     })
 
-    it('should create a dropdown toggle and menu inside the nav', () => {
+    it('should create a menu toggle and menu inside the nav', () => {
       fixtureEl.innerHTML = nav(1000, links(3))
 
       new NavOverflow(wrapper())
 
       const toggle = fixtureEl.querySelector('.nav > .nav-overflow-item > .nav-overflow-toggle')!
-      expect(toggle.getAttribute('data-bs-toggle')).toEqual('dropdown')
-      expect(toggle.nextElementSibling).toHaveClass('dropdown-menu')
+      expect(toggle.getAttribute('data-bs-toggle')).toEqual('menu')
+      expect(toggle.getAttribute('data-bs-placement')).toEqual('bottom-end')
+      expect(toggle.nextElementSibling).toHaveClass('menu')
       expect(toggle.nextElementSibling).toHaveClass('nav-overflow-menu')
-      expect(toggle.nextElementSibling).toHaveClass('dropdown-menu-end')
     })
 
     it('should add the wrapper class and remove it on dispose when it was missing', () => {
@@ -195,7 +195,7 @@ describe('NavOverflow', () => {
       new NavOverflow(wrapper())
 
       const [active, disabled] = menuItems()
-      expect(active).toHaveClass('dropdown-item')
+      expect(active).toHaveClass('menu-item')
       expect(active).toHaveClass('active')
       expect(active.hasAttribute('id')).toBe(false)
       expect(disabled).toHaveClass('disabled')
@@ -311,7 +311,7 @@ describe('NavOverflow', () => {
     })
 
     it('should reuse a toggle written in the markup', () => {
-      fixtureEl.innerHTML = nav(360, links(6) + '<li class="nav-item dropdown nav-overflow-item"><button class="nav-link nav-overflow-toggle" type="button" data-bs-toggle="dropdown" aria-label="Show more">…</button><div class="dropdown-menu nav-overflow-menu"></div></li>')
+      fixtureEl.innerHTML = nav(360, links(6) + '<li class="nav-item nav-overflow-item"><button class="nav-link nav-overflow-toggle" type="button" data-bs-toggle="menu" aria-label="Show more">…</button><div class="menu nav-overflow-menu"></div></li>')
 
       const navOverflow = new NavOverflow(wrapper())
 
@@ -393,13 +393,12 @@ describe('NavOverflow', () => {
       expect(fixtureEl.querySelectorAll('.custom-icon')).toHaveLength(1)
     })
 
-    it('should map menuPlacement to dropdown classes', () => {
+    it('should set menuPlacement on the toggle', () => {
       fixtureEl.innerHTML = nav(1000, links(3))
 
       new NavOverflow(wrapper(), { menuPlacement: 'top-start' })
 
-      expect(toggleItem()).toHaveClass('dropup')
-      expect(fixtureEl.querySelector('.nav-overflow-menu')).not.toHaveClass('dropdown-menu-end')
+      expect(fixtureEl.querySelector('.nav-overflow-toggle')!.getAttribute('data-bs-placement')).toEqual('top-start')
     })
 
     it('should pass menuStrategy to the overflow dropdown', () => {
@@ -407,7 +406,7 @@ describe('NavOverflow', () => {
 
       new NavOverflow(wrapper(), { menuStrategy: 'fixed' })
 
-      const dropdown = Dropdown.getInstance(fixtureEl.querySelector<HTMLElement>('.nav-overflow-toggle')!) as Dropdown
+      const dropdown = Menu.getInstance(fixtureEl.querySelector<HTMLElement>('.nav-overflow-toggle')!) as Menu
       expect(dropdown._config.popperConfig).toEqual({ strategy: 'fixed' })
     })
   })
@@ -448,55 +447,43 @@ describe('NavOverflow', () => {
     })
   })
 
-  describe('dropdowns', () => {
-    const DROPDOWN_ITEM = '<li class="nav-item dropdown"><a class="nav-link dropdown-toggle" id="products" href="#" data-bs-toggle="dropdown" aria-expanded="false">Products</a><div class="dropdown-menu" id="products-menu"><a class="dropdown-item" href="#">Laptops</a></div></li>'
+  describe('menus', () => {
+    const MENU_ITEM = '<li class="nav-item"><a class="nav-link menu-toggle" id="products" href="#" data-bs-toggle="menu" aria-expanded="false">Products</a><div class="menu" id="products-menu"><a class="menu-item" href="#">Laptops</a></div></li>'
 
-    it('should move an overflowing dropdown into the menu as a nested dropstart', () => {
-      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+    it('should move an overflowing menu into the overflow menu as a submenu', () => {
+      fixtureEl.innerHTML = nav(260, links(4, { 3: MENU_ITEM }))
 
       new NavOverflow(wrapper())
 
-      const submenu = fixtureEl.querySelector('.nav-overflow-menu > .dropstart')!
+      const submenu = fixtureEl.querySelector('.nav-overflow-menu > .submenu')!
       const toggle = submenu.firstElementChild as HTMLElement
-      expect(toggle).toHaveClass('dropdown-item')
-      expect(toggle).toHaveClass('dropdown-toggle')
-      expect(toggle.getAttribute('data-bs-toggle')).toEqual('dropdown')
-      expect(toggle.getAttribute('data-bs-auto-close')).toEqual('outside')
+      expect(toggle).toHaveClass('menu-item')
+      expect(toggle).not.toHaveClass('menu-toggle')
+      expect(toggle.hasAttribute('data-bs-toggle')).toBe(false)
+      expect(toggle.getAttribute('aria-haspopup')).toEqual('true')
       expect(toggle.getAttribute('role')).toEqual('button')
       expect(toggle.hasAttribute('href')).toBe(false)
       expect(submenu.querySelector('#products-menu')).not.toBeNull()
-
-      const overflow = Dropdown.getInstance(fixtureEl.querySelector<HTMLElement>('.nav-overflow-toggle')!) as Dropdown
-      expect(overflow._config.autoClose).toEqual('outside')
     })
 
-    it('should open submenus towards the end when the menu is start-aligned', () => {
-      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
-
-      new NavOverflow(wrapper(), { menuPlacement: 'bottom-start' })
-
-      expect(fixtureEl.querySelector('.nav-overflow-menu > .dropend')).not.toBeNull()
-      expect(fixtureEl.querySelector('.nav-overflow-menu > .dropstart')).toBeNull()
-    })
-
-    it('should open the nested dropdown from the overflow menu', () => {
-      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+    it('should open the submenu from the overflow menu', () => {
+      fixtureEl.innerHTML = nav(260, links(4, { 3: MENU_ITEM }))
 
       new NavOverflow(wrapper())
 
-      const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .dropstart > .dropdown-toggle')!
+      const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .submenu > .menu-item')!
       toggle.click()
 
       expect(fixtureEl.querySelector('#products-menu')).toHaveClass('show')
     })
 
-    it('should open the nested dropdown with Enter and Space', () => {
+    it('should open the submenu with Enter and Space', () => {
       for (const key of ['Enter', ' ']) {
-        fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+        fixtureEl.innerHTML = nav(260, links(4, { 3: MENU_ITEM }))
 
         new NavOverflow(wrapper())
 
-        const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .dropstart > .dropdown-toggle')!
+        const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .submenu > .menu-item')!
         const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
         toggle.dispatchEvent(event)
 
@@ -507,12 +494,12 @@ describe('NavOverflow', () => {
       }
     })
 
-    it('should leave other keys on the nested dropdown toggle alone', () => {
-      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+    it('should leave other keys on the submenu trigger alone', () => {
+      fixtureEl.innerHTML = nav(260, links(4, { 3: MENU_ITEM }))
 
       new NavOverflow(wrapper())
 
-      const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .dropstart > .dropdown-toggle')!
+      const toggle = fixtureEl.querySelector<HTMLElement>('.nav-overflow-menu > .submenu > .menu-item')!
       const event = new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true })
       toggle.dispatchEvent(event)
 
@@ -521,7 +508,7 @@ describe('NavOverflow', () => {
     })
 
     it('should move the menu back to its nav item on restore', () => {
-      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+      fixtureEl.innerHTML = nav(260, links(4, { 3: MENU_ITEM }))
 
       const navOverflow = new NavOverflow(wrapper())
       wrapper().style.width = '1000px'
@@ -529,23 +516,23 @@ describe('NavOverflow', () => {
 
       const menu = fixtureEl.querySelector('#products-menu')!
       expect(menu.previousElementSibling!.id).toEqual('products')
-      expect(fixtureEl.querySelector('.nav-overflow-menu .dropstart')).toBeNull()
+      expect(fixtureEl.querySelector('.nav-overflow-menu .submenu')).toBeNull()
     })
 
-    // The bundle starts Dropdown on every toggle after NavOverflow has moved the menus away
-    const startDropdowns = (): void => {
-      for (const toggle of fixtureEl.querySelectorAll<HTMLElement>('[data-bs-toggle="dropdown"]')) {
-        Dropdown.getOrCreateInstance(toggle)
+    // The bundle starts Menu on every toggle after NavOverflow has moved the menus away
+    const startMenus = (): void => {
+      for (const toggle of fixtureEl.querySelectorAll<HTMLElement>('[data-bs-toggle="menu"]')) {
+        Menu.getOrCreateInstance(toggle)
       }
     }
 
     it('should move the items again after the navbar collapses and expands', async () => {
       const nextFrames = (): Promise<unknown> => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      fixtureEl.innerHTML = `${STYLE}<style>.collapsed { display: none; } .collapsed .nav { flex-direction: column; }</style><div class="parent">${nav(260, links(4, { 3: DROPDOWN_ITEM }))}</div>`
+      fixtureEl.innerHTML = `${STYLE}<style>.collapsed { display: none; } .collapsed .nav { flex-direction: column; }</style><div class="parent">${nav(260, links(4, { 3: MENU_ITEM }))}</div>`
       const parent = fixtureEl.querySelector('.parent')!
 
       new NavOverflow(wrapper())
-      startDropdowns()
+      startMenus()
       await nextFrames()
       expect(hidden()).toHaveLength(2)
 
@@ -557,15 +544,15 @@ describe('NavOverflow', () => {
       await nextFrames()
       expect(hidden()).toHaveLength(2)
       expect(toggleItem()).not.toHaveClass('d-none')
-      expect(fixtureEl.querySelector('.nav-overflow-menu > .dropstart > #products-menu')).not.toBeNull()
+      expect(fixtureEl.querySelector('.nav-overflow-menu > .submenu > #products-menu')).not.toBeNull()
       expect(wrapper().scrollWidth).toEqual(wrapper().clientWidth)
     })
 
-    it('should open a restored dropdown that was started while its menu was moved', () => {
-      fixtureEl.innerHTML = nav(260, links(4, { 3: DROPDOWN_ITEM }))
+    it('should open a restored menu that was started while its menu was moved', () => {
+      fixtureEl.innerHTML = nav(260, links(4, { 3: MENU_ITEM }))
 
       const navOverflow = new NavOverflow(wrapper())
-      startDropdowns()
+      startMenus()
       wrapper().style.width = '1000px'
       navOverflow.update()
 
