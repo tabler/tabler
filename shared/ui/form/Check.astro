@@ -32,7 +32,8 @@ interface Props {
   /**
    * the Bootstrap 6 markup: a .form-field with .check or .radio on the <input>, or a .switch around it, and a
    * <label for> next to it. Needs `id`, or `name` and `value` to build one from. `titleOn` + `titleOff`, `showRequired`
-   * and `inline` have no class in that markup, so a check with one of them keeps the .form-check markup.
+   * and `inline` have no class in that markup, so a check with one of them, or a labelled one with no id, keeps the
+   * .form-check markup.
    */
   field?: boolean
   size?: CheckSize | undefined
@@ -46,8 +47,11 @@ const { type = 'checkbox', checked = false, switch: isSwitch = false, title, des
 
 const hasStateLabel = Boolean(titleOn && titleOff)
 const hasLabel = Boolean(title || hasStateLabel || Astro.slots.has('default'))
-// The state labels, the asterisk and the inline variant exist only for .form-check
-const field = fieldProp && !hasStateLabel && !showRequired && !inline
+// The id that ties a <label for> to the control in the `field` markup
+const fieldId = id ?? (name ? [name, value].filter((part) => part !== undefined).join('-') : undefined)
+// The state labels, the asterisk and the inline variant exist only for .form-check. A label with no id to point
+// at keeps the .form-check markup too, where the <label> wraps the input.
+const field = fieldProp && !hasStateLabel && !showRequired && !inline && !(hasLabel && !fieldId)
 // Without a label the name comes from `ariaLabel` or from a <label> around the component, so the root is not a
 // <label>. A switch and a size are set on a wrapper; a plain check needs none.
 const hasWrapper = hasLabel || isSwitch || Boolean(size)
@@ -61,7 +65,6 @@ const inputClasses = ['form-check-input', !hasWrapper && 'm-0', !hasWrapper && c
 // `field`: the label is a sibling of the control, so the two are tied with `for` and an id
 const control = isSwitch ? 'switch' : type === 'radio' ? 'radio' : 'check'
 const controlClasses = [control, size && `${control}-${size}`]
-const fieldId = id ?? (field && name ? [name, value].filter((part) => part !== undefined).join('-') : undefined)
 const inputAttrs = { type, 'role': isSwitch ? ('switch' as const) : undefined, 'id': field ? fieldId : id, 'name': name || undefined, value, checked, disabled, required, 'aria-label': ariaLabel, ...rest }
 ---
 
