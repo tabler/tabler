@@ -40,7 +40,7 @@ Put the banner at the very top of the page, as the first child of `.page`. It th
 
 ```html
 <div class="page">
-  <div class="banner banner-primary" role="region" aria-label="Announcement">...</div>
+  <div class="banner theme-primary" role="region" aria-label="Announcement">...</div>
   <header class="navbar">...</header>
   <div class="page-wrapper">...</div>
 </div>
@@ -48,13 +48,13 @@ Put the banner at the very top of the page, as the first child of `.page`. It th
 
 ## Colors
 
-The default banner is dark. Add `.banner-{color}` for a filled banner in a theme color.
+The default banner is dark. Add a [theme class](/ui/base/theme-classes), `.theme-{color}`, for a filled banner in a theme color.
 
 <Example>
 <div class="d-flex flex-column gap-2">
-  <div class="banner banner-primary">We have a new pricing page. <a href="#">Take a look</a></div>
-  <div class="banner banner-success">Your account is verified. <a href="#">Go to the dashboard</a></div>
-  <div class="banner banner-danger">Your last payment failed. <a href="#">Update the card</a></div>
+  <div class="banner theme-primary">We have a new pricing page. <a href="#">Take a look</a></div>
+  <div class="banner theme-success">Your account is verified. <a href="#">Go to the dashboard</a></div>
+  <div class="banner theme-danger">Your last payment failed. <a href="#">Update the card</a></div>
 </div>
 </Example>
 
@@ -62,9 +62,9 @@ Add `.banner-lt` next to the color class for a tinted banner.
 
 <Example>
 <div class="d-flex flex-column gap-2">
-  <div class="banner banner-primary banner-lt">We have a new pricing page. <a href="#">Take a look</a></div>
-  <div class="banner banner-warning banner-lt">Your trial ends in 3 days. <a href="#">Upgrade now</a></div>
-  <div class="banner banner-danger banner-lt">Your last payment failed. <a href="#">Update the card</a></div>
+  <div class="banner theme-primary banner-lt">We have a new pricing page. <a href="#">Take a look</a></div>
+  <div class="banner theme-warning banner-lt">Your trial ends in 3 days. <a href="#">Upgrade now</a></div>
+  <div class="banner theme-danger banner-lt">Your last payment failed. <a href="#">Update the card</a></div>
 </div>
 </Example>
 
@@ -73,7 +73,7 @@ Add `.banner-lt` next to the color class for a tinted banner.
 Put an icon before the text.
 
 <Example>
-<div class="banner banner-primary">
+<div class="banner theme-primary">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6" /><path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" /><path d="M12 8h0l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" /></svg>
   Tabler 1.8 is out with new components. <a href="#">See what's new</a>
 </div>
@@ -94,7 +94,7 @@ The text is centered by default. Add `.banner-start` to align it to the start ed
 Add a `.btn-close` with `data-bs-dismiss="banner"`. A click removes the banner from the page.
 
 <Example>
-<div class="banner banner-primary">
+<div class="banner theme-primary">
   We have a new pricing page. <a href="#">Take a look</a>
   <button type="button" class="btn-close" data-bs-dismiss="banner" aria-label="Close"></button>
 </div>
@@ -105,7 +105,7 @@ Add a `.btn-close` with `data-bs-dismiss="banner"`. A click removes the banner f
 Add `data-bs-banner-id` to keep a closed banner closed on the next visit. The id is saved in `localStorage` under the `tabler-banner` key. Use lowercase letters, digits and hyphens, up to 32 characters.
 
 ```html
-<div class="banner banner-primary" role="region" aria-label="Announcement" data-bs-banner-id="release-1-8">
+<div class="banner theme-primary" role="region" aria-label="Announcement" data-bs-banner-id="release-1-8">
   Tabler 1.8 is out with new components. <a href="#">See what's new</a>
   <button type="button" class="btn-close" data-bs-dismiss="banner" aria-label="Close"></button>
 </div>
