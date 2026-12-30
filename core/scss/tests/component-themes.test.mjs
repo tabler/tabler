@@ -35,6 +35,11 @@ describe('components that inherit the theme', () => {
     ['.progress-bar', 'background-color', 'var(--tblr-theme-bg, var(--tblr-progress-bar-bg))'],
     ['.ribbon', 'background', 'var(--tblr-theme-bg, var(--tblr-primary))'],
     ['.ribbon', 'color', 'var(--tblr-theme-contrast, var(--tblr-primary-fg))'],
+    ['.stepper', '--tblr-stepper-active-bg', 'var(--tblr-theme-bg, var(--tblr-primary))'],
+    ['.stepper', '--tblr-stepper-active-color', 'var(--tblr-theme-contrast, var(--tblr-primary-fg))'],
+    ['.shape', 'background-color', 'var(--tblr-theme-bg-subtle, var(--tblr-primary-lt))'],
+    ['.shape', 'color', 'var(--tblr-theme-fg, var(--tblr-primary-text))'],
+    ['.card-gradient', '--tblr-card-gradient', 'var(--tblr-theme-base, var(--tblr-primary)), var(--tblr-theme-base, var(--tblr-primary))'],
   ])('%s reads the theme in %s', (selector, prop, value) => {
     expect(valueOf(selector, prop)).toBe(value)
   })
@@ -43,6 +48,8 @@ describe('components that inherit the theme', () => {
     ['.signal', '--tblr-signal-color'],
     ['.legend-dot', '--tblr-legend-color'],
     ['.legend', '--tblr-legend-color'],
+    ['.list-marker', '--tblr-list-marker-color'],
+    ['.bg-pattern-dots', '--tblr-pattern-color'],
   ])('%s falls back to its own color in %s', (selector, prop) => {
     expect(valueOf(selector, prop)).toMatch(/^var\(--tblr-theme-base, .+\)$/)
   })
@@ -75,5 +82,23 @@ describe('list group items', () => {
     expect(props['--tblr-list-group-variant-fg']).toBe('var(--tblr-theme-contrast)')
     expect(props['--tblr-list-group-bg']).toBe('var(--tblr-list-group-variant-lt)')
     expect(themed.some((rule) => rule.selectors.includes('.list-group-item-primary'))).toBe(true)
+  })
+})
+
+describe('tables', () => {
+  const themed = []
+  root.walkRules((rule) => {
+    if (rule.selectors.some((selector) => /^\.table:is\(\.theme-primary,/.test(selector))) themed.push(rule)
+  })
+
+  it('take a theme only from a class on the table', () => {
+    expect(themed.length).toBe(1)
+  })
+
+  it('tint the theme color like .table-{color}', () => {
+    const props = Object.fromEntries(themed[0].nodes.filter((node) => node.type === 'decl').map((node) => [node.prop, node.value]))
+    expect(props['--tblr-table-bg']).toBe(valueOf('.table-primary', '--tblr-table-bg').replace('var(--tblr-primary)', 'var(--tblr-theme-base)'))
+    expect(props['--tblr-table-hover-bg']).toBe(valueOf('.table-primary', '--tblr-table-hover-bg').replace('var(--tblr-primary)', 'var(--tblr-theme-base)'))
+    expect(props['border-color']).toBe('var(--tblr-table-border-color)')
   })
 })
