@@ -41,6 +41,7 @@ const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'datepicker')
 const SELECTOR_DIALOG = '.dialog, dialog:is(.drawer, [class*=":drawer"])[open], dialog.sidebar[open]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector('datepicker-display')
 const SELECTOR_INPUT_WRAPPER = '.input-icon, .input-group'
+const CLASS_NAME_INVALID = 'is-invalid'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
 
 // The day that takes the focus when the calendar opens from `toggleElement`
@@ -283,6 +284,7 @@ class Datepicker extends BaseComponent {
   _inputError: HTMLElement | null = null
   _inputErrorMessage = ''
   _originalInvalid: string | null = null
+  _originalInvalidClass = false
   _toggleElement: HTMLElement | null = null
   _toggleAttributes: (string | null)[] = []
   // The calendar was opened with `toggleElement`, so the focus goes back there
@@ -700,6 +702,8 @@ class Datepicker extends BaseComponent {
       input.setAttribute('aria-invalid', this._originalInvalid)
     }
 
+    input.classList.toggle(CLASS_NAME_INVALID, this._originalInvalidClass)
+
     this._inputError.remove()
     this._inputError = null
   }
@@ -712,11 +716,13 @@ class Datepicker extends BaseComponent {
 
     const describedBy = this._element.getAttribute('aria-describedby')
 
-    this._inputError = Object.assign(document.createElement('div'), { id: getUID('datepicker-error-'), className: 'form-text text-danger', role: 'status' })
+    this._inputError = Object.assign(document.createElement('div'), { id: getUID('datepicker-error-'), className: 'invalid-feedback d-block', role: 'status' })
     this._positionElement!.after(this._inputError)
     this._inputError.textContent = this._inputErrorMessage
     this._originalInvalid = this._element.getAttribute('aria-invalid')
     this._element.setAttribute('aria-invalid', 'true')
+    this._originalInvalidClass = this._element.classList.contains(CLASS_NAME_INVALID)
+    this._element.classList.add(CLASS_NAME_INVALID)
     this._element.setAttribute('aria-describedby', describedBy ? `${describedBy} ${this._inputError.id}` : this._inputError.id)
   }
 

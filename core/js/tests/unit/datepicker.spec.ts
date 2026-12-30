@@ -1422,7 +1422,7 @@ describe('Datepicker', () => {
     })
 
     describe('invalidDateMessage', () => {
-      const error = (): HTMLElement | null => fixtureEl.querySelector('.form-text')
+      const error = (): HTMLElement | null => fixtureEl.querySelector('.invalid-feedback')
 
       it('should mark text that is not a date and clear it', () => {
         fixtureEl.innerHTML = '<form><input type="text" aria-describedby="hint"></form>'
@@ -1435,12 +1435,14 @@ describe('Datepicker', () => {
         expect(input().checkValidity()).toBe(false)
         expect(error()!.textContent).toBe('Not a date')
         expect(input().getAttribute('aria-invalid')).toBe('true')
+        expect(input().classList.contains('is-invalid')).toBe(true)
         expect(input().getAttribute('aria-describedby')).toBe(`hint ${error()!.id}`)
 
         typeText('2026-06-10')
         expect(input().checkValidity()).toBe(true)
         expect(error()).toBeNull()
         expect(input().hasAttribute('aria-invalid')).toBe(false)
+        expect(input().classList.contains('is-invalid')).toBe(false)
         expect(input().getAttribute('aria-describedby')).toBe('hint')
       })
 
