@@ -1,6 +1,30 @@
 @use 'sass:string';
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Breadcrumb
+
+// scss-docs-start breadcrumb-variables
+$breadcrumb-font-size: null !default;
+$breadcrumb-padding-y: 0 !default;
+$breadcrumb-padding-x: 0 !default;
+$breadcrumb-item-padding-x: 0.5rem !default;
+$breadcrumb-margin-bottom: 1rem !default;
+$breadcrumb-bg: null !default;
+$breadcrumb-divider-color: var(--secondary-color) !default;
+$breadcrumb-active-color: inherit !default;
+$breadcrumb-divider: string.quote('/') !default;
+$breadcrumb-border-radius: null !default;
+$breadcrumb-link-color: var(--link-color) !default;
+$breadcrumb-active-font-weight: var(--font-weight-semibold) !default;
+$breadcrumb-disabled-color: var(--disabled-color) !default;
+
+$breadcrumb-variants: (
+  dots: '·',
+  arrows: '›',
+  bullets: '\02022',
+) !default;
+// scss-docs-end breadcrumb-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 

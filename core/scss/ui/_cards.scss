@@ -1,7 +1,46 @@
 @use 'sass:list';
 @use 'sass:map';
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start card-variables
+$card-status-size: $border-width-wide !default;
+// The strip sits on top of the card border, so it is pulled out by the border width
+$card-status-offset: calc(-1 * var(--card-border-width)) !default;
+
+$card-stamp-size: 7rem !default;
+$card-stamp-size-lg: 13rem !default;
+$card-stacked-offset: 0.25rem !default;
+$card-actions-gutter: 0.5rem !default;
+$card-header-pills-margin: 0.5rem !default;
+$card-progress-height: 0.25rem !default;
+$card-title-margin-bottom: 1rem !default;
+$card-title-line-height: 1.5rem !default;
+$card-subtitle-margin-start: 0.25rem !default;
+$card-body-padding-sm: 1rem !default;
+$card-body-padding-md: 2.5rem !default;
+$card-body-padding-lg: 3rem !default;
+$card-body-padding-lg-up: 4rem !default;
+$card-options-top: 1.5rem !default;
+$card-options-inset: 0.75rem !default;
+$card-options-link-min-width: 1rem !default;
+$card-options-link-margin-start: 0.25rem !default;
+$card-avatar-height: 3.5rem !default;
+$card-avatar-ring-width: 0.25rem !default;
+$card-fullscreen-zindex: $zindex-fixed + 5 !default;
+$card-toggle-size: 1.5rem !default;
+$card-toggle-icon-size: 1rem !default;
+// scss-docs-end card-variables
+
+// scss-docs-start card-backdrop-variables
+$card-backdrop-width: 50% !default;
+$card-backdrop-color: var(--primary) !default;
+// Where the fade towards the content ends, measured from the edge the backdrop sits on
+$card-backdrop-fade: 100% !default;
+$card-backdrop-breakpoint: sm !default;
+// An image in `.card-backdrop`, in dark mode
+$card-backdrop-image-opacity-dark: 0.5 !default;
+// scss-docs-end card-backdrop-variables
 
 @layer components {
   @property --card-gradient-direction {

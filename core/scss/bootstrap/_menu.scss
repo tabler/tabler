@@ -1,4 +1,61 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start menu-variables
+$menu-padding-x: 0.25rem !default;
+
+// The menu draws its edge with the 1px ring in $menu-box-shadow, outside its box, so 1px of
+// the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
+// gives with its default `offset: [0, 2]`.
+$menu-spacer: 2px !default;
+$menu-font-size: $font-size-base !default;
+$menu-color: var(--body-color) !default;
+
+$menu-border-width: var(--border-width) !default;
+$menu-inner-border-radius: calc(#{$menu-border-radius} - #{$menu-border-width}) !default; // stylelint-disable-line function-disallowed-list
+
+$menu-item-color: inherit !default;
+$menu-item-hover-color: inherit !default;
+$menu-item-hover-bg: var(--hover-bg) !default;
+$menu-item-active-color: var(--primary-text) !default;
+$menu-item-active-bg: var(--active-bg) !default;
+$menu-item-disabled-color: var(--tertiary-color) !default;
+
+$menu-item-padding-x: 0.75rem !default;
+// A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
+$menu-item-spacing: 2px !default;
+// The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
+$menu-item-border-radius: calc(var(--menu-border-radius) - var(--menu-padding-x)) !default; // stylelint-disable-line function-disallowed-list
+
+$menu-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
+$menu-header-padding-x: $menu-item-padding-x !default;
+
+$menu-max-width: 25rem !default;
+$menu-scrollable-height: 13rem !default;
+
+$menu-header-padding-bottom: 0.25rem !default;
+$menu-columns-gap: 0.25rem !default;
+$menu-arrow-size: 0.75rem !default;
+$menu-arrow-offset: 0.25rem !default;
+$menu-arrow-inset: 0.75rem !default;
+$menu-card-min-width: 20rem !default;
+$menu-enter-duration: 0.15s !default;
+$menu-enter-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+$menu-enter-scale: 0.97 !default;
+// scss-docs-end menu-variables
+
+// Menu dark
+$menu-dark-color: $gray-300 !default;
+$menu-dark-bg: $gray-800 !default;
+$menu-dark-border-color: $menu-border-color !default;
+$menu-dark-divider-bg: $menu-divider-bg !default;
+$menu-dark-box-shadow: $menu-box-shadow !default;
+$menu-dark-link-color: $menu-dark-color !default;
+$menu-dark-link-hover-color: $white !default;
+$menu-dark-link-hover-bg: color-transparent(var(--white), 0.15) !default;
+$menu-dark-link-active-color: $menu-item-active-color !default;
+$menu-dark-link-active-bg: $menu-item-active-bg !default;
+$menu-dark-link-disabled-color: $gray-500 !default;
+$menu-dark-header-color: $gray-500 !default;
 
 // The side a menu opens to is the `data-bs-placement` of its toggle.
 $menu-placement-top: ":is([data-bs-placement^='top'], [data-tblr-placement^='top'])";

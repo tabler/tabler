@@ -209,6 +209,22 @@ The shadow token `--tblr-shadow-dropdown` keeps its name.
 + <div data-bs-spy="scroll" data-bs-target="#menu" data-bs-top-margin="96px">
 ```
 
+### Sass files
+
+The compiled CSS is the same, and `@use '@tabler/core/scss/tabler' with (…)` takes the same variables as before. Only projects that load single Sass files from `scss/` need a change.
+
+| Changed | What to do |
+| --- | --- |
+| `scss/_settings.scss`, `_variables-dark.scss` and `_maps.scss` | Removed. Their variables are in `_config.scss` (flags, spacing, type, grid, breakpoints), `_colors.scss` (the palette) and `_theme.scss` (theme colors, dark values, utility maps). |
+| `scss/_variables.scss` | Now holds only the values that more than one component reads. A variable that one component reads is at the top of that component's file, for example `$alert-padding-y` in `ui/_alerts.scss`. |
+| `$flag-countries`, `$payment-providers` and `$social-apps` | Moved out of `_variables.scss`. Load `scss/ui/flags`, `scss/ui/payments` or `scss/ui/social` to read them. |
+| `scss/_config.scss` | Used to forward every variable and mixin. It now holds the configuration only. The file that forwards everything is `scss/_tokens.scss`. |
+
+```diff
+- @use '@tabler/core/scss/config' as *;
++ @use '@tabler/core/scss/tokens' as *;
+```
+
 ### Check marks drawn as masks
 
 The tick and the dot of `.form-colorinput`, `.form-imagecheck` and `.form-selectgroup-check` are now CSS masks, like the mark of `.form-check-input`. The SVG no longer has a colour inside. The colour is the `background-color` of a pseudo-element.

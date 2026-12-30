@@ -3,7 +3,49 @@
 // Kickstart any navigation component with a set of style resets. Works with
 // `<nav>`s, `<ul>`s or `<ol>`s.
 
-@use '../config' as *;
+@use '../tokens' as *;
+
+// scss-docs-start nav-variables
+$nav-link-color: var(--secondary-color) !default;
+$nav-link-active-color: var(--body-color) !default;
+$nav-link-hover-color: var(--link-hover-color) !default;
+$nav-link-transition:
+  color 0.15s ease-in-out,
+  background-color 0.15s ease-in-out,
+  border-color 0.15s ease-in-out,
+  $focus-ring-transition !default;
+
+$nav-pills-border-radius: var(--border-radius) !default;
+$nav-pills-link-active-color: var(--primary-text) !default;
+$nav-pills-link-active-bg: var(--active-bg) !default;
+
+$nav-bordered-border-color: var(--border-color) !default;
+$nav-bordered-border-width: var(--border-width) !default;
+$nav-bordered-link-active-color: var(--primary-text) !default;
+$nav-bordered-link-active-border-color: var(--primary) !default;
+$nav-bordered-link-active-border-width: 2 * $border-width !default;
+$nav-bordered-margin-x: 1.25rem !default;
+
+$nav-tabs-border-color: var(--border-color) !default;
+$nav-tabs-border-width: var(--border-width) !default;
+$nav-tabs-border-radius: var(--border-radius) !default;
+$nav-tabs-link-hover-border-color: $nav-tabs-border-color $nav-tabs-border-color $nav-tabs-border-color !default;
+$nav-tabs-link-active-color: var(--body-color) !default;
+$nav-tabs-link-active-bg: var(--body-bg) !default;
+// The bottom edge takes the tab background, so the active tab opens into the
+// content below instead of drawing a closed box over the nav's bottom border.
+// It reads the custom property, so a surface that changes the tab background
+// (a card) changes the edge with it.
+$nav-tabs-link-active-border-color: $nav-tabs-border-color $nav-tabs-border-color var(--nav-tabs-link-active-bg) !default;
+
+$nav-underline-gap: 1rem !default;
+$nav-underline-border-width: 0.125rem !default;
+$nav-underline-link-active-color: var(--primary-text) !default;
+
+$nav-vertical-nested-margin-start: 1.25rem !default;
+$nav-vertical-nested-padding-start: 0.5rem !default;
+$nav-link-toggle-padding-x: 0.25rem !default;
+// scss-docs-end nav-variables
 
 // scss-docs-start nav-css-vars
 $nav-tokens: () !default;

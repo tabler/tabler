@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use 'sass:meta';
 
-@use '../config' as *;
+@use '../tokens' as *;
 
 :root {
   // Note: Custom variable values only support SassScript inside `#{}`.
@@ -24,7 +24,7 @@
     }
   }
 
-  // $theme-colors-*-dark maps are only populated when $enable-dark-mode is true (see _maps.scss)
+  // $theme-colors-*-dark maps are only populated when $enable-dark-mode is true (see _theme.scss)
   @if $enable-dark-mode {
     @each $color, $value in $theme-colors-text {
       --#{$color}-text-emphasis: light-dark(#{$value}, #{map.get($theme-colors-text-dark, $color)});
