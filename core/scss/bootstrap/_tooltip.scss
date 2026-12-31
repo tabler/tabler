@@ -36,6 +36,8 @@ $tooltip-tokens: defaults(
 
     z-index: var(--tooltip-zindex);
     display: block;
+    // In a narrow container, like a sidebar drawer, the text would wrap at its edge
+    width: max-content;
     margin: var(--tooltip-margin);
     @include deprecate('`$tooltip-margin`', 'v5', 'v5.x', true);
     // Our parent element can be arbitrary since tooltips are by default inserted as a sibling of their target element.
