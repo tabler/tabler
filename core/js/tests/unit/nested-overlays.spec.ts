@@ -5,6 +5,7 @@ import Dialog from '../../src/bootstrap/dialog'
 import Drawer from '../../src/bootstrap/drawer'
 import Popover from '../../src/bootstrap/popover'
 import Tooltip from '../../src/bootstrap/tooltip'
+import Colorpicker from '../../src/colorpicker'
 import Combobox from '../../src/combobox'
 import Datepicker from '../../src/datepicker'
 import { clearFixture, getFixture } from '../helpers/fixture'
@@ -136,23 +137,22 @@ describe('nested overlays', () => {
     fixtureEl.innerHTML = `<dialog class="lg:drawer drawer-end" id="dialog" open>${layers.popover.html}</dialog>`
     const popover = track(layers.popover.create(find('#trigger')) as Popover)
     await popover.show()
-    find('#dialog').dispatchEvent(new Event('hide.bs.drawer'))
+    find('#dialog').dispatchEvent(new Event('hide.bs.drawer', { bubbles: true }))
 
     expect(popover._isShown()).toBe(false)
   })
 
-  it('removes the drawer listener of a disposed popover', () => {
+  it('removes the overlay listener of a disposed popover', async () => {
     fixtureEl.innerHTML = containers.drawer.html(layers.popover.html)
-    const popover = new Popover(find('#trigger'))
-    const handler = popover._hideDialogHandler
+    const popover = new Popover(find('#trigger'), { animation: false })
+    await popover.show()
     let calls = 0
-    popover._hideDialogHandler = handler
     popover.hide = () => {
       calls++
     }
-    find('#dialog').dispatchEvent(new Event('hide.bs.drawer'))
+    find('#dialog').dispatchEvent(new Event('hide.bs.drawer', { bubbles: true }))
     popover.dispose()
-    find('#dialog').dispatchEvent(new Event('hide.bs.drawer'))
+    find('#dialog').dispatchEvent(new Event('hide.bs.drawer', { bubbles: true }))
 
     expect(calls).toBe(1)
   })
@@ -269,6 +269,170 @@ describe('nested overlays', () => {
       await container.hide()
 
       expect(combobox._isShown()).toBe(true)
+    })
+  })
+
+  describe('every popup in every overlay', () => {
+    type Control = { show(): unknown; hide(): unknown }
+
+    const drawer = 'position: fixed; inset: 0 auto 0 0; width: 20rem; --tblr-sidebar-drawer: 1'
+    const native = (element: HTMLElement): Control => ({
+      show: () => (element as HTMLDialogElement).showModal(),
+      hide: () =>
+        new Promise((resolve) => {
+          element.addEventListener('close', resolve, { once: true })
+          ;(element as HTMLDialogElement).close()
+        }),
+    })
+
+    const overlays: Record<string, { open: string; create: (element: HTMLElement) => Control }> = {
+      'dialog': { open: '<dialog class="dialog" id="overlay">', create: (element) => track(new Dialog(element)) },
+      'drawer': { open: '<dialog class="drawer drawer-end" id="overlay">', create: (element) => track(new Drawer(element)) },
+      'responsive drawer': { open: '<dialog class="lg:drawer drawer-end" id="overlay">', create: (element) => track(new Drawer(element)) },
+      'sidebar drawer': { open: `<dialog class="sidebar" id="overlay" style="${drawer}">`, create: (element) => track(new Drawer(element)) },
+      'plain <dialog>': { open: '<dialog id="overlay">', create: native },
+    }
+
+    type Popup = { html: string; create: (element: HTMLElement) => { show(): unknown; dispose(): void; _isShown: unknown }; element: () => HTMLElement | null }
+
+    const popups: Record<string, Popup> = {
+      tooltip: { html: layers.tooltip.html, create: (element) => new Tooltip(element, { animation: false, trigger: 'manual' }), element: () => document.querySelector('.tooltip') },
+      popover: { html: layers.popover.html, create: (element) => new Popover(element, { animation: false }), element: () => document.querySelector('.popover') },
+      menu: { html: '<div><button type="button" id="trigger" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Item</a></div></div>', create: (element) => new Menu(element), element: () => document.querySelector('.menu.show') },
+      datepicker: { html: layers.datepicker.html, create: (element) => new Datepicker(element), element: () => document.querySelector('.vc') },
+      colorpicker: { html: '<input type="text" id="trigger" value="#ff0000">', create: (element) => new Colorpicker(element), element: () => document.querySelector('.colorpicker-panel.show') },
+      combobox: { html: '<select id="trigger"><option value="a">A</option></select>', create: (element) => new Combobox(element), element: () => document.querySelector('.combobox-menu.show') },
+    }
+
+    const isShown = (popup: { _isShown: unknown }): unknown => (typeof popup._isShown === 'function' ? (popup._isShown as () => boolean).call(popup) : popup._isShown)
+    const pairs = Object.keys(overlays).flatMap((overlay) => Object.keys(popups).map((popup) => [popup, overlay] as const))
+
+    it.each(pairs)('shows a %s in a %s, and closes it with the overlay', async (popupName, overlayName) => {
+      fixtureEl.innerHTML = `${overlays[overlayName].open}${popups[popupName].html}</dialog>`
+      const element = find('#overlay')
+      // Created while the overlay is still closed, as the page start does
+      const popup = track(popups[popupName].create(find('#trigger')))
+      const overlay = overlays[overlayName].create(element)
+      await overlay.show()
+      await popup.show()
+
+      expect(isShown(popup)).toBe(true)
+      expect(element.contains(popups[popupName].element())).toBe(true)
+
+      await overlay.hide()
+      expect(isShown(popup)).toBe(false)
+    })
+
+    const parts = {
+      'sidebar': '<dialog class="sidebar" id="overlay" style="display: block">',
+      'responsive drawer': '<dialog class="lg:drawer drawer-end" id="overlay" style="display: block">',
+    }
+
+    const onBody = ['tooltip', 'popover', 'datepicker', 'colorpicker']
+
+    it.each(Object.keys(parts).flatMap((part) => onBody.map((popup) => [popup, part] as const)))('puts a %s on <body> for a %s that is part of the page', async (popupName, partName) => {
+      fixtureEl.innerHTML = `${parts[partName as keyof typeof parts]}${popups[popupName].html}</dialog>`
+      const popup = track(popups[popupName].create(find('#trigger')))
+      await popup.show()
+
+      expect(popups[popupName].element()!.parentElement).toBe(document.body)
+    })
+
+    it.each(onBody)('moves a %s with a sidebar that changes from a drawer to a part of the page', async (popupName) => {
+      fixtureEl.innerHTML = `${overlays['sidebar drawer'].open}${popups[popupName].html}</dialog>`
+      const element = find('#overlay')
+      const popup = track(popups[popupName].create(find('#trigger')))
+      const overlay = overlays['sidebar drawer'].create(element)
+      await overlay.show()
+      await popup.show()
+      expect(popups[popupName].element()!.parentElement).toBe(element)
+
+      await overlay.hide()
+      element.style.display = 'block'
+      await popup.show()
+      expect(popups[popupName].element()!.parentElement).toBe(document.body)
+    })
+
+    it('keeps a container set by the user', async () => {
+      fixtureEl.innerHTML = `<div id="box"></div>${overlays.dialog.open}${layers.tooltip.html}${'<input type="text" id="color">'}</dialog>`
+      await overlays.dialog.create(find('#overlay')).show()
+      const tooltip = track(new Tooltip(find('#trigger'), { animation: false, trigger: 'manual', container: '#box' }))
+      const colorpicker = track(new Colorpicker(find('#color'), { container: '#box' }))
+      await tooltip.show()
+      expect(tooltip.tip!.parentElement).toBe(find('#box'))
+
+      await colorpicker.show()
+      expect(popups.colorpicker.element()!.parentElement).toBe(find('#box'))
+    })
+
+    it('keeps the focus in a combobox menu moved out of a non-modal overlay', () => {
+      fixtureEl.innerHTML = `<dialog id="overlay" open>${popups.combobox.html}</dialog>`
+      const combobox = track(new Combobox(find('#trigger'), { container: 'body', search: false }))
+      combobox.show()
+      const item = document.querySelector<HTMLElement>('body > .combobox-menu .menu-item')!
+      item.focus()
+
+      expect(document.activeElement).toBe(item)
+      expect(combobox._isShown()).toBe(true)
+    })
+
+    it('leaves the calendar of a field in a shadow root there', async () => {
+      const root = fixtureEl.appendChild(document.createElement('div')).attachShadow({ mode: 'open' })
+      root.innerHTML = '<input type="text">'
+      const datepicker = track(new Datepicker(root.querySelector('input')!))
+      await datepicker.show()
+
+      expect(datepicker.calendar!.context.mainElement.getRootNode()).toBe(root)
+    })
+
+    it('closes a tooltip with an overlay in the same shadow root', async () => {
+      const root = fixtureEl.appendChild(document.createElement('div')).attachShadow({ mode: 'open' })
+      root.innerHTML = `${overlays.dialog.open}${layers.tooltip.html}</dialog>`
+      const dialog = track(new Dialog(root.querySelector<HTMLElement>('#overlay')!))
+      await dialog.show()
+      const tooltip = track(new Tooltip(root.querySelector<HTMLElement>('#trigger')!, { animation: false, trigger: 'manual' }))
+      await tooltip.show()
+      expect(tooltip._isShown()).toBe(true)
+
+      await dialog.hide()
+      expect(tooltip._isShown()).toBe(false)
+    })
+
+    it('closes a menu that `container` moved out of the overlay', async () => {
+      fixtureEl.innerHTML = `<div id="box"></div>${overlays.dialog.open}${popups.menu.html}</dialog>`
+      const overlay = overlays.dialog.create(find('#overlay'))
+      await overlay.show()
+      const menu = track(new Menu(find('#trigger'), { container: find('#box') }))
+      await menu.show()
+      expect(find('#box').contains(popups.menu.element())).toBe(true)
+
+      await overlay.hide()
+      expect(menu._isShown()).toBe(false)
+      expect(find('#overlay').contains(menu._menu)).toBe(true)
+    })
+
+    it('ignores a `close` event that is not from a dialog', async () => {
+      fixtureEl.innerHTML = `<div id="box">${layers.tooltip.html}</div>`
+      const tooltip = track(new Tooltip(find('#trigger'), { animation: false, trigger: 'manual' }))
+      await tooltip.show()
+      find('#box').dispatchEvent(new Event('close', { bubbles: true }))
+      document.dispatchEvent(new Event('close'))
+
+      expect(tooltip._isShown()).toBe(true)
+    })
+
+    it('leaves a popup open when its overlay is open again by the time `close` fires', async () => {
+      fixtureEl.innerHTML = `${overlays['plain <dialog>'].open}${layers.tooltip.html}</dialog>`
+      const element = find('#overlay') as HTMLDialogElement
+      const closed = new Promise((resolve) => element.addEventListener('close', resolve, { once: true }))
+      element.showModal()
+      const tooltip = track(new Tooltip(find('#trigger'), { animation: false, trigger: 'manual' }))
+      await tooltip.show()
+      element.close()
+      element.showModal()
+      await closed
+
+      expect(tooltip._isShown()).toBe(true)
     })
   })
 
