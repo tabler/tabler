@@ -69,19 +69,15 @@ $sidebar-tokens: defaults(
 
 // The sidebar below its breakpoint: a drawer that slides in over the page.
 @mixin sidebar-drawer {
-  // Read by the Drawer plugin, which closes an open drawer once the window
+  // Read by the style query of the fold toggle, see the end of this file, and
+  // by the Drawer plugin, which closes an open drawer once the window
   // grows past the breakpoint: the sidebar is `fixed` in both states, so the
   // position does not tell them apart.
   --sidebar-drawer: 1;
-  --sidebar-closed-transform: translateX(dir-flip(-100%));
   z-index: $zindex-drawer;
   width: var(--sidebar-expanded-width);
   @include box-shadow(var(--sidebar-box-shadow));
   @include transition(transform $drawer-transition-duration ease-in-out);
-
-  &.sidebar-end {
-    --sidebar-closed-transform: translateX(dir-flip(100%));
-  }
 
   &:not([open]) {
     display: none;
@@ -114,12 +110,6 @@ $sidebar-tokens: defaults(
       background-color: transparent;
       backdrop-filter: blur(0);
     }
-  }
-
-  // Folding is for the fixed column: the drawer is always full width.
-  [data-bs-toggle='sidebar-folded'],
-  [data-tblr-toggle='sidebar-folded'] {
-    display: none;
   }
 }
 
@@ -269,7 +259,8 @@ $sidebar-tokens: defaults(
 
 // The sidebar from its breakpoint up: a fixed column next to the page.
 @mixin sidebar-expanded {
-  // Read by the style query of the folded sidebar, see the end of this file.
+  // Read by the style queries of the fold toggle and of the folded sidebar, see
+  // the end of this file.
   --sidebar-expanded: 1;
   z-index: $zindex-fixed;
   width: var(--sidebar-width);
@@ -279,21 +270,6 @@ $sidebar-tokens: defaults(
   &.sidebar-transparent {
     --sidebar-border-color: transparent;
     --sidebar-bg: transparent;
-  }
-
-  // The fold toggle keeps its layout slot (no jumping) but only becomes
-  // visible while the sidebar is hovered or focused.
-  [data-bs-toggle='sidebar-folded'],
-  [data-tblr-toggle='sidebar-folded'] {
-    opacity: 0;
-    @include transition(opacity $transition-time);
-  }
-
-  &:hover [data-bs-toggle='sidebar-folded'],
-  &:hover [data-tblr-toggle='sidebar-folded'],
-  &:has(:focus-visible) [data-bs-toggle='sidebar-folded'],
-  &:has(:focus-visible) [data-tblr-toggle='sidebar-folded'] {
-    opacity: 1;
   }
 
   // The page offsets itself by the sidebar. ~ .navbar covers a navbar's own
@@ -661,6 +637,47 @@ $sidebar-tokens: defaults(
       @include media-breakpoint-up($breakpoint) {
         #{$sidebar} {
           @include sidebar-expanded();
+        }
+      }
+    }
+
+    @if list.length($sidebar-breakpoints) > 0 {
+      // Where the drawer goes while it closes. Only the drawer reads it, so it needs
+      // no media query.
+      .sidebar {
+        --sidebar-closed-transform: translateX(dir-flip(-100%));
+
+        &.sidebar-end {
+          --sidebar-closed-transform: translateX(dir-flip(100%));
+        }
+      }
+
+      // Folding is for the fixed column: the drawer is always full width.
+      @container style(--sidebar-drawer: 1) {
+        .sidebar {
+          [data-bs-toggle='sidebar-folded'],
+          [data-tblr-toggle='sidebar-folded'] {
+            display: none;
+          }
+        }
+      }
+
+      @container style(--sidebar-expanded: 1) {
+        .sidebar {
+          // The fold toggle keeps its layout slot (no jumping) but only becomes
+          // visible while the sidebar is hovered or focused.
+          [data-bs-toggle='sidebar-folded'],
+          [data-tblr-toggle='sidebar-folded'] {
+            opacity: 0;
+            @include transition(opacity $transition-time);
+          }
+
+          &:hover [data-bs-toggle='sidebar-folded'],
+          &:hover [data-tblr-toggle='sidebar-folded'],
+          &:has(:focus-visible) [data-bs-toggle='sidebar-folded'],
+          &:has(:focus-visible) [data-tblr-toggle='sidebar-folded'] {
+            opacity: 1;
+          }
         }
       }
     }
