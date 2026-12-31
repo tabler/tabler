@@ -185,8 +185,7 @@
       }
       @include contains() {
         .btn-primary,
-        .btn-outline-primary,
-        .btn-ghost-primary {
+        .btn-outline-primary {
           --btn-variant: var(--primary);
           --btn-variant-fg: var(--primary-fg);
           --btn-variant-darken: var(--primary-darken);
@@ -202,8 +201,7 @@
       }
       @include contains() {
         .btn-primary,
-        .btn-outline-primary,
-        .btn-ghost-primary {
+        .btn-outline-primary {
           --btn-variant-text: #{text-shade-css(var(--btn-variant))};
         }
       }
@@ -217,8 +215,7 @@
       }
       @include contains() {
         .btn-dark,
-        .btn-outline-dark,
-        .btn-ghost-dark {
+        .btn-outline-dark {
           --btn-variant-text: var(--dark-text);
         }
 
@@ -229,14 +226,7 @@
     }
   }
 
-  // A ghost button with a theme class on itself shares the ghost rule.
-  $ghost-theme: ();
-  @each $color in theme-class-colors() {
-    $ghost-theme: list.append($ghost-theme, '.theme-#{$color}', $separator: comma);
-  }
-  $ghost-theme: '.btn-ghost:is(#{$ghost-theme})';
-
-  @include it('writes the solid, outline and ghost rules once, for every colour together') {
+  @include it('writes the solid and outline rules once, for every colour together') {
     @include assert() {
       @include output() {
         @include button-color-variants(('primary', 'dark'));
@@ -255,14 +245,6 @@
         .btn-outline:is(.btn-primary, .btn-dark) {
           --btn-bg: transparent;
           --btn-border-color: var(--btn-variant);
-        }
-
-        .btn-ghost-primary,
-        .btn-ghost-dark,
-        #{$ghost-theme},
-        .btn-ghost:is(.btn-primary, .btn-dark) {
-          --btn-bg: transparent;
-          --btn-border-color: transparent;
         }
       }
     }

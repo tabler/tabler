@@ -47,7 +47,7 @@ Read the `Props` interface of a component before using it; extend components
 additively instead of creating parallel variants.
 
 - `@ui/Icon.astro` — `<Icon name="eye" size="sm" class="..." />`.
-- `@ui/Button.astro` — full button API (color, outline, ghost,
+- `@ui/Button.astro` — full button API (color, outline, subtle, text,
   size, icon, iconOnly, dismiss, loading, dialogId, ...).
 - `@shared/components/demo/Chart.astro` + `@shared/lib/charts.ts` — charts of
   `@tabler/charts`, driven by `@data/charts.json`. An entry has a `type`, the
