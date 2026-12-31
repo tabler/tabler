@@ -391,8 +391,16 @@ class Lightbox extends BaseComponent {
       return [this]
     }
 
+    // A link with a broken config is left out, so it does not stop the others.
     const items = SelectorEngine.find(SELECTOR_DATA_TOGGLE)
-      .map((element) => Lightbox.getOrCreateInstance(element))
+      .flatMap((element) => {
+        try {
+          return Lightbox.getOrCreateInstance(element)
+        } catch (error) {
+          console.error(error)
+          return []
+        }
+      })
       .filter((instance) => instance._config.gallery === gallery)
 
     return items.includes(this) ? items : [this]

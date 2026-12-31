@@ -863,7 +863,7 @@ $caret-transition: transform 0.2s ease-in-out !default;
 // The `chevron-down` icon from Tabler Icons, in a square viewBox centred on the
 // chevron, so turning it for the other directions keeps it in place. The
 // stroke follows `$caret-border-width`: 3 units draw about 1.5px at the default size.
-$caret-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{math.div($caret-border-width, 1.5px) * 3}' d='M6 9l6 6l6 -6'/></svg>") !default;
+$caret-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{caret-stroke-width($caret-border-width)}' d='M6 9l6 6l6 -6'/></svg>") !default;
 
 // Sizing
 $page-padding: var(--spacer-3) !default;
@@ -982,6 +982,7 @@ $box-shadow-overlay: var(--box-shadow-lg), var(--shadow-border) !default;
 // separate a surface from the page. Add it to borderless surfaces only: on an
 // element with its own border it doubles the edge.
 $box-shadow-ring-dark: 0 0 0 1px light-dark(transparent, color-transparent(#fff, 0.12)) !default;
+$box-shadow-ring-dark: shadow-layer($box-shadow-ring-dark);
 $box-shadow-input: var(--box-shadow-xs) !default;
 $box-shadow-card: var(--box-shadow-xs) !default;
 $box-shadow-card-hover: var(--box-shadow-md) !default;

@@ -12,6 +12,14 @@
   position: relative;
 }
 
+// Registered as a length, so a plain `0` becomes `0px`. The menu, its divider and
+// the corners of its items use the padding in `calc()`, where `0` is invalid.
+@property --dropdown-padding-x {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .dropdown-toggle {
   white-space: nowrap;
 
