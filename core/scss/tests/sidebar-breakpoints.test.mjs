@@ -123,3 +123,48 @@ describe('$enable-sidebar', () => {
     expect(selectorsMatching(root, /^\[class\*=navbar-expand\] \.navbar-nav \.nav-section-title$/).length).toBeGreaterThan(0)
   })
 })
+
+// The rules of the folded sidebar are long. They are written once, in a style
+// query on `--sidebar-expanded`, and not once for every breakpoint.
+describe('the folded sidebar', () => {
+  const root = compileWith()
+  const FOLDED = /^\.sidebar:is\(\.sidebar-folded, /
+
+  it('is styled in one style query, whatever the breakpoint', () => {
+    const queries = new Set()
+    root.walkRules((rule) => {
+      if (!rule.selectors.some((selector) => FOLDED.test(selector) && selector.endsWith('.nav-link-title'))) return
+      queries.add(`@${rule.parent.name} ${rule.parent.params}`)
+    })
+    expect([...queries]).toEqual(['@container style(--sidebar-expanded: 1)'])
+  })
+
+  it('names no breakpoint in its selectors', () => {
+    expect(selectorsMatching(root, /sidebar-expand[^,]*:is\(\.sidebar-folded/)).toEqual([])
+  })
+
+  // A style query reads the parent of an element, never the element itself, so
+  // a rule on the sidebar inside the query would never match.
+  it('has no rule for the sidebar itself in the style query', () => {
+    const subjects = []
+    root.walkAtRules('container', (query) => {
+      if (!query.params.includes('--sidebar-expanded')) return
+      query.walkRules((rule) => subjects.push(...rule.selectors.filter((selector) => !/\)\) \S|\)\)\.sidebar-end \S/.test(selector))))
+    })
+    expect(subjects).toEqual([])
+  })
+
+  it('reads the property every expanded sidebar sets on itself', () => {
+    const expanded = []
+    root.walkRules((rule) => {
+      if (SIDEBAR.test(rule.selector) && declares(rule, '--sidebar-expanded', '1')) expanded.push(mediaOf(rule))
+    })
+    expect(expanded).toEqual(['(min-width: 576px)', '(min-width: 768px)', '(min-width: 992px)', '(min-width: 1200px)', '(min-width: 1400px)', null])
+  })
+
+  it('goes away with the sidebar breakpoints', () => {
+    const root = compileWith('$sidebar-breakpoints: ()')
+    expect(selectorsMatching(root, /^\.sidebar:is\(\.sidebar-folded, .*\.nav-link-title$/)).toEqual([])
+    expect(root.toString()).not.toMatch(/--sidebar-expanded:/)
+  })
+})
