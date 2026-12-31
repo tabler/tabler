@@ -69,7 +69,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
     const color = VARIANTS.includes(variant) ? variant : 'primary'
     const id = `tblr-alert-dialog-${++counter}`
     const root = document.createElement('dialog')
-    const cancel = withCancel ? '<button type="button" class="btn btn-ghost" data-cancel></button>' : ''
+    const cancel = withCancel ? '<button type="button" class="btn" data-cancel></button>' : ''
 
     root.className = 'dialog dialog-blur alert-dialog'
     root.setAttribute('role', 'alertdialog')

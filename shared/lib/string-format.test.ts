@@ -4,7 +4,7 @@ import { requireIndex } from './array'
 
 describe('getDocsUrl', () => {
   it('appends the path to the docs.tabler.io origin', () => {
-    expect(getDocsUrl('/ui/components/button#ghost-buttons')).toBe('https://docs.tabler.io/ui/components/button#ghost-buttons')
+    expect(getDocsUrl('/ui/components/button#pill-buttons')).toBe('https://docs.tabler.io/ui/components/button#pill-buttons')
   })
 })
 
