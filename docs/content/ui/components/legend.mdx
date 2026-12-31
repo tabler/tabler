@@ -83,7 +83,7 @@ Use a `button` or a link when clicking an item should toggle a series. The item 
 </div>
 </Example>
 
-With ApexCharts, hide the built-in legend and call `toggleSeries` with the series name:
+With a [chart](/ui/plugins/chart), turn off the built-in legend with `data-tc-legend="false"` and call `toggleSeries` with the series name:
 
 ```html
 <button type="button" class="legend theme-blue" data-series="Allowed">
@@ -92,6 +92,8 @@ With ApexCharts, hide the built-in legend and call `toggleSeries` with the serie
 ```
 
 ```js
+const chart = TablerCharts.getChart(document.getElementById('chart-requests'))
+
 document.querySelectorAll('.legend').forEach((item) => {
   item.addEventListener('click', () => {
     chart.toggleSeries(item.dataset.series)

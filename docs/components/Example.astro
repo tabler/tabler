@@ -1,7 +1,7 @@
 ---
 // Example code from the `html` prop or the rendered slot; the copy button carries it in data-bs-text.
 import Icon from '@ui/Icon.astro'
-import { beautifyHtml, highlightCode, removeHref } from '@shared/lib/code-example'
+import { beautifyHtml, highlightCode, quoteJsonAttributes, removeHref } from '@shared/lib/code-example'
 
 /**
  * Demo area background:
@@ -47,6 +47,7 @@ let html = (htmlProp ?? (await Astro.slots.render('default'))).replace(/^\s*[\r\
 // tags, and apostrophes in text are escaped. We restore the source form so the
 // code in the panel looks like hand-written HTML.
 html = html.replace(/<(path|circle|line|polyline|polygon|rect|ellipse)([^>]*?)\s*><\/\1>/g, '<$1$2 />').replace(/&#39;/g, "'")
+html = quoteJsonAttributes(html)
 
 // Demo and its code panel render as one visually joined group: the demo keeps
 // only its top corners rounded when a code panel is attached below it.
