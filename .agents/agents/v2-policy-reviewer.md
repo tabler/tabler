@@ -62,7 +62,7 @@ git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e 'data-bs-toggle="(menu|toggler)"' \
   -e 'data-bs-(autoplay|ends|validate|bubble)\b' \
   -e '\.bs\.(menu|chips|otpInput|strength|range|datepicker)\b' \
-  -e '(^|["'"'"' .`])text-(bg-|opacity-|reset|body|white|black|muted|primary|secondary|success|info|warning|danger|light|dark|gray-)' -e '\.bg-[1-4]\b' -e '\.bg-(subtle|muted)-' \
+  -e '(^|["'"'"' .`])text-(bg-|opacity-|reset|body|white|black|muted|primary|secondary|success|info|warning|danger|light|dark|blue|azure|indigo|purple|pink|red|orange|yellow|lime|green|teal|cyan|gray-)' -e '\.bg-[1-4]\b' -e '\.bg-(subtle|muted)-' \
   -e '\.fs-(xs|sm|md|lg|[2-6]?xl)\b' -e '\.lh-md\b' -e '\.max-[wh]-' -e '\.underline-' \
   -e '\.form-range-input\b' -e '\.form-field\b' -e '\.accordion-icon\b'
 ```

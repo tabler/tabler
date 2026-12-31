@@ -656,6 +656,12 @@ Decided:
     `.divide-y-1`…`.divide-y-6` keep the 1.x border and padding as deprecated aliases for one major.
     The rules are wrapped in `:where()`, as upstream, so a utility on the child wins. One difference
     from upstream: `.space-x` and `.space-y` without a number stay and use `$spacer`.
+33. The text color utilities take the Bootstrap 6 names (phase 8, decided 2026-12-31). `.fg-{color}`,
+    `.fg-contrast-{color}`, `.fg-emphasis-{color}`, `.fg-opacity-*` and `.fg-reset` replace every
+    `.text-*` class that sets a color, and the old names are removed with no alias. The other
+    `.text-*` classes stay. Tabler adds its palette names, the grays and the steps 25 and 75 of
+    `.fg-opacity-*`. Not there yet: `.fg-4`, `.fg-bg`, and the `accent` and `inverse` colors, which
+    need the v6 color tokens. The number skips 26–32, which another open change uses.
 
 Open:
 
