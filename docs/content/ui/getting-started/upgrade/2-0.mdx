@@ -40,6 +40,7 @@ Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
 Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
 Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
 Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
+Use `.hstack`|Check the vertical alignment, see [Horizontal stack](#horizontal-stack)
 Use `.space-*` or `.divide-*`|Check the containers and add padding to the divided children, see [Space and divide](#space-and-divide)
 Color a component with `.alert-{color}`, `.banner-{color}`, `.legend-{color}`, `.signal-{color}`, `.list-group-item-{color}` or `.map-marker-{color}`|Switch to a theme class before 3.0, see [Theme classes](#theme-classes)
 Use `.btn-ghost` or `.btn-ghost-danger`|Switch to `.btn` or `.btn-text`, see [Ghost buttons are removed](#ghost-buttons-are-removed)
@@ -363,6 +364,17 @@ A menu in a `.dropend` wrapper inside a menu|A `.submenu` wrapper, see [Menu](/u
 
 The shadow token `--tblr-shadow-dropdown` keeps its name.
 
+## Horizontal stack
+
+`.hstack` has the values of Bootstrap 6 now. Its children are aligned to the top, not centered, and the stack grows to fill a flex parent. To get the 1.x look back, add `align-items-center`, and `flex-grow-0` if the stack is inside a flex container:
+
+```diff
+-<div class="hstack gap-2">
++<div class="hstack gap-2 align-items-center flex-grow-0">
+```
+
+`.vstack` looks the same as before. Both classes have responsive variants now, see [Responsive stacks](/ui/utilities/gap#responsive-stacks).
+
 ## Space and divide
 
 `.space-*` and `.divide-*` have the same meaning as in Bootstrap 6 now. They only style the direct children of the container.
@@ -496,4 +508,4 @@ The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color
 
 ## Visual changes
 
-The renamed classes change no styles. A page looks the same with the old names and with the new ones. The exception is [`.space-*` and `.divide-*`](#space-and-divide), which keep their names and work differently.
+The renamed classes change no styles. A page looks the same with the old names and with the new ones. There are two exceptions, which keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).
