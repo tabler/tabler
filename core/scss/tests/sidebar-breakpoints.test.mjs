@@ -149,7 +149,7 @@ describe('the folded sidebar', () => {
     const subjects = []
     root.walkAtRules('container', (query) => {
       if (!query.params.includes('--sidebar-expanded')) return
-      query.walkRules((rule) => subjects.push(...rule.selectors.filter((selector) => !/\)\) \S|\)\)\.sidebar-end \S/.test(selector))))
+      query.walkRules((rule) => subjects.push(...rule.selectors.filter((selector) => !/\)\) \S|\)\)\.sidebar-end \S|^\.sidebar(:hover|:has\(:focus-visible\))? \S/.test(selector))))
     })
     expect(subjects).toEqual([])
   })
@@ -166,5 +166,23 @@ describe('the folded sidebar', () => {
     const root = compileWith('$sidebar-breakpoints: ()')
     expect(selectorsMatching(root, /^\.sidebar:is\(\.sidebar-folded, .*\.nav-link-title$/)).toEqual([])
     expect(root.toString()).not.toMatch(/--sidebar-expanded:/)
+  })
+})
+
+// The toggle is inside the sidebar, so its rules can be in a style query too.
+describe('the fold toggle', () => {
+  const root = compileWith()
+
+  it('is hidden in the drawer and revealed in the fixed column, with one rule each', () => {
+    const found = []
+    root.walkRules((rule) => {
+      if (!/^\.sidebar(:hover)? \[data-bs-toggle=sidebar-folded\]/.test(rule.selector)) return
+      rule.walkDecls(/^(display|opacity)$/, (decl) => found.push([rule.parent.params, decl.prop, decl.value]))
+    })
+    expect(found).toEqual([
+      ['style(--sidebar-drawer: 1)', 'display', 'none'],
+      ['style(--sidebar-expanded: 1)', 'opacity', '0'],
+      ['style(--sidebar-expanded: 1)', 'opacity', '1'],
+    ])
   })
 })
