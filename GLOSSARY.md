@@ -32,6 +32,16 @@ _Avoid_: re-init, refresh
 Releasing every Plugin instance on the elements under one root before that markup is removed or replaced.
 _Avoid_: destroy, teardown
 
+## Layers
+
+**Overlay**:
+A `<dialog>` that is open over the page, such as a Dialog, a Drawer, a lightbox or a sidebar below its breakpoint. A sidebar that stands in the page as a column is not an Overlay.
+_Avoid_: panel, dialog (a Dialog is one kind of Overlay), modal
+
+**Popup**:
+An element a **Plugin** opens next to the element it belongs to, such as a tooltip, a calendar or a menu. A Popup that belongs to an element in an **Overlay** closes with that Overlay.
+_Avoid_: floating layer, panel, flyout
+
 ## Stylesheet build
 
 **Entry**:

@@ -17,7 +17,7 @@ interface Props {
   /** Icon name (from the icon set) used for each star. Defaults to a filled star. */
   icon?: string
   size?: RatingSize
-  /** Any theme or extended color, applied as a `text-*` class. */
+  /** Any theme or extended color, applied as a `fg-*` class. */
   color?: string
   ariaLabel?: string
   id?: string
@@ -32,7 +32,7 @@ const { max, value, half, clearable, readonly, icon = 'star', size, color, ariaL
 
 const iconMarkup = iconSvg(icon, { filled: true })
 
-const wrapperClass = ['rating', size && `rating-${size}`, color && `text-${color}`, className]
+const wrapperClass = ['rating', size && `rating-${size}`, color && `fg-${color}`, className]
 ---
 
 <div class:list={wrapperClass} id={id} data-bs-toggle="rating" data-bs-max={max} data-bs-half={half ? 'true' : undefined} data-bs-clearable={clearable ? 'true' : undefined} data-bs-readonly={readonly ? 'true' : undefined} data-bs-icon={iconMarkup} aria-label={ariaLabel} {...rest}>

@@ -71,8 +71,8 @@ const rows = metrics.map((metric) => {
       {rows.map((row) => <tr>
         <td>{row.name}</td>
         <td class="text-end text-tabular">{row.format(row.current)}</td>
-        <td class="text-end text-secondary text-tabular">{row.format(row.previous)}</td>
-        <td class:list={['text-end text-tabular', `text-${row.color}`]}>
+        <td class="text-end fg-secondary text-tabular">{row.format(row.previous)}</td>
+        <td class:list={['text-end text-tabular', `fg-${row.color}`]}>
           <span class="visually-hidden">{row.label} </span>
           <Icon name={row.icon} size="sm" class="me-1" />
           {row.change}
@@ -80,5 +80,5 @@ const rows = metrics.map((metric) => {
       </tr>)}
     </tbody>
   </Table>
-  <CardFooter class="text-secondary">Revenue is normalised to constant currency, so the change excludes exchange-rate movements.</CardFooter>
+  <CardFooter class="fg-secondary">Revenue is normalised to constant currency, so the change excludes exchange-rate movements.</CardFooter>
 </Card>

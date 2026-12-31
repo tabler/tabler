@@ -69,7 +69,7 @@ const recentOrders = orders.slice(0, 6)
             <div class="d-flex align-items-center gap-2 mb-2">
               <Flag flag={country.code as FlagCountry} size="xs" />
               <span class="fw-medium">{country.country}</span>
-              <span class="text-secondary"> {country.orders} {country.orders === 1 ? 'order' : 'orders'} </span>
+              <span class="fg-secondary"> {country.orders} {country.orders === 1 ? 'order' : 'orders'} </span>
               <span class="ms-auto fw-medium">{formatPrice(country.revenue)}</span>
             </div>
             <Progress value={Math.round(country.share)} size="sm" />
@@ -101,14 +101,14 @@ const recentOrders = orders.slice(0, 6)
               <div class="d-flex align-items-center gap-2">
                 <Avatar src={`static/products/${product.image}`} size="sm" />
                 <div>
-                  <a href="./store-product-edit.html" class="fw-medium text-reset">
+                  <a href="./store-product-edit.html" class="fw-medium fg-reset">
                     {product.name}
                   </a>
-                  <div class="text-secondary">{product.category}</div>
+                  <div class="fg-secondary">{product.category}</div>
                 </div>
               </div>
             </td>
-            <td class="text-end text-secondary text-tabular">{units}</td>
+            <td class="text-end fg-secondary text-tabular">{units}</td>
             <td class="text-end fw-medium text-tabular">{formatPrice(revenue)}</td>
           </tr>)}
         </tbody>
@@ -137,7 +137,7 @@ const recentOrders = orders.slice(0, 6)
         <tbody>
           {recentOrders.map((order) => <tr>
             <td>
-              <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
+              <a href="./store-order.html" class="fw-medium fg-reset"> #{order.id} </a>
             </td>
             <td>
               <div class="d-flex align-items-center gap-2">
@@ -145,7 +145,7 @@ const recentOrders = orders.slice(0, 6)
                 {order.customer.full_name}
               </div>
             </td>
-            <td class="text-secondary">{formatOrderDate(order.date)}</td>
+            <td class="fg-secondary">{formatOrderDate(order.date)}</td>
             <td>
               <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
             </td>

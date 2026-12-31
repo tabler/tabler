@@ -25,8 +25,8 @@ const colorRow = ([name, color]: ColorEntry): Row => ({
   title: color.title,
   code: `--tblr-${name}`,
   samples: [
-    { surface: 'bg-surface', class: `bg-${name} text-${name}-fg` },
-    { surface: 'bg-surface', class: `text-${name}` },
+    { surface: 'bg-surface', class: `bg-${name} fg-contrast-${name}` },
+    { surface: 'bg-surface', class: `fg-${name}` },
     { surface: 'bg-surface', class: `bg-${name}-lt` },
   ],
 })
@@ -55,7 +55,7 @@ const groups: Group[] = [
     title: 'Text colors',
     subtitle: 'Body, secondary and muted text on the card surface, the secondary surface and the page background.',
     columns: ['On surface', 'On surface secondary', 'On body'],
-    rows: [textRow('Body', '.text-body', 'text-body'), textRow('Secondary', '.text-secondary', 'text-secondary'), textRow('Muted', '.text-muted', 'text-muted'), textRow('Link', '.link-primary', 'link-primary')],
+    rows: [textRow('Body', '.fg-body', 'fg-body'), textRow('Secondary', '.fg-secondary', 'fg-secondary'), textRow('Muted', '.fg-muted', 'fg-muted'), textRow('Link', '.link-primary', 'link-primary')],
   },
 ]
 
@@ -70,7 +70,7 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
         <CardBody>
           <Subheader>{modeTitle(mode)}</Subheader>
           <div class="h1 mb-0" data-contrast-summary={mode}>–</div>
-          <div class="text-secondary">pairings pass AA (4.5:1)</div>
+          <div class="fg-secondary">pairings pass AA (4.5:1)</div>
         </CardBody>
       </Card>
     </div>)}

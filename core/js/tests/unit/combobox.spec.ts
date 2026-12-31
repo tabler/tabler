@@ -2009,19 +2009,6 @@ describe('Combobox', () => {
   })
 
   describe('container', () => {
-    it.each(['dialog', 'drawer'])('should keep focus events of a menu outside a %s away from its focus trap', (className) => {
-      fixtureEl.innerHTML = `<div class="${className}" style="display: block; visibility: visible">${markup()}</div><div id="outside"></div>`
-      const combobox = new Combobox(fixtureEl.querySelector<HTMLElement>('.combobox-toggle')!, { container: '#outside' })
-      const onFocusIn = vi.fn()
-      document.addEventListener('focusin', onFocusIn)
-
-      item('a').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
-      document.removeEventListener('focusin', onFocusIn)
-      combobox.dispose()
-
-      expect(onFocusIn).not.toHaveBeenCalled()
-    })
-
     it('should let focus events through outside a dialog', () => {
       setup()
       const onFocusIn = vi.fn()

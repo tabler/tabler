@@ -12,7 +12,7 @@ interface Props {
   icon?: string | undefined
   /** keys at the end of the item: "⌘C" */
   shortcut?: string | undefined
-  /** text-{color}; 'danger' for a destructive action */
+  /** fg-{color}; 'danger' for a destructive action */
   color?: string | undefined
   /** the current choice or page: also sets `aria-current`, unless the caller passes its own */
   active?: boolean | undefined
@@ -36,7 +36,7 @@ const current = ('aria-current' in Astro.props ? _current : active ? 'true' : un
 ---
 
 <Element
-  class:list={['menu-item', active && 'active', selected && 'selected', disabled && 'disabled', color && `text-${color}`, className]}
+  class:list={['menu-item', active && 'active', selected && 'selected', disabled && 'disabled', color && `fg-${color}`, className]}
   type={Element === 'button' ? 'button' : undefined}
   href={Element === 'a' ? href : undefined}
   disabled={Element === 'button' && disabled ? true : undefined}

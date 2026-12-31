@@ -134,13 +134,13 @@ const sections = [
         <CardBody>
           <ListGroup as="ul" data-sortable='{"animation":150,"filter":".sortable-fixed"}'>
             <ListGroupItem as="li" class="sortable-fixed"
-              ><span class="d-flex align-items-center gap-2 text-secondary"><Icon name="lock" /> Inbox (pinned)</span></ListGroupItem
+              ><span class="d-flex align-items-center gap-2 fg-secondary"><Icon name="lock" /> Inbox (pinned)</span></ListGroupItem
             >
             <ListGroupItem as="li">Projects</ListGroupItem>
             <ListGroupItem as="li">Reports</ListGroupItem>
             <ListGroupItem as="li">Archive</ListGroupItem>
             <ListGroupItem as="li" class="sortable-fixed"
-              ><span class="d-flex align-items-center gap-2 text-secondary"><Icon name="lock" /> Trash (pinned)</span></ListGroupItem
+              ><span class="d-flex align-items-center gap-2 fg-secondary"><Icon name="lock" /> Trash (pinned)</span></ListGroupItem
             >
           </ListGroup>
         </CardBody>
@@ -164,7 +164,7 @@ const sections = [
             {team.map((person) => <ListGroupItem as="li">
               <div class="row align-items-center g-3">
                 <div class="col-auto">
-                  <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
+                  <span class="sortable-handle cursor-move fg-secondary" aria-hidden="true">
                     <Icon name="grip-vertical" />
                   </span>
                 </div>
@@ -172,10 +172,10 @@ const sections = [
                   <Avatar person={person} />
                 </div>
                 <div class="col text-truncate">
-                  <a href="#" class="text-reset d-block text-truncate">
+                  <a href="#" class="fg-reset d-block text-truncate">
                     {person.full_name}
                   </a>
-                  <div class="text-secondary text-truncate">{person.job_title}</div>
+                  <div class="fg-secondary text-truncate">{person.job_title}</div>
                 </div>
               </div>
             </ListGroupItem>)}
@@ -203,13 +203,13 @@ const sections = [
           <tbody data-sortable='{"animation":150,"handle":".sortable-handle"}'>
             {team.map((person) => <tr>
               <td>
-                <span class="sortable-handle cursor-move text-secondary" aria-hidden="true">
+                <span class="sortable-handle cursor-move fg-secondary" aria-hidden="true">
                   <Icon name="grip-vertical" />
                 </span>
               </td>
               <td>{person.full_name}</td>
-              <td class="text-secondary">{person.job_title}</td>
-              <td class="text-secondary">{person.country}</td>
+              <td class="fg-secondary">{person.job_title}</td>
+              <td class="fg-secondary">{person.country}</td>
             </tr>)}
           </tbody>
         </Table>
@@ -274,7 +274,7 @@ const sections = [
                   <CardBody>
                     <div class="mb-3">{task.name}</div>
                     <div class="d-flex align-items-center justify-content-between">
-                      <span class="d-flex align-items-center gap-2 text-secondary">
+                      <span class="d-flex align-items-center gap-2 fg-secondary">
                         <Signal value={priorities[task.priority]?.value ?? 0} color={priorities[task.priority]?.color} />
                         {task.priority}
                       </span>

@@ -12,6 +12,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled, isRTL } from './bootstrap/util/index'
+import { getPopupContainer, onOverlayHide } from './bootstrap/util/popup'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { detectColorFormat, formatColor, hsvaToRgba, parseColor, rgbaToHsva, type ColorFormat, type HSVA, type RGBA } from './util/color'
 import Manipulator from './bootstrap/dom/manipulator'
@@ -115,7 +116,6 @@ const CLASS_NAME_CLOSE = `${NAME}-close`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_WRAPPER = `.${NAME}`
-const SELECTOR_DIALOG = '.dialog, .drawer'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector(`${NAME}-display`)
 const SELECTOR_FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
@@ -234,6 +234,7 @@ class Colorpicker extends BaseComponent {
   _stopWatchingPosition: (() => void) | null = null
   _themeObserver: MutationObserver | null = null
   _isShown = false
+  _offOverlayHide: (() => void) | null = null
   _isEmpty = true
   _isTyping = false
   _isWriting = false
@@ -295,7 +296,7 @@ class Colorpicker extends BaseComponent {
     }
 
     const panel = this._getPanel()
-    const container = this._getContainer()
+    const container = getPopupContainer(this._element, this._config.container)
     if (panel.parentElement !== container) {
       container.append(panel)
     }
@@ -312,6 +313,7 @@ class Colorpicker extends BaseComponent {
     EventHandler.on(document, EVENT_CLICK, this._onDocumentClick)
     EventHandler.on(document, EVENT_FOCUSIN, this._onDocumentFocusIn)
     document.addEventListener('keydown', this._onDocumentKeydown, true)
+    this._offOverlayHide = onOverlayHide(this._element, () => void this.hide())
 
     EventHandler.trigger(this._element, EVENT_SHOWN)
   }
@@ -337,6 +339,7 @@ class Colorpicker extends BaseComponent {
     EventHandler.off(document, EVENT_CLICK, this._onDocumentClick)
     EventHandler.off(document, EVENT_FOCUSIN, this._onDocumentFocusIn)
     document.removeEventListener('keydown', this._onDocumentKeydown, true)
+    this._offOverlayHide?.()
 
     if (focusWasInside) {
       this._isRestoringFocus = true
@@ -378,6 +381,7 @@ class Colorpicker extends BaseComponent {
       document.removeEventListener('keydown', this._onDocumentKeydown, true)
     }
 
+    this._offOverlayHide?.()
     this._stopWatchingPosition?.()
     this._floatingUi.stop()
     this._panel?.remove()
@@ -856,12 +860,6 @@ class Colorpicker extends BaseComponent {
   }
 
   // Position and theme
-
-  // Inside a dialog or a drawer the panel has to live in it: on `<body>` it
-  // would sit under the dialog, and the dialog's focus trap would take focus back
-  _getContainer(): HTMLElement {
-    return getElement(this._config.container) ?? this._element.closest<HTMLElement>(SELECTOR_DIALOG) ?? document.body
-  }
 
   _getPositionElement(): HTMLElement {
     const { positionElement } = this._config

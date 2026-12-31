@@ -15,7 +15,7 @@ Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`
 
 The old variant names don't break when you update. Every one of them is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
 
-Seven changes are different, and you need to change your code when you update:
+Eight changes are different, and you need to change your code when you update:
 
 - The vertical navbar is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed.
 - The dropdown is now the [Menu](#dropdown-is-now-menu), and the old `dropdown-*` classes are removed.
@@ -24,6 +24,7 @@ Seven changes are different, and you need to change your code when you update:
 - `.space-*` and `.divide-*` keep their names but [work differently](#space-and-divide).
 - Charts use [Tabler Charts](#apexcharts-is-now-tabler-charts), and ApexCharts is no longer part of the package.
 - The [ghost buttons](#ghost-buttons-are-removed), `btn-ghost` and `btn-ghost-*`, are removed.
+- The [text colors](#text-colors-are-now-fg) are `.fg-*` now, and the `.text-*` classes that set a color are removed.
 
 If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
 
@@ -46,6 +47,7 @@ Use `.space-*` or `.divide-*`|Check the containers and add padding to the divide
 Draw charts with ApexCharts|Move them to Tabler Charts, or install ApexCharts yourself, see [ApexCharts is now Tabler Charts](#apexcharts-is-now-tabler-charts)
 Color a component with `.alert-{color}`, `.banner-{color}`, `.legend-{color}`, `.signal-{color}`, `.list-group-item-{color}` or `.map-marker-{color}`|Switch to a theme class before 3.0, see [Theme classes](#theme-classes)
 Use `.btn-ghost` or `.btn-ghost-danger`|Switch to `.btn` or `.btn-text`, see [Ghost buttons are removed](#ghost-buttons-are-removed)
+Use a text color such as `.text-secondary`, `.text-primary-fg` or `.text-bg-dark`|Rename it to `.fg-*` when you update, see [Text colors are now fg](#text-colors-are-now-fg)
 Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
 Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
 Set `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` or `data-bs-sidebar` on `<html>`|Nothing
@@ -558,6 +560,38 @@ Removed|Use instead
 
 On hover a text button gets a soft tint of its color. A ghost button was filled with the full color. See [Theme classes](/ui/components/button#theme-classes) for the other variants.
 
+## Text colors are now fg
+
+Tabler 2.0 uses the names of Bootstrap 6 for the color of text. `fg` stands for foreground. The old classes are removed and have no alias, so text that still has one takes the color of its parent.
+
+Removed|Use instead
+---|---
+`.text-{color}`, such as `.text-secondary`, `.text-red` or `.text-gray-500`|`.fg-{color}`
+`.text-{color}-fg`|`.fg-contrast-{color}`
+`.text-{color}-emphasis`|`.fg-emphasis-{color}`
+`.text-bg-{color}`|`.bg-{color}` with `.fg-contrast-{color}`
+`.text-bg-white`|`.bg-white` with `.fg-black`
+`.text-body`, `.text-white`, `.text-black`|`.fg-body`, `.fg-white`, `.fg-black`
+`.text-body-emphasis`|`.fg-1`
+`.text-body-secondary`|`.fg-2`
+`.text-body-tertiary`|`.fg-3`
+`.text-white-50`, `.text-black-50`|`.fg-white.fg-opacity-50`, `.fg-black.fg-opacity-50`
+`.text-opacity-{25\|50\|75\|100}`|`.fg-opacity-{25\|50\|75\|100}`
+`.text-reset`|`.fg-reset`
+
+```diff
+-<p class="text-secondary">Updated 2 hours ago</p>
+-<span class="bg-red text-red-fg">Failed</span>
++<p class="fg-secondary">Updated 2 hours ago</p>
++<span class="bg-red fg-contrast-red">Failed</span>
+```
+
+Take care with the old `-fg` suffix: `.text-red-fg` was the text **on** red, so it is `.fg-contrast-red`. `.fg-red` is red text.
+
+The `.text-*` classes that don't set a color keep their names: `.text-center`, `.text-nowrap`, `.text-truncate`, `.text-uppercase`, `.text-decoration-none` and the rest. See [Text](/ui/utilities/text) for these and [Text colors](/ui/base/colors#text-colors) for the new color classes.
+
+If your CSS sets `--tblr-text-opacity`, use a `.fg-opacity-*` class instead. The color of a text class is in `--tblr-fg` now.
+
 ## Sass changes
 
 This part is for projects that compile Tabler from `scss/`.
@@ -601,6 +635,8 @@ Removed|Use instead
 +  $sidebar-breakpoints: (lg)
  );
 ```
+
+The maps `$utilities-text`, `$utilities-text-colors` and `$utilities-text-emphasis-colors` are removed. The `.fg-*` classes are built from `$theme-colors` and `$gray-colors`.
 
 The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color` and the rest of the `$sidebar-*` family. Their defaults come from the matching `$navbar-*` variables, so a project that only sets the navbar ones keeps its sidebar colors.
 

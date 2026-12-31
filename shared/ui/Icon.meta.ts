@@ -9,7 +9,7 @@ export const iconMeta = {
       instead: '`inline`',
     },
     {
-      when: '`class="text-*"` to color the icon',
+      when: '`class="fg-*"` to color the icon',
       why: 'The component has a prop for it, and it writes the same class.',
       instead: 'the same name in `color`, as `color="green"`',
     },

@@ -89,7 +89,7 @@ const steps = [
       <Card>
         <CardBody>
           <CardTitle>Color</CardTitle>
-          <CardSubtitle> Color all markers with the <code>--tblr-list-icon-color</code> variable, or one marker with a <code>text-*</code> utility. </CardSubtitle>
+          <CardSubtitle> Color all markers with the <code>--tblr-list-icon-color</code> variable, or one marker with a <code>fg-*</code> utility. </CardSubtitle>
           <IconList color="green">
             {features.map((text) => <IconListItem>{text}</IconListItem>)}
           </IconList>
@@ -117,7 +117,7 @@ const steps = [
           <CardTitle>Included and excluded</CardTitle>
           <CardSubtitle>A check for what the plan has and a muted cross for what it lacks.</CardSubtitle>
           <IconList>
-            {features.map((text, i) => (i < 2 ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="text-secondary">{text}</span></IconListItem>))}
+            {features.map((text, i) => (i < 2 ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="fg-secondary">{text}</span></IconListItem>))}
           </IconList>
         </CardBody>
       </Card>
@@ -200,7 +200,7 @@ const steps = [
                     {rule.text}
                   </IconListItem>
                 ) : (
-                  <IconListItem icon="circle"><span class="text-secondary">{rule.text}</span></IconListItem>
+                  <IconListItem icon="circle"><span class="fg-secondary">{rule.text}</span></IconListItem>
                 ),
               )}
             </IconList>
@@ -244,7 +244,7 @@ const steps = [
             {details.map((row) => <IconListItem>
               <div>
                 <div class="fw-medium">{row.title}</div>
-                <div class="text-secondary small">{row.text}</div>
+                <div class="fg-secondary small">{row.text}</div>
               </div>
             </IconListItem>)}
           </IconList>
@@ -344,10 +344,10 @@ const steps = [
           <CardTitle>{plan.name}</CardTitle>
           <div class="display-6 fw-bold mb-3">
             {plan.price}
-            <span class="fs-4 fw-normal text-secondary">/mo</span>
+            <span class="fs-4 fw-normal fg-secondary">/mo</span>
           </div>
           <IconList class="mb-3">
-            {features.map((text, i) => (i < plan.included ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="text-secondary">{text}</span></IconListItem>))}
+            {features.map((text, i) => (i < plan.included ? <IconListItem color="green">{text}</IconListItem> : <IconListItem icon="x"><span class="fg-secondary">{text}</span></IconListItem>))}
           </IconList>
           <Button text={`Choose ${plan.name}`} href="#" color={plan.included === features.length ? 'primary' : undefined} block />
         </CardBody>

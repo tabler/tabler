@@ -6,7 +6,7 @@ import type { HTMLTag } from 'astro/types'
 type PolymorphicProps = { as?: HTMLTag }
 
 interface Props extends PolymorphicProps {
-  /** text-{color} */
+  /** fg-{color} */
   color?: string | undefined
   class?: string
   /** remaining attributes (colspan, …) are forwarded */
@@ -16,6 +16,6 @@ interface Props extends PolymorphicProps {
 const { as: Tag = 'div', color, class: className, ...rest }: Props = Astro.props
 ---
 
-<Tag class:list={['subheader', color && `text-${color}`, className]} {...rest}>
+<Tag class:list={['subheader', color && `fg-${color}`, className]} {...rest}>
   <slot />
 </Tag>

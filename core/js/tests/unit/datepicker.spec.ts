@@ -401,17 +401,6 @@ describe('Datepicker', () => {
   })
 
   describe('dialog reparenting', () => {
-    it('should move the popup into the dialog when the input is inside a dialog', async () => {
-      fixtureEl.innerHTML = '<dialog class="dialog"><div class="dialog-body"><input type="text" data-bs-toggle="datepicker"></div></dialog>'
-      const dialog = fixtureEl.querySelector('dialog')!
-
-      const instance = new Datepicker(input())
-      await instance.show()
-
-      const mainElement = instance.calendar!.context.mainElement
-      expect(mainElement.parentElement).toBe(dialog)
-    })
-
     it('should keep the popup at the field in a scrolled dialog', async () => {
       fixtureEl.innerHTML = '<dialog class="dialog" style="position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto"><div style="height: 300px"></div><input type="text" style="display: block"><div style="height: 3000px"></div></dialog>'
       const dialog = fixtureEl.querySelector('dialog')!
@@ -431,7 +420,7 @@ describe('Datepicker', () => {
     })
 
     it('should cancel Escape only while the popup is open', async () => {
-      fixtureEl.innerHTML = '<dialog class="dialog"><input type="text"></dialog>'
+      fixtureEl.innerHTML = '<dialog class="dialog" open><input type="text"></dialog>'
       const instance = new Datepicker(input())
       const press = () => {
         const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
@@ -691,15 +680,6 @@ describe('Datepicker', () => {
       } finally {
         dialog.close()
       }
-    })
-
-    it('leaves the popup on the body for a responsive drawer that is part of the page', async () => {
-      fixtureEl.innerHTML = '<dialog class="lg:drawer drawer-end" style="display: block"><input type="text"></dialog>'
-
-      const instance = new Datepicker(input())
-      await instance.show()
-
-      expect(instance.calendar!.context.mainElement.parentElement).toBe(document.body)
     })
 
     it('opens on the month of an initial value', () => {

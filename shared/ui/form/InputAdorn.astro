@@ -42,10 +42,10 @@ const hasIcon = Boolean(icon || loader)
 ---
 
 <label class:list={['form-control', size && `form-control-${size}`, rounded && 'form-control-rounded', flush && 'form-control-flush', 'form-adorn', className]}>
-  {hasIcon && prepend && <span class="form-adorn-icon" aria-hidden="true">{loader ? <span class="spinner-border spinner-border-sm text-secondary" /> : <Icon name={icon!} />}</span>}
+  {hasIcon && prepend && <span class="form-adorn-icon" aria-hidden="true">{loader ? <span class="spinner-border spinner-border-sm fg-secondary" /> : <Icon name={icon!} />}</span>}
   {prefix && <span class="form-adorn-text" aria-hidden="true">{prefix}</span>}
   <input type={type} class:list={['form-ghost', state && `is-${state}`, state && lite && `is-${state}-lite`]} {...attrs} />
   {suffix && <span class="form-adorn-text" aria-hidden="true">{suffix}</span>}
-  {hasIcon && !prepend && <span class="form-adorn-icon" aria-hidden="true">{loader ? <span class="spinner-border spinner-border-sm text-secondary" /> : <Icon name={icon!} />}</span>}
+  {hasIcon && !prepend && <span class="form-adorn-icon" aria-hidden="true">{loader ? <span class="spinner-border spinner-border-sm fg-secondary" /> : <Icon name={icon!} />}</span>}
 </label>
 <slot />

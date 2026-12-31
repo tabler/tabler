@@ -36,12 +36,11 @@ $utilities-border-colors: map-loop(
   'border'
 ) !default;
 
-// `utils/_colors.scss` emits `.text-*`, `.bg-*` and `.border-*` for these colors
+// `utils/_colors.scss` emits `.fg-*`, `.bg-*` and `.border-*` for these colors
 // later in the file, with the same specificity, which always overrides the
 // utilities generated here. The API only keeps what that file does not
 // cover: the `--bg-opacity: 1` / `--border-opacity: 1` reset, which has to
 // stay ahead of the `.bg-opacity-*` / `.border-opacity-*` classes.
-$utilities-colors-overridden-text: map.keys($theme-colors);
 $utilities-colors-overridden: list.join(map.keys($theme-colors), ('white'), comma);
 
 // `(color: 1)` for every overridden color the given utility map generates.
@@ -924,46 +923,6 @@ $utilities: map.merge(
       values: (
         break: break-word,
       ),
-    ),
-    'color': (
-      property: color,
-      class: text,
-      local-vars: (
-        'text-opacity': 1,
-      ),
-      values: map.remove(
-          map.merge(
-            $utilities-text-colors,
-            (
-              'muted': var(--secondary-color),
-              // deprecated
-              'black-50': color-transparent(var(--black), 0.5),
-              // deprecated
-              'white-50': color-transparent(var(--white), 0.5),
-              // deprecated
-              'body-secondary': var(--secondary-color),
-              'body-tertiary': var(--tertiary-color),
-              'body-emphasis': var(--emphasis-color),
-              'reset': inherit,
-            )
-          ),
-          $utilities-colors-overridden-text...
-        ),
-    ),
-    'text-opacity': (
-      css-var: true,
-      class: text-opacity,
-      values: (
-        25: 0.25,
-        50: 0.5,
-        75: 0.75,
-        100: 1,
-      ),
-    ),
-    'text-color': (
-      property: color,
-      class: text,
-      values: $utilities-text-emphasis-colors,
     ),
     'link-opacity': (
       css-var: true,

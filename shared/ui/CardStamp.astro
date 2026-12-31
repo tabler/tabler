@@ -8,7 +8,7 @@ interface Props {
   size?: 'lg' | undefined
   /** bg-{color} on the icon wrapper; SCSS default is secondary */
   color?: string
-  /** text-{textColor} on the icon wrapper (e.g. color="white" textColor="primary") */
+  /** fg-{textColor} on the icon wrapper (e.g. color="white" textColor="primary") */
   textColor?: string
   class?: string
 }
@@ -17,7 +17,7 @@ const { icon = 'star', size, color, textColor, class: className } = Astro.props
 ---
 
 <div class:list={['card-stamp', size && `card-stamp-${size}`, className]}>
-  <div class:list={['card-stamp-icon', color && `bg-${color}`, textColor && `text-${textColor}`]}>
+  <div class:list={['card-stamp-icon', color && `bg-${color}`, textColor && `fg-${textColor}`]}>
     <slot><Icon name={icon} /></slot>
   </div>
 </div>

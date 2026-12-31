@@ -325,7 +325,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush data-sortable='{"animation":150,"handle":".sortable-handle"}'>
           {team.map((person) => <ListGroupItem title={person.full_name} description={person.job_title}>
             <Fragment slot="media">
-              <span class="sortable-handle cursor-move text-secondary me-3" aria-hidden="true">
+              <span class="sortable-handle cursor-move fg-secondary me-3" aria-hidden="true">
                 <Icon name="grip-vertical" />
               </span>
               <Avatar person={person} />
@@ -369,7 +369,7 @@ const notifications = (notificationsData as { title: string; description: string
         <ListGroup flush>
           {transactions.map((item) => <ListGroupItem title={item.counterparty} description={item.description}>
             <Avatar slot="media" src={item.counterparty_logo} />
-            <span slot="meta" class:list={['fw-medium', item.amount < 0 ? 'text-body' : 'text-green']}>
+            <span slot="meta" class:list={['fw-medium', item.amount < 0 ? 'fg-body' : 'fg-green']}>
               {item.amountLabel}
             </span>
           </ListGroupItem>)}

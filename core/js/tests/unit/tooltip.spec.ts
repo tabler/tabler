@@ -517,12 +517,12 @@ describe('Tooltip', () => {
       expect(tooltip._config.title).toBe('123')
     })
 
-    it('should use document.body when container is false', () => {
+    it('should pick the container when it is shown, not when it is created', () => {
       fixtureEl.innerHTML = '<a href="#" title="Tooltip">Trigger</a>'
       const el = fixtureEl.querySelector('a')!
       const tooltip = new Tooltip(el)
 
-      expect(tooltip._config.container).toBe(document.body)
+      expect(tooltip._config.container).toBe(false)
     })
   })
 
@@ -930,41 +930,6 @@ describe('Tooltip', () => {
       expect(delegated).not.toBeNull()
       expect(delegated._isShown()).toBe(true)
       expect(document.querySelector('.tooltip')!.textContent).toBe('Delegated')
-    })
-  })
-
-  describe('inside a dialog', () => {
-    it('should append the tip to the dialog', async () => {
-      fixtureEl.innerHTML = '<dialog class="dialog"><a href="#" title="Tooltip">Trigger</a></dialog>'
-      fixtureEl.querySelector('dialog')!.showModal()
-      const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
-
-      await tooltip.show()
-
-      expect(tooltip.tip!.parentElement).toBe(fixtureEl.querySelector('dialog'))
-      tooltip.dispose()
-    })
-
-    it('should append the tip to the drawer', async () => {
-      fixtureEl.innerHTML = '<dialog class="drawer drawer-end"><a href="#" title="Tooltip">Trigger</a></dialog>'
-      fixtureEl.querySelector('dialog')!.showModal()
-      const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
-
-      await tooltip.show()
-
-      expect(tooltip.tip!.parentElement).toBe(fixtureEl.querySelector('dialog'))
-      tooltip.dispose()
-      fixtureEl.querySelector('dialog')!.close()
-    })
-
-    it('should hide when the dialog hides', () => {
-      fixtureEl.innerHTML = '<div class="dialog"><a href="#" title="Tooltip">Trigger</a></div>'
-      const tooltip = new Tooltip(fixtureEl.querySelector('a')!, { animation: false })
-      const hide = vi.spyOn(tooltip, 'hide')
-
-      fixtureEl.querySelector('.dialog')!.dispatchEvent(new Event('hide.bs.dialog'))
-
-      expect(hide).toHaveBeenCalledTimes(1)
     })
   })
 

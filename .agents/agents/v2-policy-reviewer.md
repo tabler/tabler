@@ -45,7 +45,8 @@ sits in an exempt file.
 | Badge composition | `\.badge-subtle\b` | `.badge.bg-*`, Tabler badge variants |
 | Data attributes | `data-bs-toggle="toggler"`, `data-bs-(autoplay|ends|validate|bubble)\b` | `data-bs-ride`, `data-bs-wrap`, `.needs-validation` |
 | Events | `\.bs\.(chips|otpInput|strength|range|datepicker)\b` | Tabler's own event names |
-| Colour utilities | `\.fg-[a-z]`, `\.bg-[1-4]\b`, `\.bg-(subtle|muted)-`, `\.fg-reset\b` | `.text-*`, `.bg-body-*`, `.text-reset` |
+| Background utilities | `\.bg-[1-4]\b`, `\.bg-(subtle|muted)-` | `.bg-body-*` |
+| Text colours (removed with no alias, `v2.mdc`) | `\btext-(bg-|opacity-|reset|body|white|black|muted|primary|secondary|success|info|warning|danger|light|dark)` and the palette names (`text-red`, `text-gray-500`) | the reverse rule: `.fg-{color}`, `.fg-contrast-{color}`, `.fg-emphasis-{color}`, `.fg-opacity-*`, `.fg-reset`. `.text-*` stays for alignment, wrapping, case, decoration and truncation |
 | Type utilities | `\.fs-(xs|sm|md|lg|[2-6]?xl)\b`, `\.lh-md\b`, `\.text-(xs|sm|md|lg)\b` | `.fs-1`…`.fs-6`, `.lh-base` |
 | Sizing utilities | `\.max-[wh]-`, `\.underline-` | `.mw-*`, `.mh-*`, `.link-underline-*` |
 | Form classes | `\.form-range-input\b`, `\.form-field\b`, `\.check\b` on an input, `\.accordion-icon\b` | `.form-range`, Tabler form layout, `.form-check-input`, accordion as today |
@@ -61,7 +62,7 @@ git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e 'data-bs-toggle="(menu|toggler)"' \
   -e 'data-bs-(autoplay|ends|validate|bubble)\b' \
   -e '\.bs\.(menu|chips|otpInput|strength|range|datepicker)\b' \
-  -e '\.fg-[a-z]' -e '\.bg-[1-4]\b' -e '\.bg-(subtle|muted)-' \
+  -e '(^|["'"'"' .`])text-(bg-|opacity-|reset|body|white|black|muted|primary|secondary|success|info|warning|danger|light|dark|blue|azure|indigo|purple|pink|red|orange|yellow|lime|green|teal|cyan|gray-)' -e '\.bg-[1-4]\b' -e '\.bg-(subtle|muted)-' \
   -e '\.fs-(xs|sm|md|lg|[2-6]?xl)\b' -e '\.lh-md\b' -e '\.max-[wh]-' -e '\.underline-' \
   -e '\.form-range-input\b' -e '\.form-field\b' -e '\.accordion-icon\b'
 ```

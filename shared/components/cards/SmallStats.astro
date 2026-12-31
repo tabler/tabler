@@ -32,7 +32,7 @@ const { icon, color, lt, title, description, class: className, id, personId, cha
 
 const chartColor = color ?? 'primary'
 // Avatar has a prop for the tint only, so the solid background is a class
-const solidClass = color && !lt ? `bg-${color} text-${color}-fg` : undefined
+const solidClass = color && !lt ? `bg-${color} fg-contrast-${color}` : undefined
 ---
 
 <Card size="sm" gradient={gradient} gradientPosition={gradientPosition} class={className}>
@@ -56,9 +56,9 @@ const solidClass = color && !lt ? `bg-${color} text-${color}-fg` : undefined
         <div class="fw-medium">
           {title ?? 1700}
           {smallIcon && <Icon name={smallIcon} inline color={color} size="sm" class="ms-1" />}
-          {descriptionValue && <span class={`float-end fw-medium text-${descriptionValueColor ?? 'green'}`}>{descriptionValue}</span>}
+          {descriptionValue && <span class={`float-end fw-medium fg-${descriptionValueColor ?? 'green'}`}>{descriptionValue}</span>}
         </div>
-        <div class="text-secondary">
+        <div class="fg-secondary">
           {description ?? 'Users'}
         </div>
       </div>
