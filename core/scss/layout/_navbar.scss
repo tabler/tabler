@@ -118,6 +118,11 @@ $-navbar-menu: ':is(.navbar-collapse, .drawer-body)';
   // The rules below follow `--navbar-expanded`, which `.{bp}\:navbar-expand`
   // sets (see bootstrap/_navbar.scss), so each is written once and not once for
   // every breakpoint.
+  //
+  // Only rules for what is inside the navbar go in these queries. A style query
+  // reads the parent of an element, never the element, so a rule for the navbar
+  // itself would never match. Declarations of the navbar's own box stay in the
+  // media query of `.{bp}\:navbar-expand`.
   @container style(--navbar-expanded: 0) {
     [class*='navbar-expand'] {
       @include navbar-stacked();
