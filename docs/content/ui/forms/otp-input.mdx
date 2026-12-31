@@ -122,10 +122,11 @@ Options are read from `data-bs-*` attributes on the `.otp` element (the `data-tb
 | `mask` | boolean | `false` | Shows a mask character in filled slots instead of the real value. |
 | `groups` | array or null | `null` | Slot counts per visual group, for example `[3, 3]`. |
 | `separator` | string | `'·'` | Character shown between groups. |
+| `pasteTransformer` | function | `null` | Gets the pasted text and returns the text to use. JavaScript only. |
 
 ## JavaScript
 
-Tabler creates an `OtpInput` for every element matching `[data-bs-toggle="otp"]` (or `[data-tblr-toggle="otp"]`):
+Tabler creates an `OtpInput` for every element with `data-bs-toggle="otp"` or `data-bs-otp`. The two attributes do the same, and the `data-tblr-*` alias works for both:
 
 <CodeDocs name="otp-init" file="core/js/src/otp-input.ts" />
 
@@ -168,6 +169,14 @@ el.addEventListener('complete.bs.otpInput', (event) => {
 The inner input also fires the native `input` event on every change and `change` when it loses focus with a new value, so form libraries and framework bindings see the code like a typed value.
 
 A pasted text can be longer than the code, for example a whole SMS. The field then takes the code only when the text has exactly one run of allowed characters of the code's length. Otherwise it ignores the paste, so a wrong code is never filled or submitted. The same code repeated, as in a WebOTP message, counts as one run.
+
+Use `pasteTransformer` to pick the code out of the text yourself. It runs before the characters that are not allowed are removed:
+
+```javascript
+new OtpInput(el, {
+  pasteTransformer: (text) => text.match(/code: (\d{6})/)?.[1] ?? text,
+})
+```
 
 ## Accessibility
 

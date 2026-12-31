@@ -73,6 +73,8 @@ export type TooltipConfig = {
   customClass: string | ((this: HTMLElement, element: HTMLElement) => string)
   delay: TooltipDelay
   fallbackPlacements: string[]
+  // The Bootstrap 6 name of `positionConfig`; it wins when both are set.
+  floatingConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
   html: boolean
   offset: number[] | string | ((state: MiddlewareState, element: HTMLElement) => number[])
   placement: TooltipPlacement
@@ -108,6 +110,7 @@ const Default: ComponentConfig = {
   customClass: '',
   delay: 0,
   fallbackPlacements: ['top', 'right', 'bottom', 'left'],
+  floatingConfig: null,
   html: false,
   offset: [0, 6],
   placement: 'top',
@@ -129,6 +132,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   customClass: '(string|function)',
   delay: '(number|object)',
   fallbackPlacements: 'array',
+  floatingConfig: '(null|object|function)',
   html: 'boolean',
   offset: '(array|string|function)',
   placement: '(string|function)',
@@ -508,7 +512,7 @@ class Tooltip extends BaseComponent {
       middleware,
     }
 
-    const positionConfig = execute(this._config.positionConfig ?? this._config.popperConfig, [undefined, defaultBsConfig])
+    const positionConfig = execute(this._config.floatingConfig ?? this._config.positionConfig ?? this._config.popperConfig, [undefined, defaultBsConfig])
     return {
       ...defaultBsConfig,
       ...(typeof positionConfig === 'object' && positionConfig !== null ? positionConfig : {}),

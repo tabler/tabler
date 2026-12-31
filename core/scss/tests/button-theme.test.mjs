@@ -60,12 +60,8 @@ describe('button theme variants', () => {
     expect(tokensOf('.btn-text')['--tblr-btn-hover-bg']).toBe('var(--tblr-theme-bg-subtle, var(--tblr-primary-lt))')
   })
 
-  it('colors .btn-ghost only with a theme class on the button itself', () => {
-    expect(tokensOf('.btn-ghost')['--tblr-btn-variant']).toBeUndefined()
-    const themed = rules.filter((rule) => rule.selectors.some((selector) => /^\.btn-ghost:is\(\.theme-primary,/.test(selector)))
-    const props = themed.flatMap((rule) => rule.nodes.filter((node) => node.type === 'decl').map((node) => node.prop))
-    expect(props).toContain('--tblr-btn-variant')
-    expect(props).toContain('--tblr-btn-hover-bg')
+  it('has no ghost button', () => {
+    expect(rules.flatMap((rule) => rule.selectors).filter((selector) => selector.includes('.btn-ghost'))).toEqual([])
   })
 
   it('uses the focus ring of the theme', () => {

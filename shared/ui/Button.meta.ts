@@ -9,9 +9,9 @@ export const buttonMeta = {
       instead: '`color="primary"` for the main action, no color for the rest',
     },
     {
-      when: '`variant="ghost"` on an ordinary action',
-      why: 'A ghost button has no border, so it is hard to tell from text. It is kept for a destructive action that should not stand out.',
-      instead: '`<Button>` without a variant; `variant="ghost"` only with `color="danger"`',
+      when: '`variant="text"` on an ordinary action',
+      why: 'A text button has no border, so it is hard to tell from text. It is kept for a destructive action that should not stand out.',
+      instead: '`<Button>` without a variant; `variant="text"` only with `color="danger"`',
     },
     {
       when: '`class="w-100"` to fill the width',

@@ -1152,4 +1152,193 @@ describe('Menu', () => {
       expect(Menu.getInstance(btnDropdown)).toBe(dropdown)
     })
   })
+
+  describe('Bootstrap 6 options', () => {
+    const markup = (attributes = ''): string => `
+      <div id="wrap">
+        <button data-bs-toggle="menu" ${attributes}>Menu</button>
+        <div class="menu"><a class="menu-item" id="first" href="#">First</a><a class="menu-item" id="last" href="#">Last</a></div>
+      </div>
+      <div id="box"></div>
+      <div class="menu" id="remote"><button class="menu-item" type="button">Remote</button></div>`
+    const toggle = (): HTMLElement => fixtureEl.querySelector('button')!
+    const menuEl = (): HTMLElement => document.querySelector<HTMLElement>('#first')!.parentElement!
+    const press = (target: Element, key: string, init: KeyboardEventInit = {}): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
+      target.dispatchEvent(event)
+      return event
+    }
+
+    it('should have the defaults of Bootstrap', () => {
+      expect(Menu.Default).toMatchObject({ container: false, floatingConfig: null, menu: null, strategy: 'absolute' })
+    })
+
+    it.each([
+      ['#box', '#box'],
+      ['true', 'body'],
+    ])('should move the open menu to container %s and back', (container, selector) => {
+      fixtureEl.innerHTML = markup(`data-bs-container="${container}"`)
+      const nodes = [...fixtureEl.querySelector('#wrap')!.childNodes]
+
+      toggle().click()
+      expect(menuEl().parentElement).toBe(document.querySelector(selector))
+      expect(menuEl().classList.contains('show')).toBe(true)
+
+      toggle().click()
+      expect(menuEl().classList.contains('show')).toBe(false)
+      expect([...fixtureEl.querySelector('#wrap')!.childNodes]).toEqual(nodes)
+    })
+
+    it('should read data-tblr-container', () => {
+      fixtureEl.innerHTML = markup('data-tblr-container="#box"')
+      toggle().click()
+
+      expect(menuEl().parentElement!.id).toBe('box')
+    })
+
+    it('should take an element as the container and put the menu back on dispose', () => {
+      fixtureEl.innerHTML = markup()
+      const menu = new Menu(toggle(), { container: fixtureEl.querySelector<HTMLElement>('#box')! })
+      void menu.show()
+      expect(menuEl().parentElement!.id).toBe('box')
+
+      menu.dispose()
+      expect(menuEl().parentElement!.id).toBe('wrap')
+      expect(menuEl().classList.contains('show')).toBe(false)
+    })
+
+    it('should leave a static menu in its place', () => {
+      fixtureEl.innerHTML = markup('data-bs-container="#box" data-bs-display="static"')
+      toggle().click()
+
+      expect(menuEl().parentElement!.id).toBe('wrap')
+    })
+
+    it('should close a moved menu on a click on an item and outside', () => {
+      fixtureEl.innerHTML = markup('data-bs-container="#box"')
+
+      toggle().click()
+      document.querySelector<HTMLElement>('#first')!.click()
+      expect(menuEl().classList.contains('show')).toBe(false)
+
+      toggle().click()
+      document.body.click()
+      expect(menuEl().classList.contains('show')).toBe(false)
+    })
+
+    it('should keep a moved menu open on a click inside with autoClose "outside"', () => {
+      fixtureEl.innerHTML = markup('data-bs-container="#box" data-bs-auto-close="outside"')
+      toggle().click()
+      document.querySelector<HTMLElement>('#first')!.click()
+
+      expect(menuEl().classList.contains('show')).toBe(true)
+    })
+
+    it.each(['#wrap', '#box'])('should close a moved menu when its toggle is removed (container inside %s)', (container) => {
+      fixtureEl.innerHTML = `<div id="row">${markup()}</div><div id="outside"></div>`
+      const menu = new Menu(toggle(), { container: container === '#box' ? '#outside' : 'body' })
+      const element = menuEl()
+      void menu.show()
+      element.querySelector('#first')!.addEventListener('click', () => {
+        fixtureEl.querySelector('#row')!.remove()
+      })
+      element.querySelector<HTMLElement>('#first')!.click()
+
+      expect(element.isConnected).toBe(false)
+      expect(element.classList.contains('show')).toBe(false)
+    })
+
+    it('should remove a moved menu when its old place was drawn again', () => {
+      fixtureEl.innerHTML = markup('data-bs-container="body"')
+      const element = menuEl()
+      toggle().click()
+      fixtureEl.querySelector('#wrap')!.innerHTML = ''
+      document.body.click()
+
+      expect(element.isConnected).toBe(false)
+    })
+
+    it('should support the keyboard in a moved menu', () => {
+      fixtureEl.innerHTML = markup('data-bs-container="#box"')
+      const [first, last] = ['#first', '#last'].map((id) => fixtureEl.querySelector<HTMLElement>(id)!)
+
+      press(toggle(), 'ArrowDown')
+      expect(document.activeElement).toBe(first)
+      press(first, 'ArrowDown')
+      expect(document.activeElement).toBe(last)
+
+      press(last, 'Escape')
+      expect(menuEl().classList.contains('show')).toBe(false)
+      expect(document.activeElement).toBe(toggle())
+    })
+
+    it('should lead Tab from the toggle to a moved menu and back', () => {
+      fixtureEl.innerHTML = markup('data-bs-container="#box"')
+      const [first, last] = ['#first', '#last'].map((id) => fixtureEl.querySelector<HTMLElement>(id)!)
+      toggle().click()
+
+      expect(press(toggle(), 'Tab').defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(first)
+
+      expect(press(first, 'Tab', { shiftKey: true }).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(toggle())
+
+      // The browser moves on from the toggle
+      last.focus()
+      expect(press(last, 'Tab').defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(toggle())
+    })
+
+    it('should leave Tab alone in a menu next to its toggle', () => {
+      fixtureEl.innerHTML = markup()
+      toggle().click()
+
+      expect(press(toggle(), 'Tab').defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(toggle())
+    })
+
+    it('should open the element of the menu option', () => {
+      fixtureEl.innerHTML = markup()
+      const remote = fixtureEl.querySelector<HTMLElement>('#remote')!
+      const item = remote.querySelector<HTMLElement>('button')!
+      new Menu(toggle(), { menu: remote })
+
+      press(toggle(), 'ArrowDown')
+      expect(remote.classList.contains('show')).toBe(true)
+      expect(menuEl().classList.contains('show')).toBe(false)
+      expect(document.activeElement).toBe(item)
+
+      press(item, 'Escape')
+      expect(remote.classList.contains('show')).toBe(false)
+      expect(document.activeElement).toBe(toggle())
+
+      toggle().click()
+      item.click()
+      expect(remote.classList.contains('show')).toBe(false)
+    })
+
+    it.each(['absolute', 'fixed'] as const)('should pass the %s strategy to Floating UI', (strategy) => {
+      fixtureEl.innerHTML = markup(`data-bs-strategy="${strategy}"`)
+      const calculate = vi.spyOn(FloatingUi.prototype, 'calculate')
+      toggle().click()
+
+      expect(calculate.mock.calls[0][2]).toMatchObject({ strategy })
+    })
+
+    it('should prefer floatingConfig to the older names', () => {
+      fixtureEl.innerHTML = markup()
+      const menu = new Menu(toggle(), { floatingConfig: { placement: 'left' }, positionConfig: { placement: 'right' }, popperConfig: { placement: 'top' } })
+
+      expect(menu._getFloatingConfig().placement).toBe('left')
+    })
+
+    it('should call a floatingConfig function with the default config', () => {
+      fixtureEl.innerHTML = markup()
+      const floatingConfig = vi.fn(() => ({ placement: 'left' as const }))
+      const config = new Menu(toggle(), { floatingConfig })._getFloatingConfig()
+
+      expect(floatingConfig).toHaveBeenCalledWith(expect.objectContaining({ strategy: 'absolute' }))
+      expect(config).toMatchObject({ placement: 'left', strategy: 'absolute' })
+    })
+  })
 })

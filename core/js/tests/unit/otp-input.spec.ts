@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
+import { init } from '../../src/init'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import OtpInput from '../../src/otp-input'
 
@@ -860,6 +861,29 @@ describe('OtpInput', () => {
         instance.focus()
       }).not.toThrow()
       expect(instance.getValue()).toBe('')
+    })
+  })
+
+  describe('Bootstrap 6 names', () => {
+    it.each(['data-bs-otp', 'data-tblr-otp', 'data-bs-toggle="otp"'])('should start on %s', (attribute) => {
+      fixtureEl.innerHTML = `<div class="otp" ${attribute}><input type="text" maxlength="6"></div>`
+      init(fixtureEl)
+
+      expect(OtpInput.getInstance(otp())).toBeInstanceOf(OtpInput)
+    })
+
+    it('should pass the pasted text through pasteTransformer', () => {
+      fixtureEl.innerHTML = '<div class="otp"><input type="text" maxlength="6"></div>'
+      const pasteTransformer = vi.fn((text: string) => text.replace(/^Order 77: /, ''))
+      const instance = new OtpInput(otp(), { pasteTransformer })
+      paste(fixtureEl.querySelector('input')!, 'Order 77: 123-456')
+
+      expect(pasteTransformer).toHaveBeenCalledWith('Order 77: 123-456')
+      expect(instance.getValue()).toBe('123456')
+    })
+
+    it('should have no pasteTransformer by default', () => {
+      expect(OtpInput.Default.pasteTransformer).toBeNull()
     })
   })
 })
