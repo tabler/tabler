@@ -324,4 +324,38 @@ describe('Strength', () => {
       expect(new Strength(meter(), { scorer: () => Number.NaN }).level).toBeNull()
     })
   })
+
+  describe('Bootstrap 6 names', () => {
+    it('should return the level from getStrength', () => {
+      const instance = new Strength(meter())
+      expect(instance.getStrength()).toBeNull()
+
+      type('Sup3rSecret!!Pass')
+      expect(instance.getStrength()).toBe('strong')
+      expect(instance.getStrength()).toBe(instance.level)
+    })
+
+    it('should fire strengthChange next to change, without the password', () => {
+      const change = vi.fn()
+      const strengthChange = vi.fn()
+      meter().addEventListener('change.bs.strength', change)
+      meter().addEventListener('strengthChange.bs.strength', strengthChange)
+      new Strength(meter())
+
+      type('Sup3rSecret!!Pass')
+      type('')
+
+      expect(change).toHaveBeenCalledTimes(2)
+      expect(strengthChange).toHaveBeenCalledTimes(2)
+      expect(strengthChange.mock.calls[0][0]).toMatchObject({ strength: 'strong', password: '***' })
+      expect(strengthChange.mock.calls[1][0]).toMatchObject({ strength: null, score: 0, password: '' })
+    })
+
+    it('should not throw when a change listener disposes it', () => {
+      const instance = new Strength(meter())
+      meter().addEventListener('change.bs.strength', () => instance.dispose())
+
+      expect(() => type('Sup3rSecret!!Pass')).not.toThrow()
+    })
+  })
 })

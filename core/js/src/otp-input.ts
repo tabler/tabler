@@ -19,6 +19,8 @@ type ComponentConfig = {
   groups: number[] | null
   length: number | null
   mask: boolean
+  // Changes the pasted text before the characters that do not fit are dropped
+  pasteTransformer: ((text: string) => string) | null
   separator: string
   type: string
 }
@@ -44,7 +46,8 @@ const CLASS_NAME_SLOT_FILLED = 'otp-slot-filled'
 const CLASS_NAME_SLOT_ACTIVE = 'otp-slot-active'
 const CLASS_NAME_SEPARATOR = 'otp-separator'
 
-const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'otp')
+// `data-bs-otp` is the Bootstrap 6 spelling
+const SELECTOR_DATA_TOGGLE = `:is(${Manipulator.dataSelector('toggle', 'otp')}, ${Manipulator.dataSelector('otp')})`
 const SELECTOR_INPUT = 'input'
 
 // Keeps the active-slot highlight in sync with the caret as it moves without typing
@@ -69,6 +72,7 @@ const Default: ComponentConfig = {
   groups: null,
   length: null,
   mask: false,
+  pasteTransformer: null,
   separator: '·',
   type: 'numeric',
 }
@@ -77,6 +81,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   groups: '(array|null)',
   length: '(number|null)',
   mask: 'boolean',
+  pasteTransformer: '(function|null)',
   separator: 'string',
   type: 'string',
 }
@@ -416,10 +421,12 @@ class OtpInput extends BaseComponent {
   // The browser cuts a pasted text to `maxlength` before it can be sanitised,
   // so separators would use up the room of real characters.
   _handlePaste(event: ClipboardEvent): void {
-    const text = event.clipboardData?.getData('text')
-    if (!text || this._input.readOnly) {
+    const pasted = event.clipboardData?.getData('text')
+    if (!pasted || this._input.readOnly) {
       return
     }
+
+    const text = this._config.pasteTransformer?.(pasted) ?? pasted
 
     event.preventDefault()
 

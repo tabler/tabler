@@ -403,6 +403,22 @@ A breakpoint prefix changes the placement from that width up. This menu is align
 
 A menu with `data-bs-display="static"` is not placed by JavaScript. It stays below its toggle. For another placement, give the element around the toggle and the menu `position: relative`.
 
+### Menu in another container
+
+An element with `overflow: hidden` or `overflow: auto`, such as a scrollable table, cuts off a menu inside it. Set `data-bs-container="body"` on the toggle to move the menu to `<body>` while it is open. It goes back to its place when it closes. Any selector works, and `true` is the same as `body`.
+
+```html
+<div class="table-responsive">
+  …
+  <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-container="body" aria-expanded="false">Actions</button>
+  <div class="menu">
+    <a class="menu-item" href="#">Edit</a>
+  </div>
+</div>
+```
+
+The arrow keys, <kbd>Escape</kbd> and <kbd>Tab</kbd> work as if the menu was still next to its toggle. A static menu stays where it is, and so does the menu of a collapsed navbar. For a toggle inside a dialog or a drawer, use a selector of an element inside that dialog, because everything outside an open dialog is covered.
+
 ## JavaScript
 
 Tabler initializes every element with `data-bs-toggle="menu"` the first time it is clicked or receives a key press, so a page with many menus pays nothing on load. This is the code that runs:
@@ -421,6 +437,29 @@ new Menu(el, { autoClose: 'outside' });
 ```
 
 To read or control the existing instance without changing its options, use `Menu.getInstance(el)` or `Menu.getOrCreateInstance(el)`.
+
+### Position options
+
+These options control where the menu is and how it is placed. `floatingConfig` and `menu` are JavaScript only.
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `container` | string, element, boolean | `false` | Element the menu is moved to while it is open. `true` is `<body>`. |
+| `menu` | element | `null` | The menu to open. By default it is the `.menu` next to the toggle. |
+| `strategy` | string | `'absolute'` | CSS position of the menu: `'absolute'` or `'fixed'`. |
+| `floatingConfig` | object, function | `null` | Your own [Floating UI](https://floating-ui.com/docs/computePosition) options. A function gets the default options and returns the ones to change. `positionConfig` is another name for this option. |
+
+Use `menu` when the menu is not next to its toggle:
+
+```js
+import { Menu } from '@tabler/core';
+
+new Menu(document.getElementById('open-actions'), {
+  menu: document.getElementById('actions'),
+  strategy: 'fixed',
+  floatingConfig: (defaults) => ({ middleware: defaults.middleware.slice(0, 2) }),
+});
+```
 
 ### Promise return values
 

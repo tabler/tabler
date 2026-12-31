@@ -76,6 +76,7 @@ $sidebar-tokens: defaults(
   --sidebar-drawer: 1;
   z-index: $zindex-drawer;
   width: var(--sidebar-expanded-width);
+  touch-action: pan-y;
   @include box-shadow(var(--sidebar-box-shadow));
   @include transition(transform $drawer-transition-duration ease-in-out);
 
@@ -655,6 +656,10 @@ $sidebar-tokens: defaults(
       // Folding is for the fixed column: the drawer is always full width.
       @container style(--sidebar-drawer: 1) {
         .sidebar {
+          .sidebar-body {
+            @include swipe-panel-body();
+          }
+
           [data-bs-toggle='sidebar-folded'],
           [data-tblr-toggle='sidebar-folded'] {
             display: none;

@@ -39,6 +39,8 @@ const DATA_KEY = `bs.${NAME}`
 const EVENT_KEY = `.${DATA_KEY}`
 
 const EVENT_CHANGE = `change${EVENT_KEY}`
+// The Bootstrap 6 name of the same event
+const EVENT_STRENGTH_CHANGE = `strengthChange${EVENT_KEY}`
 
 const CLASS_NAME_ACTIVE = 'active'
 
@@ -147,6 +149,10 @@ class Strength extends BaseComponent {
   }
 
   // Public
+  getStrength(): StrengthLevel | null {
+    return this._level
+  }
+
   evaluate(): void {
     if (!this._input) {
       return
@@ -165,6 +171,11 @@ class Strength extends BaseComponent {
 
     // The password itself is never part of the payload.
     EventHandler.trigger(this._element, EVENT_CHANGE, { strength: level, score })
+
+    // A `change` listener may have disposed the instance
+    if (this._element) {
+      EventHandler.trigger(this._element, EVENT_STRENGTH_CHANGE, { strength: level, score, password: password ? '***' : '' })
+    }
   }
 
   dispose(): void {

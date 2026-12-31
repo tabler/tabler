@@ -43,6 +43,7 @@
 
     $is-css-var: map.get($utility, css-var);
     $is-local-vars: map.get($utility, local-vars);
+    $child-selector: map.get($utility, child-selector);
 
     @if $value != null {
       @if $is-css-var {
@@ -55,6 +56,13 @@
 
           .#{$prefix + $state-prefix + $property-class + $property-class-modifier}:#{$pseudo} {
             --#{$css-variable-name}: #{$value};
+          }
+        }
+      } @else if $child-selector {
+        // `:where()` keeps the specificity at zero, so a utility on the child wins
+        :where(.#{$prefix + $property-class + $property-class-modifier} #{$child-selector}) {
+          @each $property in $properties {
+            #{$property}: $value;
           }
         }
       } @else {

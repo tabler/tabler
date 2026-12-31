@@ -9,6 +9,7 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
+import { enableHashTarget } from './util/hash-target'
 import { defineJQueryPlugin, getElement, resolved } from './util/index'
 import type { ComponentConfig as BaseComponentConfig, ElementSelector, JQueryCollectionLike } from './types'
 import Manipulator from './dom/manipulator'
@@ -250,6 +251,16 @@ registerPlugin(Collapse, {
       },
     },
   ],
+})
+
+// Put `data-bs-hash` on the element that collapses
+enableHashTarget({
+  matches: (element) => element.classList.contains(CLASS_NAME_COLLAPSE),
+  getTrigger: (element) => SelectorEngine.find(SELECTOR_DATA_TOGGLE).find((trigger) => SelectorEngine.getMultipleElementsFromSelector(trigger).includes(element)) ?? null,
+  async open(element) {
+    await Collapse.getOrCreateInstance(element, { toggle: false }).show()
+    return element.classList.contains(CLASS_NAME_SHOW)
+  },
 })
 
 defineJQueryPlugin(Collapse)
