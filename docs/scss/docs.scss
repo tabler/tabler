@@ -542,28 +542,6 @@ body {
 }
 
 .docs-article .prose {
-  // Bleed: boxes and media step out of the text column, so the text keeps its
-  // measure and an example, a code block or a picture gets more room. The menu
-  // and the table of contents stand right beside the article, so the boxes keep
-  // some space from them. From 1200px to 1400px there is no room to spare.
-  @media (min-width: 992px) and (max-width: 1199.98px), (min-width: 1400px) {
-    --tblr-prose-bleed: 1rem;
-  }
-
-  @media print {
-    --tblr-prose-bleed: 0rem;
-  }
-
-  // Core bleeds the media; the docs boxes follow it.
-  > :is(.docs-example, .docs-table, .docs-code) {
-    margin-inline: calc(var(--tblr-prose-bleed) * -1);
-  }
-
-  // A <Picture> frame bleeds, the image centered in it keeps its own size.
-  > figure.d-flex img {
-    min-width: 0;
-  }
-
   // Heading scale: the defaults (h2 20px, h3 16px) leave h3 the same size as
   // body text, so subsections disappear. Margin below grows from 8px, which
   // glued the heading to its section while 40px separated it from the last.
