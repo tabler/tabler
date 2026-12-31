@@ -165,14 +165,27 @@ The top fade covers the first `--tblr-scroll-shadow-size` of the container, so i
 </div>
 ```
 
+### Sticky first column
+
+The start fade would also cover a [sticky first column](/ui/components/table). Set `--tblr-scroll-shadow-offset-start` to the width of the column, and the fade starts next to it.
+
+```html
+<div class="table-responsive scroll-shadow-x" style="--tblr-scroll-shadow-offset-start: 10rem">
+  <table class="table table-sticky-start">
+    ...
+  </table>
+</div>
+```
+
 ## Custom properties
 
 Set these on the element, with a `style` attribute or a class, to change one container.
 
-| Property                          | Default  | Description                                                |
-| --------------------------------- | -------- | ---------------------------------------------------------- |
-| `--tblr-scroll-shadow-size`       | `1.5rem` | Length of the fade at each edge.                           |
-| `--tblr-scroll-shadow-offset-top` | `0px`    | Space at the top that is never faded, for a sticky header. |
+| Property                            | Default  | Description                                                        |
+| ----------------------------------- | -------- | ------------------------------------------------------------------ |
+| `--tblr-scroll-shadow-size`         | `1.5rem` | Length of the fade at each edge.                                   |
+| `--tblr-scroll-shadow-offset-top`   | `0px`    | Space at the top that is never faded, for a sticky header.         |
+| `--tblr-scroll-shadow-offset-start` | `0px`    | Space at the start that is never faded, for a sticky first column. |
 
 The fade is a mask, not a color. It shows whatever is behind the container, so it works on any background and in dark mode without changes.
 
