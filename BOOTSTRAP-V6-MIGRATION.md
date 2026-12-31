@@ -123,8 +123,8 @@ This is the substantive part of the release, not the renames.
 
 Class names survive but their values change, so old markup compiles and silently looks wrong.
 
-- `$spacers` grew from 0–5 to 0–9 and **remapped**: v5 `3` (1rem) is v6 `4`; v5 `4` (1.5rem) is v6 `6`;
-  v5 `5` (3rem) is v6 `9`.
+- `$spacers` grew from 0–5 to 0–12 and **remapped** (alpha.2; alpha1 had 0–9): v5 `3` (1rem) is
+  v6 `5`; v5 `4` (1.5rem) is v6 `7`; v5 `5` (3rem) is v6 `12`.
 - `.rounded-N` regenerated from a numeric `$radii` map (`--radius-0`…`--radius-9`); v5 `.rounded-1`
   is roughly v6 `.rounded-3`, v5 `.rounded-4` is v6 `.rounded-8`.
 - `.fs-1`…`.fs-6` replaced by ascending t-shirt sizes `.fs-xs`…`.fs-6xl`; `.lh-base` → `.lh-md`;
@@ -172,7 +172,13 @@ component, whose definition of `.avatar`, `.chip` and `.stepper` wins.
 
 ## 2. Fit with the agreed 2.0 direction
 
-The decision on record for 2.0 is: our own core, **v5 class names with v6 architecture**, no
+**Changed on 2026-12-30 (decision 24): Tabler 2.0 is a superset of Bootstrap 6.** Markup and
+JavaScript written for Bootstrap 6 work on Tabler without changes; the names kept from 1.x and
+Tabler's own names live next to the v6 ones, and the values of the scales stay Tabler's. The
+paragraphs below are the direction before that date, kept for the reasoning; where they say a v6
+name is skipped, decisions 24–32 now say it is added.
+
+The decision on record for 2.0 was: our own core, **v5 class names with v6 architecture**, no
 wholesale port of v6. Against that, the upstream diff splits fairly cleanly.
 
 **Take:**
@@ -183,9 +189,9 @@ findings from our a11y audit) · Floating UI (already in progress on
 `migrate-popper-to-floating-ui`) · the `$radii` scale · scroll-snap carousel ·
 the `md:` prefix syntax (decided 2026-09-10, phase 8).
 
-**Skip or defer:**
-the `$spacers` and `.rounded-*` remapping ·
-`.text-*` → `.fg-*`.
+**Skip:**
+the **values** of the `$spacers` and `.rounded-*` remapping (decision 4). `.fg-*` is no longer
+skipped: it replaces the `.text-*` colour classes (decision 25).
 
 **Cannot be taken halfway:**
 `oklch()` + `color-mix()` and the death of `--*-rgb` — they are the foundation of the `.theme-*`
@@ -267,8 +273,9 @@ of `color-scheme`, the token-dump verification harness) but not its code.
 
 - Adopt the numeric `$radii` map and `--radius-0`…`--radius-9`, keeping `.rounded-*` mapped to the
   v5 values so existing markup does not shift.
-- Decide on `$spacers`: adopting the v6 0–9 scale silently changes every `.p-3` / `.m-4` in every
-  Tabler template. Recommendation: keep the v5 scale, add finer steps at new keys.
+- `$spacers` keeps Tabler's values (decision 4): adopting the v6 scale would silently change every
+  `.p-3` / `.m-4` in every Tabler template. The keys that only v6 has (`7`…`12`) are added with
+  values that continue Tabler's scale; the same for `.rounded-6`…`.rounded-9`.
 - Replace all `$*-focus-box-shadow` with one `focus-ring()` mixin over `--focus-ring*` tokens.
   Step 1 done (#2972): `focus-ring()` reads `$focus-ring-box-shadow` and every focus consumer calls
   it; the `$*-focus-box-shadow` variables stay as `!default` aliases; CSS byte-identical. Tabler
@@ -471,12 +478,10 @@ Kept late because it is the most disruptive phase and the only one that breaks t
   `.d-print-none` → `.print:d-none` (11 classes), `.link-opacity-50-hover` →
   `.hover:link-opacity-50` (14). `generate-utility()` takes one `$prefix` again; the middle position
   is gone entirely.
-- **`dark:` is not adopted**, and not for scheduling reasons. v6 emits its `dark:` utilities inside
-  `@media (prefers-color-scheme: dark)`, while our colour mode is attribute-driven
-  (`$color-mode-type: data` → `[data-bs-theme='dark']`). A media-query variant would ignore the theme
-  toggle: someone who picks light on a dark OS would still get every `dark:` utility. Emitting them
-  under the attribute instead would work, but we ship no dark utilities today, so that is a new
-  feature rather than a rename — its own task, if it is wanted at all.
+- **`dark:` is gone upstream.** alpha1 emitted `dark:` utilities inside
+  `@media (prefers-color-scheme: dark)`, which our attribute-driven colour mode could not follow, so
+  they were not adopted. The built CSS of alpha.2 has no `dark:` class at all, so there is nothing to
+  be compatible with.
 - The prefix sits at the **front of the whole class**, not in the middle, so the 19
   `breakpoint-infix()` call sites in 13 files cannot be sed'ed: `.col#{$infix}-6` becomes
   `.#{$prefix}col-6`. The four nested `&#{$infix}` blocks (`ui/_tables.scss`, `layout/_navbar.scss`
@@ -580,13 +585,32 @@ Decided:
    lines, the first releases on Chromium 138 or later.
 2. ESM only. The UMD bundle is dropped in 2.0.
 3. `.form-select` is untouched in 2.0.
+4. `$spacers`, `.rounded-N` and the other scales keep Tabler's values (decided 2026-12-30).
+   Compatibility covers names, structure and behaviour, not the values of a scale: markup written for
+   v6 works, with Tabler's rhythm. Keys that only v6 has (`7`…`12`, `.rounded-6`…`.rounded-9`) are
+   added with values that fit Tabler's scale.
 5. `.avatar` / `.chip` / `.stepper` / `.progress` / `.status` are unified with Bootstrap v6's
    components; old names aliased for one major (phase 9).
 7. The option that replaces `popperConfig` is `positionConfig` (#2966); `popperConfig` is kept as a
    deprecated alias. v6's `floatingConfig` is accepted as well and wins over `positionConfig`.
+8. A 1.x class that a native component no longer needs is decided per component (decided
+   2026-12-30). The accordion is rebuilt on `<details>` with the v6 names, and `.accordion-button`
+   and `.accordion-collapse` are removed with no alias, as with Dialog and Drawer. Where the 1.x
+   markup can live next to the v6 one, it stays: `.carousel-caption`, `.carousel-control-*`,
+   `.btn-close-white`.
 9. Cascade `@layer` lands as phase 3b, one PR after the token scales: flat Bootstrap v6 layer
    names (no `tabler.*` nesting), `:root` tokens unlayered as upstream really does, utilities without
    `!important` and `$enable-important-utilities` removed (decided 2026-09-08).
+10. Breakpoint and container widths keep Tabler's values (decided 2026-12-30, with decision 4).
+    The name of the largest one is decision 26.
+11. Forms validation: `data-bs-validate` with `:user-invalid` works, and `.was-validated` works next
+    to it (decided 2026-12-30). The same for `.btn-check` on the `<label>` next to `.btn-check` on
+    the input, and for `<select class="form-control">` next to `.form-select`, which stays
+    (decision 3). On 2026-12-30 `select.form-control` had no select styling at all.
+12. The datepicker is on Vanilla Calendar Pro, the library upstream picked; it was already in
+    `core/js/src/datepicker.ts`. What is left is the API (decision 28).
+13. `data-bs-*` is never dropped: it is part of the compatibility surface (decided 2026-12-30).
+    `data-tblr-*` stays as the alias that wins when an element has both.
 14. `.badge-outline` is removed in 2.0, not aliased (#3011, decided 2026-09-08). It duplicated the
     soft `.badge.bg-{color}-lt` variant without a role of its own, and `AGENTS.md`
     already forbade it. This is a deliberate exception to "every 1.x class stays": upgrade-guide
@@ -607,10 +631,10 @@ Decided:
     it now reads like the opposite of `md:table-mobile`. Making the two read alike would change what
     existing markup does, so it is a documentation problem, not a behavioural one. Revisit only with
     the container-query rework of `.navbar-expand` and `.table-responsive`.
-18. `print:` and the state prefixes are taken as well (decided 2026-09-10); `dark:` is not. v6's
-    `dark:` lives in `@media (prefers-color-scheme: dark)` and our colour mode is attribute-driven,
-    so it would ignore the theme toggle. An attribute-scoped equivalent is possible but would be a
-    new feature — we ship no dark utilities today — so it is out of phase 8.
+18. `print:` and the state prefixes are taken as well (decided 2026-09-10); `dark:` is not. The
+    `dark:` of alpha1 lived in `@media (prefers-color-scheme: dark)` and our colour mode is
+    attribute-driven, so it would have ignored the theme toggle. alpha.2 ships no `dark:` class, so
+    this is not a deviation from the reference version.
 19. Modal on native `<dialog>` (phase 6, decided 2026-09-11): the `.modal-backdrop` DOM element is
     dropped, not aliased. Its styling (the `--backdrop-*` custom properties, now
     `--modal-backdrop-*`) moves to the native `::backdrop` of `.modal`, matching upstream's own
@@ -646,7 +670,73 @@ Decided:
     other differences from upstream are: `xxl` instead of `2xl` in the prefixes, the `swipe` option,
     `.drawer-narrow`, `.drawer-floating` and `.drawer-inset`. Left out: `.drawer-fit-content`, the
     bounce of a `static` panel, and `role="presentation"` on a responsive panel above its breakpoint.
-25. `.space-*` and `.divide-*` take the Bootstrap 6 meaning (#3513, phase 8, decided 2026-12-30).
+24. **Tabler 2.0 is a superset of Bootstrap 6** (decided 2026-12-30). Markup and JavaScript
+    written for Bootstrap 6 work on Tabler without changes: every name of the reference version
+    exists in Tabler, and Tabler's own names and the names kept from 1.x live next to them. The
+    reference version is `bootstrap@6.0.0-alpha.2` (npm tag `next`), pinned and moved on purpose.
+    The compatibility surface is classes with their markup structure, the JavaScript API (data
+    attributes, events, options, methods, exports) and the custom properties read at runtime, under
+    `--tblr-` in place of `--bs-`; the Sass API is outside of it. This replaces "v5 class names with
+    v6 architecture" as the direction of 2.0. The reasons are in
+    `docs/adr/0001-bootstrap-6-compatibility-as-superset.md`, the terms in `GLOSSARY.md`.
+    Measured on 2026-12-30 against the built CSS of `v2-dev` at 29e2c2292: 497 of the 3 578 classes
+    of the reference version are missing (312 names, the rest are their variants), and 567 of its
+    1 119 custom properties.
+25. The names once listed as "not adopted" are added next to the 1.x ones (decided 2026-12-30):
+    `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`,
+    `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-10`…`.link-100`. None of them clashes with a 1.x
+    name. `.fs-1`…`.fs-6` and `.mw-*` are unchanged. The text colours are the exception (changed
+    2026-12-31, #4189): `.fg-*` replaces every `.text-*` class that sets a colour, with no alias, so
+    `.text-*` is only for typography, as upstream. The other `.text-*` classes stay.
+26. The largest breakpoint is authored as `2xl`, as upstream (decided 2026-12-30). `xxl:` goes on
+    the frozen alias list with the 1.x names and leaves one major after 2.0. `css-escape-ident()` is
+    needed after all, for the leading digit. This changes the `xxl` noted in decisions 22 and 23.
+27. Colour tokens follow v6 by name (decided 2026-12-30). The role tokens `--{role}-base`, `-bg`,
+    `-bg-muted`, `-bg-subtle`, `-border`, `-contrast`, `-fg`, `-fg-emphasis` and `-focus-ring` are
+    the authored names; `--primary`, `--primary-text-emphasis` and `--primary-border-subtle` are
+    aliases for one major; `-rgb` goes with phase 2 and `-lt` with the `-lt` variants. The full
+    `025`…`975` palette is emitted, computed with the upstream `color-mix()` formula from Tabler's
+    base colours (step `500` is today's `--blue`), with the hues `amber`, `brown`, `pewter` and
+    `violet` added as tokens. The roles `accent` (Tabler's indigo by default) and `inverse` (a dark
+    surface with light text, flipped in dark mode) are added, with `.theme-subtle` and
+    `.theme-border`; `light` and `dark` stay as roles of Tabler's own. A token is compatible when it
+    is declared where v6 declares it and overriding it changes the component.
+28. Plugins that Tabler wrote itself take the v6 API (decided 2026-12-30): `Combobox`,
+    `Datepicker`, `OtpInput` and `Strength` accept the options, attributes, events and methods of
+    v6, with Tabler's extensions as additions. `floatingConfig` is a second name of `positionConfig`
+    — this adds to decision 7, which stays.
+29. A component Tabler has under another name takes the v6 name, with Tabler's name as an alias for
+    one major (decided 2026-12-30): `.tag` → `.chip`, in line with decision 5. `.badge-outline`
+    comes back with the v6 definition, which reverses decision 14; `.badge-subtle`, `.avatar-stack`,
+    `.avatar-img`, `.btn-xs` and `.btn-styled` are added.
+30. A name that exists on both sides with a different meaning takes the meaning of v6 (decided
+    2026-12-30). Tabler's version gets a new name and an upgrade-guide entry with a before and
+    after; no alias is possible. These clashes are found on the v6 markup pages of decision 31, so
+    there is no list of them yet.
+31. Two proofs, and a release condition (decided 2026-12-30). First, one Gate that compares
+    classes, custom properties and the JavaScript API (exports, options, events, attributes) with
+    the pinned `bootstrap@6.0.0-alpha.2`. It has two files: a Baseline of deviations, each with its
+    reason (`.bi` is one: it is the hook of Bootstrap Icons), and a list of gaps that may only
+    shrink. Second, a set of preview pages with markup taken from the Bootstrap 6 documentation, one
+    per component, checked in the browser and by screenshot, plus the upstream unit tests run on
+    Tabler's plugins where the API is shared. A component is confirmed after both. **The list of
+    gaps must be empty before 2.0 is released**, because a rename after the release needs another
+    major. After 2.0 each new release of Bootstrap 6 is reviewed on its own: new names arrive in a
+    minor, a renamed one gets an alias and waits for 3.0.
+32. Which name Tabler teaches (decided 2026-12-30). Where Tabler's name is a one-major alias
+    (`.tag`, `xxl:`, `--primary`), the docs, the preview, `shared/ui` and the class reference move
+    to the v6 name, and the alias is only in the upgrade guide. Where both names stay for good
+    (`.fs-1`…`.fs-6` and `.fs-xs`…`.fs-6xl`, `.mw-*` and `.max-w-*`), Tabler's own markup and
+    examples keep the 1.x name and the class reference lists the v6 name as its equal. Revisit at
+    3.0.
+33. `.hstack` and `.vstack` take the Bootstrap 6 rules (phase 8, decided 2026-12-30): `.hstack`
+    moves from `align-items: center` to `flex-start` and gets `flex: 1 1 auto`. This is a deliberate
+    exception to "the values behind existing utilities do not change silently", with an
+    upgrade-guide entry. The responsive variants (`md:hstack`, `md:vstack`) are container queries
+    with no viewport fallback, unlike `.card-group`: they are new, so there is no 1.x layout to keep.
+    One difference from upstream: the shared rule lists the classes by name instead of
+    `[class*="hstack"]`, which also matches project classes.
+34. `.space-*` and `.divide-*` take the Bootstrap 6 meaning (#3513, phase 8, decided 2026-12-30).
     `.space-*` sets a margin on every child except the last one, where 1.x made the container a flex
     box with a `gap`. `.divide-*` sets only the border, where 1.x added padding too, and
     `.divide-x-0` / `.divide-y-0` remove the border. This is a deliberate exception to "the values
@@ -658,19 +748,8 @@ Decided:
 
 Open:
 
-4. `$spacers`: keep the v5 scale, or accept the silent reflow of every template?
 6. The drawer navbar ships as an option for the horizontal navbar. Still open: does it become the
    default in the layouts, in place of the Collapse navbar?
-8. Classes that native components remove (`.accordion-button`, `.accordion-collapse`,
-   `.carousel-caption`, `.carousel-control-*`, `.btn-close-white`): keep on the new element, keep as
-   an empty alias, or drop with an upgrade-guide entry? The policy rule promises every 1.x class.
-10. Breakpoint values (`lg` 1024, `xl` 1280, `2xl` 1536): separate from the naming, undecided.
-11. Forms validation (`data-bs-validate`, `:user-invalid`, no `.was-validated`) — visible to every
-    template user, not yet decided. The `_form-check` split is done: the new names ship beside the
-    1.x ones.
-12. Datepicker library: upstream picked Vanilla Calendar Pro; do we follow?
-13. `data-bs-*` → `data-tblr-*`: does 2.0 switch docs and markup and drop `data-bs-*`, or only keep
-    the alias?
 16. Container-query components (`.card-group`, `.list-group-horizontal-*`): 2.0 ships the upstream
     `@container` rules plus a viewport fallback for groups with no `.contains-*` ancestor, so 1.x
     markup needs no change. Keep that fallback (default `true`) for all of 2.x, or flip
@@ -737,7 +816,8 @@ PR #2966 is parked.
 | — | 8 | Done: `.card-group` and `.list-group-horizontal-*` on `@container` (upstream rules), with a media-query fallback outside a query container (`container-breakpoint-up-or-media()`, `$enable-container-query-fallback`) | `core/scss/bootstrap/_card.scss`, `_list-group.scss`, `mixins/_mixins.scss`, `_config.scss`, docs card / list group / container queries pages | SCSS tests, preview and docs check at several widths, by-design CSS diff | S |
 | — | 8 | Done: the flexbox grid on native `gap` (alpha 2): no negative row margins, no column gutter padding, column widths and offsets subtract the gaps; class names and gutter sizes unchanged | `core/scss/mixins/bootstrap/_grid.scss`, `core/scss/ui/_grid.scss`, `UPGRADE.md` | SCSS tests, layout comparison of preview, docs and screenshots pages at several widths and in RTL | M |
 | — | 7 | Done: the v6 `Range` plugin on a `.form-range` wrapper with `.form-range-input` (filled track, value bubble, ticks from a `<datalist>`), additive: `.form-range` on the input is unchanged and the `range-slider` component stays | `core/js/src/bootstrap/range.ts`, `core/scss/bootstrap/forms/_form-range.scss`, `shared/ui/FormRange.astro`, preview and docs range pages | browser tests in Chromium, Firefox and WebKit, SCSS tests, plain `.form-range` pixel-identical, zero `html-diff` on existing pages | M |
-| #3513 | 8 | `.space-*` and `.divide-*` with the v6 meaning (decision 25), responsive variants, and the `child-selector` option of the utilities API | `core/scss/_utilities.scss`, `mixins/bootstrap/_utilities.scss`, `ui/_grid.scss`, `_deprecated.scss`, docs space / divide pages, upgrade guide | SCSS tests, layout comparison of preview and docs pages on the old and new CSS | S |
+| — | 8 | `.hstack` and `.vstack` with the v6 rules (decision 33), responsive variants on container queries and `.stack-container` | `core/scss/helpers/_helpers.scss`, docs gap / container queries pages, upgrade guide | SCSS tests, layout comparison of the pages with stacks on the old and new CSS | S |
+| #3513 | 8 | `.space-*` and `.divide-*` with the v6 meaning (decision 34), responsive variants, and the `child-selector` option of the utilities API | `core/scss/_utilities.scss`, `mixins/bootstrap/_utilities.scss`, `ui/_grid.scss`, `_deprecated.scss`, docs space / divide pages, upgrade guide | SCSS tests, layout comparison of preview and docs pages on the old and new CSS | S |
 | — | 8 | Done: `.not-prose` opts a block out of `.prose` (and `.markdown`), with the upstream `:not(:where(.not-prose, .not-prose *))` suffix on every prose rule, so specificity stays the same. Tabler adds a reset of the inherited `font-size` and `line-height` in the `reboot` layer, because its `.prose` is larger than the body text | `core/scss/ui/_markdown.scss`, `_extends.scss`, docs and preview prose pages | `not-prose.test.mjs`, computed-style comparison of the prose page on the old and new CSS (0 differences), by-design CSS diff | S |
 | — | 5 | Done: Collapse and Toast animate from CSS (`interpolate-size`, `@starting-style`, discrete `display`); the JavaScript no longer measures or sets a size; `.collapsing` and `.showing` kept on the element | `core/scss/bootstrap/_transitions.scss`, `_toasts.scss`, `ui/_toasts.scss`, `core/js/src/bootstrap/collapse.ts`, `toast.ts`, `UPGRADE.md`, docs toast page | vitest in Chromium, Firefox and WebKit, preview check with reduced motion | S |
 | — | 5 | The same pattern for tooltip, popover, dropdown, tab panes and alert: fade from `@starting-style`, no `reflow()` in the plugin | `core/scss/bootstrap/_tooltip.scss`, `_popover.scss`, `_dropdown.scss`, `_nav.scss`, `core/js/src/bootstrap/tooltip.ts`, `tab.ts`, `alert.ts` | vitest, preview smoke | M |
@@ -753,11 +833,20 @@ and should go in before the codemod, so the gate can police the sweep.
 
 | Open question | Task once answered |
 | --- | --- |
-| 4 `$spacers` | either nothing, or a remap PR plus a codemod for every template |
 | 6 drawer navbar as the default | either nothing, or `navbarDrawer` on by default in `shared/layouts/` and new markup in the docs examples |
-| 8 classes removed by native components | accordion on `<details>` (phase 6, M, no issue yet) is blocked on this: it decides what happens to `.accordion-button` / `.accordion-collapse` (195 occurrences in 12 files) |
-| 10 breakpoint values | either nothing, or a reflow PR with screenshots of every preview page; also decides whether `css-escape-ident()` is needed for `2xl` |
-| 11 forms validation (the `_form-check` split is done) | phase 7 PRs |
-| 12 datepicker library | new component or nothing |
-| 13 `data-tblr-*` switch | docs and markup sweep, or nothing |
 
+Questions 16, 17 and 18 of the open list have no task until they are answered. None of the open
+questions concerns Bootstrap 6 compatibility.
+
+### 6.3 Bootstrap 6 compatibility (decisions 24–32)
+
+In this order. Each row is one or more PRs into `v2-dev`, in the 2.0 milestone. No issues yet.
+
+| Step | Task | Files | Gate | Size |
+| --- | --- | --- | --- | --- |
+| 1 | The compatibility Gate: `bootstrap@6.0.0-alpha.2` as a pinned dev dependency; compare classes, custom properties and the JavaScript API; a Baseline of deviations with reasons and a list of gaps that may only shrink | `core/.build/`, `core/package.json` | the Gate itself, with a test over a small fixture | M |
+| 2 | Tokens: the v6 role tokens as authored names with the 1.x aliases; the `025`…`975` palette and the four new hues; the `accent` and `inverse` roles, `.theme-subtle`, `.theme-border`; component tokens declared where v6 declares them | `core/scss/_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | gaps list, `check:css-vars`, contrast gate, dark mode screenshots | L |
+| 3 | Utilities and scales: `.fg-*` in place of the `.text-*` colours (#4189; `.fg-4`, `.fg-bg` and the `accent` and `inverse` colours wait for the tokens), `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`, `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-N`, the keys `7`…`12`, `.rounded-6`…`.rounded-9` and `.rounded-size-*`, `.z-*`, `.w-min` / `-max` / `-fit`, the responsive `.hstack`, `.vstack`, `.divide-*`, `.space-*`; `2xl` authored with `xxl:` on the frozen alias list | `core/scss/_utilities.scss`, `_config.scss`, `mixins/**`, `.build/legacy-class-map.txt`, docs utility pages | gaps list, per-class comparison that no 1.x class changed except the removed `.text-*` colours, `check-markup-classes` | L |
+| 4 | Components, one PR each: accordion on `<details>` (195 occurrences of `.accordion-button` / `.accordion-collapse` in 12 files); `.tag` → `.chip`; avatar (`.avatar-stack`, `.avatar-img`, `.avatar-status` with `.status-online` and the others); `.badge-subtle` and `.badge-outline`; `.btn-xs`, `.btn-styled`; `select.form-control`; `.btn-check` on the `<label>`; `.carousel-icon-*` and `.carousel-playing`; the `*-instant` and `*-translucent` variants; `.table-stacked`, `.table-card`, `.icon-link`, `.spinner-sm`, `.breadcrumb-link`, `.nav-pills-vertical` | `core/scss/bootstrap/**`, `core/scss/ui/**`, `shared/ui/**`, docs and preview pages | gaps list, `classnames`, a11y checklist for the accordion, changeset | 10×S–M |
+| 5 | JavaScript: the v6 API in `Combobox` (`allowCustom`, `createOnBlur`, `separator`, `getValues` and the other methods), `Datepicker` (`data-bs-toggle="datepicker"`, `toggleElement`, `showOnFocus`), `OtpInput` (`pasteTransformer`), `Strength` (`strengthChange`, `getStrength`); `floatingConfig`; the `container` and `strategy` options and `data-bs-menu-constrained` / `-stacked` of the Menu; the four plugins exported next to the others | `core/js/src/**`, `core/js/tests/**` | vitest, gaps list | 4×M |
+| 6 | The v6 markup pages in the preview, one per component, with markup from the Bootstrap 6 documentation; the upstream unit tests run on Tabler's plugins; then the upgrade guide | `preview/pages/**`, `core/js/tests/**`, `docs/content/ui/getting-started/upgrade/**` | browser check and screenshots per page, vitest, docs build | L |

@@ -3,7 +3,7 @@ title: Gap and stacks
 icon: spacing-horizontal
 summary: Gap utilities set the space between the children of a flex or grid container, and stacks put children in a row or a column with one class.
 description: Space out the children of a flex or grid container with gap utilities, and build simple rows and columns with hstack, vstack and the vr vertical rule.
-related: [/ui/utilities/flex, /ui/utilities/margins, /ui/utilities/grid-columns]
+related: [/ui/utilities/flex, /ui/utilities/margins, /ui/utilities/grid-columns, /ui/utilities/container-queries]
 ---
 import Example from '@components/Example.astro';
 
@@ -79,13 +79,23 @@ The gutter is outside the columns, and a column has no padding of its own. When 
 
 ## Horizontal stack
 
-`.hstack` puts the children in a row and centers them vertically. It has no space of its own, so add a gap class.
+`.hstack` puts the children in a row and aligns them to the top. It has no space of its own, so add a gap class.
 
 <Example background="primary">
 <div class="hstack gap-2">
   <button type="button" class="btn btn-primary">Save</button>
   <button type="button" class="btn">Cancel</button>
-  <button type="button" class="btn btn-ghost-danger ms-auto">Delete</button>
+  <button type="button" class="btn btn-text theme-danger ms-auto">Delete</button>
+</div>
+</Example>
+
+When the children have different heights, add `.align-items-center` to center them vertically.
+
+<Example background="primary">
+<div class="hstack gap-3 align-items-center">
+  <span class="avatar">PK</span>
+  <div>Paula Kern</div>
+  <button type="button" class="btn ms-auto">Follow</button>
 </div>
 </Example>
 
@@ -101,7 +111,35 @@ The gutter is outside the columns, and a column has no padding of its own. When 
 </div>
 </Example>
 
-The stacks have no responsive variants. To switch between a column and a row, use the [flex direction](/ui/utilities/flex#responsive) classes.
+## Responsive stacks
+
+Add a breakpoint prefix to switch between a column and a row, like `.sm:hstack` or `.md:vstack`. The breakpoint is the width of the container around the stack, not the width of the window. Put `.stack-container` on a parent of the stack to make that container.
+
+Always start with `.vstack` or `.hstack` for the narrow layout, and add the responsive class next to it. A responsive class on its own is already a flex row with centered children below its breakpoint.
+
+<Example background="primary">
+<div class="stack-container">
+  <div class="vstack gap-2 sm:hstack">
+    <button type="button" class="btn btn-primary">Save changes</button>
+    <button type="button" class="btn">Cancel</button>
+  </div>
+</div>
+</Example>
+
+Without a container around it, the stack keeps the layout of `.vstack` or `.hstack` at every width. [`.contains-inline`](/ui/utilities/container-queries) works as a container too. To follow the width of the window instead, use the [flex direction](/ui/utilities/flex#responsive) classes.
+
+## Stack properties
+
+Set these CSS variables on the stack itself, in your own CSS or in a `style` attribute:
+
+Variable|Default|Sets
+---|---|---
+`--tblr-stack-direction`|`row` on `.hstack`, `column` on `.vstack`|`flex-direction`
+`--tblr-stack-align-items`|`flex-start` on `.hstack`, `stretch` on `.vstack`|`align-items`
+`--tblr-stack-flex`|`1 1 auto`|`flex` of the stack in a flex parent
+`--tblr-stack-align-self`|`stretch`|`align-self` of the stack in a flex parent
+
+A value of `--tblr-stack-direction` or `--tblr-stack-align-items` on a parent has no effect, because `.hstack` and `.vstack` set their own. `--tblr-stack-flex` and `--tblr-stack-align-self` are inherited, so a stack inside the stack gets them too.
 
 ## Vertical rule
 

@@ -62,6 +62,24 @@ _Avoid_: bundle for a stylesheet (that is an Entry), package, chunk
 The list of Bundles and Entries the package ships, in `core/bundles.json`. The build, the size budget, the SRI hashes and the CDN tags in the docs all read it.
 _Avoid_: bundle list, build config
 
+## Bootstrap 6 compatibility
+
+**Bootstrap 6 compatibility**:
+The promise that markup and JavaScript written for Bootstrap 6 work on Tabler without changes. Tabler is a superset: every name of Bootstrap 6 exists in Tabler, and Tabler's own names and the names kept from 1.x live next to them.
+_Avoid_: parity, port, Bootstrap 6 support
+
+**Compatibility surface**:
+The three kinds of names the promise covers: classes with their markup structure, the JavaScript API (data attributes, events, options, methods, exports) and the custom properties read at runtime. The Sass API is outside of it.
+_Avoid_: public API (that also covers Tabler's own names), contract
+
+**Reference version**:
+The one release of Bootstrap 6 that compatibility is measured against. It changes only on purpose, when a newer release is reviewed.
+_Avoid_: upstream, latest Bootstrap
+
+**Deviation**:
+A name of the Reference version that Tabler leaves out or defines differently on purpose. Each one is listed in the Baseline of the compatibility Gate.
+_Avoid_: exception, gap (a gap is a missing name nobody decided on)
+
 ## Gates
 
 **Gate**:
