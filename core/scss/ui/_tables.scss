@@ -67,10 +67,6 @@ $table-sticky-header-selector: ();
 .table-sticky {
   --table-sticky-top: 0px;
   --table-sticky-zindex: #{$table-sticky-zindex};
-  // Collapsed borders belong to the table, not to the cells, so the line under a stuck header
-  // would scroll away with the rows.
-  border-spacing: 0;
-  border-collapse: separate;
 
   > thead {
     position: sticky;
@@ -98,6 +94,57 @@ $table-sticky-header-selector: ();
   > tbody > tr > :is(td, th) {
     scroll-margin-top: calc(var(--table-sticky-top) + #{$h5-line-height} + 2 * var(--table-th-padding-y) + var(--table-border-width));
   }
+}
+
+// Keeps the first column in view while the table scrolls sideways.
+.table-sticky-start {
+  // Below a `.table-sticky` header, with one level left for a cell with an open menu
+  --table-sticky-start-zindex: #{$table-sticky-zindex - 2};
+
+  // stylelint-disable selector-max-universal
+  > * > tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--table-sticky-start-zindex);
+    // Cells are transparent, so the column needs an opaque surface under the color of the row.
+    // Stripes, hover and selection are an inset shadow and stay on top of it.
+    background: linear-gradient(var(--table-bg), var(--table-bg)), var(--bg-surface);
+
+    @include media-print() {
+      position: static;
+    }
+  }
+
+  // Every stuck cell is a stacking context, so the cells of the next rows would cover its menu.
+  > * > tr > td:first-child:has(.dropdown-menu.show),
+  > * > tr > th:first-child:has(.dropdown-menu.show) {
+    z-index: calc(var(--table-sticky-start-zindex) + 1);
+  }
+  // stylelint-enable selector-max-universal
+
+  > thead > tr > :first-child {
+    background: linear-gradient(var(--table-th-bg), var(--table-th-bg)), var(--bg-surface);
+
+    @include media-print() {
+      background: transparent;
+    }
+  }
+
+  // Under a corner cell with a `rowspan`, the first cell of the next header row is in the second column.
+  // stylelint-disable selector-max-type, selector-max-compound-selectors
+  > thead > tr:has(> [rowspan]:first-child) ~ tr > td:first-child,
+  > thead > tr:has(> [rowspan]:first-child) ~ tr > th:first-child {
+    position: static;
+  }
+  // stylelint-enable selector-max-type, selector-max-compound-selectors
+}
+
+.table-sticky,
+.table-sticky-start {
+  // Collapsed borders belong to the table, not to the cells, so the lines of a stuck header or
+  // column would scroll away with the rest of the table.
+  border-spacing: 0;
+  border-collapse: separate;
 
   // Separate borders are not drawn on rows and row groups, so the cells take over the group
   // divider and the grid of `.table-bordered`. `:where()` keeps the specificity below the rules
