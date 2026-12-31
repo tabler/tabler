@@ -1,17 +1,19 @@
-# Chrome, Edge, Firefox, Safari and iOS have the floors of Bootstrap 6 (its
-# `.browserslistrc` on `main`, 6.0.0-alpha.2), so a project that runs one runs the other.
+# Chrome, Edge, Safari and iOS have the floors of Bootstrap 6 (its
+# `.browserslistrc` on `main`, 6.0.0-alpha.2). Firefox is four versions above
+# Bootstrap's 147: the navbar needs style queries, which Firefox has from 151.
 # Opera and Samsung Internet are Tabler's own lines.
-# Tabler's CSS uses these five with no fallback, and all of them are below the floor:
+# Tabler's CSS uses these six with no fallback, and none of them is above the floor:
 #   light-dark()  Chrome 123, Firefox 120, Safari 17.5
 #   @property     Chrome  85, Firefox 128, Safari 16.4
 #   :has()        Chrome 105, Firefox 121, Safari 15.4
 #   color-mix()   Chrome 111, Firefox 113, Safari 16.2
 #   oklch(from …) Chrome 122, Firefox 128, Safari 16.4
+#   @container style(--x: y)  Chrome 111, Firefox 151, Safari 18
 # Opera 122 (Chromium 138) and Samsung Internet 30 (Chromium 143) are the first
 # releases built on Chromium 138 or later. Samsung Internet 29 is on Chromium 136.
 Chrome >= 138
 Edge >= 138
-Firefox >= 147
+Firefox >= 151
 Safari >= 26
 iOS >= 26
 Opera >= 122

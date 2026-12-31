@@ -9,16 +9,16 @@ import Example from '@components/Example.astro';
 
 Tabler runs in every current browser: Chrome, Firefox, Edge, Safari, Opera and the Chromium browsers built on them.
 
-The minimum versions of Chrome, Edge, Firefox and Safari are the same as in Bootstrap 6, so a project that runs one runs the other.
+The minimum versions of Chrome, Edge and Safari are the same as in Bootstrap 6. Firefox is four versions higher, at 151, because the navbar uses style queries.
 
-Tabler's colors and color modes are built on `light-dark()` and `color-mix()`, and the layout uses `:has()` and `@property`. None of them have a fallback. A browser that misses one drops those declarations, and the page renders wrong, usually with missing colors. See [the features Tabler needs](#the-features-tabler-needs) for the exact list.
+Tabler's colors and color modes are built on `light-dark()` and `color-mix()`, and the layout uses `:has()`, `@property` and style queries. None of them have a fallback. A browser that misses one drops those declarations, and the page renders wrong, usually with missing colors. See [the features Tabler needs](#the-features-tabler-needs) for the exact list.
 
 ## Supported browsers
 
 Browser|Minimum Version
 ---|----------
 <img src="/img/browsers/chrome.svg" width="24" height="24" alt="Chrome Logo"/>|Chrome 138+
-<img src="/img/browsers/firefox.svg" width="24" height="24" alt="Firefox Logo"/>|Firefox 147+
+<img src="/img/browsers/firefox.svg" width="24" height="24" alt="Firefox Logo"/>|Firefox 151+
 <img src="/img/browsers/safari.svg" width="24" height="24" alt="Safari Logo"/>|Safari 26+
 <img src="/img/browsers/edge.svg" width="24" height="24" alt="Edge Logo"/>|Edge 138+
 <img src="/img/browsers/opera.svg" width="24" height="24" alt="Opera Logo"/>|Opera 122+
@@ -44,6 +44,7 @@ Feature|Used for|Chrome|Firefox|Safari
 `:has()`|State that depends on a child, for example a selected table row or the folded sidebar|105|121|15.4
 `color-mix()`|Tints, shades and translucent surfaces|111|113|16.2
 Relative colors, `oklch(from …)`|The darker hover shade of every color and the dark mode borders|122|128|16.4
+Style queries, `@container style(--x: y)`|The navbar, which expands at the breakpoint of its `navbar-expand` class|111|151|18
 
 Opera 122 and Samsung Internet 30 are the first releases built on Chromium 138 or later.
 
