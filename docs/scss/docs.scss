@@ -409,6 +409,12 @@ body {
     margin-inline-start: -0.25rem;
   }
 
+  // The page sits in a container from here, with free space beside it. Pull the
+  // menu out by the padding of its links, so their text lines up with the logo.
+  @media (min-width: 1200px) {
+    margin-inline-start: -0.875rem;
+  }
+
   // The scrollbar shows only while the pointer is over the menu.
   @media (hover: hover) {
     scrollbar-width: thin;
@@ -537,15 +543,11 @@ body {
 
 .docs-article .prose {
   // Bleed: boxes and media step out of the text column, so the text keeps its
-  // measure and an example, a code block or a picture gets more room. The
-  // article has a 1.5rem gutter from 992px, with the menu rule right behind
-  // it, so the full 2rem only fits once the column is centered (1400px).
-  @media (min-width: 992px) and (max-width: 1199.98px) {
+  // measure and an example, a code block or a picture gets more room. The menu
+  // and the table of contents stand right beside the article, so the boxes keep
+  // some space from them. From 1200px to 1400px there is no room to spare.
+  @media (min-width: 992px) and (max-width: 1199.98px), (min-width: 1400px) {
     --tblr-prose-bleed: 1rem;
-  }
-
-  @media (min-width: 1400px) {
-    --tblr-prose-bleed: 2rem;
   }
 
   @media print {
