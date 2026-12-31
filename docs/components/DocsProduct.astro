@@ -17,17 +17,107 @@ interface Props {
 
 const { title, href, product } = Astro.props
 
-const icons = ['ghost', 'home', 'heart', 'bell', 'settings', 'calendar', 'camera', 'rocket', 'star', 'cloud', 'bolt', 'palette', 'music', 'map-pin']
+const people = [
+  { person: personById(5), role: 'Admin', color: 'blue' },
+  { person: personById(3), role: 'Editor', color: 'green' },
+  { person: personById(6), role: 'Viewer', color: 'secondary' },
+  { person: personById(4), role: 'Viewer', color: 'secondary' },
+]
+
+// Enough to fill the widest tile; the rows that do not fit are clipped.
+const icons = [
+  'ghost',
+  'home',
+  'heart',
+  'bell',
+  'settings',
+  'calendar',
+  'camera',
+  'rocket',
+  'star',
+  'cloud',
+  'bolt',
+  'palette',
+  'music',
+  'map-pin',
+  'user',
+  'mail',
+  'search',
+  'lock',
+  'key',
+  'phone',
+  'gift',
+  'flag',
+  'book',
+  'bookmark',
+  'coffee',
+  'sun',
+  'moon',
+  'umbrella',
+  'plane',
+  'car',
+  'bike',
+  'shopping-cart',
+  'credit-card',
+  'wallet',
+  'chart-bar',
+  'chart-pie',
+  'database',
+  'server',
+  'code',
+  'terminal',
+  'bug',
+  'git-branch',
+  'device-laptop',
+  'device-mobile',
+  'headphones',
+  'microphone',
+  'video',
+  'photo',
+  'pencil',
+  'brush',
+  'scissors',
+  'paperclip',
+  'folder',
+  'file',
+  'download',
+  'upload',
+  'share',
+  'link',
+  'world',
+  'compass',
+  'puzzle',
+  'truck',
+  'ticket',
+  'trophy',
+  'tag',
+  'leaf',
+  'flame',
+  'eye',
+  'clock',
+  'send',
+]
+
+const payments = ['visa', 'mastercard', 'paypal', 'applepay', 'klarna', 'stripe', 'google-pay', 'amazon', 'maestro', 'bitcoin', 'sepa', 'americanexpress'] as const
+const flags = ['pl', 'jp', 'br', 'de', 'ca', 'kr', 'fr', 'se', 'za', 'us', 'it', 'gb', 'es', 'in', 'mx', 'ua', 'no', 'au', 'nl', 'ar', 'ch', 'pt', 'gr', 'fi', 'tr'] as const
 ---
 
-<a class="docs-product" href={href}>
-  <div class="docs-product-picture" data-product={product} aria-hidden="true">
+<a class="docs-product" href={href} data-product={product}>
+  <div class="docs-product-picture" aria-hidden="true">
     {product === 'ui' && <Fragment>
-      <span class="btn btn-primary">Button</span>
-      <span class="btn">Cancel</span>
-      <Badge color="green" light text="Active" />
-      <Avatar person={personById(3)} size="sm" />
-      <span class="progress docs-product-progress"><span class="progress-bar" style="width: 64%"></span></span>
+      <span class="docs-product-panel">
+        {people.map(({ person, role, color }) => <span class="docs-product-person">
+          <Avatar person={person} size="sm" />
+          <span class="docs-product-name">{person?.full_name}</span>
+          <Badge color={color} light text={role} />
+        </span>)}
+      </span>
+      <span class="docs-product-panel docs-product-panel-side">
+        <span class="docs-product-label">Storage <span>64%</span></span>
+        <span class="progress"><span class="progress-bar" style="width: 64%"></span></span>
+        <span class="btn btn-primary">Upgrade plan</span>
+        <span class="btn">Manage files</span>
+      </span>
     </Fragment>}
     {product === 'icons' && icons.map((name) => <Icon name={name} />)}
     {product === 'illustrations' && <Illustration image="boy-with-key.svg" height={150} />}
@@ -37,11 +127,11 @@ const icons = ['ghost', 'home', 'heart', 'bell', 'settings', 'calendar', 'camera
       <span class="docs-product-mail-line docs-product-mail-line-short"></span>
       <span class="docs-product-mail-button"></span>
     </span>}
-    {product === 'payments' && (['visa', 'mastercard', 'paypal', 'applepay', 'klarna', 'stripe'] as const).map((payment) => <Payment payment={payment} size="md" />)}
-    {product === 'flags' && (['pl', 'jp', 'br', 'de', 'ca', 'kr', 'fr', 'se', 'za', 'us'] as const).map((flag) => <Flag flag={flag} size="sm" />)}
+    {product === 'payments' && payments.map((payment) => <Payment payment={payment} size="md" />)}
+    {product === 'flags' && flags.map((flag) => <Flag flag={flag} size="sm" />)}
   </div>
   <div class="docs-product-content">
-    <div class="docs-product-title">{title}</div>
+    <div class="docs-product-title">{title} <Icon name="arrow-right" /></div>
     <div class="docs-product-text"><slot /></div>
   </div>
 </a>

@@ -1264,10 +1264,18 @@ html {
   height: auto;
 }
 
+// Two wide tiles for the main products, four narrow ones below them.
 .docs-products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: 1.25rem;
+
+  @media (min-width: 576px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .docs-product {
@@ -1276,9 +1284,17 @@ html {
   overflow: hidden;
   color: inherit;
   text-decoration: none;
+  background: var(--tblr-bg-surface);
   border: 1px solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius-lg);
   transition: border-color 0.15s ease;
+
+  &[data-product='ui'],
+  &[data-product='icons'] {
+    @media (min-width: 576px) {
+      grid-column: span 2;
+    }
+  }
 
   &:hover,
   &:focus-visible {
@@ -1293,47 +1309,106 @@ html {
   }
 }
 
+// The picture runs past the bottom of its box and fades out, so it reads as a
+// part of something bigger.
 .docs-product-picture {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-content: center;
-  align-items: center;
   justify-content: center;
   height: 11rem;
-  padding: 1.25rem;
+  padding: 1.5rem 1.25rem 0;
   overflow: hidden;
   font-size: 0.875rem;
   line-height: 1.5;
-  background: var(--tblr-bg-surface-secondary);
-  border-block-end: 1px solid var(--tblr-border-color);
-}
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
 
-.docs-product-progress {
-  flex: 0 0 13rem;
-}
+  :is([data-product='ui'], [data-product='icons']) > & {
+    height: 14rem;
+  }
 
-// Fixed columns, so the last row is as full as the first.
-.docs-product-picture[data-product='icons'] {
-  display: grid;
-  grid-template-columns: repeat(7, auto);
-  gap: 1.25rem;
+  [data-product='ui'] > & {
+    gap: 1rem;
+    align-items: flex-start;
+  }
 
-  .icon {
+  [data-product='icons'] > & {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 1.5rem);
+    gap: 1.5rem;
+    align-content: start;
+  }
+
+  [data-product='payments'] > & {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  [data-product='flags'] > & {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  // A whole drawing, not a crop.
+  [data-product='illustrations'] > & {
+    mask-image: none;
+  }
+
+  [data-product='icons'] > & .icon {
     width: 1.5rem;
     height: 1.5rem;
     stroke-width: 1.5;
   }
 }
 
-.docs-product-picture[data-product='payments'] {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
+.docs-product-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+  max-width: 20rem;
+  padding: 1rem;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius-lg);
+  box-shadow: var(--tblr-shadow-card);
 }
 
-.docs-product-picture[data-product='flags'] {
-  display: grid;
-  grid-template-columns: repeat(5, auto);
+.docs-product-panel-side {
+  flex: 0 0 11rem;
+  gap: 0.75rem;
+
+  // A phone has room for one panel.
+  @media (max-width: 575.98px) {
+    display: none;
+  }
+}
+
+.docs-product-person {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.docs-product-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docs-product-label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: var(--tblr-font-weight-medium);
+
+  span {
+    font-weight: var(--tblr-font-weight-normal);
+    color: var(--tblr-secondary);
+  }
 }
 
 .docs-product-mail {
@@ -1341,11 +1416,9 @@ html {
   flex-direction: column;
   gap: 0.5rem;
   align-items: center;
-  align-self: flex-end;
+  align-self: flex-start;
   width: 12rem;
-  padding: 1.25rem 1.25rem 2rem;
-  margin-block-end: -2.5rem;
-  background: var(--tblr-bg-surface);
+  padding: 1.25rem 1.25rem 3rem;
   border: 1px solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius-lg);
   box-shadow: var(--tblr-shadow-card);
@@ -1380,16 +1453,39 @@ html {
 }
 
 .docs-product-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-block-end: 0.125rem;
   font-size: 1rem;
   font-weight: var(--tblr-font-weight-medium);
   line-height: 1.5;
+
+  .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--tblr-secondary);
+    transition:
+      color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .docs-product:is(:hover, :focus-visible) & .icon {
+    color: var(--tblr-link-color);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .docs-product:hover & .icon {
+      transform: translateX(0.125rem);
+    }
+  }
 }
 
 .docs-product-text {
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--tblr-secondary);
+  text-wrap: pretty;
 
   p {
     margin: 0;

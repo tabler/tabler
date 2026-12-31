@@ -10,17 +10,18 @@ css-plugins: [flags, payments]
 
 import DocsHomeHero from '@components/DocsHomeHero.astro'
 import DocsProduct from '@components/DocsProduct.astro'
+import { site } from '@shared/lib/site'
 
 <DocsHomeHero title={frontmatter.title} lead={frontmatter.summary} />
 
 ## Products
 
 <div class="docs-products">
-  <DocsProduct title="UI Kit" href="/ui" product="ui">Free and open source web application UI kit based on Bootstrap</DocsProduct>
-  <DocsProduct title="Icons" href="/icons" product="icons">Over 5000 SVG icons drawn on a 24×24 grid</DocsProduct>
+  <DocsProduct title="UI Kit" href="/ui" product="ui">Free and open source components, layouts and plugins based on Bootstrap</DocsProduct>
+  <DocsProduct title="Icons" href="/icons" product="icons">{ site.iconsCount } SVG icons drawn on a 24×24 grid, with a consistent stroke</DocsProduct>
   <DocsProduct title="Illustrations" href="/illustrations" product="illustrations">Customizable SVG illustrations for your web project</DocsProduct>
-  <DocsProduct title="Emails" href="/emails" product="emails">Responsive email templates ready to use in your campaigns</DocsProduct>
-  <DocsProduct title="Payments" href="/payments" product="payments">SVG logos of payment methods, card networks and wallets</DocsProduct>
+  <DocsProduct title="Emails" href="/emails" product="emails">Responsive email templates for your campaigns</DocsProduct>
+  <DocsProduct title="Payments" href="/payments" product="payments">SVG logos of payment methods, cards and wallets</DocsProduct>
   <DocsProduct title="Flags" href="/flags" product="flags">SVG flags of countries, territories and organizations</DocsProduct>
 </div>
 
