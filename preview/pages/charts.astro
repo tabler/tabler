@@ -8,28 +8,25 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
-import chartsData from '@data/charts.json'
+import { chartSeries, getChart, seriesColor } from '@shared/lib/charts'
 import { capitalize } from '@shared/lib/string-format'
 import DocsLink from '@ui/DocsLink.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import LegendList from '@ui/LegendList.astro'
 import Legend from '@ui/Legend.astro'
 
-type DemoChart = { name?: string; extend?: string; type?: string; series?: { name?: string; color?: string }[] }
-
-const charts = chartsData as Record<string, DemoChart>
-
 // Legend rules: one serie needs no legend, two to four series get a <Legend> list above the
 // chart, and only circular charts or charts with five and more series keep the legend below.
-const circular = ['pie', 'donut', 'radialBar', 'radar']
+const circular = ['pie', 'donut', 'gauge', 'radar']
 
 function topLegend(chartId: string) {
-  const own = charts[chartId]
-  const chart = own?.extend ? { ...charts[own.extend], ...own } : own
-  const series = chart?.series ?? []
-  if (circular.includes(chart?.type ?? 'bar') || series.length < 2 || series.length > 4) return undefined
-  return series.map((serie) => ({ text: serie.name ?? '', color: serie.color ?? 'primary' }))
+  const chart = getChart(chartId)
+  const series = chartSeries(chart)
+  if (circular.includes(chart.type) || chart.type === 'funnel' || chart.type === 'treemap' || series.length < 2 || series.length > 4) return undefined
+  return series.map((serie) => ({ text: serie.name ?? '', color: seriesColor(serie) }))
 }
+
+const chartName = (chartId: string) => getChart(chartId).name ?? capitalize(chartId.replace(/-/g, ' '))
 
 const third = 'md:col-6 lg:col-4'
 const half = 'lg:col-6'
@@ -108,7 +105,7 @@ const sections: { title: string; description: string; charts: [chartId: string, 
 ]
 ---
 
-<DefaultLayout title="Charts" pageLibs={['apexcharts']}>
+<DefaultLayout title="Charts" pageLibs={['tabler-charts']}>
   <DocsLink slot="page-header-actions" path="/ui/plugins/chart" />
   <div class="row row-deck row-cards">
     <div class="lg:col-12">
@@ -130,11 +127,10 @@ const sections: { title: string; description: string; charts: [chartId: string, 
             <script is:inline>
               /*
               Toggles a chart series when its legend item is clicked.
-              The chart is exposed by the demo Chart component as window.tabler_chart['chart-legend-demo'].
               */
               document.querySelectorAll('#legend-demo-list .legend').forEach((item) => {
                 item.addEventListener('click', () => {
-                  const chart = window.tabler_chart && window.tabler_chart['chart-legend-demo']
+                  const chart = window.TablerCharts?.getChart(document.getElementById('chart-legend-demo'))
                   if (!chart) return
                   chart.toggleSeries(item.dataset.series)
                   item.classList.toggle('legend-off')
@@ -169,7 +165,7 @@ const sections: { title: string; description: string; charts: [chartId: string, 
         <Card>
           <CardHeader>
             <div>
-              <CardTitle as="h3">{charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))}</CardTitle>
+              <CardTitle as="h3">{chartName(chartId)}</CardTitle>
               <CardSubtitle>{subtitle}</CardSubtitle>
             </div>
           </CardHeader>
@@ -179,7 +175,7 @@ const sections: { title: string; description: string; charts: [chartId: string, 
                 <Legend color={item.color} text={item.text} />
               ))}
             </LegendList>}
-            <Chart chartId={chartId} height={15} label={charts[chartId]?.name ?? capitalize(chartId.replace(/-/g, ' '))} legend={topLegend(chartId) ? false : undefined} />
+            <Chart chartId={chartId} height={15} label={chartName(chartId)} legend={topLegend(chartId) ? false : undefined} />
           </CardBody>
         </Card>
       </div>)}

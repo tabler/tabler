@@ -113,7 +113,7 @@ The `@tabler/core` package contains compiled and minified CSS and JavaScript, th
 │   ├── css/       tabler.css and the optional stylesheets (flags, fonts, marketing, payments, socials,
 │   │              themes, vendors), each with a .min version
 │   ├── js/        tabler.js (ESM, load with <script type="module">), plus the standalone tabler-theme.js
-│   ├── libs/      bundled plugins: ApexCharts, Vanilla Calendar Pro, FullCalendar and others
+│   ├── libs/      bundled plugins: Tabler Charts, Vanilla Calendar Pro, FullCalendar and others
 │   ├── types/     TypeScript declarations
 │   ├── fonts/     Inter and JetBrains Mono, used by tabler-fonts.css
 │   └── img/
@@ -218,4 +218,4 @@ This project exists thanks to all the people who contribute.
 
 Tabler is licensed under the [MIT License](LICENSE).
 
-Third-party libraries shipped in `dist/libs` keep their own licenses. One of them deserves a closer look. ApexCharts hasn't been MIT since version 5. It's dual-licensed now. Organizations under $2M in annual revenue can use it for free under the Community license, and anyone above that threshold pays. Redistribution needs a separate OEM license. Check the [ApexCharts license options](https://apexcharts.com/license/) before you ship charts in a commercial product.
+Third-party libraries shipped in `dist/libs` keep their own licenses.

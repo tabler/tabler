@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest'
+import charts from '../data/charts.json'
+import { chartAttributes, chartJson, chartSeries, getChart, seriesColor } from './charts'
+
+describe('getChart', () => {
+  it('fills in the data a chart shares with another one', () => {
+    expect(charts['completion-tasks-2'].data).toBe('completion-tasks')
+    expect(getChart('completion-tasks-2').data).toEqual(charts['completion-tasks'].data)
+  })
+
+  it('throws on an unknown id', () => {
+    expect(() => getChart('nope')).toThrow('no chart "nope"')
+  })
+
+  it.each(Object.keys(charts))('%s has data', (id) => {
+    expect(chartJson(getChart(id).data)).not.toBe('undefined')
+  })
+
+  it('has one label per value', () => {
+    for (const id of Object.keys(charts)) {
+      const data = getChart(id).data as { labels?: unknown[]; series?: { values?: unknown[] }[] }
+      for (const series of data.series ?? []) {
+        if (series.values) expect(series.values.length, id).toBeLessThanOrEqual(data.labels?.length ?? 0)
+      }
+    }
+  })
+})
+
+describe('chartSeries', () => {
+  it('lists the series or the slices of a chart', () => {
+    expect(chartSeries(getChart('area')).map((series) => series.name)).toEqual(['Mobile', 'Desktop'])
+    expect(chartSeries(getChart('donut')).map((slice) => slice.name)).toEqual(['Maximum', 'Minimum'])
+  })
+})
+
+describe('seriesColor', () => {
+  it('reads the Tabler color out of the CSS color', () => {
+    expect(seriesColor({ color: 'var(--tblr-green)' })).toBe('green')
+    expect(seriesColor({ color: 'color-mix(in srgb, transparent, var(--tblr-gray-300) 80%)' })).toBe('gray-300')
+    expect(seriesColor({})).toBe('primary')
+  })
+})
+
+describe('chartAttributes', () => {
+  it('writes options as data-tc-* attributes', () => {
+    expect(chartAttributes('line', { aspectRatio: 3, legend: false, title: 'Sales', y: { max: 10 }, view: undefined })).toEqual({
+      'data-tc-chart': 'line',
+      'data-tc-aspect-ratio': '3',
+      'data-tc-legend': 'false',
+      'data-tc-title': 'Sales',
+      'data-tc-y': '{"max":10}',
+    })
+  })
+})
+
+describe('chartJson', () => {
+  it('keeps a closing script tag from ending the data', () => {
+    expect(chartJson({ name: '</script>' })).toBe('{"name":"\\u003c/script>"}')
+  })
+})

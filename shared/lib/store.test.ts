@@ -187,6 +187,6 @@ describe('revenueByDay', () => {
 
   it('matches the store-revenue chart in charts.json', () => {
     const chart = charts['store-revenue']
-    expect(chart.series[0]?.data).toEqual(revenueByDay(orders).map((day) => Math.round(day.revenue * 100) / 100))
+    expect(chart.data.series[0]?.values).toEqual(revenueByDay(orders).map((day) => Math.round(day.revenue * 100) / 100))
   })
 })
