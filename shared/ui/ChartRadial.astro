@@ -7,11 +7,15 @@ interface Props {
   class?: string
   title: string
   value: number
+  /** ring thickness in px */
+  thickness?: number
+  /** space around the ring in px; the ring fills the whole height without it */
+  padding?: number
 }
 
-const { id, height = 350, class: className, title, value } = Astro.props
+const { id, height = 350, class: className, title, value, thickness = 16, padding } = Astro.props
 
-const attributes = chartAttributes('gauge', { height, startAngle: -120, angle: 240, thickness: 16, title, data: { name: title, value } })
+const attributes = chartAttributes('gauge', { height, startAngle: -120, angle: 240, thickness, padding, title, data: { name: title, value } })
 ---
 
 <div id={`chart-${id}`} class={className} {...attributes}></div>
