@@ -50,8 +50,8 @@ Decided 2026-12-30. The terms are in `GLOSSARY.md`, the reasons in
 
 ## Kept from 1.x — next to the Bootstrap 6 names
 
-- Class names: `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the components that took the v6 names with no alias — see below.
-- Where a 1.x name and a v6 name both stay for good (`.text-*` and `.fg-*`, `.fs-1`…`.fs-6` and `.fs-xs`…`.fs-6xl`, `.mw-*` and `.max-w-*`), Tabler's own markup, docs and examples use the 1.x name, and the class reference lists the v6 name as its equal. Where Tabler's name is a one-major alias, everything moves to the v6 name.
+- Class names: `.btn-primary`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, the text colours, and the components that took the v6 names with no alias — see below.
+- Where a 1.x name and a v6 name both stay for good (`.fs-1`…`.fs-6` and `.fs-xs`…`.fs-6xl`, `.mw-*` and `.max-w-*`), Tabler's own markup, docs and examples use the 1.x name, and the class reference lists the v6 name as its equal. Where Tabler's name is a one-major alias, everything moves to the v6 name.
 - `data-bs-*` attributes and their values (`data-bs-toggle="tooltip"`), with the `data-tblr-*` alias still working. `data-bs-*` is part of the compatibility surface and is never dropped.
 - Event names (`shown.bs.tooltip`), JavaScript plugin names and methods (`Tooltip.getInstance`, `show`, `hide`, `dispose`).
 - The **values** behind existing utilities: `$spacers`, `.rounded-N`, `.fs-N`, breakpoints and container widths do not change silently.
@@ -91,10 +91,11 @@ Decided 2026-12-30. The terms are in `GLOSSARY.md`, the reasons in
 - The Dialog (decided 2026-12-30): the modal takes the v6 names. `<dialog class="dialog">` with `.dialog-header`, `.dialog-body` and `.dialog-footer` directly inside, `data-bs-toggle="dialog"`, `data-bs-dismiss="dialog"`, `*.bs.dialog` events, the `--dialog-*` tokens and the `Dialog` export replace `.modal`, `.modal-dialog`, `.modal-content`, `.modal-*` and `Modal`, with no aliases. `.dialog-status`, `.dialog-blur`, `.dialog-full-width` and `.dialog-top` are Tabler's own.
 - The Drawer (decided 2026-12-30): the offcanvas takes the v6 names. `<dialog class="drawer">` with `.drawer-header`, `.drawer-body` and `.drawer-footer`, `.lg:drawer`, `data-bs-toggle="drawer"`, `data-bs-dismiss="drawer"`, `*.bs.drawer` events, the `--drawer-*` tokens and the `Drawer` export replace `.offcanvas`, `.offcanvas-*` and `Offcanvas`, with no aliases. The theme setting is `data-bs-drawer-style`. `.drawer-narrow`, `.drawer-floating` and `.drawer-inset` are Tabler's own.
 - The Accordion (decided 2026-12-30): it is rebuilt on `<details>` / `<summary>` with the v6 names. `.accordion-button` and `.accordion-collapse` are removed with no aliases.
+- The text colours (decided 2026-12-31, #4189): `.fg-{color}`, `.fg-contrast-{color}`, `.fg-emphasis-{color}`, `.fg-opacity-*` and `.fg-reset` replace every `.text-*` class that sets a colour, with no aliases. The other `.text-*` classes (alignment, wrapping, case, decoration, truncation) stay.
 
 ## Added from v6 next to the 1.x names
 
-- Utilities: `.fg-*`, `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`, `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-10`…`.link-100`. They are second names on the same rules where a 1.x class does the same thing.
+- Utilities: `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`, `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-10`…`.link-100`. They are second names on the same rules where a 1.x class does the same thing.
 - Markup: `.btn-check` on the `<label>`, `<select class="form-control">`, and validation with `data-bs-validate` and `:user-invalid` all work, and the 1.x markup (`.btn-check` on the input, `.form-select`, `.was-validated`) works next to them.
 - Colour tokens: the role tokens of v6 (`--primary-base`, `-bg`, `-bg-muted`, `-border`, `-contrast`, `-fg-emphasis`, `-focus-ring`) are the authored names, with `--primary`, `--primary-text-emphasis` and `--primary-border-subtle` as one-major aliases; the full `025`…`975` palette, computed from Tabler's base colours; the `accent` and `inverse` roles, `.theme-subtle` and `.theme-border`. `light` and `dark` stay as roles of Tabler's own.
 - `.badge-outline` is back, with the v6 definition.

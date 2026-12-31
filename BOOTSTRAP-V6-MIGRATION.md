@@ -188,7 +188,7 @@ the `md:` prefix syntax (decided 2026-09-10, phase 8).
 
 **Skip:**
 the **values** of the `$spacers` and `.rounded-*` remapping (decision 4). `.fg-*` is no longer
-skipped: it is added next to `.text-*` (decision 25).
+skipped: it replaces the `.text-*` colour classes (decision 25).
 
 **Cannot be taken halfway:**
 `oklch()` + `color-mix()` and the death of `--*-rgb` — they are the foundation of the `.theme-*`
@@ -674,9 +674,11 @@ Decided:
     of the reference version are missing (312 names, the rest are their variants), and 567 of its
     1 119 custom properties.
 25. The names once listed as "not adopted" are added next to the 1.x ones (decided 2026-12-30):
-    `.fg-*`, `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`,
-    `.text-xs`…`.text-6xl`, `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-10`…`.link-100`. None of
-    them clashes with a 1.x name. `.text-*`, `.fs-1`…`.fs-6` and `.mw-*` are unchanged.
+    `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`,
+    `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-10`…`.link-100`. None of them clashes with a 1.x
+    name. `.fs-1`…`.fs-6` and `.mw-*` are unchanged. The text colours are the exception (changed
+    2026-12-31, #4189): `.fg-*` replaces every `.text-*` class that sets a colour, with no alias, so
+    `.text-*` is only for typography, as upstream. The other `.text-*` classes stay.
 26. The largest breakpoint is authored as `2xl`, as upstream (decided 2026-12-30). `xxl:` goes on
     the frozen alias list with the 1.x names and leaves one major after 2.0. `css-escape-ident()` is
     needed after all, for the leading digit. This changes the `xxl` noted in decisions 22 and 23.
@@ -715,9 +717,9 @@ Decided:
 32. Which name Tabler teaches (decided 2026-12-30). Where Tabler's name is a one-major alias
     (`.tag`, `xxl:`, `--primary`), the docs, the preview, `shared/ui` and the class reference move
     to the v6 name, and the alias is only in the upgrade guide. Where both names stay for good
-    (`.text-*` and `.fg-*`, `.fs-1`…`.fs-6` and `.fs-xs`…`.fs-6xl`, `.mw-*` and `.max-w-*`), Tabler's
-    own markup and examples keep the 1.x name and the class reference lists the v6 name as its
-    equal. Revisit at 3.0.
+    (`.fs-1`…`.fs-6` and `.fs-xs`…`.fs-6xl`, `.mw-*` and `.max-w-*`), Tabler's own markup and
+    examples keep the 1.x name and the class reference lists the v6 name as its equal. Revisit at
+    3.0.
 
 Open:
 
@@ -817,7 +819,7 @@ In this order. Each row is one or more PRs into `v2-dev`, in the 2.0 milestone. 
 | --- | --- | --- | --- | --- |
 | 1 | The compatibility Gate: `bootstrap@6.0.0-alpha.2` as a pinned dev dependency; compare classes, custom properties and the JavaScript API; a Baseline of deviations with reasons and a list of gaps that may only shrink | `core/.build/`, `core/package.json` | the Gate itself, with a test over a small fixture | M |
 | 2 | Tokens: the v6 role tokens as authored names with the 1.x aliases; the `025`…`975` palette and the four new hues; the `accent` and `inverse` roles, `.theme-subtle`, `.theme-border`; component tokens declared where v6 declares them | `core/scss/_colors.scss`, `_theme.scss`, `_props.scss`, `core/scss/ui/**` | gaps list, `check:css-vars`, contrast gate, dark mode screenshots | L |
-| 3 | Utilities and scales: `.fg-*`, `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`, `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-N`, the keys `7`…`12`, `.rounded-6`…`.rounded-9` and `.rounded-size-*`, `.z-*`, `.w-min` / `-max` / `-fit`, the responsive `.hstack`, `.vstack`, `.divide-*`, `.space-*`; `2xl` authored with `xxl:` on the frozen alias list | `core/scss/_utilities.scss`, `_config.scss`, `mixins/**`, `.build/legacy-class-map.txt`, docs utility pages | gaps list, per-class comparison that no 1.x class changed, `check-markup-classes` | L |
+| 3 | Utilities and scales: `.fg-*` in place of the `.text-*` colours (#4189; `.fg-4`, `.fg-bg` and the `accent` and `inverse` colours wait for the tokens), `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`, `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-N`, the keys `7`…`12`, `.rounded-6`…`.rounded-9` and `.rounded-size-*`, `.z-*`, `.w-min` / `-max` / `-fit`, the responsive `.hstack`, `.vstack`, `.divide-*`, `.space-*`; `2xl` authored with `xxl:` on the frozen alias list | `core/scss/_utilities.scss`, `_config.scss`, `mixins/**`, `.build/legacy-class-map.txt`, docs utility pages | gaps list, per-class comparison that no 1.x class changed except the removed `.text-*` colours, `check-markup-classes` | L |
 | 4 | Components, one PR each: accordion on `<details>` (195 occurrences of `.accordion-button` / `.accordion-collapse` in 12 files); `.tag` → `.chip`; avatar (`.avatar-stack`, `.avatar-img`, `.avatar-status` with `.status-online` and the others); `.badge-subtle` and `.badge-outline`; `.btn-xs`, `.btn-styled`; `select.form-control`; `.btn-check` on the `<label>`; `.carousel-icon-*` and `.carousel-playing`; the `*-instant` and `*-translucent` variants; `.table-stacked`, `.table-card`, `.icon-link`, `.spinner-sm`, `.breadcrumb-link`, `.nav-pills-vertical` | `core/scss/bootstrap/**`, `core/scss/ui/**`, `shared/ui/**`, docs and preview pages | gaps list, `classnames`, a11y checklist for the accordion, changeset | 10×S–M |
 | 5 | JavaScript: the v6 API in `Combobox` (`allowCustom`, `createOnBlur`, `separator`, `getValues` and the other methods), `Datepicker` (`data-bs-toggle="datepicker"`, `toggleElement`, `showOnFocus`), `OtpInput` (`pasteTransformer`), `Strength` (`strengthChange`, `getStrength`); `floatingConfig`; the `container` and `strategy` options and `data-bs-menu-constrained` / `-stacked` of the Menu; the four plugins exported next to the others | `core/js/src/**`, `core/js/tests/**` | vitest, gaps list | 4×M |
 | 6 | The v6 markup pages in the preview, one per component, with markup from the Bootstrap 6 documentation; the upstream unit tests run on Tabler's plugins; then the upgrade guide | `preview/pages/**`, `core/js/tests/**`, `docs/content/ui/getting-started/upgrade/**` | browser check and screenshots per page, vitest, docs build | L |
