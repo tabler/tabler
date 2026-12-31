@@ -264,7 +264,7 @@ code {
 }
 
 // -----------------------------------------------------------------------------
-// Docs layout: flat surface-colored page, bordered compact sidebar
+// Docs layout: muted page with surface-colored boxes, bordered compact sidebar
 // navigation, "On this page" rail and example/code groups.
 // -----------------------------------------------------------------------------
 
@@ -352,9 +352,10 @@ header > .navbar {
   }
 }
 
-// Flat page: the article sits straight on a surface-colored canvas.
+// The page is a muted canvas; the header, examples, code, tables and cards are
+// surfaces on top of it.
 body {
-  background-color: var(--tblr-bg-surface);
+  background-color: var(--tblr-bg-surface-secondary);
 }
 
 .docs-article {
@@ -600,6 +601,7 @@ body {
   > .docs-table {
     margin-bottom: 1.5rem;
     overflow-x: auto;
+    background: var(--tblr-bg-surface);
     border: 1px solid var(--tblr-border-color);
     border-radius: var(--tblr-border-radius-lg);
 
@@ -754,6 +756,7 @@ body {
   margin-bottom: 2.5rem;
   font-size: 0.875rem;
   line-height: 1.5;
+  background: var(--tblr-bg-surface);
   border: 1px solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius-lg);
 
@@ -1005,7 +1008,7 @@ body {
   // Keeps the margin of the "Collapse code" button inside the background.
   display: flow-root;
   margin-block: 1.25rem;
-  background: var(--tblr-bg-surface-secondary);
+  background: var(--tblr-bg-surface);
   border: 1px solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius-lg);
 
@@ -1024,7 +1027,7 @@ body {
   inset-inline-end: 0.5rem;
   z-index: 1;
   color: var(--tblr-secondary);
-  background: var(--tblr-bg-surface-secondary);
+  background: inherit;
 
   &:hover,
   &:focus-visible {
@@ -1108,6 +1111,7 @@ body {
   }
 
   > .example + .docs-code {
+    background: var(--tblr-bg-surface-secondary);
     border-block-start-width: 1px;
   }
 }
@@ -1125,7 +1129,7 @@ body {
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--tblr-body-color);
-  background: var(--tblr-bg-surface-secondary);
+  background: var(--tblr-bg-surface);
   border: 1px solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius-lg);
 }
